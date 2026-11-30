@@ -168,6 +168,12 @@ public class SsoJwtLoginService {
         }
 
         UserAuthData user = userFindService.findActiveAuthInTenant(email, tenantSeq);
+        // subject 로 못 찾았는데 이 Provider 연결이 이미 있다 = 외부 시스템 쪽 계정이 바뀌었다 — 자동으로 갈아타지 않는다
+        if (userSsoIdentityFindService.isLinkedToProvider(user.getUserSeq(), config.getSsoProviderSeq())) {
+            log.warn("[JWT SSO] 이미 다른 subject 로 연결된 계정. userSeq: {}, ssoProviderSeq: {}", user.getUserSeq(), config.getSsoProviderSeq());
+            loginAuditService.recordLoginFailure(user);
+            throw ApiRuntimeException.type(SsoErrorCode.IDENTITY_SUBJECT_CHANGED);
+        }
         String name = jwt.getClaimAsString(DriveConstants.NAME);
         var dto = userSsoIdentityConverter.toIdentitySaveDto(user.getUserSeq(), tenantSeq, config.getSsoProviderSeq(), subject, email, name);
         userSsoIdentityService.save(dto);

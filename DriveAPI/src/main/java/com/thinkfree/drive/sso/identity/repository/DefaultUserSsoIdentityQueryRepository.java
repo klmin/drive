@@ -19,4 +19,9 @@ public class DefaultUserSsoIdentityQueryRepository implements UserSsoIdentityQue
     public UserSsoIdentityData findWithUser(UserSsoIdentityFindQuery query) {
         return jpaRepository.findWithUser(query.getSsoProviderSeq(), query.getTenantSeq(), query.getSubject()).orElse(null);
     }
+
+    @Override
+    public boolean existsByUserAndProvider(int userSeq, int ssoProviderSeq) {
+        return jpaRepository.existsByUserSeqAndSsoProviderSeq(userSeq, ssoProviderSeq);
+    }
 }

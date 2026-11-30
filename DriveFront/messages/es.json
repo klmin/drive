@@ -318,7 +318,8 @@
             "oidc": {
                 "loginBtn": "Iniciar sesión con cuenta empresarial",
                 "desc": "Inicie sesión de forma segura con su cuenta empresarial.",
-                "notRegistered": "Esta cuenta no está registrada. Póngase en contacto con el administrador de su empresa."
+                "notRegistered": "Esta cuenta no está registrada. Póngase en contacto con el administrador de su empresa.",
+                "identityChanged": "Esta cuenta ya está vinculada a otra cuenta de la empresa. Póngase en contacto con el administrador de su empresa."
             }
         },
         "sharePermission": {

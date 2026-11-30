@@ -251,6 +251,9 @@ export default function Login() {
         removeSsoLoginError();
         if (errorCode === 'USER_005' || errorCode === 'SSO_018') {
             showSnackbar(t('user.login.oidc.notRegistered'), 'error');
+        } else if (errorCode === 'SSO_019') {
+            // IdP 쪽 계정이 바뀌어 기존 연결과 subject 가 다르다 — 관리자가 정리해야 한다
+            showSnackbar(t('user.login.oidc.identityChanged'), 'error');
         } else {
             showSnackbar(t('loginToast.fail'), 'error');
         }

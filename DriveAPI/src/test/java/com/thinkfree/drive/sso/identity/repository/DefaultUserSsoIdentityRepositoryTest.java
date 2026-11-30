@@ -111,6 +111,16 @@ class DefaultUserSsoIdentityRepositoryTest extends RepositoryTest {
     }
 
     @Test
+    @DisplayName("existsByUserAndProvider — subject 와 상관없이 (사용자, Provider) 연결 여부")
+    void existsByUserAndProvider() {
+        repository.save(identity(ADMIN, PROVIDER_A, "sub-old"));
+
+        assertThat(queryRepository.existsByUserAndProvider(ADMIN, PROVIDER_A)).isTrue();
+        assertThat(queryRepository.existsByUserAndProvider(ADMIN, PROVIDER_B)).as("다른 Provider").isFalse();
+        assertThat(queryRepository.existsByUserAndProvider(ANONYMOUS, PROVIDER_A)).as("다른 사용자").isFalse();
+    }
+
+    @Test
     @DisplayName("updateLastCallbackAt(JPQL, Instant µs 왕복·없는 seq no-op) / deleteByUserSeqList(IN·빈·널 0·다른 사용자 무영향)")
     void updateAndDelete() {
         UserSsoIdentity a = identity(ADMIN, PROVIDER_A, "sub-admin");
