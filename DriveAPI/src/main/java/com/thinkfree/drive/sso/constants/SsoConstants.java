@@ -23,5 +23,14 @@ public class SsoConstants {
         public static final String PARAM_GRANT_TYPE      = "grant_type";
         public static final String PARAM_CODE            = "code";
         public static final String DEFAULT_GRANT_TYPE    = "authorization_code";
+        public static final String PARAM_NONCE           = "nonce";
+        public static final String PARAM_CODE_CHALLENGE  = "code_challenge";
+        public static final String PARAM_CODE_CHALLENGE_METHOD = "code_challenge_method";
+        public static final String CODE_CHALLENGE_METHOD_S256  = "S256";
+        public static final String PARAM_CODE_VERIFIER   = "code_verifier";
+        public static final String CLAIM_NONCE           = "nonce";
+        public static final String CLAIM_EMAIL_VERIFIED  = "email_verified";
+        /** 로그인을 시작한 브라우저에만 두는 비밀값 쿠키 — state·nonce·PKCE 를 이 값에 묶는다 */
+        public static final String BROWSER_BINDING_COOKIE = "sso_oidc_binding";
     }
 }

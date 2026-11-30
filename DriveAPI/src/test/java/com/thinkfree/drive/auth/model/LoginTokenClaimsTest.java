@@ -76,9 +76,19 @@ class LoginTokenClaimsTest {
     }
 
     @Test
+    @DisplayName("SSO state 는 provider·테넌트와 브라우저 바인딩 해시를 그대로 돌려준다")
+    void ssoStateRoundTrip() {
+        SsoStateClaims claims = jwtProvider.validateSsoState(jwtProvider.createSsoStateToken(3, 9, "binding-hash"));
+
+        assertThat(claims.ssoProviderSeq()).isEqualTo(3);
+        assertThat(claims.tenantSeq()).isEqualTo(9);
+        assertThat(claims.browserBindingHash()).isEqualTo("binding-hash");
+    }
+
+    @Test
     @DisplayName("세션 토큰이 아님(같은 키로 서명) — SSO 상태 토큰(user_seq 없음)·모르는 type 은 IllegalArgumentException(NPE 아님)")
     void nonSessionTokens() {
-        String ssoState = jwtProvider.createSsoStateToken(1, 1);
+        String ssoState = jwtProvider.createSsoStateToken(1, 1, "binding-hash");
         String unknownType = sign(Map.of("user_seq", 7, "type", "nope", "role", "USER"), new Date(System.currentTimeMillis() + 600_000));
 
         assertThatThrownBy(() -> jwtProvider.parseLoginTokenClaims(ssoState)).isInstanceOf(IllegalArgumentException.class);

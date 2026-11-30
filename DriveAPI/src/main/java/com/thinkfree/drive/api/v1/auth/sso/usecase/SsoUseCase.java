@@ -28,6 +28,7 @@ import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
 import com.thinkfree.drive.sso.provider.exception.SsoProviderErrorCode;
 import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
 import com.thinkfree.drive.sso.registry.SsoServiceRegistry;
+import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
 import com.thinkfree.drive.sso.service.SsoJwtLoginService;
 import com.thinkfree.drive.sso.service.SsoService;
 import com.thinkfree.drive.user.enums.SignupType;
@@ -55,7 +56,7 @@ public class SsoUseCase {
     private final LoginConfigService loginConfigService;
     private final TenantUserQuotaGuard tenantUserQuotaGuard;
 
-    public String authorizationUrl(int ssoProviderSeq) {
+    public SsoAuthorizationStart authorizationUrl(int ssoProviderSeq) {
 
         int tenantSeq = TenantContext.getOrThrow();
         loginConfigService.validateLoginType(tenantSeq, LoginType.OIDC);
@@ -77,17 +78,17 @@ public class SsoUseCase {
 
         SsoProviderProtocolType protocolType = provider.getProtocolType();
         SsoService ssoService = ssoServiceRegistry.get(protocolType);
-        String authorizationUrl = ssoService.buildAuthorizationUrl(detail);
+        SsoAuthorizationStart start = ssoService.buildAuthorizationUrl(detail);
         log.info("[SSO] login redirect. ssoProviderSeq : {}", ssoProviderSeq);
-        return authorizationUrl;
+        return start;
     }
 
     @AuditLog
-    public SsoCallbackResponse handleOidcCallback(SsoOidcCallbackRequest request) {
+    public SsoCallbackResponse handleOidcCallback(SsoOidcCallbackRequest request, String browserSecret) {
         log.info("[SSO] OIDC callback 수신");   // code·state 는 인가 코드·서명 값이라 남기지 않는다
         var ssoService = ssoServiceRegistry.get(SsoProviderProtocolType.OIDC);
         try {
-            var result = ssoService.handleCallback(request.code(), request.state());
+            var result = ssoService.handleCallback(request.code(), request.state(), browserSecret);
             return new SsoCallbackResponse(result.token(), ssoService.redirectUrl());
         } catch (ApiRuntimeException e) {
             var errorCode = e.getCode();

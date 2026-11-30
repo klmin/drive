@@ -38,6 +38,7 @@ import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
@@ -89,15 +90,19 @@ public class OidcAuthHandler implements SsoAuthHandler {
     }
 
     @Override
-    public String buildAuthorizationUrl(SsoProtocolData ssoProtocolData, String state, String redirectUri) {
+    public String buildAuthorizationUrl(SsoProtocolData ssoProtocolData, String state, String redirectUri, OidcBrowserBinding binding) {
         SsoOidcConfigData oidcConfig = (SsoOidcConfigData) ssoProtocolData;
         OidcDiscoveryDocument discovery = fetchDiscovery(oidcConfig.getIssuerUrl());
+        // PKCE 를 지원하지 않는 IdP 는 모르는 파라미터를 무시한다(RFC 7636 §5) — 항상 보낸다
         return UriComponentsBuilder.fromUriString(discovery.authorizationEndpoint())
                 .queryParam(SsoConstants.Oidc.PARAM_RESPONSE_TYPE, SsoConstants.Oidc.DEFAULT_RESPONSE_TYPE)
                 .queryParam(SsoConstants.Oidc.PARAM_CLIENT_ID, oidcConfig.getClientId())
                 .queryParam(SsoConstants.Oidc.PARAM_REDIRECT_URI, redirectUri)
                 .queryParam(SsoConstants.Oidc.PARAM_SCOPE, resolveScopes(oidcConfig.getScopes()))
                 .queryParam(SsoConstants.Oidc.PARAM_STATE, state)
+                .queryParam(SsoConstants.Oidc.PARAM_NONCE, binding.nonce())
+                .queryParam(SsoConstants.Oidc.PARAM_CODE_CHALLENGE, binding.codeChallenge())
+                .queryParam(SsoConstants.Oidc.PARAM_CODE_CHALLENGE_METHOD, SsoConstants.Oidc.CODE_CHALLENGE_METHOD_S256)
                 .build()
                 .encode()
                 .toUriString();
@@ -123,6 +128,12 @@ public class OidcAuthHandler implements SsoAuthHandler {
                 if (doc == null){
                     throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
                 }
+                // OIDC Discovery §4.3 — 문서의 issuer 는 조회에 쓴 issuer 와 같아야 한다.
+                // 다르면 이 문서가 다른 IdP 를 사칭할 수 있으므로 쓰지 않는다(끝 슬래시 차이만 허용)
+                if (!sameIssuer(doc.issuer(), url)) {
+                    log.error("[OIDC] Discovery issuer 불일치. configured : {}, discovered : {}", url, doc.issuer());
+                    throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
+                }
                 log.info("[OIDC] Discovery 조회 완료. issuerUrl : {}", url);
                 return doc;
             } catch (ExternalApiException | ResourceAccessException e) {
@@ -130,6 +141,17 @@ public class OidcAuthHandler implements SsoAuthHandler {
                 throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
             }
         });
+    }
+
+    static boolean sameIssuer(String discovered, String configured) {
+        if (discovered == null || configured == null) {
+            return false;
+        }
+        return stripTrailingSlash(discovered).equals(stripTrailingSlash(configured));
+    }
+
+    private static String stripTrailingSlash(String url) {
+        return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }
 
     @Override
@@ -141,7 +163,8 @@ public class OidcAuthHandler implements SsoAuthHandler {
 
         Jwt idToken;
         try {
-            OidcTokenResponse tokenResponse = exchangeCode(oidcConfig, discovery, oidcParams.code(), oidcParams.redirectUri());
+            OidcTokenResponse tokenResponse = exchangeCode(oidcConfig, discovery, oidcParams.code(), oidcParams.redirectUri(),
+                    oidcParams.binding().codeVerifier());
             log.info("[OIDC] token exchange 완료. providerSeq : {}", oidcConfig.getSsoProviderSeq());
             idToken = validateIdToken(tokenResponse.idToken(), discovery.jwksUri(), oidcConfig.getClientId(), discovery.issuer());
         } catch (RuntimeException e) {
@@ -150,17 +173,45 @@ public class OidcAuthHandler implements SsoAuthHandler {
             throw e;
         }
 
+        // nonce 는 요청마다 달라 캐시된 디코더에 넣을 수 없다 — 디코딩 뒤 따로 본다.
+        // 디스커버리 탓이 아니므로 위 try 밖에서(디스커버리를 버리지 않는다)
+        verifyNonce(idToken, oidcParams.binding().nonce());
+
         String subject = idToken.getSubject();
         String email   = idToken.getClaimAsString(DriveConstants.EMAIL);
         String name    = idToken.getClaimAsString(DriveConstants.NAME);
+        Boolean emailVerified = readEmailVerified(idToken);
 
-        log.info("[OIDC] claims 추출 완료. providerSeq : {}, subject : {}, email : {}",
-                oidcConfig.getSsoProviderSeq(), subject, StringUtils.isBlank(email) ? "없음" : "존재");
+        log.info("[OIDC] claims 추출 완료. providerSeq : {}, email : {}, emailVerified : {}",
+                oidcConfig.getSsoProviderSeq(), StringUtils.isBlank(email) ? "없음" : "존재", emailVerified);
 
-        return new SsoUserInfo(subject, email, name);
+        return new SsoUserInfo(subject, email, name, emailVerified);
     }
 
-    private OidcTokenResponse exchangeCode(SsoOidcConfigData config, OidcDiscoveryDocument discovery, String code, String redirectUri) {
+    static void verifyNonce(Jwt idToken, String expectedNonce) {
+        String actual = idToken.getClaimAsString(SsoConstants.Oidc.CLAIM_NONCE);
+        if (actual == null || !MessageDigest.isEqual(
+                actual.getBytes(StandardCharsets.US_ASCII), expectedNonce.getBytes(StandardCharsets.US_ASCII))) {
+            log.error("[OIDC] ID Token nonce 불일치 또는 없음");
+            throw ApiRuntimeException.type(SsoErrorCode.OIDC_INVALID_ID_TOKEN);
+        }
+    }
+
+    /** {@code email_verified} 는 boolean 이 원칙이지만 문자열 "true"/"false" 로 주는 IdP 도 있다 */
+    static Boolean readEmailVerified(Jwt idToken) {
+        Object raw = idToken.getClaim(SsoConstants.Oidc.CLAIM_EMAIL_VERIFIED);
+        if (raw instanceof Boolean b) {
+            return b;
+        }
+        if (raw instanceof String s) {
+            if ("true".equalsIgnoreCase(s)) return Boolean.TRUE;
+            if ("false".equalsIgnoreCase(s)) return Boolean.FALSE;
+        }
+        return null;
+    }
+
+    private OidcTokenResponse exchangeCode(SsoOidcConfigData config, OidcDiscoveryDocument discovery, String code, String redirectUri,
+                                           String codeVerifier) {
 
         String basicAuth = buildBasicAuthHeader(config.getClientId(), config.getClientSecret());
 
@@ -168,6 +219,7 @@ public class OidcAuthHandler implements SsoAuthHandler {
         body.add(SsoConstants.Oidc.PARAM_GRANT_TYPE, SsoConstants.Oidc.DEFAULT_GRANT_TYPE);
         body.add(SsoConstants.Oidc.PARAM_CODE, code);
         body.add(SsoConstants.Oidc.PARAM_REDIRECT_URI, redirectUri);
+        body.add(SsoConstants.Oidc.PARAM_CODE_VERIFIER, codeVerifier);
 
         try {
             OidcTokenResponse response = clientFor(discovery.tokenEndpoint())

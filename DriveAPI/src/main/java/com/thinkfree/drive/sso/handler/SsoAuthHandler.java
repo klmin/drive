@@ -1,5 +1,6 @@
 package com.thinkfree.drive.sso.handler;
 
+import com.thinkfree.drive.sso.handler.oidc.OidcBrowserBinding;
 import com.thinkfree.drive.sso.model.SsoUserInfo;
 import com.thinkfree.drive.sso.handler.params.SsoCallbackParams;
 import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
@@ -9,7 +10,8 @@ import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
 public interface SsoAuthHandler {
 
     SsoProviderProtocolType supports();
-    String buildAuthorizationUrl(SsoProtocolData ssoProtocolData, String state, String redirectUri);
+    /** @param binding 로그인을 시작한 브라우저에 묶인 값 — nonce·PKCE challenge 를 여기서 계산한다 */
+    String buildAuthorizationUrl(SsoProtocolData ssoProtocolData, String state, String redirectUri, OidcBrowserBinding binding);
     String callbackPath();
     SsoUserInfo handleCallback(SsoProviderData provider, SsoProtocolData config, SsoCallbackParams params);
 }

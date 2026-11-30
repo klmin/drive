@@ -9,6 +9,7 @@ import com.thinkfree.drive.api.v1.auth.sso.response.SsoSessionResponse;
 import com.thinkfree.drive.api.v1.auth.sso.response.SsoSignupResponse;
 import com.thinkfree.drive.api.v1.auth.sso.usecase.SsoUseCase;
 import com.thinkfree.drive.auth.cookie.AuthCookieManager;
+import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.sso.constants.SsoConstants;
 import com.thinkfree.drive.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.Operation;
@@ -41,16 +42,25 @@ public class SsoController {
     @Operation(summary = "Start SSO sign-in",
             description = "Redirects to the identity provider's authorization page.")
     @GetMapping("/{ssoProviderSeq}/login")
-    public void ssoLogin(@PathVariable Integer ssoProviderSeq, HttpServletResponse response) throws IOException {
-        response.sendRedirect(ssoUseCase.authorizationUrl(ssoProviderSeq));
+    public void ssoLogin(@PathVariable Integer ssoProviderSeq, HttpServletRequest httpRequest, HttpServletResponse response) throws IOException {
+        var start = ssoUseCase.authorizationUrl(ssoProviderSeq);
+        // 콜백에서 "이 브라우저가 시작한 로그인"인지 확인할 비밀값 — state 와 같은 수명.
+        // IdP 에서 돌아오는 요청은 다른 사이트에서 시작된 최상위 GET 이라 Lax 면 실린다
+        addHttpOnlyCookie(httpRequest, response, SsoConstants.Oidc.BROWSER_BINDING_COOKIE, start.browserSecret(),
+                (int) JwtProvider.SSO_STATE_TTL.toSeconds());
+        response.sendRedirect(start.authorizationUrl());
     }
     
     @Operation(summary = "Handle the OIDC callback",
             description = "Processes the identity provider's response, stores a short-lived session cookie, and redirects back to Drive.")
     @GetMapping(SsoConstants.Oidc.OIDC_CALLBACK_SUFFIX)
-    public void callback(@ModelAttribute @Valid SsoOidcCallbackRequest request, HttpServletRequest httpRequest, HttpServletResponse response) throws IOException {
-        var callbackResponse = ssoUseCase.handleOidcCallback(request);
-        addHttpOnlyCookie(httpRequest, response, callbackResponse.token(), (int) SSO_SESSION_TOKEN_MAX_AGE.toSeconds());
+    public void callback(@ModelAttribute @Valid SsoOidcCallbackRequest request,
+                         @CookieValue(value = SsoConstants.Oidc.BROWSER_BINDING_COOKIE, required = false) String browserSecret,
+                         HttpServletRequest httpRequest, HttpServletResponse response) throws IOException {
+        // 한 번 쓰고 버린다 — 성공·실패와 상관없이
+        clearCookie(httpRequest, response, SsoConstants.Oidc.BROWSER_BINDING_COOKIE);
+        var callbackResponse = ssoUseCase.handleOidcCallback(request, browserSecret);
+        addHttpOnlyCookie(httpRequest, response, SsoConstants.SSO_SESSION_TOKEN, callbackResponse.token(), (int) SSO_SESSION_TOKEN_MAX_AGE.toSeconds());
         response.sendRedirect(callbackResponse.redirectUrl());
     }
     
@@ -58,7 +68,7 @@ public class SsoController {
             description = "Exchanges the SSO session cookie from the callback for a sign-in result.")
     @GetMapping("/session")
     public ResponseEntity<ApiResponse<SsoSessionResponse>> session(@CookieValue(value=SsoConstants.SSO_SESSION_TOKEN, required = false) String ssoSessionToken, HttpServletResponse httpResponse, HttpServletRequest httpRequest) {
-        clearSsoSessionCookie(httpRequest, httpResponse);
+        clearCookie(httpRequest, httpResponse, SsoConstants.SSO_SESSION_TOKEN);
         var response = ssoUseCase.resolveSession(ssoSessionToken, httpRequest);
         if (response instanceof SsoSessionResponse.Login login) {
             authCookieManager.issue(httpRequest, httpResponse, RoleType.USER, login.accessToken(), login.refreshToken());
@@ -90,22 +100,17 @@ public class SsoController {
         return ApiResponse.success(response.httpStatus(), response);
     }
 
-    private void clearSsoSessionCookie(HttpServletRequest request, HttpServletResponse response) {
-        Cookie cookie = new Cookie(SsoConstants.SSO_SESSION_TOKEN, null);
-        cookie.setHttpOnly(true);
-        cookie.setSecure(request.isSecure());
-        // PATH 테넌트 모드에서는 contextPath 가 /acme 로 에뮬레이션됨 — 테넌트 간 쿠키 공유 방지 (SUBDOMAIN 모드는 "/")
-        cookie.setPath(request.getContextPath() + "/");
-        cookie.setMaxAge(0);
-        response.addCookie(cookie);
+    private void clearCookie(HttpServletRequest request, HttpServletResponse response, String name) {
+        addHttpOnlyCookie(request, response, name, null, 0);
     }
 
-    private void addHttpOnlyCookie(HttpServletRequest request, HttpServletResponse response, String value, int maxAge) {
-        Cookie cookie = new Cookie(SsoConstants.SSO_SESSION_TOKEN, value);
+    private void addHttpOnlyCookie(HttpServletRequest request, HttpServletResponse response, String name, String value, int maxAge) {
+        Cookie cookie = new Cookie(name, value);
         cookie.setHttpOnly(true);
         cookie.setSecure(request.isSecure());
         // PATH 테넌트 모드에서는 contextPath 가 /acme 로 에뮬레이션됨 — 테넌트 간 쿠키 공유 방지 (SUBDOMAIN 모드는 "/")
         cookie.setPath(request.getContextPath() + "/");
+        cookie.setAttribute("SameSite", "Lax");
         cookie.setMaxAge(maxAge);
         response.addCookie(cookie);
     }
