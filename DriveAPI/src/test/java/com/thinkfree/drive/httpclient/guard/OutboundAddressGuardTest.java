@@ -53,6 +53,40 @@ class OutboundAddressGuardTest {
     }
 
     @Nested
+    @DisplayName("특수 대역 · IPv4 를 품은 IPv6(NAT64·6to4·IPv4 호환)")
+    class SpecialAndEmbedded {
+        @ParameterizedTest
+        @ValueSource(strings = {"192.0.0.1", "198.18.0.1", "198.19.255.255", "240.0.0.1", "250.1.2.3",
+                "64:ff9b::a00:5", "64:ff9b::10.0.0.5", "64:ff9b::127.0.0.1", "64:ff9b::a9fe:a9fe",
+                "2002:a00:5::1", "2002:7f00:1::", "::10.0.0.5", "::127.0.0.2",
+                "64:ff9b:1::1", "64:ff9b:1:abcd::8.8.8.8"})
+        void blocksWhenEnabled(String ip) {
+            assertThatThrownBy(() -> guard(true).resolveAndVerify(ip)).isInstanceOf(OutboundAddressGuard.BlockedAddressException.class);
+        }
+
+        @ParameterizedTest
+        @DisplayName("품은 IPv4 가 공인이면 통과 — IPv6 전용망의 NAT64 로 공인 IdP 에 붙는 경우")
+        @ValueSource(strings = {"64:ff9b::808:808", "64:ff9b::8.8.8.8", "2002:808:808::1", "::8.8.8.8"})
+        void allowsEmbeddedPublic(String ip) {
+            assertThatCode(() -> guard(true).resolveAndVerify(ip)).doesNotThrowAnyException();
+        }
+
+        @ParameterizedTest
+        @DisplayName("가드가 꺼져 있어도 품은 IPv4 가 링크로컬(메타데이터)이면 차단")
+        @ValueSource(strings = {"64:ff9b::169.254.169.254", "2002:a9fe:a9fe::1", "::169.254.169.254"})
+        void blocksEmbeddedLinkLocalEvenWhenDisabled(String ip) {
+            assertThatThrownBy(() -> guard(false).resolveAndVerify(ip)).isInstanceOf(OutboundAddressGuard.BlockedAddressException.class);
+        }
+
+        @ParameterizedTest
+        @DisplayName("allowed-cidrs 는 품은 IPv4 에도 적용된다")
+        @ValueSource(strings = {"64:ff9b::10.20.0.5", "2002:a14:5::1"})
+        void allowedCidrAppliesToEmbedded(String ip) {
+            assertThatCode(() -> guard(true, "10.20.0.0/16").resolveAndVerify(ip)).doesNotThrowAnyException();
+        }
+    }
+
+    @Nested
     @DisplayName("allowed-cidrs — 내부 대역 예외 허용, 링크로컬은 여전히 차단")
     class Allowed {
         @ParameterizedTest
