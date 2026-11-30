@@ -1511,6 +1511,10 @@
                 "title": "OIDC 설정",
                 "desc": "여러 개 등록하더라도 하나의 IdP만 기본 로그인으로 사용됩니다.",
                 "addIdpBtn": "IdP 추가",
+                "callbackUrlLabel": "Redirect URI (IdP 에 등록)",
+                "callbackUrlDesc": "IdP 에서 이 애플리케이션의 리디렉션 URI 로 아래 주소를 등록하세요.",
+                "callbackUrlCopy": "Redirect URI 복사",
+                "callbackUrlCopied": "Redirect URI 를 복사했습니다.",
                 "table": {
                     "name": "IdP 이름",
                     "registeredAt": "등록일",

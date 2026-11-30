@@ -1511,6 +1511,10 @@
                 "title": "OIDC Settings",
                 "desc": "Even if multiple IdPs are registered, only one will be used as the default login.",
                 "addIdpBtn": "Add IdP",
+                "callbackUrlLabel": "Redirect URI (register in your IdP)",
+                "callbackUrlDesc": "Register this address as the redirect URI of this application in your IdP.",
+                "callbackUrlCopy": "Copy redirect URI",
+                "callbackUrlCopied": "Redirect URI copied.",
                 "table": {
                     "name": "IdP Name",
                     "registeredAt": "Registered Date",

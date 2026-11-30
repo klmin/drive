@@ -1511,6 +1511,10 @@
                 "title": "Configuración OIDC",
                 "desc": "Aunque se registren varios IdP, solo uno se utilizará como inicio de sesión predeterminado.",
                 "addIdpBtn": "Agregar IdP",
+                "callbackUrlLabel": "URI de redirección (registrar en su IdP)",
+                "callbackUrlDesc": "Registre esta dirección como URI de redirección de esta aplicación en su IdP.",
+                "callbackUrlCopy": "Copiar URI de redirección",
+                "callbackUrlCopied": "URI de redirección copiada.",
                 "table": {
                     "name": "Nombre de IdP",
                     "registeredAt": "Fecha de registro",
