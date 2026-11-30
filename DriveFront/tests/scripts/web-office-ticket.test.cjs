@@ -13,8 +13,8 @@ function setup(enabled = true) {
         '\n globalThis.apiUnderTest = {getOfficeViewUrl,getOfficeEditUrl};';
     const context = {
         console,
-        getOfficeFormat: n =>
-            ({ docx: 'word', xlsx: 'sheet', pptx: 'slide', pdf: 'pdf' })[n.split('.').pop()],
+        getItemExt: item => item.resourceName.split('.').pop(),
+        getOfficeFormat: ext => ({ docx: 'word', xlsx: 'sheet', pptx: 'slide', pdf: 'pdf' })[ext],
         resolveLocale: () => 'ko-KR',
         api: {
             Get: async () => ({
