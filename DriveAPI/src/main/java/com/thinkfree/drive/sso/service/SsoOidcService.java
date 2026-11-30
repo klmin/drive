@@ -18,6 +18,8 @@ import com.thinkfree.drive.mfa.service.MfaService;
 import com.thinkfree.drive.sso.converter.SsoConverter;
 import com.thinkfree.drive.sso.exception.SsoErrorCode;
 import com.thinkfree.drive.sso.handler.SsoAuthHandler;
+import com.thinkfree.drive.sso.handler.oidc.OidcBrowserBinding;
+import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
 import com.thinkfree.drive.sso.handler.params.OidcCallbackParams;
 import com.thinkfree.drive.sso.handler.params.SsoCallbackParams;
 import com.thinkfree.drive.sso.identity.data.UserSsoIdentityData;
@@ -81,7 +83,7 @@ public class SsoOidcService implements SsoService {
     }
     
     @Override
-    public String buildAuthorizationUrl(SsoProviderDetailData detail) {
+    public SsoAuthorizationStart buildAuthorizationUrl(SsoProviderDetailData detail) {
 
         SsoProviderData ssoProviderData = detail.getSsoProviderData();
         SsoProtocolData ssoProtocolData = detail.getSsoProtocolData();
@@ -96,21 +98,32 @@ public class SsoOidcService implements SsoService {
         int tenantSeqForState = ssoProviderData.getScope() == SsoProviderScope.GLOBAL
                 ? TenantContext.getOrThrow()
                 : ssoProviderData.getTenantSeq();
-        String state = jwtProvider.createSsoStateToken(ssoProviderSeq, tenantSeqForState);
+        // state 는 "우리가 만든 값"만 증명한다. 같은 브라우저가 시작했는지는 쿠키 비밀값으로 본다(로그인 CSRF 차단)
+        OidcBrowserBinding binding = OidcBrowserBinding.create();
+        String state = jwtProvider.createSsoStateToken(ssoProviderSeq, tenantSeqForState, binding.bindingHash());
 
         log.info("[SSO] buildAuthorizationUrl. providerSeq : {}, callbackUrl : {}", ssoProviderSeq, LogSafe.of(callbackUrl));
-        return handler.buildAuthorizationUrl(ssoProtocolData, state, callbackUrl);
+        String authorizationUrl = handler.buildAuthorizationUrl(ssoProtocolData, state, callbackUrl, binding);
+        return new SsoAuthorizationStart(authorizationUrl, binding.secret());
     }
 
     @Override
     @Transactional
-    public SsoCallbackResult handleCallback(String code, String state) {
+    public SsoCallbackResult handleCallback(String code, String state, String browserSecret) {
 
         SsoStateClaims stateClaims = validateState(state);
         Integer ssoProviderSeq = stateClaims.ssoProviderSeq();
         Integer tenantSeq = stateClaims.tenantSeq();
-       
+
         TenantGuard.verifyOwnership(tenantSeq, SsoErrorCode.INVALID_STATE);
+
+        if (!OidcBrowserBinding.matches(browserSecret, stateClaims.browserBindingHash())) {
+            // 쿠키가 없거나(다른 브라우저·만료) state 와 짝이 아니다 — 남이 시작한 로그인 응답을 이 브라우저에 넣은 경우
+            log.warn("[SSO] state 와 브라우저 바인딩 불일치. providerSeq : {}, cookie : {}",
+                    ssoProviderSeq, browserSecret == null ? "없음" : "존재");
+            throw ApiRuntimeException.type(SsoErrorCode.INVALID_STATE);
+        }
+        OidcBrowserBinding binding = new OidcBrowserBinding(browserSecret);
 
         SsoProviderDetailData detail = ssoProviderFindService.findDetailById(ssoProviderSeq);
         SsoProviderData provider = detail.getSsoProviderData();
@@ -118,11 +131,11 @@ public class SsoOidcService implements SsoService {
         SsoAuthHandler handler = handlerRegistry.get(provider.getProtocolType());
         String callbackUrl = buildCallBackUrl(handler.callbackPath());
 
-        SsoCallbackParams params = new OidcCallbackParams(code, callbackUrl);
+        SsoCallbackParams params = new OidcCallbackParams(code, callbackUrl, binding);
         SsoUserInfo userInfo = handler.handleCallback(provider, config, params);
 
-        log.info("[SSO] callback 수신. providerSeq : {}, tenantSeq : {}, subject : {}, email : {}, name : {}", ssoProviderSeq, provider.getTenantSeq(), userInfo.subject()
-        , userInfo.email(), userInfo.name());
+        // email·이름은 개인정보라 남기지 않는다
+        log.info("[SSO] callback 수신. providerSeq : {}, tenantSeq : {}", ssoProviderSeq, provider.getTenantSeq());
 
         UserSsoIdentityData userSsoIdentityData = userSsoIdentityFindService.findWithUser(ssoProviderSeq, tenantSeq, userInfo.subject());
 
@@ -134,6 +147,13 @@ public class SsoOidcService implements SsoService {
         var userId = userInfo.email();
 
         if (StringUtils.isBlank(userId)) {
+            throw ApiRuntimeException.type(SsoErrorCode.OIDC_USER_NOT_FOUND);
+        }
+
+        // 처음 연결은 email 로 기존 계정을 찾는다 — IdP 가 확인하지 않았다고 밝힌 email 로는 남의 계정에 붙이지 않는다.
+        // 클레임이 아예 없는 IdP(예: 일부 기업용 IdP)는 테넌트 관리자가 등록한 IdP 를 믿고 허용한다
+        if (Boolean.FALSE.equals(userInfo.emailVerified())) {
+            log.warn("[SSO] email_verified=false 라 email 로 계정 연결하지 않음. providerSeq : {}, tenantSeq : {}", ssoProviderSeq, tenantSeq);
             throw ApiRuntimeException.type(SsoErrorCode.OIDC_USER_NOT_FOUND);
         }
 

@@ -38,6 +38,9 @@ public class JwtProvider {
     public static final String CLAIMS_PROTOCOL = "protocol";
     public static final String CLAIMS_TENANT_SEQ = "tid";
     public static final String CLAIMS_SSO_PROVIDER_SEQ = "pid";
+    public static final String CLAIMS_BROWSER_BINDING = "bh";
+    /** state 수명 — 로그인 시작 쿠키 수명도 이 값에 맞춘다 */
+    public static final Duration SSO_STATE_TTL = Duration.ofMinutes(5);
     public static final String CLAIMS_ERROR_CODE = "error_code";
     public static final String CLAIMS_ERROR_STATUS = "error_status";
     private static final Duration SSO_SESSION_TOKEN_TTL = Duration.ofMinutes(1);
@@ -200,11 +203,12 @@ public class JwtProvider {
         return claims.get(CLAIMS_USER_SEQ, Integer.class);
     }
     
-    public String createSsoStateToken(int ssoProviderSeq, int tenantSeq) {
+    public String createSsoStateToken(int ssoProviderSeq, int tenantSeq, String browserBindingHash) {
         Map<String, Object> claims = new HashMap<>();
         claims.put(CLAIMS_SSO_PROVIDER_SEQ, ssoProviderSeq);
         claims.put(CLAIMS_TENANT_SEQ, tenantSeq);
-        return createSsoToken(claims, JwtType.SSO_STATE, null, null, Duration.ofMinutes(5));
+        claims.put(CLAIMS_BROWSER_BINDING, browserBindingHash);
+        return createSsoToken(claims, JwtType.SSO_STATE, null, null, SSO_STATE_TTL);
     }
     
     public SsoStateClaims validateSsoState(String state) {
@@ -215,7 +219,8 @@ public class JwtProvider {
        
         Integer ssoProviderSeq = claims.get(CLAIMS_SSO_PROVIDER_SEQ, Integer.class);
         Integer tenantSeq = claims.get(CLAIMS_TENANT_SEQ, Integer.class);
-        return new SsoStateClaims(ssoProviderSeq, tenantSeq);
+        String browserBindingHash = claims.get(CLAIMS_BROWSER_BINDING, String.class);
+        return new SsoStateClaims(ssoProviderSeq, tenantSeq, browserBindingHash);
     }
     
     public String createSsoLoginToken(int userSeq, int tenantSeq, SsoProviderProtocolType protocol) {

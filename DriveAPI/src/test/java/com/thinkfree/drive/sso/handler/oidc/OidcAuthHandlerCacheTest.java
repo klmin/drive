@@ -69,7 +69,7 @@ class OidcAuthHandlerCacheTest {
     }
 
     private String authorizationUrl() {
-        return handler.buildAuthorizationUrl(config, "state", "https://drive.test/callback");
+        return handler.buildAuthorizationUrl(config, "state", "https://drive.test/callback", OidcBrowserBinding.create());
     }
 
     @Test
@@ -92,7 +92,7 @@ class OidcAuthHandlerCacheTest {
         authorizationUrl();
         assertThat(discoveryHits).hasValue(1);
 
-        assertThatThrownBy(() -> handler.handleCallback(null, config, new OidcCallbackParams("code", "https://drive.test/callback")))
+        assertThatThrownBy(() -> handler.handleCallback(null, config, new OidcCallbackParams("code", "https://drive.test/callback", OidcBrowserBinding.create())))
                 .isInstanceOf(RuntimeException.class);
 
         authorizationUrl();
@@ -103,7 +103,7 @@ class OidcAuthHandlerCacheTest {
     @DisplayName("디스커버리 실패는 캐시하지 않는다 — IdP 가 돌아오면 바로 성공")
     void discoveryFailureNotCached() {
         SsoOidcConfigData down = SsoOidcConfigData.builder().ssoProviderSeq(2).issuerUrl(base + "/missing").clientId("drive").build();
-        assertThatThrownBy(() -> handler.buildAuthorizationUrl(down, "s", "https://drive.test/callback"))
+        assertThatThrownBy(() -> handler.buildAuthorizationUrl(down, "s", "https://drive.test/callback", OidcBrowserBinding.create()))
                 .isInstanceOf(RuntimeException.class);
         assertThat(authorizationUrl()).startsWith(base);
     }
