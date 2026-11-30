@@ -10,4 +10,7 @@ public interface UserSsoIdentityQueryRepository {
 
     /** (ssoProviderSeq, tenantSeq, subject) 의 identity + 사용자 상태(tenant·status·mfa·signupType), 없으면 null */
     UserSsoIdentityData findWithUser(UserSsoIdentityFindQuery query);
+
+    /** 이 사용자가 이 Provider 에 이미 연결돼 있는지(subject 무관) */
+    boolean existsByUserAndProvider(int userSeq, int ssoProviderSeq);
 }

@@ -27,6 +27,7 @@ public enum SsoErrorCode implements ErrorCode {
     JWT_CONFIG_NOT_FOUND    (HttpStatus.BAD_REQUEST,          "SSO_016", "요청한 issuer에 해당하는 JWT SSO 설정이 없습니다."),
     JWT_USER_CONFLICT       (HttpStatus.CONFLICT,             "SSO_017", "현재 로그인된 사용자와 다른 사용자의 토큰입니다."),
     OIDC_USER_NOT_FOUND       (HttpStatus.NOT_FOUND,             "SSO_018", "유저를 찾을 수 없습니다."),
+    IDENTITY_SUBJECT_CHANGED  (HttpStatus.CONFLICT,              "SSO_019", "이 계정은 이미 다른 IdP 계정과 연결되어 있습니다. 관리자에게 문의해 주세요."),
     ;
 
     private final HttpStatus status;

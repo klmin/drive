@@ -203,6 +203,14 @@ public class SsoOidcService implements SsoService {
     private String buildTokenForExistingUser(UserAuthData user, SsoUserInfo userInfo, int ssoProviderSeq, int tenantSeq) {
         var userSeq = user.getUserSeq();
 
+        // subject 로 못 찾았는데 이 Provider 연결이 이미 있다 = IdP 쪽 계정이 바뀌었다(지웠다 다시 만듦, email 재배정 등).
+        // 새 subject 로 자동으로 갈아타면 email 을 넘겨받은 다른 사람이 이 계정을 가져갈 수 있으므로 거절한다
+        if (userSsoIdentityFindService.isLinkedToProvider(userSeq, ssoProviderSeq)) {
+            log.warn("[SSO] 이미 다른 subject 로 연결된 계정. userSeq : {}, ssoProviderSeq : {}", userSeq, ssoProviderSeq);
+            recordLoginFailed(userSeq);
+            throw ApiRuntimeException.type(SsoErrorCode.IDENTITY_SUBJECT_CHANGED);
+        }
+
         var saveDto = UserSsoIdentitySaveDto.builder()
                 .userSeq(userSeq)
                 .tenantSeq(tenantSeq)

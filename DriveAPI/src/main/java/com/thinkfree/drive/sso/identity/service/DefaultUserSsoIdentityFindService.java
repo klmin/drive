@@ -18,4 +18,9 @@ public class DefaultUserSsoIdentityFindService implements UserSsoIdentityFindSer
         var query = userSsoIdentityConverter.toSsoIdentityFindQuery(ssoProviderSeq, tenantSeq, subject);
         return userSsoIdentityQueryRepository.findWithUser(query);
     }
+
+    @Override
+    public boolean isLinkedToProvider(int userSeq, int ssoProviderSeq) {
+        return userSsoIdentityQueryRepository.existsByUserAndProvider(userSeq, ssoProviderSeq);
+    }
 }

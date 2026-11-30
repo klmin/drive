@@ -26,6 +26,9 @@ interface UserSsoIdentityJpaRepository extends JpaRepository<UserSsoIdentity, Lo
             + "where i.ssoProviderSeq = :ssoProviderSeq and i.tenantSeq = :tenantSeq and i.subject = :subject")
     Optional<UserSsoIdentityData> findWithUser(@Param("ssoProviderSeq") Integer ssoProviderSeq, @Param("tenantSeq") Integer tenantSeq, @Param("subject") String subject);
 
+    /** UNIQUE (user_seq, sso_provider_seq) — 사용자는 Provider 마다 연결 하나 */
+    boolean existsByUserSeqAndSsoProviderSeq(Integer userSeq, Integer ssoProviderSeq);
+
     /** 로그인마다 로드 없이 끝내는 단일 컬럼 갱신 — 변경 감지(로드 → set)로 바꿀 이유가 없어 JPQL {@code @Modifying} 유지 */
     @Transactional
     @Modifying
