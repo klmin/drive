@@ -37,29 +37,32 @@ public class RestClientFactory {
     // Boot 가 관측(트레이스 구간·http.client.requests 메트릭, traceparent 전달)을 넣어 둔 Builder. 싱글톤에서 여러 번 쓰므로 매번 clone() 한다
     private final RestClient.Builder restClientBuilder;
 
-    private ClientHttpRequestFactory createRequestFactory(HttpClient client) {
+    private ClientHttpRequestFactory createRequestFactory(HttpClient client, boolean traceBody) {
 
         HttpComponentsClientHttpRequestFactory httpComponentsClientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory(client);
 
-        if (!restClientProperty.traceEnabled()) {
+        if (!traceBody) {
             return httpComponentsClientHttpRequestFactory;
         }
 
         return new BufferingClientHttpRequestFactory(httpComponentsClientHttpRequestFactory);
     }
 
-    // 인터셉터는 PROD 가 아니면 응답 본문까지 남긴다 — trace 꺼짐을 PROD 로 넘겨 기존 운영 동작과 같게
-    private AppProfile interceptorProfile() {
-        return restClientProperty.traceEnabled() ? AppProfile.LOCAL : AppProfile.PROD;
+    // 인터셉터는 PROD 가 아니면 요청·응답 본문까지 남긴다 — 본문을 남기지 않을 때는 PROD 로 넘겨 기존 운영 동작과 같게
+    static AppProfile interceptorProfile(boolean traceBody) {
+        return traceBody ? AppProfile.LOCAL : AppProfile.PROD;
     }
 
     public RestClient createRestClient(String baseUrl) {
-        return build(baseUrl, httpClient);
+        return build(baseUrl, httpClient, restClientProperty.traceEnabled());
     }
 
-    /** 사용자·테넌트 관리자가 입력한 주소(OIDC issuer 등)용 — 내부망 가드({@code drive.outbound-guard})를 거치고 리다이렉트를 따라가지 않는다. */
+    /**
+     * 사용자·테넌트 관리자가 입력한 주소(OIDC issuer 등)용 — 내부망 가드({@code drive.outbound-guard})를 거치고 리다이렉트를 따라가지 않는다.
+     * 본문은 trace 설정과 상관없이 남기지 않는다 — OIDC 토큰 응답의 id_token·access_token, 요청의 code·code_verifier 가 실린다.
+     */
     public RestClient createGuardedRestClient(String baseUrl) {
-        return build(baseUrl, guardedHttpClient.client());
+        return build(baseUrl, guardedHttpClient.client(), false);
     }
 
     /** {@link #createGuardedRestClient} 와 같은 가드의 RestOperations — Nimbus JWKS 조회({@code NimbusJwtDecoder...restOperations}) 용. */
@@ -67,11 +70,11 @@ public class RestClientFactory {
         return new RestTemplate(new HttpComponentsClientHttpRequestFactory(guardedHttpClient.client()));
     }
 
-    private RestClient build(String baseUrl, HttpClient client) {
+    private RestClient build(String baseUrl, HttpClient client, boolean traceBody) {
         return restClientBuilder.clone()
                          .baseUrl(baseUrl)
-                         .requestInterceptor(new RestRequestInterceptor(interceptorProfile()))
-                         .requestFactory(createRequestFactory(client))
+                         .requestInterceptor(new RestRequestInterceptor(interceptorProfile(traceBody)))
+                         .requestFactory(createRequestFactory(client, traceBody))
                          .messageConverters(
                                  converters -> {
                                      converters.removeIf(MappingJackson2HttpMessageConverter.class::isInstance);

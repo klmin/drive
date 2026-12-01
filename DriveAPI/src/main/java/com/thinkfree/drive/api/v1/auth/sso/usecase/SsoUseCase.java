@@ -17,19 +17,17 @@ import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.security.TenantGuard;
 import com.thinkfree.drive.signup.registry.SignupRegistry;
 import com.thinkfree.drive.signup.service.SignupService;
 import com.thinkfree.drive.sso.exception.SsoErrorCode;
 import com.thinkfree.drive.sso.protocol.oidc.dto.OidcSignupDto;
 import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
 import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.exception.SsoProviderErrorCode;
 import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
 import com.thinkfree.drive.sso.registry.SsoServiceRegistry;
 import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
 import com.thinkfree.drive.sso.service.SsoJwtLoginService;
+import com.thinkfree.drive.sso.service.SsoOidcLoginGuard;
 import com.thinkfree.drive.sso.service.SsoService;
 import com.thinkfree.drive.user.enums.SignupType;
 import com.thinkfree.drive.util.LogSafe;
@@ -54,28 +52,18 @@ public class SsoUseCase {
     private final SignupRegistry signupRegistry;
     private final JwtProvider jwtProvider;
     private final SsoJwtLoginService ssoJwtLoginService;
+    private final SsoOidcLoginGuard ssoOidcLoginGuard;
     private final LoginConfigService loginConfigService;
     private final TenantUserQuotaGuard tenantUserQuotaGuard;
 
     public SsoAuthorizationStart authorizationUrl(int ssoProviderSeq) {
 
         int tenantSeq = TenantContext.getOrThrow();
-        loginConfigService.validateLoginType(tenantSeq, LoginType.OIDC);
 
         SsoProviderDetailData detail = ssoProviderFindService.findDetailById(ssoProviderSeq);
         var provider = detail.getSsoProviderData();
-        
-        boolean enforced = loginConfigService.isSuperAdminEnforced(tenantSeq);
-        SsoProviderScope expectedScope = enforced ? SsoProviderScope.GLOBAL : SsoProviderScope.TENANT;
-        if (provider.getScope() != expectedScope) {
-            log.error("[SSO] scope 불일치. expected: {}, actual: {}, ssoProviderSeq: {}",
-                    expectedScope, provider.getScope(), ssoProviderSeq);
-            throw ApiRuntimeException.type(SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
-        }
-        
-        if (provider.getScope() == SsoProviderScope.TENANT) {
-            TenantGuard.verifyOwnership(provider.getTenantSeq(), SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
-        }
+        // 로그인 방식·범위·소유·활성 — 콜백에서도 같은 검사를 한다
+        ssoOidcLoginGuard.verify(tenantSeq, provider);
 
         SsoProviderProtocolType protocolType = provider.getProtocolType();
         SsoService ssoService = ssoServiceRegistry.get(protocolType);

@@ -287,6 +287,27 @@ class OidcAuthHandlerSecurityTest {
         }
     }
 
+    @Test
+    @DisplayName("Basic 인증 — client_id·secret 을 각각 form-urlencode 한 뒤 잇는다(RFC 6749 §2.3.1)")
+    void basicAuthFormUrlEncodesCredentials() {
+        String header = OidcAuthHandler.buildBasicAuthHeader("urn:drive:client", "p@ss+w%rd ok");
+
+        String decoded = new String(Base64.getDecoder().decode(header.substring(header.indexOf(' ') + 1)), StandardCharsets.UTF_8);
+        assertThat(decoded).isEqualTo("urn%3Adrive%3Aclient:p%40ss%2Bw%25rd+ok");
+        // IdP 쪽에서 첫 ":" 로 나눠 디코드하면 원래 값이 된다
+        String[] parts = decoded.split(":", 2);
+        assertThat(URLDecoder.decode(parts[0], StandardCharsets.UTF_8)).isEqualTo("urn:drive:client");
+        assertThat(URLDecoder.decode(parts[1], StandardCharsets.UTF_8)).isEqualTo("p@ss+w%rd ok");
+    }
+
+    @Test
+    @DisplayName("Basic 인증 — 영숫자·-._ 만 쓰는 흔한 값은 인코딩 전과 같다")
+    void basicAuthPlainCredentialsUnchanged() {
+        String header = OidcAuthHandler.buildBasicAuthHeader("drive-client", "s3cr3t_Value.1");
+
+        assertThat(header).endsWith(Base64.getEncoder().encodeToString("drive-client:s3cr3t_Value.1".getBytes(StandardCharsets.UTF_8)));
+    }
+
     private static Map<String, String> parseForm(String body) {
         return java.util.Arrays.stream(body.split("&"))
                 .map(p -> p.split("=", 2))

@@ -76,6 +76,7 @@ public class SsoOidcService implements SsoService {
     private final AuthService authService;
     private final UserAuditLookupService userAuditLookupService;
     private final LoginAuditService loginAuditService;
+    private final SsoOidcLoginGuard ssoOidcLoginGuard;
 
     @Override
     public SsoProviderProtocolType supports() {
@@ -128,6 +129,8 @@ public class SsoOidcService implements SsoService {
         SsoProviderDetailData detail = ssoProviderFindService.findDetailById(ssoProviderSeq);
         SsoProviderData provider = detail.getSsoProviderData();
         SsoProtocolData config = detail.getSsoProtocolData();
+        // 로그인을 시작한 뒤 관리자가 provider 를 끄거나 로그인 방식을 바꿨을 수 있다 — IdP 를 부르기 전에 시작 때와 같은 기준으로 다시 본다
+        ssoOidcLoginGuard.verify(tenantSeq, provider);
         SsoAuthHandler handler = handlerRegistry.get(provider.getProtocolType());
         String callbackUrl = buildCallBackUrl(handler.callbackPath());
 
