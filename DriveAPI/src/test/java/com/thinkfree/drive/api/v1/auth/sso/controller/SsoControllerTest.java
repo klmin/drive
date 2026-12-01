@@ -62,7 +62,7 @@ class SsoControllerTest extends AbstractMvcTest {
         String url = StringUtil.buildUrl(String.valueOf(ssoProviderSeq), "callback", "oidc");
         String code = "4/0AfrIepAVm2ZG1sSgLixX2pBxUQ9hoCLn3l99LQxInIHs6fNMs1RMN4kusqep-38AbfOfQw";
         String state = "eyJhbGciOiJIUzI1NiJ9.eyJwaWQiOjI0LCJ0eXBlIjoic3NvX3N0YXRlIiwidGlkIjoxMywiaWF0IjoxNzczMzkyODgzLCJleHAiOjE3NzMzOTMxODN9.4MNVTex6t3gfcpaL7CkUAH8oOpAYmAYR07gJ-B6YmuE";
-        SsoOidcCallbackRequest request = new SsoOidcCallbackRequest(code, state);
+        SsoOidcCallbackRequest request = new SsoOidcCallbackRequest(code, state, null);
         var param = multiValueMap(request);
         MvcResult result = mockMvcPerform(get(url).params(param)).andExpect(status().is3xxRedirection())
                                                                  .andReturn();

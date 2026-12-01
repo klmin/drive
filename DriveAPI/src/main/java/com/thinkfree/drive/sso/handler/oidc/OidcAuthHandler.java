@@ -33,7 +33,8 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-import org.springframework.web.client.ResourceAccessException;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -41,7 +42,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Duration;
 import java.util.Base64;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * OIDC 로그인 — 디스커버리 문서·RestClient·JwtDecoder 를 캐시한다.
@@ -134,9 +137,15 @@ public class OidcAuthHandler implements SsoAuthHandler {
                     log.error("[OIDC] Discovery issuer 불일치. configured : {}, discovered : {}", url, doc.issuer());
                     throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
                 }
+                // 빠지면 로그인 시작·토큰 교환·검증에서 null 로 500 이 난다 — 받은 자리에서 디스커버리 실패로 거른다
+                if (StringUtils.isBlank(doc.authorizationEndpoint()) || StringUtils.isBlank(doc.tokenEndpoint()) || StringUtils.isBlank(doc.jwksUri())) {
+                    log.error("[OIDC] Discovery 필수 항목 누락. issuerUrl : {}", url);
+                    throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
+                }
                 log.info("[OIDC] Discovery 조회 완료. issuerUrl : {}", url);
                 return doc;
-            } catch (ExternalApiException | ResourceAccessException e) {
+            } catch (ExternalApiException | RestClientException | IllegalArgumentException e) {
+                // RestClientException: 연결 실패, JSON 이 아닌 본문(리다이렉트를 끈 3xx 포함). IllegalArgumentException: 표준에 없는 상태 코드
                 log.error("[OIDC] Discovery 조회 실패. issuerUrl : {}", url, e);
                 throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
             }
@@ -166,7 +175,7 @@ public class OidcAuthHandler implements SsoAuthHandler {
             OidcTokenResponse tokenResponse = exchangeCode(oidcConfig, discovery, oidcParams.code(), oidcParams.redirectUri(),
                     oidcParams.binding().codeVerifier());
             log.info("[OIDC] token exchange 완료. providerSeq : {}", oidcConfig.getSsoProviderSeq());
-            idToken = validateIdToken(tokenResponse.idToken(), discovery.jwksUri(), oidcConfig.getClientId(), discovery.issuer());
+            idToken = validateIdToken(tokenResponse.idToken(), discovery, oidcConfig.getClientId());
         } catch (RuntimeException e) {
             // 엔드포인트·jwks_uri 가 바뀌었을 수 있다 — 다음 시도에서 디스커버리를 다시 받는다
             discoveryCache.invalidate(oidcConfig.getIssuerUrl());
@@ -230,11 +239,12 @@ public class OidcAuthHandler implements SsoAuthHandler {
                     .retrieve()
                     .body(OidcTokenResponse.class);
 
-            if (response == null) {
+            if (response == null || StringUtils.isBlank(response.idToken())) {
+                log.error("[OIDC] token 응답에 id_token 이 없음.");
                 throw ApiRuntimeException.type(SsoErrorCode.OIDC_TOKEN_EXCHANGE_FAILED);
             }
             return response;
-        } catch (ExternalApiException | ResourceAccessException e) {
+        } catch (ExternalApiException | RestClientException | IllegalArgumentException e) {
             log.error("[OIDC] token exchange 실패.", e);
             throw ApiRuntimeException.type(SsoErrorCode.OIDC_TOKEN_EXCHANGE_FAILED);
         }
@@ -245,14 +255,51 @@ public class OidcAuthHandler implements SsoAuthHandler {
         return DriveConstants.BASIC_AUTH_PREFIX + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
     }
 
-    /** 검증기가 issuer·aud 를 품으므로 셋 다 키에 — 이전엔 issuer 가 빠져 issuer 만 바뀌면 옛 issuer 로 검증했다 */
-    static String decoderKey(String issuerUrl, String jwksUri, String clientId) {
-        return issuerUrl + "|" + jwksUri + "|" + clientId;
+    /** 검증기가 issuer·aud·허용 알고리즘을 품으므로 모두 키에 — 이전엔 issuer 가 빠져 issuer 만 바뀌면 옛 issuer 로 검증했다 */
+    static String decoderKey(String issuerUrl, String jwksUri, String clientId, Set<SignatureAlgorithm> algorithms) {
+        return issuerUrl + "|" + jwksUri + "|" + clientId + "|" + algorithms.stream().map(SignatureAlgorithm::getName).sorted().toList();
     }
 
-    private Jwt validateIdToken(String idToken, String jwksUri, String clientId, String issuerUrl) {
-        JwtDecoder decoder = decoderCache.get(decoderKey(issuerUrl, jwksUri, clientId), k -> {
-            NimbusJwtDecoder nimbusDecoder = NimbusJwtDecoder.withJwkSetUri(jwksUri).restOperations(restClientFactory.guardedRestOperations()).build();
+    /**
+     * ID Token 서명 알고리즘 — 디스커버리가 알린 것 중 공개키 방식만. 디코더 기본값은 RS256 하나라 ES256·PS256 IdP 는 늘 실패했다.
+     * HS* 는 client_secret 을 키로 쓰는 방식이라 JWKS 디코더로 검증할 수 없고, 섞이면 알고리즘 혼동 여지만 생기므로 뺀다.
+     * 알린 값이 없거나 쓸 수 있는 게 없으면 OIDC 필수인 RS256(OIDC Core §15.1).
+     */
+    static Set<SignatureAlgorithm> idTokenAlgorithms(List<String> advertised) {
+        Set<SignatureAlgorithm> algorithms = new HashSet<>();
+        if (advertised != null) {
+            for (String name : advertised) {
+                SignatureAlgorithm algorithm = SignatureAlgorithm.from(name);
+                if (algorithm != null) {
+                    algorithms.add(algorithm);
+                }
+            }
+        }
+        if (algorithms.isEmpty()) {
+            algorithms.add(SignatureAlgorithm.RS256);
+        }
+        return algorithms;
+    }
+
+    private Jwt validateIdToken(String idToken, OidcDiscoveryDocument discovery, String clientId) {
+        String jwksUri = discovery.jwksUri();
+        String issuerUrl = discovery.issuer();
+        Set<SignatureAlgorithm> algorithms = idTokenAlgorithms(discovery.idTokenSigningAlgValuesSupported());
+        try {
+            return decoderFor(issuerUrl, jwksUri, clientId, algorithms).decode(idToken);
+        } catch (Exception e) {
+            // 디코더 생성 실패(잘못된 jwks_uri 등)도 검증 실패로 — 콜백에서 500 이 나가지 않게
+            log.error("[OIDC] ID Token 검증 실패.", e);
+            throw ApiRuntimeException.type(SsoErrorCode.OIDC_INVALID_ID_TOKEN);
+        }
+    }
+
+    private JwtDecoder decoderFor(String issuerUrl, String jwksUri, String clientId, Set<SignatureAlgorithm> algorithms) {
+        return decoderCache.get(decoderKey(issuerUrl, jwksUri, clientId, algorithms), k -> {
+            NimbusJwtDecoder nimbusDecoder = NimbusJwtDecoder.withJwkSetUri(jwksUri)
+                    .jwsAlgorithms(set -> set.addAll(algorithms))
+                    .restOperations(restClientFactory.guardedRestOperations())
+                    .build();
 
             OAuth2TokenValidator<Jwt> audienceValidator = token -> {
                 List<String> audience = token.getAudience();
@@ -267,12 +314,6 @@ public class OidcAuthHandler implements SsoAuthHandler {
             nimbusDecoder.setJwtValidator(combined);
             return nimbusDecoder;
         });
-        try {
-            return decoder.decode(idToken);
-        } catch (Exception e) {
-            log.error("[OIDC] ID Token 검증 실패.", e);
-            throw ApiRuntimeException.type(SsoErrorCode.OIDC_INVALID_ID_TOKEN);
-        }
     }
 
 }

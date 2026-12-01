@@ -320,7 +320,8 @@
                 "loginBtn": "Login with Company Account",
                 "desc": "Log in securely with your company account.",
                 "notRegistered": "This account is not registered. Please contact your company administrator.",
-                "identityChanged": "This account is already linked to a different company account. Please contact your company administrator."
+                "identityChanged": "This account is already linked to a different company account. Please contact your company administrator.",
+                "notCompleted": "Sign-in with your company account was not completed. Please try again."
             }
         },
         "sharePermission": {

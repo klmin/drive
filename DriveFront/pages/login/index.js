@@ -254,6 +254,9 @@ export default function Login() {
         } else if (errorCode === 'SSO_019') {
             // IdP 쪽 계정이 바뀌어 기존 연결과 subject 가 다르다 — 관리자가 정리해야 한다
             showSnackbar(t('user.login.oidc.identityChanged'), 'error');
+        } else if (errorCode === 'SSO_020') {
+            // IdP 화면에서 취소했거나 IdP 가 거절해 error 로 돌아왔다
+            showSnackbar(t('user.login.oidc.notCompleted'), 'error');
         } else {
             showSnackbar(t('loginToast.fail'), 'error');
         }

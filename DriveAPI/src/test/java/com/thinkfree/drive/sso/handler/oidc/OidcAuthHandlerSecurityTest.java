@@ -4,9 +4,14 @@ import com.github.benmanes.caffeine.cache.Ticker;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
+import com.nimbusds.jose.crypto.ECDSASigner;
 import com.nimbusds.jose.crypto.RSASSASigner;
+import com.nimbusds.jose.jwk.Curve;
+import com.nimbusds.jose.jwk.ECKey;
+import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
+import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
@@ -22,6 +27,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -33,6 +39,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.Date;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
@@ -65,21 +72,36 @@ class OidcAuthHandlerSecurityTest {
     private final AtomicReference<Consumer<JWTClaimsSet.Builder>> claimsCustomizer = new AtomicReference<>(b -> {});
     /** 발급할 ID Token 의 nonce — 기본은 요청 바인딩의 nonce */
     private final AtomicReference<String> idTokenNonce = new AtomicReference<>();
+    /** ID Token 서명 알고리즘 — RS256(RSA 키) 또는 ES256(EC 키) */
+    private final AtomicReference<JWSAlgorithm> signingAlg = new AtomicReference<>(JWSAlgorithm.RS256);
+    /** discovery 에 덧붙일 JSON 필드(앞에 쉼표 포함) */
+    private final AtomicReference<String> discoveryExtra = new AtomicReference<>("");
+    /** discovery 에서 token_endpoint 를 뺄지 */
+    private final AtomicReference<Boolean> omitTokenEndpoint = new AtomicReference<>(false);
+    /** 토큰 엔드포인트가 JSON 대신 HTML 을 돌려줄지(로그인 페이지·프록시 오류 페이지 흉내) */
+    private final AtomicReference<Boolean> tokenReturnsHtml = new AtomicReference<>(false);
+    private ECKey ecKey;
 
     @BeforeEach
     void startIdp() throws Exception {
         signingKey = new RSAKeyGenerator(2048).keyID("k1").generate();
+        ecKey = new ECKeyGenerator(Curve.P_256).keyID("k2").generate();
         idp = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         base = "http://127.0.0.1:" + idp.getAddress().getPort();
         discoveredIssuer.set(base);
 
         idp.createContext("/.well-known/openid-configuration", ex -> json(ex,
-                "{\"issuer\":\"" + discoveredIssuer.get() + "\",\"authorization_endpoint\":\"" + base + "/authorize"
-                        + "\",\"token_endpoint\":\"" + base + "/token\",\"jwks_uri\":\"" + base + "/jwks\"}"));
-        idp.createContext("/jwks", ex -> json(ex, new JWKSet(signingKey.toPublicJWK()).toString()));
+                "{\"issuer\":\"" + discoveredIssuer.get() + "\",\"authorization_endpoint\":\"" + base + "/authorize\""
+                        + (omitTokenEndpoint.get() ? "" : ",\"token_endpoint\":\"" + base + "/token\"")
+                        + ",\"jwks_uri\":\"" + base + "/jwks\"" + discoveryExtra.get() + "}"));
+        idp.createContext("/jwks", ex -> json(ex, new JWKSet(List.<JWK>of(signingKey.toPublicJWK(), ecKey.toPublicJWK())).toString()));
         idp.createContext("/token", ex -> {
             String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             tokenRequest.set(parseForm(body));
+            if (tokenReturnsHtml.get()) {
+                respond(ex, "text/html", "<html><body>login</body></html>");
+                return;
+            }
             json(ex, "{\"access_token\":\"at\",\"token_type\":\"Bearer\",\"id_token\":\"" + idToken() + "\"}");
         });
         idp.start();
@@ -161,6 +183,53 @@ class OidcAuthHandlerSecurityTest {
     }
 
     @Test
+    @DisplayName("discovery 에 token_endpoint 가 없으면 로그인 시작에서 디스커버리 실패 — null 로 500 이 나지 않는다")
+    void discoveryMissingEndpointRejected() {
+        omitTokenEndpoint.set(true);
+
+        assertThatThrownBy(() -> handler.buildAuthorizationUrl(config, "state", REDIRECT, OidcBrowserBinding.create()))
+                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_DISCOVERY_FAILED));
+    }
+
+    @Test
+    @DisplayName("토큰 엔드포인트가 JSON 이 아닌 본문을 주면 토큰 교환 실패 — 원래 예외가 콜백 밖으로 나가지 않는다")
+    void nonJsonTokenResponseRejected() {
+        tokenReturnsHtml.set(true);
+        OidcBrowserBinding binding = OidcBrowserBinding.create();
+
+        assertThatThrownBy(() -> handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)))
+                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_TOKEN_EXCHANGE_FAILED));
+    }
+
+    @Test
+    @DisplayName("ES256 — discovery 가 알리면 받고, 알리지 않으면 기본(RS256)만 받아 거절")
+    void idTokenAlgorithmFollowsDiscovery() {
+        OidcBrowserBinding binding = OidcBrowserBinding.create();
+        idTokenNonce.set(binding.nonce());
+        signingAlg.set(JWSAlgorithm.ES256);
+
+        assertThatThrownBy(() -> handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)))
+                .as("알리지 않은 ES256")
+                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_INVALID_ID_TOKEN));
+
+        // 검증 실패로 디스커버리 캐시가 비워졌다 — 다음 시도는 바뀐 문서를 받는다
+        discoveryExtra.set(",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]");
+        assertThat(handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)).subject()).isEqualTo("sub-1");
+    }
+
+    @Test
+    @DisplayName("허용 알고리즘 — 공개키 방식만, HS·none·모르는 값은 빼고, 남는 게 없으면 RS256")
+    void idTokenAlgorithmsFilter() {
+        assertThat(OidcAuthHandler.idTokenAlgorithms(List.of("HS256", "none", "ES256", "PS256", "XX")))
+                .containsExactlyInAnyOrder(SignatureAlgorithm.ES256, SignatureAlgorithm.PS256);
+        assertThat(OidcAuthHandler.idTokenAlgorithms(List.of("HS256"))).containsExactly(SignatureAlgorithm.RS256);
+        assertThat(OidcAuthHandler.idTokenAlgorithms(null)).containsExactly(SignatureAlgorithm.RS256);
+    }
+
+    @Test
     @DisplayName("issuer 비교는 끝 슬래시 차이만 허용한다")
     void issuerTrailingSlashTolerated() {
         assertThat(OidcAuthHandler.sameIssuer("https://idp.test/realms/a/", "https://idp.test/realms/a")).isTrue();
@@ -207,10 +276,11 @@ class OidcAuthHandlerSecurityTest {
                 claims.claim("nonce", idTokenNonce.get());
             }
             claimsCustomizer.get().accept(claims);
+            boolean ec = JWSAlgorithm.ES256.equals(signingAlg.get());
             SignedJWT jwt = new SignedJWT(
-                    new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(signingKey.getKeyID()).type(JOSEObjectType.JWT).build(),
+                    new JWSHeader.Builder(signingAlg.get()).keyID(ec ? ecKey.getKeyID() : signingKey.getKeyID()).type(JOSEObjectType.JWT).build(),
                     claims.build());
-            jwt.sign(new RSASSASigner(signingKey));
+            jwt.sign(ec ? new ECDSASigner(ecKey) : new RSASSASigner(signingKey));
             return jwt.serialize();
         } catch (Exception e) {
             throw new IllegalStateException(e);
@@ -226,8 +296,12 @@ class OidcAuthHandlerSecurityTest {
     }
 
     private static void json(HttpExchange ex, String json) throws IOException {
-        byte[] body = json.getBytes(StandardCharsets.UTF_8);
-        ex.getResponseHeaders().add("Content-Type", "application/json");
+        respond(ex, "application/json", json);
+    }
+
+    private static void respond(HttpExchange ex, String contentType, String text) throws IOException {
+        byte[] body = text.getBytes(StandardCharsets.UTF_8);
+        ex.getResponseHeaders().add("Content-Type", contentType);
         ex.sendResponseHeaders(200, body.length);
         ex.getResponseBody().write(body);
         ex.close();
