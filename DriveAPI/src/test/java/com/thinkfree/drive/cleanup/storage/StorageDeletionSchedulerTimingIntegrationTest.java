@@ -96,6 +96,14 @@ class StorageDeletionSchedulerTimingIntegrationTest {
         return jdbc.queryForObject("SELECT COUNT(*) FROM tb_storage_deletion WHERE storage_key LIKE ?", Integer.class, prefix + "%");
     }
 
+    private Map<String, Object> readLock() {
+        return jdbc.queryForMap("SELECT locked_at, lock_until, locked_by FROM shedlock WHERE name = 'storage_deletion'");
+    }
+
+    private static Duration lockHeld(Map<String, Object> lock) {
+        return Duration.between(((Timestamp) lock.get("locked_at")).toInstant(), ((Timestamp) lock.get("lock_until")).toInstant());
+    }
+
     /** 등록 → 큐가 빌 때까지 걸린 시간 */
     private Duration registerAndAwaitEmpty(String prefix, int count) {
         List<String> keys = IntStream.range(0, count).mapToObj(i -> prefix + "obj-" + i).toList();
@@ -130,8 +138,11 @@ class StorageDeletionSchedulerTimingIntegrationTest {
         int seen = runs.size();
         Awaitility.await().atMost(Duration.ofSeconds(35)).until(() -> runs.size() > seen);
 
-        Map<String, Object> lock = jdbc.queryForMap("SELECT locked_at, lock_until, locked_by FROM shedlock WHERE name = 'storage_deletion'");
-        Duration lockHeld = Duration.between(((Timestamp) lock.get("locked_at")).toInstant(), ((Timestamp) lock.get("lock_until")).toInstant());
+        // processDue 호출 직후엔 회차가 아직 실행 중이라 lock_until 이 lockAtMostFor(5분)다 — 실행이 끝나 잠금이 줄어든 뒤 읽는다
+        Awaitility.await().atMost(Duration.ofSeconds(10)).pollInterval(Duration.ofMillis(100))
+                  .until(() -> lockHeld(readLock()).compareTo(Duration.ofMinutes(1)) < 0);
+        Map<String, Object> lock = readLock();
+        Duration lockHeld = lockHeld(lock);
 
         List<String> runSeconds = new ArrayList<>();
         for (Instant r : runs) {
