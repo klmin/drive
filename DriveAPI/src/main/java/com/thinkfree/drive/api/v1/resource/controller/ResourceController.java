@@ -15,15 +15,18 @@ import com.thinkfree.drive.api.v1.resource.response.ResourceShareLinkResponse;
 import com.thinkfree.drive.application.resource.ResourceDownloadUseCase;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
 import com.thinkfree.drive.global.annotation.AnonymousAccessible;
+import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
 import com.thinkfree.drive.global.config.externalapi.ExternalApi;
 import com.thinkfree.drive.global.security.CustomUserDetails;
 import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermission;
 import com.thinkfree.drive.permission.aspect.enums.DeletePermissionMode;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
+import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.tenant.policy.TenantFeature;
 import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,6 +50,7 @@ public class ResourceController {
     private final ResourceDownloadUseCase resourceDownloadUseCase;
     private final ResourceRequestConverter requestConverter;
     private final ResourceResponseConverter responseConverter;
+    private final HeavyApiRateLimitGuard heavyApiRateLimitGuard;
     
     @ExternalApi
     @Operation(summary = "Get file or folder details",
@@ -66,7 +70,10 @@ public class ResourceController {
     @CheckResourcePermission(value = SharePermissionType.VIEW, resourceSeq = "#request.pfs", sharedByUserSeq = "#request.ss")
     @GetMapping
     public ResponseEntity<ApiResponse<List<ResourceListResponse>>> findAllPaginated(@ModelAttribute @Valid ResourceListRequest request, @ModelAttribute @Valid CursorPagingRequest pagingRequest,
-                                                                                    @AuthenticationPrincipal CustomUserDetails details) {
+                                                                                    @AuthenticationPrincipal CustomUserDetails details, HttpServletRequest httpRequest) {
+        if (request.st() == ResourceSearchType.ALL) {
+            heavyApiRateLimitGuard.checkSearch(details.isAnonymous() ? null : details.getUserSeq(), httpRequest);
+        }
         var command = requestConverter.toSearchCommand(request, pagingRequest);
         var pageInfo = resourceUseCase.search(command, details.getUserSeq());
         return ApiResponse.successWithCursor(responseConverter.toListResponse(pageInfo.list()), responseConverter.toCursorApiPage(pageInfo));
@@ -88,7 +95,8 @@ public class ResourceController {
             description = "Creates a signed link for downloading the selected files and folders together.")
     @AnonymousAccessible
     @PostMapping("/download-token")
-    public ResponseEntity<ApiResponse<DownloadLinkResponse>> generateDownloadUrl(@Valid @RequestBody ResourceDownloadRequest request, @AuthenticationPrincipal CustomUserDetails details){
+    public ResponseEntity<ApiResponse<DownloadLinkResponse>> generateDownloadUrl(@Valid @RequestBody ResourceDownloadRequest request, @AuthenticationPrincipal CustomUserDetails details, HttpServletRequest httpRequest){
+        heavyApiRateLimitGuard.checkZipDownloadLink(details.isAnonymous() ? null : details.getUserSeq(), httpRequest);
         var info = resourceDownloadUseCase.createSignedUrl(requestConverter.toDownloadCommand(request), details.getUserSeq(), details.isAnonymous());
         return ApiResponse.success(responseConverter.toDownloadLinkResponse(info));
     }

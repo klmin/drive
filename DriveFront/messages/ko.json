@@ -79,7 +79,8 @@
     },
     "search": {
         "text1": "일치하는 결과가 없습니다.",
-        "text2": "다른 검색어를 사용해서 검색해 보세요."
+        "text2": "다른 검색어를 사용해서 검색해 보세요.",
+        "tooManyRequests": "검색 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
     },
     "uploadDialog": {
         "newFolder": "새 폴더",
@@ -484,7 +485,8 @@
         "multiple": {
             "success": "멀티 다운로드 성공",
             "fail": "멀티 다운로드 실패"
-        }
+        },
+        "tooManyRequests": "다운로드 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요."
     },
     "share": {
         "register": {

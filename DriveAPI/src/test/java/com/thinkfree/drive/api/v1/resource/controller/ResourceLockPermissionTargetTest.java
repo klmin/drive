@@ -4,6 +4,7 @@ import com.thinkfree.drive.api.v1.resource.converter.ResourceRequestConverter;
 import com.thinkfree.drive.api.v1.resource.converter.ResourceResponseConverter;
 import com.thinkfree.drive.application.resource.ResourceDownloadUseCase;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
+import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
 import com.thinkfree.drive.global.enums.AuthSource;
 import com.thinkfree.drive.global.security.CustomUserDetails;
 import com.thinkfree.drive.global.security.UserDetailDto;
@@ -55,7 +56,7 @@ class ResourceLockPermissionTargetTest {
     @BeforeEach
     void setUp() {
         var controller = new ResourceController(resourceUseCase, mock(ResourceDownloadUseCase.class),
-                mock(ResourceRequestConverter.class), mock(ResourceResponseConverter.class));
+                mock(ResourceRequestConverter.class), mock(ResourceResponseConverter.class), mock(HeavyApiRateLimitGuard.class));
         AspectJProxyFactory factory = new AspectJProxyFactory(controller);
         factory.setProxyTargetClass(true);
         factory.addAspect(new ResourcePermissionAspect(permissionService));

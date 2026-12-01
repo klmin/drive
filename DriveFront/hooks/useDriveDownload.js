@@ -21,6 +21,9 @@ export function useDriveDownload({ onClose = () => {}, t }) {
             if (res.status === 200) {
                 const signedUrl = getBaseURL() + res.data.data.linkUrl;
                 window.location.href = signedUrl;
+            } else if (res?.errorCode === 'REQUEST_013') {
+                // 요청 수 제한(429) — 폴더 zip 다운로드 링크 발급
+                showSnackbar(t('download.tooManyRequests'), 'error');
             } else {
                 showSnackbar(t('download.single.fail'), 'error');
             }
@@ -44,6 +47,9 @@ export function useDriveDownload({ onClose = () => {}, t }) {
                 const signedUrl = getBaseURL() + res.data.linkUrl;
                 console.log('signedUrl', signedUrl);
                 window.location.href = signedUrl;
+            } else if (res?.errorCode === 'REQUEST_013') {
+                // 요청 수 제한(429) — zip 다운로드 링크 발급
+                showSnackbar(t('download.tooManyRequests'), 'error');
             } else {
                 showSnackbar(t('download.multiple.fail'), 'error');
             }

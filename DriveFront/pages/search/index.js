@@ -176,6 +176,10 @@ export default function Search() {
             } else {
                 setResourceList(prevList => [...prevList, ...newData]);
             }
+        } else if (res?.errorCode === 'REQUEST_013') {
+            // 요청 수 제한(429) — 전체 검색은 사용자 분당 한도가 있다. 목록은 그대로 두고 안내만
+            setHasNext(false);
+            showSnackbar(t('search.tooManyRequests'), 'error');
         }
     };
 

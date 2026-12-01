@@ -79,7 +79,8 @@
     },
     "search": {
         "text1": "No se encontraron resultados",
-        "text2": "Verifica la ortografía o intenta con otras palabras clave"
+        "text2": "Verifica la ortografía o intenta con otras palabras clave",
+        "tooManyRequests": "Demasiadas solicitudes de búsqueda. Vuelva a intentarlo en unos momentos."
     },
     "uploadDialog": {
         "newFolder": "Nueva carpeta",
@@ -484,7 +485,8 @@
         "multiple": {
             "success": "Descargas múltiples completadas correctamente.",
             "fail": "Error en las descargas múltiples."
-        }
+        },
+        "tooManyRequests": "Demasiadas solicitudes de descarga. Vuelva a intentarlo en unos momentos."
     },
     "share": {
         "register": {
