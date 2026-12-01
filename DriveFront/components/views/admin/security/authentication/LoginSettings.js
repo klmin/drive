@@ -43,6 +43,8 @@ export default function LoginSettings() {
     const [savedLoginType, setSavedLoginType] = useState(null);
     const [formData, setFormData] = useState(INITIAL_FORM);
     const [oidcProviders, setOidcProviders] = useState([]);
+    // IdP 에 등록할 redirect_uri — 서버가 테넌트 주소 + 콜백 경로로 계산해 준다
+    const [oidcCallbackUrl, setOidcCallbackUrl] = useState('');
     const [isDisabled, setIsDisabled] = useState(true);
     const [superAdminEnforced, setSuperAdminEnforced] = useState(null);
     const [initialSettings, setInitialSettings] = useState(null); // 조회 시점 값 (변경 여부 비교용)
@@ -83,6 +85,7 @@ export default function LoginSettings() {
                 };
                 setFormData(resolvedFormData);
             } else if (data?.loginType === 'oidc') {
+                setOidcCallbackUrl(data?.redirectUri ?? '');
                 resolvedOidcProviders = (data?.configs ?? []).map(c => ({
                     ssoProviderSeq: c.ssoProviderSeq,
                     displayName: c.displayName ?? '',
@@ -126,6 +129,7 @@ export default function LoginSettings() {
                 errorRedirectUrl: configs?.errorRedirectUrl ?? '',
             });
         } else if (loginType === 'oidc') {
+            setOidcCallbackUrl(data?.redirectUri ?? '');
             setOidcProviders(
                 (data?.configs ?? []).map(c => ({
                     ssoProviderSeq: c.ssoProviderSeq,
@@ -509,6 +513,7 @@ export default function LoginSettings() {
                             <OidcSettings
                                 oidcProviders={oidcProviders}
                                 setOidcProviders={setOidcProviders}
+                                callbackUrl={oidcCallbackUrl}
                             />
                         )}
                     </Box>

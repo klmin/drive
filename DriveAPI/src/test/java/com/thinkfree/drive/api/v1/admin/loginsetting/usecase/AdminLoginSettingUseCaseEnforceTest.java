@@ -84,5 +84,21 @@ class AdminLoginSettingUseCaseEnforceTest {
         assertThat(response.superAdminEnforced()).isFalse();
         assertThat(response.loginType()).isEqualTo(LoginType.LOCAL);
         assertThat(response.configs()).isEmpty();
+        assertThat(response.redirectUri()).as("LOCAL 은 IdP 에 등록할 주소가 없다").isNull();
+    }
+
+    @Test
+    @DisplayName("OIDC 테넌트 — 관리자 화면에 보여 줄 redirectUri = 테넌트 백엔드 주소 + OIDC 콜백 경로")
+    void oidcTenantReturnsCallbackUrl() {
+        TenantContext.set(TENANT);
+        given(tenantFindService.findByTenantSeq(TENANT)).willReturn(TenantData.builder().tenantSeq(TENANT).loginType(LoginType.OIDC).build());
+        given(clientDomainService.getDomainBackEnd(TENANT)).willReturn("https://acme.example.com");
+
+        var response = adminLoginSettingUseCase.get(new LoginSettingRequest(null));
+
+        assertThat(response.loginType()).isEqualTo(LoginType.OIDC);
+        assertThat(response.redirectUri())
+                .isEqualTo("https://acme.example.com" + com.thinkfree.drive.sso.constants.SsoConstants.Oidc.OIDC_CALLBACK_PATH)
+                .endsWith("/api/v1/auth/sso/callback/oidc");
     }
 }

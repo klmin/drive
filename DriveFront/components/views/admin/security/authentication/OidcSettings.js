@@ -18,7 +18,10 @@ import OidcIdpContextMenu from '@/components/common/OidcIdpContextMenu';
 import AddIdpDialog from '@/components/common/dialog/AddIdpDialog';
 import AddIcon from '@mui/icons-material/Add';
 import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import dayjs from 'dayjs';
+import { copyTextToClipboard } from '@/utils/clipboard';
+import { useSnackbarContext } from '@/provider/SnackbarProvider';
 
 const STATUS_BADGE = {
     connected: {
@@ -80,9 +83,22 @@ const thInnerSx = {
     borderTop: `1px ${palette.divider_8} solid`,
 };
 
-export default function OidcSettings({ oidcProviders, setOidcProviders }) {
+export default function OidcSettings({ oidcProviders, setOidcProviders, callbackUrl }) {
     const t = useTranslations();
     const { openDialog } = useDialog();
+    const { showSnackbar } = useSnackbarContext();
+
+    // IdP 쪽에 등록해야 하는 redirect_uri — 관리자가 직접 조합하지 않도록 보여 주고 복사하게 한다
+    const handleCopyCallbackUrl = async () => {
+        const success = await copyTextToClipboard(
+            callbackUrl,
+            t('shareClipboardPrompt.description')
+        );
+        showSnackbar(
+            t(success ? 'admin.loginSetting.oidcConfig.callbackUrlCopied' : 'clipboard.copyFail'),
+            success ? 'success' : 'error'
+        );
+    };
 
     const [menuAnchor, setMenuAnchor] = useState(null);
     const [menuTargetSeq, setMenuTargetSeq] = useState(null);
@@ -167,6 +183,68 @@ export default function OidcSettings({ oidcProviders, setOidcProviders }) {
                     </Typography>
                 </Box>
             </Box>
+
+            {/* IdP 에 등록할 Redirect URI */}
+            {callbackUrl && (
+                <Box
+                    sx={{
+                        px: '20px',
+                        py: '12px',
+                        background: palette.white,
+                        borderBottom: `1px ${palette.divider_8} solid`,
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '6px',
+                    }}
+                >
+                    <Typography sx={{ typography: 'subtitle2', color: palette.text_100 }}>
+                        {t('admin.loginSetting.oidcConfig.callbackUrlLabel')}
+                    </Typography>
+                    <Typography sx={{ typography: 'body7', color: palette.text_60 }}>
+                        {t('admin.loginSetting.oidcConfig.callbackUrlDesc')}
+                    </Typography>
+                    <Box
+                        sx={{
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '4px',
+                            minWidth: 0,
+                            pl: '10px',
+                            pr: '4px',
+                            height: '32px',
+                            borderRadius: '4px',
+                            background: palette.bg_gray,
+                            outline: `1px ${palette.control_border_normal} solid`,
+                            outlineOffset: '-1px',
+                        }}
+                    >
+                        <Typography
+                            data-testid="oidc-callback-url"
+                            sx={{
+                                flex: 1,
+                                minWidth: 0,
+                                fontFamily: 'monospace',
+                                fontSize: '13px',
+                                color: palette.text_80,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                            }}
+                            title={callbackUrl}
+                        >
+                            {callbackUrl}
+                        </Typography>
+                        <IconButton
+                            size="small"
+                            onClick={handleCopyCallbackUrl}
+                            aria-label={t('admin.loginSetting.oidcConfig.callbackUrlCopy')}
+                            title={t('admin.loginSetting.oidcConfig.callbackUrlCopy')}
+                        >
+                            <ContentCopyIcon sx={{ fontSize: '16px', color: palette.text_60 }} />
+                        </IconButton>
+                    </Box>
+                </Box>
+            )}
 
             {/* 테이블 */}
             <TableRoot>
