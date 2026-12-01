@@ -13,6 +13,7 @@ import com.thinkfree.drive.application.folder.FolderUseCase;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
 import com.thinkfree.drive.application.trash.TrashUseCase;
 import com.thinkfree.drive.global.annotation.AnonymousAccessible;
+import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
 import com.thinkfree.drive.global.config.externalapi.ExternalApi;
 import com.thinkfree.drive.global.security.CustomUserDetails;
 import com.thinkfree.drive.global.security.RequiredApiScope;
@@ -21,6 +22,7 @@ import com.thinkfree.drive.permission.aspect.enums.DeletePermissionMode;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +46,7 @@ public class FolderController {
     private final ResourceUseCase resourceUseCase;
     private final FolderRequestConverter folderRequestConverter;
     private final FolderResponseConverter folderResponseConverter;
+    private final HeavyApiRateLimitGuard heavyApiRateLimitGuard;
 
     /** Direct permanent deletion: unlike PATCH /delete, no committed Trash state is exposed. */
     @ExternalApi
@@ -74,7 +77,8 @@ public class FolderController {
     @GetMapping("/{resourceSeq}/download-token")
     @AnonymousAccessible
     @CheckResourcePermission(value=SharePermissionType.DOWNLOAD, isDelete = DeletePermissionMode.ANY)
-    public ResponseEntity<ApiResponse<DownloadLinkResponse>> generateDownloadUrl(FolderDownloadRequest request, @AuthenticationPrincipal CustomUserDetails details){
+    public ResponseEntity<ApiResponse<DownloadLinkResponse>> generateDownloadUrl(FolderDownloadRequest request, @AuthenticationPrincipal CustomUserDetails details, HttpServletRequest httpRequest){
+        heavyApiRateLimitGuard.checkZipDownloadLink(details.isAnonymous() ? null : details.getUserSeq(), httpRequest);
         var info = folderDownloadUseCase.createSignedUrl(folderRequestConverter.toDownloadCommand(request), details.getUserSeq());
         return ApiResponse.success(folderResponseConverter.toDownloadLinkResponse(info));
     }

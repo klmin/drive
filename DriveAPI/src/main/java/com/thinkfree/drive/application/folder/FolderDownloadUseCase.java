@@ -10,6 +10,7 @@ import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.download.service.DownloadTokenService;
+import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
 import com.thinkfree.drive.resource.service.ResourceFindService;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.util.DateUtil;
@@ -40,6 +41,7 @@ public class FolderDownloadUseCase {
     private final StorageService storageService;
     private final DownloadTokenService downloadTokenService;
     private final ResourceAuditService resourceAuditService;
+    private final HeavyApiRateLimitGuard heavyApiRateLimitGuard;
 
     public ResourceZipStreamInfo download(FolderDownloadCommand command, int requestUserSeq) {
 
@@ -59,6 +61,7 @@ public class FolderDownloadUseCase {
 
     public ResourceZipStreamInfo downloadByToken(String token) {
         var payload = downloadTokenService.validateAndParse(token);
+        heavyApiRateLimitGuard.checkZipDownloadToken(token);
 
         var command = new FolderDownloadCommand(payload.resourceSeq(), payload.sharedByUserSeq());
         return download(command, payload.requestUserSeq());

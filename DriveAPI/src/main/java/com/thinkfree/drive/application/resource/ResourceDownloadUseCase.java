@@ -10,6 +10,7 @@ import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.download.service.DownloadTokenService;
+import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
 import com.thinkfree.drive.download.token.MultiDownloadPayload;
 import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
@@ -47,6 +48,7 @@ public class ResourceDownloadUseCase {
     private final ResourcePermissionService resourcePermissionService;
     private final DownloadTokenService downloadTokenService;
     private final ResourceAuditService resourceAuditService;
+    private final HeavyApiRateLimitGuard heavyApiRateLimitGuard;
 
     public ResourceZipStreamInfo download(ResourceDownloadCommand command, int requestUserSeq) {
         var entries = resourceToZipEntryConverter.toDownloadZipEntries(resolveHierarchy(command, requestUserSeq));
@@ -59,6 +61,7 @@ public class ResourceDownloadUseCase {
     public ResourceZipStreamInfo downloadMultiByToken(String token) {
 
         var payload = downloadTokenService.validateAndParseMulti(token);
+        heavyApiRateLimitGuard.checkZipDownloadToken(token);
 
         int requestUserSeq = payload.requestUserSeq();
         List<ResourceDownloadCommand.DownloadItem> items = payload.rl().stream()

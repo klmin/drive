@@ -79,7 +79,8 @@
     },
     "search": {
         "text1": "No results found",
-        "text2": "Check your spelling or try different keywords"
+        "text2": "Check your spelling or try different keywords",
+        "tooManyRequests": "Too many search requests. Please try again in a moment."
     },
     "uploadDialog": {
         "newFolder": "New folder",
@@ -484,7 +485,8 @@
         "multiple": {
             "success": "Multiple downloads completed successfully.",
             "fail": "Multiple downloads failed."
-        }
+        },
+        "tooManyRequests": "Too many download requests. Please try again in a moment."
     },
     "share": {
         "register": {
