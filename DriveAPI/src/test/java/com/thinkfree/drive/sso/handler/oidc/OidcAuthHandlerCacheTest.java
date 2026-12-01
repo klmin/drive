@@ -109,9 +109,13 @@ class OidcAuthHandlerCacheTest {
     }
 
     @Test
-    @DisplayName("디코더 키에 issuer 가 들어간다 — issuer 만 바뀌어도 새 검증기")
+    @DisplayName("디코더 키에 issuer·허용 알고리즘이 들어간다 — 하나만 바뀌어도 새 검증기")
     void decoderKeyIncludesIssuer() {
-        assertThat(OidcAuthHandler.decoderKey("https://a", "https://jwks", "c"))
-                .isNotEqualTo(OidcAuthHandler.decoderKey("https://b", "https://jwks", "c"));
+        var rs = java.util.Set.of(org.springframework.security.oauth2.jose.jws.SignatureAlgorithm.RS256);
+        var es = java.util.Set.of(org.springframework.security.oauth2.jose.jws.SignatureAlgorithm.ES256);
+        assertThat(OidcAuthHandler.decoderKey("https://a", "https://jwks", "c", rs))
+                .isNotEqualTo(OidcAuthHandler.decoderKey("https://b", "https://jwks", "c", rs));
+        assertThat(OidcAuthHandler.decoderKey("https://a", "https://jwks", "c", rs))
+                .isNotEqualTo(OidcAuthHandler.decoderKey("https://a", "https://jwks", "c", es));
     }
 }

@@ -32,6 +32,7 @@ import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
 import com.thinkfree.drive.sso.service.SsoJwtLoginService;
 import com.thinkfree.drive.sso.service.SsoService;
 import com.thinkfree.drive.user.enums.SignupType;
+import com.thinkfree.drive.util.LogSafe;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -87,15 +88,31 @@ public class SsoUseCase {
     public SsoCallbackResponse handleOidcCallback(SsoOidcCallbackRequest request, String browserSecret) {
         log.info("[SSO] OIDC callback 수신");   // code·state 는 인가 코드·서명 값이라 남기지 않는다
         var ssoService = ssoServiceRegistry.get(SsoProviderProtocolType.OIDC);
+        // 어떤 실패든 오류 토큰을 담아 프론트로 돌려보낸다 — 여기서 예외가 나가면 사용자는 콜백 주소의 JSON 화면에 멈춘다
         try {
+            if (StringUtils.hasText(request.error())) {
+                // 사용자 취소(access_denied)·IdP 설정 오류 등. error_description 은 IdP 가 정한 자유 문장이라 남기지 않는다
+                log.warn("[SSO] IdP 가 오류로 응답. error : {}", LogSafe.of(request.error()));
+                throw ApiRuntimeException.type(SsoErrorCode.OIDC_IDP_ERROR);
+            }
+            if (!StringUtils.hasText(request.code()) || !StringUtils.hasText(request.state())) {
+                throw ApiRuntimeException.type(SsoErrorCode.INVALID_STATE);
+            }
             var result = ssoService.handleCallback(request.code(), request.state(), browserSecret);
             return new SsoCallbackResponse(result.token(), ssoService.redirectUrl());
         } catch (ApiRuntimeException e) {
             var errorCode = e.getCode();
             log.error("[SSO] callback 오류. code : {}", errorCode.getErrorCode());
-            var token = jwtProvider.createSsoErrorToken(errorCode.getErrorCode(), errorCode.getStatus().value(), SsoProviderProtocolType.OIDC);
-            return new SsoCallbackResponse(token, ssoService.redirectUrl());
+            return errorResponse(ssoService, errorCode.getErrorCode(), errorCode.getStatus().value());
+        } catch (RuntimeException e) {
+            log.error("[SSO] callback 처리 중 예상하지 못한 오류.", e);
+            return errorResponse(ssoService, SsoErrorCode.INTERNAL_ERROR.getErrorCode(), SsoErrorCode.INTERNAL_ERROR.getStatus().value());
         }
+    }
+
+    private SsoCallbackResponse errorResponse(SsoService ssoService, String errorCode, int status) {
+        var token = jwtProvider.createSsoErrorToken(errorCode, status, SsoProviderProtocolType.OIDC);
+        return new SsoCallbackResponse(token, ssoService.redirectUrl());
     }
 
     @AuditLog
