@@ -10,6 +10,12 @@ const S = 'job="drive-api", env=~"$env", instance=~"$instance"';
 const H = `${S}, uri=~"\${uri:regex}", uri!~"/actuator.*"`;           // HTTP 요청(액추에이터 제외, API 필터 적용)
 const HA = `${S}, uri!~"/actuator.*"`;                                 // HTTP 요청(API 필터 무시 — 표·Top 10용)
 const PG = 'job=~"postgres|postgres-loadtest", server=~"$pg"';
+// 선택 구간 증가량(표·Top 10). increase() 는 구간 안에서 처음 생긴 시리즈의 첫 값을 세지 않는다 —
+//   부하 테스트 중 처음 난 5xx(새 status 라벨)가 0 으로 나와 "5xx 많은 API" 가 비던 원인. 구간 시작 때 없던 시리즈는 현재 값 전체를 쓴다
+const rangeInc = (sel, by) => {
+  const m = `http_server_requests_seconds_count{${sel}}`;
+  return `sum by (${by}) ((${m} unless ${m} offset $__range) or increase(${m}[$__range]))`;
+};
 // Tempo: 단일 API 는 정확히 일치, 전체(.*)면 조건 무시 — uri 에 {} ** 가 있어 정규식으로 넣을 수 없다
 const TQ = `resource.service.name="drive-api" && resource.deployment.environment=~"\${env:regex}" && kind=server && (span.uri="$uri" || "$uri"=".*")`;
 // 에러 요청: span 상태 ERROR(처리 안 된 예외) 또는 outcome=SERVER_ERROR(@ExceptionHandler 가 5xx 로 바꾼 경우 — 이때 server span 상태는 비어 있다).
@@ -206,11 +212,11 @@ row('API — API 이름을 누르면 대시보드 전체가 그 API 로 걸러�
 line(11, [[{
   type: 'table', title: 'API 별 요청 (선택 구간)', datasource: PROM,
   targets: refs([
-    prom(`sum by (method, uri) (increase(http_server_requests_seconds_count{${HA}}[$__range])) > 0`, '', { format: 'table', instant: true, range: false }),
+    prom(`${rangeInc(HA, "method, uri")} > 0`, '', { format: 'table', instant: true, range: false }),
     prom(`histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{${HA}}[$__range])))`, '', { format: 'table', instant: true, range: false }),
     prom(`histogram_quantile(0.99, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{${HA}}[$__range])))`, '', { format: 'table', instant: true, range: false }),
-    prom(`sum by (method, uri) (increase(http_server_requests_seconds_count{${HA}, status=~"5.."}[$__range]))`, '', { format: 'table', instant: true, range: false }),
-    prom(`sum by (method, uri) (increase(http_server_requests_seconds_count{${HA}, status=~"4.."}[$__range]))`, '', { format: 'table', instant: true, range: false }),
+    prom(rangeInc(`${HA}, status=~"5.."`, "method, uri"), '', { format: 'table', instant: true, range: false }),
+    prom(rangeInc(`${HA}, status=~"4.."`, "method, uri"), '', { format: 'table', instant: true, range: false }),
   ]),
   transformations: [
     { id: 'merge', options: {} },
@@ -250,9 +256,9 @@ line(8, [
   ], 's'), 12],
 ]);
 line(9, [
-  [bar('요청 많은 API Top 10', `topk(10, sum by (method, uri) (increase(http_server_requests_seconds_count{${HA}}[$__range])))`, '{{method}} {{uri}}', 'short'), 8],
+  [bar('요청 많은 API Top 10', `topk(10, ${rangeInc(HA, "method, uri")})`, '{{method}} {{uri}}', 'short'), 8],
   [bar('느린 API Top 10 (p95)', `topk(10, histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{${HA}}[$__range]))))`, '{{method}} {{uri}}', 's'), 8],
-  [bar('5xx 많은 API Top 10', `topk(10, sum by (method, uri, status) (increase(http_server_requests_seconds_count{${HA}, status=~"5.."}[$__range])) > 0)`, '{{status}} {{method}} {{uri}}', 'short'), 8],
+  [bar('5xx 많은 API Top 10', `topk(10, ${rangeInc(`${HA}, status=~"5.."`, "method, uri, status")} > 0)`, '{{status}} {{method}} {{uri}}', 'short'), 8],
 ]);
 
 // ───────────────────────── 동시성·병목 ─────────────────────────
