@@ -14,9 +14,15 @@ docker compose --profile loadtest up -d
 docker compose ps
 ```
 
-- `observability/.env` 의 `DRIVE_ENV` 가 지표·로그·트레이스의 `env` 라벨이 된다. 측정 회차를 나눠 보려면 여기서 바꾼다(예: `perf_1`).
-  - 바꾼 뒤에는 Alloy 만 다시 띄운다: `docker compose up -d --no-deps alloy`
-  - 이전 셸에 `DRIVE_ENV` 가 남아 있으면 `.env` 보다 우선한다. **새 터미널에서** 실행한다.
+- 환경 이름(`env`)은 **두 곳에 같은 값**을 넣는다. 한쪽만 바꾸면 대시보드 `env` 필터에서 지표와 트레이스가 서로 다른 값으로 갈라진다.
+
+  | 어디 | 무엇에 붙나 | 값 넣는 곳 |
+  |---|---|---|
+  | `observability/.env` 의 `DRIVE_ENV` | 지표·로그(Alloy 가 수집하면서 붙임) | 바꾼 뒤 Alloy 만 다시 띄운다: `docker compose up -d --no-deps alloy` |
+  | 앱의 `DRIVE_ENV` | 트레이스(`deployment.environment`, 앱이 직접 Tempo 로 보냄) | "DriveAPI (loadtest)" 실행 구성의 `--DRIVE_ENV=perf_1`(기본) — 바꾸면 앱을 다시 띄운다 |
+
+  - 기본은 둘 다 `perf_1` 이다(`.env` 는 손으로 맞춘다). 회차를 나눠 보려면 두 곳을 같이 바꾼다(예: `perf_2`). 1-3 의 Pyroscope `pyroscope.labels` env 도 같은 값으로.
+  - 이전 셸에 `DRIVE_ENV` 가 남아 있으면 `.env` 보다 우선한다. compose 는 **새 터미널에서** 실행한다.
 - 부하 테스트 DB 는 `localhost:15440`(DB·계정 `drive_load`), 스토리지는 RustFS `localhost:19010`(버킷 `drive-load`)이다.
 
 ### 1-2. 데이터
@@ -47,7 +53,7 @@ cmd /c "docker compose exec -T loadtest-db psql -U drive_load -d drive_load -v O
 IntelliJ 실행 구성 **"DriveAPI (loadtest)"** 로 띄운다(서비스 8082, 관리 8091). 평소 DriveAPI(8080)는 관리 포트 8091 이 겹쳐서 끈다.
 
 - 실행 구성에 들어 있는 것: 부하 테스트 DB·스토리지 주소, 로그인 제한 끄기(`--DRIVE_RATE_LIMIT_ENABLED=false` — 기본값은 IP 당 분당 100회라
-  k6 가 한 IP 로 1,000명을 로그인시키면 막힌다), 트레이스 100% 내보내기
+  k6 가 한 IP 로 1,000명을 로그인시키면 막힌다), 트레이스 100% 내보내기, 트레이스 환경 이름(`--DRIVE_ENV=perf_1`, 1-1)
 - **Pyroscope 프로파일(선택)** — 에이전트 jar 위치가 PC 마다 달라 저장소 실행 구성에는 넣지 않았다. "Drive APM 개요" 의 프로파일 행을 보려면:
   1. 공식 릴리스(github.com/grafana/pyroscope-java, v2.9.2 에서 확인)의 `pyroscope.jar` 를 저장소 밖(예: `C:\tools\pyroscope\`)에 받는다.
   2. 실행 구성의 VM 옵션 뒤에 덧붙인다(로컬에서만 바꾸고 커밋하지 않는다).
