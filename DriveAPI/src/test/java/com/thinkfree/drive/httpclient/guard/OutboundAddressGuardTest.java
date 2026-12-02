@@ -18,7 +18,7 @@ class OutboundAddressGuardTest {
     }
 
     @Nested
-    @DisplayName("가드 꺼짐(기본) — 링크로컬만 차단")
+    @DisplayName("가드 꺼짐(기본) — 링크로컬·메타데이터 주소만 차단")
     class Disabled {
         @ParameterizedTest
         @ValueSource(strings = {"8.8.8.8", "10.0.0.1", "192.168.1.1", "127.0.0.1", "::1"})
@@ -107,6 +107,31 @@ class OutboundAddressGuardTest {
         void linkLocalCannotBeAllowed(String ip) {
             assertThatThrownBy(() -> guard(true, "169.254.0.0/16").resolveAndVerify(ip))
                     .isInstanceOf(OutboundAddressGuard.BlockedAddressException.class);
+        }
+    }
+
+    @Nested
+    @DisplayName("링크로컬 밖의 클라우드 메타데이터 주소 — 가드 꺼짐·allowed-cidrs 와 상관없이 차단")
+    class CloudMetadata {
+        @ParameterizedTest
+        @ValueSource(strings = {"fd00:ec2::254", "fd00:ec2:0:0:0:0:0:254", "100.100.100.200",
+                "64:ff9b::100.100.100.200", "2002:6464:64c8::1", "::ffff:100.100.100.200"})
+        void blockedWhenDisabled(String ip) {
+            assertThatThrownBy(() -> guard(false).resolveAndVerify(ip)).isInstanceOf(OutboundAddressGuard.BlockedAddressException.class);
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"fd00:ec2::254", "100.100.100.200"})
+        void cannotBeAllowed(String ip) {
+            assertThatThrownBy(() -> guard(true, "fd00::/8", "100.64.0.0/10").resolveAndVerify(ip))
+                    .isInstanceOf(OutboundAddressGuard.BlockedAddressException.class);
+        }
+
+        @ParameterizedTest
+        @DisplayName("이웃 주소는 기존 규칙대로 — 가드 꺼짐이면 통과")
+        @ValueSource(strings = {"fd00:ec2::253", "100.100.100.201", "100.100.2.136"})
+        void neighborsFollowNormalRules(String ip) {
+            assertThatCode(() -> guard(false).resolveAndVerify(ip)).doesNotThrowAnyException();
         }
     }
 

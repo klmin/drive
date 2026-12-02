@@ -14,7 +14,8 @@ import java.util.List;
 /**
  * 외부 요청 대상 IP 판정 — 문자열이 아니라 DNS 로 얻은 실제 IP 로 판단한다({@code 0x7f000001}, 내부 IP 를 가리키는 도메인 등 우회 방지).
  * <ol>
- *     <li>링크로컬(169.254.0.0/16, fe80::/10) — 항상 차단</li>
+ *     <li>링크로컬(169.254.0.0/16, fe80::/10)과 링크로컬 밖의 클라우드 메타데이터 주소(AWS IPv6 fd00:ec2::254, Alibaba 100.100.100.200) — 항상 차단.
+ *         메타데이터 주소에 정상 IdP·SMTP 가 있을 일은 없으므로 가드 꺼짐·allowedCidrs 와 상관없다</li>
  *     <li>IPv4 를 품은 IPv6(NAT64 64:ff9b::/96, 6to4 2002::/16, IPv4 호환 ::a.b.c.d) — 품은 IPv4 를 꺼내 같은 규칙으로 판정</li>
  *     <li>가드 꺼짐 — 그 밖은 모두 통과</li>
  *     <li>내부·특수 대역 — allowedCidrs 에 있으면 통과, 없으면 차단
@@ -40,6 +41,10 @@ public class OutboundAddressGuard {
     /** 예약 대역 — 255.255.255.255(브로드캐스트)도 여기 들어간다 */
     private static final IpAddressMatcher IPV4_RESERVED = new IpAddressMatcher("240.0.0.0/4");
     private static final IpAddressMatcher IPV6_NAT64_LOCAL = new IpAddressMatcher("64:ff9b:1::/48");
+    /** 링크로컬이 아닌 클라우드 메타데이터 주소 — ULA·CGNAT 대역이라 가드 꺼짐이면 통과하므로 따로 막는다 */
+    private static final List<InetAddress> CLOUD_METADATA = List.of(
+            literal("fd00:ec2::254"),       // AWS IMDS (IPv6)
+            literal("100.100.100.200"));    // Alibaba Cloud ECS 메타데이터
 
     private final boolean enabled;
     private final List<IpAddressMatcher> allowed;
@@ -80,7 +85,7 @@ public class OutboundAddressGuard {
     }
 
     public boolean isAllowed(InetAddress address) {
-        if (address.isLinkLocalAddress()) {
+        if (address.isLinkLocalAddress() || CLOUD_METADATA.contains(address)) {
             return false;
         }
         InetAddress embedded = embeddedIpv4(address);
@@ -137,6 +142,15 @@ public class OutboundAddressGuard {
             throw new IllegalStateException(e);
         }
         return null;
+    }
+
+    /** IP 리터럴만 넘기므로 DNS 조회는 일어나지 않는다 */
+    private static InetAddress literal(String ip) {
+        try {
+            return InetAddress.getByName(ip);
+        } catch (UnknownHostException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     private static boolean allZero(byte[] b, int from, int to) {
