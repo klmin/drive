@@ -37,6 +37,8 @@ public final class UserAuditSupport {
 
     // 행위자(로그인 시도자)와 대상이 동일 인물이고, 로그인 처리 중이라 SecurityContextHolder에 인증 정보가 없어
     // actor를 직접 override하는 케이스(LOGIN_SUCCESS/LOGIN_FAILED). accessMethod는 요청 경로 기준(WEB 등) 기본 판정.
+    // LOGIN_FAILED 는 outcome 을 FAILURE 로 고정한다 — SSO 콜백처럼 실패를 잡아 정상 반환(리다이렉트)하는 메서드에서는
+    // Aspect 가 메서드 종료 결과로 판정하면 SUCCESS 가 되기 때문이다.
     public static void recordSelfActed(EventName eventName, UserIdentity user, String beforeValue, String afterValue) {
         AuditLogContextHolder.add(AuditLogContext.builder()
                 .eventName(eventName)
@@ -48,6 +50,7 @@ public final class UserAuditSupport {
                 .actorUserSeq(user.getUserSeq())
                 .actorUserId(user.getUserId())
                 .actorUserName(user.getUserName())
+                .outcomeStatus(eventName == EventName.LOGIN_FAILED ? "FAILURE" : null)
                 .build());
     }
 

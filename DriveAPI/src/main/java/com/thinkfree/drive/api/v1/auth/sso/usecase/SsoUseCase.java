@@ -7,6 +7,7 @@ import com.thinkfree.drive.api.v1.auth.sso.request.SsoOidcCallbackRequest;
 import com.thinkfree.drive.api.v1.auth.sso.request.SsoSignupRequest;
 import com.thinkfree.drive.api.v1.auth.sso.response.SsoCallbackResponse;
 import com.thinkfree.drive.api.v1.auth.sso.response.SsoJwtLoginResponse;
+import com.thinkfree.drive.api.v1.auth.sso.response.SsoLoginStartResponse;
 import com.thinkfree.drive.api.v1.auth.sso.response.SsoSessionResponse;
 import com.thinkfree.drive.api.v1.auth.sso.response.SsoSignupResponse;
 import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
@@ -29,6 +30,7 @@ import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
 import com.thinkfree.drive.sso.service.SsoJwtLoginService;
 import com.thinkfree.drive.sso.service.SsoOidcLoginGuard;
 import com.thinkfree.drive.sso.service.SsoService;
+import com.thinkfree.drive.sso.session.SsoSessionTokenUseGuard;
 import com.thinkfree.drive.user.enums.SignupType;
 import com.thinkfree.drive.util.LogSafe;
 import io.jsonwebtoken.Claims;
@@ -55,21 +57,36 @@ public class SsoUseCase {
     private final SsoOidcLoginGuard ssoOidcLoginGuard;
     private final LoginConfigService loginConfigService;
     private final TenantUserQuotaGuard tenantUserQuotaGuard;
+    private final SsoSessionTokenUseGuard ssoSessionTokenUseGuard;
 
-    public SsoAuthorizationStart authorizationUrl(int ssoProviderSeq) {
+    /** 실패해도 예외를 내지 않고 오류 세션 토큰과 프론트 주소를 돌려준다 — 브라우저가 이 주소로 직접 들어오므로 JSON 화면에 멈추지 않게 */
+    public SsoLoginStartResponse startLogin(int ssoProviderSeq) {
+        try {
+            int tenantSeq = TenantContext.getOrThrow();
 
-        int tenantSeq = TenantContext.getOrThrow();
+            SsoProviderDetailData detail = ssoProviderFindService.findDetailById(ssoProviderSeq);
+            var provider = detail.getSsoProviderData();
+            // 로그인 방식·범위·소유·활성 — 콜백에서도 같은 검사를 한다
+            ssoOidcLoginGuard.verify(tenantSeq, provider);
 
-        SsoProviderDetailData detail = ssoProviderFindService.findDetailById(ssoProviderSeq);
-        var provider = detail.getSsoProviderData();
-        // 로그인 방식·범위·소유·활성 — 콜백에서도 같은 검사를 한다
-        ssoOidcLoginGuard.verify(tenantSeq, provider);
+            SsoProviderProtocolType protocolType = provider.getProtocolType();
+            SsoService ssoService = ssoServiceRegistry.get(protocolType);
+            SsoAuthorizationStart start = ssoService.buildAuthorizationUrl(detail);
+            log.info("[SSO] login redirect. ssoProviderSeq : {}", ssoProviderSeq);
+            return SsoLoginStartResponse.toIdp(start.authorizationUrl(), start.browserSecret());
+        } catch (ApiRuntimeException e) {
+            var errorCode = e.getCode();
+            log.error("[SSO] login 시작 오류. ssoProviderSeq : {}, code : {}", ssoProviderSeq, errorCode.getErrorCode());
+            return startFailed(errorCode.getErrorCode(), errorCode.getStatus().value());
+        } catch (RuntimeException e) {
+            log.error("[SSO] login 시작 중 예상하지 못한 오류. ssoProviderSeq : {}", ssoProviderSeq, e);
+            return startFailed(SsoErrorCode.INTERNAL_ERROR.getErrorCode(), SsoErrorCode.INTERNAL_ERROR.getStatus().value());
+        }
+    }
 
-        SsoProviderProtocolType protocolType = provider.getProtocolType();
-        SsoService ssoService = ssoServiceRegistry.get(protocolType);
-        SsoAuthorizationStart start = ssoService.buildAuthorizationUrl(detail);
-        log.info("[SSO] login redirect. ssoProviderSeq : {}", ssoProviderSeq);
-        return start;
+    private SsoLoginStartResponse startFailed(String errorCode, int status) {
+        var error = errorResponse(ssoServiceRegistry.get(SsoProviderProtocolType.OIDC), errorCode, status);
+        return SsoLoginStartResponse.failed(error.redirectUrl(), error.token());
     }
 
     @AuditLog
@@ -113,6 +130,7 @@ public class SsoUseCase {
 
         try {
             Claims claims = jwtProvider.getClaims(ssoSessionToken);
+            consumeOnce(claims);
             String protocol = claims.get(JwtProvider.CLAIMS_PROTOCOL, String.class);
             SsoProviderProtocolType protocolType = SsoProviderProtocolType.from(protocol);
             SsoService ssoService = ssoServiceRegistry.get(protocolType);
@@ -124,6 +142,22 @@ public class SsoUseCase {
             throw ApiRuntimeException.type(SsoErrorCode.INVALID_SSO_SESSION_TOKEN);
         }
 
+    }
+
+    /**
+     * 세션 토큰은 한 번만 바꿔 준다 — 상태 없는 JWT 라 막지 않으면 만료 전까지 같은 토큰으로 로그인 토큰을 몇 번이든 받는다.
+     * 표시는 토큰이 만료될 때까지만 있으면 된다(그 뒤엔 서명 검증에서 걸린다).
+     */
+    private void consumeOnce(Claims claims) {
+        String tokenId = claims.getId();
+        if (!StringUtils.hasText(tokenId)) {
+            log.warn("[SSO] jti 없는 세션 토큰");
+            throw ApiRuntimeException.type(SsoErrorCode.INVALID_SSO_SESSION_TOKEN);
+        }
+        if (!ssoSessionTokenUseGuard.markUsed(TenantContext.getOrThrow(), tokenId, JwtProvider.SSO_SESSION_TOKEN_TTL)) {
+            log.warn("[SSO] 이미 사용한 세션 토큰");
+            throw ApiRuntimeException.type(SsoErrorCode.INVALID_SSO_SESSION_TOKEN);
+        }
     }
 
     @Deprecated

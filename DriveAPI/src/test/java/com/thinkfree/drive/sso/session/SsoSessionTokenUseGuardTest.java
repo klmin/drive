@@ -1,0 +1,63 @@
+package com.thinkfree.drive.sso.session;
+
+import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
+
+import java.time.Duration;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+@DisplayName("SSO 세션 토큰 한 번만 쓰기")
+class SsoSessionTokenUseGuardTest {
+
+    private static final Duration TTL = Duration.ofMinutes(1);
+
+    @Test
+    @DisplayName("서버 안 표시 — 같은 토큰은 두 번째부터 거절, 다른 테넌트의 같은 id 는 별개")
+    void localGuardAllowsOnlyOnce() {
+        var guard = new LocalSsoSessionTokenUseGuard();
+
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
+        assertThat(guard.markUsed(20, "jti-1", TTL)).isTrue();
+        assertThat(guard.markUsed(10, "jti-2", TTL)).isTrue();
+    }
+
+    @Test
+    @DisplayName("Redis — 키에 접두어·테넌트·jti 가 들어가고 SET NX 결과를 그대로 따른다")
+    @SuppressWarnings("unchecked")
+    void redisGuardUsesSetIfAbsent() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> ops = mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(ops);
+        when(ops.setIfAbsent(eq("drive:sso-st:10:jti-1"), eq("1"), eq(TTL))).thenReturn(true, false);
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), new LocalSsoSessionTokenUseGuard());
+
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Redis 에 닿지 못하면 로그인을 막지 않고 서버 안 표시로 대신한다")
+    @SuppressWarnings("unchecked")
+    void redisFailureFallsBackToLocal() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> ops = mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(ops);
+        when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
+                .thenThrow(new RedisConnectionFailureException("down"));
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), new LocalSsoSessionTokenUseGuard());
+
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
+    }
+}

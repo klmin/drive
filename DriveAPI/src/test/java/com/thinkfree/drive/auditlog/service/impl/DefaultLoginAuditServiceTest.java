@@ -60,6 +60,16 @@ class DefaultLoginAuditServiceTest extends AuditMockTest {
         assertThat(ctx.getObjectSeq()).isEqualTo(20L);
         assertThat(ctx.getObjectUserId()).isEqualTo("user20@thinkfree.com");
         assertThat(ctx.getActorUserSeq()).isEqualTo(20);
+        // SSO 콜백처럼 실패를 잡아 정상 반환하는 메서드에서도 FAILURE 로 남아야 한다
+        assertThat(ctx.getOutcomeStatus()).isEqualTo("FAILURE");
+    }
+
+    @Test
+    @DisplayName("recordLoginSuccess - outcome 은 비워 두고 메서드 종료 결과에 맡긴다")
+    void recordLoginSuccess_leavesOutcomeToAspect() {
+        loginAuditService.recordLoginSuccess(userMock(20, RoleType.USER));
+
+        assertThat(AuditLogContextHolder.getAll().get(0).getOutcomeStatus()).isNull();
     }
 
     @Test
