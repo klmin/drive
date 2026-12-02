@@ -50,7 +50,7 @@ class CacheInvalidationRedisIntegrationTest {
 
     @Configuration
     @EnableConfigurationProperties(DriveRedisProperty.class)
-    @Import({RedisCacheInvalidationConfig.class, RedisCacheInvalidationBroadcaster.class, NoopCacheInvalidationBroadcaster.class, AccessPolicyCache.class})
+    @Import({RedisCacheInvalidationConfig.class, RedisCacheInvalidationBroadcaster.class, AccessPolicyCache.class})
     static class Was {
         @Bean
         MeterRegistry meterRegistry() {
@@ -63,7 +63,6 @@ class CacheInvalidationRedisIntegrationTest {
                 .withConfiguration(AutoConfigurations.of(RedisAutoConfiguration.class))
                 .withUserConfiguration(Was.class)
                 .withPropertyValues(
-                        "drive.redis.enabled=true",
                         "drive.redis.key-prefix=it:",
                         "spring.data.redis.host=" + host,
                         "spring.data.redis.port=" + port,

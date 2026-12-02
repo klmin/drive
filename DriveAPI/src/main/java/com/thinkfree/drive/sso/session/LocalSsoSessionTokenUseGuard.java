@@ -7,8 +7,7 @@ import com.github.benmanes.caffeine.cache.Expiry;
 import java.time.Duration;
 
 /**
- * 이 서버 안에서만 기억하는 사용 표시. Redis 를 쓰지 않는 설치(서버 한 대 전제)와, Redis 장애 때의 대안으로 쓴다.
- * 서버가 여러 대인데 Redis 가 없으면 같은 서버로 다시 들어온 재사용만 막는다.
+ * 이 서버 안에서만 기억하는 사용 표시 — Redis 장애 때의 대안. 그동안은 같은 서버로 다시 들어온 재사용만 막는다.
  */
 public class LocalSsoSessionTokenUseGuard implements SsoSessionTokenUseGuard {
 

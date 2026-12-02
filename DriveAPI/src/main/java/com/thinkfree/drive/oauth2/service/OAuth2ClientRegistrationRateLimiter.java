@@ -18,7 +18,7 @@ import static com.thinkfree.drive.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
  *
  * <ul>
  *   <li>IP 별: 공용 {@link RateLimiter} 토큰 버킷(용량 {@code perIpLimit}, {@code window} 동안 다시 채움).
- *       Redis 를 켜면 WAS 끼리 합산, 끄면 WAS 별(실제 한도 = 설정 × 대수)</li>
+ *       WAS 끼리 합산(Redis 장애 중엔 WAS 별, 실제 한도 = 설정 × 대수)</li>
  *   <li>전역: window 안에 발급된 클라이언트 수를 DB 로 센다 — 인스턴스·IP 와 무관한 최종 상한(동시 요청 수만큼 넘을 수 있는 근사치)</li>
  * </ul>
  * IP 는 {@code request.getRemoteAddr()} 를 받는다 — RemoteIpValve 가 신뢰 프록시의 X-Forwarded-For 만 반영하므로 위조로 우회할 수 없다.

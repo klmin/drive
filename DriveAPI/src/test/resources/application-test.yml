@@ -35,6 +35,8 @@ spring:
 # drive.test.s3-container.enabled 가 켜져 있으면 TestS3ContainerEnvironmentPostProcessor 가 JVM 당 컨테이너 하나를 띄우고
 # 아래 endpoint·access-key·secret-key 를 그 컨테이너 값으로 덮어쓴다(여기 값은 자리표시). 버킷은 기동 때 S3BucketInitializer 가 만든다.
 drive.test.s3-container.enabled: true
+# Redis(필수) — TestRedisContainer 가 JVM 당 컨테이너 하나를 띄우고 spring.data.redis.host·port 를 덮어쓴다(개발자 PC 의 Redis 는 건드리지 않는다)
+drive.test.redis-container.enabled: true
 storage:
   type: ceph
   connection:

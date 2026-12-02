@@ -46,7 +46,7 @@ class RedisBlacklistStoreTest {
     static LettuceConnectionFactory connectionFactory;
     static StringRedisTemplate redis;
 
-    final DriveRedisProperty property = new DriveRedisProperty(true, "bt:");
+    final DriveRedisProperty property = new DriveRedisProperty("bt:");
     final BlacklistTokenQueryRepository db = mock(BlacklistTokenQueryRepository.class);
     RedisBlacklistStore store;
     DefaultBlacklistTokenFindService findService;

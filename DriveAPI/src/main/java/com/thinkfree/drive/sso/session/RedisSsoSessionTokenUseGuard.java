@@ -2,7 +2,9 @@ package com.thinkfree.drive.sso.session;
 
 import com.thinkfree.drive.global.redis.DriveRedisProperty;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.stereotype.Component;
 
 import java.time.Duration;
 
@@ -11,13 +13,19 @@ import java.time.Duration;
  * Redis 에 닿지 못하면 로그인을 막지 않고 서버 안 표시로 대신한다(같은 서버로 다시 들어온 재사용은 여전히 막힌다).
  */
 @Slf4j
+@Component
 public class RedisSsoSessionTokenUseGuard implements SsoSessionTokenUseGuard {
 
     private final StringRedisTemplate redis;
     private final DriveRedisProperty property;
     private final SsoSessionTokenUseGuard fallback;
 
-    public RedisSsoSessionTokenUseGuard(StringRedisTemplate redis, DriveRedisProperty property, SsoSessionTokenUseGuard fallback) {
+    @Autowired
+    public RedisSsoSessionTokenUseGuard(StringRedisTemplate redis, DriveRedisProperty property) {
+        this(redis, property, new LocalSsoSessionTokenUseGuard());
+    }
+
+    RedisSsoSessionTokenUseGuard(StringRedisTemplate redis, DriveRedisProperty property, SsoSessionTokenUseGuard fallback) {
         this.redis = redis;
         this.property = property;
         this.fallback = fallback;

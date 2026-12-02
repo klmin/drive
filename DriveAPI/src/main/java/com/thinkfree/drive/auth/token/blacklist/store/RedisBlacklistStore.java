@@ -2,7 +2,6 @@ package com.thinkfree.drive.auth.token.blacklist.store;
 
 import com.thinkfree.drive.auth.token.blacklist.query.BlacklistEntry;
 import com.thinkfree.drive.auth.token.blacklist.repository.BlacklistTokenQueryRepository;
-import com.thinkfree.drive.global.redis.ConditionalOnDriveRedis;
 import com.thinkfree.drive.global.redis.DriveRedisProperty;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -49,7 +48,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 @Slf4j
 @Component
-@ConditionalOnDriveRedis
 public class RedisBlacklistStore implements BlacklistStore {
 
     static final String VALUE = "1";

@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 
 /**
- * WAS 메모리 버킷 — Redis 를 쓰지 않는 설치의 기본이자 Redis 장애 때의 대체.
+ * WAS 메모리 버킷 — Redis 장애 때 {@link RedisRateLimiter} 가 대신 쓴다.
  * 버킷은 마지막 사용 뒤 {@code max(10분, 규칙 기간)} 이면 버린다 — 그 사이 다 채워지므로 버려도 한도가 풀리지 않는다.
  * (규칙 기간보다 먼저 버리면 꽉 찬 새 버킷이 생겨 한도가 늘어난다.) 최대 10만 개.
  */

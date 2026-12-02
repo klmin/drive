@@ -22,7 +22,7 @@ class RedisRateLimiterTest {
 
     static GenericContainer<?> redis;
     static LettuceConnectionFactory factory;
-    final DriveRedisProperty property = new DriveRedisProperty(true, "rlt:");
+    final DriveRedisProperty property = new DriveRedisProperty("rlt:");
 
     @BeforeAll
     static void start() {

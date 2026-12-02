@@ -16,7 +16,7 @@ public class DefaultBlacklistTokenFindService implements BlacklistTokenFindServi
     
     @Override
     public boolean existsByTokenHash(BlacklistFindQuery query) {
-        // Redis 사본이 확실히 답하면 그것으로, 아니면(Redis 꺼짐·장애·미적재) DB 원본으로
+        // Redis 사본이 확실히 답하면 그것으로, 아니면(Redis 장애·미적재) DB 원본으로
         Boolean cached = blacklistStore.contains(query.tokenHash());
         if (cached != null) {
             return cached;

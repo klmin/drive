@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 class CacheInvalidationUnitTest {
 
     final StringRedisTemplate redis = mock(StringRedisTemplate.class);
-    final DriveRedisProperty property = new DriveRedisProperty(true, "drive:");
+    final DriveRedisProperty property = new DriveRedisProperty("drive:");
     final RedisCacheInvalidationBroadcaster broadcaster = new RedisCacheInvalidationBroadcaster(redis, property, new SimpleMeterRegistry());
 
     @AfterEach

@@ -4,10 +4,8 @@ import java.time.Duration;
 
 /**
  * 요청 수 제한 — docs/design/scaling-strategy.md §3-4.
- * <ul>
- *   <li>Redis 꺼짐: {@link LocalRateLimiter} — WAS 마다 메모리 버킷(실제 한도 = 설정값 × WAS 대수)</li>
- *   <li>Redis 켜짐: {@link RedisRateLimiter} — WAS 끼리 버킷 공유. Redis 장애면 메모리 버킷으로 계속(막지도, 다 통과시키지도 않음)</li>
- * </ul>
+ * 구현은 {@link RedisRateLimiter} — WAS 끼리 버킷 공유. Redis 장애면 {@link LocalRateLimiter}(WAS 마다 메모리 버킷)로 계속한다
+ * (막지도, 다 통과시키지도 않음).
  */
 public interface RateLimiter {
 
