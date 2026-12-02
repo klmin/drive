@@ -1,11 +1,6 @@
 package com.thinkfree.drive.global.cache;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
-
-/** Redis 를 쓰지 않는 설치 — 다른 WAS 에 알리지 않는다. 다른 WAS 는 각 캐시의 TTL 안에 반영된다. */
-@Component
-@ConditionalOnProperty(name = "drive.redis.enabled", havingValue = "false", matchIfMissing = true)
+/** 다른 WAS 에 알리지 않는 구현 — 빈이 아니다. 캐시를 직접 만드는 단위 테스트(각 캐시의 기본 생성자)용 */
 public class NoopCacheInvalidationBroadcaster implements CacheInvalidationBroadcaster {
 
     public static final NoopCacheInvalidationBroadcaster INSTANCE = new NoopCacheInvalidationBroadcaster();

@@ -1,6 +1,5 @@
 package com.thinkfree.drive.global.cache;
 
-import com.thinkfree.drive.global.redis.ConditionalOnDriveRedis;
 import com.thinkfree.drive.global.redis.DriveRedisProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,7 +19,6 @@ import java.util.List;
  * 그동안 캐시는 TTL 로만 반영된다.
  */
 @Configuration
-@ConditionalOnDriveRedis
 public class RedisCacheInvalidationConfig {
 
     static final Duration RETRY_INTERVAL = Duration.ofSeconds(5);

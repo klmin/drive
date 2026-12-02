@@ -1,6 +1,5 @@
 package com.thinkfree.drive.global.cache;
 
-import com.thinkfree.drive.global.redis.ConditionalOnDriveRedis;
 import com.thinkfree.drive.global.redis.DriveRedisProperty;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -20,7 +19,6 @@ import java.util.UUID;
  */
 @Slf4j
 @Component
-@ConditionalOnDriveRedis
 public class RedisCacheInvalidationBroadcaster implements CacheInvalidationBroadcaster {
 
     static final String CHANNEL = "cache-invalidate";

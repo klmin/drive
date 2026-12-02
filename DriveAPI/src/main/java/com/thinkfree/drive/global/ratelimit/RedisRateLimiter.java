@@ -1,6 +1,5 @@
 package com.thinkfree.drive.global.ratelimit;
 
-import com.thinkfree.drive.global.redis.ConditionalOnDriveRedis;
 import com.thinkfree.drive.global.redis.DriveRedisProperty;
 import io.github.bucket4j.ConsumptionProbe;
 import io.github.bucket4j.distributed.ExpirationAfterWriteStrategy;
@@ -37,7 +36,6 @@ import java.util.function.Supplier;
 @Slf4j
 @Primary
 @Component
-@ConditionalOnDriveRedis
 public class RedisRateLimiter implements RateLimiter {
 
     static final Duration REQUEST_TIMEOUT = Duration.ofMillis(500);

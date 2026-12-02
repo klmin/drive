@@ -213,8 +213,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_AUTH_COOKIE_SAME_SITE` | `Lax` | FE·BE 가 다른 사이트면 `None`(+Secure) |
 | `DRIVE_TENANT_DEV_FALLBACK_ENABLED` | `false` | 테넌트 판별 실패 시 기본 테넌트로 대체. 운영은 반드시 `false` |
 | `DRIVE_SCHEDULER_BATCH_ENABLED` | `true` | 공유 DB 배치 스케줄러. k8s 에서 배치 담당이 아닌 파드는 `false` |
-| `DRIVE_REDIS_ENABLED` | `false` | Redis 사용(선택 구성요소). `false` 면 Redis 에 연결하지 않고 Redis 를 쓰는 기능은 DB·로컬 방식으로 동작. `true` 여도 Redis 장애가 서비스 중단이 되지 않는다(기능마다 DB 조회·통과·TTL 반영). 상태는 지표 `drive_redis_up`, health 에는 넣지 않는다 |
-| `DRIVE_REDIS_HOST` | `localhost` | Redis 주소 — `DRIVE_REDIS_ENABLED=true` 일 때만 쓴다 |
+| `DRIVE_REDIS_HOST` | `localhost` | Redis 주소. Redis 는 필수 구성요소다(끄는 스위치 없음) — 캐시 무효화·로그아웃 토큰·요청 수 제한·SSO 세션 토큰 1회 사용에 쓴다. Redis 장애가 서비스 중단이 되지는 않는다(기능마다 DB 조회·메모리 대체·TTL 반영). 상태는 지표 `drive_redis_up`, health 에는 넣지 않는다 |
 | `DRIVE_REDIS_PORT` | `6379` | Redis 포트 |
 | `DRIVE_REDIS_PASSWORD` | (빈 값 → 인증 없음) | Redis 비밀번호(`requirepass`). ACL 사용자가 필요하면 `SPRING_DATA_REDIS_USERNAME` |
 | `DRIVE_REDIS_DATABASE` | `0` | Redis DB 번호 |
@@ -222,7 +221,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_REDIS_TIMEOUT` | `500ms` | 명령 응답 대기. 짧게 둬야 Redis 가 느릴 때 요청이 붙잡히지 않고 장애 시 동작으로 넘어간다 |
 | `DRIVE_REDIS_CONNECT_TIMEOUT` | `1s` | 연결 대기 |
 | `DRIVE_REDIS_KEY_PREFIX` | `drive:` | 모든 키의 접두어. 여러 설치가 Redis 하나를 같이 쓰면 설치마다 다르게. Redis 는 `maxmemory-policy noeviction` 으로 둔다 — 아니면 기동 시 경고(키가 밀려나면 로그아웃 토큰이 통과할 수 있음) |
-| `DRIVE_RATE_LIMIT_ENABLED` | `true` | 로그인 전 화면(로그인·MFA·재설정 링크 요청)·공유 링크 열기·API Key·MCP·전체 검색·zip 다운로드 요청 수 제한. 넘으면 429 + `Retry-After`. `DRIVE_REDIS_ENABLED=true` 면 WAS 끼리 합산, 아니면 WAS 마다(실제 한도 = 값 × WAS 대수) |
+| `DRIVE_RATE_LIMIT_ENABLED` | `true` | 로그인 전 화면(로그인·MFA·재설정 링크 요청)·공유 링크 열기·API Key·MCP·전체 검색·zip 다운로드 요청 수 제한. 넘으면 429 + `Retry-After`. WAS 끼리 합산(Redis). Redis 장애 중엔 WAS 마다(실제 한도 = 값 × WAS 대수) |
 | `DRIVE_RATE_LIMIT_LOGIN_PER_ACCOUNT` | `10` | 로그인 — 같은 아이디 분당 횟수(테넌트·화면별). 관리자·슈퍼관리자 화면은 계정 잠금이 없어 이것이 무차별 대입을 막는다 |
 | `DRIVE_RATE_LIMIT_LOGIN_PER_IP` | `100` | 로그인 — 같은 IP 분당 횟수(테넌트별). 회사 NAT 뒤 사용자가 많으면 올린다. IP 는 신뢰 프록시 기준(§1-2) |
 | `DRIVE_RATE_LIMIT_ANONYMOUS_LOGIN_PER_IP` | `30` | 공유 링크 익명 로그인 — 같은 IP 분당 횟수(링크 토큰 추측 방지) |

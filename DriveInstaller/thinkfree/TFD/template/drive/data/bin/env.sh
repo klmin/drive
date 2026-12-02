@@ -36,12 +36,11 @@ export DRIVE_INITIAL_OFFICE_CONNECTION_TYPE="onPremise"
 export DRIVE_INITIAL_OFFICE_TICKET_SERVICE_TOKEN=""
 export DRIVE_INITIAL_OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET=""
 
-# Redis(선택) — 기본은 쓰지 않는다. 설치기는 Redis 를 띄우지 않으므로, 쓰려면 Redis 를 따로 준비하고 아래를 켠다.
-#   WAS 를 여러 대 둘 때 캐시 무효화·로그아웃 토큰·요청 수 제한을 서버끼리 맞추는 데 쓴다. Redis 가 죽어도 서비스는 계속된다.
+# Redis(필수) — 설치기는 Redis 를 띄우지 않으므로 따로 준비하고 주소를 넣는다.
+#   캐시 무효화·로그아웃 토큰·요청 수 제한·SSO 세션 토큰을 서버끼리 맞추는 데 쓴다. Redis 가 죽어도 서비스는 계속된다(장애 시 동작).
 #   Redis 는 maxmemory-policy noeviction 으로 둔다(아니면 기동 시 경고). 자세한 항목은 DriveAPI/ENV_VARIABLES.md §5
-export DRIVE_REDIS_ENABLED="false"
-#export DRIVE_REDIS_HOST="redis"
-#export DRIVE_REDIS_PORT="6379"
+export DRIVE_REDIS_HOST="localhost"
+export DRIVE_REDIS_PORT="6379"
 #export DRIVE_REDIS_PASSWORD=''
 #export DRIVE_REDIS_KEY_PREFIX="drive:"
 

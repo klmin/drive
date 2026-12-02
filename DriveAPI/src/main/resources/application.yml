@@ -76,7 +76,7 @@ spring:
       initialize-schema: never
     timeout: 30m
 
-  # Redis(선택 구성요소) 연결 — drive.redis.enabled=true 일 때만 쓴다. 꺼져 있으면 연결하지 않는다(Lettuce 는 처음 쓸 때 연결).
+  # Redis(필수 구성요소) 연결 — Lettuce 는 처음 쓸 때 연결하므로 Redis 가 없어도 기동은 된다.
   #   timeout 은 짧게 — Redis 가 느리거나 죽었을 때 요청이 오래 붙잡히지 않고 각 기능의 장애 시 동작(DB·통과)으로 빨리 넘어가게
   data:
     redis:
@@ -121,7 +121,7 @@ management:
       exposure:
         include: health,info,prometheus
   health:
-    # Redis 를 켠 설치처도 끈다 — 켜면 Redis 장애 때 health 가 DOWN 이 되어 LB·k8s 가 WAS 를 빼 버린다(Redis 는 선택 구성요소, 장애가 전체 장애가 되면 안 됨).
+    # 끈다 — 켜면 Redis 장애 때 health 가 DOWN 이 되어 LB·k8s 가 WAS 를 빼 버린다(Redis 장애가 전체 장애가 되면 안 됨).
     #   연결 상태는 지표 drive_redis_up(RedisConnectionMonitor)으로 본다
     redis:
       enabled: false
@@ -303,7 +303,7 @@ oauth2:
     refresh-token-ttl: 30d
   # 익명 DCR(/connect/register) 남용 방지 (OAuth2RegistrationProperty). 초과 시 429
   registration:
-    per-ip-limit: ${DRIVE_OAUTH2_REGISTRATION_PER_IP_LIMIT:10}    # IP 하나가 window 안에 등록할 수 있는 수(Redis 켜면 WAS 합산, 끄면 WAS 별)
+    per-ip-limit: ${DRIVE_OAUTH2_REGISTRATION_PER_IP_LIMIT:10}    # IP 하나가 window 안에 등록할 수 있는 수(WAS 끼리 합산, Redis 장애 중엔 WAS 별)
     global-limit: ${DRIVE_OAUTH2_REGISTRATION_GLOBAL_LIMIT:500}   # window 안 전체 등록 수(DB 기준)
     window: 1h
     unused-ttl: 7d   # 인가·연결 이력이 없는 등록 클라이언트를 정리하기까지의 유예
@@ -315,13 +315,12 @@ smtp:
       key: ${DRIVE_SMTP_AES_SECRET_KEY}
 
 drive:
-  # Redis 사용 스위치(DriveRedisProperty) — 기본 끔. 켜면 Redis 를 쓰는 기능(캐시 무효화·JWT 블랙리스트·rate limit)이 Redis 구현으로 바뀐다.
-  #   연결 정보는 위 spring.data.redis(DRIVE_REDIS_HOST 등). Redis 는 maxmemory-policy noeviction 으로 둔다(docs/design/scaling-strategy.md §3-2)
+  # Redis 키 설정(DriveRedisProperty). Redis 는 필수 — 연결 정보는 위 spring.data.redis(DRIVE_REDIS_HOST 등).
+  #   Redis 는 maxmemory-policy noeviction 으로 둔다(docs/design/scaling-strategy.md §3-2)
   redis:
-    enabled: ${DRIVE_REDIS_ENABLED:false}
     # 여러 설치가 Redis 하나를 같이 쓸 때 키가 섞이지 않게 설치마다 다르게
     key-prefix: ${DRIVE_REDIS_KEY_PREFIX:drive:}
-  # 로그인 전 화면 요청 수 제한(RateLimitProperty, 분당) — 넘으면 429 + Retry-After. Redis 를 켜면 WAS 끼리 합산, 아니면 WAS 마다
+  # 로그인 전 화면 요청 수 제한(RateLimitProperty, 분당) — 넘으면 429 + Retry-After. WAS 끼리 합산(Redis), Redis 장애 중엔 WAS 마다
   rate-limit:
     enabled: ${DRIVE_RATE_LIMIT_ENABLED:true}
     login-per-account: ${DRIVE_RATE_LIMIT_LOGIN_PER_ACCOUNT:10}

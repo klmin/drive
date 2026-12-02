@@ -1,6 +1,5 @@
 package com.thinkfree.drive.auth.token.blacklist.store;
 
-import com.thinkfree.drive.global.redis.ConditionalOnDriveRedis;
 import lombok.RequiredArgsConstructor;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -14,7 +13,6 @@ import org.springframework.stereotype.Component;
  * 항목 수는 access 토큰 수명(1시간) 안의 로그아웃 수라 작다.
  */
 @Component
-@ConditionalOnDriveRedis
 @RequiredArgsConstructor
 public class BlacklistRedisSyncJob {
 

@@ -40,7 +40,7 @@ class SsoSessionTokenUseGuardTest {
         ValueOperations<String, String> ops = mock(ValueOperations.class);
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.setIfAbsent(eq("drive:sso-st:10:jti-1"), eq("1"), eq(TTL))).thenReturn(true, false);
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), new LocalSsoSessionTokenUseGuard());
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty("drive:"), new LocalSsoSessionTokenUseGuard());
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
@@ -55,7 +55,7 @@ class SsoSessionTokenUseGuardTest {
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .thenThrow(new RedisConnectionFailureException("down"));
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), new LocalSsoSessionTokenUseGuard());
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty("drive:"), new LocalSsoSessionTokenUseGuard());
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
@@ -71,7 +71,7 @@ class SsoSessionTokenUseGuardTest {
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .thenReturn(true)
                 .thenThrow(new RedisConnectionFailureException("down"));
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), new LocalSsoSessionTokenUseGuard());
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty("drive:"), new LocalSsoSessionTokenUseGuard());
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
@@ -87,7 +87,7 @@ class SsoSessionTokenUseGuardTest {
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
         var local = new LocalSsoSessionTokenUseGuard();
         local.markUsed(10, "jti-1", TTL);   // 같은 서버의 다른 요청이 먼저 표시했다
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), local);
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty("drive:"), local);
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
         org.mockito.Mockito.verify(ops, org.mockito.Mockito.never()).setIfAbsent(anyString(), anyString(), any(Duration.class));
@@ -103,7 +103,7 @@ class SsoSessionTokenUseGuardTest {
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .thenThrow(new RedisConnectionFailureException("down"))
                 .thenReturn(true);   // 복구 뒤 Redis 에는 표시가 없다
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), new LocalSsoSessionTokenUseGuard());
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty("drive:"), new LocalSsoSessionTokenUseGuard());
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();

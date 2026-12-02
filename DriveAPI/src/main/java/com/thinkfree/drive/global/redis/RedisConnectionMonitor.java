@@ -22,7 +22,6 @@ import java.util.Properties;
  */
 @Slf4j
 @Component
-@ConditionalOnDriveRedis
 public class RedisConnectionMonitor {
 
     static final String UP_METRIC = "drive.redis.up";
@@ -40,7 +39,7 @@ public class RedisConnectionMonitor {
     @EventListener(ApplicationReadyEvent.class)
     public void checkOnStartup() {
         if (!ping()) {
-            log.warn("[Redis] 연결 실패 — drive.redis.enabled=true 지만 Redis 에 닿지 않는다. Redis 를 쓰는 기능은 각자 장애 시 동작으로 계속한다");
+            log.warn("[Redis] 연결 실패 — Redis 에 닿지 않는다(DRIVE_REDIS_HOST 확인). Redis 를 쓰는 기능은 각자 장애 시 동작으로 계속한다");
             return;
         }
         log.info("[Redis] 연결 확인");
