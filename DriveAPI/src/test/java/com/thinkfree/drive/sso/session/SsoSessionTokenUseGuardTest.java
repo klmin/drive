@@ -78,6 +78,22 @@ class SsoSessionTokenUseGuardTest {
     }
 
     @Test
+    @DisplayName("서버 안에서 이미 쓴 토큰은 Redis 를 부르지 않는다 — 늦은 요청이 Redis 키를 잡아 먼저 온 요청까지 거절되지 않게")
+    @SuppressWarnings("unchecked")
+    void locallyUsedTokenSkipsRedis() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> ops = mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(ops);
+        when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
+        var local = new LocalSsoSessionTokenUseGuard();
+        local.markUsed(10, "jti-1", TTL);   // 같은 서버의 다른 요청이 먼저 표시했다
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), local);
+
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
+        org.mockito.Mockito.verify(ops, org.mockito.Mockito.never()).setIfAbsent(anyString(), anyString(), any(Duration.class));
+    }
+
+    @Test
     @DisplayName("Redis 장애 중 서버 안 표시로 통과시킨 토큰이 Redis 복구 뒤 다시 와도 거절")
     @SuppressWarnings("unchecked")
     void usedDuringOutageRejectedAfterRecovery() {
