@@ -15,6 +15,9 @@ import com.thinkfree.drive.sso.handler.oidc.OidcBrowserBinding;
 import com.thinkfree.drive.sso.identity.service.UserSsoIdentityFindService;
 import com.thinkfree.drive.sso.identity.service.UserSsoIdentityService;
 import com.thinkfree.drive.sso.properties.SsoProperties;
+import com.thinkfree.drive.sso.provider.data.SsoProviderData;
+import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
+import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
 import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
 import com.thinkfree.drive.sso.registry.SsoHandlerRegistry;
 import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
@@ -30,7 +33,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -56,6 +61,7 @@ class SsoOidcServiceBindingTest {
     @Mock AuthService authService;
     @Mock UserAuditLookupService userAuditLookupService;
     @Mock LoginAuditService loginAuditService;
+    @Mock SsoOidcLoginGuard ssoOidcLoginGuard;
 
     @InjectMocks SsoOidcService service;
 
@@ -91,5 +97,19 @@ class SsoOidcServiceBindingTest {
                 .isInstanceOfSatisfying(ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.INVALID_STATE));
         verify(ssoProviderFindService, never()).findDetailById(anyInt());
+    }
+
+    @Test
+    @DisplayName("쿠키가 맞아도 로그인 시작 뒤 provider 가 꺼졌으면 IdP 를 부르기 전에 거절")
+    void providerDisabledAfterStartRejected() {
+        SsoProviderData provider = SsoProviderData.builder()
+                .ssoProviderSeq(1).tenantSeq(TENANT).protocolType(SsoProviderProtocolType.OIDC).build();
+        when(ssoProviderFindService.findDetailById(1)).thenReturn(SsoProviderDetailData.builder().ssoProviderData(provider).build());
+        doThrow(ApiRuntimeException.type(SsoErrorCode.PROVIDER_DISABLED)).when(ssoOidcLoginGuard).verify(TENANT, provider);
+
+        assertThatThrownBy(() -> service.handleCallback("code", "state", started.secret()))
+                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.PROVIDER_DISABLED));
+        verify(handlerRegistry, never()).get(any());
     }
 }

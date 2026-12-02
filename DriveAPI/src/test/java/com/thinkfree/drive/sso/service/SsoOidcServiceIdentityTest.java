@@ -65,6 +65,7 @@ class SsoOidcServiceIdentityTest {
     @Mock AuthService authService;
     @Mock UserAuditLookupService userAuditLookupService;
     @Mock LoginAuditService loginAuditService;
+    @Mock SsoOidcLoginGuard ssoOidcLoginGuard;
 
     @InjectMocks SsoOidcService service;
 

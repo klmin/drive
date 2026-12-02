@@ -38,6 +38,7 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Duration;
@@ -250,8 +251,13 @@ public class OidcAuthHandler implements SsoAuthHandler {
         }
     }
 
-    private String buildBasicAuthHeader(String clientId, String clientSecret) {
-        String credentials = clientId + ":" + clientSecret;
+    /**
+     * client_secret_basic — RFC 6749 §2.3.1 은 client_id·secret 을 각각 form-urlencode 한 뒤 ":" 로 잇게 한다.
+     * 인코딩하지 않으면 client_id 에 ":" 가 있거나 secret 에 "%"·"+" 같은 문자가 있을 때 IdP 가 다른 값으로 읽는다.
+     * Spring Security 의 OAuth2 클라이언트도 기본으로 이렇게 보낸다.
+     */
+    static String buildBasicAuthHeader(String clientId, String clientSecret) {
+        String credentials = URLEncoder.encode(clientId, StandardCharsets.UTF_8) + ":" + URLEncoder.encode(clientSecret, StandardCharsets.UTF_8);
         return DriveConstants.BASIC_AUTH_PREFIX + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
     }
 
