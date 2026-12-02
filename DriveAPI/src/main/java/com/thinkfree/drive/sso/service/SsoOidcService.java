@@ -53,7 +53,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
@@ -108,8 +107,9 @@ public class SsoOidcService implements SsoService {
         return new SsoAuthorizationStart(authorizationUrl, binding.secret());
     }
 
+    // 트랜잭션을 걸지 않는다 — IdP 토큰 교환·JWKS 조회 동안 DB 커넥션을 쥐면 IdP 가 느릴 때 풀이 마른다.
+    // 쓰기(identity 저장·lastCallbackAt 갱신)는 각각 한 문장이라 리포지토리 트랜잭션으로 충분하다
     @Override
-    @Transactional
     public SsoCallbackResult handleCallback(String code, String state, String browserSecret) {
 
         SsoStateClaims stateClaims = validateState(state);

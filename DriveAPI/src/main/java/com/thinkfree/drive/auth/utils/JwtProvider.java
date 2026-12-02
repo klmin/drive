@@ -43,7 +43,7 @@ public class JwtProvider {
     public static final Duration SSO_STATE_TTL = Duration.ofMinutes(5);
     public static final String CLAIMS_ERROR_CODE = "error_code";
     public static final String CLAIMS_ERROR_STATUS = "error_status";
-    private static final Duration SSO_SESSION_TOKEN_TTL = Duration.ofMinutes(1);
+    public static final Duration SSO_SESSION_TOKEN_TTL = Duration.ofMinutes(1);
 
     private final JwtProperty jwtProperty;
     private SecretKey secretKey;
@@ -263,6 +263,7 @@ public class JwtProvider {
         
         var builder = Jwts.builder()
                           .claims(claims)
+                          .id(UuidV7Generator.generate())   // 세션 토큰을 한 번만 쓰게 하는 표시 키(SsoSessionTokenUseGuard)
                           .issuedAt(now)
                           .expiration(new Date(now.getTime() + duration.toMillis()))
                           .signWith(secretKey, Jwts.SIG.HS256);
