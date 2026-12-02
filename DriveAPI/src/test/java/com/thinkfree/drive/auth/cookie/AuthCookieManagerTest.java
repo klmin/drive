@@ -39,7 +39,7 @@ class AuthCookieManagerTest {
 
     /** PATH 모드 — TenantFilter 가 넘기는 것처럼 contextPath 에 테넌트 접두가 붙은 요청 */
     private static HttpServletRequest pathModeRequest() {
-        return new TenantPathRequestWrapper(new MockHttpServletRequest(), TENANT_PREFIX);
+        return new TenantPathRequestWrapper(new MockHttpServletRequest("POST", TENANT_PREFIX + "/api/v1/auth/login"), TENANT_PREFIX);
     }
 
     /** SUBDOMAIN 모드·접두 없는 요청 */

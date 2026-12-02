@@ -1,7 +1,8 @@
-# Grafana 데이터소스 3개 — 서로 링크해서 메트릭 ↔ 트레이스 ↔ 로그를 오간다.
+# Grafana 데이터소스 4개 — 서로 링크해서 메트릭 ↔ 트레이스 ↔ 로그를 오간다.
 #   Prometheus 그래프의 점(exemplar) → Tempo 트레이스
 #   Loki 로그의 trace_id → Tempo 트레이스
 #   Tempo 트레이스 → 같은 trace_id 의 Loki 로그
+#   Tempo 트레이스 → 같은 시간대 Pyroscope 프로파일
 # ($$ = 프로비저닝 환경변수 치환을 막는 이스케이프)
 apiVersion: 1
 
@@ -50,3 +51,16 @@ datasources:
         enabled: true
       lokiSearch:
         datasourceUid: loki
+      # span → 같은 시간대 drive-api 프로파일(메서드별 CPU 불꽃 그래프)
+      tracesToProfiles:
+        datasourceUid: pyroscope
+        profileTypeId: "process_cpu:cpu:nanoseconds:cpu:nanoseconds"
+        customQuery: true
+        query: '{service_name="drive-api"}'
+
+  # 상시 프로파일링 — 앱의 Pyroscope 에이전트가 보낸 메서드별 CPU·할당·잠금
+  - name: Pyroscope
+    type: grafana-pyroscope-datasource
+    uid: pyroscope
+    access: proxy
+    url: http://pyroscope:4040
