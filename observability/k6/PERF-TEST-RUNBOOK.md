@@ -46,8 +46,16 @@ cmd /c "docker compose exec -T loadtest-db psql -U drive_load -d drive_load -v O
 
 IntelliJ 실행 구성 **"DriveAPI (loadtest)"** 로 띄운다(서비스 8082, 관리 8091). 평소 DriveAPI(8080)는 관리 포트 8091 이 겹쳐서 끈다.
 
-- 실행 구성에 들어 있는 것: 부하 테스트 DB·스토리지 주소, 로그인 제한 끄기(`--DRIVE_RATE_LIMIT_ENABLED=false` — k6 가 한 IP 로 1,000명을 로그인시킨다),
-  트레이스 100% 내보내기, Pyroscope 에이전트(VM 옵션, `C:/tools/pyroscope/pyroscope.jar` — 없으면 VM 옵션에서 `-javaagent` 부터 뺀다)
+- 실행 구성에 들어 있는 것: 부하 테스트 DB·스토리지 주소, 로그인 제한 끄기(`--DRIVE_RATE_LIMIT_ENABLED=false` — 기본값은 IP 당 분당 100회라
+  k6 가 한 IP 로 1,000명을 로그인시키면 막힌다), 트레이스 100% 내보내기
+- **Pyroscope 프로파일(선택)** — 에이전트 jar 위치가 PC 마다 달라 저장소 실행 구성에는 넣지 않았다. "Drive APM 개요" 의 프로파일 행을 보려면:
+  1. 공식 릴리스(github.com/grafana/pyroscope-java, v2.9.2 에서 확인)의 `pyroscope.jar` 를 저장소 밖(예: `C:\tools\pyroscope\`)에 받는다.
+  2. 실행 구성의 VM 옵션 뒤에 덧붙인다(로컬에서만 바꾸고 커밋하지 않는다).
+     ```
+     -javaagent:C:/tools/pyroscope/pyroscope.jar -Dpyroscope.application.name=drive-api -Dpyroscope.server.address=http://localhost:4040 -Dpyroscope.profiler.type=JFR -Dpyroscope.profiler.event=cpu -Dpyroscope.profiler.alloc=512k -Dpyroscope.profiler.lock=10ms -Dpyroscope.upload.interval=15s -Dpyroscope.labels=env=perf_1
+     ```
+     Windows 는 async-profiler 가 없어 JFR 방식이고 `profiler.event=itimer` 는 못 쓴다. 지금은 CPU 프로파일만 들어온다. `pyroscope.labels` 의 env 는 1-1 의 `DRIVE_ENV` 와 맞춘다.
+  3. 띄운 뒤 http://localhost:4040 또는 대시보드 프로파일 행에 `drive-api` 가 보이면 된다. 에이전트 없이 띄우면 그 행만 빈다.
 - IntelliJ 없이 띄울 때는 jar 로 같은 인자를 준다.
   ```powershell
   cd C:\intelliJProject\klmin-drive\DriveAPI
