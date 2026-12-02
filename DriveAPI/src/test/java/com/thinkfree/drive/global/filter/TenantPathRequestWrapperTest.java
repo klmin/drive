@@ -3,6 +3,7 @@ package com.thinkfree.drive.global.filter;
 import com.thinkfree.drive.util.RequestPathUtil;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.server.RequestPath;
 import org.springframework.mock.web.MockHttpServletRequest;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +66,49 @@ class TenantPathRequestWrapperTest {
         TenantPathRequestWrapper wrapper = new TenantPathRequestWrapper(request, PREFIX);
 
         assertThat(wrapper.getServletPath()).isEqualTo("/t/acme-x/api");
+    }
+
+    @Test
+    @DisplayName("비동기 디스패치처럼 requestURI 에서 접두가 빠지면 원본 contextPath 를 돌려준다")
+    void asyncDispatchWithoutPrefix() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/t/acme/api/v1/files/1/download");
+        request.setServletPath("/t/acme/api/v1/files/1/download");
+        TenantPathRequestWrapper wrapper = new TenantPathRequestWrapper(request, PREFIX);
+        assertThat(wrapper.getContextPath()).isEqualTo("/t/acme");
+
+        // Tomcat AsyncContextImpl.dispatch() 가 (requestURI − contextPath) 로 내부 요청 경로를 바꾼 상태
+        request.setRequestURI("/api/v1/files/1/download");
+        request.setServletPath("/api/v1/files/1/download");
+
+        assertThat(wrapper.getContextPath()).isEmpty();
+        assertThat(wrapper.getServletPath()).isEqualTo("/api/v1/files/1/download");
+        assertThat(RequestPath.parse(wrapper.getRequestURI(), wrapper.getContextPath())
+                .pathWithinApplication().value()).isEqualTo("/api/v1/files/1/download");
+    }
+
+    @Test
+    @DisplayName("기존 서블릿 contextPath 가 있을 때 접두 없는 디스패치는 원본 contextPath 만 돌려준다")
+    void asyncDispatchKeepsOriginalContextPath() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setContextPath("/drive");
+        request.setRequestURI("/drive/api/v1/files/1/download");
+        request.setServletPath("/api/v1/files/1/download");
+
+        TenantPathRequestWrapper wrapper = new TenantPathRequestWrapper(request, PREFIX);
+
+        assertThat(wrapper.getContextPath()).isEqualTo("/drive");
+    }
+
+    @Test
+    @DisplayName("접두가 다른 세그먼트의 앞부분(/t/acme-x)이면 contextPath 에 접두를 붙이지 않는다")
+    void doesNotPrefixPartialSegmentContextPath() {
+        MockHttpServletRequest request = new MockHttpServletRequest();
+        request.setRequestURI("/t/acme-x/api");
+
+        TenantPathRequestWrapper wrapper = new TenantPathRequestWrapper(request, PREFIX);
+
+        assertThat(wrapper.getContextPath()).isEmpty();
     }
 
     @Test

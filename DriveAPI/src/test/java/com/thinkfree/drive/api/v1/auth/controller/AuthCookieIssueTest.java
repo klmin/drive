@@ -65,7 +65,7 @@ class AuthCookieIssueTest {
     void setUp() {
         authUseCase = mock(AuthUseCase.class);
         authController = new AuthController(authUseCase, authCookieManager, mock(com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard.class));
-        request = new TenantPathRequestWrapper(new MockHttpServletRequest(), "/t/acme");
+        request = new TenantPathRequestWrapper(new MockHttpServletRequest("POST", "/t/acme/api/v1/auth/login"), "/t/acme");
         response = new MockHttpServletResponse();
     }
 
