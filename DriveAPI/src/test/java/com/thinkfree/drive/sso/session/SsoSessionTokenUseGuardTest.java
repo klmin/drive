@@ -60,4 +60,36 @@ class SsoSessionTokenUseGuardTest {
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
     }
+
+    @Test
+    @DisplayName("Redis 로 통과시킨 토큰이 Redis 장애 뒤 같은 서버로 다시 와도 거절")
+    @SuppressWarnings("unchecked")
+    void usedViaRedisRejectedDuringOutage() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> ops = mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(ops);
+        when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
+                .thenReturn(true)
+                .thenThrow(new RedisConnectionFailureException("down"));
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), new LocalSsoSessionTokenUseGuard());
+
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
+    }
+
+    @Test
+    @DisplayName("Redis 장애 중 서버 안 표시로 통과시킨 토큰이 Redis 복구 뒤 다시 와도 거절")
+    @SuppressWarnings("unchecked")
+    void usedDuringOutageRejectedAfterRecovery() {
+        StringRedisTemplate redis = mock(StringRedisTemplate.class);
+        ValueOperations<String, String> ops = mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(ops);
+        when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
+                .thenThrow(new RedisConnectionFailureException("down"))
+                .thenReturn(true);   // 복구 뒤 Redis 에는 표시가 없다
+        var guard = new RedisSsoSessionTokenUseGuard(redis, new DriveRedisProperty(true, "drive:"), new LocalSsoSessionTokenUseGuard());
+
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
+        assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
+    }
 }

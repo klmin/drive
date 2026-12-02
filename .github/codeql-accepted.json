@@ -1,6 +1,8 @@
 [
   {"rule": "java/unvalidated-url-redirection", "path": "DriveAPI/src/main/java/com/thinkfree/drive/api/v1/auth/sso/controller/SsoController.java",
    "reason": "리다이렉트 대상은 관리자가 등록한 IdP 설정(scope·테넌트 소유 검증 후)과 테넌트 DB + 설정값 frontendCallbackPath 로 조립. 요청에서 오는 값은 http/https 스킴뿐"},
+  {"rule": "java/insecure-cookie", "path": "DriveAPI/src/main/java/com/thinkfree/drive/api/v1/auth/sso/controller/SsoController.java",
+   "reason": "SSO 쿠키 Secure 는 auth.cookie.secure 설정 또는 요청이 HTTPS 면 붙는다(로그인 토큰 쿠키와 같은 기준). 로컬 http 개발을 위해 상수 true 로 둘 수 없다"},
   {"rule": "java/unvalidated-url-redirection", "path": "DriveAPI/src/main/java/com/thinkfree/drive/global/filter/TenantFilter.java",
    "reason": "원본 URI 가 contextPath + /t/{slug} 와 정확히 같을 때만 Location 을 쓰고 slug 는 서브도메인 형식 검증. 쿼리는 ? 뒤라 호스트를 바꿀 수 없음"},
   {"rule": "java/user-controlled-bypass", "path": "DriveAPI/src/main/java/com/thinkfree/drive/smtpconfig/service/SmtpConfigService.java",

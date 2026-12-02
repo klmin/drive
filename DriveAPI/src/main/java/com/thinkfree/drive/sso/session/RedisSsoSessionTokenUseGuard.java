@@ -27,17 +27,22 @@ public class RedisSsoSessionTokenUseGuard implements SsoSessionTokenUseGuard {
         return property.key("sso-st", String.valueOf(tenantSeq), tokenId);
     }
 
+    /**
+     * 서버 안 표시는 Redis 결과와 상관없이 항상 남기고, 둘 다 처음이어야 통과시킨다.
+     * Redis 로 통과시킨 토큰이 장애 뒤 같은 서버로 다시 오거나, 장애 중 서버 안 표시로 통과시킨 토큰이 Redis 복구 뒤 다시 와도 막힌다.
+     */
     @Override
     public boolean markUsed(int tenantSeq, String tokenId, Duration ttl) {
+        boolean firstHere = fallback.markUsed(tenantSeq, tokenId, ttl);
         try {
             Boolean first = redis.opsForValue().setIfAbsent(key(tenantSeq, tokenId), "1", ttl);
             if (first != null) {
-                return first;
+                return first && firstHere;
             }
-            log.warn("[SSO] 세션 토큰 사용 표시 결과를 받지 못해 서버 안 표시로 대신함");
+            log.warn("[SSO] 세션 토큰 사용 표시 결과를 받지 못해 서버 안 표시로 판정함");
         } catch (RuntimeException e) {
-            log.warn("[SSO] 세션 토큰 사용 표시를 Redis 에 남기지 못해 서버 안 표시로 대신함", e);
+            log.warn("[SSO] 세션 토큰 사용 표시를 Redis 에 남기지 못해 서버 안 표시로 판정함", e);
         }
-        return fallback.markUsed(tenantSeq, tokenId, ttl);
+        return firstHere;
     }
 }
