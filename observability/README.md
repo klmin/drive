@@ -187,6 +187,8 @@ Grafana › Alerting › Contact points 에서 Slack·메일을 만들고 Notifi
 `k6/README.md` — 테스트 전용 PG·RustFS·k6 를 compose profile `loadtest` 로 띄우고, IntelliJ 실행 구성 "DriveAPI (loadtest)" 로 앱을 붙인다.
 결과는 Grafana "k6 부하 테스트" 대시보드에서 서버 지표와 같이 본다.
 
+최소사양 측정(사용자 1,000명 시나리오)을 돌리고 그 구간을 고정 링크·스냅샷으로 남기는 순서는 `k6/PERF-TEST-RUNBOOK.md`(실행 스크립트 `k6/run-minspec.ps1`).
+
 ## 아직 없는 것
 
 - 알림 받는 곳(contact point) 설정 — 팀 채널이 정해지면
