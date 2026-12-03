@@ -26,6 +26,7 @@ import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
 
+import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Instant;
@@ -50,7 +51,10 @@ import java.util.function.UnaryOperator;
 @RequiredArgsConstructor
 @Slf4j
 public class S3StorageService implements StorageService {
-    
+
+    /** 되감기를 지원하지 않는 본문 스트림을 재시도용으로 메모리에 둘 최대 크기 — SDK 가 mark 에 거는 한도(128KiB)와 같다 */
+    static final int RETRY_BUFFER_BYTES = 128 * 1024;
+
     private final S3Client s3Client;
     private final S3AsyncClient s3AsyncClient;
     private final S3ConnectionProperty connection;
@@ -448,7 +452,7 @@ public class S3StorageService implements StorageService {
             // 호출자의 스트림(서블릿 입력 등)을 SDK 가 닫거나 length 를 넘어 읽지 않게 감싼다
             UploadPartResponse response = s3Client.uploadPart(
                     req -> req.bucket(connection.bucketName()).key(key).uploadId(uploadId).partNumber(partNumber).contentLength(length),
-                    RequestBody.fromInputStream(new BoundedNonClosingInputStream(in, length), length));
+                    requestBody(in, length));
             return response.eTag();
         } catch (Exception e) {
             throw mapMultipartAndLog("uploadPart", key, uploadId, e);
@@ -525,7 +529,7 @@ public class S3StorageService implements StorageService {
     public void putObject(String key, String contentType, InputStream in, long length) {
         try {
             s3Client.putObject(req -> req.bucket(connection.bucketName()).key(key).contentType(contentType).contentLength(length),
-                               RequestBody.fromInputStream(new BoundedNonClosingInputStream(in, length), length));
+                               requestBody(in, length));
             log.info("[Storage putObject] key: {}, length: {}", key, length);
         } catch (Exception e) {
             throw mapAndLog("putObject", key, e, StorageErrorCode.UPLOAD_FAILED);
@@ -638,10 +642,35 @@ public class S3StorageService implements StorageService {
         return false;
     }
 
+    /**
+     * PUT·파트 본문 — SDK 가 재시도할 때 처음부터 다시 보낼 수 있게 만든다.
+     * <p>
+     * 스토리지가 첫 시도에 응답하지 않으면(socket-timeout) SDK 가 본문 스트림을 mark 위치로 되감고 다시 보낸다.
+     * 되감기를 지원하지 않는 스트림은 이미 읽은 만큼 비어 있어 "fewer bytes than the specified content-length" 로 실패했다.
+     * <ul>
+     *   <li>원본이 mark 를 지원하면(메모리 버퍼, {@link com.thinkfree.drive.storage.util.ReopenableInputStream}) 원본 위치로 되감는다 — 크기 제한 없음</li>
+     *   <li>지원하지 않으면(서블릿 입력처럼 한 번만 읽히는 스트림) {@link #RETRY_BUFFER_BYTES} 까지만 메모리에 두고 되감는다.
+     *       그보다 큰 본문은 되감기가 실패해 재시도 없이 오류로 끝난다 — 본문 전체를 메모리에 두지 않는다</li>
+     * </ul>
+     * 어느 쪽이든 원본은 length 를 넘어 읽지 않는다 — 한 스트림을 파트별로 자를 때 다음 파트 위치가 어긋나지 않게.
+     */
+    static InputStream requestBodyStream(InputStream in, long length) {
+        InputStream bounded = new BoundedNonClosingInputStream(in, length);
+        if (bounded.markSupported()) {
+            return bounded;
+        }
+        return new BufferedInputStream(bounded, (int) Math.max(1, Math.min(length, RETRY_BUFFER_BYTES)));
+    }
+
+    private static RequestBody requestBody(InputStream in, long length) {
+        return RequestBody.fromInputStream(requestBodyStream(in, length), length);
+    }
+
     /** 원본 스트림에서 최대 limit 바이트만 읽고 close 는 원본에 전달하지 않는다 — 한 스트림을 파트별로 잘라 쓰고, 서블릿 입력을 SDK 가 닫지 않게. */
     static final class BoundedNonClosingInputStream extends InputStream {
         private final InputStream in;
         private long remaining;
+        private long markedRemaining = -1;
 
         BoundedNonClosingInputStream(InputStream in, long limit) {
             this.in = in;
@@ -675,6 +704,26 @@ public class S3StorageService implements StorageService {
         @Override
         public int available() throws IOException {
             return (int) Math.min(in.available(), remaining);
+        }
+
+        @Override
+        public boolean markSupported() {
+            return in.markSupported();
+        }
+
+        @Override
+        public synchronized void mark(int readLimit) {
+            in.mark(readLimit);
+            markedRemaining = remaining;
+        }
+
+        @Override
+        public synchronized void reset() throws IOException {
+            if (markedRemaining < 0) {
+                throw new IOException("mark not set");
+            }
+            in.reset();
+            remaining = markedRemaining;
         }
 
         @Override

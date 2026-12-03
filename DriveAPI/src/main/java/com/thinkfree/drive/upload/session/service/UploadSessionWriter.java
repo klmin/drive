@@ -16,6 +16,7 @@ import com.thinkfree.drive.storage.constants.StorageConstants;
 import com.thinkfree.drive.storage.exception.StorageException;
 import com.thinkfree.drive.storage.result.StoragePart;
 import com.thinkfree.drive.storage.service.StorageService;
+import com.thinkfree.drive.storage.util.ReopenableInputStream;
 import com.thinkfree.drive.upload.session.data.UploadSessionData;
 import com.thinkfree.drive.upload.session.enums.UploadSaveType;
 import com.thinkfree.drive.upload.session.enums.UploadSessionFailReason;
@@ -327,7 +328,8 @@ public class UploadSessionWriter {
             if (file.getSize() != declaredSize) {
                 throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SIZE_MISMATCH).with("expected", declaredSize).with("received", file.getSize());
             }
-            return file.getInputStream();
+            // 업로드 파일은 다시 열 수 있다 — 스토리지 재시도가 본문을 되감을 때 메모리 버퍼 없이 파일을 다시 연다
+            return new ReopenableInputStream(file::getInputStream);
         }
         if (source instanceof FileContentSource.Stream stream) {
             FileData data = stream.data();
