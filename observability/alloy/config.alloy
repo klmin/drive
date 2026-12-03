@@ -297,3 +297,54 @@ loki.process "drive" {
 
   forward_to = [loki.write.default.receiver]
 }
+
+// ───────────────────────────── ③-2 액세스 로그: Tomcat drive_access.log ─────────────────────────────
+// 요청마다 한 줄(쿼리스트링·상태·응답 크기·시간·User-Agent·요청 크기·traceId). 트레이스는 정상 요청을 10%만 남기므로
+// "누가 언제 무슨 파라미터로 불렀나"는 이 로그로 본다. 앱 로그와 섞이지 않게 service_name 을 따로 둔다.
+// 현재 파일만 읽는다(rename-on-rotate 라 굴린 파일은 drive_access.<날짜>.log 로 이름이 바뀐다).
+// 앱 기본 경로 /log/drive/web 은 DRIVE_LOG_DIR(/log/drive) 마운트 안에 있다.
+
+local.file_match "drive_access" {
+  path_targets = [{
+    "__path__"     = "/var/log/drive/**/drive_access.log",
+    "service_name" = "drive-api-access",
+    "env"          = sys.env("DRIVE_ENV"),
+  }]
+  sync_period = "10s"
+}
+
+loki.source.file "drive_access" {
+  targets    = local.file_match.drive_access.targets
+  forward_to = [loki.process.drive_access.receiver]
+}
+
+loki.process "drive_access" {
+  // 쿼리(요청줄·Referer)의 민감 값 → *** — 공유 링크 t, 다운로드 토큰 dt, 슈퍼관리자 진입 key, OIDC code·state, WebOffice ticket,
+  // presigned X-Amz-*, 이름에 token·secret·password·signature·credential·apikey 가 들어간 파라미터.
+  // 앱 HttpRequestDetailObservationFilter(트레이스 url.query)와 같은 목록이다. 서버 디스크의 원본 파일은 그대로다
+  stage.replace {
+    expression = `(?i)[?&](?:t|dt|key|code|state|session_state|ticket|sig|otp|[^=&\s"]*(?:token|secret|password|passwd|signature|credential|apikey|api_key|x-amz-)[^=&\s"]*)=([^&\s"]*)`
+    replace    = "***"
+  }
+
+  // 메서드·상태 → 라벨(값 종류가 적다). URI·사용자는 라벨로 두지 않는다
+  stage.regex {
+    expression = `^\[[^\]]+\] \| \[[^\]]*\] \| \S+ \| "(?P<method>[A-Z]+) [^"]*" \| (?P<status>\d{3}) `
+  }
+  stage.labels {
+    values = {
+      method = "",
+      status = "",
+    }
+  }
+
+  // 마지막 칸 traceId → 구조화 메타데이터(앱 로그와 같이 Grafana 에서 Tempo 링크). Windows 에선 줄 끝이 \r\n 이라 \s* 를 둔다
+  stage.regex {
+    expression = `\| (?P<trace_id>[0-9a-f]{32})\s*$`
+  }
+  stage.structured_metadata {
+    values = { trace_id = "" }
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
