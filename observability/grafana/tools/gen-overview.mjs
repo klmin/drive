@@ -7,7 +7,8 @@ const TEMPO = { type: 'tempo', uid: 'tempo' };
 
 // 공통 선택자
 const S = 'job="drive-api", env=~"$env", instance=~"$instance"';
-const H = `${S}, uri=~"\${uri:regex}", uri!~"/actuator.*"`;           // HTTP 요청(액추에이터 제외, API 필터 적용)
+// API 필터는 백틱(raw string)으로 감싼다 — :regex 가 '/' 를 '\/' 로 바꾸는데, 큰따옴표 문자열은 '\/' 를 parse error 로 거부한다
+const H = `${S}, uri=~\`\${uri:regex}\`, uri!~"/actuator.*"`;           // HTTP 요청(액추에이터 제외, API 필터 적용)
 const HA = `${S}, uri!~"/actuator.*"`;                                 // HTTP 요청(API 필터 무시 — 표·Top 10용)
 const PG = 'job=~"postgres|postgres-loadtest", server=~"$pg"';
 // 선택 구간 증가량(표·Top 10). increase() 는 구간 안에서 처음 생긴 시리즈의 첫 값을 세지 않는다 —
