@@ -745,7 +745,7 @@
           "queryType": "traceql",
           "limit": 1000,
           "tableType": "traces",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || \"$uri\"=\".*\")}"
+          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\")}"
         }
       ],
       "fieldConfig": {
@@ -959,7 +959,7 @@
           "queryType": "traceql",
           "limit": 1000,
           "tableType": "traces",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || \"$uri\"=\".*\") && (status=error || span.outcome=\"SERVER_ERROR\")}"
+          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && (status=error || span.outcome=\"SERVER_ERROR\" || span.http.response.status_code>=500)}"
         }
       ],
       "fieldConfig": {
@@ -1469,7 +1469,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || \"$uri\"=\".*\")}",
+          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\")}",
           "limit": 50,
           "tableType": "traces"
         }
@@ -3396,7 +3396,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || \"$uri\"=\".*\") && (status=error || span.outcome=\"SERVER_ERROR\")}",
+          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && (status=error || span.outcome=\"SERVER_ERROR\" || span.http.response.status_code>=500)}",
           "limit": 20,
           "tableType": "traces"
         }
@@ -3449,7 +3449,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || \"$uri\"=\".*\") && duration>1s}",
+          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && duration>1s}",
           "limit": 20,
           "tableType": "traces"
         }

@@ -111,8 +111,8 @@ logging:
 
 # 관측성(리포 observability/ 의 Alloy·Prometheus·Loki·Tempo·Grafana)
 #   메트릭: Alloy 가 관리 포트의 /actuator/prometheus 를 가져간다(pull). 관리 포트는 서비스 포트와 분리 — 외부에 열지 않는다
-#   트레이스: 앱이 OTLP 로 Alloy 에 보낸다(push). 기본 꺼짐 — 관측성 스택이 있는 곳만 DRIVE_OTLP_TRACING_EXPORT_ENABLED=true
-#   로그: 로그 파일에 [traceId,spanId] 가 찍히고(log4j2 패턴), Alloy 가 파일을 읽는다. 전송을 꺼도 traceId 는 찍힌다
+#   트레이스: 앱이 아니라 OpenTelemetry Java agent(-javaagent)가 만들어 OTLP 로 Alloy 에 보낸다(push). agent 없이 띄우면 트레이스 없음
+#   로그: 로그 파일에 [traceId,spanId] 가 찍히고(log4j2 패턴, agent 가 MDC 에 넣는다), Alloy 가 파일을 읽는다
 management:
   server:
     port: ${DRIVE_MANAGEMENT_PORT:8091}
@@ -144,23 +144,9 @@ management:
         http.server.requests: 300ms,1s,3s
   observations:
     enable:
-      # Spring Security 필터 체인 구간(인증·인가 단계별 span) — 요청마다 여러 개라 트레이스를 가리고,
-      #   web.ignoring 경로는 "unsecured request" 루트 트레이스를 따로 만든다. 끈다(ObservationConfig 참고)
+      # Spring Security 필터 체인 관측(spring_security_* 지표) — 요청마다 여러 개라 지표만 늘린다. 끈다(ObservationConfig 참고)
       spring.security: false
-  tracing:
-    sampling:
-      # 앱이 트레이스를 만들어 보낼 요청 비율(0.0~1.0). 기본 1.0 = 전부 보내고, 남길지는 Alloy 가 정한다(tail 샘플링:
-      #   에러·느린 요청은 전부, 나머지는 일부 — observability/alloy/config.alloy). 앱에서 낮추면 에러 트레이스도 같이 버려진다
-      probability: ${DRIVE_TRACING_SAMPLING_PROBABILITY:1.0}
-  otlp:
-    tracing:
-      endpoint: ${DRIVE_OTLP_TRACING_ENDPOINT:http://localhost:4318/v1/traces}
-      export:
-        enabled: ${DRIVE_OTLP_TRACING_EXPORT_ENABLED:false}
-  opentelemetry:
-    resource-attributes:
-      service.name: drive-api
-      deployment.environment: ${DRIVE_ENV:local}
+# 트레이스 설정(서비스 이름·전송 주소·샘플링)은 여기 없다 — OpenTelemetry Java agent 의 OTEL_* 환경변수로 준다(observability/AGENT.md)
 
 # p6spy SQL 로그 — 기본 끔, 로컬은 .env 에서 켠다
 decorator:

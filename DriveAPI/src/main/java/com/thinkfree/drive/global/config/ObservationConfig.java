@@ -1,17 +1,19 @@
 package com.thinkfree.drive.global.config;
 
 import com.thinkfree.drive.global.observation.HttpRequestDetailObservationFilter;
+import com.thinkfree.drive.global.observation.OtelAgentSpanContext;
 import io.micrometer.observation.ObservationPredicate;
+import io.prometheus.metrics.tracer.common.SpanContext;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.server.observation.ServerRequestObservationContext;
 
 /**
- * 관측(메트릭·트레이스) 대상 조정.
+ * 관측 대상 조정. 메트릭은 Micrometer(Prometheus), 트레이스는 OpenTelemetry Java agent 가 만든다.
  * <p>
  * Alloy 가 15초마다 관리 포트의 {@code /actuator/prometheus} 를 가져가는데, 이 요청까지 관측하면
- * 트레이스 저장소가 수집 요청으로 채워지고 요청 수 메트릭에도 섞인다 — {@code /actuator} 요청은 관측하지 않는다.
- * (Spring Security 자체 구간은 application.yml {@code management.observations.enable.spring.security=false} 로 끈다)
+ * 요청 수 메트릭에 섞인다 — {@code /actuator} 요청은 관측하지 않는다(agent 트레이스 쪽은 관리 포트가 따로라 Alloy 가 걸러낸다).
+ * (Spring Security 관측 지표는 application.yml {@code management.observations.enable.spring.security=false} 로 끈다)
  */
 @Configuration(proxyBeanMethods = false)
 public class ObservationConfig {
@@ -32,5 +34,14 @@ public class ObservationConfig {
     @Bean
     HttpRequestDetailObservationFilter httpRequestDetailObservationFilter() {
         return new HttpRequestDetailObservationFilter();
+    }
+
+    /**
+     * Prometheus 히스토그램 exemplar(그래프 점 → Tempo)에 OpenTelemetry agent 의 현재 traceId 를 붙인다.
+     * Spring Boot 는 이 타입 빈이 있으면 PrometheusMeterRegistry 에 넘긴다(Micrometer Tracing 이 없으니 Boot 기본 빈은 생기지 않는다)
+     */
+    @Bean
+    SpanContext otelAgentSpanContext() {
+        return new OtelAgentSpanContext();
     }
 }

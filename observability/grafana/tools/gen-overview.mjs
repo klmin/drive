@@ -18,10 +18,10 @@ const rangeInc = (sel, by) => {
   return `sum by (${by}) ((${m} unless ${m} offset $__range) or increase(${m}[$__range]))`;
 };
 // Tempo: 단일 API 는 정확히 일치, 전체(.*)면 조건 무시 — uri 에 {} ** 가 있어 정규식으로 넣을 수 없다
-const TQ = `resource.service.name="drive-api" && resource.deployment.environment=~"\${env:regex}" && kind=server && (span.uri="$uri" || "$uri"=".*")`;
+const TQ = `resource.service.name="drive-api" && resource.deployment.environment=~"\${env:regex}" && kind=server && (span.uri="$uri" || span.http.route="$uri" || "$uri"=".*")`;
 // 에러 요청: span 상태 ERROR(처리 안 된 예외) 또는 outcome=SERVER_ERROR(@ExceptionHandler 가 5xx 로 바꾼 경우 — 이때 server span 상태는 비어 있다).
 //   Alloy tail 샘플링도 같은 두 조건(status_code ERROR, outcome SERVER_ERROR)으로 남긴다
-const TQ_ERR = `${TQ} && (status=error || span.outcome="SERVER_ERROR")`;
+const TQ_ERR = `${TQ} && (status=error || span.outcome="SERVER_ERROR" || span.http.response.status_code>=500)`;
 
 let id = 1;
 let y = 0;

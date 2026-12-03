@@ -46,6 +46,20 @@ prometheus.scrape "drive" {
   forward_to      = [prometheus.remote_write.default.receiver]
 }
 
+// [비교 실험] OpenTelemetry agent 로 띄운 두 번째 앱(experiment/otel-agent). 메트릭은 같은 Micrometer 라 job 도 같다 —
+//   instance(관리 포트)와 variant="agent" 로 구분한다. 앱이 떠 있지 않으면 up=0 만 남는다
+prometheus.scrape "drive_agent" {
+  targets = [{
+    "__address__" = coalesce(sys.env("DRIVE_AGENT_METRICS_TARGETS"), "host.docker.internal:8093"),
+    "env"         = sys.env("DRIVE_ENV"),
+    "variant"     = "agent",
+  }]
+  job_name        = "drive-api"
+  metrics_path    = "/actuator/prometheus"
+  scrape_interval = "15s"
+  forward_to      = [prometheus.remote_write.default.receiver]
+}
+
 // OS 지표(node_exporter 와 같은 것) — CPU·메모리·부하·네트워크.
 // 리눅스 서버에서는 커널 지표가 호스트 전체 값이다. Docker Desktop(Windows·macOS)에서는 도커 VM 값이 나온다.
 prometheus.exporter.unix "host" { }
@@ -150,10 +164,26 @@ otelcol.receiver.otlp "default" {
     endpoint = "0.0.0.0:4318"
   }
   output {
-    // 트레이스만 tail 샘플링을 거친다. 메트릭·로그는 전부 보낸다
-    traces  = [otelcol.processor.tail_sampling.default.input]
+    // 트레이스만 actuator 거르기 → tail 샘플링을 거친다. 메트릭·로그는 전부 보낸다
+    traces  = [otelcol.processor.filter.actuator.input]
     metrics = [otelcol.processor.batch.default.input]
     logs    = [otelcol.processor.batch.default.input]
+  }
+}
+
+// OpenTelemetry agent 는 관리 포트의 /actuator/prometheus(Alloy 가 15초마다 가져감)·health 요청도 span 으로 만든다.
+//   앱(Micrometer)일 때는 ObservationConfig 가 막던 것 — agent 에는 경로 제외 설정이 없어 여기서 버린다
+otelcol.processor.filter "actuator" {
+  error_mode = "ignore"
+
+  traces {
+    span = [
+      `kind == SPAN_KIND_SERVER and IsMatch(attributes["url.path"], "^/actuator")`,
+    ]
+  }
+
+  output {
+    traces = [otelcol.processor.tail_sampling.default.input]
   }
 }
 
@@ -217,6 +247,19 @@ otelcol.processor.tail_sampling "default" {
           invert_match           = true
         }
       }
+
+      // OpenTelemetry agent 는 경로 템플릿을 uri 가 아니라 http.route 에 남긴다 — 둘 다 걸러야 두 방식 모두 같은 기준이 된다
+      and_sub_policy {
+        name = "not_file_transfer_otel"
+        type = "string_attribute"
+
+        string_attribute {
+          key                    = "http.route"
+          values                 = ["/parts/", "/download$", "/view$"]
+          enabled_regex_matching = true
+          invert_match           = true
+        }
+      }
     }
   }
 
@@ -256,11 +299,21 @@ otelcol.exporter.loki "default" {
 // drive-error.log 는 drive-server.log 의 ERROR 부분집합이라 읽지 않는다.
 
 local.file_match "drive" {
-  path_targets = [{
-    "__path__"     = "/var/log/drive/**/drive-server.log",
-    "service_name" = "drive-api",
-    "env"          = sys.env("DRIVE_ENV"),
-  }]
+  path_targets = [
+    {
+      "__path__"         = "/var/log/drive/**/drive-server.log",
+      "__path_exclude__" = "/var/log/drive/agent/**",
+      "service_name"     = "drive-api",
+      "env"              = sys.env("DRIVE_ENV"),
+    },
+    // [비교 실험] OpenTelemetry agent 로 띄운 두 번째 앱 — LOG_PATH 를 /log/drive/agent/ 아래로 둔다. 같은 서비스로 보고 variant 로 구분
+    {
+      "__path__"     = "/var/log/drive/agent/**/drive-server.log",
+      "service_name" = "drive-api",
+      "env"          = sys.env("DRIVE_ENV"),
+      "variant"      = "agent",
+    },
+  ]
   sync_period = "10s"
 }
 
@@ -305,11 +358,20 @@ loki.process "drive" {
 // 앱 기본 경로 /log/drive/web 은 DRIVE_LOG_DIR(/log/drive) 마운트 안에 있다.
 
 local.file_match "drive_access" {
-  path_targets = [{
-    "__path__"     = "/var/log/drive/**/drive_access.log",
-    "service_name" = "drive-api-access",
-    "env"          = sys.env("DRIVE_ENV"),
-  }]
+  path_targets = [
+    {
+      "__path__"         = "/var/log/drive/**/drive_access.log",
+      "__path_exclude__" = "/var/log/drive/agent/**",
+      "service_name"     = "drive-api-access",
+      "env"              = sys.env("DRIVE_ENV"),
+    },
+    {
+      "__path__"     = "/var/log/drive/agent/**/drive_access.log",
+      "service_name" = "drive-api-access",
+      "env"          = sys.env("DRIVE_ENV"),
+      "variant"      = "agent",
+    },
+  ]
   sync_period = "10s"
 }
 

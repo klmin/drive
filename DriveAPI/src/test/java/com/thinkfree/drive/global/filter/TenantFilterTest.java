@@ -113,18 +113,19 @@ class TenantFilterTest {
         }
 
         @Test
-        @DisplayName("요청 관측 컨텍스트에 tenant.seq 를 span 속성(high cardinality)으로 남긴다 — 메트릭 태그(low)에는 넣지 않는다")
-        void tagsRequestObservationWithTenant() throws Exception {
+        @DisplayName("현재 요청 span(OpenTelemetry agent 가 연 것)에 tenant.seq 를 속성으로 남긴다")
+        void tagsRequestSpanWithTenant() throws Exception {
             MockHttpServletRequest original = request("/t/acme/api/v1/users/me");
             MockHttpServletRequest forwarded = request("/api/v1/users/me");
-            var observation = new org.springframework.http.server.observation.ServerRequestObservationContext(forwarded, response);
-            forwarded.setAttribute(org.springframework.web.filter.ServerHttpObservationFilter.CURRENT_OBSERVATION_CONTEXT_ATTRIBUTE, observation);
             when(strategy.resolve(original)).thenReturn(TenantMatch.matched(MATCHED_SEQ, forwarded));
+            // makeCurrent·setAttribute(String, long) 같은 default 메서드는 실제로 돌려 현재 span 으로 만들고, 최종 setAttribute 만 기록한다
+            io.opentelemetry.api.trace.Span span = mock(io.opentelemetry.api.trace.Span.class, CALLS_REAL_METHODS);
 
-            filter.doFilter(original, response, chain);
+            try (var ignored = span.makeCurrent()) {
+                filter.doFilter(original, response, chain);
+            }
 
-            assertThat(observation.getHighCardinalityKeyValue(TenantFilter.TENANT_SPAN_KEY).getValue()).isEqualTo(String.valueOf(MATCHED_SEQ));
-            assertThat(observation.getLowCardinalityKeyValue(TenantFilter.TENANT_SPAN_KEY)).isNull();
+            verify(span).setAttribute(io.opentelemetry.api.common.AttributeKey.longKey(TenantFilter.TENANT_SPAN_KEY), (long) MATCHED_SEQ);
         }
 
         @Test
