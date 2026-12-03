@@ -1,5 +1,6 @@
 package com.thinkfree.drive.global.config;
 
+import com.thinkfree.drive.global.observation.HttpRequestDetailObservationFilter;
 import io.micrometer.observation.ObservationPredicate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -25,5 +26,11 @@ public class ObservationConfig {
             }
             return true;
         };
+    }
+
+    /** HTTP 요청 span 에 쿼리(민감 값 마스킹)·요청/응답 크기·일부 헤더를 붙인다 — span 에만 남고 메트릭 태그는 늘지 않는다 */
+    @Bean
+    HttpRequestDetailObservationFilter httpRequestDetailObservationFilter() {
+        return new HttpRequestDetailObservationFilter();
     }
 }
