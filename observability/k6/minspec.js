@@ -88,7 +88,7 @@ const UPLOAD_BODY = 'x'.repeat(100 * 1024); // 100KB 텍스트
 let H = null, J = null;
 
 // VU별 상태
-const st = { user: 0, loggedIn: false, folders: [], rootFiles: [], uploadFolder: null, uploaded: [] };
+const st = { user: 0, loggedIn: false, stale: false, folders: [], rootFiles: [], uploadFolder: null, uploaded: [] };
 const actionCount = new Counter('actions');
 
 // 측정 전에 1,000명 전원 로그인 + 폴더·루트 파일 목록 수집(측정 지표에서 제외: kind=setup)
@@ -137,19 +137,32 @@ function req(method, path, body, params, action, kind) {
   const p = Object.assign({}, params, tagged(action, kind));
   const res = http.request(method, `${BASE}${path}`, body, p);
   record(res, action);
-  if (res.status === 401) st.loggedIn = false;
+  // 토큰 만료(기본 jwt.accessExp 1h 보다 긴 실행) — 다음 iteration 에서 setup 쿠키가 아니라 새로 로그인한다
+  if (res.status === 401) { st.loggedIn = false; st.stale = true; }
   return res;
 }
 const dataOf = (res) => { try { return res.json('data'); } catch (e) { return null; } };
 const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// 측정 지표에서 제외(kind=setup)하고 server_errors 에도 넣지 않는다
+function relogin(i) {
+  const res = http.post(`${BASE}/api/v1/auth/login`,
+    JSON.stringify({ userId: `perf${String(i).padStart(4, '0')}@perf.test`, encPwd: PASSWORD }),
+    { headers: { 'Content-Type': 'application/json' }, tags: { name: 'login', action: 'login', kind: 'setup', measured: 'n' } });
+  const c = res.cookies && res.cookies.DRIVE_AT_USER;
+  return c && c.length ? `DRIVE_AT_USER=${c[0].value}` : null;
+}
 
 function ensureSession(data) {
   if (st.loggedIn) return;
   st.user = ((__VU - 1) % USER_COUNT) + 1;
   const u = data.users[st.user];
   if (!u || !u.cookie) return;
-  H = { headers: { 'X-Drive-Role': 'USER', Cookie: u.cookie } };
-  J = { headers: { 'X-Drive-Role': 'USER', 'Content-Type': 'application/json', Cookie: u.cookie } };
+  const cookie = st.stale ? relogin(st.user) : u.cookie;
+  if (!cookie) return;   // 재로그인 실패면 다음 iteration 에서 다시 시도
+  st.stale = false;
+  H = { headers: { 'X-Drive-Role': 'USER', Cookie: cookie } };
+  J = { headers: { 'X-Drive-Role': 'USER', 'Content-Type': 'application/json', Cookie: cookie } };
   st.folders = u.folders; st.bulkFolder = u.bulk; st.rootFiles = u.rootFiles;
   st.loggedIn = true;
 }
@@ -207,7 +220,14 @@ export function handleSummary(data) {
   const m = data.metrics;
   const v = (k, f) => (m[k] && m[k].values[f] !== undefined ? m[k].values[f] : NaN);
   const ms = (x) => (isNaN(x) ? '-' : `${Math.round(x)}ms`);
-  const secs = (s) => { const mm = /^(\d+)(s|m)$/.exec(s || ''); return mm ? Number(mm[1]) * (mm[2] === 'm' ? 60 : 1) : NaN; };
+  // k6 시간 형식(1m30s, 1h, 90s, 500ms …)을 초로. 해석 못 하면 NaN
+  const secs = (s) => {
+    const unit = { h: 3600, m: 60, s: 1, ms: 0.001 };
+    if (!/^(\d+(\.\d+)?(h|ms|m|s))+$/.test(s || '')) return NaN;
+    let t = 0;
+    for (const [, n, , u] of s.matchAll(/(\d+(\.\d+)?)(h|ms|m|s)/g)) t += Number(n) * unit[u];
+    return t;
+  };
   // users 모드의 actions 는 램프업 구간까지 포함하므로 전체 실행 시간(램프업+유지)으로 나눈 평균이다
   const window = MODE === 'rate' ? secs(__ENV.DURATION || '3m') : secs(__ENV.RAMP || '1m') + secs(__ENV.DURATION || '4m');
   const windowLabel = MODE === 'rate' ? `steady window ${window}s` : `whole run incl. ramp ${window}s`;
