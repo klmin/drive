@@ -69,7 +69,7 @@ IntelliJ 실행 구성 **"DriveAPI (loadtest)"** 로 띄운다(서비스 8082, �
   ```
   (`mvn` 이 PATH 에 없으면 IntelliJ 내장 Maven 이나 `~/.m2/wrapper/dists/apache-maven-*/.../bin/mvn` 을 쓴다. `DriveAPI/mvnw` 는 `.mvn/wrapper` 가 없어 지금 동작하지 않는다)
   그다음 `java <실행 구성의 VM 옵션> -jar target\Thinkfree-Drive-*.jar <실행 구성의 프로그램 인자>` (`.run/DriveAPI (loadtest).run.xml` 에서 복사)
-- IntelliJ·jar 로 띄운 앱은 CPU 제한이 없다. TPS 숫자는 사양 비교용이 아니라 흐름·회귀 확인용이다(2 vCPU 사양 측정은 gerrit `perf-test/` 쪽).
+- IntelliJ·jar 로 띄운 앱은 CPU 제한이 없다. TPS 숫자는 사양 비교용이 아니라 흐름·회귀 확인용이다(vCPU·힙을 묶은 사양 측정은 5장 `run-sweep.ps1`).
 
 확인: http://localhost:9090/targets 에서 `drive-api` 가 UP, Grafana "Drive APM 개요" 에 `env` 값이 보인다.
 
@@ -89,7 +89,7 @@ cd C:\intelliJProject\klmin-drive\observability\k6
 | `-Mode` | `rate` = 고정 도착률(초당 `-Rate` 요청, think time 없음) / `users` = 고정 동시 사용자 `-Vus` 명 | `rate` |
 | `-Duration` | 측정 시간(setup 로그인 시간 제외) | `3m` |
 | `-Env` | Grafana 링크에 넣을 `env` 값(1-1 의 `DRIVE_ENV`) | `perf_1` |
-| `-Script` | 시나리오 파일 | gerrit `perf-test/k6/drive.js` |
+| `-Script` | 시나리오 파일 | 이 폴더의 `minspec.js` |
 | `-Note` | 기록에 남길 메모(바꾼 설정 등) | |
 
 - 시나리오 동작 비율: 목록 35, 상세 10, 최근 10, 검색 10, 업로드 8, 다운로드 7, 즐겨찾기 5, 공유 5, 트리 5, 이름 변경 3, 삭제 2
@@ -164,7 +164,61 @@ $env:GRAFANA_TOKEN = "<Administration → Service accounts 에서 만든 토큰>
 - 업로드 503 + 로그 `Upload body rejected — all 50 upload permits busy` — 업로드 동시 처리 상한(`UploadConcurrencyLimitFilter`). 측정 시작 직후 VU 가 몰릴 때 몇 건 나온다
 - 에러 XLog 가 비어 있으면 정상. PATH 모드 비동기 다운로드 뒤 `/error` 500(2026-12-02 수정)이 다시 보이면 회귀다
 
-## 5. 끝나고
+## 5. 최소사양 스윕 — `run-sweep.ps1` (KPI 용 "N vCPU 에서 몇 TPS")
+
+`run-minspec.ps1` 은 떠 있는 앱(CPU 제한 없음)에 부하를 한 번 주는 도구다. 사양 수치가 필요하면 이 스크립트를 쓴다.
+앱을 직접 띄우면서 vCPU·힙을 묶고, 도착률을 단계별로 올려 SLO 를 지키는 최대 TPS 를 찾는다.
+
+### 5-1. 실행
+
+준비는 1-1(관측 스택)과 1-2(데이터)만 있으면 된다. 앱은 스크립트가 띄우므로 IntelliJ 앱은 끈다(8082 가 비어 있어야 한다).
+
+```powershell
+cd C:\intelliJProject\klmin-drive\DriveAPI
+mvn -q -Dfrontend.skip=true -DskipTests package          # 측정할 코드로 jar 를 만든다(DriveAPI/target 의 최신 jar 를 쓴다)
+cd ..\observability\k6
+.\run-sweep.ps1 -SweepId 2c-1203                           # 2 vCPU · 힙 2GB · 85,120,145,170 TPS 각 3분 (약 20분)
+```
+
+| 옵션 | 기본값 | 뜻 |
+|---|---|---|
+| `-SweepId` | (필수) | 결과 폴더·Grafana testid 이름. 단계별 testid 는 `<SweepId>-r<TPS>` |
+| `-Cpus` | 2 | 앱 vCPU. JVM `-XX:ActiveProcessorCount` + 프로세스 CPU affinity(논리 CPU 0..N-1) |
+| `-HeapMb` | 2048 | 앱 힙(`-Xms`=`-Xmx`). 힙만 묶는다 — 프로세스 전체 메모리는 이보다 크다 |
+| `-Rates` | 85,120,145,170 | 단계별 도착률(초당 시작하는 요청 수). 동시 사용자 수가 아니다 |
+| `-Step` | 3m | 단계당 시간 |
+| `-WarmRate`, `-WarmDuration` | 40, 2m | 워밍업(JIT·커넥션 풀·캐시). 판정에 넣지 않는다 |
+| `-DbCpus`, `-DbMemGb` | 4, 4 | loadtest-db 컨테이너 상한(`docker update`). 0 이면 손대지 않는다 |
+| `-StorageCpus`, `-StorageMemGb` | 2, 2 | loadtest-storage 컨테이너 상한 |
+| `-Jar` | DriveAPI/target 최신 | 다른 jar 로 잴 때 |
+| `-NoReset` | 끔 | DB 를 되돌리지 않고 이어서 잰다 |
+| `-ResetBase` | 끔 | 기준 스냅숏을 지금 `drive_load` 로 다시 만든다(다시 시딩한 뒤) |
+| `-Profiler` | 끔 | Pyroscope 에이전트를 붙인다. 측정 CPU 에 부담이 더해지므로 KPI 측정에는 끈다 |
+| `-KeepApp` | 끔 | 끝나고 앱을 띄워 둔다 |
+
+순서: 컨테이너 켜기·상한 → `drive_load` 를 `drive_load_base` 로 되돌리기 → 앱 기동(8082/8091) → 워밍업 → 단계별 k6.
+판정은 SLO(지연·서버 에러) 통과에 더해 목표 도착률을 실제로 처리했는지(dropped 0, 실제 TPS ≥ 목표의 98%)까지 본다.
+어떤 단계가 FAIL 이면 직전 PASS 와의 중간값을 한 번 더 재고 멈춘다(120 PASS, 145 FAIL → 132).
+
+- **기준 스냅숏**: 처음 실행할 때 `drive_load_base` 가 없으면 그때의 `drive_load` 를 복사해 만든다. 깨끗한 상태로 재려면 1-2 로 다시 시딩한 뒤 `-ResetBase` 로 한 번 돌린다.
+- 스케줄러 배치는 끈다 — 물리 삭제가 돌면 DB 를 되돌린 뒤 스토리지 객체가 없는 파일이 생긴다.
+- k6 는 E코어(논리 16-27)에 고정해 앱 코어와 겹치지 않게 한다. DB·스토리지 컨테이너는 Docker Desktop VM 안이라 코어를 고정하지 못한다.
+- 측정 중에는 IntelliJ 빌드·색인 같은 무거운 작업을 하지 않는다(같은 PC CPU 를 나눠 쓴다).
+- 앱 포트가 8082/8091 이라 Alloy 수집은 평소 loadtest 와 같다. 앱에는 `--DRIVE_ENV=<-Env>` 를 넘겨 트레이스 환경을 지표·Grafana 링크와 맞춘다(1-1). Grafana 는 따로 설정할 것이 없다.
+
+### 5-2. 결과와 Grafana
+
+`results/<날짜>-sweep-<SweepId>/summary.md` 에 조건 표, 단계별 표(실제 TPS·조회/검색 p95·p99·전체 p99·서버 에러·dropped·API CPU·PG CPU·판정), 결론("SLO 를 지킨 최대 도착률")과 단계별 Grafana 고정 링크가 남는다.
+단계별 k6 원문은 `<testid>.log`, 앱 콘솔은 `app.log`, GC 로그는 `gc.log`.
+
+Grafana: summary.md 의 단계별 "보기" 링크를 연다 — "Drive 최소사양 측정" 이 그 단계 testid·구간으로 열린다. 대시보드에서 직접 고를 때는 상단 "회차"(testid)에서 `<SweepId>-r120` 처럼 고른다.
+
+KPI 자료:
+- 결론 한 줄 + summary.md 의 조건 표와 단계별 표
+- 사진: 통과한 최대 단계의 "Drive 최소사양 측정" 화면 1장(목표 TPS 를 꾸준히 처리, 에러 0, 자원 여유), 처음 무너진 단계 1장(어디서 한계가 오는지 — PG CPU·Hikari 대기·p95)
+- 한 PC 에서 코어를 나눠 흉내 낸 측정이라는 점을 함께 적는다
+
+## 6. 끝나고
 
 - 앱을 내리고 평소 DriveAPI 로 돌아간다.
 - `observability/.env` 의 `DRIVE_ENV` 를 원래 값(`local`)으로 돌리고 Alloy 만 다시 띄운다(새 터미널).

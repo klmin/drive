@@ -18,6 +18,7 @@ k6 컨테이너 ──HTTP──▶ Drive (IntelliJ "DriveAPI (loadtest)", :8082
 
 | 파일 | 내용 |
 |---|---|
+| `minspec.js` | 최소사양 측정 시나리오(동작 11가지를 실사용 비율로 섞음, 사용자 1,000명, SLO 임계값). `run-minspec.ps1`·`run-sweep.ps1` 이 쓴다. 데이터는 `minspec-seed.sql` |
 | `lib/drive.js` | 로그인(쿠키 + `X-Drive-Role` 헤더)·VU 별 사용자 로그인·요청+체크(`request`)·응답 꺼내기·multipart |
 | `flows/browse.js` | 흐름: 둘러보기 — 내 드라이브 목록 → 폴더 열기 → 파일 상세 → 검색 → 최근·즐겨찾기·트리·용량 |
 | `flows/upload.js` | 흐름: 올리기 — 작은 파일(기존 업로드 API) / 큰 파일(청크 업로드 API, 일부는 중간 취소), 올린 뒤 영구 삭제 |

@@ -17,7 +17,7 @@ param(
     [int]$Vus = 500,
     [string]$Ramp = '1m',
     [string]$Base = 'http://localhost:8082/t/perf',
-    [string]$Script = 'C:\intelliJProject\gerrit\drive\perf-test\k6\drive.js',
+    [string]$Script = (Join-Path $PSScriptRoot 'minspec.js'),
     [string]$Grafana = 'http://localhost:3300',
     [string]$Env = 'perf_1',
     [string]$Note = ''

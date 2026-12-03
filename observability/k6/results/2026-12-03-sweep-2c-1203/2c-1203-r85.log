@@ -1,0 +1,18 @@
+== 2c-1203-r85  actions=15301  tps=85.0 (steady window 180s)  server_err=0.00%  client_err=0  net_err=0  vus_max=200  dropped=0
+  http_req_duration{action:delete}           p50=24ms p95=49ms p99=80ms max=136ms
+  http_req_duration{action:detail}           p50=22ms p95=51ms p99=151ms max=313ms
+  http_req_duration{action:download}         p50=14ms p95=52ms p99=186ms max=474ms
+  http_req_duration{action:list}             p50=11ms p95=35ms p99=146ms max=467ms
+  http_req_duration{action:login}            p50=255ms p95=459ms p99=561ms max=653ms
+  http_req_duration{action:recent}           p50=31ms p95=69ms p99=170ms max=624ms
+  http_req_duration{action:rename}           p50=29ms p95=60ms p99=138ms max=313ms
+  http_req_duration{action:search}           p50=27ms p95=70ms p99=203ms max=462ms
+  http_req_duration{action:shared}           p50=26ms p95=66ms p99=166ms max=301ms
+  http_req_duration{action:starred}          p50=45ms p95=94ms p99=234ms max=370ms
+  http_req_duration{action:tree}             p50=9ms p95=30ms p99=122ms max=474ms
+  http_req_duration{action:upload}           p50=198ms p95=386ms p99=775ms max=1860ms
+  http_req_duration{expected_response:true}  p50=21ms p95=241ms p99=392ms max=1860ms
+  http_req_duration{kind:heavy}              p50=22ms p95=64ms p99=171ms max=474ms
+  http_req_duration{kind:light}              p50=17ms p95=60ms p99=166ms max=624ms
+  http_req_duration{measured:y}              p50=21ms p95=197ms p99=294ms max=1860ms
+  SLO: PASS
