@@ -21,7 +21,7 @@ import java.util.Set;
  * 어떤 파라미터로 몇 바이트를 주고받았는지 알 수 없다. 관측이 끝날 때(응답 헤더가 정해진 뒤) 값을 읽어 붙인다.
  * <ul>
  *   <li>높은 카디널리티 값이라 span 에만 남는다 — {@code http_server_requests} 메트릭 시계열은 늘지 않는다.</li>
- *   <li>쿼리의 토큰·티켓·진입 키·OAuth code/state·서명 값은 {@value #MASK} 로 가린다(공유 링크 {@code t},
+ *   <li>쿼리의 토큰·티켓·진입 키·OAuth code/state·서명 값은 {@value #MASK} 로 가린다(공유 링크 {@code t}, 다운로드 토큰 {@code dt},
  *       슈퍼관리자 진입 {@code key}, WebOffice {@code ticket}, presigned {@code X-Amz-*} 등).</li>
  *   <li>Cookie·Authorization·Referer(쿼리에 토큰이 실릴 수 있다)는 남기지 않는다.</li>
  * </ul>
@@ -43,7 +43,7 @@ public class HttpRequestDetailObservationFilter implements ObservationFilter {
 
     /** 이름이 정확히 같으면 가린다(소문자 비교) */
     private static final Set<String> SENSITIVE_NAMES = Set.of(
-            "t", "key", "code", "state", "ticket", "sig", "otp", "session_state");
+            "t", "dt", "key", "code", "state", "ticket", "sig", "otp", "session_state");
 
     /** 이름에 들어 있으면 가린다(소문자 비교) — access_token, id_token, client_secret, x-amz-signature, x-amz-credential 등 */
     private static final List<String> SENSITIVE_PARTS = List.of(

@@ -74,7 +74,7 @@ class HttpRequestDetailObservationFilterTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"t", "T", "key", "code", "state", "ticket", "access_token", "id_token", "refresh_token",
+    @ValueSource(strings = {"t", "T", "dt", "key", "code", "state", "ticket", "access_token", "id_token", "refresh_token",
             "client_secret", "password", "X-Amz-Credential", "x-amz-security-token", "apiKey", "api_key", "access%5Ftoken"})
     @DisplayName("토큰·키·서명 계열 이름은 민감으로 본다")
     void sensitiveNames(String name) {
@@ -82,7 +82,7 @@ class HttpRequestDetailObservationFilterTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"st", "ps", "pfs", "sk", "dt", "sort", "cursor", "keyword"})
+    @ValueSource(strings = {"st", "ps", "pfs", "sk", "sort", "cursor", "keyword"})
     @DisplayName("일반 조회 파라미터는 가리지 않는다")
     void normalNames(String name) {
         assertThat(isSensitive(name)).isFalse();
