@@ -163,6 +163,7 @@ $appArgs = @(
     '--DRIVE_STORAGE_ADMIN_URL=',
     '--GOVERNANCE_AUDIT_ENABLED=false', '--DRIVE_SCHEDULER_BATCH_ENABLED=false', '--DRIVE_RATE_LIMIT_ENABLED=false',
     '--DRIVE_REST_CLIENT_TRACE_ENABLED=false', '--DRIVE_WEB_LOG_ENABLED=false', '--decorator.datasource.enabled=false',
+    "--DRIVE_ENV=$Env",   # 트레이스 deployment.environment — Alloy 지표·Grafana 링크의 env 와 맞춘다
     '--logging.config=classpath:log/log4j2-server.yml',
     '--management.otlp.tracing.export.enabled=true', '--management.tracing.sampling.probability=1.0'
 )
@@ -224,7 +225,16 @@ function Invoke-Step([string]$TestId, [int]$Rate, [string]$Duration) {
     $get = { param($re) $m = [regex]::Match($text, $re); if ($m.Success) { $m.Groups[1].Value } else { '-' } }
     $pq = { param($kind) $m = [regex]::Match($text, "\{$kind\}\s+p50=\S+ p95=(\S+) p99=(\S+)"); if ($m.Success) { "$($m.Groups[1].Value) / $($m.Groups[2].Value)" } else { '-' } }
     $sloLine = ($text -split "`n" | Where-Object { $_ -like '*SLO:*' } | Select-Object -First 1)
-    $pass = ($sloLine -like '*PASS*') -and ($p.ExitCode -eq 0)
+    # 지연·에러 SLO 에 더해 목표 도착률을 실제로 처리했는지도 본다 — dropped 가 있거나 실제 TPS 가 목표의 98% 미만이면 FAIL
+    # (dropped 는 minspec.js 의 rate 모드 threshold 로도 잡히지만, 요약 줄이 없거나 로그인 실패로 동작이 빠진 경우까지 여기서 막는다)
+    $dm = [regex]::Match($text, 'dropped=(\d+)')
+    $tm = [regex]::Match($text, 'tps=([\d.]+)')
+    $dropOk = $dm.Success -and ([int64]$dm.Groups[1].Value -eq 0)
+    $tpsOk = $tm.Success -and ([double]::Parse($tm.Groups[1].Value, [Globalization.CultureInfo]::InvariantCulture) -ge 0.98 * $Rate)
+    $pass = ($sloLine -like '*PASS*') -and ($p.ExitCode -eq 0) -and $dropOk -and $tpsOk
+    if ($sloLine -and -not ($dropOk -and $tpsOk)) {
+        $sloLine = $sloLine.TrimEnd() + "  (처리량 미달: dropped=$(if ($dm.Success) { $dm.Groups[1].Value } else { '?' }), tps=$(if ($tm.Success) { $tm.Groups[1].Value } else { '?' }) / 목표 $Rate)"
+    }
     $from = (ConvertTo-EpochMs $started) - 30000
     $to = (ConvertTo-EpochMs $ended) + 30000
     $row = [pscustomobject]@{

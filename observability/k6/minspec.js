@@ -56,6 +56,8 @@ export const options = {
     'http_req_duration{kind:heavy}': ['p(95)<2000'],
     'http_req_duration{measured:y}': ['p(99)<3000'],
     server_errors: ['rate<0.01'],
+    // rate 모드: 목표 도착률을 못 따라가 버린 요청(dropped)이 있으면 그 TPS 를 처리했다고 볼 수 없다
+    ...(MODE === 'rate' ? { dropped_iterations: ['count==0'] } : {}),
     // 태그별 통계를 요약에 남기려고 선언만(판정 아님)
     'http_req_duration{action:list}': ['max>=0'],
     'http_req_duration{action:detail}': ['max>=0'],
@@ -206,8 +208,10 @@ export function handleSummary(data) {
   const v = (k, f) => (m[k] && m[k].values[f] !== undefined ? m[k].values[f] : NaN);
   const ms = (x) => (isNaN(x) ? '-' : `${Math.round(x)}ms`);
   const secs = (s) => { const mm = /^(\d+)(s|m)$/.exec(s || ''); return mm ? Number(mm[1]) * (mm[2] === 'm' ? 60 : 1) : NaN; };
-  const window = MODE === 'rate' ? secs(__ENV.DURATION || '3m') : secs(__ENV.DURATION || '4m');
-  const lines = [`== ${LABEL}  actions=${v('actions', 'count')}  tps=${(v('actions', 'count') / window).toFixed(1)} (steady window ${window}s)  ` +
+  // users 모드의 actions 는 램프업 구간까지 포함하므로 전체 실행 시간(램프업+유지)으로 나눈 평균이다
+  const window = MODE === 'rate' ? secs(__ENV.DURATION || '3m') : secs(__ENV.RAMP || '1m') + secs(__ENV.DURATION || '4m');
+  const windowLabel = MODE === 'rate' ? `steady window ${window}s` : `whole run incl. ramp ${window}s`;
+  const lines = [`== ${LABEL}  actions=${v('actions', 'count')}  tps=${(v('actions', 'count') / window).toFixed(1)} (${windowLabel})  ` +
     `server_err=${(v('server_errors', 'rate') * 100).toFixed(2)}%  client_err=${v('client_errors', 'count') || 0}  net_err=${v('net_errors', 'count') || 0}  ` +
     `vus_max=${v('vus_max', 'value')}  dropped=${v('dropped_iterations', 'count') || 0}`];
   for (const k of Object.keys(m).filter((k) => k.startsWith('http_req_duration{')).sort()) {
