@@ -3334,6 +3334,41 @@
       }
     },
     {
+      "type": "logs",
+      "title": "액세스 로그 — 요청마다 한 줄 (쿼리·상태·응답 크기·시간·UA·요청 크기·traceId, 토큰 값은 ***)",
+      "description": "Tomcat drive_access.log. 칸: 시각 | 스레드 | 클라이언트 IP | 요청줄 | 상태 | 응답 바이트 | ms | 초 | Referer | User-Agent | 요청 바이트 | traceId. 위쪽 \"로그 검색\" 칸으로 거른다. 로그 상세의 trace_id 를 누르면 트레이스로 간다",
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{service_name=\"drive-api-access\", env=~\"$env\"} |= \"$search\"",
+          "queryType": "range"
+        }
+      ],
+      "options": {
+        "showTime": false,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "dedupStrategy": "none"
+      },
+      "id": 54,
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 134
+      }
+    },
+    {
       "type": "row",
       "title": "트레이스",
       "id": 51,
@@ -3342,7 +3377,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 134
+        "y": 146
       },
       "panels": []
     },
@@ -3396,7 +3431,7 @@
         "h": 10,
         "w": 12,
         "x": 0,
-        "y": 135
+        "y": 147
       }
     },
     {
@@ -3449,7 +3484,7 @@
         "h": 10,
         "w": 12,
         "x": 12,
-        "y": 135
+        "y": 147
       }
     }
   ]

@@ -6,6 +6,8 @@ import com.thinkfree.drive.tenant.addressing.StaticBundleIndex;
 import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
 import com.thinkfree.drive.tenant.resolver.TenantSeqResolver;
 import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.tracing.Tracer;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -46,6 +48,21 @@ public class GlobalFilterConfig {
                 new UploadConcurrencyLimitFilter(maxConcurrentBodies, objectMapper, meterRegistry)
         );
         registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 20);
+        return registration;
+    }
+
+    /**
+     * 액세스 로그 {@code %{traceId}r} 용 — HTTP 관측 필터(ServerHttpObservationFilter, HIGHEST_PRECEDENCE + 1)가 span 을 연 뒤,
+     * 바로 응답하는 다른 필터들보다 앞. 트레이싱이 없으면(NOOP) 등록은 하되 attribute 를 두지 않는다
+     */
+    @Bean
+    public FilterRegistrationBean<TraceIdRequestAttributeFilter> traceIdRequestAttributeFilterRegistration(
+            ObjectProvider<Tracer> tracer
+    ) {
+        FilterRegistrationBean<TraceIdRequestAttributeFilter> registration = new FilterRegistrationBean<>(
+                new TraceIdRequestAttributeFilter(tracer.getIfAvailable(() -> Tracer.NOOP))
+        );
+        registration.setOrder(Ordered.HIGHEST_PRECEDENCE + 2);
         return registration;
     }
 
