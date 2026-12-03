@@ -1091,7 +1091,7 @@
                 "type": "tempo",
                 "uid": "tempo"
               },
-              "queryType": "traceId",
+              "queryType": "traceql",
               "query": "$traceId"
             }
           ],
@@ -1682,6 +1682,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "displayName": "${__field.labels.method} ${__field.labels.uri}",
           "color": {
             "mode": "continuous-BlYlRd"
           },
@@ -1743,6 +1744,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "s",
+          "displayName": "${__field.labels.method} ${__field.labels.uri}",
           "color": {
             "mode": "continuous-BlYlRd"
           },
@@ -1804,6 +1806,7 @@
       "fieldConfig": {
         "defaults": {
           "unit": "short",
+          "displayName": "${__field.labels.status} ${__field.labels.method} ${__field.labels.uri}",
           "color": {
             "mode": "continuous-BlYlRd"
           },

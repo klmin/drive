@@ -93,11 +93,14 @@ function ts(title, targets, unit, opts = {}) {
   };
 }
 
+// 막대 이름은 displayName 으로 고정한다 — 시리즈가 하나뿐이면 bargauge 가 legendFormat 이름을 숨기고 숫자만 보여 준다
+//   (예: 5xx 가 한 API 에서만 나면 "9" 만 보이고 어느 API 인지 안 나온다)
+const legendToDisplayName = (legend) => legend.replace(/\{\{\s*(\w+)\s*\}\}/g, '${__field.labels.$1}');
 function bar(title, expr, legend, unit) {
   return {
     type: 'bargauge', title, datasource: PROM,
     targets: refs([prom(expr, legend, { range: false, instant: true })]),
-    fieldConfig: { defaults: { unit, color: { mode: 'continuous-BlYlRd' }, thresholds: { mode: 'absolute', steps: [{ color: 'blue', value: null }] } }, overrides: [] },
+    fieldConfig: { defaults: { unit, displayName: legendToDisplayName(legend), color: { mode: 'continuous-BlYlRd' }, thresholds: { mode: 'absolute', steps: [{ color: 'blue', value: null }] } }, overrides: [] },
     options: { orientation: 'horizontal', displayMode: 'gradient', showUnfilled: true, valueMode: 'color', namePlacement: 'top', sizing: 'auto', reduceOptions: { calcs: ['lastNotNull'], fields: '', values: false } },
   };
 }
@@ -203,7 +206,9 @@ collapsedRow('트레이스 상세 — XLog 점·traceID 를 누른 뒤 펼친다
   description: 'XLog 점이나 트레이스 표의 traceID 를 누르면 여기에 그 트레이스가 열린다. 위쪽 "트레이스 ID" 칸에 직접 넣어도 된다. span 을 펼치면 속성·이벤트(예외)를 볼 수 있다.',
   // trace ID 조회는 queryType 'traceId' — 대시보드 패널(백엔드 실행)에서 'traceql' 로 ID 를 넣으면
   //   "backend TraceQL search queries are not supported" 500 이 난다(Explore 프런트엔드에서만 ID 로 해석)
-  targets: [{ refId: 'A', datasource: TEMPO, queryType: 'traceId', query: '$traceId' }],
+  // queryType 은 traceql 로 둔다 — 대시보드 패널에서 traceId 타입은 조회 요청 자체를 보내지 않아 빈 화면이 된다.
+  //   traceql 칸에 트레이스 ID 만 넣으면 Tempo 데이터소스가 ID 조회로 바꿔 보낸다
+  targets: [{ refId: 'A', datasource: TEMPO, queryType: 'traceql', query: '$traceId' }],
   options: {},
 }, 24]]);
 
