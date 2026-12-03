@@ -319,11 +319,11 @@ loki.source.file "drive_access" {
 }
 
 loki.process "drive_access" {
-  // 쿼리(요청줄·Referer)의 민감 값 → *** — 공유 링크 t, 슈퍼관리자 진입 key, OIDC code·state, WebOffice ticket,
+  // 쿼리(요청줄·Referer)의 민감 값 → *** — 공유 링크 t, 다운로드 토큰 dt, 슈퍼관리자 진입 key, OIDC code·state, WebOffice ticket,
   // presigned X-Amz-*, 이름에 token·secret·password·signature·credential·apikey 가 들어간 파라미터.
   // 앱 HttpRequestDetailObservationFilter(트레이스 url.query)와 같은 목록이다. 서버 디스크의 원본 파일은 그대로다
   stage.replace {
-    expression = `(?i)[?&](?:t|key|code|state|session_state|ticket|sig|otp|[^=&\s"]*(?:token|secret|password|passwd|signature|credential|apikey|api_key|x-amz-)[^=&\s"]*)=([^&\s"]*)`
+    expression = `(?i)[?&](?:t|dt|key|code|state|session_state|ticket|sig|otp|[^=&\s"]*(?:token|secret|password|passwd|signature|credential|apikey|api_key|x-amz-)[^=&\s"]*)=([^&\s"]*)`
     replace    = "***"
   }
 
