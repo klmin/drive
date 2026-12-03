@@ -4,6 +4,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.download.token.DownloadPayload;
 import com.thinkfree.drive.download.token.MultiDownloadPayload;
 import com.thinkfree.drive.download.token.VersionDownloadPayload;
+import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.resource.exception.ResourceErrorCode;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -95,65 +97,56 @@ public class DownloadTokenService {
     }
 
 
-    /** token 검증 + payload 반환 */
+    /**
+     * token 검증 + payload 반환. 형식·서명·내용·만료 중 하나라도 맞지 않으면
+     * {@link ResourceErrorCode#INVALID_DOWNLOAD_TOKEN}(400) — 링크를 고치거나 다시 받아야 하는 클라이언트 쪽 문제다
+     */
     public DownloadPayload validateAndParse(String token) {
-        String json = extractJsonAfterVerify(token);
-
-        try {
-            DownloadPayload payload = objectMapper.readValue(json, DownloadPayload.class);
-            validateExpiration(payload.expiresAt());
-            return payload;
-
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid download token");
-        }
+        DownloadPayload payload = parse(token, DownloadPayload.class);
+        validateExpiration(payload.expiresAt());
+        return payload;
     }
 
     public MultiDownloadPayload validateAndParseMulti(String token) {
-        String json = extractJsonAfterVerify(token);
-
-        try {
-            MultiDownloadPayload payload = objectMapper.readValue(json, MultiDownloadPayload.class);
-            validateExpiration(payload.expiresAt());
-            return payload;
-
-        } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid multi-download token");
-        }
+        MultiDownloadPayload payload = parse(token, MultiDownloadPayload.class);
+        validateExpiration(payload.expiresAt());
+        return payload;
     }
 
     public VersionDownloadPayload validateAndParseVersion(String token) {
+        VersionDownloadPayload payload = parse(token, VersionDownloadPayload.class);
+        validateExpiration(payload.expiresAt());
+        return payload;
+    }
+
+    private <T> T parse(String token, Class<T> type) {
         String json = extractJsonAfterVerify(token);
-
         try {
-            VersionDownloadPayload payload = objectMapper.readValue(json, VersionDownloadPayload.class);
-            validateExpiration(payload.expiresAt());
-            return payload;
-
+            return objectMapper.readValue(json, type);
         } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid version download token");
+            throw invalidToken("payload");
         }
     }
 
     /** 공통 만료 체크 */
     private void validateExpiration(long expiresAt) {
         if (expiresAt < System.currentTimeMillis()) {
-            throw new IllegalArgumentException("Download token expired");
+            throw invalidToken("expired");
         }
     }
 
     /** 공통 토큰 파싱 & 서명 검증 */
     private String extractJsonAfterVerify(String token) {
-        String[] parts = token.split("\\.");
+        String[] parts = token == null ? new String[0] : token.split("\\.");
         if (parts.length != 2) {
-            throw new IllegalArgumentException("Invalid download token format");
+            throw invalidToken("format");
         }
 
         String payloadBase64 = parts[0];
         String signature = parts[1];
 
         if (!constantTimeEquals(signature, sign(payloadBase64))) {
-            throw new IllegalArgumentException("Invalid download token signature");
+            throw invalidToken("signature");
         }
 
         try {
@@ -162,8 +155,13 @@ public class DownloadTokenService {
                     StandardCharsets.UTF_8
             );
         } catch (Exception e) {
-            throw new IllegalArgumentException("Invalid payload");
+            throw invalidToken("payload");
         }
+    }
+
+    /** 실패 사유는 로그 context 에만 남긴다(응답은 같은 코드 — 어느 단계에서 틀렸는지 알려 주지 않는다) */
+    private static ApiRuntimeException invalidToken(String reason) {
+        return ApiRuntimeException.type(ResourceErrorCode.INVALID_DOWNLOAD_TOKEN).with("reason", reason);
     }
 
     /** HMAC 서명 */

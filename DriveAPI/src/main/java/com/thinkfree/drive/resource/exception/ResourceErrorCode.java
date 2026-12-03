@@ -24,7 +24,8 @@ public enum ResourceErrorCode implements ErrorCode {
     LOCK_FAIL(HttpStatus.BAD_REQUEST, "RESOURCE_015", "리소스 잠금에 실패했습니다."),
     UNLOCK_FAIL(HttpStatus.BAD_REQUEST, "RESOURCE_016", "리소스 잠금 해제에 실패했습니다."),
     CREATE_LINK_FAILED(HttpStatus.INTERNAL_SERVER_ERROR, "RESOURCE_017","링크 생성에 실패했습니다."),
-    INVALID_NAME(HttpStatus.BAD_REQUEST, "RESOURCE_018", "사용할 수 없는 이름입니다.")
+    INVALID_NAME(HttpStatus.BAD_REQUEST, "RESOURCE_018", "사용할 수 없는 이름입니다."),
+    INVALID_DOWNLOAD_TOKEN(HttpStatus.BAD_REQUEST, "RESOURCE_019", "다운로드 링크가 올바르지 않거나 만료되었습니다.")
     ;
 
     private final HttpStatus status;
