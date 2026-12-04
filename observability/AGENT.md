@@ -1,7 +1,7 @@
 # OpenTelemetry Java agent 로 트레이스 받기
 
-이 브랜치(`experiment/otel-agent`)는 트레이스를 앱 코드(Micrometer Tracing + OTLP exporter) 대신
-**OpenTelemetry Java agent** 가 만든다. 메트릭·로그는 그대로다.
+트레이스는 앱 코드(Micrometer Tracing + OTLP exporter)가 아니라 **OpenTelemetry Java agent** 가 만든다.
+메트릭·로그는 예전 그대로 Micrometer·Log4j2 가 만든다.
 
 | | 누가 만드나 | 어디로 |
 |---|---|---|
@@ -65,11 +65,24 @@ SQL 바인드 값은 agent 기본값대로 `?` 로 가려진다(`db.statement`).
 Grafana 대시보드의 TraceQL 은 두 이름을 다 본다(`span.uri="$uri" || span.http.route="$uri"`,
 `span.outcome="SERVER_ERROR" || span.http.response.status_code>=500`).
 
-## 두 앱 비교 (로컬)
+## 로컬에서 띄우기
 
-기존 앱(8082/8091)과 agent 앱(8083/8093)을 같이 띄우고 같은 부하를 준다.
-Alloy 는 agent 앱 메트릭·로그에 `variant="agent"` 를, agent 는 트레이스 resource 에 `drive.variant=agent` 를 붙인다.
+- **"DriveAPI (loadtest)"** 실행 구성: `-javaagent` 와 위 환경변수(`deployment.environment=perf_1`)가 들어 있다.
+  agent jar 는 Maven 빌드 때 받으므로 처음 한 번(또는 `mvn clean` 뒤) `DriveAPI` 에서 `mvn -Dfrontend.skip=true -DskipTests package` 를 돌린다.
+- **"DriveAPI"**(평소 개발) 실행 구성: agent 가 없다 — 트레이스 없이 뜬다. 트레이스를 보려면 VM 옵션에
+  `-javaagent:target/otel/opentelemetry-javaagent.jar` 를, 환경변수에 위 값(`deployment.environment=local`)을 넣는다.
+- 최소사양 스윕(`k6/run-sweep.ps1`)은 스크립트가 agent 를 붙여 띄운다(`-Env` → `deployment.environment`).
 
-- 대시보드: **Drive 관측 비교 — Micrometer Tracing vs OpenTelemetry agent** (`grafana/tools/gen-agent-compare.mjs` 로 만든다)
-- agent 앱 로그 폴더: `C:/log/drive/agent/...` → 컨테이너 `/var/log/drive/agent/**`
-- 부하: `docker compose --profile loadtest run --rm --no-deps k6 run -e BASE=http://host.docker.internal:8083/t/perf -e MODE=rate -e RATE=30 -e DURATION=4m /scripts/minspec.js`
+## 전환 때 비교한 결과 (2026-12, 같은 부하 30 TPS × 4분, 한 앱씩)
+
+| | Micrometer Tracing | agent |
+|---|---|---|
+| p95 (전체) | 175ms | 174ms |
+| 다운로드 요청 span 수 | 4 | 11 |
+| exemplar (같은 시간대) | 884 | 874 |
+| 메트릭 이름 | 151 | 145 (`jdbc_query_*` 6개 빠짐 — 대시보드에서 안 씀) |
+| 비용 | — | Non-Heap +32MiB, 기동 +3초 |
+
+알려진 차이: 비동기 다운로드 요청 span 에는 `http.response.body.size` 가 없다(span 이 먼저 닫힘).
+Redis span `db.statement` 에 키 이름(`drive:bl:<토큰 해시>`)이 보인다(값은 안 실림).
+요청 밖 DB 작업(스케줄러·기동)도 루트 트레이스가 되어 tail 샘플링 10% 로 일부 남는다.

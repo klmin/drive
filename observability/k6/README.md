@@ -411,8 +411,8 @@ k6 는 코어 7~9, WAS·PG 는 코어 0~6 에 고정했다(WAS 힙 4GB, Tomcat �
 **재측정 방법** (k6·WAS·스토리지가 한 PC — 측정 중에는 다른 무거운 프로그램을 끈다)
 
 ```bash
-# WAS(수정 후 = main 빌드 jar) — C:/loadtest-tools/run-app.sh
-cd /c/loadtest-tools && APP_JAR=<jar> bash run-app.sh --management.otlp.tracing.export.enabled=false
+# WAS(수정 후 = main 빌드 jar) — C:/loadtest-tools/run-app.sh. 트레이스 없이 잰다 = -javaagent 없이 띄운다(예전 --management.otlp.tracing.export.enabled=false 대신)
+cd /c/loadtest-tools && APP_JAR=<jar> bash run-app.sh
 # 동시 다운로드 단계(단계마다 90초, 128MB 파일 — 사용자마다 setup 에서 한 번 올려 두고 재사용)
 bash observability/k6/results/2026-11-22-s3-pool/run-dlc.sh after 50 100 150 200
 # 업로드 정상 부하

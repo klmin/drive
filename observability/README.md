@@ -22,7 +22,7 @@ Alloy(수집) → Prometheus(메트릭) · Loki(로그) · Tempo(트레이스) �
 ```
 [Drive 앱]
  ├ Micrometer → Actuator  :8091/actuator/prometheus   ◀── Alloy 가 15초마다 가져감(pull)
- ├ Micrometer Tracing → OTel SDK ── OTLP(push) ──────▶ Alloy :4318
+ ├ OpenTelemetry Java agent ───── OTLP(push) ──────▶ Alloy :4318
  └ log4j2 → drive-server.log  [traceId,spanId] 포함    ◀── Alloy 가 따라 읽음(tail)
 
 [Alloy] ── remote_write ─▶ Prometheus :9090
@@ -54,28 +54,24 @@ docker compose up -d
 | 변수 | 기본값 | 설명 |
 |---|---|---|
 | `DRIVE_MANAGEMENT_PORT` | 8091 | Actuator 관리 포트. 서비스 포트와 분리 — 외부에 열지 않는다 |
-| `DRIVE_OTLP_TRACING_EXPORT_ENABLED` | false | 트레이스를 Alloy 로 보낼지. 스택이 있는 곳만 true |
-| `DRIVE_OTLP_TRACING_ENDPOINT` | http://localhost:4318/v1/traces | Alloy OTLP HTTP 주소 |
-| `DRIVE_TRACING_SAMPLING_PROBABILITY` | 1.0 | 앱이 트레이스를 보낼 요청 비율. 전부 보내고 남길지는 Alloy 가 정한다(아래 트레이스 샘플링) |
-| `DRIVE_ENV` | local | 트레이스 resource 의 deployment.environment |
-| `drive.observability.jdbc-tracing.enabled` | true | SQL 실행 구간(span) 기록 |
-| `drive.observability.s3-tracing.enabled` | true | S3 API 호출 구간(span)·`aws.s3.client` 메트릭 기록 |
+| `drive.observability.s3-tracing.enabled` | true | S3 API 호출 `aws.s3.client` 메트릭 기록(S3 span 은 agent 가 만든다) |
+
+트레이스는 앱 설정이 아니라 **OpenTelemetry Java agent** 가 만든다 — JVM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 와
+`OTEL_*` 환경변수(`OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`, `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=local` 등). 목록·설명은 [AGENT.md](AGENT.md).
+agent 없이 띄우면 앱은 정상이고 트레이스(와 exemplar)만 없다.
 
 ### 트레이스에 잡히는 구간
 
-요청 1건 = 트레이스 1개(traceId). 아래는 그 요청의 자식 구간으로 남는다.
+요청 1건 = 트레이스 1개(traceId). 아래는 그 요청의 자식 구간으로 남는다. 모두 agent 가 만든다(자세한 차이는 [AGENT.md](AGENT.md)).
 
-| 구간 | 이름 예 | 만드는 곳 |
-|---|---|---|
-| HTTP 요청 | `http post /api/v1/files` | Spring MVC 관측 (`/actuator` 는 `ObservationConfig` 가 제외) |
-| SQL | `query` (`jdbc.query[0]` 에 SQL, 바인딩 값 없음) | `JdbcObservationConfig` |
-| S3 호출 | `s3 put-object`·`s3 get-object` (버킷·상태코드, 객체 키 없음) | `S3ObservationInterceptor` — 404 는 "객체 없음" 정상 결과라 오류로 표시하지 않는다 |
-| 외부 HTTP | `http post` (상대에게 `traceparent` 전달) | `RestClientFactory`·`OfficeTicketClient` 의 `observationRegistry` |
-| `@Async` 작업 안의 SQL·S3 | 요청 트레이스 안에 이어진다 | `AsyncConfig` 의 `ContextPropagatingTaskDecorator` (로그 traceId 도 이어진다) |
+| 구간 | 이름 예 |
+|---|---|
+| HTTP 요청 | `POST /api/v1/files` (`http.route`·`http.response.status_code`·`tenant.seq` 등) — `/actuator` 는 Alloy `otelcol.processor.filter "actuator"` 가 버린다 |
+| SQL | `SELECT <db>` (`db.statement` 에 SQL, 바인딩 값은 `?`) |
+| S3 호출 | AWS SDK 클라이언트 span (`url.full`·`aws.request_id`) |
+| 그 밖 | Redis(Lettuce), Spring Data 리포지토리 메서드, Hibernate 커밋, 외부 HTTP(상대에게 `traceparent` 전달) |
 
-- 비즈니스 메서드 단위 구간은 없다 — 필요한 곳만 `@Observed` 로 더한다.
-- `@Async` 작업 자체는 구간을 만들지 않아, 그 안의 SQL·S3 가 요청 구간 바로 아래에 붙는다(응답 뒤 시각일 수 있다).
-- GetObject 구간은 응답 헤더를 받은 시점까지다. 본문 스트림을 읽는 시간은 요청 구간에 포함된다.
+- `@Async`·스레드풀 작업 안의 SQL·S3 도 요청 트레이스 안에 이어진다(응답 뒤 시각일 수 있다).
 - 메트릭: S3 호출은 `aws_s3_client_seconds_*`(operation·status 별), 외부 HTTP 는 `http_client_requests_seconds_*`.
 
 로그를 Loki 로 보내려면 앱이 **파일로** 로그를 남겨야 한다(`log4j2-server.yml`, `LOG_PATH`).
@@ -84,14 +80,14 @@ docker compose up -d
 
 ## 트레이스 샘플링
 
-앱은 모든 요청의 트레이스를 Alloy 로 보내고(`DRIVE_TRACING_SAMPLING_PROBABILITY=1.0`),
+앱(agent)은 모든 요청의 트레이스를 Alloy 로 보내고(앱에서 샘플링하지 않음),
 Alloy 의 `otelcol.processor.tail_sampling` 이 요청이 끝난 뒤 **요청(trace) 단위로** 남길지 정한다.
 
 | 정책 | 남기는 요청 |
 |---|---|
 | errors | span 상태가 ERROR (처리 안 된 예외) |
-| server_errors | 응답 5xx (`outcome=SERVER_ERROR`) |
-| slow | 1초 이상 걸린 요청 — 단 파일 본문을 주고받는 요청(`uri` 가 청크 파트 `/parts/`, `/download`, `/view`)은 뺀다 |
+| server_errors | 응답 5xx (`http.response.status_code`) |
+| slow | 1초 이상 걸린 요청 — 단 파일 본문을 주고받는 요청(`http.route` 가 청크 파트 `/parts/`, `/download`, `/view`)은 뺀다 |
 | sample | 위에 해당하지 않는 요청 중 10% (traceId 기준) — 운영 트래픽이 많으면 1~5% |
 
 - slow 에서 전송 요청을 빼는 이유: 청크 파트 하나가 16MB 라 실제 사용자 망에서는 1초를 넘는 게 보통이다. 그대로 두면 업로드·다운로드마다 트레이스가
@@ -119,14 +115,10 @@ Alloy 의 `otelcol.processor.tail_sampling` 이 요청이 끝난 뒤 **요청(tr
 
 ## 트레이스에 남는 것 / 빼는 것
 
-- **남긴다**: HTTP 요청(루트), 그 안의 **SQL 실행**(`query` 구간, `jdbc.query[0]` 태그에 SQL 문), 스케줄 작업(`task …`).
-  SQL 은 `JdbcObservationConfig` 가 DataSource 를 datasource-proxy 로 감싸서 만든다. **바인딩 값은 남기지 않는다**(SQL 은 `?` 그대로).
-  끄기: `drive.observability.jdbc-tracing.enabled=false`
-- **뺀다**: `/actuator` 요청(Alloy 수집 요청 — `ObservationConfig`), Spring Security 필터 체인 구간
-  (`management.observations.enable.spring.security=false` — 요청마다 여러 개라 트레이스를 가리고, ignoring 경로에서 "unsecured request" 루트를 만든다)
-- datasource-micrometer 는 `-spring-boot` 자동 설정을 쓰지 않는다 — p6spy 데코레이터와 빈 이름이 겹쳐 기동 실패.
-  또 datasource-proxy 가 클래스패스에 있으면 p6spy 데코레이터가 자기 datasource-proxy 연동도 켜는데(로컬 `decorator.datasource.enabled=true`),
-  그쪽이 1.11 API 를 써서 `datasource-proxy` 를 1.11.0 으로 고정했다.
+- **남긴다**: HTTP 요청(루트), 그 안의 **SQL 실행**(`SELECT <db>` 구간, `db.statement` 에 SQL 문), Redis·S3·외부 HTTP 호출.
+  SQL 구간은 agent 의 JDBC 계측이 만든다. **바인딩 값은 남기지 않는다**(agent 기본값, SQL 은 `?` 그대로).
+- **뺀다**: `/actuator` 요청(Alloy 수집 요청 — agent 는 만들지만 Alloy `otelcol.processor.filter "actuator"` 가 버린다),
+  실행 명령줄(`OTEL_RESOURCE_DISABLED_KEYS=process.command_line,process.executable.path` — 없으면 S3 secret 같은 인자가 Tempo 에 실린다)
 
 ## DB·호스트 지표
 

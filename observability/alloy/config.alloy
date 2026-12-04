@@ -46,20 +46,6 @@ prometheus.scrape "drive" {
   forward_to      = [prometheus.remote_write.default.receiver]
 }
 
-// [비교 실험] OpenTelemetry agent 로 띄운 두 번째 앱(experiment/otel-agent). 메트릭은 같은 Micrometer 라 job 도 같다 —
-//   instance(관리 포트)와 variant="agent" 로 구분한다. 앱이 떠 있지 않으면 up=0 만 남는다
-prometheus.scrape "drive_agent" {
-  targets = [{
-    "__address__" = coalesce(sys.env("DRIVE_AGENT_METRICS_TARGETS"), "host.docker.internal:8093"),
-    "env"         = sys.env("DRIVE_ENV"),
-    "variant"     = "agent",
-  }]
-  job_name        = "drive-api"
-  metrics_path    = "/actuator/prometheus"
-  scrape_interval = "15s"
-  forward_to      = [prometheus.remote_write.default.receiver]
-}
-
 // OS 지표(node_exporter 와 같은 것) — CPU·메모리·부하·네트워크.
 // 리눅스 서버에서는 커널 지표가 호스트 전체 값이다. Docker Desktop(Windows·macOS)에서는 도커 VM 값이 나온다.
 prometheus.exporter.unix "host" { }
@@ -209,18 +195,20 @@ otelcol.processor.tail_sampling "default" {
     }
   }
 
+  // OpenTelemetry agent 는 5xx 요청 span 을 ERROR 로도 표시하지만(위 정책), 상태코드로도 한 번 더 건다
   policy {
     name = "server_errors"
-    type = "string_attribute"
+    type = "numeric_attribute"
 
-    string_attribute {
-      key    = "outcome"
-      values = ["SERVER_ERROR"]
+    numeric_attribute {
+      key       = "http.response.status_code"
+      min_value = 500
+      max_value = 599
     }
   }
 
   // 파트 하나가 16MB 라 실제 사용자 망에서는 1초를 넘는 게 보통이다 — latency 만 걸면 업로드·다운로드마다 트레이스가 전부 남아
-  //   Tempo 가 전송 트래픽으로 찬다. uri 는 Spring 이 남기는 경로 템플릿(예: /api/v1/uploads/{sessionId}/parts/{partNumber}).
+  //   Tempo 가 전송 트래픽으로 찬다. http.route 는 agent 가 남기는 경로 템플릿(예: /api/v1/uploads/{sessionId}/parts/{partNumber}).
   //   이 요청들도 실패(ERROR·5xx)면 위 정책으로 남는다.
   policy {
     name = "slow"
@@ -238,19 +226,6 @@ otelcol.processor.tail_sampling "default" {
 
       and_sub_policy {
         name = "not_file_transfer"
-        type = "string_attribute"
-
-        string_attribute {
-          key                    = "uri"
-          values                 = ["/parts/", "/download$", "/view$"]
-          enabled_regex_matching = true
-          invert_match           = true
-        }
-      }
-
-      // OpenTelemetry agent 는 경로 템플릿을 uri 가 아니라 http.route 에 남긴다 — 둘 다 걸러야 두 방식 모두 같은 기준이 된다
-      and_sub_policy {
-        name = "not_file_transfer_otel"
         type = "string_attribute"
 
         string_attribute {
@@ -299,21 +274,11 @@ otelcol.exporter.loki "default" {
 // drive-error.log 는 drive-server.log 의 ERROR 부분집합이라 읽지 않는다.
 
 local.file_match "drive" {
-  path_targets = [
-    {
-      "__path__"         = "/var/log/drive/**/drive-server.log",
-      "__path_exclude__" = "/var/log/drive/agent/**",
-      "service_name"     = "drive-api",
-      "env"              = sys.env("DRIVE_ENV"),
-    },
-    // [비교 실험] OpenTelemetry agent 로 띄운 두 번째 앱 — LOG_PATH 를 /log/drive/agent/ 아래로 둔다. 같은 서비스로 보고 variant 로 구분
-    {
-      "__path__"     = "/var/log/drive/agent/**/drive-server.log",
-      "service_name" = "drive-api",
-      "env"          = sys.env("DRIVE_ENV"),
-      "variant"      = "agent",
-    },
-  ]
+  path_targets = [{
+    "__path__"     = "/var/log/drive/**/drive-server.log",
+    "service_name" = "drive-api",
+    "env"          = sys.env("DRIVE_ENV"),
+  }]
   sync_period = "10s"
 }
 
@@ -358,20 +323,11 @@ loki.process "drive" {
 // 앱 기본 경로 /log/drive/web 은 DRIVE_LOG_DIR(/log/drive) 마운트 안에 있다.
 
 local.file_match "drive_access" {
-  path_targets = [
-    {
-      "__path__"         = "/var/log/drive/**/drive_access.log",
-      "__path_exclude__" = "/var/log/drive/agent/**",
-      "service_name"     = "drive-api-access",
-      "env"              = sys.env("DRIVE_ENV"),
-    },
-    {
-      "__path__"     = "/var/log/drive/agent/**/drive_access.log",
-      "service_name" = "drive-api-access",
-      "env"          = sys.env("DRIVE_ENV"),
-      "variant"      = "agent",
-    },
-  ]
+  path_targets = [{
+    "__path__"     = "/var/log/drive/**/drive_access.log",
+    "service_name" = "drive-api-access",
+    "env"          = sys.env("DRIVE_ENV"),
+  }]
   sync_period = "10s"
 }
 

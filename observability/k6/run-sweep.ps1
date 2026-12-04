@@ -32,7 +32,6 @@ param(
     [int]$StorageMemGb = 2,
     [switch]$NoReset,                  # DB 를 되돌리지 않고 이어서 잰다
     [switch]$ResetBase,                # 기준 스냅숏을 지금 drive_load 로 다시 만든다(다시 시딩한 뒤)
-    [switch]$Profiler,                 # Pyroscope 에이전트를 붙인다(측정 CPU 에 부담이 더해진다)
     [switch]$KeepApp,                  # 끝난 뒤 앱을 끄지 않는다
     [string]$Script = (Join-Path $PSScriptRoot 'minspec.js'),
     [string]$Grafana = 'http://localhost:3300',
@@ -139,19 +138,29 @@ if (-not $Jar) {
         Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 }
 if (-not $Jar -or -not (Test-Path $Jar)) { throw "jar 가 없다 — DriveAPI 에서 mvn -q -Dfrontend.skip=true -DskipTests package" }
+# 트레이스는 OpenTelemetry Java agent 가 만든다(observability/AGENT.md). 빌드 때 Maven 이 target/otel 로 받아 둔다
+$otelAgent = Join-Path $apiDir 'target\otel\opentelemetry-javaagent.jar'
+if (-not (Test-Path $otelAgent)) { throw "OpenTelemetry agent 가 없다 — DriveAPI 에서 mvn -q -Dfrontend.skip=true -DskipTests package" }
 $java = if ($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME\bin\java.exe")) { "$env:JAVA_HOME\bin\java.exe" } else { 'java' }
 $commit = (& git -C $repo rev-parse --short HEAD 2>$null)
 $jvmArgs = @(
     $Marker,
     "-XX:ActiveProcessorCount=$Cpus", "-Xms${HeapMb}m", "-Xmx${HeapMb}m", '-XX:+UseG1GC',
     "-Xlog:gc*:file=$outDir\gc.log:time,uptime:filecount=2,filesize=20m",
+    "`"-javaagent:$otelAgent`"",
     '-Dspring.config.import=optional:file:.env[.properties]'
 )
-if ($Profiler -and (Test-Path 'C:\tools\pyroscope\pyroscope.jar')) {
-    $jvmArgs += @('-javaagent:C:/tools/pyroscope/pyroscope.jar', '-Dpyroscope.application.name=drive-api',
-        '-Dpyroscope.server.address=http://localhost:4040', '-Dpyroscope.profiler.type=JFR', '-Dpyroscope.profiler.event=cpu',
-        '-Dpyroscope.upload.interval=15s', "-Dpyroscope.labels=env=$Env")
-}
+# agent 설정 — 앱 프로세스가 이 셸의 환경변수를 물려받는다. "DriveAPI (loadtest)" 실행 구성과 같은 값
+$env:OTEL_SERVICE_NAME = 'drive-api'
+$env:OTEL_RESOURCE_ATTRIBUTES = "deployment.environment=$Env"   # 트레이스 환경 — Alloy 지표·Grafana 링크의 env 와 맞춘다
+$env:OTEL_EXPORTER_OTLP_ENDPOINT = 'http://localhost:4318'
+$env:OTEL_EXPORTER_OTLP_PROTOCOL = 'http/protobuf'
+$env:OTEL_TRACES_EXPORTER = 'otlp'
+$env:OTEL_METRICS_EXPORTER = 'none'
+$env:OTEL_LOGS_EXPORTER = 'none'
+$env:OTEL_INSTRUMENTATION_COMMON_LOGGING_TRACE_ID = 'traceId'
+$env:OTEL_INSTRUMENTATION_COMMON_LOGGING_SPAN_ID = 'spanId'
+$env:OTEL_RESOURCE_DISABLED_KEYS = 'process.command_line,process.executable.path'   # 필수: 명령줄 인자를 트레이스에 싣지 않는다
 # "DriveAPI (loadtest)" 실행 구성과 같은 인자. 스케줄러 배치는 끈다 — 물리 삭제가 돌면 DB 를 되돌린 뒤 객체가 없는 파일이 생긴다
 $appArgs = @(
     '--server.port=8082', '--DRIVE_MANAGEMENT_PORT=8091',
@@ -163,9 +172,7 @@ $appArgs = @(
     '--DRIVE_STORAGE_ADMIN_URL=',
     '--GOVERNANCE_AUDIT_ENABLED=false', '--DRIVE_SCHEDULER_BATCH_ENABLED=false', '--DRIVE_RATE_LIMIT_ENABLED=false',
     '--DRIVE_REST_CLIENT_TRACE_ENABLED=false', '--DRIVE_WEB_LOG_ENABLED=false', '--decorator.datasource.enabled=false',
-    "--DRIVE_ENV=$Env",   # 트레이스 deployment.environment — Alloy 지표·Grafana 링크의 env 와 맞춘다
-    '--logging.config=classpath:log/log4j2-server.yml',
-    '--management.otlp.tracing.export.enabled=true', '--management.tracing.sampling.probability=1.0'
+    '--logging.config=classpath:log/log4j2-server.yml'
 )
 $appLog = Join-Path $outDir 'app.log'
 $mask = [int64][math]::Pow(2, $Cpus) - 1

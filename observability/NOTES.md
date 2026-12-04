@@ -27,7 +27,7 @@
 ```
 DriveAPI (IntelliJ, 서비스 :8080 / 관리 :8091)
  ├ Micrometer → /actuator/prometheus (:8091) ◀── Alloy 가 15초마다 가져감(pull) ──▶ Prometheus (remote_write)
- ├ Micrometer Tracing(OTel) ── OTLP HTTP ──▶ Alloy :4318 ── tail 샘플링 ──▶ Tempo (OTLP gRPC :4317)
+ ├ OpenTelemetry Java agent ── OTLP HTTP ──▶ Alloy :4318 ── tail 샘플링 ──▶ Tempo (OTLP gRPC :4317)
  └ log4j2 → C:/log/drive/backend/drive-server.log ◀── Alloy 가 따라 읽음(tail) ──▶ Loki (push API)
 PostgreSQL ◀── Alloy 내장 postgres exporter (SQL) ──▶ Prometheus
 k6 ── HTTP 부하 ──▶ DriveAPI(:8082, 부하 모드) , k6 결과 ── remote write ──▶ Prometheus
@@ -43,7 +43,8 @@ Grafana(:3300) ── Prometheus · Tempo · Loki 를 서로 링크해서 보여
 
 | 구성요소 | 역할 | 포트 |
 |---|---|---|
-| **Micrometer** | 앱 안의 계측 라이브러리. HTTP·JVM·Hikari·Tomcat 지표 자동 + 프로젝트 커스텀 지표. Micrometer Tracing(OTel 브리지)이 traceId 를 만들어 로그 MDC·OTLP 로 넘김 | — |
+| **Micrometer** | 앱 안의 계측 라이브러리. HTTP·JVM·Hikari·Tomcat 지표 자동 + 프로젝트 커스텀 지표. 트레이스는 만들지 않는다 | — |
+| **OpenTelemetry Java agent** | `-javaagent` 로 붙는 트레이스 계측. span·traceId 를 만들어 로그 MDC·OTLP 로 넘김. 설정은 `OTEL_*` 환경변수([AGENT.md](AGENT.md)) | — |
 | **Spring Actuator** | 지표·상태를 HTTP 로 내놓는 엔드포인트 | 8091 |
 | **Alloy** | Grafana 의 수집기. 세 신호를 받아 가공 후 저장소별 전송. tail 샘플링·로그 파싱·PG/OS exporter | UI 12345, OTLP 4317/4318 |
 | **Prometheus** | 메트릭 시계열 저장소. remote write 로 받기만 함. exemplar 저장 | 9090 |
@@ -99,12 +100,19 @@ Grafana(:3300) ── Prometheus · Tempo · Loki 를 서로 링크해서 보여
 | `distribution.percentiles-histogram` | `http.server.requests`, `aws.s3.client` | Spring Boot 표준 옵션. 응답 시간을 구간별 개수(`_bucket{le=…}`)로도 내보냄 → Grafana `histogram_quantile` 로 p95·p99, exemplar(점→트레이스). 키는 지표 이름이며 **`aws.s3.client` 는 프로젝트가 만든 지표** |
 | `minimum/maximum-expected-value.aws.s3.client` | `1ms` / `2m` | 히스토그램 구간을 만들 범위. Timer 기본은 1ms~30초(구간 72개)인데 S3 는 큰 파트 업로드가 30초를 넘을 수 있어 **2분까지 늘림**(78개). p95·p99 는 이 범위 안에서만 정확하고, 넘는 호출은 `+Inf` 칸에 들어가 p95 가 120초로 막힘. `_count`·`_sum`·`_max` 와 트레이스는 영향 없음 |
 | `distribution.slo.http.server.requests` | `300ms,1s,3s` | **프로젝트가 정한 값.** 히스토그램 경계에 정확히 0.3·1·3초를 추가할 뿐(앱 동작·타임아웃 영향 없음). 기본 구간엔 1초가 없어(0.984초) "1초 안 비율"을 정확히 셀 수 없기 때문. SLO 알림이 `le="1.0"` 사용 |
-| `observations.enable.spring.security` | `false` | **Security 는 그대로 동작.** 필터 체인 단계별 span 기록만 끔(요청마다 10여 개라 트레이스를 가림) |
-| `tracing.sampling.probability` | `${DRIVE_TRACING_SAMPLING_PROBABILITY:1.0}` | 앱은 트레이스 **100% 전송**, 남길지는 Alloy tail 샘플링이 결정. 앱에서 낮추면 에러 트레이스도 같이 버려짐 |
-| `otlp.tracing.endpoint` | `http://localhost:4318/v1/traces` | **Tempo 가 아니라 Alloy 주소.** 앱 → Alloy(4318) → 샘플링 → Tempo |
-| `otlp.tracing.export.enabled` | `${DRIVE_OTLP_TRACING_EXPORT_ENABLED:false}` | 기본 꺼짐: 관측 스택 없는 곳에서 연결 오류가 계속 나지 않게. 이 PC 는 `DriveAPI/.env` 에서 `true`. 꺼도 로그의 traceId 는 찍힘 |
-| `opentelemetry.resource-attributes.service.name` | `drive-api` | **트레이스**의 서비스 이름(Tempo 검색·서비스 그래프) |
-| `opentelemetry.resource-attributes.deployment.environment` | `${DRIVE_ENV:local}` | 트레이스의 환경 이름 — 여러 환경 트레이스가 한 Tempo 에 모일 때 구분 |
+| `observations.enable.spring.security` | `false` | **Security 는 그대로 동작.** 필터 체인 단계별 `spring_security_*` 지표만 끔(요청마다 여러 개라 지표만 늘림) |
+
+트레이스 설정은 application.yml 이 아니라 agent 의 `OTEL_*` 환경변수(전체 목록 [AGENT.md](AGENT.md)):
+
+| 환경변수 | 값 | 뜻 |
+|---|---|---|
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4318` | **Tempo 가 아니라 Alloy 주소.** 앱 → Alloy(4318) → 샘플링 → Tempo |
+| `OTEL_SERVICE_NAME` | `drive-api` | **트레이스**의 서비스 이름(Tempo 검색·서비스 그래프) |
+| `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment=local` | 트레이스의 환경 이름 — 여러 환경 트레이스가 한 Tempo 에 모일 때 구분 |
+| `OTEL_RESOURCE_DISABLED_KEYS` | `process.command_line,process.executable.path` | 필수. 없으면 명령줄 인자(S3 secret 등)가 Tempo 에 실림 |
+
+- 앱은 트레이스 **100% 전송**(agent 기본 샘플러), 남길지는 Alloy tail 샘플링이 결정.
+- agent 없이 띄우면 앱은 정상, 트레이스·exemplar 만 없음. 로그 traceId 칸도 빈다.
 
 ### `drive-api` 가 쓰이는 네 군데
 
@@ -115,7 +123,7 @@ Alloy 가 받은 걸 전부 `drive-api` 로 묶는 게 아니다. 데이터 종�
 | Alloy `job_name = "drive-api"` | 메트릭 라벨 `job` (DB 지표는 `job="postgres"`, OS 는 `node`) | 대시보드·알림 쿼리가 거르는 기준 |
 | `management.metrics.tags.application` | 메트릭 라벨 `application` (앱이 붙임) | 지금은 안 씀. 수집 대상 하나에 여러 앱이 모일 때 구분용 |
 | Alloy 로그 수집(`config.alloy` 의 `local.file_match`) | 로그 라벨 `service_name` | Loki |
-| `opentelemetry.resource-attributes.service.name` | 트레이스 서비스명 (앱이 붙여 보내고 Alloy 는 그대로 넘김) | Tempo |
+| `OTEL_SERVICE_NAME` (agent 환경변수) | 트레이스 서비스명 (앱이 붙여 보내고 Alloy 는 그대로 넘김) | Tempo |
 
 지표·로그는 Alloy 가 가지러 가므로(pull) 무엇을 읽는지 Alloy 가 알아 Alloy 에서 이름을 붙이고, 트레이스는 앱이 Alloy 로 보내므로(push) 앱이 자기 이름을 단다. Alloy 가 거르는 건 트레이스 tail 샘플링뿐이다.
 
@@ -130,7 +138,8 @@ Alloy 가 받은 걸 전부 `drive-api` 로 묶는 게 아니다. 데이터 종�
 
 ### `DriveAPI/.env` 의 관측 관련 값 (모드 A)
 
-`DRIVE_MANAGEMENT_PORT=8091`, `DRIVE_OTLP_TRACING_EXPORT_ENABLED=true`, `logging.config=classpath:log/log4j2-server.yml`. 실행 구성의 `-Dspring.config.import=optional:file:.env[.properties]` 로 읽힘(Working directory = `DriveAPI/`).
+`DRIVE_MANAGEMENT_PORT=8091`, `logging.config=classpath:log/log4j2-server.yml`. 실행 구성의 `-Dspring.config.import=optional:file:.env[.properties]` 로 읽힘(Working directory = `DriveAPI/`).
+트레이스는 `.env` 가 아니라 실행 구성의 VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` + `OTEL_*` 환경변수로 켠다(기본 "DriveAPI" 구성엔 없음).
 
 ### 로그 (`log/log4j2-server.yml`)
 
@@ -242,17 +251,17 @@ Alloy 가 받은 걸 전부 `drive-api` 로 묶는 게 아니다. 데이터 종�
 | `drive_s3_http_leased_*` | Summary | 빌린 연결 수 | 〃 |
 | `drive_s3_http_pending_*` | Summary | 연결 대기 요청 수(패널은 `max_over_time(…_max)`) | 〃 |
 | `drive_s3_http_max_connections` | Gauge | `storage.http.max-connections` 설정값 | 〃 (등록 `S3ClientConfig.java:89-115`, 동기 클라이언트만, CEPH·S3·RUSTFS) |
-| `aws_s3_client_seconds_*`, `aws_s3_client_active_seconds_*` | Observation → Timer + LongTaskTimer · `rpc.method`, `aws.s3.bucket`, `http.status_code`, `error` | S3 API 1회(재시도 포함). 404 는 오류 아님, GetObject 는 헤더까지. span("s3 put-object" 등)도 생성, object key 미기록 | `storage/observation/S3ObservationInterceptor.java:33`, `drive.observability.s3-tracing.enabled`(기본 true) |
+| `aws_s3_client_seconds_*`, `aws_s3_client_active_seconds_*` | Observation → Timer + LongTaskTimer · `rpc.method`, `aws.s3.bucket`, `http.status_code`, `error` | S3 API 1회(재시도 포함). 404 는 오류 아님, GetObject 는 헤더까지. object key 미기록. S3 span 은 agent 가 따로 만든다 | `storage/observation/S3ObservationInterceptor.java:33`, `drive.observability.s3-tracing.enabled`(기본 true) |
 
 ### 자동이지만 프로젝트 설정으로 의미가 생기는 것
 
 - `executor_*{name="driveStreamExecutor"}` — Boot 가 `ThreadPoolTaskExecutor` 빈마다 자동 생성. 다운로드 본문 전송 풀이라 "스트림 사용 중/최대". 다른 풀: `getAsyncExecutor`, `governanceAuditExecutor`, `cephTokenExecutor`. 모두 `ContextPropagatingTaskDecorator` 로 traceId·MDC 전달.
-- `jdbc_query_*` 와 SQL span — `global/config/JdbcObservationConfig.java:27-47` 이 DataSource 를 datasource-proxy 로 감쌈. 쿼리 span 만, 바인드 값 미기록(`drive.observability.jdbc-tracing.enabled`).
+- SQL span(`SELECT <db>`, `db.statement`) — agent 의 JDBC 계측. 바인드 값은 `?`(agent 기본값). SQL 실행 시간 지표(예전 `jdbc_query_*`)는 없다.
 
 ### 계측 동작을 바꾼 곳
 
-- `global/config/ObservationConfig.java:20-28` — `/actuator` 요청은 관찰 안 함(scrape 가 지표·트레이스에 안 섞임).
-- `global/filter/TenantFilter.java:156,165` — 요청 span 에 `tenant.seq`(트레이스만, 메트릭 태그 아님).
+- `global/config/ObservationConfig.java` — `/actuator` 요청은 관찰 안 함(scrape 가 지표에 안 섞임. 트레이스 쪽은 Alloy `otelcol.processor.filter "actuator"` 가 버림). exemplar 용 `OtelAgentSpanContext` 빈.
+- `global/filter/TenantFilter.java:165` — 요청 span 에 `tenant.seq`(`Span.current()`, 트레이스만, 메트릭 태그 아님).
 - 안 쓰는 것: `@Timed`/`@Observed`, MeterFilter, 커스텀 Sampler. 진행 중 세션 수·정리 대기열은 앱이 아니라 Alloy `pg-queries.yaml`.
 
 ### 계측을 넣는 방법 (지표만 / 트레이스만 / 둘 다)
@@ -260,8 +269,8 @@ Alloy 가 받은 걸 전부 `drive-api` 로 묶는 게 아니다. 데이터 종�
 | 남기고 싶은 것 | 코드 | 가는 곳 | 이 프로젝트 예 |
 |---|---|---|---|
 | 지표만 | `MeterRegistry` 에 `Counter`·`Timer`·`DistributionSummary`·`Gauge` 를 `.register()` 하고 값 기록 | Prometheus | `UploadSessionMetrics`, `StreamingAsyncConfig`, `S3HttpPoolMetrics` |
-| 지표 + 트레이스 | `ObservationRegistry` 로 `Observation` 을 만들어 `start()`~`stop()` (또는 `observe(() -> …)`) | Prometheus(Timer) + Tempo(span) | `S3ObservationInterceptor`, `JdbcObservationConfig`(라이브러리가 쿼리마다 Observation → `jdbc_query_seconds` 지표도 생김) |
-| 트레이스만 | 이미 있는 Observation 에 `addHighCardinalityKeyValue` | Tempo | `TenantFilter` 의 `tenant.seq` |
+| 지표 (시작~끝) | `ObservationRegistry` 로 `Observation` 을 만들어 `start()`~`stop()` (또는 `observe(() -> …)`) | Prometheus(Timer). Micrometer Tracing 이 없어 span 은 안 생김 | `S3ObservationInterceptor` |
+| 트레이스만 | agent 가 만든 현재 span 에 `Span.current().setAttribute(…)`(`opentelemetry-api`) | Tempo | `TenantFilter` 의 `tenant.seq` |
 | 로그 | `log.info(...)` | 파일 → Alloy → Loki | 전부 |
 
 미터 종류 고르기:
@@ -272,7 +281,7 @@ Alloy 가 받은 걸 전부 `drive-api` 로 묶는 게 아니다. 데이터 종�
 | `Gauge` | 지금 이 순간의 값 (scrape 때 읽음) | S3 풀 최대 연결 수 |
 | `Timer` | 걸린 시간 (`_count`·`_sum`·`_max`, 선택 시 `_bucket`) | S3 연결 빌리는 시간 |
 | `DistributionSummary` | 시간이 아닌 값의 분포 (바이트, 개수) | 업로드 크기, 빌린 연결 수 |
-| `Observation` | 시작~끝을 감싸 Timer 와 span 을 함께 만듦 | S3 호출 |
+| `Observation` | 시작~끝을 감싸 Timer 를 만듦(span 은 agent 몫) | S3 호출 |
 
 `description` 은 `# HELP` 줄, `tag` 는 라벨이 될 뿐 종류를 가르는 기준이 아니다.
 
@@ -304,7 +313,7 @@ S3 인터셉터 코드가 각각 어디로 가는지:
 - Loki 쪽 등록은 없다. 로그를 쓰면 Alloy 가 파일을 읽는다. 연결은 로그 패턴의 `[%X{traceId},%X{spanId}]`.
 - 그 스레드 MDC 에 trace 정보가 있어야 찍힌다. HTTP 요청 스레드는 Spring 이 넣어 줌.
 - `@Async` 스레드는 비어 있다 → `ContextPropagatingTaskDecorator` 가 요청 스레드의 trace·MDC 를 복사한다. 데이터를 새로 만들거나 Alloy 로 보내는 장치가 아니라, 작업 안의 span·로그가 원래 요청에 이어지게 하는 것. 없으면 끊긴 별개 트레이스가 된다.
-- 직접 만든 Observation 은 `start()` 만으로 MDC 에 안 들어간다. `openScope()` 나 `observe()` 로 감싸야 그 안 로그에 해당 span id 가 찍힌다. S3 인터셉터는 scope 를 안 열어 SDK 로그에는 바깥 요청 traceId 가 찍힌다(같은 요청으로는 연결됨).
+- 로그 MDC 의 traceId·spanId 는 agent 가 넣는다(현재 span 기준). 직접 만든 Observation 은 span 을 만들지 않아 MDC 에 영향이 없다.
 
 #### 새 지표를 추가하는 순서
 
@@ -312,7 +321,7 @@ S3 인터셉터 코드가 각각 어디로 가는지:
 2. p95·p99 가 필요한 Timer 는 구간을 켠다 — yml `distribution.percentiles-histogram.<이름>: true` 또는 코드 `.publishPercentileHistogram()`. 30초 넘는 값이 나오면 `maximum-expected-value` 도.
 3. 서버 재시작 → `/actuator/prometheus` 에 자동으로 나온다. Alloy·Prometheus 설정 변경 없음(앱은 보내지 않고 Alloy 가 15초마다 가져감).
 4. Grafana 패널은 `grafana/provisioning/dashboards/json/*.json` 에 PromQL 로 추가, 알림은 `grafana/provisioning/alerting/drive-rules.yaml`. 바꾸면 `docker compose restart grafana`.
-5. 트레이스는 `DRIVE_OTLP_TRACING_EXPORT_ENABLED=true` 일 때만 Tempo 까지 간다.
+5. 트레이스는 앱을 `-javaagent` + `OTEL_*` 환경변수로 띄웠을 때만 Tempo 까지 간다([AGENT.md](AGENT.md)).
 
 조회는 Grafana **Explore** 에서 저장소를 골라: Prometheus `aws_s3_client_seconds_count{job="drive-api", rpc_method="PutObject"}` · Tempo `{resource.service.name="drive-api" && span.rpc.method="PutObject"}` · Loki `{service_name="drive-api", level="ERROR"}`.
 

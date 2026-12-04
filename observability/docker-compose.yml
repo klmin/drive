@@ -23,8 +23,6 @@ services:
     environment:
       # 메트릭을 가져올 Drive 관리 포트(host:port). 앱이 이 PC 에서 뜨면 host.docker.internal
       DRIVE_METRICS_TARGETS: ${DRIVE_METRICS_TARGETS:-host.docker.internal:8091}
-      # [비교 실험] OpenTelemetry agent 로 띄운 두 번째 앱의 관리 포트
-      DRIVE_AGENT_METRICS_TARGETS: ${DRIVE_AGENT_METRICS_TARGETS:-host.docker.internal:8093}
       DRIVE_ENV: ${DRIVE_ENV:-local}
       # Drive DB 지표용 접속 문자열 — 비밀번호의 특수문자는 URL 인코딩(@ → %40, $ → %24, # → %23). 읽기 권한이면 충분
       DRIVE_PG_DSN: ${DRIVE_PG_DSN:-postgresql://drive:drive@host.docker.internal:5432/drive?sslmode=disable}
@@ -80,16 +78,6 @@ services:
       - tempo-data:/var/tempo
     ports:
       - "3200:3200"
-    restart: unless-stopped
-
-  # 상시 프로파일링 — 앱의 Pyroscope 자바 에이전트가 메서드별 CPU·할당·잠금 샘플을 직접 보낸다(push, Alloy 를 거치지 않음)
-  #   Grafana: Drilldown › Profiles, 또는 Tempo 트레이스의 "Profiles" 링크
-  pyroscope:
-    image: grafana/pyroscope:2.4.3
-    volumes:
-      - pyroscope-data:/data
-    ports:
-      - "4040:4040"
     restart: unless-stopped
 
   grafana:
@@ -156,7 +144,6 @@ volumes:
   prometheus-data:
   loki-data:
   tempo-data:
-  pyroscope-data:
   grafana-data:
   loadtest-db-data:
   loadtest-storage-data:
