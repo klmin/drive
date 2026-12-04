@@ -150,10 +150,26 @@ otelcol.receiver.otlp "default" {
     endpoint = "0.0.0.0:4318"
   }
   output {
-    // 트레이스만 tail 샘플링을 거친다. 메트릭·로그는 전부 보낸다
-    traces  = [otelcol.processor.tail_sampling.default.input]
+    // 트레이스만 actuator 거르기 → tail 샘플링을 거친다. 메트릭·로그는 전부 보낸다
+    traces  = [otelcol.processor.filter.actuator.input]
     metrics = [otelcol.processor.batch.default.input]
     logs    = [otelcol.processor.batch.default.input]
+  }
+}
+
+// OpenTelemetry agent 는 관리 포트의 /actuator/prometheus(Alloy 가 15초마다 가져감)·health 요청도 span 으로 만든다.
+//   앱(Micrometer)일 때는 ObservationConfig 가 막던 것 — agent 에는 경로 제외 설정이 없어 여기서 버린다
+otelcol.processor.filter "actuator" {
+  error_mode = "ignore"
+
+  traces {
+    span = [
+      `kind == SPAN_KIND_SERVER and IsMatch(attributes["url.path"], "^/actuator")`,
+    ]
+  }
+
+  output {
+    traces = [otelcol.processor.tail_sampling.default.input]
   }
 }
 
@@ -179,18 +195,20 @@ otelcol.processor.tail_sampling "default" {
     }
   }
 
+  // OpenTelemetry agent 는 5xx 요청 span 을 ERROR 로도 표시하지만(위 정책), 상태코드로도 한 번 더 건다
   policy {
     name = "server_errors"
-    type = "string_attribute"
+    type = "numeric_attribute"
 
-    string_attribute {
-      key    = "outcome"
-      values = ["SERVER_ERROR"]
+    numeric_attribute {
+      key       = "http.response.status_code"
+      min_value = 500
+      max_value = 599
     }
   }
 
   // 파트 하나가 16MB 라 실제 사용자 망에서는 1초를 넘는 게 보통이다 — latency 만 걸면 업로드·다운로드마다 트레이스가 전부 남아
-  //   Tempo 가 전송 트래픽으로 찬다. uri 는 Spring 이 남기는 경로 템플릿(예: /api/v1/uploads/{sessionId}/parts/{partNumber}).
+  //   Tempo 가 전송 트래픽으로 찬다. http.route 는 agent 가 남기는 경로 템플릿(예: /api/v1/uploads/{sessionId}/parts/{partNumber}).
   //   이 요청들도 실패(ERROR·5xx)면 위 정책으로 남는다.
   policy {
     name = "slow"
@@ -211,7 +229,7 @@ otelcol.processor.tail_sampling "default" {
         type = "string_attribute"
 
         string_attribute {
-          key                    = "uri"
+          key                    = "http.route"
           values                 = ["/parts/", "/download$", "/view$"]
           enabled_regex_matching = true
           invert_match           = true

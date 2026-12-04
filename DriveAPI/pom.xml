@@ -103,8 +103,10 @@
             </exclusions>
         </dependency>
         <!-- 관측성(observability/) — Actuator: /actuator/health·prometheus 노출(관리 포트 management.server.port), Micrometer 는 함께 들어옴.
-             registry-prometheus: 메트릭을 Prometheus 형식으로(Alloy 가 가져감). tracing-bridge-otel + exporter-otlp: 트레이스를 OTLP 로 Alloy 에 보냄.
-             버전은 모두 Boot 관리 -->
+             registry-prometheus: 메트릭을 Prometheus 형식으로(Alloy 가 가져감).
+             트레이스는 앱이 아니라 OpenTelemetry Java agent 가 만들어 OTLP 로 보낸다(아래 maven-dependency-plugin 이 jar 를 받아 둔다).
+             opentelemetry-api: agent 가 만든 span 에 테넌트·요청 상세를 붙이고 traceId 를 읽는 용도 — 구현은 agent 가 런타임에 넣는다
+             (agent 없이 띄우면 아무 일도 안 하는 no-op). 버전은 모두 Boot 관리 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
@@ -120,26 +122,8 @@
             <artifactId>micrometer-registry-prometheus</artifactId>
         </dependency>
         <dependency>
-            <groupId>io.micrometer</groupId>
-            <artifactId>micrometer-tracing-bridge-otel</artifactId>
-        </dependency>
-        <dependency>
             <groupId>io.opentelemetry</groupId>
-            <artifactId>opentelemetry-exporter-otlp</artifactId>
-        </dependency>
-        <!-- SQL 실행을 트레이스 구간(span)으로 — DataSource 를 datasource-proxy 로 감싼다(JdbcObservationConfig). 1.1.x = Boot 3.4+ 계열(1.2.x 는 Boot 4).
-             -spring-boot 모듈은 p6spy 데코레이터와 빈 이름(dataSourceNameResolver)이 겹쳐 기동 실패 — 코어만 쓰고 감싸기는 직접 한다 -->
-        <dependency>
-            <groupId>net.ttddyy.observation</groupId>
-            <artifactId>datasource-micrometer</artifactId>
-            <version>1.1.2</version>
-        </dependency>
-        <!-- datasource-proxy 를 넣으면 p6spy 데코레이터(1.12.1)도 자기 datasource-proxy 연동을 켜는데, 그쪽은 1.11 의 LoggingFilter 를 쓴다
-             (datasource-micrometer 기본 1.10.1 이면 decorator.datasource.enabled=true 인 로컬에서 기동 실패) — 1.11.0 으로 맞춘다 -->
-        <dependency>
-            <groupId>net.ttddyy</groupId>
-            <artifactId>datasource-proxy</artifactId>
-            <version>1.11.0</version>
+            <artifactId>opentelemetry-api</artifactId>
         </dependency>
         <!-- PostgreSQL JDBC Driver -->
         <dependency>
@@ -369,6 +353,9 @@
         <!-- Flyway: Boot 3.5.16 관리 11.7.2 는 PostgreSQL 18 미검증(기동마다 "upgrade recommended" 경고) — PG 18 지원 버전으로 상향.
              앱(flyway-core·flyway-database-postgresql)과 jooq-codegen 프로필의 flyway-maven-plugin 이 같이 쓴다 -->
         <flyway.version>11.20.3</flyway.version>
+        <!-- 트레이스는 OpenTelemetry Java agent 가 만든다(maven-dependency-plugin 이 target/otel 로 복사).
+             앱의 opentelemetry-api(Boot 관리 버전) 보다 같거나 높아야 한다 -->
+        <otel-javaagent.version>2.34.0</otel-javaagent.version>
         <frontend.skip>false</frontend.skip>
         <app.version>2.0.0</app.version>
         <!--suppress UnresolvedMavenProperty -->
@@ -396,6 +383,32 @@
             </testResource>
         </testResources>
         <plugins>
+            <!-- OpenTelemetry Java agent — 앱 의존성이 아니라 빌드 때 target/otel/opentelemetry-javaagent.jar 로 복사만 한다.
+                 실행 시 -javaagent 로 붙인다(.run 구성·observability/AGENT.md). 앱 jar 와 클래스패스에는 들어가지 않는다 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>copy-otel-javaagent</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>copy</goal>
+                        </goals>
+                        <configuration>
+                            <artifactItems>
+                                <artifactItem>
+                                    <groupId>io.opentelemetry.javaagent</groupId>
+                                    <artifactId>opentelemetry-javaagent</artifactId>
+                                    <version>${otel-javaagent.version}</version>
+                                    <outputDirectory>${project.build.directory}/otel</outputDirectory>
+                                    <destFileName>opentelemetry-javaagent.jar</destFileName>
+                                </artifactItem>
+                            </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>

@@ -19,9 +19,9 @@ docker compose ps
   | 어디 | 무엇에 붙나 | 값 넣는 곳 |
   |---|---|---|
   | `observability/.env` 의 `DRIVE_ENV` | 지표·로그(Alloy 가 수집하면서 붙임) | 바꾼 뒤 Alloy 만 다시 띄운다: `docker compose up -d --no-deps alloy` |
-  | 앱의 `DRIVE_ENV` | 트레이스(`deployment.environment`, 앱이 직접 Tempo 로 보냄) | "DriveAPI (loadtest)" 실행 구성의 `--DRIVE_ENV=perf_1`(기본) — 바꾸면 앱을 다시 띄운다 |
+  | 앱의 `OTEL_RESOURCE_ATTRIBUTES` | 트레이스(`deployment.environment`, agent 가 Alloy 로 보냄) | "DriveAPI (loadtest)" 실행 구성 환경변수의 `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=perf_1`(기본) — 바꾸면 앱을 다시 띄운다 |
 
-  - 기본은 둘 다 `perf_1` 이다(`.env` 는 손으로 맞춘다). 회차를 나눠 보려면 두 곳을 같이 바꾼다(예: `perf_2`). 1-3 의 Pyroscope `pyroscope.labels` env 도 같은 값으로.
+  - 기본은 둘 다 `perf_1` 이다(`.env` 는 손으로 맞춘다). 회차를 나눠 보려면 두 곳을 같이 바꾼다(예: `perf_2`).
   - 이전 셸에 `DRIVE_ENV` 가 남아 있으면 `.env` 보다 우선한다. compose 는 **새 터미널에서** 실행한다.
 - 부하 테스트 DB 는 `localhost:15440`(DB·계정 `drive_load`), 스토리지는 RustFS `localhost:19010`(버킷 `drive-load`)이다.
 
@@ -53,22 +53,15 @@ cmd /c "docker compose exec -T loadtest-db psql -U drive_load -d drive_load -v O
 IntelliJ 실행 구성 **"DriveAPI (loadtest)"** 로 띄운다(서비스 8082, 관리 8091). 평소 DriveAPI(8080)는 관리 포트 8091 이 겹쳐서 끈다.
 
 - 실행 구성에 들어 있는 것: 부하 테스트 DB·스토리지 주소, 로그인 제한 끄기(`--DRIVE_RATE_LIMIT_ENABLED=false` — 기본값은 IP 당 분당 100회라
-  k6 가 한 IP 로 1,000명을 로그인시키면 막힌다), 트레이스 100% 내보내기, 트레이스 환경 이름(`--DRIVE_ENV=perf_1`, 1-1)
-- **Pyroscope 프로파일(선택)** — 에이전트 jar 위치가 PC 마다 달라 저장소 실행 구성에는 넣지 않았다. "Drive APM 개요" 의 프로파일 행을 보려면:
-  1. 공식 릴리스(github.com/grafana/pyroscope-java, v2.9.2 에서 확인)의 `pyroscope.jar` 를 저장소 밖(예: `C:\tools\pyroscope\`)에 받는다.
-  2. 실행 구성의 VM 옵션 뒤에 덧붙인다(로컬에서만 바꾸고 커밋하지 않는다).
-     ```
-     -javaagent:C:/tools/pyroscope/pyroscope.jar -Dpyroscope.application.name=drive-api -Dpyroscope.server.address=http://localhost:4040 -Dpyroscope.profiler.type=JFR -Dpyroscope.profiler.event=cpu -Dpyroscope.profiler.alloc=512k -Dpyroscope.profiler.lock=10ms -Dpyroscope.upload.interval=15s -Dpyroscope.labels=env=perf_1
-     ```
-     Windows 는 async-profiler 가 없어 JFR 방식이고 `profiler.event=itimer` 는 못 쓴다. 지금은 CPU 프로파일만 들어온다. `pyroscope.labels` 의 env 는 1-1 의 `DRIVE_ENV` 와 맞춘다.
-  3. 띄운 뒤 http://localhost:4040 또는 대시보드 프로파일 행에 `drive-api` 가 보이면 된다. 에이전트 없이 띄우면 그 행만 빈다.
+  k6 가 한 IP 로 1,000명을 로그인시키면 막힌다), 트레이스용 OpenTelemetry agent(VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` + `OTEL_*` 환경변수,
+  트레이스 환경 이름 `deployment.environment=perf_1`, 1-1). agent jar 는 `mvn package`(또는 `generate-resources`) 때 `DriveAPI/target/otel/` 에 받아지고 `mvn clean` 하면 지워진다 — [AGENT.md](../AGENT.md)
 - IntelliJ 없이 띄울 때는 jar 로 같은 인자를 준다.
   ```powershell
   cd C:\intelliJProject\klmin-drive\DriveAPI
   mvn -q -Dfrontend.skip=true -DskipTests package
   ```
   (`mvn` 이 PATH 에 없으면 IntelliJ 내장 Maven 이나 `~/.m2/wrapper/dists/apache-maven-*/.../bin/mvn` 을 쓴다. `DriveAPI/mvnw` 는 `.mvn/wrapper` 가 없어 지금 동작하지 않는다)
-  그다음 `java <실행 구성의 VM 옵션> -jar target\Thinkfree-Drive-*.jar <실행 구성의 프로그램 인자>` (`.run/DriveAPI (loadtest).run.xml` 에서 복사)
+  그다음 실행 구성의 `OTEL_*` 환경변수를 셸에 넣고 `java <실행 구성의 VM 옵션> -jar target\Thinkfree-Drive-*.jar <실행 구성의 프로그램 인자>` (`.run/DriveAPI (loadtest).run.xml` 에서 복사)
 - IntelliJ·jar 로 띄운 앱은 CPU 제한이 없다. TPS 숫자는 사양 비교용이 아니라 흐름·회귀 확인용이다(vCPU·힙을 묶은 사양 측정은 5장 `run-sweep.ps1`).
 
 확인: http://localhost:9090/targets 에서 `drive-api` 가 UP, Grafana "Drive APM 개요" 에 `env` 값이 보인다.
@@ -88,7 +81,7 @@ cd C:\intelliJProject\klmin-drive\observability\k6
 | `-TestId` | 회차 이름. k6 지표의 `testid` 라벨이자 결과 폴더 이름. **매번 새로** | (필수) |
 | `-Mode` | `rate` = 고정 도착률(초당 `-Rate` 요청, think time 없음) / `users` = 고정 동시 사용자 `-Vus` 명 | `rate` |
 | `-Duration` | 측정 시간(setup 로그인 시간 제외) | `3m` |
-| `-Env` | Grafana 링크에 넣을 `env` 값(1-1 의 `DRIVE_ENV`) | `perf_1` |
+| `-Env` | Grafana 링크에 넣을 `env` 값(1-1 의 `DRIVE_ENV`·`deployment.environment`) | `perf_1` |
 | `-Script` | 시나리오 파일 | 이 폴더의 `minspec.js` |
 | `-Note` | 기록에 남길 메모(바꾼 설정 등) | |
 
@@ -157,7 +150,6 @@ $env:GRAFANA_TOKEN = "<Administration → Service accounts 에서 만든 토큰>
 | Drive 최소사양 측정 | TPS·VU·에러율·동작별 p95 시간 흐름, 같은 화면의 서버 CPU·힙·Hikari·PG |
 | Drive APM 개요 | 5xx 비율·에러 요청 XLog(빨간 점) → 점 클릭 → "트레이스 상세" 행 펼치기 → 어느 span 에서 실패했는지 |
 | Drive APM 개요 · 동시성·병목 | Tomcat 바쁜 스레드·Hikari 대기·S3 커넥션 대기·다운로드 스트림 거절 — 어디서 줄이 섰는지 |
-| Drive APM 개요 · 프로파일 | CPU 를 많이 쓴 메서드(불꽃 그래프). 튄 구간을 드래그해 좁힌다 |
 | 앱 로그 | `C:/log/drive/backend/drive-server.log` 또는 대시보드 "WARN · ERROR 로그" |
 
 자주 보는 것:
@@ -193,7 +185,6 @@ cd ..\observability\k6
 | `-Jar` | DriveAPI/target 최신 | 다른 jar 로 잴 때 |
 | `-NoReset` | 끔 | DB 를 되돌리지 않고 이어서 잰다 |
 | `-ResetBase` | 끔 | 기준 스냅숏을 지금 `drive_load` 로 다시 만든다(다시 시딩한 뒤) |
-| `-Profiler` | 끔 | Pyroscope 에이전트를 붙인다. 측정 CPU 에 부담이 더해지므로 KPI 측정에는 끈다 |
 | `-KeepApp` | 끔 | 끝나고 앱을 띄워 둔다 |
 
 순서: 컨테이너 켜기·상한 → `drive_load` 를 `drive_load_base` 로 되돌리기 → 앱 기동(8082/8091) → 워밍업 → 단계별 k6.
@@ -204,7 +195,7 @@ cd ..\observability\k6
 - 스케줄러 배치는 끈다 — 물리 삭제가 돌면 DB 를 되돌린 뒤 스토리지 객체가 없는 파일이 생긴다.
 - k6 는 E코어(논리 16-27)에 고정해 앱 코어와 겹치지 않게 한다. DB·스토리지 컨테이너는 Docker Desktop VM 안이라 코어를 고정하지 못한다.
 - 측정 중에는 IntelliJ 빌드·색인 같은 무거운 작업을 하지 않는다(같은 PC CPU 를 나눠 쓴다).
-- 앱 포트가 8082/8091 이라 Alloy 수집은 평소 loadtest 와 같다. 앱에는 `--DRIVE_ENV=<-Env>` 를 넘겨 트레이스 환경을 지표·Grafana 링크와 맞춘다(1-1). Grafana 는 따로 설정할 것이 없다.
+- 앱 포트가 8082/8091 이라 Alloy 수집은 평소 loadtest 와 같다. 앱은 OpenTelemetry agent 를 붙여 띄우고 `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=<-Env>` 로 트레이스 환경을 지표·Grafana 링크와 맞춘다(1-1). agent jar(`DriveAPI/target/otel/`)가 있어야 한다. Grafana 는 따로 설정할 것이 없다.
 
 ### 5-2. 결과와 Grafana
 

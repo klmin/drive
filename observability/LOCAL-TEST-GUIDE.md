@@ -22,7 +22,8 @@
     ```
     (`docker-compose.local.port.yml` 은 로컬 전용, `.git/info/exclude` 에 넣어 git 에 안 보인다. RustFS 는 9000, 콘솔 9001)
   - `DRIVE_LICENSE_ENFORCEMENT_ENABLED=false`(라이선스 파일 없이 로그인), `GOVERNANCE_AUDIT_ENABLED=false`(로컬 Governance 없음), `app.front.port=3000`(공유 링크가 프론트 개발 서버로)
-  - 관측 연결: `DRIVE_OTLP_TRACING_EXPORT_ENABLED=true`, `logging.config=classpath:log/log4j2-server.yml`(콘솔 + `C:/log/drive/backend/drive-server.log` → Loki)
+  - 관측 연결: `logging.config=classpath:log/log4j2-server.yml`(콘솔 + `C:/log/drive/backend/drive-server.log` → Loki)
+  - 트레이스는 `.env` 가 아니라 "DriveAPI" 실행 구성에 VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 와 `OTEL_*` 환경변수(`deployment.environment=local`)를 넣어 켠다([AGENT.md](AGENT.md)). 기본 구성엔 없어 트레이스가 안 나간다
   - 처음 기동하면 빈 DB 에 Flyway 가 V1 부터 만든다(기본 테넌트·superadmin·admin 시드, 비밀번호는 해시라 모른다).
     앱을 한 번 띄운 뒤 admin 비밀번호를 부하 테스트와 같은 테스트 값(`LoadTest!2026`)으로 맞춘다 — 로컬 DB 전용:
     ```powershell

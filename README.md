@@ -62,14 +62,14 @@ cp .env.example .env
 docker compose up -d          # Grafana http://localhost:3300 (admin / .env 의 GRAFANA_ADMIN_PASSWORD)
 ```
 
-스택만 띄우면 메트릭만 보입니다. 트레이스(Tempo)와 로그(Loki)까지 보려면 백엔드 `DriveAPI/.env` 에 아래를 넣고 앱을 다시 띄웁니다.
+스택만 띄우면 메트릭만 보입니다. 로그(Loki)까지 보려면 백엔드 `DriveAPI/.env` 에 아래를 넣고 앱을 다시 띄웁니다.
 
 ```properties
-# 트레이스를 Alloy(localhost:4318)로 전송
-DRIVE_OTLP_TRACING_EXPORT_ENABLED=true
 # 콘솔 + C:/log/drive/backend/drive-server.log (Alloy 가 읽어 Loki 로). 기존 logging.config 줄을 이 값으로 바꾼다
 logging.config=classpath:log/log4j2-server.yml
 ```
+
+트레이스(Tempo)는 OpenTelemetry Java agent 가 만듭니다. 실행 구성에 VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 와 `OTEL_*` 환경변수(`deployment.environment=local`)를 넣습니다. jar 는 `mvn generate-resources`(또는 `package`) 때 `DriveAPI/target/otel/` 에 받아지고 `mvn clean` 하면 지워집니다. 환경변수 목록은 [observability/AGENT.md](observability/AGENT.md)를 참고하세요. agent 없이 띄우면 앱은 정상이고 트레이스만 없습니다.
 
 - 로그 폴더는 `observability/.env` 의 `DRIVE_LOG_DIR`(기본 `C:/log/drive`)과 맞춥니다.
 - 정상 요청의 트레이스는 tail 샘플링으로 10%만 남고 30초쯤 뒤에 보입니다. 에러·1초 이상 요청은 항상 남습니다.

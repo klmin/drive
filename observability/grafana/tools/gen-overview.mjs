@@ -18,10 +18,10 @@ const rangeInc = (sel, by) => {
   return `sum by (${by}) ((${m} unless ${m} offset $__range) or increase(${m}[$__range]))`;
 };
 // Tempo: 단일 API 는 정확히 일치, 전체(.*)면 조건 무시 — uri 에 {} ** 가 있어 정규식으로 넣을 수 없다
-const TQ = `resource.service.name="drive-api" && resource.deployment.environment=~"\${env:regex}" && kind=server && (span.uri="$uri" || "$uri"=".*")`;
+const TQ = `resource.service.name="drive-api" && resource.deployment.environment=~"\${env:regex}" && kind=server && (span.uri="$uri" || span.http.route="$uri" || "$uri"=".*")`;
 // 에러 요청: span 상태 ERROR(처리 안 된 예외) 또는 outcome=SERVER_ERROR(@ExceptionHandler 가 5xx 로 바꾼 경우 — 이때 server span 상태는 비어 있다).
 //   Alloy tail 샘플링도 같은 두 조건(status_code ERROR, outcome SERVER_ERROR)으로 남긴다
-const TQ_ERR = `${TQ} && (status=error || span.outcome="SERVER_ERROR")`;
+const TQ_ERR = `${TQ} && (status=error || span.outcome="SERVER_ERROR" || span.http.response.status_code>=500)`;
 
 let id = 1;
 let y = 0;
@@ -328,28 +328,6 @@ line(8, [
     prom(`sum by (instance) (rate(jvm_gc_memory_allocated_bytes_total{${S}}[$__rate_interval]))`, '할당/초 {{instance}}'),
   ], 'percentunit', { overrides: [{ matcher: { id: 'byRegexp', options: '할당.*' }, properties: [{ id: 'unit', value: 'Bps' }, { id: 'custom.axisPlacement', value: 'right' }] }] }), 8],
   [ts('스레드 (상태별)', [prom(`sum by (state) (jvm_threads_states_threads{${S}})`, '{{state}}')], 'short', { stack: true }), 8],
-]);
-
-// ───────────────────────── 프로파일 ─────────────────────────
-// Pyroscope Java 에이전트(JFR) — Windows 라 async-profiler 가 없어 지금은 CPU 프로파일만 들어온다
-const PYRO = { type: 'grafana-pyroscope-datasource', uid: 'pyroscope' };
-const CPU_PROFILE = 'process_cpu:cpu:nanoseconds:cpu:nanoseconds';
-const PYRO_SEL = '{service_name="drive-api", env=~"${env:regex}"}';
-row('프로파일 (Pyroscope) — 선택 구간에서 CPU 를 쓴 메서드');
-line(14, [
-  [{
-    type: 'timeseries', title: 'CPU 프로파일 샘플 (초당 CPU 시간)', datasource: PYRO,
-    description: '에이전트가 15초마다 올린 CPU 샘플 합계. 튄 구간을 드래그해 좁히면 오른쪽 불꽃 그래프가 그 구간만 보여 준다.',
-    targets: [{ refId: 'A', datasource: PYRO, queryType: 'metrics', profileTypeId: CPU_PROFILE, labelSelector: PYRO_SEL, groupBy: ['env'] }],
-    fieldConfig: { defaults: { unit: 'ns', custom: { lineWidth: 1, fillOpacity: 20, showPoints: 'never', drawStyle: 'line' } }, overrides: [] },
-    options: { legend: { displayMode: 'list', placement: 'bottom' }, tooltip: { mode: 'multi', sort: 'desc' } },
-  }, 8],
-  [{
-    type: 'flamegraph', title: 'CPU 불꽃 그래프 (drive-api)', datasource: PYRO,
-    description: '넓을수록 그 메서드(와 그 아래 호출)가 CPU 를 많이 썼다. 칸을 누르면 그 아래만 확대, 위쪽 검색으로 com.thinkfree 같은 패키지를 강조할 수 있다.',
-    targets: [{ refId: 'A', datasource: PYRO, queryType: 'profile', profileTypeId: CPU_PROFILE, labelSelector: PYRO_SEL, groupBy: [] }],
-    options: {},
-  }, 16],
 ]);
 
 // ───────────────────────── PostgreSQL ─────────────────────────

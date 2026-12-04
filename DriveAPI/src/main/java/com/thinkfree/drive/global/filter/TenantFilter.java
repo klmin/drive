@@ -15,13 +15,12 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import io.micrometer.common.KeyValue;
+import io.opentelemetry.api.trace.Span;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.web.filter.OncePerRequestFilter;
-import org.springframework.web.filter.ServerHttpObservationFilter;
 
 import java.io.IOException;
 
@@ -151,7 +150,7 @@ public class TenantFilter extends OncePerRequestFilter {
 
     /**
      * 요청 트레이스 span 속성 — Tempo 에서 {@code { span.tenant.seq = 3 }} 로 테넌트별로 좁힌다.
-     * 높은 카디널리티 값이라 메트릭 태그가 아니라 span 에만 남는다(http_server_requests 시계열은 늘지 않는다).
+     * OpenTelemetry agent 가 연 요청 span 에 직접 붙인다 — span 에만 남고 http_server_requests 시계열은 늘지 않는다.
      */
     static final String TENANT_SPAN_KEY = "tenant.seq";
 
@@ -161,9 +160,9 @@ public class TenantFilter extends OncePerRequestFilter {
         try {
             if (tenantSeq != null) {
                 TenantContext.set(tenantSeq);
-                // 지금 넣는다 — HTTP 관측(이 필터보다 앞)은 TenantContext 를 지운 뒤에 닫히므로 그때 읽으면 비어 있다
-                ServerHttpObservationFilter.findObservationContext(request)
-                        .ifPresent(context -> context.addHighCardinalityKeyValue(KeyValue.of(TENANT_SPAN_KEY, String.valueOf(tenantSeq))));
+                // 지금 넣는다 — 요청 span(agent 가 Tomcat 단에서 연다)은 TenantContext 를 지운 뒤에 닫히므로 그때 읽으면 비어 있다.
+                //   agent 없이 띄우면 현재 span 이 no-op 이라 아무 일도 안 한다
+                Span.current().setAttribute(TENANT_SPAN_KEY, (long) tenantSeq);
             }
             filterChain.doFilter(request, response);
         } finally {

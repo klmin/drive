@@ -34,15 +34,13 @@
 | 의존성 | 하는 일 | 없으면 |
 |---|---|---|
 | `spring-boot-starter-actuator` | `/actuator/*` 엔드포인트, 관측 자동 설정. **Micrometer** 를 함께 가져온다 | 관측 전체가 없다 |
-| Micrometer (actuator 에 포함) | 메트릭·Observation 을 기록하는 공통 API. HTTP 요청·SQL·S3 등은 모두 여기에 기록된다 | — |
+| Micrometer (actuator 에 포함) | 메트릭·Observation 을 기록하는 공통 API. HTTP 요청·S3·커넥션 풀 등 **메트릭**은 모두 여기에 기록된다(트레이스는 agent) | — |
 | `micrometer-registry-prometheus` | Micrometer 메트릭을 **Prometheus 텍스트 형식으로 변환**해 `/actuator/prometheus` 로 내놓는다. 저장하지 않는다 | `/actuator/prometheus` 가 없어 Prometheus 가 빈다 |
-| `micrometer-tracing-bridge-otel` | Observation 을 **OTel span 으로 만든다**. traceId·spanId 생성, 로그 MDC 에 traceId 넣기, 외부 호출에 `traceparent` 헤더 붙이기 | 트레이스가 없고 로그에 traceId 도 없다 |
-| `opentelemetry-exporter-otlp` | 만들어진 span 을 **OTLP 로 Alloy 에 보낸다** (bridge 는 만들기만 하고 보내지 않는다) | span 은 생기지만 앱 밖으로 나가지 않는다 |
-| `datasource-proxy` | DataSource 를 감싸 **SQL 실행을 가로챈다**(이벤트만 발생) | SQL 구간이 없다 |
-| `datasource-micrometer` | 가로챈 SQL 이벤트를 **Micrometer Observation 으로 바꾼다** (`DataSourceObservationListener`) | 〃 |
+| `opentelemetry-api` | 현재 span 에 속성(`tenant.seq`, 마스킹한 쿼리 등)을 붙이고 exemplar 에 traceId 를 넣는 API. **agent 가 없으면 아무 일도 안 한다**(no-op) | span 속성 보강과 exemplar 가 없다 |
+| OpenTelemetry Java agent (pom 의존성 아님) | 바이트코드 계측으로 **span 을 만들어 OTLP 로 Alloy 에 보낸다**. HTTP·SQL·Redis·S3·외부 HTTP 구간, 로그 MDC 의 traceId, `traceparent` 전파 | 트레이스가 없고 로그에 traceId 도 없다. 앱은 정상 |
 
-`bridge-otel` + `exporter-otlp` 는 둘 다 있어야 트레이스가 Tempo 까지 간다.
-`datasource-proxy` + `datasource-micrometer` 도 한 쌍이다. proxy 가 가로채고, micrometer 가 관측으로 만든다.
+트레이스는 pom 의존성이 아니라 JVM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 로 켠다.
+jar 는 Maven 이 `generate-resources` 단계에서 `DriveAPI/target/otel/` 에 받는다(`mvn clean` 하면 지워진다). 설정·실행은 [AGENT.md](AGENT.md).
 
 ## 3. 앱 쪽 — 설정(application.yml)
 
@@ -58,51 +56,59 @@ yml 의 `${이름:기본값}` 은 "그 이름의 값이 있으면 그것, 없으
 | `management.health.redis.enabled` | `false` | Redis 는 쓰지 않으므로(starter 만 남음) health 가 DOWN 이 되지 않게 끈다 |
 | `management.metrics.tags.application` | `drive-api` | 모든 메트릭에 붙는 공통 라벨 `application="drive-api"` |
 | `management.metrics.distribution.percentiles-histogram.http.server.requests` | `true` | 응답 시간을 구간별 개수(histogram)로 기록. 이게 있어야 **p95·p99** 계산과 그래프 점(exemplar) → 트레이스 이동이 된다 |
-| `management.observations.enable.spring.security` | `false` | 보안 **필터 동작은 그대로**, 필터 단계마다 생기는 trace 구간만 끈다(요청마다 10여 개라 트레이스를 가린다) |
-| `management.tracing.sampling.probability` | `1.0` (`DRIVE_TRACING_SAMPLING_PROBABILITY`) | 앱이 트레이스를 만들어 보낼 요청 비율. 1.0 = 전부 보내고 남길지는 Alloy 가 정한다. 안 쓰면 Boot 기본 0.1 |
-| `management.otlp.tracing.endpoint` | `http://localhost:4318/v1/traces` | 트레이스를 보낼 주소(OTLP HTTP). 지금은 Alloy. Tempo·Jaeger·SaaS 로 바꿔도 키는 같다 |
-| `management.otlp.tracing.export.enabled` | `false` (`DRIVE_OTLP_TRACING_EXPORT_ENABLED`) | 트레이스 전송 스위치. 받을 곳(Alloy)이 없는데 켜면 앱은 정상이지만 전송 실패 WARN 이 반복되고 span 은 버려진다. 꺼도 traceId 는 생성돼 로그에 찍힌다 |
-| `management.opentelemetry.resource-attributes.service.name` | `drive-api` | Tempo 에 보이는 서비스 이름 |
-| `management.opentelemetry.resource-attributes.deployment.environment` | `local` (`DRIVE_ENV`) | 트레이스에 붙는 환경 이름(local·dev·prod) |
+| `management.observations.enable.spring.security` | `false` | 보안 **필터 동작은 그대로**, 필터 단계마다 생기는 `spring_security_*` 지표만 끈다(요청마다 여러 개라 지표만 늘린다) |
 | `decorator.datasource.enabled` | `false` | p6spy SQL 콘솔 로그. 관측(SQL 구간)과 별개 |
-| `drive.observability.jdbc-tracing.enabled` | `true` (코드 기본) | SQL 구간 생성. 끌 때만 `false` |
-| `drive.observability.s3-tracing.enabled` | `true` (코드 기본) | S3 호출 구간·메트릭 생성. 끌 때만 `false` |
+| `drive.observability.s3-tracing.enabled` | `true` (코드 기본) | S3 호출 `aws.s3.client` 메트릭 생성. 끌 때만 `false` (S3 구간은 agent 가 만든다) |
+
+트레이스 설정은 application.yml 이 아니라 agent 의 `OTEL_*` 환경변수다([AGENT.md](AGENT.md)).
+
+| 환경변수 | 값 | 의미 |
+|---|---|---|
+| `OTEL_SERVICE_NAME` | `drive-api` | Tempo 에 보이는 서비스 이름 |
+| `OTEL_RESOURCE_ATTRIBUTES` | `deployment.environment=local` | 트레이스에 붙는 환경 이름(local·perf_1·prod) |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` / `_PROTOCOL` | `http://localhost:4318` / `http/protobuf` | 트레이스를 보낼 주소(OTLP HTTP). 지금은 Alloy |
+| `OTEL_TRACES_EXPORTER` / `OTEL_METRICS_EXPORTER` / `OTEL_LOGS_EXPORTER` | `otlp` / `none` / `none` | 트레이스만 보낸다. 메트릭·로그를 켜면 Micrometer·파일 수집과 두 벌이 된다 |
+| `OTEL_INSTRUMENTATION_COMMON_LOGGING_TRACE_ID` / `_SPAN_ID` | `traceId` / `spanId` | 로그 MDC 키를 로그 패턴(`%X{traceId}`)에 맞춘다 |
+| `OTEL_RESOURCE_DISABLED_KEYS` | `process.command_line,process.executable.path` | **필수**. 없으면 명령줄 인자(S3 secret 등)가 Tempo 에 실린다 |
+
+샘플링은 앱에서 하지 않는다(전부 보냄) — 남길지는 Alloy 가 정한다.
 
 로그 패턴(`log4j2-*.yml`)의 `[%X{traceId},%X{spanId}]` 는 **트레이스를 만드는 데 필요하지 않다.**
-로그 ↔ 트레이스를 잇는 데 쓴다(Loki 로그 줄 → Tempo, Tempo → 같은 traceId 로그). 값은 bridge-otel 이 MDC 에 자동으로 넣는다.
+로그 ↔ 트레이스를 잇는 데 쓴다(Loki 로그 줄 → Tempo, Tempo → 같은 traceId 로그). 값은 agent 가 MDC 에 자동으로 넣는다.
 
 ## 4. 앱 쪽 — 관측 코드
 
 | 클래스 | 하는 일 |
 |---|---|
-| `global/config/ObservationConfig` | `/actuator/**` 요청은 관측하지 않는다(15초마다 오는 수집 요청이 트레이스를 덮지 않게) |
-| `global/config/JdbcObservationConfig` | DataSource 를 proxy 로 감싸 **SQL 실행 구간**을 만든다. 쿼리 실행만, 바인딩 값은 남기지 않음(`?` 그대로) |
-| `storage/observation/S3ObservationInterceptor` | AWS SDK 호출마다 **`s3 put-object` 같은 구간**과 `aws.s3.client` 메트릭. 객체 키는 남기지 않고 404 는 오류로 보지 않음 |
-| `async/config/AsyncConfig` 등 executor | `ContextPropagatingTaskDecorator` — `@Async`·스레드풀 작업이 요청 트레이스 안에 남고 로그 traceId 가 이어진다 |
-| `restclient/config/RestClientFactory`, `OfficeTicketClient` | Boot 의 `RestClient.Builder` 를 `clone()` 해서 쓴다 → 외부 HTTP 호출 구간·메트릭, 상대에게 `traceparent` 전달 |
+| `global/config/ObservationConfig` | `/actuator/**` 요청은 메트릭에 넣지 않는다(15초마다 오는 수집 요청). exemplar 용 `OtelAgentSpanContext` 빈 등록 |
+| `global/observation/OtelAgentSpanContext` | Prometheus exemplar 에 agent 의 현재 traceId 를 넣는다(그래프 점 → Tempo) |
+| `TenantFilter`, `TraceIdRequestAttributeFilter`, `HttpRequestDetailObservationFilter` | 요청 span 에 `tenant.seq`, 마스킹한 쿼리·`x-drive-role`·클라이언트 IP·요청/응답 크기를 붙인다(`opentelemetry-api`) |
+| `storage/observation/S3ObservationInterceptor` | AWS SDK 호출마다 `aws.s3.client` 메트릭. 객체 키는 남기지 않고 404 는 오류로 보지 않음 (S3 구간은 agent) |
+| `async/config/AsyncConfig` 등 executor | `ContextPropagatingTaskDecorator` — `@Async`·스레드풀 작업에 컨텍스트를 넘긴다(트레이스 전파는 agent 도 한다) |
+
+`/actuator` 요청 span 은 agent 가 만들지만 Alloy 의 `otelcol.processor.filter "actuator"` 가 버린다.
 
 ### 요청 하나의 트레이스 예 (업로드)
 
 ```
-http post /api/v1/files            ← HTTP 서버 관측(Boot 자동)
-  ├ query × 11                     ← JdbcObservationConfig
-  ├ s3 put-object  PutObject 200   ← S3ObservationInterceptor
-  └ query × 3                      ← @Async 후처리(AsyncConfig 의 컨텍스트 전파)
+POST /api/v1/files                 ← HTTP 서버 span(agent)
+  ├ SELECT <db> × 11               ← agent JDBC 계측 (db.statement, 바인드 값은 ?)
+  ├ S3.PutObject                   ← agent AWS SDK 계측
+  └ SELECT <db> × 3                ← @Async 후처리
 ```
 
 ## 5. DB 정보는 세 갈래
 
 | # | 무엇 | 누가 만드나 | 저장 | 답하는 질문 |
 |---|---|---|---|---|
-| ① | **요청별 SQL 구간** | 앱(`datasource-micrometer` + proxy) | Tempo | 이 요청은 어떤 쿼리 때문에 느렸나? |
-| ② | **SQL 실행 시간 메트릭** `jdbc_query_seconds_*` | 앱(① 의 Observation 이 타이머도 만든다) | Prometheus | 앱 전체 쿼리 수·시간 추세는? |
-| ③ | **커넥션 풀** `hikaricp_connections_*`, `jdbc_connections_*` | 앱(Micrometer 가 Hikari 자동 수집) | Prometheus | 앱이 커넥션을 기다리고 있나? |
-| ④ | **DB 서버 지표** `pg_*` (`pg_up`, 연결·락·트랜잭션·캐시 적중률·테이블) | **Alloy 내장 postgres exporter** 가 DB 에 직접 접속(`DRIVE_PG_DSN`) | Prometheus | DB 서버 자체가 바쁜가, 막혔나? |
+| ① | **요청별 SQL 구간** `SELECT <db>` (`db.statement`) | OpenTelemetry agent 의 JDBC 계측 | Tempo | 이 요청은 어떤 쿼리 때문에 느렸나? |
+| ② | **커넥션 풀** `hikaricp_connections_*`, `jdbc_connections_*` | 앱(Micrometer 가 Hikari 자동 수집) | Prometheus | 앱이 커넥션을 기다리고 있나? |
+| ③ | **DB 서버 지표** `pg_*` (`pg_up`, 연결·락·트랜잭션·캐시 적중률·테이블) | **Alloy 내장 postgres exporter** 가 DB 에 직접 접속(`DRIVE_PG_DSN`) | Prometheus | DB 서버 자체가 바쁜가, 막혔나? |
 
-- ② 는 라벨이 `jdbc_datasource_name`·`error` 뿐이라 SQL 문장별로 나뉘지 않는다(시계열 폭증 없음). 쿼리별로는 ① 트레이스에서 본다.
-- Prometheus 는 DB 를 직접 수집하지 않는다. 저장소일 뿐이고 ②③④ 가 Alloy 를 거쳐 들어온다.
+- 앱 전체 SQL 실행 시간 메트릭(예전 `jdbc_query_seconds_*`)은 없다. 쿼리별로는 ① 트레이스에서 본다.
+- Prometheus 는 DB 를 직접 수집하지 않는다. 저장소일 뿐이고 ②③ 이 Alloy 를 거쳐 들어온다.
 - `up{job="drive-api"}` 는 **앱**이 살아 있는지, `pg_up` 은 **DB** 에 접속되는지다.
-- 장애 때: ① 에서 느린 쿼리 → 같은 시간 ③ 풀 대기 → ④ DB 락·활성 연결을 함께 본다.
+- 장애 때: ① 에서 느린 쿼리 → 같은 시간 ② 풀 대기 → ③ DB 락·활성 연결을 함께 본다.
 
 ## 6. Docker 쪽 — 구성 요소와 설정
 
@@ -172,13 +178,14 @@ docker compose up -d
 ### 7.2 앱 설정 (`DriveAPI/.env`, git 에 올라가지 않음)
 
 ```properties
-# 트레이스를 Alloy 로 보낸다 (필수)
-DRIVE_OTLP_TRACING_EXPORT_ENABLED=true
 # 로그를 Loki 로 보내려면 파일로도 남긴다 (콘솔 + C:/log/drive/backend/drive-server.log)
 logging.config=classpath:log/log4j2-server.yml
 ```
 
-`observability/.env` 의 `DRIVE_LOG_DIR` 은 로그 파일의 상위 폴더(`C:/log/drive`)와 맞춘다. 관리 포트(8091)·트레이스 주소는 기본값 그대로면 된다.
+`observability/.env` 의 `DRIVE_LOG_DIR` 은 로그 파일의 상위 폴더(`C:/log/drive`)와 맞춘다. 관리 포트(8091)는 기본값 그대로면 된다.
+
+트레이스는 `.env` 가 아니라 실행 구성에서 켠다. "DriveAPI" 실행 구성(agent 없음)에 VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 와
+`OTEL_*` 환경변수(`OTEL_RESOURCE_ATTRIBUTES=deployment.environment=local`, 3절 표)를 넣는다. jar 가 없으면 `mvn generate-resources` 를 한 번 돌린다.
 
 ### 7.3 앱 실행 후 확인
 
@@ -205,7 +212,7 @@ logging.config=classpath:log/log4j2-server.yml
 
 - **메트릭도 OTLP 로 보내는가?** 아니다. Prometheus 형식으로 내놓고 Alloy 가 가져간다. OTLP 로 보내려면 `micrometer-registry-otlp` + `management.otlp.metrics.export.url` 이 필요하지만, Prometheus 를 저장소로 쓰는 한 pull 이 표준이다(앱 생존을 `up` 으로 자동 감지, 브라우저로 바로 확인 가능).
 - **pom 의 prometheus 는 저장소인가?** 아니다. 형식 변환 라이브러리다. 저장은 compose 의 Prometheus 서버가 한다.
-- **Alloy 없이도 되는가?** 된다. 트레이스는 `endpoint` 를 Tempo 로(Tempo 의 4318 을 다른 PC 포트로 열어야 함), 메트릭은 `prometheus.yml` 에 앱을 수집 대상으로 추가, 로그는 별도 수집기나 앱 appender 가 필요하다. 대신 tail 샘플링과 DB·호스트 내장 exporter 를 잃고, 저장소를 바꿀 때 앱 설정을 고쳐야 한다.
+- **Alloy 없이도 되는가?** 된다. 트레이스는 `OTEL_EXPORTER_OTLP_ENDPOINT` 를 Tempo 로(Tempo 의 4318 을 다른 PC 포트로 열어야 함), 메트릭은 `prometheus.yml` 에 앱을 수집 대상으로 추가, 로그는 별도 수집기나 앱 appender 가 필요하다. 대신 tail 샘플링과 DB·호스트 내장 exporter 를 잃고, 저장소를 바꿀 때 앱 설정을 고쳐야 한다.
 - **Alloy 의 단점?** 관리할 구성 요소가 하나 늘고(멈추면 세 데이터가 함께 끊김, 앱 동작은 무관), tail 샘플링에 메모리를 쓰고(30초 보관), 여러 대로 늘릴 때 분배 단계가 필요하다.
 - **로그 파일은 지워지는가?** 하루 또는 200MB 마다 새 파일로 바뀌지만 오래된 파일 자동 삭제는 없다. 로컬에서는 `C:\log\drive` 를 가끔 비운다.
-- **trace 가 안 보인다.** `DRIVE_OTLP_TRACING_EXPORT_ENABLED=true` 인지, 30초가 지났는지, 정상 요청이라 10% 에 들지 못했는지 확인한다. 에러·1초 이상 요청은 항상 남는다.
+- **trace 가 안 보인다.** 앱을 `-javaagent` 와 `OTEL_*` 환경변수로 띄웠는지(기동 로그에 `opentelemetry-javaagent` 버전 줄), 30초가 지났는지, 정상 요청이라 10% 에 들지 못했는지 확인한다. 에러·1초 이상 요청은 항상 남는다.
