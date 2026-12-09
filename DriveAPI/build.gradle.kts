@@ -7,10 +7,10 @@ import java.time.format.DateTimeFormatter
 
 plugins {
     java
-    id("org.springframework.boot") version "3.5.16"
-    id("io.spring.dependency-management") version "1.1.7"
-    id("com.github.node-gradle.node") version "7.1.0"
-    id("com.github.jk1.dependency-license-report") version "2.9"
+    alias(libs.plugins.spring.boot)
+    alias(libs.plugins.spring.dependency.management)
+    alias(libs.plugins.node.gradle)
+    alias(libs.plugins.license.report)
 }
 
 java {
@@ -37,15 +37,15 @@ repositories {
 }
 
 // Boot 3.5.16 관리 버전 상향 (trivy 2026-07-21: jackson CVE-2026-54515 / commons-lang3 CVE-2025-48924 / log4j CVE-2025-68161 외 3건)
-extra["jackson-bom.version"] = "2.21.5"
-extra["commons-lang3.version"] = "3.20.0"
-extra["log4j2.version"] = "2.26.1"
+extra["jackson-bom.version"] = libs.versions.jackson.bom.get()
+extra["commons-lang3.version"] = libs.versions.commons.lang3.get()
+extra["log4j2.version"] = libs.versions.log4j2.get()
 // Flyway: Boot 관리 11.7.2 는 PostgreSQL 18 미검증(기동마다 "upgrade recommended" 경고) — PG 18 지원 버전으로 상향. 앱과 jooqCodegen 이 같이 쓴다
-extra["flyway.version"] = "11.20.3"
+extra["flyway.version"] = libs.versions.flyway.get()
 
 dependencyManagement {
     imports {
-        mavenBom("org.springframework.ai:spring-ai-bom:1.1.8")
+        mavenBom(libs.spring.ai.bom.get().toString())
     }
 }
 
@@ -60,87 +60,86 @@ configurations {
 
 dependencies {
     // Web·보안
-    implementation("org.springframework.boot:spring-boot-starter-web")
-    implementation("org.springframework.boot:spring-boot-starter-validation")
-    implementation("org.springframework.boot:spring-boot-starter-security")
-    implementation("org.springframework.security:spring-security-oauth2-jose") // OIDC ID Token 검증 (NimbusJwtDecoder)
-    implementation("org.springframework.boot:spring-boot-starter-oauth2-authorization-server") // MCP OAuth 인가 서버
-    implementation("org.springframework.session:spring-session-jdbc") // AS 세션의 멀티 WAS 공유 (MCP_OAUTH_BRIDGE_FLOW.md)
-    implementation("org.springframework.ai:spring-ai-starter-mcp-server-webmvc") // MCP Server (Streamable HTTP)
-    implementation("org.springframework.boot:spring-boot-starter-aop")
-    implementation("org.springframework.boot:spring-boot-starter-log4j2")
-    implementation("org.springframework.boot:spring-boot-starter-mail")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.17")
-    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-xml")
+    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.validation)
+    implementation(libs.spring.boot.starter.security)
+    implementation(libs.spring.security.oauth2.jose) // OIDC ID Token 검증 (NimbusJwtDecoder)
+    implementation(libs.spring.boot.starter.oauth2.authorization.server) // MCP OAuth 인가 서버
+    implementation(libs.spring.session.jdbc) // AS 세션의 멀티 WAS 공유 (MCP_OAUTH_BRIDGE_FLOW.md)
+    implementation(libs.spring.ai.starter.mcp.server.webmvc) // MCP Server (Streamable HTTP)
+    implementation(libs.spring.boot.starter.aop)
+    implementation(libs.spring.boot.starter.log4j2)
+    implementation(libs.spring.boot.starter.mail)
+    implementation(libs.springdoc.openapi.starter.webmvc.ui)
+    implementation(libs.jackson.dataformat.xml)
 
     // 데이터 — JdbcClient·JPA(쓰기 리포 위임)·jOOQ(조회·upsert·배치, 생성 코드는 src/main/jooq) 가 JpaTransactionManager 하나에 같이 참여
-    implementation("org.springframework.boot:spring-boot-starter-data-jdbc")
-    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-    implementation("org.springframework.boot:spring-boot-starter-jooq")
-    implementation("org.springframework.boot:spring-boot-starter-data-redis")
-    implementation("org.flywaydb:flyway-core") // Flyway 10+ 는 PG 지원이 별도 모듈
-    implementation("org.flywaydb:flyway-database-postgresql")
-    implementation("com.github.gavlyukovskiy:p6spy-spring-boot-starter:1.12.1") // SQL 로그 — 켜는 건 local 프로필만. 2.x 는 Boot 4
-    runtimeOnly("org.postgresql:postgresql")
+    implementation(libs.spring.boot.starter.data.jdbc)
+    implementation(libs.spring.boot.starter.data.jpa)
+    implementation(libs.spring.boot.starter.jooq)
+    implementation(libs.spring.boot.starter.data.redis)
+    implementation(libs.flyway.core) // Flyway 10+ 는 PG 지원이 별도 모듈
+    implementation(libs.flyway.database.postgresql)
+    implementation(libs.p6spy.spring.boot.starter) // SQL 로그 — 켜는 건 local 프로필만. 2.x 는 Boot 4
+    runtimeOnly(libs.postgresql)
 
     // 관측성(observability/) — /actuator/health·prometheus, agent span 에 테넌트·요청 상세를 붙이는 API(agent 없으면 no-op)
-    implementation("org.springframework.boot:spring-boot-starter-actuator")
-    implementation("io.micrometer:micrometer-registry-prometheus")
-    implementation("io.opentelemetry:opentelemetry-api")
-    otelAgent("io.opentelemetry.javaagent:opentelemetry-javaagent:2.34.0")
+    implementation(libs.spring.boot.starter.actuator)
+    implementation(libs.micrometer.registry.prometheus)
+    implementation(libs.opentelemetry.api)
+    otelAgent(libs.opentelemetry.javaagent)
 
     // 인증 — JWT, TOTP(Google Authenticator)
-    implementation("io.jsonwebtoken:jjwt-api:0.12.5")
-    runtimeOnly("io.jsonwebtoken:jjwt-impl:0.12.5")
-    runtimeOnly("io.jsonwebtoken:jjwt-jackson:0.12.5")
-    implementation("dev.samstevens.totp:totp:1.7.1")
+    implementation(libs.jjwt.api)
+    runtimeOnly(libs.bundles.jjwt.runtime)
+    implementation(libs.totp)
     implementation(files("src/main/resources/lib/common-encryptor.jar")) // com.hancom.cloud_office:common-encryptor:0.0.3-SNAPSHOT (저장소 미배포)
 
     // 스토리지(S3 호환) — 커넥션 풀을 코드에서 직접 설정(S3ClientConfig)하므로 apache-client 를 s3 와 같은 버전으로 고정
-    implementation("software.amazon.awssdk:s3:2.30.26")
-    implementation("software.amazon.awssdk:apache-client:2.30.26")
+    implementation(libs.awssdk.s3)
+    implementation(libs.awssdk.apache.client)
 
     // 스케줄러·재시도·요청 수 제한(Redis 버킷 공유, Redis 장애 중엔 WAS 마다 메모리 버킷)
-    implementation("net.javacrumbs.shedlock:shedlock-spring:6.9.2")
-    implementation("net.javacrumbs.shedlock:shedlock-provider-jdbc-template:6.9.2")
-    implementation("org.springframework.retry:spring-retry:2.0.13")
-    implementation("com.bucket4j:bucket4j_jdk17-core:8.14.0")
-    implementation("com.bucket4j:bucket4j_jdk17-lettuce:8.14.0")
-    implementation("com.github.ben-manes.caffeine:caffeine")
+    implementation(libs.shedlock.spring)
+    implementation(libs.shedlock.provider.jdbc.template)
+    implementation(libs.spring.retry)
+    implementation(libs.bucket4j.core)
+    implementation(libs.bucket4j.lettuce)
+    implementation(libs.caffeine)
 
     // MCP drive_read_file — 오피스/PDF 본문 추출, 평문 인코딩 감지(ICU: 신뢰도 문턱 검사)
-    implementation("org.apache.tika:tika-core:3.2.3")
-    implementation("org.apache.tika:tika-parsers-standard-package:3.2.3")
-    implementation("com.ibm.icu:icu4j:77.1")
+    implementation(libs.tika.core)
+    implementation(libs.tika.parsers.standard)
+    implementation(libs.icu4j)
 
     // 유틸
-    implementation("org.mapstruct:mapstruct:1.5.5.Final")
-    implementation("com.maxmind.geoip2:geoip2:4.0.0") // GeoLite2-Country
-    implementation("org.apache.commons:commons-csv:1.14.1")
-    implementation("commons-io:commons-io:2.20.0")
-    implementation("org.apache.httpcomponents.client5:httpclient5:5.6.3")
-    implementation("com.thinkfree.governance:governance-sdk-json-jackson:0.8.0") // 감사 로그 → Governance 서버 (TFDRIVE-1612)
+    implementation(libs.mapstruct.core)
+    implementation(libs.geoip2) // GeoLite2-Country
+    implementation(libs.commons.csv)
+    implementation(libs.commons.io)
+    implementation(libs.httpclient5)
+    implementation(libs.governance.sdk.json.jackson) // 감사 로그 → Governance 서버 (TFDRIVE-1612)
 
     constraints {
         // Maven(가까운 쪽 우선)이 고르던 버전 유지 — Gradle(높은 쪽 우선)은 springdoc 의 2.2.47 로 올리는데,
         // 그러면 OpenAPI 문서(docs/openapi, Developers 플레이그라운드가 읽음)의 boolean 파라미터에서 "default": false 가 빠진다
-        implementation("io.swagger.core.v3:swagger-annotations-jakarta") {
-            version { strictly("2.2.38") }
+        implementation(libs.swagger.annotations.jakarta) {
+            version { strictly(libs.versions.swagger.annotations.get()) }
         }
     }
 
-    compileOnly("org.projectlombok:lombok")
-    annotationProcessor("org.projectlombok:lombok")
-    annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
+    compileOnly(libs.lombok)
+    annotationProcessor(libs.lombok)
+    annotationProcessor(libs.mapstruct.processor)
 
-    testImplementation("org.springframework.boot:spring-boot-starter-test")
-    testImplementation("org.springframework.security:spring-security-test")
-    testImplementation("org.testcontainers:postgresql") // 테스트 DB(jdbc:tc: URL, Docker 필요)
-    testImplementation("it.ozimov:embedded-redis:0.7.2")
-    testImplementation("com.h2database:h2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-    testCompileOnly("org.projectlombok:lombok")
-    testAnnotationProcessor("org.projectlombok:lombok")
+    testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.security.test)
+    testImplementation(libs.testcontainers.postgresql) // 테스트 DB(jdbc:tc: URL, Docker 필요)
+    testImplementation(libs.embedded.redis)
+    testImplementation(libs.h2)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    testCompileOnly(libs.lombok)
+    testAnnotationProcessor(libs.lombok)
 }
 
 sourceSets {
@@ -243,11 +242,11 @@ tasks.build { dependsOn(tasks.generateLicenseReport) }
 val jooqCodegenSourceSet: SourceSet = sourceSets.create("jooqCodegen")
 
 dependencies {
-    "jooqCodegenImplementation"("org.jooq:jooq-codegen")
-    "jooqCodegenImplementation"("org.flywaydb:flyway-database-postgresql")
-    "jooqCodegenImplementation"("org.testcontainers:postgresql")
-    "jooqCodegenRuntimeOnly"("org.postgresql:postgresql")
-    "jooqCodegenRuntimeOnly"("org.slf4j:slf4j-simple")
+    "jooqCodegenImplementation"(libs.jooq.codegen)
+    "jooqCodegenImplementation"(libs.flyway.database.postgresql)
+    "jooqCodegenImplementation"(libs.testcontainers.postgresql)
+    "jooqCodegenRuntimeOnly"(libs.postgresql)
+    "jooqCodegenRuntimeOnly"(libs.slf4j.simple)
 }
 
 tasks.named<JavaCompile>(jooqCodegenSourceSet.compileJavaTaskName) {

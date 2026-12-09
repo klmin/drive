@@ -15,7 +15,7 @@ agent 는 메트릭·로그는 보내지 않게 끈다(`OTEL_METRICS_EXPORTER=no
 ## agent jar
 
 설치할 필요 없다. 빌드할 때 Gradle 이 받아 `DriveAPI/build/otel/opentelemetry-javaagent.jar` 에 둔다
-(`build.gradle.kts` 의 `copyOtelAgent`, 버전은 `otelAgent` 의존성). 앱 jar 안에는 들어가지 않는다.
+(`build.gradle.kts` 의 `copyOtelAgent`, 버전은 `gradle/libs.versions.toml` 의 `otel-agent`). 앱 jar 안에는 들어가지 않는다.
 서버에 배포할 때는 이 jar 를 앱 jar 옆에 같이 둔다.
 
 ## 실행

@@ -5,6 +5,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 ## 프로젝트 맥락
 - Java 21, Spring Boot 3.5, JPA와 jOOQ를 함께 사용 (조회·upsert·배치는 jOOQ)
 - 빌드: Gradle(Kotlin DSL, `DriveAPI/build.gradle.kts`) — `DriveAPI/gradlew` Wrapper 로 실행
+- 의존성·플러그인 버전: `DriveAPI/gradle/libs.versions.toml`(버전 카탈로그) 한 곳에서 관리. 버전 없는 항목은 Spring Boot BOM 관리
 - PostgreSQL, Redis, ShedLock 분산 스케줄러, Flyway 마이그레이션
 - S3 호환 스토리지(AWS S3, Ceph RGW, RustFS, MinIO)
 - 멀티 테넌트 구조
