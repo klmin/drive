@@ -40,3 +40,6 @@ application-secret.yml
 
 # 로컬 개인 설정(.env.example 은 커밋)
 .env
+
+# 테스트(관리자 사용자 CSV 일괄 등록)가 작업 디렉터리에 남기는 실패 목록
+/admin-users-failures-*.csv
