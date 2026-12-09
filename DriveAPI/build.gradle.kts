@@ -121,6 +121,14 @@ dependencies {
     implementation("org.apache.httpcomponents.client5:httpclient5:5.6.3")
     implementation("com.thinkfree.governance:governance-sdk-json-jackson:0.8.0") // 감사 로그 → Governance 서버 (TFDRIVE-1612)
 
+    constraints {
+        // Maven(가까운 쪽 우선)이 고르던 버전 유지 — Gradle(높은 쪽 우선)은 springdoc 의 2.2.47 로 올리는데,
+        // 그러면 OpenAPI 문서(docs/openapi, Developers 플레이그라운드가 읽음)의 boolean 파라미터에서 "default": false 가 빠진다
+        implementation("io.swagger.core.v3:swagger-annotations-jakarta") {
+            version { strictly("2.2.38") }
+        }
+    }
+
     compileOnly("org.projectlombok:lombok")
     annotationProcessor("org.projectlombok:lombok")
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
