@@ -12,8 +12,8 @@
 
 | 항목 | 상태 |
 |---|---|
-| IntelliJ 실행 구성 "module not specified" | 원인: `DriveAPI/pom.xml` 이 Maven 프로젝트로 연결 안 됨(루트에 빌드 파일이 없는 모노레포 + `.idea` 는 git 제외). `pom.xml` 우클릭 › **Add as Maven Project** 로 해결 |
-| 첫 기동 실패 `BuildProperties` bean 없음 | `target/classes/META-INF/build-info.properties` 가 Maven 빌드(`spring-boot:build-info`)로만 생김. Maven import 후 생겨서 다시 실행하니 기동됨. 또 나면 Maven 창 › Plugins › spring-boot › `build-info` 실행 |
+| IntelliJ 실행 구성 "module not specified" | 원인: `DriveAPI/build.gradle.kts` 가 Gradle 프로젝트로 연결 안 됨(루트에 빌드 파일이 없는 모노레포 + `.idea` 는 git 제외). `build.gradle.kts` 우클릭 › **Link Gradle Project** 로 해결 (Maven 시절 기록: `pom.xml` › Add as Maven Project) |
+| 첫 기동 실패 `BuildProperties` bean 없음 | (Maven 시절) `build-info.properties` 가 Maven 빌드(`spring-boot:build-info`)로만 생겼다. Gradle 로 바꾼 뒤에는 `classes` 가 `bootBuildInfo` 를 같이 돌려 `build/resources/main/META-INF/` 에 항상 생긴다 |
 | DriveAPI(모드 A) 기동 | 17:02 기동 확인. health UP, `up{job="drive-api"}`=1, Flyway V1~V9 |
 | admin 비밀번호 | 로컬 도커 PG(15433)에 `seed-admin.sql` 적용 → `admin` / `LoadTest!2026` |
 | 업로드 U1~U8 · 다운로드 D1~D5 | **아직 안 함** — 다음에 이어서 |
@@ -139,7 +139,7 @@ Alloy 가 받은 걸 전부 `drive-api` 로 묶는 게 아니다. 데이터 종�
 ### `DriveAPI/.env` 의 관측 관련 값 (모드 A)
 
 `DRIVE_MANAGEMENT_PORT=8091`, `logging.config=classpath:log/log4j2-server.yml`. 실행 구성의 `-Dspring.config.import=optional:file:.env[.properties]` 로 읽힘(Working directory = `DriveAPI/`).
-트레이스는 `.env` 가 아니라 실행 구성의 VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` + `OTEL_*` 환경변수로 켠다(기본 "DriveAPI" 구성엔 없음).
+트레이스는 `.env` 가 아니라 실행 구성의 VM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` + `OTEL_*` 환경변수로 켠다(기본 "DriveAPI" 구성엔 없음).
 
 ### 로그 (`log/log4j2-server.yml`)
 

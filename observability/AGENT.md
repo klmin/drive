@@ -14,14 +14,14 @@ agent 는 메트릭·로그는 보내지 않게 끈다(`OTEL_METRICS_EXPORTER=no
 
 ## agent jar
 
-설치할 필요 없다. 빌드할 때 Maven 이 받아 `DriveAPI/target/otel/opentelemetry-javaagent.jar` 에 둔다
-(`pom.xml` 의 `copy-otel-javaagent`, 버전은 `otel-javaagent.version`). 앱 jar 안에는 들어가지 않는다.
+설치할 필요 없다. 빌드할 때 Gradle 이 받아 `DriveAPI/build/otel/opentelemetry-javaagent.jar` 에 둔다
+(`build.gradle.kts` 의 `copyOtelAgent`, 버전은 `otelAgent` 의존성). 앱 jar 안에는 들어가지 않는다.
 서버에 배포할 때는 이 jar 를 앱 jar 옆에 같이 둔다.
 
 ## 실행
 
 ```
-java -javaagent:target/otel/opentelemetry-javaagent.jar -jar target/Thinkfree-Drive-*.jar
+java -javaagent:build/otel/opentelemetry-javaagent.jar -jar build/libs/Thinkfree-Drive-*.jar
 ```
 
 환경변수:
@@ -68,9 +68,9 @@ Grafana 대시보드의 TraceQL 은 두 이름을 다 본다(`span.uri="$uri" ||
 ## 로컬에서 띄우기
 
 - **"DriveAPI (loadtest)"** 실행 구성: `-javaagent` 와 위 환경변수(`deployment.environment=perf_1`)가 들어 있다.
-  agent jar 는 Maven 빌드 때 받으므로 처음 한 번(또는 `mvn clean` 뒤) `DriveAPI` 에서 `mvn -Dfrontend.skip=true -DskipTests package` 를 돌린다.
+  agent jar 는 Gradle 빌드(IntelliJ 빌드 포함) 때 받으므로 따로 할 일이 없다. 없으면 `DriveAPI` 에서 `./gradlew classes` 를 돌린다.
 - **"DriveAPI"**(평소 개발) 실행 구성: agent 가 없다 — 트레이스 없이 뜬다. 트레이스를 보려면 VM 옵션에
-  `-javaagent:target/otel/opentelemetry-javaagent.jar` 를, 환경변수에 위 값(`deployment.environment=local`)을 넣는다.
+  `-javaagent:build/otel/opentelemetry-javaagent.jar` 를, 환경변수에 위 값(`deployment.environment=local`)을 넣는다.
 - 최소사양 스윕(`k6/run-sweep.ps1`)은 스크립트가 agent 를 붙여 띄운다(`-Env` → `deployment.environment`).
 
 ## 전환 때 비교한 결과 (2026-12, 같은 부하 30 TPS × 4분, 한 앱씩)

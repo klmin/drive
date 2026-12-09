@@ -148,9 +148,9 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 주의:
 
 - IntelliJ 는 이 파일을 **dotenv 형식**으로 읽는다. 따옴표가 없으면 값 중간의 `#` 뒤를 주석으로 잘라 버려 DB 비밀번호가 틀어진다(위 5단계가 필요한 이유).
-- 반대로 따옴표를 넣은 `.env` 를 **properties 형식으로 읽는 곳**에서는 따옴표까지 값이 되어 DB 접속이 실패한다 — 방법 A 의 공유 실행 구성, 프로필 없는 테스트, 터미널 `mvn test`.
+- 반대로 따옴표를 넣은 `.env` 를 **properties 형식으로 읽는 곳**에서는 따옴표까지 값이 되어 DB 접속이 실패한다 — 방법 A 의 공유 실행 구성, 프로필 없는 테스트, 터미널 `./gradlew test`.
   - IntelliJ 에서 프로필 없는 테스트를 돌릴 때는 JUnit 실행 구성(또는 Edit Configurations → Edit configuration templates → JUnit)에도 같은 `.env` 를 환경변수 파일로 지정한다. 환경변수가 `.env` import 보다 우선이라 올바른 값으로 덮인다.
-  - 터미널 `mvn test` 는 이렇게 덮을 수 없다 — 방법 B 를 쓰는 동안은 IntelliJ 에서 테스트를 돌린다.
+  - 터미널 `./gradlew test` 는 이렇게 덮을 수 없다 — 방법 B 를 쓰는 동안은 IntelliJ 에서 테스트를 돌린다.
 - `.env` 를 새로 복사하거나 `.env.example` 에서 값을 옮길 때마다 따옴표를 다시 확인한다(`.env.example` 은 방법 A 기준이라 따옴표가 없다).
 
 ### 3-3. 우선순위

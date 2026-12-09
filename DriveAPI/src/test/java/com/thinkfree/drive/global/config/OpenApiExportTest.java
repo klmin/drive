@@ -66,8 +66,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 웹 계층만 띄운다({@code @WebMvcTest}) — 컨트롤러·웹 컴포넌트가 요구하는 서비스 등은 빈이 없으면 Mockito mock 으로 채운다({@link AutoMock}).
  * 문서는 컨트롤러 시그니처·어노테이션만으로 만들어지므로 mock 이어도 결과가 같다.
  * <p>
- * 평소 테스트 실행에서는 건너뛴다({@code openapi.export=true} 일 때만 돈다). 실행: {@code mvn -f DriveAPI/pom.xml -Popenapi-export test}
- * (프로필이 프로퍼티·대상 테스트·프런트 빌드 생략을 넣는다).
+ * 평소 테스트 실행에서는 건너뛴다({@code openapi.export=true} 일 때만 돈다). 실행: {@code ./gradlew openapiExport}
+ * (태스크가 프로퍼티와 대상 테스트를 정한다).
  * 파일은 기본 리포 루트의 {@code docs/openapi/} 에 쓴다. 경로는 테스트 작업 디렉터리(DriveAPI 모듈) 기준이며 {@code -Dopenapi.export.dir} 로 바꿀 수 있다.
  */
 @DisplayName("OpenAPI 문서 내보내기")

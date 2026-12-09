@@ -53,15 +53,14 @@ cmd /c "docker compose exec -T loadtest-db psql -U drive_load -d drive_load -v O
 IntelliJ 실행 구성 **"DriveAPI (loadtest)"** 로 띄운다(서비스 8082, 관리 8091). 평소 DriveAPI(8080)는 관리 포트 8091 이 겹쳐서 끈다.
 
 - 실행 구성에 들어 있는 것: 부하 테스트 DB·스토리지 주소, 로그인 제한 끄기(`--DRIVE_RATE_LIMIT_ENABLED=false` — 기본값은 IP 당 분당 100회라
-  k6 가 한 IP 로 1,000명을 로그인시키면 막힌다), 트레이스용 OpenTelemetry agent(VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` + `OTEL_*` 환경변수,
-  트레이스 환경 이름 `deployment.environment=perf_1`, 1-1). agent jar 는 `mvn package`(또는 `generate-resources`) 때 `DriveAPI/target/otel/` 에 받아지고 `mvn clean` 하면 지워진다 — [AGENT.md](../AGENT.md)
+  k6 가 한 IP 로 1,000명을 로그인시키면 막힌다), 트레이스용 OpenTelemetry agent(VM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` + `OTEL_*` 환경변수,
+  트레이스 환경 이름 `deployment.environment=perf_1`, 1-1). agent jar 는 Gradle 빌드(`classes` 이상) 때 `DriveAPI/build/otel/` 에 받아지고 `gradlew clean` 하면 지워진다 — [AGENT.md](../AGENT.md)
 - IntelliJ 없이 띄울 때는 jar 로 같은 인자를 준다.
   ```powershell
   cd C:\intelliJProject\klmin-drive\DriveAPI
-  mvn -q -Dfrontend.skip=true -DskipTests package
+  .\gradlew.bat bootJar -Pfrontend.skip=true
   ```
-  (`mvn` 이 PATH 에 없으면 IntelliJ 내장 Maven 이나 `~/.m2/wrapper/dists/apache-maven-*/.../bin/mvn` 을 쓴다. `DriveAPI/mvnw` 는 `.mvn/wrapper` 가 없어 지금 동작하지 않는다)
-  그다음 실행 구성의 `OTEL_*` 환경변수를 셸에 넣고 `java <실행 구성의 VM 옵션> -jar target\Thinkfree-Drive-*.jar <실행 구성의 프로그램 인자>` (`.run/DriveAPI (loadtest).run.xml` 에서 복사)
+  그다음 실행 구성의 `OTEL_*` 환경변수를 셸에 넣고 `java <실행 구성의 VM 옵션> -jar build\libs\Thinkfree-Drive-*.jar <실행 구성의 프로그램 인자>` (`.run/DriveAPI (loadtest).run.xml` 에서 복사)
 - IntelliJ·jar 로 띄운 앱은 CPU 제한이 없다. TPS 숫자는 사양 비교용이 아니라 흐름·회귀 확인용이다(vCPU·힙을 묶은 사양 측정은 5장 `run-sweep.ps1`).
 
 확인: http://localhost:9090/targets 에서 `drive-api` 가 UP, Grafana "Drive APM 개요" 에 `env` 값이 보인다.
@@ -167,7 +166,7 @@ $env:GRAFANA_TOKEN = "<Administration → Service accounts 에서 만든 토큰>
 
 ```powershell
 cd C:\intelliJProject\klmin-drive\DriveAPI
-mvn -q -Dfrontend.skip=true -DskipTests package          # 측정할 코드로 jar 를 만든다(DriveAPI/target 의 최신 jar 를 쓴다)
+.\gradlew.bat bootJar -Pfrontend.skip=true                # 측정할 코드로 jar 를 만든다(DriveAPI/build/libs 의 최신 jar 를 쓴다)
 cd ..\observability\k6
 .\run-sweep.ps1 -SweepId 2c-1203                           # 2 vCPU · 힙 2GB · 85,120,145,170 TPS 각 3분 (약 20분)
 ```
@@ -195,7 +194,7 @@ cd ..\observability\k6
 - 스케줄러 배치는 끈다 — 물리 삭제가 돌면 DB 를 되돌린 뒤 스토리지 객체가 없는 파일이 생긴다.
 - k6 는 E코어(논리 16-27)에 고정해 앱 코어와 겹치지 않게 한다. DB·스토리지 컨테이너는 Docker Desktop VM 안이라 코어를 고정하지 못한다.
 - 측정 중에는 IntelliJ 빌드·색인 같은 무거운 작업을 하지 않는다(같은 PC CPU 를 나눠 쓴다).
-- 앱 포트가 8082/8091 이라 Alloy 수집은 평소 loadtest 와 같다. 앱은 OpenTelemetry agent 를 붙여 띄우고 `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=<-Env>` 로 트레이스 환경을 지표·Grafana 링크와 맞춘다(1-1). agent jar(`DriveAPI/target/otel/`)가 있어야 한다. Grafana 는 따로 설정할 것이 없다.
+- 앱 포트가 8082/8091 이라 Alloy 수집은 평소 loadtest 와 같다. 앱은 OpenTelemetry agent 를 붙여 띄우고 `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=<-Env>` 로 트레이스 환경을 지표·Grafana 링크와 맞춘다(1-1). agent jar(`DriveAPI/build/otel/`)가 있어야 한다. Grafana 는 따로 설정할 것이 없다.
 
 ### 5-2. 결과와 Grafana
 

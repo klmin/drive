@@ -54,10 +54,11 @@ Drive FE의 한국어·영어·스페인어 안내와 README를 이 규칙으로
 BE에서 다음 테스트를 실행한다. TFO 계약 테스트를 생략하지 않으려면 로컬 TFO 클래스와 런타임 classpath 파일을 지정한다.
 
 ```text
-mvn -o -Dfrontend.skip=true -Dmaven.compiler.proc=full \
+./gradlew --offline test \
   -Dtfo.http.storage.classes=<CloudOffice>/cloud-office-admin/target/classes \
   -Dtfo.http.storage.classpath=<CloudOffice>/cloud-office-admin/target/test-runtime-classpath.txt \
-  -Dtest=OfficeConnectionSettingsTest,HttpStorageContractTest,HttpStorageListTest,HttpStorageConfigurationTest,OfficeTicketClientTest,IpAccessFilterTest test
+  --tests '*OfficeConnectionSettingsTest' --tests '*HttpStorageContractTest' --tests '*HttpStorageListTest' \
+  --tests '*HttpStorageConfigurationTest' --tests '*OfficeTicketClientTest' --tests '*IpAccessFilterTest'
 ```
 
 FE: `node --test tests/scripts/office-settings.test.cjs tests/scripts/web-office-ticket.test.cjs` 및 `npm run build`.

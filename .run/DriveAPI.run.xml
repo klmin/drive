@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="DriveAPI" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
-    <module name="Thinkfree-Drive" />
+    <module name="Thinkfree-Drive.main" />
     <shortenClasspath name="ARGS_FILE" />
     <option name="SHORTEN_COMMAND_LINE" value="ARGS_FILE" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="com.thinkfree.drive.ThinkfreeDriveApplication" />

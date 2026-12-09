@@ -134,13 +134,13 @@ if (-not $NoReset) {
 
 # ── 4. 앱 기동 ──
 if (-not $Jar) {
-    $Jar = (Get-ChildItem (Join-Path $apiDir 'target\Thinkfree-Drive-*.jar') -ErrorAction SilentlyContinue |
+    $Jar = (Get-ChildItem (Join-Path $apiDir 'build\libs\Thinkfree-Drive-*.jar') -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 }
-if (-not $Jar -or -not (Test-Path $Jar)) { throw "jar 가 없다 — DriveAPI 에서 mvn -q -Dfrontend.skip=true -DskipTests package" }
-# 트레이스는 OpenTelemetry Java agent 가 만든다(observability/AGENT.md). 빌드 때 Maven 이 target/otel 로 받아 둔다
-$otelAgent = Join-Path $apiDir 'target\otel\opentelemetry-javaagent.jar'
-if (-not (Test-Path $otelAgent)) { throw "OpenTelemetry agent 가 없다 — DriveAPI 에서 mvn -q -Dfrontend.skip=true -DskipTests package" }
+if (-not $Jar -or -not (Test-Path $Jar)) { throw "jar 가 없다 — DriveAPI 에서 .\gradlew.bat bootJar -Pfrontend.skip=true" }
+# 트레이스는 OpenTelemetry Java agent 가 만든다(observability/AGENT.md). 빌드 때 Gradle 이 build/otel 로 받아 둔다
+$otelAgent = Join-Path $apiDir 'build\otel\opentelemetry-javaagent.jar'
+if (-not (Test-Path $otelAgent)) { throw "OpenTelemetry agent 가 없다 — DriveAPI 에서 .\gradlew.bat bootJar -Pfrontend.skip=true" }
 $java = if ($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME\bin\java.exe")) { "$env:JAVA_HOME\bin\java.exe" } else { 'java' }
 $commit = (& git -C $repo rev-parse --short HEAD 2>$null)
 $jvmArgs = @(

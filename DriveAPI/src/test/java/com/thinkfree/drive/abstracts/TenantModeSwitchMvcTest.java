@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * {@link AbstractMvcTest} 의 테넌트 주소 모드 스위치 검증.
  * yml {@code tenant.resolution-mode} 가 PATH 면 요청 경로에 {@code /{slug}} 가 붙고, SUBDOMAIN 이면 Host 만으로 판별한다.
  * 어느 모드든 같은 테넌트 공개 API({@code /api/v1/branding})가 200 이어야 한다.
- * 전환 실행: {@code TENANT_RESOLUTION_MODE=SUBDOMAIN mvn test -Dtest=TenantModeSwitchMvcTest}
+ * 전환 실행: {@code TENANT_RESOLUTION_MODE=SUBDOMAIN ./gradlew test --tests '*TenantModeSwitchMvcTest'}
  *
  * <p>테넌트 선언 4경로({@code setTestTenant}·{@code setTestSlug}·{@code setTestHost}·{@code setTenantLess})가 모두 같은 규칙으로 요청에 반영되는지 본다.
  * 테넌트 {@code default}(DOMAIN default.drive.thinkfree.com)·{@code default-add}(DOMAIN default-add.drive.thinkfree.com)는

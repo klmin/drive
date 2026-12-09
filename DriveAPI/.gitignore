@@ -1,8 +1,8 @@
 HELP.md
-target/
-!.mvn/wrapper/maven-wrapper.jar
-!**/src/main/**/target/
-!**/src/test/**/target/
+/.gradle/
+# Maven 시절 산출물 — 남아 있는 로컬 폴더가 올라가지 않게 둔다(소스 패키지 share/target 등과 겹치지 않게 루트 고정)
+/target/
+/.mvn/
 
 ### STS ###
 .apt_generated
@@ -12,13 +12,13 @@ target/
 .settings
 .springBeans
 .sts4-cache
-.mvn/
+/bin/
 ### IntelliJ IDEA ###
 .idea
 *.iws
 *.iml
 *.ipr
-*.mvn
+/out/
 
 ### NetBeans ###
 /nbproject/private/

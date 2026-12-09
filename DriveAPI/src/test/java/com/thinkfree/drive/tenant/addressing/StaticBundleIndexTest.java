@@ -17,7 +17,7 @@ import static org.mockito.Mockito.when;
 
 /**
  * 픽스처 = {@code src/test/resources/static/}( {@code _next/static/x.js}, {@code common/a.svg}, {@code favicon.ico}, {@code drive.html} ).
- * 테스트 classpath 에는 메인 번들({@code target/classes/static}, 프론트 포함 빌드 시)도 같이 잡히므로 false 검증은 번들에도 없는 이름만 쓴다.
+ * 테스트 classpath 에는 메인 리소스의 {@code static/}(커밋된 {@code intellect/} 등)도 같이 잡히므로 false 검증은 번들에도 없는 이름만 쓴다.
  */
 @DisplayName("StaticBundleIndex — 정적 번들 최상위 세그먼트 스캔")
 class StaticBundleIndexTest {
