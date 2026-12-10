@@ -1,7 +1,7 @@
 package com.thinkfree.drive.api.v1.auth.sso.controller;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.response.ApiResponse;
 import com.thinkfree.drive.api.v1.auth.sso.request.SsoJwtLoginRequest;
@@ -91,7 +91,7 @@ class SsoControllerTest extends AbstractMvcTest {
         
         JsonNode data = response.getData();
         System.out.println("data : "+data);
-        String status = data.get("status").asText();
+        String status = data.get("status").asString();
         SsoSessionStatus ssoSessionStatus = SsoSessionStatus.valueOf(status.toUpperCase());
         
         SsoSessionResponse sessionResponse = switch (ssoSessionStatus) {

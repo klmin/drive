@@ -1,6 +1,5 @@
 package com.thinkfree.drive.restclient.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.app.enums.AppProfile;
 import com.thinkfree.drive.httpclient.guard.GuardedHttpClient;
 import com.thinkfree.drive.restclient.exception.ExternalApiException;
@@ -17,7 +16,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.client.BufferingClientHttpRequestFactory;
 import org.springframework.http.client.ClientHttpRequestFactory;
 import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
-import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestOperations;
@@ -30,11 +28,10 @@ public class RestClientFactory {
     
     private final HttpInterfaceFactory httpInterfaceFactory;
     private final RestClientProperty restClientProperty;
-    private final ObjectMapper objectMapper;
     private final HttpClient httpClient;
     // 사용자·테넌트 관리자가 입력한 주소 전용(내부망 가드 + 리다이렉트 끔) — createGuardedRestClient·guardedRestOperations
     private final GuardedHttpClient guardedHttpClient;
-    // Boot 가 관측(트레이스 구간·http.client.requests 메트릭, traceparent 전달)을 넣어 둔 Builder. 싱글톤에서 여러 번 쓰므로 매번 clone() 한다
+    // Boot 가 관측(트레이스 구간·http.client.requests 메트릭, traceparent 전달)과 앱 JsonMapper 컨버터를 넣어 둔 Builder. 싱글톤에서 여러 번 쓰므로 매번 clone() 한다
     private final RestClient.Builder restClientBuilder;
 
     private ClientHttpRequestFactory createRequestFactory(HttpClient client, boolean traceBody) {
@@ -75,11 +72,6 @@ public class RestClientFactory {
                          .baseUrl(baseUrl)
                          .requestInterceptor(new RestRequestInterceptor(interceptorProfile(traceBody)))
                          .requestFactory(createRequestFactory(client, traceBody))
-                         .messageConverters(
-                                 converters -> {
-                                     converters.removeIf(MappingJackson2HttpMessageConverter.class::isInstance);
-                                     converters.add(new MappingJackson2HttpMessageConverter(objectMapper));
-                                 })
                          .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
                          .defaultStatusHandler(
                                  HttpStatusCode::is4xxClientError,

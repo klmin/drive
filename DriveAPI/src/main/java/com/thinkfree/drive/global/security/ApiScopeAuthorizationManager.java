@@ -33,7 +33,7 @@ public class ApiScopeAuthorizationManager implements AuthorizationManager<Reques
     private final ApiScopeRegistry apiScopeRegistry;
 
     @Override
-    public AuthorizationDecision check(Supplier<Authentication> authentication, RequestAuthorizationContext context) {
+    public AuthorizationDecision authorize(Supplier<? extends Authentication> authentication, RequestAuthorizationContext context) {
         ApiKeyScope required = apiScopeRegistry.requiredScope(context.getRequest());
 
         if (required == null) {

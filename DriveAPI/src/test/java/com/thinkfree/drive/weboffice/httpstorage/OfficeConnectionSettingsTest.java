@@ -43,7 +43,7 @@ class OfficeConnectionSettingsTest {
         var mapper = org.mapstruct.factory.Mappers.getMapper(com.thinkfree.drive.api.v1.config.converter.ConfigResponseConverter.class);
         var data = com.thinkfree.drive.systemconfig.data.OfficeData.builder().officeConnectionType("none")
             .officeTicketServiceToken("private-ticket-token").officeHttpStorageRequestJwtSecret("private-storage-key").build();
-        var json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(mapper.toOfficeResponse(data));
+        var json = new tools.jackson.databind.ObjectMapper().writeValueAsString(mapper.toOfficeResponse(data));
         assertFalse(json.contains("private-"));
         assertTrue(json.contains("none"));
     }

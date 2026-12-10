@@ -1,6 +1,6 @@
 package com.thinkfree.drive.auditlog.service.impl;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.api.v1.auth.enums.LoginType;
 import com.thinkfree.drive.auditlog.context.AuditLogContext;
 import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;

@@ -1,8 +1,8 @@
 package com.thinkfree.drive.api.v1.auth.response;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.thinkfree.drive.api.v1.auth.mfa.response.MfaChallengeResponse;
 import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupChallengeResponse;
 import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupResponse;
@@ -38,8 +38,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AuthLoginResponseMappingTest {
 
     /** 앱처럼 시간대를 지정(spring.jackson.time-zone) — @DriveDateTimeFormat 패턴이 Instant 를 벽시계로 출력 */
-    private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule())
-                                                                .setTimeZone(TimeZone.getTimeZone("Asia/Seoul"));
+    private final ObjectMapper objectMapper = JsonMapper.builder()
+                                                                .defaultTimeZone(TimeZone.getTimeZone("Asia/Seoul"))
+                                                                .build();
 
     private static UserAuthData authUser() {
         Instant t = Instant.parse("2026-10-14T01:02:03Z");
@@ -73,7 +74,7 @@ class AuthLoginResponseMappingTest {
 
     private static List<String> fieldNames(JsonNode node) {
         List<String> names = new ArrayList<>();
-        node.fieldNames().forEachRemaining(names::add);
+        names.addAll(node.propertyNames());
         return names;
     }
 
@@ -91,7 +92,7 @@ class AuthLoginResponseMappingTest {
         assertThat(actual).isEqualTo(json(legacyLoginResponse(u, "access", "refresh", true, "drive.example.com", false)));
         assertThat(fieldNames(actual)).hasSize(11);
         assertThat(fieldNames(actual)).contains("roles").doesNotContain("roleType", "accessToken", "refreshToken");
-        actual.fields().forEachRemaining(e -> assertThat(e.getValue().isNull()).as(e.getKey()).isFalse());
+        actual.properties().forEach(e -> assertThat(e.getValue().isNull()).as(e.getKey()).isFalse());
     }
 
     @Test
@@ -164,6 +165,6 @@ class AuthLoginResponseMappingTest {
         assertThat(actual).isEqualTo(json(legacy));
         assertThat(fieldNames(actual)).hasSize(6);
         assertThat(fieldNames(actual)).contains("roles").doesNotContain("roleType", "accessToken", "refreshToken");
-        actual.fields().forEachRemaining(e -> assertThat(e.getValue().isNull()).as(e.getKey()).isFalse());
+        actual.properties().forEach(e -> assertThat(e.getValue().isNull()).as(e.getKey()).isFalse());
     }
 }

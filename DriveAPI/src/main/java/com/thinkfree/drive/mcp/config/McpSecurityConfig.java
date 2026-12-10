@@ -1,6 +1,6 @@
 package com.thinkfree.drive.mcp.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.global.ratelimit.ApiClientRateLimitGuard;
 import com.thinkfree.drive.apikey.service.ApiKeyFindService;
 import com.thinkfree.drive.apikey.service.ApiKeyService;

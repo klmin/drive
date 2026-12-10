@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.global.exception.ApiExceptionResponse;
 import com.thinkfree.drive.global.exception.ErrorCode;
 import jakarta.servlet.http.HttpServletResponse;

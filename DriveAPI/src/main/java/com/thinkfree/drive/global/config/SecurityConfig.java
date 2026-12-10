@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.access.service.IpAccessControlService;
 import com.thinkfree.drive.apikey.enums.ApiKeyScope;
 import com.thinkfree.drive.apikey.service.ApiKeyFindService;

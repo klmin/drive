@@ -1,6 +1,6 @@
 package com.thinkfree.drive.weboffice.httpstorage;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.*;
@@ -55,7 +55,7 @@ class HttpStorageContractTest {
     static final String ID = "A".repeat(43);
     static final String PATH = "documents/4-123/report.docx";
     static final String URL = HttpStorageController.BASE + "/" + PATH;
-    ObjectMapper mapper = new ObjectMapper().findAndRegisterModules();
+    ObjectMapper mapper = new ObjectMapper();
     HttpStorageProperties properties;
     com.thinkfree.drive.systemconfig.service.SystemConfigFindService settings;
     HttpStorageAccessGrant grants;
@@ -198,7 +198,7 @@ class HttpStorageContractTest {
 
     @Test void accessGrantSurvivesNewVerifierInstanceWithoutStoredSession() throws Exception {
         var metadata = metadata(10, 4, ID);
-        var second = new HttpStorageAccessGrant(settings, new ObjectMapper().findAndRegisterModules());
+        var second = new HttpStorageAccessGrant(settings, new ObjectMapper());
         sessions.clear(); proofs.clear();
         assertEquals(123L, second.verify(metadata).resourceSeq());
         var verifier = new HttpStorageRequestVerifier(settings, second);
@@ -220,11 +220,11 @@ class HttpStorageContractTest {
     @Test void infoGetPutRoundTripHasProtocolFramingAndPersistsAutosave() throws Exception {
         var info = signed("GET", URL + "/info", new byte[0]).getResponse();
         assertEquals(200, info.getStatus()); assertEquals(info.getContentAsByteArray().length, info.getContentLength());
-        assertEquals(PATH, mapper.readTree(info.getContentAsByteArray()).get("path").asText());
+        assertEquals(PATH, mapper.readTree(info.getContentAsByteArray()).get("path").asString());
         byte[] saved = "changed document\n한글".getBytes(StandardCharsets.UTF_8);
         var claims = claim("PUT", URL + "/put", saved); claims.put("arguments", Map.of("save_type", "autosave"));
         var put = mvc.perform(call("PUT", URL + "/put", saved, token(claims))).andReturn().getResponse();
-        assertEquals(200, put.getStatus()); assertEquals("4-123", mapper.readTree(put.getContentAsByteArray()).get("docId").asText());
+        assertEquals(200, put.getStatus()); assertEquals("4-123", mapper.readTree(put.getContentAsByteArray()).get("docId").asString());
         assertEquals(put.getContentAsByteArray().length, put.getContentLength());
         var get = signed("GET", URL + "/get", new byte[0]).getResponse();
         assertEquals(200, get.getStatus()); assertArrayEquals(saved, get.getContentAsByteArray());
@@ -274,7 +274,7 @@ class HttpStorageContractTest {
             "{\"tenantSeq\":true,\"userSeq\":4}", "{\"tenantSeq\":10,\"userSeq\":null}"
     })
     void missingOrMalformedIdentityNeverReachesBusinessLogic(String json) throws Exception {
-        var metadata = mapper.readValue(json, new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {});
+        var metadata = mapper.readValue(json, new tools.jackson.core.type.TypeReference<Map<String, Object>>() {});
         var claims = claim("GET", URL + "/info", new byte[0]); claims.put("client_metadata", metadata);
         assertEquals(401, mvc.perform(call("GET", URL + "/info", new byte[0], token(claims))).andReturn().getResponse().getStatus());
         verifyNoInteractions(tenants, users, resources, permissions, storage, office);

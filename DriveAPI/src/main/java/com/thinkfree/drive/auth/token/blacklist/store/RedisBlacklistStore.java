@@ -9,6 +9,7 @@ import jakarta.annotation.PreDestroy;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.RedisStringCommands;
+import org.springframework.data.redis.connection.SetCondition;
 import org.springframework.data.redis.core.RedisCallback;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.script.DefaultRedisScript;
@@ -192,8 +193,8 @@ public class RedisBlacklistStore implements BlacklistStore {
                 for (BlacklistEntry entry : entries) {
                     long ttlMs = Duration.between(now, entry.expirationDate()).toMillis();
                     if (ttlMs > 0) {
-                        strings.set(bytes(tokenKey(entry.tokenHash())), bytes(VALUE), Expiration.milliseconds(ttlMs),
-                                RedisStringCommands.SetOption.upsert());
+                        strings.set(bytes(tokenKey(entry.tokenHash())), bytes(VALUE), SetCondition.upsert(),
+                                Expiration.milliseconds(ttlMs));
                     }
                 }
                 return null;

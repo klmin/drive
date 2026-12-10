@@ -1,7 +1,7 @@
 package com.thinkfree.drive.api.v1.resource.activitylog.controller;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.api.response.ApiResponse;
 import com.thinkfree.drive.api.v1.resource.activitylog.request.ResourceActivityLogListRequest;
 import com.thinkfree.drive.api.v1.resource.activitylog.response.ResourceActivityLogListResponse;

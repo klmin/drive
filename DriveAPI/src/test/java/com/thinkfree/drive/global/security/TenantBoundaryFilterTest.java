@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.global.enums.AuthSource;
 import com.thinkfree.drive.global.exception.GlobalErrorCode;
 import com.thinkfree.drive.global.security.TenantContext;

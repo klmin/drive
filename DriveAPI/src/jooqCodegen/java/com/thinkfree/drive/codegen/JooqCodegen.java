@@ -5,7 +5,7 @@ import org.jooq.codegen.GenerationTool;
 import org.jooq.meta.jaxb.Configuration;
 import org.jooq.meta.jaxb.Jdbc;
 import org.jooq.meta.jaxb.Target;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 
 import java.io.InputStream;
@@ -31,7 +31,7 @@ public final class JooqCodegen {
     public static void main(String[] args) throws Exception {
         DockerImageName image = DockerImageName.parse(required("codegen.pg-image")).asCompatibleSubstituteFor("postgres");
 
-        try (PostgreSQLContainer<?> pg = new PostgreSQLContainer<>(image)
+        try (PostgreSQLContainer pg = new PostgreSQLContainer(image)
                 .withDatabaseName(required("codegen.db-name"))
                 .withUsername(USER)
                 .withPassword(PASSWORD)) {

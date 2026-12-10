@@ -36,13 +36,6 @@ repositories {
     }
 }
 
-// Boot 3.5.16 관리 버전 상향 (trivy 2026-07-21: jackson CVE-2026-54515 / commons-lang3 CVE-2025-48924 / log4j CVE-2025-68161 외 3건)
-extra["jackson-bom.version"] = libs.versions.jackson.bom.get()
-extra["commons-lang3.version"] = libs.versions.commons.lang3.get()
-extra["log4j2.version"] = libs.versions.log4j2.get()
-// Flyway: Boot 관리 11.7.2 는 PostgreSQL 18 미검증(기동마다 "upgrade recommended" 경고) — PG 18 지원 버전으로 상향. 앱과 jooqCodegen 이 같이 쓴다
-extra["flyway.version"] = libs.versions.flyway.get()
-
 dependencyManagement {
     imports {
         mavenBom(libs.spring.ai.bom.get().toString())
@@ -56,18 +49,27 @@ val otelAgent: Configuration by configurations.creating { isTransitive = false }
 configurations {
     // 로깅은 log4j2 — 모든 starter 가 끌어오는 logback(starter-logging)을 한 번에 뺀다
     all { exclude(group = "org.springframework.boot", module = "spring-boot-starter-logging") }
+    // 앱 코드는 Jackson 3(tools.jackson) 만 쓴다. Jackson 2 는 jjwt-jackson·governance-sdk 가 런타임에만 쓰므로
+    // 컴파일 클래스패스에서 빼서 실수로 com.fasterxml.jackson.databind 를 import 하면 컴파일 에러가 나게 한다 (annotations 는 3 도 공용)
+    listOf(compileClasspath, testCompileClasspath).forEach {
+        it {
+            exclude(group = "com.fasterxml.jackson.core", module = "jackson-databind")
+            exclude(group = "com.fasterxml.jackson.core", module = "jackson-core")
+            listOf("datatype", "dataformat", "module").forEach { g -> exclude(group = "com.fasterxml.jackson.$g") }
+        }
+    }
 }
 
 dependencies {
     // Web·보안
-    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.security.oauth2.jose) // OIDC ID Token 검증 (NimbusJwtDecoder)
-    implementation(libs.spring.boot.starter.oauth2.authorization.server) // MCP OAuth 인가 서버
-    implementation(libs.spring.session.jdbc) // AS 세션의 멀티 WAS 공유 (MCP_OAUTH_BRIDGE_FLOW.md)
+    implementation(libs.spring.boot.starter.security.oauth2.authorization.server) // MCP OAuth 인가 서버
+    implementation(libs.spring.boot.starter.session.jdbc) // AS 세션의 멀티 WAS 공유 (MCP_OAUTH_BRIDGE_FLOW.md)
     implementation(libs.spring.ai.starter.mcp.server.webmvc) // MCP Server (Streamable HTTP)
-    implementation(libs.spring.boot.starter.aop)
+    implementation(libs.spring.boot.starter.aspectj)
     implementation(libs.spring.boot.starter.log4j2)
     implementation(libs.spring.boot.starter.mail)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
@@ -78,7 +80,7 @@ dependencies {
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.jooq)
     implementation(libs.spring.boot.starter.data.redis)
-    implementation(libs.flyway.core) // Flyway 10+ 는 PG 지원이 별도 모듈
+    implementation(libs.spring.boot.starter.flyway) // Boot 4 부터 Flyway 자동 설정은 전용 starter. PG 지원은 별도 모듈
     implementation(libs.flyway.database.postgresql)
     implementation(libs.p6spy.spring.boot.starter) // SQL 로그 — 켜는 건 local 프로필만. 2.x 는 Boot 4
     runtimeOnly(libs.postgresql)
@@ -120,20 +122,14 @@ dependencies {
     implementation(libs.httpclient5)
     implementation(libs.governance.sdk.json.jackson) // 감사 로그 → Governance 서버 (TFDRIVE-1612)
 
-    constraints {
-        // Maven(가까운 쪽 우선)이 고르던 버전 유지 — Gradle(높은 쪽 우선)은 springdoc 의 2.2.47 로 올리는데,
-        // 그러면 OpenAPI 문서(docs/openapi, Developers 플레이그라운드가 읽음)의 boolean 파라미터에서 "default": false 가 빠진다
-        implementation(libs.swagger.annotations.jakarta) {
-            version { strictly(libs.versions.swagger.annotations.get()) }
-        }
-    }
 
     compileOnly(libs.lombok)
     annotationProcessor(libs.lombok)
     annotationProcessor(libs.mapstruct.processor)
 
     testImplementation(libs.spring.boot.starter.test)
-    testImplementation(libs.spring.security.test)
+    testImplementation(libs.spring.boot.starter.security.test)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.testcontainers.postgresql) // 테스트 DB(jdbc:tc: URL, Docker 필요)
     testImplementation(libs.embedded.redis)
     testImplementation(libs.h2)

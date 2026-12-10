@@ -1,8 +1,8 @@
 package com.thinkfree.drive.api.v1.admin.loginsetting.controller;
 
 import org.springframework.transaction.annotation.Transactional;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.response.ApiResponse;
 import com.thinkfree.drive.api.v1.admin.loginsetting.request.LoginSettingRequest;
@@ -54,7 +54,7 @@ class AdminLoginSettingControllerTest extends AbstractMvcTest {
         
         
         JsonNode data = response.getData();
-        String loginType = data.get("loginType").asText();
+        String loginType = data.get("loginType").asString();
         JsonNode configsNode = data.get("configs");
 
         assertNotNull(configsNode);

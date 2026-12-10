@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global.filter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.global.security.properties.EmbedProperty;
 import com.thinkfree.drive.tenant.addressing.StaticBundleIndex;
 import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;

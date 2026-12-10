@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.util.LogSafe;
 import com.thinkfree.drive.access.dto.IpAccessCheckCommand;
 import com.thinkfree.drive.access.service.IpAccessControlService;

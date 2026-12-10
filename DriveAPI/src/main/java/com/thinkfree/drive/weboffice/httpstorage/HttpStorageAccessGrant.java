@@ -1,6 +1,6 @@
 package com.thinkfree.drive.weboffice.httpstorage;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +23,7 @@ public class HttpStorageAccessGrant {
     private final ObjectMapper mapper;
 
     public Map<String, Object> issue(HttpStorageSession session) {
-        Map<String, Object> metadata = mapper.convertValue(session, new com.fasterxml.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() {});
+        Map<String, Object> metadata = mapper.convertValue(session, new tools.jackson.core.type.TypeReference<LinkedHashMap<String, Object>>() {});
         metadata.put("proof", HexFormat.of().formatHex(sign(session)));
         return metadata;
     }

@@ -1,9 +1,9 @@
 package com.thinkfree.drive.abstracts;
 
 import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.tenant.addressing.TenantPathMarker;
 import com.thinkfree.drive.tenant.enums.TenantResolutionMode;
 import com.thinkfree.drive.tenant.properties.TenantProperty;
@@ -12,7 +12,7 @@ import com.thinkfree.drive.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpHeaders;
@@ -22,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.*;
+import org.springframework.test.web.servlet.request.AbstractMockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
@@ -274,7 +275,7 @@ public abstract class AbstractMvcTest {
     protected <T> T readValue(String content, TypeReference<T> typeReference) {
         try {
             return objectMapper.readValue(content, typeReference);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new RuntimeException("readValue failed", e);
         }
     }
@@ -282,12 +283,12 @@ public abstract class AbstractMvcTest {
     protected String writeValueAsString(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);
-        }catch (JsonProcessingException e){
+        }catch (JacksonException e){
             throw new RuntimeException("writeValueAsString failed", e);
         }
     }
     
-    public ResultActions mvcPerform(MockHttpServletRequestBuilder requestBuilder, boolean isAsync) {
+    public ResultActions mvcPerform(AbstractMockHttpServletRequestBuilder<?> requestBuilder, boolean isAsync) {
         try {
             ResultActions resultActions = this.mockMvc.perform(requestBuilder.locale(LocaleContextHolder.getLocale()))
                                                       .andDo(print());
@@ -301,7 +302,7 @@ public abstract class AbstractMvcTest {
         }
     }
         
-    public MvcResult performRequestJsonAndResultMatcher(MockHttpServletRequestBuilder requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers)  {
+    public MvcResult performRequestJsonAndResultMatcher(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers)  {
     
         String str = requestBuilder.buildRequest(null).getContentType();
         
@@ -331,15 +332,15 @@ public abstract class AbstractMvcTest {
 
     }
     
-    public MvcResult mvcResult(MockHttpServletRequestBuilder requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers) {
+    public MvcResult mvcResult(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers) {
         return performRequestJsonAndResultMatcher(requestBuilder, content, params, isAsync, matchers);
     }
 
-    public MockHttpServletResponse mvcResultResponse(MockHttpServletRequestBuilder requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers)  {
+    public MockHttpServletResponse mvcResultResponse(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers)  {
         return mvcResult(requestBuilder, content, params, isAsync, matchers).getResponse();
     }
 
-    public String contentAsString(MockHttpServletRequestBuilder requestBuilder, String content, MultiValueMap<String, String> params, ResultMatcher... matchers) {
+    public String contentAsString(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, ResultMatcher... matchers) {
         try{
             return mvcResultResponse(requestBuilder, content, params, false, matchers).getContentAsString();
         }catch(Exception e){
@@ -347,7 +348,7 @@ public abstract class AbstractMvcTest {
         }
     }
     
-    public <T> T response(MockHttpServletRequestBuilder requestBuilder, String content, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers)  {
+    public <T> T response(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers)  {
         String responseBody = contentAsString(requestBuilder, content, params, matchers);
         if (!StringUtils.hasText(responseBody)) {
             return null;
@@ -355,7 +356,7 @@ public abstract class AbstractMvcTest {
         return readValue(responseBody, typeReference);
     }
     
-    public <T> T response(MockHttpServletRequestBuilder requestBuilder, Object obj, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers)  {
+    public <T> T response(AbstractMockHttpServletRequestBuilder<?> requestBuilder, Object obj, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers)  {
         return readValue(contentAsString(requestBuilder, writeValueAsString(obj), params, matchers), typeReference);
     }
 

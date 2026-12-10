@@ -1,6 +1,6 @@
 package com.thinkfree.drive.download.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.download.token.MultiDownloadPayload;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.resource.exception.ResourceErrorCode;
@@ -11,7 +11,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.Duration;
@@ -31,7 +32,7 @@ class DownloadTokenServiceTest {
 
     private static DownloadTokenService newService(String secret, Duration expire) {
         // 앱과 같은 Spring 기본 설정(모르는 필드 무시) — DownloadItem 은 getter 때문에 필드가 더 직렬화된다
-        ObjectMapper objectMapper = Jackson2ObjectMapperBuilder.json().build();
+        ObjectMapper objectMapper = JsonMapper.builder().disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES).build();
         DownloadTokenService s = new DownloadTokenService(objectMapper);
         ReflectionTestUtils.setField(s, "secretKey", secret);
         ReflectionTestUtils.setField(s, "expire", expire);

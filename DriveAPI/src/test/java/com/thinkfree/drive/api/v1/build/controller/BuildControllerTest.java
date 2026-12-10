@@ -1,7 +1,7 @@
 package com.thinkfree.drive.api.v1.build.controller;
 
 import org.springframework.transaction.annotation.Transactional;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.v1.build.response.BuildResponse;
 import com.thinkfree.drive.config.security.WithMockUserCustom;

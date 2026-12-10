@@ -1,6 +1,6 @@
 package com.thinkfree.drive.weboffice.httpstorage;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.*;
 import java.net.InetSocketAddress;

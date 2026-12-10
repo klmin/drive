@@ -1,8 +1,8 @@
 package com.thinkfree.drive.auditlog.sender.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.maxmind.geoip2.record.Country;
 import com.thinkfree.drive.auditlog.enums.AccessMethod;
 import com.thinkfree.drive.auditlog.enums.EventCategory;
@@ -354,7 +354,7 @@ public class AuditLogPayloadToEventInMapper {
             return null;
         }
         JsonNode value = node.get(field);
-        return value != null && value.isTextual() ? value.asText() : null;
+        return value != null && value.isString() ? value.asString() : null;
     }
 
     /** 공유 종류를 뺀 나머지(권한) 스냅샷. 남는 값이 없으면 {@code null}. */

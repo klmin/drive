@@ -1,6 +1,6 @@
 package com.thinkfree.drive.oauth2.connection.controller;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.response.ApiResponse;
 import com.thinkfree.drive.config.security.WithMockUserCustom;

@@ -23,7 +23,7 @@ public final class HttpStorageBody implements AutoCloseable {
 
     public static HttpStorageBody read(InputStream input, long expected, boolean upload) throws IOException {
         long limit = upload ? MAX_FILE_BYTES : 16 * 1024;
-        if (expected > limit) throw new HttpStorageException(HttpStatus.PAYLOAD_TOO_LARGE);
+        if (expected > limit) throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
         Path staged = null;
         try {
             if (upload) {

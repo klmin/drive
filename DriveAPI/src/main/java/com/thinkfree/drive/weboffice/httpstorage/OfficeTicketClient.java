@@ -1,7 +1,7 @@
 package com.thinkfree.drive.weboffice.httpstorage;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -64,13 +64,13 @@ public class OfficeTicketClient {
                     .retrieve().body(String.class);
             // JSON 파싱 오류 메시지에는 본문 일부가 들어간다 — 관측 밖에서 파싱해 트레이스에 남지 않게 한다
             JsonNode response = body == null ? null : JSON.readTree(body);
-            if (response == null || !response.path("ticket").isTextual()
-                    || response.path("ticket").asText().isBlank() || response.path("ticket").asText().length() > 16384
+            if (response == null || !response.path("ticket").isString()
+                    || response.path("ticket").asString().isBlank() || response.path("ticket").asString().length() > 16384
                     || !response.path("openExpiresAt").canConvertToLong()
                     || response.path("openExpiresAt").asLong() <= Instant.now().getEpochSecond())
                 throw new IllegalStateException();
             String url = UriComponentsBuilder.fromUriString(base).path("/api/open-document")
-                    .queryParam("ticket", response.path("ticket").asText()).build().encode().toUriString();
+                    .queryParam("ticket", response.path("ticket").asString()).build().encode().toUriString();
             return new Issued(url, response.path("openExpiresAt").asLong());
         } catch (Exception failure) {
             // Upstream errors may contain the service token or the one-use URL. Never relay or log them.

@@ -1,15 +1,13 @@
 package com.thinkfree.drive.oauth2;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import com.thinkfree.drive.oauth2.config.OAuth2AuthorizationServerConfig;
 import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.enums.RoleType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.jackson2.SecurityJackson2Modules;
-import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService;
-import org.springframework.security.oauth2.server.authorization.jackson2.OAuth2AuthorizationServerJackson2Module;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -23,18 +21,14 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
 /**
- * OAuth2UserPrincipal 의 roles(동작 역할 1개) — 인가 저장소(Jackson, OAuth2AuthorizationServerConfig 와 같은 매퍼 구성)와
+ * OAuth2UserPrincipal 의 roles(동작 역할 1개) — 인가 저장소(Jackson, OAuth2AuthorizationServerConfig 의 매퍼)와
  * spring-session(JDK 직렬화) 왕복, 다중 role 이전 형식(roleType 단일) 행도 깨지지 않고 읽히는지.
  */
 @DisplayName("OAuth2UserPrincipal — roles 직렬화 왕복·구 형식 호환")
 class OAuth2UserPrincipalSerializationTest {
 
     private static ObjectMapper authorizationMapper() {
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModules(SecurityJackson2Modules.getModules(JdbcOAuth2AuthorizationService.class.getClassLoader()));
-        objectMapper.registerModule(new OAuth2AuthorizationServerJackson2Module());
-        objectMapper.addMixIn(OAuth2UserPrincipal.class, OAuth2UserPrincipal.JacksonMixin.class);
-        return objectMapper;
+        return OAuth2AuthorizationServerConfig.authorizationJsonMapper();
     }
 
     private static OAuth2UserPrincipal principal() {

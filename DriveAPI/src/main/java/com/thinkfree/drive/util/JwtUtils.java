@@ -1,6 +1,6 @@
 package com.thinkfree.drive.util;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.constants.DriveConstants;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

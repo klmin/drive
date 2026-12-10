@@ -83,14 +83,14 @@ class HttpStorageListTest {
         var json = fixture.mapper.readTree(root.getContentAsByteArray());
         assertEquals(1, json.size()); assertEquals(2, json.get("entries").size());
         var folder = json.get("entries").get(0);
-        assertEquals("내 문서 +", folder.get("path").asText()); assertEquals("directory", folder.get("type").asText());
+        assertEquals("내 문서 +", folder.get("path").asString()); assertEquals("directory", folder.get("type").asString());
         assertEquals(0, folder.get("size").asLong()); assertFalse(folder.get("writable").asBoolean());
         assertTrue(json.get("entries").get(1).get("locked").asBoolean());
         var nested = list("내 문서 +/하위");
         assertEquals(200, nested.getStatus());
         var entry = fixture.mapper.readTree(nested.getContentAsByteArray()).get("entries").get(0);
-        assertEquals("내 문서 +/하위/보고서.docx", entry.get("path").asText());
-        assertEquals("보고서.docx", entry.get("name").asText()); assertEquals(42, entry.get("size").asLong());
+        assertEquals("내 문서 +/하위/보고서.docx", entry.get("path").asString());
+        assertEquals("보고서.docx", entry.get("name").asString()); assertEquals(42, entry.get("size").asLong());
         assertTrue(entry.get("readable").asBoolean());
         verify(fixture.permissions).checkPermission(SharePermissionType.VIEW, 12L, 4, RequestActor.user(4), false);
         verifyNoInteractions(fixture.storage, fixture.office);

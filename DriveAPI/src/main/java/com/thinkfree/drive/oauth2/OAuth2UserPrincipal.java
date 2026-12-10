@@ -50,7 +50,7 @@ public class OAuth2UserPrincipal implements UserDetails, Serializable {
      * 동작 역할 authority 1개(브리지가 정함, 지금은 {@code [ROLE_USER]}) — 토큰 role 클레임으로 나간다.
      * 인가 서버 체인은 로그인 여부만 보고, /mcp 인가는 McpBearerTokenAuthenticationFilter 가 요청마다 이 역할의 보유를 DB 로 다시 확인한다.
      * 목록 타입은 저장된 세션·인가 행과의 직렬화 호환 때문에 유지.
-     * ArrayList 고정 — Jackson 허용목록(SecurityJackson2Modules)에 있는 타입이어야 attributes 역직렬화가 된다.
+     * ArrayList 고정 — Jackson 허용목록(SecurityJacksonModules)에 있는 타입이어야 attributes 역직렬화가 된다.
      * 다중 role 이전 행(roleType 단일)은 Jackson 은 ignoreUnknown, JDK 세션은 필드 추가 호환으로 읽혀 빈 목록이 된다({@link #readResolve}).
      */
     private final ArrayList<String> roles;
@@ -112,7 +112,7 @@ public class OAuth2UserPrincipal implements UserDetails, Serializable {
 
     /**
      * Jackson 허용목록 등록 + 직렬화 규약(필드만 쓰고 읽기, 생성자 복원).
-     * ObjectMapper.addMixIn(OAuth2UserPrincipal.class, JacksonMixin.class)로 활성화.
+     * JsonMapper.builder().addMixIn(OAuth2UserPrincipal.class, JacksonMixin.class)로 활성화.
      */
     @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, include = JsonTypeInfo.As.PROPERTY)
     @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY,

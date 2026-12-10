@@ -1,8 +1,8 @@
 package com.thinkfree.drive.weboffice.httpstorage;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.StreamReadFeature;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.global.exception.ApiException;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -77,12 +77,12 @@ public class HttpStorageController {
     }
 
     private String owner(byte[] bytes) throws Exception {
-        var json = mapper.copy().enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
-                .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(bytes);
+        var json = mapper.reader().with(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+                .with(DeserializationFeature.FAIL_ON_TRAILING_TOKENS).readTree(bytes);
         if (json == null || !json.isObject() || json.size() != 1 || !json.has("owner")
-                || !json.get("owner").isTextual() || json.get("owner").asText().isBlank()
-                || json.get("owner").asText().length() > 255) throw HttpStorageException.badRequest();
-        return json.get("owner").asText();
+                || !json.get("owner").isString() || json.get("owner").asString().isBlank()
+                || json.get("owner").asString().length() > 255) throw HttpStorageException.badRequest();
+        return json.get("owner").asString();
     }
 
     static Route route(String raw) {
@@ -115,7 +115,7 @@ public class HttpStorageController {
 
     private ResponseEntity<byte[]> json(HttpStatus status, Object value) throws Exception {
         byte[] bytes = mapper.writeValueAsBytes(value);
-        if (bytes.length > 5 * 1024 * 1024) throw new HttpStorageException(HttpStatus.PAYLOAD_TOO_LARGE);
+        if (bytes.length > 5 * 1024 * 1024) throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
         return ResponseEntity.status(status).cacheControl(CacheControl.noStore()).contentType(MediaType.APPLICATION_JSON)
                 .contentLength(bytes.length).body(bytes);
     }
@@ -126,7 +126,7 @@ public class HttpStorageController {
         if (exception instanceof HttpStorageException e) status = e.status();
         else if (exception instanceof ApiRuntimeException e) status = e.getCode().getStatus();
         else if (exception instanceof ApiException e) status = e.getStatus();
-        else if (exception instanceof com.fasterxml.jackson.core.JsonProcessingException || exception instanceof IllegalArgumentException) status = HttpStatus.BAD_REQUEST;
+        else if (exception instanceof tools.jackson.core.JacksonException || exception instanceof IllegalArgumentException) status = HttpStatus.BAD_REQUEST;
         return json(status, Map.of("code", "HTTP_STORAGE_" + status.value()));
     }
 

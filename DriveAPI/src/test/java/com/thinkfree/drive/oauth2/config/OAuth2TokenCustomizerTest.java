@@ -16,11 +16,8 @@ import org.springframework.security.oauth2.server.authorization.settings.Authori
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import org.springframework.security.jackson2.SecurityJackson2Modules;
-import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService;
-import org.springframework.security.oauth2.server.authorization.jackson2.OAuth2AuthorizationServerJackson2Module;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.Instant;
 import java.util.HashMap;
@@ -88,9 +85,7 @@ class OAuth2TokenCustomizerTest {
         JwtClaimsSet.Builder claims = baseClaims();
         customizer.customize(context(OAuth2TokenType.ACCESS_TOKEN, "https://a.drive.example.com", claims));
 
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.registerModules(SecurityJackson2Modules.getModules(JdbcOAuth2AuthorizationService.class.getClassLoader()));
-        mapper.registerModule(new OAuth2AuthorizationServerJackson2Module());
+        ObjectMapper mapper = OAuth2AuthorizationServerConfig.authorizationJsonMapper();
         // JdbcOAuth2AuthorizationService 가 토큰 메타데이터(클레임 포함)를 Map 으로 쓰고 읽는 방식과 같다
         Map<String, Object> metadata = new HashMap<>();
         metadata.put("metadata.token.claims", new HashMap<>(claims.build().getClaims()));

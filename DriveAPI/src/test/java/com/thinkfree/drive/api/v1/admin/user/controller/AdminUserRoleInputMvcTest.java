@@ -7,7 +7,7 @@ import com.thinkfree.drive.user.exception.UserErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -28,7 +28,7 @@ class AdminUserRoleInputMvcTest extends AbstractMvcTest {
         setTestHost(DEFAULT_TEST_HOST);
     }
 
-    private MockHttpServletRequestBuilder register(String roles, String tq) {
+    private MockMultipartHttpServletRequestBuilder register(String roles, String tq) {
         var builder = MockMvcRequestBuilders.multipart(REGISTER)
                 .param("ui", "role-input-mvc@test.com")
                 .param("encPwd", "Passw0rd!x")
