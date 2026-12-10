@@ -739,12 +739,15 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
             return;
         }
 
-        const { node, parentPfs, existingResourceSeq = null, saveType = null } = entry;
-        const currentSs = router.query.ss;
-        const url = router.pathname.includes('shared') ? 'shared' : 'drive';
-        let query = {};
-        if (router.query.pfs) query.pfs = router.query.pfs;
-        if (currentSs) query.ss = currentSs;
+        const {
+            node,
+            parentPfs,
+            existingResourceSeq = null,
+            saveType = null,
+            currentSs,
+            url,
+            query,
+        } = entry;
 
         // 상태 및 플래그 초기화
         cancelMapRef.current.delete(node.id);
@@ -909,7 +912,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                 toChunkTarget({
                     accountKey: user?.userSeq,
                     parentPfs: entry.parentPfs,
-                    currentSs: router.query.ss,
+                    currentSs: entry.currentSs,
                     existingResourceSeq: entry.existingResourceSeq,
                     saveType: entry.saveType,
                 })
@@ -1016,13 +1019,21 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
         }
     };
 
-    const uploadNodeRecursive = async (nodes, parentPfs, parentPath = '', onUploadComplete) => {
-        const url = router.pathname.includes('shared') ? 'shared' : 'drive';
+    /**
+     * 업로드를 시작한 화면(공유자 ss·목록 위치). 멈춘 업로드의 entry 에 같이 남겨, 재개·다시 올리기·취소를
+     * 다른 화면에서 눌러도 같은 대상으로 보낸다 — ss 는 이어 올리기 지문에도 들어가 바뀌면 세션을 못 찾는다
+     */
+    const currentOrigin = () => {
         const currentSs = router.query.ss;
-        let query = {};
-
+        const query = {};
         if (router.query.pfs) query.pfs = router.query.pfs;
         if (currentSs) query.ss = currentSs;
+        return { currentSs, url: router.pathname.includes('shared') ? 'shared' : 'drive', query };
+    };
+
+    const uploadNodeRecursive = async (nodes, parentPfs, parentPath = '', onUploadComplete) => {
+        const origin = currentOrigin();
+        const { currentSs, url, query } = origin;
 
         const fileJobs = []; // 파일 작업만 따로 모아둠 (동시 업로드 요청을 위해)
 
@@ -1236,7 +1247,11 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                     }
 
                     if (res === UPLOAD_PAUSED) {
-                        markPaused({ node, parentPfs, existingResourceSeq, saveType }, url, query);
+                        markPaused(
+                            { node, parentPfs, existingResourceSeq, saveType, ...origin },
+                            url,
+                            query
+                        );
                     } else if (res?.status === 201) {
                         noteLateCancel(node.id);
                         const uploadName = res?.data?.data?.resourceName;
@@ -1288,6 +1303,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                                 parentPfs,
                                 existingResourceSeq,
                                 saveType,
+                                ...origin,
                             });
                             markUserCancelled(node.id);
                             return;
@@ -1343,7 +1359,11 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                             // [Fix] checkExists 호출 전에 취소 여부 먼저 확인
                             // 취소 버튼 클릭 후 checkExists가 완료되어 중복 다이얼로그가 뜨는 문제 방지
                             if (cancelMapRef.current.get(node.id)) {
-                                stoppedNodeMapRef.current.set(node.id, { node, parentPfs });
+                                stoppedNodeMapRef.current.set(node.id, {
+                                    node,
+                                    parentPfs,
+                                    ...origin,
+                                });
                                 onUploadComplete?.();
                                 return;
                             }
@@ -1360,7 +1380,11 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                             // checkExists 완료 후 다시 취소 여부 확인
                             // checkExists 대기 중 취소된 경우 이름 중복 확인 다이얼로그가 뜨지 않도록 차단
                             if (cancelMapRef.current.get(node.id)) {
-                                stoppedNodeMapRef.current.set(node.id, { node, parentPfs });
+                                stoppedNodeMapRef.current.set(node.id, {
+                                    node,
+                                    parentPfs,
+                                    ...origin,
+                                });
                                 onUploadComplete?.();
                                 return;
                             }
@@ -1411,7 +1435,11 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                             // limiter 슬롯 진입 직전에도 취소/용량초과 여부 재확인
                             // checkExists 완료 후 슬롯 대기 중 QUOTA_003이 발생한 경우도 차단
                             if (cancelMapRef.current.get(node.id)) {
-                                stoppedNodeMapRef.current.set(node.id, { node, parentPfs });
+                                stoppedNodeMapRef.current.set(node.id, {
+                                    node,
+                                    parentPfs,
+                                    ...origin,
+                                });
                                 onUploadComplete?.();
                                 return;
                             }

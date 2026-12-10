@@ -11,6 +11,9 @@ export const server = {
     startResponseDelay: 0,
     singleRequestThreshold: 0, // 이보다 작은 파일은 세션 생성 거절(400 UPLOAD_008)
     completeDelay: 0, // complete 조립 시간 — 그 사이 DELETE 는 취소 요청만 남긴다
+    maxConcurrentParts: 4, // 세션 생성 응답의 동시 파트 수
+    inFlight: 0, // 지금 전송 중인 PUT 수
+    maxInFlight: 0, // 그 최대값 — 동시 파트 수를 지키는지 본다
 };
 
 const PART = 16 * 1024 * 1024;
@@ -44,7 +47,12 @@ const api = {
                 await new Promise(r => setTimeout(r, server.startResponseDelay));
             return {
                 code: 201,
-                data: { sessionId: id, partSize: PART, partCount, maxConcurrentParts: 4 },
+                data: {
+                    sessionId: id,
+                    partSize: PART,
+                    partCount,
+                    maxConcurrentParts: server.maxConcurrentParts,
+                },
             };
         }
         const id = url.match(/^uploads\/(\w+)\/complete$/)[1];
@@ -94,8 +102,10 @@ const api = {
         const s = server.sessions.get(id);
         // 전송 도중 진행 이벤트 — 끊기면 이 전송분은 버려진다
         if (server.putDelay) {
+            server.maxInFlight = Math.max(server.maxInFlight, ++server.inFlight);
             cfg.onUploadProgress?.({ loaded: blob.size / 2, total: blob.size });
             await new Promise(r => setTimeout(r, server.putDelay));
+            server.inFlight--;
         }
         if (cfg.signal?.aborted) return undefined;
         if (cfg.headers?.['Content-Type'] !== 'application/octet-stream')
