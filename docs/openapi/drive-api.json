@@ -7198,7 +7198,6 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false,
               "description": "Set true to look up a deleted item in the trash. Omit or use false for an active item.",
               "title": "Look in trash"
             }
@@ -7740,7 +7739,6 @@
             "required": false,
             "schema": {
               "type": "boolean",
-              "default": false,
               "description": "Use true for read notifications or false for unread notifications. Leave unset to include both.",
               "title": "Read state"
             }
@@ -8475,19 +8473,33 @@
           {
             "name": "code",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
-              "minLength": 1
+              "type": "string"
             }
           },
           {
             "name": "state",
             "in": "query",
-            "required": true,
+            "required": false,
             "schema": {
-              "type": "string",
-              "minLength": 1
+              "type": "string"
+            }
+          },
+          {
+            "name": "error",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sso_oidc_binding",
+            "in": "cookie",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -10083,37 +10095,31 @@
           },
           "cv": {
             "type": "boolean",
-            "default": false,
             "description": "Allow recipients to view the shared item when true.",
             "title": "Allow viewing"
           },
           "ce": {
             "type": "boolean",
-            "default": false,
             "description": "Allow recipients to edit the shared item when true.",
             "title": "Allow editing"
           },
           "cd": {
             "type": "boolean",
-            "default": false,
             "description": "Allow recipients to download the shared item when true.",
             "title": "Allow downloading"
           },
           "cu": {
             "type": "boolean",
-            "default": false,
             "description": "Allow recipients to upload files to the shared folder when true.",
             "title": "Allow uploading"
           },
           "cs": {
             "type": "boolean",
-            "default": false,
             "description": "Allow recipients to share the item with other people when true.",
             "title": "Allow resharing"
           },
           "se": {
             "type": "boolean",
-            "default": false,
             "description": "Send an email notification for this operation when true.",
             "title": "Send notification email"
           }
@@ -10151,7 +10157,6 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "default": false,
             "description": "Enable or disable multi-factor authentication for the tenant.",
             "title": "Enable multi-factor authentication"
           }
@@ -10165,7 +10170,6 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "default": false,
             "description": "Enable or disable Intellect for the tenant.",
             "title": "Enable Intellect"
           }
@@ -10191,6 +10195,7 @@
             "type": "integer",
             "format": "int64",
             "description": "Maximum size of one uploaded file, in bytes. A specified limit must be positive.",
+            "exclusiveMinimum": 0,
             "title": "Maximum file size (bytes)"
           }
         }
@@ -10200,7 +10205,6 @@
         "properties": {
           "enabled": {
             "type": "boolean",
-            "default": false,
             "description": "Enable or disable the tenant's configured country and IP access restrictions.",
             "title": "Enable access restrictions"
           }
@@ -10228,7 +10232,6 @@
           },
           "useDefault": {
             "type": "boolean",
-            "default": false,
             "description": "Set true for Thinkfree's default branding. Custom branding (false) requires all four image files.",
             "title": "Use default branding"
           },
@@ -10513,6 +10516,7 @@
             "type": "integer",
             "format": "int64",
             "description": "Total file size in bytes. Files below the single-request threshold (32MB by default) must use the regular upload API.",
+            "minimum": 0,
             "title": "Size"
           },
           "saveType": {
@@ -10681,7 +10685,8 @@
           },
           "tq": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "exclusiveMinimum": 0
           },
           "ips": {
             "type": "array",
@@ -10972,31 +10977,26 @@
           },
           "cv": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) view the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Must be true.",
             "title": "Allow viewing"
           },
           "ce": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) edit the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS.",
             "title": "Allow editing"
           },
           "cd": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) download the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS.",
             "title": "Allow downloading"
           },
           "cu": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) upload files to the folder. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Can be true only for folders shared with ORG_LINK.",
             "title": "Allow uploading"
           },
           "cs": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission for resharing. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Links cannot grant resharing, so send false.",
             "title": "Allow resharing"
           },
@@ -11135,7 +11135,8 @@
               "$ref": "#/components/schemas/FileDownloadItem"
             },
             "minItems": 1,
-            "title": "Download items"
+            "title": "Download items",
+            "uniqueItems": true
           }
         },
         "required": [
@@ -11239,11 +11240,13 @@
         "properties": {
           "ownerUserSeq": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "exclusiveMinimum": 0
           },
           "resourceSeq": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "exclusiveMinimum": 0
           },
           "app": {
             "type": "string",
@@ -12520,6 +12523,7 @@
             "type": "integer",
             "format": "int64",
             "description": "Total storage allowance for this user in bytes. USER accounts require a positive quota; ADMIN-only accounts use no user quota.",
+            "minimum": 0,
             "title": "Storage quota (bytes)"
           },
           "roles": {
@@ -12627,7 +12631,6 @@
           },
           "se": {
             "type": "boolean",
-            "default": false,
             "description": "Send an email notification for this operation when true.",
             "title": "Send notification email"
           }
@@ -12682,6 +12685,7 @@
             "type": "integer",
             "format": "int64",
             "description": "Total storage allowance for this user in bytes. USER accounts require a positive quota; ADMIN-only accounts use no user quota.",
+            "minimum": 0,
             "title": "Storage quota (bytes)"
           },
           "roles": {
@@ -13124,7 +13128,6 @@
           },
           "dpi": {
             "type": "boolean",
-            "default": false,
             "description": "Set true to remove the current profile image. Omit or use false to keep it.",
             "title": "Remove profile image"
           }
@@ -13172,7 +13175,6 @@
         "properties": {
           "pe": {
             "type": "boolean",
-            "default": false,
             "description": "Use true to restore to the original parent folder, or false to restore to the Drive root.",
             "title": "Restore to original folder"
           }
@@ -13186,7 +13188,6 @@
         "properties": {
           "pe": {
             "type": "boolean",
-            "default": false,
             "description": "Use true to restore to the original parent folder, or false to restore to the Drive root.",
             "title": "Restore to original folder"
           }
@@ -13213,7 +13214,8 @@
           },
           "tq": {
             "type": "integer",
-            "format": "int64"
+            "format": "int64",
+            "exclusiveMinimum": 0
           },
           "ips": {
             "type": "array",
@@ -13267,31 +13269,26 @@
           },
           "cv": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) view the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Must be true.",
             "title": "Allow viewing"
           },
           "ce": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) edit the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS.",
             "title": "Allow editing"
           },
           "cd": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) download the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS.",
             "title": "Allow downloading"
           },
           "cu": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) upload files to the folder. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Can be true only for folders shared with ORG_LINK.",
             "title": "Allow uploading"
           },
           "cs": {
             "type": "boolean",
-            "default": false,
             "description": "Link permission for resharing. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Links cannot grant resharing, so send false.",
             "title": "Allow resharing"
           },
@@ -13486,6 +13483,7 @@
             "type": "integer",
             "format": "int64",
             "description": "Total storage allowance for this user in bytes. USER accounts require a positive quota; ADMIN-only accounts use no user quota.",
+            "minimum": 0,
             "title": "Storage quota (bytes)"
           },
           "ct": {
@@ -13506,7 +13504,6 @@
           },
           "dpi": {
             "type": "boolean",
-            "default": false,
             "description": "Set true to remove the current profile image. Omit or use false to keep it.",
             "title": "Remove profile image"
           },
@@ -13556,31 +13553,26 @@
         "properties": {
           "se": {
             "type": "boolean",
-            "default": false,
             "description": "Enable or disable sharing for the tenant. When true, set all four permission options and allow at least one access scope.",
             "title": "Enable sharing"
           },
           "esa": {
             "type": "boolean",
-            "default": false,
             "description": "Allow sharing with people outside the tenant. Public sharing also requires this setting.",
             "title": "Allow external sharing"
           },
           "sua": {
             "type": "boolean",
-            "default": false,
             "description": "Allow shares addressed to specific users.",
             "title": "Allow selected-user sharing"
           },
           "ola": {
             "type": "boolean",
-            "default": false,
             "description": "Allow links restricted to members of the tenant.",
             "title": "Allow organization links"
           },
           "pa": {
             "type": "boolean",
-            "default": false,
             "description": "Allow publicly accessible sharing links. External sharing must also be enabled.",
             "title": "Allow public links"
           }
