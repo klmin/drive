@@ -304,6 +304,11 @@ const uploadParts = async (file, plan, signal, onProgress) => {
         await Promise.all(workers);
     } finally {
         signal?.removeEventListener('abort', onAbort);
+        // 멈췄으면(일시정지·취소·실패) 끊긴 파트의 전송분은 버려진다 — 서버에 확정된 양으로 진행률을 되돌린다
+        if (stop.signal.aborted) {
+            inFlight.clear();
+            report();
+        }
     }
     if (signal?.aborted) throw CANCELLED;
     if (failure) throw failure === CANCELLED ? CANCELLED : failure;

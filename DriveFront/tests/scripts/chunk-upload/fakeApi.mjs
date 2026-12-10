@@ -92,7 +92,11 @@ const api = {
         const part = Number(n);
         server.calls.push(['PUT', part]);
         const s = server.sessions.get(id);
-        if (server.putDelay) await new Promise(r => setTimeout(r, server.putDelay));
+        // 전송 도중 진행 이벤트 — 끊기면 이 전송분은 버려진다
+        if (server.putDelay) {
+            cfg.onUploadProgress?.({ loaded: blob.size / 2, total: blob.size });
+            await new Promise(r => setTimeout(r, server.putDelay));
+        }
         if (cfg.signal?.aborted) return undefined;
         if (cfg.headers?.['Content-Type'] !== 'application/octet-stream')
             return fail(cfgOf, 415, 'BAD_TYPE');

@@ -119,7 +119,11 @@ test('일시정지 → UPLOAD_PAUSED, DELETE·complete 없이 세션·기록을 
     const f = mkFile(100, 'pause.bin'); // 16MB 파트 7개
     server.putDelay = 30;
     const pause = new AbortController();
-    const p = uploadInChunks(f, target, { pauseSignal: pause.signal });
+    let lastLoaded = 0;
+    const p = uploadInChunks(f, target, {
+        pauseSignal: pause.signal,
+        onProgress: loaded => (lastLoaded = loaded),
+    });
     setTimeout(() => pause.abort(), 45); // 동시 4개 중 첫 묶음이 끝난 뒤쯤
     assert.equal(await p, UPLOAD_PAUSED);
     assert.equal(server.calls.filter(c => c[0] === 'DELETE').length, 0);
@@ -131,6 +135,12 @@ test('일시정지 → UPLOAD_PAUSED, DELETE·complete 없이 세션·기록을 
     const session = [...server.sessions.values()].find(s => s.fileName === 'pause.bin');
     const done = new Set(session.parts.keys());
     assert.ok(done.size > 0 && done.size < 7, `일부만 올라간 상태여야 한다 (${done.size})`);
+    const confirmedBytes = [...done].reduce((sum, n) => sum + session.parts.get(n), 0);
+    assert.equal(
+        lastLoaded,
+        confirmedBytes,
+        '멈춘 뒤 진행률은 서버에 확정된 양(끊긴 파트 전송분 제외)'
+    );
 
     server.calls = [];
     server.putDelay = 0;
