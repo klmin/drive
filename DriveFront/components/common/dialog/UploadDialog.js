@@ -1687,9 +1687,21 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                                         item.progress != null &&
                                         (currentStatus === UPLOAD_STATUS.WAITING ||
                                             currentStatus === UPLOAD_STATUS.PAUSED) && (
-                                            <Typography noWrap variant={'body7'} color={'text_60'}>
-                                                {item.progress}%
-                                            </Typography>
+                                            <BaseTooltip
+                                                title={
+                                                    currentStatus === UPLOAD_STATUS.PAUSED
+                                                        ? t('uploadProgressDialog.paused')
+                                                        : ''
+                                                }
+                                            >
+                                                <Typography
+                                                    noWrap
+                                                    variant={'body7'}
+                                                    color={'text_60'}
+                                                >
+                                                    {item.progress}%
+                                                </Typography>
+                                            </BaseTooltip>
                                         )}
                                     <UploadStatusIcon
                                         item={item}
