@@ -30,6 +30,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.Spy;
+import org.springframework.transaction.support.TransactionOperations;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -64,6 +66,8 @@ class AuthServiceAuditTest extends AuditMockTest {
     @Mock private ResourceFindService resourceFindService;
     @Mock private ShareFindService shareFindService;
     @Mock private UserRoleFindService userRoleFindService;
+    /** 비밀번호 확인 뒤 처리를 묶는 트랜잭션 — 단위 테스트에서는 그냥 실행 */
+    @Spy private TransactionOperations transactionOperations = TransactionOperations.withoutTransaction();
 
     @InjectMocks
     private AuthService authService;
