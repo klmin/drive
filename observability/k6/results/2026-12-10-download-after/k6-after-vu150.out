@@ -1,0 +1,47 @@
+time="2026-12-10T15:26:43Z" level=error msg="GoError: login failed for lt-user-005@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+time="2026-12-10T15:26:44Z" level=error msg="GoError: login failed for lt-user-005@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+time="2026-12-10T15:26:44Z" level=error msg="GoError: login failed for lt-user-006@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+time="2026-12-10T15:26:44Z" level=error msg="GoError: login failed for lt-user-005@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+time="2026-12-10T15:26:45Z" level=error msg="GoError: login failed for lt-user-009@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+time="2026-12-10T15:26:45Z" level=error msg="GoError: login failed for lt-user-011@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+time="2026-12-10T15:26:45Z" level=error msg="GoError: login failed for lt-user-013@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+time="2026-12-10T15:26:45Z" level=error msg="GoError: login failed for lt-user-017@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2369   22.301338/s
+    checks_succeeded...: 99.66% 2361 out of 2369
+    checks_failed......: 0.33%  8 out of 2369
+
+    ✗ login 200
+      ↳  95% — ✓ 168 / ✗ 8
+    ✓ list 200
+    ✓ download_token_file 200
+    ✓ download 200
+    ✓ download 크기
+
+    CUSTOM
+    dlc_download_mbps..............: avg=6.85984  min=4.320821 med=6.431838 p(90)=9.29875 p(95)=10.606495 max=14.628571 count=657 
+    dlc_download_seconds...........: avg=19.66067 min=8.75     med=19.901   p(90)=25.017  p(95)=26.534    max=29.624    count=657 
+    dlc_ok.........................: 657    6.184879/s
+    dlc_rejected_503...............: 204    1.920419/s
+
+    HTTP
+    http_req_duration..............: avg=7.75s    min=16.88ms  med=2.88s    p(90)=21.41s  p(95)=23.29s    max=28.67s    count=1916
+      { expected_response:true }...: avg=7.77s    min=16.88ms  med=2.91s    p(90)=21.42s  p(95)=23.29s    max=28.67s    count=1908
+    http_req_failed................: 0.41%  8 out of 1916
+    http_reqs......................: 1916   18.036878/s
+
+    EXECUTION
+    iteration_duration.............: avg=17.09s   min=570.86ms med=17.95s   p(90)=25.36s  p(95)=31.02s    max=36.22s    count=869 
+    iterations.....................: 869    8.180609/s
+    vus............................: 13     min=0         max=150
+    vus_max........................: 150    min=150       max=150
+
+    NETWORK
+    data_received..................: 88 GB  830 MB/s
+    data_sent......................: 927 kB 8.7 kB/s
+
+
+

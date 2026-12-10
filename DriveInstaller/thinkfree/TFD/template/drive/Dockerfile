@@ -1,8 +1,9 @@
-FROM rockylinux:8.9
+# JDK 25 — Rocky 8 저장소에는 java-25-openjdk 가 없어(21 까지) Rocky 9 로 올린다
+FROM rockylinux:9.9
 ARG VERSION="1.3.0_20260430"
 LABEL thinkfree_drive.version="${VERSION}"
 
-RUN dnf -y install nodejs java-21-openjdk-devel procps-ng \
+RUN dnf -y install nodejs java-25-openjdk-devel procps-ng \
  && dnf clean all && rm -rf /var/cache/dnf
 
 WORKDIR /root

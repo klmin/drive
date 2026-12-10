@@ -54,6 +54,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionOperations;
 
 import java.time.Instant;
 import java.util.List;
@@ -82,8 +83,16 @@ public class AuthService {
     private final UserRoleFindService userRoleFindService;
     private final TenantPolicy tenantPolicy;
     private final LoginRateLimitGuard loginRateLimitGuard;
+    private final TransactionOperations transactionOperations;
 
-    @Transactional
+    /*
+     * 로그인 세 가지는 비밀번호 확인까지 트랜잭션 밖에서 하고, 확인 뒤 처리만 한 트랜잭션으로 묶는다(클래스 프록시가 아니라 transactionOperations).
+     * 사용자 화면의 시도 수 세기·되돌리기는 로그인이 실패해도 남아야 해서 각자 새 트랜잭션으로 커밋한다. 바깥 트랜잭션이 DB 연결을 쥔 채
+     * 그것을 부르면 요청 하나가 연결을 둘 쓰고, 동시 로그인이 풀 크기를 넘으면 모두 두 번째 연결을 기다리다 연결 대기 시간 초과로 실패한다
+     * (2026-12-10 측정: 풀 50 에 동시 80건 중 28건이 30초 뒤 500, 되돌리기를 못 한 시도가 쌓여 맞는 비밀번호로도 잠김).
+     * bcrypt 비교도 연결을 쥐지 않은 채 한다.
+     */
+
     public AuthLoginResult login(LoginDto loginDto, int tenantSeq, HttpServletRequest httpRequest) {
         log.info("{ AuthService } : 로그인");
         loginConfigService.validateLoginType(tenantSeq, LoginType.LOCAL);
@@ -91,17 +100,18 @@ public class AuthService {
         verifyPassword(loginDto.encPwd(), findUser, RoleType.USER);
         log.info("{ AuthService } : 비밀번호 일치");
 
-        boolean tenantMfaEnabled = systemConfigFindService.findMfaStatusConfig(tenantSeq).isEnabled();
+        return transactionOperations.execute(status -> {
+            boolean tenantMfaEnabled = systemConfigFindService.findMfaStatusConfig(tenantSeq).isEnabled();
 
-        if (tenantMfaEnabled) {
-            return decideMfaResult(findUser);
-        }
+            if (tenantMfaEnabled) {
+                return decideMfaResult(findUser);
+            }
 
-        boolean hasChangedPassword = userLogService.hasChangedPassword(findUser.getUserSeq());
-        return completeLoginSuccess(findUser, RoleType.USER, httpRequest, hasChangedPassword);
+            boolean hasChangedPassword = userLogService.hasChangedPassword(findUser.getUserSeq());
+            return completeLoginSuccess(findUser, RoleType.USER, httpRequest, hasChangedPassword);
+        });
     }
 
-    @Transactional
     public LoginResult adminLogin(LoginDto loginDto, int tenantSeq, HttpServletRequest httpRequest) {
         log.info("{ AuthService } : 관리자 로그인");
         UserAuthData findAdmin = findUserOrThrowLoginFailed(() -> userFindService.findActiveAdminAuthInTenant(loginDto.userId(), tenantSeq));
@@ -109,14 +119,15 @@ public class AuthService {
         verifyPassword(loginDto.encPwd(), findAdmin, RoleType.ADMIN);
         log.info("{ AuthService } : 비밀번호 일치");
 
-        boolean hasChangedPassword = userLogService.hasChangedPassword(findAdmin.getUserSeq());
-        boolean isFirstLogin = userLogService.isFirstLogin(findAdmin.getUserSeq());
-        LoginResult response = completeLoginSuccess(findAdmin, RoleType.ADMIN, httpRequest, hasChangedPassword, isFirstLogin);
+        LoginResult response = transactionOperations.execute(status -> {
+            boolean hasChangedPassword = userLogService.hasChangedPassword(findAdmin.getUserSeq());
+            boolean isFirstLogin = userLogService.isFirstLogin(findAdmin.getUserSeq());
+            return completeLoginSuccess(findAdmin, RoleType.ADMIN, httpRequest, hasChangedPassword, isFirstLogin);
+        });
         log.info("{ AuthService } : 관리자 로그인 완료 {}", response.getIsFirstLogin());
         return response;
     }
 
-    @Transactional
     public LoginResult superAdminLogin(LoginDto loginDto, HttpServletRequest httpRequest) {
         log.info("{ AuthService } : 슈퍼 관리자 로그인");
         UserAuthData findSuperAdmin = findUserOrThrowLoginFailed(() -> userFindService.findSuperAdminAuthByUserId(loginDto.userId()));
@@ -124,8 +135,10 @@ public class AuthService {
         verifyPassword(loginDto.encPwd(), findSuperAdmin, RoleType.SUPER_ADMIN);
         log.info("{ AuthService } : 비밀번호 일치");
 
-        boolean hasChangedPassword = userLogService.hasChangedPassword(findSuperAdmin.getUserSeq());
-        LoginResult response = completeLoginSuccess(findSuperAdmin, RoleType.SUPER_ADMIN, httpRequest, hasChangedPassword);
+        LoginResult response = transactionOperations.execute(status -> {
+            boolean hasChangedPassword = userLogService.hasChangedPassword(findSuperAdmin.getUserSeq());
+            return completeLoginSuccess(findSuperAdmin, RoleType.SUPER_ADMIN, httpRequest, hasChangedPassword);
+        });
         log.info("{ AuthService } : 슈퍼 관리자 로그인 완료");
         return response;
     }

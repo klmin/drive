@@ -77,9 +77,10 @@ const writeStore = store => {
     }
 };
 
-const rememberSession = (fingerprint, sessionId) => {
+/** concurrency: 세션을 만들 때 서버가 준 동시 파트 수 — 세션 조회 응답에는 없어 이어 올릴 때 여기서 꺼낸다 */
+const rememberSession = (fingerprint, sessionId, concurrency) => {
     const store = readStore();
-    store[fingerprint] = { sessionId, savedAt: Date.now() };
+    store[fingerprint] = { sessionId, concurrency, savedAt: Date.now() };
     writeStore(store);
 };
 
@@ -207,7 +208,7 @@ const getSession = async (sessionId, signal) => {
  * - COMPLETING·COMPLETED 면 { finishing: true } — complete 를 이미 보냈다(새로고침 등). 새로 올리면 같은 파일이 두 번 저장되므로 결과만 기다린다
  * - 끝났거나(FAILED·없음) 다른 파일이면 null(새로 시작). 조회 실패는 던진다
  */
-const resumeSession = async (sessionId, file, signal) => {
+const resumeSession = async ({ sessionId, concurrency }, file, signal) => {
     const s = await getSession(sessionId, signal);
     if (!s || s.size !== file.size || s.fileName !== file.name) return null;
     if (s.status === 'COMPLETING' || s.status === 'COMPLETED') return { finishing: true };
@@ -216,7 +217,7 @@ const resumeSession = async (sessionId, file, signal) => {
         sessionId,
         partSize: s.partSize,
         partCount: s.partCount,
-        concurrency: DEFAULT_CONCURRENCY,
+        concurrency: concurrency || DEFAULT_CONCURRENCY,
         uploadedParts: s.uploadedParts || [],
     };
 };
@@ -459,7 +460,7 @@ async function runUpload(
         if (saved?.sessionId && !activeSessionIds.has(saved.sessionId)) {
             resumingId = saved.sessionId;
             claim(resumingId); // 조회를 기다리는 동안 같은 파일의 다른 작업이 이 세션을 잡지 않게
-            const resumed = await resumeSession(saved.sessionId, file, signal);
+            const resumed = await resumeSession(saved, file, signal);
             if (resumed?.finishing) {
                 plan = { sessionId: saved.sessionId };
                 finishingOnly = true;
@@ -481,7 +482,7 @@ async function runUpload(
                 !activeSessionIds.has(current.sessionId) ||
                 current.sessionId === plan.sessionId
             ) {
-                rememberSession(fingerprint, plan.sessionId);
+                rememberSession(fingerprint, plan.sessionId, plan.concurrency);
             }
         }
         if (signal?.aborted) throw CANCELLED;

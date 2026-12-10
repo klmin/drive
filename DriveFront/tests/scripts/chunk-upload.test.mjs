@@ -37,6 +37,8 @@ beforeEach(() => {
     server.startResponseDelay = 0;
     server.singleRequestThreshold = 0;
     server.completeDelay = 0;
+    server.maxConcurrentParts = 4;
+    server.maxInFlight = 0;
     store.clear(); // 앞 테스트가 남긴 이어 올리기 지문이 saved() 단언을 흐리지 않게
 });
 
@@ -153,6 +155,24 @@ test('일시정지 → UPLOAD_PAUSED, DELETE·complete 없이 세션·기록을 
         '일시정지 전에 올라간 파트는 다시 보내지 않는다'
     );
     assert.equal(saved(), 0);
+});
+
+test('이어 올릴 때도 세션을 만들 때 서버가 준 동시 파트 수를 지킨다', async () => {
+    const f = mkFile(100, 'resume-concurrency.bin'); // 16MB 파트 7개
+    server.maxConcurrentParts = 2;
+    server.putDelay = 30;
+    const pause = new AbortController();
+    const p = uploadInChunks(f, target, { pauseSignal: pause.signal });
+    setTimeout(() => pause.abort(), 45); // 첫 묶음(2개)이 끝난 뒤쯤
+    assert.equal(await p, UPLOAD_PAUSED);
+    assert.equal(server.maxInFlight, 2);
+
+    server.maxInFlight = 0;
+    server.maxConcurrentParts = 4; // 재개에는 세션 생성 응답이 없다 — 저장해 둔 값을 써야 한다
+    const r = await uploadInChunks(f, target);
+    assert.equal(r.resourceSeq, 99);
+    assert.equal(starts(), 1, '같은 세션으로 이어 올린다');
+    assert.equal(server.maxInFlight, 2, '재개도 동시 2개까지');
 });
 
 test('일시정지한 업로드를 버리면 세션을 DELETE 하고 기록을 지운다', async () => {
