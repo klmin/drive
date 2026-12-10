@@ -1,0 +1,39 @@
+time="2026-12-10T15:12:13Z" level=error msg="GoError: login failed for lt-user-010@loadtest.local: 500 {\"code\":500,\"errorCode\":\"RESPONSE_001\",\"message\":\"서버와의 연결에 실패했습니다.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1131   11.440254/s
+    checks_succeeded...: 99.91% 1130 out of 1131
+    checks_failed......: 0.08%  1 out of 1131
+
+    ✗ login 200
+      ↳  98% — ✓ 68 / ✗ 1
+    ✓ list 200
+    ✓ download_token_file 200
+    ✓ download 200
+    ✓ download 크기
+
+    CUSTOM
+    dlc_download_mbps..............: avg=14.740139 min=10.638298 med=14.126478 p(90)=18.168914 p(95)=20.87534 max=27.072758 count=348
+    dlc_download_seconds...........: avg=8.921937  min=4.728     med=9.061     p(90)=10.5676   p(95)=11.0131  max=12.032    count=348
+    dlc_ok.........................: 348    3.520078/s
+
+    HTTP
+    http_req_duration..............: avg=5.97s     min=20.26ms   med=4.93s     p(90)=10.11s    p(95)=30.63s   max=32.45s    count=783
+      { expected_response:true }...: avg=5.94s     min=20.26ms   med=4.91s     p(90)=10.11s    p(95)=30.63s   max=32.45s    count=782
+    http_req_failed................: 0.12%  1 out of 783
+    http_reqs......................: 783    7.920176/s
+
+    EXECUTION
+    iteration_duration.............: avg=13.39s    min=4.72s     med=9.14s     p(90)=40.7s     p(95)=41.96s   max=43.44s    count=349
+    iterations.....................: 349    3.530193/s
+    vus............................: 24     min=0        max=50
+    vus_max........................: 50     min=50       max=50
+
+    NETWORK
+    data_received..................: 47 GB  473 MB/s
+    data_sent......................: 382 kB 3.9 kB/s
+
+
+

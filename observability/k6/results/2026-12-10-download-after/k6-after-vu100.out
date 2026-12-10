@@ -1,0 +1,39 @@
+time="2026-12-10T15:24:50Z" level=error msg="GoError: login failed for lt-user-009@loadtest.local: 403 {\"code\":403,\"errorCode\":\"AUTH_008\",\"message\":\"로그인 5회 실패로 계정이 잠겼습니다. 15분 뒤 다시 시도해 주세요.\",\"result\":false}\n\tat go.k6.io/k6/internal/js/modules/k6.(*K6).Fail-fm (native)\n\tat login (file:///home/user/drive/observability/k6/lib/drive.js:30:9(72))\n\tat loginAsVuUser (file:///home/user/drive/observability/k6/lib/drive.js:59:8(16))\n\tat dl (file:///home/user/drive/observability/k6/download-concurrency.js:60:48(8))\n" executor=constant-vus scenario=dl source=stacktrace
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2006   19.941658/s
+    checks_succeeded...: 99.95% 2005 out of 2006
+    checks_failed......: 0.04%  1 out of 2006
+
+    ✗ login 200
+      ↳  99% — ✓ 118 / ✗ 1
+    ✓ list 200
+    ✓ download_token_file 200
+    ✓ download 200
+    ✓ download 크기
+
+    CUSTOM
+    dlc_download_mbps..............: avg=8.877822  min=5.597341 med=8.606199 p(90)=10.711656 p(95)=11.606398 max=15.86318 count=623 
+    dlc_download_seconds...........: avg=14.763108 min=8.069    med=14.873   p(90)=17.2706   p(95)=17.9674   max=22.868   count=623 
+    dlc_ok.........................: 623    6.193247/s
+
+    HTTP
+    http_req_duration..............: avg=6.89s     min=6.79ms   med=1.93s    p(90)=15.83s    p(95)=16.55s    max=22.42s   count=1383
+      { expected_response:true }...: avg=6.9s      min=6.79ms   med=1.9s     p(90)=15.83s    p(95)=16.55s    max=22.42s   count=1382
+    http_req_failed................: 0.07%  1 out of 1383
+    http_reqs......................: 1383   13.748412/s
+
+    EXECUTION
+    iteration_duration.............: avg=15.28s    min=2.64s    med=15.09s   p(90)=17.9s     p(95)=20.4s     max=28.44s   count=624 
+    iterations.....................: 624    6.203188/s
+    vus............................: 32     min=0         max=100
+    vus_max........................: 100    min=100       max=100
+
+    NETWORK
+    data_received..................: 84 GB  831 MB/s
+    data_sent......................: 672 kB 6.7 kB/s
+
+
+
