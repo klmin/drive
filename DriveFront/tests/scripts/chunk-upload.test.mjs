@@ -36,6 +36,7 @@ beforeEach(() => {
     server.getDelay = 0;
     server.startResponseDelay = 0;
     server.singleRequestThreshold = 0;
+    server.completeDelay = 0;
     store.clear(); // 앞 테스트가 남긴 이어 올리기 지문이 saved() 단언을 흐리지 않게
 });
 
@@ -170,6 +171,24 @@ test('취소와 일시정지가 같이 오면 취소 — 세션을 DELETE 한다
         pause.abort();
         cancel.abort();
     }, 10);
+    assert.equal(await p, null);
+    assert.equal(server.calls.filter(c => c[0] === 'DELETE').length, 1);
+    assert.equal(saved(), 0);
+});
+
+test('단계 — 준비 → 전송 → 마무리 순서로 한 번씩 알린다', async () => {
+    const phases = [];
+    await uploadInChunks(mkFile(40, 'phases.bin'), target, { onPhase: p => phases.push(p) });
+    assert.deepEqual(phases, ['preparing', 'sending', 'completing']);
+});
+
+test('complete 중 취소 → 서버에 취소 요청(DELETE), 커밋 전이면 null 이고 기록을 지운다', async () => {
+    server.completeDelay = 100;
+    const ctrl = new AbortController();
+    const p = uploadInChunks(mkFile(40, 'cancel-completing.bin'), target, {
+        signal: ctrl.signal,
+        onPhase: phase => phase === 'completing' && setTimeout(() => ctrl.abort(), 20),
+    });
     assert.equal(await p, null);
     assert.equal(server.calls.filter(c => c[0] === 'DELETE').length, 1);
     assert.equal(saved(), 0);

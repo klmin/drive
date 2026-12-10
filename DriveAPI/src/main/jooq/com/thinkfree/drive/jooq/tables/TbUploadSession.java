@@ -206,6 +206,12 @@ public class TbUploadSession extends TableImpl<TbUploadSessionRecord> {
      */
     public final TableField<TbUploadSessionRecord, Long> RESERVE_BYTE = createField(DSL.name("reserve_byte"), SQLDataType.BIGINT, this, "진행 중 용량으로 셀 크기(byte) — OVERWRITE 는 새 크기 − 시작 시 대상 크기(0 이상), 그 외 size_byte. NULL 이면 size_byte");
 
+    /**
+     * The column <code>tb_upload_session.cancel_requested_at</code>. COMPLETING
+     * 중 사용자 취소 요청 시각 — 있으면 커밋 tx 가 COMPLETED 로 바꾸지 않고 롤백, 세션은 FAILED(CANCELED)
+     */
+    public final TableField<TbUploadSessionRecord, Instant> CANCEL_REQUESTED_AT = createField(DSL.name("cancel_requested_at"), SQLDataType.INSTANT, this, "COMPLETING 중 사용자 취소 요청 시각 — 있으면 커밋 tx 가 COMPLETED 로 바꾸지 않고 롤백, 세션은 FAILED(CANCELED)");
+
     private TbUploadSession(Name alias, Table<TbUploadSessionRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }

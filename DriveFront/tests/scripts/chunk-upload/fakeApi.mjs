@@ -10,6 +10,7 @@ export const server = {
     getDelay: 0,
     startResponseDelay: 0,
     singleRequestThreshold: 0, // 이보다 작은 파일은 세션 생성 거절(400 UPLOAD_008)
+    completeDelay: 0, // complete 조립 시간 — 그 사이 DELETE 는 취소 요청만 남긴다
 };
 
 const PART = 16 * 1024 * 1024;
@@ -63,6 +64,15 @@ const api = {
             if (s.parts.get(n) !== exp) {
                 s.status = 'FAILED';
                 return err(400, 'UPLOAD_009');
+            }
+        }
+        if (server.completeDelay) {
+            s.status = 'COMPLETING';
+            await new Promise(r => setTimeout(r, server.completeDelay));
+            // 커밋 직전 — 취소 요청이 있으면 반영하지 않고 끝낸다(백엔드 markCompleted 조건)
+            if (s.cancelRequested) {
+                s.status = 'FAILED';
+                return err(410, 'UPLOAD_011');
             }
         }
         s.status = 'COMPLETED';
@@ -135,6 +145,7 @@ const api = {
         server.calls.push(['DELETE', url]);
         const s = server.sessions.get(url.split('/')[1]);
         if (s && s.status === 'PENDING') s.status = 'FAILED';
+        if (s && s.status === 'COMPLETING') s.cancelRequested = true;
         return { status: 200 };
     },
 };

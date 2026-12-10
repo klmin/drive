@@ -117,9 +117,10 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 | `GET /{id}` | 상태 + PENDING 이면 ListParts 에서 기대 크기와 같은 파트 번호(`uploadedParts`) |
 | `GET /?status=PENDING` | 내 청크 세션 목록(최근 순, 최대 50) — 스토리지 호출 없음 |
 | `POST /{id}/complete` | (PENDING 이면) 권한 재확인 → 선점. 0행이면 COMPLETED = 이전 결과(감사 기록 안 함), COMPLETING = 409 `UPLOAD_005`, FAILED = 410 `UPLOAD_006` → ListParts 검증(개수·1..N·각 크기, 실패 시 400 `UPLOAD_009` + FAILED(VALIDATION) + ABORT) → `finishClaimed` → 감사(FILE_UPLOAD, 덮어쓰기면 FILE_EDIT) |
-| `DELETE /{id}` | PENDING 이면 FAILED(CANCELED) + ABORT. 이미 끝났으면 그 상태로 성공(멱등) |
+| `DELETE /{id}` | PENDING 이면 FAILED(CANCELED) + ABORT. COMPLETING 이면 `cancel_requested_at` 만 기록하고 COMPLETING 을 돌려준다(아래). 이미 끝났으면 그 상태로 성공(멱등) |
 
 - 모든 조회는 `request_user_seq = 로그인 사용자`, 남의 세션은 404 `UPLOAD_003`.
+- **complete 중 취소(V11, 2026-12-10)** — 취소 요청 시각만 남기고 세션을 끝내지 않는다. 그 자리에서 FAILED + 정리를 등록하면 삭제 워커가 진행 중인 조립과 엇갈려 객체가 남을 수 있다. 커밋 tx 의 COMPLETED 전환(`markCompleted`)이 `cancel_requested_at IS NULL` 조건으로 0행이 되면 커밋이 통째로 롤백되고, complete 를 처리하던 요청이 자기 진행 위치(조립 후 = DELETE)로 FAILED(CANCELED) 를 등록한 뒤 410 `UPLOAD_011`. 커밋이 먼저 끝났으면 취소는 늦은 것 — COMPLETED 그대로(취소 UPDATE 가 행 잠금을 기다렸다가 0행). 취소 요청 뒤 서버가 죽으면 지금처럼 COMPLETING 시간 초과가 정리한다. 추가 조회는 커밋 0행일 때 사유를 가릴 때 한 번뿐.
 - **청크 API 세션 = `part_count` 가 있는 세션.** 서버 내부 쓰기 세션은 같은 요청자라도 이 API 로 조회·complete·취소할 수 없다(진행 중인 내부 쓰기를 가로채지 못하게).
 - 32MB 미만을 받지 않는 이유: 단일 객체 PUT 은 complete 뒤 늦게 도착한 PUT 이 커밋된 객체를 덮어쓸 수 있다(멀티파트는 complete 뒤 파트 PUT 이 NoSuchUpload 로 실패). 작은 파일은 기존 `POST /api/v1/files`.
 - 파트 계획은 세션에 저장된 값을 쓴다 — 설정(`min-part-size`)이 바뀌어도 진행 중 세션은 시작 때 계획 그대로.
@@ -208,7 +209,7 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 ### 주요 테스트
 - `UploadSessionWriterTest` — 단계 순서·실패 분기·유형별 커밋 선택(단위)
 - `UploadWriteIntegrationTest` — DUPLICATE·VERSION·한도·복원·OVERWRITE(충돌 포함)·용량·동시 업로드(PG)
-- `UploadChunkIntegrationTest` — 청크 API: 끊긴 뒤 빠진 파트만 다시 보내고 complete, complete 재요청 멱등, 동시 complete, 취소(후 파트 PUT 409·재취소 성공), 스케줄러 만료 후 409·410, 빠진 파트 complete, 파트 검증(411·400), NoSuchUpload, 다른 사용자 404, 32MB 미만 거절(PG + 메모리 멀티파트 가짜)
+- `UploadChunkIntegrationTest` — 청크 API: 끊긴 뒤 빠진 파트만 다시 보내고 complete, complete 재요청 멱등, 동시 complete, 취소(후 파트 PUT 409·재취소 성공), complete 중 취소(롤백·FAILED(CANCELED)·DELETE 등록)·complete 뒤 늦은 취소, 스케줄러 만료 후 409·410, 빠진 파트 complete, 파트 검증(411·400), NoSuchUpload, 다른 사용자 404, 32MB 미만 거절(PG + 메모리 멀티파트 가짜)
 - `CopyAndDocumentWriteIntegrationTest`, `VersionRestoreConcurrencyIntegrationTest`, `WebOfficeSaveAuditIntegrationTest`
 - `ResourceNamingLockConcurrencyIntegrationTest` — 동시 같은 이름 생성·이름 변경·이동, 교착 회귀(부모·자식 이름 변경, 루트 폴더 이름 변경 + 자식 루트 이동, 복원 + 영구 삭제, 이름 변경 + 직접 영구 삭제). 각 교착 테스트는 해당 선행 잠금을 끄면 `deadlock detected` 로 실패하는 것을 확인함
 - `DefaultUploadSessionRepositoryTest` — 상태 전이·정리 배치(PG), `StorageDeletionProcessorTest`

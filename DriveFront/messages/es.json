@@ -267,6 +267,10 @@
         "pause": "Pausar",
         "resume": "Reanudar",
         "paused": "En pausa: si no se reanuda en 1 hora, la carga empezará de nuevo.",
+        "preparing": "Preparando",
+        "completing": "Finalizando",
+        "cancelling": "Cancelando",
+        "cancelTooLate": "La carga ya había terminado, así que no se pudo cancelar.",
         "minimize": "Minimizar",
         "maximize": "Maximizar"
     },

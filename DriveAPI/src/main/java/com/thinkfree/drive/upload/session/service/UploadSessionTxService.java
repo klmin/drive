@@ -94,6 +94,15 @@ public class UploadSessionTxService {
         }
     }
 
+    /**
+     * COMPLETING 중 취소 요청(as-built §3.5) — 시각만 남긴다. 실제로 끝내는 것은 complete 를 처리하던 요청이다(커밋 tx 의 COMPLETED 전환이 0행 → 롤백 →
+     * 자기 진행 위치로 FAILED(CANCELED) + 정리). 여기서 FAILED 로 바꾸면 정리(객체 삭제)가 진행 중인 조립과 엇갈린다.
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void requestCancel(UUID uploadSessionId, int requestUserSeq) {
+        uploadSessionRepository.requestCancel(uploadSessionId, requestUserSeq);
+    }
+
     /** 정리 등록 시점 — 조립(객체 생성) 전 / 후 / 불명확 */
     public enum CleanupPhase { BEFORE_ASSEMBLE, AFTER_ASSEMBLE, AMBIGUOUS }
 

@@ -132,13 +132,14 @@ const toChunkTarget = ({ accountKey, parentPfs, currentSs, existingResourceSeq, 
     sharedByUserSeq: currentSs ? Number(currentSs) : undefined,
 });
 
-async function sendChunked(file, { signal, pauseSignal, onProgress, onSent, ...target }) {
+async function sendChunked(file, { signal, pauseSignal, onProgress, onSent, onPhase, ...target }) {
     try {
         const result = await uploadInChunks(file, toChunkTarget(target), {
             signal,
             pauseSignal,
             onProgress,
             onPartsSent: onSent,
+            onPhase,
         });
         if (result === UPLOAD_PAUSED) return UPLOAD_PAUSED;
         if (!result) return undefined;
@@ -193,6 +194,33 @@ function createLimiter(limit) {
     };
 
     return { run, clearQueue };
+}
+
+/** 청크 업로드 단계 — 준비 중 / 전송 % / 일시정지 % / 마무리 중 / 취소하는 중. 단일 요청 업로드는 단계가 없어 표시하지 않는다 */
+function ChunkPhaseLabel({ item, t }) {
+    const { status, phase, progress, cancelling } = item;
+    let text = null;
+    let tooltip = '';
+    if (status === UPLOAD_STATUS.PAUSED && progress != null) {
+        text = `${progress}%`;
+        tooltip = t('uploadProgressDialog.paused');
+    } else if (status === UPLOAD_STATUS.WAITING && phase === 'preparing') {
+        text = t('uploadProgressDialog.preparing');
+    } else if (status === UPLOAD_STATUS.WAITING && phase === 'sending') {
+        text = `${progress ?? 0}%`;
+    } else if (status === UPLOAD_STATUS.UPLOADING && phase === 'completing') {
+        text = cancelling
+            ? t('uploadProgressDialog.cancelling')
+            : t('uploadProgressDialog.completing');
+    }
+    if (!text) return null;
+    return (
+        <BaseTooltip title={tooltip}>
+            <Typography noWrap variant={'body7'} color={'text_60'}>
+                {text}
+            </Typography>
+        </BaseTooltip>
+    );
 }
 
 function UploadStatusIcon({
@@ -274,9 +302,23 @@ function UploadStatusIcon({
                 </BaseTooltip>
             );
         }
-        // 모든 파일이 이미 서버로 전송됨 → 취소 불가, 진행 중 표시
+        // 청크 업로드 마무리(complete) 중 — 서버가 반영하기 전이면 취소할 수 있다(일시정지는 안 됨)
+        if (!isGroup && item.phase === 'completing' && !item.cancelling) {
+            return iconButton(
+                t('uploadProgressDialog.cancel'),
+                '/upload/icon-ic-upload-stoppable.svg',
+                onCancel
+            );
+        }
+        // 모든 파일이 이미 서버로 전송됨(또는 취소 요청 중) → 취소 불가, 진행 중 표시
         return (
-            <BaseTooltip title={t('uploadProgressDialog.uploading')}>
+            <BaseTooltip
+                title={
+                    item.cancelling
+                        ? t('uploadProgressDialog.cancelling')
+                        : t('uploadProgressDialog.uploading')
+                }
+            >
                 <Box sx={{ height: 20 }}>
                     <Image
                         src={'/upload/icon-ic-upload-unstoppable.svg'}
@@ -322,8 +364,8 @@ function UploadStatusIcon({
                 </BaseTooltip>
             );
         }
-        // 청크 업로드(진행률이 있는 큰 파일)는 파트 전송 중에 일시정지할 수 있다
-        if (item.progress != null) {
+        // 청크 업로드는 파트 전송 중에만 일시정지할 수 있다(세션 준비 중에는 취소만)
+        if (item.phase === 'sending') {
             return (
                 <Stack direction={'row'} gap={1}>
                     {iconButton(
@@ -520,6 +562,28 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                     : item
             );
         });
+    };
+
+    const updateItem = (id, patch) => {
+        setUploadList(prev => prev.map(item => (item.id === id ? { ...item, ...patch } : item)));
+    };
+
+    /** 사용자 취소가 끝났다 — 다시 올리면 처음부터이므로 진행률·단계도 지운다 */
+    const markUserCancelled = id => {
+        progressRef.current.delete(id);
+        updateItem(id, {
+            status: UPLOAD_STATUS.USER_CANCELLED,
+            phase: undefined,
+            cancelling: false,
+            progress: undefined,
+        });
+    };
+
+    /** 마무리 중 취소했는데 서버가 이미 반영했다 — 완료로 두고 알린다 */
+    const noteLateCancel = id => {
+        if (!cancelMapRef.current.get(id)) return;
+        cancelMapRef.current.delete(id);
+        showSnackbar(t('uploadProgressDialog.cancelTooLate'), 'warning');
     };
 
     const removeItemFromList = idToRemove => {
@@ -726,6 +790,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                           pauseSignal: pauseController.signal,
                           onProgress: (loaded, total) => updateProgress(node.id, loaded, total),
                           onSent: markSent,
+                          onPhase: phase => updateItem(node.id, { phase }),
                       })
                     : USE_SINGLE_REQUEST;
             if (res === USE_SINGLE_REQUEST) {
@@ -758,6 +823,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
             if (res === UPLOAD_PAUSED) {
                 markPaused(entry, url, query);
             } else if (res?.status === 201) {
+                noteLateCancel(node.id);
                 const uploadName = res?.data?.data?.resourceName;
                 updateStatus(
                     node.id,
@@ -791,6 +857,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                 // 재시도 중 다시 취소된 경우 → stoppedNodeMapRef에 재등록해 다음 재시도 가능하게 유지
                 if (cancelMapRef.current.get(node.id)) {
                     stoppedNodeMapRef.current.set(node.id, entry);
+                    markUserCancelled(node.id);
                     return;
                 }
                 updateStatus(node.id, undefined, UPLOAD_STATUS.FAILED, undefined, url, query);
@@ -1136,6 +1203,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                                   onProgress: (loaded, total) =>
                                       updateProgress(node.id, loaded, total),
                                   onSent: markSent,
+                                  onPhase: phase => updateItem(node.id, { phase }),
                               })
                             : USE_SINGLE_REQUEST;
                     if (res === USE_SINGLE_REQUEST) {
@@ -1170,6 +1238,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                     if (res === UPLOAD_PAUSED) {
                         markPaused({ node, parentPfs, existingResourceSeq, saveType }, url, query);
                     } else if (res?.status === 201) {
+                        noteLateCancel(node.id);
                         const uploadName = res?.data?.data?.resourceName;
                         updateStatus(
                             node.id,
@@ -1220,6 +1289,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                                 existingResourceSeq,
                                 saveType,
                             });
+                            markUserCancelled(node.id);
                             return;
                         }
                         // 일반 실패: 이 파일만 실패 처리, 다른 업로드는 계속 진행
@@ -1682,27 +1752,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                                             }
                                         />
                                     )}
-                                    {/* 청크 업로드(큰 파일)만 진행률이 있다 — 파트 전송 중에는 '대기'(취소 가능) 상태 */}
-                                    {!isGroup &&
-                                        item.progress != null &&
-                                        (currentStatus === UPLOAD_STATUS.WAITING ||
-                                            currentStatus === UPLOAD_STATUS.PAUSED) && (
-                                            <BaseTooltip
-                                                title={
-                                                    currentStatus === UPLOAD_STATUS.PAUSED
-                                                        ? t('uploadProgressDialog.paused')
-                                                        : ''
-                                                }
-                                            >
-                                                <Typography
-                                                    noWrap
-                                                    variant={'body7'}
-                                                    color={'text_60'}
-                                                >
-                                                    {item.progress}%
-                                                </Typography>
-                                            </BaseTooltip>
-                                        )}
+                                    {!isGroup && <ChunkPhaseLabel item={item} t={t} />}
                                     <UploadStatusIcon
                                         item={item}
                                         isHovered={hover === index + 1}
@@ -1724,6 +1774,11 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                                             cancelMapRef.current.set(item.id, true);
                                             // 2) 이미 요청이 시작된 경우(진행중)에는 abort
                                             controllerMapRef.current.get(item.id)?.abort();
+                                            // 마무리(complete) 중 취소는 서버 결과를 기다린다 — 반영 전이면 '업로드취소', 이미 반영됐으면 완료
+                                            if (item.phase === 'completing') {
+                                                updateItem(item.id, { cancelling: true });
+                                                return;
+                                            }
                                             // UI 즉시 반영
                                             updateStatus(
                                                 item.id,

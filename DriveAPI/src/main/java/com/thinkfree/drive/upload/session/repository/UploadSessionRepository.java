@@ -39,8 +39,14 @@ public interface UploadSessionRepository {
     /** complete 선점: PENDING → COMPLETING(요청자 조건). @return 바뀐 행 수 */
     int markCompleting(UUID uploadSessionId, int requestUserSeq);
 
-    /** COMPLETING → COMPLETED + 결과(커밋 tx 안에서). @return 바뀐 행 수 */
+    /** COMPLETING → COMPLETED + 결과(커밋 tx 안에서). 취소 요청이 있으면 바꾸지 않는다. @return 바뀐 행 수 */
     int markCompleted(UUID uploadSessionId, long resultResourceSeq, String resultName);
+
+    /** COMPLETING 중 취소 요청 시각 기록(요청자 조건, 처음 한 번만). @return 바뀐 행 수 — 0 이면 COMPLETING 이 아니거나 이미 요청됨 */
+    int requestCancel(UUID uploadSessionId, int requestUserSeq);
+
+    /** 취소 요청이 있었는지 — 커밋 tx 의 COMPLETED 전환이 0행일 때 사유를 가리는 데 쓴다. */
+    boolean isCancelRequested(UUID uploadSessionId);
 
     /**
      * expected → FAILED(reason). 1행이면 정리 대상을, 0행이면 empty 를 돌려준다 — 정리 등록은 1행일 때만.

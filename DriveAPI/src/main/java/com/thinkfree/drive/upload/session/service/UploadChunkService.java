@@ -220,12 +220,17 @@ public class UploadChunkService {
     }
 
     /**
-     * 취소 — PENDING → FAILED(CANCELED) + ABORT 등록. 이미 끝났거나 complete 중이어도 성공(재요청 멱등, 규칙 15).
+     * 취소 — PENDING → FAILED(CANCELED) + ABORT 등록. COMPLETING 이면 취소 요청만 남긴다(as-built §3.5) — complete 를 처리하던 요청이 커밋하지 않고
+     * FAILED(CANCELED) 로 끝내며, 그 전에 커밋이 끝났으면 COMPLETED 그대로다. 이미 끝났어도 성공(재요청 멱등, 규칙 15).
      *
-     * @return 취소 후 세션 상태
+     * @return 취소 후 세션 상태 — COMPLETING 이면 결과는 GET 으로 확인한다
      */
     public UploadSessionStatus cancel(UUID sessionId, int requestUserSeq) {
         UploadSessionData session = find(sessionId, requestUserSeq);
+        if (session.status() == UploadSessionStatus.COMPLETING) {
+            uploadSessionTxService.requestCancel(sessionId, requestUserSeq);
+            return find(sessionId, requestUserSeq).status();
+        }
         if (session.status() != UploadSessionStatus.PENDING) {
             return session.status();
         }

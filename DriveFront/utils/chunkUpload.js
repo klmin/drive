@@ -8,7 +8,8 @@ import api from '@/utils/api';
  * - 같은 파일(이름·크기·수정 시각·대상)을 다시 고르면 localStorage 에 남긴 세션으로 빠진 파트만 이어 올린다.
  *   (브라우저는 새로고침 뒤 파일을 다시 읽을 수 없으므로 사용자가 같은 파일을 다시 골라야 한다)
  * - 409(세션이 더 이상 PENDING 아님)를 받으면 재시도·취소 없이 멈춘다 — 서버가 이미 정리를 등록했다.
- * - 취소(signal abort)는 complete 전까지만 — DELETE 로 세션을 끝낸다. 새로고침·탭 닫기에는 보내지 않는다(이어 올리기 위해).
+ * - 취소(signal abort) — complete 전이면 DELETE 로 세션을 끝낸다. complete 중이면 DELETE 가 취소 요청만 남기고, 서버가 커밋 전이면
+ *   반영하지 않고 끝낸다(이미 커밋됐으면 결과를 그대로 돌려준다 — 늦은 취소). 새로고침·탭 닫기에는 보내지 않는다(이어 올리기 위해).
  * - 일시정지(pauseSignal abort)도 complete 전까지만 — 전송만 멈추고 세션·기록은 남긴다. 같은 파일·대상으로 다시 부르면 빠진 파트부터 이어 간다.
  *   서버는 마지막 활동 뒤 session-ttl(기본 1시간)이 지나면 세션을 만료시키므로, 그 뒤의 재개는 처음부터 새로 올린다.
  */
@@ -375,16 +376,18 @@ const isFinalRejection = e => e instanceof ChunkUploadError && e.status !== 0 &&
  * @param {File} file
  * @param {{accountKey?: string|number, parentFolderSeq?: number, resourceSeq?: number, saveType?: 'DUPLICATE'|'VERSION'|'OVERWRITE', sharedByUserSeq?: number}} target
  *   accountKey: 로그인 사용자(userSeq) — 이어 올리기 지문을 계정별로 나눈다
- * @param {{signal?: AbortSignal, pauseSignal?: AbortSignal, onProgress?: (loaded:number, total:number) => void, onPartsSent?: () => void}} options
- *   pauseSignal: 일시정지 — 세션을 남기고 멈춘다. 둘 다 abort 되면 취소가 이긴다
- *   onPartsSent: 모든 파트 전송이 끝나 complete 를 보내기 직전 — 이 뒤로는 취소·일시정지할 수 없다
- * @returns {Promise<{resourceSeq:number, resourceName:string} | null | typeof UPLOAD_PAUSED>} 취소되면 null, 일시정지면 UPLOAD_PAUSED
+ * @param {{signal?: AbortSignal, pauseSignal?: AbortSignal, onProgress?: (loaded:number, total:number) => void, onPartsSent?: () => void, onPhase?: (phase:'preparing'|'sending'|'completing') => void}} options
+ *   pauseSignal: 일시정지 — 세션을 남기고 멈춘다(파트 전송 중까지). 둘 다 abort 되면 취소가 이긴다
+ *   onPartsSent: 모든 파트 전송이 끝나 complete 를 보내기 직전 — 이 뒤로는 일시정지할 수 없고 취소만 된다
+ *   onPhase: 세션 준비(생성·이어 올릴 세션 조회) → 파트 전송 → complete
+ * @returns {Promise<{resourceSeq:number, resourceName:string} | null | typeof UPLOAD_PAUSED>} 취소되면 null, 일시정지면 UPLOAD_PAUSED.
+ *   complete 중 취소했는데 서버가 이미 커밋했으면 결과를 돌려준다
  * @throws {ChunkUploadError}
  */
 export async function uploadInChunks(
     file,
     target,
-    { signal, pauseSignal, onProgress, onPartsSent } = {}
+    { signal, pauseSignal, onProgress, onPartsSent, onPhase } = {}
 ) {
     const fingerprint = fingerprintOf(file, target);
     const claimed = [];
@@ -403,9 +406,11 @@ export async function uploadInChunks(
     try {
         return await runUpload(file, target, fingerprint, claim, {
             signal: stop.signal,
+            cancelSignal: signal,
             isPaused,
             onProgress,
             onPartsSent,
+            onPhase,
         });
     } finally {
         claimed.forEach(id => activeSessionIds.delete(id));
@@ -431,7 +436,7 @@ async function runUpload(
     target,
     fingerprint,
     claim,
-    { signal, isPaused, onProgress, onPartsSent }
+    { signal, cancelSignal, isPaused, onProgress, onPartsSent, onPhase }
 ) {
     let plan = null;
     // 이어 올리려던 세션 — 조회 도중 취소돼도(plan 이 아직 없다) 이 세션을 정리해야 한다
@@ -443,6 +448,7 @@ async function runUpload(
         if (id) forgetSession(fingerprint, id);
     };
     try {
+        onPhase?.('preparing');
         const saved = readStore()[fingerprint];
         // 같은 탭의 다른 작업이 쓰는 중인 세션이면 이어 쓰지 않는다(그 기록도 그대로 둔다)
         if (saved?.sessionId && !activeSessionIds.has(saved.sessionId)) {
@@ -475,7 +481,10 @@ async function runUpload(
         }
         if (signal?.aborted) throw CANCELLED;
 
-        if (!finishingOnly) await uploadParts(file, plan, signal, onProgress);
+        if (!finishingOnly) {
+            onPhase?.('sending');
+            await uploadParts(file, plan, signal, onProgress);
+        }
     } catch (e) {
         // 일시정지 — 세션과 지문을 그대로 두어 다음 호출이 이어 간다
         if (e === CANCELLED && isPaused()) return UPLOAD_PAUSED;
@@ -495,7 +504,13 @@ async function runUpload(
         throw e;
     }
 
+    onPhase?.('completing');
     onPartsSent?.();
+    // complete 중 취소 — 요청을 끊지 않고 서버에 취소만 요청한다. 커밋 전이면 서버가 반영하지 않고 끝내(410) null 을,
+    // 이미 커밋됐으면 결과를 그대로 돌려준다(늦은 취소)
+    const requestCancel = () => cancelSession(plan.sessionId);
+    if (cancelSignal?.aborted) requestCancel();
+    else cancelSignal?.addEventListener('abort', requestCancel, { once: true });
     try {
         const result = finishingOnly
             ? await waitForCompletion(plan.sessionId)
@@ -505,9 +520,12 @@ async function runUpload(
     } catch (e) {
         if (isFinalRejection(e)) {
             forget();
+            if (cancelSignal?.aborted) return null;
             await abandonSession(plan.sessionId);
         }
         throw e;
+    } finally {
+        cancelSignal?.removeEventListener('abort', requestCancel);
     }
 }
 

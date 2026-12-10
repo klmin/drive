@@ -11,6 +11,7 @@ import com.thinkfree.drive.resource.dto.file.FileUploadDto;
 import com.thinkfree.drive.resource.exception.ResourceErrorCode;
 import com.thinkfree.drive.resource.result.ResourceSaveResult;
 import com.thinkfree.drive.resource.service.ResourceService;
+import com.thinkfree.drive.upload.session.exception.UploadSessionErrorCode;
 import com.thinkfree.drive.upload.session.properties.UploadSessionProperty;
 import com.thinkfree.drive.upload.session.repository.UploadLockRepository;
 import com.thinkfree.drive.upload.session.repository.UploadLockRepository.UserQuota;
@@ -163,9 +164,16 @@ public class UploadCommitService {
         }
     }
 
-    /** COMPLETED + 사용량 후처리 이벤트 — 0행이면 그 사이 스케줄러가 COMPLETING 시간 초과로 FAILED 처리한 것이라 전체 롤백(정리는 그쪽이 이미 등록). */
+    /**
+     * COMPLETED + 사용량 후처리 이벤트 — 0행이면 전체 롤백.
+     * 사용자가 complete 중 취소했으면 UPLOAD_SESSION_CANCELED(호출부가 FAILED(CANCELED) + 정리 등록),
+     * 아니면 그 사이 스케줄러가 COMPLETING 시간 초과로 FAILED 처리한 것(정리는 그쪽이 이미 등록).
+     */
     private ResourceSaveResult complete(UUID uploadSessionId, ResourceSaveResult result, int userSeq, int requestUserSeq) {
         if (uploadSessionRepository.markCompleted(uploadSessionId, result.resourceSeq(), result.resourceName()) != 1) {
+            if (uploadSessionRepository.isCancelRequested(uploadSessionId)) {
+                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_CANCELED);
+            }
             throw new IllegalStateException("upload session is no longer COMPLETING: " + uploadSessionId);
         }
         Instant occurred = result.occurredDatetime() != null ? result.occurredDatetime() : Instant.now();

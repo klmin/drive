@@ -413,6 +413,9 @@ public class UploadSessionWriter {
             if (api.getCode() == UploadSessionErrorCode.UPLOAD_CONTENT_MISMATCH) {
                 return UploadSessionFailReason.CONTENT_MISMATCH;
             }
+            if (api.getCode() == UploadSessionErrorCode.UPLOAD_SESSION_CANCELED) {
+                return UploadSessionFailReason.CANCELED;
+            }
             return api.getCode() == QuotaErrorCode.IS_FULL ? UploadSessionFailReason.QUOTA_EXCEEDED : UploadSessionFailReason.VALIDATION;
         }
         if (e instanceof StorageException) {
