@@ -32,6 +32,7 @@ spring-ai-bom = { module = "org.springframework.ai:spring-ai-bom", version.ref =
 
 # Web·보안
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc" }
+spring-boot-starter-restclient = { module = "org.springframework.boot:spring-boot-starter-restclient" }
 spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation" }
 spring-boot-starter-security = { module = "org.springframework.boot:spring-boot-starter-security" }
 spring-security-oauth2-jose = { module = "org.springframework.security:spring-security-oauth2-jose" }

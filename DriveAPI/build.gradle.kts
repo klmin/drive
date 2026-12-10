@@ -63,6 +63,7 @@ configurations {
 dependencies {
     // Web·보안
     implementation(libs.spring.boot.starter.webmvc)
+    implementation(libs.spring.boot.starter.restclient) // Boot 4 부터 RestClient·RestTemplate 자동 설정(RestClient.Builder 빈)은 전용 starter
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.security)
     implementation(libs.spring.security.oauth2.jose) // OIDC ID Token 검증 (NimbusJwtDecoder)
