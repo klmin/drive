@@ -1,9 +1,9 @@
 package com.thinkfree.drive.api.v1.config.controller;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.systemconfig.response.OfficeResponse;
+import com.thinkfree.drive.api.v1.config.response.OfficeResponse;
 import com.thinkfree.drive.api.v1.config.response.ClientConfigResponse;
 import com.thinkfree.drive.api.v1.config.response.FileSizeLimitResponse;
 import com.thinkfree.drive.api.v1.config.response.TenantConfigResponse;

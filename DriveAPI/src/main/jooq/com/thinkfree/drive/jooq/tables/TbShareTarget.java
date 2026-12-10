@@ -24,13 +24,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -38,7 +39,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 공유대상 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbShareTarget extends TableImpl<TbShareTargetRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -59,7 +60,7 @@ public class TbShareTarget extends TableImpl<TbShareTargetRecord> {
     /**
      * The column <code>tb_share_target.share_target_seq</code>. 공유 대상 seq
      */
-    public final TableField<TbShareTargetRecord, Long> SHARE_TARGET_SEQ = createField(DSL.name("share_target_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "공유 대상 seq");
+    public final TableField<TbShareTargetRecord, Long> SHARE_TARGET_SEQ = createField(DSL.name("share_target_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "공유 대상 seq");
 
     /**
      * The column <code>tb_share_target.user_seq</code>. 공유받은유저 seq
@@ -234,7 +235,7 @@ public class TbShareTarget extends TableImpl<TbShareTargetRecord> {
      */
     @Override
     public TbShareTarget where(Condition condition) {
-        return new TbShareTarget(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbShareTarget(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -301,7 +302,7 @@ public class TbShareTarget extends TableImpl<TbShareTargetRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbShareTarget whereExists(Select<?> select) {
+    public TbShareTarget whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -309,7 +310,7 @@ public class TbShareTarget extends TableImpl<TbShareTargetRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbShareTarget whereNotExists(Select<?> select) {
+    public TbShareTarget whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

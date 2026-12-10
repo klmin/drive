@@ -23,10 +23,10 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -38,7 +38,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 공유 설정 (슈퍼어드민 글로벌 1행 + 테넌트별 1행)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbShareSetting extends TableImpl<TbShareSettingRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -59,7 +59,7 @@ public class TbShareSetting extends TableImpl<TbShareSettingRecord> {
     /**
      * The column <code>tb_share_setting.share_setting_seq</code>.
      */
-    public final TableField<TbShareSettingRecord, Integer> SHARE_SETTING_SEQ = createField(DSL.name("share_setting_seq"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
+    public final TableField<TbShareSettingRecord, Integer> SHARE_SETTING_SEQ = createField(DSL.name("share_setting_seq"), SQLDataType.INTEGER.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>tb_share_setting.tenant_seq</code>. NULL=슈퍼어드민(글로벌) 설정,
@@ -212,7 +212,7 @@ public class TbShareSetting extends TableImpl<TbShareSettingRecord> {
      */
     @Override
     public TbShareSetting where(Condition condition) {
-        return new TbShareSetting(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbShareSetting(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -279,7 +279,7 @@ public class TbShareSetting extends TableImpl<TbShareSettingRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbShareSetting whereExists(Select<?> select) {
+    public TbShareSetting whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -287,7 +287,7 @@ public class TbShareSetting extends TableImpl<TbShareSettingRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbShareSetting whereNotExists(Select<?> select) {
+    public TbShareSetting whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

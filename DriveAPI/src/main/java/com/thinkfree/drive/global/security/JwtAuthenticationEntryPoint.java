@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global.security;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.util.LogSafe;
 import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
 import com.thinkfree.drive.auth.cookie.AuthCookieManager;

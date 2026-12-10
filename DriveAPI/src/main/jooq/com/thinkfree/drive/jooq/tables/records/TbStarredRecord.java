@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 중요문서함 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbStarredRecord extends UpdatableRecordImpl<TbStarredRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -136,6 +136,6 @@ public class TbStarredRecord extends UpdatableRecordImpl<TbStarredRecord> {
         setSharedByUserSeq(sharedByUserSeq);
         setRegisterUserSeq(registerUserSeq);
         setRegisterDate(registerDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

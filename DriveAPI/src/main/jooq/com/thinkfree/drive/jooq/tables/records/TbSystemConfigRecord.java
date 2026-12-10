@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 시스템 전역 설정(서버 IP/주소, 오피스 연동)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbSystemConfigRecord extends UpdatableRecordImpl<TbSystemConfigRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -172,6 +172,6 @@ public class TbSystemConfigRecord extends UpdatableRecordImpl<TbSystemConfigReco
         setRegisterUserSeq(registerUserSeq);
         setUpdateDate(updateDate);
         setUpdateUserSeq(updateUserSeq);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

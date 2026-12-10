@@ -16,7 +16,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 파일/폴더 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbResourceRecord extends UpdatableRecordImpl<TbResourceRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -475,6 +475,6 @@ public class TbResourceRecord extends UpdatableRecordImpl<TbResourceRecord> {
         setRegisterDate(registerDate);
         setUpdateUserSeq(updateUserSeq);
         setUpdateDate(updateDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

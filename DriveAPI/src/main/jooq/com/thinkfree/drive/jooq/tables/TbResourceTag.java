@@ -23,13 +23,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -37,7 +38,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 리소스 태그 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbResourceTag extends TableImpl<TbResourceTagRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -58,7 +59,7 @@ public class TbResourceTag extends TableImpl<TbResourceTagRecord> {
     /**
      * The column <code>tb_resource_tag.resource_tag_seq</code>. 태그 seq
      */
-    public final TableField<TbResourceTagRecord, Long> RESOURCE_TAG_SEQ = createField(DSL.name("resource_tag_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "태그 seq");
+    public final TableField<TbResourceTagRecord, Long> RESOURCE_TAG_SEQ = createField(DSL.name("resource_tag_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "태그 seq");
 
     /**
      * The column <code>tb_resource_tag.user_seq</code>. 유저 seq
@@ -178,7 +179,7 @@ public class TbResourceTag extends TableImpl<TbResourceTagRecord> {
      */
     @Override
     public TbResourceTag where(Condition condition) {
-        return new TbResourceTag(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbResourceTag(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -245,7 +246,7 @@ public class TbResourceTag extends TableImpl<TbResourceTagRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbResourceTag whereExists(Select<?> select) {
+    public TbResourceTag whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -253,7 +254,7 @@ public class TbResourceTag extends TableImpl<TbResourceTagRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbResourceTag whereNotExists(Select<?> select) {
+    public TbResourceTag whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

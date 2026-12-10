@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * OAuth2 클라이언트별 사용자 연결 상태
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbOauth2ClientConnectionRecord extends UpdatableRecordImpl<TbOauth2ClientConnectionRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -161,6 +161,6 @@ public class TbOauth2ClientConnectionRecord extends UpdatableRecordImpl<TbOauth2
         setRegisterDate(registerDate);
         setTokenIssuedDate(tokenIssuedDate);
         setLastUsedDate(lastUsedDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

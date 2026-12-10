@@ -28,10 +28,10 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -44,7 +44,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 테넌트 기본 정보
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbTenant extends TableImpl<TbTenantRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -65,7 +65,7 @@ public class TbTenant extends TableImpl<TbTenantRecord> {
     /**
      * The column <code>tb_tenant.tenant_seq</code>. PK
      */
-    public final TableField<TbTenantRecord, Integer> TENANT_SEQ = createField(DSL.name("tenant_seq"), SQLDataType.INTEGER.nullable(false).identity(true), this, "PK");
+    public final TableField<TbTenantRecord, Integer> TENANT_SEQ = createField(DSL.name("tenant_seq"), SQLDataType.INTEGER.nullable(false).generatedByDefaultAsIdentity(), this, "PK");
 
     /**
      * The column <code>tb_tenant.tenant_name</code>. 내부 관리명. 어드민 화면 식별용
@@ -234,7 +234,7 @@ public class TbTenant extends TableImpl<TbTenantRecord> {
      */
     @Override
     public TbTenant where(Condition condition) {
-        return new TbTenant(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbTenant(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -301,7 +301,7 @@ public class TbTenant extends TableImpl<TbTenantRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbTenant whereExists(Select<?> select) {
+    public TbTenant whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -309,7 +309,7 @@ public class TbTenant extends TableImpl<TbTenantRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbTenant whereNotExists(Select<?> select) {
+    public TbTenant whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

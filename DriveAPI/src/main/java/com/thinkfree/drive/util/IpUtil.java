@@ -12,7 +12,7 @@ import java.net.UnknownHostException;
  *
  * <p>{@code X-Forwarded-For}·{@code X-Real-IP} 같은 헤더를 직접 읽지 않는다. 클라이언트가 마음대로 넣을 수 있어
  * IP 접근 제한·슈퍼관리자 IP 가드를 헤더 하나로 우회할 수 있기 때문이다.
- * 프록시 뒤 실제 IP 는 {@code server.forward-headers-strategy: native}(Tomcat RemoteIpValve)가
+ * 프록시 뒤 실제 IP 는 {@code server.request.header.forwarded.strategy: web-server}(Tomcat RemoteIpValve)가
  * 신뢰 프록시({@code server.tomcat.remoteip.internal-proxies}·{@code trusted-proxies})에서 온 요청의
  * {@code X-Forwarded-For} 만 오른쪽부터 풀어 {@link HttpServletRequest#getRemoteAddr()} 에 넣어 준다.
  */

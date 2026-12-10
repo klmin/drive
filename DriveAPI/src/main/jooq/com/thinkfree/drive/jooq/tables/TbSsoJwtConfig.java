@@ -22,10 +22,10 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -38,7 +38,7 @@ import org.jooq.impl.TableImpl;
 /**
  * jwt 설정 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbSsoJwtConfig extends TableImpl<TbSsoJwtConfigRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -216,7 +216,7 @@ public class TbSsoJwtConfig extends TableImpl<TbSsoJwtConfigRecord> {
      */
     @Override
     public TbSsoJwtConfig where(Condition condition) {
-        return new TbSsoJwtConfig(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbSsoJwtConfig(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -283,7 +283,7 @@ public class TbSsoJwtConfig extends TableImpl<TbSsoJwtConfigRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbSsoJwtConfig whereExists(Select<?> select) {
+    public TbSsoJwtConfig whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -291,7 +291,7 @@ public class TbSsoJwtConfig extends TableImpl<TbSsoJwtConfigRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbSsoJwtConfig whereNotExists(Select<?> select) {
+    public TbSsoJwtConfig whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

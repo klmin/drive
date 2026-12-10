@@ -145,9 +145,9 @@
 ## 5. 로컬 환경 메모 (Windows)
 **PC 마다 다르다.**
 - 두 번째 PC(2026-11-20 저녁 작업)
-  - 기본 `java` 가 25 라서 `JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot` 로 21 을 지정한다.
+  - 기본 `java` 가 25 다. 프로젝트도 JDK 25 라 `JAVA_HOME` 을 따로 지정하지 않는다(예전엔 21 을 지정했다).
   - 빌드는 Gradle Wrapper(`DriveAPI/gradlew.bat`)라 Maven·Gradle 설치가 필요 없다. 처음 한 번은 온라인으로 돌려 의존성을 받는다. 그 뒤로는 `--offline` 이 된다.
-  - 예: `JAVA_HOME=... ./gradlew --offline test --tests '*S3BucketInitializerTest'`
+  - 예: `./gradlew --offline test --tests '*S3BucketInitializerTest'`
   - Docker·Python 이 없다. 통합 테스트는 PR CI 로, YAML 은 눈으로 확인했다.
 - 첫 번째 PC: 예: `./gradlew test --tests '*UploadChunkIntegrationTest'`
 - 업로드 관련 주요 테스트:

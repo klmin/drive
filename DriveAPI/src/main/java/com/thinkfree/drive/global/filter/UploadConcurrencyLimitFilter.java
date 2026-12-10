@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global.filter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.global.FilterResponseWriter;
 import com.thinkfree.drive.global.exception.GlobalErrorCode;
 import com.thinkfree.drive.util.RequestPathUtil;

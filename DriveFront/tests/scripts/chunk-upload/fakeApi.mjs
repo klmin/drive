@@ -10,6 +10,7 @@ export const server = {
     getDelay: 0,
     startResponseDelay: 0,
     singleRequestThreshold: 0, // 이보다 작은 파일은 세션 생성 거절(400 UPLOAD_008)
+    completeDelay: 0, // complete 조립 시간 — 그 사이 DELETE 는 취소 요청만 남긴다
 };
 
 const PART = 16 * 1024 * 1024;
@@ -65,6 +66,15 @@ const api = {
                 return err(400, 'UPLOAD_009');
             }
         }
+        if (server.completeDelay) {
+            s.status = 'COMPLETING';
+            await new Promise(r => setTimeout(r, server.completeDelay));
+            // 커밋 직전 — 취소 요청이 있으면 반영하지 않고 끝낸다(백엔드 markCompleted 조건)
+            if (s.cancelRequested) {
+                s.status = 'FAILED';
+                return err(410, 'UPLOAD_011');
+            }
+        }
         s.status = 'COMPLETED';
         return { code: 200, data: { resourceSeq: 99, resourceName: s.fileName } };
     },
@@ -82,7 +92,11 @@ const api = {
         const part = Number(n);
         server.calls.push(['PUT', part]);
         const s = server.sessions.get(id);
-        if (server.putDelay) await new Promise(r => setTimeout(r, server.putDelay));
+        // 전송 도중 진행 이벤트 — 끊기면 이 전송분은 버려진다
+        if (server.putDelay) {
+            cfg.onUploadProgress?.({ loaded: blob.size / 2, total: blob.size });
+            await new Promise(r => setTimeout(r, server.putDelay));
+        }
         if (cfg.signal?.aborted) return undefined;
         if (cfg.headers?.['Content-Type'] !== 'application/octet-stream')
             return fail(cfgOf, 415, 'BAD_TYPE');
@@ -135,6 +149,7 @@ const api = {
         server.calls.push(['DELETE', url]);
         const s = server.sessions.get(url.split('/')[1]);
         if (s && s.status === 'PENDING') s.status = 'FAILED';
+        if (s && s.status === 'COMPLETING') s.cancelRequested = true;
         return { status: 200 };
     },
 };

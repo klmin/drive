@@ -1,13 +1,13 @@
 package com.thinkfree.drive.global.config;
 
-import com.fasterxml.jackson.core.util.DefaultIndenter;
-import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
-import com.fasterxml.jackson.core.util.Separators;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.json.JsonMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.core.util.DefaultIndenter;
+import tools.jackson.core.util.DefaultPrettyPrinter;
+import tools.jackson.core.util.Separators;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.cfg.JsonNodeFeature;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
@@ -26,8 +26,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.config.DependencyDescriptor;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.context.annotation.ComponentScan;
@@ -105,7 +105,7 @@ class OpenApiExportTest {
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
         JsonNode doc = objectMapper.readTree(json);
-        assertEquals("3.1.0", doc.path("openapi").asText(), url);
+        assertEquals("3.1.0", doc.path("openapi").asString(), url);
         assertTrue(doc.path("paths").size() > 0, url + " paths 가 비어 있다");
         assertEquals(List.of(), parameterViolations(doc), url + " 파라미터 규칙 위반");
         // springdoc 이 @Schema 필드에 붙이는 빈 기본값은 EmptyDefaultCleanupCustomizer 가 지운다
@@ -125,7 +125,7 @@ class OpenApiExportTest {
         doc.path("paths").properties().forEach(path -> path.getValue().properties().forEach(operation -> {
             JsonNode roles = operation.getValue().path("x-drive").path("roles");
             List<String> actual = new ArrayList<>();
-            roles.forEach(role -> actual.add(role.asText()));
+            roles.forEach(role -> actual.add(role.asString()));
             String where = operation.getKey().toUpperCase() + " " + path.getKey();
             if (actual.isEmpty()) {
                 violations.add(where + " roles 없음");
@@ -146,17 +146,17 @@ class OpenApiExportTest {
     private static String format(String json) throws Exception {
         ObjectMapper mapper = JsonMapper.builder()
                 .enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
-                .nodeFactory(JsonNodeFactory.withExactBigDecimals(true))
+                .disable(JsonNodeFeature.STRIP_TRAILING_BIGDECIMAL_ZEROES)
                 .build();
         DefaultIndenter indenter = new DefaultIndenter("  ", "\n");
         Separators separators = Separators.createDefaultInstance()
-                .withObjectFieldValueSpacing(Separators.Spacing.AFTER)
+                .withObjectNameValueSpacing(Separators.Spacing.AFTER)
                 .withObjectEmptySeparator("")
                 .withArrayEmptySeparator("");
         DefaultPrettyPrinter printer = new DefaultPrettyPrinter(separators)
                 .withObjectIndenter(indenter)
                 .withArrayIndenter(indenter);
-        return mapper.writer(printer).writeValueAsString(mapper.readTree(json)) + "\n";
+        return mapper.writer().with(printer).writeValueAsString(mapper.readTree(json)) + "\n";
     }
 
     /**
@@ -171,8 +171,8 @@ class OpenApiExportTest {
             String operation = entry.getKey().toUpperCase() + " " + path.getKey();
             Set<String> declaredPath = new HashSet<>();
             parameters.forEach(parameter -> {
-                String name = parameter.path("name").asText();
-                if ("path".equals(parameter.path("in").asText())) {
+                String name = parameter.path("name").asString();
+                if ("path".equals(parameter.path("in").asString())) {
                     declaredPath.add(name);
                 }
                 if (name.startsWith("user.")) {
@@ -180,9 +180,9 @@ class OpenApiExportTest {
                 }
                 JsonNode schema = parameter.path("schema");
                 if (schema.has("$ref")) {
-                    schema = schemas.path(schema.path("$ref").asText().substring("#/components/schemas/".length()));
+                    schema = schemas.path(schema.path("$ref").asString().substring("#/components/schemas/".length()));
                 }
-                if ("query".equals(parameter.path("in").asText()) && schema.path("properties").size() > 0) {
+                if ("query".equals(parameter.path("in").asString()) && schema.path("properties").size() > 0) {
                     violations.add(operation + " 객체 query 파라미터: " + name);
                 }
             });

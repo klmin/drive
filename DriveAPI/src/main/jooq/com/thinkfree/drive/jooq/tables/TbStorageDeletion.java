@@ -25,10 +25,10 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -41,7 +41,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 스토리지 객체 삭제 대기열
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbStorageDeletion extends TableImpl<TbStorageDeletionRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -63,7 +63,7 @@ public class TbStorageDeletion extends TableImpl<TbStorageDeletionRecord> {
      * The column <code>tb_storage_deletion.storage_deletion_seq</code>. 삭제 대기
      * seq
      */
-    public final TableField<TbStorageDeletionRecord, Long> STORAGE_DELETION_SEQ = createField(DSL.name("storage_deletion_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "삭제 대기 seq");
+    public final TableField<TbStorageDeletionRecord, Long> STORAGE_DELETION_SEQ = createField(DSL.name("storage_deletion_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "삭제 대기 seq");
 
     /**
      * The column <code>tb_storage_deletion.storage_key</code>. 삭제할 스토리지 키
@@ -204,7 +204,7 @@ public class TbStorageDeletion extends TableImpl<TbStorageDeletionRecord> {
      */
     @Override
     public TbStorageDeletion where(Condition condition) {
-        return new TbStorageDeletion(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbStorageDeletion(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -271,7 +271,7 @@ public class TbStorageDeletion extends TableImpl<TbStorageDeletionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbStorageDeletion whereExists(Select<?> select) {
+    public TbStorageDeletion whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -279,7 +279,7 @@ public class TbStorageDeletion extends TableImpl<TbStorageDeletionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbStorageDeletion whereNotExists(Select<?> select) {
+    public TbStorageDeletion whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

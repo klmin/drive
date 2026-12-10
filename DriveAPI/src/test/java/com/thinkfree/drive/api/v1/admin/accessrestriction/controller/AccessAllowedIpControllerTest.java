@@ -1,6 +1,6 @@
 package com.thinkfree.drive.api.v1.admin.accessrestriction.controller;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.response.ApiResponse;
 import com.thinkfree.drive.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
@@ -15,6 +15,7 @@ import java.util.List;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WithMockUserCustom//(tenantSeq = 3)
+@Transactional // 허용 IP·국가를 커밋하면 같은 컨텍스트의 이후 MVC 테스트(127.0.0.1)가 접근 제한에 막힌다
 class AccessAllowedIpControllerTest extends AbstractMvcTest {
 
     @BeforeAll
@@ -23,7 +24,6 @@ class AccessAllowedIpControllerTest extends AbstractMvcTest {
         //changeTestHost();
     }
 
-    //@Transactional
     @Test
     void putAllowedIps() {
         var request = new AllowedIpsUpdateRequest(List.of("203.0.113.0/24", "10.0.0.1/32", "192.168.1.0/24"));
@@ -31,7 +31,6 @@ class AccessAllowedIpControllerTest extends AbstractMvcTest {
         Assertions.assertEquals(OK.value(), response.getCode());
     }
 
-    @Transactional
     @Test
     void putAllowedIps_빈목록이면_전체삭제() {
         var request = new AllowedIpsUpdateRequest(List.of());

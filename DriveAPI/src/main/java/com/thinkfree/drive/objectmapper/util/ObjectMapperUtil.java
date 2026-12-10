@@ -1,7 +1,7 @@
 package com.thinkfree.drive.objectmapper.util;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.objectmapper.exception.JsonProcessingRuntimeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -18,7 +18,7 @@ public class ObjectMapperUtil {
     public String writeValueAsString(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             log.error("[writeValueAsString Exception]", e);
             throw new JsonProcessingRuntimeException("Failed to convert object to JSON string", e);
         }

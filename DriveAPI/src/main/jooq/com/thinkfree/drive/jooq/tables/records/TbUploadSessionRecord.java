@@ -19,7 +19,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 업로드 세션(파일 저장 한 건의 진행 상태)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbUploadSessionRecord extends UpdatableRecordImpl<TbUploadSessionRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -414,6 +414,22 @@ public class TbUploadSessionRecord extends UpdatableRecordImpl<TbUploadSessionRe
         return (Long) get(24);
     }
 
+    /**
+     * Setter for <code>tb_upload_session.cancel_requested_at</code>. COMPLETING
+     * 중 사용자 취소 요청 시각 — 있으면 커밋 tx 가 COMPLETED 로 바꾸지 않고 롤백, 세션은 FAILED(CANCELED)
+     */
+    public void setCancelRequestedAt(Instant value) {
+        set(25, value);
+    }
+
+    /**
+     * Getter for <code>tb_upload_session.cancel_requested_at</code>. COMPLETING
+     * 중 사용자 취소 요청 시각 — 있으면 커밋 tx 가 COMPLETED 로 바꾸지 않고 롤백, 세션은 FAILED(CANCELED)
+     */
+    public Instant getCancelRequestedAt() {
+        return (Instant) get(25);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -437,7 +453,7 @@ public class TbUploadSessionRecord extends UpdatableRecordImpl<TbUploadSessionRe
     /**
      * Create a detached, initialised TbUploadSessionRecord
      */
-    public TbUploadSessionRecord(UUID uploadSessionId, Integer tenantSeq, Integer userSeq, Integer requestUserSeq, UploadSaveType saveType, Long parentFolderSeq, Long resourceSeq, Long sourceVersionSeq, String baseStorageKey, String fileName, String contentType, Long sizeByte, String storageKey, String uploadId, Long partSize, Integer partCount, UploadSessionStatus status, UploadSessionFailReason failReason, Long resultResourceSeq, String resultName, String lastError, Instant lastActivity, Instant completingAt, Instant createDate, Long reserveByte) {
+    public TbUploadSessionRecord(UUID uploadSessionId, Integer tenantSeq, Integer userSeq, Integer requestUserSeq, UploadSaveType saveType, Long parentFolderSeq, Long resourceSeq, Long sourceVersionSeq, String baseStorageKey, String fileName, String contentType, Long sizeByte, String storageKey, String uploadId, Long partSize, Integer partCount, UploadSessionStatus status, UploadSessionFailReason failReason, Long resultResourceSeq, String resultName, String lastError, Instant lastActivity, Instant completingAt, Instant createDate, Long reserveByte, Instant cancelRequestedAt) {
         super(TbUploadSession.TB_UPLOAD_SESSION);
 
         setUploadSessionId(uploadSessionId);
@@ -465,6 +481,7 @@ public class TbUploadSessionRecord extends UpdatableRecordImpl<TbUploadSessionRe
         setCompletingAt(completingAt);
         setCreateDate(createDate);
         setReserveByte(reserveByte);
-        resetChangedOnNotNull();
+        setCancelRequestedAt(cancelRequestedAt);
+        resetTouchedOnNotNull();
     }
 }

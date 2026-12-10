@@ -1,6 +1,7 @@
 package com.thinkfree.drive.oauth2.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.thinkfree.drive.mcp.constants.McpConstants;
@@ -18,7 +19,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.jackson2.SecurityJackson2Modules;
+import org.springframework.security.jackson.SecurityJacksonModules;
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationConsentService;
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationConsentService;
@@ -26,9 +27,8 @@ import org.springframework.security.oauth2.server.authorization.OAuth2Authorizat
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.oauth2.server.authorization.config.annotation.web.configurers.OAuth2AuthorizationServerConfigurer;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.context.AuthorizationServerContextHolder;
-import org.springframework.security.oauth2.server.authorization.jackson2.OAuth2AuthorizationServerJackson2Module;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
@@ -71,7 +71,7 @@ public class OAuth2AuthorizationServerConfig {
     @Bean
     @Order(-2)
     public SecurityFilterChain oauth2AuthorizationServerFilterChain(HttpSecurity http) throws Exception {
-        OAuth2AuthorizationServerConfigurer authorizationServerConfigurer = OAuth2AuthorizationServerConfigurer.authorizationServer();
+        OAuth2AuthorizationServerConfigurer authorizationServerConfigurer = new OAuth2AuthorizationServerConfigurer();
 
         http.securityMatcher(authorizationServerConfigurer.getEndpointsMatcher())
             .with(authorizationServerConfigurer, server -> server
@@ -113,7 +113,7 @@ public class OAuth2AuthorizationServerConfig {
      * 한 행에 담긴다. 재시작·멀티 WAS에서도 코드 교환과 refresh가 이어지는 근거.
      *
      * attributes에는 로그인 Authentication이 Jackson 직렬화로 저장되므로, principal 타입
-     * (OAuth2UserPrincipal)을 허용목록에 등록한 ObjectMapper를 읽기/쓰기 양쪽에 지정한다
+     * (OAuth2UserPrincipal)을 허용목록에 등록한 JsonMapper를 읽기/쓰기 양쪽에 지정한다
      * — 기본 매퍼를 쓰면 "not in the allowlist" 예외로 토큰 교환이 실패한다.
      *
      * ConnectionRecordingAuthorizationService로 감싸 토큰 발급 시 연결 상태
@@ -126,23 +126,28 @@ public class OAuth2AuthorizationServerConfig {
         verifyTableExists(jdbcTemplate, "oauth2_authorization");
         verifyTableExists(jdbcTemplate, "TB_OAUTH2_CLIENT_CONNECTION");
 
-        ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.registerModules(SecurityJackson2Modules.getModules(JdbcOAuth2AuthorizationService.class.getClassLoader()));
-        objectMapper.registerModule(new OAuth2AuthorizationServerJackson2Module());
-        objectMapper.addMixIn(OAuth2UserPrincipal.class, OAuth2UserPrincipal.JacksonMixin.class);
-
-        JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper rowMapper =
-                new JdbcOAuth2AuthorizationService.OAuth2AuthorizationRowMapper(registeredClientRepository);
-        rowMapper.setObjectMapper(objectMapper);
-        JdbcOAuth2AuthorizationService.OAuth2AuthorizationParametersMapper parametersMapper =
-                new JdbcOAuth2AuthorizationService.OAuth2AuthorizationParametersMapper();
-        parametersMapper.setObjectMapper(objectMapper);
+        JsonMapper jsonMapper = authorizationJsonMapper();
 
         JdbcOAuth2AuthorizationService authorizationService =
                 new JdbcOAuth2AuthorizationService(jdbcTemplate, registeredClientRepository);
-        authorizationService.setAuthorizationRowMapper(rowMapper);
-        authorizationService.setAuthorizationParametersMapper(parametersMapper);
+        authorizationService.setAuthorizationRowMapper(
+                new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationRowMapper(registeredClientRepository, jsonMapper));
+        authorizationService.setAuthorizationParametersMapper(
+                new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationParametersMapper(jsonMapper));
         return new ConnectionRecordingAuthorizationService(authorizationService, registeredClientRepository, connectionService);
+    }
+
+    /**
+     * oauth2_authorization 의 attributes·metadata 를 읽고 쓰는 매퍼 — Security 모듈(인가 서버 모듈 포함)의
+     * 다형 타입 허용목록에 principal(OAuth2UserPrincipal)을 더한다. 테스트도 이 매퍼로 왕복을 검증한다.
+     */
+    public static JsonMapper authorizationJsonMapper() {
+        BasicPolymorphicTypeValidator.Builder allowlist = BasicPolymorphicTypeValidator.builder()
+                .allowIfSubType(OAuth2UserPrincipal.class);
+        return JsonMapper.builder()
+                .addModules(SecurityJacksonModules.getModules(JdbcOAuth2AuthorizationService.class.getClassLoader(), allowlist))
+                .addMixIn(OAuth2UserPrincipal.class, OAuth2UserPrincipal.JacksonMixin.class)
+                .build();
     }
 
     /**

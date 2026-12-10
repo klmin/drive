@@ -1,7 +1,7 @@
 package com.thinkfree.drive.api.v1.share.controller;
 
 import org.springframework.transaction.annotation.Transactional;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.page.request.PagingRequest;
 import com.thinkfree.drive.api.response.ApiResponse;

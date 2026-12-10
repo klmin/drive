@@ -18,7 +18,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * SSO Provider 공통 메타. protocol_type으로 하위 config 테이블 분기
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbSsoProviderRecord extends UpdatableRecordImpl<TbSsoProviderRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -235,6 +235,6 @@ public class TbSsoProviderRecord extends UpdatableRecordImpl<TbSsoProviderRecord
         setRegisterDate(registerDate);
         setUpdateUserSeq(updateUserSeq);
         setUpdateDate(updateDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

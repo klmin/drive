@@ -1,6 +1,6 @@
 package com.thinkfree.drive.weboffice.httpstorage;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.api.response.ApiResponse;
 import com.thinkfree.drive.global.annotation.AnonymousAccessible;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;

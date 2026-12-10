@@ -104,7 +104,7 @@ public class HttpRequestDetailObservationFilter implements ObservationFilter {
             add.accept(REQUEST_SIZE_KEY, Long.toString(requestSize));
         }
         addHeader(request, HttpHeaders.USER_AGENT, USER_AGENT_KEY, add);
-        // X-Forwarded-For 헤더가 아니라 remoteAddr — 신뢰 프록시에서 온 요청이면 RemoteIpValve(forward-headers-strategy: native)가
+        // X-Forwarded-For 헤더가 아니라 remoteAddr — 신뢰 프록시에서 온 요청이면 RemoteIpValve(request.header.forwarded.strategy: web-server)가
         // 헤더를 소비하고 실제 클라이언트 IP 로 바꿔 둔다. 헤더를 그대로 남기면 위조 값이 섞인다
         String clientAddress = request.getRemoteAddr();
         if (clientAddress != null && !clientAddress.isEmpty()) {

@@ -1,6 +1,6 @@
 package com.thinkfree.drive.download.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.download.token.DownloadPayload;
 import com.thinkfree.drive.download.token.MultiDownloadPayload;
 import com.thinkfree.drive.download.token.VersionDownloadPayload;

@@ -89,7 +89,7 @@ public class HttpStorageService {
         ResourceDetailData resource = resources.findDetailOrNull(ResourceFindQuery.builder()
                 .resourceSeq(session.resourceSeq()).userSeq(session.ownerUserSeq()).resourceType(ResourceType.FILE).isDelete(false).build());
         if (resource == null) throw new HttpStorageException(HttpStatus.NOT_FOUND);
-        if (resource.getSizeByte() > HttpStorageBody.MAX_FILE_BYTES) throw new HttpStorageException(HttpStatus.PAYLOAD_TOO_LARGE);
+        if (resource.getSizeByte() > HttpStorageBody.MAX_FILE_BYTES) throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
         return resource;
     }
 
@@ -119,7 +119,7 @@ public class HttpStorageService {
         FileData file = storage.getFileData(resource.getResourceSaveName());
         if (file.contentLength() < 0 || file.contentLength() > HttpStorageBody.MAX_FILE_BYTES) {
             try { file.content().close(); } catch (java.io.IOException ignored) { }
-            throw new HttpStorageException(HttpStatus.PAYLOAD_TOO_LARGE);
+            throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
         }
         try {
             audit.record(session.app().getMode() == WebOfficeMode.VIEWER ? EventName.FILE_PREVIEW : EventName.FILE_OPEN,
@@ -186,7 +186,7 @@ public class HttpStorageService {
         var children = resources.findAll(ResourceListQuery.builder().userSeq(userSeq).requestUserSeq(userSeq)
                 .parentFolderSeq(parent).isDelete(false).sortBy(ResourceSortField.NAME).sortOrder(SortOrder.ASC)
                 .page(CursorPaginationQuery.of(null, null, null, MAX_ENTRIES + 1)).build());
-        if (children.size() > MAX_ENTRIES) throw new HttpStorageException(HttpStatus.PAYLOAD_TOO_LARGE);
+        if (children.size() > MAX_ENTRIES) throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
         List<Map<String, Object>> entries = new ArrayList<>();
         var paths = new HashSet<String>();
         for (var child : children) {

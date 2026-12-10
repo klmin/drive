@@ -18,7 +18,7 @@ import static com.thinkfree.drive.constants.DriveConstants.HTTPS_SCHEME;
  * 단, 베이스 도메인에 스킴·포트를 입력해 두었으면 그 값이 우선한다({@link TenantAddressingStrategy#origin}).
  *
  * - 요청 컨텍스트가 있으면 X-Forwarded-Proto(=요청 scheme)를 반영한다.
- *   (server.forward-headers-strategy: native 설정으로 reverse proxy 의 X-Forwarded-Proto 가 scheme 에 반영됨)
+ *   (server.request.header.forwarded.strategy: web-server 설정으로 reverse proxy 의 X-Forwarded-Proto 가 scheme 에 반영됨)
  * - 요청 컨텍스트가 없으면(스케줄러/비동기 등) https 로 폴백한다.
  * - host / 테넌트 경로 조립은 {@link TenantAddressingStrategy} (SUBDOMAIN·PATH 모드 분기).
  */

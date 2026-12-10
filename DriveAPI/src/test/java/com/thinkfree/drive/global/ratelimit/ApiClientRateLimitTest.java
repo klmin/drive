@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global.ratelimit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.apikey.data.ApiKeyData;
 import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
 import com.thinkfree.drive.apikey.service.ApiKeyFindService;

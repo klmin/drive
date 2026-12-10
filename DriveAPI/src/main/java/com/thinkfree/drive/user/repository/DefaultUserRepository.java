@@ -237,7 +237,7 @@ public class DefaultUserRepository implements UserRepository {
     private TbUserRecord toUpdateRecord(AdminUserBulkUpdateQuery q, Integer updateUserSeq, Instant updateDate) {
         TbUserRecord r = dsl.newRecord(TB_USER);
         r.setUserSeq(q.userSeq());
-        r.changed(TB_USER.USER_SEQ, false); // 변경 표시를 지우면 SET 에서 빠지고 이 값이 WHERE 의 PK 가 된다
+        r.touched(TB_USER.USER_SEQ, false); // 변경 표시를 지우면 SET 에서 빠지고 이 값이 WHERE 의 PK 가 된다
         r.setUserName(q.userName());
         r.setTotalQuotaByte(q.totalQuotaByte());
         r.setPhoneNumber(q.phoneNumber());

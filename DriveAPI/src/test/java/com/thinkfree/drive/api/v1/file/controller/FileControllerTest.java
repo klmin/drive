@@ -5,7 +5,7 @@ import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.tenant.cache.HostTenantCache;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.response.ApiResponse;
 import com.thinkfree.drive.api.v1.file.request.FileCopyRequest;

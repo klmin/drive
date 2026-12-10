@@ -23,10 +23,10 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -39,7 +39,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 슈퍼어드민 로그인 설정 (단일행, PK=1 고정)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbSuperAdminLoginSetting extends TableImpl<TbSuperAdminLoginSettingRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -188,7 +188,7 @@ public class TbSuperAdminLoginSetting extends TableImpl<TbSuperAdminLoginSetting
      */
     @Override
     public TbSuperAdminLoginSetting where(Condition condition) {
-        return new TbSuperAdminLoginSetting(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbSuperAdminLoginSetting(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -255,7 +255,7 @@ public class TbSuperAdminLoginSetting extends TableImpl<TbSuperAdminLoginSetting
      * Create an inline derived table from this table
      */
     @Override
-    public TbSuperAdminLoginSetting whereExists(Select<?> select) {
+    public TbSuperAdminLoginSetting whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -263,7 +263,7 @@ public class TbSuperAdminLoginSetting extends TableImpl<TbSuperAdminLoginSetting
      * Create an inline derived table from this table
      */
     @Override
-    public TbSuperAdminLoginSetting whereNotExists(Select<?> select) {
+    public TbSuperAdminLoginSetting whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

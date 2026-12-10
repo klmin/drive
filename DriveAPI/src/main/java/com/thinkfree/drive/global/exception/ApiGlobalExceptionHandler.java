@@ -1,9 +1,9 @@
 package com.thinkfree.drive.global.exception;
 
-import com.fasterxml.jackson.databind.JsonMappingException;
+import tools.jackson.databind.DatabindException;
 import com.thinkfree.drive.util.LogSafe;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
-import com.fasterxml.jackson.databind.exc.ValueInstantiationException;
+import tools.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.exc.ValueInstantiationException;
 import com.thinkfree.drive.restclient.exception.ExternalApiException;
 import com.thinkfree.drive.storage.exception.StorageException;
 import com.thinkfree.drive.weboffice.exception.WebOfficeException;
@@ -149,7 +149,7 @@ public class ApiGlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiExceptionResponse> httpMessageNotReadableException(HttpMessageNotReadableException e) {
         log.warn("# HttpMessageNotReadableException # {}", e.getMessage());
-        if (e.getCause() instanceof JsonMappingException jme) {
+        if (e.getCause() instanceof DatabindException jme) {
             String field = jsonFieldPath(jme);
             if (!field.isEmpty()) {
                 return isEnumTarget(jme)
@@ -160,14 +160,14 @@ public class ApiGlobalExceptionHandler {
         return ApiExceptionResponse.error(GlobalErrorCode.VALIDATION_ERROR);
     }
 
-    private String jsonFieldPath(JsonMappingException e) {
+    private String jsonFieldPath(DatabindException e) {
         return e.getPath().stream()
-                .map(ref -> ref.getFieldName() != null ? ref.getFieldName() : "[" + ref.getIndex() + "]")
+                .map(ref -> ref.getPropertyName() != null ? ref.getPropertyName() : "[" + ref.getIndex() + "]")
                 .collect(Collectors.joining("."))
                 .replace(".[", "[");
     }
 
-    private boolean isEnumTarget(JsonMappingException e) {
+    private boolean isEnumTarget(DatabindException e) {
         if (e instanceof MismatchedInputException mie) {
             Class<?> target = mie.getTargetType();
             return target != null && target.isEnum();

@@ -137,11 +137,29 @@ public class DefaultUploadSessionRepository implements UploadSessionRepository {
                   .set(TB_UPLOAD_SESSION.LAST_ACTIVITY, DB_NOW)
                   .where(TB_UPLOAD_SESSION.UPLOAD_SESSION_ID.eq(uploadSessionId))
                   .and(TB_UPLOAD_SESSION.STATUS.eq(UploadSessionStatus.COMPLETING))
+                  .and(TB_UPLOAD_SESSION.CANCEL_REQUESTED_AT.isNull())
                   .execute();
         if (updated == 1) {
             metrics.completed();
         }
         return updated;
+    }
+
+    @Override
+    public int requestCancel(UUID uploadSessionId, int requestUserSeq) {
+        return dsl.update(TB_UPLOAD_SESSION)
+                  .set(TB_UPLOAD_SESSION.CANCEL_REQUESTED_AT, DB_NOW)
+                  .where(TB_UPLOAD_SESSION.UPLOAD_SESSION_ID.eq(uploadSessionId))
+                  .and(TB_UPLOAD_SESSION.REQUEST_USER_SEQ.eq(requestUserSeq))
+                  .and(TB_UPLOAD_SESSION.STATUS.eq(UploadSessionStatus.COMPLETING))
+                  .and(TB_UPLOAD_SESSION.CANCEL_REQUESTED_AT.isNull())
+                  .execute();
+    }
+
+    @Override
+    public boolean isCancelRequested(UUID uploadSessionId) {
+        return dsl.fetchExists(TB_UPLOAD_SESSION,
+                               TB_UPLOAD_SESSION.UPLOAD_SESSION_ID.eq(uploadSessionId).and(TB_UPLOAD_SESSION.CANCEL_REQUESTED_AT.isNotNull()));
     }
 
     @Override

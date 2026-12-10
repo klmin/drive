@@ -23,13 +23,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -37,7 +38,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 고정 폴더 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbPinnedFolder extends TableImpl<TbPinnedFolderRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -58,7 +59,7 @@ public class TbPinnedFolder extends TableImpl<TbPinnedFolderRecord> {
     /**
      * The column <code>tb_pinned_folder.pinned_folder_seq</code>. 고정 폴더 seq
      */
-    public final TableField<TbPinnedFolderRecord, Long> PINNED_FOLDER_SEQ = createField(DSL.name("pinned_folder_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "고정 폴더 seq");
+    public final TableField<TbPinnedFolderRecord, Long> PINNED_FOLDER_SEQ = createField(DSL.name("pinned_folder_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "고정 폴더 seq");
 
     /**
      * The column <code>tb_pinned_folder.user_seq</code>. 유저 seq
@@ -178,7 +179,7 @@ public class TbPinnedFolder extends TableImpl<TbPinnedFolderRecord> {
      */
     @Override
     public TbPinnedFolder where(Condition condition) {
-        return new TbPinnedFolder(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbPinnedFolder(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -245,7 +246,7 @@ public class TbPinnedFolder extends TableImpl<TbPinnedFolderRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbPinnedFolder whereExists(Select<?> select) {
+    public TbPinnedFolder whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -253,7 +254,7 @@ public class TbPinnedFolder extends TableImpl<TbPinnedFolderRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbPinnedFolder whereNotExists(Select<?> select) {
+    public TbPinnedFolder whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

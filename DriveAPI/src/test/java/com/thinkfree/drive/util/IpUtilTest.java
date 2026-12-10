@@ -31,7 +31,7 @@ class IpUtilTest {
         assertThat(IpUtil.extractClientIp(request)).isEqualTo(PUBLIC_CLIENT);
     }
 
-    // server.forward-headers-strategy: native 가 켜는 RemoteIpValve 와 같은 로직(RemoteIpFilter)·같은 기본 신뢰 범위로
+    // server.request.header.forwarded.strategy: web-server 가 켜는 RemoteIpValve 와 같은 로직(RemoteIpFilter)·같은 기본 신뢰 범위로
     // IpUtil 이 받게 될 remoteAddr 를 확인한다
 
     @Test

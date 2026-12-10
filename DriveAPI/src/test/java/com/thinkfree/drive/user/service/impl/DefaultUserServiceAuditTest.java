@@ -60,7 +60,7 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
     @Mock private UserRepository userRepository;
     @Mock private UserQueryRepository userQueryRepository;
     @Mock private UserFindService userFindService;
-    @Mock private com.fasterxml.jackson.databind.ObjectMapper objectMapper;
+    @Mock private tools.jackson.databind.ObjectMapper objectMapper;
     @Mock private StorageService storageService;
     @Mock private UserConverter userConverter;
     @Mock private ApplicationEventPublisher publisher;

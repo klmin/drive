@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 고정 폴더 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbPinnedFolderRecord extends UpdatableRecordImpl<TbPinnedFolderRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -121,6 +121,6 @@ public class TbPinnedFolderRecord extends UpdatableRecordImpl<TbPinnedFolderReco
         setResourceSeq(resourceSeq);
         setSharedByUserSeq(sharedByUserSeq);
         setRegisterDate(registerDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

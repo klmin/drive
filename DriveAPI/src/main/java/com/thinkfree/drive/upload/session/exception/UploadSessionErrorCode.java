@@ -29,7 +29,9 @@ public enum UploadSessionErrorCode implements ErrorCode {
     /** complete 시 빠지거나 크기가 다른 파트가 있다 — 세션은 실패로 끝난다 */
     UPLOAD_PARTS_INCOMPLETE(HttpStatus.BAD_REQUEST, "UPLOAD_009", "올라가지 않았거나 크기가 다른 파트가 있습니다."),
     /** 매직바이트 검사 — 내용이 확장자와 다른 형식이거나 실행 파일이다. 세션은 실패로 끝난다 */
-    UPLOAD_CONTENT_MISMATCH(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UPLOAD_010", "파일 내용이 확장자와 맞지 않거나 올릴 수 없는 형식입니다.")
+    UPLOAD_CONTENT_MISMATCH(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "UPLOAD_010", "파일 내용이 확장자와 맞지 않거나 올릴 수 없는 형식입니다."),
+    /** complete 처리 중 사용자가 취소해 반영하지 않았다 — 세션은 FAILED(CANCELED) */
+    UPLOAD_SESSION_CANCELED(HttpStatus.GONE, "UPLOAD_011", "업로드가 취소되었습니다.")
     ;
 
     private final HttpStatus status;

@@ -20,6 +20,8 @@ import java.time.Instant;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -40,6 +42,12 @@ class TenantAccessTokenConsumeConcurrencyTest {
     private static final int SUPER_ADMIN = 1;
     private static final int TENANT_SEQ = 1;
     private static final String RAW = "concurrency-consume-token-0000001";
+
+    /**
+     * 두 트랜잭션을 각자의 스레드에서 돌린다. 공용 풀은 2 vCPU(병렬도 1)에서 워커가 하나뿐이라, JDK 25 부터는 잠금을 쥐고 기다리는 A 가
+     * 그 워커를 차지해 B 가 시작조차 못 한다(JDK 21 까지는 병렬도 1 이면 작업마다 스레드를 만들었다).
+     */
+    private static final Executor THREAD_PER_TASK = Executors.newThreadPerTaskExecutor(Thread.ofPlatform().daemon().factory());
 
     @Autowired
     private TenantAccessTokenService tenantAccessTokenService;
@@ -74,10 +82,10 @@ class TenantAccessTokenConsumeConcurrencyTest {
             aConsumed.countDown();
             await(bWaiting);
             return token;
-        }));
+        }), THREAD_PER_TASK);
         await(aConsumed);
 
-        CompletableFuture<TenantAccessTokenConsumeResult> b = CompletableFuture.supplyAsync(() -> transactionTemplate.execute(s -> tenantAccessTokenService.consumeAndGet(RAW)));
+        CompletableFuture<TenantAccessTokenConsumeResult> b = CompletableFuture.supplyAsync(() -> transactionTemplate.execute(s -> tenantAccessTokenService.consumeAndGet(RAW)), THREAD_PER_TASK);
         waitUntilBlockedOnLock();
         bWaiting.countDown();
 

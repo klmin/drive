@@ -11,9 +11,13 @@ globalThis.window = {
     localStorage: { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
 };
 const { server } = await import('./chunk-upload/fakeApi.mjs');
-const { uploadInChunks, ChunkUploadError, isBelowServerChunkThreshold } = await import(
-    '@/utils/chunkUpload'
-);
+const {
+    uploadInChunks,
+    ChunkUploadError,
+    isBelowServerChunkThreshold,
+    UPLOAD_PAUSED,
+    discardPausedUpload,
+} = await import('@/utils/chunkUpload');
 
 const MB = 1024 * 1024;
 const mkFile = (mb, name) => new File([new Uint8Array(mb * MB)], name, { lastModified: 1 });
@@ -32,6 +36,7 @@ beforeEach(() => {
     server.getDelay = 0;
     server.startResponseDelay = 0;
     server.singleRequestThreshold = 0;
+    server.completeDelay = 0;
     store.clear(); // 앞 테스트가 남긴 이어 올리기 지문이 saved() 단언을 흐리지 않게
 });
 
@@ -107,6 +112,95 @@ test('취소 → null, DELETE 1번, complete 안 보냄, 저장소에서 지움'
         server.calls.filter(c => c[0] === 'POST' && String(c[1]).endsWith('complete')).length,
         0
     );
+    assert.equal(saved(), 0);
+});
+
+test('일시정지 → UPLOAD_PAUSED, DELETE·complete 없이 세션·기록을 남기고, 재개하면 같은 세션으로 빠진 파트만', async () => {
+    const f = mkFile(100, 'pause.bin'); // 16MB 파트 7개
+    server.putDelay = 30;
+    const pause = new AbortController();
+    let lastLoaded = 0;
+    const p = uploadInChunks(f, target, {
+        pauseSignal: pause.signal,
+        onProgress: loaded => (lastLoaded = loaded),
+    });
+    setTimeout(() => pause.abort(), 45); // 동시 4개 중 첫 묶음이 끝난 뒤쯤
+    assert.equal(await p, UPLOAD_PAUSED);
+    assert.equal(server.calls.filter(c => c[0] === 'DELETE').length, 0);
+    assert.equal(
+        server.calls.filter(c => c[0] === 'POST' && String(c[1]).endsWith('complete')).length,
+        0
+    );
+    assert.equal(saved(), 1, '재개할 수 있게 기록을 남긴다');
+    const session = [...server.sessions.values()].find(s => s.fileName === 'pause.bin');
+    const done = new Set(session.parts.keys());
+    assert.ok(done.size > 0 && done.size < 7, `일부만 올라간 상태여야 한다 (${done.size})`);
+    const confirmedBytes = [...done].reduce((sum, n) => sum + session.parts.get(n), 0);
+    assert.equal(
+        lastLoaded,
+        confirmedBytes,
+        '멈춘 뒤 진행률은 서버에 확정된 양(끊긴 파트 전송분 제외)'
+    );
+
+    server.calls = [];
+    server.putDelay = 0;
+    const r = await uploadInChunks(f, target);
+    assert.equal(r.resourceSeq, 99);
+    assert.equal(starts(), 0, '새 세션을 만들지 않는다');
+    assert.deepEqual(
+        puts().filter(n => done.has(n)),
+        [],
+        '일시정지 전에 올라간 파트는 다시 보내지 않는다'
+    );
+    assert.equal(saved(), 0);
+});
+
+test('일시정지한 업로드를 버리면 세션을 DELETE 하고 기록을 지운다', async () => {
+    const f = mkFile(70, 'pause-discard.bin');
+    server.putDelay = 30;
+    const pause = new AbortController();
+    const p = uploadInChunks(f, target, { pauseSignal: pause.signal });
+    setTimeout(() => pause.abort(), 10);
+    assert.equal(await p, UPLOAD_PAUSED);
+    assert.equal(saved(), 1);
+
+    discardPausedUpload(f, target);
+    assert.equal(server.calls.filter(c => c[0] === 'DELETE').length, 1);
+    assert.equal(saved(), 0);
+});
+
+test('취소와 일시정지가 같이 오면 취소 — 세션을 DELETE 한다', async () => {
+    server.putDelay = 30;
+    const cancel = new AbortController();
+    const pause = new AbortController();
+    const p = uploadInChunks(mkFile(70, 'pause-cancel.bin'), target, {
+        signal: cancel.signal,
+        pauseSignal: pause.signal,
+    });
+    setTimeout(() => {
+        pause.abort();
+        cancel.abort();
+    }, 10);
+    assert.equal(await p, null);
+    assert.equal(server.calls.filter(c => c[0] === 'DELETE').length, 1);
+    assert.equal(saved(), 0);
+});
+
+test('단계 — 준비 → 전송 → 마무리 순서로 한 번씩 알린다', async () => {
+    const phases = [];
+    await uploadInChunks(mkFile(40, 'phases.bin'), target, { onPhase: p => phases.push(p) });
+    assert.deepEqual(phases, ['preparing', 'sending', 'completing']);
+});
+
+test('complete 중 취소 → 서버에 취소 요청(DELETE), 커밋 전이면 null 이고 기록을 지운다', async () => {
+    server.completeDelay = 100;
+    const ctrl = new AbortController();
+    const p = uploadInChunks(mkFile(40, 'cancel-completing.bin'), target, {
+        signal: ctrl.signal,
+        onPhase: phase => phase === 'completing' && setTimeout(() => ctrl.abort(), 20),
+    });
+    assert.equal(await p, null);
+    assert.equal(server.calls.filter(c => c[0] === 'DELETE').length, 1);
     assert.equal(saved(), 0);
 });
 

@@ -1,9 +1,9 @@
 package com.thinkfree.drive.mcp.security;
 
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.core.JsonToken;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
 import com.thinkfree.drive.util.LogSafe;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.AsyncEvent;
 import jakarta.servlet.AsyncListener;
 import jakarta.servlet.FilterChain;
@@ -153,11 +153,11 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
         String id = null;
         String[] tool = new String[1]; // params 안에서 찾자마자 담는다 — 그 뒤에서 잘려도 남게
         boolean complete = false;
-        try (JsonParser parser = objectMapper.getFactory().createParser(body)) {
+        try (JsonParser parser = objectMapper.createParser(body)) {
             if (parser.nextToken() != JsonToken.START_OBJECT) {
                 return "(unparseable body)";
             }
-            while (parser.nextToken() == JsonToken.FIELD_NAME) {
+            while (parser.nextToken() == JsonToken.PROPERTY_NAME) {
                 String field = parser.currentName();
                 JsonToken value = parser.nextToken();
                 switch (field) {
@@ -189,8 +189,8 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
         return sb.toString();
     }
 
-    private static void findToolName(JsonParser parser, String[] tool) throws IOException {
-        while (parser.nextToken() == JsonToken.FIELD_NAME) {
+    private static void findToolName(JsonParser parser, String[] tool) {
+        while (parser.nextToken() == JsonToken.PROPERTY_NAME) {
             String field = parser.currentName();
             JsonToken value = parser.nextToken();
             if ("name".equals(field) && value.isScalarValue()) {
@@ -201,7 +201,7 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
         }
     }
 
-    private static String skip(JsonParser parser) throws IOException {
+    private static String skip(JsonParser parser) {
         parser.skipChildren();
         return null;
     }

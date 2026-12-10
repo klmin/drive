@@ -46,6 +46,7 @@ class IpAccessControlServiceTest {
     void tearDown() {
         accessAllowedCountryRepository.deleteByTenant(TENANT);
         accessAllowedIpRepository.deleteByTenantAndRole(TENANT, ROLE);
+        setAccessRestrictionEnabled(false); // 시드 기본값으로 — 켜 둔 채 끝나면 이후 테스트가 접근 제한 판정을 받는다
         accessPolicyCache.invalidate(TENANT); // 같은 컨텍스트를 쓰는 다른 테스트가 이 테스트의 정책으로 판정되지 않게
     }
     private void setAccessRestrictionEnabled(boolean enabled) {

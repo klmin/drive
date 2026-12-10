@@ -1,6 +1,6 @@
 package com.thinkfree.drive.global.filter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -8,9 +8,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.autoconfigure.web.ServerProperties;
-import org.springframework.boot.autoconfigure.web.embedded.TomcatWebServerFactoryCustomizer;
-import org.springframework.boot.web.embedded.tomcat.TomcatServletWebServerFactory;
+import org.springframework.boot.web.server.autoconfigure.ServerProperties;
+import org.springframework.boot.autoconfigure.web.WebProperties;
+import org.springframework.boot.tomcat.autoconfigure.TomcatServerProperties;
+import org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
 import org.springframework.boot.web.server.WebServer;
 import org.springframework.mock.env.MockEnvironment;
 
@@ -51,10 +53,10 @@ class TomcatConnectionTimeoutTest {
         CountDownLatch reading = new CountDownLatch(1);
         AtomicReference<Throwable> readError = new AtomicReference<>();
 
-        ServerProperties properties = new ServerProperties();
-        properties.getTomcat().setConnectionTimeout(TIMEOUT);
+        TomcatServerProperties tomcat = new TomcatServerProperties();
+        tomcat.setConnectionTimeout(TIMEOUT);
         TomcatServletWebServerFactory factory = new TomcatServletWebServerFactory(0);
-        new TomcatWebServerFactoryCustomizer(new MockEnvironment(), properties).customize(factory);
+        new TomcatWebServerFactoryCustomizer(new MockEnvironment(), new ServerProperties(), tomcat, new WebProperties()).customize(factory);
         server = factory.getWebServer(context -> {
             context.addFilter("uploadLimit", filter).addMappingForUrlPatterns(null, false, "/*");
             context.addServlet("parts", new HttpServlet() {

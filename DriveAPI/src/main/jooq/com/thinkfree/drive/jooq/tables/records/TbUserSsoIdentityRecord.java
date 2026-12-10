@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 내부 User와 외부 IdP Identity 매핑. 프로토콜 무관 통합 관리
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbUserSsoIdentityRecord extends UpdatableRecordImpl<TbUserSsoIdentityRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -197,6 +197,6 @@ public class TbUserSsoIdentityRecord extends UpdatableRecordImpl<TbUserSsoIdenti
         setName(name);
         setLinkedAt(linkedAt);
         setLastCallbackAt(lastCallbackAt);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

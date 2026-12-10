@@ -1,6 +1,6 @@
 package com.thinkfree.drive.api.v1.auth.controller;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.api.v1.auth.request.EntryKeyVerifyRequest;
 import com.thinkfree.drive.api.v1.auth.request.LoginRequest;
 import com.thinkfree.drive.api.v1.auth.response.AnonymousLoginResponse;

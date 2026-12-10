@@ -264,6 +264,13 @@
         "uploadFailedRetry": "Upload failed. Please try again.",
         "cancel": "Cancel upload",
         "restart": "Restart",
+        "pause": "Pause",
+        "resume": "Resume",
+        "paused": "Paused — if not resumed within 1 hour, the upload starts over.",
+        "preparing": "Preparing",
+        "completing": "Finishing",
+        "cancelling": "Cancelling",
+        "cancelTooLate": "The upload had already finished, so it could not be cancelled.",
         "minimize": "Minimize",
         "maximize": "Maximize"
     },

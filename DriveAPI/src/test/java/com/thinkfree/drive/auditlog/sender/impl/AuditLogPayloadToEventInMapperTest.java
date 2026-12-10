@@ -1,7 +1,7 @@
 package com.thinkfree.drive.auditlog.sender.impl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.auditlog.enums.AccessMethod;
 import com.thinkfree.drive.auditlog.enums.EventCategory;
 import com.thinkfree.drive.auditlog.enums.EventName;
@@ -60,41 +60,41 @@ class AuditLogPayloadToEventInMapperTest {
         JsonNode json = serialize(mapper.toEventIn(payload));
 
         // eventType은 동일명, 원본은 sourceEventType
-        assertThat(json.path("eventType").asText()).isEqualTo("SHARE_CREATE");
-        assertThat(json.path("sourceEventType").asText()).isEqualTo("SHARE_CREATE");
-        assertThat(json.path("occurredAt").asText()).isEqualTo("2026-07-09T11:20:10.200Z");
-        assertThat(json.path("actor").path("type").asText()).isEqualTo("HUMAN");
-        assertThat(json.path("actor").path("id").asText()).isEqualTo("4821");
-        assertThat(json.path("actor").path("email").asText()).isEqualTo("seojun.park@acme.example");
-        assertThat(json.path("scope").path("id").asText()).isEqualTo("27");
+        assertThat(json.path("eventType").asString()).isEqualTo("SHARE_CREATE");
+        assertThat(json.path("sourceEventType").asString()).isEqualTo("SHARE_CREATE");
+        assertThat(json.path("occurredAt").asString()).isEqualTo("2026-07-09T11:20:10.200Z");
+        assertThat(json.path("actor").path("type").asString()).isEqualTo("HUMAN");
+        assertThat(json.path("actor").path("id").asString()).isEqualTo("4821");
+        assertThat(json.path("actor").path("email").asString()).isEqualTo("seojun.park@acme.example");
+        assertThat(json.path("scope").path("id").asString()).isEqualTo("27");
         // resource → object, storage=TFD
-        assertThat(json.path("object").path("type").asText()).isEqualTo("FILE");
-        assertThat(json.path("object").path("id").asText()).isEqualTo("942");
-        assertThat(json.path("object").path("storage").asText()).isEqualTo("TFD");
+        assertThat(json.path("object").path("type").asString()).isEqualTo("FILE");
+        assertThat(json.path("object").path("id").asString()).isEqualTo("942");
+        assertThat(json.path("object").path("storage").asString()).isEqualTo("TFD");
         // object.path는 resourcePath의 trailing slash를 제거해 싣는다 (재무팀/영수증/ → 재무팀/영수증)
-        assertThat(json.path("object").path("path").asText()).isEqualTo("재무팀/영수증");
-        assertThat(json.path("context").path("channel").asText()).isEqualTo("WEB");
-        assertThat(json.path("outcome").path("status").asText()).isEqualTo("SUCCESS");
+        assertThat(json.path("object").path("path").asString()).isEqualTo("재무팀/영수증");
+        assertThat(json.path("context").path("channel").asString()).isEqualTo("WEB");
+        assertThat(json.path("outcome").path("status").asString()).isEqualTo("SUCCESS");
 
         // 외부 테넌트 대상 → TENANT/ACCOUNTS/entity+accounts
         JsonNode target = json.path("targets").path(0);
-        assertThat(target.path("type").asText()).isEqualTo("TENANT");
-        assertThat(target.path("selection").asText()).isEqualTo("ACCOUNTS");
-        assertThat(target.path("entity").path("id").asText()).isEqualTo("81");
-        assertThat(target.path("entity").path("name").asText()).isEqualTo("HANCOM");
+        assertThat(target.path("type").asString()).isEqualTo("TENANT");
+        assertThat(target.path("selection").asString()).isEqualTo("ACCOUNTS");
+        assertThat(target.path("entity").path("id").asString()).isEqualTo("81");
+        assertThat(target.path("entity").path("name").asString()).isEqualTo("HANCOM");
         JsonNode account = target.path("accounts").path(0);
-        assertThat(account.path("id").asText()).isEqualTo("7302");
-        assertThat(account.path("email").asText()).isEqualTo("minji.kim@hancom.com");
+        assertThat(account.path("id").asString()).isEqualTo("7302");
+        assertThat(account.path("email").asString()).isEqualTo("minji.kim@hancom.com");
 
         // 부여된 권한은 change가 아니라 accounts[].permission.after 에 실린다.
         assertThat(json.has("evidenceItems")).isFalse();
         assertThat(json.has("change")).isFalse();
         JsonNode after = account.path("permission").path("after");
         assertThat(after.path("permissions").isArray()).isTrue();
-        assertThat(after.path("permissions").get(0).asText()).isEqualTo("VIEW");
+        assertThat(after.path("permissions").get(0).asString()).isEqualTo("VIEW");
 
         // 상위 분류는 최상위 sourceEventCategory (서버 조회 필터가 읽는 자리)
-        assertThat(json.path("sourceEventCategory").asText()).isEqualTo("SHARE");
+        assertThat(json.path("sourceEventCategory").asString()).isEqualTo("SHARE");
     }
 
     /** 링크 자체 건(대상자 없음)은 SHARE_CREATE로도 나온다 — 범위는 targets에 실린다. */
@@ -114,10 +114,10 @@ class AuditLogPayloadToEventInMapperTest {
         JsonNode json = serialize(mapper.toEventIn(payload));
 
         JsonNode target = json.path("targets").path(0);
-        assertThat(target.path("selection").asText()).isEqualTo("ANYONE");
+        assertThat(target.path("selection").asString()).isEqualTo("ANYONE");
         assertThat(target.has("accounts")).isFalse();
         // 생성이라 after만 있고 before는 만들지 않는다.
-        assertThat(target.path("shareScope").path("after").asText()).isEqualTo("PUBLIC_LINK");
+        assertThat(target.path("shareScope").path("after").asString()).isEqualTo("PUBLIC_LINK");
         assertThat(target.path("shareScope").has("before")).isFalse();
         assertThat(target.path("permission").path("after").path("canView").asBoolean()).isTrue();
         assertThat(json.has("change")).isFalse();
@@ -140,10 +140,10 @@ class AuditLogPayloadToEventInMapperTest {
         JsonNode json = serialize(mapper.toEventIn(payload));
 
         JsonNode target = json.path("targets").path(0);
-        assertThat(target.path("type").asText()).isEqualTo("ORGANIZATION");
-        assertThat(target.path("selection").asText()).isEqualTo("ALL");
-        assertThat(target.path("entity").path("id").asText()).isEqualTo("27");
-        assertThat(target.path("shareScope").path("before").asText()).isEqualTo("ORG_LINK");
+        assertThat(target.path("type").asString()).isEqualTo("ORGANIZATION");
+        assertThat(target.path("selection").asString()).isEqualTo("ALL");
+        assertThat(target.path("entity").path("id").asString()).isEqualTo("27");
+        assertThat(target.path("shareScope").path("before").asString()).isEqualTo("ORG_LINK");
         assertThat(target.path("shareScope").has("after")).isFalse();
         assertThat(json.has("change")).isFalse();
     }
@@ -165,7 +165,7 @@ class AuditLogPayloadToEventInMapperTest {
         JsonNode json = serialize(mapper.toEventIn(payload));
 
         assertThat(json.path("targets").size()).isZero();
-        assertThat(json.path("change").path("after").path("shareType").asText()).isEqualTo("SPECIFIC_USERS");
+        assertThat(json.path("change").path("after").path("shareType").asString()).isEqualTo("SPECIFIC_USERS");
     }
 
     @Test
@@ -185,11 +185,11 @@ class AuditLogPayloadToEventInMapperTest {
 
         // 로그인 성공/실패는 eventType·sourceEventType 둘 다 LOGIN으로 통일(구분은 outcome.status).
         // LOGOUT은 별개 eventType이라 여기 안 묶임.
-        assertThat(json.path("eventType").asText()).isEqualTo("LOGIN");
-        assertThat(json.path("sourceEventType").asText()).isEqualTo("LOGIN");
+        assertThat(json.path("eventType").asString()).isEqualTo("LOGIN");
+        assertThat(json.path("sourceEventType").asString()).isEqualTo("LOGIN");
         // 로그인은 문서(object)가 없음
         assertThat(json.has("object")).isFalse();
-        assertThat(json.path("sourceEventCategory").asText()).isEqualTo("LOGIN");
+        assertThat(json.path("sourceEventCategory").asString()).isEqualTo("LOGIN");
         // 고유값이 없으면 sourceMetadata 자체를 만들지 않는다.
         assertThat(json.has("sourceMetadata")).isFalse();
     }
@@ -212,13 +212,13 @@ class AuditLogPayloadToEventInMapperTest {
 
         // 링크를 가진 누구나 — type·entity·accounts를 보내지 않는다.
         JsonNode target = json.path("targets").path(0);
-        assertThat(target.path("selection").asText()).isEqualTo("ANYONE");
+        assertThat(target.path("selection").asString()).isEqualTo("ANYONE");
         assertThat(target.has("type")).isFalse();
         assertThat(target.has("entity")).isFalse();
         assertThat(target.has("accounts")).isFalse();
         // 공유 종류는 shareScope, 권한은 permission으로 나뉘고 change는 만들지 않는다.
-        assertThat(target.path("shareScope").path("before").asText()).isEqualTo("SPECIFIC_USERS");
-        assertThat(target.path("shareScope").path("after").asText()).isEqualTo("PUBLIC_LINK");
+        assertThat(target.path("shareScope").path("before").asString()).isEqualTo("SPECIFIC_USERS");
+        assertThat(target.path("shareScope").path("after").asString()).isEqualTo("PUBLIC_LINK");
         assertThat(target.path("permission").path("before").path("canEdit").asBoolean()).isTrue();
         assertThat(target.path("permission").path("after").path("canEdit").asBoolean()).isFalse();
         assertThat(target.path("permission").path("after").has("shareType")).isFalse();
@@ -241,10 +241,10 @@ class AuditLogPayloadToEventInMapperTest {
         JsonNode json = serialize(mapper.toEventIn(payload));
 
         JsonNode target = json.path("targets").path(0);
-        assertThat(target.path("type").asText()).isEqualTo("ORGANIZATION");
-        assertThat(target.path("selection").asText()).isEqualTo("ALL");
-        assertThat(target.path("entity").path("id").asText()).isEqualTo("27");
-        assertThat(target.path("entity").path("name").asText()).isEqualTo("ACME");
+        assertThat(target.path("type").asString()).isEqualTo("ORGANIZATION");
+        assertThat(target.path("selection").asString()).isEqualTo("ALL");
+        assertThat(target.path("entity").path("id").asString()).isEqualTo("27");
+        assertThat(target.path("entity").path("name").asString()).isEqualTo("ACME");
         assertThat(target.has("accounts")).isFalse();
     }
 
@@ -269,7 +269,7 @@ class AuditLogPayloadToEventInMapperTest {
         JsonNode json = serialize(mapper.toEventIn(payload));
 
         assertThat(json.path("targets").size()).isZero();
-        assertThat(json.path("change").path("after").path("shareType").asText()).isEqualTo("SPECIFIC_USERS");
+        assertThat(json.path("change").path("after").path("shareType").asString()).isEqualTo("SPECIFIC_USERS");
     }
 
     /** ip로 국가가 판별되면 sourceMetadata.tfd에 countryCode/countryName을 기록한다(조회 미사용, 추후 대비). */
@@ -286,8 +286,8 @@ class AuditLogPayloadToEventInMapperTest {
 
         JsonNode json = serialize(mapper.toEventIn(payload));
 
-        assertThat(json.path("sourceMetadata").path("tfd").path("countryCode").asText()).isEqualTo("KR");
-        assertThat(json.path("sourceMetadata").path("tfd").path("countryName").asText()).isNotBlank();
+        assertThat(json.path("sourceMetadata").path("tfd").path("countryCode").asString()).isEqualTo("KR");
+        assertThat(json.path("sourceMetadata").path("tfd").path("countryName").asString()).isNotBlank();
     }
 
     /** 사설 IP 등 GeoIP로 국가를 판별할 수 없으면 country 값을 만들지 않는다. */
@@ -321,8 +321,8 @@ class AuditLogPayloadToEventInMapperTest {
 
         JsonNode json = serialize(mapper.toEventIn(payload));
 
-        assertThat(json.path("object").path("type").asText()).isEqualTo("USER");
-        assertThat(json.path("object").path("email").asText()).isEqualTo("chulsoo.kim@acme.example");
+        assertThat(json.path("object").path("type").asString()).isEqualTo("USER");
+        assertThat(json.path("object").path("email").asString()).isEqualTo("chulsoo.kim@acme.example");
         // object.email로 올라갔으므로 sourceMetadata에 중복하지 않는다.
         assertThat(json.has("sourceMetadata")).isFalse();
     }

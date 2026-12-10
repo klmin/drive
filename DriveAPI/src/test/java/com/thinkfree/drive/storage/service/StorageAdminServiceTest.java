@@ -1,6 +1,6 @@
 package com.thinkfree.drive.storage.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.thinkfree.drive.external.ceph.dashboard.client.CephDashboardClient;
 import com.thinkfree.drive.external.ceph.dashboard.response.CephCapacityResponse;
 import com.thinkfree.drive.external.ceph.dashboard.service.CephAdminService;
@@ -34,8 +34,9 @@ class StorageAdminServiceTest {
     void capacityResponseReadsSnakeCase() throws Exception {
         String body = "{\"total_avail_bytes\":300,\"total_bytes\":1000,\"total_used_raw_bytes\":700,\"total_objects\":5}";
 
-        var response = new ObjectMapper()
-                .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false)
+        var response = JsonMapper.builder()
+                .disable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+                .build()
                 .readValue(body, CephCapacityResponse.class);
 
         assertThat(response).isEqualTo(new CephCapacityResponse(300L, 1000L, 700L));

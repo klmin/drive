@@ -224,6 +224,45 @@ class UploadChunkIntegrationTest {
     }
 
     @Test
+    @DisplayName("complete 중 취소 — 조립 중 들어온 취소는 요청만 남고(COMPLETING), 커밋이 롤백돼 파일·사용량 그대로 + FAILED(CANCELED) + 객체 삭제 등록")
+    void cancelWhileCompleting() {
+        var started = uploadAll("cancel-completing.bin");
+        List<UploadSessionStatus> cancelResult = new ArrayList<>();
+        // 조립(CompleteMultipartUpload) 도중 사용자가 취소를 누른다
+        willAnswer(inv -> {
+            cancelResult.add(useCase.cancel(started.sessionId(), ADMIN));
+            fake.complete(inv.getArgument(0), inv.getArgument(1), inv.getArgument(2));
+            return null;
+        }).given(storageService).completeMultipartUpload(anyString(), anyString(), anyList());
+
+        assertThatThrownBy(() -> useCase.complete(started.sessionId(), ADMIN))
+                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(UploadSessionErrorCode.UPLOAD_SESSION_CANCELED));
+
+        assertThat(cancelResult).containsExactly(UploadSessionStatus.COMPLETING);
+        assertThat(newRows()).isZero();
+        assertThat(quota()).isEqualTo(1000);
+        assertThat(sessionStatus(started.sessionId())).isEqualTo("FAILED");
+        assertThat(failReason(started.sessionId())).isEqualTo("CANCELED");
+        assertThat(deleteRows(started.sessionId())).isEqualTo(1);
+        // 재요청 — complete 410, 취소는 그대로 성공
+        assertThatThrownBy(() -> useCase.complete(started.sessionId(), ADMIN))
+                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(UploadSessionErrorCode.UPLOAD_SESSION_GONE));
+        assertThat(useCase.cancel(started.sessionId(), ADMIN)).isEqualTo(UploadSessionStatus.FAILED);
+    }
+
+    @Test
+    @DisplayName("complete 가 끝난 뒤 취소 — 늦은 취소라 COMPLETED 그대로, 파일 유지")
+    void cancelAfterCompleted() {
+        var started = uploadAll("cancel-late.bin");
+        var completed = useCase.complete(started.sessionId(), ADMIN);
+
+        assertThat(useCase.cancel(started.sessionId(), ADMIN)).isEqualTo(UploadSessionStatus.COMPLETED);
+        assertThat(newRows()).isEqualTo(1);
+        assertThat(quota()).isEqualTo(1000 + SIZE);
+        assertThat(useCase.complete(started.sessionId(), ADMIN).result().resourceSeq()).isEqualTo(completed.result().resourceSeq());
+    }
+
+    @Test
     @DisplayName("스케줄러 만료 뒤 — 파트 PUT 409, complete 410")
     void expiredByScheduler() {
         var started = start("expire.bin", SIZE);
@@ -507,6 +546,11 @@ class UploadChunkIntegrationTest {
     private int abortRows(UUID id) {
         return jdbc.queryForObject("SELECT COUNT(*) FROM tb_storage_deletion d JOIN tb_upload_session s ON d.storage_key = s.storage_key AND d.upload_id = s.upload_id "
                 + "WHERE s.upload_session_id = ? AND d.action = 'ABORT_MULTIPART'", Integer.class, id);
+    }
+
+    private int deleteRows(UUID id) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM tb_storage_deletion d JOIN tb_upload_session s ON d.storage_key = s.storage_key "
+                + "WHERE s.upload_session_id = ? AND d.action = 'DELETE'", Integer.class, id);
     }
 
     /** length 바이트의 0 — 메모리에 담지 않고 센다 */
