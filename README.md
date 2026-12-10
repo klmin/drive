@@ -6,7 +6,7 @@
 
 | 영역 | 사용 기술 |
 |---|---|
-| Backend | Java 21, Spring Boot 3.5, Spring Security, Spring Authorization Server(OAuth2), Spring AI MCP Server |
+| Backend | Java 25, Spring Boot 4.2, Spring Security, Spring Authorization Server(OAuth2), Spring AI MCP Server |
 | 데이터 접근 | JPA + jOOQ(조회·upsert·배치), Flyway 마이그레이션 |
 | DB / 캐시 | PostgreSQL, Redis |
 | 스토리지 | S3 호환(AWS SDK v2) — AWS S3, Ceph RGW, RustFS, MinIO |

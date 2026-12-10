@@ -15,7 +15,7 @@ plugins {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -44,7 +44,7 @@ dependencyManagement {
 
 // 트레이스는 앱 의존성이 아니라 OpenTelemetry Java agent 가 만든다 — build/otel/opentelemetry-javaagent.jar 로 복사만 하고 -javaagent 로 붙인다.
 // 앱의 opentelemetry-api(Boot 관리 버전) 보다 같거나 높아야 한다
-val otelAgent: Configuration by configurations.creating { isTransitive = false }
+val otelAgent: Configuration = configurations.create("otelAgent") { isTransitive = false }
 
 configurations {
     // 로깅은 log4j2 — 모든 starter 가 끌어오는 logback(starter-logging)을 한 번에 뺀다
@@ -157,7 +157,7 @@ springBoot {
     }
 }
 
-val copyOtelAgent by tasks.registering(Copy::class) {
+val copyOtelAgent = tasks.register<Copy>("copyOtelAgent") {
     description = "OpenTelemetry Java agent 를 build/otel/opentelemetry-javaagent.jar 로 복사한다."
     from(otelAgent)
     into(layout.buildDirectory.dir("otel"))
@@ -173,7 +173,7 @@ node {
     nodeProjectDir = frontendDir
 }
 
-val frontendBuild by tasks.registering(NpmTask::class) {
+val frontendBuild = tasks.register<NpmTask>("frontendBuild") {
     group = "build"
     description = "DriveFront 정적 빌드(next build → out/)"
     args = listOf("run", "build")
@@ -211,7 +211,7 @@ tasks.withType<Test>().configureEach {
 // OpenAPI 문서 내보내기 — 리포 루트 docs/openapi/ 에 drive-api.json(전체)·drive-public-api.json(외부 공개)을 쓴다.
 //   ./gradlew openapiExport
 // OpenApiExportTest 하나만 openapi.export=true 로 돌린다. 웹 계층(@WebMvcTest)만 띄우므로 DB·Redis 가 필요 없다
-val openapiExport by tasks.registering(Test::class) {
+val openapiExport = tasks.register<Test>("openapiExport") {
     group = "documentation"
     description = "OpenAPI 문서를 docs/openapi/ 로 내보낸다."
     testClassesDirs = sourceSets.test.get().output.classesDirs
@@ -247,7 +247,7 @@ dependencies {
     "jooqCodegenRuntimeOnly"(libs.slf4j.simple)
 }
 
-val jooqCodegen by tasks.registering(JavaExec::class) {
+val jooqCodegen = tasks.register<JavaExec>("jooqCodegen") {
     group = "jooq"
     description = "Flyway 마이그레이션을 적용한 임시 PG 에서 jOOQ 코드(src/main/jooq)를 다시 생성한다."
     classpath = jooqCodegenSourceSet.runtimeClasspath
