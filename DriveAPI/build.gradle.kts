@@ -72,6 +72,7 @@ dependencies {
     implementation(libs.spring.ai.starter.mcp.server.webmvc) // MCP Server (Streamable HTTP)
     implementation(libs.spring.boot.starter.aspectj)
     implementation(libs.spring.boot.starter.log4j2)
+    runtimeOnly(libs.jackson2.dataformat.yaml) // log4j2 YAML 설정(log/log4j2-*.yml) 파서는 Jackson 2 — Boot 3 땐 springdoc 2 가 끌어왔다
     implementation(libs.spring.boot.starter.mail)
     implementation(libs.springdoc.openapi.starter.webmvc.ui)
     implementation(libs.jackson.dataformat.xml)

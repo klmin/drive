@@ -27,7 +27,7 @@ import static com.thinkfree.drive.constants.DriveConstants.*;
  *    → FE URL: 포트만 app.front.port 로 교체 (기본 3000)
  *
  * 운영 환경에서는 Caddy/Nginx 경유 HTTPS로만 진입하므로 1)만 타게 된다.
- * X-Forwarded-Proto 반영은 `server.forward-headers-strategy: native` (Tomcat RemoteIpValve) 가 담당한다.
+ * X-Forwarded-Proto 반영은 `server.request.header.forwarded.strategy: web-server` (Tomcat RemoteIpValve) 가 담당한다.
  * host / 테넌트 경로 조립은 {@link TenantAddressingStrategy} (SUBDOMAIN·PATH 모드 분기).
  */
 @Slf4j
