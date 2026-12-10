@@ -12,9 +12,12 @@
   ```bash
   git tag backup/boot-3.5.16 b2f48b7 && git push origin backup/boot-3.5.16
   ```
-- 전체 테스트 1차 실행 결과: 실패 다수. 대부분은 아래 **ApplicationContext 로딩 실패**가 연쇄된 것으로 보인다.
+- 전체 테스트 1차 실행 결과: **2893개 중 1010개 실패** (19분 소요). 대부분은 아래 **ApplicationContext 로딩 실패**가 연쇄된 것으로 보인다.
   - `ThinkfreeDriveApplicationTests > contextLoads()` 에서 `UnsatisfiedDependencyException` 가 7단 중첩된 끝에 `NoSuchBeanDefinitionException` 이 난다.
-  - **빠진 빈 이름은 아직 확인하지 못했다.** 첫 작업으로 확인한다.
+  - **원인 확인됨:** `RestClient.Builder` 빈이 없다.
+    - 의존 체인: `brandingImageController` → … → `licenseAuthClientProvider` → `restClientFactory`
+    - Boot 4 에서 RestClient 자동 설정이 `spring-boot-restclient` 모듈로 분리됐기 때문이다.
+    - **해결: 카탈로그에 `spring-boot-starter-restclient` 를 추가한다.** (RestTemplate 을 쓰면 restclient 모듈이 함께 필요하다.)
   - 같이 실패한 것: `AbstractMvcTest` 계열, Repository(Testcontainers) 테스트, Controller 테스트, `initializationError` 다수
     - ContextLoader `failure threshold` 때문에 이후 테스트가 연쇄로 실패한다.
 
@@ -31,7 +34,7 @@
 
 ### 1. Boot 4.2 테스트 그린 만들기 (JDK 21 유지)
 
-1. `contextLoads` 실패 원인부터 찾는다.
+1. `spring-boot-starter-restclient` 를 추가한 뒤 `contextLoads` 가 통과하는지 확인한다.
    ```bash
    cd DriveAPI
    ./gradlew test --tests 'com.thinkfree.drive.ThinkfreeDriveApplicationTests' -Pfrontend.skip=true
