@@ -9,6 +9,8 @@ import api from '@/utils/api';
  *   (브라우저는 새로고침 뒤 파일을 다시 읽을 수 없으므로 사용자가 같은 파일을 다시 골라야 한다)
  * - 409(세션이 더 이상 PENDING 아님)를 받으면 재시도·취소 없이 멈춘다 — 서버가 이미 정리를 등록했다.
  * - 취소(signal abort)는 complete 전까지만 — DELETE 로 세션을 끝낸다. 새로고침·탭 닫기에는 보내지 않는다(이어 올리기 위해).
+ * - 일시정지(pauseSignal abort)도 complete 전까지만 — 전송만 멈추고 세션·기록은 남긴다. 같은 파일·대상으로 다시 부르면 빠진 파트부터 이어 간다.
+ *   서버는 마지막 활동 뒤 session-ttl(기본 1시간)이 지나면 세션을 만료시키므로, 그 뒤의 재개는 처음부터 새로 올린다.
  */
 export const CHUNK_UPLOAD_THRESHOLD = 32 * 1024 * 1024;
 
@@ -33,6 +35,9 @@ export class ChunkUploadError extends Error {
 }
 
 const CANCELLED = Symbol('CHUNK_UPLOAD_CANCELLED');
+
+/** uploadInChunks 가 일시정지로 멈췄을 때 돌려주는 값 */
+export const UPLOAD_PAUSED = Symbol('CHUNK_UPLOAD_PAUSED');
 
 const sleep = (ms, signal) =>
     new Promise(resolve => {
@@ -370,30 +375,64 @@ const isFinalRejection = e => e instanceof ChunkUploadError && e.status !== 0 &&
  * @param {File} file
  * @param {{accountKey?: string|number, parentFolderSeq?: number, resourceSeq?: number, saveType?: 'DUPLICATE'|'VERSION'|'OVERWRITE', sharedByUserSeq?: number}} target
  *   accountKey: 로그인 사용자(userSeq) — 이어 올리기 지문을 계정별로 나눈다
- * @param {{signal?: AbortSignal, onProgress?: (loaded:number, total:number) => void, onPartsSent?: () => void}} options
- *   onPartsSent: 모든 파트 전송이 끝나 complete 를 보내기 직전 — 이 뒤로는 취소할 수 없다
- * @returns {Promise<{resourceSeq:number, resourceName:string} | null>} 취소되면 null
+ * @param {{signal?: AbortSignal, pauseSignal?: AbortSignal, onProgress?: (loaded:number, total:number) => void, onPartsSent?: () => void}} options
+ *   pauseSignal: 일시정지 — 세션을 남기고 멈춘다. 둘 다 abort 되면 취소가 이긴다
+ *   onPartsSent: 모든 파트 전송이 끝나 complete 를 보내기 직전 — 이 뒤로는 취소·일시정지할 수 없다
+ * @returns {Promise<{resourceSeq:number, resourceName:string} | null | typeof UPLOAD_PAUSED>} 취소되면 null, 일시정지면 UPLOAD_PAUSED
  * @throws {ChunkUploadError}
  */
-export async function uploadInChunks(file, target, { signal, onProgress, onPartsSent } = {}) {
+export async function uploadInChunks(
+    file,
+    target,
+    { signal, pauseSignal, onProgress, onPartsSent } = {}
+) {
     const fingerprint = fingerprintOf(file, target);
     const claimed = [];
     const claim = id => {
         activeSessionIds.add(id);
         claimed.push(id);
     };
+    // 취소·일시정지 어느 쪽이든 전송을 멈춘다. 멈춘 뒤 세션을 정리할지는 runUpload 가 isPaused 로 고른다
+    const stop = new AbortController();
+    const onStop = () => stop.abort();
+    for (const s of [signal, pauseSignal]) {
+        if (s?.aborted) stop.abort();
+        else s?.addEventListener('abort', onStop, { once: true });
+    }
+    const isPaused = () => !!pauseSignal?.aborted && !signal?.aborted;
     try {
         return await runUpload(file, target, fingerprint, claim, {
-            signal,
+            signal: stop.signal,
+            isPaused,
             onProgress,
             onPartsSent,
         });
     } finally {
         claimed.forEach(id => activeSessionIds.delete(id));
+        signal?.removeEventListener('abort', onStop);
+        pauseSignal?.removeEventListener('abort', onStop);
     }
 }
 
-async function runUpload(file, target, fingerprint, claim, { signal, onProgress, onPartsSent }) {
+/**
+ * 일시정지해 둔 업로드를 버린다(재개하지 않고 취소) — 남은 세션을 DELETE 하고 이어 올리기 기록을 지운다.
+ * 이 탭에서 전송 중인 세션은 건드리지 않는다.
+ */
+export function discardPausedUpload(file, target) {
+    const fingerprint = fingerprintOf(file, target);
+    const saved = readStore()[fingerprint];
+    if (!saved?.sessionId || activeSessionIds.has(saved.sessionId)) return;
+    cancelSession(saved.sessionId);
+    forgetSession(fingerprint, saved.sessionId);
+}
+
+async function runUpload(
+    file,
+    target,
+    fingerprint,
+    claim,
+    { signal, isPaused, onProgress, onPartsSent }
+) {
     let plan = null;
     // 이어 올리려던 세션 — 조회 도중 취소돼도(plan 이 아직 없다) 이 세션을 정리해야 한다
     let resumingId = null;
@@ -438,6 +477,8 @@ async function runUpload(file, target, fingerprint, claim, { signal, onProgress,
 
         if (!finishingOnly) await uploadParts(file, plan, signal, onProgress);
     } catch (e) {
+        // 일시정지 — 세션과 지문을 그대로 두어 다음 호출이 이어 간다
+        if (e === CANCELLED && isPaused()) return UPLOAD_PAUSED;
         if (e === CANCELLED) {
             // PENDING 이 아니면(이미 complete 중·끝남) 서버가 DELETE 를 무시하고 현재 상태로 답한다
             const id = plan?.sessionId ?? resumingId;

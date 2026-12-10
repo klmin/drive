@@ -264,6 +264,9 @@
         "uploadFailedRetry": "Error al subir. Por favor, inténtalo de nuevo.",
         "cancel": "Cancelar carga",
         "restart": "Reiniciar",
+        "pause": "Pausar",
+        "resume": "Reanudar",
+        "paused": "En pausa: si no se reanuda en 1 hora, la carga empezará de nuevo.",
         "minimize": "Minimizar",
         "maximize": "Maximizar"
     },
