@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 라이선스 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbLicenseRecord extends UpdatableRecordImpl<TbLicenseRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -221,6 +221,6 @@ public class TbLicenseRecord extends UpdatableRecordImpl<TbLicenseRecord> {
         setAuthSuccessAt(authSuccessAt);
         setAuthInitAt(authInitAt);
         setAuthSignedData(authSignedData);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

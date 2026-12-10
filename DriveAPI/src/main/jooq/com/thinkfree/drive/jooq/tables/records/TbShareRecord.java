@@ -16,7 +16,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 공유 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbShareRecord extends UpdatableRecordImpl<TbShareRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -302,6 +302,6 @@ public class TbShareRecord extends UpdatableRecordImpl<TbShareRecord> {
         setRegisterDate(registerDate);
         setUpdateUserSeq(updateUserSeq);
         setUpdateDate(updateDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

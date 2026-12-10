@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 공유 설정 (슈퍼어드민 글로벌 1행 + 테넌트별 1행)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbShareSettingRecord extends UpdatableRecordImpl<TbShareSettingRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -223,6 +223,6 @@ public class TbShareSettingRecord extends UpdatableRecordImpl<TbShareSettingReco
         setRegisterDate(registerDate);
         setUpdateUserSeq(updateUserSeq);
         setUpdateDate(updateDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

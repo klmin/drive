@@ -27,10 +27,10 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -43,7 +43,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 업로드 세션(파일 저장 한 건의 진행 상태)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbUploadSession extends TableImpl<TbUploadSessionRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -303,7 +303,7 @@ public class TbUploadSession extends TableImpl<TbUploadSessionRecord> {
      */
     @Override
     public TbUploadSession where(Condition condition) {
-        return new TbUploadSession(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbUploadSession(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -370,7 +370,7 @@ public class TbUploadSession extends TableImpl<TbUploadSessionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbUploadSession whereExists(Select<?> select) {
+    public TbUploadSession whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -378,7 +378,7 @@ public class TbUploadSession extends TableImpl<TbUploadSessionRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbUploadSession whereNotExists(Select<?> select) {
+    public TbUploadSession whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

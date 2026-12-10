@@ -19,7 +19,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 업로드 세션(파일 저장 한 건의 진행 상태)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbUploadSessionRecord extends UpdatableRecordImpl<TbUploadSessionRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -465,6 +465,6 @@ public class TbUploadSessionRecord extends UpdatableRecordImpl<TbUploadSessionRe
         setCompletingAt(completingAt);
         setCreateDate(createDate);
         setReserveByte(reserveByte);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

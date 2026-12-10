@@ -25,10 +25,10 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -41,7 +41,7 @@ import org.jooq.impl.TableImpl;
 /**
  * SSO Provider 공통 메타. protocol_type으로 하위 config 테이블 분기
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbSsoProvider extends TableImpl<TbSsoProviderRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -62,7 +62,7 @@ public class TbSsoProvider extends TableImpl<TbSsoProviderRecord> {
     /**
      * The column <code>tb_sso_provider.sso_provider_seq</code>. PK
      */
-    public final TableField<TbSsoProviderRecord, Integer> SSO_PROVIDER_SEQ = createField(DSL.name("sso_provider_seq"), SQLDataType.INTEGER.nullable(false).identity(true), this, "PK");
+    public final TableField<TbSsoProviderRecord, Integer> SSO_PROVIDER_SEQ = createField(DSL.name("sso_provider_seq"), SQLDataType.INTEGER.nullable(false).generatedByDefaultAsIdentity(), this, "PK");
 
     /**
      * The column <code>tb_sso_provider.tenant_seq</code>.
@@ -217,7 +217,7 @@ public class TbSsoProvider extends TableImpl<TbSsoProviderRecord> {
      */
     @Override
     public TbSsoProvider where(Condition condition) {
-        return new TbSsoProvider(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbSsoProvider(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -284,7 +284,7 @@ public class TbSsoProvider extends TableImpl<TbSsoProviderRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbSsoProvider whereExists(Select<?> select) {
+    public TbSsoProvider whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -292,7 +292,7 @@ public class TbSsoProvider extends TableImpl<TbSsoProviderRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbSsoProvider whereNotExists(Select<?> select) {
+    public TbSsoProvider whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

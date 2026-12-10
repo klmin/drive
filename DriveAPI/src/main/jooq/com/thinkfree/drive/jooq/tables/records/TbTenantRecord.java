@@ -19,7 +19,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 테넌트 기본 정보
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbTenantRecord extends UpdatableRecordImpl<TbTenantRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -249,6 +249,6 @@ public class TbTenantRecord extends UpdatableRecordImpl<TbTenantRecord> {
         setRegisterDate(registerDate);
         setUpdateUserSeq(updateUserSeq);
         setUpdateDate(updateDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

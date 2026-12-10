@@ -236,7 +236,7 @@ tasks.build { dependsOn(tasks.generateLicenseReport) }
 // 스키마(db/migration)를 바꿨을 때만 실행하고 결과(src/main/jooq)를 같은 커밋으로 올린다.
 // 임시 PG 18(Testcontainers) 에 Flyway 마이그레이션 전체를 적용한 뒤 jooq-codegen.xml(생성 대상·타입 매핑) 설정으로 생성한다.
 // 생성 코드는 손으로 고치지 않는다. 컨테이너는 실패해도 Testcontainers 가 치운다.
-// JDK 17 로 실행한다 — 생성기가 실행 JVM 이 21 이상이면 모든 테이블 클래스에 @SuppressWarnings "this-escape" 를 붙여 커밋된 코드와 diff 가 생긴다
+// 프로젝트 툴체인으로 실행한다(jOOQ 3.21 은 Java 21+). 실행 JVM 이 21 이상이면 테이블 클래스에 @SuppressWarnings "this-escape" 가 붙는다
 val jooqCodegenSourceSet: SourceSet = sourceSets.create("jooqCodegen")
 
 dependencies {
@@ -247,16 +247,12 @@ dependencies {
     "jooqCodegenRuntimeOnly"(libs.slf4j.simple)
 }
 
-tasks.named<JavaCompile>(jooqCodegenSourceSet.compileJavaTaskName) {
-    options.release = 17
-}
-
 val jooqCodegen by tasks.registering(JavaExec::class) {
     group = "jooq"
     description = "Flyway 마이그레이션을 적용한 임시 PG 에서 jOOQ 코드(src/main/jooq)를 다시 생성한다."
     classpath = jooqCodegenSourceSet.runtimeClasspath
     mainClass = "com.thinkfree.drive.codegen.JooqCodegen"
-    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(17) }
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
     systemProperties(
         // PG 이미지·DB 이름은 application-test.yml 의 jdbc:tc URL 과 맞춘다
         "codegen.pg-image" to "postgres:18",

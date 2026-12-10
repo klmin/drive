@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 휴지통 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbTrashRecord extends UpdatableRecordImpl<TbTrashRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -121,6 +121,6 @@ public class TbTrashRecord extends UpdatableRecordImpl<TbTrashRecord> {
         setResourceSeq(resourceSeq);
         setRegisterUserSeq(registerUserSeq);
         setRegisterDate(registerDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

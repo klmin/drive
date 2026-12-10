@@ -23,13 +23,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -37,7 +38,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 내부 User와 외부 IdP Identity 매핑. 프로토콜 무관 통합 관리
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbUserSsoIdentity extends TableImpl<TbUserSsoIdentityRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -58,7 +59,7 @@ public class TbUserSsoIdentity extends TableImpl<TbUserSsoIdentityRecord> {
     /**
      * The column <code>tb_user_sso_identity.sso_identity_seq</code>. PK
      */
-    public final TableField<TbUserSsoIdentityRecord, Long> SSO_IDENTITY_SEQ = createField(DSL.name("sso_identity_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "PK");
+    public final TableField<TbUserSsoIdentityRecord, Long> SSO_IDENTITY_SEQ = createField(DSL.name("sso_identity_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "PK");
 
     /**
      * The column <code>tb_user_sso_identity.user_seq</code>. 우리 서비스 유저 (tb_user
@@ -206,7 +207,7 @@ public class TbUserSsoIdentity extends TableImpl<TbUserSsoIdentityRecord> {
      */
     @Override
     public TbUserSsoIdentity where(Condition condition) {
-        return new TbUserSsoIdentity(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbUserSsoIdentity(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -273,7 +274,7 @@ public class TbUserSsoIdentity extends TableImpl<TbUserSsoIdentityRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbUserSsoIdentity whereExists(Select<?> select) {
+    public TbUserSsoIdentity whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -281,7 +282,7 @@ public class TbUserSsoIdentity extends TableImpl<TbUserSsoIdentityRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbUserSsoIdentity whereNotExists(Select<?> select) {
+    public TbUserSsoIdentity whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

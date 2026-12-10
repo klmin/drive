@@ -16,7 +16,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 스토리지 객체 삭제 대기열
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbStorageDeletionRecord extends UpdatableRecordImpl<TbStorageDeletionRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -175,6 +175,6 @@ public class TbStorageDeletionRecord extends UpdatableRecordImpl<TbStorageDeleti
         setRegisterDate(registerDate);
         setAction(action);
         setUploadId(uploadId);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

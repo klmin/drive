@@ -21,13 +21,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -35,7 +36,7 @@ import org.jooq.impl.TableImpl;
 /**
  * OAuth2 클라이언트별 사용자 연결 상태
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbOauth2ClientConnection extends TableImpl<TbOauth2ClientConnectionRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -56,7 +57,7 @@ public class TbOauth2ClientConnection extends TableImpl<TbOauth2ClientConnection
     /**
      * The column <code>tb_oauth2_client_connection.connection_seq</code>.
      */
-    public final TableField<TbOauth2ClientConnectionRecord, Long> CONNECTION_SEQ = createField(DSL.name("connection_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "");
+    public final TableField<TbOauth2ClientConnectionRecord, Long> CONNECTION_SEQ = createField(DSL.name("connection_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>tb_oauth2_client_connection.user_seq</code>.
@@ -188,7 +189,7 @@ public class TbOauth2ClientConnection extends TableImpl<TbOauth2ClientConnection
      */
     @Override
     public TbOauth2ClientConnection where(Condition condition) {
-        return new TbOauth2ClientConnection(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbOauth2ClientConnection(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -255,7 +256,7 @@ public class TbOauth2ClientConnection extends TableImpl<TbOauth2ClientConnection
      * Create an inline derived table from this table
      */
     @Override
-    public TbOauth2ClientConnection whereExists(Select<?> select) {
+    public TbOauth2ClientConnection whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -263,7 +264,7 @@ public class TbOauth2ClientConnection extends TableImpl<TbOauth2ClientConnection
      * Create an inline derived table from this table
      */
     @Override
-    public TbOauth2ClientConnection whereNotExists(Select<?> select) {
+    public TbOauth2ClientConnection whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

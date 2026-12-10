@@ -26,14 +26,15 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.EnumConverter;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -41,7 +42,7 @@ import org.jooq.impl.TableImpl;
 /**
  * API Key 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbApiKey extends TableImpl<TbApiKeyRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -62,7 +63,7 @@ public class TbApiKey extends TableImpl<TbApiKeyRecord> {
     /**
      * The column <code>tb_api_key.api_key_seq</code>. API Key seq
      */
-    public final TableField<TbApiKeyRecord, Integer> API_KEY_SEQ = createField(DSL.name("api_key_seq"), SQLDataType.INTEGER.nullable(false).identity(true), this, "API Key seq");
+    public final TableField<TbApiKeyRecord, Integer> API_KEY_SEQ = createField(DSL.name("api_key_seq"), SQLDataType.INTEGER.nullable(false).generatedByDefaultAsIdentity(), this, "API Key seq");
 
     /**
      * The column <code>tb_api_key.tenant_seq</code>. 소속 테넌트. 슈퍼관리자 키는 NULL
@@ -240,7 +241,7 @@ public class TbApiKey extends TableImpl<TbApiKeyRecord> {
      */
     @Override
     public TbApiKey where(Condition condition) {
-        return new TbApiKey(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbApiKey(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -307,7 +308,7 @@ public class TbApiKey extends TableImpl<TbApiKeyRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbApiKey whereExists(Select<?> select) {
+    public TbApiKey whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -315,7 +316,7 @@ public class TbApiKey extends TableImpl<TbApiKeyRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbApiKey whereNotExists(Select<?> select) {
+    public TbApiKey whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

@@ -28,13 +28,14 @@ import org.jooq.QueryPart;
 import org.jooq.Record;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -42,7 +43,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 시스템 전역 설정(서버 IP/주소, 오피스 연동)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbSystemConfig extends TableImpl<TbSystemConfigRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -63,7 +64,7 @@ public class TbSystemConfig extends TableImpl<TbSystemConfigRecord> {
     /**
      * The column <code>tb_system_config.config_seq</code>. 설정 seq
      */
-    public final TableField<TbSystemConfigRecord, Integer> CONFIG_SEQ = createField(DSL.name("config_seq"), SQLDataType.INTEGER.nullable(false).identity(true), this, "설정 seq");
+    public final TableField<TbSystemConfigRecord, Integer> CONFIG_SEQ = createField(DSL.name("config_seq"), SQLDataType.INTEGER.nullable(false).generatedByDefaultAsIdentity(), this, "설정 seq");
 
     /**
      * The column <code>tb_system_config.tenant_seq</code>. 소속 테넌트
@@ -260,7 +261,7 @@ public class TbSystemConfig extends TableImpl<TbSystemConfigRecord> {
      */
     @Override
     public TbSystemConfig where(Condition condition) {
-        return new TbSystemConfig(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbSystemConfig(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -327,7 +328,7 @@ public class TbSystemConfig extends TableImpl<TbSystemConfigRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbSystemConfig whereExists(Select<?> select) {
+    public TbSystemConfig whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -335,7 +336,7 @@ public class TbSystemConfig extends TableImpl<TbSystemConfigRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbSystemConfig whereNotExists(Select<?> select) {
+    public TbSystemConfig whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

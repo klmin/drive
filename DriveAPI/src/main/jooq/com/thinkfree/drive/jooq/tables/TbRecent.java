@@ -23,13 +23,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -37,7 +38,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 최근 문서함 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbRecent extends TableImpl<TbRecentRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -58,7 +59,7 @@ public class TbRecent extends TableImpl<TbRecentRecord> {
     /**
      * The column <code>tb_recent.recent_seq</code>. 최근 문서함 seq
      */
-    public final TableField<TbRecentRecord, Long> RECENT_SEQ = createField(DSL.name("recent_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "최근 문서함 seq");
+    public final TableField<TbRecentRecord, Long> RECENT_SEQ = createField(DSL.name("recent_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "최근 문서함 seq");
 
     /**
      * The column <code>tb_recent.user_seq</code>. 유저 seq
@@ -188,7 +189,7 @@ public class TbRecent extends TableImpl<TbRecentRecord> {
      */
     @Override
     public TbRecent where(Condition condition) {
-        return new TbRecent(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbRecent(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -255,7 +256,7 @@ public class TbRecent extends TableImpl<TbRecentRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbRecent whereExists(Select<?> select) {
+    public TbRecent whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -263,7 +264,7 @@ public class TbRecent extends TableImpl<TbRecentRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbRecent whereNotExists(Select<?> select) {
+    public TbRecent whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

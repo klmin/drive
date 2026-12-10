@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * OAuth RS256 서명 키
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbOauth2JwkRecord extends UpdatableRecordImpl<TbOauth2JwkRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -112,6 +112,6 @@ public class TbOauth2JwkRecord extends UpdatableRecordImpl<TbOauth2JwkRecord> {
         setJwkJson(jwkJson);
         setRegisterDate(registerDate);
         setExpirationDate(expirationDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

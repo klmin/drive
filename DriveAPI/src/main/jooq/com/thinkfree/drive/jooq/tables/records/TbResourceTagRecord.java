@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 리소스 태그 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbResourceTagRecord extends UpdatableRecordImpl<TbResourceTagRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -136,6 +136,6 @@ public class TbResourceTagRecord extends UpdatableRecordImpl<TbResourceTagRecord
         setResourceTagName(resourceTagName);
         setRegisterUserSeq(registerUserSeq);
         setRegisterDate(registerDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

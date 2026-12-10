@@ -23,13 +23,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -37,7 +38,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 휴지통 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbTrash extends TableImpl<TbTrashRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -58,7 +59,7 @@ public class TbTrash extends TableImpl<TbTrashRecord> {
     /**
      * The column <code>tb_trash.trash_seq</code>. 휴지통 seq
      */
-    public final TableField<TbTrashRecord, Long> TRASH_SEQ = createField(DSL.name("trash_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "휴지통 seq");
+    public final TableField<TbTrashRecord, Long> TRASH_SEQ = createField(DSL.name("trash_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "휴지통 seq");
 
     /**
      * The column <code>tb_trash.user_seq</code>. 유저 seq
@@ -178,7 +179,7 @@ public class TbTrash extends TableImpl<TbTrashRecord> {
      */
     @Override
     public TbTrash where(Condition condition) {
-        return new TbTrash(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbTrash(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -245,7 +246,7 @@ public class TbTrash extends TableImpl<TbTrashRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbTrash whereExists(Select<?> select) {
+    public TbTrash whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -253,7 +254,7 @@ public class TbTrash extends TableImpl<TbTrashRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbTrash whereNotExists(Select<?> select) {
+    public TbTrash whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

@@ -16,7 +16,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * 슈퍼어드민 로그인 설정 (단일행, PK=1 고정)
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbSuperAdminLoginSettingRecord extends UpdatableRecordImpl<TbSuperAdminLoginSettingRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -160,6 +160,6 @@ public class TbSuperAdminLoginSettingRecord extends UpdatableRecordImpl<TbSuperA
         setRegisterDate(registerDate);
         setUpdateUserSeq(updateUserSeq);
         setUpdateDate(updateDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

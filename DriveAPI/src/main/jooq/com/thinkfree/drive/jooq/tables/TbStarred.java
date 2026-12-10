@@ -23,13 +23,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -37,7 +38,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 중요문서함 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbStarred extends TableImpl<TbStarredRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -58,7 +59,7 @@ public class TbStarred extends TableImpl<TbStarredRecord> {
     /**
      * The column <code>tb_starred.starred_seq</code>. 중요 문서함 seq
      */
-    public final TableField<TbStarredRecord, Long> STARRED_SEQ = createField(DSL.name("starred_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "중요 문서함 seq");
+    public final TableField<TbStarredRecord, Long> STARRED_SEQ = createField(DSL.name("starred_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "중요 문서함 seq");
 
     /**
      * The column <code>tb_starred.user_seq</code>. 유저 seq
@@ -183,7 +184,7 @@ public class TbStarred extends TableImpl<TbStarredRecord> {
      */
     @Override
     public TbStarred where(Condition condition) {
-        return new TbStarred(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbStarred(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -250,7 +251,7 @@ public class TbStarred extends TableImpl<TbStarredRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbStarred whereExists(Select<?> select) {
+    public TbStarred whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -258,7 +259,7 @@ public class TbStarred extends TableImpl<TbStarredRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbStarred whereNotExists(Select<?> select) {
+    public TbStarred whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

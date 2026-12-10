@@ -21,13 +21,14 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -35,7 +36,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 라이선스 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbLicense extends TableImpl<TbLicenseRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -56,7 +57,7 @@ public class TbLicense extends TableImpl<TbLicenseRecord> {
     /**
      * The column <code>tb_license.license_seq</code>.
      */
-    public final TableField<TbLicenseRecord, Integer> LICENSE_SEQ = createField(DSL.name("license_seq"), SQLDataType.INTEGER.nullable(false).identity(true), this, "");
+    public final TableField<TbLicenseRecord, Integer> LICENSE_SEQ = createField(DSL.name("license_seq"), SQLDataType.INTEGER.nullable(false).generatedByDefaultAsIdentity(), this, "");
 
     /**
      * The column <code>tb_license.tenant_seq</code>. 소속 테넌트
@@ -206,7 +207,7 @@ public class TbLicense extends TableImpl<TbLicenseRecord> {
      */
     @Override
     public TbLicense where(Condition condition) {
-        return new TbLicense(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbLicense(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -273,7 +274,7 @@ public class TbLicense extends TableImpl<TbLicenseRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbLicense whereExists(Select<?> select) {
+    public TbLicense whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -281,7 +282,7 @@ public class TbLicense extends TableImpl<TbLicenseRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbLicense whereNotExists(Select<?> select) {
+    public TbLicense whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

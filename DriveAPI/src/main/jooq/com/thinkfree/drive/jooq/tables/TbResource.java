@@ -25,14 +25,15 @@ import org.jooq.PlainSQL;
 import org.jooq.QueryPart;
 import org.jooq.SQL;
 import org.jooq.Schema;
-import org.jooq.Select;
 import org.jooq.Stringly;
 import org.jooq.Table;
 import org.jooq.TableField;
+import org.jooq.TableLike;
 import org.jooq.TableOptions;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.EnumConverter;
+import org.jooq.impl.Internal;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
@@ -40,7 +41,7 @@ import org.jooq.impl.TableImpl;
 /**
  * 파일/폴더 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbResource extends TableImpl<TbResourceRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -61,7 +62,7 @@ public class TbResource extends TableImpl<TbResourceRecord> {
     /**
      * The column <code>tb_resource.resource_seq</code>. 파일/폴더 seq
      */
-    public final TableField<TbResourceRecord, Long> RESOURCE_SEQ = createField(DSL.name("resource_seq"), SQLDataType.BIGINT.nullable(false).identity(true), this, "파일/폴더 seq");
+    public final TableField<TbResourceRecord, Long> RESOURCE_SEQ = createField(DSL.name("resource_seq"), SQLDataType.BIGINT.nullable(false).generatedByDefaultAsIdentity(), this, "파일/폴더 seq");
 
     /**
      * The column <code>tb_resource.user_seq</code>. 유저 seq
@@ -295,7 +296,7 @@ public class TbResource extends TableImpl<TbResourceRecord> {
      */
     @Override
     public TbResource where(Condition condition) {
-        return new TbResource(getQualifiedName(), aliased() ? this : null, null, condition);
+        return new TbResource(getQualifiedName(), aliased() ? this : null, null, Internal.condition(this, condition));
     }
 
     /**
@@ -362,7 +363,7 @@ public class TbResource extends TableImpl<TbResourceRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbResource whereExists(Select<?> select) {
+    public TbResource whereExists(TableLike<?> select) {
         return where(DSL.exists(select));
     }
 
@@ -370,7 +371,7 @@ public class TbResource extends TableImpl<TbResourceRecord> {
      * Create an inline derived table from this table
      */
     @Override
-    public TbResource whereNotExists(Select<?> select) {
+    public TbResource whereNotExists(TableLike<?> select) {
         return where(DSL.notExists(select));
     }
 }

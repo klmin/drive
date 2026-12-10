@@ -94,13 +94,14 @@ import org.jooq.TableField;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
 import org.jooq.impl.Internal;
+import org.jooq.impl.QOM.ForeignKeyRule;
 
 
 /**
  * A class modelling foreign key relationships and constraints of tables in the
  * default schema.
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class Keys {
 
     // -------------------------------------------------------------------------
@@ -179,7 +180,7 @@ public class Keys {
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
-    public static final ForeignKey<TbSystemConfigRecord, TbUserRecord> TB_SYSTEM_CONFIG__FK_TB_SYSCFG_REG_USER = Internal.createForeignKey(TbSystemConfig.TB_SYSTEM_CONFIG, DSL.name("fk_tb_syscfg_reg_user"), new TableField[] { TbSystemConfig.TB_SYSTEM_CONFIG.REGISTER_USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true);
-    public static final ForeignKey<TbSystemConfigRecord, TbUserRecord> TB_SYSTEM_CONFIG__FK_TB_SYSCFG_UPD_USER = Internal.createForeignKey(TbSystemConfig.TB_SYSTEM_CONFIG, DSL.name("fk_tb_syscfg_upd_user"), new TableField[] { TbSystemConfig.TB_SYSTEM_CONFIG.UPDATE_USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true);
-    public static final ForeignKey<TbUserLogRecord, TbUserRecord> TB_USER_LOG__FK_USER_LOG_USER_SEQ = Internal.createForeignKey(TbUserLog.TB_USER_LOG, DSL.name("fk_user_log_user_seq"), new TableField[] { TbUserLog.TB_USER_LOG.USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true);
+    public static final ForeignKey<TbSystemConfigRecord, TbUserRecord> TB_SYSTEM_CONFIG__FK_TB_SYSCFG_REG_USER = Internal.createForeignKey(TbSystemConfig.TB_SYSTEM_CONFIG, DSL.name("fk_tb_syscfg_reg_user"), new TableField[] { TbSystemConfig.TB_SYSTEM_CONFIG.REGISTER_USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<TbSystemConfigRecord, TbUserRecord> TB_SYSTEM_CONFIG__FK_TB_SYSCFG_UPD_USER = Internal.createForeignKey(TbSystemConfig.TB_SYSTEM_CONFIG, DSL.name("fk_tb_syscfg_upd_user"), new TableField[] { TbSystemConfig.TB_SYSTEM_CONFIG.UPDATE_USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
+    public static final ForeignKey<TbUserLogRecord, TbUserRecord> TB_USER_LOG__FK_USER_LOG_USER_SEQ = Internal.createForeignKey(TbUserLog.TB_USER_LOG, DSL.name("fk_user_log_user_seq"), new TableField[] { TbUserLog.TB_USER_LOG.USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
 }

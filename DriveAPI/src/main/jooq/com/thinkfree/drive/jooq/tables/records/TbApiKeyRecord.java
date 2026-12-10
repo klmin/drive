@@ -17,7 +17,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * API Key 테이블
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbApiKeyRecord extends UpdatableRecordImpl<TbApiKeyRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -294,6 +294,6 @@ public class TbApiKeyRecord extends UpdatableRecordImpl<TbApiKeyRecord> {
         setRoleType(roleType);
         setScope(scope);
         setExpireDate(expireDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }

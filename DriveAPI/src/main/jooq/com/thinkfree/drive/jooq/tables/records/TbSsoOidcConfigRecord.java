@@ -15,7 +15,7 @@ import org.jooq.impl.UpdatableRecordImpl;
 /**
  * OIDC 전용 설정. tb_sso_provider.protocol_type=OIDC 일 때 JOIN
  */
-@SuppressWarnings({ "all", "unchecked", "rawtypes" })
+@SuppressWarnings({ "all", "unchecked", "rawtypes", "this-escape" })
 public class TbSsoOidcConfigRecord extends UpdatableRecordImpl<TbSsoOidcConfigRecord> {
 
     private static final long serialVersionUID = 1L;
@@ -214,6 +214,6 @@ public class TbSsoOidcConfigRecord extends UpdatableRecordImpl<TbSsoOidcConfigRe
         setRegisterDate(registerDate);
         setUpdateUserSeq(updateUserSeq);
         setUpdateDate(updateDate);
-        resetChangedOnNotNull();
+        resetTouchedOnNotNull();
     }
 }
