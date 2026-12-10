@@ -336,12 +336,20 @@ public class AuditLogPayloadToEventInMapper {
         }
         Map<String, Object> value = new LinkedHashMap<>();
         if (before != null) {
-            value.put("before", before);
+            value.put("before", toSdkValue(before));
         }
         if (after != null) {
-            value.put("after", after);
+            value.put("after", toSdkValue(after));
         }
         return value;
+    }
+
+    /**
+     * SDK 모델에 싣는 값. SDK 는 Jackson 2 로 직렬화하므로 Jackson 3 트리(JsonNode)를 그대로 넘기면 빈으로 취급돼 내용이 사라진다
+     * — Map/List/스칼라로 풀어 넘긴다.
+     */
+    private Object toSdkValue(Object value) {
+        return value instanceof JsonNode node ? objectMapper.convertValue(node, Object.class) : value;
     }
 
     private ObjectNode parseObjectNode(String value) {
@@ -396,10 +404,10 @@ public class AuditLogPayloadToEventInMapper {
         }
         Change.Builder change = Change.newBuilder();
         if (before != null) {
-            change.setBefore(before);
+            change.setBefore(toSdkValue(before));
         }
         if (after != null) {
-            change.setAfter(after);
+            change.setAfter(toSdkValue(after));
         }
         return change.build();
     }
