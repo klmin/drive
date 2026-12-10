@@ -39,12 +39,12 @@ docker compose -f docker-compose.local.yml up -d
 ```bash
 cd DriveAPI
 cp .env.example .env          # DB·스토리지·JWT 키 등 설정
-mvn spring-boot:run -Dfrontend.skip=true
+./gradlew bootRun              # Windows: gradlew.bat bootRun
 ```
 
 - 스키마는 기동 시 Flyway가 적용하고, 버킷은 앱이 기동하면서 생성합니다.
 - 관리 포트(Actuator): `8091` (`/actuator/health`, `/actuator/prometheus`)
-- jOOQ 코드 재생성: `mvn -Pjooq-codegen -Dfrontend.skip=true generate-sources`
+- jOOQ 코드 재생성: `./gradlew jooqCodegen` (Docker 필요, JDK 17 은 Gradle 툴체인이 찾는다)
 
 ### 3. 프론트엔드
 
@@ -69,7 +69,7 @@ docker compose up -d          # Grafana http://localhost:3300 (admin / .env 의 
 logging.config=classpath:log/log4j2-server.yml
 ```
 
-트레이스(Tempo)는 OpenTelemetry Java agent 가 만듭니다. 실행 구성에 VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 와 `OTEL_*` 환경변수(`deployment.environment=local`)를 넣습니다. jar 는 `mvn generate-resources`(또는 `package`) 때 `DriveAPI/target/otel/` 에 받아지고 `mvn clean` 하면 지워집니다. 환경변수 목록은 [observability/AGENT.md](observability/AGENT.md)를 참고하세요. agent 없이 띄우면 앱은 정상이고 트레이스만 없습니다.
+트레이스(Tempo)는 OpenTelemetry Java agent 가 만듭니다. 실행 구성에 VM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` 와 `OTEL_*` 환경변수(`deployment.environment=local`)를 넣습니다. jar 는 Gradle 빌드(`classes` 이상, IntelliJ 빌드 포함) 때 `DriveAPI/build/otel/` 에 받아지고 `./gradlew clean` 하면 지워집니다. 환경변수 목록은 [observability/AGENT.md](observability/AGENT.md)를 참고하세요. agent 없이 띄우면 앱은 정상이고 트레이스만 없습니다.
 
 - 로그 폴더는 `observability/.env` 의 `DRIVE_LOG_DIR`(기본 `C:/log/drive`)과 맞춥니다.
 - 정상 요청의 트레이스는 tail 샘플링으로 10%만 남고 30초쯤 뒤에 보입니다. 에러·1초 이상 요청은 항상 남습니다.

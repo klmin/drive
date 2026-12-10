@@ -5,13 +5,13 @@ Drive 컨트롤러에서 OpenAPI 3.1 문서를 만들어 이 폴더에 둔다. D
 ## 1. 만들기
 
 ```bash
-mvn -f DriveAPI/pom.xml -Popenapi-export test
+cd DriveAPI && ./gradlew openapiExport
 ```
 
-- `openapi-export` 프로필이 `OpenApiExportTest` 하나만 돌린다(`openapi.export=true`, 프런트 빌드 생략).
+- `openapiExport` 태스크가 `OpenApiExportTest` 하나만 돌린다(`openapi.export=true`).
 - 웹 계층만 띄운다(`@WebMvcTest`) — DB·Redis 에 붙지 않고, 컨트롤러가 요구하는 서비스는 Mockito mock 으로 채운다. 문서는 컨트롤러 시그니처·어노테이션만으로 만들어지므로 결과가 같다.
 - 다른 폴더에 쓰려면 `-Dopenapi.export.dir=<경로>`.
-- ⚠️ `target/classes` 를 다시 컴파일하므로 8080 이 떠 있으면 재시작이 필요할 수 있다.
+- ⚠️ `build/classes` 를 다시 컴파일하므로 8080 이 떠 있으면 재시작이 필요할 수 있다.
 
 ## 2. 결과 파일
 

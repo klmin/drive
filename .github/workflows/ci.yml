@@ -1,7 +1,7 @@
 # PR·main 검증 CI
 #
 # 경로와 상관없이 항상 실행하고, 바뀐 쪽 job 만 돈다(안 바뀐 쪽은 skip).
-#   backend  : DriveAPI 변경 시 mvn package(전체 테스트 + jar 생성). 통합 테스트는 Testcontainers 로 러너 Docker 를 쓴다.
+#   backend  : DriveAPI 변경 시 gradle test bootJar(전체 테스트 + jar 생성). 통합 테스트는 Testcontainers 로 러너 Docker 를 쓴다.
 #   frontend : DriveFront 변경 시 lint → 단위 테스트(node --test) → 정적 빌드
 #   ci-passed: 위 job 중 실패·취소가 없으면 성공 — main Ruleset 의 필수 체크는 이 job 하나다.
 # job 이름(ci-passed)을 바꾸면 Ruleset 의 필수 체크 이름도 같이 바꿔야 한다. 안 바꾸면 모든 PR 머지가 막힌다.
@@ -70,18 +70,22 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
 
-      # .mvn/wrapper 가 커밋돼 있지 않아 러너의 mvn 을 쓴다. 프론트는 frontend job 이 따로 검증한다(frontend.skip).
+      # 의존성·Wrapper 캐시. 버전은 커밋된 Gradle Wrapper(gradle/wrapper)가 정한다
+      - uses: gradle/actions/setup-gradle@v4
+
+      # 프론트는 frontend job 이 따로 검증한다(frontend.skip)
       - name: Test and package
-        run: mvn -B -Dfrontend.skip=true package
+        run: ./gradlew test bootJar -Pfrontend.skip=true
 
       - name: Upload test reports
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: backend-test-reports
-          path: DriveAPI/target/surefire-reports/
+          path: |
+            DriveAPI/build/reports/tests/test/
+            DriveAPI/build/test-results/test/
           retention-days: 7
 
   frontend:
@@ -95,7 +99,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # 배포 빌드(pom 의 frontend-maven-plugin)와 같은 Node 버전
+      # 배포 빌드(build.gradle.kts 의 node 설정)와 같은 Node 버전
       - uses: actions/setup-node@v4
         with:
           node-version: '22.12.0'

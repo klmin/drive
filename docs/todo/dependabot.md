@@ -1,6 +1,8 @@
 # Dependabot 경고 정리
 
 > 기준: 2026-11-19. 새 세션에서 이 파일만 보고 처리할 수 있게 정리. 끝내면 항목을 `[x]` + PR 번호로 바꾸고, 모두 끝나면 이 파일을 지운다.
+>
+> 2026-12: 백엔드 빌드가 Maven 에서 Gradle 로 바뀌었다. 아래의 `pom.xml`·`mvn` 은 당시 기록이고, 지금 버전은 `DriveAPI/gradle/libs.versions.toml`(버전 카탈로그), 테스트는 `./gradlew test --tests '<패턴>'` 이다.
 
 ## 0. 설정 상태
 - 저장소 Settings → Code security 에서 **Dependabot alerts·security updates 가 켜져 있다**. 취약 버전을 쓰면 경고가 뜨고, 고친 버전이 있으면 Dependabot 이 버전 올림 PR 을 자동으로 만든다.
@@ -35,8 +37,8 @@
 - 두 PR 은 같은 `pom.xml` 의 다른 줄이라 순서대로 머지하면 충돌 없음(먼저 머지한 뒤 다른 쪽은 Dependabot 이 자동 rebase)
 
 ## 3. 선택(C)
-- [ ] `.github/dependabot.yml` 로 정기 버전 업데이트(주 1회, maven·npm·github-actions) 켤지 결정 — PR 이 늘어나는 대신 큰 버전 점프를 피한다. 켠다면 `open-pull-requests-limit`, 그룹(`groups`)으로 소음 줄이기
-- [ ] `spring-retry`·`httpclient5` 를 pom 에서 직접 버전 지정하지 말고 Spring Boot 관리 버전을 따를지 검토 — Boot 를 올릴 때 같이 올라간다. 단 Boot 관리 버전이 고친 버전보다 낮으면 지금처럼 직접 지정 유지
+- [ ] `.github/dependabot.yml` 로 정기 버전 업데이트(주 1회, gradle·npm·github-actions) 켤지 결정 — PR 이 늘어나는 대신 큰 버전 점프를 피한다. 켠다면 `open-pull-requests-limit`, 그룹(`groups`)으로 소음 줄이기
+- [ ] `spring-retry`·`httpclient5` 를 libs.versions.toml 에서 직접 버전 지정하지 말고 Spring Boot 관리 버전을 따를지 검토 — Boot 를 올릴 때 같이 올라간다. 단 Boot 관리 버전이 고친 버전보다 낮으면 지금처럼 직접 지정 유지
 
 ## 참고
 - Codex 리뷰는 Dependabot PR 에도 자동으로 돈다(`codex-review-on-push.yml`).

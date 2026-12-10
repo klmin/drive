@@ -65,5 +65,5 @@
   - test 프로필 없는 MVC 테스트(`AbstractMvcTest` 계열)가 `${DRIVE_DATABASE_HOST}` 를 찾아 컨텍스트 실패
   - 커밋형 테스트(`ManagedSingleQuotaIntegrationTest` 등)가 테넌트 1 이름을 `quota-test` 로 남겨 저장소 테스트 단언 실패(실행 순서 의존)
   - 컨텍스트가 많이 쌓이면 Testcontainers PG `too many clients`
-  - IntelliJ 자동 빌드가 `target/classes` 를 다시 쓰면 `NoClassDefFoundError` — 전체 실행 중엔 IDE 빌드 중지
-- jOOQ 재생성: `docker-maven-plugin` 이 Docker 29 와 안 맞음 → PG 18 컨테이너를 직접 띄우고 `-Ddocker.skip=true -Djooq-codegen.pg-port=<port>`, 결과의 `"this-escape"` 경고 토큰은 지워 diff 최소화
+  - IntelliJ 자동 빌드가 `build/classes` 를 다시 쓰면 `NoClassDefFoundError` — 전체 실행 중엔 IDE 빌드 중지
+- jOOQ 재생성: `./gradlew jooqCodegen` (Testcontainers 가 PG 18 을 띄우고, JDK 17 툴체인이라 `"this-escape"` 토큰이 생기지 않는다)

@@ -56,7 +56,7 @@ docker compose up -d
 | `DRIVE_MANAGEMENT_PORT` | 8091 | Actuator 관리 포트. 서비스 포트와 분리 — 외부에 열지 않는다 |
 | `drive.observability.s3-tracing.enabled` | true | S3 API 호출 `aws.s3.client` 메트릭 기록(S3 span 은 agent 가 만든다) |
 
-트레이스는 앱 설정이 아니라 **OpenTelemetry Java agent** 가 만든다 — JVM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 와
+트레이스는 앱 설정이 아니라 **OpenTelemetry Java agent** 가 만든다 — JVM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` 와
 `OTEL_*` 환경변수(`OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`, `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=local` 등). 목록·설명은 [AGENT.md](AGENT.md).
 agent 없이 띄우면 앱은 정상이고 트레이스(와 exemplar)만 없다.
 

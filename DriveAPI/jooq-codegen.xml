@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     jOOQ 코드 생성 설정 — 무엇을 어떻게 생성하나(생성 대상·타입 매핑·생성 옵션).
-    pom.xml 의 jooq-codegen 프로필이 <configurationFile> 로 읽어 pom 의 <configuration>(<jdbc>·<target> — 어디서 읽어 어디에 쓰나)에 덧붙인다.
-    이 파일에서는 Maven 속성(${…})이 치환되지 않으므로 값은 문자열로 직접 쓴다.
+    ./gradlew jooqCodegen(src/jooqCodegen 의 JooqCodegen)이 읽어 <jdbc>·<target>(어디서 읽어 어디에 쓰나)을 덧붙인다.
+    이 파일에서는 빌드 속성(${…})이 치환되지 않으므로 값은 문자열로 직접 쓴다.
     새 문자열 enum 컬럼은 여기에 forcedType 을 추가하고(엔티티 @Enumerated 와 같은 enum), 재생성 결과(src/main/jooq)를 같은 커밋으로 올린다.
 -->
 <configuration xmlns="http://www.jooq.org/xsd/jooq-codegen-3.19.0.xsd">

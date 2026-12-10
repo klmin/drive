@@ -25,7 +25,7 @@ import static org.jooq.impl.DSL.selectOne;
  *
  * SAS(JdbcOAuth2AuthorizationService)는 만료 행을 절대 삭제하지 않아 인가 건마다 행이
  * 영구 누적된다 — authorize 방치 건(코드 미교환) + refresh(30d) 만료 건이 대상.
- * SAS 서비스에 벌크 삭제 API가 없어 jOOQ 로 직접 DELETE 한다 (공식 스키마로 생성한 jOOQ 테이블 — pom jooq-codegen includes).
+ * SAS 서비스에 벌크 삭제 API가 없어 jOOQ 로 직접 DELETE 한다 (공식 스키마로 생성한 jOOQ 테이블 — jooq-codegen.xml includes).
  *
  * 삭제 기준 — 행에 존재하는 가장 수명 긴 토큰이 만료된 행:
  *   ① refresh token 보유 행: refresh 만료 시 (access·code는 항상 그보다 먼저 만료)

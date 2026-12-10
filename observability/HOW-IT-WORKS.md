@@ -29,7 +29,7 @@
 - 앱이 직접 통신하는 관측 컴포넌트는 **Alloy 하나**다. Prometheus·Loki·Tempo 주소는 앱이 모른다.
 - Grafana 는 세 저장소를 **조회만** 한다. 데이터를 직접 받지 않는다.
 
-## 2. 앱 쪽 — 의존성(pom.xml)
+## 2. 앱 쪽 — 의존성(build.gradle.kts)
 
 | 의존성 | 하는 일 | 없으면 |
 |---|---|---|
@@ -37,10 +37,10 @@
 | Micrometer (actuator 에 포함) | 메트릭·Observation 을 기록하는 공통 API. HTTP 요청·S3·커넥션 풀 등 **메트릭**은 모두 여기에 기록된다(트레이스는 agent) | — |
 | `micrometer-registry-prometheus` | Micrometer 메트릭을 **Prometheus 텍스트 형식으로 변환**해 `/actuator/prometheus` 로 내놓는다. 저장하지 않는다 | `/actuator/prometheus` 가 없어 Prometheus 가 빈다 |
 | `opentelemetry-api` | 현재 span 에 속성(`tenant.seq`, 마스킹한 쿼리 등)을 붙이고 exemplar 에 traceId 를 넣는 API. **agent 가 없으면 아무 일도 안 한다**(no-op) | span 속성 보강과 exemplar 가 없다 |
-| OpenTelemetry Java agent (pom 의존성 아님) | 바이트코드 계측으로 **span 을 만들어 OTLP 로 Alloy 에 보낸다**. HTTP·SQL·Redis·S3·외부 HTTP 구간, 로그 MDC 의 traceId, `traceparent` 전파 | 트레이스가 없고 로그에 traceId 도 없다. 앱은 정상 |
+| OpenTelemetry Java agent (앱 의존성 아님) | 바이트코드 계측으로 **span 을 만들어 OTLP 로 Alloy 에 보낸다**. HTTP·SQL·Redis·S3·외부 HTTP 구간, 로그 MDC 의 traceId, `traceparent` 전파 | 트레이스가 없고 로그에 traceId 도 없다. 앱은 정상 |
 
-트레이스는 pom 의존성이 아니라 JVM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 로 켠다.
-jar 는 Maven 이 `generate-resources` 단계에서 `DriveAPI/target/otel/` 에 받는다(`mvn clean` 하면 지워진다). 설정·실행은 [AGENT.md](AGENT.md).
+트레이스는 앱 의존성이 아니라 JVM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` 로 켠다.
+jar 는 Gradle 이 `classes` 단계에서 `DriveAPI/build/otel/` 에 받는다(`./gradlew clean` 하면 지워진다). 설정·실행은 [AGENT.md](AGENT.md).
 
 ## 3. 앱 쪽 — 설정(application.yml)
 
@@ -184,8 +184,8 @@ logging.config=classpath:log/log4j2-server.yml
 
 `observability/.env` 의 `DRIVE_LOG_DIR` 은 로그 파일의 상위 폴더(`C:/log/drive`)와 맞춘다. 관리 포트(8091)는 기본값 그대로면 된다.
 
-트레이스는 `.env` 가 아니라 실행 구성에서 켠다. "DriveAPI" 실행 구성(agent 없음)에 VM 옵션 `-javaagent:target/otel/opentelemetry-javaagent.jar` 와
-`OTEL_*` 환경변수(`OTEL_RESOURCE_ATTRIBUTES=deployment.environment=local`, 3절 표)를 넣는다. jar 가 없으면 `mvn generate-resources` 를 한 번 돌린다.
+트레이스는 `.env` 가 아니라 실행 구성에서 켠다. "DriveAPI" 실행 구성(agent 없음)에 VM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` 와
+`OTEL_*` 환경변수(`OTEL_RESOURCE_ATTRIBUTES=deployment.environment=local`, 3절 표)를 넣는다. jar 가 없으면 `./gradlew classes` 를 한 번 돌린다.
 
 ### 7.3 앱 실행 후 확인
 
@@ -211,7 +211,7 @@ logging.config=classpath:log/log4j2-server.yml
 ## 8. 자주 헷갈리는 점
 
 - **메트릭도 OTLP 로 보내는가?** 아니다. Prometheus 형식으로 내놓고 Alloy 가 가져간다. OTLP 로 보내려면 `micrometer-registry-otlp` + `management.otlp.metrics.export.url` 이 필요하지만, Prometheus 를 저장소로 쓰는 한 pull 이 표준이다(앱 생존을 `up` 으로 자동 감지, 브라우저로 바로 확인 가능).
-- **pom 의 prometheus 는 저장소인가?** 아니다. 형식 변환 라이브러리다. 저장은 compose 의 Prometheus 서버가 한다.
+- **의존성의 prometheus 는 저장소인가?** 아니다. 형식 변환 라이브러리다. 저장은 compose 의 Prometheus 서버가 한다.
 - **Alloy 없이도 되는가?** 된다. 트레이스는 `OTEL_EXPORTER_OTLP_ENDPOINT` 를 Tempo 로(Tempo 의 4318 을 다른 PC 포트로 열어야 함), 메트릭은 `prometheus.yml` 에 앱을 수집 대상으로 추가, 로그는 별도 수집기나 앱 appender 가 필요하다. 대신 tail 샘플링과 DB·호스트 내장 exporter 를 잃고, 저장소를 바꿀 때 앱 설정을 고쳐야 한다.
 - **Alloy 의 단점?** 관리할 구성 요소가 하나 늘고(멈추면 세 데이터가 함께 끊김, 앱 동작은 무관), tail 샘플링에 메모리를 쓰고(30초 보관), 여러 대로 늘릴 때 분배 단계가 필요하다.
 - **로그 파일은 지워지는가?** 하루 또는 200MB 마다 새 파일로 바뀌지만 오래된 파일 자동 삭제는 없다. 로컬에서는 `C:\log\drive` 를 가끔 비운다.

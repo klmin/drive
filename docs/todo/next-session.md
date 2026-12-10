@@ -132,7 +132,7 @@
   - push 할 때마다 새 커밋을 다시 리뷰하고, 새 지적을 낼 수 있다(#64 는 수정 커밋에서 abort 지적이 하나 더 나왔다). 지적은 직접 고친다(`@codex address that feedback` 은 환경 미설정이라 안 된다).
   - 문서에 "PR #N 완료"라고 쓰면, #N 이 아직 main 에 없을 때 Codex 가 지적한다(#66). 코드 PR 을 먼저 머지하고 문서 브랜치를 그 위로 올린다.
 - **머지**: 사용자가 그 PR 에 대해 머지를 승인했을 때만 한다(PR 마다 따로 승인). "리뷰 통과하면 머지"로 승인받았으면 Codex 지적 0건 + CI 전부 성공일 때만 머지한다.
-- **CI 체크**: `ci.yml` 의 `backend`(DriveAPI 변경 시 `mvn package`)·`frontend`(DriveFront 변경 시 lint·`node --test`·build)·`ci-passed`(둘을 묶은 결과 — main Ruleset 필수 체크, PR 필수·직접 push 불가), `Analyze (java-kotlin)`·`Analyze (javascript-typescript)`(CodeQL), `request-review`(Codex 요청).
+- **CI 체크**: `ci.yml` 의 `backend`(DriveAPI 변경 시 `./gradlew test bootJar`)·`frontend`(DriveFront 변경 시 lint·`node --test`·build)·`ci-passed`(둘을 묶은 결과 — main Ruleset 필수 체크, PR 필수·직접 push 불가), `Analyze (java-kotlin)`·`Analyze (javascript-typescript)`(CodeQL), `request-review`(Codex 요청).
   - 저장소가 private 이고 Actions 예산이 $0 이라 월 무료 시간(2,000분)을 다 쓰면 CI 가 "recent account payments have failed or your spending limit needs to be increased" 로 1초 만에 실패한다(과금 없음, 코드 문제 아님). 2026-11 에는 CodeQL(PR마다 Java·JS 2개 잡)이 대부분을 썼다. 그때는 로컬 전체 테스트로 확인한다.
 - **CodeQL**: 미검토 발견이 1건이라도 있으면 체크가 실패한다. 검토를 마친 발견은 `.github/codeql-accepted.json` 에 규칙·파일·이유로 적으면 실패에서 빠진다(#90, 2026-11-23 검토한 7건 등록). PR 실행은 바뀐 줄의 발견만 보고, 전체는 main push·주간 실행에서 본다. 결과는 Actions 실행의 SARIF 아티팩트(`codeql-sarif-java-kotlin`)로 본다(`gh run download <run> -D <dir>`). 사용자 입력(헤더·URI·요청 값·예외 문자열)을 로그에 넣을 때는 `com.thinkfree.drive.util.LogSafe.of(...)` 로 감싼다. CSRF 규칙은 오탐이라 제외했다.
 - **프론트 오류 응답 모양**: `api.js` 는 오류 때 서버 본문(`ApiExceptionResponse`: `result, code, errorCode, message`)을 돌려준다. HTTP 상태는 `res.code` 로 보고, **`res.status` 는 없다**.
@@ -146,20 +146,19 @@
 **PC 마다 다르다.**
 - 두 번째 PC(2026-11-20 저녁 작업)
   - 기본 `java` 가 25 라서 `JAVA_HOME=C:\Program Files\Eclipse Adoptium\jdk-21.0.13.9-hotspot` 로 21 을 지정한다.
-  - Maven 3.9.11 은 PATH 에 있다. 처음에 `-o` 로 돌리면 surefire 플러그인이 없어 실패하니 한 번은 온라인으로 돌린다. 그 뒤로는 `-o` 가 된다.
-  - 예: `JAVA_HOME=... mvn -q -o test -Dfrontend.skip=true -Dtest='S3BucketInitializerTest'`
+  - 빌드는 Gradle Wrapper(`DriveAPI/gradlew.bat`)라 Maven·Gradle 설치가 필요 없다. 처음 한 번은 온라인으로 돌려 의존성을 받는다. 그 뒤로는 `--offline` 이 된다.
+  - 예: `JAVA_HOME=... ./gradlew --offline test --tests '*S3BucketInitializerTest'`
   - Docker·Python 이 없다. 통합 테스트는 PR CI 로, YAML 은 눈으로 확인했다.
-- 첫 번째 PC: Maven 이 PATH 에 없어 `~/.m2/wrapper/dists/apache-maven-3.9.11/<hash>/bin/mvn` 을 썼다(리포에 `.mvn/wrapper` 없음).
-  - 예: `M=$(find ~/.m2/wrapper/dists/apache-maven-3.9.11* -name mvn -path "*/bin/*" | head -1); "$M" -q -o test -Dfrontend.skip=true -Dtest='UploadChunkIntegrationTest'`
+- 첫 번째 PC: 예: `./gradlew test --tests '*UploadChunkIntegrationTest'`
 - 업로드 관련 주요 테스트:
   - 백엔드: `UploadChunkIntegrationTest`, `UploadWriteIntegrationTest`, `UploadSessionWriterTest`, `UploadContentInspectorTest`, `DefaultUploadSessionRepositoryTest`
   - 다운로드: `ApiGlobalExceptionHandlerTaskRejectedTest`, `CommittedResponseExceptionResolverTest`, `StreamingAsyncConfigTest`(Docker 없이 돈다)
   - 스토리지 초기화: `S3BucketInitializerTest`(Docker 없이 돈다)
   - 프론트: `DriveFront` 에서 `node --test tests/scripts/chunk-upload.test.mjs`(가짜 서버 22건)
-- 통합 테스트는 Testcontainers(PG 18·RustFS `rustfs/rustfs:1.0.0`, `common/TestS3Container`)를 쓰므로 Docker 가 필요하다. 테스트 S3 는 test 프로필이 공용 RustFS 컨테이너를 띄워 `storage.connection.*` 를 덮어쓴다(사내 Ceph 에 닿지 않음). 전체 테스트는 PR CI(`ci.yml` 의 backend job, 리눅스, 약 15분)가 돌린다. 로컬 전체 실행은 약 20분(`mvn -B -Dfrontend.skip=true test`).
+- 통합 테스트는 Testcontainers(PG 18·RustFS `rustfs/rustfs:1.0.0`, `common/TestS3Container`)를 쓰므로 Docker 가 필요하다. 테스트 S3 는 test 프로필이 공용 RustFS 컨테이너를 띄워 `storage.connection.*` 를 덮어쓴다(사내 Ceph 에 닿지 않음). 전체 테스트는 PR CI(`ci.yml` 의 backend job, 리눅스, 약 15분)가 돌린다. 로컬 전체 실행은 약 20분(`./gradlew test`).
   - 테스트 데이터는 `common/DriveFixtures` 로 `@Transactional` 테스트 안에서 만들고 롤백한다. 공용 기준 데이터(Flyway testdata)는 두지 않는다.
   - 예전에 전체 실행에서만 흔들리던 `StorageDeletionSchedulerTimingIntegrationTest` 는 CI 결과로 계속 지켜본다.
-- jOOQ 재생성: `docker-maven-plugin` 이 Docker 29 와 맞지 않는다. PG 18 컨테이너를 직접 띄우고 `-Pjooq-codegen -Ddocker.skip=true -Djooq-codegen.pg-port=<port>` 로 돌린다. 생성물의 `"this-escape"` 토큰은 지워 diff 를 줄인다.
+- jOOQ 재생성: `./gradlew jooqCodegen`. 임시 PG 는 Testcontainers 가 띄우고 치우며, 생성기는 JDK 17 툴체인으로 돌아 `"this-escape"` 토큰이 생기지 않는다(Maven 시절의 docker-maven-plugin·토큰 수동 삭제는 필요 없다).
 - 동시성(교착) 회귀 테스트 패턴: `ResourceNamingLockConcurrencyIntegrationTest` 의 `race()`. 수정을 잠시 끄고 실패하는지 확인한 뒤 원복하는 식으로 검증해 왔다.
 - Windows CRLF 파일은 `sed` 여러 줄 치환이 잘 안 된다. Edit 도구나 node 스크립트로 고친다(node 에서는 줄바꿈을 `String.fromCharCode(13,10)` 로 맞춘다).
 

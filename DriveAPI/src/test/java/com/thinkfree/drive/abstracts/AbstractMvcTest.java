@@ -197,7 +197,7 @@ public abstract class AbstractMvcTest {
     //                 slug = setTestTenant 로 직접 지정했거나, setTestHost 경로면 그 Host 가 SUBDOMAIN 모드에서
     //                 매치했을 테넌트(findByDomain(host))의 SUBDOMAIN 컬럼. 미매치는 접두 없음
     //                 → 두 모드가 같은 테넌트로 귀결된다 (매치 ⇔ 접두, 미매치 ⇔ 접두 없음 → fallback)
-    //   실행 시 전환: 환경변수 TENANT_RESOLUTION_MODE=PATH|SUBDOMAIN (Spring relaxed binding, surefire fork 에 전파)
+    //   실행 시 전환: 환경변수 TENANT_RESOLUTION_MODE=PATH|SUBDOMAIN (Spring relaxed binding, Gradle 테스트 JVM 에 전파)
     // ============================================================
     protected boolean isPathMode() {
         return tenantProperty != null && tenantProperty.resolutionMode() == TenantResolutionMode.PATH;

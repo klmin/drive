@@ -161,8 +161,8 @@ TFO 배포 환경에서 별도로 확인해야 한다.
 Backend:
 
 ```sh
-mvn -Dfrontend.skip=true -Dmaven.compiler.proc=full \
-  -Dtest=HttpStorageListTest,HttpStorageContractTest,HttpStorageConfigurationTest,OfficeTicketClientTest,IpAccessFilterTest test
+./gradlew test --tests '*HttpStorageListTest' --tests '*HttpStorageContractTest' --tests '*HttpStorageConfigurationTest' \
+  --tests '*OfficeTicketClientTest' --tests '*IpAccessFilterTest'
 ```
 
 계약 테스트는 실제 서명/검증, MVC 요청 처리, 파일 staging과 기존 서비스 호출을 검증한다.
@@ -174,9 +174,9 @@ mvn -Dfrontend.skip=true -Dmaven.compiler.proc=full \
 HTTP 루트/하위 폴더 LIST와 INFO→LOCK→PUT→GET→UNLOCK 왕복을 추가 검증할 수 있다. 해당 바이너리를 Drive에 포함하지 않는다.
 
 ```sh
-mvn -Dfrontend.skip=true -Dmaven.compiler.proc=full -Dtest=HttpStorageContractTest \
+./gradlew test --tests '*HttpStorageContractTest' \
   -Dtfo.http.storage.classes=/path/to/CloudOffice/cloud-office-admin/target/classes \
-  -Dtfo.http.storage.classpath=/path/to/CloudOffice/cloud-office-admin/target/test-runtime-classpath.txt test
+  -Dtfo.http.storage.classpath=/path/to/CloudOffice/cloud-office-admin/target/test-runtime-classpath.txt
 ```
 
 배포 환경 최종 확인은 테넌트별 TFO 연결, 로그인/익명 공유 문서 열기, 읽기 전용 저장 거부,
