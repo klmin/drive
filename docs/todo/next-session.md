@@ -1,18 +1,36 @@
 # 다음 세션 시작점 (인계)
 
-> **2026-12-10 이후 작업은 [handoff-2026-12-10.md](handoff-2026-12-10.md) 를 먼저 본다**(Boot 4.2·JDK 25, 업로드 일시정지·재개, 다운로드·로그인 측정).
-
-> 작성: 2026-11-20 저녁(같은 날 오전 판을 갱신), 2026-11-22 §2-0·§3 갱신(로컬 청크 이어 올리기 API·브라우저 확인, 라이선스 검사 스위치), 2026-11-23 테스트 정리(#84·#85)·테스트 S3(RustFS)·Actions 사용량 반영. 긴 세션을 끊고 새 컨텍스트에서 이어가기 위한 문서. 새 세션은 **이 파일부터** 읽는다.
+> 작성: 2026-11-20 저녁(같은 날 오전 판을 갱신), 2026-11-22 §2-0·§3 갱신(로컬 청크 이어 올리기 API·브라우저 확인, 라이선스 검사 스위치), 2026-11-23 테스트 정리(#84·#85)·테스트 S3(RustFS)·Actions 사용량 반영, 2026-12-11 `handoff-2026-12-10.md` 를 합침(§2 "최근", §3-0, §5-1). 긴 세션을 끊고 새 컨텍스트에서 이어가기 위한 문서. 새 세션은 **이 파일부터** 읽는다.
 > 다 읽고 이어갔으면 이 파일의 §2 "진행 상태"·§3 "다음 할 일"만 고쳐 두고, 오래되면 지운다(내용은 아래 링크 문서에 다 있음).
 
 ## 1. 읽는 순서
-1. 이 파일의 **§3 다음 할 일**: 무엇부터 할지 정해 두었다
+1. 이 파일의 **§3 다음 할 일**: 무엇부터 할지 정해 두었다(§3-0 이 지금 열린 것)
 2. [upload-session.md](upload-session.md): **남은 작업 전체**(A 단계 4 / B 운영 전 / C 정리), 항목마다 왜·어디·완료 기준
 3. [../design/upload-session-as-built.md](../design/upload-session-as-built.md): **지금 코드가 실제로 어떻게 동작하는지**(흐름·잠금 순서·정리·설정·코드 위치·테스트)
 4. [../design/upload-session-redesign.md](../design/upload-session-redesign.md): 확정 설계·결정 이유(필요한 절만)
 5. `AGENTS.md`: 리뷰 기준(한국어, P0~P2)
 
-## 2. 진행 상태 (2026-11-20 기준, 모두 main 에 머지)
+## 2. 진행 상태 (2026-12-11 기준)
+
+### 최근 — 2026-12-10~11 (PR #136·#137 머지, #138 draft)
+
+| PR | 내용 |
+|---|---|
+| #136 (머지 `d46fded`) | **Spring Boot 3.5.16 → 4.2.0**(Framework 7.1, Security 7.2, Hibernate 7.4, Flyway 12, jOOQ 3.21, Testcontainers 2), Jackson 2 → **3**, JDK 21 → **25**, Gradle 8.14.3 → 9.9.3. 업그레이드 직전 main 은 `b2f48b7`(백업 태그는 아직 — §3-0) |
+| #136·#137 | **청크 업로드 일시정지 / 재개(빠진 파트만) / 취소**와 단계 표시(준비 중·전송 n%·마무리 중·취소하는 중). complete 중 취소는 V11 `cancel_requested_at` — 커밋 전이면 롤백해 FAILED(CANCELED)·410 `UPLOAD_011`, 이미 커밋됐으면 COMPLETED 그대로 늦은 취소 안내. 재개·다시 올리기·취소는 **업로드를 시작한 화면**(ss·url·query)을 대상으로 한다(`13189d3`) |
+| #137 `d9d07aa` | **로그인 커넥션 풀 교착**: 트랜잭션을 연 채 시도 수 세기(REQUIRES_NEW)를 불러 요청 하나가 연결 2개를 잡았다(풀 50 에 동시 80건 중 28건 30초 뒤 500, 11-27 `cbfc545` 부터). 비밀번호 확인까지는 트랜잭션 밖, 확인 뒤만 `TransactionOperations` |
+| #137 `53bf3eb` | 설치 이미지(`DriveInstaller/thinkfree/TFD/template/drive/Dockerfile`) Rocky 8.9 + JDK 21 → **Rocky 9.9 + `java-25-openjdk-devel`**(Rocky 8 저장소에는 21 까지) |
+| #137 `d9a42cb` | 동시 다운로드 전후 재측정(k6 README 결과 7): 수정 전 실패(S3 풀 대기 초과) 100명 18·150명 314·200명 767 → 수정 후 0, 넘치는 요청은 즉시 503 |
+| #138 | **로그인 실패는 틀렸을 때만 센다**(같은 계정 정상 동시 로그인이 `AUTH_008` 로 잠기던 문제, `scaling-strategy.md` §3-5). 잠금 판단은 요청 시작 때 읽은 값, 실패만 조건부 UPDATE 로 원자적으로. 동시 틀린 시도의 추가 비교는 계정당 요청 수 제한(분당 10회)이 상한 — `LoginLockConcurrencyTest` |
+| #138 | **다운로드 자리 먼저 잡기**(`DownloadStreamSlots`, 자리 = 스트림 상한 100): 단일 파일·버전·프로필 이미지가 S3 GetObject 를 열기 전에 자리를 잡고, 없으면 S3 를 부르지 않고 503. 측정(결과 7 "자리 먼저 잡기 전후"): 200명에서 S3 사용 중 연결 최대 188 → 100, GetObject 수 = 성공 수. Tomcat 바쁜 스레드는 줄지 않음(재시도 간격 없는 k6 가 즉시 거절을 더 자주 두드림) |
+| #138 | 정상 업로드 전후 같은 조건 재측정(결과 8): 전후 실패 0, 동시 본문 최대 27 로 상한 50 에 닿지 않아 거절 0. deprecation 경고 0건(RestTemplate 은 Security 7.2 가 `RestOperations` 만 받아 `RestClientFactory#guardedRestOperations` 에서만 사유와 함께 끔). complete 중 취소로 등록된 DELETE 를 삭제 워커가 처리하는 것까지 테스트(`UploadChunkIntegrationTest#cancelWhileCompleting`) |
+
+- Jackson: 앱 코드는 Jackson 3(`tools.jackson`)만 쓴다. Jackson 2 는 jjwt·governance-sdk·log4j2 YAML 때문에 런타임에만 남는다. 기존 DB 에 Jackson 2 로 저장된 OAuth2 인가 행을 읽는 것은 `OAuth2AuthorizationJackson2CompatibilityTest` 로 확인(배포 뒤에도 MCP 토큰 유지).
+- 설정 키: `server.forward-headers-strategy` → `server.request.header.forwarded.strategy: web-server`.
+- JDK 25 에서 2 vCPU CI 러너의 공용 풀 병렬도가 1 이면 `CompletableFuture` 가 작업마다 스레드를 만들지 않는다 → 동시성 테스트는 작업마다 스레드를 만드는 executor 를 쓴다(`ed59ca8`).
+- 백엔드 전체 테스트 2,952개 통과(187 skipped 는 기존과 같음, #138 시점).
+
+**아래 2-0 ~ 2-3 은 2026-11-20 ~ 11-23 기록(모두 main 에 머지).**
 업로드 세션 재설계는 **단계 0~4, B 의 보안 항목, 지표·알림, 운영 버킷 lifecycle 점검까지 끝났다.** 기능은 다 만들었고 관련 테스트는 PR CI 에서 통과한다.
 **배포 전 필수로 남은 것은 없다**(2026-11-22 판단, §3). 첫 설치처 배포 때 확인할 것(운영형 스토리지 조립 시간, 청크 업로드를 여는 환경의 앞단 설정)과 선택적인 정리·개선만 남았다. 단, 부하 쪽은 #77 수정 후 재측정과 업로드 파트 동시 상한이 남아 있다(§3-3, 2026-11-23 k6 README 에서 옮겨 적음).
 
@@ -84,10 +102,19 @@
   - 로컬 `observability/.env` 의 `DRIVE_METRICS_TARGETS` 가 부하 테스트 포트(8092)면 일반 로컬 앱(8091) 지표를 못 가져와 "Drive 메트릭 수집 끊김" 이 울린다. 확인할 때만 `DRIVE_METRICS_TARGETS=host.docker.internal:8091 docker compose up -d alloy`.
   - 로컬 `.env` 가 `DRIVE_SCHEDULER_BATCH_ENABLED=false` 면 삭제 대기열이 처리되지 않아 "스토리지 정리 밀림" 이 대기·발생한다(규칙은 정상).
 - **#69 lifecycle 병합**: 실제 AWS S3·Ceph RGW 버킷에서 기존 규칙과 합쳐 PUT 되는지. 특히 예전 형식(Prefix) 규칙 변환.
-- **#64 다운로드 풀 포화**: 503·S3 응답 abort 를 실제 부하(k6 다운로드 시나리오)로 본 적은 없다.
+- ~~**#64 다운로드 풀 포화**~~ → 2026-12-10·11 k6 동시 다운로드 측정(결과 7)에서 503·abort 확인.
 
 ## 3. 다음 할 일
 **배포된 설치처는 아직 없다.** 위에서부터 한다.
+
+0. **지금 열린 것**(2026-12-11)
+   - PR #138(draft) 리뷰·CI 확인 후 사용자 승인으로 머지.
+   - 리포 밖(사용자 PC·운영):
+     - [ ] 백업 태그 — 클라우드 세션에서는 태그 push 가 막혀 있어 로컬에서: `git tag backup/boot-3.5.16 b2f48b7 && git push origin backup/boot-3.5.16`
+     - [ ] 운영 서버·설치처 런타임을 JDK 25 로. 컨테이너 OS 가 Rocky 8 → 9 로 바뀌므로 설치 스크립트·볼륨 권한도 한 번 돌려 본다.
+     - [ ] IntelliJ 의 Gradle JVM·Project SDK 를 25 로.
+   - [ ] 다른 화면(예: 내 드라이브 → 공유 폴더)으로 옮긴 뒤 재개·취소가 원래 대상으로 가는지 브라우저 E2E. 단위 테스트·코드 리뷰까지만 했다.
+   - [ ] k6 를 WAS 와 다른 머신에서 돌려 업로드 비정상 클라이언트의 피해 사용자 지연을 다시 본다(결과 8, [scaling.md](scaling.md) D). 한 머신 측정은 docker 네트워크 경로가 막혀 앱 쪽 효과가 안 보였다.
 
 1. **배포 시 확인 — 운영형 스토리지 조립 시간**(배포 전 필수 아님, 2026-11-22 결정)
    - 첫 Ceph·AWS 설치처 배포 때 1GB 하나를 청크로 올려 complete 시간을 본다. COMPLETING 이 30분(`drive.upload.completing-timeout`)을 넘기면 정리 스케줄러가 FAILED(`COMPLETING_TIMEOUT`) + 객체 삭제를 한다.
@@ -98,10 +125,10 @@
    - Developers 저장소 `infra/kubernetes/helm/cloud-drive` 는 **AWS ALB**(`ingressClassName: alb`)라 요청 본문 상한이 없다 → 원래 걱정한 nginx 기본 1MB(413) 문제는 해당 없음. 타임아웃은 ALB idle timeout(차트 설정값)이고 16MB 파트 PUT 은 수 초라 문제 없음.
    - 그 환경의 Drive 프론트 nginx(`frontend.yaml`)는 `/api`·로그인 화면을 404 로 막은 플레이그라운드 구성이라 웹 화면 청크 업로드 경로가 열려 있지 않다. Drive API 가 그 환경에서 어느 경로로 나가는지는 확인 안 함 — 그곳에서 청크 업로드를 열 때 그 경로의 본문 상한·타임아웃만 본다.
    - nginx·ingress-nginx·번들 Apache 를 쓰는 설치처는 #49 문서(본문 상한 1GiB·응답 대기 300초)대로 맞춘다.
-3. **부하 관련 남은 일**([../../observability/k6/README.md](../../observability/k6/README.md) "S3 풀" 절의 "남은 일" — 이 파일에 빠져 있던 것, 2026-11-23 추가)
-   - #77(S3 풀 200·대기 2초 503·다운로드 상한 100) **수정 후 재측정을 아직 안 함**: 다운로드 50·100·150·200명, 업로드 정상(`upload.js` stress), 비정상 클라이언트(`abuse-parts.js`). 100명까지 실패 0, 초과분 즉시 503, Tomcat 바쁜 스레드가 낮은지 본다. #64 다운로드 풀 포화(§2-3)도 이것으로 함께 확인된다.
-   - **업로드 파트 동시 상한이 없다**: 비정상 클라이언트가 Tomcat 스레드 198/200 을 썼다. WAS 단위 세마포어(50 안팎, 본문 읽기 전 503 + `Retry-After`) — 코드 작업.
-   - 재측정 스크립트가 쓰는 `C:/loadtest-tools/run-app.sh` 는 측정한 PC 에만 있다. 다른 PC 에서는 그 준비부터 한다.
+3. **부하 관련 남은 일**([../../observability/k6/README.md](../../observability/k6/README.md) 결과 7 "남은 일")
+   - ~~#77 수정 후 재측정~~ → 다운로드 2026-12-10(결과 7), 업로드 비정상 클라이언트 2026-11-27·정상 업로드 2026-12-11(결과 8). ~~업로드 파트 동시 상한~~ → PR #96.
+   - 다운로드 상한(100)을 설치처 회선·스토리지 사양으로 정한다 — 측정 머신은 내부 전송이라 회선 병목이 재현되지 않는다. 운영과 같은 구성(WAS·스토리지 분리)에서 1인당 속도를 본다.
+   - 클라우드 컨테이너에서 재측정하는 방법은 §5-1.
 4. 그 다음 후보(선택, [upload-session.md](upload-session.md) 에 항목별 설명)
    - B: 감사 로그 발행 시점(커밋 tx 안 + `AFTER_COMMIT`) 검토
    - B: Ceph·RustFS 계약 테스트 — 그 스토리지를 쓰는 설치처가 생길 때
@@ -142,9 +169,24 @@
 - **스토리지 호출은 트랜잭션 밖**(AGENTS·as-built 규칙).
 - **업로드 실패 사유**(`fail_reason`, varchar 라 값 추가에 마이그레이션 불필요): 지표 `drive_upload_session_ended_total{reason}` 은 enum 값을 모두 미리 만든다. 새 사유를 넣으면 as-built 의 목록도 고친다.
 - **커밋·PR 서식**: 커밋 메시지 끝에 `Co-Authored-By` 줄, PR 본문 끝에 Claude Code 표시. 응답·리뷰는 한국어로 한다.
-- **로컬 stash**: `stash@{0}` 은 이미 main 에 머지된 PR #8(관측) 작업본 사본이다. 필요 없으면 `git stash drop`.
+- **로컬 stash**(Windows PC): `stash@{0}` 은 이미 main 에 머지된 PR #8(관측) 작업본 사본이다. 필요 없으면 `git stash drop`.
 
 ## 5. 로컬 환경 메모 (Windows)
+
+### 5-1. 클라우드 컨테이너(Linux)에서 이어갈 때 (2026-12-10·11)
+- 로캘이 POSIX 면 Gradle 9 테스트 리포트가 한글 이름 파일을 못 만든다 → `LC_ALL=C.UTF-8`.
+- 기본 `java` 가 21 이어도 Gradle 툴체인(foojay)이 JDK 25 를 `~/.gradle/jdks` 에 받아 빌드·테스트한다. 옛 Maven 커밋(Boot 3.5)은 JDK 21 + `mvn -o package -DskipTests -Dfrontend.skip=true`.
+- Docker 데몬이 꺼져 있으면 `sudo dockerd` 로 띄운다(Testcontainers 통합 테스트·부하 테스트에 필요). Docker Hub 가 429 를 내면 `quay.io/rockylinux` 이미지를 쓴다. 컨테이너 안 dnf 는 프록시 CA 가 필요하다.
+- JDK 25 동시성 테스트는 `-XX:ActiveProcessorCount=2` 로 CI(2 vCPU) 상황을 재현할 수 있다.
+- 부하 테스트(결과 7·8 의 2026-12-10·11 측정):
+  - PG `postgres:18.6-alpine`(15440)·RustFS `rustfs/rustfs:1.0.0`(19010)을 `docker run` 으로 띄우고 버킷은 `curl --aws-sigv4 "aws:amz:us-east-1:s3" --user <key>:<secret> -X PUT http://localhost:19010/<버킷>` 으로 만든다.
+  - 앱은 `bootJar -Pfrontend.skip=true` jar 를 `.run/DriveAPI (loadtest).run.xml` 의 프로그램 인자로 띄운다(트레이스 agent 없이). 필수 키 3개(`DRIVE_JWT_SECRET_KEY`·`DRIVE_SMTP_AES_SECRET_KEY`·`DRIVE_DOWNLOAD_SECRET_KEY`)는 측정용 임시 값을 환경변수로, `--DRIVE_LICENSE_ENFORCEMENT_ENABLED=false`.
+  - k6 는 v1.2.0 리눅스 바이너리(GitHub 릴리스). 실행 스크립트는 결과 폴더의 `run-dlc-linux.sh`(동시 다운로드 단계)·`run-k6-linux.sh`(한 번 + 2초 샘플).
+  - seed 사용자 할당량은 100MB 라 128MB 다운로드 파일을 못 올린다 → `UPDATE tb_user SET total_quota_byte=2147483648 WHERE user_id LIKE 'lt-user-%'`.
+  - 업로드 측정은 배치 스케줄러를 끄고 돌려 지운 객체가 RustFS 에 쌓인다(stress 한 번에 약 30GB). 디스크가 차면 `--DRIVE_SCHEDULER_BATCH_ENABLED=true` 로 잠깐 띄워 삭제 대기열을 비운다.
+  - 측정 순서에 따라 먼저 돈 jar 가 예열이 덜 돼 처리량이 낮게 나온다 → smoke 로 예열하거나 처음 단계를 다시 잰다.
+
+### 5-2. Windows PC
 **PC 마다 다르다.**
 - 두 번째 PC(2026-11-20 저녁 작업)
   - 기본 `java` 가 25 다. 프로젝트도 JDK 25 라 `JAVA_HOME` 을 따로 지정하지 않는다(예전엔 21 을 지정했다).
