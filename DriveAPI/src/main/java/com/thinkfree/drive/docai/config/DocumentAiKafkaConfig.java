@@ -3,6 +3,7 @@ package com.thinkfree.drive.docai.config;
 import com.thinkfree.drive.outbox.model.OutboxTopics;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
+import org.apache.kafka.common.config.TopicConfig;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.kafka.autoconfigure.ConcurrentKafkaListenerContainerFactoryConfigurer;
 import org.springframework.context.annotation.Bean;
@@ -16,10 +17,14 @@ import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 
+import java.util.List;
+import java.util.stream.Stream;
+
 /**
  * 문서 AI 토픽·컨슈머 컨테이너. 토픽은 기동 시 KafkaAdmin 이 없으면 만든다(브로커가 없으면 경고만, 기동은 계속).
  * 컨테이너 팩토리는 단계마다 따로 — 동시성이 다르고(추출 2·색인 4·메타 2), 랙 지표가 컨슈머 그룹별로 나온다.
  * 재시도: 지수 백오프 n 회 → {토픽}.dlq. 파일 자체 문제는 서비스가 상태로 남기고 정상 소비하므로 여기 오는 것은 인프라 장애다.
+ * DLQ 는 보관 기간·용량 상한을 둔다(설계 §9). 이미 있는 토픽에도 반영하려면 spring.kafka.admin.modify-topic-configs=true.
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(name = "drive.document.enabled", havingValue = "true")
@@ -31,15 +36,25 @@ public class DocumentAiKafkaConfig {
 
     @Bean
     KafkaAdmin.NewTopics docaiTopics(DocumentAiProperty property) {
-        var topic = property.topic();
-        return new KafkaAdmin.NewTopics(
-                newTopic(OutboxTopics.RESOURCE_CONTENT, topic), newTopic(OutboxTopics.dlqOf(OutboxTopics.RESOURCE_CONTENT), topic),
-                newTopic(OutboxTopics.RESOURCE_METADATA, topic), newTopic(OutboxTopics.dlqOf(OutboxTopics.RESOURCE_METADATA), topic),
-                newTopic(OutboxTopics.DOCUMENT_EXTRACTED, topic), newTopic(OutboxTopics.dlqOf(OutboxTopics.DOCUMENT_EXTRACTED), topic));
+        return new KafkaAdmin.NewTopics(topics(property.topic()).toArray(NewTopic[]::new));
     }
 
-    private static NewTopic newTopic(String name, DocumentAiProperty.Topic topic) {
-        return TopicBuilder.name(name).partitions(topic.partitions()).replicas(topic.replicas()).build();
+    /** 단계 토픽 3개와 각각의 DLQ */
+    static List<NewTopic> topics(DocumentAiProperty.Topic topic) {
+        return Stream.of(OutboxTopics.RESOURCE_CONTENT, OutboxTopics.RESOURCE_METADATA, OutboxTopics.DOCUMENT_EXTRACTED)
+                     .flatMap(name -> Stream.of(builder(name, topic).build(), dlq(name, topic)))
+                     .toList();
+    }
+
+    private static TopicBuilder builder(String name, DocumentAiProperty.Topic topic) {
+        return TopicBuilder.name(name).partitions(topic.partitions()).replicas(topic.replicas());
+    }
+
+    private static NewTopic dlq(String source, DocumentAiProperty.Topic topic) {
+        return builder(OutboxTopics.dlqOf(source), topic)
+                .config(TopicConfig.RETENTION_MS_CONFIG, String.valueOf(topic.dlqRetention().toMillis()))
+                .config(TopicConfig.RETENTION_BYTES_CONFIG, String.valueOf(topic.dlqRetentionBytes().toBytes()))
+                .build();
     }
 
     @Bean
