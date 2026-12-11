@@ -13,6 +13,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
+import com.thinkfree.drive.download.service.DownloadStreamSlots;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.mockito.Spy;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -54,6 +57,7 @@ class DefaultUserServiceProfileImageTest {
     @Mock private UserRepository userRepository;
     @Mock private UserFindService userFindService;
     @Mock private StorageService storageService;
+    @Spy private DownloadStreamSlots downloadStreamSlots = new DownloadStreamSlots(10, "test.download.rejected", new SimpleMeterRegistry());
     @Mock private UserAuditService userAuditService;
 
     @InjectMocks

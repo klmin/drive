@@ -1,5 +1,6 @@
 package com.thinkfree.drive.application.file;
 
+import com.thinkfree.drive.download.service.DownloadStreamSlots;
 import com.thinkfree.drive.application.file.command.FileDownloadCommand;
 import com.thinkfree.drive.application.file.converter.FileCommandConverter;
 import com.thinkfree.drive.application.file.info.FileStreamInfo;
@@ -30,6 +31,7 @@ public class FileDownloadUseCase {
     private final FileCommandConverter fileCommandConverter;
     private final ResourceFindService resourceFindService;
     private final StorageService storageService;
+    private final DownloadStreamSlots downloadStreamSlots;
     private final DownloadTokenService downloadTokenService;
     private final ResourceAuditService resourceAuditService;
 
@@ -85,7 +87,7 @@ public class FileDownloadUseCase {
             resourceAuditService.record(eventName, resource, userSeq);
         }
 
-        var fileData = storageService.getFileData(resource.getResourceSaveName());
+        var fileData = downloadStreamSlots.open(() -> storageService.getFileData(resource.getResourceSaveName()));
 
         var fileStream = ResourceUtil.createFileStream(fileData);
 

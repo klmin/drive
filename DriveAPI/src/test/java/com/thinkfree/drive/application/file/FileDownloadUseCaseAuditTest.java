@@ -13,6 +13,9 @@ import com.thinkfree.drive.storage.service.StorageService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
+import com.thinkfree.drive.download.service.DownloadStreamSlots;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.mockito.Spy;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
@@ -36,6 +39,7 @@ class FileDownloadUseCaseAuditTest extends AuditMockTest {
     @Mock private FileCommandConverter fileCommandConverter;
     @Mock private ResourceFindService resourceFindService;
     @Mock private StorageService storageService;
+    @Spy private DownloadStreamSlots downloadStreamSlots = new DownloadStreamSlots(10, "test.download.rejected", new SimpleMeterRegistry());
     @Mock private DownloadTokenService downloadTokenService;
     @Mock private ResourceAuditService resourceAuditService;
 
