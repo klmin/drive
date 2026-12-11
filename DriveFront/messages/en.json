@@ -2055,5 +2055,18 @@
         "truncated": "The document is long, so only its beginning was summarized.",
         "generatedAt": "Created {date}",
         "disclaimer": "AI-generated summaries can contain mistakes."
+    },
+    "aiAnswer": {
+        "title": "Ask AI: “{question}”",
+        "ask": "Ask AI",
+        "retry": "Try again",
+        "asking": "Looking for an answer in your documents…",
+        "notice": "Sends your search as a question and answers from documents you can view. Relevant text is sent to the AI service your organization configured.",
+        "failed": "Couldn't create an answer.",
+        "noSources": "Nothing relevant was found in documents you can view.",
+        "sources": "Sources",
+        "page": "p. {page}",
+        "openFailed": "Can't open the file. It may have been deleted or its sharing changed.",
+        "disclaimer": "AI-generated answers can contain mistakes. Check the sources."
     }
 }

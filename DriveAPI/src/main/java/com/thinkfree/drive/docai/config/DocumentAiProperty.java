@@ -23,7 +23,8 @@ public record DocumentAiProperty(
         @DefaultValue Embedding embedding,
         @DefaultValue Index index,
         @DefaultValue Topic topic,
-        @DefaultValue Summary summary
+        @DefaultValue Summary summary,
+        @DefaultValue Qa qa
 ) {
 
     /**
@@ -134,6 +135,22 @@ public record DocumentAiProperty(
      */
     public record Summary(
             @DefaultValue("100000") int maxInputTokens,
+            @DefaultValue("1000") int maxOutputTokens
+    ) {
+    }
+
+    /**
+     * 질의응답 — 하이브리드 검색(BM25 + kNN, 순위 결합) → 권한 재확인 → 근거 청크 → LLM.
+     *
+     * @param candidates        검색 방식별로 가져오는 청크 수(결합 전)
+     * @param evidences         답변 프롬프트에 넣는 근거 청크 수
+     * @param maxQuestionLength 질문 글자 수 상한
+     * @param maxOutputTokens   답변 토큰 상한
+     */
+    public record Qa(
+            @DefaultValue("30") int candidates,
+            @DefaultValue("6") int evidences,
+            @DefaultValue("1000") int maxQuestionLength,
             @DefaultValue("1000") int maxOutputTokens
     ) {
     }

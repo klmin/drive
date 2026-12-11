@@ -5,6 +5,10 @@ import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.qa.DocumentQaService;
+import com.thinkfree.drive.docai.qa.QaAnswer;
+import com.thinkfree.drive.docai.qa.QaSource;
+import com.thinkfree.drive.docai.qa.QaStatus;
 import com.thinkfree.drive.docai.summary.DocumentSummaryService;
 import com.thinkfree.drive.docai.summary.SummaryStatus;
 import com.thinkfree.drive.docai.summary.SummaryView;
@@ -95,21 +99,28 @@ class DocumentAiPipelineIntegrationTest {
     @Autowired SearchIndex searchIndex;
     @Autowired ResourceService resourceService;
     @Autowired DocumentSummaryService summaryService;
+    @Autowired DocumentQaService qaService;
 
     private final List<String> storageKeys = new ArrayList<>();
     private int user;
+    /** 공유해 주는 다른 사용자(같은 테넌트) */
+    private int other;
 
     @BeforeAll
     void setUp() {
         user = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai"));
+        other = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai-other"));
         tx.executeWithoutResult(s -> systemConfigService.upsertDocumentAiStatus(DriveFixtures.DEFAULT_TENANT, true, DriveFixtures.ADMIN));
     }
 
     @AfterAll
     void cleanUp() {
         tx.executeWithoutResult(s -> {
-            for (String table : List.of("tb_document_chunk", "tb_document_summary", "tb_document_index", "tb_resource", "tb_user_role", "tb_user")) {
-                jdbc.update("DELETE FROM " + table + " WHERE user_seq = ?", user);
+            for (int seq : List.of(user, other)) {
+                for (String table : List.of("tb_share_target", "tb_share", "tb_document_chunk", "tb_document_summary", "tb_document_index", "tb_resource",
+                                            "tb_user_role", "tb_user")) {
+                    jdbc.update("DELETE FROM " + table + " WHERE user_seq = ?", seq);
+                }
             }
             jdbc.update("DELETE FROM tb_outbox_event");
             jdbc.update("DELETE FROM tb_system_config WHERE tenant_seq = ? AND setting_key = 'document_ai_status'", DriveFixtures.DEFAULT_TENANT);
@@ -217,6 +228,43 @@ class DocumentAiPipelineIntegrationTest {
     }
 
     @Test
+    void 질문은_볼_수_있는_문서에서만_근거를_찾는다() {
+        String topic = "오로라프로젝트 출시 일정";
+        long mine = commit(f -> f.file(user, null, "mine.txt"));
+        long sharedFolder = commit(f -> f.folder(other, null, "공유폴더"));
+        long inSharedFolder = commit(f -> f.file(other, sharedFolder, "child.txt"));
+        long direct = commit(f -> f.file(other, null, "direct.txt"));
+        long expired = commit(f -> f.file(other, null, "expired.txt"));
+        long notShared = commit(f -> f.file(other, null, "private.txt"));
+        long trashedLate = commit(f -> f.file(other, null, "trashed.txt"));
+        commit(f -> f.shareWith(other, sharedFolder, user, DriveFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(other, direct, user, DriveFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(other, trashedLate, user, DriveFixtures.Perm.VIEW));
+        long expiredShare = commit(f -> f.shareWith(other, expired, user, DriveFixtures.Perm.VIEW));
+        commitSql("UPDATE tb_share SET expire_date = CURRENT_TIMESTAMP - interval '1 day' WHERE user_seq = ? AND share_seq = ?", other, expiredShare);
+
+        Map<Long, Integer> owners = Map.of(mine, user, inSharedFolder, other, direct, other, expired, other, notShared, other, trashedLate, other);
+        owners.forEach((file, owner) -> {
+            attachContent(owner, file, topic + "은 다음 달입니다. 파일 " + file);
+            emit(OutboxEvent.contentChanged(owner, file));
+        });
+        owners.forEach((file, owner) -> awaitStatus(owner, file, "INDEXED"));
+        // 색인은 아직 모르는 휴지통 이동(이벤트 전) — PG 권한 재확인이 거른다
+        commitSql("UPDATE tb_resource SET is_delete = 'Y' WHERE user_seq = ? AND resource_seq = ?", other, trashedLate);
+
+        QaAnswer answer = qaService.ask(user, DriveFixtures.DEFAULT_TENANT, topic);
+
+        assertThat(answer.status()).isEqualTo(QaStatus.ANSWERED);
+        assertThat(answer.model()).isEqualTo("local-extractive");
+        assertThat(answer.sources()).extracting(QaSource::resourceSeq).containsExactlyInAnyOrder(mine, inSharedFolder, direct);
+        assertThat(answer.sources()).filteredOn(source -> source.resourceSeq() == direct).extracting(QaSource::driveUserSeq).containsExactly(other);
+        assertThat(answer.answer()).contains(topic, "[1]");
+
+        // 공유받은 사람이 아니면 남의 문서는 근거가 되지 않는다
+        assertThat(qaService.ask(other, DriveFixtures.DEFAULT_TENANT, topic).sources()).extracting(QaSource::resourceSeq).doesNotContain(mine);
+    }
+
+    @Test
     @Transactional
     void 도메인_변경이_같은_트랜잭션에_outbox_이벤트를_남긴다() {
         long file = DriveFixtures.of(jdbc).file(user, null, "hook.txt");
@@ -244,16 +292,24 @@ class DocumentAiPipelineIntegrationTest {
 
     /** 내용 객체를 올리고 resource_save_name 을 그 키로 — 업로드 완료와 같은 상태 */
     private void attachContent(long resourceSeq, String text) {
+        attachContent(user, resourceSeq, text);
+    }
+
+    private void attachContent(int owner, long resourceSeq, String text) {
         byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
         String key = "docai-it/" + UUID.randomUUID();
         storageService.upload(new FileData("text/plain", new ByteArrayInputStream(bytes), bytes.length), key);
         storageKeys.add(key);
-        commitSql("UPDATE tb_resource SET resource_save_name = ?, size_byte = ? WHERE user_seq = ? AND resource_seq = ?", key, bytes.length, user, resourceSeq);
+        commitSql("UPDATE tb_resource SET resource_save_name = ?, size_byte = ? WHERE user_seq = ? AND resource_seq = ?", key, bytes.length, owner, resourceSeq);
     }
 
     private void awaitStatus(long resourceSeq, String status) {
+        awaitStatus(user, resourceSeq, status);
+    }
+
+    private void awaitStatus(int owner, long resourceSeq, String status) {
         await().atMost(WAIT).untilAsserted(() -> assertThat(
-                jdbc.queryForList("SELECT status FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", String.class, user, resourceSeq))
+                jdbc.queryForList("SELECT status FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", String.class, owner, resourceSeq))
                 .containsExactly(status));
     }
 

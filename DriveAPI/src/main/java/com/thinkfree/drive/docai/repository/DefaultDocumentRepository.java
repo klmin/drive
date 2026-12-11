@@ -17,10 +17,13 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_CHUNK;
 import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
 import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_SUMMARY;
+import static com.thinkfree.drive.jooq.Tables.TB_SHARE;
+import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
 import static com.thinkfree.drive.jooq.Tables.TB_USER;
 
 @Repository
@@ -154,6 +157,19 @@ public class DefaultDocumentRepository implements DocumentRepository {
            .set(s.REGISTER_USER_SEQ, DSL.excluded(s.REGISTER_USER_SEQ))
            .set(s.REGISTER_DATE, DSL.excluded(s.REGISTER_DATE))
            .execute();
+    }
+
+    @Override
+    public Set<Long> findSharedRoots(int requestUserSeq) {
+        var t = TB_SHARE_TARGET;
+        var s = TB_SHARE;
+        return Set.copyOf(dsl.selectDistinct(t.RESOURCE_SEQ)
+                             .from(t)
+                             .join(s).on(s.USER_SEQ.eq(t.SHARED_BY_USER_SEQ).and(s.SHARE_SEQ.eq(t.SHARE_SEQ)))
+                             .where(t.USER_SEQ.eq(requestUserSeq)
+                                     .and(t.CAN_VIEW.eq(true))
+                                     .and(s.EXPIRE_DATE.isNull().or(s.EXPIRE_DATE.gt(DSL.currentInstant()))))
+                             .fetch(t.RESOURCE_SEQ));
     }
 
     @Override
