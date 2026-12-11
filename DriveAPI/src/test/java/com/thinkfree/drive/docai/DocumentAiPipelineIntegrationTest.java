@@ -1,0 +1,289 @@
+package com.thinkfree.drive.docai;
+
+import com.thinkfree.drive.common.DriveFixtures;
+import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.thinkfree.drive.common.file.model.FileData;
+import com.thinkfree.drive.docai.index.OpenSearchIndex;
+import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.outbox.model.OutboxEvent;
+import com.thinkfree.drive.outbox.service.OutboxAppender;
+import com.thinkfree.drive.resource.service.ResourceService;
+import com.thinkfree.drive.storage.service.StorageService;
+import com.thinkfree.drive.systemconfig.service.SystemConfigService;
+import com.thinkfree.drive.user.enums.RoleType;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestInstance;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.testcontainers.containers.GenericContainer;
+import org.testcontainers.containers.wait.strategy.Wait;
+import org.testcontainers.kafka.KafkaContainer;
+import tools.jackson.databind.JsonNode;
+
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.ToLongFunction;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
+
+/**
+ * 문서 AI 파이프라인 E2E — outbox → relay → Kafka → 추출 → 색인(OpenSearch) → 메타 반영.
+ * <p>
+ * 워커가 다른 스레드·트랜잭션에서 돌므로 데이터는 커밋하고 {@link #cleanUp()} 에서 직접 지운다(공용 테스트 DB 를 V1 시드 상태로 돌려 놓는다).
+ * 임베딩은 외부 호출 없는 해시 임베더. OpenSearch 이미지는 {@code -Ddrive.test.opensearch.image} 로 바꿀 수 있다(nori 없으면 cjk 분석기).
+ */
+@DriveIntegrationTest
+@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+class DocumentAiPipelineIntegrationTest {
+
+    private static final Duration WAIT = Duration.ofSeconds(60);
+
+    static final KafkaContainer KAFKA = new KafkaContainer(System.getProperty("drive.test.kafka.image", "apache/kafka:4.1.1"));
+
+    @SuppressWarnings("resource")
+    static final GenericContainer<?> OPENSEARCH = new GenericContainer<>(System.getProperty("drive.test.opensearch.image", "opensearchproject/opensearch:3.3.2"))
+            .withEnv(Map.of("discovery.type", "single-node",
+                            "DISABLE_SECURITY_PLUGIN", "true",
+                            "DISABLE_INSTALL_DEMO_CONFIG", "true",
+                            // 개발 PC·CI 디스크가 85% 를 넘으면 인덱스 생성이 막힌다 — 테스트에서는 워터마크 검사를 끈다
+                            "cluster.routing.allocation.disk.threshold_enabled", "false",
+                            "OPENSEARCH_JAVA_OPTS", "-Xms512m -Xmx512m"))
+            .withExposedPorts(9200)
+            .waitingFor(Wait.forHttp("/_cluster/health").forPort(9200).forStatusCode(200))
+            .withStartupTimeout(Duration.ofMinutes(3));
+
+    @DynamicPropertySource
+    static void properties(DynamicPropertyRegistry registry) {
+        KAFKA.start();
+        OPENSEARCH.start();
+        registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
+        registry.add("drive.document.enabled", () -> "true");
+        registry.add("drive.document.embedding.provider", () -> "hash");
+        registry.add("drive.document.embedding.dimensions", () -> "64");
+        registry.add("drive.document.chunk.size-tokens", () -> "40");
+        registry.add("drive.document.chunk.overlap-tokens", () -> "5");
+        registry.add("drive.document.index.url", () -> "http://" + OPENSEARCH.getHost() + ":" + OPENSEARCH.getMappedPort(9200));
+        registry.add("drive.document.index.name", () -> "drive-docs-it");
+        registry.add("drive.document.index.alias", () -> "drive-docs-it-alias");
+        registry.add("drive.document.index.refresh-on-write", () -> "true");
+        registry.add("drive.document.topic.partitions", () -> "1");
+        registry.add("drive.document.topic.retry-attempts", () -> "1");
+        registry.add("drive.document.topic.retry-initial-interval", () -> "100ms");
+        registry.add("drive.outbox.relay-interval", () -> "200ms");
+    }
+
+    @Autowired JdbcTemplate jdbc;
+    @Autowired TransactionTemplate tx;
+    @Autowired OutboxAppender outboxAppender;
+    @Autowired StorageService storageService;
+    @Autowired SystemConfigService systemConfigService;
+    @Autowired SearchIndex searchIndex;
+    @Autowired ResourceService resourceService;
+
+    private final List<String> storageKeys = new ArrayList<>();
+    private int user;
+
+    @BeforeAll
+    void setUp() {
+        user = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai"));
+        tx.executeWithoutResult(s -> systemConfigService.upsertDocumentAiStatus(DriveFixtures.DEFAULT_TENANT, true, DriveFixtures.ADMIN));
+    }
+
+    @AfterAll
+    void cleanUp() {
+        tx.executeWithoutResult(s -> {
+            for (String table : List.of("tb_document_chunk", "tb_document_summary", "tb_document_index", "tb_resource", "tb_user_role", "tb_user")) {
+                jdbc.update("DELETE FROM " + table + " WHERE user_seq = ?", user);
+            }
+            jdbc.update("DELETE FROM tb_outbox_event");
+            jdbc.update("DELETE FROM tb_system_config WHERE tenant_seq = ? AND setting_key = 'document_ai_status'", DriveFixtures.DEFAULT_TENANT);
+        });
+        storageKeys.forEach(storageService::delete);
+    }
+
+    @Test
+    void 파일_수명주기가_색인에_반영된다() {
+        long folderA = commit(f -> f.folder(user, null, "A"));
+        long folderB = commit(f -> f.folder(user, null, "B"));
+        long file = commit(f -> f.file(user, folderA, "report.txt"));
+        String body = "3분기 매출 보고서입니다. 클라우드 드라이브 매출이 전년 대비 크게 늘었습니다.\n\n"
+                      + "다음 분기에는 문서 AI 기능을 출시할 예정입니다. 요약과 질의응답을 제공합니다.";
+        attachContent(file, body);
+
+        // 업로드 → 추출 → 색인
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        Map<String, Object> indexed = jdbc.queryForMap("SELECT chunk_count, embedding_model, attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", user, file);
+        assertThat((Integer) indexed.get("chunk_count")).isGreaterThan(1);
+        assertThat(indexed.get("embedding_model")).isEqualTo("local-hash-bigram");
+        await().atMost(WAIT).untilAsserted(() -> {
+            JsonNode fileDoc = fileDoc(file);
+            assertThat(fileDoc.path("name").asString()).isEqualTo("report.txt");
+            assertThat(strings(fileDoc.path("ancestor_seqs"))).containsExactly(String.valueOf(folderA));
+            assertThat(countDocs(file)).isEqualTo(1 + (Integer) indexed.get("chunk_count"));
+        });
+        assertThat(contentHits("매출")).contains(String.valueOf(file));
+
+        // 같은 내용의 중복 이벤트 — 다시 처리하지 않는다(멱등)
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitOutboxDrained();
+        assertThat(jdbc.queryForObject("SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Integer.class, user, file))
+                .isEqualTo(indexed.get("attempt"));
+
+        // 이름 변경
+        commitSql("UPDATE tb_resource SET resource_name = 'q3-report.txt' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        emit(OutboxEvent.renamed(user, file));
+        await().atMost(WAIT).untilAsserted(() -> assertThat(fileDoc(file).path("name").asString()).isEqualTo("q3-report.txt"));
+
+        // 폴더 이동(A → B 아래) — 하위 문서 전체의 상위 경로가 바뀐다
+        commitSql("UPDATE tb_resource SET parent_folder_seq = ?, full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
+                  folderB, folderB + "/" + folderA + "/", user, folderA);
+        emit(OutboxEvent.moved(user, folderA, user));
+        await().atMost(WAIT).untilAsserted(() -> assertThat(allDocs(file)).allSatisfy(
+                doc -> assertThat(strings(doc.path("ancestor_seqs"))).containsExactly(String.valueOf(folderB), String.valueOf(folderA))));
+
+        // 휴지통 — 검색에서 빠진다. PG 청크는 남아 복원 때 재추출 없이 다시 색인한다
+        commitSql("UPDATE tb_resource SET is_delete = 'Y' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        emit(OutboxEvent.trashed(user, file));
+        await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isZero());
+
+        commitSql("UPDATE tb_resource SET is_delete = 'N' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        emit(OutboxEvent.restored(user, file));
+        await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isEqualTo(1 + (Integer) indexed.get("chunk_count")));
+
+        // 영구 삭제 — 색인과 PG 파생 데이터 모두 지운다
+        commitSql("DELETE FROM tb_resource WHERE user_seq = ? AND resource_seq = ?", user, file);
+        emit(OutboxEvent.purged(user, file, List.of(file)));
+        await().atMost(WAIT).untilAsserted(() -> {
+            assertThat(countDocs(file)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_document_chunk WHERE user_seq = ? AND resource_seq = ?", Long.class, user, file)).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Long.class, user, file)).isZero();
+        });
+    }
+
+    @Test
+    void 지원하지_않는_형식과_빈_본문은_상태로_남는다() {
+        long image = commit(f -> f.file(user, null, "photo.png"));
+        attachContent(image, "not a document");
+        long empty = commit(f -> f.file(user, null, "empty.txt"));
+        attachContent(empty, "   ");
+
+        emit(OutboxEvent.contentChanged(user, image));
+        emit(OutboxEvent.contentChanged(user, empty));
+
+        awaitStatus(image, "UNSUPPORTED");
+        awaitStatus(empty, "FAILED");
+    }
+
+    @Test
+    @Transactional
+    void 도메인_변경이_같은_트랜잭션에_outbox_이벤트를_남긴다() {
+        long file = DriveFixtures.of(jdbc).file(user, null, "hook.txt");
+
+        resourceService.updateIsDeleteByFile(file, user);
+        resourceService.deleteResourceAndVersions(file, user);
+
+        assertThat(jdbc.queryForList("SELECT event_type FROM tb_outbox_event WHERE aggregate_seq = ? ORDER BY outbox_seq", String.class, file))
+                .containsExactly("TRASHED", "PURGED");
+    }
+
+    @Test
+    void 색인_단계에서_멈춘_문서는_내용_이벤트로_다시_색인된다() {
+        long file = commit(f -> f.file(user, null, "stuck.txt"));
+        attachContent(file, "색인 단계가 DLQ 로 빠진 문서도 백필을 다시 돌리면 검색에 돌아와야 합니다.");
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        int attempt = jdbc.queryForObject("SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Integer.class, user, file);
+
+        // 색인 재시도가 소진돼 DLQ 로 간 상태 — PG 는 EXTRACTED, 색인에는 없다
+        searchIndex.deleteResources(List.of(file));
+        commitSql("UPDATE tb_document_index SET status = 'EXTRACTED' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isZero());
+
+        // 백필과 같은 내용 이벤트 — 다시 추출하지 않고 색인만 다시 한다
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isPositive());
+        assertThat(jdbc.queryForObject("SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Integer.class, user, file))
+                .isEqualTo(attempt);
+    }
+
+    // ---------------------------------------------------------------- helpers
+
+    private long commit(ToLongFunction<DriveFixtures> fixture) {
+        return tx.execute(s -> fixture.applyAsLong(DriveFixtures.of(jdbc)));
+    }
+
+    private void commitSql(String sql, Object... args) {
+        tx.executeWithoutResult(s -> jdbc.update(sql, args));
+    }
+
+    private void emit(OutboxEvent event) {
+        tx.executeWithoutResult(s -> outboxAppender.append(event));
+    }
+
+    /** 내용 객체를 올리고 resource_save_name 을 그 키로 — 업로드 완료와 같은 상태 */
+    private void attachContent(long resourceSeq, String text) {
+        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        String key = "docai-it/" + UUID.randomUUID();
+        storageService.upload(new FileData("text/plain", new ByteArrayInputStream(bytes), bytes.length), key);
+        storageKeys.add(key);
+        commitSql("UPDATE tb_resource SET resource_save_name = ?, size_byte = ? WHERE user_seq = ? AND resource_seq = ?", key, bytes.length, user, resourceSeq);
+    }
+
+    private void awaitStatus(long resourceSeq, String status) {
+        await().atMost(WAIT).untilAsserted(() -> assertThat(
+                jdbc.queryForList("SELECT status FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", String.class, user, resourceSeq))
+                .containsExactly(status));
+    }
+
+    private void awaitOutboxDrained() {
+        await().atMost(WAIT).until(() -> jdbc.queryForObject("SELECT count(*) FROM tb_outbox_event WHERE published_date IS NULL", Long.class) == 0);
+        // 발행 뒤 컨슈머가 처리할 시간 — 중복 이벤트가 "아무 일도 하지 않음" 을 보려면 처리 완료 신호가 없으므로 잠깐 기다린다
+        await().pollDelay(Duration.ofSeconds(2)).until(() -> true);
+    }
+
+    private OpenSearchIndex index() {
+        return (OpenSearchIndex) searchIndex;
+    }
+
+    private List<JsonNode> allDocs(long resourceSeq) {
+        JsonNode result = index().search(Map.of("size", 100, "query", Map.of("term", Map.of("resource_seq", String.valueOf(resourceSeq)))));
+        List<JsonNode> docs = new ArrayList<>();
+        result.path("hits").path("hits").forEach(hit -> docs.add(hit.path("_source")));
+        return docs;
+    }
+
+    private long countDocs(long resourceSeq) {
+        return allDocs(resourceSeq).size();
+    }
+
+    private JsonNode fileDoc(long resourceSeq) {
+        return allDocs(resourceSeq).stream().filter(d -> "FILE".equals(d.path("doc_type").asString())).findFirst().orElseThrow();
+    }
+
+    private List<String> contentHits(String word) {
+        JsonNode result = index().search(Map.of("query", Map.of("match", Map.of("content", word))));
+        List<String> seqs = new ArrayList<>();
+        result.path("hits").path("hits").forEach(hit -> seqs.add(hit.path("_source").path("resource_seq").asString()));
+        return seqs;
+    }
+
+    private static List<String> strings(JsonNode array) {
+        List<String> values = new ArrayList<>();
+        array.forEach(v -> values.add(v.asString()));
+        return values;
+    }
+}

@@ -62,6 +62,44 @@ spring:
           mcp-endpoint: /mcp
         capabilities:
           tool: true
+    # 문서 AI(docs/design/document-ai.md) — LLM·임베딩(OpenAI). 키는 환경변수 OPENAI_API_KEY 로만 넣는다(커밋 금지).
+    #   제공자 하나(DRIVE_DOCUMENT_AI_PROVIDER = none | openai | hash)가 chat·embedding 자동 설정과 문서 AI 임베더를 같이 고른다.
+    #   기본 none — AI 를 안 쓰는 설치처는 OpenAI 빈을 만들지 않는다. 나머지 모델 종류는 쓰지 않으므로 항상 끈다
+    openai:
+      api-key: ${OPENAI_API_KEY:}
+      chat:
+        options:
+          model: ${DRIVE_DOCUMENT_CHAT_MODEL:gpt-4.1-mini}
+    model:
+      chat: ${DRIVE_DOCUMENT_AI_PROVIDER:none}
+      embedding: ${DRIVE_DOCUMENT_AI_PROVIDER:none}
+      image: none
+      decision: none
+      audio:
+        speech: none
+        transcription: none
+      moderation: none
+
+  # 이벤트 버스(문서 AI). drive.document.enabled=false 면 토픽·컨슈머 빈이 없어 브로커에 붙지 않는다
+  kafka:
+    bootstrap-servers: ${DRIVE_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      # 코드에 선언한 토픽 설정(DLQ 보관 기간 등)을 이미 있는 토픽에도 맞춘다. 설정을 선언한 토픽만 바뀐다
+      modify-topic-configs: true
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        linger.ms: 5
+    consumer:
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: ${DRIVE_KAFKA_MAX_POLL_RECORDS:20}
+      properties:
+        # 큰 파일 추출(최대 60s) × 묶음 — 넘으면 리밸런스
+        max.poll.interval.ms: ${DRIVE_KAFKA_MAX_POLL_INTERVAL_MS:1800000}
+    listener:
+      ack-mode: record
 
   servlet:
     multipart:
@@ -375,6 +413,43 @@ drive:
       connection-type: ${DRIVE_INITIAL_OFFICE_CONNECTION_TYPE:onPremise}
       ticket-service-token: ${DRIVE_INITIAL_OFFICE_TICKET_SERVICE_TOKEN:}
       http-storage-request-jwt-secret: ${DRIVE_INITIAL_OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET:}
+
+  # 문서 AI — 본문 추출·요약·Q&A·전체 검색(docs/design/document-ai.md). 켜려면 DRIVE_DOCUMENT_ENABLED=true + Kafka·OpenSearch + 임베딩/LLM 제공자.
+  #   테넌트 opt-in(관리자 화면, 기본 꺼짐)과 별개의 전역 스위치. 기본값의 근거는 설계 §5(DocumentAiProperty)
+  document:
+    enabled: ${DRIVE_DOCUMENT_ENABLED:false}
+    worker:
+      # 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 false(이벤트는 쌓고 처리는 워커가)
+      enabled: ${DRIVE_DOCUMENT_WORKER_ENABLED:true}
+      extract-concurrency: ${DRIVE_DOCUMENT_EXTRACT_CONCURRENCY:2}
+      index-concurrency: ${DRIVE_DOCUMENT_INDEX_CONCURRENCY:4}
+      metadata-concurrency: ${DRIVE_DOCUMENT_METADATA_CONCURRENCY:2}
+    extract:
+      max-file-size: ${DRIVE_DOCUMENT_EXTRACT_MAX_FILE_SIZE:50MB}
+      write-limit: ${DRIVE_DOCUMENT_EXTRACT_WRITE_LIMIT:2000000}
+      timeout: ${DRIVE_DOCUMENT_EXTRACT_TIMEOUT:60s}
+    chunk:
+      size-tokens: 800
+      overlap-tokens: 100
+    embedding:
+      # openai | hash(외부 호출 없는 측정·개발용, 의미 검색 품질 없음) — 위 spring.ai.model 과 같은 값
+      provider: ${DRIVE_DOCUMENT_AI_PROVIDER:none}
+      model: ${DRIVE_DOCUMENT_EMBEDDING_MODEL:text-embedding-3-small}
+      dimensions: ${DRIVE_DOCUMENT_EMBEDDING_DIMENSIONS:1536}
+      batch-size: ${DRIVE_DOCUMENT_EMBEDDING_BATCH_SIZE:64}
+    index:
+      url: ${DRIVE_OPENSEARCH_URL:http://localhost:9200}
+      username: ${DRIVE_OPENSEARCH_USERNAME:}
+      password: ${DRIVE_OPENSEARCH_PASSWORD:}
+      replicas: ${DRIVE_OPENSEARCH_REPLICAS:0}
+    topic:
+      partitions: ${DRIVE_DOCUMENT_TOPIC_PARTITIONS:6}
+      replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
+      dlq-retention: ${DRIVE_DOCUMENT_DLQ_RETENTION:3d}
+      dlq-retention-bytes: ${DRIVE_DOCUMENT_DLQ_RETENTION_BYTES:256MB}
+  # outbox(도메인 이벤트 → Kafka). 쓰는 기능이 켜졌을 때만 쌓는다
+  outbox:
+    enabled: ${drive.document.enabled}
 
 tenant:
   cache-ttl-seconds: 30

@@ -114,6 +114,14 @@ public class SystemConfigService {
         systemConfigRepository.upsert(systemConfig);
     }
 
+    /** 테넌트 문서 AI 사용(document_ai_status) 설정 upsert. */
+    @Transactional
+    public void upsertDocumentAiStatus(Integer tenantSeq, boolean enabled, Integer loginUserSeq) {
+        var systemConfig = SystemConfig.createSystemConfig(
+                tenantSeq, SystemConfigKey.DOCUMENT_AI_STATUS.getDbKey(), String.valueOf(enabled), loginUserSeq);
+        systemConfigRepository.upsert(systemConfig);
+    }
+
     /** 슈퍼어드민(글로벌, tenant_seq IS NULL) 공유 기능 사용 설정 upsert. */
     @Transactional
     public void upsertGlobalShareStatus(boolean enabled, Integer loginUserSeq) {

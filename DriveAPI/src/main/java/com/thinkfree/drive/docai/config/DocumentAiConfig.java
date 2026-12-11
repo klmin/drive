@@ -1,0 +1,110 @@
+package com.thinkfree.drive.docai.config;
+
+import com.thinkfree.drive.application.file.properties.FileContentProperty;
+import com.thinkfree.drive.docai.extract.Chunker;
+import com.thinkfree.drive.docai.extract.DocumentExtractionService;
+import com.thinkfree.drive.docai.extract.TextExtractor;
+import com.thinkfree.drive.docai.extract.TikaTextExtractor;
+import com.thinkfree.drive.docai.index.DocumentIndexingService;
+import com.thinkfree.drive.docai.index.Embedder;
+import com.thinkfree.drive.docai.index.HashingEmbedder;
+import com.thinkfree.drive.docai.index.OpenSearchIndex;
+import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.index.SpringAiEmbedder;
+import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
+import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.thinkfree.drive.docai.repository.DocumentRepository;
+import com.thinkfree.drive.docai.source.DocumentSourceReader;
+import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
+import com.thinkfree.drive.outbox.service.OutboxAppender;
+import com.thinkfree.drive.storage.service.StorageService;
+import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.ai.embedding.EmbeddingModel;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.StringUtils;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.net.http.HttpClient;
+
+/**
+ * 문서 AI 빈 — drive.document.enabled=true 일 때만. 포트(TextExtractor·Embedder·SearchIndex) 구현을 여기서 고른다.
+ * 컨슈머(DocumentEventListener)는 워커 토글이 켜진 프로세스에만 — 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 끈다.
+ */
+@Configuration(proxyBeanMethods = false)
+@ConditionalOnProperty(name = "drive.document.enabled", havingValue = "true")
+public class DocumentAiConfig {
+
+    @Bean
+    DocumentAiMetrics documentAiMetrics(MeterRegistry meterRegistry) {
+        return new DocumentAiMetrics(meterRegistry);
+    }
+
+    @Bean(destroyMethod = "close")
+    TikaTextExtractor textExtractor(DocumentAiProperty property, FileContentProperty fileContentProperty) {
+        return new TikaTextExtractor(property.extract(), fileContentProperty);
+    }
+
+    @Bean
+    Embedder embedder(DocumentAiProperty property, ObjectProvider<EmbeddingModel> embeddingModel, DocumentAiMetrics metrics) {
+        var embedding = property.embedding();
+        if (embedding.isHash()) {
+            return new HashingEmbedder(embedding, metrics);
+        }
+        var model = embedding.isOpenAi() ? embeddingModel.getIfAvailable() : null;
+        if (model == null) {
+            throw new IllegalStateException("document AI needs an embedding provider: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY) "
+                                            + "or hash (local, no external calls). current: " + embedding.provider());
+        }
+        return new SpringAiEmbedder(model, embedding, metrics);
+    }
+
+    @Bean
+    SearchIndex searchIndex(DocumentAiProperty property, JsonMapper jsonMapper) {
+        var index = property.index();
+        var http = HttpClient.newBuilder().connectTimeout(index.connectTimeout()).build();
+        var requestFactory = new JdkClientHttpRequestFactory(http);
+        requestFactory.setReadTimeout(index.readTimeout());
+        var builder = RestClient.builder().baseUrl(index.url()).requestFactory(requestFactory);
+        if (StringUtils.hasText(index.username())) {
+            builder.defaultHeaders(h -> h.setBasicAuth(index.username(), index.password() == null ? "" : index.password()));
+        }
+        builder.defaultHeader(HttpHeaders.ACCEPT, "application/json");
+        return new OpenSearchIndex(builder.build(), jsonMapper, index, property.embedding().dimensions());
+    }
+
+    @Bean
+    DocumentExtractionService documentExtractionService(DocumentSourceReader sourceReader, DocumentRepository documentRepository,
+                                                        DocumentAiTenantPolicy tenantPolicy, StorageService storageService,
+                                                        TextExtractor textExtractor, OutboxAppender outboxAppender, TransactionTemplate tx,
+                                                        DocumentAiProperty property, DocumentAiMetrics metrics) {
+        return new DocumentExtractionService(sourceReader, documentRepository, tenantPolicy, storageService, textExtractor,
+                                             Chunker.of(property.chunk()), outboxAppender, tx, property.extract(), metrics);
+    }
+
+    @Bean
+    DocumentIndexingService documentIndexingService(DocumentSourceReader sourceReader, DocumentRepository documentRepository, Embedder embedder,
+                                                    SearchIndex searchIndex, TransactionTemplate tx, DocumentAiProperty property,
+                                                    DocumentAiMetrics metrics) {
+        return new DocumentIndexingService(sourceReader, documentRepository, embedder, searchIndex, tx, property.embedding().batchSize(), metrics);
+    }
+
+    @Bean
+    DocumentMetadataService documentMetadataService(DocumentSourceReader sourceReader, DocumentRepository documentRepository, SearchIndex searchIndex,
+                                                    OutboxAppender outboxAppender, TransactionTemplate tx, DocumentAiMetrics metrics) {
+        return new DocumentMetadataService(sourceReader, documentRepository, searchIndex, outboxAppender, tx, metrics);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "drive.document.worker.enabled", havingValue = "true", matchIfMissing = true)
+    DocumentEventListener documentEventListener(JsonMapper jsonMapper, DocumentExtractionService extractionService,
+                                                DocumentIndexingService indexingService, DocumentMetadataService metadataService) {
+        return new DocumentEventListener(jsonMapper, extractionService, indexingService, metadataService);
+    }
+}

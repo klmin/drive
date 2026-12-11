@@ -265,3 +265,36 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_INITIAL_OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET` | (빈 값) | HTTP Storage 요청 서명 키 — 필수, UTF-8 32바이트 이상 |
 
 > 로그 파일 경로는 `log/log4j2-server.yml` 에서 읽는다: `LOG_PATH`(기본 `/log/drive/backend/drive-server`), `ERROR_LOG_PATH`(기본 `/log/drive/backend/error/drive-error`).
+
+### 5-1. 문서 AI (요약·Q&A·본문 검색 — `docs/design/document-ai.md`)
+
+기본은 꺼져 있다(`DRIVE_DOCUMENT_ENABLED=false`). 켜면 Kafka·OpenSearch 가 필요하고, 테넌트별 사용 여부는 관리자 API(`PUT /api/v1/admins/document-ai`)로 켠다(기본 off).
+로컬은 `docker compose -f docker-compose.local.yml --profile docai up -d` 로 Kafka·OpenSearch(nori)·Dashboards 를 띄운다.
+
+| 키 | 기본값 | 설명 |
+|---|---|---|
+| `DRIVE_DOCUMENT_ENABLED` | `false` | 문서 AI 전체(outbox 쌓기·relay·워커·API) |
+| `DRIVE_DOCUMENT_AI_PROVIDER` | `none` | `openai`(LLM·임베딩 — `OPENAI_API_KEY` 필요) \| `hash`(외부 호출 없는 로컬 해시 임베딩 — 개발·부하 측정용, 의미 검색 품질 없음) \| `none`. 문서 AI 를 켜고 `none` 이면 기동 실패 |
+| `OPENAI_API_KEY` | (빈 값) | OpenAI 키. **환경변수로만 넣고 파일·저장소에 커밋하지 않는다** |
+| `DRIVE_DOCUMENT_CHAT_MODEL` | `gpt-4.1-mini` | 요약·Q&A 모델 |
+| `DRIVE_DOCUMENT_EMBEDDING_MODEL` | `text-embedding-3-small` | 임베딩 모델 |
+| `DRIVE_DOCUMENT_EMBEDDING_DIMENSIONS` | `1536` | 임베딩 차원 — 바꾸면 새 인덱스로 재색인 |
+| `DRIVE_DOCUMENT_EMBEDDING_BATCH_SIZE` | `64` | 임베딩 호출당 청크 수 — 429 가 나면 낮춘다 |
+| `DRIVE_DOCUMENT_WORKER_ENABLED` | `true` | 이 WAS 에서 Kafka 워커(추출·색인·메타)를 돌릴지. API 전용 WAS 는 `false` |
+| `DRIVE_DOCUMENT_EXTRACT_CONCURRENCY` | `2` | 추출 컨슈머 수(WAS 당) |
+| `DRIVE_DOCUMENT_INDEX_CONCURRENCY` | `4` | 색인(임베딩) 컨슈머 수 |
+| `DRIVE_DOCUMENT_METADATA_CONCURRENCY` | `2` | 메타 반영 컨슈머 수 |
+| `DRIVE_DOCUMENT_EXTRACT_MAX_FILE_SIZE` | `50MB` | 넘으면 추출하지 않고 `TOO_LARGE` |
+| `DRIVE_DOCUMENT_EXTRACT_WRITE_LIMIT` | `2000000` | 추출 글자 수 상한 — 넘으면 잘라서 저장(`truncated`) |
+| `DRIVE_DOCUMENT_EXTRACT_TIMEOUT` | `60s` | 파일당 추출 시간 상한 |
+| `DRIVE_DOCUMENT_TOPIC_PARTITIONS` | `6` | 토픽 파티션 수(없을 때 만들면서) — 워커 동시성 합보다 크게 |
+| `DRIVE_DOCUMENT_TOPIC_REPLICAS` | `1` | 토픽 복제 수 |
+| `DRIVE_DOCUMENT_DLQ_RETENTION` | `3d` | DLQ 보관 기간 — 복구는 백필로 하므로 원인 확인용 |
+| `DRIVE_DOCUMENT_DLQ_RETENTION_BYTES` | `256MB` | DLQ 파티션당 용량 상한 |
+| `DRIVE_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka 주소 |
+| `DRIVE_KAFKA_MAX_POLL_RECORDS` | `20` | 한 번에 가져오는 레코드 수 |
+| `DRIVE_KAFKA_MAX_POLL_INTERVAL_MS` | `1800000` | poll 간격 상한(추출·임베딩이 길어서 30분) |
+| `DRIVE_OPENSEARCH_URL` | `http://localhost:9200` | OpenSearch 주소 |
+| `DRIVE_OPENSEARCH_USERNAME` | (빈 값) | 기본 인증 계정(보안 플러그인 사용 시) |
+| `DRIVE_OPENSEARCH_PASSWORD` | (빈 값) | 기본 인증 비밀번호 |
+| `DRIVE_OPENSEARCH_REPLICAS` | `0` | 인덱스 복제 수(만들 때) |

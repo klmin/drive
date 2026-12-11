@@ -1,0 +1,131 @@
+package com.thinkfree.drive.docai.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.util.unit.DataSize;
+
+import java.time.Duration;
+import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * 문서 AI 설정(drive.document.*, docs/design/document-ai.md §5). 기본값이 설계 확정값이다.
+ *
+ * @param enabled 전역 스위치 — 테넌트 opt-in(관리자 설정)과 별개. false 면 이벤트를 쌓지 않고 컨슈머·색인 클라이언트도 없다
+ */
+@ConfigurationProperties("drive.document")
+public record DocumentAiProperty(
+        @DefaultValue("false") boolean enabled,
+        @DefaultValue Worker worker,
+        @DefaultValue Extract extract,
+        @DefaultValue Chunk chunk,
+        @DefaultValue Embedding embedding,
+        @DefaultValue Index index,
+        @DefaultValue Topic topic
+) {
+
+    /**
+     * 워커(컨슈머) — 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 enabled=false(이벤트는 쌓고 처리는 안 함).
+     *
+     * @param metadataConcurrency 메타 갱신기 동시성 — 삭제 반영이 늦으면 보안 문제라 추출과 따로 둔다
+     */
+    public record Worker(
+            @DefaultValue("true") boolean enabled,
+            @DefaultValue("2") int extractConcurrency,
+            @DefaultValue("4") int indexConcurrency,
+            @DefaultValue("2") int metadataConcurrency
+    ) {
+    }
+
+    /**
+     * 본문 추출(Tika, in-process). 상한을 넘으면 실패가 아니라 상태(TOO_LARGE)·잘림(truncated)으로 남긴다.
+     *
+     * @param writeLimit 추출 글자 수 상한 — 넘으면 거기까지만 저장
+     * @param timeout    파일당 추출 시간 상한
+     */
+    public record Extract(
+            @DefaultValue("50MB") DataSize maxFileSize,
+            @DefaultValue("2000000") int writeLimit,
+            @DefaultValue("60s") Duration timeout,
+            @DefaultValue({"pdf", "docx", "doc", "pptx", "ppt", "xlsx", "xls", "hwp", "hwpx", "txt", "md", "csv", "html"}) Set<String> supportedExt
+    ) {
+        public Extract {
+            supportedExt = supportedExt.stream().map(e -> e.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
+        }
+
+        public boolean supports(String ext) {
+            return ext != null && supportedExt.contains(ext.toLowerCase(Locale.ROOT));
+        }
+    }
+
+    public record Chunk(
+            @DefaultValue("800") int sizeTokens,
+            @DefaultValue("100") int overlapTokens
+    ) {
+    }
+
+    /**
+     * 임베딩.
+     *
+     * @param provider   openai = Spring AI EmbeddingModel(OPENAI_API_KEY), hash = 외부 호출 없는 로컬 해시 임베딩(개발·부하 측정 전용, 의미 검색 품질 없음),
+     *                   none = 미설정(문서 AI 를 켜면 기동 실패로 알린다)
+     * @param model      색인 상태(embedding_model)에 남길 모델 이름 — 바뀌면 재임베딩 대상
+     * @param dimensions 벡터 차원(색인 매핑과 같아야 한다)
+     * @param batchSize  한 번 호출에 보내는 청크 수
+     */
+    public record Embedding(
+            @DefaultValue("none") String provider,
+            @DefaultValue("text-embedding-3-small") String model,
+            @DefaultValue("1536") int dimensions,
+            @DefaultValue("64") int batchSize
+    ) {
+        public boolean isHash() {
+            return "hash".equalsIgnoreCase(provider);
+        }
+
+        public boolean isOpenAi() {
+            return "openai".equalsIgnoreCase(provider);
+        }
+    }
+
+    /**
+     * 검색 색인(OpenSearch).
+     *
+     * @param alias        읽기·쓰기 alias — 매핑 변경은 새 인덱스 생성 → PG 에서 재색인 → alias 교체
+     * @param name         alias 가 가리킬 현재 인덱스
+     * @param analyzer     auto = nori 플러그인이 있으면 nori, 없으면 cjk(바이그램). nori·cjk 로 고정할 수도 있다
+     */
+    public record Index(
+            @DefaultValue("http://localhost:9200") String url,
+            String username,
+            String password,
+            @DefaultValue("drive-docs") String alias,
+            @DefaultValue("drive-docs-v1") String name,
+            @DefaultValue("1") int shards,
+            @DefaultValue("0") int replicas,
+            @DefaultValue("auto") String analyzer,
+            @DefaultValue("5s") Duration connectTimeout,
+            @DefaultValue("30s") Duration readTimeout,
+            @DefaultValue("false") boolean refreshOnWrite
+    ) {
+    }
+
+    /**
+     * 토픽 생성(KafkaAdmin) 값과 재시도.
+     *
+     * @param retryAttempts     컨슈머 재시도 횟수(지수 백오프) — 넘으면 DLQ
+     * @param dlqRetention      DLQ 보관 기간. 원인 확인용일 뿐 복구는 백필(PG 상태)로 하므로 길 필요가 없다
+     * @param dlqRetentionBytes DLQ 파티션당 용량 상한 — 장애 폭주(예외 헤더 포함) 때 디스크를 지킨다
+     */
+    public record Topic(
+            @DefaultValue("6") int partitions,
+            @DefaultValue("1") short replicas,
+            @DefaultValue("5") int retryAttempts,
+            @DefaultValue("1s") Duration retryInitialInterval,
+            @DefaultValue("60s") Duration retryMaxInterval,
+            @DefaultValue("3d") Duration dlqRetention,
+            @DefaultValue("256MB") DataSize dlqRetentionBytes
+    ) {
+    }
+}

@@ -178,6 +178,22 @@
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_storage_deletion\.action)</includeExpression>
                 </forcedType>
+                <!-- 문서 AI(V12) -->
+                <forcedType>
+                    <userType>com.thinkfree.drive.outbox.model.AggregateType</userType>
+                    <enumConverter>true</enumConverter>
+                    <includeExpression>(?i:(.*\.)?tb_outbox_event\.aggregate_type)</includeExpression>
+                </forcedType>
+                <forcedType>
+                    <userType>com.thinkfree.drive.outbox.model.OutboxEventType</userType>
+                    <enumConverter>true</enumConverter>
+                    <includeExpression>(?i:(.*\.)?tb_outbox_event\.event_type)</includeExpression>
+                </forcedType>
+                <forcedType>
+                    <userType>com.thinkfree.drive.docai.model.DocumentIndexStatus</userType>
+                    <enumConverter>true</enumConverter>
+                    <includeExpression>(?i:(.*\.)?tb_document_index\.status)</includeExpression>
+                </forcedType>
             </forcedTypes>
         </database>
         <generate>

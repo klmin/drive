@@ -37,6 +37,8 @@ import com.thinkfree.drive.trash.repository.TrashRepository;
 import com.thinkfree.drive.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import com.thinkfree.drive.outbox.model.OutboxEvent;
+import com.thinkfree.drive.outbox.service.OutboxAppender;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -70,6 +72,7 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
 
 
     private final ApplicationEventPublisher publisher;
+    private final OutboxAppender outboxAppender;
 
     private final UserAuditLookupService userAuditLookupService;
 
@@ -210,6 +213,9 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
         int resourceGroupsDeleted = 0;
         for (UserResourceGroup urg : resourceGroups) {
             resourceRepository.deleteByResourceSeqList(ResourceDeleteSeqListQuery.builder().userSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
+            if (!urg.resourceSeqList().isEmpty()) {
+                outboxAppender.append(OutboxEvent.purged(urg.userSeq(), urg.resourceSeqList().getFirst(), urg.resourceSeqList()));
+            }
             resourceVersionRepository.deleteByResourceSeqList(ResourceVersionDeleteSeqListQuery.builder().userSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
             shareRepository.deleteByResources(ShareDeleteResourcesQuery.builder().userSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
             shareTargetRepository.deleteByResources(ShareTargetDeleteResourcesQuery.builder().sharedByUserSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());

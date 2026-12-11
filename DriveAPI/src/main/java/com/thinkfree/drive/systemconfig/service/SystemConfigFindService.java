@@ -77,6 +77,13 @@ public class SystemConfigFindService {
         return IntellectData.builder().enabled(enabled).build();
     }
 
+    /** 문서 AI 테넌트 opt-in — 행이 없으면 꺼짐(기본 off) */
+    public boolean isDocumentAiEnabled(Integer tenantSeq) {
+        var key = SystemConfigKey.DOCUMENT_AI_STATUS;
+        SystemConfigValueData config = findConfigMap(tenantSeq, List.of(key)).get(key);
+        return config != null && Boolean.parseBoolean(config.getValueText());
+    }
+
     public MfaStatusData findMfaStatusConfig(Integer tenantSeq) {
         var mfaStatus = SystemConfigKey.MFA_STATUS;
         Map<SystemConfigKey, SystemConfigValueData> configMap = findConfigMap(tenantSeq, List.of(mfaStatus));

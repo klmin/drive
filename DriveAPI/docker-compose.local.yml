@@ -1,4 +1,4 @@
-# 로컬 개발 인프라 — PostgreSQL + RustFS(S3 호환 스토리지). 공용 dev 서버 대신 이 PC 에 띄운다.
+# 로컬 개발 인프라 — PostgreSQL + RustFS(S3 호환 스토리지), 선택: 문서 AI(Kafka·OpenSearch), SSO(Keycloak). 공용 dev 서버 대신 이 PC 에 띄운다.
 #
 # 띄우기:  cd DriveAPI && docker compose -f docker-compose.local.yml up -d
 # 끄기:    docker compose -f docker-compose.local.yml down        (데이터 유지, 지우려면 -v)
@@ -41,6 +41,55 @@ services:
       - rustfs-data:/data
     restart: unless-stopped
 
+  # 문서 AI(docs/design/document-ai.md) — 필요할 때만: docker compose -f docker-compose.local.yml --profile docai up -d
+  # 앱은 DRIVE_DOCUMENT_ENABLED=true, DRIVE_DOCUMENT_AI_PROVIDER=openai(OPENAI_API_KEY 환경변수) 또는 hash(외부 호출 없음)로 띄운다
+  kafka:
+    image: apache/kafka:4.1.1
+    profiles: ["docai"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    ports:
+      - "9092:9092"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    restart: unless-stopped
+
+  opensearch:
+    build: ./docker/opensearch          # nori 플러그인 포함 이미지
+    image: drive-opensearch-nori:3.3.2
+    profiles: ["docai"]
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"   # 로컬 전용 — 운영은 보안 플러그인 + DRIVE_OPENSEARCH_USERNAME/PASSWORD
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
+    ports:
+      - "9200:9200"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+    restart: unless-stopped
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:3.3.0
+    profiles: ["docai"]
+    environment:
+      OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
+      DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
+    ports:
+      - "5601:5601"
+    depends_on:
+      - opensearch
+
   # SSO(OIDC) 테스트용 IdP — 필요할 때만: docker compose -f docker-compose.local.yml --profile sso up -d keycloak
   # 관리 콘솔 http://localhost:8180 (admin / admin), 개발 모드(H2 내장 DB, 컨테이너 재생성 시 설정 초기화)
   keycloak:
@@ -57,3 +106,5 @@ services:
 volumes:
   pg-data:
   rustfs-data:
+  kafka-data:
+  opensearch-data:

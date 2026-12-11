@@ -111,7 +111,11 @@ dependencies {
     implementation(libs.bucket4j.lettuce)
     implementation(libs.caffeine)
 
-    // MCP drive_read_file — 오피스/PDF 본문 추출, 평문 인코딩 감지(ICU: 신뢰도 문턱 검사)
+    // 문서 AI(docs/design/document-ai.md) — outbox → Kafka, 임베딩·요약(OpenAI). 검색 색인(OpenSearch)은 RestClient + Jackson 3 로 직접 부른다
+    implementation(libs.spring.boot.starter.kafka)
+    implementation(libs.spring.ai.starter.model.openai)
+
+    // MCP drive_read_file·문서 AI 추출기 — 오피스/PDF 본문 추출, 평문 인코딩 감지(ICU: 신뢰도 문턱 검사)
     implementation(libs.tika.core)
     implementation(libs.tika.parsers.standard)
     implementation(libs.icu4j)
@@ -133,6 +137,7 @@ dependencies {
     testImplementation(libs.spring.boot.starter.security.test)
     testImplementation(libs.spring.boot.starter.webmvc.test)
     testImplementation(libs.testcontainers.postgresql) // 테스트 DB(jdbc:tc: URL, Docker 필요)
+    testImplementation(libs.testcontainers.kafka) // 문서 AI 파이프라인 통합 테스트(Kafka). OpenSearch 는 GenericContainer
     testImplementation(libs.embedded.redis)
     testImplementation(libs.h2)
     testRuntimeOnly(libs.junit.platform.launcher)

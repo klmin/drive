@@ -1,0 +1,40 @@
+package com.thinkfree.drive.docai.repository;
+
+import com.thinkfree.drive.docai.extract.DocumentChunk;
+import com.thinkfree.drive.docai.model.DocumentIndexState;
+import com.thinkfree.drive.docai.model.DocumentIndexStatus;
+import com.thinkfree.drive.docai.source.DocumentSource;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+/** 문서 AI 원본 테이블(tb_document_index·chunk·summary) — 모든 쓰기는 호출부 트랜잭션, 모든 조건에 user_seq(파티션 키) */
+public interface DocumentRepository {
+
+    Optional<DocumentIndexState> findIndex(int userSeq, long resourceSeq);
+
+    /** 추출 결과 반영 — 이전 청크를 지우고 새 청크를 넣고 상태를 EXTRACTED 로 */
+    void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, int textLength, boolean truncated, int attempt);
+
+    /** 추출하지 못한 상태(FAILED·UNSUPPORTED·TOO_LARGE) 반영 — 이전 청크는 지운다(옛 내용으로 답하지 않게) */
+    void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt);
+
+    List<DocumentChunk> findChunks(int userSeq, long resourceSeq, int versionNumber);
+
+    /** 색인 완료 — 그 사이 내용이 바뀌지 않았을 때(content_key 같음)만. 반영 행 수 */
+    int markIndexed(int userSeq, long resourceSeq, String contentKey, String embeddingModel);
+
+    /** 영구 삭제 — 상태·청크·요약 */
+    void deleteAll(int userSeq, Collection<Long> resourceSeqs);
+
+    void deleteAllOfUser(int userSeq);
+
+    /** 소유자가 바뀐 이동 — 행을 새 소유자 파티션으로 */
+    void changeOwner(int fromUserSeq, int toUserSeq, Collection<Long> resourceSeqs);
+
+    Map<DocumentIndexStatus, Long> countByStatus();
+
+    Map<DocumentIndexStatus, Long> countByStatusOfTenant(Integer tenantSeq);
+}

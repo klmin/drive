@@ -3,6 +3,8 @@ package com.thinkfree.drive.upload.session.service;
 import com.thinkfree.drive.cleanup.storage.service.StorageDeletionService;
 import com.thinkfree.drive.event.file.FileUploadedEvent;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.outbox.model.OutboxEvent;
+import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
 import com.thinkfree.drive.permission.support.RequestActor;
@@ -39,6 +41,7 @@ import java.util.UUID;
  *   <li>권한 재확인(규칙 14): recheckActor 가 있으면(청크 업로드 complete) 행을 잠근 뒤 요청자 권한을 다시 본다 — 업로드가 길어
  *       그 사이 공유가 해제됐을 수 있다. 서버 내부 쓰기(null)는 호출부가 직전에 확인했다</li>
  *   <li>사용량 알림 이벤트는 tx 안에서 발행해 커밋 성공 시에만 리스너가 돈다(규칙 13, FileUploadedListener 는 AFTER_COMMIT)</li>
+ *   <li>내용 변경 outbox 이벤트(문서 AI 추출)도 같은 tx 에 쌓는다 — 신규·버전·복원·덮어쓰기 모두 여기를 지난다</li>
  * </ul>
  * S3 호출 없음. REQUIRES_NEW — 호출자 트랜잭션과 무관하게 이 단위로 커밋·롤백된다.
  */
@@ -55,6 +58,7 @@ public class UploadCommitService {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final UploadSessionProperty property;
     private final ResourcePermissionService resourcePermissionService;
+    private final OutboxAppender outboxAppender;
 
     /**
      * DUPLICATE(신규) — 부모 폴더 잠금(규칙 9) → 이름 넘버링 → 파일 행 INSERT(key = 세션 key) → 용량 → COMPLETED.
@@ -178,6 +182,7 @@ public class UploadCommitService {
         }
         Instant occurred = result.occurredDatetime() != null ? result.occurredDatetime() : Instant.now();
         applicationEventPublisher.publishEvent(new FileUploadedEvent(userSeq, requestUserSeq, occurred));
+        outboxAppender.append(OutboxEvent.contentChanged(userSeq, result.resourceSeq()));
         return result;
     }
 }

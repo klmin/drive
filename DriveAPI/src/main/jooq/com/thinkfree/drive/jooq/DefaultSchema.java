@@ -13,12 +13,16 @@ import com.thinkfree.drive.jooq.tables.TbApiKey;
 import com.thinkfree.drive.jooq.tables.TbBaseDomain;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
 import com.thinkfree.drive.jooq.tables.TbBranding;
+import com.thinkfree.drive.jooq.tables.TbDocumentChunk;
+import com.thinkfree.drive.jooq.tables.TbDocumentIndex;
+import com.thinkfree.drive.jooq.tables.TbDocumentSummary;
 import com.thinkfree.drive.jooq.tables.TbEmailTemplate;
 import com.thinkfree.drive.jooq.tables.TbLicense;
 import com.thinkfree.drive.jooq.tables.TbNotification;
 import com.thinkfree.drive.jooq.tables.TbNotificationEvent;
 import com.thinkfree.drive.jooq.tables.TbOauth2ClientConnection;
 import com.thinkfree.drive.jooq.tables.TbOauth2Jwk;
+import com.thinkfree.drive.jooq.tables.TbOutboxEvent;
 import com.thinkfree.drive.jooq.tables.TbPasswordResetToken;
 import com.thinkfree.drive.jooq.tables.TbPinnedFolder;
 import com.thinkfree.drive.jooq.tables.TbRecent;
@@ -115,6 +119,21 @@ public class DefaultSchema extends SchemaImpl {
     public final TbBranding TB_BRANDING = TbBranding.TB_BRANDING;
 
     /**
+     * 문서 AI 추출 본문 청크(현재 내용만)
+     */
+    public final TbDocumentChunk TB_DOCUMENT_CHUNK = TbDocumentChunk.TB_DOCUMENT_CHUNK;
+
+    /**
+     * 문서 AI 파일별 추출·색인 상태
+     */
+    public final TbDocumentIndex TB_DOCUMENT_INDEX = TbDocumentIndex.TB_DOCUMENT_INDEX;
+
+    /**
+     * 문서 AI 요약 캐시
+     */
+    public final TbDocumentSummary TB_DOCUMENT_SUMMARY = TbDocumentSummary.TB_DOCUMENT_SUMMARY;
+
+    /**
      * The table <code>tb_email_template</code>.
      */
     public final TbEmailTemplate TB_EMAIL_TEMPLATE = TbEmailTemplate.TB_EMAIL_TEMPLATE;
@@ -143,6 +162,11 @@ public class DefaultSchema extends SchemaImpl {
      * OAuth RS256 서명 키
      */
     public final TbOauth2Jwk TB_OAUTH2_JWK = TbOauth2Jwk.TB_OAUTH2_JWK;
+
+    /**
+     * 도메인 이벤트 발행 대기열(outbox)
+     */
+    public final TbOutboxEvent TB_OUTBOX_EVENT = TbOutboxEvent.TB_OUTBOX_EVENT;
 
     /**
      * The table <code>tb_password_reset_token</code>.
@@ -304,12 +328,16 @@ public class DefaultSchema extends SchemaImpl {
             TbBaseDomain.TB_BASE_DOMAIN,
             TbBlacklistToken.TB_BLACKLIST_TOKEN,
             TbBranding.TB_BRANDING,
+            TbDocumentChunk.TB_DOCUMENT_CHUNK,
+            TbDocumentIndex.TB_DOCUMENT_INDEX,
+            TbDocumentSummary.TB_DOCUMENT_SUMMARY,
             TbEmailTemplate.TB_EMAIL_TEMPLATE,
             TbLicense.TB_LICENSE,
             TbNotification.TB_NOTIFICATION,
             TbNotificationEvent.TB_NOTIFICATION_EVENT,
             TbOauth2ClientConnection.TB_OAUTH2_CLIENT_CONNECTION,
             TbOauth2Jwk.TB_OAUTH2_JWK,
+            TbOutboxEvent.TB_OUTBOX_EVENT,
             TbPasswordResetToken.TB_PASSWORD_RESET_TOKEN,
             TbPinnedFolder.TB_PINNED_FOLDER,
             TbRecent.TB_RECENT,
