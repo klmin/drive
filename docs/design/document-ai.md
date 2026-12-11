@@ -233,3 +233,5 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 | OOM·추출 타임아웃 빈발 | ④ Tika Server |
 | 임베딩 429 | 색인 동시성↓, 배치 크기 조정 |
 | 위 어느 것도 아님 | 한 프로세스 유지 |
+
+측정 결과와 판단: [document-ai-measurement.md](document-ai-measurement.md)
