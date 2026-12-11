@@ -235,3 +235,76 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 | 위 어느 것도 아님 | 한 프로세스 유지 |
 
 측정 결과와 판단: [document-ai-measurement.md](document-ai-measurement.md)
+
+## 9. 운영 런북 — 디스크 부족
+
+§8 측정 중 실제로 디스크가 차서 Kafka와 OpenSearch가 차례로 멈췄다. 그때 확인한 동작을 바탕으로 정리한다.
+
+### 9-1. 무엇이 어떻게 멈추나
+
+| 컴포넌트 | 증상 | 사용자 영향 |
+|---|---|---|
+| OpenSearch | 85%(low)부터 새 샤드 배치를 멈춘다. 90%(high)를 넘으면 인덱스 생성이 막히고(`cluster.blocks.create_index`), 색인 bulk가 403 `index_create_block_exception`으로 실패한다. 95%(flood)에서는 인덱스가 `read_only_allow_delete`로 바뀐다. | 업로드·목록·이름 검색은 정상이다. 본문 검색은 빈 결과로 대체되고 이름 검색만 남는다. 새 파일이 검색에 늦게 반영된다. |
+| Kafka | 로그 디렉터리 쓰기에 실패하면 그 디렉터리가 오프라인이 되고 브로커가 멈춘다. | relay가 발행에 실패해 outbox가 PG에 쌓인다. 파일 기능은 정상이다. |
+| PG | WAL이나 데이터를 쓰지 못하면 쓰기가 멈춘다. 최악의 경우 서버가 내려간다. | **서비스 전체 장애**다. 원본이므로 최우선으로 복구한다. |
+| 앱 임시 디렉터리 | 추출기가 원본을 `java.io.tmpdir`에 내려받는다. 파일당 최대 `max-file-size`(50MB) × 추출 동시성만큼 쓰고 끝나면 지운다. | 다운로드 실패 → 재시도 → DLQ |
+
+원칙은 이렇다. **PG가 원본이고 OpenSearch는 파생 인덱스다.** OpenSearch와 Kafka에서 잃은 것은 백필로 다시 만들 수 있다. 하지만 PG는 그렇지 않다.
+
+### 9-2. 감지(알림)
+
+| 지표 | 경고 | 의미 |
+|---|---|---|
+| 노드 디스크 사용률(볼륨별) | 80% 경고, 85% 긴급 | OpenSearch low watermark에 닿기 전에 알린다 |
+| `drive_outbox_unpublished` | 5분 이상 증가 | Kafka 발행 실패(브로커 장애) |
+| `*.dlq` 토픽 log-end-offset | 0보다 커짐 | 재시도를 다 쓴 처리가 생김(인프라 장애 신호) |
+| `drive_docai_documents{status="EXTRACTED"}` | 30분 이상 0이 아님 | 색인 단계 정체(OpenSearch 차단 등) |
+| docai 컨슈머 랙 | 계속 증가 | 처리 중단 또는 처리량 부족 |
+
+### 9-3. 복구 순서
+
+1. **PG부터 확보한다.**
+   - 볼륨을 늘리는 것이 먼저다. **WAL 파일(`pg_wal`)은 절대 손으로 지우지 않는다.**
+   - 남아 있는 replication slot이 WAL을 붙잡고 있는지 확인한다. 쓰지 않는 slot은 지운다.
+     ```sql
+     SELECT slot_name, active, pg_size_pretty(pg_wal_lsn_diff(pg_current_wal_lsn(), restart_lsn)) AS retained
+     FROM pg_replication_slots;
+     -- 쓰지 않는 slot: SELECT pg_drop_replication_slot('<slot_name>');
+     ```
+2. **Kafka 공간을 확보하고 브로커를 재시작한다.** 공간이 생겨도 오프라인이 된 로그 디렉터리는 재시작해야 돌아온다.
+   - 공간이 급하면 DLQ부터 보관 기한을 줄인다. DLQ의 원인은 PG 상태로 다시 만들 수 있으므로 메시지 자체는 필요 없다.
+     ```bash
+     kafka-configs.sh --bootstrap-server <broker> --alter --entity-type topics \
+       --entity-name drive.document.extracted.dlq --add-config retention.ms=86400000
+     ```
+   - 재시작하면 relay가 쌓인 outbox를 자동으로 발행한다. `drive_outbox_unpublished`가 0으로 줄어드는지 확인한다.
+3. **OpenSearch 공간을 확보하고 차단이 풀렸는지 확인한다.**
+   - 사용률이 watermark 아래로 내려가면 차단은 자동으로 풀리는 것이 기본 동작이다.
+   - 풀리지 않았으면 직접 해제한다.
+     ```bash
+     curl -s localhost:9200/_cluster/settings?flat_settings=true      # 차단 확인
+     curl -s -XPUT localhost:9200/_cluster/settings -H 'Content-Type: application/json' \
+       -d '{"persistent":{"cluster.blocks.create_index":null}}'
+     curl -s -XPUT localhost:9200/drive-docs-v1/_settings -H 'Content-Type: application/json' \
+       -d '{"index.blocks.read_only_allow_delete":null}'
+     ```
+   - **공간을 확보하지 못한 채 watermark를 올리거나 차단만 풀지 않는다.** 곧바로 flood stage에 닿는다.
+   - 최후의 수단이 있다. OpenSearch 인덱스는 파생물이므로 `drive-docs-v1`을 지우고 백필로 다시 만들 수 있다. 그동안 본문 검색과 Q&A는 비어 있다. 용량 추정은 §4-4를 참고한다.
+4. **백필로 정체된 문서를 되살린다.** 관리자 > 문서 AI > 백필을 누른다.
+   - 이미 처리한 파일은 건너뛴다. 추출만 되고 색인되지 않은(EXTRACTED) 문서는 색인만 다시 한다.
+   - 여러 번 돌려도 안전하다. 측정에서 13,780건 재실행은 대부분 건너뛰기로 즉시 끝났다.
+5. **확인한다.**
+   - 관리자 화면의 상태별 건수에서 EXTRACTED와 PENDING이 0으로 수렴해야 한다.
+   - DLQ에 더 쌓이지 않아야 하고, 컨슈머 랙이 0이어야 한다.
+
+### 9-4. 예방
+
+- **볼륨 분리.** PG, Kafka, OpenSearch를 각자 볼륨에 둔다.
+  - 한 볼륨을 공유하면 다른 컴포넌트의 사용량 때문에 OpenSearch watermark가 먼저 걸린다. 측정 환경에서 실제로 그랬다. 호스트 디스크 사용률이 94%라서 인덱스가 작아도 차단됐다.
+- **Kafka 보관 기한.**
+  - 지금은 토픽을 만들 때 보관 기한을 따로 지정하지 않아 브로커 기본값(보통 7일)을 쓴다.
+  - 본 토픽은 이벤트가 ID만 담으므로 크기가 작다. DLQ는 1~3일이면 충분하다.
+  - 운영 브로커에 토픽 설정으로 지정하거나, 토픽 생성 코드(`DocumentAiKafkaConfig`)에 `retention.ms`를 넣는다(후속 과제).
+- **outbox 정리.** 발행된 행은 `drive.outbox.retention`(기본 3일)이 지나면 매일 04:40 배치가 지운다. Kafka 장애가 길어지면 미발행 행이 PG에 쌓이므로 PG 볼륨에 여유를 둔다.
+- **앱 임시 디렉터리.** `java.io.tmpdir` 볼륨은 `max-file-size × extract-concurrency`의 몇 배 이상으로 잡는다.
+- **OpenSearch 용량 계획.** 청크 수 × 약 6KB(1536차원) + HNSW 그래프 + replica만큼 잡는다(§4-4). 쓰기 한도(`write-limit`)가 큰 파일 하나가 청크 2,000개 수준까지 될 수 있다.
