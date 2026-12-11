@@ -1,0 +1,66 @@
+package com.thinkfree.drive.docai.search;
+
+import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.thinkfree.drive.docai.index.FileMatch;
+import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.repository.DocumentRepository;
+import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.client.ResourceAccessException;
+
+import java.util.List;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+class DocumentContentSearchServiceTest {
+
+    private final DocumentRepository repository = mock(DocumentRepository.class);
+    private final SearchIndex index = mock(SearchIndex.class);
+    private final DocumentAiTenantPolicy tenantPolicy = mock(DocumentAiTenantPolicy.class);
+
+    @BeforeEach
+    void setUp() {
+        when(repository.findTenantSeq(10)).thenReturn(1);
+        when(repository.findSharedRoots(10)).thenReturn(Set.of());
+        when(tenantPolicy.isEnabled(1)).thenReturn(true);
+    }
+
+    @Test
+    void 점수_순서대로_파일과_하이라이트를_준다() {
+        when(index.matchFiles(eq("보고서"), any(), eq(50))).thenReturn(List.of(new FileMatch(10, 2, "<em>보고서</em>"), new FileMatch(10, 1, null)));
+
+        var result = service(true).search(10, " 보고서 ");
+
+        assertThat(result.keySet()).containsExactly(2L, 1L);
+        assertThat(result.get(2L)).isEqualTo("<em>보고서</em>");
+        assertThat(result.get(1L)).isNull();
+    }
+
+    @Test
+    void 꺼져_있거나_검색어가_없으면_색인을_부르지_않는다() {
+        assertThat(service(false).search(10, "보고서")).isEmpty();
+        assertThat(service(true).search(10, " ")).isEmpty();
+        when(tenantPolicy.isEnabled(1)).thenReturn(false);
+        assertThat(service(true).search(10, "보고서")).isEmpty();
+        verifyNoInteractions(index);
+    }
+
+    @Test
+    void 색인이_죽어도_이름_검색으로_내려간다() {
+        when(index.matchFiles(any(), any(), anyInt())).thenThrow(new ResourceAccessException("connection refused"));
+
+        assertThat(service(true).search(10, "보고서")).isEmpty();
+    }
+
+    private DocumentContentSearchService service(boolean enabled) {
+        return new DocumentContentSearchService(repository, index, tenantPolicy, new DocumentAiProperty.Search(enabled, 50));
+    }
+}

@@ -1,5 +1,6 @@
 package com.thinkfree.drive.application.resource;
 
+import com.thinkfree.drive.docai.search.DocumentContentSearchService;
 import com.thinkfree.drive.application.page.CursorPageInfo;
 import com.thinkfree.drive.application.resource.command.ResourceExistsCommand;
 import com.thinkfree.drive.application.resource.command.ResourceFindCommand;
@@ -43,12 +44,14 @@ import com.thinkfree.drive.util.ResourceUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 진입점(내부 API·외부 API·MCP) 공용 리소스 usecase.
@@ -76,6 +79,8 @@ public class ResourceUseCase {
     private final ShareService shareService;
     private final PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
     private final UserService userService;
+    /** 문서 AI 가 서버에서 꺼져 있으면 빈 없음 */
+    private final ObjectProvider<DocumentContentSearchService> contentSearchService;
 
     @Transactional(readOnly = true)
     public CursorPageInfo<ResourceListInfo> search(ResourceSearchCommand command, int requestUserSeq) {
@@ -102,10 +107,22 @@ public class ResourceUseCase {
         }
 
         var query = resourceCommandConverter.toListQuery(command, requestUserSeq);
+        // 문서 AI 전체 검색이 켜져 있으면 본문이 맞은 파일을 이름 검색에 더한다(꺼져 있으면 빈 맵 — 기존 DB 검색 그대로)
+        Map<Long, String> contentMatches = contentSearch(requestUserSeq, command.searchKeyword());
+        query.setContentMatchSeqs(contentMatches.keySet());
         var list = resourceGlobalFindService.findAll(requestUserSeq, query);
-        return CursorPageInfo.of(resourceInfoConverter.toListInfosFromGlobal(list), list, command.pageSize(),
+        var infos = resourceInfoConverter.toListInfosFromGlobal(list);
+        if (!contentMatches.isEmpty()) {
+            infos = infos.stream().map(info -> resourceInfoConverter.withContentHighlight(info, contentMatches.get(info.resourceSeq()))).toList();
+        }
+        return CursorPageInfo.of(infos, list, command.pageSize(),
                 sortField.getExtractor()::apply, ResourceGlobalListData::getResourceSeq, ResourceGlobalListData::getResourceType);
 
+    }
+
+    private Map<Long, String> contentSearch(int requestUserSeq, String keyword) {
+        var service = contentSearchService.getIfAvailable();
+        return service == null ? Map.of() : service.search(requestUserSeq, keyword);
     }
 
     public ResourceExistsInfo exists(ResourceExistsCommand command, int requestUserSeq) {

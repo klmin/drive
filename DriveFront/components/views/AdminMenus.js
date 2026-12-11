@@ -33,6 +33,7 @@ const MENU_GROUPS = [
             { labelKey: 'AdminSidebar.Office', path: ADMIN_MENU_PATHS.OFFICE },
             { labelKey: 'AdminSidebar.Storage', path: ADMIN_MENU_PATHS.STORAGE },
             { labelKey: 'AdminSidebar.Intellect', path: ADMIN_MENU_PATHS.INTELLECT },
+            { labelKey: 'AdminSidebar.DocumentAi', path: ADMIN_MENU_PATHS.DOCUMENT_AI },
         ],
     },
     {

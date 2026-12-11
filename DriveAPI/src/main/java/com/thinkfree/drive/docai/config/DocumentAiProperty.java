@@ -24,7 +24,8 @@ public record DocumentAiProperty(
         @DefaultValue Index index,
         @DefaultValue Topic topic,
         @DefaultValue Summary summary,
-        @DefaultValue Qa qa
+        @DefaultValue Qa qa,
+        @DefaultValue Search search
 ) {
 
     /**
@@ -156,6 +157,17 @@ public record DocumentAiProperty(
             @DefaultValue("6") int evidences,
             @DefaultValue("1000") int maxQuestionLength,
             @DefaultValue("1000") int maxOutputTokens
+    ) {
+    }
+
+    /**
+     * 전체 검색 전환 — 켜면 기존 검색(이름)에 본문이 맞은 파일을 더하고 하이라이트를 준다. 끄면 기존 DB 검색 그대로.
+     *
+     * @param maxFiles 본문 매치로 더하는 파일 수 상한(점수 순)
+     */
+    public record Search(
+            @DefaultValue("false") boolean enabled,
+            @DefaultValue("200") int maxFiles
     ) {
     }
 }

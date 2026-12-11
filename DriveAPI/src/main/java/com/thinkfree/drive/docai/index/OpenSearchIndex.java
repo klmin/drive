@@ -221,6 +221,28 @@ public class OpenSearchIndex implements SearchIndex {
         return chunkHits(Map.of("query", Map.of("knn", knn), "size", size, "_source", Map.of("excludes", List.of("embedding"))));
     }
 
+    @Override
+    public List<FileMatch> matchFiles(String text, SearchScope scope, int size) {
+        // 낱말이 모두 들어간 청크만(and) — 검색창 기대와 같게. 파일당 최고 점수 청크 하나(collapse), 하이라이트는 HTML 이스케이프 + <em>
+        Map<String, Object> body = Map.of(
+                "query", Map.of("bool", Map.of(
+                        "must", List.of(Map.of("match", Map.of("content", Map.of("query", text, "operator", "and")))),
+                        "filter", List.of(scopeFilter(scope)))),
+                "collapse", Map.of("field", "resource_seq"),
+                "highlight", Map.of("encoder", "html", "pre_tags", List.of("<em>"), "post_tags", List.of("</em>"),
+                                    "fields", Map.of("content", Map.of("fragment_size", 120, "number_of_fragments", 1, "no_match_size", 120))),
+                "size", size,
+                "_source", List.of("drive_user_seq", "resource_seq"));
+        List<FileMatch> matches = new ArrayList<>();
+        for (JsonNode hit : hits(body)) {
+            JsonNode source = hit.path("_source");
+            JsonNode fragment = hit.path("highlight").path("content").path(0);
+            matches.add(new FileMatch(source.path("drive_user_seq").asInt(), source.path("resource_seq").asLong(),
+                                      fragment.isMissingNode() ? null : fragment.asString()));
+        }
+        return matches;
+    }
+
     /** 설계 §4-3: CHUNK AND tenant_seq = T AND (drive_user_seq = me OR resource_seq ∈ S OR ancestor_seqs ∈ S) */
     static Map<String, Object> scopeFilter(SearchScope scope) {
         List<Map<String, Object>> must = new ArrayList<>();
@@ -239,17 +261,8 @@ public class OpenSearchIndex implements SearchIndex {
     }
 
     private List<ChunkHit> chunkHits(Map<String, Object> body) {
-        JsonNode response;
-        try {
-            response = search(body);
-        } catch (HttpClientErrorException e) {
-            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {   // 아직 아무것도 색인하지 않았다
-                return List.of();
-            }
-            throw e;
-        }
         List<ChunkHit> hits = new ArrayList<>();
-        for (JsonNode hit : response.path("hits").path("hits")) {
+        for (JsonNode hit : hits(body)) {
             JsonNode source = hit.path("_source");
             JsonNode page = source.path("page_no");
             hits.add(new ChunkHit(source.path("drive_user_seq").asInt(), source.path("resource_seq").asLong(), source.path("name").asString(),
@@ -257,6 +270,17 @@ public class OpenSearchIndex implements SearchIndex {
                                   hit.path("_score").asDouble()));
         }
         return hits;
+    }
+
+    private JsonNode hits(Map<String, Object> body) {
+        try {
+            return search(body).path("hits").path("hits");
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {   // 아직 아무것도 색인하지 않았다
+                return jsonMapper.createArrayNode();
+            }
+            throw e;
+        }
     }
 
     // ── 읽기(테스트·관리용 원시 질의) ───────────────────────────────────

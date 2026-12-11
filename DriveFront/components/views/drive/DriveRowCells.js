@@ -10,6 +10,7 @@ import Image from 'next/image';
 import React from 'react';
 import useClientConfig from '@/hooks/useClientConfig';
 import { useUser } from '@/context/UserContext';
+import ContentHighlight from '@/components/views/drive/ContentHighlight';
 
 // DriveRow 리렌더 시 ProfileImage까지 함께 리렌더되는 문제를 방지하기 위해
 // Avatar 컴포넌트를 렌더링 경계로 분리
@@ -193,6 +194,10 @@ export const DriveRowCells = React.memo(
                                         />
                                     )}
                             </Stack>
+                            {/** 전체 검색에서 본문이 맞은 부분(문서 AI) */}
+                            {item?.contentHighlight && (
+                                <ContentHighlight text={item.contentHighlight} />
+                            )}
                             <Stack
                                 direction={'row'}
                                 gap={1.5}
@@ -502,6 +507,7 @@ export const DriveRowCells = React.memo(
         return (
             prev.item?.resourceSeq === next.item?.resourceSeq &&
             prev.item?.resourceName === next.item?.resourceName &&
+            prev.item?.contentHighlight === next.item?.contentHighlight &&
             prev.item?.isStarred === next.item?.isStarred &&
             prev.checked === next.checked &&
             prev.drawerOpen === next.drawerOpen &&

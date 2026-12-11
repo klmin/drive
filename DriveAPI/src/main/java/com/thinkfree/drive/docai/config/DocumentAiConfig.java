@@ -19,6 +19,7 @@ import com.thinkfree.drive.docai.qa.DocumentQaService;
 import com.thinkfree.drive.docai.qa.ExtractiveAnswerer;
 import com.thinkfree.drive.docai.qa.ResourcePermissionAccessGuard;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
+import com.thinkfree.drive.docai.search.DocumentContentSearchService;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.docai.summary.ChatModelSummarizer;
 import com.thinkfree.drive.docai.summary.DocumentSummarizer;
@@ -151,6 +152,12 @@ public class DocumentAiConfig {
                                         DocumentAiTenantPolicy tenantPolicy, DocumentAiProperty property) {
         return new DocumentQaService(documentRepository, embedder, searchIndex, new ResourcePermissionAccessGuard(permissionFindService),
                                      answerer, tenantPolicy, property.qa());
+    }
+
+    @Bean
+    DocumentContentSearchService documentContentSearchService(DocumentRepository documentRepository, SearchIndex searchIndex,
+                                                              DocumentAiTenantPolicy tenantPolicy, DocumentAiProperty property) {
+        return new DocumentContentSearchService(documentRepository, searchIndex, tenantPolicy, property.search());
     }
 
     @Bean

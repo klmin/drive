@@ -46,7 +46,9 @@ public record ResourceListInfo
     UserStatus resourceUpdateUserStatus,
     Instant resourceUpdateDate,
     Instant recentUpdateDate,
-    ResourceLocation resourceLocation
+    ResourceLocation resourceLocation,
+    /** 전체 검색에서 본문이 맞은 부분(HTML 이스케이프 + &lt;em&gt;). 그 밖에는 null */
+    String contentHighlight
 )
 {
 }

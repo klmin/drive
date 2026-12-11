@@ -61,7 +61,11 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
         Field<Integer> pageSize = val(q.getPage() == null ? null : q.getPage().getPageSize(), SQLDataType.INTEGER);
         Condition filter = baseWhere(q, recentCursorRankByResource(userSeq));
         if (present(q.getSearchKeyword())) {
-            filter = filter.and(A.RESOURCE_NAME.like(concat(inline("%"), val(q.getSearchKeyword()), inline("%"))));
+            Condition keyword = A.RESOURCE_NAME.like(concat(inline("%"), val(q.getSearchKeyword()), inline("%")));
+            if (q.getContentMatchSeqs() != null && !q.getContentMatchSeqs().isEmpty()) {
+                keyword = keyword.or(A.RESOURCE_SEQ.in(q.getContentMatchSeqs()));   // 본문 매치(문서 AI) — 권한·필터·정렬은 이 쿼리가 그대로
+            }
+            filter = filter.and(keyword);
         }
         List<SortField<?>> order = orderBy(q.getSortBy(), q.getSortOrder(), A_RECENT_UPDATE_DATE);
 
