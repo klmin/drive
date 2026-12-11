@@ -256,7 +256,10 @@ class DocumentAiPipelineIntegrationTest {
 
         assertThat(answer.status()).isEqualTo(QaStatus.ANSWERED);
         assertThat(answer.model()).isEqualTo("local-extractive");
-        assertThat(answer.sources()).extracting(QaSource::resourceSeq).containsExactlyInAnyOrder(mine, inSharedFolder, direct);
+        // 같은 클래스의 다른 테스트가 남긴 내 문서도 후보가 될 수 있어(해시 임베딩은 의미가 없다) 포함·제외로 본다
+        assertThat(answer.sources()).extracting(QaSource::resourceSeq)
+                                    .contains(mine, inSharedFolder, direct)
+                                    .doesNotContain(expired, notShared, trashedLate);
         assertThat(answer.sources()).filteredOn(source -> source.resourceSeq() == direct).extracting(QaSource::driveUserSeq).containsExactly(other);
         assertThat(answer.answer()).contains(topic, "[1]");
 
