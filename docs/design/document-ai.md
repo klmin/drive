@@ -302,9 +302,9 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 - **볼륨 분리.** PG, Kafka, OpenSearch를 각자 볼륨에 둔다.
   - 한 볼륨을 공유하면 다른 컴포넌트의 사용량 때문에 OpenSearch watermark가 먼저 걸린다. 측정 환경에서 실제로 그랬다. 호스트 디스크 사용률이 94%라서 인덱스가 작아도 차단됐다.
 - **Kafka 보관 기한.**
-  - 지금은 토픽을 만들 때 보관 기한을 따로 지정하지 않아 브로커 기본값(보통 7일)을 쓴다.
-  - 본 토픽은 이벤트가 ID만 담으므로 크기가 작다. DLQ는 1~3일이면 충분하다.
-  - 운영 브로커에 토픽 설정으로 지정하거나, 토픽 생성 코드(`DocumentAiKafkaConfig`)에 `retention.ms`를 넣는다(후속 과제).
+  - 본 토픽은 이벤트가 ID만 담으므로 브로커 기본값(보통 7일)으로 둔다.
+  - DLQ는 코드에서 보관 기간과 용량 상한을 지정한다. 기본값은 `DRIVE_DOCUMENT_DLQ_RETENTION=3d`, `DRIVE_DOCUMENT_DLQ_RETENTION_BYTES=256MB`(파티션당)다. 원인 확인용이고 복구는 백필로 하므로 길게 둘 필요가 없다.
+  - `spring.kafka.admin.modify-topic-configs=true`라서 이미 있는 DLQ에도 기동할 때 반영된다. 9-3의 `kafka-configs.sh`는 기동 전에 급히 비울 때만 쓴다.
 - **outbox 정리.** 발행된 행은 `drive.outbox.retention`(기본 3일)이 지나면 매일 04:40 배치가 지운다. Kafka 장애가 길어지면 미발행 행이 PG에 쌓이므로 PG 볼륨에 여유를 둔다.
 - **앱 임시 디렉터리.** `java.io.tmpdir` 볼륨은 `max-file-size × extract-concurrency`의 몇 배 이상으로 잡는다.
 - **OpenSearch 용량 계획.** 청크 수 × 약 6KB(1536차원) + HNSW 그래프 + replica만큼 잡는다(§4-4). 쓰기 한도(`write-limit`)가 큰 파일 하나가 청크 2,000개 수준까지 될 수 있다.
