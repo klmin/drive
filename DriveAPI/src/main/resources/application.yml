@@ -83,6 +83,9 @@ spring:
   # 이벤트 버스(문서 AI). drive.document.enabled=false 면 토픽·컨슈머 빈이 없어 브로커에 붙지 않는다
   kafka:
     bootstrap-servers: ${DRIVE_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      # 코드에 선언한 토픽 설정(DLQ 보관 기간 등)을 이미 있는 토픽에도 맞춘다. 설정을 선언한 토픽만 바뀐다
+      modify-topic-configs: true
     producer:
       acks: all
       properties:
@@ -446,6 +449,8 @@ drive:
     topic:
       partitions: ${DRIVE_DOCUMENT_TOPIC_PARTITIONS:6}
       replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
+      dlq-retention: ${DRIVE_DOCUMENT_DLQ_RETENTION:3d}
+      dlq-retention-bytes: ${DRIVE_DOCUMENT_DLQ_RETENTION_BYTES:256MB}
   # outbox(도메인 이벤트 → Kafka). 쓰는 기능이 켜졌을 때만 쌓는다
   outbox:
     enabled: ${drive.document.enabled}
