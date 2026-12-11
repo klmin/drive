@@ -20,6 +20,8 @@ export function ClientConfigProvider({ children }) {
     const [officeEnabled, setOfficeEnabled] = useState(null);
     const [shareEnabled, setShareEnabled] = useState(null);
     const [intellectEnabled, setIntellectEnabled] = useState(null);
+    // 문서 AI(AI 요약) — 서버에서 켜져 있고 테넌트가 사용으로 설정했을 때만 true
+    const [documentAiEnabled, setDocumentAiEnabled] = useState(null);
     const [isMultiTenant, setIsMultiTenant] = useState(null);
     // 테넌트 유형(SELF_MANAGED·SYSTEM_MANAGED)·사용자 모드(MULTI·SINGLE) — 생성 후 바뀌지 않아 한 번만 읽는다
     const [tenantType, setTenantType] = useState(null);
@@ -78,6 +80,7 @@ export function ClientConfigProvider({ children }) {
 
                 setShareEnabled(data?.shareStatus === true);
                 setIntellectEnabled(data?.intellectStatus === true);
+                setDocumentAiEnabled(data?.documentAiStatus === true);
                 setOfficeEnabled(data?.officeStatus === true);
                 if (data?.officeStatus === true) fetchOfficeConfig();
                 setIsMultiTenant((data?.tenantCount ?? 0) >= 2);
@@ -106,6 +109,7 @@ export function ClientConfigProvider({ children }) {
                 officeHttps,
                 shareEnabled,
                 intellectEnabled,
+                documentAiEnabled,
                 isMultiTenant,
                 tenantType,
                 userMode,

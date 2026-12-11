@@ -4,6 +4,7 @@ import com.thinkfree.drive.docai.extract.DocumentChunk;
 import com.thinkfree.drive.docai.model.DocumentIndexState;
 import com.thinkfree.drive.docai.model.DocumentIndexStatus;
 import com.thinkfree.drive.docai.source.DocumentSource;
+import com.thinkfree.drive.docai.summary.DocumentSummary;
 import com.thinkfree.drive.global.jooq.JooqBatches;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
@@ -115,6 +116,44 @@ public class DefaultDocumentRepository implements DocumentRepository {
                   .and(i.CONTENT_KEY.eq(contentKey))
                   .and(i.STATUS.in(DocumentIndexStatus.HAS_CHUNKS))
                   .execute();
+    }
+
+    @Override
+    public Optional<DocumentSummary> findSummary(int userSeq, long resourceSeq, int versionNumber) {
+        var s = TB_DOCUMENT_SUMMARY;
+        return dsl.selectFrom(s)
+                  .where(s.USER_SEQ.eq(userSeq).and(s.RESOURCE_SEQ.eq(resourceSeq)).and(s.VERSION_NUMBER.eq(versionNumber)))
+                  .fetchOptional(r -> new DocumentSummary(r.getUserSeq(), r.getResourceSeq(), r.getVersionNumber(), r.getContentKey(), r.getSummary(),
+                                                          r.getModel(), r.getPromptVersion(), r.getInputTokens(), r.getOutputTokens(),
+                                                          r.getRegisterUserSeq(), r.getRegisterDate()));
+    }
+
+    @Override
+    public void saveSummary(DocumentSummary summary) {
+        var s = TB_DOCUMENT_SUMMARY;
+        dsl.insertInto(s)
+           .set(s.USER_SEQ, summary.userSeq())
+           .set(s.RESOURCE_SEQ, summary.resourceSeq())
+           .set(s.VERSION_NUMBER, summary.versionNumber())
+           .set(s.CONTENT_KEY, summary.contentKey())
+           .set(s.SUMMARY, summary.summary())
+           .set(s.MODEL, summary.model())
+           .set(s.PROMPT_VERSION, summary.promptVersion())
+           .set(s.INPUT_TOKENS, summary.inputTokens())
+           .set(s.OUTPUT_TOKENS, summary.outputTokens())
+           .set(s.REGISTER_USER_SEQ, summary.registerUserSeq())
+           .set(s.REGISTER_DATE, summary.registerDate())
+           .onConflict(s.USER_SEQ, s.RESOURCE_SEQ, s.VERSION_NUMBER)
+           .doUpdate()
+           .set(s.CONTENT_KEY, DSL.excluded(s.CONTENT_KEY))
+           .set(s.SUMMARY, DSL.excluded(s.SUMMARY))
+           .set(s.MODEL, DSL.excluded(s.MODEL))
+           .set(s.PROMPT_VERSION, DSL.excluded(s.PROMPT_VERSION))
+           .set(s.INPUT_TOKENS, DSL.excluded(s.INPUT_TOKENS))
+           .set(s.OUTPUT_TOKENS, DSL.excluded(s.OUTPUT_TOKENS))
+           .set(s.REGISTER_USER_SEQ, DSL.excluded(s.REGISTER_USER_SEQ))
+           .set(s.REGISTER_DATE, DSL.excluded(s.REGISTER_DATE))
+           .execute();
     }
 
     @Override

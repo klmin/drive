@@ -5,6 +5,9 @@ import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.summary.DocumentSummaryService;
+import com.thinkfree.drive.docai.summary.SummaryStatus;
+import com.thinkfree.drive.docai.summary.SummaryView;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.resource.service.ResourceService;
@@ -91,6 +94,7 @@ class DocumentAiPipelineIntegrationTest {
     @Autowired SystemConfigService systemConfigService;
     @Autowired SearchIndex searchIndex;
     @Autowired ResourceService resourceService;
+    @Autowired DocumentSummaryService summaryService;
 
     private final List<String> storageKeys = new ArrayList<>();
     private int user;
@@ -185,6 +189,31 @@ class DocumentAiPipelineIntegrationTest {
 
         awaitStatus(image, "UNSUPPORTED");
         awaitStatus(empty, "FAILED");
+    }
+
+    @Test
+    void 요약은_필요하면_그_자리에서_추출하고_내용별로_캐시한다() {
+        long file = commit(f -> f.file(user, null, "plan.txt"));
+        attachContent(file, "내년 사업 계획입니다. 신규 고객 100곳을 목표로 합니다.\n\n예산은 작년보다 20% 늘립니다.");
+        // 이벤트 없이 바로 요약 — 파이프라인보다 먼저 누른 경우
+
+        assertThat(summaryService.find(user, file).status()).isEqualTo(SummaryStatus.NOT_GENERATED);
+        SummaryView first = summaryService.generate(user, file, user);
+
+        assertThat(first.status()).isEqualTo(SummaryStatus.READY);
+        assertThat(first.summary()).contains("내년 사업 계획입니다.");
+        assertThat(first.model()).isEqualTo("local-extractive");
+        assertThat(summaryService.generate(user, file, user).generatedAt()).isEqualTo(first.generatedAt());   // 캐시
+        assertThat(summaryService.find(user, file).summary()).isEqualTo(first.summary());
+
+        // 덮어쓰기(같은 버전 번호, 새 내용 key) — 옛 요약을 쓰지 않는다
+        attachContent(file, "완전히 다른 내용으로 바뀌었습니다.");
+        assertThat(summaryService.find(user, file).status()).isEqualTo(SummaryStatus.NOT_GENERATED);
+        assertThat(summaryService.generate(user, file, user).summary()).contains("완전히 다른 내용");
+
+        long image = commit(f -> f.file(user, null, "photo.png"));
+        attachContent(image, "binary");
+        assertThat(summaryService.generate(user, image, user).status()).isEqualTo(SummaryStatus.UNSUPPORTED);
     }
 
     @Test

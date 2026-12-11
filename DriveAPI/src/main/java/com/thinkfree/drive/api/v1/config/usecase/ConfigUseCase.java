@@ -2,6 +2,7 @@ package com.thinkfree.drive.api.v1.config.usecase;
 
 import com.thinkfree.drive.api.v1.config.converter.ConfigResponseConverter;
 import com.thinkfree.drive.api.v1.config.response.ClientConfigResponse;
+import com.thinkfree.drive.docai.config.DocumentAiProperty;
 import com.thinkfree.drive.api.v1.config.response.FileSizeLimitResponse;
 import com.thinkfree.drive.api.v1.config.response.OfficeResponse;
 import com.thinkfree.drive.api.v1.config.response.TenantConfigResponse;
@@ -34,6 +35,7 @@ public class ConfigUseCase {
     private final LicenseService licenseService;
     private final SeatLicenseService seatLicenseService;
     private final LicenseEnforcementProperty licenseEnforcementProperty;
+    private final DocumentAiProperty documentAiProperty;
 
     /** 라이선스 검사를 끈 개발 환경의 상태 응답 — 프론트 차단 판정(state)만 통과시킨다. 화이트라벨은 끈 채로 둔다 */
     static final Map<String, Object> LICENSE_ENFORCEMENT_DISABLED_STATUS =
@@ -62,7 +64,8 @@ public class ConfigUseCase {
         boolean shareStatus = shareSettingFacade.resolve(tenantSeq).shareEnabled();
         var dto = systemConfigFindService.findClientConfig(tenantSeq, shareStatus);
         int tenantCount = tenantFindService.countActiveSelfManagedTenants();
-        return configResponseConverter.toClientConfigResponse(dto, tenantCount);
+        boolean documentAiStatus = documentAiProperty.enabled() && systemConfigFindService.isDocumentAiEnabled(tenantSeq);
+        return configResponseConverter.toClientConfigResponse(dto, tenantCount, documentAiStatus);
     }
 
     /** 요청 테넌트의 유형·사용자 모드 — 화면의 버튼 on/off 용(거부 판정은 TenantPolicy) */

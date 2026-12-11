@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 public enum DocumentAiErrorCode implements ErrorCode {
     DISABLED(HttpStatus.SERVICE_UNAVAILABLE, "DOCUMENT_AI_001", "문서 AI 기능이 서버에서 꺼져 있습니다."),
     TENANT_DISABLED(HttpStatus.FORBIDDEN, "DOCUMENT_AI_002", "이 테넌트는 문서 AI 기능을 사용하지 않습니다."),
+    NOT_FILE(HttpStatus.BAD_REQUEST, "DOCUMENT_AI_003", "파일만 요약할 수 있습니다."),
+    SUMMARY_FAILED(HttpStatus.BAD_GATEWAY, "DOCUMENT_AI_004", "요약을 만들지 못했습니다. 잠시 후 다시 시도해 주세요."),
     ;
 
     private final HttpStatus status;

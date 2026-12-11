@@ -2039,5 +2039,21 @@
         "applyOpen": "El administrador de TFO comprueba que el adaptador esté en ejecución. Después, un usuario de Drive abre un documento para verificar la conexión. Drive proporciona los datos del usuario y de la sesión; no es necesario introducirlos en los parámetros adicionales de TFO.",
         "managedAdapterHelp": "Developers utiliza el Storage ID como nombre del adaptador y administra este valor. No puede cambiarlo aquí.",
         "adapterChangeWarning": "El nombre cambia al guardar. Guarde y cierre los documentos antes de cambiar el nombre en Drive y TFO. Los documentos con el nombre anterior pueden fallar al guardar."
+    },
+    "aiSummary": {
+        "tab": "Resumen con IA",
+        "details": "Detalles",
+        "empty": "Este archivo aún no tiene un resumen con IA.",
+        "generate": "Crear resumen con IA",
+        "retry": "Reintentar",
+        "generating": "Resumiendo. Los documentos largos pueden tardar alrededor de un minuto.",
+        "notice": "Al crear un resumen, el texto del archivo se envía al servicio de IA configurado por su organización.",
+        "failed": "No se pudo crear el resumen.",
+        "unsupported": "El resumen con IA no está disponible para este tipo de archivo.",
+        "tooLarge": "El archivo es demasiado grande para resumirlo.",
+        "extractionFailed": "No se pudo leer el texto del archivo. Puede estar protegido con contraseña, dañado o ser una imagen escaneada.",
+        "truncated": "El documento es largo, por lo que solo se resumió el principio.",
+        "generatedAt": "Creado el {date}",
+        "disclaimer": "Los resúmenes generados por IA pueden contener errores."
     }
 }

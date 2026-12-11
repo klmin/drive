@@ -4,6 +4,7 @@ import com.thinkfree.drive.docai.extract.DocumentChunk;
 import com.thinkfree.drive.docai.model.DocumentIndexState;
 import com.thinkfree.drive.docai.model.DocumentIndexStatus;
 import com.thinkfree.drive.docai.source.DocumentSource;
+import com.thinkfree.drive.docai.summary.DocumentSummary;
 
 import java.util.Collection;
 import java.util.List;
@@ -25,6 +26,12 @@ public interface DocumentRepository {
 
     /** 색인 완료 — 그 사이 내용이 바뀌지 않았을 때(content_key 같음)만. 반영 행 수 */
     int markIndexed(int userSeq, long resourceSeq, String contentKey, String embeddingModel);
+
+    /** 그 버전의 요약 — 내용이 바뀌었는지는 호출부가 content_key 로 본다 */
+    Optional<DocumentSummary> findSummary(int userSeq, long resourceSeq, int versionNumber);
+
+    /** 요약 저장 — 같은 버전 행이 있으면 덮는다(덮어쓰기 업로드는 버전 번호가 그대로라 내용 key 로 갈아 끼운다) */
+    void saveSummary(DocumentSummary summary);
 
     /** 영구 삭제 — 상태·청크·요약 */
     void deleteAll(int userSeq, Collection<Long> resourceSeqs);

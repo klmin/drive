@@ -2039,5 +2039,21 @@
         "applyOpen": "TFO 관리자는 등록한 어댑터의 실행 상태를 확인하세요. 그다음 Drive 사용자는 문서를 열어 연결을 확인하세요. 사용자 정보와 문서 세션 정보는 Drive가 전달하므로 TFO의 추가 매개변수에 직접 입력하지 않아도 됩니다.",
         "managedAdapterHelp": "Developers Storage ID를 어댑터 이름으로 사용합니다. Developers가 이 값을 관리하므로 이 화면에서는 변경할 수 없습니다.",
         "adapterChangeWarning": "어댑터 이름은 저장 즉시 변경됩니다. 열린 문서를 저장하고 닫은 뒤 Drive와 TFO의 이름을 함께 변경하세요. 이전 이름을 사용하는 문서는 저장에 실패할 수 있습니다."
+    },
+    "aiSummary": {
+        "tab": "AI 요약",
+        "details": "세부 정보",
+        "empty": "아직 이 파일의 AI 요약이 없습니다.",
+        "generate": "AI 요약 만들기",
+        "retry": "다시 시도",
+        "generating": "요약하는 중입니다. 문서가 길면 1분 정도 걸릴 수 있습니다.",
+        "notice": "요약을 만들면 파일 본문이 조직이 설정한 AI 서비스로 전송됩니다.",
+        "failed": "요약을 만들지 못했습니다.",
+        "unsupported": "이 파일 형식은 AI 요약을 지원하지 않습니다.",
+        "tooLarge": "파일이 너무 커서 AI 요약을 만들 수 없습니다.",
+        "extractionFailed": "파일에서 본문을 읽지 못했습니다. 암호가 걸렸거나 손상된 파일, 스캔 이미지일 수 있습니다.",
+        "truncated": "문서가 길어 앞부분만 요약했습니다.",
+        "generatedAt": "{date} 생성",
+        "disclaimer": "AI 가 만든 요약이라 틀린 내용이 있을 수 있습니다."
     }
 }
