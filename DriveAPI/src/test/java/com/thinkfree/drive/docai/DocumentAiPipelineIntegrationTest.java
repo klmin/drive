@@ -5,7 +5,10 @@ import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.application.resource.ResourceUseCase;
+import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
 import com.thinkfree.drive.docai.qa.DocumentQaService;
+import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.docai.qa.QaAnswer;
 import com.thinkfree.drive.docai.qa.QaSource;
 import com.thinkfree.drive.docai.qa.QaStatus;
@@ -89,6 +92,7 @@ class DocumentAiPipelineIntegrationTest {
         registry.add("drive.document.topic.retry-attempts", () -> "1");
         registry.add("drive.document.topic.retry-initial-interval", () -> "100ms");
         registry.add("drive.outbox.relay-interval", () -> "200ms");
+        registry.add("drive.document.search.enabled", () -> "true");
     }
 
     @Autowired JdbcTemplate jdbc;
@@ -100,6 +104,7 @@ class DocumentAiPipelineIntegrationTest {
     @Autowired ResourceService resourceService;
     @Autowired DocumentSummaryService summaryService;
     @Autowired DocumentQaService qaService;
+    @Autowired ResourceUseCase resourceUseCase;
 
     private final List<String> storageKeys = new ArrayList<>();
     private int user;
@@ -265,6 +270,34 @@ class DocumentAiPipelineIntegrationTest {
 
         // 공유받은 사람이 아니면 남의 문서는 근거가 되지 않는다
         assertThat(qaService.ask(other, DriveFixtures.DEFAULT_TENANT, topic).sources()).extracting(QaSource::resourceSeq).doesNotContain(mine);
+    }
+
+    @Test
+    void 전체_검색은_이름_또는_본문이_맞은_파일을_하이라이트와_함께_준다() {
+        String word = "zephyrquartz";   // 분석기(nori·cjk)와 무관하게 한 토큰
+        long byName = commit(f -> f.file(user, null, word + ".txt"));
+        long byContent = commit(f -> f.file(user, null, "notes.txt"));
+        long sharedByContent = commit(f -> f.file(other, null, "shared-notes.txt"));
+        long notShared = commit(f -> f.file(other, null, "other-notes.txt"));
+        commit(f -> f.shareWith(other, sharedByContent, user, DriveFixtures.Perm.VIEW));
+        attachContent(user, byContent, "남극 " + word + " 내용과 일정 <script>");
+        attachContent(other, sharedByContent, "공유받은 " + word + " 자료");
+        attachContent(other, notShared, "남의 " + word + " 자료");
+        for (long[] f : new long[][]{{user, byContent}, {other, sharedByContent}, {other, notShared}}) {
+            emit(OutboxEvent.contentChanged((int) f[0], f[1]));
+        }
+        awaitStatus(user, byContent, "INDEXED");
+        awaitStatus(other, sharedByContent, "INDEXED");
+        awaitStatus(other, notShared, "INDEXED");
+
+        var page = resourceUseCase.search(ResourceSearchCommand.builder().searchType(ResourceSearchType.ALL).searchKeyword(word).pageSize(50).build(), user);
+
+        Map<Long, String> highlights = new java.util.HashMap<>();
+        page.list().forEach(info -> highlights.put(info.resourceSeq(), info.contentHighlight()));
+        assertThat(highlights.keySet()).contains(byName, byContent, sharedByContent).doesNotContain(notShared);
+        assertThat(highlights.get(byName)).isNull();                                       // 이름으로만 맞음
+        assertThat(highlights.get(byContent)).contains("<em>" + word + "</em>", "&lt;script&gt;");   // 본문은 이스케이프, 맞은 낱말만 <em>
+        assertThat(highlights.get(sharedByContent)).contains("<em>" + word + "</em>");
     }
 
     @Test

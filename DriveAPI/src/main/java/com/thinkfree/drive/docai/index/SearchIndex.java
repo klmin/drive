@@ -34,6 +34,9 @@ public interface SearchIndex {
     /** 벡터(kNN) 청크 검색 — 권한 필터를 kNN 안에 넣어 걸러진 뒤에도 size 개를 채운다 */
     List<ChunkHit> nearestChunks(float[] vector, SearchScope scope, int size);
 
+    /** 본문 검색 — 파일 단위로 묶고(collapse) 맞은 부분 하이라이트. 점수 순 */
+    List<FileMatch> matchFiles(String text, SearchScope scope, int size);
+
     /** 쓰기를 바로 검색에 보이게(테스트·측정) */
     void refresh();
 }

@@ -34,6 +34,9 @@ public interface DocumentRepository {
     /** 요약 저장 — 같은 버전 행이 있으면 덮는다(덮어쓰기 업로드는 버전 번호가 그대로라 내용 key 로 갈아 끼운다) */
     void saveSummary(DocumentSummary summary);
 
+    /** 사용자의 테넌트 — 단일 테넌트 설치면 null */
+    Integer findTenantSeq(int userSeq);
+
     /** 요청자에게 보기 권한으로 공유된(만료 전) 리소스 — 질의 시점 권한 필터(설계 §4-3)의 S. 폴더면 하위 전체가 대상 */
     Set<Long> findSharedRoots(int requestUserSeq);
 

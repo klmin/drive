@@ -11,6 +11,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.Set;
 
 @Builder
 @Getter
@@ -30,5 +31,8 @@ public class ResourceListQuery {
     private ResourceSortField sortBy;
     private SortOrder sortOrder;
     private CursorPaginationQuery page;
+    /** 전체 검색: 본문이 검색어와 맞은 파일(문서 AI 색인) — 이름 LIKE 와 OR 로 묶는다. 비었으면 이름만 */
+    @Setter
+    private Set<Long> contentMatchSeqs;
     
 }

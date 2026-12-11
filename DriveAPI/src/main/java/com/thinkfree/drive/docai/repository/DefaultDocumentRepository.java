@@ -160,6 +160,11 @@ public class DefaultDocumentRepository implements DocumentRepository {
     }
 
     @Override
+    public Integer findTenantSeq(int userSeq) {
+        return dsl.select(TB_USER.TENANT_SEQ).from(TB_USER).where(TB_USER.USER_SEQ.eq(userSeq)).fetchOne(TB_USER.TENANT_SEQ);
+    }
+
+    @Override
     public Set<Long> findSharedRoots(int requestUserSeq) {
         var t = TB_SHARE_TARGET;
         var s = TB_SHARE;

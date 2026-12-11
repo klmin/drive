@@ -66,6 +66,7 @@ export const ADMIN_MENU_PATHS = {
     OFFICE: 'office',
     STORAGE: 'storage',
     INTELLECT: 'intellect',
+    DOCUMENT_AI: 'document-ai',
     // security
     AUTHENTICATION: 'authentication',
     API_KEYS: 'api-keys',

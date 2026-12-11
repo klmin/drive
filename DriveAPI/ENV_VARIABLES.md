@@ -286,6 +286,8 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_DOCUMENT_QA_EVIDENCES` | `6` | 질의응답: 권한 재확인 뒤 LLM 에 넣는 근거 청크 수 |
 | `DRIVE_DOCUMENT_QA_MAX_QUESTION_LENGTH` | `1000` | 질문 글자 수 상한 |
 | `DRIVE_DOCUMENT_QA_MAX_OUTPUT_TOKENS` | `1000` | 답변 출력 토큰 상한 |
+| `DRIVE_DOCUMENT_SEARCH_ENABLED` | `false` | 전체 검색에 본문 매치·하이라이트를 더한다(테넌트 opt-in 도 켜져 있어야). 끄면 기존 이름 검색 |
+| `DRIVE_DOCUMENT_SEARCH_MAX_FILES` | `200` | 본문 매치로 더하는 파일 수 상한(점수 순) |
 | `DRIVE_DOCUMENT_WORKER_ENABLED` | `true` | 이 WAS 에서 Kafka 워커(추출·색인·메타)를 돌릴지. API 전용 WAS 는 `false` |
 | `DRIVE_DOCUMENT_EXTRACT_CONCURRENCY` | `2` | 추출 컨슈머 수(WAS 당) |
 | `DRIVE_DOCUMENT_INDEX_CONCURRENCY` | `4` | 색인(임베딩) 컨슈머 수 |

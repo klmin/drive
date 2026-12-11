@@ -444,6 +444,10 @@ drive:
       evidences: ${DRIVE_DOCUMENT_QA_EVIDENCES:6}
       max-question-length: ${DRIVE_DOCUMENT_QA_MAX_QUESTION_LENGTH:1000}
       max-output-tokens: ${DRIVE_DOCUMENT_QA_MAX_OUTPUT_TOKENS:1000}
+    search:
+      # 전체 검색(st=ALL)에 본문 매치를 더한다 — 끄면 기존 DB 이름 검색 그대로. 색인 장애 시에도 이름 검색으로 내려간다
+      enabled: ${DRIVE_DOCUMENT_SEARCH_ENABLED:false}
+      max-files: ${DRIVE_DOCUMENT_SEARCH_MAX_FILES:200}
     index:
       url: ${DRIVE_OPENSEARCH_URL:http://localhost:9200}
       username: ${DRIVE_OPENSEARCH_USERNAME:}

@@ -199,12 +199,12 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 - [x] 프론트: 질문 패널, 출처 클릭 시 파일 열기 — 검색 결과 위 "AI 에게 묻기"(검색어를 질문으로, 누를 때만 전송)
 
 ### Phase 4 — 전체 검색 전환
-- [ ] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트
-- [ ] 기존 검색 API 뒤에 토글로 연결(off면 기존 DB 검색)
+- [x] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트 — 본문은 OpenSearch(낱말 모두 포함, `collapse: resource_seq`, HTML 이스케이프 + `<em>`), 파일명은 기존 LIKE. 응답 항목에 `contentHighlight`
+- [x] 기존 검색 API 뒤에 토글로 연결(off면 기존 DB 검색) — `GET /api/v1/resources?st=ALL&sk=` 그대로. 본문 매치 파일을 기존 쿼리에 `이름 LIKE OR resource_seq IN (본문 매치)` 로 넘겨 권한·필터·정렬·커서는 기존 쿼리가 맡는다. 토글 `drive.document.search.enabled`(+ 테넌트 opt-in), 색인 장애 시 이름 검색으로 내려간다. 본문 매치는 점수 상위 `max-files`(200)개까지
 
 ### 공통
-- [ ] 테넌트 opt-in 플래그(기본 off), 관리자 화면 토글
-- [ ] 테스트: 추출기(픽스처 문서), 권한 필터(소유/공유/상위폴더 공유/만료), outbox 멱등, Testcontainers(Kafka, OpenSearch)
+- [x] 테넌트 opt-in 플래그(기본 off), 관리자 화면 토글 — 관리자 > 시스템 설정 > 문서 AI 설정(사용 여부, 상태별 파일 수, 기존 파일 색인)
+- [x] 테스트: 추출기(픽스처 문서), 권한 필터(소유/공유/상위폴더 공유/만료), outbox 멱등, Testcontainers(Kafka, OpenSearch)
 
 ## 8. 측정 계획과 판단 기준
 

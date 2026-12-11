@@ -1,6 +1,7 @@
 package com.thinkfree.drive.api.v1.resource.response;
 
 import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
+import io.swagger.v3.oas.annotations.media.Schema;
 import com.thinkfree.drive.resource.enums.ResourceLocation;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.user.enums.UserStatus;
@@ -50,7 +51,9 @@ public record ResourceListResponse
     Instant resourceUpdateDate,
     @DriveDateTimeFormat
     Instant recentUpdateDate,
-    ResourceLocation resourceLocation
+    ResourceLocation resourceLocation,
+    @Schema(title = "Content highlight", description = "Full search (st=ALL) with content search on: the matching part of the file's text. Text is HTML-escaped and matched words are wrapped in <em></em>. Null when the item matched by name only.")
+    String contentHighlight
 )
 {
 }

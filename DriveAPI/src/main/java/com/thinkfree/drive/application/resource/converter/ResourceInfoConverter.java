@@ -30,6 +30,7 @@ public interface ResourceInfoConverter {
     @Mapping(target = "resourceUpdateUserStatus",   source = "updateUserStatus")
     @Mapping(target = "resourceUpdateDate",         source = "updateDate")
     @Mapping(target = "resourceLocation",           expression = "java(ResourceLocation.MY)")
+    @Mapping(target = "contentHighlight", ignore = true)
     ResourceListInfo toListInfo(ResourceData resource);
 
     List<ResourceListInfo> toListInfos(List<ResourceData> resource);
@@ -42,6 +43,7 @@ public interface ResourceInfoConverter {
     @Mapping(target = "resourceUpdateUserName",     source = "updateUserName")
     @Mapping(target = "resourceUpdateUserStatus",   source = "updateUserStatus")
     @Mapping(target = "resourceUpdateDate",         source = "updateDate")
+    @Mapping(target = "contentHighlight", ignore = true)
     ResourceListInfo toListInfo(ResourceSharedListData resourceSharedData);
 
     List<ResourceListInfo> toListInfosFromShared(List<ResourceSharedListData> shareResource);
@@ -54,9 +56,14 @@ public interface ResourceInfoConverter {
     @Mapping(target = "resourceUpdateUserName",     source = "updateUserName")
     @Mapping(target = "resourceUpdateUserStatus",   source = "updateUserStatus")
     @Mapping(target = "resourceUpdateDate",         source = "updateDate")
+    @Mapping(target = "contentHighlight", ignore = true)
     ResourceListInfo toListInfo(ResourceGlobalListData resourceGlobalResult);
 
     List<ResourceListInfo> toListInfosFromGlobal(List<ResourceGlobalListData> resourceGlobalResult);
+
+    /** 전체 검색 본문 하이라이트를 붙인다(나머지 필드는 그대로) */
+    @Mapping(target = "contentHighlight", source = "highlight")
+    ResourceListInfo withContentHighlight(ResourceListInfo info, String highlight);
 
     @Mapping(target = "resourceSeq",                source = "resource.resourceSeq")
     @Mapping(target = "resourceRegisterUserId",     source = "resource.registerUserId")
