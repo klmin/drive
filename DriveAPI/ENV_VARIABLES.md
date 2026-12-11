@@ -280,6 +280,8 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_DOCUMENT_EMBEDDING_MODEL` | `text-embedding-3-small` | 임베딩 모델 |
 | `DRIVE_DOCUMENT_EMBEDDING_DIMENSIONS` | `1536` | 임베딩 차원 — 바꾸면 새 인덱스로 재색인 |
 | `DRIVE_DOCUMENT_EMBEDDING_BATCH_SIZE` | `64` | 임베딩 호출당 청크 수 — 429 가 나면 낮춘다 |
+| `DRIVE_DOCUMENT_SUMMARY_MAX_INPUT_TOKENS` | `100000` | 요약 1회 LLM 입력 상한 — 넘는 문서는 나눠 요약한 뒤 합친다(map-reduce) |
+| `DRIVE_DOCUMENT_SUMMARY_MAX_OUTPUT_TOKENS` | `1000` | 요약 출력 토큰 상한 |
 | `DRIVE_DOCUMENT_WORKER_ENABLED` | `true` | 이 WAS 에서 Kafka 워커(추출·색인·메타)를 돌릴지. API 전용 WAS 는 `false` |
 | `DRIVE_DOCUMENT_EXTRACT_CONCURRENCY` | `2` | 추출 컨슈머 수(WAS 당) |
 | `DRIVE_DOCUMENT_INDEX_CONCURRENCY` | `4` | 색인(임베딩) 컨슈머 수 |

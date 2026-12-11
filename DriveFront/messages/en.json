@@ -2039,5 +2039,21 @@
         "applyOpen": "The TFO administrator checks that the adapter is running. A Drive user then opens a document to verify the connection. Drive supplies user and document-session metadata; you do not need to enter it in TFO’s additional parameters.",
         "managedAdapterHelp": "Developers uses the Storage ID as the adapter name. Developers manages this value; you cannot change it here.",
         "adapterChangeWarning": "Saving changes the adapter name immediately. Save and close open documents before changing the name in both Drive and TFO. Documents using the previous name may fail to save."
+    },
+    "aiSummary": {
+        "tab": "AI summary",
+        "details": "Details",
+        "empty": "This file doesn't have an AI summary yet.",
+        "generate": "Create AI summary",
+        "retry": "Try again",
+        "generating": "Summarizing. Long documents can take about a minute.",
+        "notice": "Creating a summary sends the file's text to the AI service your organization set up.",
+        "failed": "Couldn't create the summary.",
+        "unsupported": "AI summary isn't available for this file type.",
+        "tooLarge": "This file is too large to summarize.",
+        "extractionFailed": "Couldn't read text from this file. It may be password-protected, damaged, or a scanned image.",
+        "truncated": "The document is long, so only its beginning was summarized.",
+        "generatedAt": "Created {date}",
+        "disclaimer": "AI-generated summaries can contain mistakes."
     }
 }

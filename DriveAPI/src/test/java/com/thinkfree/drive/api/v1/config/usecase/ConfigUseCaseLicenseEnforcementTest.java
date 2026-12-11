@@ -34,7 +34,7 @@ class ConfigUseCaseLicenseEnforcementTest {
 
     private ConfigUseCase useCase(boolean enforcementEnabled) {
         return new ConfigUseCase(systemConfigFindService, tenantFindService, configResponseConverter, shareSettingFacade,
-                licenseService, seatLicenseService, new LicenseEnforcementProperty(enforcementEnabled));
+                licenseService, seatLicenseService, new LicenseEnforcementProperty(enforcementEnabled), null);   // 문서 AI 설정 — 라이선스 경로에서 쓰지 않는다
     }
 
     @AfterEach

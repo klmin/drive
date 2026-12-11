@@ -189,9 +189,9 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 - [x] 지표: §8 (`drive.outbox.*`, `drive.docai.*` — 컨슈머 랙은 Kafka 클라이언트 지표 `kafka.consumer.fetch.manager.records.lag`)
 
 ### Phase 2 — 요약
-- [ ] `GET/POST /api/v1/resources/{seq}/summary` (권한 = 보기 권한)
-- [ ] 미추출이면 그 자리에서 추출 1회 후 요약, 결과 버전별 캐시
-- [ ] 프론트: 상세 패널 "AI 요약" 탭(로딩·실패·미지원 형식 상태)
+- [x] `GET/POST /api/v1/resources/{seq}/summary` (권한 = 보기 권한) — GET 은 조회만, POST 가 생성(본문이 외부로 나가므로 사용자가 누를 때만)
+- [x] 미추출이면 그 자리에서 추출 1회 후 요약, 결과 버전별 캐시(덮어쓰기는 버전 번호가 같아 내용 key 로 구분) — 입력 상한 초과 시 map-reduce. 설정은 `drive.document.summary.*`
+- [x] 프론트: 상세 패널 "AI 요약" 탭(로딩·실패·미지원 형식 상태) — `/config` 의 `documentAiStatus` 가 true 일 때만 보인다
 
 ### Phase 3 — Q&A
 - [ ] 하이브리드 검색(BM25 + kNN, 점수 결합) + 권한 필터

@@ -56,6 +56,7 @@ class ConfigControllerTest extends AbstractMvcTest {
         ApiResponse<ClientConfigResponse> response = getForObject(null, null, new TypeReference<>(){}, status().isOk());
         Assertions.assertNotNull(response.getData());
         Assertions.assertNotNull(response.getData().officeStatus());
+        Assertions.assertFalse(response.getData().documentAiStatus());   // 서버(drive.document.enabled)·테넌트 모두 기본 꺼짐
         assertEquals(OK.value(), response.getCode());
     }
 

@@ -1,0 +1,139 @@
+import { Box, CircularProgress, Stack, Typography } from '@mui/material';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslations } from 'next-intl';
+import dayjs from 'dayjs';
+import api from '@/utils/api';
+import palette from '@/theme/palette';
+import StyledButton from '@/components/common/button/StyledButton';
+
+/** 요약을 만들 수 없는 상태 → 안내 문구 키 */
+const UNAVAILABLE_MESSAGE = {
+    UNSUPPORTED: 'aiSummary.unsupported',
+    TOO_LARGE: 'aiSummary.tooLarge',
+    EXTRACTION_FAILED: 'aiSummary.extractionFailed',
+};
+
+/**
+ * 상세 패널 "AI 요약" 탭 — 저장된 요약을 보여 주고, 없으면 사용자가 눌렀을 때만 만든다(본문이 외부 AI 로 나가므로 자동 생성하지 않는다).
+ * 상태: loading(조회 중) · idle(요약 없음) · generating(생성 중) · ready · unavailable(형식·크기·추출 실패) · error
+ */
+export default function AiSummary({ selectedDrive }) {
+    const t = useTranslations();
+    const resourceSeq = selectedDrive?.resourceSeq;
+    const ss = selectedDrive?.sharedByUserSeq ?? selectedDrive?.userSeq;
+    const [state, setState] = useState({ phase: 'loading' });
+    // 다른 파일을 고른 뒤 늦게 도착한 응답은 버린다
+    const requestKey = useRef(null);
+
+    const apply = useCallback((key, body) => {
+        if (requestKey.current !== key) return;
+        if (body?.code !== 200) {
+            setState({ phase: 'error', message: body?.message });
+            return;
+        }
+        const data = body.data;
+        if (data?.status === 'READY') setState({ phase: 'ready', data });
+        else if (UNAVAILABLE_MESSAGE[data?.status])
+            setState({ phase: 'unavailable', status: data.status });
+        else setState({ phase: 'idle' });
+    }, []);
+
+    useEffect(() => {
+        if (!resourceSeq) return;
+        const key = `${resourceSeq}:${ss}`;
+        requestKey.current = key;
+        setState({ phase: 'loading' });
+        api.Get(`resources/${resourceSeq}/summary`, { params: { ss } }).then(res =>
+            // 성공은 axios 응답, 실패는 응답 본문이 온다
+            apply(key, res?.data?.code ? res.data : res)
+        );
+    }, [resourceSeq, ss, apply]);
+
+    const generate = async () => {
+        const key = requestKey.current;
+        setState({ phase: 'generating' });
+        const body = await api.Post(`resources/${resourceSeq}/summary?ss=${ss ?? ''}`, null);
+        apply(key, body);
+    };
+
+    if (state.phase === 'loading' || state.phase === 'generating') {
+        return (
+            <Stack alignItems="center" gap={2} mt={12}>
+                <CircularProgress size={24} />
+                {state.phase === 'generating' && (
+                    <Typography variant="body7" color="text_60">
+                        {t('aiSummary.generating')}
+                    </Typography>
+                )}
+            </Stack>
+        );
+    }
+
+    if (state.phase === 'unavailable') {
+        return (
+            <Typography variant="body7" color="text_60" textAlign="center" mt={12}>
+                {t(UNAVAILABLE_MESSAGE[state.status])}
+            </Typography>
+        );
+    }
+
+    if (state.phase === 'ready') {
+        const { summary, generatedAt, truncated } = state.data;
+        return (
+            <Stack gap={2}>
+                <Box
+                    sx={{
+                        p: 2,
+                        border: `1px solid ${palette.btn_border}`,
+                        borderRadius: 1,
+                        whiteSpace: 'pre-wrap',
+                        wordBreak: 'break-word',
+                        maxHeight: 'calc(100vh - 360px)',
+                        overflowY: 'auto',
+                    }}
+                >
+                    <Typography variant="body8" color="text_80" component="div">
+                        {summary}
+                    </Typography>
+                </Box>
+                {truncated && (
+                    <Typography variant="body9" color="text_60">
+                        {t('aiSummary.truncated')}
+                    </Typography>
+                )}
+                <Typography variant="body9" color="text_60">
+                    {t('aiSummary.generatedAt', {
+                        date: dayjs(generatedAt).format('YYYY.MM.DD HH:mm'),
+                    })}
+                </Typography>
+                <Typography variant="body9" color="text_60">
+                    {t('aiSummary.disclaimer')}
+                </Typography>
+            </Stack>
+        );
+    }
+
+    // idle · error — 요약 만들기
+    return (
+        <Stack alignItems="center" gap={2} mt={8}>
+            <Typography variant="body7" color="text_60" textAlign="center">
+                {state.phase === 'error'
+                    ? state.message || t('aiSummary.failed')
+                    : t('aiSummary.empty')}
+            </Typography>
+            <StyledButton
+                color={'btn_point_bg'}
+                variant="contained"
+                size="mdall"
+                onClick={generate}
+            >
+                <Typography variant={'body5'} color={'white'}>
+                    {state.phase === 'error' ? t('aiSummary.retry') : t('aiSummary.generate')}
+                </Typography>
+            </StyledButton>
+            <Typography variant="body9" color="text_60" textAlign="center">
+                {t('aiSummary.notice')}
+            </Typography>
+        </Stack>
+    );
+}

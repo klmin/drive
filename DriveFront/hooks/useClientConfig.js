@@ -6,6 +6,7 @@ export default function useClientConfig() {
         officeHttps,
         shareEnabled,
         intellectEnabled,
+        documentAiEnabled,
         isMultiTenant,
         tenantType,
         userMode,
@@ -17,6 +18,8 @@ export default function useClientConfig() {
         officeHttps,
         shareEnabled,
         intellectEnabled,
+        // AI 요약 등 문서 AI 기능 사용 가능(응답 전에는 null)
+        documentAiEnabled,
         isMultiTenant,
         tenantType,
         userMode,

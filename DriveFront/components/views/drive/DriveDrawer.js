@@ -5,9 +5,9 @@ import { getFileByFileType, getItemExt } from '@/constants/FILES';
 import React, { useEffect, useMemo, useState } from 'react';
 import StyledToggle from '@/components/common/button/StyledToggle';
 import { useTranslations } from 'next-intl';
-import api from '@/utils/api';
 import Details from '@/components/views/drive/Details';
-import Activity from '@/components/views/drive/Activity';
+import AiSummary from '@/components/views/drive/AiSummary';
+import useClientConfig from '@/hooks/useClientConfig';
 import { router } from 'next/client';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 
@@ -50,21 +50,49 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
         const match = PAGE_LABEL_KEYS.find(({ path }) => router.pathname.includes(path));
         return t(match ? match.key : fallbackKey);
     };
+    const { documentAiEnabled } = useClientConfig();
     const [toggle, setToggle] = useState('details');
-    const [activityList, setActivityList] = useState([]);
     const drive = useMemo(() => (checkItems?.length === 1 ? checkItems?.[0] : {}), [checkItems]);
-
-    const getActivityList = async () => {
-        // if (!drive || Object.keys(drive).length === 0) return;
-        // const res = await api.Get(`resources/${drive?.resourceSeq}/activities`, {});
-        // if (res?.data?.data) {
-        //     setActivityList(res?.data?.data);
-        // }
-    };
+    // AI 요약 탭 — 문서 AI 를 쓰는 테넌트의 휴지통 밖 파일 하나를 골랐을 때만
+    const canSummarize =
+        documentAiEnabled === true &&
+        drive?.resourceType === 'FILE' &&
+        !router.pathname.includes('/trash');
 
     useEffect(() => {
-        if (checkItems.length === 1) getActivityList();
-    }, [checkItems]);
+        if (!canSummarize) setToggle('details');
+    }, [canSummarize]);
+
+    const tabs = canSummarize ? (
+        <StyledToggle
+            items={[
+                { title: t('aiSummary.details'), value: 'details' },
+                { title: t('aiSummary.tab'), value: 'summary' },
+            ]}
+            sx={{ borderRadius: 999 }}
+            value={toggle}
+            onChange={setToggle}
+        />
+    ) : null;
+
+    const panel =
+        checkItems?.length > 1 ? (
+            <Stack justifyContent={'center'} alignItems={'center'} mt={12}>
+                <Typography variant={'body7'} color={'text_60'}>
+                    {t('dataDetail.multiSelected', { count: checkItems.length })}
+                </Typography>
+            </Stack>
+        ) : Object.keys(drive).length === 0 ? (
+            <Stack justifyContent={'center'} alignItems={'center'} mt={12}>
+                <Typography variant={'body7'} color={'text_60'}>
+                    {t('dataDetail.unselected')}
+                </Typography>
+            </Stack>
+        ) : canSummarize && toggle === 'summary' ? (
+            <AiSummary selectedDrive={drive} />
+        ) : (
+            <Details selectedDrive={drive} />
+        );
 
     if (!drawerOpen) return null;
 
@@ -132,42 +160,9 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
                     </Typography>
                 )}
 
-                <Box py={checkItems.length === 1 && drive ? 6 : 0}>
-                    {/* <StyledToggle
-                        items={[
-                            {
-                                title: 'Details',
-                                value: 'details',
-                            },
-                            {
-                                title: 'Activity',
-                                value: 'activity',
-                            },
-                        ]}
-                        sx={{borderRadius: 999}}
-                        value={toggle}
-                        onChange={setToggle}
-                    /> */}
-                </Box>
+                <Box py={checkItems.length === 1 && drive ? 6 : 0}>{tabs}</Box>
 
-                {checkItems?.length > 1 ? (
-                    <Stack justifyContent={'center'} alignItems={'center'} mt={12}>
-                        <Typography variant={'body7'} color={'text_60'}>
-                            {t('dataDetail.multiSelected', { count: checkItems.length })}
-                        </Typography>
-                    </Stack>
-                ) : Object.keys(drive).length === 0 ? (
-                    <Stack justifyContent={'center'} alignItems={'center'} mt={12}>
-                        <Typography variant={'body7'} color={'text_60'}>
-                            {t('dataDetail.unselected')}
-                        </Typography>
-                    </Stack>
-                ) : drive && toggle === 'details' ? (
-                    <Details selectedDrive={drive} />
-                ) : (
-                    // drive && toggle === 'activity' && <Activity notifications={activityList} />
-                    <></>
-                )}
+                {panel}
             </Box>
 
             {/*mo*/}
@@ -232,42 +227,9 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
                         </Typography>
                     )}
 
-                    <Box py={6}>
-                        {/* <StyledToggle
-                            items={[
-                                {
-                                    title: 'Details',
-                                    value: 'details',
-                                },
-                                {
-                                    title: 'Activity',
-                                    value: 'activity',
-                                },
-                            ]}
-                            sx={{ borderRadius: 999 }}
-                            value={toggle}
-                            onChange={setToggle}
-                        /> */}
-                    </Box>
+                    <Box py={6}>{tabs}</Box>
 
-                    {checkItems?.length > 1 ? (
-                        <Stack justifyContent={'center'} alignItems={'center'} mt={12}>
-                            <Typography variant={'body7'} color={'text_60'}>
-                                {t('dataDetail.multiSelected', { count: checkItems.length })}
-                            </Typography>
-                        </Stack>
-                    ) : Object.keys(drive).length === 0 ? (
-                        <Stack justifyContent={'center'} alignItems={'center'} mt={12}>
-                            <Typography variant={'body7'} color={'text_60'}>
-                                {t('dataDetail.unselected')}
-                            </Typography>
-                        </Stack>
-                    ) : drive && toggle === 'details' ? (
-                        <Details selectedDrive={drive} />
-                    ) : (
-                        // drive && toggle === 'activity' && <Activity notifications={activityList} />
-                        <></>
-                    )}
+                    {panel}
                 </Box>
             </Drawer>
         </Box>

@@ -15,10 +15,15 @@ import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
+import com.thinkfree.drive.docai.summary.ChatModelSummarizer;
+import com.thinkfree.drive.docai.summary.DocumentSummarizer;
+import com.thinkfree.drive.docai.summary.DocumentSummaryService;
+import com.thinkfree.drive.docai.summary.ExtractiveSummarizer;
 import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.storage.service.StorageService;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.embedding.EmbeddingModel;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -99,6 +104,26 @@ public class DocumentAiConfig {
     DocumentMetadataService documentMetadataService(DocumentSourceReader sourceReader, DocumentRepository documentRepository, SearchIndex searchIndex,
                                                     OutboxAppender outboxAppender, TransactionTemplate tx, DocumentAiMetrics metrics) {
         return new DocumentMetadataService(sourceReader, documentRepository, searchIndex, outboxAppender, tx, metrics);
+    }
+
+    /** 제공자가 hash 면 외부 호출 없는 발췌 요약(측정·개발용), openai 면 Spring AI ChatModel */
+    @Bean
+    DocumentSummarizer documentSummarizer(DocumentAiProperty property, ObjectProvider<ChatModel> chatModel, DocumentAiMetrics metrics) {
+        if (property.embedding().isHash()) {
+            return new ExtractiveSummarizer();
+        }
+        var model = chatModel.getIfAvailable();
+        if (model == null) {
+            throw new IllegalStateException("document AI summary needs a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+        }
+        return new ChatModelSummarizer(model, property.summary(), metrics);
+    }
+
+    @Bean
+    DocumentSummaryService documentSummaryService(DocumentSourceReader sourceReader, DocumentRepository documentRepository,
+                                                  DocumentExtractionService extractionService, DocumentSummarizer summarizer,
+                                                  DocumentAiTenantPolicy tenantPolicy, TransactionTemplate tx) {
+        return new DocumentSummaryService(sourceReader, documentRepository, extractionService, summarizer, tenantPolicy, tx);
     }
 
     @Bean

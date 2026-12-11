@@ -22,7 +22,8 @@ public record DocumentAiProperty(
         @DefaultValue Chunk chunk,
         @DefaultValue Embedding embedding,
         @DefaultValue Index index,
-        @DefaultValue Topic topic
+        @DefaultValue Topic topic,
+        @DefaultValue Summary summary
 ) {
 
     /**
@@ -122,6 +123,18 @@ public record DocumentAiProperty(
             @DefaultValue("5") int retryAttempts,
             @DefaultValue("1s") Duration retryInitialInterval,
             @DefaultValue("60s") Duration retryMaxInterval
+    ) {
+    }
+
+    /**
+     * 요약(설계 §5 의 drive.ai.summary — 문서 AI 설정 한 곳에 모으려고 drive.document.summary 로 둔다).
+     *
+     * @param maxInputTokens  한 번에 LLM 에 넣는 본문 토큰 상한 — 넘으면 묶음별 요약 후 합친다(map-reduce)
+     * @param maxOutputTokens 요약 응답 토큰 상한
+     */
+    public record Summary(
+            @DefaultValue("100000") int maxInputTokens,
+            @DefaultValue("1000") int maxOutputTokens
     ) {
     }
 }
