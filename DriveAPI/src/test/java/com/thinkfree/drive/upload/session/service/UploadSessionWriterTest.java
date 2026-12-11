@@ -75,6 +75,7 @@ class UploadSessionWriterTest {
     void setUp() {
         given(userFindService.findTenantSeqByUserSeq(USER)).willReturn(TENANT);
         given(tx.create(any())).willReturn(ID);
+        given(locks.isTargetLive(anyInt(), any(), any(), any())).willReturn(true);
     }
 
     private static FileUploadDto streamDto(long size) {
@@ -423,6 +424,19 @@ class UploadSessionWriterTest {
                 .isInstanceOfSatisfying(ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(com.thinkfree.drive.resource.exception.ResourceErrorCode.NOT_FOUND));
         verify(tx, never()).create(any());
+    }
+
+    @Test
+    @DisplayName("대상(부모 폴더·대상 파일)이 그 드라이브에 없으면 세션·스토리지를 만들기 전에 NOT_FOUND — 소유자 기준으로 본다")
+    void targetMissingRejectedBeforeSession() {
+        var dto = streamDto(10).toBuilder().parentFolderSeq(77L).build();
+        given(locks.isTargetLive(USER, UploadSaveType.DUPLICATE, 77L, null)).willReturn(false);
+
+        assertThatThrownBy(() -> writer.write(dto, USER))
+                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(com.thinkfree.drive.resource.exception.ResourceErrorCode.NOT_FOUND));
+        verify(tx, never()).create(any());
+        Mockito.verifyNoInteractions(storage, quotaService);
     }
 
     @Test

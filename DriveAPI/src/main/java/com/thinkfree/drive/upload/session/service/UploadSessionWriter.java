@@ -130,6 +130,11 @@ public class UploadSessionWriter {
                 .contentType(resolveContentType(effectiveName(saveType, requested)))
                 .build();
         int userSeq = dto.getUserSeq();
+        // 대상(부모 폴더·대상 파일)이 그 드라이브에 없으면 세션·용량 예약·스토리지를 만들기 전에 거절한다. 드라이브 주인의 요청은
+        // 권한 확인이 리소스를 보지 않아, 없는 폴더·남의 폴더(ss 누락)여도 여기까지 온다. 최종 판정은 커밋 tx(잠근 뒤 다시 본다)
+        if (!uploadLockRepository.isTargetLive(userSeq, saveType, dto.getParentFolderSeq(), dto.getResourceSeq())) {
+            throw ApiRuntimeException.type(ResourceErrorCode.NOT_FOUND);
+        }
         Integer tenantSeq = userFindService.findTenantSeqByUserSeq(userSeq);
         // 덮어쓰기 충돌 감지 기준 — 세션 시작 시 대상의 현재 key(불변 key 라 커밋 때 같으면 그 사이 내용이 안 바뀐 것, §4.3)
         // 진행 중 용량(reserveByte) — 덮어쓰기는 커밋 때 새 크기 − 이전 크기만 늘어나므로 그 양만(0 이상). 그 사이 다른 저장이 끼어
