@@ -295,6 +295,8 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_DOCUMENT_EXTRACT_TIMEOUT` | `60s` | 파일당 추출 시간 상한 |
 | `DRIVE_DOCUMENT_TOPIC_PARTITIONS` | `6` | 토픽 파티션 수(없을 때 만들면서) — 워커 동시성 합보다 크게 |
 | `DRIVE_DOCUMENT_TOPIC_REPLICAS` | `1` | 토픽 복제 수 |
+| `DRIVE_DOCUMENT_DLQ_RETENTION` | `3d` | DLQ 보관 기간 — 복구는 백필로 하므로 원인 확인용 |
+| `DRIVE_DOCUMENT_DLQ_RETENTION_BYTES` | `256MB` | DLQ 파티션당 용량 상한 |
 | `DRIVE_KAFKA_BOOTSTRAP_SERVERS` | `localhost:9092` | Kafka 주소 |
 | `DRIVE_KAFKA_MAX_POLL_RECORDS` | `20` | 한 번에 가져오는 레코드 수 |
 | `DRIVE_KAFKA_MAX_POLL_INTERVAL_MS` | `1800000` | poll 간격 상한(추출·임베딩이 길어서 30분) |

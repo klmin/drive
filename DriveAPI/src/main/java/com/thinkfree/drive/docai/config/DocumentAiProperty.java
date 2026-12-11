@@ -116,14 +116,18 @@ public record DocumentAiProperty(
     /**
      * 토픽 생성(KafkaAdmin) 값과 재시도.
      *
-     * @param retryAttempts 컨슈머 재시도 횟수(지수 백오프) — 넘으면 DLQ
+     * @param retryAttempts     컨슈머 재시도 횟수(지수 백오프) — 넘으면 DLQ
+     * @param dlqRetention      DLQ 보관 기간. 원인 확인용일 뿐 복구는 백필(PG 상태)로 하므로 길 필요가 없다
+     * @param dlqRetentionBytes DLQ 파티션당 용량 상한 — 장애 폭주(예외 헤더 포함) 때 디스크를 지킨다
      */
     public record Topic(
             @DefaultValue("6") int partitions,
             @DefaultValue("1") short replicas,
             @DefaultValue("5") int retryAttempts,
             @DefaultValue("1s") Duration retryInitialInterval,
-            @DefaultValue("60s") Duration retryMaxInterval
+            @DefaultValue("60s") Duration retryMaxInterval,
+            @DefaultValue("3d") Duration dlqRetention,
+            @DefaultValue("256MB") DataSize dlqRetentionBytes
     ) {
     }
 
