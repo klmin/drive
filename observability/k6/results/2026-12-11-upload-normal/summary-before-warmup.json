@@ -1,0 +1,210 @@
+{
+    "metrics": {
+        "http_req_blocked": {
+            "avg": 0.11468361016949155,
+            "min": 0.00282,
+            "med": 0.007125,
+            "max": 16.908763,
+            "p(90)": 0.012552800000000001,
+            "p(95)": 0.04876959999999994
+        },
+        "iteration_duration": {
+            "min": 1110.457969,
+            "med": 1184.179006,
+            "max": 2115.562366,
+            "p(90)": 1351.7386348,
+            "p(95)": 1383.5963371999999,
+            "avg": 1241.0327215306118
+        },
+        "http_req_sending": {
+            "max": 138.966266,
+            "p(90)": 76.1001356,
+            "p(95)": 84.93000779999996,
+            "avg": 21.802372451977398,
+            "min": 0.012417,
+            "med": 0.08664
+        },
+        "checks": {
+            "passes": 177,
+            "fails": 0,
+            "thresholds": {
+                "rate>0.99": false
+            },
+            "value": 1
+        },
+        "http_req_receiving": {
+            "avg": 0.36911894350282487,
+            "min": 0.017101,
+            "med": 0.256681,
+            "max": 4.592392,
+            "p(90)": 0.5526532000000001,
+            "p(95)": 0.7284133999999994
+        },
+        "http_req_duration{expected_response:true}": {
+            "avg": 91.02337596610167,
+            "min": 11.028726,
+            "med": 71.028178,
+            "max": 261.636217,
+            "p(90)": 182.27463880000002,
+            "p(95)": 194.9085204
+        },
+        "data_sent": {
+            "count": 852586307,
+            "rate": 23915692.56017986
+        },
+        "data_received": {
+            "count": 92895,
+            "rate": 2605.7752067297843
+        },
+        "iterations": {
+            "count": 49,
+            "rate": 1.3744871643227237
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 177,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_duration": {
+            "p(95)": 194.9085204,
+            "avg": 91.02337596610167,
+            "min": 11.028726,
+            "med": 71.028178,
+            "max": 261.636217,
+            "p(90)": 182.27463880000002
+        },
+        "http_req_duration{api:upload_small}": {
+            "avg": 88.3307505,
+            "min": 64.549167,
+            "med": 79.676358,
+            "max": 169.226206,
+            "p(90)": 137.6107645,
+            "p(95)": 156.93871675,
+            "thresholds": {
+                "p(95)<2000": false
+            }
+        },
+        "http_req_waiting": {
+            "avg": 68.85188457062152,
+            "min": 10.724588,
+            "med": 69.400696,
+            "max": 261.02899,
+            "p(90)": 111.5920874,
+            "p(95)": 117.8418174
+        },
+        "http_req_connecting": {
+            "min": 0,
+            "med": 0,
+            "max": 2.879764,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0.02034618644067797
+        },
+        "upload_file_duration": {
+            "med": 138,
+            "max": 957,
+            "p(90)": 307.7,
+            "p(95)": 310.85,
+            "avg": 193.8409090909091,
+            "min": 79
+        },
+        "vus": {
+            "value": 2,
+            "min": 0,
+            "max": 2
+        },
+        "vus_max": {
+            "min": 2,
+            "max": 2,
+            "value": 2
+        },
+        "http_req_tls_handshaking": {
+            "med": 0,
+            "max": 0,
+            "p(90)": 0,
+            "p(95)": 0,
+            "avg": 0,
+            "min": 0
+        },
+        "upload_ok": {
+            "passes": 44,
+            "fails": 0,
+            "value": 1
+        },
+        "http_req_duration{api:upload_complete}": {
+            "avg": 69.07650338888888,
+            "min": 55.6329,
+            "med": 65.1148385,
+            "max": 134.760735,
+            "p(90)": 73.0925851,
+            "p(95)": 83.4082663499999,
+            "thresholds": {
+                "p(95)<5000": false
+            }
+        },
+        "http_reqs": {
+            "count": 177,
+            "rate": 4.964984246635145
+        }
+    },
+    "root_group": {
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+                "login 200": {
+                    "passes": 2,
+                    "fails": 0,
+                    "name": "login 200",
+                    "path": "::login 200",
+                    "id": "48b06dc5cde7f6ebb606ad7da726a2a5"
+                },
+                "upload_start 201": {
+                    "name": "upload_start 201",
+                    "path": "::upload_start 201",
+                    "id": "427e1cf997286ba1224bdc016f795598",
+                    "passes": 23,
+                    "fails": 0
+                },
+                "upload_small 201": {
+                    "id": "32b8794040d34d4a1fcf511653815e3e",
+                    "passes": 26,
+                    "fails": 0,
+                    "name": "upload_small 201",
+                    "path": "::upload_small 201"
+                },
+                "delete_file 200": {
+                    "name": "delete_file 200",
+                    "path": "::delete_file 200",
+                    "id": "8c401e7c7fed739d8999a03af7e59bc2",
+                    "passes": 44,
+                    "fails": 0
+                },
+                "upload_part 200": {
+                    "name": "upload_part 200",
+                    "path": "::upload_part 200",
+                    "id": "dc279ffd277922806c761ef3160aa6b8",
+                    "passes": 59,
+                    "fails": 0
+                },
+                "upload_complete 200": {
+                    "name": "upload_complete 200",
+                    "path": "::upload_complete 200",
+                    "id": "afe15a90f6640e4be70b408cec62d91e",
+                    "passes": 18,
+                    "fails": 0
+                },
+                "upload_cancel 200": {
+                    "name": "upload_cancel 200",
+                    "path": "::upload_cancel 200",
+                    "id": "0d7199ab60599077467b09f7b18662fa",
+                    "passes": 5,
+                    "fails": 0
+                }
+            },
+        "name": ""
+    }
+}

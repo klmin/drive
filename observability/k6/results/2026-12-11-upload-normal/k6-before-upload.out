@@ -1,0 +1,56 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{api:upload_complete}
+    ✓ 'p(95)<5000' p(95)=1.23s
+
+    http_req_duration{api:upload_small}
+    ✓ 'p(95)<2000' p(95)=1.39s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 7180    34.083823/s
+    checks_succeeded...: 100.00% 7180 out of 7180
+    checks_failed......: 0.00%   0 out of 7180
+
+    ✓ login 200
+    ✓ upload_start 201
+    ✓ upload_small 201
+    ✓ delete_file 200
+    ✓ upload_part 200
+    ✓ upload_complete 200
+    ✓ upload_cancel 200
+
+    CUSTOM
+    upload_file_duration...........: avg=905.58ms min=72ms     med=767ms    max=3.41s p(90)=1.87s    p(95)=2.23s
+    upload_ok......................: 100.00% 1864 out of 1864
+
+    HTTP
+    http_req_duration..............: avg=386.82ms min=8.57ms   med=239.09ms max=2.44s p(90)=930.97ms p(95)=1.13s
+      { api:upload_complete }......: avg=491.78ms min=49.91ms  med=381.42ms max=2.1s  p(90)=1.03s    p(95)=1.23s
+      { api:upload_small }.........: avg=561.69ms min=57.64ms  med=468.75ms max=2.44s p(90)=1.13s    p(95)=1.39s
+      { expected_response:true }...: avg=386.82ms min=8.57ms   med=239.09ms max=2.44s p(90)=930.97ms p(95)=1.13s
+    http_req_failed................: 0.00%   0 out of 7180
+    http_reqs......................: 7180    34.083823/s
+
+    EXECUTION
+    iteration_duration.............: avg=988.18ms min=101.33ms med=853.1ms  max=3.76s p(90)=1.98s    p(95)=2.32s
+    iterations.....................: 1954    9.275737/s
+    vus............................: 2       min=0            max=18
+    vus_max........................: 18      min=18           max=18
+
+    NETWORK
+    data_received..................: 3.7 MB  18 kB/s
+    data_sent......................: 35 GB   167 MB/s
+
+
+
+exit=0
