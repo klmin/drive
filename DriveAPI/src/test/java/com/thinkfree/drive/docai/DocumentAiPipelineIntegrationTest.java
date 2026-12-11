@@ -199,6 +199,27 @@ class DocumentAiPipelineIntegrationTest {
                 .containsExactly("TRASHED", "PURGED");
     }
 
+    @Test
+    void 색인_단계에서_멈춘_문서는_내용_이벤트로_다시_색인된다() {
+        long file = commit(f -> f.file(user, null, "stuck.txt"));
+        attachContent(file, "색인 단계가 DLQ 로 빠진 문서도 백필을 다시 돌리면 검색에 돌아와야 합니다.");
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        int attempt = jdbc.queryForObject("SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Integer.class, user, file);
+
+        // 색인 재시도가 소진돼 DLQ 로 간 상태 — PG 는 EXTRACTED, 색인에는 없다
+        searchIndex.deleteResources(List.of(file));
+        commitSql("UPDATE tb_document_index SET status = 'EXTRACTED' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isZero());
+
+        // 백필과 같은 내용 이벤트 — 다시 추출하지 않고 색인만 다시 한다
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isPositive());
+        assertThat(jdbc.queryForObject("SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Integer.class, user, file))
+                .isEqualTo(attempt);
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private long commit(ToLongFunction<DriveFixtures> fixture) {
