@@ -2055,5 +2055,18 @@
         "truncated": "El documento es largo, por lo que solo se resumió el principio.",
         "generatedAt": "Creado el {date}",
         "disclaimer": "Los resúmenes generados por IA pueden contener errores."
+    },
+    "aiAnswer": {
+        "title": "Preguntar a la IA: “{question}”",
+        "ask": "Preguntar a la IA",
+        "retry": "Reintentar",
+        "asking": "Buscando una respuesta en tus documentos…",
+        "notice": "Envía tu búsqueda como pregunta y responde a partir de los documentos que puedes ver. El texto relevante se envía al servicio de IA configurado por tu organización.",
+        "failed": "No se pudo crear una respuesta.",
+        "noSources": "No se encontró nada relevante en los documentos que puedes ver.",
+        "sources": "Fuentes",
+        "page": "pág. {page}",
+        "openFailed": "No se puede abrir el archivo. Puede que se haya eliminado o que haya cambiado el uso compartido.",
+        "disclaimer": "Las respuestas generadas por IA pueden contener errores. Revisa las fuentes."
     }
 }

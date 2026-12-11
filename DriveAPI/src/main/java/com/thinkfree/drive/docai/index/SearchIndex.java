@@ -28,6 +28,12 @@ public interface SearchIndex {
 
     void deleteByOwner(int driveUserSeq);
 
+    /** 키워드(BM25) 청크 검색 — 본문과 파일 이름 */
+    List<ChunkHit> matchChunks(String text, SearchScope scope, int size);
+
+    /** 벡터(kNN) 청크 검색 — 권한 필터를 kNN 안에 넣어 걸러진 뒤에도 size 개를 채운다 */
+    List<ChunkHit> nearestChunks(float[] vector, SearchScope scope, int size);
+
     /** 쓰기를 바로 검색에 보이게(테스트·측정) */
     void refresh();
 }

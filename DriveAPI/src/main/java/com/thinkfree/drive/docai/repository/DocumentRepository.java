@@ -10,6 +10,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /** 문서 AI 원본 테이블(tb_document_index·chunk·summary) — 모든 쓰기는 호출부 트랜잭션, 모든 조건에 user_seq(파티션 키) */
 public interface DocumentRepository {
@@ -32,6 +33,9 @@ public interface DocumentRepository {
 
     /** 요약 저장 — 같은 버전 행이 있으면 덮는다(덮어쓰기 업로드는 버전 번호가 그대로라 내용 key 로 갈아 끼운다) */
     void saveSummary(DocumentSummary summary);
+
+    /** 요청자에게 보기 권한으로 공유된(만료 전) 리소스 — 질의 시점 권한 필터(설계 §4-3)의 S. 폴더면 하위 전체가 대상 */
+    Set<Long> findSharedRoots(int requestUserSeq);
 
     /** 영구 삭제 — 상태·청크·요약 */
     void deleteAll(int userSeq, Collection<Long> resourceSeqs);

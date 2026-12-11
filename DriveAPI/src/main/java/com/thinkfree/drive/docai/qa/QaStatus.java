@@ -1,0 +1,8 @@
+package com.thinkfree.drive.docai.qa;
+
+public enum QaStatus {
+    /** 근거를 찾아 답했다 */
+    ANSWERED,
+    /** 볼 수 있는 문서에서 근거를 찾지 못했다 — LLM 을 부르지 않는다 */
+    NO_SOURCES
+}

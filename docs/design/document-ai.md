@@ -194,9 +194,9 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 - [x] 프론트: 상세 패널 "AI 요약" 탭(로딩·실패·미지원 형식 상태) — `/config` 의 `documentAiStatus` 가 true 일 때만 보인다
 
 ### Phase 3 — Q&A
-- [ ] 하이브리드 검색(BM25 + kNN, 점수 결합) + 권한 필터
-- [ ] 근거 청크 상위 k개 → 프롬프트 → 답변 + 출처(파일·페이지)
-- [ ] 프론트: 질문 패널, 출처 클릭 시 파일 열기
+- [x] 하이브리드 검색(BM25 + kNN, 점수 결합) + 권한 필터 — 점수 척도가 달라 순위 결합(RRF, k=60)을 앱에서 한다(search pipeline 불필요). kNN 은 lucene 엔진 필터로 탐색 중에 거른다. 공유 루트 S 는 보기 권한·만료 전 대상 공유만. 결과는 리소스 화면과 같은 권한 조회로 한 번 더 거른다(휴지통 포함)
+- [x] 근거 청크 상위 k개 → 프롬프트 → 답변 + 출처(파일·페이지) — `POST /api/v1/document-ai/questions`. 근거가 없으면 LLM 을 부르지 않는다. 설정은 `drive.document.qa.*`
+- [x] 프론트: 질문 패널, 출처 클릭 시 파일 열기 — 검색 결과 위 "AI 에게 묻기"(검색어를 질문으로, 누를 때만 전송)
 
 ### Phase 4 — 전체 검색 전환
 - [ ] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트

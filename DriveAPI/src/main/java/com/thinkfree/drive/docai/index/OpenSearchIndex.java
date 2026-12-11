@@ -10,6 +10,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -201,6 +202,61 @@ public class OpenSearchIndex implements SearchIndex {
     @Override
     public void refresh() {
         client.post().uri("/{alias}/_refresh", property.alias()).retrieve().toBodilessEntity();
+    }
+
+    // ── 검색 ─────────────────────────────────────────────────────────────
+
+    @Override
+    public List<ChunkHit> matchChunks(String text, SearchScope scope, int size) {
+        Map<String, Object> query = Map.of("bool", Map.of(
+                "must", List.of(Map.of("multi_match", Map.of("query", text, "fields", List.of("content", "name^2")))),
+                "filter", List.of(scopeFilter(scope))));
+        return chunkHits(Map.of("query", query, "size", size, "_source", Map.of("excludes", List.of("embedding"))));
+    }
+
+    @Override
+    public List<ChunkHit> nearestChunks(float[] vector, SearchScope scope, int size) {
+        // lucene 엔진 kNN 의 filter 는 탐색 중에 거른다(사후 필터가 아님) — 권한 밖 문서가 많아도 size 개를 채운다
+        Map<String, Object> knn = Map.of("embedding", Map.of("vector", vector, "k", size, "filter", scopeFilter(scope)));
+        return chunkHits(Map.of("query", Map.of("knn", knn), "size", size, "_source", Map.of("excludes", List.of("embedding"))));
+    }
+
+    /** 설계 §4-3: CHUNK AND tenant_seq = T AND (drive_user_seq = me OR resource_seq ∈ S OR ancestor_seqs ∈ S) */
+    static Map<String, Object> scopeFilter(SearchScope scope) {
+        List<Map<String, Object>> must = new ArrayList<>();
+        must.add(Map.of("term", Map.of("doc_type", CHUNK)));
+        if (scope.tenantSeq() != null) {
+            must.add(Map.of("term", Map.of("tenant_seq", scope.tenantSeq())));
+        }
+        List<Map<String, Object>> access = new ArrayList<>();
+        access.add(Map.of("term", Map.of("drive_user_seq", scope.userSeq())));
+        if (!scope.sharedRoots().isEmpty()) {
+            List<Long> roots = scope.sharedRoots().stream().sorted().toList();
+            access.add(Map.of("terms", Map.of("resource_seq", roots)));
+            access.add(Map.of("terms", Map.of("ancestor_seqs", ancestors(roots))));
+        }
+        return Map.of("bool", Map.of("filter", must, "should", access, "minimum_should_match", 1));
+    }
+
+    private List<ChunkHit> chunkHits(Map<String, Object> body) {
+        JsonNode response;
+        try {
+            response = search(body);
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode() == HttpStatus.NOT_FOUND) {   // 아직 아무것도 색인하지 않았다
+                return List.of();
+            }
+            throw e;
+        }
+        List<ChunkHit> hits = new ArrayList<>();
+        for (JsonNode hit : response.path("hits").path("hits")) {
+            JsonNode source = hit.path("_source");
+            JsonNode page = source.path("page_no");
+            hits.add(new ChunkHit(source.path("drive_user_seq").asInt(), source.path("resource_seq").asLong(), source.path("name").asString(),
+                                  source.path("chunk_no").asInt(), page.isNumber() ? page.asInt() : null, source.path("content").asString(),
+                                  hit.path("_score").asDouble()));
+        }
+        return hits;
     }
 
     // ── 읽기(테스트·관리용 원시 질의) ───────────────────────────────────

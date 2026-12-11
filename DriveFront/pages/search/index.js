@@ -30,6 +30,8 @@ import { useVvh } from '@/hooks/useVvh';
 import useResourceListPatch from '@/hooks/useResourceListPatch';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
 import useStarredToggle from '@/hooks/useStarredToggle';
+import useClientConfig from '@/hooks/useClientConfig';
+import AiAnswer from '@/components/views/drive/AiAnswer';
 
 export default function Search() {
     const t = useTranslations();
@@ -38,6 +40,7 @@ export default function Search() {
     const { isMobile, isTabletOrMobile } = useDevice();
     const { refreshResources } = useResources();
     const { tabTitle, serviceName } = useBrandingConfig();
+    const { documentAiEnabled } = useClientConfig();
 
     const user = useUser();
     const router = useRouter();
@@ -449,6 +452,9 @@ export default function Search() {
                                 </IconButton>
                             )}
                         </Grid>
+                    )}
+                    {documentAiEnabled && router.query.sk && (
+                        <AiAnswer question={router.query.sk} />
                     )}
                     {/* 스크롤 되는 메인 테이블 영역 */}
                     <Box

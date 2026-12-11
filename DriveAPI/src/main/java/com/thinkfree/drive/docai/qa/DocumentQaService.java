@@ -1,0 +1,100 @@
+package com.thinkfree.drive.docai.qa;
+
+import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
+import com.thinkfree.drive.docai.index.ChunkHit;
+import com.thinkfree.drive.docai.index.Embedder;
+import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.index.SearchScope;
+import com.thinkfree.drive.docai.repository.DocumentRepository;
+import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
+import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.partition.PartitionKey;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.IntStream;
+
+/**
+ * 드라이브에 묻기 — 요청자가 볼 수 있는 문서에서 근거를 찾아 답한다(설계 §1 Q&A).
+ * <pre>
+ * 공유 루트(PG) → 하이브리드 검색(BM25 + kNN, 권한 필터) → 순위 결합(RRF) → PG 권한 재확인 → 근거 상위 k → LLM → 답변 + 출처
+ * </pre>
+ * 근거가 없으면 LLM 을 부르지 않는다(비용·환각 방지).
+ */
+@Slf4j
+@RequiredArgsConstructor
+public class DocumentQaService {
+
+    private static final int SNIPPET_CHARS = 240;
+
+    private final DocumentRepository documentRepository;
+    private final Embedder embedder;
+    private final SearchIndex searchIndex;
+    private final DocumentAccessGuard accessGuard;
+    private final DocumentAnswerer answerer;
+    private final DocumentAiTenantPolicy tenantPolicy;
+    private final DocumentAiProperty.Qa property;
+
+    public QaAnswer ask(int requestUserSeq, Integer tenantSeq, String question) {
+        if (!tenantPolicy.isEnabled(tenantSeq)) {
+            throw ApiRuntimeException.type(DocumentAiErrorCode.TENANT_DISABLED);
+        }
+        String q = question == null ? "" : question.strip();
+        if (q.isEmpty() || q.length() > property.maxQuestionLength()) {
+            throw ApiRuntimeException.type(DocumentAiErrorCode.QUESTION_INVALID);
+        }
+
+        List<ChunkHit> evidences = evidences(requestUserSeq, tenantSeq, q);
+        if (evidences.isEmpty()) {
+            return QaAnswer.noSources();
+        }
+        List<Evidence> numbered = IntStream.range(0, evidences.size())
+                                           .mapToObj(i -> new Evidence(i + 1, evidences.get(i).name(), evidences.get(i).pageNo(), evidences.get(i).content()))
+                                           .toList();
+        AnswerResult result;
+        try {
+            result = answerer.answer(q, numbered);
+        } catch (RuntimeException e) {
+            log.warn("[DocumentQa] answer failed userSeq={}", requestUserSeq, e);
+            throw ApiRuntimeException.type(DocumentAiErrorCode.ANSWER_FAILED);
+        }
+        List<QaSource> sources = IntStream.range(0, evidences.size())
+                                          .mapToObj(i -> source(i + 1, evidences.get(i)))
+                                          .toList();
+        return new QaAnswer(QaStatus.ANSWERED, result.answer(), result.model(), sources);
+    }
+
+    /** 볼 수 있는 근거 청크 상위 k — 색인 필터로 거른 후보를 PG 권한으로 한 번 더 거른다 */
+    List<ChunkHit> evidences(int requestUserSeq, Integer tenantSeq, String question) {
+        var scope = new SearchScope(tenantSeq, requestUserSeq, documentRepository.findSharedRoots(requestUserSeq));
+        float[] vector = embedder.embed(List.of(question)).getFirst();
+        List<ChunkHit> candidates = HybridRanker.fuse(property.candidates(),
+                                                      searchIndex.matchChunks(question, scope, property.candidates()),
+                                                      searchIndex.nearestChunks(vector, scope, property.candidates()));
+        Set<PartitionKey> viewable = accessGuard.viewable(requestUserSeq, candidates.stream().map(DocumentQaService::key).distinct().toList());
+        List<ChunkHit> permitted = new ArrayList<>();
+        for (ChunkHit hit : candidates) {
+            if (viewable.contains(key(hit))) {
+                permitted.add(hit);
+                if (permitted.size() == property.evidences()) {
+                    break;
+                }
+            }
+        }
+        return permitted;
+    }
+
+    private static PartitionKey key(ChunkHit hit) {
+        return new PartitionKey(hit.driveUserSeq(), hit.resourceSeq());
+    }
+
+    private static QaSource source(int no, ChunkHit hit) {
+        String flat = hit.content().replaceAll("\\s+", " ").strip();
+        String snippet = flat.length() <= SNIPPET_CHARS ? flat : flat.substring(0, SNIPPET_CHARS) + "…";
+        return new QaSource(no, hit.driveUserSeq(), hit.resourceSeq(), hit.name(), hit.pageNo(), snippet);
+    }
+}

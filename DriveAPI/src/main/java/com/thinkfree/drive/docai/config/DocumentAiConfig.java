@@ -13,6 +13,11 @@ import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SpringAiEmbedder;
 import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.thinkfree.drive.docai.qa.ChatModelAnswerer;
+import com.thinkfree.drive.docai.qa.DocumentAnswerer;
+import com.thinkfree.drive.docai.qa.DocumentQaService;
+import com.thinkfree.drive.docai.qa.ExtractiveAnswerer;
+import com.thinkfree.drive.docai.qa.ResourcePermissionAccessGuard;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.docai.summary.ChatModelSummarizer;
@@ -21,6 +26,7 @@ import com.thinkfree.drive.docai.summary.DocumentSummaryService;
 import com.thinkfree.drive.docai.summary.ExtractiveSummarizer;
 import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
+import com.thinkfree.drive.permission.service.ResourcePermissionFindService;
 import com.thinkfree.drive.storage.service.StorageService;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.ai.chat.model.ChatModel;
@@ -124,6 +130,27 @@ public class DocumentAiConfig {
                                                   DocumentExtractionService extractionService, DocumentSummarizer summarizer,
                                                   DocumentAiTenantPolicy tenantPolicy, TransactionTemplate tx) {
         return new DocumentSummaryService(sourceReader, documentRepository, extractionService, summarizer, tenantPolicy, tx);
+    }
+
+    /** 요약기와 같은 규칙 — hash 면 근거 인용만(외부 호출 없음), openai 면 ChatModel */
+    @Bean
+    DocumentAnswerer documentAnswerer(DocumentAiProperty property, ObjectProvider<ChatModel> chatModel, DocumentAiMetrics metrics) {
+        if (property.embedding().isHash()) {
+            return new ExtractiveAnswerer();
+        }
+        var model = chatModel.getIfAvailable();
+        if (model == null) {
+            throw new IllegalStateException("document AI Q&A needs a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+        }
+        return new ChatModelAnswerer(model, property.qa(), metrics);
+    }
+
+    @Bean
+    DocumentQaService documentQaService(DocumentRepository documentRepository, Embedder embedder, SearchIndex searchIndex,
+                                        ResourcePermissionFindService permissionFindService, DocumentAnswerer answerer,
+                                        DocumentAiTenantPolicy tenantPolicy, DocumentAiProperty property) {
+        return new DocumentQaService(documentRepository, embedder, searchIndex, new ResourcePermissionAccessGuard(permissionFindService),
+                                     answerer, tenantPolicy, property.qa());
     }
 
     @Bean
