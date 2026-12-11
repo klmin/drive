@@ -19,4 +19,9 @@ public record DocumentIndexState(
     public boolean processed(String currentKey) {
         return contentKey.equals(currentKey) && status != DocumentIndexStatus.PENDING;
     }
+
+    /** 지금 내용의 청크는 있는데 색인이 안 됐다 — 색인 단계가 DLQ 로 빠지면 여기 머문다 */
+    public boolean awaitingIndex(String currentKey) {
+        return contentKey.equals(currentKey) && status == DocumentIndexStatus.EXTRACTED;
+    }
 }

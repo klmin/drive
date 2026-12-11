@@ -32,6 +32,8 @@ import java.util.function.Consumer;
  * 추출기(content 토픽) — S3 → Tika → 청크 → PG, 상태 EXTRACTED, extracted 이벤트(outbox, 같은 트랜잭션).
  * <ul>
  *   <li>멱등: 이벤트가 아니라 PG 현재 상태로 판단한다. 지금 내용(storage key)을 이미 처리했으면(성공·실패 무관) 건너뛴다</li>
+ *   <li>단, 추출만 되고 색인이 안 된(EXTRACTED) 문서는 다시 추출하지 않고 extracted 이벤트만 다시 쌓는다 —
+ *       색인 단계가 DLQ 로 빠진 문서를 백필 재실행으로 되살리는 경로다(색인기는 PG 상태로 판단하므로 중복에 멱등)</li>
  *   <li>파일 자체 문제(형식·크기·손상·암호·시간 초과·빈 본문)는 상태로 남기고 끝낸다 — 재시도해도 같다</li>
  *   <li>스토리지·DB 장애는 예외로 던져 컨슈머 재시도(지수 백오프) → DLQ</li>
  *   <li>다운로드·추출 동안 DB 트랜잭션을 잡지 않는다. 반영 트랜잭션에서 내용이 그대로인지 다시 보고, 바뀌었으면 버린다(새 이벤트가 처리)</li>
@@ -41,7 +43,7 @@ import java.util.function.Consumer;
 @RequiredArgsConstructor
 public class DocumentExtractionService {
 
-    public enum Outcome { EXTRACTED, UNAVAILABLE, SKIPPED }
+    public enum Outcome { EXTRACTED, REQUEUED, UNAVAILABLE, SKIPPED }
 
     private final DocumentSourceReader sourceReader;
     private final DocumentRepository documentRepository;
@@ -67,6 +69,10 @@ public class DocumentExtractionService {
             return Outcome.SKIPPED;
         }
         var state = documentRepository.findIndex(userSeq, resourceSeq);
+        if (state.map(s -> s.awaitingIndex(source.storageKey())).orElse(false)) {
+            boolean queued = commitIfCurrent(source, s -> outboxAppender.append(OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), sourceAt, false)));
+            return queued ? Outcome.REQUEUED : Outcome.SKIPPED;
+        }
         if (state.map(s -> s.processed(source.storageKey())).orElse(false)) {
             return Outcome.SKIPPED;
         }
