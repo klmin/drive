@@ -177,16 +177,16 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 ## 7. 구현 단계
 
 ### Phase 1 — 파이프라인
-- [ ] 인프라: `docker-compose.local.yml`에 Kafka(KRaft 단일 노드), OpenSearch(+ nori 플러그인), Dashboards(선택)
-- [ ] 의존성: spring-kafka, opensearch-java, spring-ai openai starter
-- [ ] V12 마이그레이션: outbox / document_index / document_chunk / document_summary
-- [ ] outbox append: 업로드 커밋, 새 버전, 이름변경, 이동, 휴지통, 복원, 영구삭제 지점
-- [ ] relay + Kafka 발행, 토픽 3개 + DLQ
-- [ ] 추출기: Tika 제한값, 청킹, 상태 전이, extracted 발행
-- [ ] 색인기: 임베딩 배치, OpenSearch bulk, 상태 INDEXED
-- [ ] 메타 갱신기
-- [ ] 백필: 기존 파일을 outbox에 CONTENT_CHANGED로 일괄 투입(관리자 API 또는 일회성 배치, 테넌트 단위)
-- [ ] 지표: §8
+- [x] 인프라: `docker-compose.local.yml`에 Kafka(KRaft 단일 노드), OpenSearch(+ nori 플러그인), Dashboards(선택) — `--profile docai`
+- [x] 의존성: spring-kafka, spring-ai openai starter — opensearch-java 대신 RestClient + Jackson 3 로 REST 직접 호출(opensearch-java 기본 매퍼가 Jackson 2 라 이 프로젝트 클래스패스와 맞지 않음, `SearchIndex` 포트 뒤에 숨김)
+- [x] V12 마이그레이션: outbox / document_index / document_chunk / document_summary
+- [x] outbox append: 업로드 커밋(신규·새 버전·덮어쓰기·복원 모두 `UploadCommitService.complete`), 파일 이름변경, 이동, 휴지통, 복원, 영구삭제(사용자·휴지통 정리 포함) — 폴더 이름변경은 색인 필드에 영향 없음(경로는 seq 기반)
+- [x] relay + Kafka 발행, 토픽 3개 + DLQ
+- [x] 추출기: Tika 제한값, 청킹, 상태 전이, extracted 발행
+- [x] 색인기: 임베딩 배치, OpenSearch bulk, 상태 INDEXED
+- [x] 메타 갱신기
+- [x] 백필: 기존 파일을 outbox에 CONTENT_CHANGED로 일괄 투입 — `POST /api/v1/admins/document-ai/backfill`(테넌트 단위, 비동기)
+- [x] 지표: §8 (`drive.outbox.*`, `drive.docai.*` — 컨슈머 랙은 Kafka 클라이언트 지표 `kafka.consumer.fetch.manager.records.lag`)
 
 ### Phase 2 — 요약
 - [ ] `GET/POST /api/v1/resources/{seq}/summary` (권한 = 보기 권한)

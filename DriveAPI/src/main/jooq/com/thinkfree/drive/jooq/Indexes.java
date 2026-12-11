@@ -6,8 +6,10 @@ package com.thinkfree.drive.jooq;
 
 import com.thinkfree.drive.jooq.tables.TbApiKey;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
+import com.thinkfree.drive.jooq.tables.TbDocumentIndex;
 import com.thinkfree.drive.jooq.tables.TbNotification;
 import com.thinkfree.drive.jooq.tables.TbNotificationEvent;
+import com.thinkfree.drive.jooq.tables.TbOutboxEvent;
 import com.thinkfree.drive.jooq.tables.TbPinnedFolder;
 import com.thinkfree.drive.jooq.tables.TbRecent;
 import com.thinkfree.drive.jooq.tables.TbResource;
@@ -48,6 +50,7 @@ public class Indexes {
     public static final Index IDX_API_KEY_USER_SEQ = Internal.createIndex(DSL.name("idx_api_key_user_seq"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.USER_SEQ }, false);
     public static final Index IDX_BLACKLIST_TOKEN_EXPIRATION_DATE = Internal.createIndex(DSL.name("idx_blacklist_token_expiration_date"), TbBlacklistToken.TB_BLACKLIST_TOKEN, new OrderField[] { TbBlacklistToken.TB_BLACKLIST_TOKEN.EXPIRATION_DATE }, false);
     public static final Index IDX_BLACKLIST_TOKEN_USER_SEQ = Internal.createIndex(DSL.name("idx_blacklist_token_user_seq"), TbBlacklistToken.TB_BLACKLIST_TOKEN, new OrderField[] { TbBlacklistToken.TB_BLACKLIST_TOKEN.USER_SEQ }, false);
+    public static final Index IDX_DOCUMENT_INDEX_STATUS = Internal.createIndex(DSL.name("idx_document_index_status"), TbDocumentIndex.TB_DOCUMENT_INDEX, new OrderField[] { TbDocumentIndex.TB_DOCUMENT_INDEX.STATUS }, false);
     public static final Index IDX_NOTIFICATION_CURSOR_SORT = Internal.createIndex(DSL.name("idx_notification_cursor_sort"), TbNotification.TB_NOTIFICATION, new OrderField[] { TbNotification.TB_NOTIFICATION.USER_SEQ, TbNotification.TB_NOTIFICATION.NOTIFICATION_SEQ.desc() }, false);
     public static final Index IDX_NOTIFICATION_EVENT_ACTION_TYPE = Internal.createIndex(DSL.name("idx_notification_event_action_type"), TbNotificationEvent.TB_NOTIFICATION_EVENT, new OrderField[] { TbNotificationEvent.TB_NOTIFICATION_EVENT.ACTION_TYPE }, false);
     public static final Index IDX_NOTIFICATION_EVENT_OCCURRED_SORT = Internal.createIndex(DSL.name("idx_notification_event_occurred_sort"), TbNotificationEvent.TB_NOTIFICATION_EVENT, new OrderField[] { TbNotificationEvent.TB_NOTIFICATION_EVENT.OCCURRED_DATETIME.desc() }, false);
@@ -55,6 +58,8 @@ public class Indexes {
     public static final Index IDX_NOTIFICATION_EVENT_SORT = Internal.createIndex(DSL.name("idx_notification_event_sort"), TbNotification.TB_NOTIFICATION, new OrderField[] { TbNotification.TB_NOTIFICATION.USER_SEQ, TbNotification.TB_NOTIFICATION.NOTIFICATION_EVENT_SEQ, TbNotification.TB_NOTIFICATION.REGISTER_DATE.desc() }, false);
     public static final Index IDX_NOTIFICATION_SHARE_RESOURCE = Internal.createIndex(DSL.name("idx_notification_share_resource"), TbNotificationEvent.TB_NOTIFICATION_EVENT, new OrderField[] { TbNotificationEvent.TB_NOTIFICATION_EVENT.SHARED_BY_USER_SEQ, TbNotificationEvent.TB_NOTIFICATION_EVENT.RESOURCE_SEQ }, false);
     public static final Index IDX_NOTIFICATION_TIME_SORT = Internal.createIndex(DSL.name("idx_notification_time_sort"), TbNotification.TB_NOTIFICATION, new OrderField[] { TbNotification.TB_NOTIFICATION.USER_SEQ, TbNotification.TB_NOTIFICATION.REGISTER_DATE.desc() }, false);
+    public static final Index IDX_OUTBOX_PUBLISHED_DATE = Internal.createIndex(DSL.name("idx_outbox_published_date"), TbOutboxEvent.TB_OUTBOX_EVENT, new OrderField[] { TbOutboxEvent.TB_OUTBOX_EVENT.PUBLISHED_DATE }, false);
+    public static final Index IDX_OUTBOX_UNPUBLISHED = Internal.createIndex(DSL.name("idx_outbox_unpublished"), TbOutboxEvent.TB_OUTBOX_EVENT, new OrderField[] { TbOutboxEvent.TB_OUTBOX_EVENT.OUTBOX_SEQ }, false);
     public static final Index IDX_PINNED_FOLDER_SHARED_BY_USER_SEQ = Internal.createIndex(DSL.name("idx_pinned_folder_shared_by_user_seq"), TbPinnedFolder.TB_PINNED_FOLDER, new OrderField[] { TbPinnedFolder.TB_PINNED_FOLDER.SHARED_BY_USER_SEQ }, false);
     public static final Index IDX_PINNED_FOLDER_SORT = Internal.createIndex(DSL.name("idx_pinned_folder_sort"), TbPinnedFolder.TB_PINNED_FOLDER, new OrderField[] { TbPinnedFolder.TB_PINNED_FOLDER.USER_SEQ, TbPinnedFolder.TB_PINNED_FOLDER.REGISTER_DATE, TbPinnedFolder.TB_PINNED_FOLDER.PINNED_FOLDER_SEQ }, false);
     public static final Index IDX_RECENT_RECENT_SEQ = Internal.createIndex(DSL.name("idx_recent_recent_seq"), TbRecent.TB_RECENT, new OrderField[] { TbRecent.TB_RECENT.RECENT_SEQ }, false);

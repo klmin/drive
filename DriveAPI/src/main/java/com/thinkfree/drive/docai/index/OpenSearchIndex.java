@@ -1,0 +1,281 @@
+package com.thinkfree.drive.docai.index;
+
+import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * OpenSearch 색인(REST + Jackson 3). opensearch-java 대신 직접 부르는 이유: 그 클라이언트의 기본 매퍼가 Jackson 2 라
+ * 앱 코드는 Jackson 3 만 쓴다는 빌드 방침(컴파일 클래스패스에서 Jackson 2 제외)과 맞지 않고, 쓰는 API(bulk·by-query·search)가 몇 개 안 된다.
+ * <p>
+ * 인덱스: alias(drive-docs) → drive-docs-v1. 매핑 변경은 v2 생성 → PG 에서 재색인 → alias 교체.
+ * 분석기: auto 면 nori 플러그인이 있을 때 nori(형태소, 조사 제거), 없으면 cjk(바이그램) — 플러그인 없는 설치처에서도 기동은 되게.
+ * 상위 경로(ancestor_seqs)는 keyword 문자열 — 질의 필터(terms)와 이동 스크립트에서 숫자 타입이 섞이지 않게.
+ */
+@Slf4j
+public class OpenSearchIndex implements SearchIndex {
+
+    static final String FILE = "FILE";
+    static final String CHUNK = "CHUNK";
+    /** charset 을 밝힌다 — 없으면 String 본문이 ISO-8859-1 로 나가 한글이 깨진다 */
+    private static final MediaType JSON = new MediaType(MediaType.APPLICATION_JSON, StandardCharsets.UTF_8);
+    private static final MediaType NDJSON = new MediaType("application", "x-ndjson", StandardCharsets.UTF_8);
+
+    /** 폴더 이동: 상위 경로에서 폴더 위치 앞부분을 새 경로로 갈아 끼우고 소유자를 바꾼다 */
+    private static final String MOVE_SCRIPT = """
+            def a = ctx._source.ancestor_seqs;
+            int i = a == null ? -1 : a.indexOf(params.folder);
+            if (i >= 0) { def n = new ArrayList(params.prefix); n.addAll(a.subList(i, a.size())); ctx._source.ancestor_seqs = n; }
+            ctx._source.drive_user_seq = params.owner;
+            """;
+
+    private static final String META_SCRIPT = """
+            ctx._source.name = params.name; ctx._source.ancestor_seqs = params.ancestors; ctx._source.drive_user_seq = params.owner;
+            ctx._source.tenant_seq = params.tenant; ctx._source.updated_at = params.updated_at;
+            """;
+
+    private final RestClient client;
+    private final JsonMapper jsonMapper;
+    private final DocumentAiProperty.Index property;
+    private final int dimensions;
+    private volatile boolean ensured;
+
+    public OpenSearchIndex(RestClient client, JsonMapper jsonMapper, DocumentAiProperty.Index property, int dimensions) {
+        this.client = client;
+        this.jsonMapper = jsonMapper;
+        this.property = property;
+        this.dimensions = dimensions;
+    }
+
+    // ── 인덱스 ────────────────────────────────────────────────────────────
+
+    @Override
+    public void ensureIndex() {
+        if (exists(property.alias())) {
+            ensured = true;
+            return;
+        }
+        String analyzer = resolveAnalyzer();
+        try {
+            client.put().uri("/{index}", property.name())
+                  .contentType(JSON)
+                  .body(jsonMapper.writeValueAsString(indexDefinition(analyzer)))
+                  .retrieve().toBodilessEntity();
+            log.info("[OpenSearchIndex] created index {} (alias {}, analyzer {}, dimensions {})", property.name(), property.alias(), analyzer, dimensions);
+        } catch (HttpClientErrorException e) {
+            if (!e.getResponseBodyAsString().contains("resource_already_exists_exception")) {
+                throw e;
+            }
+        }
+        ensured = true;
+    }
+
+    /** 첫 쓰기 때 한 번 — OpenSearch 가 앱보다 늦게 떠도 기동은 되게 */
+    private void ensureOnce() {
+        if (!ensured) {
+            ensureIndex();
+        }
+    }
+
+    private boolean exists(String name) {
+        return client.head().uri("/{name}", name)
+                     .exchange((req, res) -> res.getStatusCode().is2xxSuccessful());
+    }
+
+    private String resolveAnalyzer() {
+        String configured = property.analyzer();
+        if (!"auto".equalsIgnoreCase(configured)) {
+            return configured.toLowerCase();
+        }
+        String plugins = client.get().uri("/_cat/plugins?format=json").retrieve().body(String.class);
+        return plugins != null && plugins.contains("analysis-nori") ? "nori" : "cjk";
+    }
+
+    private Map<String, Object> indexDefinition(String analyzer) {
+        Map<String, Object> analysis = "nori".equals(analyzer)
+                ? Map.of("tokenizer", Map.of("nori_mixed", Map.of("type", "nori_tokenizer", "decompound_mode", "mixed")),
+                         "analyzer", Map.of("korean", Map.of("type", "custom", "tokenizer", "nori_mixed",
+                                                             "filter", List.of("nori_part_of_speech", "nori_readingform", "lowercase"))))
+                : Map.of("analyzer", Map.of("korean", Map.of("type", "cjk")));
+        Map<String, Object> properties = new LinkedHashMap<>();
+        properties.put("doc_type", Map.of("type", "keyword"));
+        properties.put("tenant_seq", Map.of("type", "integer"));
+        properties.put("drive_user_seq", Map.of("type", "integer"));
+        properties.put("resource_seq", Map.of("type", "long"));
+        properties.put("ancestor_seqs", Map.of("type", "keyword"));
+        properties.put("name", Map.of("type", "text", "analyzer", "korean",
+                                      "fields", Map.of("keyword", Map.of("type", "keyword", "ignore_above", 512))));
+        properties.put("ext", Map.of("type", "keyword"));
+        properties.put("content_type", Map.of("type", "keyword"));
+        properties.put("size", Map.of("type", "long"));
+        properties.put("updated_at", Map.of("type", "date"));
+        properties.put("version_number", Map.of("type", "integer"));
+        properties.put("content_rev", Map.of("type", "keyword"));
+        properties.put("chunk_no", Map.of("type", "integer"));
+        properties.put("page_no", Map.of("type", "integer"));
+        properties.put("content", Map.of("type", "text", "analyzer", "korean"));
+        properties.put("embedding", Map.of("type", "knn_vector", "dimension", dimensions,
+                                           "method", Map.of("name", "hnsw", "space_type", "cosinesimil", "engine", "lucene",
+                                                            "parameters", Map.of("ef_construction", 128, "m", 16))));
+        return Map.of(
+                "settings", Map.of("index", Map.of("number_of_shards", property.shards(), "number_of_replicas", property.replicas(), "knn", true),
+                                   "analysis", analysis),
+                "mappings", Map.of("dynamic", "strict", "properties", properties),
+                "aliases", Map.of(property.alias(), Map.of()));
+    }
+
+    // ── 쓰기 ─────────────────────────────────────────────────────────────
+
+    @Override
+    public void replaceDocument(IndexedFile file, List<IndexedChunk> chunks) {
+        ensureOnce();
+        StringBuilder bulk = new StringBuilder();
+        Map<String, Object> meta = metaFields(file);
+        appendIndex(bulk, "f-" + file.resourceSeq(), withType(meta, FILE));
+        for (IndexedChunk chunk : chunks) {
+            Map<String, Object> doc = withType(meta, CHUNK);
+            doc.put("chunk_no", chunk.chunkNo());
+            doc.put("page_no", chunk.pageNo());
+            doc.put("content", chunk.content());
+            doc.put("embedding", chunk.embedding());
+            appendIndex(bulk, "c-" + file.resourceSeq() + "-" + file.versionNumber() + "-" + chunk.chunkNo(), doc);
+        }
+        JsonNode response = jsonMapper.readTree(client.post().uri("/_bulk?refresh={refresh}", property.refreshOnWrite())
+                                                      .contentType(NDJSON)
+                                                      .body(bulk.toString())
+                                                      .retrieve().body(String.class));
+        if (response.path("errors").asBoolean(false)) {
+            throw new IllegalStateException("OpenSearch bulk failed: " + firstBulkError(response));
+        }
+        // 같은 파일의 옛 내용 청크(덮어쓰기로 청크 수가 줄었거나 버전이 바뀐 경우)
+        deleteByQuery(Map.of("bool", Map.of(
+                "filter", List.of(Map.of("term", Map.of("resource_seq", file.resourceSeq()))),
+                "must_not", List.of(Map.of("term", Map.of("content_rev", file.contentRev()))))));
+    }
+
+    @Override
+    public void updateFileMeta(IndexedFile meta) {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("name", meta.name());
+        params.put("ancestors", ancestors(meta.ancestorSeqs()));
+        params.put("owner", meta.driveUserSeq());
+        params.put("tenant", meta.tenantSeq());
+        params.put("updated_at", meta.updatedAt() == null ? null : meta.updatedAt().toString());
+        updateByQuery(Map.of("term", Map.of("resource_seq", meta.resourceSeq())), META_SCRIPT, params);
+    }
+
+    @Override
+    public void moveSubtree(long folderSeq, List<Long> newPrefix, int driveUserSeq) {
+        updateByQuery(Map.of("term", Map.of("ancestor_seqs", Long.toString(folderSeq))), MOVE_SCRIPT,
+                      Map.of("folder", Long.toString(folderSeq), "prefix", ancestors(newPrefix), "owner", driveUserSeq));
+    }
+
+    @Override
+    public void deleteResources(Collection<Long> resourceSeqs) {
+        if (!resourceSeqs.isEmpty()) {
+            deleteByQuery(Map.of("terms", Map.of("resource_seq", resourceSeqs)));
+        }
+    }
+
+    @Override
+    public void deleteSubtree(long folderSeq) {
+        deleteByQuery(Map.of("term", Map.of("ancestor_seqs", Long.toString(folderSeq))));
+    }
+
+    @Override
+    public void deleteByOwner(int driveUserSeq) {
+        deleteByQuery(Map.of("term", Map.of("drive_user_seq", driveUserSeq)));
+    }
+
+    @Override
+    public void refresh() {
+        client.post().uri("/{alias}/_refresh", property.alias()).retrieve().toBodilessEntity();
+    }
+
+    // ── 읽기(테스트·관리용 원시 질의) ───────────────────────────────────
+
+    /** 원시 검색 — 응답 JSON. 검색 API(전체 검색·Q&A)는 이 위에 얹는다 */
+    public JsonNode search(Map<String, Object> body) {
+        return jsonMapper.readTree(client.post().uri("/{alias}/_search", property.alias())
+                                         .contentType(JSON)
+                                         .body(jsonMapper.writeValueAsString(body))
+                                         .retrieve().body(String.class));
+    }
+
+    // ── 내부 ─────────────────────────────────────────────────────────────
+
+    private void updateByQuery(Map<String, Object> query, String script, Map<String, Object> params) {
+        Map<String, Object> body = Map.of("query", query, "script", Map.of("lang", "painless", "source", script, "params", params));
+        byQuery("_update_by_query", body);
+    }
+
+    private void deleteByQuery(Map<String, Object> query) {
+        byQuery("_delete_by_query", Map.of("query", query));
+    }
+
+    /** 동시 수정 충돌은 건너뛴다(conflicts=proceed) — 나중 이벤트가 PG 현재 상태로 다시 맞춘다 */
+    private void byQuery(String api, Map<String, Object> body) {
+        try {
+            client.post().uri("/{alias}/{api}?conflicts=proceed&refresh={refresh}", property.alias(), api, property.refreshOnWrite())
+                  .contentType(JSON)
+                  .body(jsonMapper.writeValueAsString(body))
+                  .retrieve().toBodilessEntity();
+        } catch (HttpClientErrorException e) {
+            if (e.getStatusCode() != HttpStatus.NOT_FOUND) {   // 색인이 아직 없으면 지울 것도 없다
+                throw e;
+            }
+        }
+    }
+
+    private static Map<String, Object> metaFields(IndexedFile file) {
+        Map<String, Object> meta = new LinkedHashMap<>();
+        meta.put("tenant_seq", file.tenantSeq());
+        meta.put("drive_user_seq", file.driveUserSeq());
+        meta.put("resource_seq", file.resourceSeq());
+        meta.put("ancestor_seqs", ancestors(file.ancestorSeqs()));
+        meta.put("name", file.name());
+        meta.put("ext", file.ext());
+        meta.put("content_type", file.contentType());
+        meta.put("size", file.size());
+        meta.put("updated_at", file.updatedAt() == null ? null : file.updatedAt().toString());
+        meta.put("version_number", file.versionNumber());
+        meta.put("content_rev", file.contentRev());
+        return meta;
+    }
+
+    private static Map<String, Object> withType(Map<String, Object> meta, String type) {
+        Map<String, Object> doc = new LinkedHashMap<>(meta);
+        doc.put("doc_type", type);
+        return doc;
+    }
+
+    private static List<String> ancestors(List<Long> seqs) {
+        return seqs.stream().map(String::valueOf).toList();
+    }
+
+    private void appendIndex(StringBuilder bulk, String id, Map<String, Object> doc) {
+        bulk.append(jsonMapper.writeValueAsString(Map.of("index", Map.of("_index", property.alias(), "_id", id)))).append('\n');
+        bulk.append(jsonMapper.writeValueAsString(doc)).append('\n');
+    }
+
+    private static String firstBulkError(JsonNode response) {
+        for (JsonNode item : response.path("items")) {
+            JsonNode error = item.path("index").path("error");
+            if (!error.isMissingNode()) {
+                return error.toString();
+            }
+        }
+        return "unknown";
+    }
+}

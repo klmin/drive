@@ -26,6 +26,8 @@ import com.thinkfree.drive.resource.repository.ResourceNamingLockRepository;
 import com.thinkfree.drive.resource.repository.ResourceRepository;
 import com.thinkfree.drive.user.exception.UserErrorCode;
 import com.thinkfree.drive.resource.result.*;
+import com.thinkfree.drive.outbox.model.OutboxEvent;
+import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.resource.service.ResourceFindService;
 import com.thinkfree.drive.resource.service.ResourceLockUnlockService;
 import com.thinkfree.drive.resource.service.ResourceService;
@@ -60,6 +62,8 @@ public class DefaultResourceService implements ResourceService {
     private final ResourceLockUnlockService resourceLockUnlockService;
     private final ResourceShareTokenService resourceShareTokenService;
     private final ResourceAuditService resourceAuditService;
+    // 문서 AI 등 파생 데이터용 도메인 이벤트 — 변경과 같은 트랜잭션에 쌓는다(꺼져 있으면 아무것도 쓰지 않음)
+    private final OutboxAppender outboxAppender;
 
     @Override
     public ResourceDetailData lockResourceForVersioning(long resourceSeq, int userSeq){
@@ -117,6 +121,7 @@ public class DefaultResourceService implements ResourceService {
 
         var deleteQuery = resourceConverter.toDeleteQuery(resourceSeq, userSeq);
         resourcerepository.delete(deleteQuery);
+        outboxAppender.append(OutboxEvent.purged(userSeq, resourceSeq, List.of(resourceSeq)));
         var occurredDatetime = Instant.now();
 
         return new ResourceDeleteResult(null, keys, totalSize, occurredDatetime, List.of(new ResourceBrief(resourceSeq, resource.getResourceName())));
@@ -167,6 +172,7 @@ public class DefaultResourceService implements ResourceService {
         
         var deleteQueryList = resourceConverter.toDeleteSeqListQuery(deleteResourceSeqList, userSeq);
         deleteByResourceSeqList(deleteQueryList);
+        outboxAppender.append(OutboxEvent.purged(userSeq, resourceSeq, deleteResourceSeqList));
         var occurredDatetime = Instant.now();
 
         // 폴더 완전삭제는 하위 파일/폴더까지 cascade되므로, 삭제된 항목마다 실제 타입에 맞춰 fan-out한다.
@@ -185,12 +191,14 @@ public class DefaultResourceService implements ResourceService {
         var resource = resourcerepository.findByUserSeqAndResourceSeq(userSeq, resourceSeq);
         DriveAssert.throwIfNull(resource, ResourceErrorCode.DELETE_FAIL);
         resource.applyDeleteState(Boolean.TRUE);
+        outboxAppender.append(OutboxEvent.trashed(userSeq, resourceSeq));
     }
     
     @Override
     public void updateIsDeleteByFullPathSeq(ResourceDeleteStateQuery query) {
         var result = resourcerepository.updateIsDeleteByFullPathSeq(query);
         DriveAssert.throwIfZero(result, ResourceErrorCode.DELETE_FAIL);
+        outboxAppender.append(OutboxEvent.trashed(query.getUserSeq(), query.getResourceSeq()));
     }
     
     /**
@@ -489,6 +497,7 @@ public class DefaultResourceService implements ResourceService {
             // TODO(TFDRIVE-1612): 감사 테스트 미작성 — 재조회 기반 before/after(중복 시 최종 이름 변동)·무거운 도메인 로직이라 H2 통합+픽스처 필요
             resourceAuditService.recordRename(EventName.FILE_RENAME, resourceSeq, parentFolderSeq,
                     entity.getResourceName(), userSeq, beforeName);
+            outboxAppender.append(OutboxEvent.renamed(userSeq, resourceSeq));
         }
 
         return ResourceRenameResult.of(entity.getResourceName(), entity.getExt());
@@ -593,6 +602,7 @@ public class DefaultResourceService implements ResourceService {
 
         // TODO(TFDRIVE-1612): 감사 테스트 미작성 — 복원 도메인 로직(prepareMoveWithLock/락/조회)이 무거워 H2 통합+픽스처 필요
         resourceAuditService.record(EventName.FILE_RESTORE, resourceConverter.toDetailData(resource), dto.getUserSeq());
+        outboxAppender.append(OutboxEvent.restored(dto.getUserSeq(), dto.getResourceSeq()));
     }
 
     @Override
@@ -622,6 +632,7 @@ public class DefaultResourceService implements ResourceService {
 
         // TODO(TFDRIVE-1612): 감사 테스트 미작성 — 복원 도메인 로직(prepareMoveWithLock/락/조회)이 무거워 H2 통합+픽스처 필요
         resourceAuditService.record(EventName.FOLDER_RESTORE, resourceConverter.toDetailData(resource), dto.getUserSeq());
+        outboxAppender.append(OutboxEvent.restored(dto.getUserSeq(), dto.getResourceSeq()));
     }
     
     @Override
@@ -710,6 +721,7 @@ public class DefaultResourceService implements ResourceService {
             resourceAuditService.recordMove(resourceConverter.toDetailData(resource), oldParentPath, resourceName, newParentFolderSeq, userSeq, targetUserSeq);
         }
 
+        outboxAppender.append(OutboxEvent.moved(resource.getUserSeq(), resource.getResourceSeq(), userSeq));
         return new ResourceMoveResult(isUserChanged, resource.getResourceName(), totalSizeByte, null, occurredDatetime);
     }
 
@@ -768,6 +780,7 @@ public class DefaultResourceService implements ResourceService {
         // 이벤트 시각 = Service 가 정한 현재 시각(결정 X)
         var occurredDatetime = Instant.now();
 
+        outboxAppender.append(OutboxEvent.moved(resource.getUserSeq(), resourceSeq, userSeq));
         return new ResourceMoveResult(isUserChanged, resource.getResourceName(), hierarchyStats.getTotalSizeByte(), hierarchyStats.getResourceSeqList(), occurredDatetime);
     }
     
@@ -848,6 +861,7 @@ public class DefaultResourceService implements ResourceService {
     @Override
     public void deleteByUsers(List<Integer> userSeqList) {
         resourceVersionService.deleteByUserSeqList(userSeqList);
+        outboxAppender.appendAll(userSeqList.stream().map(OutboxEvent::userPurged).toList());
         deleteByUserSeqList(userSeqList);
     }
     

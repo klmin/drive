@@ -1,0 +1,187 @@
+package com.thinkfree.drive.docai.repository;
+
+import com.thinkfree.drive.docai.extract.DocumentChunk;
+import com.thinkfree.drive.docai.model.DocumentIndexState;
+import com.thinkfree.drive.docai.model.DocumentIndexStatus;
+import com.thinkfree.drive.docai.source.DocumentSource;
+import com.thinkfree.drive.global.jooq.JooqBatches;
+import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.jooq.impl.DSL;
+import org.springframework.stereotype.Repository;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_CHUNK;
+import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
+import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_SUMMARY;
+import static com.thinkfree.drive.jooq.Tables.TB_USER;
+
+@Repository
+@RequiredArgsConstructor
+public class DefaultDocumentRepository implements DocumentRepository {
+
+    private final DSLContext dsl;
+
+    @Override
+    public Optional<DocumentIndexState> findIndex(int userSeq, long resourceSeq) {
+        var i = TB_DOCUMENT_INDEX;
+        return dsl.selectFrom(i)
+                  .where(i.USER_SEQ.eq(userSeq).and(i.RESOURCE_SEQ.eq(resourceSeq)))
+                  .fetchOptional(r -> new DocumentIndexState(r.getUserSeq(), r.getResourceSeq(), r.getVersionNumber(), r.getContentKey(), r.getStatus(),
+                                                             r.getTextLength(), r.getChunkCount(), r.getTruncated(), r.getEmbeddingModel(),
+                                                             r.getFailReason(), r.getAttempt()));
+    }
+
+    @Override
+    public void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, int textLength, boolean truncated, int attempt) {
+        deleteChunks(source.userSeq(), List.of(source.resourceSeq()));
+        JooqBatches.insert(dsl, chunks, c -> {
+            var record = dsl.newRecord(TB_DOCUMENT_CHUNK);
+            record.setUserSeq(source.userSeq());
+            record.setResourceSeq(source.resourceSeq());
+            record.setVersionNumber(source.versionNumber());
+            record.setChunkNo(c.chunkNo());
+            record.setContent(c.content());
+            record.setCharStart(c.charStart());
+            record.setCharEnd(c.charEnd());
+            record.setPageNo(c.pageNo());
+            record.setTokenCount(c.tokenCount());
+            return record;
+        });
+        upsertIndex(source, DocumentIndexStatus.EXTRACTED, textLength, chunks.size(), truncated, null, attempt);
+    }
+
+    @Override
+    public void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt) {
+        deleteChunks(source.userSeq(), List.of(source.resourceSeq()));
+        upsertIndex(source, status, 0, 0, false, failReason, attempt);
+    }
+
+    private void upsertIndex(DocumentSource source, DocumentIndexStatus status, int textLength, int chunkCount, boolean truncated,
+                             String failReason, int attempt) {
+        var i = TB_DOCUMENT_INDEX;
+        Instant now = Instant.now();
+        dsl.insertInto(i)
+           .set(i.USER_SEQ, source.userSeq())
+           .set(i.RESOURCE_SEQ, source.resourceSeq())
+           .set(i.VERSION_NUMBER, source.versionNumber())
+           .set(i.CONTENT_KEY, source.storageKey())
+           .set(i.STATUS, status)
+           .set(i.TEXT_LENGTH, textLength)
+           .set(i.CHUNK_COUNT, chunkCount)
+           .set(i.TRUNCATED, truncated)
+           .setNull(i.EMBEDDING_MODEL)
+           .set(i.FAIL_REASON, failReason)
+           .set(i.ATTEMPT, attempt)
+           .set(i.UPDATE_DATE, now)
+           .onConflict(i.USER_SEQ, i.RESOURCE_SEQ)
+           .doUpdate()
+           .set(i.VERSION_NUMBER, source.versionNumber())
+           .set(i.CONTENT_KEY, source.storageKey())
+           .set(i.STATUS, status)
+           .set(i.TEXT_LENGTH, textLength)
+           .set(i.CHUNK_COUNT, chunkCount)
+           .set(i.TRUNCATED, truncated)
+           .setNull(i.EMBEDDING_MODEL)
+           .set(i.FAIL_REASON, failReason)
+           .set(i.ATTEMPT, attempt)
+           .set(i.UPDATE_DATE, now)
+           .execute();
+    }
+
+    @Override
+    public List<DocumentChunk> findChunks(int userSeq, long resourceSeq, int versionNumber) {
+        var c = TB_DOCUMENT_CHUNK;
+        return dsl.selectFrom(c)
+                  .where(c.USER_SEQ.eq(userSeq).and(c.RESOURCE_SEQ.eq(resourceSeq)).and(c.VERSION_NUMBER.eq(versionNumber)))
+                  .orderBy(c.CHUNK_NO)
+                  .fetch(r -> new DocumentChunk(r.getChunkNo(), r.getContent(), r.getCharStart(), r.getCharEnd(), r.getPageNo(), r.getTokenCount()));
+    }
+
+    @Override
+    public int markIndexed(int userSeq, long resourceSeq, String contentKey, String embeddingModel) {
+        var i = TB_DOCUMENT_INDEX;
+        return dsl.update(i)
+                  .set(i.STATUS, DocumentIndexStatus.INDEXED)
+                  .set(i.EMBEDDING_MODEL, embeddingModel)
+                  .set(i.UPDATE_DATE, Instant.now())
+                  .where(i.USER_SEQ.eq(userSeq).and(i.RESOURCE_SEQ.eq(resourceSeq)))
+                  .and(i.CONTENT_KEY.eq(contentKey))
+                  .and(i.STATUS.in(DocumentIndexStatus.HAS_CHUNKS))
+                  .execute();
+    }
+
+    @Override
+    public void deleteAll(int userSeq, Collection<Long> resourceSeqs) {
+        if (resourceSeqs.isEmpty()) {
+            return;
+        }
+        deleteChunks(userSeq, resourceSeqs);
+        dsl.deleteFrom(TB_DOCUMENT_SUMMARY)
+           .where(TB_DOCUMENT_SUMMARY.USER_SEQ.eq(userSeq).and(TB_DOCUMENT_SUMMARY.RESOURCE_SEQ.in(resourceSeqs)))
+           .execute();
+        dsl.deleteFrom(TB_DOCUMENT_INDEX)
+           .where(TB_DOCUMENT_INDEX.USER_SEQ.eq(userSeq).and(TB_DOCUMENT_INDEX.RESOURCE_SEQ.in(resourceSeqs)))
+           .execute();
+    }
+
+    @Override
+    public void deleteAllOfUser(int userSeq) {
+        dsl.deleteFrom(TB_DOCUMENT_CHUNK).where(TB_DOCUMENT_CHUNK.USER_SEQ.eq(userSeq)).execute();
+        dsl.deleteFrom(TB_DOCUMENT_SUMMARY).where(TB_DOCUMENT_SUMMARY.USER_SEQ.eq(userSeq)).execute();
+        dsl.deleteFrom(TB_DOCUMENT_INDEX).where(TB_DOCUMENT_INDEX.USER_SEQ.eq(userSeq)).execute();
+    }
+
+    @Override
+    public void changeOwner(int fromUserSeq, int toUserSeq, Collection<Long> resourceSeqs) {
+        if (resourceSeqs.isEmpty() || fromUserSeq == toUserSeq) {
+            return;
+        }
+        // 파티션 키 변경 — PG 가 행을 새 파티션으로 옮긴다
+        dsl.update(TB_DOCUMENT_CHUNK).set(TB_DOCUMENT_CHUNK.USER_SEQ, toUserSeq)
+           .where(TB_DOCUMENT_CHUNK.USER_SEQ.eq(fromUserSeq).and(TB_DOCUMENT_CHUNK.RESOURCE_SEQ.in(resourceSeqs))).execute();
+        dsl.update(TB_DOCUMENT_SUMMARY).set(TB_DOCUMENT_SUMMARY.USER_SEQ, toUserSeq)
+           .where(TB_DOCUMENT_SUMMARY.USER_SEQ.eq(fromUserSeq).and(TB_DOCUMENT_SUMMARY.RESOURCE_SEQ.in(resourceSeqs))).execute();
+        dsl.update(TB_DOCUMENT_INDEX).set(TB_DOCUMENT_INDEX.USER_SEQ, toUserSeq)
+           .where(TB_DOCUMENT_INDEX.USER_SEQ.eq(fromUserSeq).and(TB_DOCUMENT_INDEX.RESOURCE_SEQ.in(resourceSeqs))).execute();
+    }
+
+    @Override
+    public Map<DocumentIndexStatus, Long> countByStatus() {
+        return toStatusMap(dsl.select(TB_DOCUMENT_INDEX.STATUS, DSL.count())
+                              .from(TB_DOCUMENT_INDEX)
+                              .groupBy(TB_DOCUMENT_INDEX.STATUS)
+                              .fetchMap(TB_DOCUMENT_INDEX.STATUS, DSL.count()));
+    }
+
+    @Override
+    public Map<DocumentIndexStatus, Long> countByStatusOfTenant(Integer tenantSeq) {
+        var tenantCondition = tenantSeq == null ? TB_USER.TENANT_SEQ.isNull() : TB_USER.TENANT_SEQ.eq(tenantSeq);
+        return toStatusMap(dsl.select(TB_DOCUMENT_INDEX.STATUS, DSL.count())
+                              .from(TB_DOCUMENT_INDEX)
+                              .join(TB_USER).on(TB_USER.USER_SEQ.eq(TB_DOCUMENT_INDEX.USER_SEQ))
+                              .where(tenantCondition)
+                              .groupBy(TB_DOCUMENT_INDEX.STATUS)
+                              .fetchMap(TB_DOCUMENT_INDEX.STATUS, DSL.count()));
+    }
+
+    private void deleteChunks(int userSeq, Collection<Long> resourceSeqs) {
+        dsl.deleteFrom(TB_DOCUMENT_CHUNK)
+           .where(TB_DOCUMENT_CHUNK.USER_SEQ.eq(userSeq).and(TB_DOCUMENT_CHUNK.RESOURCE_SEQ.in(resourceSeqs)))
+           .execute();
+    }
+
+    private static Map<DocumentIndexStatus, Long> toStatusMap(Map<DocumentIndexStatus, Integer> counts) {
+        var result = new EnumMap<DocumentIndexStatus, Long>(DocumentIndexStatus.class);
+        for (var status : DocumentIndexStatus.values()) {
+            result.put(status, counts.getOrDefault(status, 0).longValue());
+        }
+        return result;
+    }
+}

@@ -28,7 +28,9 @@ public enum SystemConfigKey {
     ACCESS_RESTRICTION_STATUS("access_restriction_status"),
     SHARE_STATUS("share_status"),
     LICENSE_DEVICE_ID("license_device_id"),
-    TENANT_TOTAL_QUOTA_BYTE("tenant_total_quota_byte")
+    TENANT_TOTAL_QUOTA_BYTE("tenant_total_quota_byte"),
+    // 문서 AI(요약·Q&A·본문 검색) 테넌트 opt-in — 본문이 외부 API 로 나가므로 행이 없으면 꺼짐
+    DOCUMENT_AI_STATUS("document_ai_status")
     ;
 
     public final String dbKey;
