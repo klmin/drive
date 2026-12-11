@@ -12,11 +12,11 @@
 
 ## 2. 진행 상태 (2026-12-11 기준)
 
-### 최근 — 2026-12-10~11 (PR #136·#137 머지, #138 draft)
+### 최근 — 2026-12-10~11 (PR #136·#137·#138 머지)
 
 | PR | 내용 |
 |---|---|
-| #136 (머지 `d46fded`) | **Spring Boot 3.5.16 → 4.2.0**(Framework 7.1, Security 7.2, Hibernate 7.4, Flyway 12, jOOQ 3.21, Testcontainers 2), Jackson 2 → **3**, JDK 21 → **25**, Gradle 8.14.3 → 9.9.3. 업그레이드 직전 main 은 `b2f48b7`(백업 태그는 아직 — §3-0) |
+| #136 (머지 `d46fded`) | **Spring Boot 3.5.16 → 4.2.0**(Framework 7.1, Security 7.2, Hibernate 7.4, Flyway 12, jOOQ 3.21, Testcontainers 2), Jackson 2 → **3**, JDK 21 → **25**, Gradle 8.14.3 → 9.9.3. 업그레이드 직전 main 은 `b2f48b7`(백업 브랜치 `backup/boot-3.5.16`) |
 | #136·#137 | **청크 업로드 일시정지 / 재개(빠진 파트만) / 취소**와 단계 표시(준비 중·전송 n%·마무리 중·취소하는 중). complete 중 취소는 V11 `cancel_requested_at` — 커밋 전이면 롤백해 FAILED(CANCELED)·410 `UPLOAD_011`, 이미 커밋됐으면 COMPLETED 그대로 늦은 취소 안내. 재개·다시 올리기·취소는 **업로드를 시작한 화면**(ss·url·query)을 대상으로 한다(`13189d3`) |
 | #137 `d9d07aa` | **로그인 커넥션 풀 교착**: 트랜잭션을 연 채 시도 수 세기(REQUIRES_NEW)를 불러 요청 하나가 연결 2개를 잡았다(풀 50 에 동시 80건 중 28건 30초 뒤 500, 11-27 `cbfc545` 부터). 비밀번호 확인까지는 트랜잭션 밖, 확인 뒤만 `TransactionOperations` |
 | #137 `53bf3eb` | 설치 이미지(`DriveInstaller/thinkfree/TFD/template/drive/Dockerfile`) Rocky 8.9 + JDK 21 → **Rocky 9.9 + `java-25-openjdk-devel`**(Rocky 8 저장소에는 21 까지) |
@@ -108,9 +108,9 @@
 **배포된 설치처는 아직 없다.** 위에서부터 한다.
 
 0. **지금 열린 것**(2026-12-11)
-   - PR #138(draft) 리뷰·CI 확인 후 사용자 승인으로 머지.
+   - [x] PR #138 머지(`2376c6b`, 2026-12-11).
    - 리포 밖(사용자 PC·운영):
-     - [ ] 백업 태그 — 클라우드 세션에서는 태그 push 가 막혀 있어 로컬에서: `git tag backup/boot-3.5.16 b2f48b7 && git push origin backup/boot-3.5.16`
+     - [x] 백업 — 브랜치 `backup/boot-3.5.16` → `b2f48b7`(2026-12-11). 클라우드 세션은 태그 push 가 막혀 태그 대신 브랜치로 남겼다. 지우거나 옮기지 않는다. 태그가 필요하면 로컬에서 `git tag backup/boot-3.5.16 b2f48b7 && git push origin refs/tags/backup/boot-3.5.16`
      - [ ] 운영 서버·설치처 런타임을 JDK 25 로. 컨테이너 OS 가 Rocky 8 → 9 로 바뀌므로 설치 스크립트·볼륨 권한도 한 번 돌려 본다.
      - [ ] IntelliJ 의 Gradle JVM·Project SDK 를 25 로.
    - [ ] 다른 화면(예: 내 드라이브 → 공유 폴더)으로 옮긴 뒤 재개·취소가 원래 대상으로 가는지 브라우저 E2E. 단위 테스트·코드 리뷰까지만 했다.
