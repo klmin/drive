@@ -447,8 +447,8 @@ public class DefaultUserService implements UserService {
     // 새 트랜잭션으로 분리 — 로그인 실패로 바깥 트랜잭션이 롤백돼도 센 시도는 남는다
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public LoginAttempt countLoginAttempt(Integer userSeq) {
-        return userRepository.countLoginAttempt(userSeq, Instant.now());
+    public LoginAttempt countLoginFailure(Integer userSeq) {
+        return userRepository.countLoginFailure(userSeq, Instant.now());
     }
 
     @Override

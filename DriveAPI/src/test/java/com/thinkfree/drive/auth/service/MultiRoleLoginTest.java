@@ -101,7 +101,7 @@ class MultiRoleLoginTest extends ServiceTest {
     void lockFollowsScreen() {
         User user = insert("mr-lock@test.com", RoleType.USER, RoleType.ADMIN);
         for (int i = 0; i < 5; i++) {
-            userRepository.countLoginAttempt(user.getUserSeq(), Instant.now());
+            userRepository.countLoginFailure(user.getUserSeq(), Instant.now());
         }
 
         var locked = catchThrowableOfType(ApiRuntimeException.class, () -> authService.login(new LoginDto(user.getUserId(), PW), TENANT, request()));

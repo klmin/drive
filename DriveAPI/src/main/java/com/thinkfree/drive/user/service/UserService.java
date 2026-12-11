@@ -61,8 +61,8 @@ public interface UserService {
 
     UserAuthData updatePasswordByAdmin(Integer userSeq, String encPwd, HttpServletRequest httpRequest);
 
-    /** 비밀번호 비교 전 로그인 시도를 원자적으로 센다 — 새 트랜잭션(로그인이 실패로 롤백돼도 남는다) */
-    LoginAttempt countLoginAttempt(Integer userSeq);
+    /** 틀린 비밀번호를 원자적으로 센다 — 새 트랜잭션(로그인이 실패로 롤백돼도 남는다) */
+    LoginAttempt countLoginFailure(Integer userSeq);
 
     /** 비밀번호가 맞은 즉시 실패 횟수 초기화 — 새 트랜잭션(MFA 등 뒤 단계가 실패·롤백돼도 맞힌 시도가 잠금으로 쌓이지 않게) */
     void resetLoginFailureCountOnPasswordMatch(Integer userSeq);
