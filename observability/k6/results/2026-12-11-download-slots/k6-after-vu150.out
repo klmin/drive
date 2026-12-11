@@ -1,0 +1,38 @@
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 2666    26.003861/s
+    checks_succeeded...: 100.00% 2666 out of 2666
+    checks_failed......: 0.00%   0 out of 2666
+
+    ✓ login 200
+    ✓ list 200
+    ✓ download_token_file 200
+    ✓ download 200
+    ✓ download 크기
+
+    CUSTOM
+    dlc_download_mbps..............: avg=7.632846  min=4.96663 med=7.041091 p(90)=10.077069 p(95)=11.926733 max=15.600244 count=679 
+    dlc_download_seconds...........: avg=17.587885 min=8.205   med=18.179   p(90)=21.3738   p(95)=22.3907   max=25.772    count=679 
+    dlc_ok.........................: 679    6.622889/s
+    dlc_rejected_503...............: 443    4.320972/s
+
+    HTTP
+    http_req_duration..............: avg=5.89s     min=6.07ms  med=4.68s    p(90)=14.55s    p(95)=15.25s    max=17.86s    count=2430
+      { expected_response:true }...: avg=5.89s     min=6.07ms  med=4.68s    p(90)=14.55s    p(95)=15.25s    max=17.86s    count=2430
+    http_req_failed................: 0.00%  0 out of 2430
+    http_reqs......................: 2430   23.701943/s
+
+    EXECUTION
+    iteration_duration.............: avg=12.77s    min=87.61ms med=14.91s   p(90)=21.08s    p(95)=22.77s    max=32.08s    count=1122
+    iterations.....................: 1122   10.94386/s
+    vus............................: 32     min=0         max=150
+    vus_max........................: 150    min=150       max=150
+
+    NETWORK
+    data_received..................: 91 GB  889 MB/s
+    data_sent......................: 1.2 MB 12 kB/s
+
+
+
