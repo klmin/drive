@@ -62,7 +62,13 @@ public class RestClientFactory {
         return build(baseUrl, guardedHttpClient.client(), false);
     }
 
-    /** {@link #createGuardedRestClient} 와 같은 가드의 RestOperations — Nimbus JWKS 조회({@code NimbusJwtDecoder...restOperations}) 용. */
+    /**
+     * {@link #createGuardedRestClient} 와 같은 가드의 RestOperations — Nimbus JWKS 조회({@code NimbusJwtDecoder...restOperations}) 용.
+     * <p>RestTemplate·RestOperations 는 Framework 7 에서 제거 예정이지만, Security 7.2 의 {@code JwkSetUriJwtDecoderBuilder} 는
+     * 아직 RestOperations 만 받는다. {@code withJwkSource} 로 직접 조립하면 JWKS 캐시·kid 불일치 시 재조회를 다시 만들어야 해서
+     * Security 가 RestClient 를 받을 때까지 여기서만 경고를 끈다.
+     */
+    @SuppressWarnings("removal")
     public RestOperations guardedRestOperations() {
         return new RestTemplate(new HttpComponentsClientHttpRequestFactory(guardedHttpClient.client()));
     }

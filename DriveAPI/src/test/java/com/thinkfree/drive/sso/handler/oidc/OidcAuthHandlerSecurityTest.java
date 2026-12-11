@@ -108,7 +108,9 @@ class OidcAuthHandlerSecurityTest {
 
         RestClientFactory factory = mock(RestClientFactory.class);
         when(factory.createGuardedRestClient(anyString())).thenAnswer(inv -> RestClient.create((String) inv.getArgument(0)));
-        when(factory.guardedRestOperations()).thenReturn(new RestTemplate());
+        @SuppressWarnings("removal") // RestClientFactory#guardedRestOperations 참고
+        RestTemplate jwksRestOperations = new RestTemplate();
+        when(factory.guardedRestOperations()).thenReturn(jwksRestOperations);
         handler = new OidcAuthHandler(factory, Ticker.systemTicker());
         config = SsoOidcConfigData.builder().ssoProviderSeq(1).issuerUrl(base).clientId(CLIENT_ID).clientSecret("test-secret").build();
     }
