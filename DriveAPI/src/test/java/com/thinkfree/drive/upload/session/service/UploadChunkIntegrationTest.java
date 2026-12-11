@@ -10,6 +10,7 @@ import com.thinkfree.drive.notification.service.NotificationRetryService;
 import com.thinkfree.drive.permission.enums.PermissionErrorCode;
 import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.thinkfree.drive.resource.enums.ResourceSaveType;
+import com.thinkfree.drive.resource.exception.ResourceErrorCode;
 import com.thinkfree.drive.storage.exception.StorageErrorCode;
 import com.thinkfree.drive.storage.exception.StorageException;
 import com.thinkfree.drive.storage.result.StoragePart;
@@ -54,6 +55,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -404,6 +406,18 @@ class UploadChunkIntegrationTest {
                 ADMIN, Timestamp.from(testStart))).isZero();
     }
 
+    @Test
+    @DisplayName("부모 폴더가 휴지통에 있으면 — 세션을 열지 않고 404 RESOURCE_005(멀티파트·세션 행 없음)")
+    void deletedParentRejectedAtStart() {
+        Long folder = jdbc.queryForObject("INSERT INTO tb_resource (user_seq, resource_type, resource_name, register_user_seq, is_delete) "
+                + "VALUES (?, 'FOLDER', ?, ?, 'Y') RETURNING resource_seq", Long.class, ADMIN, "trashed-" + System.nanoTime(), ADMIN);
+
+        assertThatThrownBy(() -> useCase.start(new UploadSessionStartCommand(null, folder, null, "in-trash.bin", SIZE, ResourceSaveType.DUPLICATE), ADMIN))
+                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(ResourceErrorCode.NOT_FOUND));
+        assertThat(sessionsSince(ADMIN)).isZero();
+        verify(storageService, never()).createMultipartUpload(anyString(), any());
+    }
+
     // ------------------------------------------------------------------ helpers
 
     // ------------------------------------------------------------------ 커밋 tx 권한 재확인(규칙 14)
@@ -461,6 +475,22 @@ class UploadChunkIntegrationTest {
             assertThat(filesIn(folder)).isEqualTo(1);
             assertThat(quota()).isEqualTo(before + SIZE);
             assertThat(sessionStatus(started.sessionId())).isEqualTo("COMPLETED");
+        } finally {
+            dropReceiver(folder);
+            loginAs(ADMIN);
+        }
+    }
+
+    @Test
+    @DisplayName("공유받은 폴더를 ss(sharedByUserSeq) 없이 지정 — 내 드라이브에 그 폴더가 없어 세션을 열지 않고 404 RESOURCE_005")
+    void sharedFolderWithoutSharerRejectedAtStart() {
+        long folder = shareFolderWithReceiver()[0];
+        try {
+            loginAs(RECEIVER);
+            assertThatThrownBy(() -> useCase.start(new UploadSessionStartCommand(null, folder, null, "no-ss.bin", SIZE, ResourceSaveType.DUPLICATE), RECEIVER))
+                    .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(ResourceErrorCode.NOT_FOUND));
+            assertThat(sessionsSince(RECEIVER)).isZero();
+            verify(storageService, never()).createMultipartUpload(anyString(), any());
         } finally {
             dropReceiver(folder);
             loginAs(ADMIN);
@@ -537,6 +567,11 @@ class UploadChunkIntegrationTest {
 
     private void put(UUID sessionId, int partNumber, long length) {
         useCase.uploadPart(sessionId, partNumber, length, zeros(length), ADMIN);
+    }
+
+    private int sessionsSince(int userSeq) {
+        return jdbc.queryForObject("SELECT COUNT(*) FROM tb_upload_session WHERE user_seq = ? AND create_date >= ?", Integer.class,
+                userSeq, Timestamp.from(testStart));
     }
 
     private long quota() {

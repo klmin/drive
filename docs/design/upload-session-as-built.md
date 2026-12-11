@@ -60,6 +60,7 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 ## 3. 흐름
 
 ### 3.1 세션 생성 (`UploadSessionTxService.create`)
+그 전에 `UploadSessionWriter.open` 이 **대상이 그 드라이브에 살아 있는지** 본다(`UploadLockRepository.isTargetLive`, 잠금 없음 — 신규는 부모 폴더(루트면 생략), 버전·덮어쓰기·복원은 대상 파일). 없으면 세션·용량 예약·스토리지 없이 404 `RESOURCE_005`. 드라이브 주인의 요청은 권한 확인이 리소스를 보지 않아, 없는 폴더나 `ss` 를 빠뜨린 남의 폴더도 이 확인이 처음 거른다(2026-12-11). 단일 요청·청크·서버 내부 쓰기 모두 `open` 을 거친다.
 사용자 행 `FOR NO KEY UPDATE` → **용량 사전 필터**(확정 + 진행 중 합계 + 이번 `reserve_byte` ≤ 한도, 아니면 `IS_FULL`. 진행 중 합계도 `reserve_byte` 기준) → 진행 중 세션 수 < 50(아니면 `UPLOAD_SESSION_LIMIT` 429) → INSERT(PENDING).
 `IS_FULL` 이면 tx 밖에서 용량 초과 알림(`QuotaService.notifyQuotaExceeded`).
 
@@ -112,7 +113,7 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 
 | 요청 | 동작 |
 |---|---|
-| `POST /api/v1/uploads` `{sharedByUserSeq?, parentFolderSeq?, resourceSeq?, fileName, size, saveType?}` | 권한(신규 = 부모 폴더 UPLOAD, 그 외 = 대상 EDIT) → 32MB 미만 400 `UPLOAD_008` → 절대 상한·테넌트 크기 정책 → `open`(용량 사전 필터·세션 수, 파트 계획을 `part_size`·`part_count` 에 저장) → `createMultipartUpload` → uploadId 기록. 응답 `{sessionId, partSize, partCount, maxConcurrentParts}` |
+| `POST /api/v1/uploads` `{sharedByUserSeq?, parentFolderSeq?, resourceSeq?, fileName, size, saveType?}` | 권한(신규 = 부모 폴더 UPLOAD, 그 외 = 대상 EDIT) → 32MB 미만 400 `UPLOAD_008` → 절대 상한·테넌트 크기 정책 → `open`(대상 확인 404 `RESOURCE_005`·용량 사전 필터·세션 수, 파트 계획을 `part_size`·`part_count` 에 저장) → `createMultipartUpload` → uploadId 기록. 응답 `{sessionId, partSize, partCount, maxConcurrentParts}` |
 | `PUT /{id}/parts/{n}` (octet-stream) | PENDING 아니면 409 `UPLOAD_001`, `Content-Length` 없으면 411, 번호 범위 밖·크기 다르면 400 `UPLOAD_008` → 대상(신규는 부모 폴더, 버전·덮어쓰기는 대상 파일)이 휴지통·삭제면 FAILED(TARGET_DELETED) + ABORT 등록 + 409 `UPLOAD_001`(`UploadLockRepository.existsLive`, 잠금 없는 조회 — 최종 판정은 커밋 tx) → 요청 스트림을 `uploadPart` 로 그대로 → `touch`(0행 409). `NoSuchUpload` 면 FAILED(NO_SUCH_UPLOAD) + 409 |
 | `GET /{id}` | 상태 + PENDING 이면 ListParts 에서 기대 크기와 같은 파트 번호(`uploadedParts`) |
 | `GET /?status=PENDING` | 내 청크 세션 목록(최근 순, 최대 50) — 스토리지 호출 없음 |

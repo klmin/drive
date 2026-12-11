@@ -1,6 +1,7 @@
 package com.thinkfree.drive.upload.session.repository;
 
 import com.thinkfree.drive.resource.enums.ResourceType;
+import com.thinkfree.drive.upload.session.enums.UploadSaveType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.jooq.DSLContext;
@@ -107,10 +108,20 @@ public class UploadLockRepository {
     }
 
     /**
-     * 살아 있는(휴지통 아님) 리소스인지(잠금 없음) — 청크 업로드 파트 PUT 의 조기 실패용 가벼운 확인.
-     * 커밋 tx 의 판정({@link #lockLiveFolder}·대상 파일 조회)과 같은 조건이라, 여기서 없으면 complete 도 NOT_FOUND 로 실패한다.
-     * 여기서 있어도 커밋 tx 가 잠근 뒤 다시 보므로 최종 판정은 커밋 쪽이다.
+     * 업로드 대상이 그 드라이브에 살아 있는지(잠금 없음) — 신규는 부모 폴더(루트면 확인할 것 없음), 버전·덮어쓰기·복원은 대상 파일.
+     * 세션을 열 때와 청크 파트 PUT 때의 조기 실패용 가벼운 확인. 커밋 tx 의 판정({@link #lockLiveFolder}·대상 파일 조회)과 같은
+     * 조건이라 여기서 없으면 커밋도 NOT_FOUND 로 실패한다. 여기서 있어도 커밋 tx 가 잠근 뒤 다시 보므로 최종 판정은 커밋 쪽이다.
+     *
+     * @param userSeq 드라이브 소유자 — 공유 폴더에 올리면 공유한 사용자
      */
+    public boolean isTargetLive(int userSeq, UploadSaveType saveType, Long parentFolderSeq, Long resourceSeq) {
+        return switch (saveType) {
+            case DUPLICATE -> parentFolderSeq == null || existsLive(userSeq, parentFolderSeq, ResourceType.FOLDER);
+            case VERSION, OVERWRITE, RESTORE -> resourceSeq != null && existsLive(userSeq, resourceSeq, ResourceType.FILE);
+        };
+    }
+
+    /** 살아 있는(휴지통 아님) 리소스인지(잠금 없음). */
     public boolean existsLive(int userSeq, long resourceSeq, ResourceType type) {
         return dsl.fetchExists(dsl.selectOne()
                                   .from(TB_RESOURCE)
