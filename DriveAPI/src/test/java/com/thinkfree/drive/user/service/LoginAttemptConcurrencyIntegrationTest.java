@@ -23,8 +23,8 @@ import java.util.concurrent.TimeUnit;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * 로그인 시도 카운트의 동시성 — 같은 계정에 동시에 많은 시도가 와도 비밀번호 비교까지 가는 시도(COUNTED)는 정확히 5번.
- * 예전에는 요청 시작 때 읽은 횟수로 판단해 동시에 보낸 요청이 모두 통과했다.
+ * 로그인 실패 카운트의 동시성 — 같은 계정에 동시에 많은 실패가 와도 세어지는 실패(COUNTED)는 정확히 5번.
+ * 읽고-더하고-쓰기로 세면 동시 실패가 서로의 갱신을 덮어 5번을 넘어도 잠기지 않는다.
  * 서비스 메서드가 새 트랜잭션(REQUIRES_NEW)이고 행이 커밋돼 있어야 해서 테스트 트랜잭션 없이 Flyway 시드 사용자(2)를 쓰고 끝에 값을 되돌린다.
  */
 @DriveIntegrationTest
@@ -51,7 +51,7 @@ class LoginAttemptConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("동시 20회 시도 — COUNTED 는 1~5 한 번씩, 나머지는 LOCKED, 최종 횟수 5")
+    @DisplayName("동시 20회 실패 — COUNTED 는 1~5 한 번씩, 나머지는 LOCKED, 최종 횟수 5")
     void concurrentAttemptsCountedExactlyUpToLimit() throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(THREADS);
         CountDownLatch start = new CountDownLatch(1);
@@ -60,7 +60,7 @@ class LoginAttemptConcurrencyIntegrationTest {
             for (int i = 0; i < THREADS; i++) {
                 futures.add(pool.submit(() -> {
                     start.await();
-                    return userService.countLoginAttempt(USER);
+                    return userService.countLoginFailure(USER);
                 }));
             }
             start.countDown();
@@ -88,8 +88,8 @@ class LoginAttemptConcurrencyIntegrationTest {
     @Test
     @DisplayName("비밀번호 일치 초기화는 새 트랜잭션으로 커밋된다")
     void resetOnPasswordMatchCommits() {
-        userService.countLoginAttempt(USER);
-        userService.countLoginAttempt(USER);
+        userService.countLoginFailure(USER);
+        userService.countLoginFailure(USER);
         userService.resetLoginFailureCountOnPasswordMatch(USER);
         assertThat(jdbc.queryForObject("SELECT login_failure_count FROM tb_user WHERE user_seq = ?", Integer.class, USER)).isZero();
     }

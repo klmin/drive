@@ -11,7 +11,7 @@ import java.time.Instant;
  *       예전에는 비밀번호를 바꿀 때만 풀려, 아이디만 알면 계정을 계속 잠가 둘 수 있었다.</li>
  *   <li>{@code login_failed_at} 이 NULL 이면 오래전 실패로 본다(마이그레이션 V10 이 배포 시점 잠긴 계정에 현재 시각을 넣는다).</li>
  * </ul>
- * 같은 규칙을 SQL({@code DefaultUserRepository#countLoginAttempt})과 자바({@link #isLocked})가 함께 쓴다.
+ * 같은 규칙을 SQL({@code DefaultUserRepository#countLoginFailure})과 자바({@link #isLocked})가 함께 쓴다.
  */
 public final class LoginLockPolicy {
 

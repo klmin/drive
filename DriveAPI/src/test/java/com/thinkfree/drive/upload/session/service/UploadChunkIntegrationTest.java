@@ -1,5 +1,7 @@
 package com.thinkfree.drive.upload.session.service;
 
+import com.thinkfree.drive.cleanup.storage.service.StorageDeletionProcessor;
+import com.thinkfree.drive.storage.result.StorageDeleteObjectsResult;
 import com.thinkfree.drive.application.upload.UploadSessionUseCase;
 import com.thinkfree.drive.application.upload.command.UploadSessionStartCommand;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
@@ -51,6 +53,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.verify;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
@@ -80,6 +84,8 @@ class UploadChunkIntegrationTest {
     private JdbcTemplate jdbc;
     @Autowired
     private UploadChunkService chunkService;
+    @Autowired
+    private StorageDeletionProcessor storageDeletionProcessor;
     @MockitoBean
     private StorageService storageService;
     @MockitoBean
@@ -244,6 +250,12 @@ class UploadChunkIntegrationTest {
         assertThat(sessionStatus(started.sessionId())).isEqualTo("FAILED");
         assertThat(failReason(started.sessionId())).isEqualTo("CANCELED");
         assertThat(deleteRows(started.sessionId())).isEqualTo(1);
+        // 삭제 워커가 등록된 DELETE 를 실제로 처리한다 — 조립된 객체를 지우고 대기열에서 뺀다(리소스 행이 롤백돼 참조 검사도 통과)
+        String storageKey = jdbc.queryForObject("SELECT storage_key FROM tb_upload_session WHERE upload_session_id = ?", String.class, started.sessionId());
+        given(storageService.deleteObjectsReportingFailures(anyList())).willReturn(new StorageDeleteObjectsResult(Map.of()));
+        storageDeletionProcessor.processDue();
+        verify(storageService).deleteObjectsReportingFailures(argThat(keys -> keys.contains(storageKey)));
+        assertThat(deleteRows(started.sessionId())).isZero();
         // 재요청 — complete 410, 취소는 그대로 성공
         assertThatThrownBy(() -> useCase.complete(started.sessionId(), ADMIN))
                 .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(UploadSessionErrorCode.UPLOAD_SESSION_GONE));

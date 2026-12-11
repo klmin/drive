@@ -1,5 +1,6 @@
 package com.thinkfree.drive.user.service.impl;
 
+import com.thinkfree.drive.download.service.DownloadStreamSlots;
 import com.thinkfree.drive.global.exception.GlobalErrorCode;
 import com.thinkfree.drive.tenant.policy.TenantFeature;
 import com.thinkfree.drive.tenant.policy.TenantPolicy;
@@ -91,6 +92,7 @@ public class DefaultUserService implements UserService {
     private final UserQueryRepository userQueryRepository;
     private final UserFindService userFindService;
     private final StorageService storageService;
+    private final DownloadStreamSlots downloadStreamSlots;
     private final UserConverter userConverter;
     private final ApplicationEventPublisher publisher;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
@@ -358,7 +360,7 @@ public class DefaultUserService implements UserService {
 
         String fileName = storageKey.substring(storageKey.lastIndexOf("/") + 1);
 
-        var fileData = storageService.getFileData(storageKey);
+        var fileData = downloadStreamSlots.open(() -> storageService.getFileData(storageKey));
         var fileStream = ResourceUtil.createFileStream(fileData);
 
         return new ProfileImageResult(
@@ -447,8 +449,8 @@ public class DefaultUserService implements UserService {
     // 새 트랜잭션으로 분리 — 로그인 실패로 바깥 트랜잭션이 롤백돼도 센 시도는 남는다
     @Override
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public LoginAttempt countLoginAttempt(Integer userSeq) {
-        return userRepository.countLoginAttempt(userSeq, Instant.now());
+    public LoginAttempt countLoginFailure(Integer userSeq) {
+        return userRepository.countLoginFailure(userSeq, Instant.now());
     }
 
     @Override

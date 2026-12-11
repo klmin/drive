@@ -1,5 +1,6 @@
 package com.thinkfree.drive.global.config;
 
+import com.thinkfree.drive.download.service.DownloadStreamSlots;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
@@ -36,16 +37,24 @@ public class StreamingAsyncConfig implements WebMvcConfigurer {
     static final String REJECTED_METRIC = "drive.download.stream.rejected";
 
     private final AsyncTaskExecutor streamExecutor;
+    private final DownloadStreamSlots downloadStreamSlots;
 
     public StreamingAsyncConfig(@Value("${drive.download.stream.core-threads:8}") int coreThreads,
                                 @Value("${drive.download.stream.max-threads:100}") int maxThreads,
                                 MeterRegistry meterRegistry) {
         this.streamExecutor = createExecutor(coreThreads, maxThreads, meterRegistry);
+        // 자리 수 = 풀 최대 — 자리를 잡은 요청은 풀에 거의 항상 들어간다(본문이 끝나 자리를 돌려준 스레드가 풀로 돌아가기 직전만 예외, 그때는 거절 정리)
+        this.downloadStreamSlots = new DownloadStreamSlots(maxThreads, REJECTED_METRIC, meterRegistry);
     }
 
     @Bean
     public AsyncTaskExecutor driveStreamExecutor() {
         return streamExecutor;
+    }
+
+    @Bean
+    public DownloadStreamSlots downloadStreamSlots() {
+        return downloadStreamSlots;
     }
 
     @Override

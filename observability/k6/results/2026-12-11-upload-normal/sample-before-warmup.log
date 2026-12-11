@@ -1,0 +1,17 @@
+01:47:27 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0 heap=214
+01:47:29 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.02914 heap=218
+01:47:31 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.01083 heap=221
+01:47:33 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.2659 heap=298
+01:47:35 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.1849 heap=364
+01:47:37 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.1441 heap=177
+01:47:39 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.1333 heap=262
+01:47:41 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.06375 heap=324
+01:47:44 busy=1 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.1063 heap=163
+01:47:46 busy=1 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.06079 heap=248
+01:47:48 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.1051 heap=311
+01:47:50 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.1579 heap=158
+01:47:52 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.1011 heap=223
+01:47:54 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.07143 heap=338
+01:47:56 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.05622 heap=152
+01:47:58 busy=1 upload=- uprej=- hikari=1/0 leased=5 pending=0 acqto=0 cpu=0.04898 heap=212
+01:48:01 busy=0 upload=- uprej=- hikari=0/0 leased=5 pending=0 acqto=0 cpu=0.1216 heap=328

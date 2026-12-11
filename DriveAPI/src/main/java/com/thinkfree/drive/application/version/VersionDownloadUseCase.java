@@ -1,5 +1,6 @@
 package com.thinkfree.drive.application.version;
 
+import com.thinkfree.drive.download.service.DownloadStreamSlots;
 import com.thinkfree.drive.application.file.info.FileStreamInfo;
 import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.thinkfree.drive.application.version.command.VersionDownloadCommand;
@@ -27,13 +28,14 @@ public class VersionDownloadUseCase {
     private final VersionCommandConverter versionCommandConverter;
     private final ResourceVersionFindService resourceVersionFindService;
     private final StorageService storageService;
+    private final DownloadStreamSlots downloadStreamSlots;
     private final DownloadTokenService downloadTokenService;
 
     public FileStreamInfo download(VersionDownloadCommand command, int requestUserSeq) {
         int userSeq = MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq);
         var query = versionCommandConverter.toFindQuery(command.resourceVersionSeq(), command.resourceSeq(), userSeq);
         var data = resourceVersionFindService.findResourceVersionWithResource(query);
-        var fileData = storageService.getFileData(data.getVersionResourceSaveName());
+        var fileData = downloadStreamSlots.open(() -> storageService.getFileData(data.getVersionResourceSaveName()));
         var fileStream = ResourceUtil.createFileStream(fileData);
         return new FileStreamInfo(data.getResourceName(), fileData.contentLength(), fileData.contentType(), fileStream::writeTo);
     }

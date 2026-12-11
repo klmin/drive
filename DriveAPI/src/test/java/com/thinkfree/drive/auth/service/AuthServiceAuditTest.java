@@ -98,7 +98,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         Password pwd = Mockito.mock(Password.class);
         given(user.getEncPwd()).willReturn(pwd);
         given(pwd.isSamePassword(any(), any())).willReturn(false); // 비밀번호 불일치
-        given(userService.countLoginAttempt(20)).willReturn(LoginAttempt.counted(4)); // 이번이 4회째
+        given(userService.countLoginFailure(20)).willReturn(LoginAttempt.counted(4)); // 이번이 4회째
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
 
         assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "wrong"), TENANT, Mockito.mock(HttpServletRequest.class)))
@@ -116,7 +116,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         Password pwd = Mockito.mock(Password.class);
         given(user.getEncPwd()).willReturn(pwd);
         given(pwd.isSamePassword(any(), any())).willReturn(false);
-        given(userService.countLoginAttempt(20)).willReturn(LoginAttempt.counted(5)); // 이번이 5회째(잠김)
+        given(userService.countLoginFailure(20)).willReturn(LoginAttempt.counted(5)); // 이번이 5회째(잠김)
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
 
         assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "wrong"), TENANT, Mockito.mock(HttpServletRequest.class)))
@@ -128,12 +128,13 @@ class AuthServiceAuditTest extends AuditMockTest {
     }
 
     @Test
-    @DisplayName("login - 이미 잠긴 계정은 비밀번호를 비교하지 않고 ACCOUNT_LOCKED, LOGIN_FAILED 만 기록(잠금 전환 아님)")
+    @DisplayName("login - 이미 잠긴 계정은 비밀번호를 비교하지도 세지도 않고 ACCOUNT_LOCKED, LOGIN_FAILED 만 기록(잠금 전환 아님)")
     void login_alreadyLocked_skipsPasswordCompare() {
         UserAuthData user = userMock(20, RoleType.USER);
         Password pwd = Mockito.mock(Password.class);
         given(user.getEncPwd()).willReturn(pwd);
-        given(userService.countLoginAttempt(20)).willReturn(LoginAttempt.locked());
+        given(user.getLoginFailureCount()).willReturn(LoginLockPolicy.MAX_FAILURES);
+        given(user.getLoginFailedAt()).willReturn(Instant.now().minusSeconds(60));
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
 
         assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "right"), TENANT, Mockito.mock(HttpServletRequest.class)))
@@ -141,19 +142,39 @@ class AuthServiceAuditTest extends AuditMockTest {
                 .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
 
         verify(pwd, never()).isSamePassword(any(), any());
+        verify(userService, never()).countLoginFailure(any());
         verify(loginAuditService).recordLoginFailure(user);
         verify(loginAuditService, never()).recordAccountLocked(any());
         verify(userService, never()).resetLoginFailureCountOnPasswordMatch(any());
     }
 
     @Test
-    @DisplayName("login - 5회째 시도라도 비밀번호가 맞으면 그 자리에서 실패 횟수를 초기화한다(MFA 전 단계에서 잠금으로 남지 않게)")
+    @DisplayName("login - 틀린 사이 다른 요청이 먼저 잠갔으면(LOCKED) ACCOUNT_LOCKED, 잠금 전환은 그 요청 몫이라 LOGIN_FAILED 만 기록")
+    void login_lockedConcurrently_recordsLoginFailedOnly() {
+        UserAuthData user = userMock(20, RoleType.USER);
+        Password pwd = Mockito.mock(Password.class);
+        given(user.getEncPwd()).willReturn(pwd);
+        given(pwd.isSamePassword(any(), any())).willReturn(false);
+        given(userService.countLoginFailure(20)).willReturn(LoginAttempt.locked());
+        given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
+
+        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "wrong"), TENANT, Mockito.mock(HttpServletRequest.class)))
+                .isInstanceOf(ApiRuntimeException.class)
+                .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
+
+        verify(loginAuditService).recordLoginFailure(user);
+        verify(loginAuditService, never()).recordAccountLocked(any());
+    }
+
+    @Test
+    @DisplayName("login - 비밀번호가 맞으면 세지 않고 그 자리에서 실패 횟수를 초기화한다(MFA 전 단계에서 잠금으로 남지 않게)")
     void login_passwordMatch_resetsFailureCountBeforeMfa() {
         UserAuthData user = userMock(20, RoleType.USER);
         Password pwd = Mockito.mock(Password.class);
         given(user.getEncPwd()).willReturn(pwd);
+        given(user.getLoginFailureCount()).willReturn(LoginLockPolicy.MAX_FAILURES - 1);
+        given(user.getLoginFailedAt()).willReturn(Instant.now().minusSeconds(60));
         given(pwd.isSamePassword(any(), any())).willReturn(true);
-        given(userService.countLoginAttempt(20)).willReturn(LoginAttempt.counted(5));
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
         // MFA 단계가 남는 테넌트 — 비밀번호 확인 뒤 예외로 끝나도 초기화는 이미 별도 트랜잭션으로 끝났다
         given(systemConfigFindService.findMfaStatusConfig(TENANT)).willThrow(new IllegalStateException("mfa lookup failed"));
@@ -161,31 +182,33 @@ class AuthServiceAuditTest extends AuditMockTest {
         assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "right"), TENANT, Mockito.mock(HttpServletRequest.class)))
                 .isInstanceOf(IllegalStateException.class);
 
+        verify(userService, never()).countLoginFailure(any());
         verify(userService).resetLoginFailureCountOnPasswordMatch(20);
         verify(loginAuditService, never()).recordLoginFailure(any());
         verify(loginAuditService, never()).recordAccountLocked(any());
     }
 
     @Test
-    @DisplayName("login - 새 트랜잭션에서 행이 안 보이면(NOT_FOUND) 읽어 둔 값으로 판단 — 15분 안의 5회는 잠김, 지난 5회는 1회째로 다시 센다")
+    @DisplayName("login - 새 트랜잭션에서 행이 안 보이면(NOT_FOUND) 읽어 둔 값으로 센다 — 15분 안의 3회 뒤면 4회째 경고, 지난 5회는 1회째로 다시 센다")
     void login_notFound_fallsBackToReadValues() {
-        UserAuthData locked = userMock(20, RoleType.USER);
-        given(locked.getLoginFailureCount()).willReturn(5);
-        given(locked.getLoginFailedAt()).willReturn(Instant.now().minusSeconds(60));
-        given(userService.countLoginAttempt(20)).willReturn(LoginAttempt.notFound());
-        given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(locked);
+        UserAuthData recent = userMock(20, RoleType.USER);
+        Password pwd = Mockito.mock(Password.class);
+        given(pwd.isSamePassword(any(), any())).willReturn(false);
+        given(recent.getEncPwd()).willReturn(pwd);
+        given(recent.getLoginFailureCount()).willReturn(3);
+        given(recent.getLoginFailedAt()).willReturn(Instant.now().minusSeconds(60));
+        given(userService.countLoginFailure(20)).willReturn(LoginAttempt.notFound());
+        given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(recent);
 
-        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "right"), TENANT, Mockito.mock(HttpServletRequest.class)))
+        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "wrong"), TENANT, Mockito.mock(HttpServletRequest.class)))
                 .isInstanceOf(ApiRuntimeException.class)
-                .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
+                .hasMessage(AuthErrorCode.LOGIN_FAILURE_WARNING.getMessage());
 
         UserAuthData expired = userMock(21, RoleType.USER);
-        Password pwd = Mockito.mock(Password.class);
         given(expired.getEncPwd()).willReturn(pwd);
-        given(pwd.isSamePassword(any(), any())).willReturn(false);
         given(expired.getLoginFailureCount()).willReturn(5);
         given(expired.getLoginFailedAt()).willReturn(Instant.now().minus(LoginLockPolicy.LOCK_DURATION).minusSeconds(60));
-        given(userService.countLoginAttempt(21)).willReturn(LoginAttempt.notFound());
+        given(userService.countLoginFailure(21)).willReturn(LoginAttempt.notFound());
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(expired);
 
         assertThatThrownBy(() -> authService.login(new LoginDto("user21@thinkfree.com", "wrong"), TENANT, Mockito.mock(HttpServletRequest.class)))

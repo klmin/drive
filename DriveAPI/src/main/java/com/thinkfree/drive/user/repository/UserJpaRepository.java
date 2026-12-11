@@ -146,7 +146,7 @@ interface UserJpaRepository extends JpaRepository<User, Integer> {
     /** 로드 없이 끝내는 빈번한 단일 컬럼(로그인 성공) — PK 라 1행(10-23 role ④: 로그인 실패 횟수는 user_seq 기준). 비밀번호 변경 경로는 {@link User#changePassword} */
     @Transactional
     @Modifying
-    @Query("update User u set u.loginFailureCount = 0 where u.userSeq = :userSeq and u.status = :active")
+    @Query("update User u set u.loginFailureCount = 0 where u.userSeq = :userSeq and u.status = :active and u.loginFailureCount > 0")
     int resetLoginFailureCount(@Param("userSeq") Integer userSeq, @Param("active") UserStatus active);
 
     /**
