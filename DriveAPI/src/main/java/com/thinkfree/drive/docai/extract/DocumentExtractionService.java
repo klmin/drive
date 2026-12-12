@@ -8,6 +8,7 @@ import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
+import com.thinkfree.drive.malware.exception.MalwareBlockedException;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.storage.service.StorageService;
@@ -43,6 +44,9 @@ import java.util.function.Consumer;
 @Slf4j
 @RequiredArgsConstructor
 public class DocumentExtractionService {
+
+    /** 악성코드 안전망에 막힌 파일의 실패 사유 */
+    static final String MALWARE = "MALWARE";
 
     public enum Outcome { EXTRACTED, REQUEUED, UNAVAILABLE, SKIPPED }
 
@@ -87,7 +91,12 @@ public class DocumentExtractionService {
             return unavailable(source, DocumentIndexStatus.TOO_LARGE, null, attempt, ext, "too_large");
         }
 
-        Path file = download(source.storageKey());
+        Path file;
+        try {
+            file = download(source.storageKey());
+        } catch (MalwareBlockedException e) {   // 감염 파일은 파서(Tika)에 넣지 않는다 — 재시도 대상도 아니다
+            return unavailable(source, DocumentIndexStatus.FAILED, MALWARE, attempt, ext, "malware");
+        }
         long started = System.nanoTime();
         try {
             ExtractedText text = textExtractor.extract(file, ext);

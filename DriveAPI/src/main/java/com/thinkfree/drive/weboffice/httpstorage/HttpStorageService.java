@@ -5,6 +5,7 @@ import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.global.security.TenantContext;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
 import com.thinkfree.drive.permission.support.RequestActor;
@@ -54,6 +55,7 @@ public class HttpStorageService {
     private final WebOfficeService office;
     private final ResourceAuditService audit;
     private final HttpStorageLocks locks;
+    private final MalwareGuard malwareGuard;
 
     public HttpStorageSession authorize(HttpStorageRequestVerifier.VerifiedRequest request, String path, boolean write) {
         var metadata = request.metadata();
@@ -116,6 +118,7 @@ public class HttpStorageService {
     public FileData get(HttpStorageSession session) {
         ResourceDetailData resource = resource(session);
         UserDetailData actor = requirePermission(session, false);
+        malwareGuard.checkDeliverable(session.ownerUserSeq(), resource.getResourceSaveName(), resource.getResourceName());
         FileData file = storage.getFileData(resource.getResourceSaveName());
         if (file.contentLength() < 0 || file.contentLength() > HttpStorageBody.MAX_FILE_BYTES) {
             try { file.content().close(); } catch (java.io.IOException ignored) { }

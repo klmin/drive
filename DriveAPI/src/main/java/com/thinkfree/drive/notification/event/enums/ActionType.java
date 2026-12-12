@@ -14,6 +14,7 @@ public enum ActionType {
     STORAGE_WARNING("저장 용량", StorageWarningPayload.class),
     STORAGE_EXCEEDED("저장 용량 초과", StorageExceededPayload.class),
     FILE_UPLOAD("공유 폴더 업로드", FileUploadPayload.class),
+    MALWARE_DETECTED("악성코드 발견", MalwareDetectedPayload.class),
     ;
     
     private final String description;

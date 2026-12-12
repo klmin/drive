@@ -4,6 +4,7 @@ import com.thinkfree.drive.common.AuditMockTest;
 import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.file.write.orchestrator.FileWriteOrchestrator;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.converter.ResourceConverter;
 import com.thinkfree.drive.resource.converter.WebOfficeToResourceConverter;
 import com.thinkfree.drive.resource.dto.file.FileUploadDto;
@@ -48,6 +49,7 @@ class DefaultWebOfficeServiceAuditTest extends AuditMockTest {
     @Mock private FileWriteOrchestrator fileWriteOrchestrator;
     @Mock private StorageService storageService;
     @Mock private ResourceAuditService resourceAuditService;
+    @Mock private MalwareGuard malwareGuard;
 
     @InjectMocks
     private DefaultWebOfficeService webOfficeService;

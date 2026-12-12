@@ -12,6 +12,7 @@ import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.download.service.DownloadTokenService;
 import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
 import com.thinkfree.drive.download.token.MultiDownloadPayload;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
@@ -49,9 +50,12 @@ public class ResourceDownloadUseCase {
     private final DownloadTokenService downloadTokenService;
     private final ResourceAuditService resourceAuditService;
     private final HeavyApiRateLimitGuard heavyApiRateLimitGuard;
+    private final MalwareGuard malwareGuard;
 
     public ResourceZipStreamInfo download(ResourceDownloadCommand command, int requestUserSeq) {
-        var entries = resourceToZipEntryConverter.toDownloadZipEntries(resolveHierarchy(command, requestUserSeq));
+        var hierarchy = resolveHierarchy(command, requestUserSeq);
+        malwareGuard.checkDeliverable(requestUserSeq, MalwareGuard.Content.files(hierarchy));
+        var entries = resourceToZipEntryConverter.toDownloadZipEntries(hierarchy);
         var now = DateUtil.format(Instant.now(), DriveConstants.YYYYMMDD_HHMMSS);
         var zipName = StringUtil.append(DriveConstants.DEFAULT_ZIP_NAME, DriveConstants.HYPHEN, now, DriveConstants.ZIP_EXTENSION);
         var zipStream = ResourceUtil.createZipStream(entries, storageService::getFileData);
@@ -85,6 +89,7 @@ public class ResourceDownloadUseCase {
                     RequestActor.of(requestUserSeq, anonymous), null);
         }
         var hierarchy = resolveHierarchy(command, requestUserSeq);
+        malwareGuard.checkDeliverable(requestUserSeq, MalwareGuard.Content.files(hierarchy));
 
         // 사용자가 직접 선택한 항목(depth=0)만 fan-out. 폴더 선택 시 딸려온 하위 파일/폴더(depth>0)는 대상 아님.
         var auditTargets = hierarchy.stream().filter(item -> item.getDepth() == 0).toList();

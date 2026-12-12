@@ -7,6 +7,7 @@ import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.common.AuditMockTest;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.download.service.DownloadTokenService;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.data.ResourceDetailData;
 import com.thinkfree.drive.resource.service.ResourceFindService;
 import com.thinkfree.drive.storage.service.StorageService;
@@ -42,6 +43,7 @@ class FileDownloadUseCaseAuditTest extends AuditMockTest {
     @Spy private DownloadStreamSlots downloadStreamSlots = new DownloadStreamSlots(10, "test.download.rejected", new SimpleMeterRegistry());
     @Mock private DownloadTokenService downloadTokenService;
     @Mock private ResourceAuditService resourceAuditService;
+    @Mock private MalwareGuard malwareGuard;
 
     @InjectMocks
     private FileDownloadUseCase fileDownloadUseCase;

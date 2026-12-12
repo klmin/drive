@@ -30,7 +30,11 @@ public enum SystemConfigKey {
     LICENSE_DEVICE_ID("license_device_id"),
     TENANT_TOTAL_QUOTA_BYTE("tenant_total_quota_byte"),
     // 문서 AI(요약·Q&A·본문 검색) 테넌트 opt-in — 본문이 외부 API 로 나가므로 행이 없으면 꺼짐
-    DOCUMENT_AI_STATUS("document_ai_status")
+    DOCUMENT_AI_STATUS("document_ai_status"),
+    // 악성코드 검사 — 행이 없으면 켜짐(보안 기능 기본 on, 관리자가 끌 수 있다)
+    MALWARE_SCAN_STATUS("malware_scan_status"),
+    // 검사가 끝나지 않은 파일(검사 전·건너뜀·실패)도 내려받기를 막는다 — 행이 없으면 꺼짐
+    MALWARE_BLOCK_UNSCANNED("malware_block_unscanned")
     ;
 
     public final String dbKey;

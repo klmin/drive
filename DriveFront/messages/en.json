@@ -450,7 +450,8 @@
         "APPROVE": "Approve",
         "REJECT": "Reject",
         "message": "Please refer to the <guidelines>guidelines</guidelines>, {user}.",
-        "STORAGE_EXCEEDED": "Upload failed due to insufficient storage space. Please free up some space."
+        "STORAGE_EXCEEDED": "Upload failed due to insufficient storage space. Please free up some space.",
+        "MALWARE_DETECTED": "Malware was found in <highlight>{fileName}</highlight>. Opening, downloading and copying it are blocked."
     },
     "Validation": {
         "RequiredLoginFields": "Email and password are required."
@@ -1721,6 +1722,8 @@
                 "fileRename": "File Renamed",
                 "fileMove": "File Moved",
                 "fileCopy": "File Copied",
+                "fileMalwareDetected": "Malware Detected",
+                "fileMalwareBlocked": "Malware File Access Blocked",
                 "folderCreate": "Folder Created",
                 "folderDownload": "Folder Downloaded",
                 "folderDelete": "Folder Deleted",

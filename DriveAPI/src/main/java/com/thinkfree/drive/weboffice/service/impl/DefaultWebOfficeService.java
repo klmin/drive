@@ -5,6 +5,7 @@ import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.file.write.orchestrator.FileWriteOrchestrator;
 import com.thinkfree.drive.global.exception.ApiException;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.converter.ResourceConverter;
 import com.thinkfree.drive.resource.converter.WebOfficeToResourceConverter;
 import com.thinkfree.drive.resource.data.ResourceDetailData;
@@ -41,6 +42,7 @@ public class DefaultWebOfficeService implements WebOfficeService {
     private final FileWriteOrchestrator fileWriteOrchestrator;
     private final StorageService storageService;
     private final ResourceAuditService resourceAuditService;
+    private final MalwareGuard malwareGuard;
 
     @Override
     public WebOfficeInfoResult fetchInfo(WebOfficeInfoDto dto){
@@ -63,6 +65,7 @@ public class DefaultWebOfficeService implements WebOfficeService {
             throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR);
         });
         
+        malwareGuard.checkDeliverable(dto.getUserSeq(), resource.getResourceSaveName(), resource.getResourceName());
         try{
             var fileData = storageService.getFileData(resource.getResourceSaveName());
             resourceAuditService.record(resolveOpenEventName(dto.getWebOfficeType()), resource, dto.getUserSeq(), dto.getActor());

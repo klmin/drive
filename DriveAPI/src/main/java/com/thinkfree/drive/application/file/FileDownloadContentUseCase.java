@@ -8,6 +8,7 @@ import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
 import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.common.file.model.FileData;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.messagesource.service.MessageSourceService;
 import com.thinkfree.drive.resource.data.ResourceDetailData;
 import com.thinkfree.drive.resource.service.ResourceFindService;
@@ -39,6 +40,7 @@ public class FileDownloadContentUseCase {
     private final ResourceFindService resourceFindService;
     private final StorageService storageService;
     private final ResourceAuditService resourceAuditService;
+    private final MalwareGuard malwareGuard;
     private final FileContentProperty fileContentProperty;
     // reason 메시지는 LocaleContextHolder 로케일을 따른다 — MCP 경로는 인터셉터가 userLanguage로 세팅
     private final MessageSourceService messageSourceService;
@@ -58,6 +60,7 @@ public class FileDownloadContentUseCase {
             return unavailable(resource, extension, userSeq);
         }
 
+        malwareGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
         var fileData = storageService.getFileData(resource.getResourceSaveName());
         byte[] bytes = readBounded(fileData);
         if (bytes == null) { // DB sizeByte와 실제 크기가 어긋난 경우의 안전망

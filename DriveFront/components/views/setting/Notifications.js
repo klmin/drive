@@ -348,6 +348,24 @@ const NotificationItem = React.memo(
                         </Typography>
                     );
 
+                case 'MALWARE_DETECTED':
+                    return (
+                        <Typography variant="body7" color={'text_80'} component={'span'}>
+                            {t.rich('Notification.MALWARE_DETECTED', {
+                                fileName: description?.fileName,
+                                highlight: chunks => (
+                                    <Typography
+                                        variant="body6"
+                                        component={'span'}
+                                        color={isRead ? 'text_100' : 'text_tab_selected'}
+                                    >
+                                        {chunks}
+                                    </Typography>
+                                ),
+                            })}
+                        </Typography>
+                    );
+
                 default:
                     return null;
             }

@@ -23,6 +23,9 @@ public enum EventName {
     FILE_RENAME(EventCategory.FILE_FOLDER, CollectionShape.RESOURCE_CHANGE),
     FILE_MOVE(EventCategory.FILE_FOLDER, CollectionShape.RESOURCE_CHANGE),
     FILE_COPY(EventCategory.FILE_FOLDER, CollectionShape.RESOURCE),
+    // 악성코드 — 탐지(검사기, SYSTEM)·차단된 접근(열기·내려받기·복사 시도, 결과 FAIL)
+    FILE_MALWARE_DETECTED(EventCategory.FILE_FOLDER, CollectionShape.RESOURCE),
+    FILE_MALWARE_BLOCKED(EventCategory.FILE_FOLDER, CollectionShape.RESOURCE),
 
     FOLDER_CREATE(EventCategory.FILE_FOLDER, CollectionShape.RESOURCE),
     FOLDER_DOWNLOAD(EventCategory.FILE_FOLDER, CollectionShape.RESOURCE),

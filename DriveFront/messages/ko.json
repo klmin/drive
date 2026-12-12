@@ -450,7 +450,8 @@
         "APPROVE": "승인",
         "REJECT": "거절",
         "message": "Please refer to <guidelines>{user} the guidelines</guidelines>.",
-        "STORAGE_EXCEEDED": "저장 용량이 부족해 업로드에 실패했습니다. 저장 용량을 확인해 주세요."
+        "STORAGE_EXCEEDED": "저장 용량이 부족해 업로드에 실패했습니다. 저장 용량을 확인해 주세요.",
+        "MALWARE_DETECTED": "<highlight>{fileName}</highlight>에서 악성코드가 발견되어 열기·내려받기·복사를 막았습니다."
     },
     "Validation": {
         "RequiredLoginFields": "아이디와 비밀번호를 입력해 주세요."
@@ -1721,6 +1722,8 @@
                 "fileRename": "파일 이름 변경",
                 "fileMove": "파일 이동",
                 "fileCopy": "파일 사본 생성",
+                "fileMalwareDetected": "악성코드 발견",
+                "fileMalwareBlocked": "악성코드 파일 접근 차단",
                 "folderCreate": "폴더 생성",
                 "folderDownload": "폴더 다운로드",
                 "folderDelete": "폴더 삭제",

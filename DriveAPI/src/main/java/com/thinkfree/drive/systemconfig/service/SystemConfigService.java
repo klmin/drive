@@ -117,9 +117,18 @@ public class SystemConfigService {
     /** 테넌트 문서 AI 사용(document_ai_status) 설정 upsert. */
     @Transactional
     public void upsertDocumentAiStatus(Integer tenantSeq, boolean enabled, Integer loginUserSeq) {
-        var systemConfig = SystemConfig.createSystemConfig(
-                tenantSeq, SystemConfigKey.DOCUMENT_AI_STATUS.getDbKey(), String.valueOf(enabled), loginUserSeq);
-        systemConfigRepository.upsert(systemConfig);
+        upsertFlag(tenantSeq, SystemConfigKey.DOCUMENT_AI_STATUS, enabled, loginUserSeq);
+    }
+
+    /** 테넌트 악성코드 검사(malware_scan_status)·검사 전 차단(malware_block_unscanned) 설정 upsert. */
+    @Transactional
+    public void upsertMalwareSettings(Integer tenantSeq, boolean scanEnabled, boolean blockUnscanned, Integer loginUserSeq) {
+        upsertFlag(tenantSeq, SystemConfigKey.MALWARE_SCAN_STATUS, scanEnabled, loginUserSeq);
+        upsertFlag(tenantSeq, SystemConfigKey.MALWARE_BLOCK_UNSCANNED, blockUnscanned, loginUserSeq);
+    }
+
+    private void upsertFlag(Integer tenantSeq, SystemConfigKey key, boolean value, Integer loginUserSeq) {
+        systemConfigRepository.upsert(SystemConfig.createSystemConfig(tenantSeq, key.getDbKey(), String.valueOf(value), loginUserSeq));
     }
 
     /** 슈퍼어드민(글로벌, tenant_seq IS NULL) 공유 기능 사용 설정 upsert. */

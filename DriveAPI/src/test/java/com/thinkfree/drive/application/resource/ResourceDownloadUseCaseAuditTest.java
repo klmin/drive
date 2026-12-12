@@ -7,6 +7,7 @@ import com.thinkfree.drive.application.resource.converter.ResourceToZipEntryConv
 import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.download.service.DownloadTokenService;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
 import com.thinkfree.drive.resource.data.ResourceHierarchyData;
 import com.thinkfree.drive.resource.service.ResourceFindService;
@@ -45,6 +46,7 @@ class ResourceDownloadUseCaseAuditTest extends AuditMockTest {
     @Mock private ResourcePermissionService resourcePermissionService;
     @Mock private DownloadTokenService downloadTokenService;
     @Mock private ResourceAuditService resourceAuditService;
+    @Mock private MalwareGuard malwareGuard;
 
     @Captor private ArgumentCaptor<List<ResourceHierarchyData>> itemsCaptor;
     @Captor private ArgumentCaptor<Function<ResourceHierarchyData, EventName>> eventNameResolverCaptor;

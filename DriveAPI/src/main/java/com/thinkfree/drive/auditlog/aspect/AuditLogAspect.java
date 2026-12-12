@@ -3,17 +3,11 @@ package com.thinkfree.drive.auditlog.aspect;
 import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
 import com.thinkfree.drive.auditlog.context.AuditLogContext;
 import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auditlog.enums.AccessMethod;
 import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
+import com.thinkfree.drive.auditlog.payload.AuditLogPayloads;
 import com.thinkfree.drive.auditlog.sender.AuditLogSender;
-import com.thinkfree.drive.auditlog.support.AccessMethodResolver;
 import com.thinkfree.drive.auditlog.validator.AuditLogPayloadValidator;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.util.IpUtil;
-import com.thinkfree.drive.util.SecurityUtil;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -22,10 +16,7 @@ import org.aspectj.lang.annotation.Aspect;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -79,10 +70,10 @@ public class AuditLogAspect {
 
             List<AuditLogPayload> payloads = new ArrayList<>(contexts.size() + bareEventNames.length);
             for (AuditLogContext context : contexts) {
-                payloads.add(toPayload(context.getEventName(), context, success));
+                payloads.add(AuditLogPayloads.of(context.getEventName(), context, success));
             }
             for (EventName eventName : bareEventNames) {
-                payloads.add(toPayload(eventName, null, success));
+                payloads.add(AuditLogPayloads.of(eventName, null, success));
             }
 
             payloads.forEach(auditLogPayloadValidator::validate);
@@ -110,71 +101,5 @@ public class AuditLogAspect {
         } catch (Exception e) {
             log.error("[AuditLog] failed to send audit log - swallowed", e);
         }
-    }
-
-    private AuditLogPayload toPayload(EventName eventName, AuditLogContext context, boolean success) {
-        Integer tenantSeq = (context != null && context.getTenantSeq() != null) ? context.getTenantSeq() : TenantContext.get();
-        Actor actor = resolveActor(context);
-        AccessMethod accessMethod = AccessMethodResolver.resolve(context != null ? context.getAccessMethod() : null);
-
-        return AuditLogPayload.builder()
-                .eventRegisterDate(Instant.now())
-                .tenantSeq(tenantSeq)
-                .userSeq(actor.userSeq())
-                .userId(actor.userId())
-                .userName(actor.userName())
-                .eventCategory(eventName.getEventCategory())
-                .eventName(eventName)
-                .objectSeq(context != null ? context.getObjectSeq() : null)
-                .objectUserId(context != null ? context.getObjectUserId() : null)
-                .objectName(context != null ? context.getObjectName() : null)
-                .resourcePath(stripTrailingSlash(context != null ? context.getResourcePath() : null))
-                .targetTenantSeq(context != null ? context.getTargetTenantSeq() : null)
-                .targetTenantName(context != null ? context.getTargetTenantName() : null)
-                .targetUserSeq(context != null ? context.getTargetUserSeq() : null)
-                .targetUserId(context != null ? context.getTargetUserId() : null)
-                .targetUserName(context != null ? context.getTargetUserName() : null)
-                .beforeValue(context != null ? context.getBeforeValue() : null)
-                .afterValue(context != null ? context.getAfterValue() : null)
-                .accessMethod(accessMethod)
-                .ipAddress(resolveIpAddress())
-                // context에 outcome override가 있으면 그대로 사용(상태 변화 이벤트 등), 없으면 메서드 종료 결과로 판정.
-                .outcomeStatus(context != null && context.getOutcomeStatus() != null
-                        ? context.getOutcomeStatus()
-                        : (success ? "SUCCESS" : "FAILURE"))
-                .build();
-    }
-
-    // resourcePath 표기용 trailing slash 제거. null/빈값·슬래시 없는 값은 그대로 둔다.
-    private static String stripTrailingSlash(String path) {
-        if (path == null || !path.endsWith("/")) {
-            return path;
-        }
-        return path.substring(0, path.length() - 1);
-    }
-
-    private Actor resolveActor(AuditLogContext context) {
-        if (context != null && context.getActorUserSeq() != null) {
-            return new Actor(context.getActorUserSeq(), context.getActorUserId(), context.getActorUserName());
-        }
-
-        CustomUserDetails userDetails = SecurityUtil.getUserDetails();
-        if (userDetails == null) {
-            return new Actor(null, null, null);
-        }
-        return new Actor(userDetails.getUserSeq(), userDetails.getUserId(), userDetails.getUsername());
-    }
-
-    private String resolveIpAddress() {
-        HttpServletRequest request = currentRequestOrNull();
-        return request != null ? IpUtil.extractClientIp(request) : null;
-    }
-
-    private static HttpServletRequest currentRequestOrNull() {
-        var attrs = RequestContextHolder.getRequestAttributes();
-        return (attrs instanceof ServletRequestAttributes s) ? s.getRequest() : null;
-    }
-
-    private record Actor(Integer userSeq, String userId, String userName) {
     }
 }

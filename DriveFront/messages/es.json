@@ -450,7 +450,8 @@
         "APPROVE": "Aprobar",
         "REJECT": "Rechazar",
         "message": "",
-        "STORAGE_EXCEEDED": "Error al subir por espacio de almacenamiento insuficiente. Por favor, libera espacio."
+        "STORAGE_EXCEEDED": "Error al subir por espacio de almacenamiento insuficiente. Por favor, libera espacio.",
+        "MALWARE_DETECTED": "Se encontró malware en <highlight>{fileName}</highlight>. Se bloquearon la apertura, la descarga y la copia."
     },
     "Validation": {
         "RequiredLoginFields": "El correo electrónico y la contraseña son obligatorios."
@@ -1721,6 +1722,8 @@
                 "fileRename": "Archivo renombrado",
                 "fileMove": "Archivo movido",
                 "fileCopy": "Archivo copiado",
+                "fileMalwareDetected": "Malware detectado",
+                "fileMalwareBlocked": "Acceso a archivo con malware bloqueado",
                 "folderCreate": "Carpeta creada",
                 "folderDownload": "Carpeta descargada",
                 "folderDelete": "Carpeta eliminada",
