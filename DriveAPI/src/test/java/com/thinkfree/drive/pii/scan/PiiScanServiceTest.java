@@ -1,0 +1,105 @@
+package com.thinkfree.drive.pii.scan;
+
+import com.thinkfree.drive.docai.extract.DocumentChunk;
+import com.thinkfree.drive.docai.model.DocumentIndexState;
+import com.thinkfree.drive.docai.model.DocumentIndexStatus;
+import com.thinkfree.drive.docai.repository.DocumentRepository;
+import com.thinkfree.drive.docai.source.DocumentSource;
+import com.thinkfree.drive.docai.source.DocumentSourceReader;
+import com.thinkfree.drive.pii.detect.PiiDetector;
+import com.thinkfree.drive.pii.detect.PiiLevel;
+import com.thinkfree.drive.pii.detect.PiiType;
+import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
+import com.thinkfree.drive.resource.enums.ResourceType;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+class PiiScanServiceTest {
+
+    private static final int USER = 7;
+    private static final long FILE = 100L;
+    private static final String KEY = "key-1";
+
+    private final DocumentSourceReader sourceReader = mock(DocumentSourceReader.class);
+    private final DocumentRepository documentRepository = mock(DocumentRepository.class);
+    private final PiiScanRepository scanRepository = mock(PiiScanRepository.class);
+    private final PiiTenantPolicy tenantPolicy = mock(PiiTenantPolicy.class);
+    private final PiiScanService service = new PiiScanService(sourceReader, documentRepository, scanRepository, tenantPolicy,
+                                                              PiiDetector.standard(), 20, new PiiMetrics(new SimpleMeterRegistry()));
+
+    @BeforeEach
+    void setUp() {
+        when(documentRepository.findIndex(USER, FILE)).thenReturn(Optional.of(state(DocumentIndexStatus.EXTRACTED, true)));
+        when(sourceReader.find(USER, FILE)).thenReturn(Optional.of(source(KEY)));
+        when(tenantPolicy.isEnabled(1)).thenReturn(true);
+        when(scanRepository.find(KEY)).thenReturn(Optional.empty());
+        when(documentRepository.findChunks(USER, FILE, 2)).thenReturn(List.of(
+                new DocumentChunk(0, "명단 홍길동 900101-1234568", 0, 20, 1, 10),
+                new DocumentChunk(1, "홍길동 900101-1234568 연락처 010-1234-5678", 10, 40, 2, 10)));   // 앞 청크와 겹친다
+    }
+
+    @Test
+    void savesCountsByContentKey_withoutValues() {
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.HIGH);
+
+        var saved = ArgumentCaptor.forClass(PiiScan.class);
+        verify(scanRepository).save(saved.capture());
+        assertThat(saved.getValue().contentKey()).isEqualTo(KEY);
+        assertThat(saved.getValue().level()).isEqualTo(PiiLevel.HIGH);
+        assertThat(saved.getValue().counts()).containsExactlyInAnyOrderEntriesOf(Map.of(PiiType.RRN, 1, PiiType.PHONE, 1));
+        assertThat(saved.getValue().firstPage()).isEqualTo(1);
+        assertThat(saved.getValue().truncated()).isTrue();
+        assertThat(saved.getValue().detectorVersion()).isEqualTo(PiiDetector.VERSION);
+    }
+
+    @Test
+    void tenantDisabled_doesNotScan() {
+        when(tenantPolicy.isEnabled(1)).thenReturn(false);
+
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.TENANT_DISABLED);
+        verify(scanRepository, never()).save(any());
+    }
+
+    @Test
+    void sameContentAndVersion_isSkipped() {
+        when(scanRepository.find(KEY)).thenReturn(Optional.of(
+                new PiiScan(KEY, USER, FILE, PiiLevel.NONE, Map.of(), null, false, PiiDetector.VERSION, Instant.now())));
+
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.ALREADY_SCANNED);
+        verify(scanRepository, never()).save(any());
+    }
+
+    @Test
+    void notExtractedOrContentChanged_isSkipped() {
+        when(documentRepository.findIndex(USER, FILE)).thenReturn(Optional.of(state(DocumentIndexStatus.UNSUPPORTED, false)));
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.NOT_EXTRACTED);
+
+        when(documentRepository.findIndex(USER, FILE)).thenReturn(Optional.of(state(DocumentIndexStatus.INDEXED, false)));
+        when(sourceReader.find(USER, FILE)).thenReturn(Optional.of(source("key-2")));   // 그 사이 새 내용
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.NOT_EXTRACTED);
+
+        verify(scanRepository, never()).save(any());
+    }
+
+    private static DocumentIndexState state(DocumentIndexStatus status, boolean truncated) {
+        return new DocumentIndexState(USER, FILE, 2, KEY, status, 100, 2, truncated, null, null, 1);
+    }
+
+    private static DocumentSource source(String key) {
+        return new DocumentSource(USER, FILE, 1, ResourceType.FILE, "a.txt", "txt", "text/plain", 100, key, 2, false, List.of(), Instant.now());
+    }
+}

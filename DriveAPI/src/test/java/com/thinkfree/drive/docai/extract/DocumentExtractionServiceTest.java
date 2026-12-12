@@ -50,7 +50,7 @@ class DocumentExtractionServiceTest {
         var source = new DocumentSource(1, 2, 1, ResourceType.FILE, "a.pdf", "pdf", "application/pdf", 10, "key", 1, false, List.of(),
                                         Instant.now());
         when(sourceReader.find(1, 2)).thenReturn(Optional.of(source));
-        when(tenantPolicy.isEnabled(1)).thenReturn(true);
+        when(tenantPolicy.needsText(1)).thenReturn(true);
         when(documentRepository.findIndex(1, 2)).thenReturn(Optional.empty());
         when(storage.getFileData("key")).thenThrow(MalwareBlockedException.detected(List.of("key")));
         when(tx.execute(any())).thenAnswer(inv -> ((TransactionCallback<Object>) inv.getArgument(0)).doInTransaction(null));

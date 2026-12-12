@@ -104,10 +104,11 @@ public class DocumentAiConfig {
     }
 
     @Bean
-    DocumentIndexingService documentIndexingService(DocumentSourceReader sourceReader, DocumentRepository documentRepository, Embedder embedder,
-                                                    SearchIndex searchIndex, TransactionTemplate tx, DocumentAiProperty property,
-                                                    DocumentAiMetrics metrics) {
-        return new DocumentIndexingService(sourceReader, documentRepository, embedder, searchIndex, tx, property.embedding().batchSize(), metrics);
+    DocumentIndexingService documentIndexingService(DocumentSourceReader sourceReader, DocumentAiTenantPolicy tenantPolicy,
+                                                    DocumentRepository documentRepository, Embedder embedder, SearchIndex searchIndex,
+                                                    TransactionTemplate tx, DocumentAiProperty property, DocumentAiMetrics metrics) {
+        return new DocumentIndexingService(sourceReader, tenantPolicy, documentRepository, embedder, searchIndex, tx,
+                                           property.embedding().batchSize(), metrics);
     }
 
     @Bean

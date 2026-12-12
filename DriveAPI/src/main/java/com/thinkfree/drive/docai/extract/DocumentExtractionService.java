@@ -70,7 +70,7 @@ public class DocumentExtractionService {
         if (source == null || !source.isLiveFile() || source.storageKey() == null) {
             return Outcome.SKIPPED;
         }
-        if (!tenantPolicy.isEnabled(source.tenantSeq())) {
+        if (!tenantPolicy.needsText(source.tenantSeq())) {
             return Outcome.SKIPPED;
         }
         var state = documentRepository.findIndex(userSeq, resourceSeq);

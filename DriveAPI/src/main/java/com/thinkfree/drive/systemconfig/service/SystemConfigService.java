@@ -127,6 +127,12 @@ public class SystemConfigService {
         upsertFlag(tenantSeq, SystemConfigKey.MALWARE_BLOCK_UNSCANNED, blockUnscanned, loginUserSeq);
     }
 
+    /** 테넌트 민감정보 탐지(pii_scan_status) 설정 upsert. */
+    @Transactional
+    public void upsertPiiScanStatus(Integer tenantSeq, boolean enabled, Integer loginUserSeq) {
+        upsertFlag(tenantSeq, SystemConfigKey.PII_SCAN_STATUS, enabled, loginUserSeq);
+    }
+
     private void upsertFlag(Integer tenantSeq, SystemConfigKey key, boolean value, Integer loginUserSeq) {
         systemConfigRepository.upsert(SystemConfig.createSystemConfig(tenantSeq, key.getDbKey(), String.valueOf(value), loginUserSeq));
     }

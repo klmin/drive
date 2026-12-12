@@ -6,6 +6,7 @@ import com.thinkfree.drive.docai.model.DocumentIndexStatus;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
+import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -40,6 +41,7 @@ public class DocumentIndexingService {
     static final int FORMAT = 2;
 
     private final DocumentSourceReader sourceReader;
+    private final DocumentAiTenantPolicy tenantPolicy;
     private final DocumentRepository documentRepository;
     private final Embedder embedder;
     private final SearchIndex searchIndex;
@@ -59,6 +61,9 @@ public class DocumentIndexingService {
         DocumentSource source = sourceReader.find(userSeq, resourceSeq).orElse(null);
         if (source == null || !source.isLiveFile() || !Objects.equals(source.storageKey(), state.contentKey())) {
             return false;   // 휴지통·삭제·이동(다른 소유자)·새 내용 — 각각 해당 이벤트가 처리
+        }
+        if (!tenantPolicy.isEnabled(source.tenantSeq())) {
+            return false;   // 다른 기능(민감정보 탐지) 때문에 추출만 한 테넌트 — 본문을 임베딩 API 로 보내지 않는다. 상태는 EXTRACTED 로 남는다
         }
 
         var chunks = documentRepository.findChunks(userSeq, resourceSeq, state.versionNumber());

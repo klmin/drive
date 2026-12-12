@@ -11,6 +11,7 @@ import com.thinkfree.drive.jooq.tables.TbMalwareScan;
 import com.thinkfree.drive.jooq.tables.TbNotification;
 import com.thinkfree.drive.jooq.tables.TbNotificationEvent;
 import com.thinkfree.drive.jooq.tables.TbOutboxEvent;
+import com.thinkfree.drive.jooq.tables.TbPiiScan;
 import com.thinkfree.drive.jooq.tables.TbPinnedFolder;
 import com.thinkfree.drive.jooq.tables.TbRecent;
 import com.thinkfree.drive.jooq.tables.TbResource;
@@ -63,6 +64,8 @@ public class Indexes {
     public static final Index IDX_NOTIFICATION_TIME_SORT = Internal.createIndex(DSL.name("idx_notification_time_sort"), TbNotification.TB_NOTIFICATION, new OrderField[] { TbNotification.TB_NOTIFICATION.USER_SEQ, TbNotification.TB_NOTIFICATION.REGISTER_DATE.desc() }, false);
     public static final Index IDX_OUTBOX_PUBLISHED_DATE = Internal.createIndex(DSL.name("idx_outbox_published_date"), TbOutboxEvent.TB_OUTBOX_EVENT, new OrderField[] { TbOutboxEvent.TB_OUTBOX_EVENT.PUBLISHED_DATE }, false);
     public static final Index IDX_OUTBOX_UNPUBLISHED = Internal.createIndex(DSL.name("idx_outbox_unpublished"), TbOutboxEvent.TB_OUTBOX_EVENT, new OrderField[] { TbOutboxEvent.TB_OUTBOX_EVENT.OUTBOX_SEQ }, false);
+    public static final Index IDX_PII_SCAN_FOUND = Internal.createIndex(DSL.name("idx_pii_scan_found"), TbPiiScan.TB_PII_SCAN, new OrderField[] { TbPiiScan.TB_PII_SCAN.SCANNED_DATE.desc() }, false);
+    public static final Index IDX_PII_SCAN_RESOURCE = Internal.createIndex(DSL.name("idx_pii_scan_resource"), TbPiiScan.TB_PII_SCAN, new OrderField[] { TbPiiScan.TB_PII_SCAN.USER_SEQ, TbPiiScan.TB_PII_SCAN.RESOURCE_SEQ }, false);
     public static final Index IDX_PINNED_FOLDER_SHARED_BY_USER_SEQ = Internal.createIndex(DSL.name("idx_pinned_folder_shared_by_user_seq"), TbPinnedFolder.TB_PINNED_FOLDER, new OrderField[] { TbPinnedFolder.TB_PINNED_FOLDER.SHARED_BY_USER_SEQ }, false);
     public static final Index IDX_PINNED_FOLDER_SORT = Internal.createIndex(DSL.name("idx_pinned_folder_sort"), TbPinnedFolder.TB_PINNED_FOLDER, new OrderField[] { TbPinnedFolder.TB_PINNED_FOLDER.USER_SEQ, TbPinnedFolder.TB_PINNED_FOLDER.REGISTER_DATE, TbPinnedFolder.TB_PINNED_FOLDER.PINNED_FOLDER_SEQ }, false);
     public static final Index IDX_RECENT_RECENT_SEQ = Internal.createIndex(DSL.name("idx_recent_recent_seq"), TbRecent.TB_RECENT, new OrderField[] { TbRecent.TB_RECENT.RECENT_SEQ }, false);
