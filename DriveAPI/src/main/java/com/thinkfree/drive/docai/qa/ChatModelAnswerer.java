@@ -1,12 +1,12 @@
 package com.thinkfree.drive.docai.qa;
 
 import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.thinkfree.drive.docai.llm.ChatCallOptions;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
 
 import java.util.List;
@@ -38,7 +38,7 @@ public class ChatModelAnswerer implements DocumentAnswerer {
 
     @Override
     public AnswerResult answer(String question, List<Evidence> evidences) {
-        var options = ChatOptions.builder().maxTokens(property.maxOutputTokens()).temperature(0.1).build();
+        var options = ChatCallOptions.of(chatModel, property.maxOutputTokens(), 0.1);
         ChatResponse response;
         try {
             response = chatModel.call(new Prompt(List.of(new SystemMessage(SYSTEM), new UserMessage(userMessage(question, evidences))), options));

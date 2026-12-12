@@ -3,6 +3,7 @@ package com.thinkfree.drive.docai;
 import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.common.file.model.FileData;
+import com.thinkfree.drive.docai.index.ChunkHit;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
@@ -263,11 +264,15 @@ class DocumentAiPipelineIntegrationTest {
 
         assertThat(answer.status()).isEqualTo(QaStatus.ANSWERED);
         assertThat(answer.model()).isEqualTo("local-extractive");
+        // 권한은 근거 목록으로 본다(출처는 답변이 인용한 것만 — 발췌 답변기는 상위 3개만 인용한다).
         // 같은 클래스의 다른 테스트가 남긴 내 문서도 후보가 될 수 있어(해시 임베딩은 의미가 없다) 포함·제외로 본다
-        assertThat(answer.sources()).extracting(QaSource::resourceSeq)
-                                    .contains(mine, inSharedFolder, direct)
-                                    .doesNotContain(expired, notShared, trashedLate);
-        assertThat(answer.sources()).filteredOn(source -> source.resourceSeq() == direct).extracting(QaSource::driveUserSeq).containsExactly(other);
+        List<ChunkHit> evidences = qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic);
+        assertThat(evidences).extracting(ChunkHit::resourceSeq)
+                             .contains(mine, inSharedFolder, direct)
+                             .doesNotContain(expired, notShared, trashedLate);
+        assertThat(evidences).filteredOn(hit -> hit.resourceSeq() == direct).extracting(ChunkHit::driveUserSeq).containsExactly(other);
+        assertThat(answer.sources()).isNotEmpty()
+                                    .allSatisfy(source -> assertThat(evidences).extracting(ChunkHit::resourceSeq).contains(source.resourceSeq()));
         assertThat(answer.answer()).contains(topic, "[1]");
 
         // 공유받은 사람이 아니면 남의 문서는 근거가 되지 않는다

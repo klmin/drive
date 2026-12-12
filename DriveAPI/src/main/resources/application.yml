@@ -445,9 +445,9 @@ drive:
       # 검색 방식(BM25·kNN)별 후보 수 → 순위 결합(RRF) → PG 권한 재확인 → 근거 상위 evidences 개를 LLM 에
       candidates: ${DRIVE_DOCUMENT_QA_CANDIDATES:30}
       evidences: ${DRIVE_DOCUMENT_QA_EVIDENCES:6}
-      # 근거 중 한 파일의 청크 수 상한 · 벡터 후보의 코사인 유사도 하한(이 아래뿐이면 '근거 없음' — 임베딩 모델별 실측값으로)
+      # 근거 중 한 파일의 청크 수 상한 · 벡터 후보의 코사인 유사도 하한(이 아래뿐이면 '근거 없음'. 0.2 = text-embedding-3-small 실측, 모델을 바꾸면 다시 잰다)
       max-chunks-per-file: ${DRIVE_DOCUMENT_QA_MAX_CHUNKS_PER_FILE:2}
-      min-similarity: ${DRIVE_DOCUMENT_QA_MIN_SIMILARITY:0.3}
+      min-similarity: ${DRIVE_DOCUMENT_QA_MIN_SIMILARITY:0.2}
       # 키워드 후보가 포함해야 하는 질문 낱말 비율(%) — 낱말 2개 이하는 모두
       min-term-match-percent: ${DRIVE_DOCUMENT_QA_MIN_TERM_MATCH_PERCENT:60}
       max-question-length: ${DRIVE_DOCUMENT_QA_MAX_QUESTION_LENGTH:1000}
