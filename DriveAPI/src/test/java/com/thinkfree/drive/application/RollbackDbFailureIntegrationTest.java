@@ -477,7 +477,7 @@ class RollbackDbFailureIntegrationTest {
 
     private ShareSaveCommand specificShare(long resourceSeq, int... targetUserSeqs) {
         var targets = java.util.Arrays.stream(targetUserSeqs).mapToObj(RollbackDbFailureIntegrationTest::viewTarget).toList();
-        return new ShareSaveCommand(resourceSeq, ShareType.SPECIFIC_USERS, true, false, false, false, false, targets);
+        return new ShareSaveCommand(resourceSeq, ShareType.SPECIFIC_USERS, true, false, false, false, false, targets, null);
     }
 
     @Test
@@ -513,7 +513,7 @@ class RollbackDbFailureIntegrationTest {
 
         // u2 제거 + u1 권한 VIEW → VIEW+DOWNLOAD. 순서: u2 대상 DELETE → u1 upsert(ON CONFLICT DO UPDATE) ← 여기서 실패
         var update = new ShareUpdateCommand(ShareType.SPECIFIC_USERS, true, false, false, false, false,
-                List.of(new ShareTargetItemCommand(u1, true, false, true, false, false, false)));
+                List.of(new ShareTargetItemCommand(u1, true, false, true, false, false, false)), null);
         Throwable thrown = failWithTrigger("tb_share_target", "UPDATE", "OLD.user_seq = " + u1 + " AND OLD.resource_seq = " + f,
                 "SELECT (count(*) = 0)::int FROM tb_share_target WHERE resource_seq = " + f + " AND user_seq = " + u2, 1,
                 () -> shareUseCase.update(shareSeq, update, ADMIN, "admin", "admin"));

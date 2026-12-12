@@ -86,7 +86,7 @@ public class ApiGlobalExceptionHandler {
         if (!e.getContext().isEmpty()) {
             log.error("code : {}, status : {}, message : {}, context : {}", code.getErrorCode(), code.getStatus().value(), code.getMessage(), e.getContext());
         }
-        return ApiExceptionResponse.error(code);
+        return ApiExceptionResponse.error(code.getStatus(), code.getErrorCode(), code.getMessage(), e.getDetails());
     }
 
     /**

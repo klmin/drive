@@ -1750,7 +1750,9 @@
                 "adminPasswordChange": "Cambio de contraseña de administrador",
                 "adminStatusChange": "Estado de administrador modificado",
                 "settingUpdate": "Cambio de configuración del sistema",
-                "settingAllowedIpChange": "Cambio de lista de IP permitidas"
+                "settingAllowedIpChange": "Cambio de lista de IP permitidas",
+                "sharePiiAcknowledged": "Compartición con datos personales confirmada",
+                "sharePiiBlocked": "Compartición con datos personales bloqueada"
             },
             "category": {
                 "login": "Iniciar sesión",
@@ -1782,7 +1784,8 @@
                 "orgInternal": "Organización interna",
                 "public": "Público",
                 "global": "Configuración global",
-                "tenant": "Por inquilino"
+                "tenant": "Por inquilino",
+                "externalUsers": "Usuarios externos"
             },
             "field": {
                 "phone": "Teléfono",
@@ -1796,7 +1799,9 @@
                 "globalLoginPolicy": "Política de inicio de sesión global",
                 "globalSharePolicy": "Política de compartición global",
                 "added": "Agregado",
-                "removed": "Eliminado"
+                "removed": "Eliminado",
+                "highFiles": "Archivos de alto riesgo",
+                "piiCounts": "Datos personales"
             }
         },
         "sidebar": {
@@ -2115,6 +2120,27 @@
         "badgeTooltip": "Se encontró malware en este archivo. Se bloquearon la apertura, la descarga y la copia.",
         "blocked": "Se encontró malware en este archivo, por lo que no se puede abrir, descargar ni copiar.",
         "pending": "El análisis de malware de este archivo no ha terminado. Inténtalo de nuevo en unos momentos."
+    },
+    "pii": {
+        "type": {
+            "RRN": "número de registro de residente",
+            "FRN": "número de registro de extranjero",
+            "DRIVER": "número de licencia de conducir",
+            "PASSPORT": "número de pasaporte",
+            "CARD": "número de tarjeta",
+            "ACCOUNT": "número de cuenta bancaria",
+            "PHONE": "número de teléfono",
+            "EMAIL": "correo electrónico"
+        },
+        "share": {
+            "confirmTitle": "¿Compartir un archivo con datos personales?",
+            "confirmPublic": "Se encontró {types} en {files}.\nCualquier persona con el enlace podrá verlo. Si continúa, quedará registrado en el registro de auditoría.",
+            "confirmExternal": "Se encontró {types} en {files}.\nSe compartirá con personas fuera de su organización. Si continúa, quedará registrado en el registro de auditoría.",
+            "confirmButton": "Compartir",
+            "blocked": "Se encontró {types} en {files}, por lo que no se puede compartir fuera de su organización.",
+            "files": "{first} y {others} archivos más",
+            "count": "{type} ×{count}"
+        }
     },
     "adminMalware": {
         "description": "Los archivos subidos o modificados se analizan en el servidor en busca de malware.\nLos archivos con malware no se pueden abrir, descargar ni copiar, y se avisa al propietario, a quien lo subió y a los administradores.",

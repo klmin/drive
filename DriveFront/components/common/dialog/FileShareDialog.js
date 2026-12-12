@@ -38,6 +38,12 @@ import { ArrowFilledDown } from '@/icon/Arrow';
 import { copyTextToClipboard } from '@/utils/clipboard';
 import { ExpandMore } from '@mui/icons-material';
 import typography from '@/theme/typography';
+import {
+    PII_SHARE_BLOCKED,
+    PII_SHARE_CONFIRM,
+    piiShareBlockedMessage,
+    piiShareConfirmMessage,
+} from '@/utils/pii';
 
 const PERM_LABELS = {
     cv: 'user.sharePermission.view',
@@ -329,8 +335,32 @@ export default function FileShareDialog({ open, onClose, ...props }) {
         if (patch) listPatch.patch(item?.resourceSeq, patch);
     };
 
-    const handleSubmit = async () => {
+    /**
+     * 민감정보 거절이면 안내하고 true — 다이얼로그를 닫지 않는다(공유 설정을 바꿔 다시 저장할 수 있게).
+     * 확인이 필요하면(WARN) 확인 창을 띄우고, 확인하면 같은 요청을 pa=true 로 다시 보낸다.
+     */
+    const handlePiiRefusal = (res, resend) => {
+        if (res?.errorCode === PII_SHARE_CONFIRM) {
+            openDialog('alert', {
+                title: t('pii.share.confirmTitle'),
+                description: piiShareConfirmMessage(res.errors, t),
+                buttonName: t('pii.share.confirmButton'),
+                onClick: async () => resend(),
+            });
+            return true;
+        }
+        if (res?.errorCode === PII_SHARE_BLOCKED) {
+            showSnackbar(piiShareBlockedMessage(res.errors, t), 'error');
+            return true;
+        }
+        return false;
+    };
+
+    const handleSubmit = () => submitShare(false);
+
+    const submitShare = async piiAcknowledged => {
         let patch;
+        let refused = false;
         try {
             const _shareSeq = item?.shareSeq || shareSeq;
             const safeUserPermission = buildSafeUserPermission();
@@ -341,7 +371,10 @@ export default function FileShareDialog({ open, onClose, ...props }) {
                     st: shareType,
                     ...selectedLinkPermission,
                     ts: safeUserPermission,
+                    pa: piiAcknowledged || undefined,
                 });
+                refused = handlePiiRefusal(res, () => submitShare(true));
+                if (refused) return;
                 // 다시 열었을 때 신규 등록이 아니라 수정으로 가도록 shareSeq도 함께 반영한다
                 if (res?.code === 201)
                     patch = { isShared: true, shareSeq: res?.data?.shareSeq ?? null, shareType };
@@ -355,7 +388,10 @@ export default function FileShareDialog({ open, onClose, ...props }) {
                     st: shareType,
                     ...selectedLinkPermission,
                     ts: safeUserPermission,
+                    pa: piiAcknowledged || undefined,
                 });
+                refused = handlePiiRefusal(res, () => submitShare(true));
+                if (refused) return;
                 if (res?.status === 200) patch = { isShared: true, shareSeq: _shareSeq, shareType };
                 showSnackbar(
                     t(res?.status === 200 ? 'share.update.success' : 'share.update.fail'),
@@ -366,13 +402,18 @@ export default function FileShareDialog({ open, onClose, ...props }) {
             console.error(err);
             showSnackbar(t('share.register.fail'), 'error');
         } finally {
-            await applyRowChange(patch);
-            onClose();
+            if (!refused) {
+                await applyRowChange(patch);
+                onClose();
+            }
         }
     };
 
-    const handleSubmitForSpecificUsers = async () => {
+    const handleSubmitForSpecificUsers = () => submitTargets(false);
+
+    const submitTargets = async piiAcknowledged => {
         let patch;
+        let refused = false;
         try {
             if (!canShare) return;
             const _shareSeq = item?.shareSeq || shareSeq;
@@ -381,7 +422,10 @@ export default function FileShareDialog({ open, onClose, ...props }) {
             const res = await api.Put(`shares/${_shareSeq}/targets`, {
                 ss: item?.sharedByUserSeq || item?.userSeq || undefined,
                 ts: safeUserPermission,
+                pa: piiAcknowledged || undefined,
             });
+            refused = handlePiiRefusal(res, () => submitTargets(true));
+            if (refused) return;
             if (res?.status === 200) patch = { isShared: true, shareSeq: _shareSeq };
             showSnackbar(
                 t(res?.status === 200 ? 'share.update.success' : 'share.update.fail'),
@@ -391,8 +435,10 @@ export default function FileShareDialog({ open, onClose, ...props }) {
             console.error(err);
             showSnackbar(t('share.update.fail'), 'error');
         } finally {
-            await applyRowChange(patch);
-            onClose();
+            if (!refused) {
+                await applyRowChange(patch);
+                onClose();
+            }
         }
     };
 

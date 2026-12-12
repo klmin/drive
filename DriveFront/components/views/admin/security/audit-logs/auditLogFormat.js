@@ -41,7 +41,16 @@ export const EVENT_TYPE_GROUPS = [
             'FOLDER_RENAME',
         ],
     },
-    { category: 'SHARE', types: ['SHARE_CREATE', 'SHARE_PERMISSION_CHANGE', 'SHARE_REMOVE'] },
+    {
+        category: 'SHARE',
+        types: [
+            'SHARE_CREATE',
+            'SHARE_PERMISSION_CHANGE',
+            'SHARE_REMOVE',
+            'SHARE_PII_ACKNOWLEDGED',
+            'SHARE_PII_BLOCKED',
+        ],
+    },
     {
         category: 'USER_MANAGEMENT',
         types: [
@@ -140,6 +149,8 @@ export const EVENT_TYPE_LABEL_KEY = {
     SHARE_CREATE: 'admin.auditLog.event.shareCreate',
     SHARE_PERMISSION_CHANGE: 'admin.auditLog.event.sharePermissionChange',
     SHARE_REMOVE: 'admin.auditLog.event.shareRemove',
+    SHARE_PII_ACKNOWLEDGED: 'admin.auditLog.event.sharePiiAcknowledged',
+    SHARE_PII_BLOCKED: 'admin.auditLog.event.sharePiiBlocked',
     USER_CREATE: 'admin.auditLog.event.userCreate',
     USER_DELETE: 'admin.auditLog.event.userDelete',
     USER_PERMANENT_DELETE: 'admin.auditLog.event.userPermanentDelete',
@@ -175,6 +186,8 @@ const CHANGE_KEY_LABEL_KEY = {
     externalShare: 'admin.auditLog.field.externalShare',
     added: 'admin.auditLog.field.added',
     removed: 'admin.auditLog.field.removed',
+    highFiles: 'admin.auditLog.field.highFiles',
+    counts: 'admin.auditLog.field.piiCounts',
 };
 
 // 이름 변경/이동은 저장만 JSON이고 표시는 "{before} → {after}" 평문 (스펙 3-1)
@@ -200,6 +213,7 @@ const CHANGE_VALUE_LABEL_KEY = {
     RESTRICTED: 'admin.auditLog.value.restricted',
     ORG_INTERNAL: 'admin.auditLog.value.orgInternal',
     PUBLIC: 'admin.auditLog.value.public',
+    EXTERNAL_USERS: 'admin.auditLog.value.externalUsers',
     GLOBAL: 'admin.auditLog.value.global',
     TENANT: 'admin.auditLog.value.tenant',
     LOGIN_LOCAL: 'admin.auditLog.value.loginLocal',
@@ -273,6 +287,14 @@ const byteText = value => {
     return bytes < 0 ? '무제한' : convertBytesToReadableSize(bytes);
 };
 
+/** 민감정보 유형별 건수 {RRN: 3} → "주민등록번호 3건" */
+const piiCountsText = (value, t) =>
+    isPlainObject(value)
+        ? Object.entries(value)
+              .map(([type, count]) => t('pii.share.count', { type: t(`pii.type.${type}`), count }))
+              .join(', ')
+        : labelValue(value, t);
+
 // 공유 권한은 불리언 묶음으로 와서 표시 전에 permissions 배열로 접는다
 const SHARE_PERMISSION_FLAGS = [
     ['canView', 'VIEW'],
@@ -340,6 +362,7 @@ const changeEntries = (change, t) => {
                 // 경로 값은 위치 루트(MY/SHARE)를 다국어 라벨로 치환
                 if (key === 'path') return localizePath(v, t);
                 if (BYTE_CHANGE_KEYS.has(key)) return byteText(v);
+                if (key === 'counts') return piiCountsText(v, t);
                 return labelValue(v, t);
             };
             return { key, text: arrowText(toText(before?.[key]), toText(after?.[key])) };

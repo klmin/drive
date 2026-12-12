@@ -236,11 +236,11 @@ public class DriveShareTools {
 
             long shareSeq;
             if (creating) {
-                var info = shareUseCase.save(new ShareSaveCommand(resourceSeq, effectiveType, cv, ce, cd, cu, cs, targetCommands),
+                var info = shareUseCase.save(new ShareSaveCommand(resourceSeq, effectiveType, cv, ce, cd, cu, cs, targetCommands, false),
                         requestUserSeq, details.getUserId(), details.getUsername());
                 shareSeq = info.shareSeq();
             } else {
-                shareUseCase.update(existing.getShareSeq(), new ShareUpdateCommand(effectiveType, cv, ce, cd, cu, cs, targetCommands),
+                shareUseCase.update(existing.getShareSeq(), new ShareUpdateCommand(effectiveType, cv, ce, cd, cu, cs, targetCommands, false),
                         requestUserSeq, details.getUserId(), details.getUsername());
                 shareSeq = existing.getShareSeq();
             }
@@ -320,7 +320,7 @@ public class DriveShareTools {
             int ownerSeq = MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq);
             sharePermissionService.authorize(SharePermissionType.SHARE, shareSeq, ownerSeq, requestUserSeq);
 
-            var command = new ShareTargetReplaceCommand(sharedByUserSeq, toTargetCommands(targets));
+            var command = new ShareTargetReplaceCommand(sharedByUserSeq, toTargetCommands(targets), false);
             shareTargetUseCase.replaceShareTargets(shareSeq, command, requestUserSeq, details.getUserId(), details.getUsername());
             return null; // 웹 응답(ApiResponse.created(), 본문 없음) 동형
         });

@@ -29,7 +29,7 @@ public enum CollectionShape {
     // (target* 는 대상자별 row에만 있고 링크 레벨 row에는 없음, targetTenant* 는 외부 테넌트일 때만)
 
     // SHARE 공통 + afterValue (부여된 권한 스냅샷, beforeValue 없음)
-    // SHARE: SHARE_CREATE
+    // SHARE: SHARE_CREATE, SHARE_PII_ACKNOWLEDGED, SHARE_PII_BLOCKED(링크 레벨 row만)
     SHARE_CREATE,
 
     // SHARE 공통 + beforeValue (해제 전 권한 스냅샷, afterValue 없음)

@@ -1750,7 +1750,9 @@
                 "adminPasswordChange": "Admin Password Changed",
                 "adminStatusChange": "Admin Status Changed",
                 "settingUpdate": "Security Setting Changed",
-                "settingAllowedIpChange": "Allowed IP List Changed"
+                "settingAllowedIpChange": "Allowed IP List Changed",
+                "sharePiiAcknowledged": "Personal Data Share Acknowledged",
+                "sharePiiBlocked": "Personal Data Share Blocked"
             },
             "category": {
                 "login": "Login",
@@ -1782,7 +1784,8 @@
                 "orgInternal": "Internal Organization",
                 "public": "Public",
                 "global": "Global Setting",
-                "tenant": "Individual Tenant"
+                "tenant": "Individual Tenant",
+                "externalUsers": "External users"
             },
             "field": {
                 "phone": "Phone",
@@ -1796,7 +1799,9 @@
                 "globalLoginPolicy": "Global Login Policy",
                 "globalSharePolicy": "Global Share Policy",
                 "added": "Added",
-                "removed": "Removed"
+                "removed": "Removed",
+                "highFiles": "High-risk files",
+                "piiCounts": "Personal data"
             }
         },
         "sidebar": {
@@ -2115,6 +2120,27 @@
         "badgeTooltip": "Malware was found in this file. Opening, downloading and copying it are blocked.",
         "blocked": "Malware was found in this file, so it cannot be opened, downloaded or copied.",
         "pending": "This file has not finished its malware scan. Please try again shortly."
+    },
+    "pii": {
+        "type": {
+            "RRN": "resident registration number",
+            "FRN": "foreigner registration number",
+            "DRIVER": "driver's license number",
+            "PASSPORT": "passport number",
+            "CARD": "card number",
+            "ACCOUNT": "bank account number",
+            "PHONE": "phone number",
+            "EMAIL": "email address"
+        },
+        "share": {
+            "confirmTitle": "Share a file with personal data?",
+            "confirmPublic": "{types} found in {files}.\nAnyone with the link will be able to see it. If you continue, this is recorded in the audit log.",
+            "confirmExternal": "{types} found in {files}.\nIt will be shared with people outside your organization. If you continue, this is recorded in the audit log.",
+            "confirmButton": "Share",
+            "blocked": "{types} found in {files}, so it can't be shared outside your organization.",
+            "files": "{first} and {others} more files",
+            "count": "{type} ×{count}"
+        }
     },
     "adminMalware": {
         "description": "Uploaded and changed files are scanned for malware on the server.\nFiles with malware cannot be opened, downloaded or copied, and their owner, uploader and administrators are notified.",

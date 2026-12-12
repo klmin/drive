@@ -34,8 +34,10 @@ public record ShareSaveRequest
     
     @Schema(title = "Share recipients", description = "Add each recipient's user ID and permissions.")
     @Valid
-    List<ShareTargetRequestItem> ts
-    
+    List<ShareTargetRequestItem> ts,
+
+    @Schema(title = "Personal data acknowledged", description = "Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.")
+    Boolean pa
 )
     implements ShareValidationRequest
 {

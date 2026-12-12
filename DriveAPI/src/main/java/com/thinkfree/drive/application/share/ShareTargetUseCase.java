@@ -20,6 +20,7 @@ import com.thinkfree.drive.cleanup.share.dto.ShareCleanUpDto;
 import com.thinkfree.drive.cleanup.share.service.ShareCleanUpService;
 import com.thinkfree.drive.event.share.target.ShareTargetReplacedEvent;
 import com.thinkfree.drive.global.security.TenantContext;
+import com.thinkfree.drive.pii.share.PiiShareGuard;
 import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessShareTargetChangeDto;
 import com.thinkfree.drive.share.data.ShareWithTargetsData;
@@ -68,6 +69,7 @@ public class ShareTargetUseCase {
     private final ShareCleanUpService shareCleanUpService;
     private final PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
     private final ShareWriteValidator shareWriteValidator;
+    private final PiiShareGuard piiShareGuard;
     private final ShareAuditLookupService shareAuditLookupService;
     private final ShareAuditService shareAuditService;
     private final UserFindService userFindService;
@@ -101,6 +103,8 @@ public class ShareTargetUseCase {
 
         // 공유 설정 검증(shareEnabled/scope) + 대상 검증(capability/존재/external). 모든 유형에서 빈 대상(전체 삭제) 허용.
         var userDataList = shareWriteValidator.validateTargetWrite(shareUserSeq, sharedResource.getShareType(), ts, ShareTargetErrorCode.INSERT_FAIL);
+        piiShareGuard.check(new PiiShareGuard.Request(shareUserSeq, resourceSeq, sharedResource.getResourceName(),
+                sharedResource.getShareType(), sharedResource.getShareType(), userDataList, beforeShareState.targetUserSeqs(), command.piiAcknowledged()));
 
         var targets = shareTargetCommandConverter.toShareTargetUpsertDtoList(ts, sharedResource.getShareSeq(), resourceSeq, userSeq);
         var dto = shareTargetCommandConverter.toShareTargetsReplaceDto(shareSeq, userSeq, sharedResource.getShareType(), sharedResource.getResourceType(), resourceSeq, targets);

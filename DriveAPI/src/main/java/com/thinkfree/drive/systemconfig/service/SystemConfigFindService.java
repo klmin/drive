@@ -2,6 +2,7 @@ package com.thinkfree.drive.systemconfig.service;
 
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.pii.policy.PiiSharePolicy;
 import com.thinkfree.drive.systemconfig.data.*;
 import com.thinkfree.drive.systemconfig.data.SystemConfigValueData;
 import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
@@ -95,6 +96,12 @@ public class SystemConfigFindService {
     /** 민감정보 탐지 — 행이 없으면 꺼짐(기본 off) */
     public boolean isPiiScanEnabled(Integer tenantSeq) {
         return findFlag(tenantSeq, SystemConfigKey.PII_SCAN_STATUS, false);
+    }
+
+    /** 고위험 민감정보 파일의 외부 공유 정책 — 행이 없거나 알 수 없는 값이면 WARN */
+    public PiiSharePolicy findPiiSharePolicy(Integer tenantSeq) {
+        SystemConfigValueData config = findConfigMap(tenantSeq, List.of(SystemConfigKey.PII_SHARE_POLICY)).get(SystemConfigKey.PII_SHARE_POLICY);
+        return config == null ? PiiSharePolicy.WARN : PiiSharePolicy.parse(config.getValueText());
     }
 
     private boolean findFlag(Integer tenantSeq, SystemConfigKey key, boolean defaultValue) {

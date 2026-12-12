@@ -48,7 +48,7 @@ class ShareTargetControllerTest extends AbstractMvcTest {
         //items.add(new ShareTargetRequestItem(914, true, true, true, true, true, true));
         
         
-        ShareTargetUpsertRequest request = new ShareTargetUpsertRequest(ss, items);
+        ShareTargetUpsertRequest request = new ShareTargetUpsertRequest(ss, items, null);
         
         String url = StringUtil.buildUrl(shareSeq, "targets");
         

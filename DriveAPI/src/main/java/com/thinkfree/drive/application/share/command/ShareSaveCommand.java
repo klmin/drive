@@ -19,7 +19,9 @@ public record ShareSaveCommand
     Boolean canDownload,
     Boolean canUpload,
     Boolean canShare,
-    List<ShareTargetItemCommand> targets
+    List<ShareTargetItemCommand> targets,
+    // 고위험 민감정보 파일을 회사 밖으로 공유한다는 확인(PII_001 을 받은 뒤 다시 보낼 때 true)
+    Boolean piiAcknowledged
 )
     implements ShareValidationRequest
 {
