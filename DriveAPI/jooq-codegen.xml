@@ -194,6 +194,11 @@
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_document_index\.status)</includeExpression>
                 </forcedType>
+                <forcedType>
+                    <userType>com.thinkfree.drive.malware.model.MalwareScanStatus</userType>
+                    <enumConverter>true</enumConverter>
+                    <includeExpression>(?i:(.*\.)?tb_malware_scan\.status)</includeExpression>
+                </forcedType>
             </forcedTypes>
         </database>
         <generate>

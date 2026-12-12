@@ -18,6 +18,7 @@ import com.thinkfree.drive.jooq.tables.TbDocumentIndex;
 import com.thinkfree.drive.jooq.tables.TbDocumentSummary;
 import com.thinkfree.drive.jooq.tables.TbEmailTemplate;
 import com.thinkfree.drive.jooq.tables.TbLicense;
+import com.thinkfree.drive.jooq.tables.TbMalwareScan;
 import com.thinkfree.drive.jooq.tables.TbNotification;
 import com.thinkfree.drive.jooq.tables.TbNotificationEvent;
 import com.thinkfree.drive.jooq.tables.TbOauth2ClientConnection;
@@ -127,6 +128,11 @@ public class Tables {
      * 라이선스 테이블
      */
     public static final TbLicense TB_LICENSE = TbLicense.TB_LICENSE;
+
+    /**
+     * 악성코드 검사 결과 — 내용(스토리지 key) 단위
+     */
+    public static final TbMalwareScan TB_MALWARE_SCAN = TbMalwareScan.TB_MALWARE_SCAN;
 
     /**
      * The table <code>tb_notification</code>.

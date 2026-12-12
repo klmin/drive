@@ -45,7 +45,7 @@ services:
   # 앱은 DRIVE_DOCUMENT_ENABLED=true, DRIVE_DOCUMENT_AI_PROVIDER=openai(OPENAI_API_KEY 환경변수) 또는 hash(외부 호출 없음)로 띄운다
   kafka:
     image: apache/kafka:4.1.1
-    profiles: ["docai"]
+    profiles: ["docai", "malware"]
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -92,6 +92,17 @@ services:
 
   # SSO(OIDC) 테스트용 IdP — 필요할 때만: docker compose -f docker-compose.local.yml --profile sso up -d keycloak
   # 관리 콘솔 http://localhost:8180 (admin / admin), 개발 모드(H2 내장 DB, 컨테이너 재생성 시 설정 초기화)
+  # 악성코드 검사(docs/design/malware-scan.md) — docker compose -f docker-compose.local.yml --profile malware up -d
+  # 서명 DB 를 이미지에 담고 있어 바로 뜬다(메모리 1GiB 남짓). 앱은 DRIVE_MALWARE_ENABLED=true 로 띄운다
+  clamav:
+    image: clamav/clamav:1.4
+    profiles: ["malware"]
+    ports:
+      - "3310:3310"
+    volumes:
+      - clamav-data:/var/lib/clamav
+    restart: unless-stopped
+
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.7
     profiles: ["sso"]
@@ -108,3 +119,4 @@ volumes:
   rustfs-data:
   kafka-data:
   opensearch-data:
+  clamav-data:

@@ -27,7 +27,7 @@ class OutboxRelayTest {
     private final InMemoryOutbox outbox = new InMemoryOutbox();
     private final RecordingPublisher publisher = new RecordingPublisher();
     private final OutboxRelay relay = new OutboxRelay(outbox, publisher,
-                                                      new OutboxProperty(true, Duration.ofSeconds(1), 2, Duration.ofSeconds(10), Duration.ofSeconds(1), Duration.ofDays(3)),
+                                                      new OutboxProperty(Duration.ofSeconds(1), 2, Duration.ofSeconds(10), Duration.ofSeconds(1), Duration.ofDays(3)),
                                                       new TransactionTemplate(new NoopTransactionManager()), new SimpleMeterRegistry());
 
     @Test

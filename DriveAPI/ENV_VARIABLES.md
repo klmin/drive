@@ -194,7 +194,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 - 서버가 스스로 서명·검증(대칭)하므로 외부와 맞출 필요 없다. 같은 DB 를 쓰는 WAS 끼리만 같은 값이면 된다.
 - 기존 서버(운영·dev)는 지금까지 jar 내장값으로 돌았다 — SMTP AES 는 그 값을 계속 쓴다(`generate_secret_keys.sh --existing-db` 가 넣는 값, `LEGACY` 상수, 로컬 `.env.example` 과 같은 값).
 
-## 5. 선택 — 안 넣으면 기본값 (63개)
+## 5. 선택 — 안 넣으면 기본값 (72개)
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
@@ -312,3 +312,20 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_OPENSEARCH_USERNAME` | (빈 값) | 기본 인증 계정(보안 플러그인 사용 시) |
 | `DRIVE_OPENSEARCH_PASSWORD` | (빈 값) | 기본 인증 비밀번호 |
 | `DRIVE_OPENSEARCH_REPLICAS` | `0` | 인덱스 복제 수(만들 때) |
+
+### 5-2. 악성코드 검사 (ClamAV — `docs/design/malware-scan.md`)
+
+기본은 꺼져 있다(`DRIVE_MALWARE_ENABLED=false`). 켜면 Kafka(위 `DRIVE_KAFKA_*`)와 clamd 가 필요하다. 내용 변경 토픽과 파티션 설정(`DRIVE_DOCUMENT_TOPIC_*`)을 문서 AI 와 함께 쓴다.
+로컬은 `docker compose -f docker-compose.local.yml --profile malware up -d` 로 Kafka·clamd 를 띄운다.
+
+| 키 | 기본값 | 설명 |
+|---|---|---|
+| `DRIVE_MALWARE_ENABLED` | `false` | 악성코드 검사 전체(outbox 쌓기·relay·워커). 문서 AI 와 둘 중 하나만 켜도 outbox 가 돈다 |
+| `DRIVE_CLAMD_HOST` | `localhost` | clamd 주소 |
+| `DRIVE_CLAMD_PORT` | `3310` | clamd 포트 |
+| `DRIVE_CLAMD_CONNECT_TIMEOUT` | `3s` | clamd 연결 시간 상한 |
+| `DRIVE_CLAMD_READ_TIMEOUT` | `120s` | 파일 하나 검사 응답 시간 상한 |
+| `DRIVE_MALWARE_MAX_FILE_SIZE` | `100MB` | 넘으면 검사하지 않고 `SKIPPED`(`TOO_LARGE`). clamd 의 `StreamMaxLength`·`MaxFileSize` 와 같거나 작게 — 넘으면 clamd 가 검사 없이 OK 를 줄 수 있다 |
+| `DRIVE_MALWARE_WORKER_ENABLED` | `true` | 이 WAS 에서 검사 워커를 돌릴지. API 전용 WAS 는 `false` |
+| `DRIVE_MALWARE_CONCURRENCY` | `2` | 검사 컨슈머 수(WAS 당) — clamd 스레드 수(`MaxThreads`, 기본 10)를 넘지 않게 |
+| `DRIVE_MALWARE_RETRY_ATTEMPTS` | `5` | clamd 장애 시 재시도 횟수 — 다 실패하면 `drive.malware.scan.dlq` 로 보내고 상태는 `FAILED` |

@@ -1,5 +1,6 @@
 package com.thinkfree.drive.outbox.service;
 
+import com.thinkfree.drive.outbox.OutboxActivation;
 import com.thinkfree.drive.outbox.model.OutboxMessage;
 import com.thinkfree.drive.outbox.properties.OutboxProperty;
 import com.thinkfree.drive.outbox.publisher.OutboxPublisher;
@@ -10,7 +11,7 @@ import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -27,7 +28,7 @@ import java.util.List;
 @Slf4j
 @Component
 @ConditionalOnBatchScheduler
-@ConditionalOnProperty(name = "drive.outbox.enabled", havingValue = "true")
+@ConditionalOnExpression(OutboxActivation.EXPRESSION)
 public class OutboxRelay {
 
     private static final int PURGE_BATCH_SIZE = 5_000;
