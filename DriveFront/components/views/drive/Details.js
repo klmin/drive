@@ -27,6 +27,8 @@ import { router } from 'next/client';
 import ProfileImage from '@/components/common/input/ProfileImage';
 import useClientConfig from '@/hooks/useClientConfig';
 import { useUser } from '@/context/UserContext';
+import { getResourceDetail } from '@/apis/resourceApi';
+import { piiCountsText, piiFindingNote } from '@/utils/pii';
 
 export default function Details({ drawerOpen, setDrawerOpen, data, selectedDrive }) {
     const t = useTranslations();
@@ -40,6 +42,21 @@ export default function Details({ drawerOpen, setDrawerOpen, data, selectedDrive
         ? selectedDrive?.sharedByUserSeq
         : selectedDrive?.userSeq;
     const [sharedUsers, setShareUsers] = useState([]);
+    // 민감정보 상세(유형별 건수) — 목록에는 등급만 있어 등급이 있는 파일만 상세를 묻는다
+    const [pii, setPii] = useState(null);
+
+    useEffect(() => {
+        setPii(null);
+        if (!isFile || !selectedDrive?.piiLevel) return;
+        let active = true;
+        getResourceDetail(selectedDrive.resourceSeq, { ss }).then(detail => {
+            if (active) setPii(detail?.pii ?? null);
+        });
+        return () => {
+            active = false;
+        };
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [selectedDrive?.resourceSeq, selectedDrive?.piiLevel]);
 
     // 공유 받은 사용자 리스트
     const getShareUsers = async () => {
@@ -93,6 +110,21 @@ export default function Details({ drawerOpen, setDrawerOpen, data, selectedDrive
                     <Typography variant="body7" color={'text_80'}>
                         {convertBytesToReadableSize(selectedDrive?.sizeByte || 0)}
                     </Typography>
+                </Stack>
+            )}
+            {pii && pii.level !== 'NONE' && (
+                <Stack direction="column" gap={1}>
+                    <Typography variant="subtitle3" color={'text_80'}>
+                        {t(pii.level === 'HIGH' ? 'pii.detailHigh' : 'pii.detailLow')} :
+                    </Typography>
+                    <Typography variant="body7" color={'text_80'}>
+                        {piiCountsText(pii.counts, t)}
+                    </Typography>
+                    {piiFindingNote(pii, t) && (
+                        <Typography variant="body9" color={'text_60'}>
+                            {piiFindingNote(pii, t)}
+                        </Typography>
+                    )}
                 </Stack>
             )}
             <Stack direction="column" gap={1}>

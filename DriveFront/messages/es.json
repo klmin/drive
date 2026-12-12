@@ -209,7 +209,8 @@
         "Service": "Servicio",
         "Branding": "Branding",
         "Feature": "Compartir",
-        "Malware": "Análisis de malware"
+        "Malware": "Análisis de malware",
+        "Pii": "Detección de datos personales"
     },
     "AdminUserManage": {
         "import": "Importar",
@@ -1785,7 +1786,9 @@
                 "public": "Público",
                 "global": "Configuración global",
                 "tenant": "Por inquilino",
-                "externalUsers": "Usuarios externos"
+                "externalUsers": "Usuarios externos",
+                "warn": "Pedir confirmación",
+                "block": "Bloquear"
             },
             "field": {
                 "phone": "Teléfono",
@@ -1801,7 +1804,11 @@
                 "added": "Agregado",
                 "removed": "Eliminado",
                 "highFiles": "Archivos de alto riesgo",
-                "piiCounts": "Datos personales"
+                "piiCounts": "Datos personales",
+                "malwareScan": "Análisis de malware",
+                "malwareBlockUnscanned": "Bloquear archivos sin analizar",
+                "piiScan": "Detección de datos personales",
+                "piiSharePolicy": "Compartir archivos con datos personales fuera de la organización"
             }
         },
         "sidebar": {
@@ -2140,7 +2147,13 @@
             "blocked": "Se encontró {types} en {files}, por lo que no se puede compartir fuera de su organización.",
             "files": "{first} y {others} archivos más",
             "count": "{type} ×{count}"
-        }
+        },
+        "badge": "Datos personales",
+        "badgeTooltip": "Se encontraron datos personales de alto riesgo, como números de identidad o de tarjeta, en este archivo. Compartirlo fuera de su organización requiere confirmación o está bloqueado.",
+        "firstPage": "Encontrado por primera vez en la página {page}",
+        "truncated": "Solo se analizó el comienzo",
+        "detailHigh": "Datos personales de alto riesgo",
+        "detailLow": "Datos personales (contactos)"
     },
     "adminMalware": {
         "description": "Los archivos subidos o modificados se analizan en el servidor en busca de malware.\nLos archivos con malware no se pueden abrir, descargar ni copiar, y se avisa al propietario, a quien lo subió y a los administradores.",
@@ -2177,5 +2190,42 @@
         },
         "inTrash": "Papelera",
         "more": "Cargar más"
+    },
+    "adminPii": {
+        "description": "Busca números de registro de residente y de extranjero, licencia de conducir, pasaporte, tarjeta y cuenta bancaria, y datos de contacto en el texto de los archivos subidos o modificados.\nLos números nunca se guardan, solo el recuento por tipo. El texto no sale del servidor.",
+        "unavailable": "La detección de datos personales no está disponible en este servidor. Póngase en contacto con el administrador del servidor (DRIVE_DOCUMENT_ENABLED).",
+        "scan": "Detección de datos personales",
+        "scanDesc": "Desactivada de forma predeterminada. Al activarla se extrae el texto de todos los archivos, lo que aumenta la carga del servidor.",
+        "sharePolicy": "Compartir fuera de la organización",
+        "sharePolicyDesc": "Qué ocurre cuando un archivo o carpeta con datos personales de alto riesgo se comparte mediante enlace público o con usuarios de otra organización. No se revisa lo que se comparte dentro de la organización ni los archivos aún no analizados.",
+        "policy": {
+            "OFF": "No preguntar",
+            "WARN": "Pedir confirmación (predeterminado)",
+            "BLOCK": "Bloquear"
+        },
+        "saveConfirmTitle": "¿Guardar la configuración de detección de datos personales?",
+        "saveConfirm": "La configuración guardada se aplica de inmediato. Use 'Analizar archivos existentes' para analizar los archivos que ya tiene.",
+        "disableConfirm": "Con la detección desactivada no se analizan los archivos nuevos ni se revisa lo que se comparte fuera de la organización.",
+        "files": "Estado de la detección",
+        "filesDesc": "Número de archivos por nivel de su contenido actual, sin contar la papelera. Un archivo con {threshold} o más números de teléfono y correos cuenta como bajo.",
+        "level": {
+            "HIGH": "Alto riesgo",
+            "LOW": "Bajo (contactos)",
+            "NONE": "Ninguno",
+            "UNSCANNED": "Sin analizar"
+        },
+        "backfill": "Analizar archivos existentes",
+        "backfillConfirm": "Pone en cola todos los archivos existentes sin resultado. Puede tardar si hay muchos archivos.",
+        "backfillStarted": "Se inició el análisis de los archivos existentes.",
+        "high": "Archivos con datos personales de alto riesgo",
+        "highDesc": "Archivos fuera de la papelera cuyo contenido actual tiene datos personales de alto riesgo.",
+        "highEmpty": "No hay archivos con datos personales de alto riesgo.",
+        "column": {
+            "fileName": "Archivo",
+            "owner": "Propietario",
+            "found": "Encontrado",
+            "scannedAt": "Analizado"
+        },
+        "more": "Más"
     }
 }

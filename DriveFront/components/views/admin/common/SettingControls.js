@@ -1,0 +1,89 @@
+import { FormControl, FormControlLabel, RadioGroup, Stack, Typography } from '@mui/material';
+import { useTranslations } from 'next-intl';
+import palette from '@/theme/palette';
+import StyledRadioButton from '@/components/common/button/StyledRadioButton';
+
+/** 보안 설정 화면(악성코드 검사·민감정보 탐지)이 같이 쓰는 카드·제목·라디오 */
+
+export const card = {
+    border: `1px solid ${palette.control_border_normal}`,
+    borderRadius: 2,
+    p: 6,
+    background: palette.bg_white,
+};
+
+export function CardTitle({ title, description }) {
+    return (
+        <Stack spacing={0.5} sx={{ mb: 3 }}>
+            <Typography variant="body3" color="text_80">
+                {title}
+            </Typography>
+            {description && (
+                <Typography variant="body7" color="text_60" sx={{ whiteSpace: 'pre-line' }}>
+                    {description}
+                </Typography>
+            )}
+        </Stack>
+    );
+}
+
+/** 사용/사용 안 함 라디오 — 값은 'true'·'false' 문자열 */
+export function OnOff({ name, value, onChange, disabled }) {
+    const t = useTranslations();
+    return (
+        <FormControl disabled={disabled} sx={disabled ? { opacity: 0.6 } : undefined}>
+            <RadioGroup
+                row
+                name={name}
+                value={value}
+                onChange={e => onChange(e.target.value)}
+                sx={{ gap: 3, py: 1 }}
+            >
+                {['true', 'false'].map(v => (
+                    <FormControlLabel
+                        key={v}
+                        value={v}
+                        control={<StyledRadioButton />}
+                        label={
+                            <Typography variant="body5" color="text_80">
+                                {t(
+                                    v === 'true'
+                                        ? 'common.status.enabled'
+                                        : 'common.status.disabled'
+                                )}
+                            </Typography>
+                        }
+                    />
+                ))}
+            </RadioGroup>
+        </FormControl>
+    );
+}
+
+/** 값 여러 개 중 하나 — options: [{ value, label }] */
+export function Choice({ name, value, onChange, options, disabled }) {
+    return (
+        <FormControl disabled={disabled} sx={disabled ? { opacity: 0.6 } : undefined}>
+            <RadioGroup
+                row
+                name={name}
+                value={value}
+                onChange={e => onChange(e.target.value)}
+                sx={{ gap: 3, py: 1 }}
+            >
+                {options.map(option => (
+                    <FormControlLabel
+                        key={option.value}
+                        value={option.value}
+                        control={<StyledRadioButton />}
+                        label={
+                            <Typography variant="body5" color="text_80">
+                                {option.label}
+                            </Typography>
+                        }
+                    />
+                ))}
+            </RadioGroup>
+        </FormControl>
+    );
+}

@@ -40,7 +40,9 @@ public record ResourceDetailInfo
     UserStatus resourceUpdateUserStatus,
     Instant resourceUpdateDate,
     /** 지금 내용의 악성코드 검사 결과 — {@link ResourceListInfo#malwareStatus()} 와 같다 */
-    MalwareScanStatus malwareStatus
+    MalwareScanStatus malwareStatus,
+    /** 지금 내용의 민감정보 탐지 결과. 검사 전·폴더이거나 탐지가 꺼져 있으면 null */
+    ResourcePiiInfo pii
 )
 {
 }

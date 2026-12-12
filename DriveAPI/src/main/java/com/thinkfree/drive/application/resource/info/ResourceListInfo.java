@@ -1,6 +1,7 @@
 package com.thinkfree.drive.application.resource.info;
 
 import com.thinkfree.drive.malware.model.MalwareScanStatus;
+import com.thinkfree.drive.pii.detect.PiiLevel;
 import com.thinkfree.drive.resource.enums.ResourceLocation;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.user.enums.UserStatus;
@@ -51,7 +52,9 @@ public record ResourceListInfo
     /** 전체 검색에서 본문이 맞은 부분(HTML 이스케이프 + &lt;em&gt;). 그 밖에는 null */
     String contentHighlight,
     /** 지금 내용의 악성코드 검사 결과. 결과가 없거나(검사 전·폴더) 서버가 검사하지 않으면 null */
-    MalwareScanStatus malwareStatus
+    MalwareScanStatus malwareStatus,
+    /** 지금 내용의 민감정보 등급(LOW·HIGH). 없음·검사 전·폴더이거나 탐지가 꺼져 있으면 null */
+    PiiLevel piiLevel
 )
 {
 }

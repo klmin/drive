@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import convertBytesToReadableSize from '@/utils/math';
 import { buildAuditLogQuery } from '@/utils/queryString';
 import auditLogTokens from './auditLogTokens';
+import { piiCountsText } from '@/utils/pii';
 
 // 백엔드 EventCategory enum과 일치해야 함 (거버넌스 sourceMetadata.tfd.eventCategory 값)
 export const EVENT_CATEGORIES = ['LOGIN', 'FILE_FOLDER', 'SHARE', 'USER_MANAGEMENT', 'SETTING'];
@@ -188,6 +189,10 @@ const CHANGE_KEY_LABEL_KEY = {
     removed: 'admin.auditLog.field.removed',
     highFiles: 'admin.auditLog.field.highFiles',
     counts: 'admin.auditLog.field.piiCounts',
+    malwareScan: 'admin.auditLog.field.malwareScan',
+    malwareBlockUnscanned: 'admin.auditLog.field.malwareBlockUnscanned',
+    piiScan: 'admin.auditLog.field.piiScan',
+    piiSharePolicy: 'admin.auditLog.field.piiSharePolicy',
 };
 
 // 이름 변경/이동은 저장만 JSON이고 표시는 "{before} → {after}" 평문 (스펙 3-1)
@@ -214,6 +219,8 @@ const CHANGE_VALUE_LABEL_KEY = {
     ORG_INTERNAL: 'admin.auditLog.value.orgInternal',
     PUBLIC: 'admin.auditLog.value.public',
     EXTERNAL_USERS: 'admin.auditLog.value.externalUsers',
+    WARN: 'admin.auditLog.value.warn',
+    BLOCK: 'admin.auditLog.value.block',
     GLOBAL: 'admin.auditLog.value.global',
     TENANT: 'admin.auditLog.value.tenant',
     LOGIN_LOCAL: 'admin.auditLog.value.loginLocal',
@@ -287,14 +294,6 @@ const byteText = value => {
     return bytes < 0 ? '무제한' : convertBytesToReadableSize(bytes);
 };
 
-/** 민감정보 유형별 건수 {RRN: 3} → "주민등록번호 3건" */
-const piiCountsText = (value, t) =>
-    isPlainObject(value)
-        ? Object.entries(value)
-              .map(([type, count]) => t('pii.share.count', { type: t(`pii.type.${type}`), count }))
-              .join(', ')
-        : labelValue(value, t);
-
 // 공유 권한은 불리언 묶음으로 와서 표시 전에 permissions 배열로 접는다
 const SHARE_PERMISSION_FLAGS = [
     ['canView', 'VIEW'],
@@ -362,7 +361,8 @@ const changeEntries = (change, t) => {
                 // 경로 값은 위치 루트(MY/SHARE)를 다국어 라벨로 치환
                 if (key === 'path') return localizePath(v, t);
                 if (BYTE_CHANGE_KEYS.has(key)) return byteText(v);
-                if (key === 'counts') return piiCountsText(v, t);
+                if (key === 'counts')
+                    return isPlainObject(v) ? piiCountsText(v, t) : labelValue(v, t);
                 return labelValue(v, t);
             };
             return { key, text: arrowText(toText(before?.[key]), toText(after?.[key])) };
