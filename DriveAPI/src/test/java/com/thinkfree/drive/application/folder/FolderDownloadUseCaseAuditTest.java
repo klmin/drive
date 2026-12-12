@@ -7,6 +7,7 @@ import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.common.AuditMockTest;
 import com.thinkfree.drive.download.service.DownloadTokenService;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.data.ResourceHierarchyData;
 import com.thinkfree.drive.resource.service.ResourceFindService;
 import com.thinkfree.drive.storage.service.StorageService;
@@ -38,6 +39,7 @@ class FolderDownloadUseCaseAuditTest extends AuditMockTest {
     @Mock private StorageService storageService;
     @Mock private DownloadTokenService downloadTokenService;
     @Mock private ResourceAuditService resourceAuditService;
+    @Mock private MalwareGuard malwareGuard;
 
     @InjectMocks
     private FolderDownloadUseCase folderDownloadUseCase;
