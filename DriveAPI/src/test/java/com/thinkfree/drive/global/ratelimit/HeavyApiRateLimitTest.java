@@ -16,6 +16,7 @@ import com.thinkfree.drive.global.enums.AuthSource;
 import com.thinkfree.drive.global.security.CustomUserDetails;
 import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.global.security.UserDetailDto;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.resource.service.ResourceFindService;
 import com.thinkfree.drive.storage.service.StorageService;
@@ -204,7 +205,8 @@ class HeavyApiRateLimitTest {
         ResourceFindService findService = mock(ResourceFindService.class);
         given(findService.findResourceHierarchy(any())).willThrow(new IllegalStateException("reached"));
         FolderDownloadUseCase useCase = new FolderDownloadUseCase(mock(FolderCommandConverter.class), mock(ResourceToZipEntryConverter.class),
-                findService, mock(StorageService.class), tokenService, mock(ResourceAuditService.class), guard(100, 100, 100));
+                findService, mock(StorageService.class), tokenService, mock(ResourceAuditService.class), guard(100, 100, 100),
+                mock(MalwareGuard.class));
 
         for (int i = 0; i < HeavyApiRateLimitGuard.ZIP_TOKEN_USES; i++) {
             assertThatThrownBy(() -> useCase.downloadByToken("dt")).hasMessage("reached");

@@ -79,9 +79,22 @@ public class SystemConfigFindService {
 
     /** 문서 AI 테넌트 opt-in — 행이 없으면 꺼짐(기본 off) */
     public boolean isDocumentAiEnabled(Integer tenantSeq) {
-        var key = SystemConfigKey.DOCUMENT_AI_STATUS;
+        return findFlag(tenantSeq, SystemConfigKey.DOCUMENT_AI_STATUS, false);
+    }
+
+    /** 악성코드 검사 — 행이 없으면 켜짐(기본 on) */
+    public boolean isMalwareScanEnabled(Integer tenantSeq) {
+        return findFlag(tenantSeq, SystemConfigKey.MALWARE_SCAN_STATUS, true);
+    }
+
+    /** 검사가 끝나지 않은 파일도 막는가 — 행이 없으면 꺼짐(기본 허용) */
+    public boolean isMalwareBlockUnscanned(Integer tenantSeq) {
+        return findFlag(tenantSeq, SystemConfigKey.MALWARE_BLOCK_UNSCANNED, false);
+    }
+
+    private boolean findFlag(Integer tenantSeq, SystemConfigKey key, boolean defaultValue) {
         SystemConfigValueData config = findConfigMap(tenantSeq, List.of(key)).get(key);
-        return config != null && Boolean.parseBoolean(config.getValueText());
+        return config == null ? defaultValue : Boolean.parseBoolean(config.getValueText());
     }
 
     public MfaStatusData findMfaStatusConfig(Integer tenantSeq) {

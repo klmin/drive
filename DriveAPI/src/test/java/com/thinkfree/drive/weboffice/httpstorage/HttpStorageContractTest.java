@@ -7,6 +7,7 @@ import com.nimbusds.jwt.*;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.global.security.TenantContext;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
 import com.thinkfree.drive.permission.support.RequestActor;
@@ -109,7 +110,8 @@ class HttpStorageContractTest {
         when(resources.findDetailOrNull(any())).thenAnswer(call -> document(123L, 4, "report.docx", "4/123"));
         when(storage.getFileData("4/123")).thenAnswer(call -> new FileData("application/octet-stream", new ByteArrayInputStream(file.get()), file.get().length));
         when(office.save(any())).thenAnswer(call -> { WebOfficeSaveDto dto = call.getArgument(0); file.set(dto.getInputStream().readAllBytes()); return null; });
-        service = new HttpStorageService(resources, users, tenants, permissions, storage, office, mock(ResourceAuditService.class), locks);
+        service = new HttpStorageService(resources, users, tenants, permissions, storage, office, mock(ResourceAuditService.class), locks,
+                mock(MalwareGuard.class));
         mvc = MockMvcBuilders.standaloneSetup(new HttpStorageController(new HttpStorageRequestVerifier(settings, grants), service, mapper)).build();
         session(WebOfficeType.WRITE_EDITOR, Instant.now().plusSeconds(3600).getEpochSecond(), PATH, 10);
     }

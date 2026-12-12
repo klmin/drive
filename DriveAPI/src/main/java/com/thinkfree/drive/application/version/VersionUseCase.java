@@ -8,6 +8,7 @@ import com.thinkfree.drive.application.version.converter.VersionInfoConverter;
 import com.thinkfree.drive.application.version.info.VersionListInfo;
 import com.thinkfree.drive.event.resource.ResourceDeletedEvent;
 import com.thinkfree.drive.file.write.orchestrator.FileWriteOrchestrator;
+import com.thinkfree.drive.malware.exception.MalwareBlockedException;
 import com.thinkfree.drive.resource.dto.file.FileContentSource;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
@@ -74,7 +75,9 @@ public class VersionUseCase {
             fileWriteOrchestrator.write(fileUploadDto, requestUserSeq);
         } catch (ApiRuntimeException | StorageException e) {
             // 잠김은 복원 실패가 아니라 요청 거절 — RESOURCE_LOCKED(423) 그대로 돌려준다(구 @CheckResourceLock 과 같은 응답)
-            if (e instanceof ApiRuntimeException api && api.getCode() == ResourceLockErrorCode.RESOURCE_LOCKED) {
+            // 악성코드로 막힌 원본도 실패가 아니라 거절 — MALWARE_DETECTED 그대로
+            if (e instanceof ApiRuntimeException api
+                    && (api.getCode() == ResourceLockErrorCode.RESOURCE_LOCKED || e instanceof MalwareBlockedException)) {
                 throw api;
             }
             log.error("[VersionUseCase restoreVersion Exception] resourceSeq : {}, resourceVersionSeq : {}, userSeq : {}", resourceSeq, resourceVersionSeq, userSeq, e);

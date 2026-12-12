@@ -9,6 +9,7 @@ import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
 import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.download.service.DownloadTokenService;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.service.ResourceFindService;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.util.MapStructUtil;
@@ -34,6 +35,7 @@ public class FileDownloadUseCase {
     private final DownloadStreamSlots downloadStreamSlots;
     private final DownloadTokenService downloadTokenService;
     private final ResourceAuditService resourceAuditService;
+    private final MalwareGuard malwareGuard;
 
     public FileStreamInfo download(FileDownloadCommand command, int requestUserSeq) {
         return streamInternal(command.resourceSeq(), command.sharedByUserSeq(), requestUserSeq, null);
@@ -67,6 +69,7 @@ public class FileDownloadUseCase {
         // 1) 파일 존재 + 권한 체크 (DB 기반)
         var query = fileCommandConverter.toFindQuery(resourceSeq, userSeq, null);
         var resource = resourceFindService.findDetail(query);
+        malwareGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
 
         resourceAuditService.record(EventName.FILE_DOWNLOAD, resource, userSeq);
 
@@ -82,6 +85,7 @@ public class FileDownloadUseCase {
 
         var query = fileCommandConverter.toFindQuery(resourceSeq, userSeq, null);
         var resource = resourceFindService.findDetail(query);
+        malwareGuard.checkDeliverable(userSeq, resource.getResourceSaveName(), resource.getResourceName());
 
         if (eventName != null) {
             resourceAuditService.record(eventName, resource, userSeq);

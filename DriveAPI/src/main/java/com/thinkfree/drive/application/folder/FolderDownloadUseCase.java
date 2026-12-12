@@ -11,6 +11,7 @@ import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.download.service.DownloadTokenService;
 import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.service.ResourceFindService;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.util.DateUtil;
@@ -42,6 +43,7 @@ public class FolderDownloadUseCase {
     private final DownloadTokenService downloadTokenService;
     private final ResourceAuditService resourceAuditService;
     private final HeavyApiRateLimitGuard heavyApiRateLimitGuard;
+    private final MalwareGuard malwareGuard;
 
     public ResourceZipStreamInfo download(FolderDownloadCommand command, int requestUserSeq) {
 
@@ -49,6 +51,7 @@ public class FolderDownloadUseCase {
 
         var query = folderCommandConverter.toHierarchyQuery(List.of(command.resourceSeq()), userSeq);
         var list = resourceFindService.findResourceHierarchy(query);
+        malwareGuard.checkDeliverable(userSeq, MalwareGuard.Content.files(list));
 
         var now = DateUtil.format(Instant.now(), DriveConstants.YYYYMMDD_HHMMSS);
         var zipName = StringUtil.append(list.get(0).getResourceName(), DriveConstants.HYPHEN, now, DriveConstants.ZIP_EXTENSION);
@@ -75,6 +78,7 @@ public class FolderDownloadUseCase {
         // 1) 파일 존재 + 권한 체크 (DB 기반)
         var query = folderCommandConverter.toHierarchyQuery(List.of(command.resourceSeq()), userSeq);
         var list = resourceFindService.findResourceHierarchy(query);
+        malwareGuard.checkDeliverable(userSeq, MalwareGuard.Content.files(list));
 
         var folder = list.get(0);
         resourceAuditService.record(EventName.FOLDER_DOWNLOAD, folder, userSeq);
