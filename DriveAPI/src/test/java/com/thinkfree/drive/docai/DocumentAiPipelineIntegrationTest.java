@@ -124,25 +124,36 @@ class DocumentAiPipelineIntegrationTest {
     private int user;
     /** 공유해 주는 다른 사용자(같은 테넌트) */
     private int other;
+    /** 문서 AI 는 끄고 민감정보 탐지만 켠 테넌트와 그 사용자 */
+    private int piiTenant;
+    private int piiUser;
 
     @BeforeAll
     void setUp() {
         user = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai"));
         other = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai-other"));
         tx.executeWithoutResult(s -> systemConfigService.upsertDocumentAiStatus(DriveFixtures.DEFAULT_TENANT, true, DriveFixtures.ADMIN));
+        piiTenant = tx.execute(s -> jdbc.queryForObject(
+                "INSERT INTO tb_tenant (tenant_name, tenant_type, user_mode, status, login_type, domain, subdomain, register_user_seq) "
+                        + "VALUES ('민감정보 탐지 테넌트', 'SYSTEM_MANAGED', 'MULTI', 'ACTIVE', 'LOCAL', ?, ?, ?) RETURNING tenant_seq",
+                Integer.class, "pii-" + UUID.randomUUID() + ".drive.test", "pii-" + UUID.randomUUID(), DriveFixtures.SUPER_ADMIN));
+        piiUser = tx.execute(s -> DriveFixtures.of(jdbc).user(piiTenant, RoleType.USER, "pii"));
+        tx.executeWithoutResult(s -> systemConfigService.upsertPiiScanStatus(piiTenant, true, DriveFixtures.ADMIN));
     }
 
     @AfterAll
     void cleanUp() {
         tx.executeWithoutResult(s -> {
-            for (int seq : List.of(user, other)) {
-                for (String table : List.of("tb_share_target", "tb_share", "tb_document_chunk", "tb_document_summary", "tb_document_index", "tb_resource",
+            for (int seq : List.of(user, other, piiUser)) {
+                for (String table : List.of("tb_share_target", "tb_share", "tb_pii_scan", "tb_document_chunk", "tb_document_summary", "tb_document_index", "tb_resource",
                                             "tb_user_role", "tb_user")) {
                     jdbc.update("DELETE FROM " + table + " WHERE user_seq = ?", seq);
                 }
             }
             jdbc.update("DELETE FROM tb_outbox_event");
             jdbc.update("DELETE FROM tb_system_config WHERE tenant_seq = ? AND setting_key = 'document_ai_status'", DriveFixtures.DEFAULT_TENANT);
+            jdbc.update("DELETE FROM tb_system_config WHERE tenant_seq = ?", piiTenant);
+            jdbc.update("DELETE FROM tb_tenant WHERE tenant_seq = ?", piiTenant);
         });
         storageKeys.forEach(storageService::delete);
     }
@@ -206,6 +217,28 @@ class DocumentAiPipelineIntegrationTest {
             assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_document_chunk WHERE user_seq = ? AND resource_seq = ?", Long.class, user, file)).isZero();
             assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Long.class, user, file)).isZero();
         });
+    }
+
+    @Test
+    void 민감정보_탐지만_켠_테넌트는_추출해서_검사하고_임베딩하지_않는다() {
+        long file = commit(f -> f.file(piiUser, null, "employees.txt"));
+        attachContent(piiUser, file, "직원 명부\n\n홍길동 주민등록번호 900101-1234568, 연락처 010-1234-5678\n\n급여 계좌 신한은행 110-123-456789");
+        long clean = commit(f -> f.file(piiUser, null, "notice.txt"));
+        attachContent(piiUser, clean, "사내 공지입니다. 12월 31일은 휴무입니다.");
+
+        emit(OutboxEvent.contentChanged(piiUser, file));
+        emit(OutboxEvent.contentChanged(piiUser, clean));
+
+        await().atMost(WAIT).untilAsserted(() -> {
+            assertThat(piiScan(file)).containsExactly("HIGH");
+            assertThat(piiScan(clean)).containsExactly("NONE");
+        });
+        assertThat(jdbc.queryForObject("SELECT counts::text FROM tb_pii_scan WHERE user_seq = ? AND resource_seq = ?", String.class, piiUser, file))
+                .contains("\"RRN\": 1", "\"PHONE\": 1", "\"ACCOUNT\": 1");
+        // 본문은 PG 에만 — 문서 AI 가 꺼진 테넌트라 색인(임베딩 API)으로 넘어가지 않는다
+        awaitOutboxDrained();
+        awaitStatus(piiUser, file, "EXTRACTED");
+        assertThat(countDocs(file)).isZero();
     }
 
     @Test
@@ -449,6 +482,10 @@ class DocumentAiPipelineIntegrationTest {
         await().atMost(WAIT).untilAsserted(() -> assertThat(
                 jdbc.queryForList("SELECT status FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", String.class, owner, resourceSeq))
                 .containsExactly(status));
+    }
+
+    private List<String> piiScan(long resourceSeq) {
+        return jdbc.queryForList("SELECT level FROM tb_pii_scan WHERE user_seq = ? AND resource_seq = ?", String.class, piiUser, resourceSeq);
     }
 
     private void awaitOutboxDrained() {

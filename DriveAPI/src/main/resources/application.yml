@@ -490,6 +490,11 @@ drive:
       replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
     retry:
       attempts: ${DRIVE_MALWARE_RETRY_ATTEMPTS:5}
+  # 민감정보 탐지 — docs/design/pii-detection.md. 문서 AI 파이프라인(drive.document.enabled)에 붙는다. 켜는 단위는 테넌트 설정(pii_scan_status, 기본 꺼짐)
+  pii:
+    # 휴대전화·이메일 합계가 이만큼 이상이면 LOW(연락처 명단 등)
+    low-threshold: ${DRIVE_PII_LOW_THRESHOLD:20}
+    concurrency: ${DRIVE_PII_CONCURRENCY:2}
 
 tenant:
   cache-ttl-seconds: 30

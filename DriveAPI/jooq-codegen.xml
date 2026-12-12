@@ -199,6 +199,11 @@
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_malware_scan\.status)</includeExpression>
                 </forcedType>
+                <forcedType>
+                    <userType>com.thinkfree.drive.pii.detect.PiiLevel</userType>
+                    <enumConverter>true</enumConverter>
+                    <includeExpression>(?i:(.*\.)?tb_pii_scan\.level)</includeExpression>
+                </forcedType>
             </forcedTypes>
         </database>
         <generate>

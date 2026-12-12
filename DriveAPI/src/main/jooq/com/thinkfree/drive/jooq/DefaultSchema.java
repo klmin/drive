@@ -25,6 +25,7 @@ import com.thinkfree.drive.jooq.tables.TbOauth2ClientConnection;
 import com.thinkfree.drive.jooq.tables.TbOauth2Jwk;
 import com.thinkfree.drive.jooq.tables.TbOutboxEvent;
 import com.thinkfree.drive.jooq.tables.TbPasswordResetToken;
+import com.thinkfree.drive.jooq.tables.TbPiiScan;
 import com.thinkfree.drive.jooq.tables.TbPinnedFolder;
 import com.thinkfree.drive.jooq.tables.TbRecent;
 import com.thinkfree.drive.jooq.tables.TbRefreshToken;
@@ -178,6 +179,11 @@ public class DefaultSchema extends SchemaImpl {
      * The table <code>tb_password_reset_token</code>.
      */
     public final TbPasswordResetToken TB_PASSWORD_RESET_TOKEN = TbPasswordResetToken.TB_PASSWORD_RESET_TOKEN;
+
+    /**
+     * 민감정보 탐지 결과 — 내용(스토리지 key) 단위, 값은 저장하지 않는다
+     */
+    public final TbPiiScan TB_PII_SCAN = TbPiiScan.TB_PII_SCAN;
 
     /**
      * 고정 폴더 테이블
@@ -346,6 +352,7 @@ public class DefaultSchema extends SchemaImpl {
             TbOauth2Jwk.TB_OAUTH2_JWK,
             TbOutboxEvent.TB_OUTBOX_EVENT,
             TbPasswordResetToken.TB_PASSWORD_RESET_TOKEN,
+            TbPiiScan.TB_PII_SCAN,
             TbPinnedFolder.TB_PINNED_FOLDER,
             TbRecent.TB_RECENT,
             TbRefreshToken.TB_REFRESH_TOKEN,

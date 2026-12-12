@@ -92,6 +92,11 @@ public class SystemConfigFindService {
         return findFlag(tenantSeq, SystemConfigKey.MALWARE_BLOCK_UNSCANNED, false);
     }
 
+    /** 민감정보 탐지 — 행이 없으면 꺼짐(기본 off) */
+    public boolean isPiiScanEnabled(Integer tenantSeq) {
+        return findFlag(tenantSeq, SystemConfigKey.PII_SCAN_STATUS, false);
+    }
+
     private boolean findFlag(Integer tenantSeq, SystemConfigKey key, boolean defaultValue) {
         SystemConfigValueData config = findConfigMap(tenantSeq, List.of(key)).get(key);
         return config == null ? defaultValue : Boolean.parseBoolean(config.getValueText());
