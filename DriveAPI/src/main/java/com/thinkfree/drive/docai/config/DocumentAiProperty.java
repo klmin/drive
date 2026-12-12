@@ -25,6 +25,7 @@ public record DocumentAiProperty(
         @DefaultValue Topic topic,
         @DefaultValue Summary summary,
         @DefaultValue Qa qa,
+        @DefaultValue Similar similar,
         @DefaultValue Search search
 ) {
 
@@ -166,6 +167,21 @@ public record DocumentAiProperty(
             @DefaultValue("60") int minTermMatchPercent,
             @DefaultValue("1000") int maxQuestionLength,
             @DefaultValue("1000") int maxOutputTokens
+    ) {
+    }
+
+    /**
+     * 유사 문서 — 파일 대표 벡터(청크 평균) kNN → 권한 재확인 → 상위 size.
+     *
+     * @param size          보여 주는 파일 수
+     * @param candidates    kNN 으로 가져오는 파일 수(권한 재확인 전) — 색인 필터를 통과했어도 PG 에서 빠지는 몫
+     * @param minSimilarity 이보다 덜 비슷하면 보이지 않는다(코사인). 0.45 는 text-embedding-3-small 실측값
+     *                      (같은 주제 쌍 0.47~0.82, 다른 주제 쌍 최고 0.45) — 모델을 바꾸면 다시 잰다
+     */
+    public record Similar(
+            @DefaultValue("5") int size,
+            @DefaultValue("20") int candidates,
+            @DefaultValue("0.45") double minSimilarity
     ) {
     }
 

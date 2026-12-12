@@ -23,7 +23,7 @@ import java.util.Objects;
 /**
  * 색인기(extracted 토픽) — PG 청크 → 임베딩(배치) → OpenSearch bulk → 상태 INDEXED.
  * <ul>
- *   <li>멱등: 같은 내용·같은 모델로 이미 INDEXED 면 건너뛴다(reindex 요청 제외)</li>
+ *   <li>멱등: 같은 내용·같은 색인 형식({@link #indexedAs})으로 이미 INDEXED 면 건너뛴다(reindex 요청 제외)</li>
  *   <li>Tika 를 다시 돌리지 않는다 — 임베딩 실패 재시도·모델 교체는 이 단계만 다시 투입</li>
  *   <li>쓰고 나서 확인(reconcile): 임베딩 동안 휴지통·이름 변경·이동이 반영됐을 수 있다. 쓴 뒤 PG 를 다시 읽어
  *       없어졌으면 지우고 메타가 바뀌었으면 고친다 — 메타 갱신기가 먼저 돌았어도 옛 값이 남지 않는다</li>
@@ -32,6 +32,12 @@ import java.util.Objects;
 @Slf4j
 @RequiredArgsConstructor
 public class DocumentIndexingService {
+
+    /**
+     * 색인 문서 형식 판 — 색인에 쓰는 내용이 바뀌면 올린다. 색인 상태(embedding_model)에 모델과 함께 남아,
+     * 판이 다른 파일은 백필 한 번으로 다시 색인된다(Tika 재실행 없음). 2 = 파일 대표 벡터(유사 문서)
+     */
+    static final int FORMAT = 2;
 
     private final DocumentSourceReader sourceReader;
     private final DocumentRepository documentRepository;
@@ -47,7 +53,7 @@ public class DocumentIndexingService {
         if (state == null || !state.status().hasChunks()) {
             return false;
         }
-        if (state.status() == DocumentIndexStatus.INDEXED && !reindex && embedder.modelName().equals(state.embeddingModel())) {
+        if (state.status() == DocumentIndexStatus.INDEXED && !reindex && indexedAs().equals(state.embeddingModel())) {
             return false;
         }
         DocumentSource source = sourceReader.find(userSeq, resourceSeq).orElse(null);
@@ -66,15 +72,20 @@ public class DocumentIndexingService {
             indexed.add(new IndexedChunk(c.chunkNo(), c.content(), c.pageNo(), vectors.get(i)));
         }
         started = System.nanoTime();
-        searchIndex.replaceDocument(IndexedFile.of(source, contentRev(state.contentKey())), indexed);
+        searchIndex.replaceDocument(IndexedFile.of(source, contentRev(state.contentKey())), FileVector.centroid(vectors), indexed);
         metrics.bulkIndexed(Duration.ofNanos(System.nanoTime() - started));
 
-        Integer updated = tx.execute(s -> documentRepository.markIndexed(userSeq, resourceSeq, state.contentKey(), embedder.modelName()));
+        Integer updated = tx.execute(s -> documentRepository.markIndexed(userSeq, resourceSeq, state.contentKey(), indexedAs()));
         reconcile(source, state.contentKey());
         if (updated != null && updated == 1 && sourceAt != null) {
             metrics.searchable(Duration.between(sourceAt, Instant.now()));
         }
         return true;
+    }
+
+    /** 색인 상태에 남기는 값 — 모델이나 형식 판이 바뀌면 다시 색인할 대상이 된다 */
+    String indexedAs() {
+        return embedder.modelName() + "#" + FORMAT;
     }
 
     private List<float[]> embed(List<String> texts) {

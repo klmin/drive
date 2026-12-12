@@ -289,6 +289,9 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_DOCUMENT_QA_MIN_SIMILARITY` | `0.2` | 질의응답: 벡터 검색 후보의 코사인 유사도 하한. 이 아래만 있으면 근거 없음으로 LLM 을 부르지 않는다. 0.2 는 text-embedding-3-small 실측값 — 임베딩 모델을 바꾸면 다시 잰다 |
 | `DRIVE_DOCUMENT_QA_MAX_QUESTION_LENGTH` | `1000` | 질문 글자 수 상한 |
 | `DRIVE_DOCUMENT_QA_MAX_OUTPUT_TOKENS` | `1000` | 답변 출력 토큰 상한 |
+| `DRIVE_DOCUMENT_SIMILAR_SIZE` | `5` | 유사 문서: 보여 주는 파일 수 |
+| `DRIVE_DOCUMENT_SIMILAR_CANDIDATES` | `20` | 유사 문서: 권한 재확인 전에 가져오는 후보 수 |
+| `DRIVE_DOCUMENT_SIMILAR_MIN_SIMILARITY` | `0.45` | 유사 문서: 이보다 덜 비슷한(코사인) 파일은 보이지 않는다. 0.45 는 text-embedding-3-small 실측값 — 임베딩 모델을 바꾸면 다시 잰다 |
 | `DRIVE_DOCUMENT_SEARCH_ENABLED` | `false` | 전체 검색에 본문 매치·하이라이트를 더한다(테넌트 opt-in 도 켜져 있어야). 끄면 기존 이름 검색 |
 | `DRIVE_DOCUMENT_SEARCH_MAX_FILES` | `200` | 본문 매치로 더하는 파일 수 상한(점수 순) |
 | `DRIVE_DOCUMENT_WORKER_ENABLED` | `true` | 이 WAS 에서 Kafka 워커(추출·색인·메타)를 돌릴지. API 전용 WAS 는 `false` |

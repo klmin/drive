@@ -4,8 +4,11 @@ import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.docai.index.ChunkHit;
+import com.thinkfree.drive.docai.index.DocumentIndexingService;
+import com.thinkfree.drive.docai.index.IndexedFile;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.index.SimilarFile;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
 import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
 import com.thinkfree.drive.docai.qa.DocumentQaService;
@@ -13,6 +16,11 @@ import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.docai.qa.QaAnswer;
 import com.thinkfree.drive.docai.qa.QaSource;
 import com.thinkfree.drive.docai.qa.QaStatus;
+import com.thinkfree.drive.docai.similar.DocumentSimilarityService;
+import com.thinkfree.drive.docai.similar.SimilarStatus;
+import com.thinkfree.drive.docai.similar.SimilarView;
+import com.thinkfree.drive.docai.source.DocumentSource;
+import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.docai.summary.DocumentSummaryService;
 import com.thinkfree.drive.docai.summary.SummaryStatus;
 import com.thinkfree.drive.docai.summary.SummaryView;
@@ -85,6 +93,7 @@ class DocumentAiPipelineIntegrationTest {
         registry.add("drive.document.embedding.dimensions", () -> "64");
         // 64차원 해시 벡터는 낱말이 달라도 슬롯이 겹쳐 유사도가 꽤 나온다 — 하한이 OpenSearch 에서 실제로 걸리는지만 보도록 높게
         registry.add("drive.document.qa.min-similarity", () -> "0.9");
+        registry.add("drive.document.similar.min-similarity", () -> "0.95");
         registry.add("drive.document.chunk.size-tokens", () -> "40");
         registry.add("drive.document.chunk.overlap-tokens", () -> "5");
         registry.add("drive.document.index.url", () -> "http://" + OPENSEARCH.getHost() + ":" + OPENSEARCH.getMappedPort(9200));
@@ -107,6 +116,8 @@ class DocumentAiPipelineIntegrationTest {
     @Autowired ResourceService resourceService;
     @Autowired DocumentSummaryService summaryService;
     @Autowired DocumentQaService qaService;
+    @Autowired DocumentSimilarityService similarityService;
+    @Autowired DocumentSourceReader sourceReader;
     @Autowired ResourceUseCase resourceUseCase;
 
     private final List<String> storageKeys = new ArrayList<>();
@@ -150,12 +161,13 @@ class DocumentAiPipelineIntegrationTest {
         awaitStatus(file, "INDEXED");
         Map<String, Object> indexed = jdbc.queryForMap("SELECT chunk_count, embedding_model, attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", user, file);
         assertThat((Integer) indexed.get("chunk_count")).isGreaterThan(1);
-        assertThat(indexed.get("embedding_model")).isEqualTo("local-hash-bigram");
+        assertThat(indexed.get("embedding_model")).isEqualTo("local-hash-bigram#2");   // 모델 # 색인 형식 판
         await().atMost(WAIT).untilAsserted(() -> {
             JsonNode fileDoc = fileDoc(file);
             assertThat(fileDoc.path("name").asString()).isEqualTo("report.txt");
             assertThat(strings(fileDoc.path("ancestor_seqs"))).containsExactly(String.valueOf(folderA));
             assertThat(countDocs(file)).isEqualTo(1 + (Integer) indexed.get("chunk_count"));
+            assertThat(fileDoc.path("embedding").size()).isEqualTo(64);   // 파일 대표 벡터(유사 문서)
         });
         assertThat(contentHits("매출")).contains(String.valueOf(file));
 
@@ -292,6 +304,53 @@ class DocumentAiPipelineIntegrationTest {
         QaAnswer answer = qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "화성 탐사선 발사 매출 일정");
 
         assertThat(answer).isEqualTo(QaAnswer.noSources());
+    }
+
+    @Test
+    void 유사_문서는_내용이_가까운_볼_수_있는_파일만_준다() {
+        String body = "남극 세종기지 겨울 보급 계획서. 연료와 식량을 쇄빙선으로 실어 나른다.";
+        long base = commit(f -> f.file(user, null, "보급계획.txt"));
+        long sharedCopy = commit(f -> f.file(other, null, "보급계획-사본.txt"));
+        long privateCopy = commit(f -> f.file(other, null, "보급계획-비공개.txt"));
+        long different = commit(f -> f.file(user, null, "menu.txt"));
+        commit(f -> f.shareWith(other, sharedCopy, user, DriveFixtures.Perm.VIEW));
+        Map<Long, String> bodies = Map.of(base, body, sharedCopy, body, privateCopy, body,
+                                          different, "Lunch menu for the cafeteria: kimchi stew, rice and fried eggs.");
+        Map<Long, Integer> owners = Map.of(base, user, sharedCopy, other, privateCopy, other, different, user);
+        owners.forEach((file, owner) -> {
+            attachContent(owner, file, bodies.get(file));
+            emit(OutboxEvent.contentChanged(owner, file));
+        });
+        owners.forEach((file, owner) -> awaitStatus(owner, file, "INDEXED"));
+
+        SimilarView view = similarityService.find(user, base, user);
+
+        assertThat(view.status()).isEqualTo(SimilarStatus.READY);
+        // 자기 자신·공유받지 않은 남의 파일·내용이 먼 파일은 빠진다
+        assertThat(view.files()).extracting(SimilarFile::resourceSeq).containsExactly(sharedCopy);
+        assertThat(view.files().getFirst().driveUserSeq()).isEqualTo(other);
+        assertThat(view.files().getFirst().similarity()).isGreaterThan(0.99);
+    }
+
+    @Test
+    void 대표_벡터가_없던_형식으로_색인된_파일은_백필로_다시_색인된다() {
+        long file = commit(f -> f.file(user, null, "legacy.txt"));
+        attachContent(file, "유사 문서 도입 전에 색인된 파일입니다.");
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        // 도입 전 형식: FILE 문서에 대표 벡터가 없고 상태에는 모델 이름만 남아 있다
+        DocumentSource source = sourceReader.find(user, file).orElseThrow();
+        searchIndex.replaceDocument(IndexedFile.of(source, DocumentIndexingService.contentRev(source.storageKey())), null, List.of());
+        commitSql("UPDATE tb_document_index SET embedding_model = 'local-hash-bigram' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        assertThat(similarityService.find(user, file, user).status()).isEqualTo(SimilarStatus.NOT_INDEXED);
+
+        // 백필과 같은 이벤트 — 추출은 건너뛰고(Tika 재실행 없음) 색인만 다시 한다
+        emit(OutboxEvent.contentChanged(user, file));
+
+        await().atMost(WAIT).untilAsserted(() -> assertThat(similarityService.find(user, file, user).status()).isEqualTo(SimilarStatus.READY));
+        assertThat(jdbc.queryForObject("SELECT embedding_model FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", String.class, user, file))
+                .isEqualTo("local-hash-bigram#2");
+        assertThat(countDocs(file)).isGreaterThan(1);   // 청크는 그대로
     }
 
     @Test

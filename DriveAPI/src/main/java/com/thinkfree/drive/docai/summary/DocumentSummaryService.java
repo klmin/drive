@@ -7,9 +7,8 @@ import com.thinkfree.drive.docai.model.DocumentIndexState;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
+import com.thinkfree.drive.docai.source.LiveFileFinder;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -32,15 +31,15 @@ import java.util.Optional;
 public class DocumentSummaryService {
 
     private final DocumentSourceReader sourceReader;
+    private final LiveFileFinder liveFileFinder;
     private final DocumentRepository documentRepository;
     private final DocumentExtractionService extractionService;
     private final DocumentSummarizer summarizer;
-    private final DocumentAiTenantPolicy tenantPolicy;
     private final TransactionTemplate tx;
 
     /** 있는 요약만 — 만들지 않는다 */
     public SummaryView find(int userSeq, long resourceSeq) {
-        DocumentSource source = liveFile(userSeq, resourceSeq);
+        DocumentSource source = liveFileFinder.require(userSeq, resourceSeq);
         Optional<DocumentIndexState> state = documentRepository.findIndex(userSeq, resourceSeq).filter(s -> s.processed(source.storageKey()));
         Optional<SummaryView> unavailable = state.flatMap(DocumentSummaryService::unavailable);
         if (unavailable.isPresent()) {
@@ -53,7 +52,7 @@ public class DocumentSummaryService {
 
     /** 요약을 만든다 — 현재 내용의 요약이 이미 있으면 그것을 돌려준다(LLM 호출 없음) */
     public SummaryView generate(int userSeq, long resourceSeq, int requestUserSeq) {
-        DocumentSource source = liveFile(userSeq, resourceSeq);
+        DocumentSource source = liveFileFinder.require(userSeq, resourceSeq);
         Optional<DocumentSummary> cached = cached(source);
         DocumentIndexState state = extractedState(source);
         Optional<SummaryView> unavailable = unavailable(state);
@@ -83,19 +82,6 @@ public class DocumentSummaryService {
             }
         });
         return SummaryView.ready(summary, state.truncated());
-    }
-
-    private DocumentSource liveFile(int userSeq, long resourceSeq) {
-        DocumentSource source = sourceReader.find(userSeq, resourceSeq)
-                                            .filter(s -> !s.deleted())
-                                            .orElseThrow(() -> ApiRuntimeException.type(ResourceErrorCode.NOT_FOUND));
-        if (!source.isFile() || source.storageKey() == null) {
-            throw ApiRuntimeException.type(DocumentAiErrorCode.NOT_FILE);
-        }
-        if (!tenantPolicy.isEnabled(source.tenantSeq())) {
-            throw ApiRuntimeException.type(DocumentAiErrorCode.TENANT_DISABLED);
-        }
-        return source;
     }
 
     private Optional<DocumentSummary> cached(DocumentSource source) {
