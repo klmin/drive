@@ -479,7 +479,7 @@ drive:
       port: ${DRIVE_CLAMD_PORT:3310}
       connect-timeout: ${DRIVE_CLAMD_CONNECT_TIMEOUT:3s}
       read-timeout: ${DRIVE_CLAMD_READ_TIMEOUT:120s}
-    # 이보다 크면 검사하지 않고 SKIPPED — clamd 의 StreamMaxLength·MaxFileSize 와 같거나 작게(넘으면 clamd 가 검사 없이 OK 를 줄 수 있다)
+    # 이보다 크면 검사하지 않고 SKIPPED — clamd 의 StreamMaxLength·MaxFileSize 와 같거나 작게(넘으면 clamd 가 연결을 끊어 재시도 끝에 FAILED)
     max-file-size: ${DRIVE_MALWARE_MAX_FILE_SIZE:100MB}
     worker:
       enabled: ${DRIVE_MALWARE_WORKER_ENABLED:true}
