@@ -7,6 +7,7 @@ package com.thinkfree.drive.jooq;
 import com.thinkfree.drive.jooq.tables.TbApiKey;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
 import com.thinkfree.drive.jooq.tables.TbDocumentIndex;
+import com.thinkfree.drive.jooq.tables.TbMalwareScan;
 import com.thinkfree.drive.jooq.tables.TbNotification;
 import com.thinkfree.drive.jooq.tables.TbNotificationEvent;
 import com.thinkfree.drive.jooq.tables.TbOutboxEvent;
@@ -51,6 +52,8 @@ public class Indexes {
     public static final Index IDX_BLACKLIST_TOKEN_EXPIRATION_DATE = Internal.createIndex(DSL.name("idx_blacklist_token_expiration_date"), TbBlacklistToken.TB_BLACKLIST_TOKEN, new OrderField[] { TbBlacklistToken.TB_BLACKLIST_TOKEN.EXPIRATION_DATE }, false);
     public static final Index IDX_BLACKLIST_TOKEN_USER_SEQ = Internal.createIndex(DSL.name("idx_blacklist_token_user_seq"), TbBlacklistToken.TB_BLACKLIST_TOKEN, new OrderField[] { TbBlacklistToken.TB_BLACKLIST_TOKEN.USER_SEQ }, false);
     public static final Index IDX_DOCUMENT_INDEX_STATUS = Internal.createIndex(DSL.name("idx_document_index_status"), TbDocumentIndex.TB_DOCUMENT_INDEX, new OrderField[] { TbDocumentIndex.TB_DOCUMENT_INDEX.STATUS }, false);
+    public static final Index IDX_MALWARE_SCAN_RESOURCE = Internal.createIndex(DSL.name("idx_malware_scan_resource"), TbMalwareScan.TB_MALWARE_SCAN, new OrderField[] { TbMalwareScan.TB_MALWARE_SCAN.USER_SEQ, TbMalwareScan.TB_MALWARE_SCAN.RESOURCE_SEQ }, false);
+    public static final Index IDX_MALWARE_SCAN_STATUS = Internal.createIndex(DSL.name("idx_malware_scan_status"), TbMalwareScan.TB_MALWARE_SCAN, new OrderField[] { TbMalwareScan.TB_MALWARE_SCAN.STATUS }, false);
     public static final Index IDX_NOTIFICATION_CURSOR_SORT = Internal.createIndex(DSL.name("idx_notification_cursor_sort"), TbNotification.TB_NOTIFICATION, new OrderField[] { TbNotification.TB_NOTIFICATION.USER_SEQ, TbNotification.TB_NOTIFICATION.NOTIFICATION_SEQ.desc() }, false);
     public static final Index IDX_NOTIFICATION_EVENT_ACTION_TYPE = Internal.createIndex(DSL.name("idx_notification_event_action_type"), TbNotificationEvent.TB_NOTIFICATION_EVENT, new OrderField[] { TbNotificationEvent.TB_NOTIFICATION_EVENT.ACTION_TYPE }, false);
     public static final Index IDX_NOTIFICATION_EVENT_OCCURRED_SORT = Internal.createIndex(DSL.name("idx_notification_event_occurred_sort"), TbNotificationEvent.TB_NOTIFICATION_EVENT, new OrderField[] { TbNotificationEvent.TB_NOTIFICATION_EVENT.OCCURRED_DATETIME.desc() }, false);

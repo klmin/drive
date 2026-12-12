@@ -6,9 +6,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import java.time.Duration;
 
 /**
- * outbox 설정(drive.outbox.*). 쓰는 기능(문서 AI)이 켜져 있을 때만 쌓는다 — application.yml 에서 enabled 를 drive.document.enabled 에 묶는다.
+ * outbox 설정(drive.outbox.*). 켜짐 여부는 이벤트를 쓰는 기능에 따른다({@link com.thinkfree.drive.outbox.OutboxActivation}).
  *
- * @param enabled        false 면 append 가 아무것도 쓰지 않고 relay 빈도 없다
  * @param relayInterval  relay 실행 간격(직전 실행이 끝난 뒤부터)
  * @param relayBatchSize 한 번에 읽어 발행하는 행 수
  * @param relayTimeBudget 한 번 실행에서 쓰는 최대 시간 — 적체가 있어도 ShedLock 을 오래 쥐지 않게 끊는다
@@ -17,7 +16,6 @@ import java.time.Duration;
  */
 @ConfigurationProperties("drive.outbox")
 public record OutboxProperty(
-        @DefaultValue("false") boolean enabled,
         @DefaultValue("1s") Duration relayInterval,
         @DefaultValue("500") int relayBatchSize,
         @DefaultValue("10s") Duration relayTimeBudget,
