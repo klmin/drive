@@ -24,6 +24,7 @@ import com.thinkfree.drive.permission.enums.PermissionErrorCode;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
 import com.thinkfree.drive.permission.support.RequestActor;
+import com.thinkfree.drive.pii.share.PiiShareGuard;
 import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessShareDto;
 import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessShareTargetChangeDto;
@@ -87,6 +88,7 @@ public class ShareUseCase {
     private final ResourcePermissionService resourcePermissionService;
     private final ClientDomainService clientDomainService;
     private final ShareSettingFacade shareSettingFacade;
+    private final PiiShareGuard piiShareGuard;
 
     @TenantFeatureRequired(TenantFeature.SHARE)
     public ShareDetailInfo detail(ShareDetailCommand command, int requestUserSeq) {
@@ -195,6 +197,8 @@ public class ShareUseCase {
         var sharedResourceNearestData = shareFindService.findNearestShareByResource(resourceSeq, requestUserSeq, false);
 
         var userDataList = shareWriteValidator.validateAndResolveTargets(sharedResourceNearestData, resource.getUserSeq(), command, ShareErrorCode.INSERT_FAIL);
+        piiShareGuard.check(new PiiShareGuard.Request(resource.getUserSeq(), resourceSeq, resource.getResourceName(),
+                null, command.shareType(), userDataList, Set.of(), command.piiAcknowledged()));
 
         ShareSaveDto dto = buildShareSaveDto(command, requestUserSeq, resource.getResourceType());
 
@@ -242,6 +246,8 @@ public class ShareUseCase {
         ShareUpdateDto dto = buildShareUpdateDto(command, sharedResource.getShareType(), shareSeq, sharedResource.getResourceType(), resourceSeq, resourceName, requestUserSeq, sharedResource.getTenantSeq());
 
         var beforeShareState = shareAuditLookupService.findCurrentShareState(shareSeq, requestUserSeq);
+        piiShareGuard.check(new PiiShareGuard.Request(sharedResource.getUserSeq(), resourceSeq, resourceName,
+                sharedResource.getShareType(), dto.getShareType(), userDataList, beforeShareState.targetUserSeqs(), command.piiAcknowledged()));
 
         var shareUpdateResult = shareService.updateShareWithTargets(dto);
         // save()와 동일하게 대상자 없는 케이스는 addedUserSeqSet이 null로 내려올 수 있음

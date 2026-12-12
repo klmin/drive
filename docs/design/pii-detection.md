@@ -108,6 +108,17 @@
 - 검사 전 파일은 막지 않는다. 탐지는 최선 노력이고, 업무를 막는 근거는 확인된 결과뿐이다.
 - 이미 만들어진 공유에 나중에 HIGH가 생기면? 1차는 알림만(파일 주인). 공유를 자동으로 끊지 않는다.
 
+### 4-3. 구현(Phase 2)
+- **어디서 묻나**: `PiiShareGuard.check`를 공유 쓰기 세 경로(등록 `POST /shares`, 수정 `PATCH /shares/{seq}`, 대상 교체 `PUT /shares/{seq}/targets`)에서 검증 직후·저장 전에 부른다. 검증을 통과한 대상 사용자 목록을 그대로 쓴다.
+- **새 노출만 묻는다**(`PiiShareScope.of`): 전체 공개로 *바뀔* 때, 또는 지금 대상에 없던 다른 테넌트 사용자를 *넣을* 때. 이미 전체 공개인 공유의 권한만 바꾸거나 이미 공유받은 외부 사용자를 그대로 두는 수정은 묻지 않는다.
+- **순서**: 주인 테넌트 → 탐지가 꺼졌으면 끝 → 노출이 없으면 끝 → 정책 OFF면 끝 → 그다음에야 HIGH 조회. 회사 안 공유는 쿼리를 하나도 더 하지 않는다(주인 테넌트 조회 제외). 설정은 `PiiTenantPolicy`가 30초 캐시한다.
+- **조회**(`PiiExposureRepository`): 공유 트리와 같은 재귀(`ShareTreeJooq`)로 휴지통 밖 하위 파일을 훑고 `resource_save_name = content_key`, `level = 'HIGH'`로 잇는다. 파일이면 재귀가 자신 한 행에서 끝난다. 최대 1,000개에서 멈춘다.
+- **응답**: `ApiRuntimeException.details` → 응답 `errors`로 요약 `{scope, highFiles, counts, files(최대 5)}`. 번호 값은 없다(저장한 적도 없다). `context`는 계속 로그에만 남는다.
+- **감사 로그**: `SHARE_PII_ACKNOWLEDGED`는 `AuditLogContextHolder`에 쌓아 공유가 커밋될 때 함께 나가고(저장이 실패하면 남지 않는다), `SHARE_PII_BLOCKED`는 거절이라 `ImmediateAuditLogRecorder`로 바로(결과 FAILURE). 둘 다 분류 SHARE, 모양 SHARE_CREATE(링크 레벨 row), 테넌트는 정책을 정한 주인 테넌트. afterValue는 `{scope, highFiles, counts}` — `shareType` 키를 쓰지 않아 감사 전송이 공유 범위로 읽지 않는다.
+- **MCP**: 확인할 사람이 없으므로 `piiAcknowledged`를 보내지 않는다. WARN 테넌트에서도 고위험 파일의 외부 공유는 MCP로는 되지 않고 `PII_001` 메시지가 돌아간다(웹에서 확인하고 공유).
+- **화면**: 공유 다이얼로그가 `PII_001`을 받으면 요약으로 확인 창을 띄우고, 확인하면 같은 요청을 `pa=true`로 다시 보낸다. `PII_002`는 안내만 하고 다이얼로그를 닫지 않는다(설정을 바꿔 다시 저장할 수 있게).
+- **남은 것**: 정책을 바꾸는 관리자 API·화면은 Phase 3(관리자 화면)에서 탐지 켜기와 함께. 지금은 `SystemConfigService.upsertPiiSharePolicy`만 있다. 기존 공유에 나중에 HIGH가 생겼을 때의 알림도 Phase 3.
+
 ## 5. 화면
 - 목록 이름 옆 '민감정보' 표시(HIGH), 상세 패널에 유형별 건수·처음 찾은 쪽·"일부만 검사".
 - 공유 다이얼로그: `PII_001`이면 "주민등록번호 3건, 카드번호 1건이 들어 있습니다. 그래도 공유할까요?"
@@ -136,12 +147,14 @@ pii/
 - [x] 통합 테스트: 문서 AI 꺼진 테넌트 + 탐지 켬 → 추출 → `tb_pii_scan` HIGH(RRN·PHONE·ACCOUNT 각 1)·NONE, 상태 EXTRACTED, OpenSearch 문서 0
 
 ### Phase 2 — 공유 경고·차단
-- [ ] `pii_share_policy`, `PiiShareGuard`를 공유 생성·변경(전체 공개 링크·다른 테넌트 사용자) 경로에
-- [ ] `PII_001`(409)/`PII_002`(403), 감사 로그 2종(+ `AuditEventType`, 화면 라벨)
-- [ ] 화면: 공유 다이얼로그 확인 창·차단 안내(ko/en/es)
+- [x] `pii_share_policy`, `PiiShareGuard`를 공유 생성·변경(전체 공개 링크·다른 테넌트 사용자) 경로에
+- [x] `PII_001`(409)/`PII_002`(403), 감사 로그 2종(+ `AuditEventType`, 화면 라벨)
+- [x] 화면: 공유 다이얼로그 확인 창·차단 안내(ko/en/es)
+- [x] 테스트: 노출 판정(단위), 가드 정책별 동작(단위), 폴더 하위·휴지통·옛 내용 조회(PostgreSQL), 응답 `errors`(MVC)
 
 ### Phase 3 — 화면·운영
-- [ ] 목록·상세 표시, 관리자 화면(설정·현황·HIGH 목록·백필)
+- [ ] 목록·상세 표시, 관리자 화면(탐지 켜기·공유 정책·현황·HIGH 목록·백필)
+- [ ] 기존 공유에 나중에 HIGH가 생기면 파일 주인에게 알림
 - [ ] 측정: 합성 말뭉치(유효 체크섬 번호·Luhn 카드 + 함정 숫자)로 유형별 정밀도·재현율, 처리 속도(MB/s), 백필 시간. 결과로 LOW 기준·문맥어를 조정
 
 ## 8. 경계(이번에 하지 않음)

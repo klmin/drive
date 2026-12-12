@@ -76,6 +76,8 @@ class ShareUseCaseAuditTest extends AuditMockTest {
     @Mock private com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
     @Mock private org.springframework.context.ApplicationEventPublisher publisher;
 
+    @Mock private com.thinkfree.drive.pii.share.PiiShareGuard piiShareGuard;
+
     @InjectMocks
     private ShareUseCase shareUseCase;
 
@@ -113,7 +115,7 @@ class ShareUseCaseAuditTest extends AuditMockTest {
                 new ShareTargetItemCommand(20, true, false, true, false, false, false),
                 new ShareTargetItemCommand(21, true, true, false, false, false, false)
         );
-        var command = new ShareSaveCommand(100L, ShareType.SPECIFIC_USERS, true, false, true, false, false, targets);
+        var command = new ShareSaveCommand(100L, ShareType.SPECIFIC_USERS, true, false, true, false, false, targets, null);
 
         given(shareService.saveShareWithTargets(any()))
                 .willReturn(new ShareSaveResult(1L, 100L, 10, true, false, true, false, false, false,
@@ -231,7 +233,7 @@ class ShareUseCaseAuditTest extends AuditMockTest {
                 "PUBLIC_LINK", true, false, true, false, false))
                 .willReturn(scopeChange);
 
-        var command = new ShareUpdateCommand(ShareType.PUBLIC_LINK, true, false, true, false, false, List.of());
+        var command = new ShareUpdateCommand(ShareType.PUBLIC_LINK, true, false, true, false, false, List.of(), null);
         shareUseCase.update(1L, command, ACTOR_USER_SEQ, ACTOR_USER_ID, ACTOR_USER_NAME);
 
         verify(shareAuditService).recordPermissionChange(100L, "문서.docx", "/개발팀", "before-json", "after-json");

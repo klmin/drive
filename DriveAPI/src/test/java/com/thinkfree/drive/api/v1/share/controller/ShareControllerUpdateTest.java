@@ -341,7 +341,7 @@ public class ShareControllerUpdateTest extends AbstractMvcTest {
     void updateFail_linkPermissionNull() {
         Long shareSeq = 1084L;
 
-        var request = new ShareUpdateRequest(ShareType.ORG_LINK, true, null, true, null, false, null);
+        var request = new ShareUpdateRequest(ShareType.ORG_LINK, true, null, true, null, false, null, null);
 
         updateFail(shareSeq, request, INTERNAL_SERVER_ERROR.value(), status().isInternalServerError());
     }
@@ -475,27 +475,27 @@ public class ShareControllerUpdateTest extends AbstractMvcTest {
 
     /** 파일 PUBLIC_LINK 요청 (매트릭스: VIEW/EDIT/DOWNLOAD) */
     private ShareUpdateRequest publicLinkFileRequest(List<ShareTargetRequestItem> ts) {
-        return new ShareUpdateRequest(ShareType.PUBLIC_LINK, true, true, true, false, false, ts);
+        return new ShareUpdateRequest(ShareType.PUBLIC_LINK, true, true, true, false, false, ts, null);
     }
 
     /** 파일 ORG_LINK 요청 (매트릭스: VIEW/EDIT/DOWNLOAD) */
     private ShareUpdateRequest orgLinkFileRequest(List<ShareTargetRequestItem> ts) {
-        return new ShareUpdateRequest(ShareType.ORG_LINK, true, true, true, false, false, ts);
+        return new ShareUpdateRequest(ShareType.ORG_LINK, true, true, true, false, false, ts, null);
     }
 
     /** 폴더 ORG_LINK 요청 (매트릭스: VIEW/EDIT/UPLOAD/DOWNLOAD) */
     private ShareUpdateRequest orgLinkFolderRequest(List<ShareTargetRequestItem> ts) {
-        return new ShareUpdateRequest(ShareType.ORG_LINK, true, true, true, true, false, ts);
+        return new ShareUpdateRequest(ShareType.ORG_LINK, true, true, true, true, false, ts, null);
     }
 
     /** 파일 SPECIFIC_USERS 요청 (공유 행 CAN_* 는 미사용 — 대상별 권한이 적용) */
     private ShareUpdateRequest specificFileRequest(List<ShareTargetRequestItem> ts) {
-        return new ShareUpdateRequest(ShareType.SPECIFIC_USERS, true, true, true, false, false, ts);
+        return new ShareUpdateRequest(ShareType.SPECIFIC_USERS, true, true, true, false, false, ts, null);
     }
 
     /** 폴더 SPECIFIC_USERS 요청 */
     private ShareUpdateRequest specificFolderRequest(List<ShareTargetRequestItem> ts) {
-        return new ShareUpdateRequest(ShareType.SPECIFIC_USERS, true, true, true, true, false, ts);
+        return new ShareUpdateRequest(ShareType.SPECIFIC_USERS, true, true, true, true, false, ts, null);
     }
 
     private void updateOk(Long shareSeq, ShareUpdateRequest request) {

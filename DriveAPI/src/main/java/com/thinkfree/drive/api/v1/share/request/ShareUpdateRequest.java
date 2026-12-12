@@ -33,7 +33,10 @@ public record ShareUpdateRequest
     
     @Schema(title = "Share recipients", description = "Complete list of recipients and their permissions. It replaces the current recipients: anyone left out is removed from the list, and an empty or missing list removes all recipients.")
     @Valid
-    List<ShareTargetRequestItem> ts
+    List<ShareTargetRequestItem> ts,
+
+    @Schema(title = "Personal data acknowledged", description = "Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.")
+    Boolean pa
 )
     implements ShareValidationRequest
 {

@@ -30,6 +30,7 @@ public interface ShareRequestConverter {
     @Mapping(target = "canUpload", source = "cu")
     @Mapping(target = "canShare", source = "cs")
     @Mapping(target = "targets", source = "ts")
+    @Mapping(target = "piiAcknowledged", source = "pa")
     ShareSaveCommand toSaveCommand(ShareSaveRequest request);
 
     @Mapping(target = "shareType", source = "st")
@@ -39,6 +40,7 @@ public interface ShareRequestConverter {
     @Mapping(target = "canUpload", source = "cu")
     @Mapping(target = "canShare", source = "cs")
     @Mapping(target = "targets", source = "ts")
+    @Mapping(target = "piiAcknowledged", source = "pa")
     ShareUpdateCommand toUpdateCommand(ShareUpdateRequest request);
 
     @Mapping(target = "sharedByUserSeq", source = "ss")

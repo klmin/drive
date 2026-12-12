@@ -2,6 +2,7 @@ package com.thinkfree.drive.systemconfig.service;
 
 import com.thinkfree.drive.accessrestriction.cache.AccessPolicyCache;
 import com.thinkfree.drive.api.v1.admin.systemconfig.request.*;
+import com.thinkfree.drive.pii.policy.PiiSharePolicy;
 import com.thinkfree.drive.systemconfig.converter.SystemConfigConverter;
 import com.thinkfree.drive.systemconfig.entity.SystemConfig;
 import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
@@ -131,6 +132,12 @@ public class SystemConfigService {
     @Transactional
     public void upsertPiiScanStatus(Integer tenantSeq, boolean enabled, Integer loginUserSeq) {
         upsertFlag(tenantSeq, SystemConfigKey.PII_SCAN_STATUS, enabled, loginUserSeq);
+    }
+
+    /** 테넌트 민감정보 외부 공유 정책(pii_share_policy) upsert. */
+    @Transactional
+    public void upsertPiiSharePolicy(Integer tenantSeq, PiiSharePolicy policy, Integer loginUserSeq) {
+        systemConfigRepository.upsert(SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.PII_SHARE_POLICY.getDbKey(), policy.name(), loginUserSeq));
     }
 
     private void upsertFlag(Integer tenantSeq, SystemConfigKey key, boolean value, Integer loginUserSeq) {

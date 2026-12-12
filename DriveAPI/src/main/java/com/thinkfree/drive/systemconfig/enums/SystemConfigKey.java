@@ -36,7 +36,9 @@ public enum SystemConfigKey {
     // 검사가 끝나지 않은 파일(검사 전·건너뜀·실패)도 내려받기를 막는다 — 행이 없으면 꺼짐
     MALWARE_BLOCK_UNSCANNED("malware_block_unscanned"),
     // 민감정보 탐지 — 켜면 모든 파일을 추출(Tika)하는 비용이 생겨 행이 없으면 꺼짐. 임베딩(외부 API)과는 무관
-    PII_SCAN_STATUS("pii_scan_status")
+    PII_SCAN_STATUS("pii_scan_status"),
+    // 고위험 민감정보 파일을 회사 밖으로 공유할 때 — OFF / WARN(기본, 행이 없을 때) / BLOCK
+    PII_SHARE_POLICY("pii_share_policy")
     ;
 
     public final String dbKey;

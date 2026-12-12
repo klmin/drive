@@ -37,6 +37,9 @@ public enum EventName {
     SHARE_CREATE(EventCategory.SHARE, CollectionShape.SHARE_CREATE),
     SHARE_PERMISSION_CHANGE(EventCategory.SHARE, CollectionShape.SHARE_PERMISSION_CHANGE),
     SHARE_REMOVE(EventCategory.SHARE, CollectionShape.SHARE_REMOVE),
+    // 민감정보 — 고위험 파일을 회사 밖으로 공유: 확인하고 공유함 / 정책으로 막힘(결과 FAIL). afterValue = 노출·파일 수·유형별 건수
+    SHARE_PII_ACKNOWLEDGED(EventCategory.SHARE, CollectionShape.SHARE_CREATE),
+    SHARE_PII_BLOCKED(EventCategory.SHARE, CollectionShape.SHARE_CREATE),
 
     USER_CREATE(EventCategory.USER_MANAGEMENT, CollectionShape.USER),
     USER_DELETE(EventCategory.USER_MANAGEMENT, CollectionShape.USER),

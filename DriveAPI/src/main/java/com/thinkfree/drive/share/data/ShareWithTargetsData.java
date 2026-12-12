@@ -5,6 +5,8 @@ import lombok.*;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Getter
 @Builder
@@ -26,6 +28,11 @@ public class ShareWithTargetsData {
     private Boolean isPasswordEnabled;
     private Instant expireDate;
     private List<ShareTargetItem> targets;
+
+    /** 지금 대상 사용자 */
+    public Set<Integer> targetUserSeqs() {
+        return targets == null ? Set.of() : targets.stream().map(ShareTargetItem::getUserSeq).collect(Collectors.toUnmodifiableSet());
+    }
     
     @Getter
     @Builder

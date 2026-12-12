@@ -64,7 +64,7 @@ public class ShareControllerTest extends AbstractMvcTest {
                 //new ShareTargetRequestItem(26, true, true, true, true, true, true, true)
         );
         
-        ShareSaveRequest request = new ShareSaveRequest(rs, st, cv, ce, cd, cu, cs, ts);
+        ShareSaveRequest request = new ShareSaveRequest(rs, st, cv, ce, cd, cu, cs, ts, null);
         ApiResponse<Void> response = postForObject(request, new TypeReference<>(){}, status().isCreated());
         assertTrue(response.isResult());
         assertEquals(CREATED.value(), response.getCode());
@@ -92,7 +92,7 @@ public class ShareControllerTest extends AbstractMvcTest {
                 new ShareTargetRequestItem(914, true, true, true, true, true, true)
         );
         
-        ShareUpdateRequest request = new ShareUpdateRequest(st, cv, ce, cd, cu, cs, ts);
+        ShareUpdateRequest request = new ShareUpdateRequest(st, cv, ce, cd, cu, cs, ts, null);
         ApiResponse<Void> response = patchForObject(shareSeq.toString(), request, new TypeReference<>(){}, status().isOk());
         
         assertTrue(response.isResult());

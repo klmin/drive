@@ -70,6 +70,8 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
     @Mock private com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
     @Mock private org.springframework.context.ApplicationEventPublisher publisher;
 
+    @Mock private com.thinkfree.drive.pii.share.PiiShareGuard piiShareGuard;
+
     @InjectMocks
     private ShareTargetUseCase shareTargetUseCase;
 
@@ -150,7 +152,7 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
         var currentMap = Map.of(21, "current21");
         given(shareAuditService.currentPermissionByUserSeq(beforeTargets)).willReturn(currentMap);
 
-        var command = new ShareTargetReplaceCommand(ACTOR_USER_SEQ, targets);
+        var command = new ShareTargetReplaceCommand(ACTOR_USER_SEQ, targets, null);
 
         shareTargetUseCase.replaceShareTargets(SHARE_SEQ, command, ACTOR_USER_SEQ, ACTOR_USER_ID, ACTOR_USER_NAME);
 
@@ -190,7 +192,7 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
                 .willReturn(new ShareTargetReplaceResult(ACTOR_USER_SEQ, Set.of(), ShareTargetDeletionResult.targetFile(List.of(), List.of()), Instant.now()));
 
         var command = new ShareTargetReplaceCommand(ACTOR_USER_SEQ,
-                List.of(new ShareTargetItemCommand(20, true, false, true, false, false, false)));
+                List.of(new ShareTargetItemCommand(20, true, false, true, false, false, false)), null);
 
         shareTargetUseCase.replaceShareTargets(SHARE_SEQ, command, ACTOR_USER_SEQ, ACTOR_USER_ID, ACTOR_USER_NAME);
 
