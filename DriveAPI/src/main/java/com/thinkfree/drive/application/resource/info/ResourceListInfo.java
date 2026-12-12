@@ -1,5 +1,6 @@
 package com.thinkfree.drive.application.resource.info;
 
+import com.thinkfree.drive.malware.model.MalwareScanStatus;
 import com.thinkfree.drive.resource.enums.ResourceLocation;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.user.enums.UserStatus;
@@ -48,7 +49,9 @@ public record ResourceListInfo
     Instant recentUpdateDate,
     ResourceLocation resourceLocation,
     /** 전체 검색에서 본문이 맞은 부분(HTML 이스케이프 + &lt;em&gt;). 그 밖에는 null */
-    String contentHighlight
+    String contentHighlight,
+    /** 지금 내용의 악성코드 검사 결과. 결과가 없거나(검사 전·폴더) 서버가 검사하지 않으면 null */
+    MalwareScanStatus malwareStatus
 )
 {
 }

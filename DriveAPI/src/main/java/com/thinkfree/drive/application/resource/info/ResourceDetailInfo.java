@@ -1,5 +1,6 @@
 package com.thinkfree.drive.application.resource.info;
 
+import com.thinkfree.drive.malware.model.MalwareScanStatus;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.user.enums.UserStatus;
 
@@ -37,7 +38,9 @@ public record ResourceDetailInfo
     String resourceUpdateUserId,
     String resourceUpdateUserName,
     UserStatus resourceUpdateUserStatus,
-    Instant resourceUpdateDate
+    Instant resourceUpdateDate,
+    /** 지금 내용의 악성코드 검사 결과 — {@link ResourceListInfo#malwareStatus()} 와 같다 */
+    MalwareScanStatus malwareStatus
 )
 {
 }

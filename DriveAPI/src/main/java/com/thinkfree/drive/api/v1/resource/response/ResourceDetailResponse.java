@@ -1,8 +1,11 @@
 package com.thinkfree.drive.api.v1.resource.response;
 
 import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
+import com.thinkfree.drive.malware.model.MalwareScanStatus;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.user.enums.UserStatus;
+
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
 
@@ -40,7 +43,9 @@ public record ResourceDetailResponse
         String resourceUpdateUserName,
         UserStatus resourceUpdateUserStatus,
         @DriveDateTimeFormat
-        Instant resourceUpdateDate
+        Instant resourceUpdateDate,
+        @Schema(title = "Malware scan status", description = "Scan result of the file's current content: CLEAN, INFECTED, SKIPPED or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server.")
+        MalwareScanStatus malwareStatus
 )
 {
 }
