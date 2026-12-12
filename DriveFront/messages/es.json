@@ -208,7 +208,8 @@
         "ApiKeys": "Claves API",
         "Service": "Servicio",
         "Branding": "Branding",
-        "Feature": "Compartir"
+        "Feature": "Compartir",
+        "Malware": "Análisis de malware"
     },
     "AdminUserManage": {
         "import": "Importar",
@@ -2108,5 +2109,47 @@
             "UNSUPPORTED": "No compatible",
             "TOO_LARGE": "Demasiado grande"
         }
+    },
+    "malware": {
+        "badge": "Malware",
+        "badgeTooltip": "Se encontró malware en este archivo. Se bloquearon la apertura, la descarga y la copia.",
+        "blocked": "Se encontró malware en este archivo, por lo que no se puede abrir, descargar ni copiar.",
+        "pending": "El análisis de malware de este archivo no ha terminado. Inténtalo de nuevo en unos momentos."
+    },
+    "adminMalware": {
+        "description": "Los archivos subidos o modificados se analizan en el servidor en busca de malware.\nLos archivos con malware no se pueden abrir, descargar ni copiar, y se avisa al propietario, a quien lo subió y a los administradores.",
+        "unavailable": "El análisis de malware está desactivado en este servidor. Contacta con el administrador del servidor (DRIVE_MALWARE_ENABLED).",
+        "scan": "Análisis de malware",
+        "scanDesc": "Activado de forma predeterminada. Si se desactiva, los archivos nuevos no se analizan, pero los archivos con malware ya detectado siguen bloqueados.",
+        "blockUnscanned": "Bloquear archivos antes del análisis",
+        "blockUnscannedDesc": "Desactivado de forma predeterminada. Si se activa, tampoco se pueden abrir ni descargar los archivos cuyo análisis no ha terminado (en espera, demasiado grandes o con error).",
+        "saveConfirmTitle": "¿Guardar la configuración del análisis de malware?",
+        "saveConfirm": "La configuración se aplica de inmediato.",
+        "disableConfirm": "Los archivos que se suban a partir de ahora no se analizarán. Los archivos con malware ya detectado siguen bloqueados.",
+        "files": "Estado del análisis",
+        "filesDesc": "Número de archivos fuera de la papelera según el estado del análisis de su contenido actual.",
+        "status": {
+            "CLEAN": "Limpio",
+            "INFECTED": "Malware",
+            "UNSCANNED": "Sin analizar",
+            "SKIPPED": "Demasiado grande",
+            "FAILED": "Error de análisis"
+        },
+        "signature": "Motor {engine} · Firmas {version} ({date})",
+        "engineUnavailable": "No se puede conectar con el motor de análisis. Contacta con el administrador del servidor.",
+        "backfill": "Analizar archivos existentes",
+        "backfillConfirm": "Pone en cola todos los archivos existentes sin resultado de análisis. Puede tardar si hay muchos archivos.",
+        "backfillStarted": "Se inició el análisis de los archivos existentes.",
+        "infected": "Archivos con malware",
+        "infectedDesc": "Archivos cuyo contenido actual contiene malware. Los archivos de la papelera también siguen bloqueados.",
+        "infectedEmpty": "No hay archivos con malware.",
+        "column": {
+            "fileName": "Archivo",
+            "owner": "Propietario",
+            "signature": "Detección",
+            "scannedAt": "Analizado"
+        },
+        "inTrash": "Papelera",
+        "more": "Cargar más"
     }
 }

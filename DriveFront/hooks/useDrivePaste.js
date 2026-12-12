@@ -1,5 +1,6 @@
 import { useCallback } from 'react';
 import api from '@/utils/api';
+import { malwareErrorMessage } from '@/utils/malware';
 import checkExists from '@/utils/checkExists';
 import { registerRecent } from '@/apis/recentApi';
 
@@ -95,7 +96,10 @@ export function useDrivePaste({
                             'success'
                         );
                     } else {
-                        showSnackbar(t('clipboard.pasteFail'), 'error');
+                        showSnackbar(
+                            malwareErrorMessage(res?.errorCode, t) ?? t('clipboard.pasteFail'),
+                            'error'
+                        );
                     }
                 };
 

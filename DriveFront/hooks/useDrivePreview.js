@@ -4,6 +4,7 @@ import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { useRouter } from '@/hooks/useRouter';
 import useOfficeViewer from '@/hooks/useOfficeViewer';
+import { isInfected } from '@/utils/malware';
 
 export function useDrivePreview({
     onClose = () => {},
@@ -77,6 +78,12 @@ export function useDrivePreview({
         // 폴더 열기
         if (!isFile) {
             return navigateToFolder(item, 'default');
+        }
+
+        // 악성코드가 발견된 파일 — 서버가 열기를 막으므로 미리 알린다(오피스 새 창이 빈 화면으로 뜨지 않게)
+        if (isInfected(item)) {
+            showSnackbar(t('malware.blocked'), 'error');
+            return onClose();
         }
 
         // 파일 프리뷰 — http TFO 오피스는 다이얼로그 대신 새 창

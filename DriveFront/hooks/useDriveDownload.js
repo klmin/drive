@@ -1,5 +1,6 @@
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api, { getBaseURL } from '@/utils/api';
+import { malwareErrorMessage } from '@/utils/malware';
 
 export function useDriveDownload({ onClose = () => {}, t }) {
     const { showSnackbar } = useSnackbarContext();
@@ -25,7 +26,10 @@ export function useDriveDownload({ onClose = () => {}, t }) {
                 // 요청 수 제한(429) — 폴더 zip 다운로드 링크 발급
                 showSnackbar(t('download.tooManyRequests'), 'error');
             } else {
-                showSnackbar(t('download.single.fail'), 'error');
+                showSnackbar(
+                    malwareErrorMessage(res?.errorCode, t) ?? t('download.single.fail'),
+                    'error'
+                );
             }
         } catch (err) {
             console.log(err);
@@ -51,7 +55,10 @@ export function useDriveDownload({ onClose = () => {}, t }) {
                 // 요청 수 제한(429) — zip 다운로드 링크 발급
                 showSnackbar(t('download.tooManyRequests'), 'error');
             } else {
-                showSnackbar(t('download.multiple.fail'), 'error');
+                showSnackbar(
+                    malwareErrorMessage(res?.errorCode, t) ?? t('download.multiple.fail'),
+                    'error'
+                );
             }
         } catch (err) {
             console.log(err);
