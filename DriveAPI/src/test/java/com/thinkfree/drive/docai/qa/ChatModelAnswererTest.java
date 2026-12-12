@@ -28,7 +28,7 @@ class ChatModelAnswererTest {
 
     @Test
     void 번호_붙은_근거와_질문으로_묻고_답을_돌려준다() {
-        var answerer = new ChatModelAnswerer(model, new DocumentAiProperty.Qa(30, 6, 1000, 500), new DocumentAiMetrics(new SimpleMeterRegistry()));
+        var answerer = new ChatModelAnswerer(model, new DocumentAiProperty.Qa(30, 6, 2, 0.3, 60, 1000, 500), new DocumentAiMetrics(new SimpleMeterRegistry()));
 
         AnswerResult result = answerer.answer("매출?", List.of(new Evidence(1, "q3.pdf", 2, "매출 20% 증가"), new Evidence(2, "memo.txt", null, "기타")));
 

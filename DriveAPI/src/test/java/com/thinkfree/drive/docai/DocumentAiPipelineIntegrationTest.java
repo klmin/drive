@@ -82,6 +82,8 @@ class DocumentAiPipelineIntegrationTest {
         registry.add("drive.document.enabled", () -> "true");
         registry.add("drive.document.embedding.provider", () -> "hash");
         registry.add("drive.document.embedding.dimensions", () -> "64");
+        // 64차원 해시 벡터는 낱말이 달라도 슬롯이 겹쳐 유사도가 꽤 나온다 — 하한이 OpenSearch 에서 실제로 걸리는지만 보도록 높게
+        registry.add("drive.document.qa.min-similarity", () -> "0.9");
         registry.add("drive.document.chunk.size-tokens", () -> "40");
         registry.add("drive.document.chunk.overlap-tokens", () -> "5");
         registry.add("drive.document.index.url", () -> "http://" + OPENSEARCH.getHost() + ":" + OPENSEARCH.getMappedPort(9200));
@@ -270,6 +272,21 @@ class DocumentAiPipelineIntegrationTest {
 
         // 공유받은 사람이 아니면 남의 문서는 근거가 되지 않는다
         assertThat(qaService.ask(other, DriveFixtures.DEFAULT_TENANT, topic).sources()).extracting(QaSource::resourceSeq).doesNotContain(mine);
+    }
+
+    @Test
+    void 어느_문서와도_관련_없는_질문은_근거_없음으로_LLM_을_부르지_않는다() {
+        long file = commit(f -> f.file(user, null, "unrelated.txt"));
+        attachContent(user, file, "분기 매출 보고서 초안입니다.");
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(user, file, "INDEXED");
+
+        // kNN 은 관련이 없어도 가장 가까운 청크를 돌려준다 — 유사도 하한(min_score)이 없으면 이 질문에도 근거가 붙는다
+        assertThat(qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "xqzv wplk")).isEqualTo(QaAnswer.noSources());
+        // 흔한 낱말 하나(매출)만 겹치는 질문도 키워드 후보가 되지 않는다(낱말 비율)
+        QaAnswer answer = qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "화성 탐사선 발사 매출 일정");
+
+        assertThat(answer).isEqualTo(QaAnswer.noSources());
     }
 
     @Test

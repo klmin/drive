@@ -114,9 +114,10 @@ export default function AiAnswer({ question }) {
                     <Typography variant="body9" color="text_60">
                         {t('aiAnswer.sources')}
                     </Typography>
-                    <Stack component="ol" gap={0.5} sx={{ m: 0, pl: 2.5 }}>
+                    {/* 번호는 답변 본문의 [n] 표기와 같게 직접 그린다 — 목록 마커는 좁은 패딩에서 잘린다 */}
+                    <Stack component="ol" gap={0.5} sx={{ m: 0, p: 0, listStyle: 'none' }}>
                         {state.data.sources.map(source => (
-                            <li key={source.no} value={source.no}>
+                            <li key={source.no}>
                                 <Link
                                     component="button"
                                     type="button"
@@ -125,6 +126,7 @@ export default function AiAnswer({ question }) {
                                     sx={{ textAlign: 'left' }}
                                 >
                                     <Typography variant="body8" color="text_80" component="span">
+                                        {`[${source.no}] `}
                                         {source.name}
                                         {source.pageNo != null &&
                                             ` · ${t('aiAnswer.page', { page: source.pageNo })}`}

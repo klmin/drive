@@ -28,11 +28,19 @@ public interface SearchIndex {
 
     void deleteByOwner(int driveUserSeq);
 
-    /** 키워드(BM25) 청크 검색 — 본문과 파일 이름 */
-    List<ChunkHit> matchChunks(String text, SearchScope scope, int size);
+    /**
+     * 키워드(BM25) 청크 검색 — 본문과 파일 이름.
+     *
+     * @param minTermMatchPercent 청크가 포함해야 하는 질문 낱말 비율(%) — 낱말이 2개 이하면 모두
+     */
+    List<ChunkHit> matchChunks(String text, SearchScope scope, int size, int minTermMatchPercent);
 
-    /** 벡터(kNN) 청크 검색 — 권한 필터를 kNN 안에 넣어 걸러진 뒤에도 size 개를 채운다 */
-    List<ChunkHit> nearestChunks(float[] vector, SearchScope scope, int size);
+    /**
+     * 벡터(kNN) 청크 검색 — 권한 필터를 kNN 안에 넣어 걸러진 뒤에도 size 개를 채운다.
+     *
+     * @param minSimilarity 코사인 유사도 하한(-1~1) — 이보다 먼 청크는 size 를 못 채워도 버린다
+     */
+    List<ChunkHit> nearestChunks(float[] vector, SearchScope scope, int size, double minSimilarity);
 
     /** 본문 검색 — 파일 단위로 묶고(collapse) 맞은 부분 하이라이트. 점수 순 */
     List<FileMatch> matchFiles(String text, SearchScope scope, int size);

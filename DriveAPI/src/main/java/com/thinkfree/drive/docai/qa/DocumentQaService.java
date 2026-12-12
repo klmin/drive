@@ -14,7 +14,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.IntStream;
 
@@ -68,17 +70,22 @@ public class DocumentQaService {
         return new QaAnswer(QaStatus.ANSWERED, result.answer(), result.model(), sources);
     }
 
-    /** 볼 수 있는 근거 청크 상위 k — 색인 필터로 거른 후보를 PG 권한으로 한 번 더 거른다 */
+    /**
+     * 볼 수 있는 근거 청크 상위 k — 색인 필터로 거른 후보를 PG 권한으로 한 번 더 거르고, 한 파일은 maxChunksPerFile 개까지만 쓴다.
+     * 파일 상한이 없으면 같은 낱말이 반복되는 큰 파일 하나가 두 검색 모두에 걸려(RRF 가산) 정답 파일을 근거에서 밀어낸다.
+     */
     List<ChunkHit> evidences(int requestUserSeq, Integer tenantSeq, String question) {
         var scope = new SearchScope(tenantSeq, requestUserSeq, documentRepository.findSharedRoots(requestUserSeq));
         float[] vector = embedder.embed(List.of(question)).getFirst();
         List<ChunkHit> candidates = HybridRanker.fuse(property.candidates(),
-                                                      searchIndex.matchChunks(question, scope, property.candidates()),
-                                                      searchIndex.nearestChunks(vector, scope, property.candidates()));
+                                                      searchIndex.matchChunks(question, scope, property.candidates(), property.minTermMatchPercent()),
+                                                      searchIndex.nearestChunks(vector, scope, property.candidates(), property.minSimilarity()));
         Set<PartitionKey> viewable = accessGuard.viewable(requestUserSeq, candidates.stream().map(DocumentQaService::key).distinct().toList());
+        Map<PartitionKey, Integer> perFile = new HashMap<>();
         List<ChunkHit> permitted = new ArrayList<>();
         for (ChunkHit hit : candidates) {
-            if (viewable.contains(key(hit))) {
+            PartitionKey key = key(hit);
+            if (viewable.contains(key) && perFile.merge(key, 1, Integer::sum) <= property.maxChunksPerFile()) {
                 permitted.add(hit);
                 if (permitted.size() == property.evidences()) {
                     break;

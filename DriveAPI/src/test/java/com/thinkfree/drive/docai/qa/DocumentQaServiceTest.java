@@ -21,10 +21,12 @@ import java.util.Set;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 class DocumentQaServiceTest {
@@ -53,8 +55,8 @@ class DocumentQaServiceTest {
 
     @Test
     void 색인_후보를_PG_권한으로_다시_거르고_근거_상한만큼만_쓴다() {
-        when(index.matchChunks(eq("매출?"), any(), anyInt())).thenReturn(List.of(hit(ME, 1, 0), hit(OWNER, 2, 0), hit(ME, 1, 1)));
-        when(index.nearestChunks(any(), any(), anyInt())).thenReturn(List.of(hit(OWNER, 3, 0), hit(ME, 1, 2)));
+        when(index.matchChunks(eq("매출?"), any(), anyInt(), anyInt())).thenReturn(List.of(hit(ME, 1, 0), hit(OWNER, 2, 0), hit(ME, 1, 1)));
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of(hit(OWNER, 3, 0), hit(ME, 1, 2)));
         viewable = Set.of(new PartitionKey(ME, 1), new PartitionKey(OWNER, 3));   // 2번은 그 사이 공유가 풀렸다
 
         QaAnswer answer = service(2).ask(ME, TENANT, "  매출?  ");
@@ -66,14 +68,37 @@ class DocumentQaServiceTest {
         assertThat(answered.getFirst()).extracting(Evidence::no).containsExactly(1, 2);
 
         ArgumentCaptor<SearchScope> scope = ArgumentCaptor.forClass(SearchScope.class);
-        org.mockito.Mockito.verify(index).matchChunks(anyString(), scope.capture(), anyInt());
+        verify(index).matchChunks(anyString(), scope.capture(), anyInt(), eq(60));
         assertThat(scope.getValue()).isEqualTo(new SearchScope(TENANT, ME, Set.of(100L)));
     }
 
     @Test
+    void 한_파일은_청크_상한까지만_근거가_되어_다른_파일_자리를_남긴다() {
+        // 같은 낱말이 반복되는 큰 파일(1번)이 두 검색 모두 상위를 차지해도, 키워드 1위인 5번이 근거에 들어와야 한다
+        when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of(hit(ME, 5, 0), hit(ME, 1, 0), hit(ME, 1, 1), hit(ME, 1, 2)));
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of(hit(ME, 1, 0), hit(ME, 1, 1), hit(ME, 1, 2), hit(ME, 1, 3)));
+        viewable = Set.of(new PartitionKey(ME, 1), new PartitionKey(ME, 5));
+
+        QaAnswer answer = service(6).ask(ME, TENANT, "매출?");
+
+        assertThat(answer.sources()).extracting(QaSource::resourceSeq).containsExactlyInAnyOrder(1L, 1L, 5L);
+    }
+
+    @Test
+    void 키워드는_낱말_비율_벡터는_유사도_하한을_넘긴다() {
+        when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of());
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
+
+        assertThat(service(6).ask(ME, TENANT, "매출?")).isEqualTo(QaAnswer.noSources());
+        verify(index).matchChunks(anyString(), any(), eq(10), eq(60));
+        verify(index).nearestChunks(any(), any(), eq(10), eq(0.3));
+        assertThat(answered).isEmpty();
+    }
+
+    @Test
     void 볼_수_있는_근거가_없으면_LLM_을_부르지_않는다() {
-        when(index.matchChunks(anyString(), any(), anyInt())).thenReturn(List.of(hit(OWNER, 2, 0)));
-        when(index.nearestChunks(any(), any(), anyInt())).thenReturn(List.of());
+        when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of(hit(OWNER, 2, 0)));
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
 
         QaAnswer answer = service(6).ask(ME, TENANT, "매출?");
 
@@ -91,8 +116,8 @@ class DocumentQaServiceTest {
 
     @Test
     void 답변_생성이_실패하면_502() {
-        when(index.matchChunks(anyString(), any(), anyInt())).thenReturn(List.of(hit(ME, 1, 0)));
-        when(index.nearestChunks(any(), any(), anyInt())).thenReturn(List.of());
+        when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of(hit(ME, 1, 0)));
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
         viewable = Set.of(new PartitionKey(ME, 1));
         answerer = (question, evidences) -> {
             throw new IllegalStateException("429");
@@ -107,7 +132,7 @@ class DocumentQaServiceTest {
             return Set.copyOf(keys.stream().filter(viewable::contains).toList());
         };
         return new DocumentQaService(repository, embedder, index, guard, (q, e) -> answerer.answer(q, e), tenantPolicy,
-                                     new DocumentAiProperty.Qa(10, evidences, 10, 100));
+                                     new DocumentAiProperty.Qa(10, evidences, 2, 0.3, 60, 10, 100));
     }
 
     private static ChunkHit hit(int owner, long resourceSeq, int chunkNo) {
