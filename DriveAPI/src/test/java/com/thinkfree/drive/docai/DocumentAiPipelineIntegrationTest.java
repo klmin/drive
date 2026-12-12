@@ -3,6 +3,7 @@ package com.thinkfree.drive.docai;
 import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.common.file.model.FileData;
+import com.thinkfree.drive.docai.index.ChunkHit;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
@@ -82,6 +83,8 @@ class DocumentAiPipelineIntegrationTest {
         registry.add("drive.document.enabled", () -> "true");
         registry.add("drive.document.embedding.provider", () -> "hash");
         registry.add("drive.document.embedding.dimensions", () -> "64");
+        // 64차원 해시 벡터는 낱말이 달라도 슬롯이 겹쳐 유사도가 꽤 나온다 — 하한이 OpenSearch 에서 실제로 걸리는지만 보도록 높게
+        registry.add("drive.document.qa.min-similarity", () -> "0.9");
         registry.add("drive.document.chunk.size-tokens", () -> "40");
         registry.add("drive.document.chunk.overlap-tokens", () -> "5");
         registry.add("drive.document.index.url", () -> "http://" + OPENSEARCH.getHost() + ":" + OPENSEARCH.getMappedPort(9200));
@@ -261,15 +264,34 @@ class DocumentAiPipelineIntegrationTest {
 
         assertThat(answer.status()).isEqualTo(QaStatus.ANSWERED);
         assertThat(answer.model()).isEqualTo("local-extractive");
+        // 권한은 근거 목록으로 본다(출처는 답변이 인용한 것만 — 발췌 답변기는 상위 3개만 인용한다).
         // 같은 클래스의 다른 테스트가 남긴 내 문서도 후보가 될 수 있어(해시 임베딩은 의미가 없다) 포함·제외로 본다
-        assertThat(answer.sources()).extracting(QaSource::resourceSeq)
-                                    .contains(mine, inSharedFolder, direct)
-                                    .doesNotContain(expired, notShared, trashedLate);
-        assertThat(answer.sources()).filteredOn(source -> source.resourceSeq() == direct).extracting(QaSource::driveUserSeq).containsExactly(other);
+        List<ChunkHit> evidences = qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic);
+        assertThat(evidences).extracting(ChunkHit::resourceSeq)
+                             .contains(mine, inSharedFolder, direct)
+                             .doesNotContain(expired, notShared, trashedLate);
+        assertThat(evidences).filteredOn(hit -> hit.resourceSeq() == direct).extracting(ChunkHit::driveUserSeq).containsExactly(other);
+        assertThat(answer.sources()).isNotEmpty()
+                                    .allSatisfy(source -> assertThat(evidences).extracting(ChunkHit::resourceSeq).contains(source.resourceSeq()));
         assertThat(answer.answer()).contains(topic, "[1]");
 
         // 공유받은 사람이 아니면 남의 문서는 근거가 되지 않는다
         assertThat(qaService.ask(other, DriveFixtures.DEFAULT_TENANT, topic).sources()).extracting(QaSource::resourceSeq).doesNotContain(mine);
+    }
+
+    @Test
+    void 어느_문서와도_관련_없는_질문은_근거_없음으로_LLM_을_부르지_않는다() {
+        long file = commit(f -> f.file(user, null, "unrelated.txt"));
+        attachContent(user, file, "분기 매출 보고서 초안입니다.");
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(user, file, "INDEXED");
+
+        // kNN 은 관련이 없어도 가장 가까운 청크를 돌려준다 — 유사도 하한(min_score)이 없으면 이 질문에도 근거가 붙는다
+        assertThat(qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "xqzv wplk")).isEqualTo(QaAnswer.noSources());
+        // 흔한 낱말 하나(매출)만 겹치는 질문도 키워드 후보가 되지 않는다(낱말 비율)
+        QaAnswer answer = qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "화성 탐사선 발사 매출 일정");
+
+        assertThat(answer).isEqualTo(QaAnswer.noSources());
     }
 
     @Test

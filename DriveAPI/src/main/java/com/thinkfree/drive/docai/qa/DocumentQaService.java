@@ -14,8 +14,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
@@ -30,6 +34,7 @@ import java.util.stream.IntStream;
 public class DocumentQaService {
 
     private static final int SNIPPET_CHARS = 240;
+    private static final Pattern CITATION = Pattern.compile("\\[(\\d+)]");
 
     private final DocumentRepository documentRepository;
     private final Embedder embedder;
@@ -62,23 +67,31 @@ public class DocumentQaService {
             log.warn("[DocumentQa] answer failed userSeq={}", requestUserSeq, e);
             throw ApiRuntimeException.type(DocumentAiErrorCode.ANSWER_FAILED);
         }
+        // 답변이 인용한 근거만 출처로 — 근거로 넘겼지만 쓰지 않은 파일('자료에 없음' 답변 포함)은 보이지 않는다. 번호는 답변의 [n] 그대로
+        Set<Integer> cited = citations(result.answer());
         List<QaSource> sources = IntStream.range(0, evidences.size())
+                                          .filter(i -> cited.contains(i + 1))
                                           .mapToObj(i -> source(i + 1, evidences.get(i)))
                                           .toList();
         return new QaAnswer(QaStatus.ANSWERED, result.answer(), result.model(), sources);
     }
 
-    /** 볼 수 있는 근거 청크 상위 k — 색인 필터로 거른 후보를 PG 권한으로 한 번 더 거른다 */
-    List<ChunkHit> evidences(int requestUserSeq, Integer tenantSeq, String question) {
+    /**
+     * 볼 수 있는 근거 청크 상위 k — 색인 필터로 거른 후보를 PG 권한으로 한 번 더 거르고, 한 파일은 maxChunksPerFile 개까지만 쓴다.
+     * 파일 상한이 없으면 같은 낱말이 반복되는 큰 파일 하나가 두 검색 모두에 걸려(RRF 가산) 정답 파일을 근거에서 밀어낸다.
+     */
+    public List<ChunkHit> evidences(int requestUserSeq, Integer tenantSeq, String question) {
         var scope = new SearchScope(tenantSeq, requestUserSeq, documentRepository.findSharedRoots(requestUserSeq));
         float[] vector = embedder.embed(List.of(question)).getFirst();
         List<ChunkHit> candidates = HybridRanker.fuse(property.candidates(),
-                                                      searchIndex.matchChunks(question, scope, property.candidates()),
-                                                      searchIndex.nearestChunks(vector, scope, property.candidates()));
+                                                      searchIndex.matchChunks(question, scope, property.candidates(), property.minTermMatchPercent()),
+                                                      searchIndex.nearestChunks(vector, scope, property.candidates(), property.minSimilarity()));
         Set<PartitionKey> viewable = accessGuard.viewable(requestUserSeq, candidates.stream().map(DocumentQaService::key).distinct().toList());
+        Map<PartitionKey, Integer> perFile = new HashMap<>();
         List<ChunkHit> permitted = new ArrayList<>();
         for (ChunkHit hit : candidates) {
-            if (viewable.contains(key(hit))) {
+            PartitionKey key = key(hit);
+            if (viewable.contains(key) && perFile.merge(key, 1, Integer::sum) <= property.maxChunksPerFile()) {
                 permitted.add(hit);
                 if (permitted.size() == property.evidences()) {
                     break;
@@ -86,6 +99,10 @@ public class DocumentQaService {
             }
         }
         return permitted;
+    }
+
+    static Set<Integer> citations(String answer) {
+        return CITATION.matcher(answer).results().map(m -> Integer.parseInt(m.group(1))).collect(Collectors.toSet());
     }
 
     private static PartitionKey key(ChunkHit hit) {

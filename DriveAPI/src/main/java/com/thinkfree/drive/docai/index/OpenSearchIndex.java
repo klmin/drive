@@ -207,18 +207,28 @@ public class OpenSearchIndex implements SearchIndex {
     // ── 검색 ─────────────────────────────────────────────────────────────
 
     @Override
-    public List<ChunkHit> matchChunks(String text, SearchScope scope, int size) {
+    public List<ChunkHit> matchChunks(String text, SearchScope scope, int size, int minTermMatchPercent) {
+        // 낱말 2개까지는 모두, 그보다 많으면 비율 이상 — 질문의 흔한 낱말 하나만 겹친 청크를 거른다.
+        // 양수 비율("60%")은 내림이라 낱말 3개에 1개만 맞아도 통과한다 → '빠져도 되는 비율'(음수)로 써서 올림이 되게 한다
+        Map<String, Object> multiMatch = Map.of("query", text, "fields", List.of("content", "name^2"),
+                                                "minimum_should_match", "2<-" + (100 - minTermMatchPercent) + "%");
         Map<String, Object> query = Map.of("bool", Map.of(
-                "must", List.of(Map.of("multi_match", Map.of("query", text, "fields", List.of("content", "name^2")))),
+                "must", List.of(Map.of("multi_match", multiMatch)),
                 "filter", List.of(scopeFilter(scope))));
         return chunkHits(Map.of("query", query, "size", size, "_source", Map.of("excludes", List.of("embedding"))));
     }
 
     @Override
-    public List<ChunkHit> nearestChunks(float[] vector, SearchScope scope, int size) {
+    public List<ChunkHit> nearestChunks(float[] vector, SearchScope scope, int size, double minSimilarity) {
         // lucene 엔진 kNN 의 filter 는 탐색 중에 거른다(사후 필터가 아님) — 권한 밖 문서가 많아도 size 개를 채운다
         Map<String, Object> knn = Map.of("embedding", Map.of("vector", vector, "k", size, "filter", scopeFilter(scope)));
-        return chunkHits(Map.of("query", Map.of("knn", knn), "size", size, "_source", Map.of("excludes", List.of("embedding"))));
+        return chunkHits(Map.of("query", Map.of("knn", knn), "min_score", cosineScore(minSimilarity), "size", size,
+                                "_source", Map.of("excludes", List.of("embedding"))));
+    }
+
+    /** cosinesimil 공간의 점수는 (1 + 코사인) / 2 — 유사도 하한을 점수 하한으로 바꾼다 */
+    static double cosineScore(double similarity) {
+        return (1 + similarity) / 2;
     }
 
     @Override

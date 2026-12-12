@@ -149,12 +149,21 @@ public record DocumentAiProperty(
      *
      * @param candidates        검색 방식별로 가져오는 청크 수(결합 전)
      * @param evidences         답변 프롬프트에 넣는 근거 청크 수
+     * @param maxChunksPerFile  근거 중 한 파일에서 쓰는 청크 수 상한 — 큰 파일 하나가 근거를 다 차지하지 않게
+     * @param minSimilarity     벡터(kNN) 후보로 인정하는 코사인 유사도 하한 — kNN 은 관련 없어도 가장 가까운 것을 돌려주므로,
+     *                          이 아래는 버려야 '근거 없음'(LLM 호출 생략)이 성립한다. 0.2 는 text-embedding-3-small 실측값
+     *                          (관련 질문 최저 0.20, 무관 질문 0.16~0.37 — 겹치는 구간은 LLM 이 '자료에 없음'으로 거른다)
+     * @param minTermMatchPercent 키워드(BM25) 후보가 포함해야 하는 질문 낱말 비율(%) — 낱말이 2개 이하면 모두.
+     *                          흔한 낱말 하나('일정')만 겹친 문서가 근거가 되지 않게
      * @param maxQuestionLength 질문 글자 수 상한
      * @param maxOutputTokens   답변 토큰 상한
      */
     public record Qa(
             @DefaultValue("30") int candidates,
             @DefaultValue("6") int evidences,
+            @DefaultValue("2") int maxChunksPerFile,
+            @DefaultValue("0.2") double minSimilarity,
+            @DefaultValue("60") int minTermMatchPercent,
             @DefaultValue("1000") int maxQuestionLength,
             @DefaultValue("1000") int maxOutputTokens
     ) {
