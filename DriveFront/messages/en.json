@@ -208,7 +208,8 @@
         "ApiKeys": "API Keys",
         "Service": "Service",
         "Branding": "Branding",
-        "Feature": "Sharing"
+        "Feature": "Sharing",
+        "Malware": "Malware Scan"
     },
     "AdminUserManage": {
         "import": "Import",
@@ -2108,5 +2109,47 @@
             "UNSUPPORTED": "Unsupported",
             "TOO_LARGE": "Too large"
         }
+    },
+    "malware": {
+        "badge": "Malware",
+        "badgeTooltip": "Malware was found in this file. Opening, downloading and copying it are blocked.",
+        "blocked": "Malware was found in this file, so it cannot be opened, downloaded or copied.",
+        "pending": "This file has not finished its malware scan. Please try again shortly."
+    },
+    "adminMalware": {
+        "description": "Uploaded and changed files are scanned for malware on the server.\nFiles with malware cannot be opened, downloaded or copied, and their owner, uploader and administrators are notified.",
+        "unavailable": "Malware scanning is turned off on this server. Contact your server administrator (DRIVE_MALWARE_ENABLED).",
+        "scan": "Malware scan",
+        "scanDesc": "Enabled by default. When turned off, new files are not scanned, but files already found with malware stay blocked.",
+        "blockUnscanned": "Block files before scanning",
+        "blockUnscannedDesc": "Disabled by default. When enabled, files whose scan has not finished (waiting, too large or failed) cannot be opened or downloaded either.",
+        "saveConfirmTitle": "Save malware scan settings?",
+        "saveConfirm": "The settings take effect immediately.",
+        "disableConfirm": "Files uploaded from now on will not be scanned. Files already found with malware stay blocked.",
+        "files": "Scan status",
+        "filesDesc": "Number of files outside the trash by the scan status of their current content.",
+        "status": {
+            "CLEAN": "Clean",
+            "INFECTED": "Malware",
+            "UNSCANNED": "Not scanned",
+            "SKIPPED": "Too large",
+            "FAILED": "Scan failed"
+        },
+        "signature": "Engine {engine} · Signatures {version} ({date})",
+        "engineUnavailable": "The scan engine cannot be reached. Contact your server administrator.",
+        "backfill": "Scan existing files",
+        "backfillConfirm": "Queues every existing file without a scan result. This can take a while if there are many files.",
+        "backfillStarted": "Started scanning existing files.",
+        "infected": "Files with malware",
+        "infectedDesc": "Files whose current content contains malware. Files in the trash stay blocked too.",
+        "infectedEmpty": "No files with malware.",
+        "column": {
+            "fileName": "File",
+            "owner": "Owner",
+            "signature": "Detection",
+            "scannedAt": "Scanned"
+        },
+        "inTrash": "Trash",
+        "more": "Load more"
     }
 }

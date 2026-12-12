@@ -208,7 +208,8 @@
         "ApiKeys": "API Key 관리",
         "Service": "서비스 관리",
         "Branding": "브랜딩 설정",
-        "Feature": "공유 설정"
+        "Feature": "공유 설정",
+        "Malware": "악성코드 검사"
     },
     "AdminUserManage": {
         "import": "불러오기",
@@ -2108,5 +2109,47 @@
             "UNSUPPORTED": "미지원 형식",
             "TOO_LARGE": "용량 초과"
         }
+    },
+    "malware": {
+        "badge": "악성코드",
+        "badgeTooltip": "악성코드가 발견되어 열기·내려받기·복사가 막힌 파일입니다.",
+        "blocked": "악성코드가 발견된 파일이라 열거나 내려받거나 복사할 수 없습니다.",
+        "pending": "악성코드 검사가 끝나지 않은 파일입니다. 잠시 후 다시 시도해 주세요."
+    },
+    "adminMalware": {
+        "description": "올리거나 바꾼 파일을 서버에서 악성코드 검사합니다.\n악성코드가 발견된 파일은 열기·내려받기·복사를 막고, 파일 주인·올린 사람·관리자에게 알립니다.",
+        "unavailable": "이 서버에서는 악성코드 검사가 꺼져 있습니다. 서버 관리자에게 문의해 주세요(DRIVE_MALWARE_ENABLED).",
+        "scan": "악성코드 검사",
+        "scanDesc": "기본값은 사용입니다. 끄면 새 파일을 검사하지 않지만, 이미 악성코드가 발견된 파일은 계속 막습니다.",
+        "blockUnscanned": "검사 전 파일 막기",
+        "blockUnscannedDesc": "기본값은 사용 안 함입니다. 사용하면 검사가 끝나지 않은 파일(검사 대기·용량 초과·검사 실패)도 열거나 내려받을 수 없습니다.",
+        "saveConfirmTitle": "악성코드 검사 설정을 저장할까요?",
+        "saveConfirm": "저장한 설정은 바로 적용됩니다.",
+        "disableConfirm": "검사를 끄면 이후 올리는 파일은 검사하지 않습니다. 이미 악성코드가 발견된 파일은 계속 막습니다.",
+        "files": "검사 현황",
+        "filesDesc": "휴지통 밖 파일의 지금 내용 기준 검사 상태별 개수입니다.",
+        "status": {
+            "CLEAN": "정상",
+            "INFECTED": "악성코드",
+            "UNSCANNED": "검사 전",
+            "SKIPPED": "용량 초과",
+            "FAILED": "검사 실패"
+        },
+        "signature": "검사 엔진 {engine} · 시그니처 {version} ({date})",
+        "engineUnavailable": "검사 엔진에 연결할 수 없습니다. 서버 관리자에게 문의해 주세요.",
+        "backfill": "기존 파일 검사",
+        "backfillConfirm": "검사 결과가 없는 기존 파일을 모두 검사 대상으로 올립니다. 파일이 많으면 시간이 걸립니다.",
+        "backfillStarted": "기존 파일 검사를 시작했습니다.",
+        "infected": "악성코드가 발견된 파일",
+        "infectedDesc": "지금 내용에서 악성코드가 발견된 파일입니다. 휴지통에 있는 파일도 계속 막힙니다.",
+        "infectedEmpty": "악성코드가 발견된 파일이 없습니다.",
+        "column": {
+            "fileName": "파일",
+            "owner": "주인",
+            "signature": "탐지명",
+            "scannedAt": "검사 시각"
+        },
+        "inTrash": "휴지통",
+        "more": "더 보기"
     }
 }

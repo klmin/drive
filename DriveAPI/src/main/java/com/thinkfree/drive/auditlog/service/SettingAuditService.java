@@ -19,6 +19,9 @@ public interface SettingAuditService {
     /** 테넌트 외부 공유 허용 여부 변경(SETTING_UPDATE, objectName="externalShare"). */
     void recordExternalShareChangeIfNeeded(boolean before, boolean after);
 
+    /** 켜고 끄는 테넌트 설정 변경(SETTING_UPDATE, objectName=설정 이름, ON/OFF). 바뀌었을 때만 기록한다. */
+    void recordSwitchChangeIfNeeded(String setting, boolean before, boolean after);
+
     /**
      * 슈퍼어드민 전역 로그인 정책 강제 적용 여부 변경. 영향받는 테넌트(SELF_MANAGED 타입 전체)마다
      * row를 fan-out한다(SETTING_UPDATE, objectName="globalLoginPolicy").

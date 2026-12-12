@@ -11,6 +11,8 @@ import React from 'react';
 import useClientConfig from '@/hooks/useClientConfig';
 import { useUser } from '@/context/UserContext';
 import ContentHighlight from '@/components/views/drive/ContentHighlight';
+import MalwareBadge from '@/components/views/drive/MalwareBadge';
+import { isInfected } from '@/utils/malware';
 
 // DriveRow 리렌더 시 ProfileImage까지 함께 리렌더되는 문제를 방지하기 위해
 // Avatar 컴포넌트를 렌더링 경계로 분리
@@ -180,6 +182,7 @@ export const DriveRowCells = React.memo(
                                         {item?.resourceName}
                                     </Typography>
                                 </BaseTooltip>
+                                {isInfected(item) && <MalwareBadge />}
                                 {/** 공유 기능이 활성화된 경우에만 공유 아이콘 표시
                                  * 현재는 공유 기능을 비활성화하면 모든 공유가 해제되므로
                                  * 공유 아이콘이 표시될 상황이 없음.
@@ -508,6 +511,7 @@ export const DriveRowCells = React.memo(
             prev.item?.resourceSeq === next.item?.resourceSeq &&
             prev.item?.resourceName === next.item?.resourceName &&
             prev.item?.contentHighlight === next.item?.contentHighlight &&
+            prev.item?.malwareStatus === next.item?.malwareStatus &&
             prev.item?.isStarred === next.item?.isStarred &&
             prev.checked === next.checked &&
             prev.drawerOpen === next.drawerOpen &&

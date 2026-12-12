@@ -12,6 +12,8 @@ import com.thinkfree.drive.application.resource.converter.ResourceCommandConvert
 import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.security.TenantContext;
+import com.thinkfree.drive.malware.status.MalwareStatusLookup;
+import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.postprocess.enums.MoveContextType;
 import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessMoveDto;
@@ -81,6 +83,7 @@ public class ResourceUseCase {
     private final UserService userService;
     /** 문서 AI 가 서버에서 꺼져 있으면 빈 없음 */
     private final ObjectProvider<DocumentContentSearchService> contentSearchService;
+    private final MalwareStatusLookup malwareStatusLookup;
 
     @Transactional(readOnly = true)
     public CursorPageInfo<ResourceListInfo> search(ResourceSearchCommand command, int requestUserSeq) {
@@ -96,12 +99,12 @@ public class ResourceUseCase {
 
             if (isOwner) {
                 var list = resourceFindService.findAll(query);
-                return CursorPageInfo.of(resourceInfoConverter.toListInfos(list), list, command.pageSize(),
+                return CursorPageInfo.of(withMalwareStatus(resourceInfoConverter.toListInfos(list)), list, command.pageSize(),
                         sortField.getExtractor()::apply, ResourceData::getResourceSeq, ResourceData::getResourceType);
             }
 
             var list = resourceShareFindService.findAll(requestUserSeq, query);
-            return CursorPageInfo.of(resourceInfoConverter.toListInfosFromShared(list), list, command.pageSize(),
+            return CursorPageInfo.of(withMalwareStatus(resourceInfoConverter.toListInfosFromShared(list)), list, command.pageSize(),
                     sortField.getExtractor()::apply, ResourceSharedListData::getResourceSeq, ResourceSharedListData::getResourceType);
 
         }
@@ -115,9 +118,22 @@ public class ResourceUseCase {
         if (!contentMatches.isEmpty()) {
             infos = infos.stream().map(info -> resourceInfoConverter.withContentHighlight(info, contentMatches.get(info.resourceSeq()))).toList();
         }
-        return CursorPageInfo.of(infos, list, command.pageSize(),
+        return CursorPageInfo.of(withMalwareStatus(infos), list, command.pageSize(),
                 sortField.getExtractor()::apply, ResourceGlobalListData::getResourceSeq, ResourceGlobalListData::getResourceType);
 
+    }
+
+    /** 파일마다 지금 내용의 검사 결과를 붙인다 — 한 번의 조회, 순서는 그대로 */
+    private List<ResourceListInfo> withMalwareStatus(List<ResourceListInfo> infos) {
+        var statuses = malwareStatusLookup.currentStatuses(
+                infos.stream().filter(i -> i.resourceType() == ResourceType.FILE).map(i -> new PartitionKey(i.userSeq(), i.resourceSeq())).toList());
+        if (statuses.isEmpty()) {
+            return infos;
+        }
+        return infos.stream().map(i -> {
+            var status = statuses.get(new PartitionKey(i.userSeq(), i.resourceSeq()));
+            return status == null ? i : resourceInfoConverter.withMalwareStatus(i, status);
+        }).toList();
     }
 
     private Map<Long, String> contentSearch(int requestUserSeq, String keyword) {
@@ -137,7 +153,13 @@ public class ResourceUseCase {
         var isDelete = ObjectUtils.getIfNull(command.isDelete(), false);
         var query = resourceCommandConverter.toFindQuery(command.resourceSeq(), userSeq, null, isDelete);
         var entity = resourceFindService.findByIdAndIsDelete(query);
-        return permissionAggregationService.mergeResourcePermissionWithFarthest(requestUserSeq, entity, isDelete, resourceInfoConverter::toDetailInfo);
+        var info = permissionAggregationService.mergeResourcePermissionWithFarthest(requestUserSeq, entity, isDelete, resourceInfoConverter::toDetailInfo);
+        if (info.resourceType() != ResourceType.FILE) {
+            return info;
+        }
+        var file = new PartitionKey(info.userSeq(), info.resourceSeq());
+        var status = malwareStatusLookup.currentStatuses(List.of(file)).get(file);
+        return status == null ? info : resourceInfoConverter.withMalwareStatus(info, status);
     }
 
     public List<ResourceTreeInfo> findResourceTree(int userSeq) {

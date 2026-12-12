@@ -23,6 +23,7 @@ import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import { useTranslations } from 'next-intl';
 import api, { getBaseURL } from '@/utils/api';
+import { malwareErrorMessage } from '@/utils/malware';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import convertBytesToReadableSize from '@/utils/math';
 import { useUser } from '@/context/UserContext';
@@ -134,6 +135,11 @@ export default function VersionDialog({ open, onClose, ...props }) {
             if (res.status === 200) {
                 const signedUrl = getBaseURL() + res.data.data.linkUrl;
                 window.location.href = signedUrl;
+            } else {
+                showSnackbar(
+                    malwareErrorMessage(res?.errorCode, t) ?? t('download.single.fail'),
+                    'error'
+                );
             }
         } catch (err) {
             console.error('버전 다운로드 실패 : ', err);

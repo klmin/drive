@@ -29,10 +29,15 @@ public class DefaultSettingAuditService implements SettingAuditService {
 
     @Override
     public void recordExternalShareChangeIfNeeded(boolean before, boolean after) {
+        recordSwitchChangeIfNeeded("externalShare", before, after);
+    }
+
+    @Override
+    public void recordSwitchChangeIfNeeded(String setting, boolean before, boolean after) {
         if (before == after) {
             return;
         }
-        SettingAuditSupport.recordUpdate("externalShare", toOnOff(before), toOnOff(after));
+        SettingAuditSupport.recordUpdate(setting, toOnOff(before), toOnOff(after));
     }
 
     @Override
