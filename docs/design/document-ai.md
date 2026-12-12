@@ -91,7 +91,7 @@ create index idx_outbox_unpublished on tb_outbox_event (outbox_seq) where publis
 | version_number | 처리한 버전 |
 | status | PENDING / EXTRACTED / INDEXED / FAILED / UNSUPPORTED / TOO_LARGE |
 | text_length, chunk_count | |
-| embedding_model | 모델 교체 시 재임베딩 대상 판별 |
+| embedding_model | `모델#색인 형식 판`(예: `text-embedding-3-small#2`) — 모델이나 판이 바뀌면 다시 색인할 대상(백필 한 번, Tika 재실행 없음) |
 | fail_reason, attempt | |
 | update_date | |
 
@@ -110,7 +110,7 @@ PK (user_seq, resource_seq, version_number) / summary / model / prompt_version /
 
 | 문서 | id | 필드 |
 |---|---|---|
-| FILE | `f-{resourceSeq}` | tenant_seq, drive_user_seq, resource_seq, ancestor_seqs(full_path_seq 분해), name(nori + keyword), ext, content_type, size, updated_at |
+| FILE | `f-{resourceSeq}` | tenant_seq, drive_user_seq, resource_seq, ancestor_seqs(full_path_seq 분해), name(nori + keyword), ext, content_type, size, updated_at, embedding(파일 대표 벡터 = 청크 벡터 평균을 길이 1로, 유사 문서용) |
 | CHUNK | `c-{resourceSeq}-{version}-{chunkNo}` | 위 메타 + content(nori), embedding(knn_vector, HNSW, cosine), page_no |
 
 ### 4-2. 메타 이벤트 처리
@@ -202,6 +202,13 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 ### Phase 4 — 전체 검색 전환
 - [x] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트 — 본문은 OpenSearch(낱말 모두 포함, `collapse: resource_seq`, HTML 이스케이프 + `<em>`), 파일명은 기존 LIKE. 응답 항목에 `contentHighlight`
 - [x] 기존 검색 API 뒤에 토글로 연결(off면 기존 DB 검색) — `GET /api/v1/resources?st=ALL&sk=` 그대로. 본문 매치 파일을 기존 쿼리에 `이름 LIKE OR resource_seq IN (본문 매치)` 로 넘겨 권한·필터·정렬·커서는 기존 쿼리가 맡는다. 토글 `drive.document.search.enabled`(+ 테넌트 opt-in), 색인 장애 시 이름 검색으로 내려간다. 본문 매치는 점수 상위 `max-files`(200)개까지
+
+### Phase 5 — 유사 문서
+- [x] 파일 대표 벡터 — 색인할 때 청크 벡터 평균(centroid)을 길이 1로 맞춰 FILE 문서 `embedding` 에 둔다(매핑 변경 없음 — 필드는 있었고 비어 있었다). 청크별 비교 후 합치기보다 질의가 kNN 한 번이고 색인은 파일 수만큼만 는다. 대신 주제가 여럿인 긴 문서는 평균이 흐려진다 — '전체적으로 비슷한 문서' 기능이라 받아들인다
+- [x] `GET /api/v1/resources/{resourceSeq}/similar` — 기준 파일 보기 권한. 대표 벡터로 FILE 문서 kNN(요청자 권한 필터, 기준 파일 제외는 탐색 중에, 유사도 하한 `min_score`) → PG 권한 재확인 → 상위 `size`(5). 외부 AI 호출 없음(벡터는 색인 때 만들었다). 설정 `drive.document.similar.*`
+- [x] 기존 색인 이전 — 색인 상태 `embedding_model` 에 색인 형식 판(`#2`)을 함께 남기고, 판이 다르면 색인기가 다시 색인한다. 추출기는 청크가 있는 파일(EXTRACTED·INDEXED)에 extracted 이벤트만 다시 쌓으므로 관리자 '기존 파일 색인'(백필) 한 번으로 채워진다(Tika 재실행 없음, 임베딩은 다시 계산 — text-embedding-3-small 기준 100만 토큰 $0.02). 채워지기 전 파일은 `NOT_INDEXED`
+- [x] 프론트: 상세 패널 "유사 문서" 탭(요약 탭 옆) — 열면 바로 조회, 누르면 파일 열기, 0.99 이상은 '같은 내용'
+- [x] 유사도 하한 `min-similarity` 0.45 — text-embedding-3-small 실측(같은 주제 쌍 0.47~0.82, 다른 주제 쌍 최고 0.45, [측정 문서](document-ai-measurement.md#유사-문서-유사도-분포))
 
 ### 공통
 - [x] 테넌트 opt-in 플래그(기본 off), 관리자 화면 토글 — 관리자 > 시스템 설정 > 문서 AI 설정(사용 여부, 상태별 파일 수, 기존 파일 색인)

@@ -2057,6 +2057,20 @@
         "generatedAt": "Created {date}",
         "disclaimer": "AI-generated summaries can contain mistakes."
     },
+    "aiSimilar": {
+        "tab": "Similar",
+        "empty": "No similar documents among the files you can view.",
+        "notIndexed": "This file is still being prepared. Try again in a moment.",
+        "unsupported": "Similar documents aren't available for this file type.",
+        "tooLarge": "This file is too large to compare.",
+        "extractionFailed": "Couldn't read text from this file. It may be password-protected, damaged, or a scanned image.",
+        "failed": "Couldn't load similar documents.",
+        "retry": "Try again",
+        "sameContent": "Same content",
+        "similarity": "{percent}% similar",
+        "openFailed": "Can't open the file. It may have been deleted or its sharing changed.",
+        "notice": "Compares document content within files you can view."
+    },
     "aiAnswer": {
         "title": "Ask AI: “{question}”",
         "ask": "Ask AI",

@@ -7,6 +7,7 @@ import StyledToggle from '@/components/common/button/StyledToggle';
 import { useTranslations } from 'next-intl';
 import Details from '@/components/views/drive/Details';
 import AiSummary from '@/components/views/drive/AiSummary';
+import AiSimilar from '@/components/views/drive/AiSimilar';
 import useClientConfig from '@/hooks/useClientConfig';
 import { router } from 'next/client';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
@@ -53,21 +54,22 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
     const { documentAiEnabled } = useClientConfig();
     const [toggle, setToggle] = useState('details');
     const drive = useMemo(() => (checkItems?.length === 1 ? checkItems?.[0] : {}), [checkItems]);
-    // AI 요약 탭 — 문서 AI 를 쓰는 테넌트의 휴지통 밖 파일 하나를 골랐을 때만
-    const canSummarize =
+    // AI 요약·유사 문서 탭 — 문서 AI 를 쓰는 테넌트의 휴지통 밖 파일 하나를 골랐을 때만
+    const canUseDocumentAi =
         documentAiEnabled === true &&
         drive?.resourceType === 'FILE' &&
         !router.pathname.includes('/trash');
 
     useEffect(() => {
-        if (!canSummarize) setToggle('details');
-    }, [canSummarize]);
+        if (!canUseDocumentAi) setToggle('details');
+    }, [canUseDocumentAi]);
 
-    const tabs = canSummarize ? (
+    const tabs = canUseDocumentAi ? (
         <StyledToggle
             items={[
                 { title: t('aiSummary.details'), value: 'details' },
                 { title: t('aiSummary.tab'), value: 'summary' },
+                { title: t('aiSimilar.tab'), value: 'similar' },
             ]}
             sx={{ borderRadius: 999 }}
             value={toggle}
@@ -88,8 +90,10 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
                     {t('dataDetail.unselected')}
                 </Typography>
             </Stack>
-        ) : canSummarize && toggle === 'summary' ? (
+        ) : canUseDocumentAi && toggle === 'summary' ? (
             <AiSummary selectedDrive={drive} />
+        ) : canUseDocumentAi && toggle === 'similar' ? (
+            <AiSimilar selectedDrive={drive} />
         ) : (
             <Details selectedDrive={drive} />
         );

@@ -452,6 +452,11 @@ drive:
       min-term-match-percent: ${DRIVE_DOCUMENT_QA_MIN_TERM_MATCH_PERCENT:60}
       max-question-length: ${DRIVE_DOCUMENT_QA_MAX_QUESTION_LENGTH:1000}
       max-output-tokens: ${DRIVE_DOCUMENT_QA_MAX_OUTPUT_TOKENS:1000}
+    similar:
+      # 유사 문서 — 파일 대표 벡터(청크 평균) kNN. 보여 줄 수 · 권한 재확인 전 후보 수 · 코사인 유사도 하한(0.45 = text-embedding-3-small 실측, 모델을 바꾸면 다시 잰다)
+      size: ${DRIVE_DOCUMENT_SIMILAR_SIZE:5}
+      candidates: ${DRIVE_DOCUMENT_SIMILAR_CANDIDATES:20}
+      min-similarity: ${DRIVE_DOCUMENT_SIMILAR_MIN_SIMILARITY:0.45}
     search:
       # 전체 검색(st=ALL)에 본문 매치를 더한다 — 끄면 기존 DB 이름 검색 그대로. 색인 장애 시에도 이름 검색으로 내려간다
       enabled: ${DRIVE_DOCUMENT_SEARCH_ENABLED:false}

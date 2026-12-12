@@ -15,6 +15,7 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 /**
  * OpenSearch 색인(REST + Jackson 3). opensearch-java 대신 직접 부르는 이유: 그 클라이언트의 기본 매퍼가 Jackson 2 라
@@ -139,11 +140,15 @@ public class OpenSearchIndex implements SearchIndex {
     // ── 쓰기 ─────────────────────────────────────────────────────────────
 
     @Override
-    public void replaceDocument(IndexedFile file, List<IndexedChunk> chunks) {
+    public void replaceDocument(IndexedFile file, float[] fileVector, List<IndexedChunk> chunks) {
         ensureOnce();
         StringBuilder bulk = new StringBuilder();
         Map<String, Object> meta = metaFields(file);
-        appendIndex(bulk, "f-" + file.resourceSeq(), withType(meta, FILE));
+        Map<String, Object> fileDoc = withType(meta, FILE);
+        if (fileVector != null) {
+            fileDoc.put("embedding", fileVector);
+        }
+        appendIndex(bulk, fileId(file.resourceSeq()), fileDoc);
         for (IndexedChunk chunk : chunks) {
             Map<String, Object> doc = withType(meta, CHUNK);
             doc.put("chunk_no", chunk.chunkNo());
@@ -226,9 +231,49 @@ public class OpenSearchIndex implements SearchIndex {
                                 "_source", Map.of("excludes", List.of("embedding"))));
     }
 
+    @Override
+    public Optional<float[]> fileVector(long resourceSeq) {
+        JsonNode hit = hits(Map.of("query", Map.of("ids", Map.of("values", List.of(fileId(resourceSeq)))),
+                                   "_source", List.of("embedding"), "size", 1)).path(0);
+        JsonNode embedding = hit.path("_source").path("embedding");
+        if (!embedding.isArray() || embedding.isEmpty()) {
+            return Optional.empty();
+        }
+        float[] vector = new float[embedding.size()];
+        for (int i = 0; i < vector.length; i++) {
+            vector[i] = embedding.get(i).floatValue();
+        }
+        return Optional.of(vector);
+    }
+
+    @Override
+    public List<SimilarFile> nearestFiles(float[] vector, SearchScope scope, int size, double minSimilarity, long excludeResourceSeq) {
+        // 기준 파일은 탐색 중에 뺀다 — 결과에서 지우면 자기 자신이 한 자리를 차지해 size 를 못 채운다
+        Map<String, Object> filter = Map.of("bool", Map.of(
+                "filter", List.of(scopeFilter(scope, FILE)),
+                "must_not", List.of(Map.of("term", Map.of("resource_seq", excludeResourceSeq)))));
+        Map<String, Object> knn = Map.of("embedding", Map.of("vector", vector, "k", size, "filter", filter));
+        List<SimilarFile> files = new ArrayList<>();
+        for (JsonNode hit : hits(Map.of("query", Map.of("knn", knn), "min_score", cosineScore(minSimilarity), "size", size,
+                                        "_source", List.of("drive_user_seq", "resource_seq", "name")))) {
+            JsonNode source = hit.path("_source");
+            files.add(new SimilarFile(source.path("drive_user_seq").asInt(), source.path("resource_seq").asLong(), source.path("name").asString(),
+                                      cosineSimilarity(hit.path("_score").asDouble())));
+        }
+        return files;
+    }
+
     /** cosinesimil 공간의 점수는 (1 + 코사인) / 2 — 유사도 하한을 점수 하한으로 바꾼다 */
     static double cosineScore(double similarity) {
         return (1 + similarity) / 2;
+    }
+
+    static double cosineSimilarity(double score) {
+        return score * 2 - 1;
+    }
+
+    private static String fileId(long resourceSeq) {
+        return "f-" + resourceSeq;
     }
 
     @Override
@@ -255,8 +300,13 @@ public class OpenSearchIndex implements SearchIndex {
 
     /** 설계 §4-3: CHUNK AND tenant_seq = T AND (drive_user_seq = me OR resource_seq ∈ S OR ancestor_seqs ∈ S) */
     static Map<String, Object> scopeFilter(SearchScope scope) {
+        return scopeFilter(scope, CHUNK);
+    }
+
+    /** 권한 필터 — docType 문서만(청크 검색은 CHUNK, 유사 문서는 FILE) */
+    static Map<String, Object> scopeFilter(SearchScope scope, String docType) {
         List<Map<String, Object>> must = new ArrayList<>();
-        must.add(Map.of("term", Map.of("doc_type", CHUNK)));
+        must.add(Map.of("term", Map.of("doc_type", docType)));
         if (scope.tenantSeq() != null) {
             must.add(Map.of("term", Map.of("tenant_seq", scope.tenantSeq())));
         }

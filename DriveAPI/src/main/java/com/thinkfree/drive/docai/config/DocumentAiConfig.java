@@ -14,13 +14,16 @@ import com.thinkfree.drive.docai.index.SpringAiEmbedder;
 import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.qa.ChatModelAnswerer;
+import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
 import com.thinkfree.drive.docai.qa.DocumentAnswerer;
 import com.thinkfree.drive.docai.qa.DocumentQaService;
 import com.thinkfree.drive.docai.qa.ExtractiveAnswerer;
 import com.thinkfree.drive.docai.qa.ResourcePermissionAccessGuard;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.search.DocumentContentSearchService;
+import com.thinkfree.drive.docai.similar.DocumentSimilarityService;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
+import com.thinkfree.drive.docai.source.LiveFileFinder;
 import com.thinkfree.drive.docai.summary.ChatModelSummarizer;
 import com.thinkfree.drive.docai.summary.DocumentSummarizer;
 import com.thinkfree.drive.docai.summary.DocumentSummaryService;
@@ -127,10 +130,25 @@ public class DocumentAiConfig {
     }
 
     @Bean
-    DocumentSummaryService documentSummaryService(DocumentSourceReader sourceReader, DocumentRepository documentRepository,
-                                                  DocumentExtractionService extractionService, DocumentSummarizer summarizer,
-                                                  DocumentAiTenantPolicy tenantPolicy, TransactionTemplate tx) {
-        return new DocumentSummaryService(sourceReader, documentRepository, extractionService, summarizer, tenantPolicy, tx);
+    LiveFileFinder liveFileFinder(DocumentSourceReader sourceReader, DocumentAiTenantPolicy tenantPolicy) {
+        return new LiveFileFinder(sourceReader, tenantPolicy);
+    }
+
+    @Bean
+    DocumentAccessGuard documentAccessGuard(ResourcePermissionFindService permissionFindService) {
+        return new ResourcePermissionAccessGuard(permissionFindService);
+    }
+
+    @Bean
+    DocumentSummaryService documentSummaryService(DocumentSourceReader sourceReader, LiveFileFinder liveFileFinder, DocumentRepository documentRepository,
+                                                  DocumentExtractionService extractionService, DocumentSummarizer summarizer, TransactionTemplate tx) {
+        return new DocumentSummaryService(sourceReader, liveFileFinder, documentRepository, extractionService, summarizer, tx);
+    }
+
+    @Bean
+    DocumentSimilarityService documentSimilarityService(LiveFileFinder liveFileFinder, DocumentRepository documentRepository, SearchIndex searchIndex,
+                                                        DocumentAccessGuard accessGuard, DocumentAiProperty property) {
+        return new DocumentSimilarityService(liveFileFinder, documentRepository, searchIndex, accessGuard, property.similar());
     }
 
     /** 요약기와 같은 규칙 — hash 면 근거 인용만(외부 호출 없음), openai 면 ChatModel */
@@ -148,10 +166,9 @@ public class DocumentAiConfig {
 
     @Bean
     DocumentQaService documentQaService(DocumentRepository documentRepository, Embedder embedder, SearchIndex searchIndex,
-                                        ResourcePermissionFindService permissionFindService, DocumentAnswerer answerer,
+                                        DocumentAccessGuard accessGuard, DocumentAnswerer answerer,
                                         DocumentAiTenantPolicy tenantPolicy, DocumentAiProperty property) {
-        return new DocumentQaService(documentRepository, embedder, searchIndex, new ResourcePermissionAccessGuard(permissionFindService),
-                                     answerer, tenantPolicy, property.qa());
+        return new DocumentQaService(documentRepository, embedder, searchIndex, accessGuard, answerer, tenantPolicy, property.qa());
     }
 
     @Bean

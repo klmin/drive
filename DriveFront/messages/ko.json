@@ -2057,6 +2057,20 @@
         "generatedAt": "{date} 생성",
         "disclaimer": "AI 가 만든 요약이라 틀린 내용이 있을 수 있습니다."
     },
+    "aiSimilar": {
+        "tab": "유사 문서",
+        "empty": "볼 수 있는 파일 중 비슷한 문서가 없습니다.",
+        "notIndexed": "아직 문서를 분석하고 있습니다. 잠시 후 다시 확인해 주세요.",
+        "unsupported": "이 형식의 파일은 유사 문서를 찾을 수 없습니다.",
+        "tooLarge": "파일이 너무 커서 비교할 수 없습니다.",
+        "extractionFailed": "이 파일에서 글자를 읽지 못했습니다. 암호가 걸렸거나 손상됐거나 스캔한 이미지일 수 있습니다.",
+        "failed": "유사 문서를 불러오지 못했습니다.",
+        "retry": "다시 시도",
+        "sameContent": "같은 내용",
+        "similarity": "{percent}% 비슷함",
+        "openFailed": "파일을 열 수 없습니다. 삭제됐거나 공유가 바뀌었을 수 있습니다.",
+        "notice": "볼 수 있는 파일 안에서 문서 내용을 비교합니다."
+    },
     "aiAnswer": {
         "title": "AI 에게 묻기: “{question}”",
         "ask": "AI 에게 묻기",
