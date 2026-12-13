@@ -15,6 +15,7 @@ public enum ActionType {
     STORAGE_EXCEEDED("저장 용량 초과", StorageExceededPayload.class),
     FILE_UPLOAD("공유 폴더 업로드", FileUploadPayload.class),
     MALWARE_DETECTED("악성코드 발견", MalwareDetectedPayload.class),
+    PII_EXPOSED("민감정보 외부 공유", PiiExposedPayload.class),
     ;
     
     private final String description;

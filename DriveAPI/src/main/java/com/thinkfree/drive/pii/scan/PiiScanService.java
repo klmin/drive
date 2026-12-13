@@ -8,6 +8,7 @@ import com.thinkfree.drive.pii.detect.PiiDetector;
 import com.thinkfree.drive.pii.detect.PiiLevel;
 import com.thinkfree.drive.pii.detect.TextSegment;
 import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
+import com.thinkfree.drive.pii.share.PiiExposureAlerts;
 import lombok.RequiredArgsConstructor;
 
 import java.time.Duration;
@@ -19,6 +20,8 @@ import java.util.Objects;
  * <ul>
  *   <li>멱등: 이벤트가 아니라 PG 현재 상태로 판단한다. 지금 내용의 결과가 같은 탐지 판으로 이미 있으면 건너뛴다</li>
  *   <li>원본 파일은 읽지 않는다 — 추출하지 못한 파일(지원하지 않는 형식·스캔본 등)은 결과가 없다(검사 전)</li>
+ *   <li>지금 내용이 새로 HIGH가 되면(전에 결과가 없었거나 HIGH가 아니었으면) 회사 밖 공유 아래인지 보고 주인에게 알린다.
+ *       탐지기 판이 올라 다시 검사해도 이미 HIGH였으면 다시 알리지 않는다</li>
  * </ul>
  */
 @RequiredArgsConstructor
@@ -33,6 +36,7 @@ public class PiiScanService {
     private final PiiDetector detector;
     private final int lowThreshold;
     private final PiiMetrics metrics;
+    private final PiiExposureAlerts exposureAlerts;
 
     public Outcome scan(int userSeq, long resourceSeq) {
         DocumentIndexState state = documentRepository.findIndex(userSeq, resourceSeq).orElse(null);
@@ -47,8 +51,8 @@ public class PiiScanService {
         if (!tenantPolicy.isEnabled(source.tenantSeq())) {
             return Outcome.TENANT_DISABLED;
         }
-        boolean current = scanRepository.find(state.contentKey()).map(s -> s.detectorVersion() >= PiiDetector.VERSION).orElse(false);
-        if (current) {
+        var previous = scanRepository.find(state.contentKey());
+        if (previous.map(s -> s.detectorVersion() >= PiiDetector.VERSION).orElse(false)) {
             return Outcome.ALREADY_SCANNED;
         }
 
@@ -61,6 +65,9 @@ public class PiiScanService {
         scanRepository.save(new PiiScan(state.contentKey(), userSeq, resourceSeq, level, report.counts(), report.firstPage(),
                                         state.truncated(), PiiDetector.VERSION, Instant.now()));
         metrics.scanned(level, report.counts(), Duration.ofNanos(System.nanoTime() - started));
+        if (level == PiiLevel.HIGH && previous.map(s -> s.level() != PiiLevel.HIGH).orElse(true)) {
+            exposureAlerts.highFound(source.tenantSeq(), userSeq, resourceSeq, source.name());
+        }
         return Outcome.valueOf(level.name());
     }
 }

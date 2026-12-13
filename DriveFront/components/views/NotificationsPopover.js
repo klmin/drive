@@ -344,10 +344,11 @@ const NotificationItem = React.memo(
                     );
 
                 case 'MALWARE_DETECTED':
+                case 'PII_EXPOSED':
                     return (
                         <Stack direction={'column'} sx={{ maxWidth: 300 }}>
                             <Typography variant="body7" color={'text_80'} component={'span'}>
-                                {t.rich('Notification.MALWARE_DETECTED', {
+                                {t.rich(`Notification.${actionType}`, {
                                     fileName: description?.fileName,
                                     highlight: chunks => (
                                         <Typography

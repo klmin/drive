@@ -10,6 +10,7 @@ import com.thinkfree.drive.pii.detect.PiiDetector;
 import com.thinkfree.drive.pii.detect.PiiLevel;
 import com.thinkfree.drive.pii.detect.PiiType;
 import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
+import com.thinkfree.drive.pii.share.PiiExposureAlerts;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class PiiScanServiceTest {
@@ -38,8 +40,9 @@ class PiiScanServiceTest {
     private final DocumentRepository documentRepository = mock(DocumentRepository.class);
     private final PiiScanRepository scanRepository = mock(PiiScanRepository.class);
     private final PiiTenantPolicy tenantPolicy = mock(PiiTenantPolicy.class);
+    private final PiiExposureAlerts exposureAlerts = mock(PiiExposureAlerts.class);
     private final PiiScanService service = new PiiScanService(sourceReader, documentRepository, scanRepository, tenantPolicy,
-                                                              PiiDetector.standard(), 20, new PiiMetrics(new SimpleMeterRegistry()));
+                                                              PiiDetector.standard(), 20, new PiiMetrics(new SimpleMeterRegistry()), exposureAlerts);
 
     @BeforeEach
     void setUp() {
@@ -81,6 +84,31 @@ class PiiScanServiceTest {
 
         assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.ALREADY_SCANNED);
         verify(scanRepository, never()).save(any());
+    }
+
+    @Test
+    void newlyHigh_asksExposureAlerts() {
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.HIGH);
+
+        verify(exposureAlerts).highFound(1, USER, FILE, "a.txt");
+    }
+
+    @Test
+    void stillHighAfterDetectorUpgrade_doesNotAlertAgain() {
+        when(scanRepository.find(KEY)).thenReturn(Optional.of(
+                new PiiScan(KEY, USER, FILE, PiiLevel.HIGH, Map.of(PiiType.RRN, 1), 1, false, PiiDetector.VERSION - 1, Instant.now())));
+
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.HIGH);
+        verify(scanRepository).save(any());
+        verifyNoInteractions(exposureAlerts);
+    }
+
+    @Test
+    void notHigh_doesNotAlert() {
+        when(documentRepository.findChunks(USER, FILE, 2)).thenReturn(List.of(new DocumentChunk(0, "연락처 010-1234-5678", 0, 20, 1, 10)));
+
+        assertThat(service.scan(USER, FILE)).isEqualTo(PiiScanService.Outcome.NONE);
+        verifyNoInteractions(exposureAlerts);
     }
 
     @Test

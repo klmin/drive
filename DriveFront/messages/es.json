@@ -453,7 +453,8 @@
         "REJECT": "Rechazar",
         "message": "",
         "STORAGE_EXCEEDED": "Error al subir por espacio de almacenamiento insuficiente. Por favor, libera espacio.",
-        "MALWARE_DETECTED": "Se encontró malware en <highlight>{fileName}</highlight>. Se bloquearon la apertura, la descarga y la copia."
+        "MALWARE_DETECTED": "Se encontró malware en <highlight>{fileName}</highlight>. Se bloquearon la apertura, la descarga y la copia.",
+        "PII_EXPOSED": "<highlight>{fileName}</highlight> contiene datos personales sensibles y está en una ubicación compartida fuera de su organización. Revise la configuración de uso compartido."
     },
     "Validation": {
         "RequiredLoginFields": "El correo electrónico y la contraseña son obligatorios."
