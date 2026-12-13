@@ -1,18 +1,20 @@
 package com.thinkfree.drive.docai;
 
+import com.thinkfree.drive.application.resource.ResourceUseCase;
+import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
 import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.common.file.model.FileData;
+import com.thinkfree.drive.docai.assistant.AssistantService;
+import com.thinkfree.drive.docai.assistant.AssistantViews.SourceView;
+import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
 import com.thinkfree.drive.docai.index.ChunkHit;
 import com.thinkfree.drive.docai.index.DocumentIndexingService;
 import com.thinkfree.drive.docai.index.IndexedFile;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SimilarFile;
-import com.thinkfree.drive.application.resource.ResourceUseCase;
-import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
 import com.thinkfree.drive.docai.qa.DocumentQaService;
-import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.docai.qa.QaAnswer;
 import com.thinkfree.drive.docai.qa.QaSource;
 import com.thinkfree.drive.docai.qa.QaStatus;
@@ -24,8 +26,11 @@ import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.docai.summary.DocumentSummaryService;
 import com.thinkfree.drive.docai.summary.SummaryStatus;
 import com.thinkfree.drive.docai.summary.SummaryView;
+import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
+import com.thinkfree.drive.partition.PartitionKey;
+import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.resource.service.ResourceService;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.systemconfig.service.SystemConfigService;
@@ -51,10 +56,12 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.ToLongFunction;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 /**
@@ -116,6 +123,7 @@ class DocumentAiPipelineIntegrationTest {
     @Autowired ResourceService resourceService;
     @Autowired DocumentSummaryService summaryService;
     @Autowired DocumentQaService qaService;
+    @Autowired AssistantService assistantService;
     @Autowired DocumentSimilarityService similarityService;
     @Autowired DocumentSourceReader sourceReader;
     @Autowired ResourceUseCase resourceUseCase;
@@ -145,7 +153,7 @@ class DocumentAiPipelineIntegrationTest {
     void cleanUp() {
         tx.executeWithoutResult(s -> {
             for (int seq : List.of(user, other, piiUser)) {
-                for (String table : List.of("tb_share_target", "tb_share", "tb_pii_scan", "tb_document_chunk", "tb_document_summary", "tb_document_index", "tb_resource",
+                for (String table : List.of("tb_share_target", "tb_share", "tb_pii_scan", "tb_document_chunk", "tb_document_summary", "tb_document_index", "tb_ai_conversation", "tb_resource",
                                             "tb_user_role", "tb_user")) {
                     jdbc.update("DELETE FROM " + table + " WHERE user_seq = ?", seq);
                 }
@@ -332,11 +340,51 @@ class DocumentAiPipelineIntegrationTest {
         awaitStatus(user, file, "INDEXED");
 
         // kNN 은 관련이 없어도 가장 가까운 청크를 돌려준다 — 유사도 하한(min_score)이 없으면 이 질문에도 근거가 붙는다
-        assertThat(qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "xqzv wplk")).isEqualTo(QaAnswer.noSources());
+        assertThat(qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "xqzv wplk").status()).isEqualTo(QaStatus.NO_SOURCES);
         // 흔한 낱말 하나(매출)만 겹치는 질문도 키워드 후보가 되지 않는다(낱말 비율)
         QaAnswer answer = qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "화성 탐사선 발사 매출 일정");
 
-        assertThat(answer).isEqualTo(QaAnswer.noSources());
+        assertThat(answer.status()).isEqualTo(QaStatus.NO_SOURCES);
+    }
+
+    @Test
+    void 범위를_정하면_그_폴더_아래와_고른_파일에서만_근거를_찾고_권한_필터는_그대로다() {
+        String topic = "펠리컨작전 예산 배정";
+        long folder = commit(f -> f.folder(user, null, "범위폴더"));
+        long sub = commit(f -> f.folder(user, folder, "하위"));
+        long inSub = commit(f -> f.file(user, sub, "in-sub.txt"));
+        long outside = commit(f -> f.file(user, null, "outside.txt"));
+        long picked = commit(f -> f.file(user, null, "picked.txt"));
+        long othersFolder = commit(f -> f.folder(other, null, "남의폴더"));
+        long inOthersFolder = commit(f -> f.file(other, othersFolder, "others.txt"));
+        Map<Long, Integer> owners = Map.of(inSub, user, outside, user, picked, user, inOthersFolder, other);
+        owners.forEach((file, owner) -> {
+            attachContent(owner, file, topic + " 문서입니다. 파일 " + file);
+            emit(OutboxEvent.contentChanged(owner, file));
+        });
+        owners.forEach((file, owner) -> awaitStatus(owner, file, "INDEXED"));
+
+        assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(folder, picked))).extracting(ChunkHit::resourceSeq)
+                                                                                                         .containsOnly(inSub, picked);
+        // 범위는 좁히기만 한다 — 공유받지 않은 남의 폴더를 범위로 넣어도 그 안을 볼 수 없다
+        assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(othersFolder))).isEmpty();
+
+        // 대화: 범위를 정해 만들고, 이어 묻고, 다시 연다
+        var started = assistantService.start(user, DriveFixtures.DEFAULT_TENANT, topic, List.of(new PartitionKey(user, folder)));
+        assertThat(started.turn().turn().status()).isEqualTo(QaStatus.ANSWERED);
+        assertThat(started.turn().sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
+        long conversation = started.conversation().conversationSeq();
+        var reply = assistantService.reply(user, DriveFixtures.DEFAULT_TENANT, conversation, topic + " 다시");
+        assertThat(reply.sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
+
+        var detail = assistantService.get(user, conversation);
+        assertThat(detail.conversation().turnCount()).isEqualTo(2);
+        assertThat(detail.scope()).extracting(s -> s.item().name()).containsExactly("범위폴더");
+        assertThat(detail.turns()).extracting(t -> t.turn().question()).containsExactly(topic, topic + " 다시");
+        assertThatThrownBy(() -> assistantService.get(other, conversation)).isInstanceOf(ApiRuntimeException.class);
+        // 남의 폴더는 범위로 고를 수 없다
+        assertThatThrownBy(() -> assistantService.start(user, DriveFixtures.DEFAULT_TENANT, topic, List.of(new PartitionKey(other, othersFolder))))
+                .hasFieldOrPropertyWithValue("code", DocumentAiErrorCode.SCOPE_FORBIDDEN);
     }
 
     @Test

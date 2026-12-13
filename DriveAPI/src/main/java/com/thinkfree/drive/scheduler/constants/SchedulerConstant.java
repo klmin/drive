@@ -42,4 +42,8 @@ public class SchedulerConstant {
     public static final String CRON_UPLOAD_SESSION_CLEANUP = "${drive.scheduler.upload-session-cleanup.cron:0 */10 * * * *}";
     public static final String LOCK_UPLOAD_SESSION_CLEANUP = "upload_session_cleanup";
 
+    // AI 어시스턴트 대화 보존 기간 정리 — 하루 한 번(drive.document.assistant.retention). 문서 AI 가 꺼져 있어도 남은 대화를 지운다
+    public static final String CRON_AI_CONVERSATION_RETENTION = "0 20 4 * * ?";
+    public static final String LOCK_AI_CONVERSATION_RETENTION = "ai_conversation_retention";
+
 }

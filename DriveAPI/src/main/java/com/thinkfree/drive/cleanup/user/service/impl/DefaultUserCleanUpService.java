@@ -3,6 +3,7 @@ package com.thinkfree.drive.cleanup.user.service.impl;
 import com.thinkfree.drive.apikey.service.ApiKeyService;
 import com.thinkfree.drive.auth.token.service.TokenService;
 import com.thinkfree.drive.cleanup.user.service.UserCleanUpService;
+import com.thinkfree.drive.docai.assistant.AssistantConversationRepository;
 import com.thinkfree.drive.notification.service.NotificationService;
 import com.thinkfree.drive.oauth2.connection.service.OAuth2ClientConnectionService;
 import com.thinkfree.drive.pinnedfolder.service.PinnedFolderService;
@@ -42,6 +43,7 @@ public class DefaultUserCleanUpService implements UserCleanUpService {
     private final UserRoleService userRoleService;
     private final PasswordResetTokenService passwordResetTokenService;
     private final OAuth2ClientConnectionService oAuth2ClientConnectionService;
+    private final AssistantConversationRepository assistantConversationRepository;
 
     @Override
     public void deleteUsersCascade(List<Integer> userList) {
@@ -52,6 +54,8 @@ public class DefaultUserCleanUpService implements UserCleanUpService {
         oAuth2ClientConnectionService.deleteByUsers(userList);
         // API Key 행 삭제 — 인증은 사용자 상태(DELETED) 검사로 이미 401이지만 관리자 키 목록에 ACTIVE로 남던 갭(09-09 실측). INACTIVE 전환은 키 메뉴에서 재활성화될 수 있어 행 삭제로 확정
         apiKeyService.deleteByUsers(userList);
+        // AI 어시스턴트 대화 — 답변에 문서 내용이 담겨 있다(턴은 FK CASCADE)
+        assistantConversationRepository.deleteByUsers(userList);
         pinnedFolderService.unpinFoldersByUsers(userList);
         recentService.deleteByUsers(userList);
         starredService.deleteByUsers(userList);

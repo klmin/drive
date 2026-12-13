@@ -4,6 +4,8 @@
 package com.thinkfree.drive.jooq;
 
 
+import com.thinkfree.drive.jooq.tables.TbAiConversation;
+import com.thinkfree.drive.jooq.tables.TbAiTurn;
 import com.thinkfree.drive.jooq.tables.TbApiKey;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
 import com.thinkfree.drive.jooq.tables.TbDocumentIndex;
@@ -46,6 +48,9 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
+    public static final Index IDX_AI_CONVERSATION_UPDATED = Internal.createIndex(DSL.name("idx_ai_conversation_updated"), TbAiConversation.TB_AI_CONVERSATION, new OrderField[] { TbAiConversation.TB_AI_CONVERSATION.UPDATED_DATE }, false);
+    public static final Index IDX_AI_CONVERSATION_USER = Internal.createIndex(DSL.name("idx_ai_conversation_user"), TbAiConversation.TB_AI_CONVERSATION, new OrderField[] { TbAiConversation.TB_AI_CONVERSATION.USER_SEQ, TbAiConversation.TB_AI_CONVERSATION.UPDATED_DATE.desc(), TbAiConversation.TB_AI_CONVERSATION.CONVERSATION_SEQ.desc() }, false);
+    public static final Index IDX_AI_TURN_CONVERSATION = Internal.createIndex(DSL.name("idx_ai_turn_conversation"), TbAiTurn.TB_AI_TURN, new OrderField[] { TbAiTurn.TB_AI_TURN.CONVERSATION_SEQ, TbAiTurn.TB_AI_TURN.TURN_SEQ }, false);
     public static final Index IDX_API_KEY_REGISTER_USER = Internal.createIndex(DSL.name("idx_api_key_register_user"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.REGISTER_USER_SEQ, TbApiKey.TB_API_KEY.API_KEY_SEQ }, false);
     public static final Index IDX_API_KEY_STATUS = Internal.createIndex(DSL.name("idx_api_key_status"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.STATUS }, false);
     public static final Index IDX_API_KEY_TENANT = Internal.createIndex(DSL.name("idx_api_key_tenant"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.TENANT_SEQ, TbApiKey.TB_API_KEY.API_KEY_SEQ }, false);

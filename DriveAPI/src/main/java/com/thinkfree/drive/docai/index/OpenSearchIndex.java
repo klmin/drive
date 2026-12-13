@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * OpenSearch 색인(REST + Jackson 3). opensearch-java 대신 직접 부르는 이유: 그 클라이언트의 기본 매퍼가 Jackson 2 라
@@ -298,7 +299,7 @@ public class OpenSearchIndex implements SearchIndex {
         return matches;
     }
 
-    /** 설계 §4-3: CHUNK AND tenant_seq = T AND (drive_user_seq = me OR resource_seq ∈ S OR ancestor_seqs ∈ S) */
+    /** 설계 §4-3: CHUNK AND tenant_seq = T AND (drive_user_seq = me OR resource_seq ∈ S OR ancestor_seqs ∈ S) [AND 범위] */
     static Map<String, Object> scopeFilter(SearchScope scope) {
         return scopeFilter(scope, CHUNK);
     }
@@ -310,14 +311,26 @@ public class OpenSearchIndex implements SearchIndex {
         if (scope.tenantSeq() != null) {
             must.add(Map.of("term", Map.of("tenant_seq", scope.tenantSeq())));
         }
+        if (!scope.within().isEmpty()) {
+            must.add(subtree(scope.within()));
+        }
         List<Map<String, Object>> access = new ArrayList<>();
         access.add(Map.of("term", Map.of("drive_user_seq", scope.userSeq())));
         if (!scope.sharedRoots().isEmpty()) {
-            List<Long> roots = scope.sharedRoots().stream().sorted().toList();
-            access.add(Map.of("terms", Map.of("resource_seq", roots)));
-            access.add(Map.of("terms", Map.of("ancestor_seqs", ancestors(roots))));
+            access.addAll(subtreeClauses(scope.sharedRoots()));
         }
         return Map.of("bool", Map.of("filter", must, "should", access, "minimum_should_match", 1));
+    }
+
+    /** 리소스 자신 또는 그 아래(폴더면 하위 전체) */
+    private static Map<String, Object> subtree(Set<Long> roots) {
+        return Map.of("bool", Map.of("should", subtreeClauses(roots), "minimum_should_match", 1));
+    }
+
+    private static List<Map<String, Object>> subtreeClauses(Set<Long> roots) {
+        List<Long> sorted = roots.stream().sorted().toList();
+        return List.of(Map.of("terms", Map.of("resource_seq", sorted)),
+                       Map.of("terms", Map.of("ancestor_seqs", ancestors(sorted))));
     }
 
     private List<ChunkHit> chunkHits(Map<String, Object> body) {

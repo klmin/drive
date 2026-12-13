@@ -472,7 +472,8 @@
         "search": "Search results - {tabTitle}",
         "common": "{tabTitle}",
         "admin": "Admin Portal - {tabTitle}",
-        "superAdmin": "Super Admin Portal - {tabTitle}"
+        "superAdmin": "Super Admin Portal - {tabTitle}",
+        "assistant": "AI Assistant - {tabTitle}"
     },
     "version": {
         "delete": {
@@ -2091,15 +2092,38 @@
     "aiAnswer": {
         "title": "Ask AI: “{question}”",
         "ask": "Ask AI",
-        "retry": "Try again",
-        "asking": "Looking for an answer in your documents…",
-        "notice": "Sends your search as a question and answers from documents you can view. Relevant text is sent to the AI service your organization configured.",
+        "notice": "Open the AI Assistant with your search terms as the question to get answers from files you can view, then ask follow-ups."
+    },
+    "assistant": {
+        "title": "AI Assistant",
+        "askAbout": "Ask AI",
+        "newConversation": "New conversation",
+        "conversations": "Conversations",
+        "backToChat": "Back to conversation",
+        "noConversations": "No conversations yet.",
+        "more": "Show more",
+        "delete": "Delete conversation",
+        "deleteTitle": "Delete this conversation?",
+        "deleteDescription": "Deleted conversations cannot be restored.",
+        "emptyTitle": "Ask about the files in your drive",
+        "notice": "Your question and parts of related files are sent to the AI service set up by your organization. Conversations are deleted automatically some time after the last question.",
+        "placeholder": "Ask a question (Enter to send, Shift+Enter for a new line)",
+        "placeholderFollowUp": "Ask a follow-up question",
+        "send": "Send",
+        "asking": "Looking for the answer in your files…",
         "failed": "Couldn't create an answer.",
-        "noSources": "Nothing relevant was found in documents you can view.",
+        "loadFailed": "Couldn't load the conversation.",
+        "noSources": "Nothing relevant was found in files you can view.",
+        "scopeUnavailable": "You can no longer view the files or folders in this conversation's scope. Ask in a new conversation.",
         "sources": "Sources",
         "page": "p. {page}",
-        "openFailed": "Can't open the file. It may have been deleted or its sharing changed.",
-        "disclaimer": "AI-generated answers can contain mistakes. Check the sources."
+        "sourceUnavailable": "File you can't view",
+        "searchedAs": "Searched for “{question}”",
+        "scope": "Scope",
+        "scopeAll": "All files you can view",
+        "openFailed": "Couldn't open the file. It may have been deleted or its permissions changed.",
+        "unavailable": "AI features are not enabled for your organization. Contact your administrator.",
+        "disclaimer": "AI answers can be wrong. Check the sources."
     },
     "adminDocumentAi": {
         "description": "Provides AI summaries, Ask your drive (Q&A) and full-text search based on file contents.\nWhen enabled, relevant file text is sent to the AI service configured on the server when users request a summary or ask a question.",

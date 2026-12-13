@@ -9,6 +9,8 @@ import com.thinkfree.drive.jooq.tables.Oauth2AuthorizationConsent;
 import com.thinkfree.drive.jooq.tables.Oauth2RegisteredClient;
 import com.thinkfree.drive.jooq.tables.TbAccessAllowedCountry;
 import com.thinkfree.drive.jooq.tables.TbAccessAllowedIp;
+import com.thinkfree.drive.jooq.tables.TbAiConversation;
+import com.thinkfree.drive.jooq.tables.TbAiTurn;
 import com.thinkfree.drive.jooq.tables.TbApiKey;
 import com.thinkfree.drive.jooq.tables.TbBaseDomain;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
@@ -57,6 +59,8 @@ import com.thinkfree.drive.jooq.tables.records.Oauth2AuthorizationRecord;
 import com.thinkfree.drive.jooq.tables.records.Oauth2RegisteredClientRecord;
 import com.thinkfree.drive.jooq.tables.records.TbAccessAllowedCountryRecord;
 import com.thinkfree.drive.jooq.tables.records.TbAccessAllowedIpRecord;
+import com.thinkfree.drive.jooq.tables.records.TbAiConversationRecord;
+import com.thinkfree.drive.jooq.tables.records.TbAiTurnRecord;
 import com.thinkfree.drive.jooq.tables.records.TbApiKeyRecord;
 import com.thinkfree.drive.jooq.tables.records.TbBaseDomainRecord;
 import com.thinkfree.drive.jooq.tables.records.TbBlacklistTokenRecord;
@@ -127,6 +131,8 @@ public class Keys {
     public static final UniqueKey<TbAccessAllowedCountryRecord> UNIQ_TENANT_COUNTRY = Internal.createUniqueKey(TbAccessAllowedCountry.TB_ACCESS_ALLOWED_COUNTRY, DSL.name("uniq_tenant_country"), new TableField[] { TbAccessAllowedCountry.TB_ACCESS_ALLOWED_COUNTRY.TENANT_SEQ, TbAccessAllowedCountry.TB_ACCESS_ALLOWED_COUNTRY.COUNTRY_ISO_CODE }, true);
     public static final UniqueKey<TbAccessAllowedIpRecord> TB_ACCESS_ALLOWED_IP_PKEY = Internal.createUniqueKey(TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP, DSL.name("tb_access_allowed_ip_pkey"), new TableField[] { TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP.IP_SEQ }, true);
     public static final UniqueKey<TbAccessAllowedIpRecord> UNIQ_TENANT_ROLE_TYPE_IP = Internal.createUniqueKey(TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP, DSL.name("uniq_tenant_role_type_ip"), new TableField[] { TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP.TENANT_SEQ, TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP.ROLE_TYPE, TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP.IP_ADDRESS, TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP.CIDR_PREFIX }, true);
+    public static final UniqueKey<TbAiConversationRecord> TB_AI_CONVERSATION_PKEY = Internal.createUniqueKey(TbAiConversation.TB_AI_CONVERSATION, DSL.name("tb_ai_conversation_pkey"), new TableField[] { TbAiConversation.TB_AI_CONVERSATION.CONVERSATION_SEQ }, true);
+    public static final UniqueKey<TbAiTurnRecord> TB_AI_TURN_PKEY = Internal.createUniqueKey(TbAiTurn.TB_AI_TURN, DSL.name("tb_ai_turn_pkey"), new TableField[] { TbAiTurn.TB_AI_TURN.TURN_SEQ }, true);
     public static final UniqueKey<TbApiKeyRecord> TB_API_KEY_PKEY = Internal.createUniqueKey(TbApiKey.TB_API_KEY, DSL.name("tb_api_key_pkey"), new TableField[] { TbApiKey.TB_API_KEY.API_KEY_SEQ }, true);
     public static final UniqueKey<TbApiKeyRecord> UNIQ_API_KEY = Internal.createUniqueKey(TbApiKey.TB_API_KEY, DSL.name("uniq_api_key"), new TableField[] { TbApiKey.TB_API_KEY.API_KEY }, true);
     public static final UniqueKey<TbBaseDomainRecord> TB_BASE_DOMAIN_PKEY = Internal.createUniqueKey(TbBaseDomain.TB_BASE_DOMAIN, DSL.name("tb_base_domain_pkey"), new TableField[] { TbBaseDomain.TB_BASE_DOMAIN.BASE_DOMAIN_SEQ }, true);
@@ -198,6 +204,7 @@ public class Keys {
     // FOREIGN KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final ForeignKey<TbAiTurnRecord, TbAiConversationRecord> TB_AI_TURN__TB_AI_TURN_CONVERSATION_SEQ_FKEY = Internal.createForeignKey(TbAiTurn.TB_AI_TURN, DSL.name("tb_ai_turn_conversation_seq_fkey"), new TableField[] { TbAiTurn.TB_AI_TURN.CONVERSATION_SEQ }, Keys.TB_AI_CONVERSATION_PKEY, new TableField[] { TbAiConversation.TB_AI_CONVERSATION.CONVERSATION_SEQ }, true, ForeignKeyRule.CASCADE, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<TbSystemConfigRecord, TbUserRecord> TB_SYSTEM_CONFIG__FK_TB_SYSCFG_REG_USER = Internal.createForeignKey(TbSystemConfig.TB_SYSTEM_CONFIG, DSL.name("fk_tb_syscfg_reg_user"), new TableField[] { TbSystemConfig.TB_SYSTEM_CONFIG.REGISTER_USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<TbSystemConfigRecord, TbUserRecord> TB_SYSTEM_CONFIG__FK_TB_SYSCFG_UPD_USER = Internal.createForeignKey(TbSystemConfig.TB_SYSTEM_CONFIG, DSL.name("fk_tb_syscfg_upd_user"), new TableField[] { TbSystemConfig.TB_SYSTEM_CONFIG.UPDATE_USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);
     public static final ForeignKey<TbUserLogRecord, TbUserRecord> TB_USER_LOG__FK_USER_LOG_USER_SEQ = Internal.createForeignKey(TbUserLog.TB_USER_LOG, DSL.name("fk_user_log_user_seq"), new TableField[] { TbUserLog.TB_USER_LOG.USER_SEQ }, Keys.TB_USER_PKEY, new TableField[] { TbUser.TB_USER.USER_SEQ }, true, ForeignKeyRule.NO_ACTION, ForeignKeyRule.NO_ACTION);

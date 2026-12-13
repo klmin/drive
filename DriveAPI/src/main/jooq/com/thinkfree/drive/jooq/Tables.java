@@ -9,6 +9,8 @@ import com.thinkfree.drive.jooq.tables.Oauth2AuthorizationConsent;
 import com.thinkfree.drive.jooq.tables.Oauth2RegisteredClient;
 import com.thinkfree.drive.jooq.tables.TbAccessAllowedCountry;
 import com.thinkfree.drive.jooq.tables.TbAccessAllowedIp;
+import com.thinkfree.drive.jooq.tables.TbAiConversation;
+import com.thinkfree.drive.jooq.tables.TbAiTurn;
 import com.thinkfree.drive.jooq.tables.TbApiKey;
 import com.thinkfree.drive.jooq.tables.TbBaseDomain;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
@@ -84,6 +86,16 @@ public class Tables {
      * The table <code>tb_access_allowed_ip</code>.
      */
     public static final TbAccessAllowedIp TB_ACCESS_ALLOWED_IP = TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP;
+
+    /**
+     * AI 어시스턴트 대화 — 주인만 본다
+     */
+    public static final TbAiConversation TB_AI_CONVERSATION = TbAiConversation.TB_AI_CONVERSATION;
+
+    /**
+     * AI 어시스턴트 대화의 한 턴(질문 + 답변)
+     */
+    public static final TbAiTurn TB_AI_TURN = TbAiTurn.TB_AI_TURN;
 
     /**
      * API Key 테이블
