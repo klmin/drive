@@ -4,6 +4,7 @@ import com.thinkfree.drive.common.search.enums.FileType;
 import com.thinkfree.drive.common.search.enums.SortOrder;
 import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria.Owner;
 import com.thinkfree.drive.resource.enums.ResourceSortField;
+import com.thinkfree.drive.resource.enums.ResourceType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -68,6 +69,9 @@ class CriteriaResolverTest {
                 .extracting(FileSearchCriteria::from, FileSearchCriteria::to).containsExactly(LocalDate.of(2026, 12, 7), TODAY);
         assertThat(resolver.resolve(ME, TENANT, args(Period.LAST_N_DAYS, 0, null, null)).from()).isNull();
         assertThat(resolver.resolve(ME, TENANT, args(Period.LAST_N_DAYS, null, null, null)).period()).isNull();
+        // period 없이 days 만 와도 최근 N일(모델이 자주 period 를 비운다)
+        assertThat(resolver.resolve(ME, TENANT, args(null, 3, null, null)))
+                .extracting(FileSearchCriteria::period, FileSearchCriteria::from).containsExactly(Period.LAST_N_DAYS, LocalDate.of(2026, 12, 11));
     }
 
     @Test
@@ -121,6 +125,18 @@ class CriteriaResolverTest {
 
         var dates = resolver.revalidate(TENANT, criteria(null, List.of(), LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 1)));
         assertThat(dates.from()).isNull();   // 뒤집힌 기간은 버린다
+    }
+
+    @Test
+    void 모델이_자주_하는_실수는_바로잡는다_말하지_않은_파일만_확장자_키워드() {
+        var criteria = resolver.resolve(ME, TENANT, new SearchFilesArgs("CSV", FileType.SPREADSHEET, ResourceType.FILE, null, null, null, null, null, null, null));
+        assertThat(criteria.keyword()).isNull();
+        assertThat(criteria.resourceType()).isNull();
+        assertThat(criteria.fileType()).isEqualTo(FileType.SPREADSHEET);
+        // 폴더는 그대로, 확장자가 아닌 키워드도 그대로
+        var folders = resolver.resolve(ME, TENANT, new SearchFilesArgs("csv 정리", null, ResourceType.FOLDER, null, null, null, null, null, null, null));
+        assertThat(folders.keyword()).isEqualTo("csv 정리");
+        assertThat(folders.resourceType()).isEqualTo(ResourceType.FOLDER);
     }
 
     @Test

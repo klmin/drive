@@ -39,9 +39,9 @@ public class CriteriaResolver {
 
     /** LLM 이 만든 인자 */
     public FileSearchCriteria resolve(int requestUserSeq, Integer tenantSeq, SearchFilesArgs args) {
-        LocalDate today = today();
-        Period period = args.period() == null && (args.from() != null || args.to() != null) ? Period.RANGE : args.period();
-        LocalDate[] range = period == null ? null : range(period, args.days(), parse(args.from()), parse(args.to()), today);
+        args = args.normalized();
+        Period period = args.period();
+        LocalDate[] range = dateRange(args, today());
 
         String ownerQuery = clip(args.owner(), MAX_OWNER_CHARS);
         List<Owner> owners = ownerQuery == null ? List.of()
@@ -64,6 +64,11 @@ public class CriteriaResolver {
                                       ownerQuery, owners,
                                       range == null ? null : input.period(), range == null ? null : range[0], range == null ? null : range[1],
                                       sortBy(input.sortBy()), sortOrder(input.sortBy(), input.sortOrder()));
+    }
+
+    /** 인자가 뜻하는 수정일 범위 [시작, 끝] — 기간이 없거나 해석할 수 없으면 null. normalized() 한 인자를 받는다 */
+    public static LocalDate[] dateRange(SearchFilesArgs args, LocalDate today) {
+        return args.period() == null ? null : range(args.period(), args.days(), parse(args.from()), parse(args.to()), today);
     }
 
     /** [시작, 끝] 둘 다 포함, 미래는 오늘로 자른다 — 해석할 수 없으면 null */
