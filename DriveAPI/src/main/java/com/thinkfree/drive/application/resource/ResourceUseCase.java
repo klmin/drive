@@ -13,6 +13,7 @@ import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.malware.status.MalwareStatusLookup;
+import com.thinkfree.drive.pii.query.PiiStatusLookup;
 import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.postprocess.enums.MoveContextType;
 import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
@@ -20,6 +21,7 @@ import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessMoveDto;
 import com.thinkfree.drive.application.resource.info.ResourceDetailInfo;
 import com.thinkfree.drive.application.resource.info.ResourceExistsInfo;
 import com.thinkfree.drive.application.resource.info.ResourceListInfo;
+import com.thinkfree.drive.application.resource.info.ResourcePiiInfo;
 import com.thinkfree.drive.application.resource.info.ResourceRenameInfo;
 import com.thinkfree.drive.application.resource.info.ResourceShareLinkInfo;
 import com.thinkfree.drive.application.resource.info.ResourceTreeInfo;
@@ -84,6 +86,7 @@ public class ResourceUseCase {
     /** 문서 AI 가 서버에서 꺼져 있으면 빈 없음 */
     private final ObjectProvider<DocumentContentSearchService> contentSearchService;
     private final MalwareStatusLookup malwareStatusLookup;
+    private final PiiStatusLookup piiStatusLookup;
 
     @Transactional(readOnly = true)
     public CursorPageInfo<ResourceListInfo> search(ResourceSearchCommand command, int requestUserSeq) {
@@ -99,12 +102,12 @@ public class ResourceUseCase {
 
             if (isOwner) {
                 var list = resourceFindService.findAll(query);
-                return CursorPageInfo.of(withMalwareStatus(resourceInfoConverter.toListInfos(list)), list, command.pageSize(),
+                return CursorPageInfo.of(withScanResults(resourceInfoConverter.toListInfos(list)), list, command.pageSize(),
                         sortField.getExtractor()::apply, ResourceData::getResourceSeq, ResourceData::getResourceType);
             }
 
             var list = resourceShareFindService.findAll(requestUserSeq, query);
-            return CursorPageInfo.of(withMalwareStatus(resourceInfoConverter.toListInfosFromShared(list)), list, command.pageSize(),
+            return CursorPageInfo.of(withScanResults(resourceInfoConverter.toListInfosFromShared(list)), list, command.pageSize(),
                     sortField.getExtractor()::apply, ResourceSharedListData::getResourceSeq, ResourceSharedListData::getResourceType);
 
         }
@@ -118,21 +121,25 @@ public class ResourceUseCase {
         if (!contentMatches.isEmpty()) {
             infos = infos.stream().map(info -> resourceInfoConverter.withContentHighlight(info, contentMatches.get(info.resourceSeq()))).toList();
         }
-        return CursorPageInfo.of(withMalwareStatus(infos), list, command.pageSize(),
+        return CursorPageInfo.of(withScanResults(infos), list, command.pageSize(),
                 sortField.getExtractor()::apply, ResourceGlobalListData::getResourceSeq, ResourceGlobalListData::getResourceType);
 
     }
 
-    /** 파일마다 지금 내용의 검사 결과를 붙인다 — 한 번의 조회, 순서는 그대로 */
-    private List<ResourceListInfo> withMalwareStatus(List<ResourceListInfo> infos) {
-        var statuses = malwareStatusLookup.currentStatuses(
-                infos.stream().filter(i -> i.resourceType() == ResourceType.FILE).map(i -> new PartitionKey(i.userSeq(), i.resourceSeq())).toList());
-        if (statuses.isEmpty()) {
+    /** 파일마다 지금 내용의 검사 결과(악성코드·민감정보)를 붙인다 — 종류마다 한 번의 조회, 순서는 그대로 */
+    private List<ResourceListInfo> withScanResults(List<ResourceListInfo> infos) {
+        var files = infos.stream().filter(i -> i.resourceType() == ResourceType.FILE).map(i -> new PartitionKey(i.userSeq(), i.resourceSeq())).toList();
+        var statuses = malwareStatusLookup.currentStatuses(files);
+        var levels = piiStatusLookup.currentLevels(files);
+        if (statuses.isEmpty() && levels.isEmpty()) {
             return infos;
         }
         return infos.stream().map(i -> {
-            var status = statuses.get(new PartitionKey(i.userSeq(), i.resourceSeq()));
-            return status == null ? i : resourceInfoConverter.withMalwareStatus(i, status);
+            var file = new PartitionKey(i.userSeq(), i.resourceSeq());
+            var status = statuses.get(file);
+            var level = levels.get(file);
+            var withStatus = status == null ? i : resourceInfoConverter.withMalwareStatus(i, status);
+            return level == null ? withStatus : resourceInfoConverter.withPiiLevel(withStatus, level);
         }).toList();
     }
 
@@ -159,7 +166,10 @@ public class ResourceUseCase {
         }
         var file = new PartitionKey(info.userSeq(), info.resourceSeq());
         var status = malwareStatusLookup.currentStatuses(List.of(file)).get(file);
-        return status == null ? info : resourceInfoConverter.withMalwareStatus(info, status);
+        var withStatus = status == null ? info : resourceInfoConverter.withMalwareStatus(info, status);
+        return piiStatusLookup.current(file)
+                              .map(f -> resourceInfoConverter.withPii(withStatus, new ResourcePiiInfo(f.level(), f.counts(), f.firstPage(), f.truncated())))
+                              .orElse(withStatus);
     }
 
     public List<ResourceTreeInfo> findResourceTree(int userSeq) {

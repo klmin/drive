@@ -3,9 +3,11 @@ package com.thinkfree.drive.application.resource.converter;
 import com.thinkfree.drive.application.resource.info.ResourceDetailInfo;
 import com.thinkfree.drive.application.resource.info.ResourceExistsInfo;
 import com.thinkfree.drive.application.resource.info.ResourceListInfo;
+import com.thinkfree.drive.application.resource.info.ResourcePiiInfo;
 import com.thinkfree.drive.application.resource.info.ResourceTreeInfo;
 import com.thinkfree.drive.malware.model.MalwareScanStatus;
 import com.thinkfree.drive.permission.model.ResourcePermissionWithFarthest;
+import com.thinkfree.drive.pii.detect.PiiLevel;
 import com.thinkfree.drive.resource.data.ResourceData;
 import com.thinkfree.drive.resource.data.ResourceExistsData;
 import com.thinkfree.drive.resource.data.ResourceTreeData;
@@ -33,6 +35,7 @@ public interface ResourceInfoConverter {
     @Mapping(target = "resourceLocation",           expression = "java(ResourceLocation.MY)")
     @Mapping(target = "contentHighlight", ignore = true)
     @Mapping(target = "malwareStatus", ignore = true)
+    @Mapping(target = "piiLevel", ignore = true)
     ResourceListInfo toListInfo(ResourceData resource);
 
     List<ResourceListInfo> toListInfos(List<ResourceData> resource);
@@ -47,6 +50,7 @@ public interface ResourceInfoConverter {
     @Mapping(target = "resourceUpdateDate",         source = "updateDate")
     @Mapping(target = "contentHighlight", ignore = true)
     @Mapping(target = "malwareStatus", ignore = true)
+    @Mapping(target = "piiLevel", ignore = true)
     ResourceListInfo toListInfo(ResourceSharedListData resourceSharedData);
 
     List<ResourceListInfo> toListInfosFromShared(List<ResourceSharedListData> shareResource);
@@ -61,6 +65,7 @@ public interface ResourceInfoConverter {
     @Mapping(target = "resourceUpdateDate",         source = "updateDate")
     @Mapping(target = "contentHighlight", ignore = true)
     @Mapping(target = "malwareStatus", ignore = true)
+    @Mapping(target = "piiLevel", ignore = true)
     ResourceListInfo toListInfo(ResourceGlobalListData resourceGlobalResult);
 
     List<ResourceListInfo> toListInfosFromGlobal(List<ResourceGlobalListData> resourceGlobalResult);
@@ -69,8 +74,16 @@ public interface ResourceInfoConverter {
     @Mapping(target = "contentHighlight", source = "highlight")
     ResourceListInfo withContentHighlight(ResourceListInfo info, String highlight);
 
+    /** 민감정보 등급을 붙인다(나머지 필드는 그대로) */
+    @Mapping(target = "piiLevel", source = "level")
+    ResourceListInfo withPiiLevel(ResourceListInfo info, PiiLevel level);
+
+    @Mapping(target = "pii", source = "pii")
+    ResourceDetailInfo withPii(ResourceDetailInfo info, ResourcePiiInfo pii);
+
     /** 악성코드 검사 결과를 붙인다(나머지 필드는 그대로) */
     @Mapping(target = "malwareStatus", source = "status")
+    @Mapping(target = "piiLevel", source = "info.piiLevel")
     ResourceListInfo withMalwareStatus(ResourceListInfo info, MalwareScanStatus status);
 
     @Mapping(target = "malwareStatus", source = "status")
@@ -96,6 +109,7 @@ public interface ResourceInfoConverter {
     @Mapping(target = "canDelete",                  source = "resourcePermissionWithFarthest.resourcePermission.permissions.canDelete")
     @Mapping(target = "canShare",                   source = "resourcePermissionWithFarthest.resourcePermission.permissions.canShare")
     @Mapping(target = "malwareStatus",              ignore = true)
+    @Mapping(target = "pii",                        ignore = true)
     ResourceDetailInfo toDetailInfo(ResourceData resource, ResourcePermissionWithFarthest resourcePermissionWithFarthest);
 
     List<ResourceTreeInfo> toTreeInfos(List<ResourceTreeData> list);

@@ -47,6 +47,7 @@ const MENU_GROUPS = [
             { labelKey: 'AdminSidebar.AccessControl', path: ADMIN_MENU_PATHS.ACCESS_CONTROL },
             { labelKey: 'admin.sidebar.auditLog', path: ADMIN_MENU_PATHS.AUDIT_LOGS },
             { labelKey: 'AdminSidebar.Malware', path: ADMIN_MENU_PATHS.MALWARE },
+            { labelKey: 'AdminSidebar.Pii', path: ADMIN_MENU_PATHS.PII },
         ],
     },
     {

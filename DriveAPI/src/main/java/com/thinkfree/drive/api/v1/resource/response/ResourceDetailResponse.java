@@ -2,12 +2,15 @@ package com.thinkfree.drive.api.v1.resource.response;
 
 import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
 import com.thinkfree.drive.malware.model.MalwareScanStatus;
+import com.thinkfree.drive.pii.detect.PiiLevel;
+import com.thinkfree.drive.pii.detect.PiiType;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.user.enums.UserStatus;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
+import java.util.Map;
 
 public record ResourceDetailResponse
 (
@@ -45,7 +48,12 @@ public record ResourceDetailResponse
         @DriveDateTimeFormat
         Instant resourceUpdateDate,
         @Schema(title = "Malware scan status", description = "Scan result of the file's current content: CLEAN, INFECTED, SKIPPED or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server.")
-        MalwareScanStatus malwareStatus
+        MalwareScanStatus malwareStatus,
+        @Schema(title = "Personal data", description = "Personal data detection result of the file's current content: level (NONE, LOW, HIGH), counts by type, the first page where it was found and whether only the beginning was scanned. Values themselves are never stored. Null for folders, files not scanned, or when detection is off for your organization.")
+        Pii pii
 )
 {
+
+    public record Pii(PiiLevel level, Map<PiiType, Integer> counts, Integer firstPage, boolean truncated) {
+    }
 }

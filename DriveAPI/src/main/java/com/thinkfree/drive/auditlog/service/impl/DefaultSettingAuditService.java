@@ -41,6 +41,14 @@ public class DefaultSettingAuditService implements SettingAuditService {
     }
 
     @Override
+    public void recordChoiceChangeIfNeeded(String setting, Enum<?> before, Enum<?> after) {
+        if (before == after) {
+            return;
+        }
+        SettingAuditSupport.recordUpdate(setting, before.name(), after.name());
+    }
+
+    @Override
     public void recordGlobalLoginPolicyChangeIfNeeded(boolean oldEnforced, boolean newEnforced) {
         recordGlobalPolicyChangeIfNeeded("globalLoginPolicy", oldEnforced, newEnforced);
     }

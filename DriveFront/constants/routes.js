@@ -73,6 +73,7 @@ export const ADMIN_MENU_PATHS = {
     ACCESS_CONTROL: 'access-control',
     AUDIT_LOGS: 'audit-logs',
     MALWARE: 'malware',
+    PII: 'pii',
     // service
     BRANDING: 'branding',
     SHARE: 'share',

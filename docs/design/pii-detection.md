@@ -117,12 +117,20 @@
 - **감사 로그**: `SHARE_PII_ACKNOWLEDGED`는 `AuditLogContextHolder`에 쌓아 공유가 커밋될 때 함께 나가고(저장이 실패하면 남지 않는다), `SHARE_PII_BLOCKED`는 거절이라 `ImmediateAuditLogRecorder`로 바로(결과 FAILURE). 둘 다 분류 SHARE, 모양 SHARE_CREATE(링크 레벨 row), 테넌트는 정책을 정한 주인 테넌트. afterValue는 `{scope, highFiles, counts}` — `shareType` 키를 쓰지 않아 감사 전송이 공유 범위로 읽지 않는다.
 - **MCP**: 확인할 사람이 없으므로 `piiAcknowledged`를 보내지 않는다. WARN 테넌트에서도 고위험 파일의 외부 공유는 MCP로는 되지 않고 `PII_001` 메시지가 돌아간다(웹에서 확인하고 공유).
 - **화면**: 공유 다이얼로그가 `PII_001`을 받으면 요약으로 확인 창을 띄우고, 확인하면 같은 요청을 `pa=true`로 다시 보낸다. `PII_002`는 안내만 하고 다이얼로그를 닫지 않는다(설정을 바꿔 다시 저장할 수 있게).
-- **남은 것**: 정책을 바꾸는 관리자 API·화면은 Phase 3(관리자 화면)에서 탐지 켜기와 함께. 지금은 `SystemConfigService.upsertPiiSharePolicy`만 있다. 기존 공유에 나중에 HIGH가 생겼을 때의 알림도 Phase 3.
+- **남은 것**: 기존 공유에 나중에 HIGH가 생겼을 때의 알림은 Phase 3 이후. 정책을 바꾸는 관리자 API·화면은 Phase 3에서 붙였다(§5-1).
 
 ## 5. 화면
 - 목록 이름 옆 '민감정보' 표시(HIGH), 상세 패널에 유형별 건수·처음 찾은 쪽·"일부만 검사".
 - 공유 다이얼로그: `PII_001`이면 "주민등록번호 3건, 카드번호 1건이 들어 있습니다. 그래도 공유할까요?"
 - 관리자 '보안 > 민감정보 탐지': 켜기·정책(OFF/WARN/BLOCK)·LOW 기준, 등급별 파일 수, HIGH 파일 목록(커서), 기존 파일 검사(백필).
+
+### 5-1. 구현(Phase 3)
+- **관리자 API** `/api/v1/admins/pii`(요청자 테넌트 범위): `GET` 현황(서버 가능 여부·켜짐·정책·LOW 기준·등급별 수, 미검사 포함), `PUT /settings`(켜기·정책을 함께 저장 → `PiiTenantPolicy.evict` → 바뀐 값만 설정 감사 로그 `piiScan`·`piiSharePolicy`), `GET /high-files`(커서: 검사 시각·파일), `POST /backfill`.
+- **현황은 '지금 내용' 기준**: 휴지통 밖 파일의 `resource_save_name`으로 `tb_pii_scan`을 잇는다. 내용이 바뀌어 새 검사가 아직 없으면 미검사로 센다.
+- **백필**(`PiiBackfillService`): 미검사이거나 탐지기 판이 낮은 파일에 `CONTENT_CHANGED`를 아웃박스로 1,000개씩 넣는다(비동기). 지금 내용의 추출이 이미 진행 중인 파일은 건너뛴다. 추출된 청크가 있으면 추출기는 다시 뽑지 않고 추출 완료 이벤트만 다시 낸다. 서버가 문서 AI를 끄면 `PII_003`, 테넌트가 끄면 `PII_004`.
+- **목록·상세**: `PiiStatusLookup`이 서버·테넌트 모두 켜졌을 때만 지금 내용의 등급을 한 번에 조회한다(꺼졌으면 쿼리 없음). 목록은 `piiLevel`(NONE은 비움)로 HIGH에만 배지, 상세는 `pii{level, counts, firstPage, truncated}`. 목록 표시는 `ResourceUseCase`가 내는 목록(내 드라이브·공유·검색 등)에 한한다.
+- **LOW 기준**은 서버 설정(`drive.pii.low-threshold`)이라 화면에서는 보여 주기만 한다.
+- 관리자 설정 화면의 공통 조각(카드·켜기/끄기·선택)은 악성코드 화면과 함께 `admin/common/SettingControls`로 뺐다.
 
 ## 6. 포트와 패키지
 
@@ -153,7 +161,7 @@ pii/
 - [x] 테스트: 노출 판정(단위), 가드 정책별 동작(단위), 폴더 하위·휴지통·옛 내용 조회(PostgreSQL), 응답 `errors`(MVC)
 
 ### Phase 3 — 화면·운영
-- [ ] 목록·상세 표시, 관리자 화면(탐지 켜기·공유 정책·현황·HIGH 목록·백필)
+- [x] 목록·상세 표시, 관리자 화면(탐지 켜기·공유 정책·현황·HIGH 목록·백필). 테스트: 현황·HIGH 목록·미검사 조회(PostgreSQL), 관리자 유스케이스(단위)
 - [ ] 기존 공유에 나중에 HIGH가 생기면 파일 주인에게 알림
 - [ ] 측정: 합성 말뭉치(유효 체크섬 번호·Luhn 카드 + 함정 숫자)로 유형별 정밀도·재현율, 처리 속도(MB/s), 백필 시간. 결과로 LOW 기준·문맥어를 조정
 

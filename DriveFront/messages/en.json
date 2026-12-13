@@ -209,7 +209,8 @@
         "Service": "Service",
         "Branding": "Branding",
         "Feature": "Sharing",
-        "Malware": "Malware Scan"
+        "Malware": "Malware Scan",
+        "Pii": "Personal Data Detection"
     },
     "AdminUserManage": {
         "import": "Import",
@@ -1785,7 +1786,9 @@
                 "public": "Public",
                 "global": "Global Setting",
                 "tenant": "Individual Tenant",
-                "externalUsers": "External users"
+                "externalUsers": "External users",
+                "warn": "Ask for confirmation",
+                "block": "Block"
             },
             "field": {
                 "phone": "Phone",
@@ -1801,7 +1804,11 @@
                 "added": "Added",
                 "removed": "Removed",
                 "highFiles": "High-risk files",
-                "piiCounts": "Personal data"
+                "piiCounts": "Personal data",
+                "malwareScan": "Malware scan",
+                "malwareBlockUnscanned": "Block unscanned files",
+                "piiScan": "Personal data detection",
+                "piiSharePolicy": "Sharing files with personal data outside the organization"
             }
         },
         "sidebar": {
@@ -2140,7 +2147,13 @@
             "blocked": "{types} found in {files}, so it can't be shared outside your organization.",
             "files": "{first} and {others} more files",
             "count": "{type} ×{count}"
-        }
+        },
+        "badge": "Personal data",
+        "badgeTooltip": "High-risk personal data such as identity or card numbers was found in this file. Sharing it outside your organization asks for confirmation or is blocked.",
+        "firstPage": "First found on page {page}",
+        "truncated": "Only the beginning was scanned",
+        "detailHigh": "High-risk personal data",
+        "detailLow": "Personal data (contacts)"
     },
     "adminMalware": {
         "description": "Uploaded and changed files are scanned for malware on the server.\nFiles with malware cannot be opened, downloaded or copied, and their owner, uploader and administrators are notified.",
@@ -2177,5 +2190,42 @@
         },
         "inTrash": "Trash",
         "more": "Load more"
+    },
+    "adminPii": {
+        "description": "Looks for resident registration, foreigner registration, driver's license, passport, card and bank account numbers and contact details in the text of uploaded or changed files.\nThe numbers themselves are never stored, only counts by type. The text does not leave the server.",
+        "unavailable": "Personal data detection is not available on this server. Contact your server administrator (DRIVE_DOCUMENT_ENABLED).",
+        "scan": "Personal data detection",
+        "scanDesc": "Disabled by default. When enabled, the text of every file is extracted, which adds server load.",
+        "sharePolicy": "Sharing outside the organization",
+        "sharePolicyDesc": "What happens when a file or folder with high-risk personal data is shared by public link or with users of another organization. Sharing inside the organization and files not scanned yet are not checked.",
+        "policy": {
+            "OFF": "Don't ask",
+            "WARN": "Ask for confirmation (default)",
+            "BLOCK": "Block"
+        },
+        "saveConfirmTitle": "Save personal data detection settings?",
+        "saveConfirm": "Saved settings take effect immediately. Use 'Scan existing files' to scan files you already have.",
+        "disableConfirm": "When detection is off, new files are not scanned and sharing outside the organization is not checked.",
+        "files": "Detection status",
+        "filesDesc": "File counts by level of their current content, excluding the trash. A file with {threshold} or more phone numbers and email addresses counts as low.",
+        "level": {
+            "HIGH": "High risk",
+            "LOW": "Low (contacts)",
+            "NONE": "None",
+            "UNSCANNED": "Not scanned"
+        },
+        "backfill": "Scan existing files",
+        "backfillConfirm": "Queues every existing file without a result. This can take a while if there are many files.",
+        "backfillStarted": "Started scanning existing files.",
+        "high": "Files with high-risk personal data",
+        "highDesc": "Files outside the trash whose current content holds high-risk personal data.",
+        "highEmpty": "No files with high-risk personal data.",
+        "column": {
+            "fileName": "File",
+            "owner": "Owner",
+            "found": "Found",
+            "scannedAt": "Scanned"
+        },
+        "more": "More"
     }
 }
