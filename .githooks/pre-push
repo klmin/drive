@@ -4,6 +4,7 @@
 #                    Docker 가 없으면 spotlessCheck + 컴파일만 하고 경고한다
 #   DriveFront 변경 → lint + 단위 테스트 (node_modules 가 없으면 경고 후 건너뜀)
 #   그 밖(docs 등)만 바뀌면 아무것도 안 한다
+# 검사는 작업 트리에서 돌므로, 커밋하지 않은 변경이 있으면 막고, HEAD 가 아닌 커밋을 push 하면 건너뛴다
 # 켜기(clone 마다 한 번): git config core.hooksPath .githooks
 # CI 가 최종 관문이고, 이 훅은 CI 전에 빨리 잡는 용도다. AI 는 --no-verify 로 우회하지 않는다(AGENTS.md).
 set -euo pipefail
@@ -11,10 +12,12 @@ set -euo pipefail
 root=$(git rev-parse --show-toplevel)
 zero=0000000000000000000000000000000000000000
 changed=""
+pushed_shas=""
 
 # stdin: <local ref> <local sha> <remote ref> <remote sha>
 while read -r _ local_sha _ remote_sha; do
   [ "$local_sha" = "$zero" ] && continue   # 브랜치 삭제
+  pushed_shas+="$local_sha "
   if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
     base=$remote_sha
   else
@@ -35,14 +38,30 @@ if ! $backend && ! $frontend; then
   exit 0
 fi
 
+# 검사는 작업 트리에서 돈다. push 하는 커밋과 작업 트리가 다르면 결과를 믿을 수 없다
+if [ "${pushed_shas% }" != "$(git rev-parse HEAD)" ]; then
+  echo "[pre-push] 지금 체크아웃한 커밋(HEAD)이 아닌 커밋을 push 한다 — 검사를 건너뛴다(CI 가 확인한다)" >&2
+  exit 0
+fi
+if ! git diff --quiet || ! git diff --cached --quiet; then
+  echo "[pre-push] 커밋하지 않은 변경이 있어 검사 결과가 push 내용과 다를 수 있다. 커밋하거나 'git stash' 후 다시 push 하세요" >&2
+  exit 1
+fi
+
 if $backend; then
   cd "$root/DriveAPI"
+  # Spotless 는 origin/main 대비 바뀐 파일만 본다(ratchetFrom). 기준이 없으면 포맷 검사는 CI 에 맡긴다
+  spotless=spotlessCheck
+  if ! git rev-parse --verify -q origin/main >/dev/null; then
+    echo "[pre-push] origin/main 이 없어 포맷 검사를 건너뛴다('git fetch origin main' 하면 검사된다)" >&2
+    spotless=""
+  fi
   if docker info >/dev/null 2>&1; then
-    echo "[pre-push] DriveAPI: spotlessCheck + test"
-    ./gradlew -q spotlessCheck test -Pfrontend.skip=true
+    echo "[pre-push] DriveAPI: ${spotless:+spotlessCheck + }test"
+    ./gradlew -q $spotless test -Pfrontend.skip=true
   else
-    echo "[pre-push] DriveAPI: Docker 가 없어 테스트는 건너뛰고 spotlessCheck + 컴파일만 한다(테스트는 CI 에서)" >&2
-    ./gradlew -q spotlessCheck compileJava compileTestJava -Pfrontend.skip=true
+    echo "[pre-push] DriveAPI: Docker 가 없어 테스트는 건너뛰고 ${spotless:+spotlessCheck + }컴파일만 한다(테스트는 CI 에서)" >&2
+    ./gradlew -q $spotless compileJava compileTestJava -Pfrontend.skip=true
   fi
 fi
 

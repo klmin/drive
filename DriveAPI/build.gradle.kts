@@ -227,7 +227,6 @@ val openapiExport = tasks.register<Test>("openapiExport") {
     outputs.upToDateWhen { false }
 }
 
-// ── 서드파티 라이선스 목록 → build/generated-licenses/THIRD-PARTY.txt (직접 의존성, compile·runtime) ──
 // ── 코드 포맷(Spotless) ──
 // ratchetFrom: main 대비 바뀐 파일만 포맷·검사한다. 기존 코드를 한꺼번에 바꾸지 않고, 손댄 파일부터 점진적으로 맞춘다.
 //   ./gradlew spotlessApply   바뀐 파일 포맷
@@ -245,6 +244,7 @@ spotless {
     }
 }
 
+// ── 서드파티 라이선스 목록 → build/generated-licenses/THIRD-PARTY.txt (직접 의존성, compile·runtime) ──
 licenseReport {
     outputDir = layout.buildDirectory.dir("generated-licenses").get().asFile.path
     configurations = arrayOf("runtimeClasspath")

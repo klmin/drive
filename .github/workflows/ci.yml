@@ -1,6 +1,8 @@
 # PR·main 검증 CI
 #
 # 경로와 상관없이 항상 실행하고, 바뀐 쪽 job 만 돈다(안 바뀐 쪽은 skip).
+# draft PR 에서는 돌지 않는다(Actions 사용 시간 절약). ready 로 바꿀 때와 main 에 머지(push)될 때 돈다.
+#   draft 동안 ci-passed 는 skipped 로 남는데, draft 는 어차피 머지할 수 없다.
 #   backend  : DriveAPI 변경 시 spotlessCheck(바뀐 파일 포맷) → gradle test bootJar(전체 테스트 + jar 생성). 통합 테스트는 Testcontainers 로 러너 Docker 를 쓴다.
 #   frontend : DriveFront 변경 시 lint → 단위 테스트(node --test) → 정적 빌드
 #   ci-passed: 위 job 중 실패·취소가 없으면 성공 — main Ruleset 의 필수 체크는 이 job 하나다.
@@ -10,6 +12,8 @@ name: CI
 on:
   pull_request:
     branches: [main]
+    # draft PR 은 돌지 않는다(아래 if). ready 로 바꾸는 순간(ready_for_review) 한 번 돈다
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -22,6 +26,7 @@ concurrency:
 
 jobs:
   changes:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -77,11 +82,11 @@ jobs:
       # 의존성·Wrapper 캐시. 버전은 커밋된 Gradle Wrapper(gradle/wrapper)가 정한다
       - uses: gradle/actions/setup-gradle@v4
 
-      # 프론트는 frontend job 이 따로 검증한다(frontend.skip)
       # 포맷 검사(main 대비 바뀐 Java 파일만). 실패하면 ./gradlew spotlessApply 로 고친다
       - name: Format check
         run: ./gradlew spotlessCheck -Pfrontend.skip=true
 
+      # 프론트는 frontend job 이 따로 검증한다(frontend.skip)
       - name: Test and package
         run: ./gradlew test bootJar -Pfrontend.skip=true
 
@@ -123,7 +128,7 @@ jobs:
 
   ci-passed:
     needs: [changes, backend, frontend]
-    if: always()
+    if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
