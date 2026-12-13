@@ -10,6 +10,7 @@ export const ROUTES = {
     STARRED: '/starred',
     SHARED: '/shared',
     TRASH: '/trash',
+    ASSISTANT: '/assistant', // AI 어시스턴트 — 범위를 정해 묻고 이어 묻는 대화 화면(docs/design/ai-assistant.md)
     SETTING_GENERAL: '/setting?menu=general',
     SETTING_NOTIFICATIONS: '/setting?menu=notifications',
 

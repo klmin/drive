@@ -198,6 +198,7 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 - [x] 근거 청크 상위 k개 → 프롬프트 → 답변 + 출처(파일·페이지) — `POST /api/v1/document-ai/questions`. 근거가 없으면 LLM 을 부르지 않는다. 설정은 `drive.document.qa.*`
   - 근거 품질 가드(E2E 점검 후 추가): ① 한 파일은 근거 `max-chunks-per-file`(2)개까지 — 같은 낱말이 반복되는 큰 파일이 두 검색 모두 상위를 차지해(RRF 가산) 키워드 1위 정답 파일을 밀어내던 문제 ② kNN 은 관련 없어도 가장 가까운 청크를 돌려주므로 코사인 유사도 하한 `min-similarity`(0.2, OpenSearch `min_score`) — 이것이 없으면 '근거 없음'이 성립하지 않는다. 0.2 는 text-embedding-3-small 실측값([측정 문서](document-ai-measurement.md#실제-openai-품질-측정)) ③ 키워드 후보는 질문 낱말의 `min-term-match-percent`(60%, 올림) 이상 포함 — 흔한 낱말 하나('일정')만 겹친 문서 배제 ④ 출처는 답변이 `[n]` 으로 인용한 근거만 — '자료에 없음' 답변에 무관한 파일이 출처로 붙지 않게
 - [x] 프론트: 질문 패널, 출처 클릭 시 파일 열기 — 검색 결과 위 "AI 에게 묻기"(검색어를 질문으로, 누를 때만 전송)
+- 후속: 범위 지정·이어 묻기·대화 저장(AI 어시스턴트 화면) — [ai-assistant.md](ai-assistant.md). 검색 결과 위 버튼은 어시스턴트로 질문을 넘긴다
 
 ### Phase 4 — 전체 검색 전환
 - [x] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트 — 본문은 OpenSearch(낱말 모두 포함, `collapse: resource_seq`, HTML 이스케이프 + `<em>`), 파일명은 기존 LIKE. 응답 항목에 `contentHighlight`

@@ -1,5 +1,7 @@
 package com.thinkfree.drive.docai.qa;
 
+import com.thinkfree.drive.docai.llm.LlmUsage;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -13,12 +15,12 @@ public class ExtractiveAnswerer implements DocumentAnswerer {
     private static final int QUOTE_CHARS = 200;
 
     @Override
-    public AnswerResult answer(String question, List<Evidence> evidences) {
+    public AnswerResult answer(String question, List<QaTurn> history, List<Evidence> evidences) {
         String answer = evidences.stream()
                                  .limit(QUOTES)
                                  .map(e -> "- " + quote(e.content()) + " [" + e.no() + "]")
                                  .collect(Collectors.joining("\n"));
-        return new AnswerResult(answer, MODEL, 0, 0);
+        return new AnswerResult(answer, MODEL, LlmUsage.NONE);
     }
 
     private static String quote(String content) {

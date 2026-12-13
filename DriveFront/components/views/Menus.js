@@ -19,6 +19,7 @@ import { useResources } from '@/provider/ResourceProvider';
 import { BaseTooltip } from '../common/tooltip/BaseTooltip';
 import useNavigate from '@/hooks/useNavigate';
 import { ROUTES } from '@/constants/routes';
+import useClientConfig from '@/hooks/useClientConfig';
 
 function findAncestors(flatData, childId) {
     const map = new Map(flatData.map(item => [item.resourceSeq, item]));
@@ -248,6 +249,7 @@ export default memo(function Menus({ shareEnabled }) {
     const navigate = useNavigate();
     const { pathname, query } = router;
     const { resources } = useResources();
+    const { documentAiEnabled } = useClientConfig();
     const [expanded, setExpanded] = useState(() => {
         const savedState = sessionStorage.getItem('treeExpandedState');
         return savedState ? JSON.parse(savedState) : [''];
@@ -445,6 +447,15 @@ export default memo(function Menus({ shareEnabled }) {
                     text={t('common.label.shared')}
                     activeIconSrc={'/menu/icon-ic-share.svg'}
                     inactiveIconSrc={'/menu/icon-ic-share-outline.svg'}
+                />
+            )}
+            {/* AI 어시스턴트 — 문서 AI 가 켜진 테넌트에서만 */}
+            {documentAiEnabled === true && (
+                <CustomListItemButton
+                    route={ROUTES.ASSISTANT}
+                    text={t('assistant.title')}
+                    activeIconSrc={'/menu/icon-ic-assistant.svg'}
+                    inactiveIconSrc={'/menu/icon-ic-assistant-outline.svg'}
                 />
             )}
             <CustomListItemButton

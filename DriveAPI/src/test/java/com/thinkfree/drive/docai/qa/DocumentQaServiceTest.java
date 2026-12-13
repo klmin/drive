@@ -6,6 +6,7 @@ import com.thinkfree.drive.docai.index.ChunkHit;
 import com.thinkfree.drive.docai.index.Embedder;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SearchScope;
+import com.thinkfree.drive.docai.llm.LlmUsage;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
@@ -27,6 +28,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -42,9 +44,18 @@ class DocumentQaServiceTest {
     private final DocumentAiTenantPolicy tenantPolicy = mock(DocumentAiTenantPolicy.class);
     private final List<List<Evidence>> answered = new ArrayList<>();
     private Set<PartitionKey> viewable = Set.of();
-    private DocumentAnswerer answerer = (question, evidences) -> {
+    private final List<List<QaTurn>> answeredHistory = new ArrayList<>();
+    private final List<String> answeredQuestions = new ArrayList<>();
+    private DocumentAnswerer answerer = (question, history, evidences) -> {
         answered.add(evidences);
-        return new AnswerResult("answer [1][2]", "test-model", 10, 5);
+        answeredHistory.add(history);
+        answeredQuestions.add(question);
+        return new AnswerResult("answer [1][2]", "test-model", new LlmUsage(10, 5));
+    };
+    private final List<List<QaTurn>> condensed = new ArrayList<>();
+    private QuestionCondenser condenser = (question, history) -> {
+        condensed.add(history);
+        return new QuestionCondenser.Condensed("A계약 납기", new LlmUsage(3, 1));
     };
 
     @BeforeEach
@@ -90,7 +101,7 @@ class DocumentQaServiceTest {
         when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of());
         when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
 
-        assertThat(service(6).ask(ME, TENANT, "매출?")).isEqualTo(QaAnswer.noSources());
+        assertThat(service(6).ask(ME, TENANT, "매출?").status()).isEqualTo(QaStatus.NO_SOURCES);
         verify(index).matchChunks(anyString(), any(), eq(10), eq(60));
         verify(index).nearestChunks(any(), any(), eq(10), eq(0.3));
         assertThat(answered).isEmpty();
@@ -101,12 +112,12 @@ class DocumentQaServiceTest {
         when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of(hit(ME, 1, 0), hit(ME, 2, 0), hit(ME, 3, 0)));
         when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
         viewable = Set.of(new PartitionKey(ME, 1), new PartitionKey(ME, 2), new PartitionKey(ME, 3));
-        answerer = (question, evidences) -> new AnswerResult("둘째 파일에 있습니다 [2].", "m", 1, 1);
+        answerer = (question, history, evidences) -> new AnswerResult("둘째 파일에 있습니다 [2].", "m", new LlmUsage(1, 1));
 
         assertThat(service(6).ask(ME, TENANT, "매출?").sources()).extracting(QaSource::no, QaSource::resourceSeq).containsExactly(tuple(2, 2L));
 
         // '자료에 없음' 답변은 출처가 없다(답변 문장은 그대로 보여 준다)
-        answerer = (question, evidences) -> new AnswerResult("제공된 자료에는 없습니다.", "m", 1, 1);
+        answerer = (question, history, evidences) -> new AnswerResult("제공된 자료에는 없습니다.", "m", new LlmUsage(1, 1));
         QaAnswer none = service(6).ask(ME, TENANT, "매출?");
         assertThat(none.answer()).isEqualTo("제공된 자료에는 없습니다.");
         assertThat(none.sources()).isEmpty();
@@ -119,7 +130,7 @@ class DocumentQaServiceTest {
 
         QaAnswer answer = service(6).ask(ME, TENANT, "매출?");
 
-        assertThat(answer).isEqualTo(QaAnswer.noSources());
+        assertThat(answer).isEqualTo(QaAnswer.noSources("매출?", LlmUsage.NONE));
         assertThat(answered).isEmpty();
     }
 
@@ -136,11 +147,83 @@ class DocumentQaServiceTest {
         when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of(hit(ME, 1, 0)));
         when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
         viewable = Set.of(new PartitionKey(ME, 1));
-        answerer = (question, evidences) -> {
+        answerer = (question, history, evidences) -> {
             throw new IllegalStateException("429");
         };
 
         assertThatThrownBy(() -> service(6).ask(ME, TENANT, "매출?")).hasFieldOrPropertyWithValue("code", DocumentAiErrorCode.ANSWER_FAILED);
+    }
+
+    @Test
+    void 첫_질문은_재작성하지_않고_답변에_대화를_넘기지_않는다() {
+        when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of(hit(ME, 1, 0)));
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
+        viewable = Set.of(new PartitionKey(ME, 1));
+
+        QaAnswer answer = service(6).ask(ME, TENANT, "매출?");
+
+        assertThat(condensed).isEmpty();
+        assertThat(answer.searchQuestion()).isEqualTo("매출?");
+        assertThat(answer.usage()).isEqualTo(new LlmUsage(10, 5));
+        assertThat(answeredHistory.getFirst()).isEmpty();
+    }
+
+    @Test
+    void 후속_질문은_재작성한_질문으로_검색하고_답변에는_원문과_최근_대화를_넘긴다() {
+        when(index.matchChunks(eq("A계약 납기"), any(), anyInt(), anyInt())).thenReturn(List.of(hit(ME, 1, 0)));
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
+        viewable = Set.of(new PartitionKey(ME, 1));
+        var history = List.of(new QaTurn("첫 질문", "오래된 답 [1]"),
+                              new QaTurn("A계약 알려줘", "A계약은 공급 계약입니다 [1][2]. 납기 조항이 있습니다."),
+                              new QaTurn("금액은?", null));
+
+        QaAnswer answer = service(6).ask(ME, TENANT, new QaQuery("그거 언제까지?", List.of(), history));
+
+        // 최근 2턴만, 앞선 답변은 인용 번호를 빼고 앞 12자만
+        var recent = List.of(new QaTurn("A계약 알려줘", "A계약은 공급 계약입니…"), new QaTurn("금액은?", null));
+        assertThat(condensed).containsExactly(recent);
+        assertThat(answeredHistory).containsExactly(recent);
+        assertThat(answeredQuestions).containsExactly("그거 언제까지?");
+        assertThat(answer.searchQuestion()).isEqualTo("A계약 납기");
+        assertThat(answer.usage()).isEqualTo(new LlmUsage(13, 6));
+        verify(embedder).embed(List.of("A계약 납기"));
+    }
+
+    @Test
+    void 재작성이_실패하면_원문으로_검색한다() {
+        when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of());
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
+        condenser = (question, history) -> {
+            throw new IllegalStateException("timeout");
+        };
+
+        QaAnswer answer = service(6).ask(ME, TENANT, new QaQuery("그거 언제까지?", List.of(), List.of(new QaTurn("A계약", "답"))));
+
+        assertThat(answer).isEqualTo(QaAnswer.noSources("그거 언제까지?", LlmUsage.NONE));
+        verify(index).matchChunks(eq("그거 언제까지?"), any(), anyInt(), anyInt());
+    }
+
+    @Test
+    void 범위는_지금_볼_수_있는_리소스로만_좁혀_검색한다() {
+        when(index.matchChunks(anyString(), any(), anyInt(), anyInt())).thenReturn(List.of(hit(ME, 1, 0)));
+        when(index.nearestChunks(any(), any(), anyInt(), anyDouble())).thenReturn(List.of());
+        viewable = Set.of(new PartitionKey(ME, 50), new PartitionKey(ME, 1));   // (OWNER, 60) 은 그 사이 공유가 풀렸다
+
+        service(6).ask(ME, TENANT, new QaQuery("매출?", List.of(new PartitionKey(ME, 50), new PartitionKey(OWNER, 60)), List.of()));
+
+        ArgumentCaptor<SearchScope> scope = ArgumentCaptor.forClass(SearchScope.class);
+        verify(index).matchChunks(anyString(), scope.capture(), anyInt(), anyInt());
+        assertThat(scope.getValue()).isEqualTo(new SearchScope(TENANT, ME, Set.of(100L), Set.of(50L)));
+    }
+
+    @Test
+    void 범위를_모두_볼_수_없게_되면_검색도_LLM_도_부르지_않는다() {
+        QaAnswer answer = service(6).ask(ME, TENANT, new QaQuery("매출?", List.of(new PartitionKey(OWNER, 60)), List.of(new QaTurn("앞", "답"))));
+
+        assertThat(answer).isEqualTo(QaAnswer.scopeUnavailable("매출?"));
+        verifyNoInteractions(index, embedder);
+        assertThat(condensed).isEmpty();
+        assertThat(answered).isEmpty();
     }
 
     private DocumentQaService service(int evidences) {
@@ -148,8 +231,8 @@ class DocumentQaServiceTest {
             assertThat(requestUserSeq).isEqualTo(ME);
             return Set.copyOf(keys.stream().filter(viewable::contains).toList());
         };
-        return new DocumentQaService(repository, embedder, index, guard, (q, e) -> answerer.answer(q, e), tenantPolicy,
-                                     new DocumentAiProperty.Qa(10, evidences, 2, 0.3, 60, 10, 100));
+        return new DocumentQaService(repository, embedder, index, guard, (q, h) -> condenser.condense(q, h), (q, h, e) -> answerer.answer(q, h, e), tenantPolicy,
+                                     new DocumentAiProperty.Qa(10, evidences, 2, 0.3, 60, 10, 100, 2, 12, 50));
     }
 
     private static ChunkHit hit(int owner, long resourceSeq, int chunkNo) {

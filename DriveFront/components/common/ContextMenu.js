@@ -24,6 +24,8 @@ import { useDrivePreview } from '@/hooks/useDrivePreview';
 import { getIntellectUrl } from '@/apis/intellectApi';
 import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils/documentWindow';
 import useClientConfig from '@/hooks/useClientConfig';
+import { toScopeParam } from '@/utils/assistantScope';
+import { ROUTES } from '@/constants/routes';
 import useOfficeFeature from '@/hooks/useOfficeFeature';
 import useStarredToggle from '@/hooks/useStarredToggle';
 import useTrashRestore from '@/hooks/useTrashRestore';
@@ -200,6 +202,7 @@ const renderItems = ({
     router,
     device,
     intellectEnabled,
+    documentAiEnabled,
     officeFeature,
     shareEnabled,
     handleRestore,
@@ -213,6 +216,17 @@ const renderItems = ({
     const isNotOffice = items.some(i => !officeFeature.canEdit(getItemExt(i)));
     const isNotIntellect = items.findIndex(i => !isIntellectFile(getItemExt(i))) > -1;
     const areAllItemsStarred = items.every(item => item.isStarred === true);
+
+    // AI 어시스턴트 — 고른 파일·폴더를 범위로 새 대화(문서 AI 가 켜진 테넌트에서만)
+    const askAssistant = documentAiEnabled === true && (
+        <CustomMenuItem
+            text={t('assistant.askAbout')}
+            onClick={() => {
+                router.push({ pathname: ROUTES.ASSISTANT, query: { scope: toScopeParam(items) } });
+                onClose();
+            }}
+        />
+    );
 
     /** 컨텍스트 메뉴 및 아이콘 메뉴에서 '공유' 버튼 활성화 여부 판단
      * 내 드라이브거나 공유 문서함 루트에 있는 경우 -> 활성화
@@ -607,6 +621,7 @@ const renderItems = ({
                                     disabled={disablePreview}
                                 />
                             )}
+                            {askAssistant}
                         </>
                     ) : (
                         <>
@@ -634,6 +649,7 @@ const renderItems = ({
                                 onClick={handleDeleteDrive}
                                 disabled={disableDelete}
                             />
+                            {askAssistant}
                         </>
                     )}
                 </>
@@ -749,6 +765,7 @@ const renderItems = ({
                             disabled={disablePreview}
                         />
                     )}
+                    {askAssistant}
                 </>
             ) : (
                 <>
@@ -777,6 +794,7 @@ const renderItems = ({
                         onClick={handleDeleteDrive}
                         disabled={disableDelete}
                     />
+                    {askAssistant}
                 </>
             );
         case '/trash':
@@ -859,7 +877,7 @@ const StyledContextMenu = ({
     const { refreshResources } = useResources();
     const router = useRouter();
     const device = checkDevice();
-    const { intellectEnabled } = useClientConfig();
+    const { intellectEnabled, documentAiEnabled } = useClientConfig();
     const officeFeature = useOfficeFeature();
     const { shareEnabled } = useClientConfig();
 
@@ -963,6 +981,7 @@ const StyledContextMenu = ({
                 router,
                 device,
                 intellectEnabled,
+                documentAiEnabled,
                 officeFeature,
                 shareEnabled,
                 handleRestore,

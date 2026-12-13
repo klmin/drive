@@ -472,7 +472,8 @@
         "search": "Resultados de búsqueda - {tabTitle}",
         "common": "{tabTitle}",
         "admin": "Portal de administración - {tabTitle}",
-        "superAdmin": "Portal de superadministrador - {tabTitle}"
+        "superAdmin": "Portal de superadministrador - {tabTitle}",
+        "assistant": "Asistente de IA - {tabTitle}"
     },
     "version": {
         "delete": {
@@ -2091,15 +2092,38 @@
     "aiAnswer": {
         "title": "Preguntar a la IA: “{question}”",
         "ask": "Preguntar a la IA",
-        "retry": "Reintentar",
-        "asking": "Buscando una respuesta en tus documentos…",
-        "notice": "Envía tu búsqueda como pregunta y responde a partir de los documentos que puedes ver. El texto relevante se envía al servicio de IA configurado por tu organización.",
-        "failed": "No se pudo crear una respuesta.",
-        "noSources": "No se encontró nada relevante en los documentos que puedes ver.",
+        "notice": "Abre el asistente de IA con los términos de búsqueda como pregunta para obtener respuestas de los archivos que puedes ver y seguir preguntando."
+    },
+    "assistant": {
+        "title": "Asistente de IA",
+        "askAbout": "Preguntar a la IA",
+        "newConversation": "Nueva conversación",
+        "conversations": "Conversaciones",
+        "backToChat": "Volver a la conversación",
+        "noConversations": "Todavía no hay conversaciones.",
+        "more": "Ver más",
+        "delete": "Eliminar conversación",
+        "deleteTitle": "¿Eliminar esta conversación?",
+        "deleteDescription": "Las conversaciones eliminadas no se pueden recuperar.",
+        "emptyTitle": "Pregunta sobre los archivos de tu unidad",
+        "notice": "Tu pregunta y partes de los archivos relacionados se envían al servicio de IA configurado por tu organización. Las conversaciones se eliminan automáticamente un tiempo después de la última pregunta.",
+        "placeholder": "Escribe una pregunta (Enter para enviar, Mayús+Enter para nueva línea)",
+        "placeholderFollowUp": "Haz otra pregunta",
+        "send": "Enviar",
+        "asking": "Buscando la respuesta en tus archivos…",
+        "failed": "No se pudo crear la respuesta.",
+        "loadFailed": "No se pudo cargar la conversación.",
+        "noSources": "No se encontró nada relevante en los archivos que puedes ver.",
+        "scopeUnavailable": "Ya no puedes ver los archivos o carpetas del ámbito de esta conversación. Pregunta en una conversación nueva.",
         "sources": "Fuentes",
         "page": "pág. {page}",
-        "openFailed": "No se puede abrir el archivo. Puede que se haya eliminado o que haya cambiado el uso compartido.",
-        "disclaimer": "Las respuestas generadas por IA pueden contener errores. Revisa las fuentes."
+        "sourceUnavailable": "Archivo que no puedes ver",
+        "searchedAs": "Se buscó «{question}»",
+        "scope": "Ámbito",
+        "scopeAll": "Todos los archivos que puedes ver",
+        "openFailed": "No se pudo abrir el archivo. Puede que se haya eliminado o que sus permisos hayan cambiado.",
+        "unavailable": "Las funciones de IA no están activadas en tu organización. Contacta con tu administrador.",
+        "disclaimer": "Las respuestas de la IA pueden contener errores. Comprueba las fuentes."
     },
     "adminDocumentAi": {
         "description": "Ofrece resúmenes con IA, Pregunta a tu unidad (preguntas y respuestas) y búsqueda en el contenido de los archivos.\nSi se activa, el texto relevante se envía al servicio de IA configurado en el servidor cuando los usuarios piden un resumen o hacen una pregunta.",

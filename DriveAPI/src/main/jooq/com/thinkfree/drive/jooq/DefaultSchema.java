@@ -9,6 +9,8 @@ import com.thinkfree.drive.jooq.tables.Oauth2AuthorizationConsent;
 import com.thinkfree.drive.jooq.tables.Oauth2RegisteredClient;
 import com.thinkfree.drive.jooq.tables.TbAccessAllowedCountry;
 import com.thinkfree.drive.jooq.tables.TbAccessAllowedIp;
+import com.thinkfree.drive.jooq.tables.TbAiConversation;
+import com.thinkfree.drive.jooq.tables.TbAiTurn;
 import com.thinkfree.drive.jooq.tables.TbApiKey;
 import com.thinkfree.drive.jooq.tables.TbBaseDomain;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
@@ -99,6 +101,16 @@ public class DefaultSchema extends SchemaImpl {
      * The table <code>tb_access_allowed_ip</code>.
      */
     public final TbAccessAllowedIp TB_ACCESS_ALLOWED_IP = TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP;
+
+    /**
+     * AI 어시스턴트 대화 — 주인만 본다
+     */
+    public final TbAiConversation TB_AI_CONVERSATION = TbAiConversation.TB_AI_CONVERSATION;
+
+    /**
+     * AI 어시스턴트 대화의 한 턴(질문 + 답변)
+     */
+    public final TbAiTurn TB_AI_TURN = TbAiTurn.TB_AI_TURN;
 
     /**
      * API Key 테이블
@@ -336,6 +348,8 @@ public class DefaultSchema extends SchemaImpl {
             Oauth2RegisteredClient.OAUTH2_REGISTERED_CLIENT,
             TbAccessAllowedCountry.TB_ACCESS_ALLOWED_COUNTRY,
             TbAccessAllowedIp.TB_ACCESS_ALLOWED_IP,
+            TbAiConversation.TB_AI_CONVERSATION,
+            TbAiTurn.TB_AI_TURN,
             TbApiKey.TB_API_KEY,
             TbBaseDomain.TB_BASE_DOMAIN,
             TbBlacklistToken.TB_BLACKLIST_TOKEN,

@@ -1,0 +1,116 @@
+package com.thinkfree.drive.docai.assistant;
+
+import com.thinkfree.drive.common.DriveFixtures;
+import com.thinkfree.drive.common.RepositoryTest;
+import com.thinkfree.drive.docai.llm.LlmUsage;
+import com.thinkfree.drive.docai.qa.QaSource;
+import com.thinkfree.drive.docai.qa.QaStatus;
+import com.thinkfree.drive.partition.PartitionKey;
+import com.thinkfree.drive.user.enums.RoleType;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
+@DisplayName("AssistantConversationRepository — PostgreSQL Testcontainers")
+class AssistantConversationRepositoryTest extends RepositoryTest {
+
+    private static final Instant T0 = Instant.parse("2026-12-01T00:00:00Z");
+
+    @Autowired
+    private AssistantConversationRepository repository;
+    @Autowired
+    private JdbcTemplate jdbc;
+
+    private int me;
+    private int other;
+
+    @BeforeEach
+    void setUp() {
+        me = DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "assistant-me");
+        other = DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "assistant-other");
+    }
+
+    @Test
+    void 범위_리소스는_살아_있는_것만_이름과_폴더_여부를_가져온다() {
+        var fixtures = DriveFixtures.of(jdbc);
+        long folder = fixtures.folder(me, null, "영업팀");
+        long file = fixtures.file(other, null, "계약서.pdf");
+        long trashed = fixtures.file(me, null, "버린.txt");
+        jdbc.update("UPDATE tb_resource SET is_delete = 'Y' WHERE user_seq = ? AND resource_seq = ?", me, trashed);
+
+        var items = repository.findScopeItems(List.of(new PartitionKey(me, folder), new PartitionKey(other, file), new PartitionKey(me, trashed),
+                                                      new PartitionKey(me, file)));   // 소유자가 다르면 다른 리소스
+
+        assertThat(items).containsExactlyInAnyOrder(new ScopeItem(me, folder, "영업팀", true), new ScopeItem(other, file, "계약서.pdf", false));
+    }
+
+    @Test
+    void 턴을_쓰면_대화의_턴_수와_마지막_시각이_오르고_출처가_그대로_돌아온다() {
+        var scope = List.of(new ScopeItem(me, 10, "영업팀", true));
+        long seq = repository.insertConversation(me, DriveFixtures.DEFAULT_TENANT, "첫 질문", scope, T0);
+        var source = new QaSource(1, other, 20, "a.pdf", 3, "앞부분");
+
+        repository.insertTurn(seq, "첫 질문", "첫 질문", QaStatus.ANSWERED, "답 [1]", List.of(source), "m", new LlmUsage(10, 5), T0.plusSeconds(1));
+        repository.insertTurn(seq, "그거?", "A 납기?", QaStatus.NO_SOURCES, null, List.of(), null, LlmUsage.NONE, T0.plusSeconds(2));
+
+        Conversation c = repository.find(seq, me).orElseThrow();
+        assertThat(c.scope()).isEqualTo(scope);
+        assertThat(c.turnCount()).isEqualTo(2);
+        assertThat(c.updatedAt()).isEqualTo(T0.plusSeconds(2));
+        assertThat(repository.findTurns(seq)).extracting(Turn::question).containsExactly("첫 질문", "그거?");
+        assertThat(repository.findTurns(seq).getFirst().sources()).containsExactly(source);
+        assertThat(repository.findRecentTurns(seq, 1)).extracting(Turn::searchQuestion, Turn::status).containsExactly(tuple("A 납기?", QaStatus.NO_SOURCES));
+        assertThat(jdbc.queryForObject("SELECT input_tokens FROM tb_ai_turn WHERE conversation_seq = ? ORDER BY turn_seq LIMIT 1", Integer.class, seq)).isEqualTo(10);
+    }
+
+    @Test
+    void 남의_대화는_찾지도_지우지도_못한다() {
+        long seq = repository.insertConversation(other, DriveFixtures.DEFAULT_TENANT, "남의 것", List.of(), T0);
+
+        assertThat(repository.find(seq, me)).isEmpty();
+        assertThat(repository.delete(seq, me)).isFalse();
+        assertThat(repository.find(seq, other)).isPresent();
+    }
+
+    @Test
+    void 목록은_마지막_턴_순이고_커서로_이어진다() {
+        long a = repository.insertConversation(me, null, "a", List.of(), T0);
+        long b = repository.insertConversation(me, null, "b", List.of(), T0.plusSeconds(10));
+        long c = repository.insertConversation(me, null, "c", List.of(), T0.plusSeconds(10));   // b 와 같은 시각 — seq 로 가른다
+        repository.insertConversation(other, null, "남의 것", List.of(), T0.plusSeconds(20));
+        repository.insertTurn(a, "q", "q", QaStatus.NO_SOURCES, null, List.of(), null, LlmUsage.NONE, T0.plusSeconds(30));   // a 를 다시 썼다
+
+        var first = repository.findPage(me, null, 2);
+        assertThat(first).extracting(Conversation::conversationSeq).containsExactly(a, c);
+        var last = first.getLast();
+        var second = repository.findPage(me, new ConversationCursor(last.updatedAt(), last.conversationSeq()), 2);
+        assertThat(second).extracting(Conversation::conversationSeq).containsExactly(b);
+    }
+
+    @Test
+    void 사용자_삭제와_보존_기간_정리는_턴까지_지운다() {
+        Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
+        long old = repository.insertConversation(me, null, "old", List.of(), now.minus(100, ChronoUnit.DAYS));
+        repository.insertTurn(old, "q", "q", QaStatus.NO_SOURCES, null, List.of(), null, LlmUsage.NONE, now.minus(91, ChronoUnit.DAYS));
+        long recent = repository.insertConversation(me, null, "recent", List.of(), now);
+        long others = repository.insertConversation(other, null, "other", List.of(), now);
+        repository.insertTurn(others, "q", "q", QaStatus.NO_SOURCES, null, List.of(), null, LlmUsage.NONE, now);
+
+        assertThat(repository.deleteUpdatedBefore(now.minus(90, ChronoUnit.DAYS))).isEqualTo(1);
+        assertThat(repository.find(old, me)).isEmpty();
+        assertThat(repository.find(recent, me)).isPresent();
+
+        assertThat(repository.deleteByUsers(List.of(other))).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_ai_turn WHERE conversation_seq IN (?, ?)", Long.class, old, others)).isZero();
+        assertThat(repository.find(recent, me)).isPresent();
+    }
+}

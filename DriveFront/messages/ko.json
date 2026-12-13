@@ -472,7 +472,8 @@
         "search": "검색 결과 - {tabTitle}",
         "common": "{tabTitle}",
         "admin": "Admin Portal - {tabTitle}",
-        "superAdmin": "Super Admin Portal - {tabTitle}"
+        "superAdmin": "Super Admin Portal - {tabTitle}",
+        "assistant": "AI 어시스턴트 - {tabTitle}"
     },
     "version": {
         "delete": {
@@ -2091,14 +2092,37 @@
     "aiAnswer": {
         "title": "AI 에게 묻기: “{question}”",
         "ask": "AI 에게 묻기",
-        "retry": "다시 시도",
-        "asking": "내 문서에서 답을 찾는 중입니다…",
-        "notice": "검색어를 질문으로 보내 내가 볼 수 있는 문서에서 답을 찾습니다. 관련 본문이 조직이 설정한 AI 서비스로 전송됩니다.",
+        "notice": "AI 어시스턴트에서 검색어를 질문으로 보내 내가 볼 수 있는 문서에서 답을 찾고, 이어서 물어볼 수 있습니다."
+    },
+    "assistant": {
+        "title": "AI 어시스턴트",
+        "askAbout": "AI 에게 묻기",
+        "newConversation": "새 대화",
+        "conversations": "대화 목록",
+        "backToChat": "대화로 돌아가기",
+        "noConversations": "아직 대화가 없습니다.",
+        "more": "더 보기",
+        "delete": "대화 삭제",
+        "deleteTitle": "대화를 삭제할까요?",
+        "deleteDescription": "삭제한 대화는 되돌릴 수 없습니다.",
+        "emptyTitle": "내 드라이브 문서에 대해 물어보세요",
+        "notice": "질문과 관련 문서 일부가 조직이 설정한 AI 서비스로 전송됩니다. 대화는 마지막 질문 뒤 일정 기간이 지나면 자동으로 지워집니다.",
+        "placeholder": "질문을 입력하세요 (Enter 로 보내기, Shift+Enter 로 줄바꿈)",
+        "placeholderFollowUp": "이어서 물어보세요",
+        "send": "보내기",
+        "asking": "문서에서 답을 찾는 중입니다…",
         "failed": "답변을 만들지 못했습니다.",
+        "loadFailed": "대화를 불러오지 못했습니다.",
         "noSources": "볼 수 있는 문서에서 관련 내용을 찾지 못했습니다.",
+        "scopeUnavailable": "질문 범위의 파일·폴더를 더 이상 볼 수 없습니다. 새 대화에서 물어봐 주세요.",
         "sources": "출처",
         "page": "{page}쪽",
+        "sourceUnavailable": "볼 수 없는 파일",
+        "searchedAs": "“{question}” (으)로 찾았습니다",
+        "scope": "범위",
+        "scopeAll": "볼 수 있는 모든 문서",
         "openFailed": "파일을 열 수 없습니다. 삭제되었거나 권한이 바뀌었을 수 있습니다.",
+        "unavailable": "이 조직에서는 AI 기능을 사용하지 않습니다. 관리자에게 문의해 주세요.",
         "disclaimer": "AI 가 만든 답변이라 틀린 내용이 있을 수 있습니다. 출처를 확인해 주세요."
     },
     "adminDocumentAi": {

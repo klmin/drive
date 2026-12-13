@@ -13,11 +13,15 @@ import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SpringAiEmbedder;
 import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.thinkfree.drive.docai.assistant.AssistantConversationRepository;
+import com.thinkfree.drive.docai.assistant.AssistantService;
 import com.thinkfree.drive.docai.qa.ChatModelAnswerer;
+import com.thinkfree.drive.docai.qa.ChatModelQuestionCondenser;
 import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
 import com.thinkfree.drive.docai.qa.DocumentAnswerer;
 import com.thinkfree.drive.docai.qa.DocumentQaService;
 import com.thinkfree.drive.docai.qa.ExtractiveAnswerer;
+import com.thinkfree.drive.docai.qa.QuestionCondenser;
 import com.thinkfree.drive.docai.qa.ResourcePermissionAccessGuard;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.search.DocumentContentSearchService;
@@ -47,6 +51,7 @@ import org.springframework.web.client.RestClient;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.net.http.HttpClient;
+import java.time.Clock;
 
 /**
  * 문서 AI 빈 — drive.document.enabled=true 일 때만. 포트(TextExtractor·Embedder·SearchIndex) 구현을 여기서 고른다.
@@ -165,11 +170,30 @@ public class DocumentAiConfig {
         return new ChatModelAnswerer(model, property.qa(), metrics);
     }
 
+    /** 답변기와 같은 규칙 — hash 면 재작성하지 않는다(외부 호출 없음) */
+    @Bean
+    QuestionCondenser questionCondenser(DocumentAiProperty property, ObjectProvider<ChatModel> chatModel, DocumentAiMetrics metrics) {
+        if (property.embedding().isHash()) {
+            return QuestionCondenser.NONE;
+        }
+        var model = chatModel.getIfAvailable();
+        if (model == null) {
+            throw new IllegalStateException("document AI Q&A needs a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+        }
+        return new ChatModelQuestionCondenser(model, property.qa(), metrics);
+    }
+
     @Bean
     DocumentQaService documentQaService(DocumentRepository documentRepository, Embedder embedder, SearchIndex searchIndex,
-                                        DocumentAccessGuard accessGuard, DocumentAnswerer answerer,
+                                        DocumentAccessGuard accessGuard, QuestionCondenser condenser, DocumentAnswerer answerer,
                                         DocumentAiTenantPolicy tenantPolicy, DocumentAiProperty property) {
-        return new DocumentQaService(documentRepository, embedder, searchIndex, accessGuard, answerer, tenantPolicy, property.qa());
+        return new DocumentQaService(documentRepository, embedder, searchIndex, accessGuard, condenser, answerer, tenantPolicy, property.qa());
+    }
+
+    @Bean
+    AssistantService assistantService(DocumentQaService qaService, DocumentAccessGuard accessGuard, AssistantConversationRepository conversationRepository,
+                                      TransactionTemplate tx, DocumentAiProperty property) {
+        return new AssistantService(qaService, accessGuard, conversationRepository, tx, property, Clock.systemUTC());
     }
 
     @Bean

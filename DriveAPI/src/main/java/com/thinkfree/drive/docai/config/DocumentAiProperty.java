@@ -25,6 +25,7 @@ public record DocumentAiProperty(
         @DefaultValue Topic topic,
         @DefaultValue Summary summary,
         @DefaultValue Qa qa,
+        @DefaultValue Assistant assistant,
         @DefaultValue Similar similar,
         @DefaultValue Search search
 ) {
@@ -158,6 +159,9 @@ public record DocumentAiProperty(
      *                          흔한 낱말 하나('일정')만 겹친 문서가 근거가 되지 않게
      * @param maxQuestionLength 질문 글자 수 상한
      * @param maxOutputTokens   답변 토큰 상한
+     * @param historyTurns      후속 질문 재작성·답변 맥락에 넣는 최근 턴 수
+     * @param historyAnswerChars 맥락에 넣는 앞선 답변의 앞부분 글자 수 — 턴이 쌓여도 입력 토큰이 늘지 않게
+     * @param condenseMaxOutputTokens 후속 질문 재작성 출력 토큰 상한(질문 한 줄)
      */
     public record Qa(
             @DefaultValue("30") int candidates,
@@ -166,7 +170,24 @@ public record DocumentAiProperty(
             @DefaultValue("0.2") double minSimilarity,
             @DefaultValue("60") int minTermMatchPercent,
             @DefaultValue("1000") int maxQuestionLength,
-            @DefaultValue("1000") int maxOutputTokens
+            @DefaultValue("1000") int maxOutputTokens,
+            @DefaultValue("3") int historyTurns,
+            @DefaultValue("600") int historyAnswerChars,
+            @DefaultValue("200") int condenseMaxOutputTokens
+    ) {
+    }
+
+    /**
+     * AI 어시스턴트 대화(docs/design/ai-assistant.md) — 저장된 대화 위의 Q&A.
+     *
+     * @param maxScopeResources 대화 범위로 고를 수 있는 리소스 수 상한
+     * @param maxTurns          대화 하나의 턴 상한 — 넘으면 새 대화로(맥락은 최근 qa.history-turns 턴만 쓰지만 목록·저장이 끝없이 늘지 않게)
+     * @param retention         마지막 턴 뒤 이만큼 지난 대화는 지운다 — 답변에 문서 내용이 담긴다
+     */
+    public record Assistant(
+            @DefaultValue("20") int maxScopeResources,
+            @DefaultValue("50") int maxTurns,
+            @DefaultValue("90d") Duration retention
     ) {
     }
 

@@ -6,6 +6,8 @@ import com.thinkfree.drive.docai.index.ChunkHit;
 import com.thinkfree.drive.docai.index.Embedder;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SearchScope;
+import com.thinkfree.drive.docai.llm.LlmUsage;
+import com.thinkfree.drive.docai.qa.QuestionCondenser.Condensed;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
@@ -23,11 +25,11 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * 드라이브에 묻기 — 요청자가 볼 수 있는 문서에서 근거를 찾아 답한다(설계 §1 Q&A).
+ * 드라이브에 묻기 — 요청자가 볼 수 있는 문서에서 근거를 찾아 답한다(document-ai.md §1 Q&A, ai-assistant.md §1).
  * <pre>
- * 공유 루트(PG) → 하이브리드 검색(BM25 + kNN, 권한 필터) → 순위 결합(RRF) → PG 권한 재확인 → 근거 상위 k → LLM → 답변 + 출처
+ * [후속 질문 재작성] → 공유 루트(PG) + 범위 → 하이브리드 검색(BM25 + kNN, 권한 필터) → 순위 결합(RRF) → PG 권한 재확인 → 근거 상위 k → LLM → 답변 + 출처
  * </pre>
- * 근거가 없으면 LLM 을 부르지 않는다(비용·환각 방지).
+ * 근거가 없으면 답변 LLM 을 부르지 않는다(비용·환각 방지).
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -40,29 +42,41 @@ public class DocumentQaService {
     private final Embedder embedder;
     private final SearchIndex searchIndex;
     private final DocumentAccessGuard accessGuard;
+    private final QuestionCondenser condenser;
     private final DocumentAnswerer answerer;
     private final DocumentAiTenantPolicy tenantPolicy;
     private final DocumentAiProperty.Qa property;
 
+    /** 단발 질문 — 범위·대화 없음 */
     public QaAnswer ask(int requestUserSeq, Integer tenantSeq, String question) {
-        if (!tenantPolicy.isEnabled(tenantSeq)) {
-            throw ApiRuntimeException.type(DocumentAiErrorCode.TENANT_DISABLED);
-        }
-        String q = question == null ? "" : question.strip();
-        if (q.isEmpty() || q.length() > property.maxQuestionLength()) {
-            throw ApiRuntimeException.type(DocumentAiErrorCode.QUESTION_INVALID);
-        }
+        return ask(requestUserSeq, tenantSeq, QaQuery.of(question));
+    }
 
-        List<ChunkHit> evidences = evidences(requestUserSeq, tenantSeq, q);
+    public QaAnswer ask(int requestUserSeq, Integer tenantSeq, QaQuery query) {
+        requireEnabled(tenantSeq);
+        String q = validQuestion(query.question());
+
+        Set<Long> within = Set.of();
+        if (!query.scope().isEmpty()) {
+            // 범위는 대화를 만들 때 확인했지만, 그 사이 공유가 풀린 리소스는 뺀다 — 모두 빠지면 범위 밖에서 찾지 않는다
+            within = accessGuard.viewable(requestUserSeq, query.scope()).stream().map(PartitionKey::resourceSeq).collect(Collectors.toUnmodifiableSet());
+            if (within.isEmpty()) {
+                return QaAnswer.scopeUnavailable(q);
+            }
+        }
+        List<QaTurn> history = recent(query.history());
+        Condensed search = history.isEmpty() ? new Condensed(q, LlmUsage.NONE) : condense(requestUserSeq, q, history);
+
+        List<ChunkHit> evidences = evidences(requestUserSeq, tenantSeq, search.question(), within);
         if (evidences.isEmpty()) {
-            return QaAnswer.noSources();
+            return QaAnswer.noSources(search.question(), search.usage());
         }
         List<Evidence> numbered = IntStream.range(0, evidences.size())
                                            .mapToObj(i -> new Evidence(i + 1, evidences.get(i).name(), evidences.get(i).pageNo(), evidences.get(i).content()))
                                            .toList();
         AnswerResult result;
         try {
-            result = answerer.answer(q, numbered);
+            result = answerer.answer(q, history, numbered);
         } catch (RuntimeException e) {
             log.warn("[DocumentQa] answer failed userSeq={}", requestUserSeq, e);
             throw ApiRuntimeException.type(DocumentAiErrorCode.ANSWER_FAILED);
@@ -73,15 +87,35 @@ public class DocumentQaService {
                                           .filter(i -> cited.contains(i + 1))
                                           .mapToObj(i -> source(i + 1, evidences.get(i)))
                                           .toList();
-        return new QaAnswer(QaStatus.ANSWERED, result.answer(), result.model(), sources);
+        return new QaAnswer(QaStatus.ANSWERED, result.answer(), result.model(), sources, search.question(), search.usage().plus(result.usage()));
+    }
+
+    public void requireEnabled(Integer tenantSeq) {
+        if (!tenantPolicy.isEnabled(tenantSeq)) {
+            throw ApiRuntimeException.type(DocumentAiErrorCode.TENANT_DISABLED);
+        }
+    }
+
+    public String validQuestion(String question) {
+        String q = question == null ? "" : question.strip();
+        if (q.isEmpty() || q.length() > property.maxQuestionLength()) {
+            throw ApiRuntimeException.type(DocumentAiErrorCode.QUESTION_INVALID);
+        }
+        return q;
+    }
+
+    public List<ChunkHit> evidences(int requestUserSeq, Integer tenantSeq, String question) {
+        return evidences(requestUserSeq, tenantSeq, question, Set.of());
     }
 
     /**
      * 볼 수 있는 근거 청크 상위 k — 색인 필터로 거른 후보를 PG 권한으로 한 번 더 거르고, 한 파일은 maxChunksPerFile 개까지만 쓴다.
      * 파일 상한이 없으면 같은 낱말이 반복되는 큰 파일 하나가 두 검색 모두에 걸려(RRF 가산) 정답 파일을 근거에서 밀어낸다.
+     *
+     * @param within 범위 리소스 — 비면 제한 없음
      */
-    public List<ChunkHit> evidences(int requestUserSeq, Integer tenantSeq, String question) {
-        var scope = new SearchScope(tenantSeq, requestUserSeq, documentRepository.findSharedRoots(requestUserSeq));
+    public List<ChunkHit> evidences(int requestUserSeq, Integer tenantSeq, String question, Set<Long> within) {
+        var scope = new SearchScope(tenantSeq, requestUserSeq, documentRepository.findSharedRoots(requestUserSeq)).narrowedTo(within);
         float[] vector = embedder.embed(List.of(question)).getFirst();
         List<ChunkHit> candidates = HybridRanker.fuse(property.candidates(),
                                                       searchIndex.matchChunks(question, scope, property.candidates(), property.minTermMatchPercent()),
@@ -101,8 +135,29 @@ public class DocumentQaService {
         return permitted;
     }
 
+    /** 재작성이 실패해도 턴은 실패시키지 않는다 — 원문으로 검색한다 */
+    private Condensed condense(int requestUserSeq, String question, List<QaTurn> history) {
+        try {
+            return condenser.condense(question, history);
+        } catch (RuntimeException e) {
+            log.warn("[DocumentQa] condense failed userSeq={}, searching with the original question", requestUserSeq, e);
+            return new Condensed(question, LlmUsage.NONE);
+        }
+    }
+
+    /** 최근 historyTurns 턴, 답변은 앞부분만·인용 번호는 뺀다(이전 턴의 [n] 이 이번 근거 번호와 섞이지 않게) */
+    List<QaTurn> recent(List<QaTurn> history) {
+        return history.subList(Math.max(0, history.size() - property.historyTurns()), history.size()).stream()
+                      .map(t -> new QaTurn(t.question(), t.answer() == null ? null : truncate(CITATION.matcher(t.answer()).replaceAll("").strip(), property.historyAnswerChars())))
+                      .toList();
+    }
+
     static Set<Integer> citations(String answer) {
         return CITATION.matcher(answer).results().map(m -> Integer.parseInt(m.group(1))).collect(Collectors.toSet());
+    }
+
+    private static String truncate(String text, int max) {
+        return text.length() <= max ? text : text.substring(0, max) + "…";
     }
 
     private static PartitionKey key(ChunkHit hit) {

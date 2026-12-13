@@ -1,4 +1,6 @@
 package com.thinkfree.drive.docai.qa;
 
-public record AnswerResult(String answer, String model, int inputTokens, int outputTokens) {
+import com.thinkfree.drive.docai.llm.LlmUsage;
+
+public record AnswerResult(String answer, String model, LlmUsage usage) {
 }
