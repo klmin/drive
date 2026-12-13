@@ -18,5 +18,5 @@ description: DriveAPI 에 REST API(컨트롤러 메서드)를 추가하거나 �
    ```bash
    cd DriveAPI && ./gradlew openapiExport
    ```
-   `docs/openapi/drive-api.json`, `drive-public-api.json` 이 바뀐다.
+   `docs/openapi/drive-api.json`, `drive-public-api.json` 이 바뀐다. 이 JSON 은 손으로 고치지 않는다(훅이 막는다).
 8. `cd DriveAPI && ./gradlew test`

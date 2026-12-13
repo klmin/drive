@@ -11,6 +11,7 @@ plugins {
     alias(libs.plugins.spring.dependency.management)
     alias(libs.plugins.node.gradle)
     alias(libs.plugins.license.report)
+    alias(libs.plugins.spotless)
 }
 
 java {
@@ -227,6 +228,23 @@ val openapiExport = tasks.register<Test>("openapiExport") {
 }
 
 // ── 서드파티 라이선스 목록 → build/generated-licenses/THIRD-PARTY.txt (직접 의존성, compile·runtime) ──
+// ── 코드 포맷(Spotless) ──
+// ratchetFrom: main 대비 바뀐 파일만 포맷·검사한다. 기존 코드를 한꺼번에 바꾸지 않고, 손댄 파일부터 점진적으로 맞춘다.
+//   ./gradlew spotlessApply   바뀐 파일 포맷
+//   ./gradlew spotlessCheck   CI 검사(어긋나면 실패)
+// 기준 브랜치가 없으면(얕은 clone 등) git fetch origin main 후 실행한다.
+spotless {
+    ratchetFrom("origin/main")
+    java {
+        target("src/**/*.java")
+        targetExclude("src/main/jooq/**")
+        palantirJavaFormat(libs.versions.palantir.java.format.get())
+        removeUnusedImports()
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
 licenseReport {
     outputDir = layout.buildDirectory.dir("generated-licenses").get().asFile.path
     configurations = arrayOf("runtimeClasspath")
