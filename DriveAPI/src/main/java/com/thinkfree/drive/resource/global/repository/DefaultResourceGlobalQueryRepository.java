@@ -3,6 +3,7 @@ package com.thinkfree.drive.resource.global.repository;
 import com.thinkfree.drive.jooq.tables.TbResource;
 import com.thinkfree.drive.jooq.tables.TbShare;
 import com.thinkfree.drive.jooq.tables.TbShareTarget;
+import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.resource.global.data.ResourceGlobalData;
 import com.thinkfree.drive.resource.query.ResourceListQuery;
 import com.thinkfree.drive.resource.repository.ResourceJooq;
@@ -20,7 +21,9 @@ import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
 import static com.thinkfree.drive.global.jooq.JooqConditions.present;
@@ -53,6 +56,8 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
     /** 파생 테이블 a 의 열람일 — 세 정렬의 OPEN 키. */
     private static final Field<Instant> A_RECENT_UPDATE_DATE = field(name("a", RECENT_UPDATE_DATE.getName()), RECENT_UPDATE_DATE.getDataType());
 
+    private static final String WITHIN_TREE = "within_tree";
+
     private final DSLContext dsl;
 
     @Override
@@ -66,6 +71,12 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                 keyword = keyword.or(A.RESOURCE_SEQ.in(q.getContentMatchSeqs()));   // 본문 매치(문서 AI) — 권한·필터·정렬은 이 쿼리가 그대로
             }
             filter = filter.and(keyword);
+        }
+        boolean scoped = q.getWithin() != null && !q.getWithin().isEmpty();
+        if (scoped) {
+            filter = filter.and(row(A.USER_SEQ, A.RESOURCE_SEQ).in(
+                    select(field(name("w", "user_seq"), SQLDataType.INTEGER), field(name("w", "resource_seq"), SQLDataType.BIGINT))
+                            .from(table(name(WITHIN_TREE)).as("w"))));
         }
         List<SortField<?>> order = orderBy(q.getSortBy(), q.getSortOrder(), A_RECENT_UPDATE_DATE);
 
@@ -122,7 +133,12 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
 
         Table<Record> a = table(name("resource_shared")).as("a");
         List<Field<?>> out = COLUMNS.stream().<Field<?>>map(f -> field(name("a", f.getName()), f.getDataType())).toList();
-        return dsl.withRecursive(resourceData, sharedData, sharedRecursive, sharedResource, sharedFinal, resourceShared)
+        List<CommonTableExpression<?>> ctes = new ArrayList<>();
+        if (scoped) {
+            ctes.add(withinTree(q.getWithin(), q.getIsDelete()));
+        }
+        ctes.addAll(List.of(resourceData, sharedData, sharedRecursive, sharedResource, sharedFinal, resourceShared));
+        return dsl.withRecursive(ctes.toArray(CommonTableExpression[]::new))
                 .select(out)
                 .from(a)
                 .orderBy(order)
@@ -164,5 +180,23 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
     @SuppressWarnings("unchecked")
     private static <T> Field<T> out(List<Field<?>> out, Field<T> column) {
         return (Field<T>) out.get(COLUMNS.indexOf(column));
+    }
+
+    /**
+     * within_tree: 범위 리소스와 그 하위 전체(is_delete 일치) — AI 어시스턴트 대화 범위. 소유자가 다른 범위(공유 받은 폴더)도 같은 방식으로 내려간다.
+     * 권한은 이 CTE 가 아니라 본 쿼리(내 리소스 ∪ 나에게 공유된 하위)가 거른다 — 여기는 "어디 안에서" 만 정한다.
+     */
+    private static CommonTableExpression<?> withinTree(Set<PartitionKey> within, Boolean isDelete) {
+        TbResource root = TB_RESOURCE.as("wr");
+        TbResource child = TB_RESOURCE.as("wc");
+        Table<Record> parent = table(name(WITHIN_TREE)).as("wp");
+        Condition roots = or(within.stream().map(k -> root.USER_SEQ.eq(k.sharedByUserSeq()).and(root.RESOURCE_SEQ.eq(k.resourceSeq()))).toList());
+        return name(WITHIN_TREE).fields("user_seq", "resource_seq").as(
+                select(root.USER_SEQ, root.RESOURCE_SEQ).from(root).where(roots).and(eq(root.IS_DELETE, isDelete))
+                        .unionAll(select(child.USER_SEQ, child.RESOURCE_SEQ)
+                                          .from(child)
+                                          .join(parent).on(child.USER_SEQ.eq(field(name("wp", "user_seq"), SQLDataType.INTEGER))
+                                                                        .and(child.PARENT_FOLDER_SEQ.eq(field(name("wp", "resource_seq"), SQLDataType.BIGINT))))
+                                          .where(eq(child.IS_DELETE, isDelete))));
     }
 }

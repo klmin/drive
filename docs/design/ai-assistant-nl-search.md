@@ -53,30 +53,32 @@ record SearchFilesArgs(
     Integer days,                // period=LAST_N_DAYS
     String from, String to,      // period=RANGE, yyyy-MM-dd ("3월에" → 2026-03-01~2026-03-31)
     ResourceSortField sortBy,    // "제일 큰" → SIZE, "최근" → UPDATE
-    SortOrder sortOrder,
-    boolean refinePrevious       // "그중에 PDF만" — 직전 검색 조건에 덧붙인다(§4)
+    SortOrder sortOrder
+    // C3: boolean refinePrevious — "그중에 PDF만", 직전 검색 조건에 덧붙인다(§4)
 ) {}
 
 record AskDocumentsArgs(
-    String question,             // 앞선 대화 없이 이해되는 질문
-    boolean onPreviousResults    // "그중에 제일 비싼 거 얼마야?" — 직전 검색 결과를 근거 범위로(§4)
+    String question              // 앞선 대화 없이 이해되는 질문
+    // C3: boolean onPreviousResults — "그중에 제일 비싼 거 얼마야?", 직전 검색 결과를 근거 범위로(§4)
 ) {}
 ```
+- 인자는 필드마다 따로 읽는다(`SearchFilesArgs.from(JsonNode)`). 모르는 enum·형식이 틀린 값 하나는 그 필드만 버리고 나머지는 쓴다.
 
 - 상대 기간은 **LLM 이 날짜를 계산하지 않고** `period` 로만 고른다. 날짜 계산은 서버가 `DriveTime.zone()`(기본 Asia/Seoul) 기준으로 한다. 같은 말 → 같은 날짜, 테스트 가능. 절대 기간("3월", "작년 10월")만 `RANGE` 로 날짜를 받는다(연도가 없으면 "오늘 기준 가장 최근 과거" 로 쓰라고 지시).
 - 기존 필터와 맞춘다. 형식은 하나(`FileType`), 기간은 **수정일**(`update_date`, 기존 검색과 같음). "올린(등록일)" 과 "수정한" 은 구분하지 않는다. 기존 검색에 등록일 필터가 없어서다. 칩에는 "수정일" 로 표시해 오해하지 않게 한다.
 
 ## 2. 조건 해석 (서버, 결정적)
 
-`CriteriaResolver` 가 `SearchFilesArgs` → `FileSearchCriteria`(해석 결과) 로 바꾼다. 무효한 값은 **버리고 칩에 남기지 않는다**(검색은 계속, `assistant_criteria_dropped{field}` 지표).
+`CriteriaResolver` 가 `SearchFilesArgs` → `FileSearchCriteria`(해석 결과) 로 바꾼다. 무효한 값은 **버리고 칩에 남기지 않는다**(검색은 계속).
 
 | 인자 | 해석 | 실패 시 |
 |---|---|---|
 | keyword | strip, 100자 상한, 공백만이면 null | — |
 | period | `[from, to]` LocalDate. THIS_WEEK 는 월요일 시작. LAST_N_DAYS 는 1~3650, 오늘 포함 | 버림 |
 | from/to | yyyy-MM-dd 파싱, from ≤ to, 미래는 오늘로 자름 | 버림 |
-| owner | `ME` → 요청자. 그 외: **같은 테넌트** 사용자(ACTIVE·INACTIVE) 중 이름 일치 → 없으면 이름 포함·이메일 앞부분 일치, 최대 5명 | 0명이면 칩 "김철수 — 일치하는 사용자 없음" + 결과 0건(조건을 몰래 빼지 않는다) |
-| 기타 enum | 스키마 enum 그대로(Jackson 이 모르는 값은 null) | 버림 |
+| owner | `ME`(나·내·저·제) → 요청자. 그 외: **같은 테넌트** 사용자(ACTIVE·INACTIVE) 중 이름·ID 일치 → 없으면 이름 포함·ID 앞부분 일치, 최대 5명 | 0명이면 칩 "김철수 — 일치하는 사용자 없음" + 결과 0건(조건을 몰래 빼지 않는다) |
+| 기타 enum | 스키마 enum 그대로 | 버림 |
+| 정렬 | 말하지 않았으면 `UPDATE DESC`, 방향만 빠지면 크기·날짜는 DESC·이름은 ASC | — |
 
 - 소유자 조회 범위는 공유 대화상자의 사용자 검색과 같다(같은 테넌트). 다른 테넌트 사용자는 이름이 같아도 나오지 않는다.
 - 동명이인(2~5명)은 **모두 넣어 검색**하고(`owner IN`), 칩에 "김철수 외 1명" 으로 보여 준다. 칩을 펼쳐 한 명만 남길 수 있다(§5). 되묻기 턴을 따로 두지 않는다. 한 번에 결과를 보여 주고 좁히는 편이 빠르다.
@@ -93,7 +95,7 @@ record AskDocumentsArgs(
 
 | 변경 | 이유 |
 |---|---|
-| `ResourceSearchCommand`·`ResourceListQuery` 에 `ownerIds: List<String>` (기존 `ownerId` 단일과 OR 아님 — 둘 다 있으면 `ownerIds` 우선) | 동명이인 `owner IN` |
+| `ResourceSearchCommand`·`ResourceListQuery` 에 `ownerIds: List<String>` (기존 `ownerId` 와 함께 오면 둘 다 만족) | 동명이인 `owner IN` |
 | `ResourceListQuery` 에 `within: Set<PartitionKey>` → 전체 검색 조건에 `(user_seq, resource_seq) IN (범위 하위 트리)` (재귀 CTE, `shared_recursive` 와 같은 방식) | 범위가 있는 대화에서 검색도 범위 안으로 |
 
 검색창 동작은 바뀌지 않는다(두 필드 모두 웹 요청에는 없다).
@@ -103,11 +105,10 @@ record AskDocumentsArgs(
 `docai.assistant` 는 `application.resource` 를 직접 부르지 않는다(`ResourceUseCase` 가 이미 `docai.search` 를 쓰므로 순환). 포트를 둔다.
 
 ```
-docai.assistant.search  FileSearchPort.search(requestUserSeq, FileSearchCriteria, within) → List<FileHit>
-                        TenantUserDirectory.findByName(tenantSeq, name, limit)
+docai.assistant.search  FileSearchPort.search(requestUserSeq, FileSearchCriteria, within, size) → List<FileHit>
 application.resource    ResourceFileSearchAdapter implements FileSearchPort  (command 조립 + ResourceUseCase.search)
-user(기존 모듈)          JooqTenantUserDirectory implements TenantUserDirectory
 ```
+소유자 조회(`AssistantUserDirectory`)는 포트 없이 jOOQ 저장소 하나로 둔다. 대화 저장소처럼 `tb_user` 를 읽기만 하고 순환이 없다.
 
 ## 4. 이어 묻기
 
@@ -142,7 +143,7 @@ ALTER TABLE tb_ai_turn
   ADD COLUMN files    jsonb NOT NULL DEFAULT '[]';  -- [{"ss":3,"resourceSeq":10,"name":"견적서_A.pdf","type":"FILE"}] 첫 페이지 스냅샷
 ```
 
-- `status` 에 `FILES` 추가(varchar 라 DDL 없음).
+- `status` 에 `FILES` 추가(varchar 라 DDL 없음). `search_question` 에는 조건 요약을 넣는다(NOT NULL 유지).
 - `files` 는 출처(`sources`)와 같게 다룬다. 대화를 열 때 **지금 권한을 다시 확인**해 `available` 을 붙이고, 볼 수 없게 된 파일은 이름 대신 "볼 수 없는 파일" 로 보여 준다. 목록을 다시 검색하지는 않는다(그때 본 것을 그대로).
 - 조건의 소유자는 `userId` + 표시 이름으로 저장한다.
 - 보존 기간·사용자 삭제 정리는 행 단위라 그대로 따라간다.
@@ -154,13 +155,13 @@ ALTER TABLE tb_ai_turn
 | | 변경 |
 |---|---|
 | `POST /conversations`, `POST /{seq}/turns` | body 에 `criteria`(칩 재검색용, `question` 과 둘 중 하나) |
-| 턴 응답 | `status=FILES`, `criteria`, `files`, `searchUrl` 없음(화면이 `criteria` 로 만든다) |
+| 턴 응답 | `status=FILES`, `criteria`, `files`. "모두 보기" 링크는 화면이 `criteria` 로 만든다 |
 
 ```json
 {
   "turnSeq": 21,
   "question": "지난달 김철수가 올린 견적서 찾아줘",
-  "searchQuestion": null,
+  "searchQuestion": "견적서 · FILE · 김철수 · 2026-11-01~2026-11-30",
   "status": "FILES",
   "answer": null,
   "criteria": {
@@ -175,19 +176,19 @@ ALTER TABLE tb_ai_turn
   "files": [{"ss": 7, "resourceSeq": 501, "name": "견적서_A사.xlsx", "resourceType": "FILE", "ext": "xlsx",
              "ownerName": "김철수", "updateDate": "2026-11-20T02:10:00Z", "sizeByte": 18233,
              "contentHighlight": "…<em>견적서</em> 합계…", "available": true}],
-  "hasMore": true,
   "createdDate": "2026-12-13T10:00:00Z"
 }
 ```
 
-- 토글: 문서 AI 토글(서버·테넌트) + **`drive.document.assistant.search.enabled`(기본 false)**. 꺼져 있으면 라우터를 쓰지 않고 A 동작 그대로(모든 질문 = 묻기). 단계적으로 켠다.
-- 라우터 모델은 `drive.document.assistant.router-model`(비우면 Q&A 모델). 조건 추출은 작은 모델로 충분한지 §8 에서 잰다.
+- 토글: 문서 AI 토글(서버·테넌트) + **`drive.document.assistant.search.enabled`(기본 false, `DRIVE_ASSISTANT_SEARCH_ENABLED`)**. 꺼져 있으면 라우터를 쓰지 않고 A 동작 그대로(모든 질문 = 묻기), 칩 재검색은 503. 단계적으로 켠다.
+- `drive.document.assistant.search.*`: `router-model`(비우면 Q&A 모델, `DRIVE_ASSISTANT_ROUTER_MODEL`), `router-max-output-tokens`(300), `results`(20), `max-owners`(5). 조건 추출은 작은 모델로 충분한지 §8 에서 잰다.
+- 임베딩 제공자가 `hash`(외부 호출 없음)면 라우터는 늘 묻기를 고른다(`AssistantRouter.NONE`). 칩 재검색은 LLM 이 없어 그대로 동작한다.
 
 ### 실패와 폴백
 
 | 상황 | 동작 |
 |---|---|
-| 라우터 LLM 실패·시간 초과·도구 미선택 | A 경로로(원래 질문 그대로 묻기). `llmFailed("assistant-route")` |
+| 라우터 LLM 실패·시간 초과·도구 미선택 | A 경로로(원래 질문, 재작성은 Q&A 가). `llmFailed("assistant-route")` · `drive.docai.assistant.route{route=none}` |
 | 검색 인자가 전부 무효(빈 조건) | 검색하지 않고 묻기로 넘긴다. 전체 목록을 "결과" 로 보여 주지 않는다 |
 | 검색 0건 | `status=FILES`, `files=[]`. 화면이 "조건을 줄여 보세요" + 칩 |
 | 색인(OpenSearch) 장애 | 기존 검색과 같다(본문 매치 없이 이름 검색) |
@@ -210,7 +211,7 @@ ALTER TABLE tb_ai_turn
   - 단위 테스트는 가짜 `ChatModel` 로 서버 쪽(해석·검색·저장·폴백)만 결정적으로 검증한다.
   - 실제 모델 평가는 키가 있는 환경에서 수동으로 돌리는 테스트(`@Tag("llm-eval")`, CI 제외).
 - 목표: 도구 선택 정확도 ≥ 95%, 조건 필드 정확도 ≥ 90%(필드별), 기간 해석 100%(서버 계산이므로 period 선택만 본다).
-- 운영 지표: `assistant_route_total{tool}`, `assistant_criteria_dropped{field}`, 칩 재검색률(= 오해석 대리 지표), FILES 0건 비율, 라우터 지연 p95.
+- 운영 지표: `drive.docai.assistant.route{route}`(searchFiles·askDocuments·none), `drive.docai.llm.*{type=assistant-route}`, 칩 재검색률(= 오해석 대리 지표, 턴 저장값으로 집계), FILES 0건 비율.
 - C4(의미 검색) 판단 기준: FILES 0건이면서 이어서 같은 뜻을 다른 말로 다시 묻는 비율. 높으면 `topic` 인자 + 청크 kNN(`nearestChunks`) 후보를 `resource_seq IN` 에 더하는 방식으로 넣는다(본문 매치와 같은 자리, 권한은 PG 가 다시 확인).
 
 ## 9. 보안 정리
@@ -232,10 +233,11 @@ ALTER TABLE tb_ai_turn
 
 ```
 docai.assistant.route   AssistantRouter(port) → Route (sealed)
-                          Route.Search(SearchFilesArgs) | Route.Ask(AskDocumentsArgs) | Route.Fallback
+                          Route.Search(args, usage, model) | Route.Ask(question, usage, model) — 실패는 예외, 서비스가 Ask(null) 로 내려간다
                         ChatModelAssistantRouter — tool 스키마는 args record 에서, toolChoice=required, 자동 실행 끔
                         AssistantRouter.NONE — 항상 Ask(원래 질문) (토글 꺼짐·hash 제공자)
-docai.assistant.search  FileSearchCriteria · CriteriaResolver(Clock 주입) · FileSearchPort · TenantUserDirectory · FileHit
+docai.assistant.search  SearchFilesArgs · Period · FileSearchCriteria · CriteriaResolver(Clock 주입) · FileSearchPort · FileHit
+                        AssistantUserDirectory(jOOQ, 같은 테넌트)
 docai.assistant         AssistantService.ask — route 를 switch 로 나눠 search / qa, 저장은 지금처럼 한 트랜잭션
                         Turn(+criteria, files) · AssistantViews.FileView(지금 권한)
 docai.qa                QaQuery 에 searchQuestion(라우터가 풀어 쓴 질문 — 있으면 재작성 건너뜀)
@@ -245,15 +247,16 @@ application.resource    ResourceFileSearchAdapter · ResourceSearchCommand/Resou
 ## 12. 구현 단계
 
 ### C1 — 백엔드: 라우터 + 찾기
-- [ ] `SearchFilesArgs`·`AskDocumentsArgs`·`Route`, `ChatModelAssistantRouter`(+ 프롬프트), `NONE`
-- [ ] `CriteriaResolver`(기간·소유자·검증) + 테스트(기간 경계: 주 시작, 월말, 연 경계, 시간대)
-- [ ] `TenantUserDirectory` 구현(테넌트 한정, 동명이인 5명)
-- [ ] `ResourceSearchCommand`·`ResourceListQuery` `ownerIds`·`within` + 전체 검색 조건 + 리포지토리 테스트
-- [ ] `FileSearchPort` / `ResourceFileSearchAdapter`
-- [ ] V16(`criteria`, `files`) + jOOQ 재생성, `Turn`·`FileView`(권한 재확인)
-- [ ] `AssistantService` 분기, `QaQuery.searchQuestion`, 폴백, 칩 재검색(`criteria` body)
-- [ ] 토글 `assistant.search.enabled`·`router-model`, 지표
-- [ ] 통합 테스트: 찾기 E2E(가짜 라우터 → 실제 검색 → 저장 → 조회 시 권한 재확인), 타 테넌트 동명이인 미노출
+- [x] `SearchFilesArgs`·`AskDocumentsArgs`·`Route`, `ChatModelAssistantRouter`(+ 프롬프트), `NONE`
+- [x] `CriteriaResolver`(기간·소유자·검증) + 테스트(기간 경계: 주 시작, 월말, 연 경계, 시간대)
+- [x] `AssistantUserDirectory`(테넌트 한정, 동명이인 5명)
+- [x] `ResourceSearchCommand`·`ResourceListQuery` `ownerIds`·`within` + 전체 검색 조건 + 리포지토리 테스트
+- [x] `FileSearchPort` / `ResourceFileSearchAdapter`
+- [x] V16(`criteria`, `files`) + jOOQ 재생성, `Turn`·`FileView`(권한 재확인)
+- [x] `AssistantService` 분기, `QaQuery.searchQuestion`, 폴백, 칩 재검색(`criteria` body)
+- [x] 토글 `assistant.search.enabled`·`router-model`, 지표
+- [x] 통합 테스트: 찾기 E2E(칩 재검색 → 실제 전체 검색·본문 매치 → 저장 → 조회 시 권한 재확인), 타 테넌트 동명이인 미노출
+  - 라우터 경로는 가짜 `ChatModel`·가짜 라우터로 단위 테스트. 실제 모델 확인은 측정 단계에서
 
 ### C2 — 화면
 - [ ] `AssistantFiles` 카드, `CriteriaChips`(제거·소유자 고르기 → 재검색), "모두 보기" 링크

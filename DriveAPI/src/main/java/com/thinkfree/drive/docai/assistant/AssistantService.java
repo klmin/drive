@@ -1,19 +1,28 @@
 package com.thinkfree.drive.docai.assistant;
 
 import com.thinkfree.drive.docai.assistant.AssistantViews.ConversationDetail;
+import com.thinkfree.drive.docai.assistant.AssistantViews.FileView;
 import com.thinkfree.drive.docai.assistant.AssistantViews.ScopeView;
 import com.thinkfree.drive.docai.assistant.AssistantViews.Started;
 import com.thinkfree.drive.docai.assistant.AssistantViews.TurnView;
+import com.thinkfree.drive.docai.assistant.route.AssistantRouter;
+import com.thinkfree.drive.docai.assistant.route.Route;
+import com.thinkfree.drive.docai.assistant.search.CriteriaResolver;
+import com.thinkfree.drive.docai.assistant.search.FileHit;
+import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
+import com.thinkfree.drive.docai.assistant.search.FileSearchPort;
 import com.thinkfree.drive.docai.config.DocumentAiProperty;
 import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
+import com.thinkfree.drive.docai.llm.LlmUsage;
 import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
 import com.thinkfree.drive.docai.qa.DocumentQaService;
 import com.thinkfree.drive.docai.qa.QaAnswer;
 import com.thinkfree.drive.docai.qa.QaQuery;
-import com.thinkfree.drive.docai.qa.QaSource;
+import com.thinkfree.drive.docai.qa.QaTurn;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.partition.PartitionKey;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
@@ -28,11 +37,15 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * AI 어시스턴트 대화(ai-assistant.md §1) — 범위를 정해 대화를 만들고, 앞선 턴을 맥락으로 이어 묻는다.
+ * AI 어시스턴트 대화(ai-assistant.md §1, ai-assistant-nl-search.md §1) — 범위를 정해 대화를 만들고, 앞선 턴을 맥락으로 이어 묻거나 찾는다.
  * <p>
- * LLM 호출 중에는 트랜잭션을 잡지 않는다: 답이 나온 뒤 턴(질문 + 답변)을 한 트랜잭션으로 쓴다. 실패한 턴은 남지 않는다.
- * 범위 권한은 만들 때 모두 있어야 하고(없으면 403), 턴마다·조회마다 다시 본다(그 사이 풀린 공유는 범위·출처에서 빠진다).
+ * 자연어 검색이 켜져 있으면 라우터(LLM)가 턴마다 찾기/묻기를 고르고 인자만 만든다. 조건 해석·검색·권한은 서버가 한다.
+ * 칩을 지운 재검색(조건 직접 입력)은 LLM 을 거치지 않는다.
+ * <p>
+ * LLM 호출 중에는 트랜잭션을 잡지 않는다: 결과가 나온 뒤 턴을 한 트랜잭션으로 쓴다. 실패한 턴은 남지 않는다.
+ * 범위 권한은 만들 때 모두 있어야 하고(없으면 403), 턴마다·조회마다 다시 본다(그 사이 풀린 공유는 범위·출처·결과에서 빠진다).
  */
+@Slf4j
 @RequiredArgsConstructor
 public class AssistantService {
 
@@ -41,47 +54,53 @@ public class AssistantService {
     private final DocumentQaService qaService;
     private final DocumentAccessGuard accessGuard;
     private final AssistantConversationRepository repository;
+    private final AssistantRouter router;
+    private final CriteriaResolver criteriaResolver;
+    private final FileSearchPort fileSearch;
     private final TransactionTemplate tx;
     private final DocumentAiProperty property;
     private final Clock clock;
 
-    public Started start(int requestUserSeq, Integer tenantSeq, String question, List<PartitionKey> scope) {
+    /**
+     * @param question 질문 — criteria 가 있으면 생략할 수 있다(조건 요약이 질문이 된다)
+     * @param criteria 칩 재검색 조건 — 있으면 라우터 없이 그대로 찾는다
+     */
+    public Started start(int requestUserSeq, Integer tenantSeq, String question, FileSearchCriteria criteria, List<PartitionKey> scope) {
         qaService.requireEnabled(tenantSeq);
-        String q = qaService.validQuestion(question);
         List<ScopeItem> items = scopeItems(requestUserSeq, scope);
 
-        QaAnswer answer = qaService.ask(requestUserSeq, tenantSeq, new QaQuery(q, items.stream().map(ScopeItem::key).toList(), List.of()));
+        Outcome outcome = respond(requestUserSeq, tenantSeq, question, criteria, items.stream().map(ScopeItem::key).toList(), List.of());
 
-        Instant now = now();
         return tx.execute(s -> {
-            long conversationSeq = repository.insertConversation(requestUserSeq, tenantSeq, title(q), items, now);
-            Turn turn = save(conversationSeq, q, answer, now);
+            String q = outcome.turn().question();
+            long conversationSeq = repository.insertConversation(requestUserSeq, tenantSeq, title(q), items, outcome.turn().createdAt());
+            Turn turn = repository.insertTurn(conversationSeq, outcome.turn(), outcome.usage());
             Conversation conversation = repository.find(conversationSeq, requestUserSeq).orElseThrow();
             return new Started(conversation, items.stream().map(i -> new ScopeView(i, true)).toList(), TurnView.fresh(turn));
         });
     }
 
-    public TurnView reply(int requestUserSeq, Integer tenantSeq, long conversationSeq, String question) {
+    public TurnView reply(int requestUserSeq, Integer tenantSeq, long conversationSeq, String question, FileSearchCriteria criteria) {
         qaService.requireEnabled(tenantSeq);
         Conversation conversation = require(requestUserSeq, conversationSeq);
         if (conversation.turnCount() >= property.assistant().maxTurns()) {
             throw ApiRuntimeException.type(DocumentAiErrorCode.CONVERSATION_FULL);
         }
-        String q = qaService.validQuestion(question);
-        var history = repository.findRecentTurns(conversationSeq, property.qa().historyTurns()).stream().map(Turn::toQaTurn).toList();
+        List<QaTurn> history = repository.findRecentTurns(conversationSeq, property.qa().historyTurns()).stream().map(Turn::toQaTurn).toList();
 
-        QaAnswer answer = qaService.ask(requestUserSeq, tenantSeq, new QaQuery(q, conversation.scopeKeys(), history));
+        Outcome outcome = respond(requestUserSeq, tenantSeq, question, criteria, conversation.scopeKeys(), history);
 
-        Instant now = now();
-        return TurnView.fresh(tx.execute(s -> save(conversationSeq, q, answer, now)));
+        return TurnView.fresh(tx.execute(s -> repository.insertTurn(conversationSeq, outcome.turn(), outcome.usage())));
     }
 
-    /** 대화와 턴 — 범위·출처는 지금 권한으로 다시 본다 */
+    /** 대화와 턴 — 범위·출처·찾기 결과는 지금 권한으로 다시 본다 */
     public ConversationDetail get(int requestUserSeq, long conversationSeq) {
         Conversation conversation = require(requestUserSeq, conversationSeq);
         List<Turn> turns = repository.findTurns(conversationSeq);
-        List<PartitionKey> keys = Stream.concat(conversation.scopeKeys().stream(),
-                                                turns.stream().flatMap(t -> t.sources().stream()).map(s -> new PartitionKey(s.driveUserSeq(), s.resourceSeq())))
+        List<PartitionKey> keys = Stream.of(conversation.scopeKeys().stream(),
+                                            turns.stream().flatMap(t -> t.sources().stream()).map(s -> new PartitionKey(s.driveUserSeq(), s.resourceSeq())),
+                                            turns.stream().flatMap(t -> t.files().stream()).map(FileView::key))
+                                        .flatMap(Function.identity())
                                         .distinct()
                                         .toList();
         Set<PartitionKey> viewable = accessGuard.viewable(requestUserSeq, keys);
@@ -97,6 +116,66 @@ public class AssistantService {
     public void delete(int requestUserSeq, long conversationSeq) {
         if (!repository.delete(conversationSeq, requestUserSeq)) {
             throw ApiRuntimeException.type(DocumentAiErrorCode.CONVERSATION_NOT_FOUND);
+        }
+    }
+
+    /** 한 턴 — 칩 재검색이면 바로 찾고, 아니면 라우터가 찾기/묻기를 고른다(꺼져 있거나 실패하면 묻기) */
+    private Outcome respond(int requestUserSeq, Integer tenantSeq, String question, FileSearchCriteria criteria, List<PartitionKey> scope,
+                            List<QaTurn> history) {
+        if (criteria != null) {
+            requireSearchEnabled();
+            FileSearchCriteria valid = criteriaResolver.revalidate(tenantSeq, criteria);
+            if (valid.isEmpty()) {
+                throw ApiRuntimeException.type(DocumentAiErrorCode.QUESTION_INVALID);
+            }
+            String q = question == null || question.isBlank() ? valid.summary() : qaService.validQuestion(question);
+            return found(requestUserSeq, q, valid, scope, LlmUsage.NONE, null);
+        }
+        String q = qaService.validQuestion(question);
+        if (!property.assistant().search().enabled()) {
+            return asked(requestUserSeq, tenantSeq, new QaQuery(q, scope, history), LlmUsage.NONE);
+        }
+        return switch (route(requestUserSeq, q, history)) {
+            case Route.Search search -> {
+                FileSearchCriteria resolved = criteriaResolver.resolve(requestUserSeq, tenantSeq, search.args());
+                // 조건이 하나도 없으면 전체 목록을 "결과" 로 보여 주지 않는다 — 묻기로
+                yield resolved.isEmpty()
+                        ? asked(requestUserSeq, tenantSeq, new QaQuery(q, scope, history), search.usage())
+                        : found(requestUserSeq, q, resolved, scope, search.usage(), search.model());
+            }
+            case Route.Ask ask -> asked(requestUserSeq, tenantSeq, new QaQuery(q, scope, history, ask.question()), ask.usage());
+        };
+    }
+
+    /** 라우터가 실패해도 턴은 실패시키지 않는다 — A 단계처럼 묻는다(재작성은 Q&A 가) */
+    private Route route(int requestUserSeq, String question, List<QaTurn> history) {
+        try {
+            return router.route(question, qaService.recent(history));
+        } catch (RuntimeException e) {
+            log.warn("[Assistant] route failed userSeq={}, asking instead", requestUserSeq, e);
+            return new Route.Ask(null, LlmUsage.NONE, null);
+        }
+    }
+
+    private Outcome asked(int requestUserSeq, Integer tenantSeq, QaQuery query, LlmUsage routeUsage) {
+        QaAnswer answer = qaService.ask(requestUserSeq, tenantSeq, query);
+        return new Outcome(Turn.answered(query.question(), answer, now()), routeUsage.plus(answer.usage()));
+    }
+
+    /** 요청자 권한으로 찾는다 — 범위가 있으면 지금 볼 수 있는 범위 안에서만 */
+    private Outcome found(int requestUserSeq, String question, FileSearchCriteria criteria, List<PartitionKey> scope, LlmUsage usage, String model) {
+        Set<PartitionKey> within = scope.isEmpty() ? Set.of() : accessGuard.viewable(requestUserSeq, scope);
+        if (!scope.isEmpty() && within.isEmpty()) {
+            return new Outcome(Turn.answered(question, QaAnswer.scopeUnavailable(question), now()), usage);
+        }
+        List<FileHit> files = criteria.ownerUnmatched() ? List.of()
+                : fileSearch.search(requestUserSeq, criteria, within, property.assistant().search().results());
+        return new Outcome(Turn.found(question, criteria, files, model, now()), usage);
+    }
+
+    private void requireSearchEnabled() {
+        if (!property.assistant().search().enabled()) {
+            throw ApiRuntimeException.type(DocumentAiErrorCode.DISABLED);
         }
     }
 
@@ -120,13 +199,6 @@ public class AssistantService {
         return repository.find(conversationSeq, requestUserSeq).orElseThrow(() -> ApiRuntimeException.type(DocumentAiErrorCode.CONVERSATION_NOT_FOUND));
     }
 
-    private Turn save(long conversationSeq, String question, QaAnswer answer, Instant now) {
-        List<QaSource> sources = answer.sources();
-        long turnSeq = repository.insertTurn(conversationSeq, question, answer.searchQuestion(), answer.status(), answer.answer(), sources, answer.model(),
-                                             answer.usage(), now);
-        return new Turn(turnSeq, question, answer.searchQuestion(), answer.status(), answer.answer(), sources, answer.model(), now);
-    }
-
     /** 목록 커서가 밀리초 단위라 저장 시각도 맞춘다 */
     private Instant now() {
         return clock.instant().truncatedTo(ChronoUnit.MILLIS);
@@ -135,5 +207,9 @@ public class AssistantService {
     static String title(String question) {
         String flat = question.replaceAll("\\s+", " ").strip();
         return flat.length() <= TITLE_CHARS ? flat : flat.substring(0, TITLE_CHARS) + "…";
+    }
+
+    /** 저장할 턴과 거기 쓴 LLM 토큰(라우터 + 재작성 + 답변) */
+    private record Outcome(Turn turn, LlmUsage usage) {
     }
 }

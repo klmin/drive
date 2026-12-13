@@ -457,6 +457,12 @@ drive:
       size: ${DRIVE_DOCUMENT_SIMILAR_SIZE:5}
       candidates: ${DRIVE_DOCUMENT_SIMILAR_CANDIDATES:20}
       min-similarity: ${DRIVE_DOCUMENT_SIMILAR_MIN_SIMILARITY:0.45}
+    assistant:
+      search:
+        # AI 어시스턴트 자연어 검색 — 켜면 질문마다 라우터(LLM 1회)가 찾기/묻기를 고른다. 끄면 모든 질문이 묻기
+        enabled: ${DRIVE_ASSISTANT_SEARCH_ENABLED:false}
+        # 비우면 Q&A 와 같은 모델
+        router-model: ${DRIVE_ASSISTANT_ROUTER_MODEL:}
     search:
       # 전체 검색(st=ALL)에 본문 매치를 더한다 — 끄면 기존 DB 이름 검색 그대로. 색인 장애 시에도 이름 검색으로 내려간다
       enabled: ${DRIVE_DOCUMENT_SEARCH_ENABLED:false}

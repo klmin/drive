@@ -7,6 +7,7 @@ import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.docai.assistant.AssistantService;
 import com.thinkfree.drive.docai.assistant.AssistantViews.SourceView;
+import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
 import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
 import com.thinkfree.drive.docai.index.ChunkHit;
 import com.thinkfree.drive.docai.index.DocumentIndexingService;
@@ -112,6 +113,7 @@ class DocumentAiPipelineIntegrationTest {
         registry.add("drive.document.topic.retry-initial-interval", () -> "100ms");
         registry.add("drive.outbox.relay-interval", () -> "200ms");
         registry.add("drive.document.search.enabled", () -> "true");
+        registry.add("drive.document.assistant.search.enabled", () -> "true");
     }
 
     @Autowired JdbcTemplate jdbc;
@@ -370,20 +372,29 @@ class DocumentAiPipelineIntegrationTest {
         assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(othersFolder))).isEmpty();
 
         // 대화: 범위를 정해 만들고, 이어 묻고, 다시 연다
-        var started = assistantService.start(user, DriveFixtures.DEFAULT_TENANT, topic, List.of(new PartitionKey(user, folder)));
+        var started = assistantService.start(user, DriveFixtures.DEFAULT_TENANT, topic, null, List.of(new PartitionKey(user, folder)));
         assertThat(started.turn().turn().status()).isEqualTo(QaStatus.ANSWERED);
         assertThat(started.turn().sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
         long conversation = started.conversation().conversationSeq();
-        var reply = assistantService.reply(user, DriveFixtures.DEFAULT_TENANT, conversation, topic + " 다시");
+        var reply = assistantService.reply(user, DriveFixtures.DEFAULT_TENANT, conversation, topic + " 다시", null);
         assertThat(reply.sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
 
+        // 찾기(칩 재검색 — 해시 제공자라 라우터는 늘 묻기를 고른다): 기존 전체 검색으로, 대화 범위 안에서 본문이 맞은 파일만
+        var found = assistantService.reply(user, DriveFixtures.DEFAULT_TENANT, conversation, null,
+                                           new FileSearchCriteria("펠리컨작전", null, null, null, List.of(), null, null, null, null, null));
+        assertThat(found.turn().status()).isEqualTo(QaStatus.FILES);
+        assertThat(found.turn().question()).isEqualTo("펠리컨작전");
+        assertThat(found.files()).extracting(f -> f.hit().resourceSeq()).containsExactly(inSub);
+        assertThat(found.files().getFirst().hit().contentHighlight()).contains("<em>");
+
         var detail = assistantService.get(user, conversation);
-        assertThat(detail.conversation().turnCount()).isEqualTo(2);
+        assertThat(detail.conversation().turnCount()).isEqualTo(3);
         assertThat(detail.scope()).extracting(s -> s.item().name()).containsExactly("범위폴더");
-        assertThat(detail.turns()).extracting(t -> t.turn().question()).containsExactly(topic, topic + " 다시");
+        assertThat(detail.turns()).extracting(t -> t.turn().question()).containsExactly(topic, topic + " 다시", "펠리컨작전");
+        assertThat(detail.turns().getLast().files()).extracting(f -> f.hit().name()).containsExactly("in-sub.txt");
         assertThatThrownBy(() -> assistantService.get(other, conversation)).isInstanceOf(ApiRuntimeException.class);
         // 남의 폴더는 범위로 고를 수 없다
-        assertThatThrownBy(() -> assistantService.start(user, DriveFixtures.DEFAULT_TENANT, topic, List.of(new PartitionKey(other, othersFolder))))
+        assertThatThrownBy(() -> assistantService.start(user, DriveFixtures.DEFAULT_TENANT, topic, null, List.of(new PartitionKey(other, othersFolder))))
                 .hasFieldOrPropertyWithValue("code", DocumentAiErrorCode.SCOPE_FORBIDDEN);
     }
 

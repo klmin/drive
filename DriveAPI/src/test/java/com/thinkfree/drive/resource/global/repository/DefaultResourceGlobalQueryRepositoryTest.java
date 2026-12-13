@@ -6,6 +6,7 @@ import com.thinkfree.drive.common.RepositoryTest;
 import com.thinkfree.drive.common.search.enums.FileType;
 import com.thinkfree.drive.common.search.enums.SortOrder;
 import com.thinkfree.drive.global.security.CustomUserDetails;
+import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.resource.enums.ResourceSortField;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.resource.global.data.ResourceGlobalData;
@@ -29,6 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
@@ -249,5 +251,22 @@ class DefaultResourceGlobalQueryRepositoryTest extends RepositoryTest {
 
         jdbc.update("UPDATE tb_user SET status = 'DELETED' WHERE user_seq = ?", owner);
         assertThat(seqs(repository.findAll(list(10).build()))).as("공유자 노출 불가 → 공유 구간 전체 제외").containsExactly(mFolder, mTxt);
+    }
+
+    @Test
+    @DisplayName("AI 어시스턴트 — 소유자 여럿(IN) · 범위(within, 하위 트리) 필터. 범위는 좁히기만 한다")
+    void ownerIdsAndWithin() {
+        assertThat(seqs(repository.findAll(list(10).userIds(List.of("global-owner", "global-viewer")).build())))
+                .containsExactlyInAnyOrder(mFolder, mTxt, oShared, oSub, oChild, oDeep);
+        assertThat(seqs(repository.findAll(list(10).userIds(List.of("global-owner")).userId("global-viewer").build()))).as("둘 다 오면 둘 다 만족").isEmpty();
+
+        assertThat(seqs(repository.findAll(list(10).within(Set.of(new PartitionKey(owner, oSub), new PartitionKey(viewer, mTxt))).build())))
+                .as("폴더는 자신과 하위 전체, 파일은 그 파일").containsExactlyInAnyOrder(oSub, oDeep, mTxt);
+        assertThat(seqs(repository.findAll(list(10).within(Set.of(new PartitionKey(owner, oShared))).searchKeyword("deep").build())))
+                .containsExactly(oDeep);
+        assertThat(seqs(repository.findAll(list(10).within(Set.of(new PartitionKey(owner, oPrivate))).build())))
+                .as("공유받지 않은 폴더를 범위로 넣어도 그 안을 볼 수 없다").isEmpty();
+        assertThat(seqs(repository.findAll(list(10).within(Set.of(new PartitionKey(viewer, oSub))).build())))
+                .as("소유자가 다르면 다른 리소스").isEmpty();
     }
 }

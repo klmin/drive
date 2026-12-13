@@ -81,7 +81,7 @@ public class TbAiTurnRecord extends UpdatableRecordImpl<TbAiTurnRecord> {
 
     /**
      * Setter for <code>tb_ai_turn.status</code>. ANSWERED / NO_SOURCES /
-     * SCOPE_UNAVAILABLE
+     * SCOPE_UNAVAILABLE / FILES
      */
     public void setStatus(String value) {
         set(4, value);
@@ -89,7 +89,7 @@ public class TbAiTurnRecord extends UpdatableRecordImpl<TbAiTurnRecord> {
 
     /**
      * Getter for <code>tb_ai_turn.status</code>. ANSWERED / NO_SOURCES /
-     * SCOPE_UNAVAILABLE
+     * SCOPE_UNAVAILABLE / FILES
      */
     public String getStatus() {
         return (String) get(4);
@@ -183,6 +183,38 @@ public class TbAiTurnRecord extends UpdatableRecordImpl<TbAiTurnRecord> {
         return (Instant) get(10);
     }
 
+    /**
+     * Setter for <code>tb_ai_turn.criteria</code>. 찾기 턴의 해석된
+     * 조건(검색어·형식·소유자·수정일·정렬) — 칩 표시·재검색 재료. 묻기 턴은 NULL
+     */
+    public void setCriteria(JSONB value) {
+        set(11, value);
+    }
+
+    /**
+     * Getter for <code>tb_ai_turn.criteria</code>. 찾기 턴의 해석된
+     * 조건(검색어·형식·소유자·수정일·정렬) — 칩 표시·재검색 재료. 묻기 턴은 NULL
+     */
+    public JSONB getCriteria() {
+        return (JSONB) get(11);
+    }
+
+    /**
+     * Setter for <code>tb_ai_turn.files</code>. 찾기 결과 첫 페이지 스냅숏 — 다시 열 때 권한을 다시
+     * 확인한다
+     */
+    public void setFiles(JSONB value) {
+        set(12, value);
+    }
+
+    /**
+     * Getter for <code>tb_ai_turn.files</code>. 찾기 결과 첫 페이지 스냅숏 — 다시 열 때 권한을 다시
+     * 확인한다
+     */
+    public JSONB getFiles() {
+        return (JSONB) get(12);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -206,7 +238,7 @@ public class TbAiTurnRecord extends UpdatableRecordImpl<TbAiTurnRecord> {
     /**
      * Create a detached, initialised TbAiTurnRecord
      */
-    public TbAiTurnRecord(Long turnSeq, Long conversationSeq, String question, String searchQuestion, String status, String answer, JSONB sources, String model, Integer inputTokens, Integer outputTokens, Instant createdDate) {
+    public TbAiTurnRecord(Long turnSeq, Long conversationSeq, String question, String searchQuestion, String status, String answer, JSONB sources, String model, Integer inputTokens, Integer outputTokens, Instant createdDate, JSONB criteria, JSONB files) {
         super(TbAiTurn.TB_AI_TURN);
 
         setTurnSeq(turnSeq);
@@ -220,6 +252,8 @@ public class TbAiTurnRecord extends UpdatableRecordImpl<TbAiTurnRecord> {
         setInputTokens(inputTokens);
         setOutputTokens(outputTokens);
         setCreatedDate(createdDate);
+        setCriteria(criteria);
+        setFiles(files);
         resetTouchedOnNotNull();
     }
 }

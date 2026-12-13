@@ -27,6 +27,7 @@ public interface ResourceCommandConverter {
     @Mapping(target = "page", expression = "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
     @Mapping(target = "searchKeyword", expression = "java(SqlUtil.escape(command.searchKeyword()))")
     @Mapping(target = "userId", source = "command.ownerId")
+    @Mapping(target = "userIds", source = "command.ownerIds")
     @Mapping(target = "isDelete", constant = "false")
     @Mapping(target = "from", expression = "java(DriveTime.startOfDay(command.startDate()))")
     @Mapping(target = "to", expression = "java(DriveTime.endExclusive(command.endDate()))")

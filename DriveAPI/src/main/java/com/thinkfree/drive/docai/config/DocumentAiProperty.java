@@ -183,12 +183,32 @@ public record DocumentAiProperty(
      * @param maxScopeResources 대화 범위로 고를 수 있는 리소스 수 상한
      * @param maxTurns          대화 하나의 턴 상한 — 넘으면 새 대화로(맥락은 최근 qa.history-turns 턴만 쓰지만 목록·저장이 끝없이 늘지 않게)
      * @param retention         마지막 턴 뒤 이만큼 지난 대화는 지운다 — 답변에 문서 내용이 담긴다
+     * @param search            자연어 검색(찾기)
      */
     public record Assistant(
             @DefaultValue("20") int maxScopeResources,
             @DefaultValue("50") int maxTurns,
-            @DefaultValue("90d") Duration retention
+            @DefaultValue("90d") Duration retention,
+            @DefaultValue Search search
     ) {
+
+        /**
+         * 자연어 검색(docs/design/ai-assistant-nl-search.md) — 켜면 질문마다 라우터(LLM)가 찾기/묻기를 고른다. 끄면 모든 질문이 묻기(A 단계 그대로).
+         *
+         * @param enabled               단계적으로 켠다(평가 세트로 정확도를 확인한 뒤)
+         * @param routerModel           라우터 모델 — 비면 Q&A 와 같은 모델
+         * @param routerMaxOutputTokens 라우터 출력 토큰 상한(도구 인자 한 벌)
+         * @param results               찾기 결과 첫 페이지 크기 — 더 보려면 검색 화면으로
+         * @param maxOwners             소유자 이름이 여러 사용자와 맞을 때 함께 검색하는 수(동명이인)
+         */
+        public record Search(
+                @DefaultValue("false") boolean enabled,
+                String routerModel,
+                @DefaultValue("300") int routerMaxOutputTokens,
+                @DefaultValue("20") int results,
+                @DefaultValue("5") int maxOwners
+        ) {
+        }
     }
 
     /**

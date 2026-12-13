@@ -43,19 +43,23 @@ public class AssistantConversationController {
 
     @Operation(summary = "Start a conversation",
             description = "Creates a conversation and answers its first question from files you can view, optionally limited to the given files and folders. "
+                          + "When natural-language search is on, a request to find files returns a file list (status FILES) instead of an answer. "
                           + "The scope is fixed for the conversation.")
     @PostMapping
     public ResponseEntity<ApiResponse<AssistantStartResponse>> start(@RequestBody @Valid ConversationStartRequest request, @AuthenticationPrincipal CustomUserDetails details) {
-        var started = assistantUseCase.service().start(details.getUserSeq(), details.getTenantSeq(), request.question(), request.scopeKeys());
+        var started = assistantUseCase.service().start(details.getUserSeq(), details.getTenantSeq(), request.question(), request.searchCriteria(),
+                                                                request.scopeKeys());
         return ApiResponse.success(AssistantStartResponse.from(started));
     }
 
     @Operation(summary = "Ask a follow-up question",
-            description = "Answers in the conversation's scope, using recent turns to understand references such as \"that file\".")
+            description = "Answers (or finds files) in the conversation's scope, using recent turns to understand references such as \"that file\". "
+                          + "With criteria instead of a question, searches with those conditions directly.")
     @PostMapping("/{conversationSeq}/turns")
     public ResponseEntity<ApiResponse<AssistantTurnResponse>> reply(@PathVariable long conversationSeq, @RequestBody ConversationReplyRequest request,
                                                                     @AuthenticationPrincipal CustomUserDetails details) {
-        var turn = assistantUseCase.service().reply(details.getUserSeq(), details.getTenantSeq(), conversationSeq, request.question());
+        var turn = assistantUseCase.service().reply(details.getUserSeq(), details.getTenantSeq(), conversationSeq, request.question(),
+                                                             request.searchCriteria());
         return ApiResponse.success(AssistantTurnResponse.from(turn));
     }
 
