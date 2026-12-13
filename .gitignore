@@ -1,6 +1,11 @@
 .idea
 # personal repo excludes
-.claude/
+# .claude/ 는 팀 공유분(settings.json·hooks·skills)만 커밋한다. 개인 설정(settings.local.json 등)은 제외
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
+!.claude/skills/
+!.claude/agents/
 _local-notes/
 pg-migration-check/
 DriveInstaller/thinkfree/TFD/template/ceph/data/admin.rgw.key
