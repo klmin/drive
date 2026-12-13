@@ -9,7 +9,17 @@
 - `.github/dependabot.yml`(정기 버전 업데이트)은 **두지 않았다** — "CI 도입 전까지 보류"(커밋 `66b172c`). 지금 PR 은 보안 업데이트로만 생긴다. CI(CodeQL)가 들어왔으니 정기 버전 업데이트를 켤지는 따로 결정(C 항목).
 - 경고 확인: 저장소 Security 탭 → Dependabot, 또는 `gh api "repos/klmin/drive/dependabot/alerts?state=open"`.
 
-## 1. 지금 열린 경고 (2건, 모두 백엔드·실행 시 사용)
+## 1-0. 2026-12-13 열린 경고 (4건, 프론트 개발 도구만) — 처리함
+
+| 경고 | 패키지 | 현재 → 고친 버전 | 심각도 | 경로 |
+|---|---|---|---|---|
+| #56·#57·#59 | `cross-spawn` | 7.0.6 → **7.1.2** | critical·high — Windows 에서 배치 파일·인자 주입 | `cross-env`(perf 스크립트), `eslint` |
+| #58 | `minimatch` | 11.0.9 → **11.0.13** | low — 공유 매처 캐시 키 우회 | `eslint-config-next` → `@typescript-eslint/typescript-estree` |
+
+- 둘 다 개발 의존성이라 빌드 결과(`out/`)에는 들어가지 않는다. 같은 메이저 안이라 `package.json` 은 그대로, `package-lock.json` 의 두 항목만 바꿨다(의존성 목록이 같은 버전이라 다른 패키지 변화 없음).
+- 로컬 npm 으로 `npm update` 하면 lockfile 의 `libc` 필드가 지워진다(npm 버전 차이) — 그래서 lockfile 두 항목만 직접 고치고 `npm ci`(무결성 검증)로 확인했다. eslint·`cross-env` 동작 확인.
+
+## 1. 2026-11-19 열린 경고 (2건, 모두 백엔드·실행 시 사용) — 2026-11-19 fixed
 
 | 경고 | 패키지 | 현재 → 고친 버전 | 심각도 | Dependabot PR |
 |---|---|---|---|---|
@@ -24,12 +34,12 @@
 - **httpclient5**: `httpclient/config/HttpClientConfig`, `restclient/config/RestClientFactory` — 외부 HTTP 호출(RestClient). 웹오피스 티켓 발급(`OfficeTicketClient`), 외부 API 연동 등. (S3 는 AWS SDK 자체 HTTP 클라이언트라 무관)
 
 ## 2. 처리 순서
-- [ ] **#29 spring-retry 2.0.13**
+- [x] **#29 spring-retry 2.0.13** (경고 #1 fixed 2026-11-19, 지금 `libs.versions.toml` 2.0.13)
   1. PR 에 `@dependabot rebase` 코멘트 — PR 이 2026-11-19 08:08 에 만들어져 **CodeQL 워크플로 변경(#35) 전 CI 결과**만 있다. main 기준으로 다시 돌린다
   2. 로컬: `gh pr checkout 29` → `mvn -o -Dfrontend.skip=true test -Dtest='*Retry*Test,VersionDeleteTransactionIntegrationTest,UploadWriteIntegrationTest,CopyAndDocumentWriteIntegrationTest,TrashConcurrencyIntegrationTest'`
      - `-o`(오프라인)면 새 버전이 로컬 저장소에 없어 실패한다 → 처음 한 번은 `-o` 없이
   3. CI(CodeQL 두 개) 통과 + Codex 리뷰 확인 → 머지 → Security 탭에서 경고 #1 fixed 확인
-- [ ] **#28 httpclient5 5.6.3** (마이너 버전 5.5 → 5.6 — #29 보다 변경 폭이 크다)
+- [x] **#28 httpclient5 5.6.3** (경고 #2 fixed 2026-11-19, 지금 `libs.versions.toml` 5.6.3)
   1. `@dependabot rebase`
   2. 로컬: `gh pr checkout 28` → `mvn -Dfrontend.skip=true test -Dtest='OfficeTicketClientTest,HttpStorageContractTest,*RestClient*Test,*HttpClient*Test'` + 앱을 띄워 웹오피스 문서 열기(티켓 발급) 한 번
   3. 5.6 변경점 확인: 커넥션 풀·타임아웃 설정 API 가 `HttpClientConfig`·`RestClientFactory` 에서 deprecated·동작 변경이 없는지(컴파일 경고 포함)
