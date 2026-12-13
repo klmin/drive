@@ -1,0 +1,269 @@
+# AI 어시스턴트 C 단계: 자연어 검색
+
+> 선행: [ai-assistant.md](ai-assistant.md) (A 대화형 Q&A · B 어시스턴트 화면, #156 머지). 이 문서는 그 §6 미리보기를 구체화한다.
+
+## 0. 왜, 무엇을
+
+어시스턴트는 지금 **묻기만** 한다. "지난달 김철수가 올린 견적서 찾아줘" 를 넣으면 견적서 내용으로 답을 지어내려 한다. 사용자가 원한 건 **파일 목록**이다.
+
+기존 검색으로 같은 결과를 얻으려면 검색어 `견적서` + 소유자 필터 + 기간 필터 + 형식 필터를 직접 골라야 한다. 필터는 이미 다 있다(`ResourceSearchCommand`). 없는 건 **문장 → 필터** 변환뿐이다.
+
+| | 하는 일 | LLM |
+|---|---|---|
+| 의도 판단 | 이 문장이 "찾기" 인가 "묻기" 인가 | O |
+| 조건 추출 | 검색어·형식·소유자·기간·정렬 | O |
+| 조건 해석 | "지난달" → 날짜, "김철수" → 사용자 ID | **X (서버)** |
+| 검색 | 권한·필터·정렬·본문 매치 | **X (기존 검색 그대로)** |
+
+원칙: **LLM 은 인자만 만든다.** 날짜 계산, 사람 찾기, 권한 판단, 검색 실행은 전부 서버의 결정적인 코드가 한다. 그래서 오해석이 나도 결과는 항상 "요청자가 기존 검색으로 볼 수 있는 파일" 안에 있고, 오해석은 칩으로 드러나 한 번에 고칠 수 있다(§5).
+
+### 범위 밖 (이번에 안 함)
+- 쓰기 동작(이동·공유·삭제). 도구는 읽기 전용만 둔다. 쓰기 도구는 확인 UI 설계 없이는 추가하지 않는다.
+- 폴더 **이름**으로 범위 지정("영업팀 폴더에서"). 이름 → 폴더 해석이 모호하다. 범위는 지금처럼 칩(우클릭 진입)으로만 정한다.
+- 의미(벡터) 검색. 측정 후 C4 에서 판단한다(§8).
+
+## 1. 흐름
+
+```
+질문 ─▶ 라우터(LLM 1회, tool calling, 실행은 하지 않음)
+          ├─ searchFiles(criteria)  ─▶ 조건 해석(서버) ─▶ 기존 검색 ─▶ status=FILES
+          └─ askDocuments(question) ─▶ A 단계 Q&A(근거 검색 + 답변 LLM) ─▶ status=ANSWERED/NO_SOURCES
+```
+
+### 1-1. 라우터 = 의도 판단 + 조건 추출 + 질문 재작성
+
+- Spring AI tool calling 으로 도구 두 개(`searchFiles`, `askDocuments`)의 스키마를 주고, `toolChoice=required` 로 **반드시 둘 중 하나를 고르게** 한다(잡담에도 텍스트로 답하지 않는다).
+- `internalToolExecutionEnabled=false`: Spring AI 가 도구를 자동 실행해 결과를 다시 LLM 에 넣는 루프를 쓰지 않는다. 고른 도구와 인자만 꺼내 서버가 실행한다.
+  - 검색 결과(파일 이름·소유자)가 LLM 으로 나가지 않는다. 외부 전송이 줄고, 파일 이름에 심은 프롬프트 인젝션이 들어갈 자리도 없다.
+  - 검색 경로는 LLM 1회로 끝난다. 결과 목록이 곧 응답이다(요약 문장을 만들려고 2회째를 부르지 않는다).
+- `askDocuments(question)` 의 `question` 은 **이어 묻기를 풀어 쓴 독립 질문**이다. A 단계의 재작성(`QuestionCondenser`)을 라우터가 겸한다. 그래서 묻기 경로의 LLM 횟수는 A 와 같다(라우터 + 답변). 단, A 는 첫 턴에 재작성을 건너뛰었으므로 **첫 턴 묻기는 1회 늘어난다**(§7 비용).
+- 라우터 입력: 시스템 프롬프트(도구 설명, 오늘 날짜·요일·시간대) + 앞선 턴(A 와 같은 `history-turns` 3, 답변은 `history-answer-chars` 600 자로 자르고 출처 표시 제거) + 질문.
+  - 앞선 턴이 `FILES` 면 답변 자리에 **조건 요약과 건수만** 넣는다("[검색] 견적서 · 소유자 김철수 · 2026-11-01~2026-11-30 → 7건"). 파일 이름은 넣지 않는다.
+
+### 1-2. 도구 스키마
+
+```java
+/** LLM 이 채우는 인자 — 전부 선택. 해석·검증은 서버(§2) */
+record SearchFilesArgs(
+    String keyword,              // 이름·본문에 들어갈 짧은 낱말(조사·"파일"·"찾아줘" 제외), 예: "견적서"
+    FileType fileType,           // DOCUMENT | SPREADSHEET | PRESENTATION | PDF | IMAGE | NOTE
+    ResourceType resourceType,   // FILE | FOLDER ("폴더 찾아줘")
+    String owner,                // 사람 이름 또는 이메일, 직함·호칭 제외("김철수 과장님" → "김철수"). 본인은 "ME"
+    Period period,               // TODAY | YESTERDAY | THIS_WEEK | LAST_WEEK | THIS_MONTH | LAST_MONTH | THIS_YEAR | LAST_YEAR | LAST_N_DAYS | RANGE
+    Integer days,                // period=LAST_N_DAYS
+    String from, String to,      // period=RANGE, yyyy-MM-dd ("3월에" → 2026-03-01~2026-03-31)
+    ResourceSortField sortBy,    // "제일 큰" → SIZE, "최근" → UPDATE
+    SortOrder sortOrder,
+    boolean refinePrevious       // "그중에 PDF만" — 직전 검색 조건에 덧붙인다(§4)
+) {}
+
+record AskDocumentsArgs(
+    String question,             // 앞선 대화 없이 이해되는 질문
+    boolean onPreviousResults    // "그중에 제일 비싼 거 얼마야?" — 직전 검색 결과를 근거 범위로(§4)
+) {}
+```
+
+- 상대 기간은 **LLM 이 날짜를 계산하지 않고** `period` 로만 고른다. 날짜 계산은 서버가 `DriveTime.zone()`(기본 Asia/Seoul) 기준으로 한다. 같은 말 → 같은 날짜, 테스트 가능. 절대 기간("3월", "작년 10월")만 `RANGE` 로 날짜를 받는다(연도가 없으면 "오늘 기준 가장 최근 과거" 로 쓰라고 지시).
+- 기존 필터와 맞춘다. 형식은 하나(`FileType`), 기간은 **수정일**(`update_date`, 기존 검색과 같음). "올린(등록일)" 과 "수정한" 은 구분하지 않는다. 기존 검색에 등록일 필터가 없어서다. 칩에는 "수정일" 로 표시해 오해하지 않게 한다.
+
+## 2. 조건 해석 (서버, 결정적)
+
+`CriteriaResolver` 가 `SearchFilesArgs` → `FileSearchCriteria`(해석 결과) 로 바꾼다. 무효한 값은 **버리고 칩에 남기지 않는다**(검색은 계속, `assistant_criteria_dropped{field}` 지표).
+
+| 인자 | 해석 | 실패 시 |
+|---|---|---|
+| keyword | strip, 100자 상한, 공백만이면 null | — |
+| period | `[from, to]` LocalDate. THIS_WEEK 는 월요일 시작. LAST_N_DAYS 는 1~3650, 오늘 포함 | 버림 |
+| from/to | yyyy-MM-dd 파싱, from ≤ to, 미래는 오늘로 자름 | 버림 |
+| owner | `ME` → 요청자. 그 외: **같은 테넌트** 사용자(ACTIVE·INACTIVE) 중 이름 일치 → 없으면 이름 포함·이메일 앞부분 일치, 최대 5명 | 0명이면 칩 "김철수 — 일치하는 사용자 없음" + 결과 0건(조건을 몰래 빼지 않는다) |
+| 기타 enum | 스키마 enum 그대로(Jackson 이 모르는 값은 null) | 버림 |
+
+- 소유자 조회 범위는 공유 대화상자의 사용자 검색과 같다(같은 테넌트). 다른 테넌트 사용자는 이름이 같아도 나오지 않는다.
+- 동명이인(2~5명)은 **모두 넣어 검색**하고(`owner IN`), 칩에 "김철수 외 1명" 으로 보여 준다. 칩을 펼쳐 한 명만 남길 수 있다(§5). 되묻기 턴을 따로 두지 않는다. 한 번에 결과를 보여 주고 좁히는 편이 빠르다.
+
+## 3. 검색 실행 — 기존 검색 그대로
+
+`FileSearchCriteria` → `ResourceSearchCommand.builder()`(MCP 도구 어댑터와 같은 조립) → `ResourceUseCase.search(command, requestUserSeq)` with `searchType=ALL`.
+
+- 권한·휴지통 제외·공유 받은 파일 포함·정렬·커서·본문 매치(`이름 LIKE OR resource_seq IN 본문 후보`)·하이라이트·검사 결과 표시가 검색창과 **완전히 같다.** 어시스턴트 전용 검색 쿼리를 만들지 않는다.
+- 한 턴에 **첫 페이지 20건**만 보여 준다. 나머지는 "검색 화면에서 모두 보기" 링크로 기존 검색 화면에 넘긴다(`/search?st=ALL&sk=&ft=&rt=&oi=&sd=&ed=&sb=&so=`, 이미 있는 쿼리 파라미터). 소유자가 여러 명이면 `oi` 는 빼고 넘기고 화면에 그렇게 알린다.
+- 정렬을 말하지 않았으면 `UPDATE DESC`(최근 수정 순). 검색창 기본(이름 순)과 다르다. "찾아줘" 는 보통 최근 것을 찾는 말이라서다.
+
+### 3-1. 기존 검색에 더하는 것 (작게)
+
+| 변경 | 이유 |
+|---|---|
+| `ResourceSearchCommand`·`ResourceListQuery` 에 `ownerIds: List<String>` (기존 `ownerId` 단일과 OR 아님 — 둘 다 있으면 `ownerIds` 우선) | 동명이인 `owner IN` |
+| `ResourceListQuery` 에 `within: Set<PartitionKey>` → 전체 검색 조건에 `(user_seq, resource_seq) IN (범위 하위 트리)` (재귀 CTE, `shared_recursive` 와 같은 방식) | 범위가 있는 대화에서 검색도 범위 안으로 |
+
+검색창 동작은 바뀌지 않는다(두 필드 모두 웹 요청에는 없다).
+
+### 3-2. 의존 방향
+
+`docai.assistant` 는 `application.resource` 를 직접 부르지 않는다(`ResourceUseCase` 가 이미 `docai.search` 를 쓰므로 순환). 포트를 둔다.
+
+```
+docai.assistant.search  FileSearchPort.search(requestUserSeq, FileSearchCriteria, within) → List<FileHit>
+                        TenantUserDirectory.findByName(tenantSeq, name, limit)
+application.resource    ResourceFileSearchAdapter implements FileSearchPort  (command 조립 + ResourceUseCase.search)
+user(기존 모듈)          JooqTenantUserDirectory implements TenantUserDirectory
+```
+
+## 4. 이어 묻기
+
+| 직전 | 이번 | 라우터 | 서버 |
+|---|---|---|---|
+| FILES | "그중에 PDF만" | `searchFiles(fileType=PDF, refinePrevious=true)` | 직전 조건 + 이번 조건(이번 값이 덮어씀)으로 다시 검색 |
+| FILES | "그중에 제일 비싼 견적이 얼마야?" | `askDocuments(onPreviousResults=true)` | 직전 결과 중 **지금도 볼 수 있는 파일**(최대 `max-scope-resources` 20)을 이번 턴의 근거 범위(`SearchScope.within`)로 Q&A |
+| ANSWERED | "이거 쓴 사람 다른 문서도 찾아줘" | `searchFiles(owner=...)` | 라우터가 앞선 답변에서 이름을 읽어 인자로 |
+| 아무거나 | 조건과 상관없는 새 요청 | `refinePrevious=false` | 새 검색 |
+
+- 직전 조건·결과는 저장된 턴(§6)에서 읽는다. 화면이 보내지 않는다(조작 방지).
+- 대화 범위(칩)가 있으면 검색·묻기 모두 그 범위 안이다. `onPreviousResults` 범위는 대화 범위와 **교집합**이 아니라 대화 범위 안에서 나온 결과이므로 자동으로 그 안이다.
+
+## 5. 조건 칩 — 오해석 교정
+
+FILES 턴 위에 해석한 조건을 칩으로 보여 준다.
+
+```
+[🔤 견적서 ✕] [📄 PDF ✕] [👤 김철수 외 1명 ▾ ✕] [📅 수정일 11/1~11/30 ✕] [↓ 최근 수정 순]
+```
+
+- 칩을 지우거나(✕) 소유자를 한 명으로 고르면 **LLM 없이** 그 조건으로 다시 검색해 새 턴을 만든다.
+  - `POST /conversations/{seq}/turns` body `{criteria: {...}}` (question 없음). 서버는 라우터를 건너뛰고 §2 검증(소유자는 userId 로 받아 테넌트 재확인) → §3 검색.
+  - 턴의 `question` 은 서버가 만든 설명("조건 변경: PDF 제외").
+- 비용 0, 지연 = 검색 시간. 잘못 해석해도 다시 묻지 않고 한 번에 고친다. 칩 제거율은 오해석 지표로 쓴다(§8).
+
+## 6. 저장 (V16)
+
+```sql
+ALTER TABLE tb_ai_turn
+  ADD COLUMN criteria jsonb,                    -- FILES 턴의 해석된 조건(재검색·refinePrevious 재료). 그 외 NULL
+  ADD COLUMN files    jsonb NOT NULL DEFAULT '[]';  -- [{"ss":3,"resourceSeq":10,"name":"견적서_A.pdf","type":"FILE"}] 첫 페이지 스냅샷
+```
+
+- `status` 에 `FILES` 추가(varchar 라 DDL 없음).
+- `files` 는 출처(`sources`)와 같게 다룬다. 대화를 열 때 **지금 권한을 다시 확인**해 `available` 을 붙이고, 볼 수 없게 된 파일은 이름 대신 "볼 수 없는 파일" 로 보여 준다. 목록을 다시 검색하지는 않는다(그때 본 것을 그대로).
+- 조건의 소유자는 `userId` + 표시 이름으로 저장한다.
+- 보존 기간·사용자 삭제 정리는 행 단위라 그대로 따라간다.
+
+## 7. API · 응답
+
+엔드포인트는 그대로(A 의 대화 API). 바뀌는 것:
+
+| | 변경 |
+|---|---|
+| `POST /conversations`, `POST /{seq}/turns` | body 에 `criteria`(칩 재검색용, `question` 과 둘 중 하나) |
+| 턴 응답 | `status=FILES`, `criteria`, `files`, `searchUrl` 없음(화면이 `criteria` 로 만든다) |
+
+```json
+{
+  "turnSeq": 21,
+  "question": "지난달 김철수가 올린 견적서 찾아줘",
+  "searchQuestion": null,
+  "status": "FILES",
+  "answer": null,
+  "criteria": {
+    "keyword": "견적서",
+    "fileType": null,
+    "resourceType": "FILE",
+    "owners": [{"userId": "cs.kim@acme.com", "name": "김철수"}],
+    "ownerQuery": "김철수",
+    "modifiedFrom": "2026-11-01", "modifiedTo": "2026-11-30", "period": "LAST_MONTH",
+    "sortBy": "UPDATE", "sortOrder": "DESC"
+  },
+  "files": [{"ss": 7, "resourceSeq": 501, "name": "견적서_A사.xlsx", "resourceType": "FILE", "ext": "xlsx",
+             "ownerName": "김철수", "updateDate": "2026-11-20T02:10:00Z", "sizeByte": 18233,
+             "contentHighlight": "…<em>견적서</em> 합계…", "available": true}],
+  "hasMore": true,
+  "createdDate": "2026-12-13T10:00:00Z"
+}
+```
+
+- 토글: 문서 AI 토글(서버·테넌트) + **`drive.document.assistant.search.enabled`(기본 false)**. 꺼져 있으면 라우터를 쓰지 않고 A 동작 그대로(모든 질문 = 묻기). 단계적으로 켠다.
+- 라우터 모델은 `drive.document.assistant.router-model`(비우면 Q&A 모델). 조건 추출은 작은 모델로 충분한지 §8 에서 잰다.
+
+### 실패와 폴백
+
+| 상황 | 동작 |
+|---|---|
+| 라우터 LLM 실패·시간 초과·도구 미선택 | A 경로로(원래 질문 그대로 묻기). `llmFailed("assistant-route")` |
+| 검색 인자가 전부 무효(빈 조건) | 검색하지 않고 묻기로 넘긴다. 전체 목록을 "결과" 로 보여 주지 않는다 |
+| 검색 0건 | `status=FILES`, `files=[]`. 화면이 "조건을 줄여 보세요" + 칩 |
+| 색인(OpenSearch) 장애 | 기존 검색과 같다(본문 매치 없이 이름 검색) |
+
+## 8. 비용 · 지연 · 측정
+
+| 경로 | LLM 호출 | 추정 토큰(입력/출력) | 지연 |
+|---|---|---|---|
+| 찾기 | 라우터 1 | ~900 / ~80 (도구 스키마가 대부분) | 0.7~1.5 s + 검색 수십 ms |
+| 묻기(첫 턴) | 라우터 1 + 답변 1 | A 대비 +900 / +60 | A 대비 +0.7~1.5 s |
+| 묻기(이어서) | 라우터 1 + 답변 1 | A 와 거의 같음(재작성을 대체) | A 와 같음 |
+| 칩 재검색 | 0 | 0 | 검색 시간 |
+
+- 시스템 프롬프트·도구 스키마를 앞에, 날짜·대화를 뒤에 둔다. 앞부분이 고정이라 제공자 쪽 프롬프트 캐시가 맞기 쉽다.
+- 첫 턴 묻기의 추가 비용이 문제면, 대화 시작을 "찾기 / 묻기" 탭으로 고르게 하는 대안이 있다. 측정 전에는 하지 않는다(입력 하나가 이 화면의 요점).
+
+### 측정 (켜기 전에)
+
+- **평가 세트** `src/test/resources/assistant/route-eval.jsonl`: 한국어 질문 80개(찾기 50, 묻기 20, 이어 묻기 10)와 기대 도구·조건.
+  - 단위 테스트는 가짜 `ChatModel` 로 서버 쪽(해석·검색·저장·폴백)만 결정적으로 검증한다.
+  - 실제 모델 평가는 키가 있는 환경에서 수동으로 돌리는 테스트(`@Tag("llm-eval")`, CI 제외).
+- 목표: 도구 선택 정확도 ≥ 95%, 조건 필드 정확도 ≥ 90%(필드별), 기간 해석 100%(서버 계산이므로 period 선택만 본다).
+- 운영 지표: `assistant_route_total{tool}`, `assistant_criteria_dropped{field}`, 칩 재검색률(= 오해석 대리 지표), FILES 0건 비율, 라우터 지연 p95.
+- C4(의미 검색) 판단 기준: FILES 0건이면서 이어서 같은 뜻을 다른 말로 다시 묻는 비율. 높으면 `topic` 인자 + 청크 kNN(`nearestChunks`) 후보를 `resource_seq IN` 에 더하는 방식으로 넣는다(본문 매치와 같은 자리, 권한은 PG 가 다시 확인).
+
+## 9. 보안 정리
+
+- LLM 이 만든 것은 **인자뿐**이다. 실행 주체는 요청자, 실행 코드는 검색창과 같다. 오해석·인젝션의 최악은 "요청자가 볼 수 있는 파일 중 엉뚱한 목록" 이다.
+- 도구는 읽기 전용 두 개뿐. 쓰기 도구가 생기면 이 문서를 다시 연다.
+- 라우터로 나가는 것: 질문, 앞선 질문, 앞선 답변(잘라서), 앞선 검색의 조건 요약. 파일 이름·본문·사용자 목록은 나가지 않는다.
+- 소유자 해석은 같은 테넌트 안. 칩에 보이는 이름은 그 테넌트 사용자 검색으로 볼 수 있는 정보 이상이 아니다.
+- 칩 재검색(`criteria` 직접 입력)은 LLM 을 거치지 않을 뿐 같은 검증·권한을 탄다. 소유자는 userId 로 받아 테넌트를 다시 확인한다.
+
+## 10. 화면
+
+- FILES 카드(`AssistantFiles`): 아이콘·이름·소유자·수정일·크기, 본문 하이라이트가 있으면 한 줄. 누르면 파일 미리보기 / 폴더 열기(기존 동작). 우클릭 메뉴는 두지 않는다(검색 화면에서 하면 된다). 아래에 "검색 화면에서 모두 보기".
+- 조건 칩(`CriteriaChips`): §5. 지난 턴의 칩도 누를 수 있다(그 조건에서 새 턴).
+- 빈 대화 화면 예시 문장: "지난주에 수정한 엑셀", "김철수가 올린 계약서", "작년 4분기 보고서 중 가장 큰 파일".
+- 입력창 안내 문구를 "질문하거나 파일을 찾아 보세요" 로 바꾼다.
+
+## 11. 코드 구조
+
+```
+docai.assistant.route   AssistantRouter(port) → Route (sealed)
+                          Route.Search(SearchFilesArgs) | Route.Ask(AskDocumentsArgs) | Route.Fallback
+                        ChatModelAssistantRouter — tool 스키마는 args record 에서, toolChoice=required, 자동 실행 끔
+                        AssistantRouter.NONE — 항상 Ask(원래 질문) (토글 꺼짐·hash 제공자)
+docai.assistant.search  FileSearchCriteria · CriteriaResolver(Clock 주입) · FileSearchPort · TenantUserDirectory · FileHit
+docai.assistant         AssistantService.ask — route 를 switch 로 나눠 search / qa, 저장은 지금처럼 한 트랜잭션
+                        Turn(+criteria, files) · AssistantViews.FileView(지금 권한)
+docai.qa                QaQuery 에 searchQuestion(라우터가 풀어 쓴 질문 — 있으면 재작성 건너뜀)
+application.resource    ResourceFileSearchAdapter · ResourceSearchCommand/ResourceListQuery(+ownerIds, within)
+```
+
+## 12. 구현 단계
+
+### C1 — 백엔드: 라우터 + 찾기
+- [ ] `SearchFilesArgs`·`AskDocumentsArgs`·`Route`, `ChatModelAssistantRouter`(+ 프롬프트), `NONE`
+- [ ] `CriteriaResolver`(기간·소유자·검증) + 테스트(기간 경계: 주 시작, 월말, 연 경계, 시간대)
+- [ ] `TenantUserDirectory` 구현(테넌트 한정, 동명이인 5명)
+- [ ] `ResourceSearchCommand`·`ResourceListQuery` `ownerIds`·`within` + 전체 검색 조건 + 리포지토리 테스트
+- [ ] `FileSearchPort` / `ResourceFileSearchAdapter`
+- [ ] V16(`criteria`, `files`) + jOOQ 재생성, `Turn`·`FileView`(권한 재확인)
+- [ ] `AssistantService` 분기, `QaQuery.searchQuestion`, 폴백, 칩 재검색(`criteria` body)
+- [ ] 토글 `assistant.search.enabled`·`router-model`, 지표
+- [ ] 통합 테스트: 찾기 E2E(가짜 라우터 → 실제 검색 → 저장 → 조회 시 권한 재확인), 타 테넌트 동명이인 미노출
+
+### C2 — 화면
+- [ ] `AssistantFiles` 카드, `CriteriaChips`(제거·소유자 고르기 → 재검색), "모두 보기" 링크
+- [ ] 빈 화면 예시·입력 안내, i18n(ko/en/es)
+- [ ] Playwright(모의 API) 확인
+
+### C3 — 이어 묻기
+- [ ] `refinePrevious`(조건 병합), `onPreviousResults`(직전 결과 → Q&A 범위)
+- [ ] 라우터 history 에 FILES 조건 요약
+
+### 측정
+- [ ] 평가 세트 80문항 + `llm-eval` 테스트, 목표치 확인 후 토글 켜기
+- [ ] 운영 지표 2주 → C4(의미 검색) 여부 결정

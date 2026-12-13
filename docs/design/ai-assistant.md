@@ -189,7 +189,7 @@ cleanup.user      DefaultUserCleanUpService — 사용자 영구 삭제 때 대�
 - 도구 실행은 전부 서버, 요청자 권한으로. LLM 은 인자만 만든다.
 - "그중에 제일 비싼 거 얼마야?" — 직전 `FILES` 결과를 다음 턴의 범위로 넘긴다.
 - 해석한 조건을 칩으로 보여 주고 지우면 다시 검색(오해석 교정 + 설명 가능성).
-- 별도 설계 문서로 뺀다(A·B 측정 후).
+- 상세 설계: [ai-assistant-nl-search.md](ai-assistant-nl-search.md).
 
 ## 7. 구현 단계
 
