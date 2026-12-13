@@ -8,6 +8,7 @@ import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
 import com.thinkfree.drive.pii.scan.PiiMetrics;
 import com.thinkfree.drive.pii.scan.PiiScanRepository;
 import com.thinkfree.drive.pii.scan.PiiScanService;
+import com.thinkfree.drive.pii.share.PiiExposureAlerts;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.config.TopicConfig;
@@ -48,8 +49,10 @@ public class PiiConfig {
 
     @Bean
     PiiScanService piiScanService(DocumentSourceReader sourceReader, DocumentRepository documentRepository, PiiScanRepository scanRepository,
-                                  PiiTenantPolicy tenantPolicy, PiiDetector detector, PiiProperty property, PiiMetrics metrics) {
-        return new PiiScanService(sourceReader, documentRepository, scanRepository, tenantPolicy, detector, property.lowThreshold(), metrics);
+                                  PiiTenantPolicy tenantPolicy, PiiDetector detector, PiiProperty property, PiiMetrics metrics,
+                                  PiiExposureAlerts exposureAlerts) {
+        return new PiiScanService(sourceReader, documentRepository, scanRepository, tenantPolicy, detector, property.lowThreshold(), metrics,
+                                  exposureAlerts);
     }
 
     @Bean

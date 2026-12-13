@@ -24,7 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
 /**
- * 공유하려는 리소스의 고위험 결과 — 파일은 자신, 폴더는 휴지통 밖 하위 파일 전부의 '지금 내용'. 테넌트 1 에 직접 INSERT, 트랜잭션 롤백.
+ * 공유하려는 리소스의 고위험 결과(파일은 자신, 폴더는 휴지통 밖 하위 파일 전부의 '지금 내용')와, 파일이 놓인 공유의 회사 밖 노출.
+ * 테넌트 1 에 직접 INSERT, 트랜잭션 롤백.
  */
 @DisplayName("PiiExposureRepository — PostgreSQL Testcontainers")
 class PiiExposureRepositoryTest extends RepositoryTest {
@@ -95,6 +96,65 @@ class PiiExposureRepositoryTest extends RepositoryTest {
         scan("k-mine", mine, "HIGH", "{\"RRN\": 1}");
 
         assertThat(repository.findHighRisk(ADMIN, mine)).isEmpty();
+    }
+
+    @Test
+    void 노출은_자신과_조상_폴더의_만료_전_공유_중_회사_밖으로_열린_것이다() {
+        long root = folder(null, "협력사");
+        long mid = folder(root, "2026");
+        long sub = folder(mid, "자료");
+        long target = file(sub, "명단.xlsx", "k-x", false);
+        assertThat(repository.findExposure(owner, target, TENANT)).isEmpty();
+
+        share(sub, "ORG_LINK", null, user("same-tenant", TENANT));          // 회사 안 — 노출 아님
+        share(mid, "SPECIFIC_USERS", "now() - interval '1 day'", user("expired", otherTenant()));   // 만료된 외부 공유
+        assertThat(repository.findExposure(owner, target, TENANT)).isEmpty();
+
+        share(root, "SPECIFIC_USERS", null, user("partner", otherTenant()));   // 조상 폴더의 외부 사용자 공유
+        assertThat(repository.findExposure(owner, target, TENANT)).containsExactly(PiiShareScope.EXTERNAL_USERS);
+
+        share(target, "PUBLIC_LINK", null, null);
+        assertThat(repository.findExposure(owner, target, TENANT))
+                .containsExactlyInAnyOrder(PiiShareScope.PUBLIC_LINK, PiiShareScope.EXTERNAL_USERS);
+    }
+
+    @Test
+    void 휴지통_폴더_아래거나_다른_사용자의_리소스면_노출이_아니다() {
+        long trashedFolder = jdbc.queryForObject("""
+                INSERT INTO tb_resource (user_seq, owner_seq, resource_type, parent_folder_seq, resource_name, full_path, is_delete, register_user_seq)
+                VALUES (?, ?, 'FOLDER', null, '버린 폴더', '버린 폴더/', 'Y', ?) RETURNING resource_seq
+                """, Long.class, owner, owner, owner);
+        long inTrash = file(trashedFolder, "명단.xlsx", "k-t", true);
+        share(trashedFolder, "PUBLIC_LINK", null, null);
+
+        assertThat(repository.findExposure(owner, inTrash, TENANT)).isEmpty();
+        assertThat(repository.findExposure(ADMIN, inTrash, TENANT)).isEmpty();
+    }
+
+    private int user(String id, int tenantSeq) {
+        User u = User.createUser(id + "-" + System.nanoTime(), tenantSeq, null, SignupType.LOCAL, id, UserStatus.ACTIVE, 0L, 1, null, null, null);
+        userRepository.insertUserWithSeatCheck(u, false, 0);
+        return u.getUserSeq();
+    }
+
+    private int otherTenant() {
+        String slug = "pii-partner-" + System.nanoTime();
+        return jdbc.queryForObject("INSERT INTO tb_tenant (tenant_name, domain, subdomain, register_user_seq) VALUES (?, ?, ?, 1) RETURNING tenant_seq",
+                                   Integer.class, slug, slug + ".drive.test", slug);
+    }
+
+    /** owner 의 리소스에 공유 하나(대상이 있으면 한 명) — expireSql 은 SQL 식(null 이면 만료 없음) */
+    private void share(long resourceSeq, String type, String expireSql, Integer targetUser) {
+        long shareSeq = jdbc.queryForObject("""
+                INSERT INTO tb_share (user_seq, resource_seq, share_type, can_view, can_edit, can_download, can_upload, can_delete, can_share, expire_date, register_user_seq)
+                VALUES (?, ?, ?, 'Y', 'N', 'N', 'N', 'N', 'N', %s, ?) RETURNING share_seq
+                """.formatted(expireSql == null ? "null" : expireSql), Long.class, owner, resourceSeq, type, owner);
+        if (targetUser != null) {
+            jdbc.update("""
+                    INSERT INTO tb_share_target (user_seq, share_seq, resource_seq, shared_by_user_seq, share_date, can_view, can_edit, can_download, can_upload, can_delete, can_share, register_user_seq)
+                    VALUES (?, ?, ?, ?, now(), 'Y', 'N', 'N', 'N', 'N', 'N', ?)
+                    """, targetUser, shareSeq, resourceSeq, owner, owner);
+        }
     }
 
     private long folder(Long parent, String name) {

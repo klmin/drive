@@ -453,7 +453,8 @@
         "REJECT": "Reject",
         "message": "Please refer to the <guidelines>guidelines</guidelines>, {user}.",
         "STORAGE_EXCEEDED": "Upload failed due to insufficient storage space. Please free up some space.",
-        "MALWARE_DETECTED": "Malware was found in <highlight>{fileName}</highlight>. Opening, downloading and copying it are blocked."
+        "MALWARE_DETECTED": "Malware was found in <highlight>{fileName}</highlight>. Opening, downloading and copying it are blocked.",
+        "PII_EXPOSED": "<highlight>{fileName}</highlight> contains sensitive personal data and is in a location shared outside your organization. Please review its sharing settings."
     },
     "Validation": {
         "RequiredLoginFields": "Email and password are required."

@@ -453,7 +453,8 @@
         "REJECT": "거절",
         "message": "Please refer to <guidelines>{user} the guidelines</guidelines>.",
         "STORAGE_EXCEEDED": "저장 용량이 부족해 업로드에 실패했습니다. 저장 용량을 확인해 주세요.",
-        "MALWARE_DETECTED": "<highlight>{fileName}</highlight>에서 악성코드가 발견되어 열기·내려받기·복사를 막았습니다."
+        "MALWARE_DETECTED": "<highlight>{fileName}</highlight>에서 악성코드가 발견되어 열기·내려받기·복사를 막았습니다.",
+        "PII_EXPOSED": "민감정보가 든 <highlight>{fileName}</highlight>이(가) 회사 밖으로 공유된 위치에 있습니다. 공유 설정을 확인해 주세요."
     },
     "Validation": {
         "RequiredLoginFields": "아이디와 비밀번호를 입력해 주세요."
