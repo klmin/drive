@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# git pre-push: push 직전에 바뀐 쪽만 검사한다. 실패하면 push 가 취소된다.
+#   DriveAPI 변경  → spotlessCheck + test (통합 테스트는 Testcontainers 라 Docker 필요)
+#                    Docker 가 없으면 spotlessCheck + 컴파일만 하고 경고한다
+#   DriveFront 변경 → lint + 단위 테스트 (node_modules 가 없으면 경고 후 건너뜀)
+#   그 밖(docs 등)만 바뀌면 아무것도 안 한다
+# 켜기(clone 마다 한 번): git config core.hooksPath .githooks
+# CI 가 최종 관문이고, 이 훅은 CI 전에 빨리 잡는 용도다. AI 는 --no-verify 로 우회하지 않는다(AGENTS.md).
+set -euo pipefail
+
+root=$(git rev-parse --show-toplevel)
+zero=0000000000000000000000000000000000000000
+changed=""
+
+# stdin: <local ref> <local sha> <remote ref> <remote sha>
+while read -r _ local_sha _ remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue   # 브랜치 삭제
+  if [ "$remote_sha" != "$zero" ] && git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+    base=$remote_sha
+  else
+    base=$(git merge-base "$local_sha" origin/main 2>/dev/null || true)
+  fi
+  if [ -n "$base" ]; then
+    changed+=$(git diff --name-only "$base" "$local_sha")$'\n'
+  else
+    changed+=$'DriveAPI/\nDriveFront/\n'   # 기준을 못 찾으면 둘 다 검사
+  fi
+done
+
+backend=false; frontend=false
+grep -q '^DriveAPI/' <<< "$changed" && backend=true
+grep -q '^DriveFront/' <<< "$changed" && frontend=true
+if ! $backend && ! $frontend; then
+  echo "[pre-push] DriveAPI·DriveFront 변경 없음 — 검사 생략"
+  exit 0
+fi
+
+if $backend; then
+  cd "$root/DriveAPI"
+  if docker info >/dev/null 2>&1; then
+    echo "[pre-push] DriveAPI: spotlessCheck + test"
+    ./gradlew -q spotlessCheck test -Pfrontend.skip=true
+  else
+    echo "[pre-push] DriveAPI: Docker 가 없어 테스트는 건너뛰고 spotlessCheck + 컴파일만 한다(테스트는 CI 에서)" >&2
+    ./gradlew -q spotlessCheck compileJava compileTestJava -Pfrontend.skip=true
+  fi
+fi
+
+if $frontend; then
+  cd "$root/DriveFront"
+  if [ -d node_modules ]; then
+    echo "[pre-push] DriveFront: lint + 단위 테스트"
+    npm run -s lint
+    node --test "tests/scripts/*.test.*"
+  else
+    echo "[pre-push] DriveFront: node_modules 가 없어 건너뜀(npm ci 후 다시 push 하면 검사된다)" >&2
+  fi
+fi
+
+echo "[pre-push] 통과"

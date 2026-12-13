@@ -5,6 +5,7 @@
 !.claude/settings.json
 !.claude/hooks/
 !.claude/skills/
+!.claude/agents/
 _local-notes/
 pg-migration-check/
 DriveInstaller/thinkfree/TFD/template/ceph/data/admin.rgw.key
