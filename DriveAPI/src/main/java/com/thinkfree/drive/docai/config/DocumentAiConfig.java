@@ -15,6 +15,11 @@ import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.assistant.AssistantConversationRepository;
 import com.thinkfree.drive.docai.assistant.AssistantService;
+import com.thinkfree.drive.docai.assistant.route.AssistantRouter;
+import com.thinkfree.drive.docai.assistant.route.ChatModelAssistantRouter;
+import com.thinkfree.drive.docai.assistant.search.AssistantUserDirectory;
+import com.thinkfree.drive.docai.assistant.search.CriteriaResolver;
+import com.thinkfree.drive.docai.assistant.search.FileSearchPort;
 import com.thinkfree.drive.docai.qa.ChatModelAnswerer;
 import com.thinkfree.drive.docai.qa.ChatModelQuestionCondenser;
 import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
@@ -190,10 +195,27 @@ public class DocumentAiConfig {
         return new DocumentQaService(documentRepository, embedder, searchIndex, accessGuard, condenser, answerer, tenantPolicy, property.qa());
     }
 
+    /** 답변기와 같은 규칙 — hash 면 항상 묻기(외부 호출 없음), openai 면 tool calling 라우터 */
+    @Bean
+    AssistantRouter assistantRouter(DocumentAiProperty property, ObjectProvider<ChatModel> chatModel, JsonMapper jsonMapper, DocumentAiMetrics metrics) {
+        if (property.embedding().isHash()) {
+            return AssistantRouter.NONE;
+        }
+        var model = chatModel.getIfAvailable();
+        if (model == null) {
+            throw new IllegalStateException("document AI assistant needs a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+        }
+        var search = property.assistant().search();
+        return new ChatModelAssistantRouter(model, search.routerModel(), search.routerMaxOutputTokens(), property.qa().maxQuestionLength(), jsonMapper,
+                                            metrics, Clock.systemUTC());
+    }
+
     @Bean
     AssistantService assistantService(DocumentQaService qaService, DocumentAccessGuard accessGuard, AssistantConversationRepository conversationRepository,
-                                      TransactionTemplate tx, DocumentAiProperty property) {
-        return new AssistantService(qaService, accessGuard, conversationRepository, tx, property, Clock.systemUTC());
+                                      AssistantRouter router, AssistantUserDirectory userDirectory, FileSearchPort fileSearch, TransactionTemplate tx,
+                                      DocumentAiProperty property) {
+        var criteriaResolver = new CriteriaResolver(userDirectory, property.assistant().search().maxOwners(), Clock.systemUTC());
+        return new AssistantService(qaService, accessGuard, conversationRepository, router, criteriaResolver, fileSearch, tx, property, Clock.systemUTC());
     }
 
     @Bean

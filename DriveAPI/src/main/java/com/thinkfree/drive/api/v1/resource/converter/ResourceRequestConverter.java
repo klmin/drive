@@ -34,6 +34,8 @@ public interface ResourceRequestConverter {
     @Mapping(target = "cursorId",        source = "pagingRequest.ci")
     @Mapping(target = "cursorType",      source = "pagingRequest.ct")
     @Mapping(target = "pageSize",        source = "pagingRequest.ps")
+    @Mapping(target = "ownerIds",        ignore = true)   // AI 어시스턴트 검색 전용
+    @Mapping(target = "within",          ignore = true)
     ResourceSearchCommand toSearchCommand(ResourceListRequest request, CursorPagingRequest pagingRequest);
 
     @Mapping(target = "sharedByUserSeq", source = "ss")

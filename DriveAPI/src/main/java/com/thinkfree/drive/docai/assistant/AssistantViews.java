@@ -1,5 +1,6 @@
 package com.thinkfree.drive.docai.assistant;
 
+import com.thinkfree.drive.docai.assistant.search.FileHit;
 import com.thinkfree.drive.docai.qa.QaSource;
 import com.thinkfree.drive.partition.PartitionKey;
 
@@ -27,17 +28,33 @@ public final class AssistantViews {
         }
     }
 
-    public record TurnView(Turn turn, List<SourceView> sources) {
+    /** @param available false 면 지금 볼 수 없다 — 이름·소유자·본문 하이라이트를 감춘다 */
+    public record FileView(FileHit hit, boolean available) {
 
-        static TurnView of(Turn turn, Set<PartitionKey> viewable) {
-            return new TurnView(turn, turn.sources().stream().map(s -> SourceView.of(s, viewable)).toList());
+        static FileView of(FileHit hit, Set<PartitionKey> viewable) {
+            return viewable.contains(key(hit))
+                    ? new FileView(hit, true)
+                    : new FileView(new FileHit(hit.ss(), hit.resourceSeq(), null, hit.resourceType(), null, null, null, null, null), false);
         }
 
-        /** 방금 만든 턴 — 출처는 답변 직전에 권한을 확인했다 */
+        static PartitionKey key(FileHit hit) {
+            return new PartitionKey(hit.ss(), hit.resourceSeq());
+        }
+    }
+
+    public record TurnView(Turn turn, List<SourceView> sources, List<FileView> files) {
+
+        static TurnView of(Turn turn, Set<PartitionKey> viewable) {
+            return new TurnView(turn, turn.sources().stream().map(s -> SourceView.of(s, viewable)).toList(),
+                                turn.files().stream().map(f -> FileView.of(f, viewable)).toList());
+        }
+
+        /** 방금 만든 턴 — 출처·파일은 바로 앞에서 권한을 확인했다 */
         static TurnView fresh(Turn turn) {
             return new TurnView(turn, turn.sources().stream()
                                           .map(s -> new SourceView(s.no(), s.driveUserSeq(), s.resourceSeq(), s.name(), s.pageNo(), s.snippet(), true))
-                                          .toList());
+                                          .toList(),
+                                turn.files().stream().map(f -> new FileView(f, true)).toList());
         }
     }
 

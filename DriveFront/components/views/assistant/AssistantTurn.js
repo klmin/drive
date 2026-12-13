@@ -2,6 +2,8 @@ import { Box, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import AssistantSources from '@/components/views/assistant/AssistantSources';
+import AssistantFiles from '@/components/views/assistant/AssistantFiles';
+import CriteriaChips from '@/components/views/assistant/CriteriaChips';
 
 const bubble = {
     px: 2,
@@ -12,9 +14,26 @@ const bubble = {
     wordBreak: 'break-word',
 };
 
-/** 한 턴 — 질문 말풍선 + 답변(상태별 문구, 출처) */
-export default function AssistantTurn({ turn, onOpenSource }) {
+const STATUS_MESSAGE = {
+    SCOPE_UNAVAILABLE: 'assistant.scopeUnavailable',
+    NO_SOURCES: 'assistant.noSources',
+};
+
+/**
+ * 한 턴 — 질문 말풍선 + 답변.
+ * 묻기(ANSWERED·NO_SOURCES): 답변·출처. 찾기(FILES): 조건 칩 + 파일 목록 — 칩을 고치면 onCriteriaChange 로 다시 찾는다.
+ * busy 면 칩은 보기만(답을 기다리는 중).
+ */
+export default function AssistantTurn({
+    turn,
+    scoped,
+    busy,
+    onOpenSource,
+    onOpenFile,
+    onCriteriaChange,
+}) {
     const t = useTranslations();
+    const files = turn.status === 'FILES';
     return (
         <Stack gap={1.5}>
             <Box sx={{ ...bubble, alignSelf: 'flex-end', bgcolor: palette.menu_item_selected_bg }}>
@@ -30,22 +49,34 @@ export default function AssistantTurn({ turn, onOpenSource }) {
                     border: `1px solid ${palette.btn_border}`,
                 }}
             >
-                {turn.status === 'ANSWERED' ? (
+                {turn.status === 'ANSWERED' && (
                     <Typography variant="body8" color="text_80" component="div">
                         {turn.answer}
                     </Typography>
-                ) : (
+                )}
+                {STATUS_MESSAGE[turn.status] && (
                     <Typography variant="body7" color="text_60" component="p">
-                        {t(
-                            turn.status === 'SCOPE_UNAVAILABLE'
-                                ? 'assistant.scopeUnavailable'
-                                : 'assistant.noSources'
-                        )}
+                        {t(STATUS_MESSAGE[turn.status])}
                     </Typography>
                 )}
+                {files && turn.criteria && (
+                    <>
+                        <CriteriaChips
+                            criteria={turn.criteria}
+                            disabled={busy}
+                            onChange={onCriteriaChange}
+                        />
+                        <AssistantFiles
+                            files={turn.files}
+                            criteria={turn.criteria}
+                            scoped={scoped}
+                            onOpen={onOpenFile}
+                        />
+                    </>
+                )}
                 <AssistantSources sources={turn.sources} onOpen={onOpenSource} />
-                {/* 후속 질문을 다르게 알아들었으면 사용자가 바로 알 수 있게 */}
-                {turn.searchQuestion && turn.searchQuestion !== turn.question && (
+                {/* 후속 질문을 다르게 알아들었으면 사용자가 바로 알 수 있게 — 찾기는 칩이 그 역할 */}
+                {!files && turn.searchQuestion && turn.searchQuestion !== turn.question && (
                     <Typography variant="body9" color="text_40">
                         {t('assistant.searchedAs', { question: turn.searchQuestion })}
                     </Typography>

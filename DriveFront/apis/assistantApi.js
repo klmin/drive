@@ -9,9 +9,9 @@ const body = res => (res?.data?.code ? res.data : res);
 export const startConversation = async (question, scope = []) =>
     body(await api.Post(BASE, { question, scope }));
 
-/** 이어 묻기 */
-export const askInConversation = async (conversationSeq, question) =>
-    body(await api.Post(`${BASE}/${conversationSeq}/turns`, { question }));
+/** 이어 묻기. criteria 를 주면 질문 없이 그 조건으로 다시 찾는다(칩 수정 — 서버가 LLM 없이 검증·검색) */
+export const askInConversation = async (conversationSeq, question, criteria = undefined) =>
+    body(await api.Post(`${BASE}/${conversationSeq}/turns`, { question, criteria }));
 
 /** 내 대화 목록(최근 순). cursor: { nextCursor, nextCursorValue } */
 export const listConversations = async (cursor = null, size = 30) =>

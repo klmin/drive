@@ -1,8 +1,10 @@
 package com.thinkfree.drive.docai.assistant;
 
+import com.thinkfree.drive.docai.assistant.search.FileHit;
+import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
+import com.thinkfree.drive.docai.llm.LlmUsage;
 import com.thinkfree.drive.docai.qa.QaSource;
 import com.thinkfree.drive.docai.qa.QaStatus;
-import com.thinkfree.drive.docai.llm.LlmUsage;
 import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +36,7 @@ public class AssistantConversationRepository {
 
     private static final TypeReference<List<ScopeItem>> SCOPE = new TypeReference<>() { };
     private static final TypeReference<List<QaSource>> SOURCES = new TypeReference<>() { };
+    private static final TypeReference<List<FileHit>> FILES = new TypeReference<>() { };
 
     private final DSLContext dsl;
     private final JsonMapper jsonMapper;
@@ -64,30 +67,31 @@ public class AssistantConversationRepository {
                   .fetchOne(c.CONVERSATION_SEQ);
     }
 
-    /** 턴을 쓰고 대화의 턴 수·마지막 시각을 올린다 — 호출하는 쪽 트랜잭션 안에서 */
-    public long insertTurn(long conversationSeq, String question, String searchQuestion, QaStatus status, String answer, List<QaSource> sources,
-                           String model, LlmUsage usage, Instant now) {
+    /** 턴을 쓰고 대화의 턴 수·마지막 시각을 올린다 — 호출하는 쪽 트랜잭션 안에서. 저장한 턴(seq 포함)을 돌려준다 */
+    public Turn insertTurn(long conversationSeq, Turn turn, LlmUsage usage) {
         var t = TB_AI_TURN;
         long turnSeq = dsl.insertInto(t)
                           .set(t.CONVERSATION_SEQ, conversationSeq)
-                          .set(t.QUESTION, question)
-                          .set(t.SEARCH_QUESTION, searchQuestion)
-                          .set(t.STATUS, status.name())
-                          .set(t.ANSWER, answer)
-                          .set(t.SOURCES, json(sources))
-                          .set(t.MODEL, model)
+                          .set(t.QUESTION, turn.question())
+                          .set(t.SEARCH_QUESTION, turn.searchQuestion())
+                          .set(t.STATUS, turn.status().name())
+                          .set(t.ANSWER, turn.answer())
+                          .set(t.SOURCES, json(turn.sources()))
+                          .set(t.CRITERIA, turn.criteria() == null ? null : json(turn.criteria()))
+                          .set(t.FILES, json(turn.files()))
+                          .set(t.MODEL, turn.model())
                           .set(t.INPUT_TOKENS, usage.inputTokens())
                           .set(t.OUTPUT_TOKENS, usage.outputTokens())
-                          .set(t.CREATED_DATE, now)
+                          .set(t.CREATED_DATE, turn.createdAt())
                           .returning(t.TURN_SEQ)
                           .fetchOne(t.TURN_SEQ);
         var c = TB_AI_CONVERSATION;
         dsl.update(c)
            .set(c.TURN_COUNT, c.TURN_COUNT.plus(1))
-           .set(c.UPDATED_DATE, now)
+           .set(c.UPDATED_DATE, turn.createdAt())
            .where(c.CONVERSATION_SEQ.eq(conversationSeq))
            .execute();
-        return turnSeq;
+        return turn.withSeq(turnSeq);
     }
 
     /** 주인의 대화만 — 남의 대화는 없는 것과 같다 */
@@ -151,7 +155,10 @@ public class AssistantConversationRepository {
 
     private Turn toTurn(Record r) {
         var t = TB_AI_TURN;
+        JSONB criteria = r.get(t.CRITERIA);
         return new Turn(r.get(t.TURN_SEQ), r.get(t.QUESTION), r.get(t.SEARCH_QUESTION), QaStatus.valueOf(r.get(t.STATUS)), r.get(t.ANSWER),
-                        jsonMapper.readValue(r.get(t.SOURCES).data(), SOURCES), r.get(t.MODEL), r.get(t.CREATED_DATE));
+                        jsonMapper.readValue(r.get(t.SOURCES).data(), SOURCES), r.get(t.MODEL),
+                        criteria == null ? null : jsonMapper.readValue(criteria.data(), FileSearchCriteria.class),
+                        jsonMapper.readValue(r.get(t.FILES).data(), FILES), r.get(t.CREATED_DATE));
     }
 }

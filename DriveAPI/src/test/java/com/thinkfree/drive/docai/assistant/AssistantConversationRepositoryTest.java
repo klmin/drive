@@ -2,6 +2,12 @@ package com.thinkfree.drive.docai.assistant;
 
 import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.common.RepositoryTest;
+import com.thinkfree.drive.common.search.enums.FileType;
+import com.thinkfree.drive.common.search.enums.SortOrder;
+import com.thinkfree.drive.docai.assistant.search.FileHit;
+import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
+import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria.Owner;
+import com.thinkfree.drive.docai.assistant.search.Period;
 import com.thinkfree.drive.docai.llm.LlmUsage;
 import com.thinkfree.drive.docai.qa.QaSource;
 import com.thinkfree.drive.docai.qa.QaStatus;
@@ -15,6 +21,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import com.thinkfree.drive.resource.enums.ResourceSortField;
+import com.thinkfree.drive.resource.enums.ResourceType;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,14 +62,18 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
         assertThat(items).containsExactlyInAnyOrder(new ScopeItem(me, folder, "영업팀", true), new ScopeItem(other, file, "계약서.pdf", false));
     }
 
+    private static Turn answered(String question, String searchQuestion, QaStatus status, String answer, List<QaSource> sources, String model, Instant at) {
+        return new Turn(0, question, searchQuestion, status, answer, sources, model, null, List.of(), at);
+    }
+
     @Test
     void 턴을_쓰면_대화의_턴_수와_마지막_시각이_오르고_출처가_그대로_돌아온다() {
         var scope = List.of(new ScopeItem(me, 10, "영업팀", true));
         long seq = repository.insertConversation(me, DriveFixtures.DEFAULT_TENANT, "첫 질문", scope, T0);
         var source = new QaSource(1, other, 20, "a.pdf", 3, "앞부분");
 
-        repository.insertTurn(seq, "첫 질문", "첫 질문", QaStatus.ANSWERED, "답 [1]", List.of(source), "m", new LlmUsage(10, 5), T0.plusSeconds(1));
-        repository.insertTurn(seq, "그거?", "A 납기?", QaStatus.NO_SOURCES, null, List.of(), null, LlmUsage.NONE, T0.plusSeconds(2));
+        repository.insertTurn(seq, answered("첫 질문", "첫 질문", QaStatus.ANSWERED, "답 [1]", List.of(source), "m", T0.plusSeconds(1)), new LlmUsage(10, 5));
+        repository.insertTurn(seq, answered("그거?", "A 납기?", QaStatus.NO_SOURCES, null, List.of(), null, T0.plusSeconds(2)), LlmUsage.NONE);
 
         Conversation c = repository.find(seq, me).orElseThrow();
         assertThat(c.scope()).isEqualTo(scope);
@@ -70,6 +83,20 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
         assertThat(repository.findTurns(seq).getFirst().sources()).containsExactly(source);
         assertThat(repository.findRecentTurns(seq, 1)).extracting(Turn::searchQuestion, Turn::status).containsExactly(tuple("A 납기?", QaStatus.NO_SOURCES));
         assertThat(jdbc.queryForObject("SELECT input_tokens FROM tb_ai_turn WHERE conversation_seq = ? ORDER BY turn_seq LIMIT 1", Integer.class, seq)).isEqualTo(10);
+    }
+
+    @Test
+    void 찾기_턴의_조건과_결과가_그대로_돌아온다() {
+        long seq = repository.insertConversation(me, DriveFixtures.DEFAULT_TENANT, "견적서", List.of(), T0);
+        var criteria = new FileSearchCriteria("견적서", FileType.PDF, null, "김철수", List.of(new Owner("cs.kim@acme.com", "김철수")), Period.LAST_MONTH,
+                                              LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), ResourceSortField.UPDATE, SortOrder.DESC);
+        var hit = new FileHit(other, 20, "견적서.pdf", ResourceType.FILE, "pdf", "김철수", 1234L, T0, "<em>견적서</em>");
+
+        Turn saved = repository.insertTurn(seq, new Turn(0, "견적서 찾아줘", "견적서", QaStatus.FILES, null, List.of(), "router", criteria, List.of(hit), T0),
+                                           new LlmUsage(90, 20));
+
+        assertThat(saved.turnSeq()).isPositive();
+        assertThat(repository.findTurns(seq)).singleElement().isEqualTo(saved);
     }
 
     @Test
@@ -87,7 +114,7 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
         long b = repository.insertConversation(me, null, "b", List.of(), T0.plusSeconds(10));
         long c = repository.insertConversation(me, null, "c", List.of(), T0.plusSeconds(10));   // b 와 같은 시각 — seq 로 가른다
         repository.insertConversation(other, null, "남의 것", List.of(), T0.plusSeconds(20));
-        repository.insertTurn(a, "q", "q", QaStatus.NO_SOURCES, null, List.of(), null, LlmUsage.NONE, T0.plusSeconds(30));   // a 를 다시 썼다
+        repository.insertTurn(a, answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, T0.plusSeconds(30)), LlmUsage.NONE);   // a 를 다시 썼다
 
         var first = repository.findPage(me, null, 2);
         assertThat(first).extracting(Conversation::conversationSeq).containsExactly(a, c);
@@ -100,10 +127,10 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
     void 사용자_삭제와_보존_기간_정리는_턴까지_지운다() {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         long old = repository.insertConversation(me, null, "old", List.of(), now.minus(100, ChronoUnit.DAYS));
-        repository.insertTurn(old, "q", "q", QaStatus.NO_SOURCES, null, List.of(), null, LlmUsage.NONE, now.minus(91, ChronoUnit.DAYS));
+        repository.insertTurn(old, answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, now.minus(91, ChronoUnit.DAYS)), LlmUsage.NONE);
         long recent = repository.insertConversation(me, null, "recent", List.of(), now);
         long others = repository.insertConversation(other, null, "other", List.of(), now);
-        repository.insertTurn(others, "q", "q", QaStatus.NO_SOURCES, null, List.of(), null, LlmUsage.NONE, now);
+        repository.insertTurn(others, answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, now), LlmUsage.NONE);
 
         assertThat(repository.deleteUpdatedBefore(now.minus(90, ChronoUnit.DAYS))).isEqualTo(1);
         assertThat(repository.find(old, me)).isEmpty();

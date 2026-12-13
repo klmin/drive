@@ -226,6 +226,20 @@ val openapiExport = tasks.register<Test>("openapiExport") {
     outputs.upToDateWhen { false }
 }
 
+// AI 어시스턴트 라우터 실제 모델 평가(docs/design/ai-assistant-nl-search.md §8) — 외부 호출·비용이 있어 CI·test 에서 빠진다.
+//   OPENAI_API_KEY=... ./gradlew assistantRouteEval [-Dllm.eval.models=gpt-4.1-mini,gpt-4.1-nano]
+// 결과: build/reports/llm-eval/assistant-route-{model}.md
+tasks.register<Test>("assistantRouteEval") {
+    group = "verification"
+    description = "AI 어시스턴트 라우터를 실제 모델로 평가한다(route-eval.jsonl)."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    filter { includeTestsMatching("*.AssistantRouteEvalTest") }
+    systemProperty("llm.eval", "true")
+    providers.systemProperty("llm.eval.models").orNull?.let { systemProperty("llm.eval.models", it) }
+    outputs.upToDateWhen { false }
+}
+
 // ── 서드파티 라이선스 목록 → build/generated-licenses/THIRD-PARTY.txt (직접 의존성, compile·runtime) ──
 licenseReport {
     outputDir = layout.buildDirectory.dir("generated-licenses").get().asFile.path
