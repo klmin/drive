@@ -7,6 +7,7 @@ export default function useClientConfig() {
         shareEnabled,
         intellectEnabled,
         documentAiEnabled,
+        assistantSearchEnabled,
         isMultiTenant,
         tenantType,
         userMode,
@@ -20,6 +21,8 @@ export default function useClientConfig() {
         intellectEnabled,
         // AI 요약 등 문서 AI 기능 사용 가능(응답 전에는 null)
         documentAiEnabled,
+        // AI 어시스턴트에서 자연어로 파일 찾기(응답 전에는 null)
+        assistantSearchEnabled,
         isMultiTenant,
         tenantType,
         userMode,

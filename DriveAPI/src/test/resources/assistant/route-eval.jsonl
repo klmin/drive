@@ -1,0 +1,80 @@
+{"id": "s01", "q": "지난달 김철수가 올린 견적서 찾아줘", "tool": "searchFiles", "expect": {"keyword": "견적서", "owner": "김철수", "period": "LAST_MONTH"}}
+{"id": "s02", "q": "최근 수정한 엑셀 보여줘", "tool": "searchFiles", "expect": {"fileType": "SPREADSHEET", "period": [null], "sortBy": ["UPDATE", null], "sortOrder": ["DESC", null]}}
+{"id": "s03", "q": "가장 큰 PDF 파일", "tool": "searchFiles", "expect": {"fileType": "PDF", "sortBy": "SIZE", "sortOrder": "DESC"}}
+{"id": "s04", "q": "내가 어제 수정한 문서", "tool": "searchFiles", "expect": {"owner": "ME", "period": "YESTERDAY", "fileType": ["DOCUMENT", null]}}
+{"id": "s05", "q": "이번 주에 올라온 발표자료", "tool": "searchFiles", "expect": {"fileType": "PRESENTATION", "period": "THIS_WEEK"}}
+{"id": "s06", "q": "박영희 과장님 파일", "tool": "searchFiles", "expect": {"owner": "박영희", "resourceType": ["FILE", null]}}
+{"id": "s07", "q": "계약서 폴더 어디 있어?", "tool": "searchFiles", "expect": {"keyword": "계약서", "resourceType": "FOLDER"}}
+{"id": "s08", "q": "오늘 수정된 파일 목록", "tool": "searchFiles", "expect": {"period": "TODAY", "resourceType": ["FILE", null]}}
+{"id": "s09", "q": "작년에 만든 예산 스프레드시트", "tool": "searchFiles", "expect": {"keyword": "예산", "fileType": "SPREADSHEET", "period": "LAST_YEAR"}}
+{"id": "s10", "q": "최근 7일 동안 바뀐 이미지", "tool": "searchFiles", "expect": {"fileType": "IMAGE", "period": "LAST_N_DAYS", "days": 7}}
+{"id": "s11", "q": "11월에 수정한 회의록", "tool": "searchFiles", "expect": {"keyword": "회의록", "period": ["RANGE", "LAST_MONTH"], "from": "2026-11-01", "to": "2026-11-30"}}
+{"id": "s12", "q": "이름순으로 내 프레젠테이션 정렬해서 보여줘", "tool": "searchFiles", "expect": {"owner": "ME", "fileType": "PRESENTATION", "sortBy": "NAME", "sortOrder": ["ASC", null]}}
+{"id": "s13", "q": "제일 오래된 계약서", "tool": "searchFiles", "expect": {"keyword": "계약서", "sortBy": "UPDATE", "sortOrder": "ASC"}}
+{"id": "s14", "q": "지난주 이민호가 공유한 사진", "tool": "searchFiles", "expect": {"owner": "이민호", "fileType": "IMAGE", "period": "LAST_WEEK"}}
+{"id": "s15", "q": "올해 작성한 노트", "tool": "searchFiles", "expect": {"fileType": "NOTE", "period": "THIS_YEAR"}}
+{"id": "s16", "q": "'분기 보고서' 들어간 파일", "tool": "searchFiles", "expect": {"keyword": "분기 보고서", "resourceType": ["FILE", null]}}
+{"id": "s17", "q": "hr팀 폴더 찾아줘", "tool": "searchFiles", "expect": {"keyword": ["hr팀", "hr"], "resourceType": "FOLDER"}}
+{"id": "s18", "q": "지난 30일간 정민수가 수정한 PDF", "tool": "searchFiles", "expect": {"owner": "정민수", "fileType": "PDF", "period": "LAST_N_DAYS", "days": 30}}
+{"id": "s19", "q": "이번 달에 올린 워드 파일", "tool": "searchFiles", "expect": {"fileType": "DOCUMENT", "period": "THIS_MONTH", "resourceType": ["FILE", null]}}
+{"id": "s20", "q": "가장 작은 엑셀 파일", "tool": "searchFiles", "expect": {"fileType": "SPREADSHEET", "sortBy": "SIZE", "sortOrder": "ASC", "resourceType": ["FILE", null]}}
+{"id": "s21", "q": "kim.cs@example.com 이 올린 파일", "tool": "searchFiles", "expect": {"owner": "kim.cs@example.com", "resourceType": ["FILE", null]}}
+{"id": "s22", "q": "신입사원 온보딩 자료 어딨어", "tool": "searchFiles", "expect": {"keyword": ["온보딩", "신입사원 온보딩", "온보딩 자료", "신입사원 온보딩 자료"]}}
+{"id": "s23", "q": "2025년 10월부터 12월까지 수정한 보고서", "tool": "searchFiles", "expect": {"keyword": "보고서", "period": "RANGE", "from": "2025-10-01", "to": "2025-12-31"}}
+{"id": "s24", "q": "작년 4분기 매출 자료 찾아줘", "tool": "searchFiles", "expect": {"keyword": ["매출", "매출 자료"], "period": "RANGE", "from": "2025-10-01", "to": "2025-12-31"}}
+{"id": "s25", "q": "3일 안에 바뀐 파일", "tool": "searchFiles", "expect": {"period": "LAST_N_DAYS", "days": 3, "resourceType": ["FILE", null]}}
+{"id": "s26", "q": "내 PDF 전부", "tool": "searchFiles", "expect": {"owner": "ME", "fileType": "PDF"}}
+{"id": "s27", "q": "이번 주 최수진 님이 만든 슬라이드", "tool": "searchFiles", "expect": {"owner": "최수진", "fileType": "PRESENTATION", "period": "THIS_WEEK"}}
+{"id": "s28", "q": "csv 파일 찾아줘", "tool": "searchFiles", "expect": {"fileType": "SPREADSHEET", "resourceType": ["FILE", null]}}
+{"id": "s29", "q": "로고 이미지", "tool": "searchFiles", "expect": {"keyword": "로고", "fileType": "IMAGE"}}
+{"id": "s30", "q": "어제 올라온 파일 중에 제일 큰 거", "tool": "searchFiles", "expect": {"period": "YESTERDAY", "sortBy": "SIZE", "sortOrder": "DESC", "resourceType": ["FILE", null]}}
+{"id": "s31", "q": "프로젝트 알파 관련 문서 보여줘", "tool": "searchFiles", "expect": {"keyword": ["프로젝트 알파", "알파"], "fileType": ["DOCUMENT", null]}}
+{"id": "s32", "q": "show my presentations from last week", "tool": "searchFiles", "expect": {"owner": "ME", "fileType": "PRESENTATION", "period": "LAST_WEEK"}}
+{"id": "s33", "q": "find invoices from this month", "tool": "searchFiles", "expect": {"keyword": ["invoice", "invoices"], "period": "THIS_MONTH"}}
+{"id": "s34", "q": "largest files", "tool": "searchFiles", "expect": {"sortBy": "SIZE", "sortOrder": "DESC", "resourceType": ["FILE", null]}}
+{"id": "s35", "q": "지난달 마케팅팀 폴더", "tool": "searchFiles", "expect": {"keyword": ["마케팅팀", "마케팅"], "resourceType": "FOLDER", "period": "LAST_MONTH"}}
+{"id": "s36", "q": "강동원 대리가 오늘 올린 엑셀", "tool": "searchFiles", "expect": {"owner": "강동원", "fileType": "SPREADSHEET", "period": "TODAY"}}
+{"id": "s37", "q": "견적서 찾아", "tool": "searchFiles", "expect": {"keyword": "견적서"}}
+{"id": "s38", "q": "2026-12-01 이후로 수정된 파일", "tool": "searchFiles", "expect": {"period": ["RANGE", "THIS_MONTH"], "resourceType": ["FILE", null], "from": "2026-12-01", "to": ["2026-12-16", null]}}
+{"id": "s39", "q": "내가 만든 폴더", "tool": "searchFiles", "expect": {"owner": "ME", "resourceType": "FOLDER"}}
+{"id": "s40", "q": "정산서 파일 최신순", "tool": "searchFiles", "expect": {"keyword": "정산서", "sortBy": ["UPDATE", null], "sortOrder": ["DESC", null], "resourceType": ["FILE", null]}}
+{"id": "s41", "q": "휴가 신청서 양식 어디 있어", "tool": "searchFiles", "expect": {"keyword": ["휴가 신청서", "휴가 신청서 양식", "휴가신청서", "휴가신청서 양식"]}}
+{"id": "s42", "q": "지난주 수정한 한글 문서", "tool": "searchFiles", "expect": {"fileType": "DOCUMENT", "period": "LAST_WEEK"}}
+{"id": "s43", "q": "송지은 씨가 올린 사진", "tool": "searchFiles", "expect": {"owner": "송지은", "fileType": "IMAGE"}}
+{"id": "s44", "q": "이번 주 회의 녹취록 파일", "tool": "searchFiles", "expect": {"keyword": ["회의 녹취록", "녹취록"], "period": "THIS_WEEK", "resourceType": ["FILE", null]}}
+{"id": "s45", "q": "올해 가장 큰 프레젠테이션", "tool": "searchFiles", "expect": {"fileType": "PRESENTATION", "period": "THIS_YEAR", "sortBy": "SIZE", "sortOrder": "DESC"}}
+{"id": "s46", "q": "최근 5일 김철수 파일", "tool": "searchFiles", "expect": {"owner": "김철수", "period": "LAST_N_DAYS", "days": 5, "resourceType": ["FILE", null]}}
+{"id": "s47", "q": "'2027 사업계획' 파일 찾아줘", "tool": "searchFiles", "expect": {"keyword": "2027 사업계획", "resourceType": ["FILE", null]}}
+{"id": "s48", "q": "PDF만 보여줘", "tool": "searchFiles", "expect": {"fileType": "PDF"}}
+{"id": "s49", "q": "지난해 기획서 목록", "tool": "searchFiles", "expect": {"keyword": "기획서", "period": "LAST_YEAR"}}
+{"id": "s50", "q": "디자인 시안 폴더 찾아줘", "tool": "searchFiles", "expect": {"keyword": "디자인 시안", "resourceType": "FOLDER"}}
+{"id": "a01", "q": "4분기 영업 목표가 뭐야?", "tool": "askDocuments"}
+{"id": "a02", "q": "온보딩 가이드 요약해줘", "tool": "askDocuments"}
+{"id": "a03", "q": "휴가는 며칠까지 쓸 수 있어?", "tool": "askDocuments"}
+{"id": "a04", "q": "보안 정책에서 비밀번호 규칙이 어떻게 돼?", "tool": "askDocuments"}
+{"id": "a05", "q": "한빛상사 계약 만료일 알려줘", "tool": "askDocuments"}
+{"id": "a06", "q": "작년 매출 총액이 얼마야?", "tool": "askDocuments"}
+{"id": "a07", "q": "출장비 정산 절차 설명해줘", "tool": "askDocuments"}
+{"id": "a08", "q": "신규 프로젝트 예산은 누가 승인해?", "tool": "askDocuments"}
+{"id": "a09", "q": "What does the travel policy say about hotels?", "tool": "askDocuments"}
+{"id": "a10", "q": "회의록에서 결정된 사항 정리해줘", "tool": "askDocuments"}
+{"id": "a11", "q": "견적서에 적힌 단가가 얼마야?", "tool": "askDocuments"}
+{"id": "a12", "q": "지난달 회의에서 무슨 얘기 나왔어?", "tool": "askDocuments"}
+{"id": "a13", "q": "김철수 과장이 작성한 보고서 내용 요약해줘", "tool": "askDocuments"}
+{"id": "a14", "q": "재택근무 규정 알려줘", "tool": "askDocuments"}
+{"id": "a15", "q": "안녕", "tool": "askDocuments"}
+{"id": "a16", "q": "고마워", "tool": "askDocuments"}
+{"id": "a17", "q": "제품 로드맵에 2027년 계획 있어?", "tool": "askDocuments"}
+{"id": "a18", "q": "인사평가 기준이 뭐야", "tool": "askDocuments"}
+{"id": "a19", "q": "계약서 표준 조항 중 해지 조건은?", "tool": "askDocuments"}
+{"id": "a20", "q": "summarize the Q3 report", "tool": "askDocuments"}
+{"id": "f01", "q": "그거 마감일은 언제야?", "tool": "askDocuments", "history": [{"q": "이번 분기 영업 목표가 뭐야?", "a": "신규 고객 30곳 확보와 매출 12억 원입니다 [1]."}], "mustContain": ["영업", "마감"]}
+{"id": "f02", "q": "갱신 조건은?", "tool": "askDocuments", "history": [{"q": "한빛상사 계약 만료일 알려줘", "a": "2027년 3월 31일입니다 [1]."}], "mustContain": ["한빛상사", "갱신"]}
+{"id": "f03", "q": "해외 출장도 같아?", "tool": "askDocuments", "history": [{"q": "출장비 정산 절차 설명해줘", "a": "출장 후 7일 안에 영수증을 첨부해 경비 시스템에 올리면 팀장이 승인합니다 [1]."}], "mustContain": ["해외", "출장"]}
+{"id": "f04", "q": "그중에 가장 큰 거", "tool": "searchFiles", "expect": {"keyword": "견적서", "owner": "김철수", "period": ["LAST_MONTH", "RANGE"], "sortBy": "SIZE", "sortOrder": "DESC", "from": "2026-11-01", "to": "2026-11-30"}, "history": [{"q": "지난달 김철수가 올린 견적서 찾아줘", "a": "[file search: 견적서 · 김철수 · 2026-11-01~2026-11-30 -> 3 files]"}]}
+{"id": "f05", "q": "김철수가 올린 다른 파일도 보여줘", "tool": "searchFiles", "expect": {"owner": "김철수", "keyword": [null], "period": "*", "resourceType": ["FILE", null]}, "history": [{"q": "지난달 김철수가 올린 견적서 찾아줘", "a": "[file search: 견적서 · 김철수 · 2026-11-01~2026-11-30 -> 3 files]"}]}
+{"id": "f06", "q": "그 파일 어디 있어?", "tool": "searchFiles", "expect": {"keyword": ["온보딩", "온보딩 가이드"], "resourceType": ["FILE", null]}, "history": [{"q": "온보딩 가이드 요약해줘", "a": "입사 첫 주에는 계정 발급, 보안 교육, 팀 소개가 진행됩니다 [1]."}]}
+{"id": "f07", "q": "PDF로도 찾아줘", "tool": "searchFiles", "expect": {"fileType": "PDF", "period": "*", "sortBy": "*"}, "history": [{"q": "최근 수정한 엑셀 보여줘", "a": "[file search: SPREADSHEET -> 5 files]"}]}
+{"id": "f08", "q": "그 사람이 지난주에 수정한 것만", "tool": "searchFiles", "expect": {"owner": "박영희", "period": "LAST_WEEK"}, "history": [{"q": "박영희 파일", "a": "[file search: 박영희 -> 4 files]"}]}
+{"id": "f09", "q": "왜 90일이야?", "tool": "askDocuments", "history": [{"q": "보안 정책에서 비밀번호 규칙이 어떻게 돼?", "a": "12자 이상이어야 하고 90일마다 바꿔야 합니다 [1]."}], "mustContain": ["90일"]}
+{"id": "f10", "q": "반차도 돼?", "tool": "askDocuments", "history": [{"q": "휴가는 며칠까지 쓸 수 있어?", "a": "연 15일까지 쓸 수 있습니다 [1]."}], "mustContain": ["반차"]}

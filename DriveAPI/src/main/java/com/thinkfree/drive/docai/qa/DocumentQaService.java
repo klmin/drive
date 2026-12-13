@@ -65,7 +65,9 @@ public class DocumentQaService {
             }
         }
         List<QaTurn> history = recent(query.history());
-        Condensed search = history.isEmpty() ? new Condensed(q, LlmUsage.NONE) : condense(requestUserSeq, q, history);
+        Condensed search = query.searchQuestion() != null ? new Condensed(query.searchQuestion(), LlmUsage.NONE)
+                : history.isEmpty() ? new Condensed(q, LlmUsage.NONE)
+                : condense(requestUserSeq, q, history);
 
         List<ChunkHit> evidences = evidences(requestUserSeq, tenantSeq, search.question(), within);
         if (evidences.isEmpty()) {
@@ -146,7 +148,7 @@ public class DocumentQaService {
     }
 
     /** 최근 historyTurns 턴, 답변은 앞부분만·인용 번호는 뺀다(이전 턴의 [n] 이 이번 근거 번호와 섞이지 않게) */
-    List<QaTurn> recent(List<QaTurn> history) {
+    public List<QaTurn> recent(List<QaTurn> history) {
         return history.subList(Math.max(0, history.size() - property.historyTurns()), history.size()).stream()
                       .map(t -> new QaTurn(t.question(), t.answer() == null ? null : truncate(CITATION.matcher(t.answer()).replaceAll("").strip(), property.historyAnswerChars())))
                       .toList();

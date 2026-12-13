@@ -3,6 +3,7 @@ package com.thinkfree.drive.resource.query;
 import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
 import com.thinkfree.drive.common.search.enums.FileType;
 import com.thinkfree.drive.common.search.enums.SortOrder;
+import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.resource.enums.ResourceSortField;
 import com.thinkfree.drive.resource.enums.ResourceType;
@@ -11,6 +12,7 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 
 @Builder
@@ -34,5 +36,9 @@ public class ResourceListQuery {
     /** 전체 검색: 본문이 검색어와 맞은 파일(문서 AI 색인) — 이름 LIKE 와 OR 로 묶는다. 비었으면 이름만 */
     @Setter
     private Set<Long> contentMatchSeqs;
+    /** 소유자 ID 여럿(IN) — userId 와 함께 오면 둘 다 만족 */
+    private List<String> userIds;
+    /** 전체 검색만: 이 리소스(폴더는 하위 트리 전체) 안으로 제한. 비면 제한 없음 */
+    private Set<PartitionKey> within;
     
 }

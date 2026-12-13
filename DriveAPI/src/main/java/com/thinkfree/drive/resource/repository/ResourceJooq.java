@@ -157,7 +157,13 @@ public final class ResourceJooq {
             c = c.and(A.EXT.in(q.getFileType().getExtensions()));
         }
         if (present(q.getUserId())) {
-            c = c.and(B.USER_ID.eq(q.getUserId())).and(B.STATUS.in(inline(UserStatus.ACTIVE, B.STATUS), inline(UserStatus.INACTIVE, B.STATUS)));
+            c = c.and(B.USER_ID.eq(q.getUserId()));
+        }
+        if (q.getUserIds() != null && !q.getUserIds().isEmpty()) {
+            c = c.and(B.USER_ID.in(q.getUserIds()));
+        }
+        if (present(q.getUserId()) || q.getUserIds() != null && !q.getUserIds().isEmpty()) {
+            c = c.and(B.STATUS.in(inline(UserStatus.ACTIVE, B.STATUS), inline(UserStatus.INACTIVE, B.STATUS)));
         }
         if (q.getResourceType() != null) {
             c = c.and(A.RESOURCE_TYPE.eq(q.getResourceType()));

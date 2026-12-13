@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Head from 'next/head';
-import { Box, CircularProgress, Stack, TextField, Typography } from '@mui/material';
+import { Box, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import { ROUTES } from '@/constants/routes';
@@ -23,6 +23,7 @@ import {
     startConversation,
 } from '@/apis/assistantApi';
 import { parseScopeParam } from '@/utils/assistantScope';
+import { toCriteriaRequest } from '@/utils/assistantCriteria';
 import StyledButton from '@/components/common/button/StyledButton';
 import ConversationList from '@/components/views/assistant/ConversationList';
 import AssistantTurn from '@/components/views/assistant/AssistantTurn';
@@ -30,13 +31,14 @@ import ScopeChips from '@/components/views/assistant/ScopeChips';
 
 /**
  * AI 어시스턴트 — 범위를 정해 묻고 이어 묻는다(docs/design/ai-assistant.md §5).
+ * 찾기가 켜져 있으면 "지난주 엑셀" 같은 요청은 파일 목록으로 답하고, 조건 칩을 고쳐 다시 찾는다(ai-assistant-nl-search.md).
  * 쿼리: c=대화 seq(열기) · scope=ss:seq,…(새 대화 범위, 우클릭 "AI 에게 묻기") · q=질문(바로 묻기, 검색 화면에서)
  * 대화가 시작되면 범위는 고정 — 바꾸려면 새 대화.
  */
 export default function Assistant() {
     const t = useTranslations();
     const router = useRouter();
-    const { documentAiEnabled } = useClientConfig();
+    const { documentAiEnabled, assistantSearchEnabled } = useClientConfig();
     const { tabTitle, serviceName } = useBrandingConfig();
     const { isTabletOrMobile } = useDevice();
     const { openDialog } = useDialog();
@@ -82,20 +84,25 @@ export default function Assistant() {
 
     const ask = useCallback(
         // conversation: 이어 물을 대화(null 이면 scope 로 새 대화) — 쿼리 진입은 이전 대화에 붙지 않게 null 을 넘긴다
-        async (text, scope, conversation = opened) => {
+        // criteria: 칩을 고친 조건 — 질문 대신 보내 LLM 없이 다시 찾는다(입력창은 건드리지 않는다)
+        async (text, scope, conversation = opened, criteria = null) => {
             const q = text.trim();
-            if (!q || pending) return;
-            setPending(q);
-            setQuestion('');
+            if ((!q && !criteria) || pending) return;
+            setPending(q || t('assistant.criteriaChanged'));
+            if (!criteria) setQuestion('');
             const body = conversation
-                ? await askInConversation(conversation.conversation.conversationSeq, q)
+                ? await askInConversation(
+                      conversation.conversation.conversationSeq,
+                      q || undefined,
+                      criteria ? toCriteriaRequest(criteria) : undefined
+                  )
                 : await startConversation(
                       q,
                       scope.map(({ ss, resourceSeq }) => ({ ss, resourceSeq }))
                   );
             setPending(null);
             if (body?.code !== 200) {
-                setQuestion(q); // 다시 보낼 수 있게 돌려 둔다
+                if (!criteria) setQuestion(q); // 다시 보낼 수 있게 돌려 둔다
                 showSnackbar(body?.message || t('assistant.failed'), 'error');
                 return;
             }
@@ -124,6 +131,9 @@ export default function Assistant() {
         },
         [opened, pending, router, showSnackbar, t, loadList]
     );
+
+    // 찾기 턴의 칩 수정 — 찾기 턴은 열린 대화에만 있다
+    const research = criteria => ask('', [], opened, criteria);
 
     const startNew = (scope = []) => {
         setOpened(null);
@@ -291,8 +301,30 @@ export default function Assistant() {
                                             sx={{ m: 'auto', maxWidth: 480, textAlign: 'center' }}
                                         >
                                             <Typography variant="body6" color="text_80">
-                                                {t('assistant.emptyTitle')}
+                                                {t(
+                                                    assistantSearchEnabled
+                                                        ? 'assistant.emptyTitleSearch'
+                                                        : 'assistant.emptyTitle'
+                                                )}
                                             </Typography>
+                                            {assistantSearchEnabled && (
+                                                <Stack
+                                                    direction="row"
+                                                    gap={0.75}
+                                                    flexWrap="wrap"
+                                                    justifyContent="center"
+                                                >
+                                                    {t.raw('assistant.examples').map(example => (
+                                                        <Chip
+                                                            key={example}
+                                                            size="small"
+                                                            variant="outlined"
+                                                            label={example}
+                                                            onClick={() => ask(example, draftScope)}
+                                                        />
+                                                    ))}
+                                                </Stack>
+                                            )}
                                             <Typography variant="body9" color="text_60">
                                                 {t('assistant.notice')}
                                             </Typography>
@@ -302,7 +334,11 @@ export default function Assistant() {
                                         <AssistantTurn
                                             key={turn.turnSeq}
                                             turn={turn}
+                                            scoped={scope.length > 0}
+                                            busy={!!pending}
                                             onOpenSource={openSource}
+                                            onOpenFile={openSource}
+                                            onCriteriaChange={research}
                                         />
                                     ))}
                                     {pending && (
@@ -361,7 +397,9 @@ export default function Assistant() {
                                             placeholder={t(
                                                 opened
                                                     ? 'assistant.placeholderFollowUp'
-                                                    : 'assistant.placeholder'
+                                                    : assistantSearchEnabled
+                                                      ? 'assistant.placeholderSearch'
+                                                      : 'assistant.placeholder'
                                             )}
                                             onChange={e => setQuestion(e.target.value)}
                                             onKeyDown={onKeyDown}

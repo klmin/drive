@@ -227,6 +227,20 @@ val openapiExport = tasks.register<Test>("openapiExport") {
     outputs.upToDateWhen { false }
 }
 
+// AI 어시스턴트 라우터 실제 모델 평가(docs/design/ai-assistant-nl-search.md §8) — 외부 호출·비용이 있어 CI·test 에서 빠진다.
+//   OPENAI_API_KEY=... ./gradlew assistantRouteEval [-Dllm.eval.models=gpt-4.1-mini,gpt-4.1-nano]
+// 결과: build/reports/llm-eval/assistant-route-{model}.md
+tasks.register<Test>("assistantRouteEval") {
+    group = "verification"
+    description = "AI 어시스턴트 라우터를 실제 모델로 평가한다(route-eval.jsonl)."
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    filter { includeTestsMatching("*.AssistantRouteEvalTest") }
+    systemProperty("llm.eval", "true")
+    providers.systemProperty("llm.eval.models").orNull?.let { systemProperty("llm.eval.models", it) }
+    outputs.upToDateWhen { false }
+}
+
 // ── 코드 포맷(Spotless) ──
 // ratchetFrom: main 대비 바뀐 파일만 포맷·검사한다. 기존 코드를 한꺼번에 바꾸지 않고, 손댄 파일부터 점진적으로 맞춘다.
 //   ./gradlew spotlessApply   바뀐 파일 포맷

@@ -15,5 +15,5 @@ public interface ConfigResponseConverter {
     OfficeResponse toOfficeResponse(OfficeData dto);
 
     @Mapping(source = "tenantCount", target = "tenantCount")
-    ClientConfigResponse toClientConfigResponse(ClientConfigData dto, int tenantCount, boolean documentAiStatus);
+    ClientConfigResponse toClientConfigResponse(ClientConfigData dto, int tenantCount, boolean documentAiStatus, boolean assistantSearchStatus);
 }

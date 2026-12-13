@@ -65,7 +65,8 @@ public class ConfigUseCase {
         var dto = systemConfigFindService.findClientConfig(tenantSeq, shareStatus);
         int tenantCount = tenantFindService.countActiveSelfManagedTenants();
         boolean documentAiStatus = documentAiProperty.enabled() && systemConfigFindService.isDocumentAiEnabled(tenantSeq);
-        return configResponseConverter.toClientConfigResponse(dto, tenantCount, documentAiStatus);
+        boolean assistantSearchStatus = documentAiStatus && documentAiProperty.assistant().search().enabled();
+        return configResponseConverter.toClientConfigResponse(dto, tenantCount, documentAiStatus, assistantSearchStatus);
     }
 
     /** 요청 테넌트의 유형·사용자 모드 — 화면의 버튼 on/off 용(거부 판정은 TenantPolicy) */

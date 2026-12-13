@@ -40,4 +40,17 @@ class AssistantConversationControllerTest extends AbstractMvcTest {
                                                       .content("{\"question\":\"영업 목표?\",\"scope\":[{\"ss\":1}]}")))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void 칩_재검색_조건을_받는다_모르는_형식은_400() throws Exception {
+        mockMvcPerform(withHost(MockMvcRequestBuilders.post("/api/v1/assistant/conversations/1/turns")
+                                                      .contentType(MediaType.APPLICATION_JSON)
+                                                      .content("{\"criteria\":{\"keyword\":\"견적서\",\"fileType\":\"PDF\",\"ownerIds\":[\"a@b.com\"],"
+                                                               + "\"from\":\"2026-11-01\",\"to\":\"2026-11-30\",\"sortBy\":\"UPDATE\",\"sortOrder\":\"DESC\"}}")))
+                .andExpect(status().isServiceUnavailable());
+        mockMvcPerform(withHost(MockMvcRequestBuilders.post("/api/v1/assistant/conversations/1/turns")
+                                                      .contentType(MediaType.APPLICATION_JSON)
+                                                      .content("{\"criteria\":{\"fileType\":\"VIDEO\"}}")))
+                .andExpect(status().isBadRequest());
+    }
 }

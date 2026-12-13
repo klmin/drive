@@ -85,9 +85,9 @@ public class TbAiTurn extends TableImpl<TbAiTurnRecord> {
 
     /**
      * The column <code>tb_ai_turn.status</code>. ANSWERED / NO_SOURCES /
-     * SCOPE_UNAVAILABLE
+     * SCOPE_UNAVAILABLE / FILES
      */
-    public final TableField<TbAiTurnRecord, String> STATUS = createField(DSL.name("status"), SQLDataType.VARCHAR(20).nullable(false), this, "ANSWERED / NO_SOURCES / SCOPE_UNAVAILABLE");
+    public final TableField<TbAiTurnRecord, String> STATUS = createField(DSL.name("status"), SQLDataType.VARCHAR(20).nullable(false), this, "ANSWERED / NO_SOURCES / SCOPE_UNAVAILABLE / FILES");
 
     /**
      * The column <code>tb_ai_turn.answer</code>. 답변(근거가 없으면 NULL) — [n] 은
@@ -120,6 +120,18 @@ public class TbAiTurn extends TableImpl<TbAiTurnRecord> {
      * The column <code>tb_ai_turn.created_date</code>.
      */
     public final TableField<TbAiTurnRecord, Instant> CREATED_DATE = createField(DSL.name("created_date"), SQLDataType.INSTANT.nullable(false), this, "");
+
+    /**
+     * The column <code>tb_ai_turn.criteria</code>. 찾기 턴의 해석된
+     * 조건(검색어·형식·소유자·수정일·정렬) — 칩 표시·재검색 재료. 묻기 턴은 NULL
+     */
+    public final TableField<TbAiTurnRecord, JSONB> CRITERIA = createField(DSL.name("criteria"), SQLDataType.JSONB, this, "찾기 턴의 해석된 조건(검색어·형식·소유자·수정일·정렬) — 칩 표시·재검색 재료. 묻기 턴은 NULL");
+
+    /**
+     * The column <code>tb_ai_turn.files</code>. 찾기 결과 첫 페이지 스냅숏 — 다시 열 때 권한을 다시
+     * 확인한다
+     */
+    public final TableField<TbAiTurnRecord, JSONB> FILES = createField(DSL.name("files"), SQLDataType.JSONB.nullable(false).defaultValue(DSL.field(DSL.raw("'[]'::jsonb"), SQLDataType.JSONB)), this, "찾기 결과 첫 페이지 스냅숏 — 다시 열 때 권한을 다시 확인한다");
 
     private TbAiTurn(Name alias, Table<TbAiTurnRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);

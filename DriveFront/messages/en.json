@@ -2110,7 +2110,7 @@
         "placeholder": "Ask a question (Enter to send, Shift+Enter for a new line)",
         "placeholderFollowUp": "Ask a follow-up question",
         "send": "Send",
-        "asking": "Looking for the answer in your files…",
+        "asking": "Looking for an answer…",
         "failed": "Couldn't create an answer.",
         "loadFailed": "Couldn't load the conversation.",
         "noSources": "Nothing relevant was found in files you can view.",
@@ -2123,7 +2123,52 @@
         "scopeAll": "All files you can view",
         "openFailed": "Couldn't open the file. It may have been deleted or its permissions changed.",
         "unavailable": "AI features are not enabled for your organization. Contact your administrator.",
-        "disclaimer": "AI answers can be wrong. Check the sources."
+        "disclaimer": "AI answers can be wrong. Check the sources.",
+        "emptyTitleSearch": "Find files or ask about your documents",
+        "examples": [
+            "Spreadsheets I edited last week",
+            "Contracts uploaded by Alex Kim",
+            "Largest report from last year"
+        ],
+        "placeholderSearch": "Ask a question or find files (Enter to send, Shift+Enter for a new line)",
+        "criteriaChanged": "Search again with changed conditions",
+        "noFiles": "No files match. Try removing some conditions.",
+        "filesFound": "{count, plural, one {# result} other {# results}}",
+        "viewAllInSearch": "View all in search",
+        "notAppliedInSearch": {
+            "owners": "Search takes only one owner, so the owner condition is left out.",
+            "scope": "The conversation scope isn't applied."
+        },
+        "criteria": {
+            "label": "Search conditions",
+            "ownerUnmatched": "{owner} — no matching user",
+            "ownerMany": "{owner} +{count}",
+            "modified": "Modified {period}",
+            "resourceType": {
+                "FILE": "Files only",
+                "FOLDER": "Folders only"
+            },
+            "sort": {
+                "NAME": "Name",
+                "SIZE": "Size",
+                "UPDATE": "Modified",
+                "OPEN": "Last opened"
+            },
+            "order": {
+                "ASC": "ascending",
+                "DESC": "descending"
+            }
+        },
+        "period": {
+            "TODAY": "today",
+            "YESTERDAY": "yesterday",
+            "THIS_WEEK": "this week",
+            "LAST_WEEK": "last week",
+            "THIS_MONTH": "this month",
+            "LAST_MONTH": "last month",
+            "THIS_YEAR": "this year",
+            "LAST_YEAR": "last year"
+        }
     },
     "adminDocumentAi": {
         "description": "Provides AI summaries, Ask your drive (Q&A) and full-text search based on file contents.\nWhen enabled, relevant file text is sent to the AI service configured on the server when users request a summary or ask a question.",

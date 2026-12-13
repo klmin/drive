@@ -72,6 +72,11 @@ public class DocumentAiMetrics {
         Counter.builder("drive.docai.llm.tokens").tags("type", type, "direction", "output").register(registry).increment(outputTokens);
     }
 
+    /** AI 어시스턴트 라우터가 고른 길(searchFiles·askDocuments·none) — 찾기/묻기 비율, 도구 미선택 */
+    public void assistantRouted(String route) {
+        Counter.builder("drive.docai.assistant.route").tag("route", route).register(registry).increment();
+    }
+
     public void llmFailed(String type, Throwable e) {
         Counter.builder("drive.docai.llm.errors").tags("type", type, "status", statusOf(e)).register(registry).increment();
     }

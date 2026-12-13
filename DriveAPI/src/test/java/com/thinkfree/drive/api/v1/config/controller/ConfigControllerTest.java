@@ -57,6 +57,7 @@ class ConfigControllerTest extends AbstractMvcTest {
         Assertions.assertNotNull(response.getData());
         Assertions.assertNotNull(response.getData().officeStatus());
         Assertions.assertFalse(response.getData().documentAiStatus());   // 서버(drive.document.enabled)·테넌트 모두 기본 꺼짐
+        Assertions.assertFalse(response.getData().assistantSearchStatus());
         assertEquals(OK.value(), response.getCode());
     }
 
