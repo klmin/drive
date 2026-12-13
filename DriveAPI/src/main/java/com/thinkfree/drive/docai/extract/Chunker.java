@@ -62,13 +62,18 @@ public class Chunker {
         return i;
     }
 
-    /** [start, limit) 안에서 가장 늦은 경계 뒤 위치 — 창의 뒤쪽 절반 안에서만 찾는다 */
+    /**
+     * [start, limit) 안에서 가장 늦은 경계 뒤 위치 — 창의 뒤쪽 절반 안에서만 찾는다.
+     * 찾는 범위를 그 절반으로 묶는다: {@code lastIndexOf} 는 없는 경계를 문서 처음까지 거슬러 찾아,
+     * 빈 줄이 없는 표 문서에서 청크마다 앞 본문 전체를 훑었다(200만 자 473ms → 측정 문서 참고)
+     */
     private static int snapBack(String text, int start, int limit) {
         int floor = start + (limit - start) / 2;
         for (String boundary : BOUNDARIES) {
-            int at = text.lastIndexOf(boundary, limit - boundary.length());
-            if (at >= floor) {
-                return at + boundary.length();
+            for (int at = limit - boundary.length(); at >= floor; at--) {
+                if (text.startsWith(boundary, at)) {
+                    return at + boundary.length();
+                }
             }
         }
         return limit;
@@ -85,8 +90,12 @@ public class Chunker {
             budget -= TokenEstimator.quarterTokens(text.charAt(i - 1));
             i--;
         }
-        int space = text.indexOf(' ', i);
-        return space >= 0 && space < end ? space + 1 : i;
+        for (int space = i; space < end; space++) {   // 공백 없는 본문에서 문서 끝까지 찾지 않게 end 에서 멈춘다
+            if (text.charAt(space) == ' ') {
+                return space + 1;
+            }
+        }
+        return i;
     }
 
     private static int skipWhitespace(String text, int from) {

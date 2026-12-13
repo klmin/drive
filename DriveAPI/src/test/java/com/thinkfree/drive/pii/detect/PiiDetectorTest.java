@@ -92,7 +92,7 @@ class PiiDetectorTest {
     @Test
     void driverLicense() {
         assertThat(counts("면허 11-12-123456-12")).containsExactly(Map.entry(PiiType.DRIVER, 1));
-        assertThat(counts("99-12-123456-12")).isEmpty();
+        assertThat(counts("면허 99-12-123456-12")).isEmpty();
     }
 
     @Test
@@ -133,6 +133,51 @@ class PiiDetectorTest {
                 new TextSegment(0, "문의 010-1234-5678", 1),
                 new TextSegment(100, "카드 4111 1111 1111 1111", 3)));
         assertThat(report.firstPage()).isEqualTo(3);
+    }
+
+    @Test
+    void nearestLabelOfAnotherNumber_wins() {
+        assertThat(counts("송금 확인 후 발송, 송장번호 123456789012")).isEmpty();
+        assertThat(counts("결제 완료, 거래번호 4111111111111111")).isEmpty();
+        assertThat(counts("제품 시리얼 4111-1111-1111-1111")).isEmpty();
+        assertThat(counts("법인등록번호 " + residentNumber("110111", "123456"))).isEmpty();
+        assertThat(counts("결제 카드 4111-1111-1111-1111")).containsExactly(Map.entry(PiiType.CARD, 1));
+    }
+
+    @Test
+    void bankShortName_countsOnlyRightBeforeTheNumber() {
+        assertThat(counts("국민 123456-01-123456")).containsExactly(Map.entry(PiiType.ACCOUNT, 1));
+        assertThat(counts("기업(110-123-456789)")).containsExactly(Map.entry(PiiType.ACCOUNT, 1));
+        assertThat(counts("하나의 프로젝트 코드 1234567890")).isEmpty();
+        assertThat(counts("우리 회사 사업자등록번호는 123-45-67890입니다")).isEmpty();
+    }
+
+    @Test
+    void phoneAndDateShapes_areNotAccounts() {
+        assertThat(counts("국민은행 고객센터 02-1234-5678")).isEmpty();
+        assertThat(counts("우체국 031-123-4567")).isEmpty();
+        assertThat(counts("입금 예정 20241212134500")).isEmpty();
+    }
+
+    @Test
+    void koreanBarcode_needsContextToBeResidentNumber() {
+        String barcode = "8801231000065";   // 880 + EAN-13 검증 통과, 주민번호(1988-01-23)로도 체크섬이 맞는 값
+        assertThat(counts("주민 " + barcode)).containsExactly(Map.entry(PiiType.RRN, 1));
+        assertThat(counts("상품 " + barcode)).isEmpty();
+        assertThat(counts("홍길동 " + barcode)).isEmpty();
+    }
+
+    @Test
+    void driverLicense_needsContext() {
+        assertThat(counts("운전면허 11-12-123456-12")).containsExactly(Map.entry(PiiType.DRIVER, 1));
+        assertThat(counts("문서 11-12-123456-12")).isEmpty();
+    }
+
+    @Test
+    void countsDistinctValues_notOccurrences() {
+        String signature = "홍길동 010-1234-5678 hong@example.com\n";
+        assertThat(counts(signature.repeat(10) + "+82 10 1234 5678 HONG@example.com"))
+                .containsExactlyInAnyOrderEntriesOf(Map.of(PiiType.PHONE, 1, PiiType.EMAIL, 1));
     }
 
     @Test
