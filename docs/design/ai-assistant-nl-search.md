@@ -259,9 +259,11 @@ application.resource    ResourceFileSearchAdapter · ResourceSearchCommand/Resou
   - 라우터 경로는 가짜 `ChatModel`·가짜 라우터로 단위 테스트. 실제 모델 확인은 측정 단계에서
 
 ### C2 — 화면
-- [ ] `AssistantFiles` 카드, `CriteriaChips`(제거·소유자 고르기 → 재검색), "모두 보기" 링크
-- [ ] 빈 화면 예시·입력 안내, i18n(ko/en/es)
-- [ ] Playwright(모의 API) 확인
+- [x] `AssistantFiles` 카드, `CriteriaChips`(제거·소유자 고르기 → 재검색), "모두 보기" 링크
+  - 마지막 조건 칩은 지울 수 없다(빈 조건은 서버가 거절). 정렬 칩은 기본(수정일 내림차순)이 아닐 때만 보이고 지우면 기본으로
+  - "모두 보기": 검색 화면은 소유자 한 명·범위 없음만 받는다 — 소유자가 여럿이거나 대화 범위가 있으면 빠지는 조건을 링크 옆에 알린다
+- [x] 빈 화면 예시·입력 안내, i18n(ko/en/es) — `GET /config` 의 `assistantSearchStatus`(문서 AI && 찾기 토글)가 true 일 때만
+- [x] Playwright(모의 API) 확인 — 칩 제거·동명이인 선택 요청 body, 0건 문구, 마지막 칩 고정, 검색 화면 쿼리, 모바일, 파일 미리보기
 
 ### C3 — 이어 묻기
 - [ ] `refinePrevious`(조건 병합), `onPreviousResults`(직전 결과 → Q&A 범위)

@@ -2110,7 +2110,7 @@
         "placeholder": "Escribe una pregunta (Enter para enviar, Mayús+Enter para nueva línea)",
         "placeholderFollowUp": "Haz otra pregunta",
         "send": "Enviar",
-        "asking": "Buscando la respuesta en tus archivos…",
+        "asking": "Buscando una respuesta…",
         "failed": "No se pudo crear la respuesta.",
         "loadFailed": "No se pudo cargar la conversación.",
         "noSources": "No se encontró nada relevante en los archivos que puedes ver.",
@@ -2123,7 +2123,52 @@
         "scopeAll": "Todos los archivos que puedes ver",
         "openFailed": "No se pudo abrir el archivo. Puede que se haya eliminado o que sus permisos hayan cambiado.",
         "unavailable": "Las funciones de IA no están activadas en tu organización. Contacta con tu administrador.",
-        "disclaimer": "Las respuestas de la IA pueden contener errores. Comprueba las fuentes."
+        "disclaimer": "Las respuestas de la IA pueden contener errores. Comprueba las fuentes.",
+        "emptyTitleSearch": "Busca archivos o pregunta sobre tus documentos",
+        "examples": [
+            "Hojas de cálculo que edité la semana pasada",
+            "Contratos subidos por Ana López",
+            "El informe más grande del año pasado"
+        ],
+        "placeholderSearch": "Haz una pregunta o busca archivos (Intro para enviar, Mayús+Intro para nueva línea)",
+        "criteriaChanged": "Buscar de nuevo con las condiciones cambiadas",
+        "noFiles": "Ningún archivo coincide. Prueba a quitar alguna condición.",
+        "filesFound": "{count, plural, one {# resultado} other {# resultados}}",
+        "viewAllInSearch": "Ver todo en la búsqueda",
+        "notAppliedInSearch": {
+            "owners": "La búsqueda admite un solo propietario, así que se omite esa condición.",
+            "scope": "No se aplica el ámbito de la conversación."
+        },
+        "criteria": {
+            "label": "Condiciones de búsqueda",
+            "ownerUnmatched": "{owner} — ningún usuario coincide",
+            "ownerMany": "{owner} y {count} más",
+            "modified": "Modificado {period}",
+            "resourceType": {
+                "FILE": "Solo archivos",
+                "FOLDER": "Solo carpetas"
+            },
+            "sort": {
+                "NAME": "Nombre",
+                "SIZE": "Tamaño",
+                "UPDATE": "Modificación",
+                "OPEN": "Última apertura"
+            },
+            "order": {
+                "ASC": "ascendente",
+                "DESC": "descendente"
+            }
+        },
+        "period": {
+            "TODAY": "hoy",
+            "YESTERDAY": "ayer",
+            "THIS_WEEK": "esta semana",
+            "LAST_WEEK": "la semana pasada",
+            "THIS_MONTH": "este mes",
+            "LAST_MONTH": "el mes pasado",
+            "THIS_YEAR": "este año",
+            "LAST_YEAR": "el año pasado"
+        }
     },
     "adminDocumentAi": {
         "description": "Ofrece resúmenes con IA, Pregunta a tu unidad (preguntas y respuestas) y búsqueda en el contenido de los archivos.\nSi se activa, el texto relevante se envía al servicio de IA configurado en el servidor cuando los usuarios piden un resumen o hacen una pregunta.",
