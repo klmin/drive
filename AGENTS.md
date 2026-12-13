@@ -17,6 +17,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - jOOQ 재생성(스키마 변경 시만, Docker 필요): `cd DriveAPI && ./gradlew jooqCodegen` — 생성 코드(`src/main/jooq`)는 손으로 고치지 않는다
 - OpenAPI 문서: `cd DriveAPI && ./gradlew openapiExport` — `docs/openapi/*.json` 은 손으로 고치지 않는다
 - main 에 있는 Flyway 마이그레이션은 고치지 않고 새 V 파일을 만든다
+- `.env`(와 `.env.local` 등 변형)는 읽지 않는다. 셸(`cat` 등)로도 열지 않는다. 필요한 키는 `.env.example` 로 확인하고, 없으면 `.env.example` 을 복사해 로컬 개발 값만 채운다. 운영·외부 서비스 비밀값은 사람에게 요청한다
 - 반복 작업 절차는 `.claude/skills/` 에 있다(마이그레이션, API·MCP 도구 추가, 동시성 재현, 부하 테스트, 다국어 메시지)
 
 ## Review guidelines
