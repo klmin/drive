@@ -14,6 +14,6 @@ final class PassportPattern extends RegexPiiPattern {
 
     @Override
     boolean accept(Matcher m, CharSequence text) {
-        return hasContext(m, text, CONTEXT);
+        return context(m, text, CONTEXT, List.of()) == Context.POSITIVE;
     }
 }

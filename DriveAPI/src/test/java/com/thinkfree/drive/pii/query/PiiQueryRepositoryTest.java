@@ -3,6 +3,7 @@ package com.thinkfree.drive.pii.query;
 import com.thinkfree.drive.common.RepositoryTest;
 import com.thinkfree.drive.global.security.CustomUserDetails;
 import com.thinkfree.drive.partition.PartitionKey;
+import com.thinkfree.drive.pii.detect.PiiDetector;
 import com.thinkfree.drive.pii.detect.PiiLevel;
 import com.thinkfree.drive.pii.detect.PiiType;
 import com.thinkfree.drive.pii.query.PiiQueryRepository.Cursor;
@@ -155,8 +156,8 @@ class PiiQueryRepositoryTest extends RepositoryTest {
     private void scan(String contentKey, long resourceSeq, String level, String counts, Integer firstPage, boolean truncated, String scannedAt) {
         jdbc.update("""
                 INSERT INTO tb_pii_scan (content_key, user_seq, resource_seq, level, counts, first_page, truncated, detector_version, scanned_date)
-                VALUES (?, ?, ?, ?, ?::jsonb, ?, ?, 1, ?)
-                """, contentKey, owner, resourceSeq, level, counts, firstPage, truncated, Timestamp.from(Instant.parse(scannedAt.replace(' ', 'T') + "Z")));
+                VALUES (?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?)
+                """, contentKey, owner, resourceSeq, level, counts, firstPage, truncated, PiiDetector.VERSION, Timestamp.from(Instant.parse(scannedAt.replace(' ', 'T') + "Z")));
     }
 
     private void index(long resourceSeq, String contentKey, String status) {
