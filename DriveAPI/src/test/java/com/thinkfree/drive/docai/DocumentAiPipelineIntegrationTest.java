@@ -1,5 +1,9 @@
 package com.thinkfree.drive.docai;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.awaitility.Awaitility.await;
+
 import com.thinkfree.drive.application.resource.ResourceUseCase;
 import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
 import com.thinkfree.drive.common.DriveFixtures;
@@ -36,6 +40,15 @@ import com.thinkfree.drive.resource.service.ResourceService;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.systemconfig.service.SystemConfigService;
 import com.thinkfree.drive.user.enums.RoleType;
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.function.ToLongFunction;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -51,20 +64,6 @@ import org.testcontainers.containers.wait.strategy.Wait;
 import org.testcontainers.kafka.KafkaContainer;
 import tools.jackson.databind.JsonNode;
 
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
-import java.util.function.ToLongFunction;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.awaitility.Awaitility.await;
-
 /**
  * 문서 AI 파이프라인 E2E — outbox → relay → Kafka → 추출 → 색인(OpenSearch) → 메타 반영.
  * <p>
@@ -77,16 +76,19 @@ class DocumentAiPipelineIntegrationTest {
 
     private static final Duration WAIT = Duration.ofSeconds(60);
 
-    static final KafkaContainer KAFKA = new KafkaContainer(System.getProperty("drive.test.kafka.image", "apache/kafka:4.1.1"));
+    static final KafkaContainer KAFKA =
+            new KafkaContainer(System.getProperty("drive.test.kafka.image", "apache/kafka:4.1.1"));
 
     @SuppressWarnings("resource")
-    static final GenericContainer<?> OPENSEARCH = new GenericContainer<>(System.getProperty("drive.test.opensearch.image", "opensearchproject/opensearch:3.3.2"))
-            .withEnv(Map.of("discovery.type", "single-node",
-                            "DISABLE_SECURITY_PLUGIN", "true",
-                            "DISABLE_INSTALL_DEMO_CONFIG", "true",
-                            // 개발 PC·CI 디스크가 85% 를 넘으면 인덱스 생성이 막힌다 — 테스트에서는 워터마크 검사를 끈다
-                            "cluster.routing.allocation.disk.threshold_enabled", "false",
-                            "OPENSEARCH_JAVA_OPTS", "-Xms512m -Xmx512m"))
+    static final GenericContainer<?> OPENSEARCH = new GenericContainer<>(
+                    System.getProperty("drive.test.opensearch.image", "opensearchproject/opensearch:3.3.2"))
+            .withEnv(Map.of(
+                    "discovery.type", "single-node",
+                    "DISABLE_SECURITY_PLUGIN", "true",
+                    "DISABLE_INSTALL_DEMO_CONFIG", "true",
+                    // 개발 PC·CI 디스크가 85% 를 넘으면 인덱스 생성이 막힌다 — 테스트에서는 워터마크 검사를 끈다
+                    "cluster.routing.allocation.disk.threshold_enabled", "false",
+                    "OPENSEARCH_JAVA_OPTS", "-Xms512m -Xmx512m"))
             .withExposedPorts(9200)
             .waitingFor(Wait.forHttp("/_cluster/health").forPort(9200).forStatusCode(200))
             .withStartupTimeout(Duration.ofMinutes(3));
@@ -104,7 +106,9 @@ class DocumentAiPipelineIntegrationTest {
         registry.add("drive.document.similar.min-similarity", () -> "0.95");
         registry.add("drive.document.chunk.size-tokens", () -> "40");
         registry.add("drive.document.chunk.overlap-tokens", () -> "5");
-        registry.add("drive.document.index.url", () -> "http://" + OPENSEARCH.getHost() + ":" + OPENSEARCH.getMappedPort(9200));
+        registry.add(
+                "drive.document.index.url",
+                () -> "http://" + OPENSEARCH.getHost() + ":" + OPENSEARCH.getMappedPort(9200));
         registry.add("drive.document.index.name", () -> "drive-docs-it");
         registry.add("drive.document.index.alias", () -> "drive-docs-it-alias");
         registry.add("drive.document.index.refresh-on-write", () -> "true");
@@ -116,19 +120,44 @@ class DocumentAiPipelineIntegrationTest {
         registry.add("drive.document.assistant.search.enabled", () -> "true");
     }
 
-    @Autowired JdbcTemplate jdbc;
-    @Autowired TransactionTemplate tx;
-    @Autowired OutboxAppender outboxAppender;
-    @Autowired StorageService storageService;
-    @Autowired SystemConfigService systemConfigService;
-    @Autowired SearchIndex searchIndex;
-    @Autowired ResourceService resourceService;
-    @Autowired DocumentSummaryService summaryService;
-    @Autowired DocumentQaService qaService;
-    @Autowired AssistantService assistantService;
-    @Autowired DocumentSimilarityService similarityService;
-    @Autowired DocumentSourceReader sourceReader;
-    @Autowired ResourceUseCase resourceUseCase;
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Autowired
+    TransactionTemplate tx;
+
+    @Autowired
+    OutboxAppender outboxAppender;
+
+    @Autowired
+    StorageService storageService;
+
+    @Autowired
+    SystemConfigService systemConfigService;
+
+    @Autowired
+    SearchIndex searchIndex;
+
+    @Autowired
+    ResourceService resourceService;
+
+    @Autowired
+    DocumentSummaryService summaryService;
+
+    @Autowired
+    DocumentQaService qaService;
+
+    @Autowired
+    AssistantService assistantService;
+
+    @Autowired
+    DocumentSimilarityService similarityService;
+
+    @Autowired
+    DocumentSourceReader sourceReader;
+
+    @Autowired
+    ResourceUseCase resourceUseCase;
 
     private final List<String> storageKeys = new ArrayList<>();
     private int user;
@@ -136,17 +165,23 @@ class DocumentAiPipelineIntegrationTest {
     private int other;
     /** 문서 AI 는 끄고 민감정보 탐지만 켠 테넌트와 그 사용자 */
     private int piiTenant;
+
     private int piiUser;
 
     @BeforeAll
     void setUp() {
         user = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai"));
-        other = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai-other"));
-        tx.executeWithoutResult(s -> systemConfigService.upsertDocumentAiStatus(DriveFixtures.DEFAULT_TENANT, true, DriveFixtures.ADMIN));
+        other = tx.execute(
+                s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai-other"));
+        tx.executeWithoutResult(s ->
+                systemConfigService.upsertDocumentAiStatus(DriveFixtures.DEFAULT_TENANT, true, DriveFixtures.ADMIN));
         piiTenant = tx.execute(s -> jdbc.queryForObject(
                 "INSERT INTO tb_tenant (tenant_name, tenant_type, user_mode, status, login_type, domain, subdomain, register_user_seq) "
                         + "VALUES ('민감정보 탐지 테넌트', 'SYSTEM_MANAGED', 'MULTI', 'ACTIVE', 'LOCAL', ?, ?, ?) RETURNING tenant_seq",
-                Integer.class, "pii-" + UUID.randomUUID() + ".drive.test", "pii-" + UUID.randomUUID(), DriveFixtures.SUPER_ADMIN));
+                Integer.class,
+                "pii-" + UUID.randomUUID() + ".drive.test",
+                "pii-" + UUID.randomUUID(),
+                DriveFixtures.SUPER_ADMIN));
         piiUser = tx.execute(s -> DriveFixtures.of(jdbc).user(piiTenant, RoleType.USER, "pii"));
         tx.executeWithoutResult(s -> systemConfigService.upsertPiiScanStatus(piiTenant, true, DriveFixtures.ADMIN));
     }
@@ -155,13 +190,24 @@ class DocumentAiPipelineIntegrationTest {
     void cleanUp() {
         tx.executeWithoutResult(s -> {
             for (int seq : List.of(user, other, piiUser)) {
-                for (String table : List.of("tb_share_target", "tb_share", "tb_pii_scan", "tb_document_chunk", "tb_document_summary", "tb_document_index", "tb_ai_conversation", "tb_resource",
-                                            "tb_user_role", "tb_user")) {
+                for (String table : List.of(
+                        "tb_share_target",
+                        "tb_share",
+                        "tb_pii_scan",
+                        "tb_document_chunk",
+                        "tb_document_summary",
+                        "tb_document_index",
+                        "tb_ai_conversation",
+                        "tb_resource",
+                        "tb_user_role",
+                        "tb_user")) {
                     jdbc.update("DELETE FROM " + table + " WHERE user_seq = ?", seq);
                 }
             }
             jdbc.update("DELETE FROM tb_outbox_event");
-            jdbc.update("DELETE FROM tb_system_config WHERE tenant_seq = ? AND setting_key = 'document_ai_status'", DriveFixtures.DEFAULT_TENANT);
+            jdbc.update(
+                    "DELETE FROM tb_system_config WHERE tenant_seq = ? AND setting_key = 'document_ai_status'",
+                    DriveFixtures.DEFAULT_TENANT);
             jdbc.update("DELETE FROM tb_system_config WHERE tenant_seq = ?", piiTenant);
             jdbc.update("DELETE FROM tb_tenant WHERE tenant_seq = ?", piiTenant);
         });
@@ -173,42 +219,60 @@ class DocumentAiPipelineIntegrationTest {
         long folderA = commit(f -> f.folder(user, null, "A"));
         long folderB = commit(f -> f.folder(user, null, "B"));
         long file = commit(f -> f.file(user, folderA, "report.txt"));
-        String body = "3분기 매출 보고서입니다. 클라우드 드라이브 매출이 전년 대비 크게 늘었습니다.\n\n"
-                      + "다음 분기에는 문서 AI 기능을 출시할 예정입니다. 요약과 질의응답을 제공합니다.";
+        String body =
+                "3분기 매출 보고서입니다. 클라우드 드라이브 매출이 전년 대비 크게 늘었습니다.\n\n" + "다음 분기에는 문서 AI 기능을 출시할 예정입니다. 요약과 질의응답을 제공합니다.";
         attachContent(file, body);
 
         // 업로드 → 추출 → 색인
         emit(OutboxEvent.contentChanged(user, file));
         awaitStatus(file, "INDEXED");
-        Map<String, Object> indexed = jdbc.queryForMap("SELECT chunk_count, embedding_model, attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", user, file);
+        Map<String, Object> indexed = jdbc.queryForMap(
+                "SELECT chunk_count, embedding_model, attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                user,
+                file);
         assertThat((Integer) indexed.get("chunk_count")).isGreaterThan(1);
-        assertThat(indexed.get("embedding_model")).isEqualTo("local-hash-bigram#2");   // 모델 # 색인 형식 판
+        assertThat(indexed.get("embedding_model")).isEqualTo("local-hash-bigram#2"); // 모델 # 색인 형식 판
         await().atMost(WAIT).untilAsserted(() -> {
             JsonNode fileDoc = fileDoc(file);
             assertThat(fileDoc.path("name").asString()).isEqualTo("report.txt");
             assertThat(strings(fileDoc.path("ancestor_seqs"))).containsExactly(String.valueOf(folderA));
             assertThat(countDocs(file)).isEqualTo(1 + (Integer) indexed.get("chunk_count"));
-            assertThat(fileDoc.path("embedding").size()).isEqualTo(64);   // 파일 대표 벡터(유사 문서)
+            assertThat(fileDoc.path("embedding").size()).isEqualTo(64); // 파일 대표 벡터(유사 문서)
         });
         assertThat(contentHits("매출")).contains(String.valueOf(file));
 
         // 같은 내용의 중복 이벤트 — 다시 처리하지 않는다(멱등)
         emit(OutboxEvent.contentChanged(user, file));
         awaitOutboxDrained();
-        assertThat(jdbc.queryForObject("SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Integer.class, user, file))
+        assertThat(jdbc.queryForObject(
+                        "SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                        Integer.class,
+                        user,
+                        file))
                 .isEqualTo(indexed.get("attempt"));
 
         // 이름 변경
-        commitSql("UPDATE tb_resource SET resource_name = 'q3-report.txt' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        commitSql(
+                "UPDATE tb_resource SET resource_name = 'q3-report.txt' WHERE user_seq = ? AND resource_seq = ?",
+                user,
+                file);
         emit(OutboxEvent.renamed(user, file));
-        await().atMost(WAIT).untilAsserted(() -> assertThat(fileDoc(file).path("name").asString()).isEqualTo("q3-report.txt"));
+        await().atMost(WAIT)
+                .untilAsserted(
+                        () -> assertThat(fileDoc(file).path("name").asString()).isEqualTo("q3-report.txt"));
 
         // 폴더 이동(A → B 아래) — 하위 문서 전체의 상위 경로가 바뀐다
-        commitSql("UPDATE tb_resource SET parent_folder_seq = ?, full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
-                  folderB, folderB + "/" + folderA + "/", user, folderA);
+        commitSql(
+                "UPDATE tb_resource SET parent_folder_seq = ?, full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
+                folderB,
+                folderB + "/" + folderA + "/",
+                user,
+                folderA);
         emit(OutboxEvent.moved(user, folderA, user));
-        await().atMost(WAIT).untilAsserted(() -> assertThat(allDocs(file)).allSatisfy(
-                doc -> assertThat(strings(doc.path("ancestor_seqs"))).containsExactly(String.valueOf(folderB), String.valueOf(folderA))));
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(allDocs(file))
+                        .allSatisfy(doc -> assertThat(strings(doc.path("ancestor_seqs")))
+                                .containsExactly(String.valueOf(folderB), String.valueOf(folderA))));
 
         // 휴지통 — 검색에서 빠진다. PG 청크는 남아 복원 때 재추출 없이 다시 색인한다
         commitSql("UPDATE tb_resource SET is_delete = 'Y' WHERE user_seq = ? AND resource_seq = ?", user, file);
@@ -217,22 +281,34 @@ class DocumentAiPipelineIntegrationTest {
 
         commitSql("UPDATE tb_resource SET is_delete = 'N' WHERE user_seq = ? AND resource_seq = ?", user, file);
         emit(OutboxEvent.restored(user, file));
-        await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isEqualTo(1 + (Integer) indexed.get("chunk_count")));
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(countDocs(file)).isEqualTo(1 + (Integer) indexed.get("chunk_count")));
 
         // 영구 삭제 — 색인과 PG 파생 데이터 모두 지운다
         commitSql("DELETE FROM tb_resource WHERE user_seq = ? AND resource_seq = ?", user, file);
         emit(OutboxEvent.purged(user, file, List.of(file)));
         await().atMost(WAIT).untilAsserted(() -> {
             assertThat(countDocs(file)).isZero();
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_document_chunk WHERE user_seq = ? AND resource_seq = ?", Long.class, user, file)).isZero();
-            assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Long.class, user, file)).isZero();
+            assertThat(jdbc.queryForObject(
+                            "SELECT count(*) FROM tb_document_chunk WHERE user_seq = ? AND resource_seq = ?",
+                            Long.class,
+                            user,
+                            file))
+                    .isZero();
+            assertThat(jdbc.queryForObject(
+                            "SELECT count(*) FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                            Long.class,
+                            user,
+                            file))
+                    .isZero();
         });
     }
 
     @Test
     void 민감정보_탐지만_켠_테넌트는_추출해서_검사하고_임베딩하지_않는다() {
         long file = commit(f -> f.file(piiUser, null, "employees.txt"));
-        attachContent(piiUser, file, "직원 명부\n\n홍길동 주민등록번호 900101-1234568, 연락처 010-1234-5678\n\n급여 계좌 신한은행 110-123-456789");
+        attachContent(
+                piiUser, file, "직원 명부\n\n홍길동 주민등록번호 900101-1234568, 연락처 010-1234-5678\n\n급여 계좌 신한은행 110-123-456789");
         long clean = commit(f -> f.file(piiUser, null, "notice.txt"));
         attachContent(piiUser, clean, "사내 공지입니다. 12월 31일은 휴무입니다.");
 
@@ -243,7 +319,11 @@ class DocumentAiPipelineIntegrationTest {
             assertThat(piiScan(file)).containsExactly("HIGH");
             assertThat(piiScan(clean)).containsExactly("NONE");
         });
-        assertThat(jdbc.queryForObject("SELECT counts::text FROM tb_pii_scan WHERE user_seq = ? AND resource_seq = ?", String.class, piiUser, file))
+        assertThat(jdbc.queryForObject(
+                        "SELECT counts::text FROM tb_pii_scan WHERE user_seq = ? AND resource_seq = ?",
+                        String.class,
+                        piiUser,
+                        file))
                 .contains("\"RRN\": 1", "\"PHONE\": 1", "\"ACCOUNT\": 1");
         // 본문은 PG 에만 — 문서 AI 가 꺼진 테넌트라 색인(임베딩 API)으로 넘어가지 않는다
         awaitOutboxDrained();
@@ -277,7 +357,7 @@ class DocumentAiPipelineIntegrationTest {
         assertThat(first.status()).isEqualTo(SummaryStatus.READY);
         assertThat(first.summary()).contains("내년 사업 계획입니다.");
         assertThat(first.model()).isEqualTo("local-extractive");
-        assertThat(summaryService.generate(user, file, user).generatedAt()).isEqualTo(first.generatedAt());   // 캐시
+        assertThat(summaryService.generate(user, file, user).generatedAt()).isEqualTo(first.generatedAt()); // 캐시
         assertThat(summaryService.find(user, file).summary()).isEqualTo(first.summary());
 
         // 덮어쓰기(같은 버전 번호, 새 내용 key) — 옛 요약을 쓰지 않는다
@@ -304,9 +384,13 @@ class DocumentAiPipelineIntegrationTest {
         commit(f -> f.shareWith(other, direct, user, DriveFixtures.Perm.VIEW));
         commit(f -> f.shareWith(other, trashedLate, user, DriveFixtures.Perm.VIEW));
         long expiredShare = commit(f -> f.shareWith(other, expired, user, DriveFixtures.Perm.VIEW));
-        commitSql("UPDATE tb_share SET expire_date = CURRENT_TIMESTAMP - interval '1 day' WHERE user_seq = ? AND share_seq = ?", other, expiredShare);
+        commitSql(
+                "UPDATE tb_share SET expire_date = CURRENT_TIMESTAMP - interval '1 day' WHERE user_seq = ? AND share_seq = ?",
+                other,
+                expiredShare);
 
-        Map<Long, Integer> owners = Map.of(mine, user, inSharedFolder, other, direct, other, expired, other, notShared, other, trashedLate, other);
+        Map<Long, Integer> owners = Map.of(
+                mine, user, inSharedFolder, other, direct, other, expired, other, notShared, other, trashedLate, other);
         owners.forEach((file, owner) -> {
             attachContent(owner, file, topic + "은 다음 달입니다. 파일 " + file);
             emit(OutboxEvent.contentChanged(owner, file));
@@ -322,16 +406,24 @@ class DocumentAiPipelineIntegrationTest {
         // 권한은 근거 목록으로 본다(출처는 답변이 인용한 것만 — 발췌 답변기는 상위 3개만 인용한다).
         // 같은 클래스의 다른 테스트가 남긴 내 문서도 후보가 될 수 있어(해시 임베딩은 의미가 없다) 포함·제외로 본다
         List<ChunkHit> evidences = qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic);
-        assertThat(evidences).extracting(ChunkHit::resourceSeq)
-                             .contains(mine, inSharedFolder, direct)
-                             .doesNotContain(expired, notShared, trashedLate);
-        assertThat(evidences).filteredOn(hit -> hit.resourceSeq() == direct).extracting(ChunkHit::driveUserSeq).containsExactly(other);
-        assertThat(answer.sources()).isNotEmpty()
-                                    .allSatisfy(source -> assertThat(evidences).extracting(ChunkHit::resourceSeq).contains(source.resourceSeq()));
+        assertThat(evidences)
+                .extracting(ChunkHit::resourceSeq)
+                .contains(mine, inSharedFolder, direct)
+                .doesNotContain(expired, notShared, trashedLate);
+        assertThat(evidences)
+                .filteredOn(hit -> hit.resourceSeq() == direct)
+                .extracting(ChunkHit::driveUserSeq)
+                .containsExactly(other);
+        assertThat(answer.sources())
+                .isNotEmpty()
+                .allSatisfy(source ->
+                        assertThat(evidences).extracting(ChunkHit::resourceSeq).contains(source.resourceSeq()));
         assertThat(answer.answer()).contains(topic, "[1]");
 
         // 공유받은 사람이 아니면 남의 문서는 근거가 되지 않는다
-        assertThat(qaService.ask(other, DriveFixtures.DEFAULT_TENANT, topic).sources()).extracting(QaSource::resourceSeq).doesNotContain(mine);
+        assertThat(qaService.ask(other, DriveFixtures.DEFAULT_TENANT, topic).sources())
+                .extracting(QaSource::resourceSeq)
+                .doesNotContain(mine);
     }
 
     @Test
@@ -342,7 +434,10 @@ class DocumentAiPipelineIntegrationTest {
         awaitStatus(user, file, "INDEXED");
 
         // kNN 은 관련이 없어도 가장 가까운 청크를 돌려준다 — 유사도 하한(min_score)이 없으면 이 질문에도 근거가 붙는다
-        assertThat(qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "xqzv wplk").status()).isEqualTo(QaStatus.NO_SOURCES);
+        assertThat(qaService
+                        .ask(user, DriveFixtures.DEFAULT_TENANT, "xqzv wplk")
+                        .status())
+                .isEqualTo(QaStatus.NO_SOURCES);
         // 흔한 낱말 하나(매출)만 겹치는 질문도 키워드 후보가 되지 않는다(낱말 비율)
         QaAnswer answer = qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "화성 탐사선 발사 매출 일정");
 
@@ -366,13 +461,16 @@ class DocumentAiPipelineIntegrationTest {
         });
         owners.forEach((file, owner) -> awaitStatus(owner, file, "INDEXED"));
 
-        assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(folder, picked))).extracting(ChunkHit::resourceSeq)
-                                                                                                         .containsOnly(inSub, picked);
+        assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(folder, picked)))
+                .extracting(ChunkHit::resourceSeq)
+                .containsOnly(inSub, picked);
         // 범위는 좁히기만 한다 — 공유받지 않은 남의 폴더를 범위로 넣어도 그 안을 볼 수 없다
-        assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(othersFolder))).isEmpty();
+        assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(othersFolder)))
+                .isEmpty();
 
         // 대화: 범위를 정해 만들고, 이어 묻고, 다시 연다
-        var started = assistantService.start(user, DriveFixtures.DEFAULT_TENANT, topic, null, List.of(new PartitionKey(user, folder)));
+        var started = assistantService.start(
+                user, DriveFixtures.DEFAULT_TENANT, topic, null, List.of(new PartitionKey(user, folder)));
         assertThat(started.turn().turn().status()).isEqualTo(QaStatus.ANSWERED);
         assertThat(started.turn().sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
         long conversation = started.conversation().conversationSeq();
@@ -380,21 +478,33 @@ class DocumentAiPipelineIntegrationTest {
         assertThat(reply.sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
 
         // 찾기(칩 재검색 — 해시 제공자라 라우터는 늘 묻기를 고른다): 기존 전체 검색으로, 대화 범위 안에서 본문이 맞은 파일만
-        var found = assistantService.reply(user, DriveFixtures.DEFAULT_TENANT, conversation, null,
-                                           new FileSearchCriteria("펠리컨작전", null, null, null, List.of(), null, null, null, null, null));
+        var found = assistantService.reply(
+                user,
+                DriveFixtures.DEFAULT_TENANT,
+                conversation,
+                null,
+                new FileSearchCriteria("펠리컨작전", null, null, null, List.of(), null, null, null, null, null));
         assertThat(found.turn().status()).isEqualTo(QaStatus.FILES);
-        assertThat(found.turn().question()).isEqualTo("펠리컨작전");
+        assertThat(found.turn().question()).isEmpty(); // 칩 재검색 — 화면은 "조건을 바꿔 다시 찾기"로 보여 준다
+        assertThat(found.turn().searchQuestion()).isEqualTo("펠리컨작전");
         assertThat(found.files()).extracting(f -> f.hit().resourceSeq()).containsExactly(inSub);
         assertThat(found.files().getFirst().hit().contentHighlight()).contains("<em>");
 
         var detail = assistantService.get(user, conversation);
         assertThat(detail.conversation().turnCount()).isEqualTo(3);
         assertThat(detail.scope()).extracting(s -> s.item().name()).containsExactly("범위폴더");
-        assertThat(detail.turns()).extracting(t -> t.turn().question()).containsExactly(topic, topic + " 다시", "펠리컨작전");
-        assertThat(detail.turns().getLast().files()).extracting(f -> f.hit().name()).containsExactly("in-sub.txt");
+        assertThat(detail.turns()).extracting(t -> t.turn().question()).containsExactly(topic, topic + " 다시", "");
+        assertThat(detail.turns().getLast().files())
+                .extracting(f -> f.hit().name())
+                .containsExactly("in-sub.txt");
         assertThatThrownBy(() -> assistantService.get(other, conversation)).isInstanceOf(ApiRuntimeException.class);
         // 남의 폴더는 범위로 고를 수 없다
-        assertThatThrownBy(() -> assistantService.start(user, DriveFixtures.DEFAULT_TENANT, topic, null, List.of(new PartitionKey(other, othersFolder))))
+        assertThatThrownBy(() -> assistantService.start(
+                        user,
+                        DriveFixtures.DEFAULT_TENANT,
+                        topic,
+                        null,
+                        List.of(new PartitionKey(other, othersFolder))))
                 .hasFieldOrPropertyWithValue("code", DocumentAiErrorCode.SCOPE_FORBIDDEN);
     }
 
@@ -406,8 +516,15 @@ class DocumentAiPipelineIntegrationTest {
         long privateCopy = commit(f -> f.file(other, null, "보급계획-비공개.txt"));
         long different = commit(f -> f.file(user, null, "menu.txt"));
         commit(f -> f.shareWith(other, sharedCopy, user, DriveFixtures.Perm.VIEW));
-        Map<Long, String> bodies = Map.of(base, body, sharedCopy, body, privateCopy, body,
-                                          different, "Lunch menu for the cafeteria: kimchi stew, rice and fried eggs.");
+        Map<Long, String> bodies = Map.of(
+                base,
+                body,
+                sharedCopy,
+                body,
+                privateCopy,
+                body,
+                different,
+                "Lunch menu for the cafeteria: kimchi stew, rice and fried eggs.");
         Map<Long, Integer> owners = Map.of(base, user, sharedCopy, other, privateCopy, other, different, user);
         owners.forEach((file, owner) -> {
             attachContent(owner, file, bodies.get(file));
@@ -432,22 +549,33 @@ class DocumentAiPipelineIntegrationTest {
         awaitStatus(file, "INDEXED");
         // 도입 전 형식: FILE 문서에 대표 벡터가 없고 상태에는 모델 이름만 남아 있다
         DocumentSource source = sourceReader.find(user, file).orElseThrow();
-        searchIndex.replaceDocument(IndexedFile.of(source, DocumentIndexingService.contentRev(source.storageKey())), null, List.of());
-        commitSql("UPDATE tb_document_index SET embedding_model = 'local-hash-bigram' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        searchIndex.replaceDocument(
+                IndexedFile.of(source, DocumentIndexingService.contentRev(source.storageKey())), null, List.of());
+        commitSql(
+                "UPDATE tb_document_index SET embedding_model = 'local-hash-bigram' WHERE user_seq = ? AND resource_seq = ?",
+                user,
+                file);
         assertThat(similarityService.find(user, file, user).status()).isEqualTo(SimilarStatus.NOT_INDEXED);
 
         // 백필과 같은 이벤트 — 추출은 건너뛰고(Tika 재실행 없음) 색인만 다시 한다
         emit(OutboxEvent.contentChanged(user, file));
 
-        await().atMost(WAIT).untilAsserted(() -> assertThat(similarityService.find(user, file, user).status()).isEqualTo(SimilarStatus.READY));
-        assertThat(jdbc.queryForObject("SELECT embedding_model FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", String.class, user, file))
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(
+                                similarityService.find(user, file, user).status())
+                        .isEqualTo(SimilarStatus.READY));
+        assertThat(jdbc.queryForObject(
+                        "SELECT embedding_model FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                        String.class,
+                        user,
+                        file))
                 .isEqualTo("local-hash-bigram#2");
-        assertThat(countDocs(file)).isGreaterThan(1);   // 청크는 그대로
+        assertThat(countDocs(file)).isGreaterThan(1); // 청크는 그대로
     }
 
     @Test
     void 전체_검색은_이름_또는_본문이_맞은_파일을_하이라이트와_함께_준다() {
-        String word = "zephyrquartz";   // 분석기(nori·cjk)와 무관하게 한 토큰
+        String word = "zephyrquartz"; // 분석기(nori·cjk)와 무관하게 한 토큰
         long byName = commit(f -> f.file(user, null, word + ".txt"));
         long byContent = commit(f -> f.file(user, null, "notes.txt"));
         long sharedByContent = commit(f -> f.file(other, null, "shared-notes.txt"));
@@ -456,20 +584,29 @@ class DocumentAiPipelineIntegrationTest {
         attachContent(user, byContent, "남극 " + word + " 내용과 일정 <script>");
         attachContent(other, sharedByContent, "공유받은 " + word + " 자료");
         attachContent(other, notShared, "남의 " + word + " 자료");
-        for (long[] f : new long[][]{{user, byContent}, {other, sharedByContent}, {other, notShared}}) {
+        for (long[] f : new long[][] {{user, byContent}, {other, sharedByContent}, {other, notShared}}) {
             emit(OutboxEvent.contentChanged((int) f[0], f[1]));
         }
         awaitStatus(user, byContent, "INDEXED");
         awaitStatus(other, sharedByContent, "INDEXED");
         awaitStatus(other, notShared, "INDEXED");
 
-        var page = resourceUseCase.search(ResourceSearchCommand.builder().searchType(ResourceSearchType.ALL).searchKeyword(word).pageSize(50).build(), user);
+        var page = resourceUseCase.search(
+                ResourceSearchCommand.builder()
+                        .searchType(ResourceSearchType.ALL)
+                        .searchKeyword(word)
+                        .pageSize(50)
+                        .build(),
+                user);
 
         Map<Long, String> highlights = new java.util.HashMap<>();
         page.list().forEach(info -> highlights.put(info.resourceSeq(), info.contentHighlight()));
-        assertThat(highlights.keySet()).contains(byName, byContent, sharedByContent).doesNotContain(notShared);
-        assertThat(highlights.get(byName)).isNull();                                       // 이름으로만 맞음
-        assertThat(highlights.get(byContent)).contains("<em>" + word + "</em>", "&lt;script&gt;");   // 본문은 이스케이프, 맞은 낱말만 <em>
+        assertThat(highlights.keySet())
+                .contains(byName, byContent, sharedByContent)
+                .doesNotContain(notShared);
+        assertThat(highlights.get(byName)).isNull(); // 이름으로만 맞음
+        assertThat(highlights.get(byContent))
+                .contains("<em>" + word + "</em>", "&lt;script&gt;"); // 본문은 이스케이프, 맞은 낱말만 <em>
         assertThat(highlights.get(sharedByContent)).contains("<em>" + word + "</em>");
     }
 
@@ -481,7 +618,10 @@ class DocumentAiPipelineIntegrationTest {
         resourceService.updateIsDeleteByFile(file, user);
         resourceService.deleteResourceAndVersions(file, user);
 
-        assertThat(jdbc.queryForList("SELECT event_type FROM tb_outbox_event WHERE aggregate_seq = ? ORDER BY outbox_seq", String.class, file))
+        assertThat(jdbc.queryForList(
+                        "SELECT event_type FROM tb_outbox_event WHERE aggregate_seq = ? ORDER BY outbox_seq",
+                        String.class,
+                        file))
                 .containsExactly("TRASHED", "PURGED");
     }
 
@@ -491,18 +631,29 @@ class DocumentAiPipelineIntegrationTest {
         attachContent(file, "색인 단계가 DLQ 로 빠진 문서도 백필을 다시 돌리면 검색에 돌아와야 합니다.");
         emit(OutboxEvent.contentChanged(user, file));
         awaitStatus(file, "INDEXED");
-        int attempt = jdbc.queryForObject("SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Integer.class, user, file);
+        int attempt = jdbc.queryForObject(
+                "SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                Integer.class,
+                user,
+                file);
 
         // 색인 재시도가 소진돼 DLQ 로 간 상태 — PG 는 EXTRACTED, 색인에는 없다
         searchIndex.deleteResources(List.of(file));
-        commitSql("UPDATE tb_document_index SET status = 'EXTRACTED' WHERE user_seq = ? AND resource_seq = ?", user, file);
+        commitSql(
+                "UPDATE tb_document_index SET status = 'EXTRACTED' WHERE user_seq = ? AND resource_seq = ?",
+                user,
+                file);
         await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isZero());
 
         // 백필과 같은 내용 이벤트 — 다시 추출하지 않고 색인만 다시 한다
         emit(OutboxEvent.contentChanged(user, file));
         awaitStatus(file, "INDEXED");
         await().atMost(WAIT).untilAsserted(() -> assertThat(countDocs(file)).isPositive());
-        assertThat(jdbc.queryForObject("SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", Integer.class, user, file))
+        assertThat(jdbc.queryForObject(
+                        "SELECT attempt FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                        Integer.class,
+                        user,
+                        file))
                 .isEqualTo(attempt);
     }
 
@@ -530,7 +681,12 @@ class DocumentAiPipelineIntegrationTest {
         String key = "docai-it/" + UUID.randomUUID();
         storageService.upload(new FileData("text/plain", new ByteArrayInputStream(bytes), bytes.length), key);
         storageKeys.add(key);
-        commitSql("UPDATE tb_resource SET resource_save_name = ?, size_byte = ? WHERE user_seq = ? AND resource_seq = ?", key, bytes.length, owner, resourceSeq);
+        commitSql(
+                "UPDATE tb_resource SET resource_save_name = ?, size_byte = ? WHERE user_seq = ? AND resource_seq = ?",
+                key,
+                bytes.length,
+                owner,
+                resourceSeq);
     }
 
     private void awaitStatus(long resourceSeq, String status) {
@@ -538,17 +694,28 @@ class DocumentAiPipelineIntegrationTest {
     }
 
     private void awaitStatus(int owner, long resourceSeq, String status) {
-        await().atMost(WAIT).untilAsserted(() -> assertThat(
-                jdbc.queryForList("SELECT status FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?", String.class, owner, resourceSeq))
-                .containsExactly(status));
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(jdbc.queryForList(
+                                "SELECT status FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                                String.class,
+                                owner,
+                                resourceSeq))
+                        .containsExactly(status));
     }
 
     private List<String> piiScan(long resourceSeq) {
-        return jdbc.queryForList("SELECT level FROM tb_pii_scan WHERE user_seq = ? AND resource_seq = ?", String.class, piiUser, resourceSeq);
+        return jdbc.queryForList(
+                "SELECT level FROM tb_pii_scan WHERE user_seq = ? AND resource_seq = ?",
+                String.class,
+                piiUser,
+                resourceSeq);
     }
 
     private void awaitOutboxDrained() {
-        await().atMost(WAIT).until(() -> jdbc.queryForObject("SELECT count(*) FROM tb_outbox_event WHERE published_date IS NULL", Long.class) == 0);
+        await().atMost(WAIT)
+                .until(() -> jdbc.queryForObject(
+                                "SELECT count(*) FROM tb_outbox_event WHERE published_date IS NULL", Long.class)
+                        == 0);
         // 발행 뒤 컨슈머가 처리할 시간 — 중복 이벤트가 "아무 일도 하지 않음" 을 보려면 처리 완료 신호가 없으므로 잠깐 기다린다
         await().pollDelay(Duration.ofSeconds(2)).until(() -> true);
     }
@@ -558,7 +725,8 @@ class DocumentAiPipelineIntegrationTest {
     }
 
     private List<JsonNode> allDocs(long resourceSeq) {
-        JsonNode result = index().search(Map.of("size", 100, "query", Map.of("term", Map.of("resource_seq", String.valueOf(resourceSeq)))));
+        JsonNode result = index().search(Map.of(
+                "size", 100, "query", Map.of("term", Map.of("resource_seq", String.valueOf(resourceSeq)))));
         List<JsonNode> docs = new ArrayList<>();
         result.path("hits").path("hits").forEach(hit -> docs.add(hit.path("_source")));
         return docs;
@@ -569,13 +737,19 @@ class DocumentAiPipelineIntegrationTest {
     }
 
     private JsonNode fileDoc(long resourceSeq) {
-        return allDocs(resourceSeq).stream().filter(d -> "FILE".equals(d.path("doc_type").asString())).findFirst().orElseThrow();
+        return allDocs(resourceSeq).stream()
+                .filter(d -> "FILE".equals(d.path("doc_type").asString()))
+                .findFirst()
+                .orElseThrow();
     }
 
     private List<String> contentHits(String word) {
         JsonNode result = index().search(Map.of("query", Map.of("match", Map.of("content", word))));
         List<String> seqs = new ArrayList<>();
-        result.path("hits").path("hits").forEach(hit -> seqs.add(hit.path("_source").path("resource_seq").asString()));
+        result.path("hits")
+                .path("hits")
+                .forEach(
+                        hit -> seqs.add(hit.path("_source").path("resource_seq").asString()));
         return seqs;
     }
 

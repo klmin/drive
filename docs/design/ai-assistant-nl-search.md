@@ -54,12 +54,12 @@ record SearchFilesArgs(
     String from, String to,      // period=RANGE, yyyy-MM-dd ("3월에" → 2026-03-01~2026-03-31)
     ResourceSortField sortBy,    // "제일 큰" → SIZE, "최근" → UPDATE
     SortOrder sortOrder
-    // C3: boolean refinePrevious — "그중에 PDF만", 직전 검색 조건에 덧붙인다(§4)
+    boolean refinePrevious       // "그중에 PDF만" — 직전 검색 조건 위에 덮어쓴다(§4). 직전 찾기가 대화에 있을 때만 스키마에 있다
 ) {}
 
 record AskDocumentsArgs(
     String question              // 앞선 대화 없이 이해되는 질문
-    // C3: boolean onPreviousResults — "그중에 제일 비싼 거 얼마야?", 직전 검색 결과를 근거 범위로(§4)
+    Boolean onPreviousResults    // "그중에 제일 비싼 거 얼마야?" — 직전 검색 결과를 근거 범위로(§4). 위와 같이 조건부
 ) {}
 ```
 - 인자는 필드마다 따로 읽는다(`SearchFilesArgs.from(JsonNode)`). 모르는 enum·형식이 틀린 값 하나는 그 필드만 버리고 나머지는 쓴다.
@@ -119,7 +119,13 @@ application.resource    ResourceFileSearchAdapter implements FileSearchPort  (co
 | ANSWERED | "이거 쓴 사람 다른 문서도 찾아줘" | `searchFiles(owner=...)` | 라우터가 앞선 답변에서 이름을 읽어 인자로 |
 | 아무거나 | 조건과 상관없는 새 요청 | `refinePrevious=false` | 새 검색 |
 
-- 직전 조건·결과는 저장된 턴(§6)에서 읽는다. 화면이 보내지 않는다(조작 방지).
+- 직전 조건·결과는 저장된 턴(§6)에서 읽는다(최근 `qa.history-turns` 턴 안의 마지막 FILES 턴). 화면이 보내지 않는다(조작 방지).
+- 병합(`CriteriaResolver.refine`): 직전 조건을 다시 검증한 뒤(소유자는 테넌트 재확인) 이번에 말한 것만 덮어쓴다.
+  - keyword·fileType·resourceType 은 필드별로, 소유자(이름+후보)·기간(라벨+날짜)·정렬(기준+방향)은 묶음으로 바꾼다. 방향만 말하면("오래된 것부터") 기준은 그대로 둔다.
+  - 조건을 빼는 말("PDF 말고 전부")은 받지 않는다 — 칩 ✕ 가 그 역할이다.
+  - `refinePrevious=true` 인데 직전 FILES 턴이 없으면(잘려 나갔거나 처음) 이번 인자만으로 새 검색.
+- `onPreviousResults` 범위는 직전 결과의 리소스(중복 제거, 최대 `max-scope-resources`)다. Q&A 가 권한을 다시 걸러 지금 못 보는 파일은 빠진다. 직전 FILES 턴이 없으면 대화 범위. 직전 찾기가 0건이면 LLM 없이 NO_SOURCES — 대화 범위 전체로 넓혀 엉뚱한 문서로 답하지 않는다.
+- 두 표시와 그 안내는 **대화에 직전 찾기(`[file search: …]`)가 있을 때만** 라우터에 준다. 인자 두 개를 늘리기만 해도 일반 질문 2건("회의록에서 결정된 사항 정리해줘" 등)이 찾기로 기울었다(§8 측정). 그 밖의 요청은 C3 이전과 같은 요청이고, 시스템 프롬프트(캐시되는 앞부분)는 늘 같다.
 - 대화 범위(칩)가 있으면 검색·묻기 모두 그 범위 안이다. `onPreviousResults` 범위는 대화 범위와 **교집합**이 아니라 대화 범위 안에서 나온 결과이므로 자동으로 그 안이다.
 
 ## 5. 조건 칩 — 오해석 교정
@@ -207,7 +213,9 @@ ALTER TABLE tb_ai_turn
 
 ### 측정 (켜기 전에)
 
-- **평가 세트** `DriveAPI/src/test/resources/assistant/route-eval.jsonl`: 80문항. 찾기 50, 묻기 20, 이어 묻기 10(찾기 5·묻기 5)이고, 영어 4문항이 섞여 있다. 기준일은 2026-12-16(수)로 고정한다.
+- **평가 세트** `DriveAPI/src/test/resources/assistant/route-eval.jsonl`: 90문항. 찾기 50, 묻기 20, 이어 묻기 10(찾기 5·묻기 5), C3 10(이어 찾기 5·새 검색 1·직전 결과에 묻기 3·새 질문 1)이고, 영어 4문항이 섞여 있다. 기준일은 2026-12-16(수)로 고정한다.
+  - 직전 찾기가 있는 문항은 `previous`(직전 인자)를 둔다. 모델이 `refinePrevious` 를 고르면 서버처럼 그 위에 덮어쓴 뒤 채점한다 — 이어 찾기를 놓쳐도(조건 빠짐), 새 검색에 직전 조건을 끌고 와도 틀린다.
+  - 묻기의 `onPreviousResults` 는 기대값이 있는 문항만 본다.
   - 기대값이 없는 필드는 비어 있어야 한다(지어내지 않기). 배열은 허용값 목록이고(null 포함 가능), `"*"`는 채점하지 않는다.
   - 서버가 해석하는 값으로 채점한다.
     - 인자는 `SearchFilesArgs.normalized()`를 거친 값을 본다.
@@ -247,6 +255,8 @@ ALTER TABLE tb_ai_turn
   - "마케팅팀 폴더" → 소유자 "마케팅팀". "일치하는 사용자 없음" 칩이 뜨고 0건이 되며, 칩을 지우면 된다.
 - `gpt-4.1-nano` 는 OpenAI 지원이 끝나 404가 났다.
 - `gpt-5.x` 는 `max_tokens`를 받지 않고 `max_completion_tokens`만 받아(400) 평가하지 못했다. 라우터뿐 아니라 요약·Q&A(`maxTokens` 사용)도 같아서 별도 작업으로 뺀다.
+- **C3 추가 후(90문항, 2026-12-14, `gpt-4.1-mini` 2회)**: 도구 97.8% / 96.7%, keyword 98.4%, fileType 100% / 98.4%, resourceType 100%, owner 96.7%, 기간 100%, 정렬 100%, `onPreviousResults` 100%, 재작성 100%, p50 0.85 s, 입력 ~1,055 토큰. C3 10문항은 두 번 모두 맞았고, 남은 실패는 위 기준선과 같은 문항이다.
+  - 처음에는 C3 안내를 시스템 프롬프트에, 표시 인자를 늘 스키마에 뒀더니 도구 93~95%로 떨어졌다("회의록에서 결정된 사항 정리해줘", "지난달 회의에서 무슨 얘기 나왔어?" → 찾기, "올해 가장 큰 프레젠테이션" 기간 누락). 프롬프트 문구를 바꿀 때마다 다른 경계 문항이 뒤집혀, 직전 찾기가 있을 때만 주는 구조로 바꿨다(§4).
 - 비용: 찾기 한 번 = 라우터 1회 ≈ 입력 1,000 + 출력 26 토큰. 묻기는 A 대비 같은 만큼 늘지만, 이어 묻기는 재작성 호출을 대신하므로 늘지 않는다.
 - 운영 지표: `drive.docai.assistant.route{route}`(searchFiles·askDocuments·none), `drive.docai.llm.*{type=assistant-route}`, 칩 재검색률(= 오해석 대리 지표, 턴 저장값으로 집계), FILES 0건 비율.
 - C4(의미 검색) 판단 기준: FILES 0건이면서 이어서 같은 뜻을 다른 말로 다시 묻는 비율. 높으면 `topic` 인자 + 청크 kNN(`nearestChunks`) 후보를 `resource_seq IN` 에 더하는 방식으로 넣는다(본문 매치와 같은 자리, 권한은 PG 가 다시 확인).
@@ -303,10 +313,12 @@ application.resource    ResourceFileSearchAdapter · ResourceSearchCommand/Resou
 - [x] Playwright(모의 API) 확인 — 칩 제거·동명이인 선택 요청 body, 0건 문구, 마지막 칩 고정, 검색 화면 쿼리, 모바일, 파일 미리보기
 
 ### C3 — 이어 묻기
-- [ ] `refinePrevious`(조건 병합), `onPreviousResults`(직전 결과 → Q&A 범위)
-- [ ] 라우터 history 에 FILES 조건 요약
+- [x] `refinePrevious`(조건 병합), `onPreviousResults`(직전 결과 → Q&A 범위) — 저장된 직전 FILES 턴에서 읽는다
+- [x] 라우터 history 에 FILES 조건 요약(`[file search: 요약 -> N files]`), 이 표시가 있을 때만 C3 안내·인자를 준다
+- [x] 평가 세트 C3 10문항 + 병합 시뮬레이션 채점 — `gpt-4.1-mini` 목표 통과
+- [x] 칩 재검색 턴은 빈 질문으로 저장한다(사용자가 친 말과 구분). 화면은 "조건을 바꿔 다시 찾기", 대화 제목·라우터 맥락은 조건 요약
 
 ### 측정
-- [x] 평가 세트 80문항 + `llm-eval` 테스트(`./gradlew assistantRouteEval`) — `gpt-4.1-mini` 목표 통과(위 측정 결과)
+- [x] 평가 세트 80문항(C3 후 90문항) + `llm-eval` 테스트(`./gradlew assistantRouteEval`) — `gpt-4.1-mini` 목표 통과(위 측정 결과)
 - [ ] 토글 켜기(`DRIVE_ASSISTANT_SEARCH_ENABLED=true`) — 운영 판단
 - [ ] 운영 지표 2주 → C4(의미 검색) 여부 결정

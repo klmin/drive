@@ -11,10 +11,16 @@ public sealed interface Route {
     /** @param model 라우터 모델(없으면 null) */
     String model();
 
-    record Search(SearchFilesArgs args, LlmUsage usage, String model) implements Route {
-    }
+    record Search(SearchFilesArgs args, LlmUsage usage, String model) implements Route {}
 
-    /** @param question 앞선 대화 없이 이해되는 질문 — 검색에 쓴다(답변은 원래 질문과 대화로) */
-    record Ask(String question, LlmUsage usage, String model) implements Route {
+    /**
+     * @param question          앞선 대화 없이 이해되는 질문 — 검색에 쓴다(답변은 원래 질문과 대화로)
+     * @param onPreviousResults 직전 찾기 결과에 대한 질문("그중에 제일 비싼 게 얼마야?") — 그 파일들을 근거 범위로
+     */
+    record Ask(String question, boolean onPreviousResults, LlmUsage usage, String model) implements Route {
+
+        public Ask(String question, LlmUsage usage, String model) {
+            this(question, false, usage, model);
+        }
     }
 }
