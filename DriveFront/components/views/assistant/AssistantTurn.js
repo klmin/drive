@@ -34,11 +34,13 @@ export default function AssistantTurn({
 }) {
     const t = useTranslations();
     const files = turn.status === 'FILES';
+    // 칩으로 다시 찾은 턴은 질문이 비어 있다 — 보낼 때와 같은 문구로, 조건은 아래 칩이 보여 준다
+    const researched = files && !turn.question;
     return (
         <Stack gap={1.5}>
             <Box sx={{ ...bubble, alignSelf: 'flex-end', bgcolor: palette.menu_item_selected_bg }}>
                 <Typography variant="body8" color="text_100" component="div">
-                    {turn.question}
+                    {researched ? t('assistant.criteriaChanged') : turn.question}
                 </Typography>
             </Box>
             <Stack
