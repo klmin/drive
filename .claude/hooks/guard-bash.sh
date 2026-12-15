@@ -31,7 +31,21 @@ READERS = {"cat", "tac", "less", "more", "head", "tail", "grep", "egrep", "fgrep
            "sed", "cut", "sort", "uniq", "nl", "od", "xxd", "hexdump", "strings", "base64", "bat", "batcat",
            "source", ".", "diff", "cmp", "comm", "paste", "jq", "yq", "vi", "vim", "nano", "view", "wc", "column"}
 COPIERS = {"cp", "mv", "scp", "rsync", "install", "ln"}
+# 셸 키워드 뒤가 실제 명령이다('then cat .env', 'do cat .env')
+KEYWORDS = {"if", "then", "else", "elif", "do", "while", "until", "!", "{", "}", "fi", "done", "esac", "time"}
 WRAPPERS = {"sudo", "command", "exec", "nohup", "time", "env", "xargs", "nice", "timeout"}
+
+
+def quoted_at(line, index):
+    """line[index] 가 따옴표 문자열 안인지"""
+    quote = None
+    for i, c in enumerate(line[:index]):
+        if quote:
+            if c == quote and (quote == "'" or line[i - 1] != "\\"):
+                quote = None
+        elif c in "'\"":
+            quote = c
+    return quote is not None
 
 
 def strip_heredocs(text):
@@ -47,7 +61,8 @@ def strip_heredocs(text):
                 expanded.append(line)
             continue
         out.append(line)
-        pending = [(m.group(2), bool(m.group(1))) for m in re.finditer(r"(?<!<)<<(?!<)-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1", line)]
+        pending = [(m.group(2), bool(m.group(1))) for m in re.finditer(r"(?<!<)<<(?!<)-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1", line)
+                   if not quoted_at(line, m.start())]  # 따옴표 안의 '<<EOF' 는 heredoc 이 아니다
     return "\n".join(out), "\n".join(expanded)
 
 
@@ -179,9 +194,10 @@ for seg in commands(os.environ["CMD"]):
             continue
         words.append(t); i += 1
     seg = [t for t in words if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)]  # 앞의 VAR=val 제거
-    while seg and seg[0].rsplit("/", 1)[-1] in WRAPPERS:
+    while seg and (seg[0] in KEYWORDS or seg[0].rsplit("/", 1)[-1] in WRAPPERS):
+        wrapper = seg[0] not in KEYWORDS
         seg = seg[1:]
-        while seg and seg[0].startswith("-"):
+        while wrapper and seg and seg[0].startswith("-"):
             seg = seg[1:]
     if not seg and not reads and not writes:
         continue

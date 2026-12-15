@@ -65,7 +65,8 @@ for c in "cd DriveAPI${nl}cat .env" "git status${nl}git push -f origin main" "ls
          "rm -rf build && cat .env" "rm -rf build; sed -i s/a/b/ DriveAPI/src/main/jooq/X.java" "(cat .env)" \
          "true;(cat .env)" "true&&(cat .env)" "cat <<EOF${nl}\$(cat .env)${nl}EOF" "cat <<EOF${nl}\`cat .env\`${nl}EOF" \
          "cat <<< hello${nl}cat .env" "< .env cat" "<.env cat" "mv docs/openapi/drive-api.json /tmp/x.json" \
-         "mv DriveAPI/src/main/jooq/X.java /tmp/"; do
+         "mv DriveAPI/src/main/jooq/X.java /tmp/" "echo \"<<EOF\"${nl}cat .env" "if true; then cat .env; fi" \
+         "for f in a; do cat .env; done" "while true; do grep K .env; done" "{ cat .env; }" "! cat .env"; do
   expect 2 guard-bash.sh "$(bash_cmd "$c")"
 done
 expect ask guard-bash.sh "$(bash_cmd "ls${nl}rm -rf build")"
