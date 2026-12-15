@@ -47,7 +47,7 @@ def strip_heredocs(text):
                 expanded.append(line)
             continue
         out.append(line)
-        pending = [(m.group(2), bool(m.group(1))) for m in re.finditer(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1", line)]
+        pending = [(m.group(2), bool(m.group(1))) for m in re.finditer(r"(?<!<)<<(?!<)-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1", line)]
     return "\n".join(out), "\n".join(expanded)
 
 
@@ -161,31 +161,32 @@ def protected(path):
 
 block, ask = None, False
 for seg in commands(os.environ["CMD"]):
-    seg = [t for t in seg if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)]  # 앞의 VAR=val 제거
-    while seg and seg[0].rsplit("/", 1)[-1] in WRAPPERS:
-        seg = seg[1:]
-        while seg and seg[0].startswith("-"):
-            seg = seg[1:]
-    if not seg:
-        continue
-    prog = seg[0].rsplit("/", 1)[-1]
-
-    # 리다이렉트와 그 대상은 따로 보고, 인자 목록에서 뺀다
-    args, reads, writes = [], [], []
-    rest = seg[1:]
+    # 리다이렉트는 명령 이름 앞에도 올 수 있다('< .env cat') — 먼저 떼어 내고 나머지에서 프로그램을 정한다
+    words, reads, writes = [], [], []
     i = 0
-    while i < len(rest):
-        t = rest[i]
+    while i < len(seg):
+        t = seg[i]
         if t in REDIRECTS:
-            target = rest[i + 1] if i + 1 < len(rest) else ""
-            (reads if t in READ_REDIRECTS else []).append(target)
-            (writes if t in WRITE_REDIRECTS else []).append(target)
+            target = seg[i + 1] if i + 1 < len(seg) else ""
+            if t in READ_REDIRECTS:
+                reads.append(target)
+            if t in WRITE_REDIRECTS:
+                writes.append(target)
             i += 2
             continue
         if t == "<<":  # heredoc 구분자(본문은 이미 뺐다)
             i += 2
             continue
-        args.append(t); i += 1
+        words.append(t); i += 1
+    seg = [t for t in words if not re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", t)]  # 앞의 VAR=val 제거
+    while seg and seg[0].rsplit("/", 1)[-1] in WRAPPERS:
+        seg = seg[1:]
+        while seg and seg[0].startswith("-"):
+            seg = seg[1:]
+    if not seg and not reads and not writes:
+        continue
+    prog = seg[0].rsplit("/", 1)[-1] if seg else ""
+    args = seg[1:]
     operands = [a for a in args if not a.startswith("-")]
 
     if prog == "git" and "push" in seg:
@@ -205,6 +206,8 @@ for seg in commands(os.environ["CMD"]):
         writes += operands
     elif prog in ("tee", "rm", "truncate", "shred", "touch"):
         writes += operands
+    elif prog == "mv" and len(operands) >= 2:
+        writes += operands  # 옮기면 원본도 사라진다 — 원본·목적지 모두 본다
     elif prog in COPIERS and len(operands) >= 2:
         writes.append(operands[-1])
     hit = next((protected(w) for w in writes if protected(w)), None)
