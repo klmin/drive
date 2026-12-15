@@ -459,6 +459,8 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-par
 
 #### 자리 먼저 잡기 전후 (2026-12-11)
 
+> 2026-12-15 구조 변경: 자리(`DownloadStreamSlots`)를 없애고 GetObject 를 스트림 풀 스레드 안에서 연다(`docs/design/download-stream.md`). 아래는 그 전 측정이다 — 같은 조건 재측정 필요.
+
 `DownloadStreamSlots`(자리 수 = `drive.download.stream.max-threads`, 100): 단일 파일·버전·프로필 이미지 다운로드가 S3 GetObject 를 열기 **전에** 자리를 잡고,
 자리가 없으면 스토리지를 부르지 않고 바로 503. 같은 클라우드 컨테이너(4 vCPU·15GB, k6·WAS·PG 18.6·RustFS 1.0 함께), 방법은 위와 같다(128MB, 생각 시간 0, 단계마다 90초, 사용자 18명, DB 풀 기본 50).
 - 수정 전: 지금 브랜치에서 이 커밋만 되돌린 jar — 로그인 수정(같은 계정 동시 잠금)은 양쪽 다 들어 있어 다운로드 순서 차이만 본다 / 수정 후: 지금 브랜치(#138)
