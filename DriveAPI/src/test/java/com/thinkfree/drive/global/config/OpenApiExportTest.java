@@ -1,20 +1,28 @@
 package com.thinkfree.drive.global.config;
 
-import tools.jackson.core.util.DefaultIndenter;
-import tools.jackson.core.util.DefaultPrettyPrinter;
-import tools.jackson.core.util.Separators;
-import tools.jackson.databind.DeserializationFeature;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.cfg.JsonNodeFeature;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
-import org.mockito.Mockito;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.thinkfree.drive.global.config.externalapi.ExternalApiConfig;
 import com.thinkfree.drive.global.security.ExternalApiRoleRules;
 import com.thinkfree.drive.global.security.ExternalTestController;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springdoc.core.configuration.SpringDocConfiguration;
 import org.springdoc.core.configuration.SpringDocSecurityConfiguration;
 import org.springdoc.core.configuration.SpringDocSpecPropertiesConfiguration;
@@ -36,24 +44,14 @@ import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import tools.jackson.core.util.DefaultIndenter;
+import tools.jackson.core.util.DefaultPrettyPrinter;
+import tools.jackson.core.util.Separators;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.cfg.JsonNodeFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * OpenAPI 문서를 JSON 파일로 내보낸다 — DB·Redis 등에 붙지 않고 컨트롤러 스캔만으로, springdoc 이 만든 문서를 내용 가공 없이 쓴다(파일 포맷만 {@link #format} 으로 고정).
@@ -66,25 +64,45 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 웹 계층만 띄운다({@code @WebMvcTest}) — 컨트롤러·웹 컴포넌트가 요구하는 서비스 등은 빈이 없으면 Mockito mock 으로 채운다({@link AutoMock}).
  * 문서는 컨트롤러 시그니처·어노테이션만으로 만들어지므로 mock 이어도 결과가 같다.
  * <p>
- * 평소 테스트 실행에서는 건너뛴다({@code openapi.export=true} 일 때만 돈다). 실행: {@code ./gradlew openapiExport}
- * (태스크가 프로퍼티와 대상 테스트를 정한다).
- * 파일은 기본 리포 루트의 {@code docs/openapi/} 에 쓴다. 경로는 테스트 작업 디렉터리(DriveAPI 모듈) 기준이며 {@code -Dopenapi.export.dir} 로 바꿀 수 있다.
+ * 두 가지로 돈다.
+ * <ul>
+ *   <li>평소 테스트({@code ./gradlew test}, CI·pre-push): 커밋된 파일이 지금 코드로 만든 문서와 같은지 검사한다 — 컨트롤러·DTO 를 바꾸고
+ *       문서를 다시 내보내지 않으면 실패한다</li>
+ *   <li>{@code ./gradlew openapiExport}({@code openapi.export=true}): 파일을 쓴다</li>
+ * </ul>
+ * 파일은 기본 리포 루트의 {@code docs/openapi/} 에 있다. 경로는 테스트 작업 디렉터리(DriveAPI 모듈) 기준이며 {@code -Dopenapi.export.dir} 로 바꿀 수 있다.
  */
-@DisplayName("OpenAPI 문서 내보내기")
-@EnabledIfSystemProperty(named = "openapi.export", matches = "true")
+@DisplayName("OpenAPI 문서 내보내기·최신 여부")
 // ExternalTestController 는 테스트 소스의 고정 경로(/api/public/v1/test/**) 컨트롤러라 문서에서 뺀다
 // show-actuator 는 운영 yml 값과 무관하게 끈다 — 계약 문서에 actuator 경로는 넣지 않고, @WebMvcTest 에는 관리 포트 컨텍스트가 없어 켜면 springdoc 이 NPE(500)
-@WebMvcTest(properties = "springdoc.show-actuator=false", excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = ExternalTestController.class))
+@WebMvcTest(
+        properties = "springdoc.show-actuator=false",
+        excludeFilters =
+                @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = ExternalTestController.class))
 @AutoConfigureMockMvc(addFilters = false)
-@ImportAutoConfiguration({SpringDocConfiguration.class, SpringDocConfigProperties.class, SpringDocSecurityConfiguration.class,
-        SpringDocSpecPropertiesConfiguration.class, SpringDocWebMvcConfiguration.class, MultipleOpenApiSupportConfiguration.class})
-@Import({SwaggerConfig.class, DriveOperationExtensionCustomizer.class, QueryObjectParameterCustomizer.class, EmptyDefaultCleanupCustomizer.class, ExternalApiConfig.class})
+@ImportAutoConfiguration({
+    SpringDocConfiguration.class,
+    SpringDocConfigProperties.class,
+    SpringDocSecurityConfiguration.class,
+    SpringDocSpecPropertiesConfiguration.class,
+    SpringDocWebMvcConfiguration.class,
+    MultipleOpenApiSupportConfiguration.class
+})
+@Import({
+    SwaggerConfig.class,
+    DriveOperationExtensionCustomizer.class,
+    QueryObjectParameterCustomizer.class,
+    EmptyDefaultCleanupCustomizer.class,
+    ExternalApiConfig.class
+})
 @ContextConfiguration(initializers = OpenApiExportTest.AutoMock.class)
 class OpenApiExportTest {
 
     /** DriveAPI 모듈에서 실행되므로 한 단계 위가 리포 루트다 */
     private static final String DEFAULT_DIR = "../docs/openapi";
+
     private static final Pattern TEMPLATE_VARIABLE = Pattern.compile("\\{([^}/]+)}");
+
     @Autowired
     private MockMvc mockMvc;
 
@@ -92,7 +110,7 @@ class OpenApiExportTest {
     private ObjectMapper objectMapper;
 
     @Test
-    @DisplayName("drive·public 그룹 문서를 각각 파일로 쓴다")
+    @DisplayName("drive·public 그룹 문서를 각각 파일로 쓰거나, 커밋된 파일과 같은지 본다")
     void export() throws Exception {
         Path dir = Path.of(System.getProperty("openapi.export.dir", DEFAULT_DIR));
         Files.createDirectories(dir);
@@ -103,17 +121,46 @@ class OpenApiExportTest {
     private void export(String url, Path file) throws Exception {
         String json = mockMvc.perform(get(url))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
+                .andReturn()
+                .getResponse()
+                .getContentAsString(StandardCharsets.UTF_8);
         JsonNode doc = objectMapper.readTree(json);
         assertEquals("3.1.0", doc.path("openapi").asString(), url);
         assertTrue(doc.path("paths").size() > 0, url + " paths 가 비어 있다");
         assertEquals(List.of(), parameterViolations(doc), url + " 파라미터 규칙 위반");
         // springdoc 이 @Schema 필드에 붙이는 빈 기본값은 EmptyDefaultCleanupCustomizer 가 지운다
-        assertTrue(!Pattern.compile("\"default\"\\s*:\\s*(\"\"|null)").matcher(json).find(), url + " 빈 문자열·null default 가 남아 있다");
+        assertTrue(
+                !Pattern.compile("\"default\"\\s*:\\s*(\"\"|null)")
+                        .matcher(json)
+                        .find(),
+                url + " 빈 문자열·null default 가 남아 있다");
         if (url.endsWith("/" + SwaggerConfig.PUBLIC_GROUP)) {
             assertEquals(List.of(), roleViolations(doc), url + " x-drive.roles 누락·불일치");
         }
-        Files.writeString(file, format(json), StandardCharsets.UTF_8);
+        String formatted = format(json);
+        if (Boolean.getBoolean("openapi.export")) {
+            Files.writeString(file, formatted, StandardCharsets.UTF_8);
+            return;
+        }
+        String committed = Files.exists(file) ? Files.readString(file, StandardCharsets.UTF_8) : "";
+        assertTrue(
+                committed.equals(formatted),
+                () -> file.normalize() + " 이 코드와 다르다 — ./gradlew openapiExport 로 다시 내보내 커밋한다. "
+                        + firstDifference(committed, formatted));
+    }
+
+    /** 처음 다른 줄 — 수천 줄 문서 전체를 실패 메시지에 싣지 않는다 */
+    private static String firstDifference(String committed, String generated) {
+        List<String> before = committed.lines().toList();
+        List<String> after = generated.lines().toList();
+        for (int i = 0; i < Math.max(before.size(), after.size()); i++) {
+            String expected = i < after.size() ? after.get(i) : "(끝)";
+            String actual = i < before.size() ? before.get(i) : "(끝)";
+            if (!expected.equals(actual)) {
+                return (i + 1) + "번째 줄 — 커밋: " + actual.strip() + " / 코드: " + expected.strip();
+            }
+        }
+        return "";
     }
 
     /**
@@ -122,19 +169,22 @@ class OpenApiExportTest {
      */
     private static List<String> roleViolations(JsonNode doc) {
         List<String> violations = new ArrayList<>();
-        doc.path("paths").properties().forEach(path -> path.getValue().properties().forEach(operation -> {
-            JsonNode roles = operation.getValue().path("x-drive").path("roles");
-            List<String> actual = new ArrayList<>();
-            roles.forEach(role -> actual.add(role.asString()));
-            String where = operation.getKey().toUpperCase() + " " + path.getKey();
-            if (actual.isEmpty()) {
-                violations.add(where + " roles 없음");
-            } else if (!actual.equals(ExternalApiRoleRules.rolesFor(path.getKey()))) {
-                violations.add(where + " roles " + actual + " ≠ 인가 규칙");
-            } else if (!List.of(ExternalApiRoleRules.USER, ExternalApiRoleRules.ADMIN).containsAll(actual)) {
-                violations.add(where + " 공개 문서에 나올 수 없는 role " + actual);
-            }
-        }));
+        doc.path("paths")
+                .properties()
+                .forEach(path -> path.getValue().properties().forEach(operation -> {
+                    JsonNode roles = operation.getValue().path("x-drive").path("roles");
+                    List<String> actual = new ArrayList<>();
+                    roles.forEach(role -> actual.add(role.asString()));
+                    String where = operation.getKey().toUpperCase() + " " + path.getKey();
+                    if (actual.isEmpty()) {
+                        violations.add(where + " roles 없음");
+                    } else if (!actual.equals(ExternalApiRoleRules.rolesFor(path.getKey()))) {
+                        violations.add(where + " roles " + actual + " ≠ 인가 규칙");
+                    } else if (!List.of(ExternalApiRoleRules.USER, ExternalApiRoleRules.ADMIN)
+                            .containsAll(actual)) {
+                        violations.add(where + " 공개 문서에 나올 수 없는 role " + actual);
+                    }
+                }));
         return violations;
     }
 
@@ -166,33 +216,37 @@ class OpenApiExportTest {
     private static List<String> parameterViolations(JsonNode doc) {
         JsonNode schemas = doc.path("components").path("schemas");
         List<String> violations = new ArrayList<>();
-        doc.path("paths").properties().forEach(path -> path.getValue().properties().forEach(entry -> {
-            JsonNode parameters = entry.getValue().path("parameters");
-            String operation = entry.getKey().toUpperCase() + " " + path.getKey();
-            Set<String> declaredPath = new HashSet<>();
-            parameters.forEach(parameter -> {
-                String name = parameter.path("name").asString();
-                if ("path".equals(parameter.path("in").asString())) {
-                    declaredPath.add(name);
-                }
-                if (name.startsWith("user.")) {
-                    violations.add(operation + " 인증 주체 필드 노출: " + name);
-                }
-                JsonNode schema = parameter.path("schema");
-                if (schema.has("$ref")) {
-                    schema = schemas.path(schema.path("$ref").asString().substring("#/components/schemas/".length()));
-                }
-                if ("query".equals(parameter.path("in").asString()) && schema.path("properties").size() > 0) {
-                    violations.add(operation + " 객체 query 파라미터: " + name);
-                }
-            });
-            Matcher variable = TEMPLATE_VARIABLE.matcher(path.getKey());
-            while (variable.find()) {
-                if (!declaredPath.contains(variable.group(1))) {
-                    violations.add(operation + " path 변수 선언 누락: " + variable.group(1));
-                }
-            }
-        }));
+        doc.path("paths")
+                .properties()
+                .forEach(path -> path.getValue().properties().forEach(entry -> {
+                    JsonNode parameters = entry.getValue().path("parameters");
+                    String operation = entry.getKey().toUpperCase() + " " + path.getKey();
+                    Set<String> declaredPath = new HashSet<>();
+                    parameters.forEach(parameter -> {
+                        String name = parameter.path("name").asString();
+                        if ("path".equals(parameter.path("in").asString())) {
+                            declaredPath.add(name);
+                        }
+                        if (name.startsWith("user.")) {
+                            violations.add(operation + " 인증 주체 필드 노출: " + name);
+                        }
+                        JsonNode schema = parameter.path("schema");
+                        if (schema.has("$ref")) {
+                            schema = schemas.path(
+                                    schema.path("$ref").asString().substring("#/components/schemas/".length()));
+                        }
+                        if ("query".equals(parameter.path("in").asString())
+                                && schema.path("properties").size() > 0) {
+                            violations.add(operation + " 객체 query 파라미터: " + name);
+                        }
+                    });
+                    Matcher variable = TEMPLATE_VARIABLE.matcher(path.getKey());
+                    while (variable.find()) {
+                        if (!declaredPath.contains(variable.group(1))) {
+                            violations.add(operation + " path 변수 선언 누락: " + variable.group(1));
+                        }
+                    }
+                }));
         return violations;
     }
 
@@ -213,7 +267,8 @@ class OpenApiExportTest {
                         return lazy;
                     }
                     Class<?> type = descriptor.getDependencyType();
-                    if (!isMockable(type) || getSuggestedValue(descriptor) != null
+                    if (!isMockable(type)
+                            || getSuggestedValue(descriptor) != null
                             || beanFactory.getBeanNamesForType(type, true, false).length > 0) {
                         return null;
                     }
@@ -223,15 +278,24 @@ class OpenApiExportTest {
         }
 
         private static boolean isMockable(Class<?> type) {
-            if (type.isPrimitive() || type.isArray() || type == String.class || type == Boolean.class
-                    || Number.class.isAssignableFrom(type) || Collection.class.isAssignableFrom(type)
-                    || Map.class.isAssignableFrom(type) || type == Optional.class || ObjectFactory.class.isAssignableFrom(type)) {
+            if (type.isPrimitive()
+                    || type.isArray()
+                    || type == String.class
+                    || type == Boolean.class
+                    || Number.class.isAssignableFrom(type)
+                    || Collection.class.isAssignableFrom(type)
+                    || Map.class.isAssignableFrom(type)
+                    || type == Optional.class
+                    || ObjectFactory.class.isAssignableFrom(type)) {
                 return false;
             }
             String name = type.getName();
-            return !(name.startsWith("org.springframework.context.") || name.startsWith("org.springframework.beans.")
-                    || name.startsWith("org.springframework.core.") || name.startsWith("org.springframework.web.")
-                    || name.startsWith("org.springframework.test.") || name.startsWith("jakarta.servlet."));
+            return !(name.startsWith("org.springframework.context.")
+                    || name.startsWith("org.springframework.beans.")
+                    || name.startsWith("org.springframework.core.")
+                    || name.startsWith("org.springframework.web.")
+                    || name.startsWith("org.springframework.test.")
+                    || name.startsWith("jakarta.servlet."));
         }
     }
 }

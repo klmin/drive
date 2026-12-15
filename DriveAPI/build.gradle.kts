@@ -214,6 +214,11 @@ tasks.withType<Test>().configureEach {
     }
 }
 
+// OpenApiExportTest 가 커밋된 docs/openapi 와 코드로 만든 문서를 비교한다 — 문서만 바뀌어도 test 가 다시 돌게 입력으로 잡는다(빌드 캐시)
+tasks.named<Test>("test") {
+    inputs.dir("../docs/openapi").withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("openapiDocs")
+}
+
 // OpenAPI 문서 내보내기 — 리포 루트 docs/openapi/ 에 drive-api.json(전체)·drive-public-api.json(외부 공개)을 쓴다.
 //   ./gradlew openapiExport
 // OpenApiExportTest 하나만 openapi.export=true 로 돌린다. 웹 계층(@WebMvcTest)만 띄우므로 DB·Redis 가 필요 없다

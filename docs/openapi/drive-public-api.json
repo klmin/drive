@@ -7214,6 +7214,8 @@
                   "FILE_RENAME",
                   "FILE_MOVE",
                   "FILE_COPY",
+                  "FILE_MALWARE_DETECTED",
+                  "FILE_MALWARE_BLOCKED",
                   "FOLDER_CREATE",
                   "FOLDER_DOWNLOAD",
                   "FOLDER_DELETE",
@@ -7223,6 +7225,8 @@
                   "SHARE_CREATE",
                   "SHARE_PERMISSION_CHANGE",
                   "SHARE_REMOVE",
+                  "SHARE_PII_ACKNOWLEDGED",
+                  "SHARE_PII_BLOCKED",
                   "USER_CREATE",
                   "USER_DELETE",
                   "USER_PERMANENT_DELETE",
@@ -7409,6 +7413,8 @@
                   "FILE_RENAME",
                   "FILE_MOVE",
                   "FILE_COPY",
+                  "FILE_MALWARE_DETECTED",
+                  "FILE_MALWARE_BLOCKED",
                   "FOLDER_CREATE",
                   "FOLDER_DOWNLOAD",
                   "FOLDER_DELETE",
@@ -7418,6 +7424,8 @@
                   "SHARE_CREATE",
                   "SHARE_PERMISSION_CHANGE",
                   "SHARE_REMOVE",
+                  "SHARE_PII_ACKNOWLEDGED",
+                  "SHARE_PII_BLOCKED",
                   "USER_CREATE",
                   "USER_DELETE",
                   "USER_PERMANENT_DELETE",
@@ -7917,6 +7925,11 @@
               "$ref": "#/components/schemas/ShareTargetRequestItem"
             },
             "title": "Share recipients"
+          },
+          "pa": {
+            "type": "boolean",
+            "description": "Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.",
+            "title": "Personal data acknowledged"
           }
         }
       },
@@ -8462,6 +8475,11 @@
               "$ref": "#/components/schemas/ShareTargetRequestItem"
             },
             "title": "Share recipients"
+          },
+          "pa": {
+            "type": "boolean",
+            "description": "Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.",
+            "title": "Personal data acknowledged"
           }
         },
         "required": [
@@ -9823,6 +9841,11 @@
               "$ref": "#/components/schemas/ShareTargetRequestItem"
             },
             "title": "Share recipients"
+          },
+          "pa": {
+            "type": "boolean",
+            "description": "Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.",
+            "title": "Personal data acknowledged"
           }
         },
         "required": [
@@ -12080,6 +12103,32 @@
               "MY",
               "SHARE"
             ]
+          },
+          "contentHighlight": {
+            "type": "string",
+            "description": "Full search (st=ALL) with content search on: the matching part of the file's text. Text is HTML-escaped and matched words are wrapped in <em></em>. Null when the item matched by name only.",
+            "title": "Content highlight"
+          },
+          "malwareStatus": {
+            "type": "string",
+            "description": "Scan result of the file's current content: CLEAN, INFECTED, SKIPPED (too large to scan) or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server. INFECTED files cannot be opened, downloaded or copied.",
+            "enum": [
+              "CLEAN",
+              "INFECTED",
+              "SKIPPED",
+              "FAILED"
+            ],
+            "title": "Malware scan status"
+          },
+          "piiLevel": {
+            "type": "string",
+            "description": "Personal data found in the file's current content: HIGH (identity, card, account or passport numbers) or LOW (many phone numbers or email addresses). Null when none was found, the file was not scanned, for folders, or when detection is off for your organization.",
+            "enum": [
+              "NONE",
+              "LOW",
+              "HIGH"
+            ],
+            "title": "Personal data level"
           }
         }
       },
@@ -12123,6 +12172,33 @@
             ]
           },
           "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Pii": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "LOW",
+              "HIGH"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "firstPage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "truncated": {
             "type": "boolean"
           }
         }
@@ -12252,6 +12328,22 @@
           "resourceUpdateDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "malwareStatus": {
+            "type": "string",
+            "description": "Scan result of the file's current content: CLEAN, INFECTED, SKIPPED or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server.",
+            "enum": [
+              "CLEAN",
+              "INFECTED",
+              "SKIPPED",
+              "FAILED"
+            ],
+            "title": "Malware scan status"
+          },
+          "pii": {
+            "$ref": "#/components/schemas/Pii",
+            "description": "Personal data detection result of the file's current content: level (NONE, LOW, HIGH), counts by type, the first page where it was found and whether only the beginning was scanned. Values themselves are never stored. Null for folders, files not scanned, or when detection is off for your organization.",
+            "title": "Personal data"
           }
         }
       },
@@ -12998,7 +13090,9 @@
               "UNSHARED",
               "STORAGE_WARNING",
               "STORAGE_EXCEEDED",
-              "FILE_UPLOAD"
+              "FILE_UPLOAD",
+              "MALWARE_DETECTED",
+              "PII_EXPOSED"
             ]
           },
           "description": {
@@ -13131,6 +13225,12 @@
           "tenantCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "documentAiStatus": {
+            "type": "boolean"
+          },
+          "assistantSearchStatus": {
+            "type": "boolean"
           }
         }
       },
