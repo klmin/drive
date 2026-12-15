@@ -53,12 +53,17 @@ class ChatModelAssistantRouterTest {
 
         @Override
         public ChatOptions getOptions() {
-            return OpenAiChatOptions.builder().model("qa-model").build();
+            // Q&A 는 gpt-5.x(none) — 라우터 모델을 따로 정하면 이 추론 강도를 물려받지 않아야 한다
+            return OpenAiChatOptions.builder()
+                    .model("qa-model")
+                    .reasoningEffort("none")
+                    .build();
         }
     };
     private final ChatModelAssistantRouter router = new ChatModelAssistantRouter(
             model,
             "small-model",
+            "",
             300,
             1000,
             JsonMapper.builder().build(),
@@ -95,6 +100,10 @@ class ChatModelAssistantRouterTest {
         assertThat(options.getParallelToolCalls()).isFalse();
         assertThat(options.getModel()).isEqualTo("small-model");
         assertThat(options.getTemperature()).isZero();
+        // gpt-5.x 는 max_tokens 를 거부한다 — 출력 상한은 max_completion_tokens 로만
+        assertThat(options.getMaxTokens()).isNull();
+        assertThat(options.getMaxCompletionTokens()).isEqualTo(300);
+        assertThat(options.getReasoningEffort()).isNull();
         assertThat(options.getToolCallbacks())
                 .extracting(c -> c.getToolDefinition().name())
                 .containsExactly("searchFiles", "askDocuments");
@@ -103,6 +112,41 @@ class ChatModelAssistantRouterTest {
         assertThat(schema).contains("\"keyword\"", "LAST_MONTH", "SPREADSHEET");
         ToolCallback search = options.getToolCallbacks().getFirst();
         assertThatThrownBy(() -> search.call("{}")).isInstanceOf(UnsupportedOperationException.class);
+    }
+
+    @Test
+    void 라우터_추론_강도를_켜면_그대로_보내고_temperature_를_뺀다() {
+        toolCalls = List.of(new ToolCall("c1", "function", "askDocuments", "{\"question\":\"q\"}"));
+        var reasoning = new ChatModelAssistantRouter(
+                model,
+                "small-model",
+                "low",
+                300,
+                1000,
+                JsonMapper.builder().build(),
+                new DocumentAiMetrics(new SimpleMeterRegistry()),
+                Clock.systemUTC());
+        var inherited = new ChatModelAssistantRouter(
+                model,
+                "",
+                "low",
+                300,
+                1000,
+                JsonMapper.builder().build(),
+                new DocumentAiMetrics(new SimpleMeterRegistry()),
+                Clock.systemUTC());
+
+        reasoning.route("q", List.of());
+        inherited.route("q", List.of());
+
+        var low = (OpenAiChatOptions) prompts.getFirst().getOptions();
+        assertThat(low.getReasoningEffort()).isEqualTo("low");
+        assertThat(low.getTemperature()).isNull();
+        // 라우터 모델을 비우면 Q&A 모델로 부르므로 그 모델의 추론 강도(none)를 쓴다
+        var qa = (OpenAiChatOptions) prompts.getLast().getOptions();
+        assertThat(qa.getModel()).isEqualTo("qa-model");
+        assertThat(qa.getReasoningEffort()).isEqualTo("none");
+        assertThat(qa.getTemperature()).isZero();
     }
 
     @Test

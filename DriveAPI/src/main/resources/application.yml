@@ -70,6 +70,9 @@ spring:
       chat:
         options:
           model: ${DRIVE_DOCUMENT_CHAT_MODEL:gpt-4.1-mini}
+          # 추론 강도 — gpt-4.x 는 비워 둔다(받지 않는다). gpt-5.x 는 none 을 권장한다: 요약·Q&A·라우팅에 추론이 필요 없고,
+          # none 이어야 temperature 를 받으며 추론 토큰이 출력 상한(max_completion_tokens)을 먹지 않는다(ChatCallOptions)
+          reasoning-effort: ${DRIVE_DOCUMENT_CHAT_REASONING_EFFORT:}
     model:
       chat: ${DRIVE_DOCUMENT_AI_PROVIDER:none}
       embedding: ${DRIVE_DOCUMENT_AI_PROVIDER:none}
@@ -463,6 +466,8 @@ drive:
         enabled: ${DRIVE_ASSISTANT_SEARCH_ENABLED:false}
         # 비우면 Q&A 와 같은 모델
         router-model: ${DRIVE_ASSISTANT_ROUTER_MODEL:}
+        # router-model 을 정했을 때 그 모델의 추론 강도 — gpt-4.x 는 비우고 gpt-5.x 는 none
+        router-reasoning-effort: ${DRIVE_ASSISTANT_ROUTER_REASONING_EFFORT:}
     search:
       # 전체 검색(st=ALL)에 본문 매치를 더한다 — 끄면 기존 DB 이름 검색 그대로. 색인 장애 시에도 이름 검색으로 내려간다
       enabled: ${DRIVE_DOCUMENT_SEARCH_ENABLED:false}

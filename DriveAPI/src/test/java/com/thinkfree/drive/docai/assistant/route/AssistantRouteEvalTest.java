@@ -83,7 +83,14 @@ class AssistantRouteEvalTest {
     @MethodSource("models")
     void route(String model) throws Exception {
         var router = new ChatModelAssistantRouter(
-                chatModel(model), model, 300, 1000, JSON, new DocumentAiMetrics(new SimpleMeterRegistry()), TODAY);
+                chatModel(model),
+                model,
+                System.getProperty("llm.eval.reasoning-effort"),
+                300,
+                1000,
+                JSON,
+                new DocumentAiMetrics(new SimpleMeterRegistry()),
+                TODAY);
         List<Case> cases = cases();
 
         List<Result> results;
@@ -302,7 +309,9 @@ class AssistantRouteEvalTest {
                         .filter(k -> !k.isBlank())
                         .orElse("injected-by-proxy"))
                 .model(model)
-                .maxRetries(2);
+                .maxRetries(2)
+                // gpt-5.x 추론 모델은 none 으로(ChatCallOptions) — -Dllm.eval.reasoning-effort=none
+                .reasoningEffort(System.getProperty("llm.eval.reasoning-effort"));
         Optional.ofNullable(System.getenv("OPENAI_BASE_URL"))
                 .filter(u -> !u.isBlank())
                 .ifPresent(options::baseUrl);

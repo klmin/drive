@@ -4,15 +4,14 @@ import com.thinkfree.drive.docai.config.DocumentAiProperty;
 import com.thinkfree.drive.docai.extract.TokenEstimator;
 import com.thinkfree.drive.docai.llm.ChatCallOptions;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * Spring AI ChatModel 요약. 본문이 입력 상한을 넘으면 묶음별 부분 요약 → 합치기(map-reduce).
@@ -55,13 +54,19 @@ public class ChatModelSummarizer implements DocumentSummarizer {
         int input = 0;
         int output = 0;
         for (int i = 0; i < groups.size(); i++) {
-            SummaryResult partial = call(PARTIAL, document(fileName + " (part " + (i + 1) + "/" + groups.size() + ")", String.join("\n\n", groups.get(i))));
+            SummaryResult partial = call(
+                    PARTIAL,
+                    document(
+                            fileName + " (part " + (i + 1) + "/" + groups.size() + ")",
+                            String.join("\n\n", groups.get(i))));
             partials.add(partial.summary());
             input += partial.inputTokens();
             output += partial.outputTokens();
         }
-        SummaryResult combined = call(SYSTEM, document(fileName + " (summaries of its parts)", String.join("\n\n", partials)));
-        return new SummaryResult(combined.summary(), combined.model(), input + combined.inputTokens(), output + combined.outputTokens());
+        SummaryResult combined =
+                call(SYSTEM, document(fileName + " (summaries of its parts)", String.join("\n\n", partials)));
+        return new SummaryResult(
+                combined.summary(), combined.model(), input + combined.inputTokens(), output + combined.outputTokens());
     }
 
     @Override
@@ -82,9 +87,13 @@ public class ChatModelSummarizer implements DocumentSummarizer {
         int input = usage == null ? 0 : Objects.requireNonNullElse(usage.getPromptTokens(), 0);
         int output = usage == null ? 0 : Objects.requireNonNullElse(usage.getCompletionTokens(), 0);
         metrics.llmCalled("summary", input, output);
-        String text = response.getResult() == null ? null : response.getResult().getOutput().getText();
-        if (text == null || text.isBlank()) {
-            throw new IllegalStateException("empty summary from model " + response.getMetadata().getModel());
+        String text = response.getResult() == null
+                ? null
+                : response.getResult().getOutput().getText();
+        if (text == null || text.isBlank() || ChatCallOptions.truncated(response)) {
+            // 잘린 요약은 저장되면 다시 요약할 때까지 남는다 — 실패로 다룬다
+            throw new IllegalStateException((text == null || text.isBlank() ? "empty" : "truncated")
+                    + " summary from model " + response.getMetadata().getModel());
         }
         return new SummaryResult(text.strip(), response.getMetadata().getModel(), input, output);
     }
