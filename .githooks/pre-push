@@ -31,7 +31,7 @@ while read -r _ local_sha _ remote_sha; do
 done
 
 backend=false; frontend=false
-grep -q '^DriveAPI/' <<< "$changed" && backend=true
+grep -qE '^(DriveAPI/|docs/openapi/)' <<< "$changed" && backend=true   # docs/openapi 는 OpenApiExportTest 가 검사한다
 grep -q '^DriveFront/' <<< "$changed" && frontend=true
 if ! $backend && ! $frontend; then
   echo "[pre-push] DriveAPI·DriveFront 변경 없음 — 검사 생략"

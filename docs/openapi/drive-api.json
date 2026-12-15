@@ -899,6 +899,186 @@
         }
       }
     },
+    "/api/v1/admins/pii": {
+      "get": {
+        "tags": [
+          "Admin - Personal data detection"
+        ],
+        "summary": "Get personal data detection status",
+        "description": "Returns whether detection is available on this server, the tenant's settings and file counts by level.",
+        "operationId": "status",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponsePiiStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin - Personal data detection"
+        ],
+        "summary": "Change personal data detection settings",
+        "description": "Turns detection on or off and chooses what happens when files with high-risk personal data are shared outside the organization.",
+        "operationId": "update_1",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PiiSettingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
+    "/api/v1/admins/malware": {
+      "get": {
+        "tags": [
+          "Admin - Malware scan"
+        ],
+        "summary": "Get malware scan status",
+        "description": "Returns whether malware scanning is available on this server, the tenant's settings, file counts by scan status and the signature database version.",
+        "operationId": "status_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseMalwareStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin - Malware scan"
+        ],
+        "summary": "Change malware scan settings",
+        "description": "Turns scanning on or off and chooses whether files are blocked until their scan finishes. Infected files are always blocked.",
+        "operationId": "update_2",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MalwareSettingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
+    "/api/v1/admins/document-ai": {
+      "get": {
+        "tags": [
+          "Admin - Document AI"
+        ],
+        "summary": "Get document AI status",
+        "description": "Returns whether document AI is available on this server, whether the tenant opted in, and per-status file counts.",
+        "operationId": "status_2",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDocumentAiStatusResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      },
+      "put": {
+        "tags": [
+          "Admin - Document AI"
+        ],
+        "summary": "Enable or disable document AI for the tenant",
+        "description": "File contents are sent to an external AI API only when this is enabled. Disabled by default.",
+        "operationId": "update_3",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentAiSettingRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/admins/branding": {
       "get": {
         "tags": [
@@ -2166,6 +2346,108 @@
         }
       }
     },
+    "/api/v1/resources/{resourceSeq}/summary": {
+      "get": {
+        "tags": [
+          "AI Summary"
+        ],
+        "summary": "Get a file's AI summary",
+        "description": "Returns the stored summary of the file's current content, or the reason a summary is not available. Does not create one.",
+        "operationId": "find_3",
+        "parameters": [
+          {
+            "name": "resourceSeq",
+            "in": "path",
+            "description": "Numeric resourceSeq of the file to summarize. Copy it from the file and folder list.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "Numeric resourceSeq of the file to summarize. Copy it from the file and folder list.",
+              "title": "Resource ID"
+            }
+          },
+          {
+            "name": "ss",
+            "in": "query",
+            "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+              "title": "Shared-by user ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseResourceSummaryResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      },
+      "post": {
+        "tags": [
+          "AI Summary"
+        ],
+        "summary": "Create a file's AI summary",
+        "description": "Summarizes the file's current content with the configured AI model and stores it per version. Returns the stored summary if one already exists.",
+        "operationId": "generate",
+        "parameters": [
+          {
+            "name": "resourceSeq",
+            "in": "path",
+            "description": "Numeric resourceSeq of the file to summarize. Copy it from the file and folder list.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "Numeric resourceSeq of the file to summarize. Copy it from the file and folder list.",
+              "title": "Resource ID"
+            }
+          },
+          {
+            "name": "ss",
+            "in": "query",
+            "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+              "title": "Shared-by user ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseResourceSummaryResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/resources/download-token": {
       "post": {
         "tags": [
@@ -2740,6 +3022,42 @@
         }
       }
     },
+    "/api/v1/document-ai/questions": {
+      "post": {
+        "tags": [
+          "AI Q&A"
+        ],
+        "summary": "Ask a question about your files",
+        "description": "Finds relevant passages in files the user can view (own files and files shared with view permission) with hybrid search, then answers from those passages only, citing them as [n].",
+        "operationId": "ask",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentQuestionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseDocumentAnswerResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/auth/super-admin/login": {
       "post": {
         "tags": [
@@ -3126,6 +3444,151 @@
         }
       }
     },
+    "/api/v1/assistant/conversations": {
+      "get": {
+        "tags": [
+          "AI Assistant"
+        ],
+        "summary": "List your conversations",
+        "description": "Most recently used first.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "description": "1–50, default 20.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "description": "1–50, default 20.",
+              "title": "Page size"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "nextCursor of the previous page.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "nextCursor of the previous page.",
+              "title": "Cursor"
+            }
+          },
+          {
+            "name": "cursorValue",
+            "in": "query",
+            "description": "nextCursorValue of the previous page (ISO-8601 instant).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time",
+              "description": "nextCursorValue of the previous page (ISO-8601 instant).",
+              "title": "Cursor value"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListAssistantConversationSummaryResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      },
+      "post": {
+        "tags": [
+          "AI Assistant"
+        ],
+        "summary": "Start a conversation",
+        "description": "Creates a conversation and answers its first question from files you can view, optionally limited to the given files and folders. When natural-language search is on, a request to find files returns a file list (status FILES) instead of an answer. The scope is fixed for the conversation.",
+        "operationId": "start",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationStartRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAssistantStartResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
+    "/api/v1/assistant/conversations/{conversationSeq}/turns": {
+      "post": {
+        "tags": [
+          "AI Assistant"
+        ],
+        "summary": "Ask a follow-up question",
+        "description": "Answers (or finds files) in the conversation's scope, using recent turns to understand references such as \"that file\". With criteria instead of a question, searches with those conditions directly.",
+        "operationId": "reply",
+        "parameters": [
+          {
+            "name": "conversationSeq",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConversationReplyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAssistantTurnResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/admins/users": {
       "get": {
         "tags": [
@@ -3429,7 +3892,7 @@
         ],
         "summary": "Get tenant mail settings",
         "description": "Returns the current SMTP configuration and whether a password is set. The response does not contain the password.",
-        "operationId": "find_3",
+        "operationId": "find_4",
         "responses": {
           "200": {
             "description": "OK",
@@ -3530,6 +3993,58 @@
               "tenantType": "SYSTEM_MANAGED"
             }
           ]
+        }
+      }
+    },
+    "/api/v1/admins/pii/backfill": {
+      "post": {
+        "tags": [
+          "Admin - Personal data detection"
+        ],
+        "summary": "Scan existing files",
+        "description": "Queues every file of the tenant that has no result yet. Runs in the background and is safe to repeat.",
+        "operationId": "backfill",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
+    "/api/v1/admins/malware/backfill": {
+      "post": {
+        "tags": [
+          "Admin - Malware scan"
+        ],
+        "summary": "Scan existing files",
+        "description": "Queues every file of the tenant that has no scan result yet. Runs in the background and is safe to repeat.",
+        "operationId": "backfill_1",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
         }
       }
     },
@@ -3636,6 +4151,32 @@
               "tenantType": "SYSTEM_MANAGED"
             }
           ]
+        }
+      }
+    },
+    "/api/v1/admins/document-ai/backfill": {
+      "post": {
+        "tags": [
+          "Admin - Document AI"
+        ],
+        "summary": "Backfill existing files",
+        "description": "Queues every existing file of the tenant for text extraction and indexing. Runs in the background.",
+        "operationId": "backfill_2",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
         }
       }
     },
@@ -4172,7 +4713,7 @@
         ],
         "summary": "Get tenant details",
         "description": "Returns settings and status for the tenant identified by tenantSeq.",
-        "operationId": "find_4",
+        "operationId": "find_5",
         "parameters": [
           {
             "name": "tenantSeq",
@@ -4242,7 +4783,7 @@
         ],
         "summary": "Update a tenant",
         "description": "Updates the tenant name, domain, allowed IPs, and total quota. Tenant type and user mode cannot be changed.",
-        "operationId": "update_1",
+        "operationId": "update_4",
         "parameters": [
           {
             "name": "tenantSeq",
@@ -4555,7 +5096,7 @@
         ],
         "summary": "Update a share",
         "description": "Applies the supplied settings to the selected share.",
-        "operationId": "update_2",
+        "operationId": "update_5",
         "parameters": [
           {
             "name": "shareSeq",
@@ -5443,7 +5984,7 @@
         ],
         "summary": "Get tenant sharing settings",
         "description": "Returns the sharing rules configured for the current tenant.",
-        "operationId": "find_5",
+        "operationId": "find_6",
         "responses": {
           "200": {
             "description": "OK",
@@ -5508,7 +6049,7 @@
         ],
         "summary": "Get tenant sign-in settings",
         "description": "Returns the sign-in configuration for the current tenant using the options in the request.",
-        "operationId": "find_6",
+        "operationId": "find_7",
         "parameters": [
           {
             "name": "loginType",
@@ -7451,6 +7992,58 @@
         }
       }
     },
+    "/api/v1/resources/{resourceSeq}/similar": {
+      "get": {
+        "tags": [
+          "AI Similar Documents"
+        ],
+        "summary": "Find documents similar to a file",
+        "description": "Returns files you can view whose content is similar to this file's, most similar first. Uses the search index only; no content is sent to an external AI service.",
+        "operationId": "find_8",
+        "parameters": [
+          {
+            "name": "resourceSeq",
+            "in": "path",
+            "description": "Numeric resourceSeq of the file to find similar documents for. Copy it from the file and folder list.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "Numeric resourceSeq of the file to find similar documents for. Copy it from the file and folder list.",
+              "title": "Resource ID"
+            }
+          },
+          {
+            "name": "ss",
+            "in": "query",
+            "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+              "title": "Shared-by user ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseResourceSimilarResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/resources/{resourceSeq}/link": {
       "get": {
         "tags": [
@@ -8540,6 +9133,77 @@
         }
       }
     },
+    "/api/v1/assistant/conversations/{conversationSeq}": {
+      "get": {
+        "tags": [
+          "AI Assistant"
+        ],
+        "summary": "Get a conversation",
+        "description": "Returns the conversation with its turns. Sources and scope you can no longer view come back with available=false.",
+        "operationId": "get_1",
+        "parameters": [
+          {
+            "name": "conversationSeq",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseAssistantConversationDetailResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      },
+      "delete": {
+        "tags": [
+          "AI Assistant"
+        ],
+        "summary": "Delete a conversation",
+        "operationId": "delete_4",
+        "parameters": [
+          {
+            "name": "conversationSeq",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseVoid"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/admins/users/{userSeq}/storage-usage": {
       "get": {
         "tags": [
@@ -8994,6 +9658,164 @@
         }
       }
     },
+    "/api/v1/admins/pii/high-files": {
+      "get": {
+        "tags": [
+          "Admin - Personal data detection"
+        ],
+        "summary": "List files with high-risk personal data",
+        "description": "Files outside the trash whose current content holds high-risk personal data, most recently scanned first.",
+        "operationId": "highFiles",
+        "parameters": [
+          {
+            "name": "cv",
+            "in": "query",
+            "description": "Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page.",
+              "title": "Next-page cursor value"
+            }
+          },
+          {
+            "name": "ci",
+            "in": "query",
+            "description": "Copy nextCursor from the previous response. Leave unset for the first page.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "Copy nextCursor from the previous response. Leave unset for the first page.",
+              "title": "Next-page cursor ID"
+            }
+          },
+          {
+            "name": "ct",
+            "in": "query",
+            "description": "Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page.",
+              "enum": [
+                "FILE",
+                "FOLDER"
+              ],
+              "title": "Next-page cursor type"
+            }
+          },
+          {
+            "name": "ps",
+            "in": "query",
+            "description": "Number of entries to return per page. Enter an integer of at least 1.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "description": "Number of entries to return per page. Enter an integer of at least 1.",
+              "minimum": 1,
+              "title": "Page size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListPiiHighFileResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
+    "/api/v1/admins/malware/infected-files": {
+      "get": {
+        "tags": [
+          "Admin - Malware scan"
+        ],
+        "summary": "List infected files",
+        "description": "Files whose current content is infected, most recently scanned first. Files in the trash are included because they stay blocked.",
+        "operationId": "infected",
+        "parameters": [
+          {
+            "name": "cv",
+            "in": "query",
+            "description": "Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page.",
+              "title": "Next-page cursor value"
+            }
+          },
+          {
+            "name": "ci",
+            "in": "query",
+            "description": "Copy nextCursor from the previous response. Leave unset for the first page.",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "description": "Copy nextCursor from the previous response. Leave unset for the first page.",
+              "title": "Next-page cursor ID"
+            }
+          },
+          {
+            "name": "ct",
+            "in": "query",
+            "description": "Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page.",
+              "enum": [
+                "FILE",
+                "FOLDER"
+              ],
+              "title": "Next-page cursor type"
+            }
+          },
+          {
+            "name": "ps",
+            "in": "query",
+            "description": "Number of entries to return per page. Enter an integer of at least 1.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "description": "Number of entries to return per page. Enter an integer of at least 1.",
+              "minimum": 1,
+              "title": "Page size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiResponseListMalwareInfectedFileResponse"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": false
+        }
+      }
+    },
     "/api/v1/admins/branding/images/{type}": {
       "get": {
         "tags": [
@@ -9061,7 +9883,7 @@
         ],
         "summary": "List tenant audit events",
         "description": "Returns a page of audit events matching the requested user, date, category, action, and channel filters.",
-        "operationId": "list",
+        "operationId": "list_1",
         "parameters": [
           {
             "name": "actorEmail",
@@ -9143,6 +9965,8 @@
                   "FILE_RENAME",
                   "FILE_MOVE",
                   "FILE_COPY",
+                  "FILE_MALWARE_DETECTED",
+                  "FILE_MALWARE_BLOCKED",
                   "FOLDER_CREATE",
                   "FOLDER_DOWNLOAD",
                   "FOLDER_DELETE",
@@ -9152,6 +9976,8 @@
                   "SHARE_CREATE",
                   "SHARE_PERMISSION_CHANGE",
                   "SHARE_REMOVE",
+                  "SHARE_PII_ACKNOWLEDGED",
+                  "SHARE_PII_BLOCKED",
                   "USER_CREATE",
                   "USER_DELETE",
                   "USER_PERMANENT_DELETE",
@@ -9337,6 +10163,8 @@
                   "FILE_RENAME",
                   "FILE_MOVE",
                   "FILE_COPY",
+                  "FILE_MALWARE_DETECTED",
+                  "FILE_MALWARE_BLOCKED",
                   "FOLDER_CREATE",
                   "FOLDER_DOWNLOAD",
                   "FOLDER_DELETE",
@@ -9346,6 +10174,8 @@
                   "SHARE_CREATE",
                   "SHARE_PERMISSION_CHANGE",
                   "SHARE_REMOVE",
+                  "SHARE_PII_ACKNOWLEDGED",
+                  "SHARE_PII_BLOCKED",
                   "USER_CREATE",
                   "USER_DELETE",
                   "USER_PERMANENT_DELETE",
@@ -9523,7 +10353,7 @@
         ],
         "summary": "Remove a star",
         "description": "Removes the selected star from the signed-in user's list while leaving the resource in place.",
-        "operationId": "delete_4",
+        "operationId": "delete_5",
         "parameters": [
           {
             "name": "starredSeq",
@@ -10149,6 +10979,11 @@
               "$ref": "#/components/schemas/ShareTargetRequestItem"
             },
             "title": "Share recipients"
+          },
+          "pa": {
+            "type": "boolean",
+            "description": "Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.",
+            "title": "Personal data acknowledged"
           }
         }
       },
@@ -10207,6 +11042,60 @@
             "type": "boolean",
             "description": "Enable or disable the tenant's configured country and IP access restrictions.",
             "title": "Enable access restrictions"
+          }
+        },
+        "required": [
+          "enabled"
+        ]
+      },
+      "PiiSettingRequest": {
+        "type": "object",
+        "properties": {
+          "scanEnabled": {
+            "type": "boolean",
+            "description": "Extract the text of every uploaded or changed file and look for personal data such as resident registration, card and account numbers. Disabled by default. Text stays on the server; it is not sent to the embedding API.",
+            "title": "Detect personal data"
+          },
+          "sharePolicy": {
+            "type": "string",
+            "description": "What happens when a file or folder with high-risk personal data is shared by public link or with users of another organization: OFF does nothing, WARN asks the user to confirm (default), BLOCK refuses. Applies only while detection is enabled.",
+            "enum": [
+              "OFF",
+              "WARN",
+              "BLOCK"
+            ],
+            "title": "Sharing outside the organization"
+          }
+        },
+        "required": [
+          "scanEnabled",
+          "sharePolicy"
+        ]
+      },
+      "MalwareSettingRequest": {
+        "type": "object",
+        "properties": {
+          "scanEnabled": {
+            "type": "boolean",
+            "description": "Scan uploaded and changed files for malware. Enabled by default.",
+            "title": "Scan files"
+          },
+          "blockUnscanned": {
+            "type": "boolean",
+            "description": "Refuse to open, download or copy files whose scan has not finished yet. Disabled by default. Takes effect only while scanning is enabled.",
+            "title": "Block unscanned files"
+          }
+        },
+        "required": [
+          "blockUnscanned",
+          "scanEnabled"
+        ]
+      },
+      "DocumentAiSettingRequest": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -11007,6 +11896,11 @@
               "$ref": "#/components/schemas/ShareTargetRequestItem"
             },
             "title": "Share recipients"
+          },
+          "pa": {
+            "type": "boolean",
+            "description": "Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.",
+            "title": "Personal data acknowledged"
           }
         },
         "required": [
@@ -11101,6 +11995,93 @@
             "format": "int32",
             "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
             "title": "Shared-by user ID"
+          }
+        }
+      },
+      "ApiResponseResourceSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ResourceSummaryResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ResourceSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "READY: summary is available. NOT_GENERATED: request one with POST. UNSUPPORTED, TOO_LARGE, EXTRACTION_FAILED: the file's text cannot be summarized.",
+            "enum": [
+              "READY",
+              "NOT_GENERATED",
+              "UNSUPPORTED",
+              "TOO_LARGE",
+              "EXTRACTION_FAILED"
+            ],
+            "title": "Status"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Summary text (plain text with '- ' bullet lines). Present only when status is READY.",
+            "title": "Summary"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model that produced the summary.",
+            "title": "Model"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Generated at"
+          },
+          "versionNumber": {
+            "type": "integer",
+            "format": "int32",
+            "description": "File version the summary belongs to.",
+            "title": "Version number"
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "True when the document was longer than the extraction limit and only its beginning was summarized.",
+            "title": "Truncated"
           }
         }
       },
@@ -11724,6 +12705,130 @@
           "userSeq": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "DocumentQuestionRequest": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "Natural-language question about files the user can view (max length: drive.document.qa.max-question-length).",
+            "example": "3분기 매출이 얼마나 늘었어?",
+            "title": "Question"
+          }
+        }
+      },
+      "ApiResponseDocumentAnswerResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DocumentAnswerResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DocumentAnswerResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "ANSWERED: answer with sources. NO_SOURCES: nothing relevant was found in files the user can view (no AI call was made).",
+            "enum": [
+              "ANSWERED",
+              "NO_SOURCES",
+              "SCOPE_UNAVAILABLE",
+              "FILES"
+            ],
+            "title": "Status"
+          },
+          "answer": {
+            "type": "string",
+            "description": "Plain text. Citations look like [1] and refer to sources[].no.",
+            "title": "Answer"
+          },
+          "model": {
+            "type": "string",
+            "description": "Model that produced the answer.",
+            "title": "Model"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        }
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "no": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Matches [n] in the answer.",
+            "title": "Citation number"
+          },
+          "resourceSeq": {
+            "type": "integer",
+            "format": "int64",
+            "title": "Resource seq"
+          },
+          "ss": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Owner of the drive the file is in. Pass as ss when opening the file.",
+            "title": "Shared by user seq (ss)"
+          },
+          "name": {
+            "type": "string",
+            "title": "File name"
+          },
+          "pageNo": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page of the source text, when the format has pages (PDF).",
+            "title": "Page number"
+          },
+          "snippet": {
+            "type": "string",
+            "description": "Beginning of the source text.",
+            "title": "Snippet"
           }
         }
       },
@@ -12497,6 +13602,474 @@
         "required": [
           "token"
         ]
+      },
+      "ConversationStartRequest": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "First question or request, e.g. to find files (max length: drive.document.qa.max-question-length). Optional with criteria.",
+            "example": "이번 분기 영업 목표가 뭐야?",
+            "title": "Question"
+          },
+          "scope": {
+            "type": "array",
+            "description": "Files or folders to search in (folders include everything below). Empty: all files you can view. Fixed for the conversation; you need view permission on each.",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "title": "Scope"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/SearchCriteriaRequest",
+            "description": "Search directly with these conditions instead of a question (editing a previous turn's chips). Needs drive.document.assistant.search.enabled.",
+            "title": "Criteria"
+          }
+        }
+      },
+      "Scope": {
+        "type": "object",
+        "properties": {
+          "ss": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Owner of the drive the resource is in, as in the file list.",
+            "title": "Shared by user seq (ss)"
+          },
+          "resourceSeq": {
+            "type": "integer",
+            "format": "int64",
+            "title": "Resource seq"
+          }
+        },
+        "required": [
+          "resourceSeq",
+          "ss"
+        ]
+      },
+      "SearchCriteriaRequest": {
+        "type": "object",
+        "description": "Search conditions edited from a previous turn's criteria. The server searches with them directly, without AI.",
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "fileType": {
+            "type": "string",
+            "enum": [
+              "DOCUMENT",
+              "SPREADSHEET",
+              "PRESENTATION",
+              "PDF",
+              "IMAGE",
+              "NOTE"
+            ]
+          },
+          "resourceType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "ownerQuery": {
+            "type": "string",
+            "description": "Owner as the user said it (shown when no user matched)."
+          },
+          "ownerIds": {
+            "type": "array",
+            "description": "Owner user IDs from criteria.owners — keep the ones to search by.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "period": {
+            "type": "string",
+            "enum": [
+              "TODAY",
+              "YESTERDAY",
+              "THIS_WEEK",
+              "LAST_WEEK",
+              "THIS_MONTH",
+              "LAST_MONTH",
+              "THIS_YEAR",
+              "LAST_YEAR",
+              "LAST_N_DAYS",
+              "RANGE"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Modified from (inclusive). Both from and to, or neither."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Modified to (inclusive)."
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "NAME",
+              "SIZE",
+              "UPDATE",
+              "OPEN"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "ASC",
+              "DESC"
+            ]
+          }
+        }
+      },
+      "ApiResponseAssistantStartResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AssistantStartResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AssistantConversationResponse": {
+        "type": "object",
+        "properties": {
+          "conversationSeq": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string",
+            "description": "Beginning of the first question.",
+            "title": "Title"
+          },
+          "scope": {
+            "type": "array",
+            "description": "Files and folders the conversation searches in. Empty: all files you can view.",
+            "items": {
+              "$ref": "#/components/schemas/Scope"
+            },
+            "title": "Scope"
+          },
+          "turnCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "AssistantStartResponse": {
+        "type": "object",
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/AssistantConversationResponse"
+          },
+          "turn": {
+            "$ref": "#/components/schemas/AssistantTurnResponse"
+          }
+        }
+      },
+      "AssistantTurnResponse": {
+        "type": "object",
+        "properties": {
+          "turnSeq": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "question": {
+            "type": "string",
+            "description": "What the user asked. Empty for a search re-run from edited criteria chips.",
+            "title": "Question"
+          },
+          "searchQuestion": {
+            "type": "string",
+            "description": "Question used for the search: a follow-up rewritten as a standalone question, otherwise the question itself.",
+            "title": "Search question"
+          },
+          "status": {
+            "type": "string",
+            "description": "ANSWERED: answer with sources. NO_SOURCES: nothing relevant in files you can view (no AI answer). SCOPE_UNAVAILABLE: you can no longer view any file or folder in the conversation scope. FILES: a file search — see criteria and files.",
+            "enum": [
+              "ANSWERED",
+              "NO_SOURCES",
+              "SCOPE_UNAVAILABLE",
+              "FILES"
+            ],
+            "title": "Status"
+          },
+          "answer": {
+            "type": "string",
+            "description": "Plain text. Citations look like [1] and refer to sources[].no.",
+            "title": "Answer"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/Criteria",
+            "description": "FILES only: the conditions understood from the request, shown as removable chips. Null otherwise.",
+            "title": "Criteria"
+          },
+          "files": {
+            "type": "array",
+            "description": "FILES only: first page of results (most recently modified first unless asked otherwise).",
+            "items": {
+              "$ref": "#/components/schemas/File"
+            },
+            "title": "Files"
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Criteria": {
+        "type": "object",
+        "properties": {
+          "keyword": {
+            "type": "string"
+          },
+          "fileType": {
+            "type": "string",
+            "enum": [
+              "DOCUMENT",
+              "SPREADSHEET",
+              "PRESENTATION",
+              "PDF",
+              "IMAGE",
+              "NOTE"
+            ]
+          },
+          "resourceType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "ownerQuery": {
+            "type": "string",
+            "description": "Owner as the user said it. With empty owners: no user matched (no results)."
+          },
+          "owners": {
+            "type": "array",
+            "description": "Users in your organization matching ownerQuery (several for the same name).",
+            "items": {
+              "$ref": "#/components/schemas/Owner"
+            }
+          },
+          "period": {
+            "type": "string",
+            "description": "How the period was said (TODAY, LAST_MONTH, ...). from/to are the actual dates.",
+            "enum": [
+              "TODAY",
+              "YESTERDAY",
+              "THIS_WEEK",
+              "LAST_WEEK",
+              "THIS_MONTH",
+              "LAST_MONTH",
+              "THIS_YEAR",
+              "LAST_YEAR",
+              "LAST_N_DAYS",
+              "RANGE"
+            ]
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "Modified from, inclusive."
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "Modified to, inclusive."
+          },
+          "sortBy": {
+            "type": "string",
+            "enum": [
+              "NAME",
+              "SIZE",
+              "UPDATE",
+              "OPEN"
+            ]
+          },
+          "sortOrder": {
+            "type": "string",
+            "enum": [
+              "ASC",
+              "DESC"
+            ]
+          }
+        }
+      },
+      "File": {
+        "type": "object",
+        "properties": {
+          "ss": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Pass as ss when opening the file.",
+            "title": "Shared by user seq (ss)"
+          },
+          "resourceSeq": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resourceType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "Null when available is false."
+          },
+          "ext": {
+            "type": "string"
+          },
+          "ownerName": {
+            "type": "string"
+          },
+          "sizeByte": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "updateDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "contentHighlight": {
+            "type": "string",
+            "description": "Matched part of the text (HTML-escaped, matches in <em>). Null when the name matched or available is false."
+          },
+          "available": {
+            "type": "boolean",
+            "description": "False when you can no longer view it (unshared or deleted since the search)."
+          }
+        }
+      },
+      "Owner": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
+      "ConversationReplyRequest": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "string",
+            "description": "Follow-up question. Earlier turns are used to understand references such as \"that file\".",
+            "example": "그거 마감일은 언제야?",
+            "title": "Question"
+          },
+          "criteria": {
+            "$ref": "#/components/schemas/SearchCriteriaRequest",
+            "description": "Search directly with these conditions instead of a question (editing a previous turn's chips).",
+            "title": "Criteria"
+          }
+        }
+      },
+      "ApiResponseAssistantTurnResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AssistantTurnResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
       },
       "UserRegisterRequest": {
         "type": "object",
@@ -13299,6 +14872,11 @@
               "$ref": "#/components/schemas/ShareTargetRequestItem"
             },
             "title": "Share recipients"
+          },
+          "pa": {
+            "type": "boolean",
+            "description": "Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.",
+            "title": "Personal data acknowledged"
           }
         },
         "required": [
@@ -16347,6 +17925,32 @@
               "MY",
               "SHARE"
             ]
+          },
+          "contentHighlight": {
+            "type": "string",
+            "description": "Full search (st=ALL) with content search on: the matching part of the file's text. Text is HTML-escaped and matched words are wrapped in <em></em>. Null when the item matched by name only.",
+            "title": "Content highlight"
+          },
+          "malwareStatus": {
+            "type": "string",
+            "description": "Scan result of the file's current content: CLEAN, INFECTED, SKIPPED (too large to scan) or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server. INFECTED files cannot be opened, downloaded or copied.",
+            "enum": [
+              "CLEAN",
+              "INFECTED",
+              "SKIPPED",
+              "FAILED"
+            ],
+            "title": "Malware scan status"
+          },
+          "piiLevel": {
+            "type": "string",
+            "description": "Personal data found in the file's current content: HIGH (identity, card, account or passport numbers) or LOW (many phone numbers or email addresses). Null when none was found, the file was not scanned, for folders, or when detection is off for your organization.",
+            "enum": [
+              "NONE",
+              "LOW",
+              "HIGH"
+            ],
+            "title": "Personal data level"
           }
         }
       },
@@ -16390,6 +17994,33 @@
             ]
           },
           "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Pii": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "NONE",
+              "LOW",
+              "HIGH"
+            ]
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          "firstPage": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "truncated": {
             "type": "boolean"
           }
         }
@@ -16519,6 +18150,22 @@
           "resourceUpdateDate": {
             "type": "string",
             "format": "date-time"
+          },
+          "malwareStatus": {
+            "type": "string",
+            "description": "Scan result of the file's current content: CLEAN, INFECTED, SKIPPED or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server.",
+            "enum": [
+              "CLEAN",
+              "INFECTED",
+              "SKIPPED",
+              "FAILED"
+            ],
+            "title": "Malware scan status"
+          },
+          "pii": {
+            "$ref": "#/components/schemas/Pii",
+            "description": "Personal data detection result of the file's current content: level (NONE, LOW, HIGH), counts by type, the first page where it was found and whether only the beginning was scanned. Values themselves are never stored. Null for folders, files not scanned, or when detection is off for your organization.",
+            "title": "Personal data"
           }
         }
       },
@@ -16635,6 +18282,101 @@
           "versionRegisterDate": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseResourceSimilarResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ResourceSimilarResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "resourceSeq": {
+            "type": "integer",
+            "format": "int64",
+            "title": "Resource ID"
+          },
+          "userSeq": {
+            "type": "integer",
+            "format": "int32",
+            "description": "User ID of the Drive that holds the file. Pass it as ss to open the file.",
+            "title": "Drive user ID"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "similarity": {
+            "type": "number",
+            "format": "double",
+            "description": "Cosine similarity of the two documents' content, up to 1 (same content).",
+            "title": "Similarity"
+          }
+        }
+      },
+      "ResourceSimilarResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "description": "READY: files holds the similar documents (may be empty). NOT_INDEXED: the file is not indexed yet; try again later. UNSUPPORTED, TOO_LARGE, EXTRACTION_FAILED: the file's text cannot be compared.",
+            "enum": [
+              "READY",
+              "NOT_INDEXED",
+              "UNSUPPORTED",
+              "TOO_LARGE",
+              "EXTRACTION_FAILED"
+            ],
+            "title": "Status"
+          },
+          "files": {
+            "type": "array",
+            "description": "Files you can view whose content is similar, most similar first. Present only when status is READY.",
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "title": "Similar files"
           }
         }
       },
@@ -17336,7 +19078,9 @@
               "UNSHARED",
               "STORAGE_WARNING",
               "STORAGE_EXCEEDED",
-              "FILE_UPLOAD"
+              "FILE_UPLOAD",
+              "MALWARE_DETECTED",
+              "PII_EXPOSED"
             ]
           },
           "description": {
@@ -17469,6 +19213,12 @@
           "tenantCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "documentAiStatus": {
+            "type": "boolean"
+          },
+          "assistantSearchStatus": {
+            "type": "boolean"
           }
         }
       },
@@ -17871,6 +19621,134 @@
           },
           "passwordResetEnabled": {
             "type": "boolean"
+          }
+        }
+      },
+      "ApiResponseListAssistantConversationSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantConversationSummaryResponse"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AssistantConversationSummaryResponse": {
+        "type": "object",
+        "properties": {
+          "conversationSeq": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "title": {
+            "type": "string"
+          },
+          "scoped": {
+            "type": "boolean"
+          },
+          "turnCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "updatedDate": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseAssistantConversationDetailResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/AssistantConversationDetailResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "AssistantConversationDetailResponse": {
+        "type": "object",
+        "properties": {
+          "conversation": {
+            "$ref": "#/components/schemas/AssistantConversationResponse"
+          },
+          "turns": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AssistantTurnResponse"
+            }
           }
         }
       },
@@ -18967,6 +20845,350 @@
           }
         }
       },
+      "ApiResponsePiiStatusResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/PiiStatusResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PiiStatusResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "scanEnabled": {
+            "type": "boolean"
+          },
+          "sharePolicy": {
+            "type": "string",
+            "enum": [
+              "OFF",
+              "WARN",
+              "BLOCK"
+            ]
+          },
+          "lowThreshold": {
+            "type": "integer",
+            "format": "int32",
+            "description": "A file counts as LOW when it holds at least this many phone numbers and email addresses together. Server setting."
+          },
+          "files": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "File counts by the level of their current content: NONE, LOW, HIGH, UNSCANNED. Files in the trash are not counted."
+          }
+        }
+      },
+      "ApiResponseListPiiHighFileResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PiiHighFileResponse"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PiiHighFileResponse": {
+        "type": "object",
+        "properties": {
+          "userSeq": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Owner's numeric userSeq."
+          },
+          "userId": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "resourceSeq": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "folderPath": {
+            "type": "string",
+            "description": "Path of the folder that holds the file. Null at the drive root."
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "description": "Number of matches by type. The values themselves are never stored."
+          },
+          "firstPage": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Page where high-risk data was first found. Null for formats without pages."
+          },
+          "truncated": {
+            "type": "boolean",
+            "description": "Only the beginning of a long text was scanned."
+          },
+          "scannedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "ApiResponseMalwareStatusResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/MalwareStatusResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "Engine": {
+        "type": "object",
+        "properties": {
+          "engine": {
+            "type": "string"
+          },
+          "signatureVersion": {
+            "type": "string"
+          },
+          "signatureDate": {
+            "type": "string",
+            "description": "Signature database date as reported by the engine, without a time zone."
+          }
+        }
+      },
+      "MalwareStatusResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "scanEnabled": {
+            "type": "boolean"
+          },
+          "blockUnscanned": {
+            "type": "boolean"
+          },
+          "files": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
+            },
+            "description": "File counts by the scan status of their current content: CLEAN, INFECTED, SKIPPED, FAILED, UNSCANNED. Files in the trash are not counted."
+          },
+          "engine": {
+            "$ref": "#/components/schemas/Engine",
+            "description": "Scan engine and signature database. Null when the engine cannot be reached."
+          }
+        }
+      },
+      "ApiResponseListMalwareInfectedFileResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MalwareInfectedFileResponse"
+            }
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MalwareInfectedFileResponse": {
+        "type": "object",
+        "properties": {
+          "userSeq": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Owner's numeric userSeq."
+          },
+          "userId": {
+            "type": "string"
+          },
+          "userName": {
+            "type": "string"
+          },
+          "resourceSeq": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "folderPath": {
+            "type": "string",
+            "description": "Path of the folder that holds the file. Null at the drive root."
+          },
+          "inTrash": {
+            "type": "boolean",
+            "description": "The file is in the trash. It stays blocked there too."
+          },
+          "signature": {
+            "type": "string"
+          },
+          "engineVersion": {
+            "type": "string"
+          },
+          "scannedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "ApiResponseLoginSettingResponse": {
         "type": "object",
         "properties": {
@@ -19039,6 +21261,68 @@
                   "$ref": "#/components/schemas/OidcConfigResponse"
                 }
               ]
+            }
+          }
+        }
+      },
+      "ApiResponseDocumentAiStatusResponse": {
+        "type": "object",
+        "properties": {
+          "result": {
+            "type": "boolean"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/DocumentAiStatusResponse"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pageIndex": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nextCursor": {
+            "type": "number"
+          },
+          "nextCursorValue": {},
+          "nextCursorType": {
+            "type": "string",
+            "enum": [
+              "FILE",
+              "FOLDER"
+            ]
+          },
+          "hasNext": {
+            "type": "boolean"
+          }
+        }
+      },
+      "DocumentAiStatusResponse": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "documents": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int64"
             }
           }
         }

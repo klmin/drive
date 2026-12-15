@@ -49,7 +49,8 @@ jobs:
           fi
           CHANGED=$(git diff --name-only "$BASE" "$GITHUB_SHA")
           echo "$CHANGED"
-          if echo "$CHANGED" | grep -qE '^(DriveAPI/|\.github/workflows/ci\.yml$)'; then
+          # docs/openapi 는 DriveAPI 의 OpenApiExportTest 가 코드와 같은지 검사한다 — 문서만 바뀌어도 backend 를 돌린다
+          if echo "$CHANGED" | grep -qE '^(DriveAPI/|docs/openapi/|\.github/workflows/ci\.yml$)'; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"

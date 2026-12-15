@@ -15,7 +15,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - 백엔드 테스트: `cd DriveAPI && ./gradlew test`
 - 포맷: `cd DriveAPI && ./gradlew spotlessApply` — main 대비 바뀐 Java 파일만 palantir-java-format 으로 맞춘다. CI 가 `spotlessCheck` 로 검사한다
 - jOOQ 재생성(스키마 변경 시만, Docker 필요): `cd DriveAPI && ./gradlew jooqCodegen` — 생성 코드(`src/main/jooq`)는 손으로 고치지 않는다
-- OpenAPI 문서: `cd DriveAPI && ./gradlew openapiExport` — `docs/openapi/*.json` 은 손으로 고치지 않는다
+- OpenAPI 문서: `cd DriveAPI && ./gradlew openapiExport` — `docs/openapi/*.json` 은 손으로 고치지 않는다. 컨트롤러·DTO 를 바꾸고 다시 내보내지 않으면 `test`(`OpenApiExportTest`)가 실패한다
 - main 에 있는 Flyway 마이그레이션은 고치지 않고 새 V 파일을 만든다
 - `.env`(와 `.env.local` 등 변형)는 읽지 않는다. 셸(`cat` 등)로도 열지 않는다. 필요한 키는 `.env.example` 로 확인하고, 없으면 `.env.example` 을 복사해 로컬 개발 값만 채운다. 운영·외부 서비스 비밀값은 사람에게 요청한다
 - push 전 검사: `git config core.hooksPath .githooks` 로 켜는 `.githooks/pre-push` 가 바뀐 쪽(DriveAPI·DriveFront)만 검사한다. `--no-verify` 등으로 우회하지 않는다. 실패하면 원인을 고친다
