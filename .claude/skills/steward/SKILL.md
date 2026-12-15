@@ -17,7 +17,9 @@ PR 을 올린 세션이 머지까지 책임진다. Claude Code 기본 지침(드
 ## 2. 드래프트와 Ready
 - **드래프트 동안은 CI(`ci.yml`)도 Codex 리뷰(`codex-review-on-push.yml`)도 돌지 않는다.** 드래프트에서 CI 결과를 기다리지 않는다.
 - Ready 로 바꾸면(`gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`) CI 가 돌고 Codex 가 자동 리뷰한다. 이후 push 마다 워크플로가 `@codex review` 를 단다.
-- Ready 전환은 사용자가 원할 때 한다. 드래프트에서 "CI 통과하면 머지해줘"를 받으면 Ready 로 바꿔도 되는지 먼저 묻는다(안 바꾸면 CI 가 돌지 않는다). `@codex review` 는 직접 달지 않는다(Codex 가 "We couldn't complete this review" 라고 했을 때만).
+- reviewer 리뷰를 마치고 연 PR 은 **열자마자 Ready 로 바꾼다**(사용자에게 묻지 않는다). 드래프트는 커밋을 쌓는 동안 CI·Codex 가 몰리지 않게 하려는 것이라, 완성된 상태로 올린 PR 에는 이점이 없다. 사용자에게 확인받는 것은 머지뿐이다.
+- 아직 커밋을 더 쌓을 PR(사용자가 "드래프트로 두라"고 한 경우 등)만 드래프트로 둔다.
+- `@codex review` 는 직접 달지 않는다(Codex 가 "We couldn't complete this review" 라고 했을 때만).
 
 ## 3. 지적 대응
 - 지적은 **재현한 뒤에만** 고친다(테스트·명령으로 실제로 깨지는지 확인). 재현이 안 되거나 오탐이면 고치지 않고 이유를 답한다.
