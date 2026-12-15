@@ -98,6 +98,16 @@ for c in "timeout 5 cat .env" "timeout -s KILL 5 cat .env" "env -u UNUSED cat .e
          "cd /tmp || rm -r docs/openapi" "cd /nonexistent-dir; rm -r docs/openapi" \
          "find . -iname '*.JSON' -delete" "find -L . -delete" "if true; then cd /tmp; fi; rm -r docs/openapi" \
          "case x in a) cd /tmp;; esac; rm -r docs" \
+         "grep ';' .env" "cat ';' .env" "cat '&' .env" "echo \"a|b\" && cat .env" "grep \\; .env" \
+         "find . -type f -not -name '*.class' -delete" "find . ! -name '*.class' -delete" \
+         "find . -name '*.class' -o -type f -delete" "find . -not -type d -delete" \
+         "x=\$(cd docs && rm -r openapi)" "echo \$(cd DriveAPI && rm -r src/main/jooq)" \
+         "true && \\${nl}  cat .env" "git status && \\${nl}git push -f origin main" "sudo \\${nl}cat .env" \
+         "cd DriveAPI && \\${nl}  rm -r src/main/jooq" "cat '>' .env" "grep KEY '>>' .env" \
+         "find docs/openapi -exec rm {} \\;" "find docs -name '*.json' -exec rm -f {} +" \
+         "cd \"\$(git rev-parse --show-toplevel)\" && rm -r docs" \
+         "find . -type d -name jooq -exec rm -rf {} +" "find . -name openapi -exec rm -r {} +" \
+         "find . -name '*.class' -delete && cat .env" \
          "rm docs/open*/drive-api.json" "rm -r doc?/openapi"; do
   expect 2 guard-bash.sh "$(bash_cmd "$c")"
 done
@@ -110,14 +120,19 @@ in_dir=/tmp expect 2 guard-bash.sh "$(bash_cmd "rm -r $root/docs")"
 for c in "timeout 5 cat .env.example" "nice -n 5 ./gradlew test" "timeout 600 ./gradlew test" "cat *" "ls .e*" \
          "cd DriveAPI && ./gradlew openapiExport" "cd docs && cat openapi/drive-api.json" "rm -r DriveAPI/build" \
          "mv docs/openapi/README.md.bak /tmp/x" "cd /tmp && rm -r foo" "cd /tmp && rm -r docs" "cd /tmp && rm -r ." \
-         "(cd DriveAPI && ./gradlew test) && cd /tmp && rm -r docs" "find . -type d -empty -delete" "cp -r src/a docs/" "rsync -a dist/ /tmp/out/" \
+         "(cd DriveAPI && ./gradlew test) && cd /tmp && rm -r docs" "find . -type d -empty -delete" "find . -name '*.class' -exec rm {} \\;" "git commit -m 'fix; docs (a|b)'" \
+         "grep '>' docs/openapi/drive-api.json" "find . \\( -name '*.class' -o -name '*.tmp' \\) -delete" \
+         "./gradlew test \\${nl}  --info" "find . -name '*.class' -delete && echo done" \
+         "find . -type d -empty -delete; ls" "find . -name '*.class' -exec rm {} \\; && ./gradlew test" \
+         "if true; then find . -name '*.tmp' -delete; fi; ls" \
+         "echo 'cd /tmp' && cat README.md" "cp -r src/a docs/" "rsync -a dist/ /tmp/out/" \
          "find . -name '*.class' -delete" "mv -t /tmp a.txt"; do
   expect 0 guard-bash.sh "$(bash_cmd "$c")"
 done
 
 # ── guard-bash: rm -rf 는 확인 ──
 for c in "rm -rf build" "rm -fr build" "rm -r -f build" "rm --recursive --force build" \
-         "cd DriveAPI/build && rm -rf *" "cd /tmp/x && rm -rf ./*"; do
+         "cd DriveAPI/build && rm -rf *" "cd /tmp/x && rm -rf ./*" "echo \$(cd DriveAPI/build && rm -rf *)"; do
   expect ask guard-bash.sh "$(bash_cmd "$c")"
 done
 expect 0 guard-bash.sh "$(bash_cmd "rm a.txt")"

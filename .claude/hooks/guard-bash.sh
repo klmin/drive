@@ -11,7 +11,8 @@
 # 보호 디렉터리(또는 그 상위)를 재귀 삭제·이동·find -delete 하거나 그 안으로 재귀 복사하면 막는다.
 # 한 명령 줄에 차단과 rm -rf 확인이 같이 있으면 차단이 우선한다.
 #   rm 에 r·f 옵션이 함께 있음                     → 사용자에게 확인(ask)
-# 한계: 변수·스크립트·별칭으로 감싼 명령, 목록에 없는 프로그램(python 등)으로 읽고 쓰는 것까지는 못 잡는다.
+# 한계: 변수·스크립트·별칭으로 감싼 명령, bash -c 문자열, 목록에 없는 프로그램(python 등)으로 읽고 쓰는 것,
+#       주석 안의 따옴표로 줄이 묶이는 경우까지는 못 잡는다.
 #       최종 방어는 CI(jooqVerify·OpenApiExportTest·마이그레이션 수정 검사)와 GitHub Ruleset 이다.
 # 판정 규칙은 test-hooks.sh 가 검사한다 — 규칙을 바꾸면 그 사례도 같이 고친다.
 set -u
@@ -20,7 +21,7 @@ set -u
 cmd=$(tool_input command) || fail_closed
 
 verdict=$(CMD="$cmd" HOOK_INPUT="$hook_input" HOOK_DIR="$(dirname "$0")" python3 - <<'PY' 2>/dev/null || echo "parse-error"
-import fnmatch, glob, json, os, re, shlex, subprocess
+import fnmatch, glob, itertools, json, os, re, shlex, subprocess
 
 try:
     cwd = json.loads(os.environ.get("HOOK_INPUT") or "{}").get("cwd") or os.getcwd()
@@ -135,32 +136,68 @@ def split_operators(token):
     return parts
 
 
+PUNCTUATION = ";&|<>()\n"
+LITERAL = {c: chr(0xE000 + ord(c)) for c in PUNCTUATION}  # 인용·이스케이프된 구두점 자리표시(사용자 영역 문자)
+UNLITERAL = str.maketrans({v: k for k, v in LITERAL.items()})
+
+
+def protect_literals(text):
+    """따옴표 안이나 백슬래시 뒤의 구두점은 연산자가 아니라 인자다(grep ';' .env, find -exec rm {} 백슬래시;).
+    shlex 는 따옴표를 벗긴 뒤 연산자와 구분하지 못하므로 토큰화 전에 자리표시로 바꿔 둔다"""
+    out, quote, i = [], None, 0
+    while i < len(text):
+        c = text[i]
+        if c == "\\" and quote != "'" and text.startswith("\n", i + 1):
+            i += 2  # 줄 잇기: bash 처럼 두 글자를 지운다
+            continue
+        if c == "\\" and quote != "'" and i + 1 < len(text) and text[i + 1] in LITERAL:
+            out.append(LITERAL[text[i + 1]]); i += 2
+            continue
+        if c == "\\" and quote != "'" and i + 1 < len(text):
+            out.append(text[i:i + 2]); i += 2
+            continue
+        if quote:
+            quote = None if c == quote else quote
+            out.append(LITERAL.get(c, c) if quote else c)
+        else:
+            quote = c if c in "'\"" else None
+            out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def tokenize(text):
-    lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|<>()\n")
+    """셸 토큰. 인용된 구두점은 자리표시 그대로 둔다 — 구분자를 나눈 뒤 되돌린다"""
+    lexer = shlex.shlex(protect_literals(text), posix=True, punctuation_chars=PUNCTUATION)
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     lexer.commenters = ""
     try:
         tokens = []
         for t in lexer:
-            tokens.extend(split_operators(t) if t and all(c in ";&|<>()\n" for c in t) else [t])
+            tokens.extend(split_operators(t) if t and all(c in PUNCTUATION for c in t) else [t])
         return tokens
     except ValueError:
         return text.replace("\n", " ; ").split()
 
 
+GROUPS = itertools.count(1)
+
+
 def commands(text, depth=0):
-    """명령 하나하나를 (앞 구분자, 토큰 목록, 명령 치환 안쪽인지)로 나눈다 — 구분자·줄바꿈·서브셸·명령 치환 안쪽까지"""
+    """명령 하나하나를 (앞 구분자, 토큰 목록, 묶음 번호)로 나눈다 — 구분자·줄바꿈·서브셸·명령 치환 안쪽까지.
+    묶음 번호는 바깥 명령이 0, 명령 치환은 하나마다 새 번호다(그 안의 cd 를 따로 따라가려고)"""
+    group = next(GROUPS) if depth else 0
     body, expanded = strip_heredocs(text)
     inner, outer = substitutions(body)
     inner += substitutions(expanded)[0]  # 따옴표 없는 heredoc 본문의 $(...)·`...` 는 실행된다
     segs, sep, cur = [], "", []
     for t in tokenize(outer):
         if t in SEPARATORS:
-            segs.append((sep, cur, depth > 0)); sep, cur = t, []
+            segs.append((sep, cur, group)); sep, cur = t, []
         else:
-            cur.append(t)
-    segs.append((sep, cur, depth > 0))
+            cur.append(t)  # 인용된 구두점은 아직 자리표시 — 리다이렉트 판정 뒤 되돌린다
+    segs.append((sep, cur, group))
     if depth < 5:
         for sub in inner:
             segs.extend(commands(sub, depth + 1))
@@ -246,7 +283,7 @@ def unwrap(seg):
                 split = value  # env -S 'cat .env' — 문자열이 곧 명령이다
         seg = seg[i + positional:]
         if split is not None:
-            seg = tokenize(split) + seg
+            seg = [t.translate(UNLITERAL) for t in tokenize(split)] + seg
     return seg
 
 
@@ -308,23 +345,26 @@ def protected_kind(path):
 
 block, ask = None, False
 segments = commands(os.environ["CMD"])
-current, previous, saved, pushed, seen, branch = {cwd}, {cwd}, [], [], {cwd}, 0
-for index, (sep, seg, nested) in enumerate(segments):
+current, previous, saved, pushed, seen, conditional = {cwd}, {cwd}, [], [], {cwd}, 0
+for index, (sep, seg, group) in enumerate(segments):
+    if group and group != segments[index - 1][2]:
+        # 명령 치환은 바깥 명령이 다 나온 뒤에 이어진다. 어느 시점에 도는지 몰라 거쳐 간 디렉터리 전부에서 시작해 안의 cd 를 따라간다
+        current, previous, saved, pushed, conditional = set(seen), set(seen), [], [], 0
     head = seg[0] if seg else ""
-    branch += head in ("if", "case", "while", "until", "for", "select")  # 이 안의 cd 는 실행 여부가 불확실하다
-    branch -= head in ("fi", "esac", "done") and branch > 0
+    conditional += head in ("if", "case", "while", "until", "for", "select")  # 이 안의 cd 는 실행 여부가 불확실하다
+    conditional -= head in ("fi", "esac", "done") and conditional > 0
     if sep == "(":
         saved.append(current)
-    elif sep == ")" and saved and not branch:  # case 패턴의 ')' 는 서브셸 끝이 아니다
+    elif sep == ")" and saved and not conditional:  # case 패턴의 ')' 는 서브셸 끝이 아니다
         current = saved.pop()  # 서브셸 안의 cd 는 밖에 남지 않는다
-    bases = seen if nested else current  # 명령 치환 안쪽은 어느 시점에 도는지 몰라 거쳐 간 디렉터리 전부
+    bases = current
     # 리다이렉트는 명령 이름 앞에도 올 수 있다('< .env cat') — 먼저 떼어 내고 나머지에서 프로그램을 정한다
     words, reads, writes = [], [], []
     i = 0
     while i < len(seg):
         t = seg[i]
         if t in REDIRECTS:
-            target = seg[i + 1] if i + 1 < len(seg) else ""
+            target = seg[i + 1].translate(UNLITERAL) if i + 1 < len(seg) else ""
             if t in READ_REDIRECTS:
                 reads.append(target)
             if t in WRITE_REDIRECTS:
@@ -334,7 +374,7 @@ for index, (sep, seg, nested) in enumerate(segments):
         if t == "<<":  # heredoc 구분자(본문은 이미 뺐다)
             i += 2
             continue
-        words.append(t); i += 1
+        words.append(t.translate(UNLITERAL)); i += 1
     seg = unwrap(words)
     if not seg and not reads and not writes:
         continue
@@ -343,14 +383,16 @@ for index, (sep, seg, nested) in enumerate(segments):
     operands = [a for a in args if not a.startswith("-")]
     recursive = prog == "rm" and any(a in ("--recursive", "-r", "-R") or (not a.startswith("--") and re.match(r"^-[a-zA-Z]*[rR]", a)) for a in args)
 
-    if prog in ("cd", "pushd", "popd") and not nested:
+    if prog in ("cd", "pushd", "popd"):
         target = next((a for a in args if a == "-" or not a.startswith("-")), "~")  # operands 는 '-' 를 뺀다
         new = (pushed.pop() if pushed else current | seen) if prog == "popd" else previous if target == "-" else absolutes(target)
+        if "__SUBST__" in target:  # cd "$(git rev-parse --show-toplevel)" 처럼 치환이 든 대상은 알 수 없다
+            new = current | seen | ({TOP} if TOP else set())
         if prog == "pushd":
             pushed.append(current)
         after = segments[index + 1][0] if index + 1 < len(segments) else ""
         # 다음 명령이 cd 성공 뒤에만 돌거나(&&) 디렉터리가 있으면 확정. || 앞뒤·파이프·백그라운드면 불확실
-        certain = not branch and sep not in ("||", "|", "|&", "&") and after not in ("||", "|", "|&", "&") \
+        certain = not conditional and sep not in ("||", "|", "|&", "&") and after not in ("||", "|", "|&", "&") \
             and (after == "&&" or all(os.path.isdir(d) for d in new))
         previous, current = current, (new if certain else current | new)
         if len(current) > 64:
@@ -400,14 +442,30 @@ for index, (sep, seg, nested) in enumerate(segments):
     # 디렉터리째 지우거나(rm -r·find -delete) 옮기면(mv 원본) 안의 보호 파일도 사라진다
     removed = operands if recursive else sources if prog == "mv" else []
     hit = hit or next((k for r in removed for p in expand(r) for k in [overlaps_protected(p)] if k), None)
-    if prog == "find" and "-delete" in args:
+    deleting = "-delete" in args or any(a in ("-exec", "-execdir", "-ok", "-okdir") and b.rsplit("/", 1)[-1] in ("rm", "shred", "unlink")
+                                        for a, b in zip(args, args[1:]))
+    if prog == "find" and deleting:
         # 상위 디렉터리를 지정해도 막는다. 단 -name 패턴이 보호 파일 이름과 하나도 맞지 않으면('*.class') 보호 디렉터리나 그 안을 지정할 때만
         fargs = args[next((k for k, a in enumerate(args) if a not in ("-L", "-H", "-P")), len(args)):]  # 앞 옵션(-L 등)은 경로가 아니다
         paths = fargs[:next((k for k, a in enumerate(fargs) if a[:1] in "-(!"), len(fargs))]
-        names = [args[k + 1].lower() for k, a in enumerate(args[:-1]) if a in ("-name", "-iname")]
-        # 빈 디렉터리 정리(-type d·-empty)나 보호 파일과 맞지 않는 -name 이면 좁은 삭제다
-        narrow = "-empty" in args or any(a == "-type" and b == "d" for a, b in zip(args, args[1:])) \
-            or (names and not any(fnmatch.fnmatch(sample.lower(), n) for n in names for sample in PROTECTED_SAMPLES))
+        # 좁은 삭제: 빈 디렉터리 정리(-type d·-empty)나 보호 파일과 맞지 않는 -name. -o 면 모든 가지가 좁아야 하고,
+        # -not·! 가 있으면 논리를 따지지 않고 넓게 본다('-not -name *.class' 는 나머지를 지운다)
+        def narrow_branch(branch):
+            names = [b.lower() for a, b in zip(branch, branch[1:]) if a in ("-name", "-iname")]
+            return "-empty" in branch or any(a == "-type" and b == "d" for a, b in zip(branch, branch[1:])) \
+                or bool(names) and not any(fnmatch.fnmatch(sample.lower(), n) for n in names for sample in PROTECTED_SAMPLES)
+        fbranches, fbranch = [], []
+        for a in fargs[len(paths):]:
+            if a in ("-o", "-or"):
+                fbranches.append(fbranch); fbranch = []
+            else:
+                fbranch.append(a)
+        fbranches.append(fbranch)
+        # -exec rm -r 는 디렉터리를 내용째 지우므로 -type d·-name 조건이 있어도 좁지 않다
+        exec_recursive = any(a in ("-exec", "-execdir", "-ok", "-okdir") and b.rsplit("/", 1)[-1] == "rm"
+                             and any(re.match(r"^-[a-zA-Z]*[rR]", x) or x == "--recursive" for x in args[k + 2:])
+                             for k, (a, b) in enumerate(zip(args, args[1:])))
+        narrow = not exec_recursive and not any(a in ("-not", "!") for a in args) and all(narrow_branch(b) for b in fbranches)
         hit = hit or next((k for r in paths for p in expand(r)
                            for k in [overlaps_protected(p, inside=True, parents=not narrow)] if k), None)
     # 디렉터리째 복사(cp -r·rsync)해 보호 디렉터리를 덮어쓰거나 그 안에 쓰는 것도 막는다
