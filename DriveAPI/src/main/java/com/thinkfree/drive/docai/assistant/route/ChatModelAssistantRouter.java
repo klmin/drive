@@ -1,6 +1,7 @@
 package com.thinkfree.drive.docai.assistant.route;
 
 import com.thinkfree.drive.docai.assistant.search.SearchFilesArgs;
+import com.thinkfree.drive.docai.llm.ChatCallOptions;
 import com.thinkfree.drive.docai.llm.LlmUsage;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.qa.QaTurn;
@@ -72,16 +73,21 @@ public class ChatModelAssistantRouter implements AssistantRouter {
 
     private final ChatModel chatModel;
     private final String model;
+    private final String reasoningEffort;
     private final int maxOutputTokens;
     private final int maxQuestionLength;
     private final JsonMapper jsonMapper;
     private final DocumentAiMetrics metrics;
     private final Clock clock;
 
-    /** @param model 라우터 모델 — 비면 채팅 모델의 기본(설정한 Q&A 모델) */
+    /**
+     * @param model           라우터 모델 — 비면 채팅 모델의 기본(설정한 Q&A 모델과 그 추론 강도)
+     * @param reasoningEffort model 을 정했을 때 그 모델의 추론 강도 — 세대가 다를 수 있어 Q&A 설정을 물려받지 않는다(ChatCallOptions)
+     */
     public ChatModelAssistantRouter(
             ChatModel chatModel,
             String model,
+            String reasoningEffort,
             int maxOutputTokens,
             int maxQuestionLength,
             JsonMapper jsonMapper,
@@ -89,6 +95,7 @@ public class ChatModelAssistantRouter implements AssistantRouter {
             Clock clock) {
         this.chatModel = chatModel;
         this.model = model == null || model.isBlank() ? null : model;
+        this.reasoningEffort = reasoningEffort;
         this.maxOutputTokens = maxOutputTokens;
         this.maxQuestionLength = maxQuestionLength;
         this.jsonMapper = jsonMapper;
@@ -137,14 +144,12 @@ public class ChatModelAssistantRouter implements AssistantRouter {
 
     /** 고른 도구를 반드시 부르게(required), 하나만(병렬 호출 끔) */
     private ChatOptions options(List<ToolCallback> tools) {
-        if (!(chatModel.getOptions().mutate() instanceof ToolCallingChatOptions.Builder<?> builder)) {
+        if (!(ChatCallOptions.builder(chatModel, model, reasoningEffort, maxOutputTokens, 0.0)
+                instanceof ToolCallingChatOptions.Builder<?> builder)) {
             throw new IllegalStateException("chat model does not support tool calling: "
                     + chatModel.getClass().getName());
         }
-        builder.toolCallbacks(tools).maxTokens(maxOutputTokens).temperature(0.0);
-        if (model != null) {
-            builder.model(model);
-        }
+        builder.toolCallbacks(tools);
         if (builder instanceof OpenAiChatOptions.Builder openAi) {
             openAi.toolChoice("required").parallelToolCalls(false);
         }

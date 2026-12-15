@@ -4,14 +4,13 @@ import com.thinkfree.drive.docai.config.DocumentAiProperty;
 import com.thinkfree.drive.docai.llm.ChatCallOptions;
 import com.thinkfree.drive.docai.llm.LlmUsage;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Spring AI ChatModel 재작성 — 온도 0, 짧은 출력. 앞선 답변은 문서 내용을 담고 있어 신뢰하지 않는다(구분자 안, 지시문 무시).
@@ -42,21 +41,26 @@ public class ChatModelQuestionCondenser implements QuestionCondenser {
         var options = ChatCallOptions.of(chatModel, property.condenseMaxOutputTokens(), 0.0);
         ChatResponse response;
         try {
-            response = chatModel.call(new Prompt(List.of(new SystemMessage(SYSTEM), new UserMessage(userMessage(question, history))), options));
+            response = chatModel.call(new Prompt(
+                    List.of(new SystemMessage(SYSTEM), new UserMessage(userMessage(question, history))), options));
         } catch (RuntimeException e) {
             metrics.llmFailed("qa-condense", e);
             throw e;
         }
         LlmUsage usage = LlmUsage.of(response);
         metrics.llmCalled("qa-condense", usage.inputTokens(), usage.outputTokens());
-        String text = response.getResult() == null ? null : response.getResult().getOutput().getText();
+        // 잘린 재작성은 뜻이 바뀔 수 있다 — 원래 질문으로
+        String text = response.getResult() == null || ChatCallOptions.truncated(response)
+                ? null
+                : response.getResult().getOutput().getText();
         return new Condensed(firstLine(text, question, property.maxQuestionLength()), usage);
     }
 
     static String userMessage(String question, List<QaTurn> history) {
         String turns = history.stream()
-                              .map(t -> "<turn>\nQ: " + escape(t.question()) + "\nA: " + (t.answer() == null ? "(no relevant files found)" : escape(t.answer())) + "\n</turn>")
-                              .collect(Collectors.joining("\n"));
+                .map(t -> "<turn>\nQ: " + escape(t.question()) + "\nA: "
+                        + (t.answer() == null ? "(no relevant files found)" : escape(t.answer())) + "\n</turn>")
+                .collect(Collectors.joining("\n"));
         return "<conversation>\n" + turns + "\n</conversation>\n\nFollow-up question: " + question;
     }
 
@@ -66,7 +70,8 @@ public class ChatModelQuestionCondenser implements QuestionCondenser {
             return fallback;
         }
         String line = text.strip().lines().findFirst().orElse("").strip();
-        if (line.length() >= 2 && (line.startsWith("\"") && line.endsWith("\"") || line.startsWith("'") && line.endsWith("'"))) {
+        if (line.length() >= 2
+                && (line.startsWith("\"") && line.endsWith("\"") || line.startsWith("'") && line.endsWith("'"))) {
             line = line.substring(1, line.length() - 1).strip();
         }
         if (line.isEmpty()) {

@@ -1,13 +1,12 @@
 package com.thinkfree.drive.docai.config;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-import org.springframework.boot.context.properties.bind.DefaultValue;
-import org.springframework.util.unit.DataSize;
-
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.util.unit.DataSize;
 
 /**
  * 문서 AI 설정(drive.document.*, docs/design/document-ai.md §5). 기본값이 설계 확정값이다.
@@ -27,8 +26,7 @@ public record DocumentAiProperty(
         @DefaultValue Qa qa,
         @DefaultValue Assistant assistant,
         @DefaultValue Similar similar,
-        @DefaultValue Search search
-) {
+        @DefaultValue Search search) {
 
     /**
      * 워커(컨슈머) — 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 enabled=false(이벤트는 쌓고 처리는 안 함).
@@ -39,9 +37,7 @@ public record DocumentAiProperty(
             @DefaultValue("true") boolean enabled,
             @DefaultValue("2") int extractConcurrency,
             @DefaultValue("4") int indexConcurrency,
-            @DefaultValue("2") int metadataConcurrency
-    ) {
-    }
+            @DefaultValue("2") int metadataConcurrency) {}
 
     /**
      * 본문 추출(Tika, in-process). 상한을 넘으면 실패가 아니라 상태(TOO_LARGE)·잘림(truncated)으로 남긴다.
@@ -53,10 +49,13 @@ public record DocumentAiProperty(
             @DefaultValue("50MB") DataSize maxFileSize,
             @DefaultValue("2000000") int writeLimit,
             @DefaultValue("60s") Duration timeout,
-            @DefaultValue({"pdf", "docx", "doc", "pptx", "ppt", "xlsx", "xls", "hwp", "hwpx", "txt", "md", "csv", "html"}) Set<String> supportedExt
-    ) {
+
+            @DefaultValue({"pdf", "docx", "doc", "pptx", "ppt", "xlsx", "xls", "hwp", "hwpx", "txt", "md", "csv", "html"
+            })
+            Set<String> supportedExt) {
         public Extract {
-            supportedExt = supportedExt.stream().map(e -> e.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
+            supportedExt =
+                    supportedExt.stream().map(e -> e.toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
         }
 
         public boolean supports(String ext) {
@@ -66,9 +65,7 @@ public record DocumentAiProperty(
 
     public record Chunk(
             @DefaultValue("800") int sizeTokens,
-            @DefaultValue("100") int overlapTokens
-    ) {
-    }
+            @DefaultValue("100") int overlapTokens) {}
 
     /**
      * 임베딩.
@@ -83,8 +80,7 @@ public record DocumentAiProperty(
             @DefaultValue("none") String provider,
             @DefaultValue("text-embedding-3-small") String model,
             @DefaultValue("1536") int dimensions,
-            @DefaultValue("64") int batchSize
-    ) {
+            @DefaultValue("64") int batchSize) {
         public boolean isHash() {
             return "hash".equalsIgnoreCase(provider);
         }
@@ -112,9 +108,7 @@ public record DocumentAiProperty(
             @DefaultValue("auto") String analyzer,
             @DefaultValue("5s") Duration connectTimeout,
             @DefaultValue("30s") Duration readTimeout,
-            @DefaultValue("false") boolean refreshOnWrite
-    ) {
-    }
+            @DefaultValue("false") boolean refreshOnWrite) {}
 
     /**
      * 토픽 생성(KafkaAdmin) 값과 재시도.
@@ -130,9 +124,7 @@ public record DocumentAiProperty(
             @DefaultValue("1s") Duration retryInitialInterval,
             @DefaultValue("60s") Duration retryMaxInterval,
             @DefaultValue("3d") Duration dlqRetention,
-            @DefaultValue("256MB") DataSize dlqRetentionBytes
-    ) {
-    }
+            @DefaultValue("256MB") DataSize dlqRetentionBytes) {}
 
     /**
      * 요약(설계 §5 의 drive.ai.summary — 문서 AI 설정 한 곳에 모으려고 drive.document.summary 로 둔다).
@@ -142,9 +134,7 @@ public record DocumentAiProperty(
      */
     public record Summary(
             @DefaultValue("100000") int maxInputTokens,
-            @DefaultValue("1000") int maxOutputTokens
-    ) {
-    }
+            @DefaultValue("1000") int maxOutputTokens) {}
 
     /**
      * 질의응답 — 하이브리드 검색(BM25 + kNN, 순위 결합) → 권한 재확인 → 근거 청크 → LLM.
@@ -173,9 +163,7 @@ public record DocumentAiProperty(
             @DefaultValue("1000") int maxOutputTokens,
             @DefaultValue("3") int historyTurns,
             @DefaultValue("600") int historyAnswerChars,
-            @DefaultValue("200") int condenseMaxOutputTokens
-    ) {
-    }
+            @DefaultValue("200") int condenseMaxOutputTokens) {}
 
     /**
      * AI 어시스턴트 대화(docs/design/ai-assistant.md) — 저장된 대화 위의 Q&A.
@@ -189,14 +177,14 @@ public record DocumentAiProperty(
             @DefaultValue("20") int maxScopeResources,
             @DefaultValue("50") int maxTurns,
             @DefaultValue("90d") Duration retention,
-            @DefaultValue Search search
-    ) {
+            @DefaultValue Search search) {
 
         /**
          * 자연어 검색(docs/design/ai-assistant-nl-search.md) — 켜면 질문마다 라우터(LLM)가 찾기/묻기를 고른다. 끄면 모든 질문이 묻기(A 단계 그대로).
          *
          * @param enabled               단계적으로 켠다(평가 세트로 정확도를 확인한 뒤)
-         * @param routerModel           라우터 모델 — 비면 Q&A 와 같은 모델
+         * @param routerModel           라우터 모델 — 비면 Q&A 와 같은 모델(추론 강도도 Q&A 설정)
+         * @param routerReasoningEffort routerModel 의 추론 강도 — gpt-4.x 는 비우고 gpt-5.x 는 none(Q&A 설정을 물려받지 않는다)
          * @param routerMaxOutputTokens 라우터 출력 토큰 상한(도구 인자 한 벌)
          * @param results               찾기 결과 첫 페이지 크기 — 더 보려면 검색 화면으로
          * @param maxOwners             소유자 이름이 여러 사용자와 맞을 때 함께 검색하는 수(동명이인)
@@ -204,11 +192,10 @@ public record DocumentAiProperty(
         public record Search(
                 @DefaultValue("false") boolean enabled,
                 String routerModel,
+                String routerReasoningEffort,
                 @DefaultValue("300") int routerMaxOutputTokens,
                 @DefaultValue("20") int results,
-                @DefaultValue("5") int maxOwners
-        ) {
-        }
+                @DefaultValue("5") int maxOwners) {}
     }
 
     /**
@@ -222,9 +209,7 @@ public record DocumentAiProperty(
     public record Similar(
             @DefaultValue("5") int size,
             @DefaultValue("20") int candidates,
-            @DefaultValue("0.45") double minSimilarity
-    ) {
-    }
+            @DefaultValue("0.45") double minSimilarity) {}
 
     /**
      * 전체 검색 전환 — 켜면 기존 검색(이름)에 본문이 맞은 파일을 더하고 하이라이트를 준다. 끄면 기존 DB 검색 그대로.
@@ -233,7 +218,5 @@ public record DocumentAiProperty(
      */
     public record Search(
             @DefaultValue("false") boolean enabled,
-            @DefaultValue("200") int maxFiles
-    ) {
-    }
+            @DefaultValue("200") int maxFiles) {}
 }

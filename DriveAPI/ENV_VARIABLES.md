@@ -277,6 +277,9 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_DOCUMENT_AI_PROVIDER` | `none` | `openai`(LLM·임베딩 — `OPENAI_API_KEY` 필요) \| `hash`(외부 호출 없는 로컬 해시 임베딩 — 개발·부하 측정용, 의미 검색 품질 없음) \| `none`. 문서 AI 를 켜고 `none` 이면 기동 실패 |
 | `OPENAI_API_KEY` | (빈 값) | OpenAI 키. **환경변수로만 넣고 파일·저장소에 커밋하지 않는다** |
 | `DRIVE_DOCUMENT_CHAT_MODEL` | `gpt-4.1-mini` | 요약·Q&A 모델 |
+| `DRIVE_DOCUMENT_CHAT_REASONING_EFFORT` | (비움) | 추론 강도. gpt-4.x 는 비워 둔다(받지 않음). gpt-5.x 는 `none` 권장 — 추론 모델(gpt-5.5 등)은 비워 두면 temperature 를 거부해 호출이 실패하고, 추론을 켜면 추론 토큰이 출력 상한을 먹어 응답이 잘릴 수 있다 |
+| `DRIVE_ASSISTANT_ROUTER_MODEL` | (비움) | AI 어시스턴트 라우터 모델 — 비우면 `DRIVE_DOCUMENT_CHAT_MODEL` 과 그 추론 강도 |
+| `DRIVE_ASSISTANT_ROUTER_REASONING_EFFORT` | (비움) | 라우터 모델을 정했을 때 그 모델의 추론 강도(위와 같은 규칙). Q&A 설정을 물려받지 않는다 |
 | `DRIVE_DOCUMENT_EMBEDDING_MODEL` | `text-embedding-3-small` | 임베딩 모델 |
 | `DRIVE_DOCUMENT_EMBEDDING_DIMENSIONS` | `1536` | 임베딩 차원 — 바꾸면 새 인덱스로 재색인 |
 | `DRIVE_DOCUMENT_EMBEDDING_BATCH_SIZE` | `64` | 임베딩 호출당 청크 수 — 429 가 나면 낮춘다 |

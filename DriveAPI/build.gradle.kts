@@ -233,7 +233,7 @@ val openapiExport = tasks.register<Test>("openapiExport") {
 }
 
 // AI 어시스턴트 라우터 실제 모델 평가(docs/design/ai-assistant-nl-search.md §8) — 외부 호출·비용이 있어 CI·test 에서 빠진다.
-//   OPENAI_API_KEY=... ./gradlew assistantRouteEval [-Dllm.eval.models=gpt-4.1-mini,gpt-4.1-nano]
+//   OPENAI_API_KEY=... ./gradlew assistantRouteEval [-Dllm.eval.models=gpt-4.1-mini,gpt-5.4-mini] [-Dllm.eval.reasoning-effort=none]
 // 결과: build/reports/llm-eval/assistant-route-{model}.md
 tasks.register<Test>("assistantRouteEval") {
     group = "verification"
@@ -242,7 +242,9 @@ tasks.register<Test>("assistantRouteEval") {
     classpath = sourceSets.test.get().runtimeClasspath
     filter { includeTestsMatching("*.AssistantRouteEvalTest") }
     systemProperty("llm.eval", "true")
-    providers.systemProperty("llm.eval.models").orNull?.let { systemProperty("llm.eval.models", it) }
+    listOf("llm.eval.models", "llm.eval.reasoning-effort").forEach { key ->
+        providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
+    }
     outputs.upToDateWhen { false }
 }
 

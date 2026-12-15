@@ -4,6 +4,9 @@ import com.thinkfree.drive.docai.config.DocumentAiProperty;
 import com.thinkfree.drive.docai.llm.ChatCallOptions;
 import com.thinkfree.drive.docai.llm.LlmUsage;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -11,10 +14,6 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.prompt.Prompt;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Spring AI ChatModel 답변 — 근거 청크만으로 답하고, 근거에 없으면 모른다고 한다.
@@ -54,9 +53,12 @@ public class ChatModelAnswerer implements DocumentAnswerer {
         }
         LlmUsage usage = LlmUsage.of(response);
         metrics.llmCalled("qa", usage.inputTokens(), usage.outputTokens());
-        String text = response.getResult() == null ? null : response.getResult().getOutput().getText();
-        if (text == null || text.isBlank()) {
-            throw new IllegalStateException("empty answer from model " + response.getMetadata().getModel());
+        String text = response.getResult() == null
+                ? null
+                : response.getResult().getOutput().getText();
+        if (text == null || text.isBlank() || ChatCallOptions.truncated(response)) {
+            throw new IllegalStateException((text == null || text.isBlank() ? "empty" : "truncated")
+                    + " answer from model " + response.getMetadata().getModel());
         }
         return new AnswerResult(text.strip(), response.getMetadata().getModel(), usage);
     }
@@ -74,15 +76,16 @@ public class ChatModelAnswerer implements DocumentAnswerer {
 
     static String userMessage(String question, List<Evidence> evidences) {
         String sources = evidences.stream()
-                                  .map(e -> "<source no=\"" + e.no() + "\" file=\"" + attribute(e.fileName()) + "\""
-                                            + (e.pageNo() == null ? "" : " page=\"" + e.pageNo() + "\"") + ">\n" + body(e.content()) + "\n</source>")
-                                  .collect(Collectors.joining("\n"));
+                .map(e -> "<source no=\"" + e.no() + "\" file=\"" + attribute(e.fileName()) + "\""
+                        + (e.pageNo() == null ? "" : " page=\"" + e.pageNo() + "\"") + ">\n" + body(e.content())
+                        + "\n</source>")
+                .collect(Collectors.joining("\n"));
         return "<sources>\n" + sources + "\n</sources>\n\nQuestion: " + question;
     }
 
     /** 본문 속 닫는 태그로 근거 구분을 벗어나지 못하게 */
     private static String body(String content) {
-        return content.replace("</source", "< /source");   // </sources 도 함께
+        return content.replace("</source", "< /source"); // </sources 도 함께
     }
 
     /** 파일 이름이 속성 구분을 깨지 않게 */
