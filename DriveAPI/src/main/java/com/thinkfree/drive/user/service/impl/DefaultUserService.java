@@ -1,25 +1,27 @@
 package com.thinkfree.drive.user.service.impl;
 
-import com.thinkfree.drive.download.service.DownloadStreamSlots;
-import com.thinkfree.drive.global.exception.GlobalErrorCode;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
+import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+
 import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
 import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.UserAuditService;
 import com.thinkfree.drive.auth.utils.TokenHasher;
 import com.thinkfree.drive.branding.service.BrandingMetaService;
+import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.common.validation.EmailValidator;
 import com.thinkfree.drive.common.validation.ProfileImageValidator;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.event.user.UserPasswordResetRequestedEvent;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.global.exception.GlobalErrorCode;
 import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.global.security.TenantGuard;
 import com.thinkfree.drive.license.service.LicenseService;
 import com.thinkfree.drive.quota.exception.QuotaErrorCode;
 import com.thinkfree.drive.storage.exception.StorageException;
 import com.thinkfree.drive.storage.service.StorageService;
+import com.thinkfree.drive.tenant.policy.TenantFeature;
+import com.thinkfree.drive.tenant.policy.TenantPolicy;
 import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
 import com.thinkfree.drive.user.admin.dto.AdminUserUpdateDto;
 import com.thinkfree.drive.user.converter.UserConverter;
@@ -27,19 +29,18 @@ import com.thinkfree.drive.user.data.LoginAttempt;
 import com.thinkfree.drive.user.data.UserAuthData;
 import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.dto.*;
 import com.thinkfree.drive.user.entity.Password;
 import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.ProfileType;
 import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
 import com.thinkfree.drive.user.enums.SignupType;
 import com.thinkfree.drive.user.enums.UserStatus;
 import com.thinkfree.drive.user.exception.UserErrorCode;
 import com.thinkfree.drive.user.repository.UserQueryRepository;
 import com.thinkfree.drive.user.repository.UserRepository;
 import com.thinkfree.drive.user.role.dto.UserRoleAssignmentDto;
+import com.thinkfree.drive.user.role.service.UserRoleFindService;
 import com.thinkfree.drive.user.role.service.UserRoleService;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.service.UserService;
@@ -48,10 +49,14 @@ import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
 import com.thinkfree.drive.userlog.enums.ActorType;
 import com.thinkfree.drive.userlog.service.UserLogService;
 import com.thinkfree.drive.util.Base62TokenGenerator;
-import com.thinkfree.drive.util.ResourceUtil;
 import com.thinkfree.drive.valid.DriveAssert;
 import com.thinkfree.drive.weboffice.support.CursorColors;
 import jakarta.servlet.http.HttpServletRequest;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -67,32 +72,24 @@ import org.springframework.util.FileCopyUtils;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.*;
-
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class DefaultUserService implements UserService {
 
     private static final String[] ANONYMOUS_ANIMAL_FILE_NAMES = {
-            "panda", "capybara", "rhino", "kiwi", "rabbit",
-            "leopard", "hippo", "hamster", "giraffe", "camel",
-            "squirrel", "dolphin", "dinosaur", "crow", "otter",
-            "crocodile", "fox", "monkey", "badger", "wombat",
-            "unicorn", "narwhal", "jackal", "shrew", "deer",
-            "buffalo", "manatee", "blobfish", "skunk", "armadillo"
+        "panda", "capybara", "rhino", "kiwi", "rabbit",
+        "leopard", "hippo", "hamster", "giraffe", "camel",
+        "squirrel", "dolphin", "dinosaur", "crow", "otter",
+        "crocodile", "fox", "monkey", "badger", "wombat",
+        "unicorn", "narwhal", "jackal", "shrew", "deer",
+        "buffalo", "manatee", "blobfish", "skunk", "armadillo"
     };
 
     private final UserRepository userRepository;
     private final UserQueryRepository userQueryRepository;
     private final UserFindService userFindService;
     private final StorageService storageService;
-    private final DownloadStreamSlots downloadStreamSlots;
     private final UserConverter userConverter;
     private final ApplicationEventPublisher publisher;
     private final PasswordResetTokenRepository passwordResetTokenRepository;
@@ -125,19 +122,36 @@ public class DefaultUserService implements UserService {
         EmailValidator.validateOrThrow(saveDto.userId());
         validateDuplicate(saveDto.tenantSeq(), saveDto.userId());
 
-        User user = User.createUser(saveDto.userId(), saveDto.tenantSeq(), Password.encrypt(saveDto.encPwd(), ENCODER), SignupType.LOCAL, saveDto.userName(), UserStatus.ACTIVE,
-                saveDto.totalQuotaByte(), saveDto.registerUserSeq(), null, saveDto.countryCode(), saveDto.phoneNumber());
+        User user = User.createUser(
+                saveDto.userId(),
+                saveDto.tenantSeq(),
+                Password.encrypt(saveDto.encPwd(), ENCODER),
+                SignupType.LOCAL,
+                saveDto.userName(),
+                UserStatus.ACTIVE,
+                saveDto.totalQuotaByte(),
+                saveDto.registerUserSeq(),
+                null,
+                saveDto.countryCode(),
+                saveDto.phoneNumber());
         if (protectedUser) {
             user.markProtected();
         }
 
         var seatPolicy = licenseService.getSeatPolicy(saveDto.tenantSeq());
-        boolean inserted = userRepository.insertUserWithSeatCheck(user, seatPolicy.isSeat(), seatPolicy.constrainValue());
-        log.info("[사용자 등록] userId={}, isSeat={}, constrainValue={}, inserted={}", user.getUserId(), seatPolicy.isSeat(), seatPolicy.constrainValue(), inserted);
+        boolean inserted =
+                userRepository.insertUserWithSeatCheck(user, seatPolicy.isSeat(), seatPolicy.constrainValue());
+        log.info(
+                "[사용자 등록] userId={}, isSeat={}, constrainValue={}, inserted={}",
+                user.getUserId(),
+                seatPolicy.isSeat(),
+                seatPolicy.constrainValue(),
+                inserted);
         if (!inserted) {
             throw ApiRuntimeException.type(UserErrorCode.INSERT_FAIL);
         }
-        userRoleService.assignInitialRoles(new UserRoleAssignmentDto(user.getUserSeq(), saveDto.roles(), user.getRegisterUserSeq()));
+        userRoleService.assignInitialRoles(
+                new UserRoleAssignmentDto(user.getUserSeq(), saveDto.roles(), user.getRegisterUserSeq()));
 
         // 프로필 이미지가 있을 경우 기존 이미지 삭제 후 새 이미지 업로드
         if (profileImageFile != null) {
@@ -224,8 +238,14 @@ public class DefaultUserService implements UserService {
         // 고칠 행 1회 로드 — 호출부(AdminUserUseCase)가 잠금으로 이미 로드했으면 1차 캐시의 같은 인스턴스
         User user = requireUser(userSeq);
         // 현재 키는 DB 값 — 요청의 storageKey 를 믿으면 임의 스토리지 객체를 삭제·프로필로 지정할 수 있다
-        String storageKey = processProfileImageChange(userSeq, user.getProfileImageKey(), updateDto.profileImageFile(), updateDto.deleteProfileImage());
-        user.changeByAdmin(updateDto.userName(), updateDto.totalQuotaByte(), updateDto.phoneNumber(), storageKey, updateDto.countryCode());
+        String storageKey = processProfileImageChange(
+                userSeq, user.getProfileImageKey(), updateDto.profileImageFile(), updateDto.deleteProfileImage());
+        user.changeByAdmin(
+                updateDto.userName(),
+                updateDto.totalQuotaByte(),
+                updateDto.phoneNumber(),
+                storageKey,
+                updateDto.countryCode());
 
         log.info("{ UserService } : 관리자의 사용자 정보 수정 완료");
     }
@@ -239,8 +259,18 @@ public class DefaultUserService implements UserService {
         UserDetailData beforeUser = userFindService.findDetailByUserSeq(loginUserSeq);
 
         // 현재 키는 DB 값(요청의 sk 는 쓰지 않음 — updateUserByAdmin 과 같은 이유)
-        String storageKey = processProfileImageChange(loginUserSeq, beforeUser.getProfileImageKey(), updateDto.profileImageFile(), updateDto.deleteProfileImage());
-        requireUser(loginUserSeq).changeProfile(updateDto.phoneNumber(), updateDto.userLanguage(), updateDto.defaultLandingPage(), storageKey, updateDto.countryCode());
+        String storageKey = processProfileImageChange(
+                loginUserSeq,
+                beforeUser.getProfileImageKey(),
+                updateDto.profileImageFile(),
+                updateDto.deleteProfileImage());
+        requireUser(loginUserSeq)
+                .changeProfile(
+                        updateDto.phoneNumber(),
+                        updateDto.userLanguage(),
+                        updateDto.defaultLandingPage(),
+                        storageKey,
+                        updateDto.countryCode());
 
         userAuditService.recordSelfInfoUpdate(beforeUser, updateDto.countryCode(), updateDto.phoneNumber());
         log.info("{ UserService } : 사용자 정보 수정 완료");
@@ -248,7 +278,8 @@ public class DefaultUserService implements UserService {
 
     public String uploadProfileImage(Integer userSeq, MultipartFile profileImage) {
         ProfileImageValidator.validateOrThrow(profileImage);
-        String storageKey = ProfileType.PROFILE.buildStoragePath(LocaleContextHolder.getLocale(), "user-" + userSeq + ".png");
+        String storageKey =
+                ProfileType.PROFILE.buildStoragePath(LocaleContextHolder.getLocale(), "user-" + userSeq + ".png");
         try {
             storageService.upload(profileImage, storageKey);
         } catch (StorageException e) {
@@ -268,21 +299,22 @@ public class DefaultUserService implements UserService {
         return storageKey;
     }
 
-    private String processProfileImageChange(Integer userSeq, String currentStorageKey, MultipartFile file, boolean deleteProfileImage) {
+    private String processProfileImageChange(
+            Integer userSeq, String currentStorageKey, MultipartFile file, boolean deleteProfileImage) {
         /**
          * 삭제 요청 시 -> 이미지 제거(커밋 뒤), 스토리지 키 null
          * 새 파일 업로드 시 -> 이미지 교체, 스토리지 키 교체(롤백되면 새 객체 삭제, 키가 바뀌면 이전 객체는 커밋 뒤 삭제)
          * 둘 다 아닌 경우 -> 이미지 유지
          * 스토리지 삭제를 DB 커밋 전에 하면 DB 갱신이 실패했을 때 키만 남은 깨진 아바타가 된다(작업 E10).
          */
-        if(deleteProfileImage) {
-            if(isOwnProfileImageKey(userSeq, currentStorageKey)) {
+        if (deleteProfileImage) {
+            if (isOwnProfileImageKey(userSeq, currentStorageKey)) {
                 deleteProfileImageAfterCommit(currentStorageKey);
             }
             return null;
         }
 
-        if(file != null) {
+        if (file != null) {
             // 파일 o - 새 이미지 업로드, 스토리지 키 변경
             String newStorageKey = uploadProfileImage(userSeq, file);
             if (!newStorageKey.equals(currentStorageKey)) {
@@ -326,7 +358,8 @@ public class DefaultUserService implements UserService {
         }
         String fileName = "user-" + userSeq + ".png";
         return storageKey.equals(ProfileType.PROFILE.buildStoragePath(null, fileName))
-                || (storageKey.startsWith(ProfileType.PROFILE.buildStoragePath(null, "")) && storageKey.endsWith(DriveConstants.PATH_SEPARATOR + fileName));
+                || (storageKey.startsWith(ProfileType.PROFILE.buildStoragePath(null, ""))
+                        && storageKey.endsWith(DriveConstants.PATH_SEPARATOR + fileName));
     }
 
     /** 롤백되면 방금 올린 객체를 지운다 — DB 에 키가 남지 않으므로 고아가 된다. */
@@ -348,7 +381,6 @@ public class DefaultUserService implements UserService {
             }
         });
     }
-    
 
     public ProfileImageResult downloadProfileImage(Integer userSeq) {
         UserDetailData user = userFindService.findDetailByUserSeq(userSeq);
@@ -360,23 +392,16 @@ public class DefaultUserService implements UserService {
 
         String fileName = storageKey.substring(storageKey.lastIndexOf("/") + 1);
 
-        var fileData = downloadStreamSlots.open(() -> storageService.getFileData(storageKey));
-        var fileStream = ResourceUtil.createFileStream(fileData);
-
-        return new ProfileImageResult(
-                fileName,
-                fileData.contentLength(),
-                fileData.contentType(),
-                fileStream::writeTo
-        );
+        return new ProfileImageResult(fileName, () -> storageService.getFileData(storageKey));
     }
 
     public ProfileImageResult downloadAnonymousProfileImage(int animal, int color) {
         // 비로그인 경로 — 범위를 벗어나면 배열 인덱스 예외(500) 대신 400
-        DriveAssert.throwIfTrue(animal < 1 || animal > ANONYMOUS_ANIMAL_FILE_NAMES.length || color < 1 || color > CursorColors.count(),
+        DriveAssert.throwIfTrue(
+                animal < 1 || animal > ANONYMOUS_ANIMAL_FILE_NAMES.length || color < 1 || color > CursorColors.count(),
                 GlobalErrorCode.VALIDATION_ERROR);
-        String classpath = String.format("anonymous-animals/%d_%s.svg",
-                animal, ANONYMOUS_ANIMAL_FILE_NAMES[animal - 1]);
+        String classpath =
+                String.format("anonymous-animals/%d_%s.svg", animal, ANONYMOUS_ANIMAL_FILE_NAMES[animal - 1]);
 
         var resource = new ClassPathResource(classpath);
         if (!resource.exists()) {
@@ -392,10 +417,7 @@ public class DefaultUserService implements UserService {
 
             return new ProfileImageResult(
                     animal + ".svg",
-                    (long) finalBytes.length,
-                    "image/svg+xml",
-                    outputStream -> outputStream.write(finalBytes)
-            );
+                    () -> new FileData("image/svg+xml", new ByteArrayInputStream(finalBytes), finalBytes.length));
         } catch (IOException e) {
             log.error("[downloadAnonymousProfileImage] failed to read classpath: {}", classpath, e);
             return ProfileImageResult.empty();
@@ -410,7 +432,12 @@ public class DefaultUserService implements UserService {
 
     @AuditLog
     @Transactional
-    public void updatePassword(Integer loginUserSeq, String loginUserId, String currentPwd, String newPwd, HttpServletRequest httpRequest) {
+    public void updatePassword(
+            Integer loginUserSeq,
+            String loginUserId,
+            String currentPwd,
+            String newPwd,
+            HttpServletRequest httpRequest) {
         tenantPolicy.requireSelfPasswordChangeable(loginUserSeq);
         UserAuthData findUser = userFindService.findAuthByUserSeq(loginUserSeq);
 
@@ -420,7 +447,7 @@ public class DefaultUserService implements UserService {
         }
 
         // newPwd와 현재 유저 비밀번호가 일치하는지 검증 -> 일치하면 실패
-        if(findUser.getEncPwd().isSamePassword(newPwd, ENCODER)) {
+        if (findUser.getEncPwd().isSamePassword(newPwd, ENCODER)) {
             DriveAssert.throwIfFalse(false, UserErrorCode.NEW_PASSWORD_SAME_AS_OLD);
         }
 
@@ -428,9 +455,12 @@ public class DefaultUserService implements UserService {
         requireUser(loginUserSeq).changePassword(Password.encrypt(newPwd, ENCODER));
         userLogService.registerChangePasswordLog(findUser.getUserSeq(), httpRequest, ActorType.USER);
 
-        // 이벤트는 행위자가 아니라 "대상 계정"의 role로 결정(대상=본인). ADMIN 역할 보유면 ADMIN_PASSWORD_CHANGE, 아니면 USER_PASSWORD_CHANGE(다중 역할 — tb_user_role).
+        // 이벤트는 행위자가 아니라 "대상 계정"의 role로 결정(대상=본인). ADMIN 역할 보유면 ADMIN_PASSWORD_CHANGE, 아니면 USER_PASSWORD_CHANGE(다중 역할 —
+        // tb_user_role).
         // 로그인 상태 변경이라 행위자는 인증 정보(SecurityContext)에서 Aspect가 채움.
-        EventName eventName = userRoleFindService.holds(findUser.getUserSeq(), RoleType.ADMIN) ? EventName.ADMIN_PASSWORD_CHANGE : EventName.USER_PASSWORD_CHANGE;
+        EventName eventName = userRoleFindService.holds(findUser.getUserSeq(), RoleType.ADMIN)
+                ? EventName.ADMIN_PASSWORD_CHANGE
+                : EventName.USER_PASSWORD_CHANGE;
         userAuditService.record(eventName, findUser);
     }
 
@@ -469,8 +499,15 @@ public class DefaultUserService implements UserService {
         log.info("{ UserService } : 사용자 활성화 ");
 
         // 없거나 이미 ACTIVE 거나 시트 초과면 0건 → 실패
-        int updated = userSeq == null ? 0 : userRepository.activateUser(loginUserSeq, userSeq, tenantSeq, isSeat, constrainValue);
-        log.info("[사용자 활성화] userSeq={}, isSeat={}, constrainValue={}, updated={}", userSeq, isSeat, constrainValue, updated);
+        int updated = userSeq == null
+                ? 0
+                : userRepository.activateUser(loginUserSeq, userSeq, tenantSeq, isSeat, constrainValue);
+        log.info(
+                "[사용자 활성화] userSeq={}, isSeat={}, constrainValue={}, updated={}",
+                userSeq,
+                isSeat,
+                constrainValue,
+                updated);
         DriveAssert.throwIfFalse(updated > 0, UserErrorCode.ACTIVATE_FAIL);
 
         log.info("{ UserService } : 사용자 활성화 완료");
@@ -480,14 +517,14 @@ public class DefaultUserService implements UserService {
     public void deactivateUser(Integer loginUserSeq, Integer userSeq) {
         log.info("{ UserService } : 사용자 비활성화 ");
 
-        if(Objects.equals(loginUserSeq, userSeq) || userSeq == DriveConstants.SUPER_ADMIN_USER_SEQ) {
+        if (Objects.equals(loginUserSeq, userSeq) || userSeq == DriveConstants.SUPER_ADMIN_USER_SEQ) {
             throw ApiRuntimeException.type(UserErrorCode.CANNOT_DEACTIVATE_SELF_OR_DEFAULT_ADMIN);
         }
 
         // 없거나 이미 INACTIVE 면 실패(구 JPQL 0행과 같음). 수정자·수정일은 Auditing
         User user = userSeq == null ? null : userRepository.findById(userSeq);
         DriveAssert.throwIfFalse(user != null && user.deactivate(), UserErrorCode.INACTIVATE_FAIL);
-        
+
         log.info("{ UserService } : 사용자 비활성화 완료");
     }
 
@@ -495,7 +532,9 @@ public class DefaultUserService implements UserService {
     @Transactional
     public void withdraw(int userSeq, Instant pendingDeleteDate, Instant deleteScheduleTime) {
         User user = userRepository.findById(userSeq);
-        DriveAssert.throwIfFalse(user != null && user.withdraw(pendingDeleteDate, deleteScheduleTime), UserErrorCode.WITHDRAW_PENDING_FAIL);
+        DriveAssert.throwIfFalse(
+                user != null && user.withdraw(pendingDeleteDate, deleteScheduleTime),
+                UserErrorCode.WITHDRAW_PENDING_FAIL);
     }
 
     @Transactional
@@ -513,14 +552,14 @@ public class DefaultUserService implements UserService {
         var result = userRepository.confirmMfaTotp(query);
         DriveAssert.throwIfZero(result, UserErrorCode.MFA_CONFIRM_FAIL);
     }
-    
+
     @Transactional
     @Override
     public int clearPendingMfaTotp(Instant cutoffAt, int updateUserSeq) {
         var query = userConverter.toClearPendingMfaQuery(cutoffAt, updateUserSeq);
         return userRepository.clearPendingMfaTotp(query);
     }
-    
+
     @Transactional
     @Override
     public void cancelMfa(int userSeq, int tenantSeq) {
@@ -564,11 +603,13 @@ public class DefaultUserService implements UserService {
         Instant now = Instant.now();
         String token = Base62TokenGenerator.generate(32);
         String tokenHash = TokenHasher.hash(token);
-        passwordResetTokenRepository.save(PasswordResetToken.of(user.getUserSeq(), tokenHash, now, now.plus(passwordResetExpiry)));
+        passwordResetTokenRepository.save(
+                PasswordResetToken.of(user.getUserSeq(), tokenHash, now, now.plus(passwordResetExpiry)));
 
         // 이벤트에는 원본 token 전달 (이메일 링크용)
         Locale locale = LocaleContextHolder.getLocale();
-        UserPasswordResetRequestedEvent userPasswordResetRequestedEvent = new UserPasswordResetRequestedEvent(user.getUserId(), user.getUserName(), serviceName, token, locale, tenantSeq);
+        UserPasswordResetRequestedEvent userPasswordResetRequestedEvent = new UserPasswordResetRequestedEvent(
+                user.getUserId(), user.getUserName(), serviceName, token, locale, tenantSeq);
         publisher.publishEvent(userPasswordResetRequestedEvent);
     }
 
@@ -586,15 +627,22 @@ public class DefaultUserService implements UserService {
         tenantPolicy.requireSelfPasswordChangeable(resetContext.user().getUserSeq());
 
         // 1회용 보장 — 토큰을 먼저 소비(삭제 0행 = 이미 소비, 동시 요청 포함)하고 나서 비밀번호를 바꾼다
-        DriveAssert.throwIfZero(passwordResetTokenRepository.deleteByTokenHash(resetContext.passwordResetToken().getTokenHash()), UserErrorCode.INVALID_PASSWORD_RESET_TOKEN);
+        DriveAssert.throwIfZero(
+                passwordResetTokenRepository.deleteByTokenHash(
+                        resetContext.passwordResetToken().getTokenHash()),
+                UserErrorCode.INVALID_PASSWORD_RESET_TOKEN);
         // 미인증 경로 — Auditing 수정자는 시큐리티 사용자가 없어 이전 값 유지, 수정일만 갱신
         requireUser(resetContext.passwordResetToken().getUserSeq()).changePassword(Password.encrypt(newPwd, ENCODER));
-        userLogService.registerChangePasswordLog(resetContext.passwordResetToken().getUserSeq(), httpRequest, ActorType.USER);
+        userLogService.registerChangePasswordLog(
+                resetContext.passwordResetToken().getUserSeq(), httpRequest, ActorType.USER);
 
-        // 이벤트는 "대상 계정"의 role로 결정(대상=본인). ADMIN 역할 보유면 ADMIN_PASSWORD_CHANGE, 아니면 USER_PASSWORD_CHANGE(다중 역할 — tb_user_role).
+        // 이벤트는 "대상 계정"의 role로 결정(대상=본인). ADMIN 역할 보유면 ADMIN_PASSWORD_CHANGE, 아니면 USER_PASSWORD_CHANGE(다중 역할 —
+        // tb_user_role).
         // 미인증(SecurityContext 비어있음)이라 행위자를 Aspect가 채울 수 없어 대상 본인을 행위자로 직접 override(LOGIN 경로와 동일 패턴).
         UserDetailData user = resetContext.user();
-        EventName eventName = userRoleFindService.holds(user.getUserSeq(), RoleType.ADMIN) ? EventName.ADMIN_PASSWORD_CHANGE : EventName.USER_PASSWORD_CHANGE;
+        EventName eventName = userRoleFindService.holds(user.getUserSeq(), RoleType.ADMIN)
+                ? EventName.ADMIN_PASSWORD_CHANGE
+                : EventName.USER_PASSWORD_CHANGE;
         userAuditService.recordSelfActed(eventName, user);
     }
 
@@ -604,11 +652,11 @@ public class DefaultUserService implements UserService {
         String tokenHash = TokenHasher.hash(token);
         PasswordResetToken resetToken = passwordResetTokenRepository.findByTokenHash(tokenHash);
         DriveAssert.throwIfNull(resetToken, UserErrorCode.INVALID_PASSWORD_RESET_TOKEN);
-        DriveAssert.throwIfTrue(Instant.now().isAfter(resetToken.getExpirationDate()), UserErrorCode.EXPIRED_PASSWORD_RESET_TOKEN);
+        DriveAssert.throwIfTrue(
+                Instant.now().isAfter(resetToken.getExpirationDate()), UserErrorCode.EXPIRED_PASSWORD_RESET_TOKEN);
 
         UserDetailData user = userFindService.findDetailByUserSeq(resetToken.getUserSeq());
         TenantGuard.verifyOwnership(user.getTenantSeq(), UserErrorCode.USER_NOT_FOUND);
         return new ResetContext(resetToken, user);
     }
-
 }

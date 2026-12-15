@@ -1,21 +1,27 @@
 package com.thinkfree.drive.user.service.impl;
 
-import com.thinkfree.drive.user.dto.UserUpdateDto;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.thinkfree.drive.auditlog.service.UserAuditService;
 import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.data.UserDetailData;
+import com.thinkfree.drive.user.dto.UserUpdateDto;
+import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.repository.UserRepository;
 import com.thinkfree.drive.user.service.UserFindService;
+import java.util.Locale;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import com.thinkfree.drive.download.service.DownloadStreamSlots;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import org.mockito.Spy;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -25,16 +31,6 @@ import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.util.Locale;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 /**
  * 프로필 이미지 변경의 스토리지·DB 순서(작업 E10)와 현재 키 출처 검증.
@@ -54,11 +50,17 @@ class DefaultUserServiceProfileImageTest {
     private static final String OWN_KEY = "profiles/ko/user-" + USER_SEQ + ".png";
     private static final String VICTIM_KEY = "storage/tenant-1/user-99/secret.docx";
 
-    @Mock private UserRepository userRepository;
-    @Mock private UserFindService userFindService;
-    @Mock private StorageService storageService;
-    @Spy private DownloadStreamSlots downloadStreamSlots = new DownloadStreamSlots(10, "test.download.rejected", new SimpleMeterRegistry());
-    @Mock private UserAuditService userAuditService;
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private UserFindService userFindService;
+
+    @Mock
+    private StorageService storageService;
+
+    @Mock
+    private UserAuditService userAuditService;
 
     @InjectMocks
     private DefaultUserService userService;
@@ -199,6 +201,29 @@ class DefaultUserServiceProfileImageTest {
 
         assertThat(userService.downloadProfileImage(USER_SEQ).isEmpty()).isTrue();
         verify(storageService, never()).getFileData(anyString());
+    }
+
+    @Test
+    @DisplayName("다운로드 — 스토리지는 여기서 열지 않고, 넘긴 opener 를 열 때만 GetObject 한다")
+    void download_opensStorageOnlyThroughOpener() {
+        givenDbProfileKey(OWN_KEY);
+
+        var result = userService.downloadProfileImage(USER_SEQ);
+
+        verify(storageService, never()).getFileData(anyString());
+        result.opener().open();
+        verify(storageService).getFileData(OWN_KEY);
+    }
+
+    @Test
+    @DisplayName("익명 프로필 이미지 — 색을 입힌 SVG 를 타입·길이와 함께 연다")
+    void anonymousProfileImageOpensColoredSvg() throws Exception {
+        var file = userService.downloadAnonymousProfileImage(1, 1).opener().open();
+
+        byte[] body = file.content().readAllBytes();
+        assertThat(file.contentType()).isEqualTo("image/svg+xml");
+        assertThat(file.contentLength()).isEqualTo(body.length);
+        assertThat(new String(body, java.nio.charset.StandardCharsets.UTF_8)).doesNotContain("{{color}}");
     }
 
     @org.junit.jupiter.params.ParameterizedTest

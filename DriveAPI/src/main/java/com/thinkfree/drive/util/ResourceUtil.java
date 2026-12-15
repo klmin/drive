@@ -7,14 +7,6 @@ import com.thinkfree.drive.util.exception.ResourceUtilErrorCode;
 import com.thinkfree.drive.util.file.FileExtractResult;
 import com.thinkfree.drive.util.file.FileNameParts;
 import com.thinkfree.drive.util.zip.DownloadZipEntry;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.ContentDisposition;
-import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -24,11 +16,18 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ContentDisposition;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
 public class ResourceUtil {
-    
+
     private static final Pattern LAST_NUMBER_PATTERN = Pattern.compile("^(.*) \\((\\d+)\\)(\\.[^.]*)?$");
 
     public static FileExtractResult extract(MultipartFile file) {
@@ -49,12 +48,10 @@ public class ResourceUtil {
                 file.getContentType(),
                 file.getSize(),
                 fileNameParts.copyNumber(),
-                fileNameParts.copyFile()
-        );
-
+                fileNameParts.copyFile());
     }
-    
-    public static FileExtractResult extract(String resourceName){
+
+    public static FileExtractResult extract(String resourceName) {
         FileNameParts fileNameParts = extractFileNameParts(resourceName);
         return new FileExtractResult(
                 fileNameParts.baseFileName(),
@@ -64,84 +61,81 @@ public class ResourceUtil {
                 null,
                 null,
                 fileNameParts.copyNumber(),
-                fileNameParts.copyFile()
-        );
+                fileNameParts.copyFile());
     }
-    
+
     public static boolean isCopiedResourceByName(String resourceName) {
         Matcher matcher = LAST_NUMBER_PATTERN.matcher(resourceName);
         return matcher.matches();
     }
-    
+
     public static FileNameParts extractFileNameParts(String filename) {
-        
+
         Matcher matcher = LAST_NUMBER_PATTERN.matcher(filename);
-        
+
         if (matcher.matches()) {
             String nameWithoutNumber = matcher.group(1);
             String numberStr = matcher.group(2);
             int copyNumber = Integer.parseInt(numberStr);
             String extension = matcher.group(3) != null ? matcher.group(3) : "";
             String baseFileName = nameWithoutNumber + extension;
-            
+
             return new FileNameParts(baseFileName, copyNumber, true);
         }
-        
+
         return new FileNameParts(filename, 0, false);
-        
     }
-    
-    public static StreamingResponseBody createFileStream(FileData fileData){
+
+    public static StreamingResponseBody createFileStream(FileData fileData) {
         InputStream content = fileData.content();
-        // 스트림은 이미 열려 있다 — 본문이 실행되지 못하고 거절되면(503) 처리기가 닫도록 요청에 기록
-        PendingDownloadStreams.Handle pending = PendingDownloadStreams.register(content);
         return outputStream -> {
-                pending.claim();
-                try (InputStream fileStream = content) {
-                    fileStream.transferTo(outputStream);
-                } catch (IOException e) {
-                    log.error("[createFileStream Exception]", e);
-                    throw ApiRuntimeException.type(ResourceUtilErrorCode.FILE_STREAM_TRANSFER_FAILED);
-                }
-            };
+            try (InputStream fileStream = content) {
+                fileStream.transferTo(outputStream);
+            } catch (IOException e) {
+                log.error("[createFileStream Exception]", e);
+                throw ApiRuntimeException.type(ResourceUtilErrorCode.FILE_STREAM_TRANSFER_FAILED);
+            }
+        };
     }
-    
-    public static StreamingResponseBody createZipStream(List<DownloadZipEntry> entries, Function<String, FileData> fileDataProvider){
+
+    public static StreamingResponseBody createZipStream(
+            List<DownloadZipEntry> entries, Function<String, FileData> fileDataProvider) {
         return outputStream -> {
-                try (ZipOutputStream zos = new ZipOutputStream(outputStream)) {
-        
-                    for (DownloadZipEntry entry : entries) {
-                        String path = entry.fullPath();
-        
-                        if (entry.isFolder()) {
-                            zos.putNextEntry(new ZipEntry(path));
-                            zos.closeEntry();
-                            continue;
-                        }
-        
-                        FileData fileData = fileDataProvider.apply(entry.resourceSaveName());
-        
-                        try (InputStream stream = fileData.content()) {
-                            zos.putNextEntry(new ZipEntry(path));
-                            stream.transferTo(zos);
-                            zos.closeEntry();
-                        }
+            try (ZipOutputStream zos = new ZipOutputStream(outputStream)) {
+
+                for (DownloadZipEntry entry : entries) {
+                    String path = entry.fullPath();
+
+                    if (entry.isFolder()) {
+                        zos.putNextEntry(new ZipEntry(path));
+                        zos.closeEntry();
+                        continue;
                     }
-        
-                    zos.finish();
-        
-                } catch (StorageException | IOException e) {
-                    log.error("[createZipStream Exception] ", e);
-                    throw ApiRuntimeException.type(ResourceUtilErrorCode.ZIP_CREATE_FAILED);
+
+                    FileData fileData = fileDataProvider.apply(entry.resourceSaveName());
+
+                    try (InputStream stream = fileData.content()) {
+                        zos.putNextEntry(new ZipEntry(path));
+                        stream.transferTo(zos);
+                        zos.closeEntry();
+                    }
                 }
-            };
-        
+
+                zos.finish();
+
+            } catch (StorageException | IOException e) {
+                log.error("[createZipStream Exception] ", e);
+                throw ApiRuntimeException.type(ResourceUtilErrorCode.ZIP_CREATE_FAILED);
+            }
+        };
     }
-    
+
     public static ContentDisposition createContentDisposition(String fileName) {
-        return ContentDisposition.attachment().filename(fileName, StandardCharsets.UTF_8).build();
+        return ContentDisposition.attachment()
+                .filename(fileName, StandardCharsets.UTF_8)
+                .build();
     }
-    
+
     public static String removeFileExtension(String filename) {
         int dotIndex = filename.lastIndexOf(".");
         return dotIndex != -1 ? filename.substring(0, dotIndex) : filename;
@@ -175,22 +169,21 @@ public class ResourceUtil {
                 null,
                 null,
                 fileNameParts.copyNumber(),
-                fileNameParts.copyFile()
-        );
+                fileNameParts.copyFile());
     }
 
     public static String getFileExtension(String filename) {
         return filename.contains(".") ? filename.substring(filename.lastIndexOf(".") + 1) : "";
     }
-    
-    public static String generateKey(Integer userSeq, Long fileSeq){
+
+    public static String generateKey(Integer userSeq, Long fileSeq) {
         return userSeq.toString() + "/" + fileSeq.toString();
     }
 
     public static String generateExtension(String ext) {
         return StringUtils.hasText(ext) ? "." + ext : "";
     }
-    
+
     public static boolean isOwner(int userSeq, int requestUserSeq) {
         return userSeq == requestUserSeq;
     }

@@ -1,8 +1,8 @@
 package com.thinkfree.drive.global.config;
 
-import com.thinkfree.drive.download.service.DownloadStreamSlots;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.util.concurrent.RejectedExecutionException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -13,8 +13,6 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.web.servlet.config.annotation.AsyncSupportConfigurer;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-import java.util.concurrent.RejectedExecutionException;
-
 /**
  * MVC 비동기 응답(StreamingResponseBody — 파일·폴더 zip·프로필 이미지 다운로드)의 본문을 흘려보낼 스레드 풀.
  *
@@ -23,6 +21,8 @@ import java.util.concurrent.RejectedExecutionException;
  * <ul>
  *   <li>스레드 하나가 다운로드 한 건을 끝까지 맡는다 — 대기열을 두면 클라이언트는 응답 헤더도 못 받은 채 기다리므로
  *       대기열 없이 최대치까지 스레드를 늘리고, 넘치면 바로 거절한다(→ 503, {@code ApiGlobalExceptionHandler})</li>
+ *   <li>단일 파일은 이 풀의 스레드 안에서 스토리지를 연다({@code StreamingDownloads}) — 그래서 동시 S3 GetObject 수도 이 풀의 최대 스레드 수를 넘지 않는다.
+ *       요청 스레드에서 S3 를 새로 열지 않는다(열면 거절될 요청도 연결을 잡아 이 상한이 깨진다)</li>
  *   <li>요청 스레드의 관측 컨텍스트(trace·MDC)를 넘겨 본문 전송 중 스토리지 호출이 요청 트레이스에 붙게 한다</li>
  *   <li>지표: 빈으로 등록돼 Boot 가 {@code executor_*{name="driveStreamExecutor"}} 를 낸다. 거절은 별도 카운터</li>
  * </ul>
@@ -37,24 +37,17 @@ public class StreamingAsyncConfig implements WebMvcConfigurer {
     static final String REJECTED_METRIC = "drive.download.stream.rejected";
 
     private final AsyncTaskExecutor streamExecutor;
-    private final DownloadStreamSlots downloadStreamSlots;
 
-    public StreamingAsyncConfig(@Value("${drive.download.stream.core-threads:8}") int coreThreads,
-                                @Value("${drive.download.stream.max-threads:100}") int maxThreads,
-                                MeterRegistry meterRegistry) {
+    public StreamingAsyncConfig(
+            @Value("${drive.download.stream.core-threads:8}") int coreThreads,
+            @Value("${drive.download.stream.max-threads:100}") int maxThreads,
+            MeterRegistry meterRegistry) {
         this.streamExecutor = createExecutor(coreThreads, maxThreads, meterRegistry);
-        // 자리 수 = 풀 최대 — 자리를 잡은 요청은 풀에 거의 항상 들어간다(본문이 끝나 자리를 돌려준 스레드가 풀로 돌아가기 직전만 예외, 그때는 거절 정리)
-        this.downloadStreamSlots = new DownloadStreamSlots(maxThreads, REJECTED_METRIC, meterRegistry);
     }
 
     @Bean
     public AsyncTaskExecutor driveStreamExecutor() {
         return streamExecutor;
-    }
-
-    @Bean
-    public DownloadStreamSlots downloadStreamSlots() {
-        return downloadStreamSlots;
     }
 
     @Override
