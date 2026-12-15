@@ -5,7 +5,8 @@
 set -u
 root=${CLAUDE_PROJECT_DIR:-.}
 [ -d "$root/.githooks" ] || exit 0
-current=$(git -C "$root" config --local core.hooksPath 2>/dev/null || true)
+# 조회는 모든 범위(전역·시스템 포함)에서 한다 — 전역으로 둔 개인·조직 훅 경로도 덮어쓰지 않는다. 쓸 때만 저장소 범위
+current=$(git -C "$root" config core.hooksPath 2>/dev/null || true)
 [ "$current" = ".githooks" ] && exit 0
 if [ -n "$current" ]; then
   echo "core.hooksPath 가 '$current' 로 설정돼 있어 바꾸지 않았습니다. 저장소 pre-push 검사(.githooks/pre-push)를 쓰려면 그 훅에서 함께 부르세요."

@@ -226,6 +226,11 @@ for seg in commands(os.environ["CMD"]):
         writes += operands  # 옮기면 원본도 사라진다 — 원본·목적지 모두 본다
     elif prog in COPIERS and len(operands) >= 2:
         writes.append(operands[-1])
+    if prog in COPIERS and len(operands) >= 2:
+        # 목적지가 디렉터리면 실제로 쓰이는 파일은 '디렉터리/원본 이름'이다('cp x.json docs/openapi/')
+        dest = operands[-1]
+        if dest.endswith("/") or os.path.isdir(os.path.join(cwd, dest)):
+            writes += [dest.rstrip("/") + "/" + src.rstrip("/").rsplit("/", 1)[-1] for src in operands[:-1]]
     hit = next((protected(w) for w in writes if protected(w)), None)
     if hit:
         block = "protected:" + hit; break
