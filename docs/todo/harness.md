@@ -11,7 +11,7 @@
 | 보조 훅 | `format-changed.sh`(palantir 포맷), `remind-jooq.sh`(마이그레이션 → 재생성 알림), `session-start.sh`(git 훅 켜기), `notify-discord.sh`(승인 대기·완료) |
 | 훅 테스트 | `test-hooks.sh` 198건, CI `hooks` 잡 |
 | 서브에이전트 | `reviewer`(커밋 전 리뷰, 수정 금지) |
-| 스킬 | add-api-endpoint, add-mcp-tool, add-message, add-migration, concurrency-repro, run-load-test |
+| 스킬 | add-api-endpoint, add-mcp-tool, add-message, add-migration, concurrency-repro, run-load-test, steward(PR 진행) |
 | git 훅 | `.githooks/pre-push`(바뀐 쪽만) — 백엔드: spotlessCheck·test·jooqVerify(Docker 가 없으면 spotlessCheck·컴파일만), 프론트: lint·`node --test`(build 없음) |
 | CI | changes 필터 → backend(마이그레이션 수정 검사·spotless·test·bootJar·jooqVerify) / frontend / hooks → `ci-passed`, CodeQL, 의존성 잠금 |
 | Codex | PR 열기·Ready 때 자동 리뷰 + `codex-review-on-push.yml`(push 마다 `@codex review`) |
