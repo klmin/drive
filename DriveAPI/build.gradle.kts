@@ -61,6 +61,11 @@ configurations {
     }
 }
 
+// 의존성 잠금 — 전이 의존성의 버전 범위(예: Tika 가 끌어오는 bcpkix [1.81,1.82))까지 gradle.lockfile 에 고정한다.
+// 새 버전이 나와도 어제와 같은 jar 로 빌드되고(재현 가능), 버전이 바뀌면 PR diff 에 드러난다.
+// 의존성·버전 카탈로그를 바꾸면 './gradlew dependencies --write-locks' 로 잠금을 다시 쓰고 같은 커밋에 넣는다
+dependencyLocking { lockAllConfigurations() }
+
 dependencies {
     // Web·보안
     implementation(libs.spring.boot.starter.webmvc)
@@ -291,9 +296,8 @@ dependencies {
     "jooqCodegenRuntimeOnly"(libs.slf4j.simple)
 }
 
-val jooqCodegen = tasks.register<JavaExec>("jooqCodegen") {
-    group = "jooq"
-    description = "Flyway 마이그레이션을 적용한 임시 PG 에서 jOOQ 코드(src/main/jooq)를 다시 생성한다."
+/** 임시 PG 에 마이그레이션을 적용해 [targetDir] 에 jOOQ 코드를 생성하도록 [JavaExec] 를 설정한다 — 재생성·검증이 같은 설정을 쓴다 */
+fun JavaExec.generateJooqInto(targetDir: File) {
     classpath = jooqCodegenSourceSet.runtimeClasspath
     mainClass = "com.thinkfree.drive.codegen.JooqCodegen"
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
@@ -303,7 +307,64 @@ val jooqCodegen = tasks.register<JavaExec>("jooqCodegen") {
         "codegen.db-name" to "t_drive",
         "codegen.migration-dir" to file("src/main/resources/db/migration").absolutePath,
         "codegen.config-file" to file("jooq-codegen.xml").absolutePath,
-        "codegen.target-dir" to file("src/main/jooq").absolutePath,
+        "codegen.target-dir" to targetDir.absolutePath,
         "codegen.package" to "com.thinkfree.drive.jooq",
     )
 }
+
+tasks.register<JavaExec>("jooqCodegen") {
+    group = "jooq"
+    description = "Flyway 마이그레이션을 적용한 임시 PG 에서 jOOQ 코드(src/main/jooq)를 다시 생성한다."
+    generateJooqInto(file("src/main/jooq"))
+}
+
+// ── jOOQ 생성 코드 검증 ──────────────────────────────────────────────────────────────
+//   ./gradlew jooqVerify   (Docker 필요, check 에 포함)
+// 마이그레이션으로 다시 생성한 코드와 커밋된 src/main/jooq 가 같은지 본다 — 재생성을 잊었거나 생성 코드를 손으로 고치면 실패한다.
+// 입력(마이그레이션·설정·생성기·src/main/jooq)이 그대로면 Gradle 이 건너뛰므로, 스키마를 바꾼 빌드에서만 컨테이너를 띄운다.
+val jooqVerifyGenerate = tasks.register<JavaExec>("jooqVerifyGenerate") {
+    group = "jooq"
+    description = "검증용으로 jOOQ 코드를 build/ 아래에 다시 생성한다."
+    val target = layout.buildDirectory.dir("jooq-verify").get().asFile
+    generateJooqInto(target)
+    inputs.dir("src/main/resources/db/migration").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.file("jooq-codegen.xml").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(jooqCodegenSourceSet.runtimeClasspath).withNormalizer(ClasspathNormalizer::class)
+    outputs.dir(target)
+}
+
+tasks.register("jooqVerify") {
+    group = "verification"
+    description = "커밋된 jOOQ 생성 코드(src/main/jooq)가 마이그레이션으로 다시 생성한 결과와 같은지 검사한다."
+    val generated = jooqVerifyGenerate.map { it.outputs.files.singleFile }
+    val committed = file("src/main/jooq")
+    val marker = layout.buildDirectory.file("jooq-verify.ok")
+    inputs.files(generated).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.dir(committed).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.file(marker)
+    doLast {
+        fun tree(root: File) = root.walkTopDown().filter { it.isFile }.associateBy { it.relativeTo(root).invariantSeparatorsPath }
+        val expected = tree(generated.get())
+        val actual = tree(committed)
+        val diff = (expected.keys + actual.keys).sorted().filter { path ->
+            val e = expected[path]
+            val a = actual[path]
+            e == null || a == null || !e.readBytes().contentEquals(a.readBytes())
+        }
+        if (diff.isNotEmpty()) {
+            throw GradleException(
+                "src/main/jooq 가 마이그레이션으로 생성한 결과와 다르다(${diff.size}개 파일) — 손으로 고치지 말고 " +
+                    "'./gradlew jooqCodegen' 으로 다시 생성해 커밋한다.\n" +
+                    diff.take(10).joinToString("\n") { path ->
+                        "  " + when {
+                            path !in actual -> "없음(생성돼야 함): $path"
+                            path !in expected -> "남는 파일(생성되지 않음): $path"
+                            else -> "내용 다름: $path"
+                        }
+                    })
+        }
+        marker.get().asFile.writeText("ok\n")
+    }
+}
+
+tasks.named("check") { dependsOn("jooqVerify") }

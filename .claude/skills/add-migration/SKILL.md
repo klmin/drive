@@ -15,7 +15,7 @@ description: DB 스키마(테이블·컬럼·인덱스·제약)를 바꾸거나 
    ```
 4. 바뀐 `DriveAPI/src/main/jooq/` 생성 코드를 (훅이 직접 수정을 막는다) **마이그레이션과 같은 커밋**에 넣는다. 생성 코드는 손으로 고치지 않는다.
 5. 테넌트 데이터 테이블이면 테넌트 식별자 컬럼과 그 컬럼을 앞에 둔 인덱스가 있는지 확인한다(AGENTS.md P0).
-6. 검증:
+6. 검증(`jooqVerify` 는 커밋할 생성 코드가 재생성 결과와 같은지 본다 — 재생성을 잊으면 여기서 실패한다):
    ```bash
-   cd DriveAPI && ./gradlew test
+   cd DriveAPI && ./gradlew test jooqVerify
    ```
