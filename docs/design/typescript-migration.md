@@ -1,0 +1,219 @@
+# DriveFront TypeScript 전환
+
+## 0. 왜, 무엇을
+
+DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router, `output: 'export'`) · MUI 7 · next-intl 4 다. 타입이 없어서 생기는 문제는 두 가지다.
+
+| 문제 | 예 | TS 로 |
+|---|---|---|
+| API 계약이 코드에 없다 | 백엔드가 응답 필드 이름을 바꿔도 화면이 런타임에 `undefined` 로 깨진다. `docs/openapi` 와 화면 코드가 따로 논다 | OpenAPI 에서 타입을 생성해 **빌드가 깨진다** |
+| 공용 함수·훅의 모양을 읽어야 안다 | `api.Get` 은 axios 응답을, `api.Post` 는 본문을 돌려주는 차이, 훅이 돌려주는 객체 키를 호출부마다 추측 | 시그니처가 문서가 된다. 에디터 자동완성 |
+
+원칙
+- **한 번에 갈아엎지 않는다.** `allowJs` 로 JS·TS 를 섞고, 파일 단위로 옮긴다. 기능 PR 과 전환 PR 을 섞지 않는다.
+- **타입의 원천은 백엔드다.** API 타입은 손으로 쓰지 않고 `docs/openapi/*.json` 에서 생성한다(백엔드 → `docs/openapi` 일치는 `OpenApiExportTest` 가 이미 보장한다).
+- **런타임 동작을 바꾸지 않는다.** 전환 PR 은 타입·확장자만 바꾼다. 버그를 발견하면 별도 PR.
+
+### 범위 밖
+- App Router 전환, 상태 관리 라이브러리 도입(TanStack Query 등), MUI 업그레이드 — 각각 따로 판단한다.
+- 런타임 검증(zod 등). 우선 컴파일 타임만.
+
+## 1. 단계
+
+| 단계 | 내용 | 끝났다는 기준 | 크기 |
+|---|---|---|---|
+| 0 | 도구·검사 준비: tsconfig, typecheck(CI·pre-push), ESLint 가드 확장, **테스트 하네스의 `.ts` 대응**(§2-4) | JS 그대로 lint·test·build 통과 + 새 체크아웃에서 `npm run typecheck` 통과 | PR 1~2 |
+| 1 | API 타입 생성 + drift 검사(§3) | 생성 코드 커밋, `docs/openapi` 만 바뀐 PR 에서도 검사가 돈다 | PR 1 |
+| 1b | 백엔드 DTO nullability 정리(§3-3) | 주요 응답 DTO 의 `required`·`nullable` 표기 | PR 여러 개(백엔드) |
+| 2 | 기반 코드: `constants` → `utils/api` → `apis/*` → `utils/*` → `hooks/*` → `context`·`provider` | 이 폴더에 `.js` 없음. `apis/*` 반환 타입이 생성 타입 | PR 3~5 |
+| 3 | 화면: `components/*` → `pages/*` (기능 묶음 단위) | `.js`/`.jsx` 0 (설정 파일 제외) | PR 8~12 |
+| 4 | strict: `strict: true`, `noUncheckedIndexedAccess`, `allowJs: false` | typecheck strict 통과, `any` 개수 CI 출력 | PR 2~3 |
+
+순서 이유: 타입은 **아래(유틸·API)에서 위(화면)로** 흐른다. 기반 코드부터 옮기면 화면을 옮길 때 이미 타입이 따라온다.
+
+## 2. 0단계 — 도구
+
+### 2-1. tsconfig
+
+```jsonc
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["dom", "dom.iterable", "es2023"],
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "preserve",              // Next 가 변환
+    "allowJs": true,
+    "checkJs": false,               // JS 는 검사하지 않는다(소음). 옮긴 파일만 검사
+    "strict": false,                // 4단계에서 켠다
+    "strictNullChecks": true,       // 예외: 처음부터 — null 버그가 이 전환의 주된 이득
+    "verbatimModuleSyntax": true,   // 타입 import 는 반드시 `import type` — Node 타입 제거가 런타임에 깨지지 않게(§2-4)
+    "erasableSyntaxOnly": true,     // enum·namespace·파라미터 프로퍼티 금지 — Node 가 지울 수 없는 문법(TS 5.8+)
+    "noEmit": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "incremental": true,
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
+  "exclude": ["node_modules", "out", ".next/cache", "public"]
+}
+```
+
+- `jsconfig.json` 은 지운다(tsconfig 가 대신한다). `@/*` 경로는 그대로.
+- `typescript` 를 devDependency 로 **정확한 버전 고정**(5.8 이상 — `erasableSyntaxOnly`). 지금은 전이 의존으로만 들어와 있다.
+- Next 가 첫 build/dev 때 tsconfig 에 `esModuleInterop`·`plugins` 등을 추가한다. 그 결과를 커밋한다.
+- `next-env.d.ts` 는 `.gitignore` 에 있고 Next 가 만든다(커밋하지 않는다). 그래서 **새 체크아웃에서는 typecheck 전에 생성해야 한다**(§2-2).
+- `strictNullChecks` 와 `checkJs: false` 를 같이 쓰면 JS 파일 자체는 검사하지 않지만, **TS 가 import 하는 JS 의 타입은 JS 에서 추론된다**(`useState(null)` → `null`, `const x = {}` → `{}`). 아래→위 순서를 지키고, 그래도 걸리는 JS export 는 옮길 때까지 JSDoc 이나 옆에 `.d.ts` 로 임시 타입을 준다(`as any` 로 막지 않는다).
+
+### 2-2. 스크립트·CI·pre-push
+
+```json
+"typecheck": "next typegen && tsc --noEmit",
+"api:types": "openapi-typescript ../docs/openapi/drive-api.json -o types/api.gen.ts && openapi-typescript ../docs/openapi/drive-public-api.json -o types/public-api.gen.ts"
+```
+
+- `next typegen`(15.5+)이 `next-env.d.ts`·`.next/types` 를 만든다. 이것 없이 `tsc` 만 돌리면 새 체크아웃(CI)에서 실패하고 로컬(`.next` 가 남아 있음)에서만 통과한다.
+- CI `frontend` 잡: `npm run lint` → `npm run typecheck` → 테스트 → `npm run build`.
+- `next build` 는 타입 오류로도 실패한다(기본값). `ignoreBuildErrors` 는 쓰지 않는다.
+- `.githooks/pre-push`: DriveFront 가 바뀌면 lint 와 함께 typecheck.
+
+### 2-3. ESLint
+
+- `typescript-eslint`(recommended) 추가. 타입 정보가 필요한 규칙은 4단계.
+- **테넌트 경로 가드 블록을 TS 로 넓힌다.** 지금 `next/router`·`next/link` 직접 import 금지(`no-restricted-imports`)와 `window.location` 직접 이동 경고가 `files: ['**/*.{js,jsx}']` 로 한정돼 있고, 예외 목록도 `hooks/useRouter.js` 처럼 `.js` 경로다. 그대로 두면 `.tsx` 로 옮긴 화면에서 가드가 조용히 꺼져 PATH 테넌트 모드의 `/t/{slug}` 접두가 빠진 이동이 생긴다. glob 과 예외 경로를 `{js,jsx,ts,tsx}` 로 바꾼다.
+
+### 2-4. 테스트 (`node --test`)
+
+지금 `tests/scripts/*.test.*` 3개는 Node 내장 러너로 돈다. 그대로 두면 2단계에서 깨진다.
+
+| 테스트 | 지금 방식 | `.ts` 로 옮기면 |
+|---|---|---|
+| `office-settings.test.cjs`, `web-office-ticket.test.cjs` | 소스(`utils/officeSettings.js`, `apis/webOfficeApi.js`)를 `readFileSync` → `export` 를 정규식으로 지움 → `vm` 실행 | 파일을 못 찾고, 찾아도 타입 문법에서 SyntaxError |
+| `chunk-upload.test.mjs` | 로더 훅(`chunk-upload/hooks.mjs`)이 `@/x` → `x.js`, `.js` 만 module 로 | `.ts` 를 못 찾는다 |
+
+0단계에서 할 것(2단계 첫 PR 의 선행 조건):
+1. vm 기반 두 테스트를 일반 `import` 로 바꾼다(로더 훅으로 `@/` 해석).
+2. 로더 훅: `@/x` 를 `x.ts` → `x.tsx` → `x.js` → `x/index.*` 순으로 찾고, `.ts` 는 `format: 'module-typescript'`.
+3. **Node 버전 정렬.** Node 타입 제거는 22.6+ 에서 `--experimental-strip-types` 플래그가 필요하고 22.18+ 부터 기본으로 켜진다. CI·Gradle 배포 빌드는 22.12.0, 로컬은 그보다 높아서 **로컬은 통과하고 CI 만 실패**한다. CI·`build.gradle.kts` 의 Node 를 22.18+ 로 올리거나, `node --test` 를 부르는 곳(ci.yml, pre-push)에 플래그를 넣는다. → **Node 를 올린다**(플래그는 잊기 쉽다).
+4. 규칙: Node 타입 제거는 `.tsx` 를 지원하지 않고 tsconfig `paths` 도 모른다. **테스트가 닿는 모듈은 `.ts`(JSX 없음)이고, import 는 `@/` 로만**(상대 import 는 확장자 문제로 해석 실패). 타입 import 는 `import type`(`verbatimModuleSyntax` 가 강제).
+
+테스트가 늘어 jsdom·컴포넌트 테스트가 필요해지면 Vitest 로 옮기는 것을 그때 판단한다.
+
+## 3. 1단계 — API 타입 생성
+
+### 3-1. 생성·drift 검사
+
+`openapi-typescript` 는 OpenAPI 3.1 을 런타임 코드 없이 `paths`·`components` 타입으로 만든다. **정확한 버전으로 고정**한다(버전마다 출력이 다르다).
+
+```ts
+// types/api.gen.ts (생성, 손대지 않음)
+export interface paths {
+  '/api/v1/assistant/conversations': {
+    post: { requestBody: …; responses: { 200: { content: { 'application/json': components['schemas']['ApiResponseAssistantStartResponse'] } } } };
+  };
+}
+```
+
+- 생성 파일은 커밋한다(빌드에 백엔드가 필요 없게). `types/*.gen.ts` 는 eslint·prettier 제외.
+- **drift 검사**: CI 가 `npm run api:types` 후 `git status --porcelain types/` 가 비어 있는지 본다(`git diff` 는 새로 생긴 파일을 못 잡는다).
+- **CI 경로 필터**: frontend 잡과 pre-push 의 프론트 판정에 `docs/openapi/` 를 넣는다. 지금은 `docs/openapi` 변경이 backend 만 켜서, 컨트롤러 + `docs/openapi` 만 바꾼 PR 이 재생성 없이 통과하고 다음 프론트 PR 에서 터진다. 이것까지 해야 컨트롤러 → `docs/openapi` → 프론트 타입 → 화면이 한 PR 안에서 닫힌다.
+
+### 3-2. `utils/api` 의 타입
+
+지금 `utils/api` 는 메서드마다 돌려주는 모양이 다르다.
+
+| 경우 | 반환 |
+|---|---|
+| `Get`·`Put`·`Delete`·`Patch`·`PostRaw`·`*Form` 성공 | axios 응답 객체(본문은 `.data`) |
+| `Post` 성공 | 본문(`res.data`) |
+| 실패(`handleAuthError`) | 오류 본문(`err.response.data`), `null`, 끝나지 않는 Promise(이동 중), `isCsv` 면 `err` |
+
+그래서 `apis/assistantApi.js` 의 `body()` 가 둘을 맞춘다. 2단계 첫 PR 에서 다음을 정한다.
+- 메서드별 반환 타입을 시그니처로 드러낸다: `Get<T>(): Promise<AxiosResponse<T> | ApiError | null>` 처럼 **성공·오류를 유니온으로**. 오류를 성공 타입으로 가장하지 않는다(OpenAPI 에는 오류 응답 스키마가 없다 — `ApiError` 는 손으로 정의: `{ result, code, message }`).
+- `body()` 를 공용으로 옮기고 타입 가드(`isApiError`)를 같이 둔다.
+- 반환 모양을 통일(전부 본문)할지는 **별도 PR**(동작 변경이다).
+
+```ts
+// types/api.ts
+import type { paths, components } from './api.gen';
+
+export type Schemas = components['schemas'];
+type Json<T> = T extends { content: { 'application/json': infer B } } ? B : never;
+type Success<R> = R extends { 200: infer X } ? X : R extends { 201: infer X } ? X : never;
+
+/** 경로·메서드의 성공(200/201) 응답 본문 — { result, code, message, data } 전체 */
+export type Ok<P extends keyof paths, M extends keyof paths[P]> =
+  paths[P][M] extends { responses: infer R } ? Json<Success<R>> : never;
+```
+
+```ts
+// apis/assistantApi.ts
+export const startConversation = async (question: string, scope: Scope[] = []) =>
+  body<Ok<'/api/v1/assistant/conversations', 'post'>>(await api.Post(BASE, { question, scope }));
+```
+
+- 화면 코드는 `Schemas['ResourceListResponse']` 처럼 **스키마 이름**으로 쓴다. 경로 문자열은 `apis/*` 안에만 둔다.
+- `openapi-fetch` 로 클라이언트까지 바꾸는 안은 하지 않는다. 인터셉터(역할 헤더, 테넌트 접두, 401 처리)를 다시 짜야 해서 범위가 커진다.
+
+### 3-3. nullability (1b)
+
+지금 `drive-api.json` 스키마 300여 개 중 `required` 가 있는 것은 일부이고, `null` 을 표기한 속성은 없다. 생성 타입은 거의 모든 필드가 `?:`(undefined)이고 서버가 실제로 보내는 `null` 은 표현되지 않는다 — `strictNullChecks` 의 이득과 충돌한다.
+
+- 백엔드 DTO 에 `@Schema(requiredMode = REQUIRED)`·`nullable` 을 표기한다. 프론트에서 타입을 덮어쓰지 않는다.
+- 범위가 DTO 전수라 크다. **2단계에서 옮기는 `apis/*` 가 쓰는 DTO 부터** 정리하고(1b), 나머지는 3단계 화면 묶음과 같이 간다.
+
+## 4. 2단계 — 기반 코드
+
+순서: `constants` → `utils/api` → `apis/*` → 나머지 `utils` → `hooks` → `context`·`provider`.
+
+규칙
+- 파일 하나 = `git mv` + 타입 추가. **이름 변경 커밋을 먼저** 두고 내용 변경은 다음 커밋(main 은 merge commit 으로 머지하므로 커밋이 그대로 남아 `git log --follow` 가 따라간다).
+- JSX 가 있으면 `.tsx`, 없으면 `.ts`(hooks·context·provider 중 JSX 를 쓰는 파일 주의).
+- `any` 대신 `unknown` + 좁히기. 정말 모르면 `// TODO(ts): …` 와 함께 `any` (4단계에서 센다).
+- 훅은 반환 타입을 명시한다(추론에 맡기면 내부 변경이 호출부를 조용히 바꾼다).
+- 이벤트 이름(`'api-response'` 등)·localStorage 키·라우트는 `as const` 객체로 모아 문자열 오타를 막는다.
+
+## 5. 3단계 — 화면
+
+- 기능 묶음 단위 PR(파일 목록·업로드·공유·휴지통·관리자 설정·어시스턴트 …). PR 하나에 20~30 파일.
+- 컴포넌트 props 는 `type XxxProps = {…}` 로 파일 안에 둔다. `React.FC` 는 쓰지 않는다.
+- MUI 테마 확장이 있으면 `theme/` 에 모듈 보강(`declare module '@mui/material/styles'`).
+- next-intl(v4): 메시지 키를 타입으로 — `declare module 'next-intl' { interface AppConfig { Messages: typeof import('./messages/ko.json') } }`. 기준은 `ko.json`, en·es 키가 ko 와 같은지는 기존 메시지 검사(`add-message` 스킬)로 맞춘다. 없는 키가 컴파일 오류가 된다.
+- 전환 PR 마다 확인: `npm run build`(정적 export), 해당 화면 스모크(또는 MSW 모드), 테스트.
+
+## 6. 4단계 — strict
+
+- `strict: true` 를 켜고 나오는 오류를 폴더 단위 PR 로 고친다.
+- `noUncheckedIndexedAccess`: 배열·맵 인덱스 접근을 `T | undefined` 로. 켤지는 0단계 직후 오류 양을 재 보고 정한다.
+- `allowJs: false` 로 JS 유입을 막는다(설정 파일 `*.config.mjs`·`tests/scripts` 의 `.mjs` 는 제외).
+- CI 에 `any` 개수 출력, 늘어나면 리뷰에서 지적.
+
+## 7. 하네스·리뷰 반영
+
+| 대상 | 바꿀 것 |
+|---|---|
+| `AGENTS.md` | 프로젝트 맥락에 "DriveFront: TypeScript(전환 중, allowJs)", 명령에 `typecheck`·`api:types`, 생성 타입 손대지 않기, 테스트가 닿는 모듈 규칙(§2-4) |
+| `.claude/hooks/guard-files.sh`·`guard-bash.sh` | `DriveFront/types/*.gen.ts` 보호(`guard-bash` 는 `PROTECTED_TREES`·판정 함수) + **`test-hooks.sh` 사례 추가** |
+| `.claude/hooks/remind-api-types.sh`(새로) | `docs/openapi/*.json` 이 바뀌면 "`npm run api:types`" 알림. `.claude/settings.json` PostToolUse 에 등록 |
+| `.githooks/pre-push` | DriveFront 또는 `docs/openapi` 변경 시 typecheck·drift |
+| CI `frontend` | 경로 필터에 `docs/openapi/`, typecheck, drift, Node 22.18+ |
+| `.claude/skills/add-message` | next-intl 타입 기준(ko.json) |
+| 리뷰 가이드 | 프론트 항목에 "`any`·`as` 단언으로 생성 타입을 우회하는지", "`next/router`·`next/link` 직접 사용" 추가 |
+
+## 8. 위험
+
+| 위험 | 대응 |
+|---|---|
+| 전환 중 기능 PR 과 충돌 | 기능 묶음 단위로 짧게, 이름 변경 커밋 분리, 한 번에 한 묶음만 |
+| 프론트 타입 오류 = **배포 jar 생성 실패** | `bootJar` 가 `frontendBuild`(`next build`)에 의존한다. CI backend 잡은 `frontend.skip=true` 라 이 경로를 안 본다. frontend 잡의 typecheck·build 를 필수 체크(`ci-passed`)로 두어 main 에 타입 오류가 들어가지 않게 한다 |
+| 생성 타입의 nullability 부족 | §3-3. 프론트에서 덮어쓰지 않고 백엔드 어노테이션을 고친다 |
+| 로컬·CI 환경 차이(Node 버전, `.next` 잔존) | `typecheck` 에 `next typegen`, Node 버전 정렬. 0단계 PR 은 새 클론에서 확인 |
+| 테넌트 경로 가드가 TS 에서 꺼짐 | §2-3 ESLint glob 확장 |
+| 정적 export·next-intl 플러그인과 TS 설정 충돌 | 0단계 PR 에서 build·dev·MSW 모드를 다 돌려 본다 |
+
+## 9. 정할 것
+- 3단계 기능 묶음 경계와 순서(자주 바뀌는 화면을 먼저 할지, 안정된 화면을 먼저 할지).
+- 1b(DTO nullability)를 2단계와 나란히 할지, 2단계 뒤에 몰아서 할지.
+- `noUncheckedIndexedAccess` 를 켤지(0단계 직후 오류 양 측정).
+- `utils/api` 반환 모양 통일(전부 본문)을 할지 — 하면 별도 동작 변경 PR.
