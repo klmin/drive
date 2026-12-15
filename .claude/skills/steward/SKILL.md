@@ -18,6 +18,7 @@ PR 을 올린 세션이 머지까지 책임진다. Claude Code 기본 지침(드
 - **드래프트 동안은 CI(`ci.yml`)도 Codex 리뷰(`codex-review-on-push.yml`)도 돌지 않는다.** 드래프트에서 CI 결과를 기다리지 않는다.
 - Ready 로 바꾸면(`gh api -X POST repos/{owner}/{repo}/pulls/{n}/ccr/ready_for_review`) CI 가 돌고 Codex 가 자동 리뷰한다. 이후 push 마다 워크플로가 `@codex review` 를 단다.
 - reviewer 리뷰를 마치고 연 PR 은 **열자마자 Ready 로 바꾼다**(사용자에게 묻지 않는다). 드래프트는 커밋을 쌓는 동안 CI·Codex 가 몰리지 않게 하려는 것이라, 완성된 상태로 올린 PR 에는 이점이 없다. 사용자에게 확인받는 것은 머지뿐이다.
+- Ready 로 바꾸기 전에 PR head 가 로컬 HEAD 와 같은지 확인한다(`gh api repos/{owner}/{repo}/pulls/{n} --jq .head.sha` == `git rev-parse HEAD`). push 직후 바로 바꾸면 `ready_for_review` CI 가 이전 커밋에서 돌다가 push 의 실행에 취소(`cancel-in-progress`)되고, push 쪽 실행은 드래프트로 보고 건너뛰어 최신 커밋에 CI 가 하나도 돌지 않는다(#166).
 - 아직 커밋을 더 쌓을 PR(사용자가 "드래프트로 두라"고 한 경우 등)만 드래프트로 둔다.
 - `@codex review` 는 직접 달지 않는다(Codex 가 "We couldn't complete this review" 라고 했을 때만).
 
