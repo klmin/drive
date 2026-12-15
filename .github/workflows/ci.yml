@@ -3,8 +3,10 @@
 # 경로와 상관없이 항상 실행하고, 바뀐 쪽 job 만 돈다(안 바뀐 쪽은 skip).
 # draft PR 에서는 돌지 않는다(Actions 사용 시간 절약). ready 로 바꿀 때와 main 에 머지(push)될 때 돈다.
 #   draft 동안 ci-passed 는 skipped 로 남는데, draft 는 어차피 머지할 수 없다.
-#   backend  : DriveAPI 변경 시 spotlessCheck(바뀐 파일 포맷) → gradle test bootJar(전체 테스트 + jar 생성). 통합 테스트는 Testcontainers 로 러너 Docker 를 쓴다.
+#   backend  : DriveAPI 변경 시 적용된 마이그레이션 수정 여부 → spotlessCheck(바뀐 파일 포맷) → gradle test bootJar(전체 테스트 + jar 생성).
+#              통합 테스트는 Testcontainers 로 러너 Docker 를 쓴다. 스키마·jOOQ 관련 파일이 바뀌면 jooqVerify(생성 코드 = 재생성 결과)도 돈다.
 #   frontend : DriveFront 변경 시 lint → 단위 테스트(node --test) → 정적 빌드
+#   hooks    : .claude/hooks 변경 시 훅 판정 테스트(test-hooks.sh) — 보안 훅이 조용히 통과시키지 않는지
 #   ci-passed: 위 job 중 실패·취소가 없으면 성공 — main Ruleset 의 필수 체크는 이 job 하나다.
 # job 이름(ci-passed)을 바꾸면 Ruleset 의 필수 체크 이름도 같이 바꿔야 한다. 안 바꾸면 모든 PR 머지가 막힌다.
 name: CI
@@ -31,7 +33,9 @@ jobs:
     timeout-minutes: 5
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
+      jooq: ${{ steps.filter.outputs.jooq }}
       frontend: ${{ steps.filter.outputs.frontend }}
+      hooks: ${{ steps.filter.outputs.hooks }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -44,7 +48,9 @@ jobs:
         run: |
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
+            echo "jooq=true" >> "$GITHUB_OUTPUT"
             echo "frontend=true" >> "$GITHUB_OUTPUT"
+            echo "hooks=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           CHANGED=$(git diff --name-only "$BASE" "$GITHUB_SHA")
@@ -55,10 +61,21 @@ jobs:
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"
           fi
+          # jOOQ 생성 결과를 바꿀 수 있는 파일: 마이그레이션·생성 코드·생성 설정·생성기·버전 카탈로그(jOOQ·PG 드라이버 버전)
+          if echo "$CHANGED" | grep -qE '^DriveAPI/(src/main/resources/db/migration/|src/main/jooq/|src/jooqCodegen/|jooq-codegen\.xml$|gradle/libs\.versions\.toml$|build\.gradle\.kts$)'; then
+            echo "jooq=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "jooq=false" >> "$GITHUB_OUTPUT"
+          fi
           if echo "$CHANGED" | grep -qE '^(DriveFront/|\.github/workflows/ci\.yml$)'; then
             echo "frontend=true" >> "$GITHUB_OUTPUT"
           else
             echo "frontend=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$CHANGED" | grep -qE '^(\.claude/hooks/|\.claude/settings\.json$|\.github/workflows/ci\.yml$)'; then
+            echo "hooks=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "hooks=false" >> "$GITHUB_OUTPUT"
           fi
 
   backend:
@@ -83,6 +100,23 @@ jobs:
       # 의존성·Wrapper 캐시. 버전은 커밋된 Gradle Wrapper(gradle/wrapper)가 정한다
       - uses: gradle/actions/setup-gradle@v4
 
+      # 이미 main 에 있는 Flyway 마이그레이션은 고치거나 지우지 않는다 — 운영 DB 체크섬이 어긋나 기동이 실패한다.
+      # 새 V 파일만 추가한다. 정말 고쳐야 하면(적용된 DB 마다 flyway repair 필요) PR 에 allow-migration-edit 라벨을 단다
+      - name: Applied migrations unchanged
+        if: ${{ !contains(github.event.pull_request.labels.*.name, 'allow-migration-edit') }}
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            echo "비교 기준이 없어 건너뜀"; exit 0
+          fi
+          touched=$(git diff --name-only --no-renames --diff-filter=DM "$BASE" "$GITHUB_SHA" -- src/main/resources/db/migration/)
+          if [ -n "$touched" ]; then
+            echo "::error::이미 적용된 마이그레이션을 고치거나 지웠다 — 되돌리고 새 V 파일을 만든다(.claude/skills/add-migration)"
+            echo "$touched"
+            exit 1
+          fi
+
       # 포맷 검사(main 대비 바뀐 Java 파일만). 실패하면 ./gradlew spotlessApply 로 고친다
       - name: Format check
         run: ./gradlew spotlessCheck -Pfrontend.skip=true
@@ -90,6 +124,11 @@ jobs:
       # 프론트는 frontend job 이 따로 검증한다(frontend.skip)
       - name: Test and package
         run: ./gradlew test bootJar -Pfrontend.skip=true
+
+      # 커밋된 src/main/jooq 가 마이그레이션으로 다시 생성한 결과와 같은지(재생성 누락·손 수정). 실패하면 ./gradlew jooqCodegen
+      - name: jOOQ generated code up to date
+        if: needs.changes.outputs.jooq == 'true'
+        run: ./gradlew jooqVerify -Pfrontend.skip=true
 
       - name: Upload test reports
         if: failure()
@@ -127,8 +166,21 @@ jobs:
       - name: Build
         run: npm run build
 
+  hooks:
+    needs: changes
+    if: needs.changes.outputs.hooks == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # 기존 마이그레이션 사례가 origin/main 을 본다
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Hook tests
+        run: bash .claude/hooks/test-hooks.sh
+
   ci-passed:
-    needs: [changes, backend, frontend]
+    needs: [changes, backend, frontend, hooks]
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 5
