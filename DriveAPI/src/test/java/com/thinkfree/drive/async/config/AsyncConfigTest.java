@@ -1,17 +1,16 @@
 package com.thinkfree.drive.async.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.micrometer.observation.Observation;
 import io.micrometer.observation.ObservationRegistry;
 import io.micrometer.observation.contextpropagation.ObservationThreadLocalAccessor;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
  * 비동기 실행기 포화 정책 — @Async 리스너는 전부 커밋 뒤(@TransactionalEventListener) 제출된다.
@@ -44,16 +43,18 @@ class AsyncConfigTest {
             AtomicReference<Thread> ranOn = new AtomicReference<>();
             AtomicReference<Throwable> submitError = new AtomicReference<>();
             CountDownLatch ran = new CountDownLatch(1);
-            Thread submitter = new Thread(() -> {
-                try {
-                    executor.execute(() -> {
-                        ranOn.set(Thread.currentThread());
-                        ran.countDown();
-                    });
-                } catch (Throwable t) {
-                    submitError.set(t);
-                }
-            }, "submitter");
+            Thread submitter = new Thread(
+                    () -> {
+                        try {
+                            executor.execute(() -> {
+                                ranOn.set(Thread.currentThread());
+                                ran.countDown();
+                            });
+                        } catch (Throwable t) {
+                            submitError.set(t);
+                        }
+                    },
+                    "submitter");
             submitter.start();
 
             submitter.join(500);
@@ -72,11 +73,12 @@ class AsyncConfigTest {
     }
 
     @Test
-    @DisplayName("제출한 스레드의 관측(트레이스)이 작업 스레드로 넘어간다 — @Async 작업이 요청 트레이스와 이어진다")
+    @DisplayName("제출한 스레드의 Micrometer 관측이 작업 스레드로 넘어간다 — 작업 안 S3 관측의 부모가 요청 관측이 된다")
     void propagatesCurrentObservationToPoolThread() throws InterruptedException {
         ObservationRegistry registry = ObservationRegistry.create();
         registry.observationConfig().observationHandler(context -> true);
-        ObservationRegistry previous = ObservationThreadLocalAccessor.getInstance().getObservationRegistry();
+        ObservationRegistry previous =
+                ObservationThreadLocalAccessor.getInstance().getObservationRegistry();
         ObservationThreadLocalAccessor.getInstance().setObservationRegistry(registry);
         ThreadPoolTaskExecutor executor = new AsyncConfig().getAsyncExecutor();
         try {
