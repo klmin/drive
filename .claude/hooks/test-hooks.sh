@@ -58,6 +58,22 @@ for c in "echo x > DriveAPI/src/main/resources/db/migration/V9999__new.sql" "cat
   expect 0 guard-bash.sh "$(bash_cmd "$c")"
 done
 
+# ── guard-bash: 분해 우회(리뷰 사례) — 줄바꿈·따옴표 안 명령 치환·앞의 rm -rf·cd 뒤 상대 경로 ──
+nl=$'\n'
+for c in "cd DriveAPI${nl}cat .env" "git status${nl}git push -f origin main" "ls${nl}sed -i s/a/b/ DriveAPI/src/main/jooq/X.java" \
+         'x="$(cat .env)"' 'echo "$(cat .env)"' 'echo "`cat .env`"' "diff <(cat .env) .env.example" \
+         "rm -rf build && cat .env" "rm -rf build; sed -i s/a/b/ DriveAPI/src/main/jooq/X.java" "(cat .env)"; do
+  expect 2 guard-bash.sh "$(bash_cmd "$c")"
+done
+expect ask guard-bash.sh "$(bash_cmd "ls${nl}rm -rf build")"
+[ -n "$migration" ] && expect 2 guard-bash.sh "$(bash_cmd "cd DriveAPI && sed -i s/x/y/ src/main/resources/db/migration/${migration##*/}")"
+# 정상 작업은 막지 않는다 — .env 로 쓰기, heredoc 본문의 .env 언급
+for c in "cat .env.example > .env" "grep -v X .env.example > .env.local" \
+         "cat > ENV_VARIABLES.md <<'EOF'${nl}.env.local 에 값을 넣는다${nl}cat .env${nl}EOF" \
+         "git commit -m \"\$(cat <<'EOF'${nl}fix .env docs${nl}EOF${nl})\""; do
+  expect 0 guard-bash.sh "$(bash_cmd "$c")"
+done
+
 # ── guard-bash: rm -rf 는 확인 ──
 for c in "rm -rf build" "rm -fr build" "rm -r -f build" "rm --recursive --force build"; do
   expect ask guard-bash.sh "$(bash_cmd "$c")"

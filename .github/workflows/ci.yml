@@ -62,7 +62,7 @@ jobs:
             echo "backend=false" >> "$GITHUB_OUTPUT"
           fi
           # jOOQ 생성 결과를 바꿀 수 있는 파일: 마이그레이션·생성 코드·생성 설정·생성기·버전 카탈로그(jOOQ·PG 드라이버 버전)
-          if echo "$CHANGED" | grep -qE '^DriveAPI/(src/main/resources/db/migration/|src/main/jooq/|src/jooqCodegen/|jooq-codegen\.xml$|gradle/libs\.versions\.toml$|build\.gradle\.kts$)'; then
+          if echo "$CHANGED" | grep -qE '^DriveAPI/(src/main/resources/db/migration/|src/main/jooq/|src/jooqCodegen/|jooq-codegen\.xml$|gradle/libs\.versions\.toml$|gradle\.lockfile$|build\.gradle\.kts$)'; then
             echo "jooq=true" >> "$GITHUB_OUTPUT"
           else
             echo "jooq=false" >> "$GITHUB_OUTPUT"
@@ -101,18 +101,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # 이미 main 에 있는 Flyway 마이그레이션은 고치거나 지우지 않는다 — 운영 DB 체크섬이 어긋나 기동이 실패한다.
-      # 새 V 파일만 추가한다. 정말 고쳐야 하면(적용된 DB 마다 flyway repair 필요) PR 에 allow-migration-edit 라벨을 단다
+      # 새 V 파일만 추가한다. 정말 고쳐야 하면(적용된 DB 마다 flyway repair 필요) PR 에 allow-migration-edit 라벨을 달고 커밋을 하나 더 push 한다
+      #   (라벨은 새 실행부터 반영된다 — Re-run 은 원래 이벤트 그대로라 라벨을 모른다)
+      # PR 에서만 본다: main 은 Ruleset 상 PR 로만 바뀌고, 라벨로 허용해 머지된 수정이 main push 실행에서 다시 걸리지 않게 한다
       - name: Applied migrations unchanged
-        if: ${{ !contains(github.event.pull_request.labels.*.name, 'allow-migration-edit') }}
+        if: ${{ github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'allow-migration-edit') }}
         env:
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
             echo "비교 기준이 없어 건너뜀"; exit 0
           fi
           touched=$(git diff --name-only --no-renames --diff-filter=DM "$BASE" "$GITHUB_SHA" -- src/main/resources/db/migration/)
           if [ -n "$touched" ]; then
-            echo "::error::이미 적용된 마이그레이션을 고치거나 지웠다 — 되돌리고 새 V 파일을 만든다(.claude/skills/add-migration)"
+            echo "::error::이미 적용된 마이그레이션을 고치거나 지웠다 — 되돌리고 새 V 파일을 만든다(.claude/skills/add-migration). 꼭 필요하면 allow-migration-edit 라벨 후 새 커밋"
             echo "$touched"
             exit 1
           fi
