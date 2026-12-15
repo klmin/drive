@@ -15,3 +15,4 @@
 | [upload-session.md](upload-session.md) | 업로드 세션 재설계 남은 작업(단계 4 이후·정리·운영) | [설계](../design/upload-session-redesign.md), [현재 구현](../design/upload-session-as-built.md) |
 | [scaling.md](scaling.md) | 분산 환경·대용량 트래픽(업로드 상한·로그인 잠금·캐시·Redis·rate limit·비동기) | [설계](../design/scaling-strategy.md) |
 | [dependabot.md](dependabot.md) | Dependabot 경고 처리 기록(백엔드 2건 11-19, 프론트 4건 12-13) — 남은 것은 선택 항목(정기 업데이트 켤지) | Dependabot PR #28·#29 |
+| [harness.md](harness.md) | 하네스(Claude Code 훅·스킬·서브에이전트·Codex·CI) 지금 구성과 다음 할 일, 항목별 새 세션 명령 | PR #162·#163, [TS 전환](../design/typescript-migration.md) |
