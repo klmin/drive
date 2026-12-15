@@ -11,7 +11,7 @@
 | 보조 훅 | `format-changed.sh`(palantir 포맷), `remind-jooq.sh`(마이그레이션 → 재생성 알림), `session-start.sh`(git 훅 켜기), `notify-discord.sh`(승인 대기·완료) |
 | 훅 테스트 | `test-hooks.sh` 198건, CI `hooks` 잡 |
 | 서브에이전트 | `reviewer`(커밋 전 리뷰, 수정 금지) |
-| 스킬 | add-api-endpoint, add-mcp-tool, add-message, add-migration, concurrency-repro, run-load-test |
+| 스킬 | add-api-endpoint, add-mcp-tool, add-message, add-migration, concurrency-repro, run-load-test, steward(PR 진행) |
 | git 훅 | `.githooks/pre-push`(바뀐 쪽만) — 백엔드: spotlessCheck·test·jooqVerify(Docker 가 없으면 spotlessCheck·컴파일만), 프론트: lint·`node --test`(build 없음) |
 | CI | changes 필터 → backend(마이그레이션 수정 검사·spotless·test·bootJar·jooqVerify) / frontend / hooks → `ci-passed`, CodeQL, 의존성 잠금 |
 | Codex | PR 열기·Ready 때 자동 리뷰 + `codex-review-on-push.yml`(push 마다 `@codex review`) |
@@ -22,7 +22,7 @@
 
 ### A
 
-- [ ] **A1. PR 진행 규칙 스킬(`steward`)**
+- [x] (#166) **A1. PR 진행 규칙 스킬(`steward`)**
   - 왜: Claude Code 원격 세션의 PR 구독 안내(구독 시 오는 `subscription.created` 이벤트, 2026-12 기준)가 "PR 이벤트를 처리하기 전에 `.claude/skills/steward/SKILL.md` 가 있으면 읽으라"고 한다. 지금 규칙(드래프트로 올리기, 한국어 답글+푸터, 지적은 재현 후 수정, **Codex 라운드 상한**, 머지는 사용자 승인 뒤, 머지 후 스레드 resolve·구독 해제)이 대화에만 있어 세션마다 다시 말해야 한다. #162 는 Codex 라운드가 6번 넘게 돌았다.
   - 어디: `.claude/skills/steward/SKILL.md`
   - 끝: 새 세션에서 "PR 올리고 지켜봐줘"만으로 같은 절차를 따른다.
@@ -49,7 +49,7 @@
     settings.json 등록, test-hooks.sh 에 알림·무알림 사례 추가.
     ```
 
-- [ ] **A3. Codex 리뷰 범위 지침**
+- [x] (#166) **A3. Codex 리뷰 범위 지침**
   - 왜: 훅(`guard-bash.sh`)처럼 **한계를 명시한 가드레일**에 Codex 가 우회 형태를 끝없이 찾는다(#162 에서 6라운드 이상). 지침으로 "문서화된 한계 밖의 우회는 P2 이하, 한 번에 모아서"를 알려 두면 라운드가 준다.
   - 어디: `AGENTS.md` Review guidelines
   - 끝: 하네스 PR 에서 Codex 지적이 한계 주석 범위 안으로 모인다.

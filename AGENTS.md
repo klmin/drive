@@ -23,7 +23,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - push 전 검사: `git config core.hooksPath .githooks` 로 켜는 `.githooks/pre-push` 가 바뀐 쪽(DriveAPI·DriveFront)만 검사한다. Claude Code 는 세션 시작 훅이 자동으로 켠다. `--no-verify` 등으로 우회하지 않는다. 실패하면 원인을 고친다
 - Claude Code 훅(`.claude/hooks/`)을 바꾸면 `bash .claude/hooks/test-hooks.sh` 로 판정 사례를 확인하고, 규칙을 바꿨으면 사례도 고친다(CI 가 돌린다)
 - 커밋·push 전 리뷰: Claude Code 는 `reviewer` 서브에이전트(`.claude/agents/reviewer.md`)로 변경분을 리뷰받는다
-- 반복 작업 절차는 `.claude/skills/` 에 있다(마이그레이션, API·MCP 도구 추가, 동시성 재현, 부하 테스트, 다국어 메시지)
+- 반복 작업 절차는 `.claude/skills/` 에 있다(마이그레이션, API·MCP 도구 추가, 동시성 재현, 부하 테스트, 다국어 메시지, PR 올리기·지켜보기·머지(`steward`))
 
 ## Review guidelines
 - 리뷰 코멘트와 요약은 반드시 한국어로 작성
@@ -36,6 +36,12 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
   6. 테스트 누락
 - 멀티 테넌트 구조이므로 쿼리·캐시 키·스토리지 경로에서 테넌트 식별자 누락을 특히 주의
 - 생략할 것: 네이밍, 포맷팅, 취향 수준의 리팩터링 제안, 이미 동작하는 코드에 대한 대안 제시
+
+### 하네스 리뷰 기준
+`.claude/hooks/`·`.githooks/` 는 실수를 막는 가드레일이고 최종 방어는 CI(jooqVerify·OpenApiExportTest·마이그레이션 수정 검사)와 GitHub Ruleset 이다.
+- 각 스크립트 머리 주석의 "한계"에 적힌 형태(변수·별칭·`bash -c` 문자열·python 등 목록 밖 프로그램)로 우회하는 것은 지적하지 않는다
+- 그 밖의 우회는 실제로 흔히 쓰는 명령 형태만 P2 로, 한 리뷰에 모아서 지적한다
+- 오탐(일상적인 명령·편집이 막히거나 확인을 묻는 것)은 작업을 멈추게 하므로 P1
 
 ### 보안 체크리스트
 변경된 코드가 아래 항목에 닿으면 반드시 확인한다. 의존성 CVE·시크릿 커밋·일반 taint 패턴(SQL 인젝션 등)은 Dependabot·secret scanning·CodeQL 이 따로 잡으므로, 여기서는 이 프로젝트 도메인 로직에 집중하고 실제로 악용 가능한 경로가 있는 것만 지적한다.
