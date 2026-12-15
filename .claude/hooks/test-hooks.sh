@@ -7,10 +7,10 @@ dir=$(cd "$(dirname "$0")" && pwd)
 root=$(git -C "$dir" rev-parse --show-toplevel)
 fail=0; count=0
 
-# run <훅> <tool_input JSON> → 종료 코드(ask 는 "ask")
+# run <훅> <tool_input JSON> → 종료 코드(ask 는 "ask"). 훅 입력의 cwd 는 $in_dir(기본: 저장소 루트)
 run() {
   local out code
-  out=$(jq -nc --argjson ti "$2" --arg cwd "$root" '{tool_input: $ti, cwd: $cwd}' | "$dir/$1" 2>/dev/null); code=$?
+  out=$(jq -nc --argjson ti "$2" --arg cwd "${in_dir:-$root}" '{tool_input: $ti, cwd: $cwd}' | "$dir/$1" 2>/dev/null); code=$?
   [ $code -eq 0 ] && grep -q '"permissionDecision":"ask"' <<< "$out" && { echo ask; return; }
   echo $code
 }
@@ -80,8 +80,44 @@ for c in "cat .env.example > .env" "grep -v X .env.example > .env.local" \
   expect 0 guard-bash.sh "$(bash_cmd "$c")"
 done
 
+# ── guard-bash: 래퍼의 옵션·인자, glob, cwd·cd, 디렉터리째 삭제·이동 ──
+for c in "timeout 5 cat .env" "timeout -s KILL 5 cat .env" "env -u UNUSED cat .env" "nice -n 5 cat .env" \
+         "sudo -u root cat .env" "env -S 'cat .env'" "env A=1 cat .env" \
+         "cat .env*" "cat .en[v]" "cat .en?" "cat DriveAPI/.env.*" \
+         "cd docs/openapi && echo x > drive-api.json" "cd docs && rm openapi/drive-api.json" \
+         "cd DriveAPI/src/main && sed -i s/a/b/ jooq/x.java" "echo x > docs/openapi/*.json" \
+         "rm -r docs/openapi" "rm -r docs" "rm -rf DriveAPI/src/main/jooq" "rm -r DriveAPI" "mv docs/openapi /tmp/x" \
+         "cd docs && rm -r openapi" "time -p cat .env" "cat .env{,.local}" "cat .e{n,}v" "cat .en[^a]" \
+         "cd docs && cp /tmp/drive-api.json openapi" "cd docs && mv /tmp/drive-api.json openapi" \
+         "(cd DriveAPI && ./gradlew build); rm -r docs/openapi" "(cd /tmp) && rm -r docs" \
+         "cd /tmp && cd - && rm -r docs/openapi" "pushd /tmp && popd && rm -r docs/openapi" \
+         "mv -t /tmp docs/openapi" "mv --target-directory=/tmp docs/openapi" "rm -r .." \
+         "cp -r /tmp/openapi docs/" "rsync -a /tmp/openapi/ docs/openapi/" "find docs/openapi -delete" "find docs -delete" "find docs/openapi -name '*.json' -delete" \
+         "find docs -name '*.json' -delete" "find . -type f -delete" "rsync -t .env /tmp/x" \
+         "rsync -t /tmp/x.json docs/openapi/drive-api.json" "rsync -tr /tmp/gen/ docs/openapi/" \
+         "cd /tmp || rm -r docs/openapi" "cd /nonexistent-dir; rm -r docs/openapi" \
+         "find . -iname '*.JSON' -delete" "find -L . -delete" "if true; then cd /tmp; fi; rm -r docs/openapi" \
+         "case x in a) cd /tmp;; esac; rm -r docs" \
+         "rm docs/open*/drive-api.json" "rm -r doc?/openapi"; do
+  expect 2 guard-bash.sh "$(bash_cmd "$c")"
+done
+in_dir=$root/docs/openapi expect 2 guard-bash.sh "$(bash_cmd "echo x > drive-api.json")"
+in_dir=$root/docs/openapi expect 2 guard-bash.sh "$(bash_cmd "rm -r .")"
+in_dir=$root/docs/openapi expect 0 guard-bash.sh "$(bash_cmd "cat drive-api.json")"
+# 훅 cwd 가 저장소 밖이어도 저장소로 cd 하거나 절대 경로를 쓰면 본다
+in_dir=/tmp expect 2 guard-bash.sh "$(bash_cmd "cd $root && rm -r docs/openapi")"
+in_dir=/tmp expect 2 guard-bash.sh "$(bash_cmd "rm -r $root/docs")"
+for c in "timeout 5 cat .env.example" "nice -n 5 ./gradlew test" "timeout 600 ./gradlew test" "cat *" "ls .e*" \
+         "cd DriveAPI && ./gradlew openapiExport" "cd docs && cat openapi/drive-api.json" "rm -r DriveAPI/build" \
+         "mv docs/openapi/README.md.bak /tmp/x" "cd /tmp && rm -r foo" "cd /tmp && rm -r docs" "cd /tmp && rm -r ." \
+         "(cd DriveAPI && ./gradlew test) && cd /tmp && rm -r docs" "find . -type d -empty -delete" "cp -r src/a docs/" "rsync -a dist/ /tmp/out/" \
+         "find . -name '*.class' -delete" "mv -t /tmp a.txt"; do
+  expect 0 guard-bash.sh "$(bash_cmd "$c")"
+done
+
 # ── guard-bash: rm -rf 는 확인 ──
-for c in "rm -rf build" "rm -fr build" "rm -r -f build" "rm --recursive --force build"; do
+for c in "rm -rf build" "rm -fr build" "rm -r -f build" "rm --recursive --force build" \
+         "cd DriveAPI/build && rm -rf *" "cd /tmp/x && rm -rf ./*"; do
   expect ask guard-bash.sh "$(bash_cmd "$c")"
 done
 expect 0 guard-bash.sh "$(bash_cmd "rm a.txt")"
