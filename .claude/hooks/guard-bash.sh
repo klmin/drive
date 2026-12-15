@@ -35,16 +35,20 @@ WRAPPERS = {"sudo", "command", "exec", "nohup", "time", "env", "xargs", "nice", 
 
 
 def strip_heredocs(text):
-    """heredoc 본문은 명령이 아니라 데이터다 — 본문 단어(.env 언급 등)로 오탐하지 않게 뺀다"""
-    out, pending = [], []
+    """heredoc 본문은 명령이 아니라 데이터다 — 본문 단어(.env 언급 등)로 오탐하지 않게 뺀다.
+    다만 구분자를 따옴표로 감싸지 않은 heredoc 은 셸이 본문의 명령 치환을 실행하므로 그 본문은 따로 돌려준다"""
+    out, expanded, pending = [], [], []
     for line in text.split("\n"):
         if pending:
-            if line.strip() == pending[0]:
+            delimiter, quoted = pending[0]
+            if line.strip() == delimiter:
                 pending.pop(0)
+            elif not quoted:
+                expanded.append(line)
             continue
         out.append(line)
-        pending = [m.group(2) for m in re.finditer(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1", line)]
-    return "\n".join(out)
+        pending = [(m.group(2), bool(m.group(1))) for m in re.finditer(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1", line)]
+    return "\n".join(out), "\n".join(expanded)
 
 
 def substitutions(text):
@@ -66,20 +70,38 @@ def substitutions(text):
     return inner, "".join(outer)
 
 
+OPERATORS = sorted(["&&", "||", ";;", "|&", ">>", "&>>", "&>", ">|", "<<<", "<<", ">&", "<&", "<>",
+                    ";", "&", "|", "<", ">", "(", ")", "\n"], key=len, reverse=True)
+
+
+def split_operators(token):
+    """shlex 는 붙은 구두점(';(' 등)을 한 토큰으로 준다 — 셸 연산자 단위로 다시 나눈다"""
+    parts, i = [], 0
+    while i < len(token):
+        op = next(o for o in OPERATORS if token.startswith(o, i)) if any(token.startswith(o, i) for o in OPERATORS) else token[i]
+        parts.append(op); i += len(op)
+    return parts
+
+
 def tokenize(text):
     lexer = shlex.shlex(text, posix=True, punctuation_chars=";&|<>()\n")
     lexer.whitespace = " \t\r"
     lexer.whitespace_split = True
     lexer.commenters = ""
     try:
-        return list(lexer)
+        tokens = []
+        for t in lexer:
+            tokens.extend(split_operators(t) if t and all(c in ";&|<>()\n" for c in t) else [t])
+        return tokens
     except ValueError:
         return text.replace("\n", " ; ").split()
 
 
 def commands(text, depth=0):
     """명령 하나하나(토큰 목록)로 나눈다 — 구분자·줄바꿈·서브셸·명령 치환 안쪽까지"""
-    inner, outer = substitutions(strip_heredocs(text))
+    body, expanded = strip_heredocs(text)
+    inner, outer = substitutions(body)
+    inner += substitutions(expanded)[0]  # 따옴표 없는 heredoc 본문의 $(...)·`...` 는 실행된다
     segs, cur = [], []
     for t in tokenize(outer):
         if t in SEPARATORS:

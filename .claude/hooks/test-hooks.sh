@@ -62,7 +62,8 @@ done
 nl=$'\n'
 for c in "cd DriveAPI${nl}cat .env" "git status${nl}git push -f origin main" "ls${nl}sed -i s/a/b/ DriveAPI/src/main/jooq/X.java" \
          'x="$(cat .env)"' 'echo "$(cat .env)"' 'echo "`cat .env`"' "diff <(cat .env) .env.example" \
-         "rm -rf build && cat .env" "rm -rf build; sed -i s/a/b/ DriveAPI/src/main/jooq/X.java" "(cat .env)"; do
+         "rm -rf build && cat .env" "rm -rf build; sed -i s/a/b/ DriveAPI/src/main/jooq/X.java" "(cat .env)" \
+         "true;(cat .env)" "true&&(cat .env)" "cat <<EOF${nl}\$(cat .env)${nl}EOF" "cat <<EOF${nl}\`cat .env\`${nl}EOF"; do
   expect 2 guard-bash.sh "$(bash_cmd "$c")"
 done
 expect ask guard-bash.sh "$(bash_cmd "ls${nl}rm -rf build")"
@@ -70,6 +71,7 @@ expect ask guard-bash.sh "$(bash_cmd "ls${nl}rm -rf build")"
 # 정상 작업은 막지 않는다 — .env 로 쓰기, heredoc 본문의 .env 언급
 for c in "cat .env.example > .env" "grep -v X .env.example > .env.local" \
          "cat > ENV_VARIABLES.md <<'EOF'${nl}.env.local 에 값을 넣는다${nl}cat .env${nl}EOF" \
+         "cat <<'EOF'${nl}\$(cat .env)${nl}EOF" \
          "git commit -m \"\$(cat <<'EOF'${nl}fix .env docs${nl}EOF${nl})\""; do
   expect 0 guard-bash.sh "$(bash_cmd "$c")"
 done
