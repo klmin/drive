@@ -1,18 +1,34 @@
 # 다음 세션 시작점 (인계)
 
-> 작성: 2026-11-20 저녁(같은 날 오전 판을 갱신), 2026-11-22 §2-0·§3 갱신(로컬 청크 이어 올리기 API·브라우저 확인, 라이선스 검사 스위치), 2026-11-23 테스트 정리(#84·#85)·테스트 S3(RustFS)·Actions 사용량 반영, 2026-12-11 `handoff-2026-12-10.md` 를 합침(§2 "최근", §3-0, §5-1). 긴 세션을 끊고 새 컨텍스트에서 이어가기 위한 문서. 새 세션은 **이 파일부터** 읽는다.
+> 작성: 2026-11-20 저녁(같은 날 오전 판을 갱신), 2026-11-22 §2-0·§3 갱신(로컬 청크 이어 올리기 API·브라우저 확인, 라이선스 검사 스위치), 2026-11-23 테스트 정리(#84·#85)·테스트 S3(RustFS)·Actions 사용량 반영, 2026-12-11 `handoff-2026-12-10.md` 를 합침(§2-B, §3-0, §5-1), 2026-12-15 #139~#164(문서 AI·악성코드·민감정보·AI 어시스턴트·하네스) 반영(§2-A, §3-0). 긴 세션을 끊고 새 컨텍스트에서 이어가기 위한 문서. 새 세션은 **이 파일부터** 읽는다.
 > 다 읽고 이어갔으면 이 파일의 §2 "진행 상태"·§3 "다음 할 일"만 고쳐 두고, 오래되면 지운다(내용은 아래 링크 문서에 다 있음).
 
 ## 1. 읽는 순서
 1. 이 파일의 **§3 다음 할 일**: 무엇부터 할지 정해 두었다(§3-0 이 지금 열린 것)
+   - 하네스 작업이면 [harness.md](harness.md), TS 전환이면 [../design/typescript-migration.md](../design/typescript-migration.md) 부터
+   - 기능별 설계·현재 동작은 `docs/design/` 의 해당 문서(§2-A 표)
 2. [upload-session.md](upload-session.md): **남은 작업 전체**(A 단계 4 / B 운영 전 / C 정리), 항목마다 왜·어디·완료 기준
 3. [../design/upload-session-as-built.md](../design/upload-session-as-built.md): **지금 코드가 실제로 어떻게 동작하는지**(흐름·잠금 순서·정리·설정·코드 위치·테스트)
 4. [../design/upload-session-redesign.md](../design/upload-session-redesign.md): 확정 설계·결정 이유(필요한 절만)
 5. `AGENTS.md`: 리뷰 기준(한국어, P0~P2)
 
-## 2. 진행 상태 (2026-12-11 기준)
+## 2. 진행 상태 (2026-12-15 기준)
 
-### 최근 — 2026-12-10~11 (PR #136·#137·#138 머지)
+### 2-A. 최근 — 2026-12-11~15 (PR #139~#164 머지, main `6c482d1`)
+
+| 영역 | PR | 내용 | 문서 |
+|---|---|---|---|
+| 업로드 | #139~#141 | 백업 브랜치·화면 이동 재개 E2E 기록, 세션을 열 때 대상(부모 폴더·대상 파일)이 살아 있는지 확인(없으면 404 `RESOURCE_005`) | [upload-session.md](upload-session.md) |
+| 문서 AI | #142~#147, #161 | Phase 1~5: outbox·Kafka 파이프라인(추출·색인), 요약 API·탭, 드라이브에 묻기(하이브리드 검색·권한 필터·근거 답변, 근거 품질 가드), 전체 검색 본문 매치, 유사 문서. OpenAI gpt-5.x 호환(`max_completion_tokens`·추론 강도) | [document-ai.md](../design/document-ai.md), [측정](../design/document-ai-measurement.md) |
+| 악성코드 검사 | #148~#150 | ClamAV 비동기 검사·결과 저장, 감염 파일 차단(모든 내보내기 경로)·테넌트 정책·알림·감사, 상태 표시·관리자 화면·런북 | [malware-scan.md](../design/malware-scan.md), [측정](../design/malware-scan-measurement.md) |
+| 민감정보 탐지 | #151~#155 | 추출 본문에서 탐지(건수·등급만 저장), 외부 공유 경고·차단, 관리자 화면·백필, 측정·규칙 보정, 회사 밖 공유 아래 고위험 파일 알림 | [pii-detection.md](../design/pii-detection.md), [측정](../design/pii-detection-measurement.md) |
+| AI 어시스턴트 | #156, #157, #159 | 범위를 정해 묻는 대화형 Q&A, 자연어 검색(라우터 LLM → `searchFiles`·`askDocuments`), 이어 묻기 | [ai-assistant.md](../design/ai-assistant.md), [자연어 검색](../design/ai-assistant-nl-search.md) |
+| 하네스·품질 | #158, #160, #162, #163, #164 | Claude Code 권한·훅·스킬·알림과 Spotless, `docs/openapi` 최신 여부 검사(`OpenApiExportTest`), jOOQ 생성 코드 검증(`jooqVerify`)·main 마이그레이션 수정 금지 CI 검사·의존성 잠금(`gradle.lockfile`), `guard-bash.sh` 강화(판정 사례 198개), TS 전환 설계·하네스 할 일 문서 | [harness.md](harness.md), [TS 전환](../design/typescript-migration.md) |
+
+- 문서 AI·어시스턴트는 테넌트 opt-in(본문이 외부 API 로 나감). OpenAI 키는 환경변수로만(커밋 금지).
+- 프론트는 아직 plain JS(+ React 19, Next 15 정적 내보내기). TS 전환은 설계만 있고 0단계 전이다.
+
+### 2-B. 2026-12-10~11 (PR #136·#137·#138 머지)
 
 | PR | 내용 |
 |---|---|
@@ -118,13 +134,17 @@
 ## 3. 다음 할 일
 **배포된 설치처는 아직 없다.** 위에서부터 한다.
 
-0. **지금 열린 것**(2026-12-11)
+0. **지금 열린 것**(2026-12-15)
+   - 열린 PR 없음. 다음 후보(사용자가 고른다):
+     - [ ] 하네스 [harness.md](harness.md) A1(steward 스킬) → A3(Codex 하네스 리뷰 기준) → A2(remind-openapi 훅) → A4(DriveFront 하위 지침). 항목마다 새 세션 명령이 있다
+     - [ ] TS 전환 [../design/typescript-migration.md](../design/typescript-migration.md) 0단계(도구·typecheck·테스트 하네스). A1·A3 을 먼저 하면 리뷰 라운드가 준다
+   - 아래는 2026-12-11 기준 항목(남은 것은 그대로 유효):
    - [x] PR #138 머지(`2376c6b`, 2026-12-11).
    - 리포 밖(사용자 PC·운영):
      - [x] 백업 — 브랜치 `backup/boot-3.5.16` → `b2f48b7`(2026-12-11). 클라우드 세션은 태그 push 가 막혀 태그 대신 브랜치로 남겼다. 지우거나 옮기지 않는다. 태그가 필요하면 로컬에서 `git tag backup/boot-3.5.16 b2f48b7 && git push origin refs/tags/backup/boot-3.5.16`
      - [ ] 운영 서버·설치처 런타임을 JDK 25 로. 컨테이너 OS 가 Rocky 8 → 9 로 바뀌므로 설치 스크립트·볼륨 권한도 한 번 돌려 본다.
      - [ ] IntelliJ 의 Gradle JVM·Project SDK 를 25 로.
-   - [x] 다른 화면으로 옮긴 뒤 재개·취소·다시 올리기가 원래 대상으로 가는지 브라우저 E2E(2026-12-11, §2 "최근" 표). 수정 전 프런트에서는 재개·다시 올리기가 실패하는 것도 확인.
+   - [x] 다른 화면으로 옮긴 뒤 재개·취소·다시 올리기가 원래 대상으로 가는지 브라우저 E2E(2026-12-11, §2-B 표). 수정 전 프런트에서는 재개·다시 올리기가 실패하는 것도 확인.
    - [x] 업로드 세션을 열 때(`UploadSessionWriter.open`) 대상(부모 폴더·대상 파일)이 그 드라이브에 살아 있는지 본다 — 없는 폴더·`ss` 를 빠뜨린 남의 폴더는 세션·멀티파트 없이 404 `RESOURCE_005`(2026-12-11). 전에는 주인 요청이면 권한 확인이 리소스를 안 봐서 세션이 열리고 첫 파트에서 `TARGET_DELETED` 로 끝났다.
    - [ ] k6 를 WAS 와 다른 머신에서 돌려 업로드 비정상 클라이언트의 피해 사용자 지연을 다시 본다(결과 8, [scaling.md](scaling.md) D). 한 머신 측정은 docker 네트워크 경로가 막혀 앱 쪽 효과가 안 보였다.
 
