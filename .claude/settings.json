@@ -74,6 +74,15 @@
             "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/remind-jooq.sh"
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/remind-openapi.sh"
+          }
+        ]
       }
     ],
     "Notification": [

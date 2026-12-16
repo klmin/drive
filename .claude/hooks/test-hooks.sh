@@ -151,6 +151,18 @@ expect 2 guard-secrets.sh '{"pattern":"KEY","glob":"**/.env*"}'
 expect 0 guard-secrets.sh "$(file .env.example)"
 expect 0 guard-secrets.sh '{"pattern":"KEY","glob":"**/.env.example"}'
 
+# ── remind-openapi: API 컨트롤러·DTO 편집 알림 ──
+expect 2 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/api/v1/file/controller/FileController.java)"
+expect 2 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/api/v1/file/request/FileUpdateRequest.java)"
+expect 2 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/api/page/response/PageResponse.java)"
+expect 2 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/user/dto/ProfileImageResult.java)"
+expect 2 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/api/v1/admin/user/pendingdelete/controller/X.java)"
+expect 2 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/oauth2/connection/controller/OAuth2ConnectionController.java)"
+expect 2 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/weboffice/httpstorage/HttpStorageSessionController.java)"
+expect 0 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/application/file/FileDownloadUseCase.java)"
+expect 0 remind-openapi.sh "$(file DriveAPI/src/test/java/com/thinkfree/drive/api/v1/file/controller/FileControllerTest.java)"
+expect 0 remind-openapi.sh "$(file docs/openapi/drive-api.json)"
+
 [ -z "$migration" ] && echo "경고: origin/main 의 마이그레이션을 찾지 못해 기존 마이그레이션 사례를 건너뜀('git fetch origin main')"
 echo "훅 테스트: $((count - fail))/$count 통과"
 [ $fail -eq 0 ]
