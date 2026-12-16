@@ -35,7 +35,7 @@
     AGENTS.md 의 반복 작업 목록에도 추가해줘. reviewer 서브에이전트 리뷰 후 드래프트 PR.
     ```
 
-- [ ] **A2. OpenAPI 재내보내기 알림 훅(`remind-openapi.sh`)**
+- [x] (#169) **A2. OpenAPI 재내보내기 알림 훅(`remind-openapi.sh`)**
   - 왜: 컨트롤러·DTO 를 바꾸고 `openapiExport` 를 잊으면 `OpenApiExportTest` 가 실패한다. jOOQ 처럼 고칠 때 바로 알려 주면 테스트 왕복이 준다.
   - 어디: `.claude/hooks/remind-openapi.sh`, `.claude/settings.json` PostToolUse **`Edit|Write`**(remind-jooq 는 새 파일이라 `Write` 만 — 이건 기존 파일 수정이 대부분), `test-hooks.sh`
   - 대상 경로: `DriveAPI/src/main/java/com/thinkfree/drive/api/v1/**/{controller,request,response}/**`, `api/page/{request,response}/**`, 응답에 쓰이는 도메인 `*/dto/**`
