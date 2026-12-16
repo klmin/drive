@@ -25,18 +25,20 @@ import org.springframework.web.client.RestTemplate;
 @Slf4j
 @RequiredArgsConstructor
 public class RestClientFactory {
-    
+
     private final HttpInterfaceFactory httpInterfaceFactory;
     private final RestClientProperty restClientProperty;
     private final HttpClient httpClient;
     // 사용자·테넌트 관리자가 입력한 주소 전용(내부망 가드 + 리다이렉트 끔) — createGuardedRestClient·guardedRestOperations
     private final GuardedHttpClient guardedHttpClient;
-    // Boot 가 관측(트레이스 구간·http.client.requests 메트릭, traceparent 전달)과 앱 JsonMapper 컨버터를 넣어 둔 Builder. 싱글톤에서 여러 번 쓰므로 매번 clone() 한다
+    // Boot 가 관측(http.client.requests 메트릭)과 앱 JsonMapper 컨버터를 넣어 둔 Builder. 트레이스 구간·traceparent 는 OTel agent 가 HTTP
+    // 클라이언트에서 만든다. 싱글톤에서 여러 번 쓰므로 매번 clone() 한다
     private final RestClient.Builder restClientBuilder;
 
     private ClientHttpRequestFactory createRequestFactory(HttpClient client, boolean traceBody) {
 
-        HttpComponentsClientHttpRequestFactory httpComponentsClientHttpRequestFactory = new HttpComponentsClientHttpRequestFactory(client);
+        HttpComponentsClientHttpRequestFactory httpComponentsClientHttpRequestFactory =
+                new HttpComponentsClientHttpRequestFactory(client);
 
         if (!traceBody) {
             return httpComponentsClientHttpRequestFactory;
@@ -74,33 +76,36 @@ public class RestClientFactory {
     }
 
     private RestClient build(String baseUrl, HttpClient client, boolean traceBody) {
-        return restClientBuilder.clone()
-                         .baseUrl(baseUrl)
-                         .requestInterceptor(new RestRequestInterceptor(interceptorProfile(traceBody)))
-                         .requestFactory(createRequestFactory(client, traceBody))
-                         .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
-                         .defaultStatusHandler(
-                                 HttpStatusCode::is4xxClientError,
-                                 (request, response) -> {
-                                     log.error("Client Error Code : {}", response.getStatusCode());
-                                     log.error("Client Error Message : {}", new String(response.getBody().readAllBytes()));
-                                     throw new ExternalApiException(HttpStatus.valueOf(response.getStatusCode().value()));
-                                 })
-                         .defaultStatusHandler(
-                                 HttpStatusCode::is5xxServerError,
-                                 (request, response) -> {
-                                     log.error("Server Error Code : {}", response.getStatusCode());
-                                     log.error("Server Error Message : {}", new String(response.getBody().readAllBytes()));
-                                     throw new ExternalApiException(HttpStatus.valueOf(response.getStatusCode().value()));
-                                 })
-                         .build();
+        return restClientBuilder
+                .clone()
+                .baseUrl(baseUrl)
+                .requestInterceptor(new RestRequestInterceptor(interceptorProfile(traceBody)))
+                .requestFactory(createRequestFactory(client, traceBody))
+                .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE)
+                .defaultStatusHandler(HttpStatusCode::is4xxClientError, (request, response) -> {
+                    log.error("Client Error Code : {}", response.getStatusCode());
+                    log.error(
+                            "Client Error Message : {}",
+                            new String(response.getBody().readAllBytes()));
+                    throw new ExternalApiException(
+                            HttpStatus.valueOf(response.getStatusCode().value()));
+                })
+                .defaultStatusHandler(HttpStatusCode::is5xxServerError, (request, response) -> {
+                    log.error("Server Error Code : {}", response.getStatusCode());
+                    log.error(
+                            "Server Error Message : {}",
+                            new String(response.getBody().readAllBytes()));
+                    throw new ExternalApiException(
+                            HttpStatus.valueOf(response.getStatusCode().value()));
+                })
+                .build();
     }
-    
+
     public <T> T createClient(Class<T> clazz, String url) {
         return httpInterfaceFactory.createClient(clazz, this.createRestClient(url));
     }
+
     public <T> T createClient(Class<T> clazz, RestClient restClient) {
         return httpInterfaceFactory.createClient(clazz, restClient);
     }
-    
 }

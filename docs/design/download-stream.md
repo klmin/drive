@@ -90,6 +90,6 @@ DefaultUserService.downloadProfileImage
 ## 6. 다음 (PR 2 — 관측 정리, 동작 변화 없음)
 
 - `S3ObservationInterceptor`·`S3ClientConfig`·`RestClientFactory`·`OfficeTicketClient` 주석을 실제 역할(트레이스·traceparent 는 OTel agent, Micrometer 는 메트릭)에 맞춘다. 설정 키 `drive.observability.s3-tracing.enabled` 는 이름 유지.
-- `ContextPropagatingTaskDecorator` 4곳은 유지하고 "trace·MDC 를 넘긴다" 주석만 지금 사실(앱에 넘길 ThreadLocal 이 없고 trace 는 agent 가 넘긴다)로 고친다.
-- `AuditLogQueryUseCase#exportSlots`: acquire·release 를 반환 람다 안으로 함께 옮긴다(우선순위 낮음).
+- `ContextPropagatingTaskDecorator` 4곳은 유지하고 "trace·MDC 를 넘긴다" 주석만 지금 사실(trace·로그 traceId 는 agent 가 넘기고, 데코레이터는 Micrometer 현재 관측만 넘긴다 — 브리지가 없어 메트릭 부모로만 쓰인다)로 고친다.
+- `AuditLogQueryUseCase#exportSlots`: 옮기지 않는다. 내보내기는 요청 스레드에서 동기로 쓰므로 acquire 와 `writeTo` 사이에 새는 구간이 거의 없다. 람다 안으로 옮기면 응답 헤더(Content-Disposition·text/csv)를 단 뒤에 429 를 던지게 되어 더 나쁘다.
 - 사람 확인: 배포 뒤 Tempo 에서 풀 스레드의 S3 GET 이 요청 trace 에 붙는지, 운영 매니페스트에 `OTEL_METRICS_EXPORTER=none`·`OTEL_LOGS_EXPORTER=none`·trace id 로그 키 설정이 있는지.

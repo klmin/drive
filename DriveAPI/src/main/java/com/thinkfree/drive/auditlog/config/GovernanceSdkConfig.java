@@ -10,6 +10,8 @@ import com.thinkfree.governance.sdk.client.GovernanceClient;
 import com.thinkfree.governance.sdk.client.GovernanceClientSettings;
 import com.thinkfree.governance.sdk.http.JdkHttpTransport;
 import com.thinkfree.governance.sdk.json.jackson.JacksonJsonCodec;
+import java.net.URI;
+import java.time.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -18,9 +20,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.support.ContextPropagatingTaskDecorator;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-
-import java.net.URI;
-import java.time.Duration;
 
 /**
  * 감사 로그 Governance 전송 배선. {@code governance.audit.enabled=true}일 때만 활성화되어
@@ -63,26 +62,29 @@ public class GovernanceSdkConfig {
         executor.setMaxPoolSize(4);
         executor.setQueueCapacity(500);
         executor.setThreadNamePrefix("gov-audit-");
-        // 제출한 스레드의 관측 컨텍스트(trace·MDC)를 넘긴다 — 감사 로그 전송 구간이 원래 요청 트레이스에 붙고 로그에도 같은 traceId 가 찍힌다
+        // trace·로그 traceId 는 OTel agent 가 실행기 제출 때 넘긴다. 이 데코레이터는
+        // Micrometer 현재 관측(Boot 의 http.server.requests 등)을 넘긴다 — 브리지가 없어 메트릭의 부모로만 쓰인다
         executor.setTaskDecorator(new ContextPropagatingTaskDecorator());
-        executor.setRejectedExecutionHandler((r, e) ->
-                log.warn("[AuditLog] governance send task rejected (queue full) - dropped"));
+        executor.setRejectedExecutionHandler(
+                (r, e) -> log.warn("[AuditLog] governance send task rejected (queue full) - dropped"));
         executor.initialize();
         return executor;
     }
 
     @Bean
-    public AuditLogPayloadToEventInMapper auditLogPayloadToEventInMapper(GovernanceSdkProperties properties,
-                                                                         TenantNameResolver tenantNameResolver,
-                                                                         IpLocationService ipLocationService) {
-        return new AuditLogPayloadToEventInMapper(properties.getOrigin().getInstanceId(), tenantNameResolver,
-                ipLocationService);
+    public AuditLogPayloadToEventInMapper auditLogPayloadToEventInMapper(
+            GovernanceSdkProperties properties,
+            TenantNameResolver tenantNameResolver,
+            IpLocationService ipLocationService) {
+        return new AuditLogPayloadToEventInMapper(
+                properties.getOrigin().getInstanceId(), tenantNameResolver, ipLocationService);
     }
 
     @Bean
-    public AuditLogSender governanceSdkAuditLogSender(GovernanceClient governanceClient,
-                                                      AuditLogPayloadToEventInMapper mapper,
-                                                      @Qualifier(AUDIT_EXECUTOR) ThreadPoolTaskExecutor executor) {
+    public AuditLogSender governanceSdkAuditLogSender(
+            GovernanceClient governanceClient,
+            AuditLogPayloadToEventInMapper mapper,
+            @Qualifier(AUDIT_EXECUTOR) ThreadPoolTaskExecutor executor) {
         return new GovernanceSdkAuditLogSender(governanceClient, mapper, executor);
     }
 }

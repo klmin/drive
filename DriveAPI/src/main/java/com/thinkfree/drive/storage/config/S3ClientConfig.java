@@ -10,6 +10,7 @@ import com.thinkfree.drive.storage.properties.StorageProperty;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
 import jakarta.annotation.PostConstruct;
+import java.net.URI;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
@@ -25,8 +26,6 @@ import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.S3Configuration;
-
-import java.net.URI;
 
 /**
  * S3 프로토콜 클라이언트 구성. {@code storage.type}이 S3 프로토콜을 쓰는 종류(CEPH, S3, RUSTFS)일 때만 뜬다.
@@ -57,28 +56,43 @@ public class S3ClientConfig {
         StorageType type = storageType();
         switch (type) {
             case S3 -> {
-                require(!connection.isEndpointBased(),
+                require(
+                        !connection.isEndpointBased(),
                         "storage.type=s3 는 AWS S3 접속이라 storage.connection.endpoint(DRIVE_STORAGE_ENDPOINT)를 지정하지 않습니다. S3 호환 서버는 type=ceph 또는 rustfs 를 사용하세요.");
-                require(connection.region() != null,
+                require(
+                        connection.region() != null,
                         "storage.type=s3 는 storage.connection.region(DRIVE_STORAGE_REGION)이 필요합니다.");
             }
-            case CEPH, RUSTFS -> require(connection.isEndpointBased(),
-                    "storage.type=" + type.name().toLowerCase() + " 는 storage.connection.endpoint(DRIVE_STORAGE_ENDPOINT)가 필요합니다.");
+            case CEPH, RUSTFS ->
+                require(
+                        connection.isEndpointBased(),
+                        "storage.type=" + type.name().toLowerCase()
+                                + " 는 storage.connection.endpoint(DRIVE_STORAGE_ENDPOINT)가 필요합니다.");
         }
-        log.info("[Storage] type: {}, endpoint: {}, region: {}, bucket: {}",
-                 type, connection.endpoint(), connection.region(), connection.bucketName());
-        log.info("[Storage] http pool maxConnections: {}, acquisitionTimeout: {}, connectionTimeout: {}, socketTimeout: {}",
-                 http.maxConnections(), http.connectionAcquisitionTimeout(), http.connectionTimeout(), http.socketTimeout());
+        log.info(
+                "[Storage] type: {}, endpoint: {}, region: {}, bucket: {}",
+                type,
+                connection.endpoint(),
+                connection.region(),
+                connection.bucketName());
+        log.info(
+                "[Storage] http pool maxConnections: {}, acquisitionTimeout: {}, connectionTimeout: {}, socketTimeout: {}",
+                http.maxConnections(),
+                http.connectionAcquisitionTimeout(),
+                http.connectionTimeout(),
+                http.socketTimeout());
     }
 
     @Bean
     public StaticCredentialsProvider s3CredentialsProvider() {
         return StaticCredentialsProvider.create(
-                AwsBasicCredentials.create(connection.accessKey(), connection.secretKey())
-        );
+                AwsBasicCredentials.create(connection.accessKey(), connection.secretKey()));
     }
 
-    /** S3 호출을 트레이스 구간·메트릭으로 남긴다. 끄기: {@code drive.observability.s3-tracing.enabled=false} */
+    /**
+     * S3 호출을 메트릭({@code aws.s3.client})으로 남긴다. 트레이스 구간은 OTel agent 의 AWS SDK 계측이 만든다.
+     * 끄기: {@code drive.observability.s3-tracing.enabled=false} — 예전 이름을 그대로 쓴다(운영 설정 호환)
+     */
     @Bean
     @ConditionalOnProperty(name = "drive.observability.s3-tracing.enabled", havingValue = "true", matchIfMissing = true)
     public S3ObservationInterceptor s3ObservationInterceptor(ObjectProvider<ObservationRegistry> observationRegistry) {
@@ -96,43 +110,44 @@ public class S3ClientConfig {
      * 풀 대기 초과는 재시도하지 않는다({@link NoRetryOnPoolTimeoutStrategy}) — 막히면 바로 503.
      */
     @Bean
-    public S3Client s3Client(StaticCredentialsProvider credentials,
-                             ObjectProvider<S3ObservationInterceptor> observation,
-                             ObjectProvider<S3HttpPoolMetrics> poolMetrics) {
+    public S3Client s3Client(
+            StaticCredentialsProvider credentials,
+            ObjectProvider<S3ObservationInterceptor> observation,
+            ObjectProvider<S3HttpPoolMetrics> poolMetrics) {
         var builder = S3Client.builder()
-                              .credentialsProvider(credentials)
-                              .region(resolveRegion())
-                              .httpClientBuilder(apacheHttpClient(http))
-                              .overrideConfiguration(o -> {
-                                  // 비동기 클라이언트와 같은 STANDARD — 지정하지 않으면 LEGACY(최대 4회, 스로틀링 재시도가 토큰을 쓰지 않아
-                                  // 스토리지 과부하(503 SlowDown) 때 재시도가 몰린다). STANDARD 는 최대 3회, 스로틀링도 토큰 버킷으로 제한한다.
-                                  // 단 커넥션 풀 대기 초과는 재시도하지 않는다(꽉 찬 풀을 같은 대기로 반복하면 부하만 커진다)
-                                  o.retryStrategy(new NoRetryOnPoolTimeoutStrategy(AwsRetryStrategy.forRetryMode(RetryMode.STANDARD)));
-                                  observation.ifAvailable(o::addExecutionInterceptor);
-                                  poolMetrics.ifAvailable(m -> {
-                                      o.addMetricPublisher(m);
-                                      o.addExecutionInterceptor(m);
-                                  });
-                              });
+                .credentialsProvider(credentials)
+                .region(resolveRegion())
+                .httpClientBuilder(apacheHttpClient(http))
+                .overrideConfiguration(o -> {
+                    // 비동기 클라이언트와 같은 STANDARD — 지정하지 않으면 LEGACY(최대 4회, 스로틀링 재시도가 토큰을 쓰지 않아
+                    // 스토리지 과부하(503 SlowDown) 때 재시도가 몰린다). STANDARD 는 최대 3회, 스로틀링도 토큰 버킷으로 제한한다.
+                    // 단 커넥션 풀 대기 초과는 재시도하지 않는다(꽉 찬 풀을 같은 대기로 반복하면 부하만 커진다)
+                    o.retryStrategy(
+                            new NoRetryOnPoolTimeoutStrategy(AwsRetryStrategy.forRetryMode(RetryMode.STANDARD)));
+                    observation.ifAvailable(o::addExecutionInterceptor);
+                    poolMetrics.ifAvailable(m -> {
+                        o.addMetricPublisher(m);
+                        o.addExecutionInterceptor(m);
+                    });
+                });
         if (connection.isEndpointBased()) {
-            builder.endpointOverride(URI.create(connection.endpoint()))
-                   .serviceConfiguration(pathStyle());
+            builder.endpointOverride(URI.create(connection.endpoint())).serviceConfiguration(pathStyle());
         }
         return builder.build();
     }
 
     @Bean
-    public S3AsyncClient s3AsyncClient(StaticCredentialsProvider credentials, ObjectProvider<S3ObservationInterceptor> observation) {
+    public S3AsyncClient s3AsyncClient(
+            StaticCredentialsProvider credentials, ObjectProvider<S3ObservationInterceptor> observation) {
         var builder = S3AsyncClient.builder()
-                                   .credentialsProvider(credentials)
-                                   .region(resolveRegion())
-                                   .overrideConfiguration(o -> {
-                                       o.retryStrategy(RetryMode.STANDARD);
-                                       observation.ifAvailable(o::addExecutionInterceptor);
-                                   });
+                .credentialsProvider(credentials)
+                .region(resolveRegion())
+                .overrideConfiguration(o -> {
+                    o.retryStrategy(RetryMode.STANDARD);
+                    observation.ifAvailable(o::addExecutionInterceptor);
+                });
         if (connection.isEndpointBased()) {
-            builder.endpointOverride(URI.create(connection.endpoint()))
-                   .serviceConfiguration(pathStyle());
+            builder.endpointOverride(URI.create(connection.endpoint())).serviceConfiguration(pathStyle());
         }
         return builder.build();
     }
@@ -140,11 +155,11 @@ public class S3ClientConfig {
     /** SDK 가 클라이언트와 함께 만들고 닫는다(클라이언트 close 시 풀도 정리) */
     static ApacheHttpClient.Builder apacheHttpClient(S3HttpClientProperty http) {
         return ApacheHttpClient.builder()
-                               .maxConnections(http.maxConnections())
-                               .connectionAcquisitionTimeout(http.connectionAcquisitionTimeout())
-                               .connectionTimeout(http.connectionTimeout())
-                               .socketTimeout(http.socketTimeout())
-                               .tcpKeepAlive(http.tcpKeepAlive());
+                .maxConnections(http.maxConnections())
+                .connectionAcquisitionTimeout(http.connectionAcquisitionTimeout())
+                .connectionTimeout(http.connectionTimeout())
+                .socketTimeout(http.socketTimeout())
+                .tcpKeepAlive(http.tcpKeepAlive());
     }
 
     private StorageType storageType() {

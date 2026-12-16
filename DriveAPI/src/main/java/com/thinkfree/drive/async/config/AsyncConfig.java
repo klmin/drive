@@ -1,6 +1,9 @@
 package com.thinkfree.drive.async.config;
 
 import com.thinkfree.drive.async.exception.AsyncExceptionHandler;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.aop.interceptor.AsyncUncaughtExceptionHandler;
 import org.springframework.context.annotation.Bean;
@@ -11,20 +14,16 @@ import org.springframework.scheduling.annotation.AsyncConfigurer;
 import org.springframework.scheduling.annotation.EnableAsync;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-
 @Configuration
 @EnableAsync
 @Slf4j
 public class AsyncConfig implements AsyncConfigurer {
-    
+
     private static final String ASYNC_TASK_BEAN_NAME = "DriveAsyncExecutor-";
     private static final int CPU_COUNT = Runtime.getRuntime().availableProcessors();
     /** 포화 시 큐 자리를 기다리는 최대 시간 */
     private static final long QUEUE_OFFER_TIMEOUT_SECONDS = 30;
-    
+
     @Override
     @Bean
     @Primary
@@ -39,8 +38,9 @@ public class AsyncConfig implements AsyncConfigurer {
         executor.setMaxPoolSize(maxPoolSize);
         executor.setQueueCapacity(queSize);
         executor.setThreadNamePrefix(ASYNC_TASK_BEAN_NAME + "Normal");
-        // 제출한 스레드의 관측 컨텍스트(trace·MDC)를 작업 스레드로 넘긴다 — @Async 작업이 원래 요청 트레이스의 자식 구간이 되고
-        // 로그에도 같은 traceId 가 찍힌다. 넘기지 않으면 작업 안의 SQL·S3 구간이 요청과 끊긴 별도 트레이스가 된다
+        // trace·로그 traceId 는 OTel agent 가 실행기 제출 때 넘겨 @Async 작업이 요청 트레이스의 자식 구간이 된다.
+        // 이 데코레이터는
+        // Micrometer 현재 관측(Boot 의 http.server.requests 등)을 넘긴다 — 브리지가 없어 메트릭의 부모로만 쓰인다
         executor.setTaskDecorator(new ContextPropagatingTaskDecorator());
 
         // 포화 시 큐에 자리가 날 때까지 기다렸다 넣는다 — @Async 리스너는 전부 커밋 뒤(@TransactionalEventListener) 제출되므로
@@ -65,7 +65,7 @@ public class AsyncConfig implements AsyncConfigurer {
 
         return executor;
     }
-    
+
     @Override
     public AsyncUncaughtExceptionHandler getAsyncUncaughtExceptionHandler() {
         return new AsyncExceptionHandler();
@@ -79,8 +79,12 @@ public class AsyncConfig implements AsyncConfigurer {
         return (int) (CPU_COUNT * (1 + (double) ioWaitTimeSeconds / processingTimeSeconds));
     }
 
-    private void logging(Runnable r, ThreadPoolExecutor executor){
-        log.error("Task rejected. Active threads: {}, Queue size: {}, Task count: {}, Completed task count: {}",
-                executor.getActiveCount(), executor.getQueue().size(), executor.getTaskCount(), executor.getCompletedTaskCount());
+    private void logging(Runnable r, ThreadPoolExecutor executor) {
+        log.error(
+                "Task rejected. Active threads: {}, Queue size: {}, Task count: {}, Completed task count: {}",
+                executor.getActiveCount(),
+                executor.getQueue().size(),
+                executor.getTaskCount(),
+                executor.getCompletedTaskCount());
     }
 }
