@@ -8,8 +8,8 @@
 |---|---|
 | 지침 | `AGENTS.md`(Claude·Codex 공통, 리뷰 가이드 P0~P2·보안 체크리스트), `CLAUDE.md` = `@AGENTS.md` |
 | 차단 훅 | `guard-bash.sh`(강제 push·`.env` 읽기·보호 파일 쓰기·디렉터리째 삭제, `rm -rf` 확인), `guard-files.sh`(Edit·Write 보호 경로), `guard-secrets.sh`(Read·Grep `.env`) |
-| 보조 훅 | `format-changed.sh`(palantir 포맷), `remind-jooq.sh`(마이그레이션 → 재생성 알림), `session-start.sh`(git 훅 켜기), `notify-discord.sh`(승인 대기·완료) |
-| 훅 테스트 | `test-hooks.sh` 198건, CI `hooks` 잡 |
+| 보조 훅 | `format-changed.sh`(palantir 포맷), `remind-jooq.sh`(마이그레이션 → 재생성 알림), `remind-openapi.sh`(API 컨트롤러·DTO → 재내보내기 알림), `session-start.sh`(git 훅 켜기), `notify-discord.sh`(승인 대기·완료) |
+| 훅 테스트 | `test-hooks.sh` 208건, CI `hooks` 잡 |
 | 서브에이전트 | `reviewer`(커밋 전 리뷰, 수정 금지) |
 | 스킬 | add-api-endpoint, add-mcp-tool, add-message, add-migration, concurrency-repro, run-load-test, steward(PR 진행) |
 | git 훅 | `.githooks/pre-push`(바뀐 쪽만) — 백엔드: spotlessCheck·test·jooqVerify(Docker 가 없으면 spotlessCheck·컴파일만), 프론트: lint·`node --test`(build 없음) |
@@ -35,7 +35,7 @@
     AGENTS.md 의 반복 작업 목록에도 추가해줘. reviewer 서브에이전트 리뷰 후 드래프트 PR.
     ```
 
-- [ ] **A2. OpenAPI 재내보내기 알림 훅(`remind-openapi.sh`)**
+- [x] (#169) **A2. OpenAPI 재내보내기 알림 훅(`remind-openapi.sh`)**
   - 왜: 컨트롤러·DTO 를 바꾸고 `openapiExport` 를 잊으면 `OpenApiExportTest` 가 실패한다. jOOQ 처럼 고칠 때 바로 알려 주면 테스트 왕복이 준다.
   - 어디: `.claude/hooks/remind-openapi.sh`, `.claude/settings.json` PostToolUse **`Edit|Write`**(remind-jooq 는 새 파일이라 `Write` 만 — 이건 기존 파일 수정이 대부분), `test-hooks.sh`
   - 대상 경로: `DriveAPI/src/main/java/com/thinkfree/drive/api/v1/**/{controller,request,response}/**`, `api/page/{request,response}/**`, 응답에 쓰이는 도메인 `*/dto/**`
