@@ -11,6 +11,7 @@ export function TenantProvider({ children }) {
 
     // /t, /t/ 처럼 테넌트 값이 없으면 하위(loadConfig·API 호출) 마운트 없이 에러 페이지로 이동
     useEffect(() => {
+        // eslint-disable-next-line no-restricted-syntax -- 테넌트가 없으므로 접두 없는 루트 오류 페이지로 보낸다
         if (isInvalid) window.location.replace(ROUTES.ERROR_PAGE_TENANT);
     }, [isInvalid]);
 

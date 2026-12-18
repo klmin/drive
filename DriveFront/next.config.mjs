@@ -14,6 +14,24 @@ const nextConfig = {
     compiler: {
         removeConsole: process.env.NODE_ENV === 'production',
     },
+    // next lint·build 의 기본 검사 폴더는 pages·components 뿐이다 — 테넌트 경로 규칙이 hooks·utils 등에도 걸리게 소스 폴더를 모두 넣는다
+    eslint: {
+        dirs: [
+            'pages',
+            'components',
+            'apis',
+            'constants',
+            'context',
+            'hooks',
+            'i18n',
+            'icon',
+            'provider',
+            'scripts',
+            'tests',
+            'theme',
+            'utils',
+        ],
+    },
 };
 
 /**
