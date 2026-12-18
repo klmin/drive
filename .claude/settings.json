@@ -1,5 +1,12 @@
 {
   "permissions": {
+    "allow": [
+      "Bash(./gradlew test)",
+      "Bash(./gradlew test *)",
+      "Bash(unzip -l *)",
+      "Bash(bash .claude/hooks/test-hooks.sh)",
+      "mcp__claude-code-remote__read_documentation"
+    ],
     "deny": [
       "Read(./**/.env)",
       "Read(./**/.env.local)",
