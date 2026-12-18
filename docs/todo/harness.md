@@ -60,7 +60,7 @@
     그 밖의 우회는 흔히 쓰는 형태만 P2 로, 한 리뷰에 모아서. 오탐(일상 명령이 막힘)은 P1.
     ```
 
-- [ ] **A4. 하위 폴더 지침(`DriveFront/AGENTS.md`)**
+- [x] (#170) **A4. 하위 폴더 지침(`DriveFront/AGENTS.md`)**
   - 왜: 프론트 규칙(테넌트 경로: `next/router`·`next/link`·`window.location` 금지, MSW, 메시지 3개 언어, TS 전환 규칙)이 루트 지침에 섞이거나 빠져 있다. 하위 폴더 `CLAUDE.md` 는 그 폴더 파일을 다룰 때만 읽혀 컨텍스트를 아낀다.
   - 어디: `DriveFront/AGENTS.md` + `DriveFront/CLAUDE.md`(`@AGENTS.md`), 루트 `AGENTS.md` 에서 프론트 세부를 옮김. Codex 도 하위 `AGENTS.md` 를 읽는다.
   - 끝: 프론트 작업 세션이 테넌트 경로 규칙을 따른다. 루트 보안 체크리스트는 그대로.
