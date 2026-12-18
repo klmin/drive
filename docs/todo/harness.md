@@ -72,7 +72,7 @@
     docs/design/typescript-migration.md 의 전환 규칙은 "전환 중" 절로.
     ```
 
-- [ ] **A5. 권한 허용 목록 정리**
+- [x] (#171) **A5. 권한 허용 목록 정리**
   - 왜: 읽기 전용 명령(`git log`, `gh api … GET`, `./gradlew test` 등)에도 확인을 묻는다.
   - 어디: `.claude/settings.json` `permissions.allow`
   - 끝: 자주 쓰는 읽기·테스트 명령은 묻지 않고, 쓰기·push·삭제는 그대로 묻는다.
