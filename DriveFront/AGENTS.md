@@ -1,0 +1,43 @@
+# DriveFront/AGENTS.md
+
+`DriveFront/` 를 다룰 때 루트 `AGENTS.md` 에 더해 따르는 프론트 전용 지침. 보안 체크리스트(프론트엔드 항목 포함)는 루트에 있다.
+
+## 맥락
+- Next.js 15(pages 라우터) 정적 내보내기(`output: 'export'`, `trailingSlash: true`) — 서버 런타임이 없다. `getServerSideProps`·API Route·미들웨어를 쓰지 않는다(`pages/api/hello.js` 는 템플릿 잔재로, 결과물에 들어가지 않는다)
+- JavaScript(ESM). TypeScript 전환은 계획 단계(아래 "TypeScript 전환")
+- 다국어: `next-intl`, 메시지는 `messages/{ko,en,es}.json`
+
+## 테넌트 경로
+같은 빌드가 SUBDOMAIN·PATH 두 모드에서 돈다. PATH 모드에서는 모든 화면 URL 과 API 가 `/t/{slug}` 접두를 단다. 접두는 현재 URL 에서 역산한다(`utils/tenantPrefix.js` 머리 주석).
+- 화면 이동은 `@/hooks/useRouter`(next/router 래퍼)만 쓴다. `next/router`·`next/link` 직접 import 는 ESLint 가 막는다
+- 링크·`window.location` 이동은 `tenantHref(path)` 로 감싼다(직접 대입은 ESLint 경고). 현재 경로 비교는 래퍼의 `asPath`(접두를 뗀 값)나 `stripTenantPrefix` 로 한다
+- 슈퍼관리자(`pages/superadmin/**`, `components/views/super-admin/**`, `SuperAdminAuthLayout.js`)는 테넌트 밖 루트 경로라 접두가 없다. 그래서 window.location 경고만 꺼져 있고, 라우터는 똑같이 래퍼를 쓴다
+- **ESLint 는 `pages/`·`components/` 만 검사한다**(`next lint` 기본 폴더). `hooks/`·`utils/`·`apis/`·`provider/`·`context/` 에서는 위 규칙이 걸리지 않으니 직접 지킨다
+
+## API 호출
+- `/api/v1` API 는 `@/utils/api` 의 `api`(Get·Post… 메서드 객체)로 부른다. 래퍼가 하는 일:
+  - 기준 주소(`.../api/v1`, 테넌트 접두는 `provider/configLoader.js` 가 넣는다)
+  - 역할 헤더 `X-Drive-Role`, 401 때 refresh 쿠키로 재발급, 테넌트 오류 처리
+  - 로그인 토큰은 HttpOnly 쿠키라 JS 가 다루지 않는다. developers iframe 의 API Key 세션일 때만 `Authorization` 을 붙인다
+- 예외(이유가 있어 직접 부른다 — 래퍼로 바꾸지 않는다)
+  - SSO 시작 URL 확인: `fetch(..., { redirect: 'manual' })`. axios 는 302 를 따라가 버려 판정할 수 없다(`pages/login`, `pages/oauth2-login`)
+  - `/oauth2/**` 처럼 `/api/v1` 밖의 경로: `getDomain()` + axios(`pages/oauth2-login`, `pages/oauth2-consent`)
+- 여러 화면이 쓰는 호출은 `apis/*Api.js` 에 함수로 모은다(새 도메인은 여기에 추가)
+- 요청·응답 형태는 `docs/openapi/drive-api.json` 이 기준이다
+
+## 메시지
+- 화면 문구는 하드코딩하지 않고 `messages/{ko,en,es}.json` 세 파일에 같은 키로 넣는다(`add-message` 스킬)
+
+## 확인 방법
+- 의존성: `cd DriveFront && npm ci`
+- 린트: `npm run lint` (ESLint + Prettier — 작은따옴표, 세미콜론)
+- 단위 테스트: `node --test "tests/scripts/*.test.*"` (pre-push 가 lint 와 이것을, CI 는 build 까지 돌린다. CI 는 Node 22.12.0)
+- 빌드: `npm run build` (`prebuild` 가 `scripts/generate-env.js` 로 환경값을 만든다). 결과는 `out/`
+- `npm run perf:dev`: 성능 측정 모드. MSW(`tests/mocks/`)가 리소스 목록 API 만 가짜 대량 자료(500·1000건)로 바꾸고, 나머지 요청은 실제 백엔드로 간다 — 백엔드 없이는 화면이 뜨지 않는다
+
+## TypeScript 전환
+계획은 `docs/design/typescript-migration.md`. 0단계(tsconfig·typecheck)가 머지되면 아래를 따른다.
+- 생성된 API 타입은 손으로 고치지 않는다(`docs/openapi` 에서 다시 만든다)
+- 파일을 옮길 때는 `git mv` 커밋을 먼저, 내용 변경은 다음 커밋
+- JSX 가 있으면 `.tsx`, 없으면 `.ts`. `node --test` 가 닿는 모듈은 `.ts` 이고 import 는 `@/` 로만(설계 §2-4)
+- `any` 대신 `unknown` + 좁히기. 불가피하면 `// TODO(ts):` 를 붙인다

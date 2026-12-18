@@ -11,6 +11,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - S3 호환 스토리지(AWS S3, Ceph RGW, RustFS, MinIO)
 - 멀티 테넌트 구조
 - `DriveAPI/` 백엔드, `DriveFront/` Next.js 프론트엔드, `DriveInstaller/` 설치·배포
+- 프론트 전용 지침(테넌트 경로·API 호출·메시지·확인 방법)은 `DriveFront/AGENTS.md` 에 있다
 
 ## 명령어
 - 백엔드 테스트: `cd DriveAPI && ./gradlew test`
