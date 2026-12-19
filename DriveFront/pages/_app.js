@@ -231,6 +231,7 @@ function AppWithUser({ Component, pageProps }) {
         const go = target => {
             // 슈퍼어드민 영역은 테넌트 접두 없는 루트 — 접두 붙은 페이지에서 넘어갈 때는 접두 캐시를 버리기 위해 전체 이동
             if (target.startsWith(ROUTES.SUPERADMIN_BASE) && getTenantPrefix()) {
+                // eslint-disable-next-line no-restricted-syntax -- 슈퍼관리자 영역은 테넌트 접두 없는 루트 경로
                 window.location.replace(target);
                 return;
             }

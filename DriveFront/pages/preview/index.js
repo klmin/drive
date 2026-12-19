@@ -47,6 +47,7 @@ export default function PreviewEntry() {
                         const editUrl = await getOfficeEditUrl(data, user);
                         if (editUrl) {
                             registerRecent(data.resourceSeq, data.sharedByUserSeq || data.userSeq);
+                            // eslint-disable-next-line no-restricted-syntax -- 웹오피스 편집 URL(외부)
                             window.location.replace(editUrl);
                             return;
                         }
@@ -55,6 +56,7 @@ export default function PreviewEntry() {
                         const viewUrl = await getOfficeViewUrl(data, user);
                         if (viewUrl) {
                             registerRecent(data.resourceSeq, data.sharedByUserSeq || data.userSeq);
+                            // eslint-disable-next-line no-restricted-syntax -- 웹오피스 뷰어 URL(외부)
                             window.location.replace(viewUrl);
                             return;
                         }

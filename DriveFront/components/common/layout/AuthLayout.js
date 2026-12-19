@@ -326,6 +326,7 @@ const AuthLayout = ({ children, loading }) => {
 
         if (isJwtLogin) {
             clearAuth('USER');
+            // eslint-disable-next-line no-restricted-syntax -- 설정된 외부 오류 리다이렉트 URL, 없으면 tenantHref 경로
             window.location.href = errorRedirectUrl || tenantHref(ROUTES.LOGIN);
         } else {
             clearAuth('USER');
