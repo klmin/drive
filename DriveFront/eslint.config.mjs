@@ -59,8 +59,9 @@ export default [
                     ],
                 },
             ],
+            // 예외는 이유를 적은 eslint-disable-next-line 으로 표시한다(DriveFront/AGENTS.md)
             'no-restricted-syntax': [
-                'warn',
+                'error',
                 {
                     selector:
                         "AssignmentExpression[left.object.object.name='window'][left.object.property.name='location'][left.property.name='href'][right.callee.name!='tenantHref']",

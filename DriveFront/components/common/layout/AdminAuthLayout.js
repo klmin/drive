@@ -522,6 +522,7 @@ const AdminAuthLayout = ({ children, loading }) => {
                                 </Typography>
                             </Box>
                             <Box
+                                // eslint-disable-next-line no-restricted-syntax -- 슈퍼관리자 영역은 테넌트 접두 없는 루트 경로
                                 onClick={() => window.location.assign(ROUTES.SUPERADMIN_ACCOUNT)}
                                 sx={{
                                     height: 24,

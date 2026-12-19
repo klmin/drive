@@ -134,6 +134,7 @@ export default function VersionDialog({ open, onClose, ...props }) {
 
             if (res.status === 200) {
                 const signedUrl = getBaseURL() + res.data.data.linkUrl;
+                // eslint-disable-next-line no-restricted-syntax -- API 가 준 절대 다운로드 URL(기준 주소에 접두 포함)
                 window.location.href = signedUrl;
             } else {
                 showSnackbar(

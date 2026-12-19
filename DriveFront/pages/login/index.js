@@ -190,6 +190,7 @@ export default function Login() {
                 { redirect: 'manual' }
             );
             if (res.type === 'opaqueredirect') {
+                // eslint-disable-next-line no-restricted-syntax -- SSO 시작 URL(기준 주소에 접두 포함) — 백엔드 302 를 따라가는 브라우저 이동
                 window.location.href = `${getBaseURL()}/auth/sso/${loginConfig?.ssoProviderSeq}/login`;
                 return;
             }
@@ -199,6 +200,7 @@ export default function Login() {
                 router.push(ROUTES.LOGIN_ERROR);
                 return;
             }
+            // eslint-disable-next-line no-restricted-syntax -- SSO 시작 URL(기준 주소에 접두 포함) — 백엔드 302 를 따라가는 브라우저 이동
             window.location.href = `${getBaseURL()}/auth/sso/${loginConfig?.ssoProviderSeq}/login`;
         } catch {
             showSnackbar(t('user.login.toast.fail'), 'error');

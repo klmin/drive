@@ -78,6 +78,7 @@ export default function SToken() {
                     // PATH 테넌트 모드에서 백엔드 redirectUrl 은 `https://base/{slug}` 라 origin 만으로는 같은 테넌트인지 판별되지 않는다
                     const currentTenantOrigin = window.location.origin + getTenantPrefix();
                     if (redirectDomain && currentTenantOrigin !== redirectDomain) {
+                        // eslint-disable-next-line no-restricted-syntax -- 공유 리소스의 테넌트 도메인(redirectUrl, 접두 포함)
                         window.location.href = `${redirectDomain}/login?redirect=${encodeURIComponent(redirect)}`;
                     } else {
                         await router.replace(
@@ -109,6 +110,7 @@ export default function SToken() {
                 if (isFolder) {
                     if (!isUserLoggedIn && isPublicLink) {
                         // PUBLIC_LINK 비로그인 → 익명 폴더 탐색 페이지
+                        // eslint-disable-next-line no-restricted-syntax -- 공유 리소스의 테넌트 도메인(redirectUrl, 접두 포함)
                         window.location.href = `${redirectDomain}/s/folder?pfs=${resourceSeq}&ss=${ss}`;
                     } else {
                         // 로그인 유저 → 드라이브 또는 공유 문서함 폴더로 이동
@@ -116,12 +118,14 @@ export default function SToken() {
                             ? `pfs=${resourceSeq}&ss=${ss}`
                             : `pfs=${resourceSeq}&ss=${ss}&sht=ORG_LINK`;
                         const root = isDriveResource ? 'drive' : 'shared';
+                        // eslint-disable-next-line no-restricted-syntax -- 공유 리소스의 테넌트 도메인(redirectUrl, 접두 포함)
                         window.location.href = `${redirectDomain}/${root}/?${query}`;
                     }
                     return;
                 } else {
                     if (!isUserLoggedIn && isPublicLink) {
                         // PUBLIC_LINK 비로그인 → 익명 미리보기 페이지
+                        // eslint-disable-next-line no-restricted-syntax -- 공유 리소스의 테넌트 도메인(redirectUrl, 접두 포함)
                         window.location.href = `${redirectDomain}/s/preview?rs=${resourceSeq}&ss=${ss}`;
                     } else {
                         // 로그인 유저 → 오피스/인텔릭트 파일이면 뷰어로 바로 이동, 그 외에는 home에서 미리보기 모달로 열림.
@@ -131,6 +135,7 @@ export default function SToken() {
                             currentUser
                         );
                         console.log('officeOrIntellectUrl', officeOrIntellectUrl);
+                        // eslint-disable-next-line no-restricted-syntax -- 오피스·인텔릭트 URL 또는 공유 리소스의 테넌트 도메인(접두 포함)
                         window.location.href = officeOrIntellectUrl
                             ? officeOrIntellectUrl
                             : `${redirectDomain}/home?rs=${resourceSeq}&ss=${ss}`;
