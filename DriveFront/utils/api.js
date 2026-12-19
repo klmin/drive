@@ -113,6 +113,7 @@ const handleAuthError = async (err, isCsv) => {
     // 테넌트 경로 누락 또는 없는 테넌트 - 에러 페이지 이동
     // clearAuth 하지 않음, 에러 페이지는 루프 방지·슈퍼관리자는 테넌트 미소속이라 이동하지 않음
     if (!isErrorPage && role !== 'SUPER_ADMIN' && isTenantError(errorCode)) {
+        // eslint-disable-next-line no-restricted-syntax -- 테넌트 판별 실패라 접두 없는 루트 오류 페이지로 보낸다
         window.location.replace(ROUTES.ERROR_PAGE_TENANT);
         return new Promise(() => {});
     }
