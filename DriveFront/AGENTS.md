@@ -10,10 +10,10 @@
 ## 테넌트 경로
 같은 빌드가 SUBDOMAIN·PATH 두 모드에서 돈다. PATH 모드에서는 모든 화면 URL 과 API 가 `/t/{slug}` 접두를 단다. 접두는 현재 URL 에서 역산한다(`utils/tenantPrefix.js` 머리 주석).
 - 화면 이동은 `@/hooks/useRouter`(next/router 래퍼)만 쓴다. `next/router`·`next/link` 직접 import 는 ESLint 가 막는다
-- 링크·`window.location` 이동은 `tenantHref(path)` 로 감싼다(직접 대입은 ESLint 경고). 현재 경로 비교는 래퍼의 `asPath`(접두를 뗀 값)나 `stripTenantPrefix` 로 한다
+- 링크·`window.location` 이동은 `tenantHref(path)` 로 감싼다(직접 대입은 ESLint 오류). 현재 경로 비교는 래퍼의 `asPath`(접두를 뗀 값)나 `stripTenantPrefix` 로 한다
 - 슈퍼관리자(`pages/superadmin/**`, `components/views/super-admin/**`, `SuperAdminAuthLayout.js`)는 테넌트 밖 루트 경로라 접두가 없다. 그래서 window.location 경고만 꺼져 있고, 라우터는 똑같이 래퍼를 쓴다
 - ESLint 검사 폴더는 `next.config.mjs` 의 `eslint.dirs` 에 있다. 새 소스 폴더를 만들면 여기에 추가한다(빠지면 위 규칙이 걸리지 않는다)
-- 접두 없이 이동하는 것이 맞는 곳(API 가 준 절대 URL, 테넌트 판별 실패 시 루트 오류 페이지)은 `eslint-disable-next-line no-restricted-syntax -- 이유` 로 표시한다
+- 접두 없이 이동하는 것이 맞는 곳(API·백엔드가 준 절대 URL, 외부 오피스·SSO URL, 공유 링크의 테넌트 도메인, 테넌트 판별 실패 시 루트 오류 페이지)은 `eslint-disable-next-line no-restricted-syntax -- 이유` 로 표시한다
 
 ## API 호출
 - `/api/v1` API 는 `@/utils/api` 의 `api`(Get·Post… 메서드 객체)로 부른다. 래퍼가 하는 일:

@@ -71,6 +71,7 @@ export default function OAuth2Login() {
                 withCredentials: true,
             });
             // 브라우저 네비게이션이어야 이후 백엔드 302(→ MCP 콜백)를 따라간다 (XHR 금지)
+            // eslint-disable-next-line no-restricted-syntax -- 백엔드가 준 MCP 콜백 URL
             window.location.replace(res.data.redirectUrl);
         } catch (err) {
             const errorCode = err?.response?.data?.error;
@@ -181,6 +182,7 @@ export default function OAuth2Login() {
                 { redirect: 'manual' }
             );
             if (res.type === 'opaqueredirect' || res.ok) {
+                // eslint-disable-next-line no-restricted-syntax -- SSO 시작 URL(기준 주소에 접두 포함) — 백엔드 302 를 따라가는 브라우저 이동
                 window.location.href = `${getBaseURL()}/auth/sso/${loginConfig?.ssoProviderSeq}/login`;
                 return;
             }

@@ -29,6 +29,7 @@ export default function LoginError() {
         if (count <= 0) {
             sessionStorage.removeItem('loginErrorRedirectUrl');
             if (errorRedirectUrl) {
+                // eslint-disable-next-line no-restricted-syntax -- 테넌트에 설정된 외부 리다이렉트 URL
                 window.location.href = errorRedirectUrl;
             } else {
                 refetchLoginConfig();
