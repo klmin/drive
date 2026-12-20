@@ -1,0 +1,2 @@
+# docs/openapi 에서 생성(npm run api:types) — 손대지 않는다
+types/*.gen.ts

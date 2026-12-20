@@ -3,7 +3,7 @@
 # 'git push origin main --force', 'rm -fr x' 같은 변형을 못 잡아서 명령 전체를 검사한다.
 #   강제 push(--force, -f, +refspec)              → 막음. --force-with-lease 는 허용
 #   .env 류를 읽는 명령(cat·grep·source·< 등)      → 막음. .env.example 등 예시 파일과 'cp .env.example .env' 는 허용
-#   보호 파일에 쓰는 명령(sed -i·>·tee·cp·mv·rm)   → 막음. jOOQ 생성 코드·OpenAPI 문서·main 에 있는 마이그레이션(guard-files.sh 와 같은 대상·예외 변수)
+#   보호 파일에 쓰는 명령(sed -i·>·tee·cp·mv·rm)   → 막음. jOOQ 생성 코드·OpenAPI 문서·프론트 API 생성 타입·main 에 있는 마이그레이션(guard-files.sh 와 같은 대상·예외 변수)
 # 줄바꿈·서브셸·명령 치환($(...), `...`, 따옴표 안 포함)도 각각 한 명령으로 보고, heredoc 본문은 데이터라 검사하지 않는다.
 # 래퍼(timeout 5·nice -n 5·env -u X·sudo -u u 등)는 옵션·인자까지 걷어 내고, glob(.env*)은 맞는 파일까지 보며,
 # 상대 경로는 훅 입력의 cwd 에서 명령 중 cd 를 따라간 디렉터리 기준으로 본다. 서브셸이 끝나면 되돌리고 cd -·pushd·popd 도 따른다.
@@ -68,10 +68,11 @@ WRAPPERS = {
     "command": ("", set(), 0), "nohup": ("", set(), 0), "setsid": ("", set(), 0),
 }
 # 디렉터리째 지우거나 옮기면 안의 보호 파일도 사라진다(저장소 기준 경로 → 종류)
-PROTECTED_TREES = {"DriveAPI/src/main/jooq": "jooq", "docs/openapi": "openapi", "DriveAPI/src/main/resources/db/migration": "migration"}
+PROTECTED_TREES = {"DriveAPI/src/main/jooq": "jooq", "docs/openapi": "openapi", "DriveFront/types": "apitypes",
+                   "DriveAPI/src/main/resources/db/migration": "migration"}
 GLOB_CHARS = re.compile(r"[*?\[]")
 COPY_RECURSIVE = re.compile(r"^-[a-zA-Z]*[rRa]")
-PROTECTED_SAMPLES = ("drive-api.json", "Tables.java", "V1__init.sql")  # find -name 패턴이 보호 파일에 닿는지 볼 대표 이름
+PROTECTED_SAMPLES = ("drive-api.json", "Tables.java", "api.gen.ts", "V1__init.sql")  # find -name 패턴이 보호 파일에 닿는지 볼 대표 이름
 
 
 def quoted_at(line, index):
@@ -335,6 +336,8 @@ def protected_kind(path):
         return "jooq"
     if re.search(r"(^|/)docs/openapi/[^/]*\.json$", p):
         return "openapi"
+    if re.search(r"(^|/)DriveFront/types/[^/]*\.gen\.ts$", p):
+        return "apitypes"
     # 경로는 cd 를 거쳐 상대 경로일 수 있으므로 파일 이름으로 본다(guard-files.sh 와 같은 대상, 같은 예외 변수)
     if re.search(r"(^|/)V[^/]*\.sql$", p) and ("db/migration" in p or "/" not in p) and not ALLOW_MIGRATION_EDIT:
         names = main_migrations()
@@ -494,6 +497,9 @@ case "$verdict" in
     exit 2 ;;
   protected:openapi)
     echo "OpenAPI 문서는 직접 고치지 않습니다. 컨트롤러를 고친 뒤 'cd DriveAPI && ./gradlew openapiExport' 로 다시 만드세요." >&2
+    exit 2 ;;
+  protected:apitypes)
+    echo "프론트 API 생성 타입(DriveFront/types/*.gen.ts)은 직접 고치지 않습니다. docs/openapi 를 다시 내보낸 뒤 'cd DriveFront && npm run api:types' 로 다시 만드세요." >&2
     exit 2 ;;
   protected:migration)
     echo "main 에 이미 있는 마이그레이션은 고치지 않습니다. 새 V 파일을 만드세요(.claude/skills/add-migration)." >&2

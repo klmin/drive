@@ -16,6 +16,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 ## 명령어
 - 백엔드 테스트: `cd DriveAPI && ./gradlew test`
 - 프론트 검사: `cd DriveFront && npm run lint && npm run typecheck && node --test "tests/scripts/*.test.*"` (Node 22.18+, 버전은 `DriveFront/.nvmrc`)
+- 프론트 API 타입: `docs/openapi` 를 다시 내보냈으면 `cd DriveFront && npm run api:types` 로 `DriveFront/types/*.gen.ts` 를 다시 만들어 같은 커밋에 넣는다. 생성 파일은 손으로 고치지 않는다. CI·pre-push 가 drift 를 검사한다
 - 포맷: `cd DriveAPI && ./gradlew spotlessApply` — main 대비 바뀐 Java 파일만 palantir-java-format 으로 맞춘다. CI 가 `spotlessCheck` 로 검사한다
 - jOOQ 재생성(스키마 변경 시만, Docker 필요): `cd DriveAPI && ./gradlew jooqCodegen` — 생성 코드(`src/main/jooq`)는 손으로 고치지 않는다. `jooqVerify`(`check`·pre-push·CI 포함)가 커밋된 생성 코드와 재생성 결과가 다르면 실패한다
 - main 에 있는 마이그레이션을 고치거나 지우면 CI 가 실패한다(정말 필요하면 PR 에 `allow-migration-edit` 라벨, 적용된 DB 마다 `flyway repair`)
@@ -74,6 +75,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - 프론트엔드(`DriveFront/`)
   - `dangerouslySetInnerHTML`, 사용자 입력을 그대로 `href`·`window.location` 에 넣는 코드(XSS·오픈 리다이렉트)
   - 토큰을 `localStorage` 등 스크립트 접근 가능한 저장소에 새로 두는지
+  - 생성 API 타입(`types/api.gen.ts`)을 `any`·`as` 단언으로 우회하는지, `next/router`·`next/link` 를 직접 쓰는지(PATH 테넌트 접두 누락)
 
 ### 심각도 기준
 - P0: 테넌트 간 데이터 노출(쿼리 조건·캐시 키·스토리지 경로에 테넌트 식별자 누락), 권한 우회, 데이터 유실·손상

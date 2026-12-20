@@ -11,6 +11,7 @@
         "start": "next start",
         "lint": "next lint",
         "typecheck": "next typegen && tsc --noEmit",
+        "api:types": "openapi-typescript ../docs/openapi/drive-api.json -o types/api.gen.ts && openapi-typescript ../docs/openapi/drive-public-api.json -o types/public-api.gen.ts",
         "prebuild": "node scripts/generate-env.js",
         "perf:dev": "cross-env NEXT_PUBLIC_PERF_MODE=1 NEXT_PUBLIC_PERF_DATASET=500 next dev -H 0.0.0.0 -p 3000",
         "perf:dev:1000": "cross-env NEXT_PUBLIC_PERF_MODE=1 NEXT_PUBLIC_PERF_DATASET=1000 next dev -H 0.0.0.0 -p 3000",
@@ -53,6 +54,7 @@
         "eslint-config-next": "15.5.18",
         "eslint-config-prettier": "^10.1.8",
         "msw": "^2.12.7",
+        "openapi-typescript": "7.13.0",
         "typescript": "5.9.3",
         "typescript-eslint": "8.76.0"
     },

@@ -52,6 +52,16 @@ for c in "sed -i s/a/b/ DriveAPI/src/main/jooq/com/x/Tables.java" "echo x > docs
          "perl -pi -e s/a/b/ docs/openapi/drive-api.json"; do
   expect 2 guard-bash.sh "$(bash_cmd "$c")"
 done
+# 프론트 API 생성 타입 — 생성 파일은 막고, 같은 폴더의 손으로 쓴 파일(api.ts)과 생성 명령은 통과
+for c in "sed -i s/a/b/ DriveFront/types/api.gen.ts" "echo x > DriveFront/types/public-api.gen.ts" \
+         "cd DriveFront/types && echo x > api.gen.ts" "rm -r DriveFront/types" "mv DriveFront/types /tmp/t" \
+         "cp /tmp/x.ts DriveFront/types/api.gen.ts" "find DriveFront -name '*.gen.ts' -delete"; do
+  expect 2 guard-bash.sh "$(bash_cmd "$c")"
+done
+for c in "cd DriveFront && npm run api:types" "cat DriveFront/types/api.gen.ts" "sed -i s/a/b/ DriveFront/types/api.ts" \
+         "git checkout -- DriveFront/types/api.gen.ts" "rm -r DriveFront/.next"; do
+  expect 0 guard-bash.sh "$(bash_cmd "$c")"
+done
 [ -n "$migration" ] && expect 2 guard-bash.sh "$(bash_cmd "sed -i s/a/b/ $migration")"
 for c in "echo x > DriveAPI/src/main/resources/db/migration/V9999__new.sql" "cat docs/openapi/drive-api.json" \
          "sed -n 1p DriveAPI/src/main/jooq/X.java" "cd DriveAPI && ./gradlew jooqCodegen" "git checkout -- docs/openapi/drive-api.json"; do
@@ -140,6 +150,8 @@ expect 0 guard-bash.sh "$(bash_cmd "rm a.txt")"
 # ── guard-files: Edit·Write 대상 ──
 expect 2 guard-files.sh "$(file DriveAPI/src/main/jooq/com/thinkfree/drive/jooq/Tables.java)"
 expect 2 guard-files.sh "$(file docs/openapi/drive-api.json)"
+expect 2 guard-files.sh "$(file DriveFront/types/api.gen.ts)"
+expect 0 guard-files.sh "$(file DriveFront/types/api.ts)"
 [ -n "$migration" ] && expect 2 guard-files.sh "$(file "$migration")"
 expect 0 guard-files.sh "$(file DriveAPI/src/main/resources/db/migration/V9999__new.sql)"
 expect 0 guard-files.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/X.java)"

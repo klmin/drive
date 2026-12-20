@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PostToolUse(Edit|Write): API 컨트롤러·요청·응답 DTO 를 고치면 OpenAPI 재내보내기를 AI 에게 알린다.
+# PostToolUse(Edit|Write): API 컨트롤러·요청·응답 DTO 를 고치면 OpenAPI 재내보내기와 프론트 API 타입 재생성을 AI 에게 알린다.
 # 막지 않는다(파일은 이미 써졌다). exit 2 의 stderr 가 AI 에게 전달된다.
 # 매번 알린다 — 이미 알렸는지로 판단하면 두 번째 변경을 놓친다(remind-jooq.sh 와 같은 이유).
 # 한계: OpenAPI 는 패키지가 아니라 URL 경로(/api/v1, 공개 v1)로 문서를 고르므로 정확히 가려낼 수 없다.
@@ -21,5 +21,5 @@ case "$file" in
   *) exit 0 ;;
 esac
 
-echo "API 파일(${file##*/})을 고쳤습니다. 요청·응답 형태가 바뀌었다면 'cd DriveAPI && ./gradlew openapiExport' 로 docs/openapi 를 다시 내보내 같은 커밋에 넣으세요(안 하면 OpenApiExportTest 실패)." >&2
+echo "API 파일(${file##*/})을 고쳤습니다. 요청·응답 형태가 바뀌었다면 'cd DriveAPI && ./gradlew openapiExport' 로 docs/openapi 를 다시 내보내고, 이어서 'cd DriveFront && npm run api:types' 로 프론트 생성 타입도 다시 만들어 같은 커밋에 넣으세요(안 하면 OpenApiExportTest·프론트 drift 검사 실패)." >&2
 exit 2
