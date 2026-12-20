@@ -117,15 +117,16 @@ server {
 
 ```nginx
 add_header Cache-Control "no-cache" always;
-add_header Content-Security-Policy "frame-ancestors 'self' ${DRIVE_EMBED_ALLOWED_ORIGINS}" always;
+add_header Content-Security-Policy "frame-ancestors ${DRIVE_FRAME_ANCESTORS}" always;
 add_header X-Content-Type-Options "nosniff" always;
 add_header Referrer-Policy "strict-origin-when-cross-origin" always;
 etag on;
 ```
 
-- **frame-ancestors**: `FrameAncestorsFilter` 와 같은 값을 붙인다.
-  - nginx 공식 이미지의 `envsubst` 템플릿(`/etc/nginx/templates/*.template`)으로, 백엔드와 같은 환경변수 `DRIVE_EMBED_ALLOWED_ORIGINS` 에서 만든다. 설정원을 하나로 둬야 한쪽만 바뀌는 일이 없다.
-  - 허용 목록이 비어 있으면 `'self'` 만 허용해야 한다. 템플릿에서 빈 값을 처리하는 방법은 2단계에서 정한다.
+- **frame-ancestors**: `FrameAncestorsFilter` 와 같은 값을 붙인다. 설정원은 백엔드와 같은 환경변수 `DRIVE_EMBED_ALLOWED_ORIGINS` 하나로 둔다(한쪽만 바뀌는 일이 없게).
+  - 이 변수는 **쉼표 구분**이고, 필터는 이를 공백으로 이어 붙인다(`String.join(" ", ...)`). CSP 에서 쉼표는 정책 구분자라서 그대로 넣으면 허용한 origin 도 막힌다. 그래서 `envsubst` 로 바로 넣지 않는다.
+  - nginx 이미지의 `/docker-entrypoint.d/` 스크립트가 변수를 정규화해 `DRIVE_FRAME_ANCESTORS` 를 만들고, 템플릿은 이 값만 쓴다. 쉼표 → 공백, 앞뒤 공백 제거, 빈 값이면 `'self'`, 아니면 `'self' <목록>`. 필터와 같은 결과다.
+  - 2단계에 "같은 입력에 필터와 nginx 가 같은 헤더를 내는지" 비교하는 사례(빈 값, `*`, 여러 origin)를 둔다.
   - 지금 백엔드 기본값이 `*` 라서 기본 설치는 어디서든 iframe 에 넣을 수 있다. 이 기본값을 바꿀지는 §8 에서 정한다.
 - **ETag**: nginx ETag 는 "수정 시각-크기" 다.
   - 브라우저는 ETag 를 같은지 다른지만 비교한다. 롤백으로 파일 시각이 과거로 가도 값이 달라지므로 새로 받는다.
@@ -151,6 +152,13 @@ proxy_set_header X-Forwarded-Host $http_host;
 # 앞단(TLS 종료 L7)이 준 scheme 을 이어받는다. 없으면 nginx 자신의 scheme — map 은 http 블록에:
 #   map $http_x_forwarded_proto $drive_proto { default $http_x_forwarded_proto; "" $scheme; }
 proxy_set_header X-Forwarded-Proto $drive_proto;
+# 외부 포트 — RemoteIpValve 는 Proto 를 처리하면서 포트를 80/443 으로 바꾼다. 비표준 외부 포트(8443 등)를 지키려면 따로 보낸다.
+#   앞단이 준 X-Forwarded-Port → Host 에 적힌 포트 → scheme 기본 포트 순서. map 은 http 블록에:
+#   map $http_host $drive_host_port { ~:(?<p>\d+)$ $p; default ""; }
+#   map "$http_x_forwarded_port|$drive_host_port|$drive_proto" $drive_port {
+#       ~^(?<a>\d+)\|   $a;      ~^\|(?<h>\d+)\|  $h;
+#       ~\|https$        443;     default           80; }
+proxy_set_header X-Forwarded-Port $drive_port;
 # 클라이언트 IP — nginx 가 최전단이면 받은 XFF 를 버리고 덮어쓴다(위조 방지, 아래)
 proxy_set_header X-Forwarded-For $remote_addr;
 
@@ -167,7 +175,8 @@ client_body_timeout 60s;          # 본문 수신이 멈춘 연결 정리(Apache
   - 덮어쓰면 앞단에서 TLS 를 끝내는 배포에서 RemoteIpValve 가 scheme 을 http 로 바꾼다.
   - 그 결과 OAuth issuer(요청 기반)·MCP aud(issuer+`/mcp`)가 맞지 않아 MCP 연결이 실패하고, 공유·메일 링크가 http 가 된다.
   - 호스트 포트를 80 이 아닌 값으로 매핑했다면 포트도 빠진다.
-  - `X-Forwarded-Port` 는 보내지 않는다. 포트는 `$http_host` 에 들어 있다.
+  - RemoteIpValve 는 `X-Forwarded-Proto` 를 처리할 때 포트를 80/443 으로 바꾼다. 그런데 `McpUrls.authority()` 는 `X-Forwarded-Host` 의 포트를 그대로 쓴다. 그래서 외부 포트가 비표준(예: `https://host:8443`)이면 요청 기반 OAuth issuer 와 MCP 메타데이터·aud 가 어긋난다.
+  - 그래서 외부 포트를 `X-Forwarded-Port` 로 따로 보내고, 백엔드에 `server.tomcat.remoteip.port-header: X-Forwarded-Port` 를 둔다(2단계). nginx 자신의 `$server_port`(컨테이너 안 80)는 쓰지 않는다.
 - **클라이언트 IP(위조 방지)**: 백엔드는 `server.request.header.forwarded.strategy: web-server`(Tomcat RemoteIpValve)다.
   - `internal-proxies` 를 따로 설정하지 않아 기본값인 사설 대역 전체를 신뢰한다.
   - 클라이언트도 사설 IP 를 쓰는 온프레미스에서 XFF 를 덧붙이면(`$proxy_add_x_forwarded_for`), 이렇게 된다.
@@ -210,7 +219,7 @@ client_body_timeout 60s;          # 본문 수신이 멈춘 연결 정리(Apache
 | 단계 | 내용 | 끝났다는 기준 | 되돌리기 |
 |---|---|---|---|
 | 1 | 이 문서 | 머지 | — |
-| 2 | DriveInstaller: `template/nginx`(설정 템플릿·Dockerfile), compose 의 `httpd` → `nginx`, `drive` 포트 공개 제거, `remoteip.internal-proxies` 좁히기, 백엔드 경로 목록 검사 테스트. **jar 는 아직 프론트를 포함한다**(화면이 두 곳에 있지만 nginx 만 쓴다) | E2E 통과(§7) | compose 를 `httpd` 로 되돌린다. jar 에 화면이 있어서 바로 동작한다 |
+| 2 | DriveInstaller: `template/nginx`(설정 템플릿·Dockerfile), compose 의 `httpd` → `nginx`, `drive` 포트 공개 제거, `remoteip.internal-proxies` 좁히기·`port-header` 설정, 백엔드 경로 목록 검사 테스트. **jar 는 아직 프론트를 포함한다**(화면이 두 곳에 있지만 nginx 만 쓴다) | E2E 통과(§7) | compose 를 `httpd` 로 되돌린다. jar 에 화면이 있어서 바로 동작한다 |
 | 3 | `bootJar` 에서 프론트 제거, Gradle node 플러그인 제거, Spring 정적 서빙(`StaticResourceConfig`·`StaticBundleIndex`) 제거. `FrameAncestorsFilter` 는 API 응답용으로 남길지 정한다. 문서·`DriveFront/AGENTS.md` 갱신 | jar 에 `static/` 없음, 테스트 통과, E2E 재확인 | 이전 버전 이미지 태그 |
 
 2단계와 3단계를 나누는 이유: 2단계에서 문제가 나면 프록시만 되돌리면 된다. 3단계는 2단계가 운영에서 한동안 돈 뒤에 한다.
@@ -224,7 +233,8 @@ client_body_timeout 60s;          # 본문 수신이 멈춘 연결 정리(Apache
 | 로그인(쿠키), SSO 시작, OAuth2 authorize·consent | 기존 흐름 그대로 |
 | MCP 연결 | 동적 등록(`/connect/register`) → authorize → token → `/mcp`. PATH 모드 포함 |
 | 브랜딩 이미지 | 화면 로고·파비콘, 비밀번호 재설정 메일 로고(`/branding/images/...`) |
-| 앞단 TLS 종료 | nginx 앞에 TLS 프록시를 두고 issuer·MCP aud·공유 링크가 https 인지, 포트 매핑 시 포트가 유지되는지 |
+| 앞단 TLS 종료·비표준 포트 | nginx 앞에 TLS 프록시를 두고 issuer·MCP aud·공유 링크가 https 인지. `https://host:8443` 처럼 비표준 외부 포트에서 OAuth issuer 와 MCP 메타데이터의 포트가 같은지 |
+| iframe 허용 | `DRIVE_EMBED_ALLOWED_ORIGINS` 를 비움·`*`·여러 origin(쉼표)으로 두고 nginx 와 백엔드 API 응답의 frame-ancestors 가 같은지, 허용 origin 에서 developers iframe 이 뜨는지 |
 | 큰 파일 청크 업로드, 일시정지·재개, complete 300초 근처 | k6 업로드 시나리오(`run-load-test` 스킬) |
 | 다운로드 스트리밍·이어받기(Range) | curl `-r`, 브라우저 다운로드 중단 후 재개 |
 | 캐시·보안 헤더 | `/_next/static` 은 Cache-Control 하나(immutable), HTML 은 `no-cache` + ETag + frame-ancestors, 재배포 후 새 HTML |
