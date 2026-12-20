@@ -14,3 +14,6 @@ DriveInstaller/thinkfree/TFD/template/database/postgres/.env
 *.bak
 .env.*
 !.env.example
+# 설치본 nginx 의 웹 번들 — stage-web.sh 가 채운다(빌드 산출물)
+DriveInstaller/thinkfree/TFD/template/nginx/html/*
+!DriveInstaller/thinkfree/TFD/template/nginx/html/.gitkeep
