@@ -5,7 +5,7 @@ description: DriveAPI 에 REST API(컨트롤러 메서드)를 추가하거나 �
 
 # REST API 추가
 
-1. 컨트롤러는 `DriveAPI/src/main/java/com/thinkfree/drive/api/v1/<도메인>/controller/` 에 둔다. 응답은 `ApiResponse<T>`.
+1. 컨트롤러는 `DriveAPI/src/main/java/com/thinkfree/drive/api/v1/<도메인>/controller/` 에 둔다. 응답은 `ApiResponse<T>`. 경로는 `/api` 아래에 둔다 — 밖에 두면 설치본 nginx(`DriveInstaller/thinkfree/TFD/template/nginx/conf.d/drive.conf`)의 백엔드 경로 정규식에도 넣어야 한다(`NginxBackendPathsTest`).
 2. **권한과 테넌트를 먼저 정한다.** 빠지면 P0(AGENTS.md 보안 체크리스트).
    - 리소스(파일·폴더 등)를 다루면 `@CheckResourcePermission(value = SharePermissionType.XXX, ...)` 를 단다. 기존 예: `api/v1/file/controller/FileController.java`.
    - 관리자 API 에서 사용자 ID 를 받으면 `@TenantUser` 로 같은 테넌트인지 검증한다. 예: `AdminUserController`.

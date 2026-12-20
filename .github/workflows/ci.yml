@@ -7,6 +7,7 @@
 #              통합 테스트는 Testcontainers 로 러너 Docker 를 쓴다. 스키마·jOOQ 관련 파일이 바뀌면 jooqVerify(생성 코드 = 재생성 결과)도 돈다.
 #   frontend : DriveFront 변경 시 lint → typecheck → 단위 테스트(node --test) → 정적 빌드
 #   hooks    : .claude/hooks 변경 시 훅 판정 테스트(test-hooks.sh) — 보안 훅이 조용히 통과시키지 않는지
+#   nginx    : 설치본 nginx(DriveInstaller …/template/nginx) 변경 시 설정 검사(test/run.sh, 가짜 백엔드). 경로 정규식이 바뀌면 backend 도 돈다(NginxBackendPathsTest)
 #   ci-passed: 위 job 중 실패·취소가 없으면 성공 — main Ruleset 의 필수 체크는 이 job 하나다.
 # job 이름(ci-passed)을 바꾸면 Ruleset 의 필수 체크 이름도 같이 바꿔야 한다. 안 바꾸면 모든 PR 머지가 막힌다.
 name: CI
@@ -36,6 +37,7 @@ jobs:
       jooq: ${{ steps.filter.outputs.jooq }}
       frontend: ${{ steps.filter.outputs.frontend }}
       hooks: ${{ steps.filter.outputs.hooks }}
+      nginx: ${{ steps.filter.outputs.nginx }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -51,12 +53,13 @@ jobs:
             echo "jooq=true" >> "$GITHUB_OUTPUT"
             echo "frontend=true" >> "$GITHUB_OUTPUT"
             echo "hooks=true" >> "$GITHUB_OUTPUT"
+            echo "nginx=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           CHANGED=$(git diff --name-only "$BASE" "$GITHUB_SHA")
           echo "$CHANGED"
-          # docs/openapi 는 DriveAPI 의 OpenApiExportTest 가 코드와 같은지 검사한다 — 문서만 바뀌어도 backend 를 돌린다
-          if echo "$CHANGED" | grep -qE '^(DriveAPI/|docs/openapi/|\.github/workflows/ci\.yml$)'; then
+          # docs/openapi 는 DriveAPI 의 OpenApiExportTest 가, nginx 경로 정규식(conf.d)은 NginxBackendPathsTest 가 검사한다 — 그것만 바뀌어도 backend 를 돌린다
+          if echo "$CHANGED" | grep -qE '^(DriveAPI/|docs/openapi/|DriveInstaller/thinkfree/TFD/template/nginx/conf\.d/|\.github/workflows/ci\.yml$)'; then
             echo "backend=true" >> "$GITHUB_OUTPUT"
           else
             echo "backend=false" >> "$GITHUB_OUTPUT"
@@ -76,6 +79,11 @@ jobs:
             echo "hooks=true" >> "$GITHUB_OUTPUT"
           else
             echo "hooks=false" >> "$GITHUB_OUTPUT"
+          fi
+          if echo "$CHANGED" | grep -qE '^(DriveInstaller/thinkfree/TFD/template/nginx/|\.github/workflows/ci\.yml$)'; then
+            echo "nginx=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "nginx=false" >> "$GITHUB_OUTPUT"
           fi
 
   backend:
@@ -183,8 +191,18 @@ jobs:
       - name: Hook tests
         run: bash .claude/hooks/test-hooks.sh
 
+  nginx:
+    needs: changes
+    if: needs.changes.outputs.nginx == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: nginx config tests
+        run: bash DriveInstaller/thinkfree/TFD/template/nginx/test/run.sh
+
   ci-passed:
-    needs: [changes, backend, frontend, hooks]
+    needs: [changes, backend, frontend, hooks, nginx]
     if: always() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 5
