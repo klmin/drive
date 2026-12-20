@@ -1,16 +1,12 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const context = {};
-vm.runInNewContext(
-    fs
-        .readFileSync(require('node:path').join(__dirname, '../../utils/officeSettings.js'), 'utf8')
-        .replace(/export /g, '') +
-        ';globalThis.payload=officeSettingsPayload;globalThis.errors=officeSettingsErrors;',
-    context
-);
-const payload = value => JSON.parse(JSON.stringify(context.payload(value)));
+// 오피스 설정 폼(utils/officeSettings.js) — 저장 본문과 입력 오류
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+
+register('./support/hooks.mjs', import.meta.url);
+const { officeSettingsPayload, officeSettingsErrors } = await import('@/utils/officeSettings');
+
+const payload = value => officeSettingsPayload(value);
 test('disabled mode sends no address or secrets', () =>
     assert.deepEqual(
         payload({
@@ -38,7 +34,7 @@ test('legacy excludes ticket token and retains adapter name', () =>
             officeHttpStorageAdapterName: 'override',
         }
     ));
-const errors = value => JSON.parse(JSON.stringify(context.errors(value)));
+const errors = value => officeSettingsErrors(value);
 const valid = {
     officeConnectionType: 'onPremise',
     officeDomain: 'https://office.test',

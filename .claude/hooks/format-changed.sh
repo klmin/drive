@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # PostToolUse(Edit|Write): 고친 파일 하나만 포맷한다. 포맷 실패로 작업을 막지 않는다(실패하면 stderr 에 한 줄 남김).
-#   DriveFront(js·jsx·mjs·cjs·css·scss) → Prettier(DriveFront/prettier.config.mjs). node_modules 가 없으면 건너뜀
+#   DriveFront(js·jsx·ts·tsx·mjs·cjs·css·scss) → Prettier(DriveFront/prettier.config.mjs). node_modules 가 없으면 건너뜀
 #   DriveAPI(java)                      → Spotless(palantir-java-format). Gradle 데몬이 떠 있으면 1~2초, 처음 한 번은 느리다
 #                                         Spotless 는 main 대비 바뀐 파일만 다루므로 main ref 가 없으면 건너뛴다
 set -u
@@ -10,7 +10,7 @@ file=$(tool_input file_path) || exit 0
 
 case "$file" in
   */node_modules/*|*/DriveAPI/src/main/jooq/*) exit 0 ;;
-  */DriveFront/*.js|*/DriveFront/*.jsx|*/DriveFront/*.mjs|*/DriveFront/*.cjs|*/DriveFront/*.css|*/DriveFront/*.scss)
+  */DriveFront/*.js|*/DriveFront/*.jsx|*/DriveFront/*.ts|*/DriveFront/*.tsx|*/DriveFront/*.mjs|*/DriveFront/*.cjs|*/DriveFront/*.css|*/DriveFront/*.scss)
     front=${file%%/DriveFront/*}/DriveFront
     [ -x "$front/node_modules/.bin/prettier" ] || exit 0
     (cd "$front" && node_modules/.bin/prettier --write --log-level warn "$file") >&2 \

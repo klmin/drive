@@ -4,7 +4,9 @@ import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
-register('./chunk-upload/hooks.mjs', import.meta.url);
+register('./support/hooks.mjs', import.meta.url, {
+    data: { mocks: { '@/utils/api': new URL('./chunk-upload/fakeApi.mjs', import.meta.url).href } },
+});
 
 const store = new Map();
 globalThis.window = {

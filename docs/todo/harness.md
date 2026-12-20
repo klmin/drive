@@ -78,15 +78,9 @@
   - 끝: 자주 쓰는 읽기·테스트 명령은 묻지 않고, 쓰기·push·삭제는 그대로 묻는다.
   - 명령: Claude Code 내장 스킬 `/fewer-permission-prompts` 를 실행하고, 제안된 허용 목록에서 쓰기·push·삭제·`.env` 관련이 없는지 검토해 PR.
 
-- [ ] **A6. 클라우드 세션 환경 설정 스크립트**
-  - 왜: 클라우드 세션은 매번 새 컨테이너라 Gradle·npm 의존성을 다시 받고, Docker 가 없어 `jooqCodegen`·Testcontainers 테스트가 skip 된다.
-  - 어디: Claude Code 환경 설정(저장소 밖, 사람 승인 필요) — setup script 에 JDK 25·Node 22·`./gradlew dependencies`·`npm ci`, 가능하면 Docker.
-  - 끝: 새 세션 첫 `./gradlew test` 가 의존성 다운로드 없이 시작.
-  - 명령:
-    ```
-    이 저장소용 클라우드 환경 setup script 를 만들어줘(저장소 커밋이 아니라 환경 설정 변경이라 승인을 물어봐). 먼저 지금 컨테이너에서 각 단계(JDK·Node 확인, gradle 의존성, npm ci, docker 가능 여부)를 직접 돌려 보고,
-    돈 것만 스크립트에 넣어 환경 업데이트를 제안해줘.
-    ```
+- [-] **A6. 클라우드 세션 환경 설정 스크립트** — 안 함(2026-12-20)
+  - 설정 스크립트로 줄어드는 시간은 세션당 30초 남짓이다. 반면 저장소 전용 환경을 따로 두면 네트워크 제한·비밀값 재등록이 따라와 이득이 작다. Docker 데몬은 설정 스크립트로 띄울 수 없다.
+  - 참고로 만들어 둔 개인 환경 "drive"(Gradle `compileTestJava`·`npm ci` 스크립트)는 그대로 둔다. 쓰지 않으면 설정 → 환경에서 지워도 된다.
 
 ### B
 
