@@ -163,6 +163,22 @@ expect 0 remind-openapi.sh "$(file DriveAPI/src/main/java/com/thinkfree/drive/ap
 expect 0 remind-openapi.sh "$(file DriveAPI/src/test/java/com/thinkfree/drive/api/v1/file/controller/FileControllerTest.java)"
 expect 0 remind-openapi.sh "$(file docs/openapi/drive-api.json)"
 
+# ── format-changed: DriveFront 파일 포맷(항상 exit 0 이라 결과 파일로 본다). node_modules 가 없으면(CI hooks 잡) 건너뜀 ──
+if [ -x "$root/DriveFront/node_modules/.bin/prettier" ]; then
+  for ext in js jsx ts tsx; do
+    count=$((count + 1))
+    tmp="$root/DriveFront/tests/.format-hook-case.$ext"
+    printf 'export const x = {a:1}\n' > "$tmp"
+    jq -nc --arg f "$tmp" '{tool_input: {file_path: $f}}' | "$dir/format-changed.sh" 2>/dev/null
+    if ! grep -qx 'export const x = { a: 1 };' "$tmp"; then
+      echo "FAIL [format-changed.sh] .$ext 가 포맷되지 않음: $(cat "$tmp")"; fail=$((fail + 1))
+    fi
+    rm -f "$tmp"
+  done
+else
+  echo "참고: DriveFront/node_modules 가 없어 format-changed 사례를 건너뜀"
+fi
+
 [ -z "$migration" ] && echo "경고: origin/main 의 마이그레이션을 찾지 못해 기존 마이그레이션 사례를 건너뜀('git fetch origin main')"
 echo "훅 테스트: $((count - fail))/$count 통과"
 [ $fail -eq 0 ]

@@ -51,18 +51,20 @@ DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router
     "erasableSyntaxOnly": true,     // enum·namespace·파라미터 프로퍼티 금지 — Node 가 지울 수 없는 문법(TS 5.8+)
     "noEmit": true,
     "resolveJsonModule": true,
+    "isolatedModules": true,        // Next(SWC)·Node 처럼 파일 단위로 변환하는 도구와 맞춘다
+    "esModuleInterop": true,        // Next 가 첫 build 때 넣는 값을 미리 둔다
     "skipLibCheck": true,
     "incremental": true,
     "paths": { "@/*": ["./*"] }
   },
   "include": ["next-env.d.ts", ".next/types/**/*.ts", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
-  "exclude": ["node_modules", "out", ".next/cache", "public"]
+  "exclude": ["node_modules", "out", ".next/cache", "public", "node"]
 }
 ```
 
 - `jsconfig.json` 은 지운다(tsconfig 가 대신한다). `@/*` 경로는 그대로.
 - `typescript` 를 devDependency 로 **정확한 버전 고정**(5.8 이상 — `erasableSyntaxOnly`). 지금은 전이 의존으로만 들어와 있다.
-- Next 가 첫 build/dev 때 tsconfig 에 `esModuleInterop`·`plugins` 등을 추가한다. 그 결과를 커밋한다.
+- Next 가 첫 build/dev 때 tsconfig 에 빠진 값을 추가한다. 0단계에서 `isolatedModules`·`esModuleInterop` 을 미리 넣어 두어 build·dev 후에도 바뀌지 않는다.
 - `next-env.d.ts` 는 `.gitignore` 에 있고 Next 가 만든다(커밋하지 않는다). 그래서 **새 체크아웃에서는 typecheck 전에 생성해야 한다**(§2-2).
 - `strictNullChecks` 와 `checkJs: false` 를 같이 쓰면 JS 파일 자체는 검사하지 않지만, **TS 가 import 하는 JS 의 타입은 JS 에서 추론된다**(`useState(null)` → `null`, `const x = {}` → `{}`). 아래→위 순서를 지키고, 그래도 걸리는 JS export 는 옮길 때까지 JSDoc 이나 옆에 `.d.ts` 로 임시 타입을 준다(`as any` 로 막지 않는다).
 
@@ -94,8 +96,8 @@ DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router
 
 0단계에서 할 것(2단계 첫 PR 의 선행 조건):
 1. vm 기반 두 테스트를 일반 `import` 로 바꾼다(로더 훅으로 `@/` 해석).
-2. 로더 훅: `@/x` 를 `x.ts` → `x.tsx` → `x.js` → `x/index.*` 순으로 찾고, `.ts` 는 `format: 'module-typescript'`.
-3. **Node 버전 정렬.** Node 타입 제거는 22.6+ 에서 `--experimental-strip-types` 플래그가 필요하고 22.18+ 부터 기본으로 켜진다. CI·Gradle 배포 빌드는 22.12.0, 로컬은 그보다 높아서 **로컬은 통과하고 CI 만 실패**한다. CI·`build.gradle.kts` 의 Node 를 22.18+ 로 올리거나, `node --test` 를 부르는 곳(ci.yml, pre-push)에 플래그를 넣는다. → **Node 를 올린다**(플래그는 잊기 쉽다).
+2. 로더 훅(`tests/scripts/support/hooks.mjs`, 테스트 공용): `@/x` 를 `x.ts` → `x.js` → `x/index.*` 순으로 찾고, `.ts` 는 `format: 'module-typescript'`. `.tsx` 는 Node 가 타입을 지우지 못하므로 후보에 넣지 않는다. 가짜 모듈은 `register` 의 `data.mocks` 로 받는다.
+3. **Node 버전 정렬.** Node 타입 제거는 22.6+ 에서 `--experimental-strip-types` 플래그가 필요하고 22.18+ 부터 기본으로 켜진다. CI·Gradle 배포 빌드는 22.12.0, 로컬은 그보다 높아서 **로컬은 통과하고 CI 만 실패**한다. CI·`build.gradle.kts` 의 Node 를 22.18+ 로 올리거나, `node --test` 를 부르는 곳(ci.yml, pre-push)에 플래그를 넣는다. → **Node 를 올린다**(플래그는 잊기 쉽다). 0단계에서 22.23.5 로 올리고 `DriveFront/.nvmrc`(CI 가 읽는다)·`package.json` `engines` 에 적었다. 로더는 타입 제거가 없는 Node 에서 이유를 말하고 실패한다.
 4. 규칙: Node 타입 제거는 `.tsx` 를 지원하지 않고 tsconfig `paths` 도 모른다. **테스트가 닿는 모듈은 `.ts`(JSX 없음)이고, import 는 `@/` 로만**(상대 import 는 확장자 문제로 해석 실패). 타입 import 는 `import type`(`verbatimModuleSyntax` 가 강제).
 
 테스트가 늘어 jsdom·컴포넌트 테스트가 필요해지면 Vitest 로 옮기는 것을 그때 판단한다.

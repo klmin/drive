@@ -179,7 +179,7 @@ tasks.classes { dependsOn(copyOtelAgent) }
 
 // ── 프런트(DriveFront) 정적 빌드 → bootJar 의 static/ ──────────────────────────────
 node {
-    version = "22.12.0"
+    version = "22.23.5" // DriveFront/.nvmrc 와 같게(CI 가 그 파일을 읽는다)
     download = true
     nodeProjectDir = frontendDir
 }

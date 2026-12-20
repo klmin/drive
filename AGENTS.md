@@ -15,6 +15,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 
 ## 명령어
 - 백엔드 테스트: `cd DriveAPI && ./gradlew test`
+- 프론트 검사: `cd DriveFront && npm run lint && npm run typecheck && node --test "tests/scripts/*.test.*"` (Node 22.18+, 버전은 `DriveFront/.nvmrc`)
 - 포맷: `cd DriveAPI && ./gradlew spotlessApply` — main 대비 바뀐 Java 파일만 palantir-java-format 으로 맞춘다. CI 가 `spotlessCheck` 로 검사한다
 - jOOQ 재생성(스키마 변경 시만, Docker 필요): `cd DriveAPI && ./gradlew jooqCodegen` — 생성 코드(`src/main/jooq`)는 손으로 고치지 않는다. `jooqVerify`(`check`·pre-push·CI 포함)가 커밋된 생성 코드와 재생성 결과가 다르면 실패한다
 - main 에 있는 마이그레이션을 고치거나 지우면 CI 가 실패한다(정말 필요하면 PR 에 `allow-migration-edit` 라벨, 적용된 DB 마다 `flyway repair`)

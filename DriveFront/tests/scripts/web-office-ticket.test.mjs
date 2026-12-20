@@ -1,39 +1,17 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
+// 웹오피스 URL 발급(apis/webOfficeApi.js) — 앱 모드·티켓 요청 본문·오피스 꺼짐
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { register } from 'node:module';
+
+register('./support/hooks.mjs', import.meta.url, {
+    data: { mocks: { '@/utils/api': new URL('./web-office/fakeApi.mjs', import.meta.url).href } },
+});
+const { getOfficeViewUrl, getOfficeEditUrl } = await import('@/apis/webOfficeApi');
+
 function setup(enabled = true) {
     const calls = [];
-    const source =
-        fs
-            .readFileSync(path.join(__dirname, '../../apis/webOfficeApi.js'), 'utf8')
-            .replace(/^import .*;$/gm, '')
-            .replace(/export /g, '') +
-        '\n globalThis.apiUnderTest = {getOfficeViewUrl,getOfficeEditUrl};';
-    const context = {
-        console,
-        getItemExt: item => item.resourceName.split('.').pop(),
-        getOfficeFormat: ext => ({ docx: 'word', xlsx: 'sheet', pptx: 'slide', pdf: 'pdf' })[ext],
-        resolveLocale: () => 'ko-KR',
-        api: {
-            Get: async () => ({
-                status: 200,
-                data: { data: { officeConnectionType: enabled ? 'onPremise' : 'none' } },
-            }),
-            Post: async (...args) => {
-                calls.push(args);
-                return {
-                    code: 200,
-                    data: {
-                        url: 'https://office.test/cloud-office/api/open-document?ticket=issued',
-                    },
-                };
-            },
-        },
-    };
-    vm.runInNewContext(source, context);
-    return { ...context.apiUnderTest, calls };
+    globalThis.webOfficeFake = { enabled, calls };
+    return { getOfficeViewUrl, getOfficeEditUrl, calls };
 }
 test('uses the saved Office mode by omitting an explicit authMode', async () => {
     const api = setup();
@@ -43,6 +21,7 @@ test('uses the saved Office mode by omitting an explicit authMode', async () => 
     );
     assert.equal(url, 'https://office.test/cloud-office/api/open-document?ticket=issued');
     assert.equal(api.calls[0][0], 'office/client-sessions');
+    // 전송 본문 기준(undefined 필드는 JSON 에서 빠진다)
     assert.deepEqual(JSON.parse(JSON.stringify(api.calls[0][1])), {
         ownerUserSeq: 4,
         resourceSeq: 12,

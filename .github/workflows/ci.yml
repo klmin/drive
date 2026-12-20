@@ -5,7 +5,7 @@
 #   draft 동안 ci-passed 는 skipped 로 남는데, draft 는 어차피 머지할 수 없다.
 #   backend  : DriveAPI 변경 시 적용된 마이그레이션 수정 여부 → spotlessCheck(바뀐 파일 포맷) → gradle test bootJar(전체 테스트 + jar 생성).
 #              통합 테스트는 Testcontainers 로 러너 Docker 를 쓴다. 스키마·jOOQ 관련 파일이 바뀌면 jooqVerify(생성 코드 = 재생성 결과)도 돈다.
-#   frontend : DriveFront 변경 시 lint → 단위 테스트(node --test) → 정적 빌드
+#   frontend : DriveFront 변경 시 lint → typecheck → 단위 테스트(node --test) → 정적 빌드
 #   hooks    : .claude/hooks 변경 시 훅 판정 테스트(test-hooks.sh) — 보안 훅이 조용히 통과시키지 않는지
 #   ci-passed: 위 job 중 실패·취소가 없으면 성공 — main Ruleset 의 필수 체크는 이 job 하나다.
 # job 이름(ci-passed)을 바꾸면 Ruleset 의 필수 체크 이름도 같이 바꿔야 한다. 안 바꾸면 모든 PR 머지가 막힌다.
@@ -153,16 +153,18 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # 배포 빌드(build.gradle.kts 의 node 설정)와 같은 Node 버전
+      # DriveFront/.nvmrc — 배포 빌드(build.gradle.kts 의 node 설정)와 같은 버전. 22.18+ 여야 테스트가 .ts 를 읽는다
       - uses: actions/setup-node@v4
         with:
-          node-version: '22.12.0'
+          node-version-file: DriveFront/.nvmrc
           cache: npm
           cache-dependency-path: DriveFront/package-lock.json
 
       - run: npm ci
       - name: Lint
         run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
       - name: Unit test
         run: node --test "tests/scripts/*.test.*"
       - name: Build

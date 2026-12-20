@@ -2,6 +2,7 @@ import { dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { FlatCompat } from '@eslint/eslintrc';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
+import tseslint from 'typescript-eslint';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -12,6 +13,8 @@ const compat = new FlatCompat({
 
 export default [
     ...compat.extends('next/core-web-vitals'),
+    // TS 로 옮긴 파일만 — 타입 정보가 필요한 규칙은 strict 단계(docs/design/typescript-migration.md §6)
+    ...tseslint.configs.recommended.map(c => ({ ...c, files: ['**/*.{ts,tsx}'] })),
     {
         ignores: [
             '.next/**',
@@ -40,8 +43,8 @@ export default [
         rules: { 'prettier/prettier': ['error', { endOfLine: 'auto' }] },
     },
     {
-        // 테넌트 경로(/t/{slug}) 누락 방지 — 라우터는 hooks/useRouter.js 래퍼만 사용
-        files: ['**/*.{js,jsx}'],
+        // 테넌트 경로(/t/{slug}) 누락 방지 — 라우터는 hooks/useRouter 래퍼만 사용
+        files: ['**/*.{js,jsx,ts,tsx}'],
         rules: {
             'no-restricted-imports': [
                 'error',
@@ -76,7 +79,7 @@ export default [
         },
     },
     {
-        files: ['hooks/useRouter.js'],
+        files: ['hooks/useRouter.{js,ts}'],
         rules: { 'no-restricted-imports': 'off' },
     },
     {
@@ -84,7 +87,7 @@ export default [
         files: [
             'pages/superadmin/**',
             'components/views/super-admin/**',
-            'components/common/layout/SuperAdminAuthLayout.js',
+            'components/common/layout/SuperAdminAuthLayout.{js,tsx}',
         ],
         rules: { 'no-restricted-syntax': 'off' },
     },
