@@ -46,6 +46,7 @@
 - API 타입: `types/api.gen.ts`·`types/public-api.gen.ts` 는 `docs/openapi` 에서 생성한다(`npm run api:types`, openapi-typescript 고정 버전). 손으로 고치지 않는다(훅이 막는다)
   - 백엔드 응답·요청이 바뀌면: `cd DriveAPI && ./gradlew openapiExport` → `cd DriveFront && npm run api:types` → 같은 커밋. 안 하면 CI·pre-push 의 drift 검사가 실패한다
   - 쓰는 쪽은 `types/api.ts` 의 `Schemas['XxxResponse']`(화면), `Ok<'/api/…', 'get'>`·`Body<…>`(`apis/*` 안에서만 경로 문자열)
+  - 응답 record 필드는 기본이 `T | null` 이다(설계 §3-3). 값이 꼭 있어야 하면 `as` 로 단언하지 않고 null 검사로 좁힌다. 늘 값이 있는 필드는 백엔드 DTO 에 JSpecify `@NonNull` 을 붙여 좁힌다
 - 파일을 옮길 때는 `git mv` 커밋을 먼저, 내용 변경은 다음 커밋
 - JSX 가 있으면 `.tsx`, 없으면 `.ts`. `node --test` 가 닿는 모듈은 `.ts` 이고 import 는 `@/` 로만(설계 §2-4)
 - `any` 대신 `unknown` + 좁히기. 불가피하면 `// TODO(ts):` 를 붙인다

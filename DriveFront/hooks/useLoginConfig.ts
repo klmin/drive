@@ -17,7 +17,7 @@ export default function useLoginConfig(): LoginConfigState {
         isLocal: loginConfig?.loginType === 'local',
         isOidc: loginConfig?.loginType === 'oidc',
         isJwt: loginConfig?.loginType === 'jwt',
-        errorRedirectUrl: loginConfig?.errorRedirectUrl,
+        errorRedirectUrl: loginConfig?.errorRedirectUrl ?? undefined,
         // SYSTEM_MANAGED 는 재설정 메일 발송이 막혀 있다(TENANT_011) — 값이 없으면 허용으로 본다
         passwordResetEnabled: loginConfig?.passwordResetEnabled !== false,
         refetchLoginConfig,

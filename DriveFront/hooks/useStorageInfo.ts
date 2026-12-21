@@ -36,7 +36,7 @@ export const useStorageInfo = (): { storageInfo: StorageInfo | null; isCeph: boo
                     setStorageInfo({
                         storageType: data?.storageType || '',
                         accessKey: data?.accessKey || '',
-                        secretKey: data?.secretKey,
+                        secretKey: data?.secretKey ?? undefined,
                         bucketName: data?.bucketName || '',
                         region: data?.region || '',
                         endPoint: data?.endPoint || '',

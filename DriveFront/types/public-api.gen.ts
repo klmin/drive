@@ -2716,7 +2716,7 @@ export interface components {
              * Send notification email
              * @description Send an email notification for this operation when true.
              */
-            se?: boolean;
+            se?: boolean | null;
         };
         ShareTargetUpsertRequest: {
             /**
@@ -2724,17 +2724,17 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * Share recipients
              * @description Complete list of recipients and their permissions. It replaces the current recipients: anyone left out is removed from the list, and an empty or missing list removes all recipients.
              */
-            ts?: components["schemas"]["ShareTargetRequestItem"][];
+            ts?: components["schemas"]["ShareTargetRequestItem"][] | null;
             /**
              * Personal data acknowledged
              * @description Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.
              */
-            pa?: boolean;
+            pa?: boolean | null;
         };
         ApiResponseVoid: {
             result?: boolean;
@@ -2759,22 +2759,22 @@ export interface components {
              * Office server address
              * @description Base address of the TFO server that this tenant uses to open documents.
              */
-            officeDomain?: string;
+            officeDomain?: string | null;
             /**
              * Office URL authentication
              * @description Use ticket to issue a one-time ticket, or legacy for the older URL format.
              */
-            officeAuthMode?: string;
+            officeAuthMode?: string | null;
             /**
              * Ticket service token
              * @description Token that Drive sends to TFO when requesting a document-opening ticket.
              */
-            officeTicketServiceToken?: string;
+            officeTicketServiceToken?: string | null;
             /**
              * HTTP Storage signing key
              * @description Key used to verify TFO's signed HTTP Storage callbacks. It must match the key configured in TFO.
              */
-            officeHttpStorageRequestJwtSecret?: string;
+            officeHttpStorageRequestJwtSecret?: string | null;
             /**
              * Office connection type
              * @description Use onPremise to connect this tenant to your Office server, or none to disable Office integration.
@@ -2784,7 +2784,7 @@ export interface components {
              * HTTP Storage adapter name
              * @description Name of this tenant's HTTP Storage adapter. Match the adapter registered in TFO.
              */
-            officeHttpStorageAdapterName?: string;
+            officeHttpStorageAdapterName?: string | null;
         };
         MfaStatusUpdateRequest: {
             /**
@@ -2805,7 +2805,7 @@ export interface components {
              * Drive web address
              * @description Public web address users use to access this Drive installation.
              */
-            clientDomain?: string;
+            clientDomain?: string | null;
         };
         FileSizeLimitUpdateRequest: {
             /**
@@ -2813,7 +2813,7 @@ export interface components {
              * Format: int64
              * @description Maximum size of one uploaded file, in bytes. A specified limit must be positive.
              */
-            maxFileUploadSize?: number;
+            maxFileUploadSize?: number | null;
         };
         AccessRestrictionUpdateRequest: {
             /**
@@ -2843,25 +2843,25 @@ export interface components {
              * Format: binary
              * @description Choose the browser-tab icon for custom branding.
              */
-            favicon?: string;
+            favicon?: string | null;
             /**
              * Logo icon file
              * Format: binary
              * @description Choose the compact logo for custom branding.
              */
-            logoIcon?: string;
+            logoIcon?: string | null;
             /**
              * Logo image file
              * Format: binary
              * @description Choose the full logo image for custom branding.
              */
-            logoImage?: string;
+            logoImage?: string | null;
             /**
              * Email logo file
              * Format: binary
              * @description Choose the logo used in Drive email messages.
              */
-            emailLogo?: string;
+            emailLogo?: string | null;
         };
         AllowedIpsUpdateRequest: {
             /**
@@ -2921,7 +2921,7 @@ export interface components {
             scopes: string[];
         };
         ApiKeyCreateResponse: {
-            apiKey?: string;
+            apiKey: string | null;
         };
         ApiResponseApiKeyCreateResponse: {
             result?: boolean;
@@ -2942,7 +2942,7 @@ export interface components {
             hasNext?: boolean;
         };
         ApiKeyReissueResponse: {
-            apiKey?: string;
+            apiKey: string | null;
         };
         ApiResponseApiKeyReissueResponse: {
             result?: boolean;
@@ -2974,7 +2974,7 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
         };
         ApiResponseStarredSaveResponse: {
             result?: boolean;
@@ -2996,7 +2996,7 @@ export interface components {
         };
         StarredSaveResponse: {
             /** Format: int64 */
-            starredSeq?: number;
+            starredSeq: number | null;
         };
         ShareSaveRequest: {
             /**
@@ -3015,37 +3015,37 @@ export interface components {
              * Allow viewing
              * @description Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) view the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Must be true.
              */
-            cv?: boolean;
+            cv?: boolean | null;
             /**
              * Allow editing
              * @description Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) edit the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS.
              */
-            ce?: boolean;
+            ce?: boolean | null;
             /**
              * Allow downloading
              * @description Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) download the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS.
              */
-            cd?: boolean;
+            cd?: boolean | null;
             /**
              * Allow uploading
              * @description Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) upload files to the folder. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Can be true only for folders shared with ORG_LINK.
              */
-            cu?: boolean;
+            cu?: boolean | null;
             /**
              * Allow resharing
              * @description Link permission for resharing. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Links cannot grant resharing, so send false.
              */
-            cs?: boolean;
+            cs?: boolean | null;
             /**
              * Share recipients
              * @description Add each recipient's user ID and permissions.
              */
-            ts?: components["schemas"]["ShareTargetRequestItem"][];
+            ts?: components["schemas"]["ShareTargetRequestItem"][] | null;
             /**
              * Personal data acknowledged
              * @description Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.
              */
-            pa?: boolean;
+            pa?: boolean | null;
         };
         ApiResponseShareSaveResponse: {
             result?: boolean;
@@ -3067,17 +3067,17 @@ export interface components {
         };
         ShareSaveResponse: {
             /** Format: int64 */
-            shareSeq?: number;
+            shareSeq: number | null;
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
-            canView?: boolean;
-            canEdit?: boolean;
-            canDownload?: boolean;
-            canUpload?: boolean;
-            canDelete?: boolean;
-            canShare?: boolean;
+            userSeq: number | null;
+            canView: boolean | null;
+            canEdit: boolean | null;
+            canDownload: boolean | null;
+            canUpload: boolean | null;
+            canDelete: boolean | null;
+            canShare: boolean | null;
         };
         ResourceVersionRestoreRequest: {
             /**
@@ -3085,7 +3085,7 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
         };
         FileDownloadItem: {
             /**
@@ -3127,7 +3127,7 @@ export interface components {
             hasNext?: boolean;
         };
         DownloadLinkResponse: {
-            linkUrl?: string;
+            linkUrl: string | null;
         };
         RecentSaveRequest: {
             /**
@@ -3141,7 +3141,7 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
         };
         PinnedFolderSaveRequest: {
             /**
@@ -3155,7 +3155,7 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
         };
         FolderUploadRequest: {
             /**
@@ -3163,13 +3163,13 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * Parent folder ID
              * Format: int64
              * @description Parent folder resourceSeq. Leave blank to create the folder in your Drive root. For a shared folder, enter its folder ID and ss.
              */
-            pfs?: number;
+            pfs?: number | null;
             /**
              * Folder name
              * @description Name of the new folder, without a path. It cannot start or end with a space or a period, exceed 255 characters, contain \ / : * ? " < > |, or be a Windows reserved name (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9).
@@ -3196,8 +3196,8 @@ export interface components {
         };
         FolderUploadResponse: {
             /** Format: int64 */
-            resourceSeq?: number;
-            resourceName?: string;
+            resourceSeq: number | null;
+            resourceName: string | null;
         };
         FolderMoveRequest: {
             /**
@@ -3205,19 +3205,19 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * Destination user ID
              * Format: int32
              * @description Numeric user ID of the destination Drive. Omit to use your own Drive.
              */
-            ts?: number;
+            ts?: number | null;
             /**
              * Destination folder ID
              * Format: int64
              * @description Destination folder resourceSeq. Leave blank to move to your Drive root. For a shared destination, enter its folder ID and ts.
              */
-            pfs?: number;
+            pfs?: number | null;
         };
         FileUploadRequest: {
             /**
@@ -3225,19 +3225,19 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * Parent folder ID
              * Format: int64
              * @description Destination folder resourceSeq for DUPLICATE. Leave blank to upload to your Drive root. For a shared folder, enter its folder ID and ss.
              */
-            pfs?: number;
+            pfs?: number | null;
             /**
              * Resource ID
              * Format: int64
              * @description Existing file ID. Required for VERSION or OVERWRITE.
              */
-            rs?: number;
+            rs?: number | null;
             /**
              * File
              * Format: binary
@@ -3247,9 +3247,9 @@ export interface components {
             /**
              * Upload mode
              * @description DUPLICATE adds a file (default). VERSION adds a version; OVERWRITE replaces the target file.
-             * @enum {string}
+             * @enum {string|null}
              */
-            st?: "VERSION" | "DUPLICATE" | "OVERWRITE";
+            st?: "VERSION" | "DUPLICATE" | "OVERWRITE" | null;
         };
         ApiResponseFileUploadResponse: {
             result?: boolean;
@@ -3271,8 +3271,8 @@ export interface components {
         };
         FileUploadResponse: {
             /** Format: int64 */
-            resourceSeq?: number;
-            resourceName?: string;
+            resourceSeq: number | null;
+            resourceName: string | null;
         };
         FileMoveRequest: {
             /**
@@ -3280,19 +3280,19 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * Destination user ID
              * Format: int32
              * @description Numeric user ID of the destination Drive. Omit to use your own Drive.
              */
-            ts?: number;
+            ts?: number | null;
             /**
              * Destination folder ID
              * Format: int64
              * @description Destination folder resourceSeq. Leave blank to move to your Drive root. For a shared destination, enter its folder ID and ts.
              */
-            pfs?: number;
+            pfs?: number | null;
         };
         FileCopyRequest: {
             /**
@@ -3300,19 +3300,19 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * Destination user ID
              * Format: int32
              * @description Numeric user ID of the destination Drive. Omit to use your own Drive.
              */
-            ts?: number;
+            ts?: number | null;
             /**
              * Destination folder ID
              * Format: int64
              * @description Destination folder resourceSeq. Leave blank to copy to your Drive root. For a shared destination, enter its folder ID and ts.
              */
-            pfs?: number;
+            pfs?: number | null;
         };
         ApiResponseFileCopyResponse: {
             result?: boolean;
@@ -3334,7 +3334,7 @@ export interface components {
         };
         FileCopyResponse: {
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
         };
         DocumentCreateRequest: {
             /**
@@ -3342,13 +3342,13 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * Parent folder ID
              * Format: int64
              * @description Parent folder resourceSeq. Leave blank to create the document in your Drive root. For a shared folder, enter its folder ID and ss.
              */
-            pfs?: number;
+            pfs?: number | null;
             /**
              * Document template
              * @description Choose WORD, EXCEL, PPT or NOTE for the new document.
@@ -3376,9 +3376,9 @@ export interface components {
         };
         DocumentCreateResponse: {
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
         };
         UserRegisterRequest: {
             /**
@@ -3426,7 +3426,7 @@ export interface components {
         };
         AdminUserSaveResponse: {
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number;
         };
         ApiResponseAdminUserSaveResponse: {
             result?: boolean;
@@ -3457,7 +3457,7 @@ export interface components {
              * Send notification email
              * @description Send an email notification for this operation when true.
              */
-            se?: boolean;
+            se?: boolean | null;
         };
         AdminUserBulkUpsertRequest: {
             /**
@@ -3472,17 +3472,17 @@ export interface components {
              * Format: int32
              * @description Set the numeric user ID to update an account. Leave unset to create an account.
              */
-            us?: number;
+            us?: number | null;
             /**
              * Account email
              * @description Sign-in email address. Required when creating an account.
              */
-            ui?: string;
+            ui?: string | null;
             /**
              * Password
              * @description Password for the account. Required when creating; use 8–64 characters with uppercase, lowercase, a number and a symbol.
              */
-            encPwd?: string;
+            encPwd?: string | null;
             /**
              * Display name
              * @description Name that Drive displays for this user.
@@ -3493,29 +3493,29 @@ export interface components {
              * Format: int64
              * @description Total storage allowance for this user in bytes. USER accounts require a positive quota; ADMIN-only accounts use no user quota.
              */
-            tq?: number;
+            tq?: number | null;
             /**
              * Account roles
              * @description USER and/or ADMIN roles for the account. Required when creating a new account.
              */
-            roles?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[];
+            roles?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[] | null;
             /**
              * Country calling code
              * @description Country calling code for the phone number. Send this together with pn, or omit both.
              */
-            ct?: string;
+            ct?: string | null;
             /**
              * Phone number
              * @description User's phone number. Send this together with the country calling code ct, or omit both.
              */
-            pn?: string;
+            pn?: string | null;
         };
         AdminUserBulkUpsertResponse: {
             /** Format: int32 */
-            insertedCount?: number;
+            insertedCount: number;
             /** Format: int32 */
-            updatedCount?: number;
-            insertedUsers?: components["schemas"]["InsertedUser"][];
+            updatedCount: number;
+            insertedUsers: components["schemas"]["InsertedUser"][] | null;
         };
         ApiResponseAdminUserBulkUpsertResponse: {
             result?: boolean;
@@ -3536,9 +3536,9 @@ export interface components {
             hasNext?: boolean;
         };
         InsertedUser: {
-            userId?: string;
+            userId: string | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number;
         };
         AdminUserBulkStatusRequest: {
             /**
@@ -3549,10 +3549,10 @@ export interface components {
         };
         AdminUserBulkStatusResponse: {
             /** Format: int32 */
-            userSeq?: number;
-            userId?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            userSeq: number | null;
+            userId: string | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
         };
         ApiResponseListAdminUserBulkStatusResponse: {
             result?: boolean;
@@ -3660,9 +3660,9 @@ export interface components {
             hasNext?: boolean;
         };
         LicenseAuthResultResponse: {
-            authStatus?: string;
-            lastAuthAt?: string;
-            errorCode?: string;
+            authStatus: string | null;
+            lastAuthAt: string | null;
+            errorCode: string | null;
         };
         AdminApiKeyCreateRequest: {
             /**
@@ -3670,7 +3670,7 @@ export interface components {
              * Format: int32
              * @description Numeric Drive userSeq returned by the user list. This is not the user's email address.
              */
-            userSeq?: number;
+            userSeq?: number | null;
             /**
              * API Key name
              * @description Name used to identify this API Key in Drive.
@@ -3773,37 +3773,37 @@ export interface components {
              * Allow viewing
              * @description Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) view the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Must be true.
              */
-            cv?: boolean;
+            cv?: boolean | null;
             /**
              * Allow editing
              * @description Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) edit the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS.
              */
-            ce?: boolean;
+            ce?: boolean | null;
             /**
              * Allow downloading
              * @description Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) download the item. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS.
              */
-            cd?: boolean;
+            cd?: boolean | null;
             /**
              * Allow uploading
              * @description Link permission: lets people the link reaches (users in your organization for ORG_LINK, anyone for PUBLIC_LINK) upload files to the folder. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Can be true only for folders shared with ORG_LINK.
              */
-            cu?: boolean;
+            cu?: boolean | null;
             /**
              * Allow resharing
              * @description Link permission for resharing. Required when st is ORG_LINK or PUBLIC_LINK; ignored for SPECIFIC_USERS. Links cannot grant resharing, so send false.
              */
-            cs?: boolean;
+            cs?: boolean | null;
             /**
              * Share recipients
              * @description Complete list of recipients and their permissions. It replaces the current recipients: anyone left out is removed from the list, and an empty or missing list removes all recipients.
              */
-            ts?: components["schemas"]["ShareTargetRequestItem"][];
+            ts?: components["schemas"]["ShareTargetRequestItem"][] | null;
             /**
              * Personal data acknowledged
              * @description Set true to confirm sharing outside the organization a file or folder in which high-risk personal data was found. Send it only after the request failed with PII_001 and the user confirmed.
              */
-            pa?: boolean;
+            pa?: boolean | null;
         };
         ResourceLockRequest: {
             /**
@@ -3811,7 +3811,7 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
         };
         ApiResponseNotificationReadResponse: {
             result?: boolean;
@@ -3833,7 +3833,7 @@ export interface components {
         };
         NotificationReadResponse: {
             /** Format: int32 */
-            unreadCount?: number;
+            unreadCount: number;
         };
         FolderRenameRequest: {
             /**
@@ -3841,7 +3841,7 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * New folder name
              * @description New name of the folder, without a parent-folder path. It cannot start or end with a space or a period, exceed 255 characters, contain \ / : * ? " < > |, or be a Windows reserved name (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9).
@@ -3854,7 +3854,7 @@ export interface components {
              * Format: int32
              * @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.
              */
-            ss?: number;
+            ss?: number | null;
             /**
              * New file name
              * @description New file name without a parent-folder path. Drive returns the applied name without the extension. The name cannot start or end with a space or a period, exceed 255 characters including the extension, or contain \ / : * ? " < > |. The part before the extension cannot be empty, end with a space, or be a Windows reserved name (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9).
@@ -3863,9 +3863,9 @@ export interface components {
             /**
              * Duplicate-name handling
              * @description NONE rejects an existing name; AUTO adds a number to make the name unique.
-             * @enum {string}
+             * @enum {string|null}
              */
-            ncp?: "NONE" | "AUTO";
+            ncp?: "NONE" | "AUTO" | null;
         };
         ApiResponseFileRenameResponse: {
             result?: boolean;
@@ -3886,7 +3886,7 @@ export interface components {
             hasNext?: boolean;
         };
         FileRenameResponse: {
-            name?: string;
+            name: string | null;
         };
         AdminUserUpdateRequest: {
             /**
@@ -3944,22 +3944,22 @@ export interface components {
              * Allow external sharing
              * @description Allow sharing with people outside the tenant. Public sharing also requires this setting.
              */
-            esa?: boolean;
+            esa?: boolean | null;
             /**
              * Allow selected-user sharing
              * @description Allow shares addressed to specific users.
              */
-            sua?: boolean;
+            sua?: boolean | null;
             /**
              * Allow organization links
              * @description Allow links restricted to members of the tenant.
              */
-            ola?: boolean;
+            ola?: boolean | null;
             /**
              * Allow public links
              * @description Allow publicly accessible sharing links. External sharing must also be enabled.
              */
-            pa?: boolean;
+            pa?: boolean | null;
         };
         JwtConfigRequest: {
             type: "JwtConfigRequest";
@@ -3979,7 +3979,7 @@ export interface components {
              * JWT audience
              * @description Expected audience value (aud) in the JWT from the identity provider.
              */
-            audience?: string;
+            audience?: string | null;
             /**
              * JWT verification key source
              * @description Use public_key for an entered public key or jwks for keys fetched from a JWKS endpoint.
@@ -3990,22 +3990,22 @@ export interface components {
              * JWT public key
              * @description Public verification key for tokens when keySourceType is public_key.
              */
-            publicKey?: string;
+            publicKey?: string | null;
             /**
              * JWKS endpoint
              * @description URL of the identity provider's signing-key set when keySourceType is jwks.
              */
-            jwksUri?: string;
+            jwksUri?: string | null;
             /**
              * Email claim
              * @description JWT claim containing the user's email address.
              */
-            emailClaimName?: string;
+            emailClaimName?: string | null;
             /**
              * Sign-in error URL
              * @description Address used when the external sign-in flow fails.
              */
-            errorRedirectUrl?: string;
+            errorRedirectUrl?: string | null;
         });
         LoginSettingSaveRequest: {
             /**
@@ -4018,7 +4018,7 @@ export interface components {
              * Sign-in providers
              * @description Add the external sign-in providers and their protocol settings.
              */
-            providers?: components["schemas"]["ProviderItemRequest"][];
+            providers?: components["schemas"]["ProviderItemRequest"][] | null;
         };
         OidcConfigRequest: {
             type: "OidcConfigRequest";
@@ -4051,7 +4051,7 @@ export interface components {
              * Format: int32
              * @description Numeric ID of the existing SSO provider being configured.
              */
-            ssoProviderSeq?: number;
+            ssoProviderSeq?: number | null;
             /**
              * Provider display name
              * @description Name shown to users for this sign-in provider.
@@ -4060,9 +4060,9 @@ export interface components {
             /**
              * Provider status
              * @description ACTIVE enables this sign-in provider; INACTIVE disables it.
-             * @enum {string}
+             * @enum {string|null}
              */
-            status?: "ACTIVE" | "INACTIVE";
+            status?: "ACTIVE" | "INACTIVE" | null;
             /**
              * Provider configuration
              * @description Choose the provider protocol and complete its connection settings. Set type to oidc or jwt (lowercase), matching loginType.
@@ -4148,14 +4148,14 @@ export interface components {
         };
         UserSearchResponse: {
             /** Format: int32 */
-            userSeq?: number;
-            userId?: string;
-            userName?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            userSeq: number | null;
+            userId: string | null;
+            userName: string | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            tenantSeq?: number;
-            tenantName?: string;
+            tenantSeq: number | null;
+            tenantName: string | null;
         };
         ApiResponseUserQuotaResponse: {
             result?: boolean;
@@ -4177,15 +4177,15 @@ export interface components {
         };
         UserQuotaResponse: {
             /** Format: int64 */
-            totalQuotaByte?: number;
+            totalQuotaByte: number | null;
             /** Format: int64 */
-            useQuotaByte?: number;
+            useQuotaByte: number | null;
             /**
              * Format: int64
              * @description Bytes reserved by uploads still in progress. Not included in useQuotaByte; committed only when each upload completes.
              */
-            uploadingByte?: number;
-            hasUnread?: boolean;
+            uploadingByte: number | null;
+            hasUnread: boolean | null;
         };
         ApiResponseListUserLogListResponse: {
             result?: boolean;
@@ -4219,21 +4219,21 @@ export interface components {
         };
         ApiKeyListResponse: {
             /** Format: int32 */
-            apiKeySeq?: number;
-            keyName?: string;
-            keyPurpose?: string;
-            maskedApiKey?: string;
-            scopes?: string[];
-            /** @enum {string} */
-            status?: "ACTIVE" | "INACTIVE";
+            apiKeySeq: number | null;
+            keyName: string | null;
+            keyPurpose: string | null;
+            maskedApiKey: string | null;
+            scopes: string[] | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | null;
             /** Format: date-time */
-            expireDate?: string;
-            isExpired?: boolean;
+            expireDate: string | null;
+            isExpired: boolean | null;
             /** Format: date-time */
-            lastUsedDate?: string;
+            lastUsedDate: string | null;
             /** Format: date-time */
-            registerDate?: string;
-            isProtected?: boolean;
+            registerDate: string | null;
+            isProtected: boolean | null;
         };
         ApiResponseListApiKeyListResponse: {
             result?: boolean;
@@ -4273,55 +4273,55 @@ export interface components {
         };
         TrashListResponse: {
             /** Format: int64 */
-            trashSeq?: number;
+            trashSeq: number | null;
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
             /** Format: int32 */
-            ownerSeq?: number;
-            ownerId?: string;
-            ownerName?: string;
-            /** @enum {string} */
-            ownerStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            ownerSeq: number | null;
+            ownerId: string | null;
+            ownerName: string | null;
+            /** @enum {string|null} */
+            ownerStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            ownerTenantSeq?: number;
-            ownerTenantName?: string;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            ownerTenantSeq: number | null;
+            ownerTenantName: string | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
             /** Format: int64 */
-            parentFolderSeq?: number;
-            parentFolderName?: string;
-            resourceName?: string;
-            ext?: string;
-            fullPathSeq?: string;
-            fullPath?: string;
+            parentFolderSeq: number | null;
+            parentFolderName: string | null;
+            resourceName: string | null;
+            ext: string | null;
+            fullPathSeq: string | null;
+            fullPath: string | null;
             /** Format: int64 */
-            sizeByte?: number;
-            isLocked?: boolean;
-            resourceRegisterUserId?: string;
-            resourceRegisterUserName?: string;
-            /** @enum {string} */
-            resourceRegisterUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            sizeByte: number | null;
+            isLocked: boolean | null;
+            resourceRegisterUserId: string | null;
+            resourceRegisterUserName: string | null;
+            /** @enum {string|null} */
+            resourceRegisterUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceRegisterDate?: string;
-            resourceUpdateUserId?: string;
-            resourceUpdateUserName?: string;
-            /** @enum {string} */
-            resourceUpdateUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            resourceRegisterDate: string | null;
+            resourceUpdateUserId: string | null;
+            resourceUpdateUserName: string | null;
+            /** @enum {string|null} */
+            resourceUpdateUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceUpdateDate?: string;
+            resourceUpdateDate: string | null;
             /** Format: int32 */
-            deleteUserSeq?: number;
-            deleteUserId?: string;
-            deleteUserName?: string;
+            deleteUserSeq: number | null;
+            deleteUserId: string | null;
+            deleteUserName: string | null;
             /** Format: int32 */
-            deleteUserTenantSeq?: number;
-            deleteUserTenantName?: string;
-            /** @enum {string} */
-            deleteUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            deleteUserTenantSeq: number | null;
+            deleteUserTenantName: string | null;
+            /** @enum {string|null} */
+            deleteUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            deleteDate?: string;
+            deleteDate: string | null;
         };
         ApiResponseListStarredListResponse: {
             result?: boolean;
@@ -4343,64 +4343,64 @@ export interface components {
         };
         StarredListResponse: {
             /** Format: int64 */
-            starredSeq?: number;
+            starredSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
             /** Format: int32 */
-            sharedByUserSeq?: number;
+            sharedByUserSeq: number | null;
             /** Format: int32 */
-            ownerSeq?: number;
-            ownerId?: string;
-            ownerName?: string;
-            /** @enum {string} */
-            ownerStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            ownerSeq: number | null;
+            ownerId: string | null;
+            ownerName: string | null;
+            /** @enum {string|null} */
+            ownerStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            ownerTenantSeq?: number;
-            ownerTenantName?: string;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            ownerTenantSeq: number | null;
+            ownerTenantName: string | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
             /** Format: int64 */
-            parentFolderSeq?: number;
-            parentFolderName?: string;
-            resourceName?: string;
-            ext?: string;
-            fullPathSeq?: string;
-            fullPath?: string;
+            parentFolderSeq: number | null;
+            parentFolderName: string | null;
+            resourceName: string | null;
+            ext: string | null;
+            fullPathSeq: string | null;
+            fullPath: string | null;
             /** Format: int64 */
-            sizeByte?: number;
-            isLocked?: boolean;
-            isStarred?: boolean;
-            isShared?: boolean;
+            sizeByte: number | null;
+            isLocked: boolean | null;
+            isStarred: boolean | null;
+            isShared: boolean | null;
             /** Format: int64 */
-            shareSeq?: number;
+            shareSeq: number | null;
             /** Format: int64 */
-            shareResourceSeq?: number;
+            shareResourceSeq: number | null;
             /** Format: int64 */
-            shareTargetSeq?: number;
-            canView?: boolean;
-            canEdit?: boolean;
-            canDownload?: boolean;
-            canUpload?: boolean;
-            canDelete?: boolean;
-            canShare?: boolean;
-            resourceRegisterUserId?: string;
-            resourceRegisterUserName?: string;
-            /** @enum {string} */
-            resourceRegisterUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            shareTargetSeq: number | null;
+            canView: boolean | null;
+            canEdit: boolean | null;
+            canDownload: boolean | null;
+            canUpload: boolean | null;
+            canDelete: boolean | null;
+            canShare: boolean | null;
+            resourceRegisterUserId: string | null;
+            resourceRegisterUserName: string | null;
+            /** @enum {string|null} */
+            resourceRegisterUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceRegisterDate?: string;
-            resourceUpdateUserId?: string;
-            resourceUpdateUserName?: string;
-            /** @enum {string} */
-            resourceUpdateUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            resourceRegisterDate: string | null;
+            resourceUpdateUserId: string | null;
+            resourceUpdateUserName: string | null;
+            /** @enum {string|null} */
+            resourceUpdateUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceUpdateDate?: string;
+            resourceUpdateDate: string | null;
             /** Format: date-time */
-            starredRegisterDate?: string;
-            /** @enum {string} */
-            resourceLocation?: "MY" | "SHARE";
+            starredRegisterDate: string | null;
+            /** @enum {string|null} */
+            resourceLocation: "MY" | "SHARE" | null;
         };
         ApiResponseShareDetailResponse: {
             result?: boolean;
@@ -4422,43 +4422,43 @@ export interface components {
         };
         ShareDetailResponse: {
             /** Format: int64 */
-            shareSeq?: number;
+            shareSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
             /** Format: int64 */
-            resourceSeq?: number;
-            shareType?: string;
-            canView?: boolean;
-            canEdit?: boolean;
-            canDownload?: boolean;
-            canUpload?: boolean;
-            canDelete?: boolean;
-            canShare?: boolean;
-            password?: string;
-            isPasswordEnabled?: boolean;
+            resourceSeq: number | null;
+            shareType: string | null;
+            canView: boolean | null;
+            canEdit: boolean | null;
+            canDownload: boolean | null;
+            canUpload: boolean | null;
+            canDelete: boolean | null;
+            canShare: boolean | null;
+            password: string | null;
+            isPasswordEnabled: boolean | null;
             /** Format: date */
-            expireDate?: string;
-            modifiable?: boolean;
-            targets?: components["schemas"]["ShareTargetItem"][];
+            expireDate: string | null;
+            modifiable: boolean | null;
+            targets: components["schemas"]["ShareTargetItem"][] | null;
         };
         ShareTargetItem: {
             /** Format: int64 */
-            shareTargetSeq?: number;
+            shareTargetSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
-            userId?: string;
-            userName?: string;
-            /** @enum {string} */
-            userStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            userSeq: number | null;
+            userId: string | null;
+            userName: string | null;
+            /** @enum {string|null} */
+            userStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            tenantSeq?: number;
-            tenantName?: string;
-            canView?: boolean;
-            canEdit?: boolean;
-            canDownload?: boolean;
-            canUpload?: boolean;
-            canDelete?: boolean;
-            canShare?: boolean;
+            tenantSeq: number | null;
+            tenantName: string | null;
+            canView: boolean | null;
+            canEdit: boolean | null;
+            canDownload: boolean | null;
+            canUpload: boolean | null;
+            canDelete: boolean | null;
+            canShare: boolean | null;
         };
         ApiResponseListShareUserListResponse: {
             result?: boolean;
@@ -4480,14 +4480,14 @@ export interface components {
         };
         ShareUserListResponse: {
             /** Format: int32 */
-            userSeq?: number;
-            userId?: string;
-            userName?: string;
-            /** @enum {string} */
-            userStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            userSeq: number | null;
+            userId: string | null;
+            userName: string | null;
+            /** @enum {string|null} */
+            userStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            tenantSeq?: number;
-            tenantName?: string;
+            tenantSeq: number | null;
+            tenantName: string | null;
         };
         ApiResponseShareTypesResponse: {
             result?: boolean;
@@ -4508,16 +4508,16 @@ export interface components {
             hasNext?: boolean;
         };
         ShareTypesItem: {
-            code?: string;
-            name?: string;
-            allowedPermissions?: string[];
+            code: string | null;
+            name: string | null;
+            allowedPermissions: string[] | null;
         };
         ShareTypesResponse: {
-            editable?: boolean;
-            allowSpecificUsers?: boolean;
-            allowOrgLink?: boolean;
-            allowPublic?: boolean;
-            shareTypes?: components["schemas"]["ShareTypesItem"][];
+            editable: boolean;
+            allowSpecificUsers: boolean;
+            allowOrgLink: boolean;
+            allowPublic: boolean;
+            shareTypes: components["schemas"]["ShareTypesItem"][] | null;
         };
         ApiResponseShareUserSearchResponse: {
             result?: boolean;
@@ -4538,18 +4538,18 @@ export interface components {
             hasNext?: boolean;
         };
         ShareUserSearchResponse: {
-            items?: components["schemas"]["UserSearchItem"][];
+            items: components["schemas"]["UserSearchItem"][] | null;
         };
         UserSearchItem: {
             /** Format: int32 */
-            userSeq?: number;
-            userId?: string;
-            userName?: string;
-            /** @enum {string} */
-            userStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            userSeq: number | null;
+            userId: string | null;
+            userName: string | null;
+            /** @enum {string|null} */
+            userStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            tenantSeq?: number;
-            tenantName?: string;
+            tenantSeq: number | null;
+            tenantName: string | null;
         };
         ApiResponseShareLinkAccessResponse: {
             result?: boolean;
@@ -4571,13 +4571,13 @@ export interface components {
         };
         ShareLinkAccessResponse: {
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
             /** Format: int64 */
-            resourceSeq?: number;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
-            redirectUrl?: string;
-            isPublicLink?: boolean;
+            resourceSeq: number | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
+            redirectUrl: string | null;
+            isPublicLink: boolean | null;
         };
         ApiResponseListSharedListResponse: {
             result?: boolean;
@@ -4599,73 +4599,73 @@ export interface components {
         };
         SharedListResponse: {
             /** Format: int64 */
-            shareTargetSeq?: number;
+            shareTargetSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
             /** Format: int64 */
-            shareSeq?: number;
+            shareSeq: number | null;
             /** Format: int64 */
-            resourceSeq?: number;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            resourceSeq: number | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
             /** Format: int64 */
-            parentFolderSeq?: number;
-            parentFolderName?: string;
-            resourceName?: string;
-            ext?: string;
+            parentFolderSeq: number | null;
+            parentFolderName: string | null;
+            resourceName: string | null;
+            ext: string | null;
             /** Format: int32 */
-            sharedByUserSeq?: number;
+            sharedByUserSeq: number | null;
             /** Format: int32 */
-            ownerSeq?: number;
-            ownerId?: string;
-            ownerName?: string;
-            /** @enum {string} */
-            ownerStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            ownerSeq: number | null;
+            ownerId: string | null;
+            ownerName: string | null;
+            /** @enum {string|null} */
+            ownerStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            ownerTenantSeq?: number;
-            ownerTenantName?: string;
-            fullPathSeq?: string;
-            fullPath?: string;
+            ownerTenantSeq: number | null;
+            ownerTenantName: string | null;
+            fullPathSeq: string | null;
+            fullPath: string | null;
             /** Format: int64 */
-            sizeByte?: number;
-            isLocked?: boolean;
-            isStarred?: boolean;
+            sizeByte: number | null;
+            isLocked: boolean | null;
+            isStarred: boolean | null;
             /** Format: int64 */
-            starredSeq?: number;
+            starredSeq: number | null;
             /** Format: date-time */
-            shareDate?: string;
-            canView?: boolean;
-            canEdit?: boolean;
-            canDownload?: boolean;
-            canUpload?: boolean;
-            canDelete?: boolean;
-            canShare?: boolean;
-            shareTargetRegisterUserId?: string;
-            shareTargetRegisterUserName?: string;
-            /** @enum {string} */
-            shareTargetRegisterUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            shareDate: string | null;
+            canView: boolean | null;
+            canEdit: boolean | null;
+            canDownload: boolean | null;
+            canUpload: boolean | null;
+            canDelete: boolean | null;
+            canShare: boolean | null;
+            shareTargetRegisterUserId: string | null;
+            shareTargetRegisterUserName: string | null;
+            /** @enum {string|null} */
+            shareTargetRegisterUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            shareTargetRegisterDate?: string;
-            shareTargetUpdateUserId?: string;
-            shareTargetUpdateUserName?: string;
-            /** @enum {string} */
-            shareTargetUpdateUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            shareTargetRegisterDate: string | null;
+            shareTargetUpdateUserId: string | null;
+            shareTargetUpdateUserName: string | null;
+            /** @enum {string|null} */
+            shareTargetUpdateUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            shareTargetUpdateDate?: string;
-            resourceRegisterUserId?: string;
-            resourceRegisterUserName?: string;
-            /** @enum {string} */
-            resourceRegisterUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            shareTargetUpdateDate: string | null;
+            resourceRegisterUserId: string | null;
+            resourceRegisterUserName: string | null;
+            /** @enum {string|null} */
+            resourceRegisterUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceRegisterDate?: string;
-            resourceUpdateUserId?: string;
-            resourceUpdateUserName?: string;
-            /** @enum {string} */
-            resourceUpdateUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            resourceRegisterDate: string | null;
+            resourceUpdateUserId: string | null;
+            resourceUpdateUserName: string | null;
+            /** @enum {string|null} */
+            resourceUpdateUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceUpdateDate?: string;
+            resourceUpdateDate: string | null;
             /** Format: date-time */
-            recentUpdateDate?: string;
+            recentUpdateDate: string | null;
         };
         ApiResponseListResourceListResponse: {
             result?: boolean;
@@ -4687,79 +4687,79 @@ export interface components {
         };
         ResourceListResponse: {
             /** Format: int64 */
-            resourceSeq?: number;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            resourceSeq: number | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
             /** Format: int64 */
-            parentFolderSeq?: number;
-            parentFolderName?: string;
-            resourceName?: string;
-            ext?: string;
+            parentFolderSeq: number | null;
+            parentFolderName: string | null;
+            resourceName: string | null;
+            ext: string | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
             /** Format: int32 */
-            ownerSeq?: number;
-            ownerId?: string;
-            ownerName?: string;
-            /** @enum {string} */
-            ownerStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            ownerSeq: number | null;
+            ownerId: string | null;
+            ownerName: string | null;
+            /** @enum {string|null} */
+            ownerStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            ownerTenantSeq?: number;
-            ownerTenantName?: string;
-            fullPathSeq?: string;
-            fullPath?: string;
+            ownerTenantSeq: number | null;
+            ownerTenantName: string | null;
+            fullPathSeq: string | null;
+            fullPath: string | null;
             /** Format: int64 */
-            sizeByte?: number;
-            isLocked?: boolean;
-            isStarred?: boolean;
+            sizeByte: number | null;
+            isLocked: boolean | null;
+            isStarred: boolean | null;
             /** Format: int64 */
-            starredSeq?: number;
-            isShared?: boolean;
+            starredSeq: number | null;
+            isShared: boolean | null;
             /** Format: int64 */
-            shareSeq?: number;
+            shareSeq: number | null;
             /** Format: int64 */
-            shareTargetSeq?: number;
+            shareTargetSeq: number | null;
             /** Format: int64 */
-            shareResourceSeq?: number;
-            canView?: boolean;
-            canEdit?: boolean;
-            canDownload?: boolean;
-            canUpload?: boolean;
-            canDelete?: boolean;
-            canShare?: boolean;
-            resourceRegisterUserId?: string;
-            resourceRegisterUserName?: string;
-            /** @enum {string} */
-            resourceRegisterUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            shareResourceSeq: number | null;
+            canView: boolean | null;
+            canEdit: boolean | null;
+            canDownload: boolean | null;
+            canUpload: boolean | null;
+            canDelete: boolean | null;
+            canShare: boolean | null;
+            resourceRegisterUserId: string | null;
+            resourceRegisterUserName: string | null;
+            /** @enum {string|null} */
+            resourceRegisterUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceRegisterDate?: string;
-            resourceUpdateUserId?: string;
-            resourceUpdateUserName?: string;
-            /** @enum {string} */
-            resourceUpdateUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            resourceRegisterDate: string | null;
+            resourceUpdateUserId: string | null;
+            resourceUpdateUserName: string | null;
+            /** @enum {string|null} */
+            resourceUpdateUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceUpdateDate?: string;
+            resourceUpdateDate: string | null;
             /** Format: date-time */
-            recentUpdateDate?: string;
-            /** @enum {string} */
-            resourceLocation?: "MY" | "SHARE";
+            recentUpdateDate: string | null;
+            /** @enum {string|null} */
+            resourceLocation: "MY" | "SHARE" | null;
             /**
              * Content highlight
              * @description Full search (st=ALL) with content search on: the matching part of the file's text. Text is HTML-escaped and matched words are wrapped in <em></em>. Null when the item matched by name only.
              */
-            contentHighlight?: string;
+            contentHighlight: string | null;
             /**
              * Malware scan status
              * @description Scan result of the file's current content: CLEAN, INFECTED, SKIPPED (too large to scan) or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server. INFECTED files cannot be opened, downloaded or copied.
-             * @enum {string}
+             * @enum {string|null}
              */
-            malwareStatus?: "CLEAN" | "INFECTED" | "SKIPPED" | "FAILED";
+            malwareStatus: "CLEAN" | "INFECTED" | "SKIPPED" | "FAILED" | null;
             /**
              * Personal data level
              * @description Personal data found in the file's current content: HIGH (identity, card, account or passport numbers) or LOW (many phone numbers or email addresses). Null when none was found, the file was not scanned, for folders, or when detection is off for your organization.
-             * @enum {string}
+             * @enum {string|null}
              */
-            piiLevel?: "NONE" | "LOW" | "HIGH";
+            piiLevel: "NONE" | "LOW" | "HIGH" | null;
         };
         ApiResponseResourceDetailResponse: {
             result?: boolean;
@@ -4780,70 +4780,70 @@ export interface components {
             hasNext?: boolean;
         };
         Pii: {
-            /** @enum {string} */
-            level?: "NONE" | "LOW" | "HIGH";
-            counts?: {
+            /** @enum {string|null} */
+            level: "NONE" | "LOW" | "HIGH" | null;
+            counts: {
                 [key: string]: number;
-            };
+            } | null;
             /** Format: int32 */
-            firstPage?: number;
-            truncated?: boolean;
+            firstPage: number | null;
+            truncated: boolean;
         };
         ResourceDetailResponse: {
             /** Format: int64 */
-            resourceSeq?: number;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            resourceSeq: number | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
             /** Format: int64 */
-            parentFolderSeq?: number;
-            parentFolderName?: string;
-            resourceName?: string;
-            ext?: string;
+            parentFolderSeq: number | null;
+            parentFolderName: string | null;
+            resourceName: string | null;
+            ext: string | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
             /** Format: int32 */
-            ownerSeq?: number;
-            /** @enum {string} */
-            ownerStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
-            ownerId?: string;
-            ownerName?: string;
+            ownerSeq: number | null;
+            /** @enum {string|null} */
+            ownerStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
+            ownerId: string | null;
+            ownerName: string | null;
             /** Format: int32 */
-            ownerTenantSeq?: number;
-            ownerTenantName?: string;
-            fullPathSeq?: string;
-            fullPath?: string;
+            ownerTenantSeq: number | null;
+            ownerTenantName: string | null;
+            fullPathSeq: string | null;
+            fullPath: string | null;
             /** Format: int64 */
-            sizeByte?: number;
-            isLocked?: boolean;
-            canView?: boolean;
-            canEdit?: boolean;
-            canDownload?: boolean;
-            canUpload?: boolean;
-            canDelete?: boolean;
-            canShare?: boolean;
-            resourceRegisterUserId?: string;
-            resourceRegisterUserName?: string;
-            /** @enum {string} */
-            resourceRegisterUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            sizeByte: number | null;
+            isLocked: boolean | null;
+            canView: boolean | null;
+            canEdit: boolean | null;
+            canDownload: boolean | null;
+            canUpload: boolean | null;
+            canDelete: boolean | null;
+            canShare: boolean | null;
+            resourceRegisterUserId: string | null;
+            resourceRegisterUserName: string | null;
+            /** @enum {string|null} */
+            resourceRegisterUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceRegisterDate?: string;
-            resourceUpdateUserId?: string;
-            resourceUpdateUserName?: string;
-            /** @enum {string} */
-            resourceUpdateUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            resourceRegisterDate: string | null;
+            resourceUpdateUserId: string | null;
+            resourceUpdateUserName: string | null;
+            /** @enum {string|null} */
+            resourceUpdateUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceUpdateDate?: string;
+            resourceUpdateDate: string | null;
             /**
              * Malware scan status
              * @description Scan result of the file's current content: CLEAN, INFECTED, SKIPPED or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server.
-             * @enum {string}
+             * @enum {string|null}
              */
-            malwareStatus?: "CLEAN" | "INFECTED" | "SKIPPED" | "FAILED";
+            malwareStatus: "CLEAN" | "INFECTED" | "SKIPPED" | "FAILED" | null;
             /**
              * Personal data
              * @description Personal data detection result of the file's current content: level (NONE, LOW, HIGH), counts by type, the first page where it was found and whether only the beginning was scanned. Values themselves are never stored. Null for folders, files not scanned, or when detection is off for your organization.
              */
-            pii?: components["schemas"]["Pii"];
+            pii: components["schemas"]["Pii"] | null;
         };
         ApiResponseListResourceVersionListResponse: {
             result?: boolean;
@@ -4865,31 +4865,31 @@ export interface components {
         };
         ResourceVersionListResponse: {
             /** Format: int64 */
-            resourceVersionSeq?: number;
+            resourceVersionSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
-            userName?: string;
+            userSeq: number | null;
+            userName: string | null;
             /** Format: int32 */
-            tenantSeq?: number;
-            tenantName?: string;
+            tenantSeq: number | null;
+            tenantName: string | null;
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
             /** Format: int32 */
-            versionNumber?: number;
+            versionNumber: number | null;
             /** Format: int64 */
-            sizeByte?: number;
-            /** @enum {string} */
-            versionType?: "CURRENT" | "HISTORY";
+            sizeByte: number | null;
+            /** @enum {string|null} */
+            versionType: "CURRENT" | "HISTORY" | null;
             /** Format: int32 */
-            ownerSeq?: number;
-            ownerName?: string;
-            /** @enum {string} */
-            ownerStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            ownerSeq: number | null;
+            ownerName: string | null;
+            /** @enum {string|null} */
+            ownerStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            ownerTenantSeq?: number;
-            ownerTenantName?: string;
+            ownerTenantSeq: number | null;
+            ownerTenantName: string | null;
             /** Format: date-time */
-            versionRegisterDate?: string;
+            versionRegisterDate: string | null;
         };
         ApiResponseResourceShareLinkResponse: {
             result?: boolean;
@@ -4910,7 +4910,7 @@ export interface components {
             hasNext?: boolean;
         };
         ResourceShareLinkResponse: {
-            linkUrl?: string;
+            linkUrl: string | null;
         };
         ApiResponseListResourceTreeResponse: {
             result?: boolean;
@@ -4932,12 +4932,12 @@ export interface components {
         };
         ResourceTreeResponse: {
             /** Format: int64 */
-            resourceSeq?: number;
-            resourceName?: string;
+            resourceSeq: number | null;
+            resourceName: string | null;
             /** Format: int64 */
-            parentFolderSeq?: number;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            parentFolderSeq: number | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
         };
         ApiResponseResourceExistsResponse: {
             result?: boolean;
@@ -4959,7 +4959,7 @@ export interface components {
         };
         ResourceExistsResponse: {
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
         };
         ApiResponseListRecentListResponse: {
             result?: boolean;
@@ -4981,68 +4981,68 @@ export interface components {
         };
         RecentListResponse: {
             /** Format: int64 */
-            recentSeq?: number;
+            recentSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
+            userSeq: number | null;
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
             /** Format: int32 */
-            sharedByUserSeq?: number;
-            ownerId?: string;
-            ownerName?: string;
+            sharedByUserSeq: number | null;
+            ownerId: string | null;
+            ownerName: string | null;
             /** Format: int32 */
-            ownerSeq?: number;
-            /** @enum {string} */
-            ownerStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            ownerSeq: number | null;
+            /** @enum {string|null} */
+            ownerStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: int32 */
-            ownerTenantSeq?: number;
-            ownerTenantName?: string;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            ownerTenantSeq: number | null;
+            ownerTenantName: string | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
             /** Format: int64 */
-            parentFolderSeq?: number;
-            parentFolderName?: string;
-            resourceName?: string;
-            ext?: string;
-            fullPathSeq?: string;
-            fullPath?: string;
+            parentFolderSeq: number | null;
+            parentFolderName: string | null;
+            resourceName: string | null;
+            ext: string | null;
+            fullPathSeq: string | null;
+            fullPath: string | null;
             /** Format: int64 */
-            sizeByte?: number;
-            isLocked?: boolean;
-            isStarred?: boolean;
+            sizeByte: number | null;
+            isLocked: boolean | null;
+            isStarred: boolean | null;
             /** Format: int64 */
-            starredSeq?: number;
-            isShared?: boolean;
+            starredSeq: number | null;
+            isShared: boolean | null;
             /** Format: int64 */
-            shareSeq?: number;
+            shareSeq: number | null;
             /** Format: int64 */
-            shareResourceSeq?: number;
+            shareResourceSeq: number | null;
             /** Format: int64 */
-            shareTargetSeq?: number;
-            canView?: boolean;
-            canEdit?: boolean;
-            canDownload?: boolean;
-            canUpload?: boolean;
-            canDelete?: boolean;
-            canShare?: boolean;
-            resourceRegisterUserId?: string;
-            resourceRegisterUserName?: string;
-            /** @enum {string} */
-            resourceRegisterUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            shareTargetSeq: number | null;
+            canView: boolean | null;
+            canEdit: boolean | null;
+            canDownload: boolean | null;
+            canUpload: boolean | null;
+            canDelete: boolean | null;
+            canShare: boolean | null;
+            resourceRegisterUserId: string | null;
+            resourceRegisterUserName: string | null;
+            /** @enum {string|null} */
+            resourceRegisterUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceRegisterDate?: string;
-            resourceUpdateUserId?: string;
-            resourceUpdateUserName?: string;
-            /** @enum {string} */
-            resourceUpdateUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            resourceRegisterDate: string | null;
+            resourceUpdateUserId: string | null;
+            resourceUpdateUserName: string | null;
+            /** @enum {string|null} */
+            resourceUpdateUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
             /** Format: date-time */
-            resourceUpdateDate?: string;
+            resourceUpdateDate: string | null;
             /** Format: date-time */
-            recentRegisterDate?: string;
+            recentRegisterDate: string | null;
             /** Format: date-time */
-            recentUpdateDate?: string;
-            /** @enum {string} */
-            resourceLocation?: "MY" | "SHARE";
+            recentUpdateDate: string | null;
+            /** @enum {string|null} */
+            resourceLocation: "MY" | "SHARE" | null;
         };
         ApiResponseListPinnedFolderListResponse: {
             result?: boolean;
@@ -5064,14 +5064,14 @@ export interface components {
         };
         PinnedFolderListResponse: {
             /** Format: int64 */
-            pinnedFolderSeq?: number;
+            pinnedFolderSeq: number | null;
             /** Format: int64 */
-            resourceSeq?: number;
+            resourceSeq: number | null;
             /** Format: int32 */
-            sharedByUserSeq?: number;
-            resourceName?: string;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            sharedByUserSeq: number | null;
+            resourceName: string | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
         };
         ApiResponseListOAuth2ConnectionResponse: {
             result?: boolean;
@@ -5093,14 +5093,14 @@ export interface components {
         };
         OAuth2ConnectionResponse: {
             /** Format: int64 */
-            connectionSeq?: number;
-            clientId?: string;
-            clientName?: string;
-            scopes?: string[];
+            connectionSeq: number | null;
+            clientId: string | null;
+            clientName: string | null;
+            scopes: string[] | null;
             /** Format: date-time */
-            registerDate?: string;
+            registerDate: string | null;
             /** Format: date-time */
-            lastUsedDate?: string;
+            lastUsedDate: string | null;
         };
         ApiResponseListNotificationListResponse: {
             result?: boolean;
@@ -5122,23 +5122,23 @@ export interface components {
         };
         NotificationListResponse: {
             /** Format: int64 */
-            notificationSeq?: number;
+            notificationSeq: number | null;
             /** Format: int32 */
-            sharedByUserSeq?: number;
-            /** @enum {string} */
-            resourceType?: "FILE" | "FOLDER";
+            sharedByUserSeq: number | null;
+            /** @enum {string|null} */
+            resourceType: "FILE" | "FOLDER" | null;
             /** Format: int64 */
-            resourceSeq?: number;
-            resourceName?: string;
-            ext?: string;
-            /** @enum {string} */
-            actionType?: "SHARED" | "UNSHARED" | "STORAGE_WARNING" | "STORAGE_EXCEEDED" | "FILE_UPLOAD" | "MALWARE_DETECTED" | "PII_EXPOSED";
-            description?: string;
-            isRead?: boolean;
+            resourceSeq: number | null;
+            resourceName: string | null;
+            ext: string | null;
+            /** @enum {string|null} */
+            actionType: "SHARED" | "UNSHARED" | "STORAGE_WARNING" | "STORAGE_EXCEEDED" | "FILE_UPLOAD" | "MALWARE_DETECTED" | "PII_EXPOSED" | null;
+            description: string | null;
+            isRead: boolean | null;
             /** Format: int32 */
-            registerUserSeq?: number;
+            registerUserSeq: number | null;
             /** Format: date-time */
-            registerDate?: string;
+            registerDate: string | null;
         };
         ApiResponseGeoIpResponse: {
             result?: boolean;
@@ -5159,8 +5159,8 @@ export interface components {
             hasNext?: boolean;
         };
         GeoIpResponse: {
-            ip?: string;
-            countryCode?: string;
+            ip: string | null;
+            countryCode: string | null;
         };
         ApiResponseClientConfigResponse: {
             result?: boolean;
@@ -5181,13 +5181,13 @@ export interface components {
             hasNext?: boolean;
         };
         ClientConfigResponse: {
-            intellectStatus?: boolean;
-            officeStatus?: boolean;
-            shareStatus?: boolean;
+            intellectStatus: boolean | null;
+            officeStatus: boolean | null;
+            shareStatus: boolean | null;
             /** Format: int32 */
-            tenantCount?: number;
-            documentAiStatus?: boolean;
-            assistantSearchStatus?: boolean;
+            tenantCount: number;
+            documentAiStatus: boolean;
+            assistantSearchStatus: boolean;
         };
         ApiResponseOfficeResponse: {
             result?: boolean;
@@ -5208,9 +5208,9 @@ export interface components {
             hasNext?: boolean;
         };
         OfficeResponse: {
-            officeConnectionType?: string;
-            officeAuthMode?: string;
-            officeHttps?: boolean;
+            officeConnectionType: string | null;
+            officeAuthMode: string | null;
+            officeHttps: boolean;
         };
         ApiResponseFileSizeLimitResponse: {
             result?: boolean;
@@ -5232,44 +5232,44 @@ export interface components {
         };
         FileSizeLimitResponse: {
             /** Format: int64 */
-            maxFileUploadSize?: number;
+            maxFileUploadSize: number | null;
         };
         BuildResponse: {
-            applicationName?: string;
-            buildFileName?: string;
-            version?: string;
-            profile?: string;
+            applicationName: string | null;
+            buildFileName: string | null;
+            version: string | null;
+            profile: string | null;
             /** Format: date-time */
-            buildTime?: string;
+            buildTime: string | null;
         };
         BuildInfoResponse: {
-            buildInfo?: string;
+            buildInfo: string | null;
         };
         BrandingMetaResponse: {
-            tabTitle?: string;
-            serviceName?: string;
-            plan?: string;
-            category?: string;
+            tabTitle: string | null;
+            serviceName: string | null;
+            plan: string | null;
+            category: string | null;
         };
         AdminUserListResponse: {
             /** Format: int32 */
-            userSeq?: number;
-            userId?: string;
-            userName?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
-            roles?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[];
+            userSeq: number | null;
+            userId: string | null;
+            userName: string | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
+            roles: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[] | null;
             /** Format: int32 */
-            registerUserSeq?: number;
+            registerUserSeq: number | null;
             /** Format: date-time */
-            registerDate?: string;
+            registerDate: string | null;
             /** Format: int32 */
-            updateUserSeq?: number;
+            updateUserSeq: number | null;
             /** Format: date-time */
-            updateDate?: string;
+            updateDate: string | null;
             /** Format: date-time */
-            lastLoginDate?: string;
-            isProtected?: boolean;
+            lastLoginDate: string | null;
+            isProtected: boolean | null;
         };
         ApiResponseListAdminUserListResponse: {
             result?: boolean;
@@ -5333,15 +5333,15 @@ export interface components {
         };
         AdminUserStorageUsageResponse: {
             /** Format: int64 */
-            totalQuotaBytes?: number;
+            totalQuotaBytes: number | null;
             /** Format: int64 */
-            totalUsedBytes?: number;
+            totalUsedBytes: number | null;
             /** Format: int64 */
-            liveUsedBytes?: number;
+            liveUsedBytes: number | null;
             /** Format: int64 */
-            versionUsedBytes?: number;
+            versionUsedBytes: number | null;
             /** Format: int64 */
-            trashUsedBytes?: number;
+            trashUsedBytes: number | null;
         };
         ApiResponseAdminUserStorageUsageResponse: {
             result?: boolean;
@@ -5363,15 +5363,15 @@ export interface components {
         };
         AdminUserLogResponse: {
             /** Format: int64 */
-            userLogSeq?: number;
+            userLogSeq: number | null;
             /** Format: int32 */
-            userSeq?: number;
-            region?: string;
-            ipAddress?: string;
-            activityType?: string;
-            actorType?: string;
+            userSeq: number | null;
+            region: string | null;
+            ipAddress: string | null;
+            activityType: string | null;
+            actorType: string | null;
             /** Format: date-time */
-            registerDate?: string;
+            registerDate: string | null;
         };
         ApiResponseListAdminUserLogResponse: {
             result?: boolean;
@@ -5393,13 +5393,13 @@ export interface components {
         };
         AdminUserSearchResponse: {
             /** Format: int32 */
-            userSeq?: number;
-            userId?: string;
-            userName?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
-            roles?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[];
-            isProtected?: boolean;
+            userSeq: number | null;
+            userId: string | null;
+            userName: string | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
+            roles: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[] | null;
+            isProtected: boolean | null;
         };
         ApiResponseListAdminUserSearchResponse: {
             result?: boolean;
@@ -5421,21 +5421,21 @@ export interface components {
         };
         AdminPendingDeleteUserListResponse: {
             /** Format: int32 */
-            userSeq?: number;
-            userId?: string;
-            userName?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
-            roles?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[];
+            userSeq: number | null;
+            userId: string | null;
+            userName: string | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
+            roles: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[] | null;
             /** Format: date-time */
-            pendingDeleteDate?: string;
+            pendingDeleteDate: string | null;
             /** Format: date-time */
-            deleteScheduleTime?: string;
+            deleteScheduleTime: string | null;
             /** Format: int32 */
-            deleteUserSeq?: number;
-            deleteUserId?: string;
-            /** @enum {string} */
-            deleteUserStatus?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+            deleteUserSeq: number | null;
+            deleteUserId: string | null;
+            /** @enum {string|null} */
+            deleteUserStatus: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
         };
         ApiResponseListAdminPendingDeleteUserListResponse: {
             result?: boolean;
@@ -5474,14 +5474,14 @@ export interface components {
             hasNext?: boolean;
         };
         StorageResponse: {
-            /** @enum {string} */
-            storageType?: "CEPH" | "S3" | "RUSTFS";
-            accessKey?: string;
-            secretKey?: string;
-            bucketName?: string;
-            region?: string;
-            endPoint?: string;
-            status?: boolean;
+            /** @enum {string|null} */
+            storageType: "CEPH" | "S3" | "RUSTFS" | null;
+            accessKey: string | null;
+            secretKey: string | null;
+            bucketName: string | null;
+            region: string | null;
+            endPoint: string | null;
+            status: boolean | null;
         };
         ApiResponseStorageQuotaResponse: {
             result?: boolean;
@@ -5503,9 +5503,9 @@ export interface components {
         };
         StorageQuotaResponse: {
             /** Format: int64 */
-            totalQuotaByte?: number;
+            totalQuotaByte: number | null;
             /** Format: int64 */
-            allocatedQuotaByte?: number;
+            allocatedQuotaByte: number;
         };
         ApiResponseShareExistsResponse: {
             result?: boolean;
@@ -5526,16 +5526,16 @@ export interface components {
             hasNext?: boolean;
         };
         ShareExistsResponse: {
-            exists?: boolean;
+            exists: boolean;
         };
         AdminOfficeResponse: {
-            officeConnectionType?: string;
-            officeDomain?: string;
-            officeAuthMode?: string;
-            officeTicketServiceToken?: string;
-            officeHttpStorageAdapterName?: string;
-            officeHttpStorageRequestJwtSecret?: string;
-            serviceManaged?: boolean;
+            officeConnectionType: string | null;
+            officeDomain: string | null;
+            officeAuthMode: string | null;
+            officeTicketServiceToken: string | null;
+            officeHttpStorageAdapterName: string | null;
+            officeHttpStorageRequestJwtSecret: string | null;
+            serviceManaged: boolean;
         };
         ApiResponseAdminOfficeResponse: {
             result?: boolean;
@@ -5574,7 +5574,7 @@ export interface components {
             hasNext?: boolean;
         };
         MfaStatusResponse: {
-            enabled?: boolean;
+            enabled: boolean;
         };
         ApiResponseIntellectResponse: {
             result?: boolean;
@@ -5595,7 +5595,7 @@ export interface components {
             hasNext?: boolean;
         };
         IntellectResponse: {
-            enabled?: boolean;
+            enabled: boolean;
         };
         ApiResponseGeneralResponse: {
             result?: boolean;
@@ -5616,12 +5616,12 @@ export interface components {
             hasNext?: boolean;
         };
         GeneralResponse: {
-            clientDomain?: string;
+            clientDomain: string | null;
         };
         AccessRestrictionResponse: {
-            enabled?: boolean;
-            allowedCountries?: string[];
-            allowedIps?: string[];
+            enabled: boolean;
+            allowedCountries: string[] | null;
+            allowedIps: string[] | null;
         };
         ApiResponseAccessRestrictionResponse: {
             result?: boolean;
@@ -5687,12 +5687,12 @@ export interface components {
             updateDate?: string;
         };
         AdminShareSettingResponse: {
-            isEnforced?: boolean;
-            shareEnabled?: boolean;
-            externalShareAllowed?: boolean;
-            allowSpecificUsers?: boolean;
-            allowOrgLink?: boolean;
-            allowPublic?: boolean;
+            isEnforced: boolean | null;
+            shareEnabled: boolean | null;
+            externalShareAllowed: boolean | null;
+            allowSpecificUsers: boolean | null;
+            allowOrgLink: boolean | null;
+            allowPublic: boolean | null;
         };
         ApiResponseAdminShareSettingResponse: {
             result?: boolean;
@@ -5732,39 +5732,39 @@ export interface components {
         };
         JwtConfigResponse: components["schemas"]["SsoProtocolConfigResponse"] & {
             /** Format: int32 */
-            ssoProviderSeq?: number;
-            displayName?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "INACTIVE";
-            issuer?: string;
-            audience?: string;
-            /** @enum {string} */
-            keySourceType?: "public_key" | "jwks";
-            publicKey?: string;
-            jwksUri?: string;
-            emailClaimName?: string;
-            errorRedirectUrl?: string;
+            ssoProviderSeq: number;
+            displayName: string | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | null;
+            issuer: string | null;
+            audience: string | null;
+            /** @enum {string|null} */
+            keySourceType: "public_key" | "jwks" | null;
+            publicKey: string | null;
+            jwksUri: string | null;
+            emailClaimName: string | null;
+            errorRedirectUrl: string | null;
         };
         LoginSettingResponse: {
-            /** @enum {string} */
-            loginType?: "local" | "oidc" | "jwt";
-            redirectUri?: string;
-            superAdminEnforced?: boolean;
-            configs?: (components["schemas"]["JwtConfigResponse"] | components["schemas"]["OidcConfigResponse"])[];
+            /** @enum {string|null} */
+            loginType: "local" | "oidc" | "jwt" | null;
+            redirectUri: string | null;
+            superAdminEnforced: boolean;
+            configs: (components["schemas"]["JwtConfigResponse"] | components["schemas"]["OidcConfigResponse"])[] | null;
         };
         OidcConfigResponse: components["schemas"]["SsoProtocolConfigResponse"] & {
             /** Format: int32 */
-            ssoProviderSeq?: number;
-            displayName?: string;
-            /** @enum {string} */
-            status?: "ACTIVE" | "INACTIVE";
-            issuerUrl?: string;
-            clientId?: string;
-            clientSecret?: string;
-            scopes?: string;
-            allowIdpInitiated?: boolean;
+            ssoProviderSeq: number;
+            displayName: string | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | null;
+            issuerUrl: string | null;
+            clientId: string | null;
+            clientSecret: string | null;
+            scopes: string | null;
+            allowIdpInitiated: boolean | null;
             /** Format: date-time */
-            registerDate?: string;
+            registerDate: string | null;
         };
         SsoProtocolConfigResponse: unknown;
         ApiResponseBrandingSettingResponse: {
@@ -5787,10 +5787,10 @@ export interface components {
         };
         BrandingSettingResponse: {
             /** Format: int32 */
-            brandingSeq?: number;
-            tabTitle?: string;
-            serviceName?: string;
-            useDefault?: boolean;
+            brandingSeq: number | null;
+            tabTitle: string | null;
+            serviceName: string | null;
+            useDefault: boolean;
         };
         ApiResponseListAuditLogItemResponse: {
             result?: boolean;
@@ -5811,28 +5811,70 @@ export interface components {
             hasNext?: boolean;
         };
         AuditLogItemResponse: {
-            eventId?: string;
+            eventId: string | null;
             /** Format: date-time */
-            occurredAt?: string;
-            eventType?: string;
-            eventCategory?: string;
-            actorType?: string;
-            actorName?: string;
-            actorEmail?: string;
-            objectType?: string;
-            objectName?: string;
-            objectEmail?: string;
-            objectPath?: string;
-            outcomeStatus?: string;
-            outcomeCode?: string;
-            channel?: string;
-            clientIp?: string;
-            tenantSeq?: string;
-            tenantName?: string;
-            change?: {
+            occurredAt: string | null;
+            eventType: string | null;
+            eventCategory: string | null;
+            actorType: string | null;
+            actorName: string | null;
+            actorEmail: string | null;
+            objectType: string | null;
+            objectName: string | null;
+            objectEmail: string | null;
+            objectPath: string | null;
+            outcomeStatus: string | null;
+            outcomeCode: string | null;
+            channel: string | null;
+            clientIp: string | null;
+            tenantSeq: string | null;
+            tenantName: string | null;
+            change: {
                 [key: string]: unknown;
-            };
-            targets?: unknown[];
+            } | null;
+            targets: unknown[] | null;
+        };
+        AdminApiKeyListResponse: {
+            /** Format: int32 */
+            apiKeySeq: number | null;
+            keyName: string | null;
+            keyPurpose: string | null;
+            maskedApiKey: string | null;
+            /** Format: int32 */
+            userSeq: number | null;
+            userId: string | null;
+            userName: string | null;
+            /** @enum {string|null} */
+            roleType: "SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS" | null;
+            scopes: string[] | null;
+            /** @enum {string|null} */
+            status: "ACTIVE" | "INACTIVE" | null;
+            /** Format: date-time */
+            expireDate: string | null;
+            isExpired: boolean | null;
+            /** Format: date-time */
+            lastUsedDate: string | null;
+            /** Format: date-time */
+            registerDate: string | null;
+            isProtected: boolean | null;
+        };
+        ApiResponseListAdminApiKeyListResponse: {
+            result?: boolean;
+            /** Format: int32 */
+            code?: number;
+            message?: string;
+            data?: components["schemas"]["AdminApiKeyListResponse"][];
+            /** Format: int64 */
+            totalCount?: number;
+            /** Format: int32 */
+            pageIndex?: number;
+            /** Format: int32 */
+            pageSize?: number;
+            nextCursor?: number;
+            nextCursorValue?: unknown;
+            /** @enum {string} */
+            nextCursorType?: "FILE" | "FOLDER";
+            hasNext?: boolean;
         };
     };
     responses: never;
@@ -6300,9 +6342,9 @@ export interface operations {
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -6374,25 +6416,25 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Choose FILE or FOLDER to filter the list. Leave unset to include both. */
-                rt?: "FILE" | "FOLDER";
+                rt?: "FILE" | "FOLDER" | null;
                 /** @description Filter by the owner's sign-in account ID (email address). */
-                oi?: string;
+                oi?: string | null;
                 /** @description Start of the modified-date range, in YYYY-MM-DD format. Send ed as well. */
-                sd?: string;
+                sd?: string | null;
                 /** @description End of the modified-date range, in YYYY-MM-DD format. Send sd as well. */
-                ed?: string;
+                ed?: string | null;
                 /** @description Filter by document, spreadsheet, presentation, PDF, image or note. */
-                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE";
+                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE" | null;
                 /** @description Field used to sort the result. Send so to choose ascending or descending order. */
-                sb?: "NAME" | "SIZE" | "UPDATE";
+                sb?: "NAME" | "SIZE" | "UPDATE" | null;
                 /** @description ASC sorts in ascending order; DESC sorts in descending order. Send sb to choose the field. */
-                so?: "ASC" | "DESC";
+                so?: "ASC" | "DESC" | null;
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -6467,9 +6509,9 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
                 /** @description Numeric resourceVersionSeq of the file version. Copy it from the version list for this file. */
-                resourceVersionSeq: number;
+                resourceVersionSeq: number | null;
             };
             cookie?: never;
         };
@@ -6518,21 +6560,21 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Choose FILE or FOLDER to filter the list. Leave unset to include both. */
-                rt?: "FILE" | "FOLDER";
+                rt?: "FILE" | "FOLDER" | null;
                 /** @description Filter by the owner's sign-in account ID (email address). */
-                oi?: string;
+                oi?: string | null;
                 /** @description Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Drive web records an item when you open it; API callers record it with Record a recent item. Send ed as well. */
-                sd?: string;
+                sd?: string | null;
                 /** @description End of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Send sd as well. */
-                ed?: string;
+                ed?: string | null;
                 /** @description Filter by document, spreadsheet, presentation, PDF, image or note. */
-                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE";
+                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE" | null;
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -6778,17 +6820,17 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Return accounts with the selected status. */
-                s?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED";
+                s?: "ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED" | null;
                 /** @description Filter accounts by their sign-in account ID (email address). */
-                u?: string;
+                u?: string | null;
                 /** @description Return accounts holding any selected role. Use USER and/or ADMIN; omitting the filter includes both. */
-                rt?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[];
+                rt?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[] | null;
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -7050,9 +7092,9 @@ export interface operations {
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
                 /** @description Set true to list only API Keys belonging to the current administrator. */
@@ -7070,7 +7112,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponseListApiKeyListResponse"];
+                    "application/json": components["schemas"]["ApiResponseListAdminApiKeyListResponse"];
                 };
             };
         };
@@ -7321,12 +7363,12 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric shareSeq returned by the share list. This identifies the sharing record, not the file. */
-                shareSeq: number;
+                shareSeq: number | null;
             };
             cookie?: never;
         };
@@ -7900,7 +7942,7 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Select local account sign-in or the configured external sign-in mode. */
-                loginType?: "local" | "oidc" | "jwt";
+                loginType?: "local" | "oidc" | "jwt" | null;
             };
             header?: never;
             path?: never;
@@ -8131,9 +8173,9 @@ export interface operations {
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -8206,25 +8248,25 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Choose FILE or FOLDER to filter the list. Leave unset to include both. */
-                rt?: "FILE" | "FOLDER";
+                rt?: "FILE" | "FOLDER" | null;
                 /** @description Exact sign-in account ID of the user who deleted the item. */
-                di?: string;
+                di?: string | null;
                 /** @description Start of the deletion-date range, in YYYY-MM-DD format. Send ed as well. */
-                sd?: string;
+                sd?: string | null;
                 /** @description End of the deletion-date range, in YYYY-MM-DD format. Send sd as well. */
-                ed?: string;
+                ed?: string | null;
                 /** @description Filter by document, spreadsheet, presentation, PDF, image or note. */
-                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE";
+                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE" | null;
                 /** @description Field used to sort the result. Send so to choose ascending or descending order. */
-                sb?: "NAME" | "SIZE" | "REGISTER";
+                sb?: "NAME" | "SIZE" | "REGISTER" | null;
                 /** @description ASC sorts in ascending order; DESC sorts in descending order. Send sb to choose the field. */
-                so?: "ASC" | "DESC";
+                so?: "ASC" | "DESC" | null;
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -8249,12 +8291,12 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric shareSeq returned by the share list. This identifies the sharing record, not the file. */
-                shareSeq: number;
+                shareSeq: number | null;
             };
             cookie?: never;
         };
@@ -8275,12 +8317,12 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -8303,9 +8345,9 @@ export interface operations {
                 /** @description Text used to filter the matching entries. */
                 sk: string;
                 /** @description Numeric shareSeq returned by the share list. This identifies the sharing record, not the file. */
-                shareSeq?: number;
+                shareSeq?: number | null;
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path?: never;
@@ -8330,12 +8372,12 @@ export interface operations {
                 /** @description Text used to filter the matching entries. */
                 sk: string;
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric shareSeq returned by the share list. This identifies the sharing record, not the file. */
-                shareSeq: number;
+                shareSeq: number | null;
             };
             cookie?: never;
         };
@@ -8358,7 +8400,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Token from the sharing link you want to access. */
-                token: string;
+                token: string | null;
             };
             cookie?: never;
         };
@@ -8379,25 +8421,25 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Choose FILE or FOLDER to filter the list. Leave unset to include both. */
-                rt?: "FILE" | "FOLDER";
+                rt?: "FILE" | "FOLDER" | null;
                 /** @description Filter by document, spreadsheet, presentation, PDF, image or note. */
-                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE";
+                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE" | null;
                 /** @description Filter by the owner's sign-in account ID (email address). */
-                oi?: string;
+                oi?: string | null;
                 /** @description Start of the modified-date range, in YYYY-MM-DD format. Send ed as well. */
-                sd?: string;
+                sd?: string | null;
                 /** @description End of the modified-date range, in YYYY-MM-DD format. Send sd as well. */
-                ed?: string;
+                ed?: string | null;
                 /** @description Field used to sort the result. Send so to choose ascending or descending order. */
-                sb?: "NAME" | "SIZE" | "UPDATE" | "OPEN" | "SHARE";
+                sb?: "NAME" | "SIZE" | "UPDATE" | "OPEN" | "SHARE" | null;
                 /** @description ASC sorts in ascending order; DESC sorts in descending order. Send sb to choose the field. */
-                so?: "ASC" | "DESC";
+                so?: "ASC" | "DESC" | null;
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -8422,33 +8464,33 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Leave unset for your own Drive. For a folder shared with you, use its sharedByUserSeq from the shared list or userSeq from the file and folder list (not ownerSeq). Not used when st is ALL; leave it unset there. */
-                ss?: number;
+                ss?: number | null;
                 /** @description Search by resource name when st is ALL. The MY listing does not apply this keyword. */
-                sk?: string;
+                sk?: string | null;
                 /** @description Folder resourceSeq to list when st is MY. Leave blank for your Drive root; 0 does not mean root. For a shared folder, enter its folder ID and ss. */
-                pfs?: number;
+                pfs?: number | null;
                 /** @description Choose FILE or FOLDER to filter the list. Leave unset to include both. */
-                rt?: "FILE" | "FOLDER";
+                rt?: "FILE" | "FOLDER" | null;
                 /** @description MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root. */
                 st: "MY" | "ALL";
                 /** @description Filter by the owner's sign-in account ID (email address). */
-                oi?: string;
+                oi?: string | null;
                 /** @description Start of the modified-date range, in YYYY-MM-DD format. Send ed as well. */
-                sd?: string;
+                sd?: string | null;
                 /** @description End of the modified-date range, in YYYY-MM-DD format. Send sd as well. */
-                ed?: string;
+                ed?: string | null;
                 /** @description Filter by document, spreadsheet, presentation, PDF, image or note. */
-                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE";
+                ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE" | null;
                 /** @description Field used to sort the result. Send so to choose ascending or descending order. */
-                sb?: "NAME" | "SIZE" | "UPDATE" | "OPEN";
+                sb?: "NAME" | "SIZE" | "UPDATE" | "OPEN" | null;
                 /** @description ASC sorts in ascending order; DESC sorts in descending order. Send sb to choose the field. */
-                so?: "ASC" | "DESC";
+                so?: "ASC" | "DESC" | null;
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -8473,14 +8515,14 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
                 /** @description Set true to look up a deleted item in the trash. Omit or use false for an active item. */
-                d?: boolean;
+                d?: boolean | null;
             };
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -8501,7 +8543,7 @@ export interface operations {
         parameters: {
             query: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
                 /** @description Page to retrieve, starting at 1. */
                 pi: number;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
@@ -8510,7 +8552,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -8533,7 +8575,7 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -8554,14 +8596,14 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
                 /** @description Numeric resourceVersionSeq of the file version. Copy it from the version list for this file. */
-                resourceVersionSeq: number;
+                resourceVersionSeq: number | null;
             };
             cookie?: never;
         };
@@ -8607,12 +8649,12 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -8653,9 +8695,9 @@ export interface operations {
         parameters: {
             query: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
                 /** @description Parent folder resourceSeq for the name check. Leave blank to check your Drive root. For a shared folder, enter its folder ID and ss. */
-                pfs?: number;
+                pfs?: number | null;
                 /** @description Exact file or folder name to look for in the specified parent folder. */
                 rn: string;
                 /** @description Choose FILE to check a file name or FOLDER to check a folder name. */
@@ -8725,13 +8767,13 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Use true for read notifications or false for unread notifications. Leave unset to include both. */
-                ir?: boolean;
+                ir?: boolean | null;
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -8799,12 +8841,12 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -8848,12 +8890,12 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -8874,12 +8916,12 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -8900,12 +8942,12 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive. */
-                ss?: number;
+                ss?: number | null;
             };
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
             };
             cookie?: never;
         };
@@ -9134,9 +9176,9 @@ export interface operations {
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -9166,9 +9208,9 @@ export interface operations {
                 /** @description Match the account's sign-in ID or display name. */
                 sk: string;
                 /** @description Find accounts holding any selected USER or ADMIN role. Defaults to USER when omitted. */
-                rt?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[];
+                rt?: ("SUPER_ADMIN" | "ADMIN" | "USER" | "ANONYMOUS")[] | null;
                 /** @description Statuses to search. Defaults to ACTIVE; explicitly add other statuses to search inactive or pending-deletion accounts. */
-                st?: ("ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED")[];
+                st?: ("ACTIVE" | "INACTIVE" | "PENDING_DELETE" | "DELETED")[] | null;
             };
             header?: never;
             path?: never;
@@ -9191,19 +9233,19 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Start date for when accounts entered pending deletion, in YYYY-MM-DD format. */
-                pdSd?: string;
+                pdSd?: string | null;
                 /** @description End date for when accounts entered pending deletion, in YYYY-MM-DD format. */
-                pdEd?: string;
+                pdEd?: string | null;
                 /** @description Start date of the scheduled account-deletion range, in YYYY-MM-DD format. */
-                dsSd?: string;
+                dsSd?: string | null;
                 /** @description End date of the scheduled account-deletion range, in YYYY-MM-DD format. */
-                dsEd?: string;
+                dsEd?: string | null;
                 /** @description Copy nextCursorValue from the previous response, together with ci and ct. Leave unset for the first page. */
                 cv?: string;
                 /** @description Copy nextCursor from the previous response. Leave unset for the first page. */
-                ci?: number;
+                ci?: number | null;
                 /** @description Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page. */
-                ct?: "FILE" | "FOLDER";
+                ct?: "FILE" | "FOLDER" | null;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
                 ps: number;
             };
@@ -9334,19 +9376,19 @@ export interface operations {
         parameters: {
             query: {
                 /** @description Filter audit events by the email address of the user who performed the action. */
-                actorEmail?: string;
+                actorEmail?: string | null;
                 /** @description First date in the audit-event date filter, in YYYY-MM-DD format. */
-                from?: string;
+                from?: string | null;
                 /** @description Last date in the audit-event date filter, in YYYY-MM-DD format. */
-                to?: string;
+                to?: string | null;
                 /** @description Filter audit events by login, file/folder, sharing, user management or settings. */
-                eventCategory?: "LOGIN" | "FILE_FOLDER" | "SHARE" | "USER_MANAGEMENT" | "SETTING";
+                eventCategory?: "LOGIN" | "FILE_FOLDER" | "SHARE" | "USER_MANAGEMENT" | "SETTING" | null;
                 /** @description Add the specific audit-event types to include. */
-                eventTypes?: ("LOGIN" | "LOGOUT" | "ACCOUNT_LOCKED_STATUS_CHANGE" | "FILE_CREATE" | "FILE_UPLOAD" | "FILE_DOWNLOAD" | "FILE_PREVIEW" | "FILE_OPEN" | "FILE_EDIT" | "FILE_DELETE" | "FILE_PERMANENT_DELETE" | "FILE_RESTORE" | "FILE_RENAME" | "FILE_MOVE" | "FILE_COPY" | "FILE_MALWARE_DETECTED" | "FILE_MALWARE_BLOCKED" | "FOLDER_CREATE" | "FOLDER_DOWNLOAD" | "FOLDER_DELETE" | "FOLDER_PERMANENT_DELETE" | "FOLDER_RESTORE" | "FOLDER_RENAME" | "SHARE_CREATE" | "SHARE_PERMISSION_CHANGE" | "SHARE_REMOVE" | "SHARE_PII_ACKNOWLEDGED" | "SHARE_PII_BLOCKED" | "USER_CREATE" | "USER_DELETE" | "USER_PERMANENT_DELETE" | "USER_RESTORE" | "USER_INFO_UPDATE" | "USER_TWOFACTOR_RESET" | "USER_PASSWORD_CHANGE" | "USER_STATUS_CHANGE" | "ADMIN_CREATE" | "ADMIN_DELETE" | "ADMIN_PERMANENT_DELETE" | "ADMIN_RESTORE" | "ADMIN_INFO_UPDATE" | "ADMIN_PASSWORD_CHANGE" | "ADMIN_STATUS_CHANGE" | "SETTING_UPDATE" | "SETTING_ALLOWED_IP_CHANGE")[];
+                eventTypes?: ("LOGIN" | "LOGOUT" | "ACCOUNT_LOCKED_STATUS_CHANGE" | "FILE_CREATE" | "FILE_UPLOAD" | "FILE_DOWNLOAD" | "FILE_PREVIEW" | "FILE_OPEN" | "FILE_EDIT" | "FILE_DELETE" | "FILE_PERMANENT_DELETE" | "FILE_RESTORE" | "FILE_RENAME" | "FILE_MOVE" | "FILE_COPY" | "FILE_MALWARE_DETECTED" | "FILE_MALWARE_BLOCKED" | "FOLDER_CREATE" | "FOLDER_DOWNLOAD" | "FOLDER_DELETE" | "FOLDER_PERMANENT_DELETE" | "FOLDER_RESTORE" | "FOLDER_RENAME" | "SHARE_CREATE" | "SHARE_PERMISSION_CHANGE" | "SHARE_REMOVE" | "SHARE_PII_ACKNOWLEDGED" | "SHARE_PII_BLOCKED" | "USER_CREATE" | "USER_DELETE" | "USER_PERMANENT_DELETE" | "USER_RESTORE" | "USER_INFO_UPDATE" | "USER_TWOFACTOR_RESET" | "USER_PASSWORD_CHANGE" | "USER_STATUS_CHANGE" | "ADMIN_CREATE" | "ADMIN_DELETE" | "ADMIN_PERMANENT_DELETE" | "ADMIN_RESTORE" | "ADMIN_INFO_UPDATE" | "ADMIN_PASSWORD_CHANGE" | "ADMIN_STATUS_CHANGE" | "SETTING_UPDATE" | "SETTING_ALLOWED_IP_CHANGE")[] | null;
                 /** @description Filter events by WEB, API, MCP or SYSTEM. */
-                channel?: "WEB" | "API" | "MCP" | "SYSTEM";
+                channel?: "WEB" | "API" | "MCP" | "SYSTEM" | null;
                 /** @description Filter audit events by the recorded outcome status. */
-                outcomeStatus?: string;
+                outcomeStatus?: string | null;
                 /** @description Page to retrieve, starting at 1. */
                 pi: number;
                 /** @description Number of entries to return per page. Enter an integer of at least 1. */
@@ -9373,19 +9415,19 @@ export interface operations {
         parameters: {
             query?: {
                 /** @description Filter audit events by the email address of the user who performed the action. */
-                actorEmail?: string;
+                actorEmail?: string | null;
                 /** @description First date in the audit-event date filter, in YYYY-MM-DD format. */
-                from?: string;
+                from?: string | null;
                 /** @description Last date in the audit-event date filter, in YYYY-MM-DD format. */
-                to?: string;
+                to?: string | null;
                 /** @description Filter audit events by login, file/folder, sharing, user management or settings. */
-                eventCategory?: "LOGIN" | "FILE_FOLDER" | "SHARE" | "USER_MANAGEMENT" | "SETTING";
+                eventCategory?: "LOGIN" | "FILE_FOLDER" | "SHARE" | "USER_MANAGEMENT" | "SETTING" | null;
                 /** @description Add the specific audit-event types to include. */
-                eventTypes?: ("LOGIN" | "LOGOUT" | "ACCOUNT_LOCKED_STATUS_CHANGE" | "FILE_CREATE" | "FILE_UPLOAD" | "FILE_DOWNLOAD" | "FILE_PREVIEW" | "FILE_OPEN" | "FILE_EDIT" | "FILE_DELETE" | "FILE_PERMANENT_DELETE" | "FILE_RESTORE" | "FILE_RENAME" | "FILE_MOVE" | "FILE_COPY" | "FILE_MALWARE_DETECTED" | "FILE_MALWARE_BLOCKED" | "FOLDER_CREATE" | "FOLDER_DOWNLOAD" | "FOLDER_DELETE" | "FOLDER_PERMANENT_DELETE" | "FOLDER_RESTORE" | "FOLDER_RENAME" | "SHARE_CREATE" | "SHARE_PERMISSION_CHANGE" | "SHARE_REMOVE" | "SHARE_PII_ACKNOWLEDGED" | "SHARE_PII_BLOCKED" | "USER_CREATE" | "USER_DELETE" | "USER_PERMANENT_DELETE" | "USER_RESTORE" | "USER_INFO_UPDATE" | "USER_TWOFACTOR_RESET" | "USER_PASSWORD_CHANGE" | "USER_STATUS_CHANGE" | "ADMIN_CREATE" | "ADMIN_DELETE" | "ADMIN_PERMANENT_DELETE" | "ADMIN_RESTORE" | "ADMIN_INFO_UPDATE" | "ADMIN_PASSWORD_CHANGE" | "ADMIN_STATUS_CHANGE" | "SETTING_UPDATE" | "SETTING_ALLOWED_IP_CHANGE")[];
+                eventTypes?: ("LOGIN" | "LOGOUT" | "ACCOUNT_LOCKED_STATUS_CHANGE" | "FILE_CREATE" | "FILE_UPLOAD" | "FILE_DOWNLOAD" | "FILE_PREVIEW" | "FILE_OPEN" | "FILE_EDIT" | "FILE_DELETE" | "FILE_PERMANENT_DELETE" | "FILE_RESTORE" | "FILE_RENAME" | "FILE_MOVE" | "FILE_COPY" | "FILE_MALWARE_DETECTED" | "FILE_MALWARE_BLOCKED" | "FOLDER_CREATE" | "FOLDER_DOWNLOAD" | "FOLDER_DELETE" | "FOLDER_PERMANENT_DELETE" | "FOLDER_RESTORE" | "FOLDER_RENAME" | "SHARE_CREATE" | "SHARE_PERMISSION_CHANGE" | "SHARE_REMOVE" | "SHARE_PII_ACKNOWLEDGED" | "SHARE_PII_BLOCKED" | "USER_CREATE" | "USER_DELETE" | "USER_PERMANENT_DELETE" | "USER_RESTORE" | "USER_INFO_UPDATE" | "USER_TWOFACTOR_RESET" | "USER_PASSWORD_CHANGE" | "USER_STATUS_CHANGE" | "ADMIN_CREATE" | "ADMIN_DELETE" | "ADMIN_PERMANENT_DELETE" | "ADMIN_RESTORE" | "ADMIN_INFO_UPDATE" | "ADMIN_PASSWORD_CHANGE" | "ADMIN_STATUS_CHANGE" | "SETTING_UPDATE" | "SETTING_ALLOWED_IP_CHANGE")[] | null;
                 /** @description Filter events by WEB, API, MCP or SYSTEM. */
-                channel?: "WEB" | "API" | "MCP" | "SYSTEM";
+                channel?: "WEB" | "API" | "MCP" | "SYSTEM" | null;
                 /** @description Filter audit events by the recorded outcome status. */
-                outcomeStatus?: string;
+                outcomeStatus?: string | null;
             };
             header?: never;
             path?: never;
@@ -9497,9 +9539,9 @@ export interface operations {
             header?: never;
             path: {
                 /** @description Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list. */
-                resourceSeq: number;
+                resourceSeq: number | null;
                 /** @description Numeric resourceVersionSeq of the file version. Copy it from the version list for this file. */
-                resourceVersionSeq: number;
+                resourceVersionSeq: number | null;
             };
             cookie?: never;
         };

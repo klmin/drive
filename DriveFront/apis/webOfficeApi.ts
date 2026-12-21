@@ -59,7 +59,7 @@ const requestOfficeUrl = async (
         } satisfies OpenRequest
     );
     const res = body(response);
-    return isApiError(res) ? undefined : res?.data?.url;
+    return isApiError(res) ? undefined : (res?.data?.url ?? undefined);
 };
 
 export const getOfficeViewUrl = (

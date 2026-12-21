@@ -7,94 +7,72 @@ import com.thinkfree.drive.sso.enums.SsoSessionStatus;
 import com.thinkfree.drive.user.enums.DefaultLandingPage;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserLanguage;
-
+import io.swagger.v3.oas.annotations.media.Schema;
+import java.time.Instant;
 import java.util.List;
 
-import java.time.Instant;
-
 public sealed interface SsoSessionResponse
-        permits SsoSessionResponse.Login, SsoSessionResponse.Mfa, SsoSessionResponse.MfaSetup, SsoSessionResponse.Signup, SsoSessionResponse.Error {
-    
+        permits SsoSessionResponse.Login,
+                SsoSessionResponse.Mfa,
+                SsoSessionResponse.MfaSetup,
+                SsoSessionResponse.Signup,
+                SsoSessionResponse.Error {
+
     @JsonProperty("status")
     SsoSessionStatus status();
-    
-    record Login
-    (
-        Integer userSeq,
-        String userId,
-        String userName,
-        Long totalQuotaByte,
-        Long useQuotaByte,
-        List<RoleType> roles,
-        UserLanguage userLanguage,
-        DefaultLandingPage defaultLandingPage,
-        @JsonIgnore String accessToken,
-        @JsonIgnore String refreshToken
-    )
-        implements SsoSessionResponse
-    {
+
+    record Login(
+            Integer userSeq,
+            String userId,
+            String userName,
+            Long totalQuotaByte,
+            Long useQuotaByte,
+            List<RoleType> roles,
+            UserLanguage userLanguage,
+            DefaultLandingPage defaultLandingPage,
+            @JsonIgnore String accessToken,
+            @JsonIgnore String refreshToken)
+            implements SsoSessionResponse {
         @Override
         public SsoSessionStatus status() {
             return SsoSessionStatus.LOGIN;
         }
     }
-    
-    record Mfa
-    (
-        String token,
-        Integer expiresIn,
-        @DriveDateTimeFormat
-        Instant expiresAt,
-        String challengeType
-    )
-        implements SsoSessionResponse
-    {
+
+    @Schema(name = "SsoSessionMfa") // 같은 이름의 record 와 스키마가 합쳐지지 않게
+    record Mfa(
+            String token,
+            Integer expiresIn,
+            @DriveDateTimeFormat Instant expiresAt,
+            String challengeType) implements SsoSessionResponse {
         @Override
         public SsoSessionStatus status() {
             return SsoSessionStatus.MFA_VERIFY;
         }
     }
-    
-    record MfaSetup
-    (
-        String token,
-        Integer expiresIn,
-        @DriveDateTimeFormat
-        Instant expiresAt
-    )
-        implements SsoSessionResponse
-    {
+
+    @Schema(name = "SsoSessionMfaSetup") // 같은 이름의 record 와 스키마가 합쳐지지 않게
+    record MfaSetup(
+            String token,
+            Integer expiresIn,
+            @DriveDateTimeFormat Instant expiresAt) implements SsoSessionResponse {
         @Override
         public SsoSessionStatus status() {
             return SsoSessionStatus.MFA_SETUP;
         }
     }
 
-    record Signup
-    (
-        String email,
-        String name,
-        String signupToken
-    )
-        implements SsoSessionResponse
-    {
+    record Signup(String email, String name, String signupToken) implements SsoSessionResponse {
         @Override
         public SsoSessionStatus status() {
             return SsoSessionStatus.SIGN_UP;
         }
     }
-    
-    record Error
-    (
-        String errorCode,
-        Integer errorStatus
-    )
-        implements SsoSessionResponse
-    {
+
+    record Error(String errorCode, Integer errorStatus) implements SsoSessionResponse {
         @Override
         public SsoSessionStatus status() {
             return SsoSessionStatus.ERROR;
         }
     }
-    
 }

@@ -11,14 +11,14 @@ export type ResourceList<T extends ResourceItem = ResourceItem> = T[] | Record<s
 type ItemRef = ResourceItem | Seq;
 
 export type ListPatch = {
-    patch: (resourceSeq: Seq | undefined, partial: Partial<ResourceItem>) => void;
+    patch: (resourceSeq: Seq | null | undefined, partial: Partial<ResourceItem>) => void;
     remove: (resourceSeqs: Seq | null | undefined | (Seq | null | undefined)[]) => void;
     refresh: (item: ItemRef | null | undefined) => Promise<void>;
     move: (items: ItemRef | ItemRef[] | null | undefined) => Promise<void>;
 };
 
 const seqOf = (item: ItemRef | null | undefined): Seq | undefined =>
-    typeof item === 'object' && item !== null ? item.resourceSeq : (item ?? undefined);
+    (typeof item === 'object' && item !== null ? item.resourceSeq : item) ?? undefined;
 
 /**
  * 목록 전체 재조회 없이 특정 행만 갱신/제거하기 위한 헬퍼.

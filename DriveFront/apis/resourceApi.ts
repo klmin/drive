@@ -6,10 +6,10 @@ type ResourceDetail = '/api/v1/resources/{resourceSeq}';
 
 /** 브레드크럼 한 칸 */
 export type FolderInfo = {
-    resourceSeq: number | string | undefined;
-    resourceName: string | undefined;
+    resourceSeq: number | string | null | undefined;
+    resourceName: string | null | undefined;
     ss: number | string | null | undefined;
-    userSeq: number | undefined;
+    userSeq: number | null | undefined;
 };
 
 // 리소스 상세 정보 — 번호가 없으면(목록에서 빠진 항목 등) 조회가 실패해 undefined

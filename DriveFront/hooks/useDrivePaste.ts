@@ -106,12 +106,9 @@ export function useDrivePaste({
 
                     if (!isApiError(res) && res?.code === 201) {
                         // 최근 문서함 등록
-                        if (i?.resourceType === 'FILE') {
-                            // 생성 타입은 응답 필드를 모두 선택으로 둔다(1b 에서 정리)
-                            const registered = await registerRecent(
-                                res.data?.resourceSeq as number,
-                                ss
-                            );
+                        const copiedSeq = res.data?.resourceSeq;
+                        if (i?.resourceType === 'FILE' && copiedSeq != null) {
+                            const registered = await registerRecent(copiedSeq, ss);
                             if (!registered) {
                                 showSnackbar(t('clipboard.pasteFail'), 'error');
                             }

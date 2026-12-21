@@ -5,12 +5,9 @@
 
 import type { Schemas } from '@/types/api';
 
-/** 모든 필드에 null 을 허용 — 화면이 칩을 지울 때 null 로 둔다(생성 타입은 null 을 모른다: 1b 단계) */
-type Nullable<T> = { [K in keyof T]?: T[K] | null };
-
-/** 서버가 준 찾기 조건(화면에서 칩을 뺀 것 포함) */
-export type AssistantCriteria = Nullable<Schemas['Criteria']>;
-export type CriteriaRequest = Nullable<Schemas['SearchCriteriaRequest']>;
+/** 서버가 준 찾기 조건(화면에서 칩을 뺀 것 포함) — 칩을 지우면 그 필드를 null 로 둔다 */
+export type AssistantCriteria = Partial<Schemas['Criteria']>;
+export type CriteriaRequest = Schemas['SearchCriteriaRequest'];
 export type CriteriaOwner = Schemas['Owner'];
 
 /** 지울 수 있는 칩 — 정렬은 조건이 아니라 순서라 세지 않는다(마지막 조건 칩은 지울 수 없다: 빈 조건은 서버가 거절) */
