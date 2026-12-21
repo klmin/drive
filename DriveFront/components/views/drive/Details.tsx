@@ -1,26 +1,8 @@
-import {
-    Box,
-    Drawer,
-    IconButton,
-    List,
-    ListItemButton,
-    ListItemIcon,
-    ListItemText,
-    Stack,
-    Toolbar,
-    Typography,
-} from '@mui/material';
-import Image from 'next/image';
-import StyledButton from '@/components/common/button/StyledButton';
-import { Add } from '@mui/icons-material';
-import palette from '@/theme/palette';
+import { Box, Stack, Typography } from '@mui/material';
 import { getItemExt } from '@/constants/FILES';
-import Menus from '@/components/views/Menus';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import convertBytesToReadableSize from '@/utils/math';
 import dayjs from 'dayjs';
-import StyledTag from '@/components/common/chip/StyledTag';
-import StyledToggle from '@/components/common/button/StyledToggle';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
 import { router } from 'next/client';
@@ -29,8 +11,15 @@ import useClientConfig from '@/hooks/useClientConfig';
 import { useUser } from '@/context/UserContext';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { piiCountsText, piiFindingNote } from '@/utils/pii';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
 
-export default function Details({ drawerOpen, setDrawerOpen, data, selectedDrive }) {
+type DetailsProps = {
+    selectedDrive: DriveRow;
+};
+
+export default function Details({ selectedDrive }: DetailsProps) {
     const t = useTranslations();
     const { shareEnabled } = useClientConfig();
     const user = useUser();
@@ -41,9 +30,9 @@ export default function Details({ drawerOpen, setDrawerOpen, data, selectedDrive
     const ss = selectedDrive?.sharedByUserSeq
         ? selectedDrive?.sharedByUserSeq
         : selectedDrive?.userSeq;
-    const [sharedUsers, setShareUsers] = useState([]);
+    const [sharedUsers, setShareUsers] = useState<Schemas['ShareUserListResponse'][]>([]);
     // 민감정보 상세(유형별 건수) — 목록에는 등급만 있어 등급이 있는 파일만 상세를 묻는다
-    const [pii, setPii] = useState(null);
+    const [pii, setPii] = useState<Schemas['Pii'] | null>(null);
 
     useEffect(() => {
         setPii(null);
@@ -64,9 +53,14 @@ export default function Details({ drawerOpen, setDrawerOpen, data, selectedDrive
             ss: ss,
         };
 
-        const res = await api.Get(`shares/${shareSeq}/users`, { params });
-        if (res?.data?.code === 200) {
-            setShareUsers(res?.data?.data);
+        const res = body(
+            await api.Get<Schemas['ApiResponseListShareUserListResponse']>(
+                `shares/${shareSeq}/users`,
+                { params }
+            )
+        );
+        if (!isApiError(res) && res?.code === 200) {
+            setShareUsers(res.data ?? []);
         }
     };
 

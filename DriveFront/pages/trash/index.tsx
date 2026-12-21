@@ -2,90 +2,108 @@
 
 import Image from 'next/image';
 import Box from '@mui/material/Box';
-import React, { useEffect, useRef } from 'react';
+import StyledButton from '@/components/common/button/StyledButton';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
-import { useState } from 'react';
 import { useRouter } from '@/hooks/useRouter';
 import { useUser } from '@/context/UserContext';
 import FilterDropdown from '@/components/common/input/FilterSelect';
+import type { FilterSelection } from '@/components/common/input/FilterSelect';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+import useResourceListPatch from '@/hooks/useResourceListPatch';
 import { useTranslations } from 'next-intl';
+import api from '@/utils/api';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import api from '@/utils/api';
-import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
 import Head from 'next/head';
-import { useResources } from '@/provider/ResourceProvider';
-import { buildClearQuery, parseStarredFiltersFromParams } from '@/utils/queryString';
+import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
+import { CloseFilled } from '@/icon/Close';
+import { buildClearQuery, parseTrashFiltersFromParams } from '@/utils/queryString';
 import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/utils/filter';
-import { useDriveDownload } from '@/hooks/useDriveDownload';
+import type { DateRange } from '@/utils/filter';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import useDevice from '@/hooks/useDevice';
-import useResourceListPatch from '@/hooks/useResourceListPatch';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
-import useStarredToggle from '@/hooks/useStarredToggle';
+import useTrashRestore from '@/hooks/useTrashRestore';
+import type { Schemas } from '@/types/api';
+import { isApiError } from '@/utils/apiResponse';
 
-export default function Stared() {
+type TrashListPage = Schemas['ApiResponseListTrashListResponse'];
+
+/** 쿼리에서 읽은 필터 값 중 문자열만 — 고른 항목·배열이면 기본 문구를 쓴다 */
+const asText = (value: FilterSelection) => (typeof value === 'string' ? value : undefined);
+
+/** 기간 필터 값 — 쿼리에서 읽은 [시작, 끝] 만 기간으로 본다 */
+const asDateRange = (value: FilterSelection): DateRange =>
+    Array.isArray(value) ? value.map(v => String(v)) : null;
+
+/** buildClearQuery 결과에서 URL 에 실을 수 있는 값만 남긴다 — 라우터 쿼리라 문자열·문자열 배열뿐이다 */
+const toUrlQuery = (params: Record<string, unknown>): Record<string, string | string[]> =>
+    Object.fromEntries(
+        Object.entries(params).filter(
+            (entry): entry is [string, string | string[]] =>
+                typeof entry[1] === 'string' ||
+                (Array.isArray(entry[1]) && entry[1].every(v => typeof v === 'string'))
+        )
+    );
+
+export default function Trash() {
     const t = useTranslations();
     const { isTabletOrMobile } = useDevice();
-    const { openDialog } = useDialog();
-    const { showSnackbar } = useSnackbarContext();
-    const { refreshResources } = useResources();
-    const { tabTitle, serviceName } = useBrandingConfig();
-
     const user = useUser();
     const router = useRouter();
+    const { showSnackbar } = useSnackbarContext();
+    const { openDialog } = useDialog();
+    const { tabTitle, serviceName } = useBrandingConfig();
 
-    const tableAreaRef = useRef(null);
-    const actionMenuAreaRef = useRef(null);
-    const drawerRef = useRef(null);
-    const titleAreaRef = useRef(null);
-    const [cursorId, setCursorId] = useState(null);
+    const tableAreaRef = useRef<HTMLDivElement>(null);
+    const actionMenuAreaRef = useRef<HTMLDivElement>(null);
+    const drawerRef = useRef<HTMLButtonElement>(null);
+    const titleAreaRef = useRef<HTMLDivElement>(null);
+    const emptyTrashAreaRef = useRef<HTMLDivElement>(null);
+    const [drawerOpen, setDrawerOpen] = useState(false);
+    const [checkItems, setCheckItems] = useState<DriveRow[]>([]);
+    const [selectedDrive, setSelectedDrive] = useState<DriveRow | null>(null);
+    const [loading, setLoading] = useState(true);
+
+    const [cursorId, setCursorId] = useState<number | null>(null);
     // 1페이지 재조회 시 증가시켜 테이블 스크롤을 맨 위로 되돌린다
     const [scrollResetKey, setScrollResetKey] = useState(0);
-    const [cursorValue, setCursorValue] = useState(null);
-    const [cursorType, setCursorType] = useState(null);
+    const [cursorValue, setCursorValue] = useState<unknown>(null);
+    const [cursorType, setCursorType] = useState<TrashListPage['nextCursorType'] | null>(null);
     const [hasNext, setHasNext] = useState(false);
-
-    const [recentSeeMore, setRecentSeeMore] = useState(null);
-    const [starredSeeMore, setstarredSeeMore] = useState(1);
-    const [subMenuOpen, setSubMenuOpen] = useState(false);
-    const [drawerOpen, setDrawerOpen] = useState(false);
-    const [checkItems, setCheckItems] = useState([]);
-    const [selectedDrive, setSelectedDrive] = useState(null);
-
-    const [loading, setLoading] = useState(true);
-    const [starredList, setStarredList] = useState([]);
-
-    // 목록 갱신 시 checkItems를 새 목록의 최신 객체로 재동기화(상태 불일치 방지)
-    useSyncedSelection(starredList, setCheckItems);
-    // 중요문서함 해제 시 전체 재조회 없이 해당 행만 목록에서 제거
-    const { patchItem, removeItem, listPatch } = useResourceListPatch(setStarredList);
 
     const [modifyDateFilterOpen, setModifyDateFilterOpen] = useState(false);
     const [typeFilterOpen, setTypeFilterOpen] = useState(false);
     const [userFilterOpen, setUserFilterOpen] = useState(false);
 
-    const [fileType, setFileType] = useState(router.query.ft || undefined);
-    const [userId, setUserId] = useState(router.query.oi || undefined);
-    const [userName, setUserName] = useState(router.query.oin || undefined);
-    const [modifyDate, setModifyDate] = useState(
+    const [fileType, setFileType] = useState<FilterSelection>(router.query.ft || undefined);
+    const [userId, setUserId] = useState<FilterSelection>(router.query.di || undefined);
+    const [userName, setUserName] = useState<FilterSelection>(router.query.din || undefined);
+    const [modifyDate, setModifyDate] = useState<FilterSelection>(
         router.query.sd && router.query.ed ? [router.query.sd, router.query.ed] : undefined
     );
-    const [resource, setResource] = useState({});
 
+    const [trashList, setTrashList] = useState<DriveRow[]>([]);
+
+    // 목록 갱신 시 checkItems를 새 목록의 최신 객체로 재동기화(상태 불일치 방지).
+    useSyncedSelection(trashList, setCheckItems);
+    // 복원·영구삭제된 행만 목록에서 제거한다(전체 재조회 시 스크롤 위치가 초기화됨)
+    const { removeItem, listPatch } = useResourceListPatch(setTrashList, { folderScoped: true });
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
     // 마지막으로 처리한 cursorSearchCount를 기록.
     // cursorId dependency 추가로 인해 cursorId 변경 시마다 effect가 재실행되는데,
     // 동일한 count에 대한 불필요한 API 중복 호출을 방지하기 위한 가드.
     const lastHandledCountRef = useRef(0);
 
-    const rangeName = modifyDate ? getRangeNameByModifyDate(modifyDate) : null;
+    const rangeName = modifyDate ? getRangeNameByModifyDate(asDateRange(modifyDate)) : null;
     const dateFilterLabel = !modifyDate
         ? t('dateFilter.filterType')
         : rangeName?.startsWith('common.dateFilter.')
@@ -93,86 +111,118 @@ export default function Stared() {
           : rangeName;
 
     const getListItems = async (isNewSearch = false) => {
-        let params = parseStarredFiltersFromParams(router.query);
-        if (!isNewSearch) {
-            params = {
-                ...params,
-                ci: cursorId,
-                cv: cursorValue,
-                ct: cursorType,
-                ps: 10,
-            };
-        }
-
-        const res = await api.Get('starred', { params });
-
-        if (res?.status === 200) {
-            setHasNext(res?.data?.hasNext);
-            setCursorValue(
-                !res?.data?.nextCursorValue && router.query.sb === 'size'
-                    ? 0
-                    : res?.data?.nextCursorValue
-            ); // 폴더인 경우 size 0
-            setCursorType(res?.data?.nextCursorType);
-            setCursorId(res?.data?.nextCursor);
-            const newData = res?.data?.data;
-            if (isNewSearch) {
-                setStarredList(newData || []);
-                setScrollResetKey(k => k + 1);
-            } else {
-                setStarredList(prevList => [...prevList, ...newData]);
-            }
-        }
-    };
-
-    // 다른 상단 액션 아이콘과 동일하게 선택 상태를 유지한다.
-    // 중요문서함에서 해제하면 해당 행이 목록에서 빠지고, 선택도 useSyncedSelection이 함께 정리한다.
-    const { toggleStarred } = useStarredToggle({
-        patchItem,
-        removeItem,
-        reload: isNewSearch => getListItems(isNewSearch),
-    });
-
-    const handleMultiStarred = type =>
-        toggleStarred(checkItems, {
-            forceRemove: type === 'unactive',
-            ss: router.query.ss,
-        });
-
-    const { handleDownload } = useDriveDownload({ t });
-
-    const handleDeleteDrive = async () => {
-        // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
-        const deletedSeqs = [];
+        const filters = parseTrashFiltersFromParams(router.query);
+        const params = isNewSearch
+            ? filters
+            : { ...filters, ci: cursorId, cv: cursorValue, ct: cursorType, ps: 10 };
 
         try {
-            for (let item of checkItems) {
-                const res =
-                    item.resourceType === 'FILE'
-                        ? await api.Patch(`files/${item.resourceSeq}/delete`, {
-                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
-                          })
-                        : await api.Patch(`folders/${item.resourceSeq}/delete`, {
-                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
-                          });
-                if (res?.status === 200) {
-                    deletedSeqs.push(item.resourceSeq);
-                    showSnackbar(t('moveToTrash.success'), 'success');
-                } else if (res?.code === 423) {
-                    showSnackbar(t('lock.locked'), 'error');
+            const res = await api.Get<TrashListPage>('trash', { params });
+
+            if (!isApiError(res) && res?.status === 200) {
+                const page = res.data;
+                setHasNext(page?.hasNext ?? false);
+                setCursorValue(
+                    !page?.nextCursorValue && router.query.sb === 'size' ? 0 : page?.nextCursorValue
+                ); // 폴더인 경우 size 0
+                setCursorType(page?.nextCursorType ?? null);
+                setCursorId(page?.nextCursor ?? null);
+                const newData = page?.data ?? [];
+                if (isNewSearch) {
+                    setTrashList(newData);
+                    setScrollResetKey(k => k + 1);
                 } else {
-                    showSnackbar(t('moveToTrash.fail'), 'error');
+                    setTrashList(prevList => [...prevList, ...newData]);
                 }
             }
-        } catch (e) {
-            showSnackbar(t('moveToTrash.fail'), 'error');
-        } finally {
-            setCheckItems([]);
-            // 목록 전체 재조회 대신 휴지통으로 옮겨진 행만 제거한다(스크롤 위치 유지)
-            removeItem(deletedSeqs);
-            refreshResources();
+        } catch (err) {
+            console.error('리스트 가져오기 실패:', err);
         }
     };
+
+    const handleCompletelyDeleteDrive = async () => {
+        let successCount = 0;
+        let failCount = 0;
+        const items = checkItems;
+
+        openDialog('alert', {
+            title: t('hardDeleteDialog.text1'),
+            description:
+                items.length === 1
+                    ? t('hardDeleteDialog.text2Single', {
+                          resourceName: items[0]?.resourceName ?? '',
+                      })
+                    : items.length > 1 && t('hardDeleteDialog.text2', { count: items.length }),
+            buttonName: t('common.action.hardDelete'),
+            cancelText: t('common.button.cancel'),
+
+            onClick: async () => {
+                // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
+                const deletedSeqs: (number | null | undefined)[] = [];
+
+                for (const item of items) {
+                    const res = await (item?.resourceType === 'FOLDER'
+                        ? api.Delete(`trash/folders/${item?.resourceSeq}`, {})
+                        : api.Delete(`trash/files/${item?.resourceSeq}`, {}));
+
+                    if (!isApiError(res) && res?.status === 200) {
+                        successCount++;
+                        deletedSeqs.push(item?.resourceSeq);
+                    } else {
+                        failCount++;
+                    }
+                }
+
+                if (successCount > 0 && failCount === 0) {
+                    showSnackbar(t('hardDelete.success'), 'success');
+                } else if (successCount > 0 && failCount > 0) {
+                    showSnackbar(
+                        t('hardDelete.partial', {
+                            success: successCount,
+                            fail: failCount,
+                        }),
+                        'warning'
+                    ); // 일부 성공/실패
+                } else {
+                    showSnackbar(t('hardDelete.fail'), 'error');
+                }
+
+                setCheckItems([]);
+                removeItem(deletedSeqs);
+                window.postMessage('quota_reload', '*');
+            },
+        });
+    };
+
+    const handleEmptyTrash = async () => {
+        openDialog('alert', {
+            title: t('hardDeleteDialog.text1'),
+            description: t('hardDeleteDialog.text2'),
+            buttonName: t('common.action.hardDelete'),
+            cancelText: t('common.button.cancel'),
+            onClick: async () => {
+                const res = await api.Delete('trash/empty', {});
+
+                if (!isApiError(res) && res?.status === 200) {
+                    showSnackbar(t('hardDelete.success'), 'success');
+                    await getListItems(true);
+                    window.postMessage('quota_reload', '*');
+                    setCheckItems([]);
+                } else {
+                    showSnackbar(t('hardDelete.fail'), 'error');
+                }
+            },
+        });
+    };
+
+    const { restoreItems } = useTrashRestore({
+        onRestored: async () => {
+            setCheckItems([]);
+            await getListItems(true);
+        },
+    });
+
+    const handleRestore = () => restoreItems(checkItems);
 
     const handleResetFilters = async () => {
         setFileType(undefined);
@@ -181,16 +231,20 @@ export default function Stared() {
         setModifyDate(undefined);
         const root = router.pathname;
         const queryParams = buildClearQuery(router.query);
-        router.push({ pathname: root, query: queryParams }, undefined, { shallow: true });
+        router.push({ pathname: root, query: toUrlQuery(queryParams) }, undefined, {
+            shallow: true,
+        });
 
         setCursorId(null);
     };
 
-    const handleContainerMouseDown = e => {
-        const clickedInsideTable = tableAreaRef.current?.contains(e.target);
-        const clickedInsideMenu = actionMenuAreaRef.current?.contains(e.target);
-        const clickedInsideDrawer = drawerRef.current?.contains(e.target);
-        const clickedInsideTitle = titleAreaRef.current?.contains(e.target);
+    const handleContainerMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+        const target = e.target instanceof Node ? e.target : null;
+        const clickedInsideTable = tableAreaRef.current?.contains(target);
+        const clickedInsideMenu = actionMenuAreaRef.current?.contains(target);
+        const clickedInsideDrawer = drawerRef.current?.contains(target);
+        const clickedInsideTitle = titleAreaRef.current?.contains(target);
+        const clickedInsideEmptyTrash = emptyTrashAreaRef.current?.contains(target);
 
         // 테이블 바깥 영역 & checkItems가 있다면
         if (
@@ -198,6 +252,7 @@ export default function Stared() {
             !clickedInsideMenu &&
             !clickedInsideDrawer &&
             !clickedInsideTitle &&
+            !clickedInsideEmptyTrash &&
             checkItems.length > 0
         ) {
             setCheckItems([]);
@@ -226,8 +281,8 @@ export default function Stared() {
 
         // 쿼리 변화 감지 시 필터 상태 갱신
         setFileType(router.query.ft || undefined);
-        setUserId(router.query.oi || undefined);
-        setUserName(router.query.oin || undefined);
+        setUserId(router.query.di || undefined);
+        setUserName(router.query.din || undefined);
         setModifyDate(
             router.query.sd && router.query.ed ? [router.query.sd, router.query.ed] : undefined
         );
@@ -242,8 +297,8 @@ export default function Stared() {
     return (
         <>
             <Head>
-                <title>{t('meta.starred', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.trash', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 id={'container'}
@@ -331,39 +386,62 @@ export default function Stared() {
                                     position: 'relative',
                                 }}
                             >
-                                <Image src={'/menu/icon-ic-star.svg'} alt="starred" fill />
+                                <Image src={'/menu/icon-ic-trash.svg'} alt="trash" fill />
                             </Box>
                             <Typography variant="h2_h5" component={'span'}>
-                                {t('common.label.starred')}
+                                {t('common.label.trash')}
                             </Typography>
                         </Box>
                     </Stack>
-                    {checkItems.length > 0 ? (
-                        <DriveActionIconMenuBar
-                            page="starred"
-                            t={t}
-                            router={router}
-                            actionMenuAreaRef={actionMenuAreaRef}
-                            checkItems={checkItems}
-                            setCheckItems={setCheckItems}
-                            openDialog={openDialog}
-                            handleDownload={handleDownload}
-                            handleMultiStarred={handleMultiStarred}
-                            areAllItemsStarred={true} // starred에서는 항상 true
-                            handleDeleteDrive={handleDeleteDrive}
-                            listPatch={listPatch}
-                            reload={() => getListItems(true)}
-                        />
-                    ) : (
+                    <Stack
+                        direction={{
+                            xs: 'column',
+                            md: 'row',
+                        }}
+                        mt={{
+                            xs: 6,
+                            md: 9,
+                        }}
+                        alignItems={{
+                            xs: 'flex-start',
+                            md: 'center',
+                        }}
+                        gap={{
+                            xs: 4,
+                            md: 2,
+                        }}
+                        mb={3}
+                    >
+                        <Box ref={emptyTrashAreaRef} sx={{ display: 'contents' }}>
+                            <StyledButton
+                                variant="outlined"
+                                color="btn_border"
+                                sx={{
+                                    gap: 0.5,
+                                    pl: 1.5,
+                                    pr: 2,
+                                    py: { md: 1.5, xs: 2 },
+                                    color: palette.text_80,
+                                }}
+                                onClick={handleEmptyTrash}
+                                disabled={trashList.length === 0}
+                            >
+                                <CloseFilled width={16} height={16} />
+                                <Typography variant={'body9'} color={'text_80'}>
+                                    {t('data.emptyTrash')}
+                                </Typography>
+                            </StyledButton>
+                            <Typography variant={'body9'} color={'text_80'}>
+                                {t('Trash.text')}
+                            </Typography>
+                        </Box>
+                    </Stack>
+                    {checkItems.length === 0 ? (
                         <Grid
                             container
                             alignItems={'center'}
                             spacing={2}
                             sx={{ minHeight: 32 }}
-                            mt={{
-                                xs: 6,
-                                md: 8,
-                            }}
                             gap={{
                                 md: 0.5,
                                 xs: 3,
@@ -375,7 +453,7 @@ export default function Stared() {
                                 setOpen={setTypeFilterOpen}
                                 placeholder={
                                     fileType
-                                        ? t(`${getFileTypeNameByValue(fileType)}`)
+                                        ? t(`${getFileTypeNameByValue(asText(fileType))}`)
                                         : t('fileTypeFilter.filterType')
                                 }
                                 filterList={TypeFilter}
@@ -386,16 +464,16 @@ export default function Stared() {
                             <FilterDropdown
                                 open={userFilterOpen}
                                 setOpen={setUserFilterOpen}
-                                placeholder={userName ? userName : t('common.label.owner')}
+                                placeholder={asText(userName) || t('ownerFilter.trashFilterType')}
                                 filterList={[]}
                                 value={userName ? userId : undefined}
-                                type={'owner'}
+                                type={'deleteUser'}
                                 setValue={setUserId}
                             />
                             <FilterDropdown
                                 open={modifyDateFilterOpen}
                                 setOpen={setModifyDateFilterOpen}
-                                placeholder={dateFilterLabel}
+                                placeholder={dateFilterLabel ?? undefined}
                                 type={'date'}
                                 value={modifyDate}
                                 setValue={setModifyDate}
@@ -403,7 +481,11 @@ export default function Stared() {
                             />
                             {(userId || fileType || modifyDate) && (
                                 <IconButton
-                                    sx={{ border: `1px solid ${palette.btn_border}`, p: '5px' }}
+                                    sx={{
+                                        border: `1px solid ${palette.btn_border}`,
+                                        width: 24,
+                                        height: 24,
+                                    }}
                                     onClick={handleResetFilters}
                                 >
                                     <Image
@@ -415,6 +497,20 @@ export default function Stared() {
                                 </IconButton>
                             )}
                         </Grid>
+                    ) : (
+                        <DriveActionIconMenuBar
+                            page="trash"
+                            openDialog={openDialog}
+                            t={t}
+                            router={router}
+                            actionMenuAreaRef={actionMenuAreaRef}
+                            checkItems={checkItems}
+                            setCheckItems={setCheckItems}
+                            handleRestore={handleRestore}
+                            handleCompletelyDeleteDrive={handleCompletelyDeleteDrive}
+                            listPatch={listPatch}
+                            mb={4}
+                        />
                     )}
 
                     {/* 스크롤 되는 메인 테이블 영역 */}
@@ -438,7 +534,7 @@ export default function Stared() {
                                 </Typography>
                                 {/* 필요시 CircularProgress 같은 스피너 */}
                             </Stack>
-                        ) : starredList.length > 0 ? (
+                        ) : trashList.length > 0 ? (
                             /*
                                 테이블 바깥 클릭 시 선택 해제를 위해 ref를 사용.
                                 중간 래퍼에 height가 없으면 스크롤 기준이 깨져 커서 페이징이 연속 호출됨.
@@ -446,7 +542,7 @@ export default function Stared() {
                             */
                             <Box ref={tableAreaRef} sx={{ height: '100%' }}>
                                 <DriveTable
-                                    data={starredList}
+                                    data={trashList}
                                     drawerOpen={drawerOpen}
                                     setDrawerOpen={setDrawerOpen}
                                     checkItems={checkItems}
@@ -455,16 +551,13 @@ export default function Stared() {
                                     setSelectedDrive={setSelectedDrive}
                                     showLocation={true}
                                     showDate={true}
-                                    showLike={true}
-                                    showShare={true}
-                                    shouldShowStar={true}
+                                    showLike={false}
+                                    showDeleteUser={true}
                                     getData={getListItems}
                                     hasNext={hasNext}
                                     cursorSearchCount={cursorSearchCount}
                                     setCursorSearchCount={setCursorSearchCount}
                                     scrollResetKey={scrollResetKey}
-                                    patchItem={patchItem}
-                                    removeItem={removeItem}
                                     listPatch={listPatch}
                                 />
                             </Box>
@@ -481,7 +574,7 @@ export default function Stared() {
                                     height={120}
                                 />
                                 <Typography variant={'h3'} color={'text_80'} mt={4}>
-                                    {t('Starred.text1')}
+                                    {t('Trash.text1')}
                                 </Typography>
                                 <Typography
                                     variant={'body5'}
@@ -489,14 +582,13 @@ export default function Stared() {
                                     textAlign={'center'}
                                     mt={1}
                                 >
-                                    {t('Starred.text2')}
+                                    {t('Trash.text')}
                                 </Typography>
                             </Stack>
                         )}
                     </Box>
                     <Box sx={{ height: isTabletOrMobile ? '16px' : '64px', flexShrink: 0 }} />
                 </Box>
-
                 {/** Details */}
                 {drawerOpen && (
                     <Box

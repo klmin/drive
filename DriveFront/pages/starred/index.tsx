@@ -2,89 +2,100 @@
 
 import Image from 'next/image';
 import Box from '@mui/material/Box';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
 import { useUser } from '@/context/UserContext';
 import FilterDropdown from '@/components/common/input/FilterSelect';
+import type { FilterSelection } from '@/components/common/input/FilterSelect';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
 import { useTranslations } from 'next-intl';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
+import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api from '@/utils/api';
-import { getResourceDetail } from '@/apis/resourceApi';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
-import useWindowMessage from '@/hooks/useWindowMessage';
 import Head from 'next/head';
-import useDevice from '@/hooks/useDevice';
 import { useResources } from '@/provider/ResourceProvider';
-import { buildClearQuery, parseSearchFiltersFromParams } from '@/utils/queryString';
+import { buildClearQuery, parseStarredFiltersFromParams } from '@/utils/queryString';
 import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/utils/filter';
+import type { DateRange } from '@/utils/filter';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
+import useDevice from '@/hooks/useDevice';
 import useResourceListPatch from '@/hooks/useResourceListPatch';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
 import useStarredToggle from '@/hooks/useStarredToggle';
-import useClientConfig from '@/hooks/useClientConfig';
-import AiAnswer from '@/components/views/drive/AiAnswer';
 
-export default function Search() {
+/** 쿼리에서 읽은 문자열만 필터 이름 찾기에 쓴다(고른 항목·배열이면 기본 이름) */
+const asText = (value: FilterSelection) => (typeof value === 'string' ? value : undefined);
+
+/** 날짜 필터 값 — 쿼리에서 읽은 [시작, 끝]만 기간으로 본다(고른 항목이면 기본 이름) */
+const asDateRange = (value: FilterSelection): DateRange =>
+    Array.isArray(value) ? value.map(v => String(v)) : null;
+
+/** buildClearQuery 결과에서 URL 에 실을 수 있는 값만 남긴다 — 라우터 쿼리라 문자열·문자열 배열뿐이다 */
+const toUrlQuery = (params: Record<string, unknown>): Record<string, string | string[]> =>
+    Object.fromEntries(
+        Object.entries(params).filter(
+            (entry): entry is [string, string | string[]] =>
+                typeof entry[1] === 'string' ||
+                (Array.isArray(entry[1]) && entry[1].every(v => typeof v === 'string'))
+        )
+    );
+
+export default function Stared() {
     const t = useTranslations();
+    const { isTabletOrMobile } = useDevice();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
-    const { isMobile, isTabletOrMobile } = useDevice();
     const { refreshResources } = useResources();
     const { tabTitle, serviceName } = useBrandingConfig();
-    const { documentAiEnabled } = useClientConfig();
 
     const user = useUser();
     const router = useRouter();
 
-    const tableAreaRef = useRef(null);
-    const actionMenuAreaRef = useRef(null);
-    const drawerRef = useRef(null);
-    const titleAreaRef = useRef(null);
-    const [isDragging, setIsDragging] = useState(false);
-    const [cursorId, setCursorId] = useState(null);
+    const tableAreaRef = useRef<HTMLDivElement>(null);
+    const actionMenuAreaRef = useRef<HTMLDivElement>(null);
+    const drawerRef = useRef<HTMLButtonElement>(null);
+    const titleAreaRef = useRef<HTMLDivElement>(null);
+    const [cursorId, setCursorId] = useState<number | null | undefined>(null);
     // 1페이지 재조회 시 증가시켜 테이블 스크롤을 맨 위로 되돌린다
     const [scrollResetKey, setScrollResetKey] = useState(0);
-    const [cursorValue, setCursorValue] = useState(null);
-    const [cursorType, setCursorType] = useState(null);
+    const [cursorValue, setCursorValue] = useState<unknown>(null);
+    const [cursorType, setCursorType] = useState<string | null | undefined>(null);
     const [hasNext, setHasNext] = useState(false);
 
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [checkItems, setCheckItems] = useState([]);
-    const [selectedDrive, setSelectedDrive] = useState(null);
+    const [checkItems, setCheckItems] = useState<DriveRow[]>([]);
+    const [selectedDrive, setSelectedDrive] = useState<DriveRow | null>(null);
 
-    const [resourceList, setResourceList] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [starredList, setStarredList] = useState<DriveRow[]>([]);
 
     // 목록 갱신 시 checkItems를 새 목록의 최신 객체로 재동기화(상태 불일치 방지)
-    useSyncedSelection(resourceList, setCheckItems);
-    // 중요문서함 토글처럼 한 행만 바뀌는 경우 전체 재조회 없이 그 행만 갱신
-    const { patchItem, removeItem, listPatch } = useResourceListPatch(setResourceList);
-    const [loading, setLoading] = useState(true);
-    const [filterOption, setFilterOptdion] = useState(false);
+    useSyncedSelection(starredList, setCheckItems);
+    // 중요문서함 해제 시 전체 재조회 없이 해당 행만 목록에서 제거
+    const { patchItem, removeItem, listPatch } = useResourceListPatch(setStarredList);
 
     const [modifyDateFilterOpen, setModifyDateFilterOpen] = useState(false);
     const [typeFilterOpen, setTypeFilterOpen] = useState(false);
     const [userFilterOpen, setUserFilterOpen] = useState(false);
 
-    const [fileType, setFileType] = useState(router.query.ft || undefined);
-    const [userId, setUserId] = useState(router.query.oi || undefined);
+    const [fileType, setFileType] = useState<FilterSelection>(router.query.ft || undefined);
+    const [userId, setUserId] = useState<FilterSelection>(router.query.oi || undefined);
     const [userName, setUserName] = useState(router.query.oin || undefined);
-    const [modifyDate, setModifyDate] = useState(
+    const [modifyDate, setModifyDate] = useState<FilterSelection>(
         router.query.sd && router.query.ed ? [router.query.sd, router.query.ed] : undefined
     );
-    const [resource, setResource] = useState({});
-    const [isDragActive, setIsDragActive] = useState(false);
-
-    const [anchorEl, setAnchorEl] = useState(null);
-    const handleMenuOpen = e => setAnchorEl(e.currentTarget);
 
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
     // 마지막으로 처리한 cursorSearchCount를 기록.
@@ -92,65 +103,15 @@ export default function Search() {
     // 동일한 count에 대한 불필요한 API 중복 호출을 방지하기 위한 가드.
     const lastHandledCountRef = useRef(0);
 
-    const areAllItemsStarred = checkItems.every(item => item?.isStarred);
-    const rangeName = modifyDate ? getRangeNameByModifyDate(modifyDate) : null;
+    const rangeName = modifyDate ? getRangeNameByModifyDate(asDateRange(modifyDate)) : null;
     const dateFilterLabel = !modifyDate
         ? t('dateFilter.filterType')
         : rangeName?.startsWith('common.dateFilter.')
           ? t(rangeName)
           : rangeName;
 
-    const handleDeleteDrive = async () => {
-        // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
-        const deletedSeqs = [];
-
-        try {
-            for (let item of checkItems) {
-                const res =
-                    item.resourceType === 'FILE'
-                        ? await api.Patch(`files/${item.resourceSeq}/delete`, {
-                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
-                          })
-                        : await api.Patch(`folders/${item.resourceSeq}/delete`, {
-                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
-                          });
-                if (res?.status === 200) {
-                    deletedSeqs.push(item.resourceSeq);
-                    showSnackbar(t('moveToTrash.success'), 'success');
-                } else if (res?.code === 423) {
-                    showSnackbar(t('lock.locked'), 'error');
-                } else {
-                    showSnackbar(t('moveToTrash.fail'), 'error');
-                }
-            }
-        } catch (e) {
-            showSnackbar(t('moveToTrash.fail'), 'error');
-        } finally {
-            setCheckItems([]);
-            // 목록 전체 재조회 대신 휴지통으로 옮겨진 행만 제거한다(스크롤 위치 유지)
-            removeItem(deletedSeqs);
-            refreshResources();
-        }
-    };
-
-    // 다른 상단 액션 아이콘과 동일하게 선택 상태를 유지한다.
-    // 목록은 해당 행만 갱신되고, checkItems는 useSyncedSelection이 최신 객체로 다시 맞춘다.
-    const { toggleStarred } = useStarredToggle({
-        patchItem,
-        removeItem,
-        reload: isNewSearch => getResources(isNewSearch),
-    });
-
-    const handleMultiStarred = type =>
-        toggleStarred(checkItems, {
-            forceRemove: type === 'unactive',
-            ss: router.query.ss,
-        });
-
-    const { handleDownload } = useDriveDownload({ t });
-
-    const getResources = async (isNewSearch = false) => {
-        let params = parseSearchFiltersFromParams(router.query);
+    const getListItems = async (isNewSearch = false) => {
+        let params: Record<string, unknown> = parseStarredFiltersFromParams(router.query);
         if (!isNewSearch) {
             params = {
                 ...params,
@@ -161,37 +122,74 @@ export default function Search() {
             };
         }
 
-        const res = await api.Get('resources', { params });
+        const res = await api.Get<Schemas['ApiResponseListStarredListResponse']>('starred', {
+            params,
+        });
 
-        if (res?.status === 200) {
-            setHasNext(res?.data?.hasNext);
+        if (!isApiError(res) && res?.status === 200) {
+            const page = res.data;
+            setHasNext(page?.hasNext ?? false);
             setCursorValue(
-                !res?.data?.nextCursorValue && router.query.sb === 'size'
-                    ? 0
-                    : res?.data?.nextCursorValue
+                !page?.nextCursorValue && router.query.sb === 'size' ? 0 : page?.nextCursorValue
             ); // 폴더인 경우 size 0
-            setCursorType(res?.data?.nextCursorType);
-            setCursorId(res?.data?.nextCursor);
-            const newData = res?.data?.data;
+            setCursorType(page?.nextCursorType);
+            setCursorId(page?.nextCursor);
+            const newData = page?.data;
             if (isNewSearch) {
-                setResourceList(newData);
+                setStarredList(newData || []);
                 setScrollResetKey(k => k + 1);
             } else {
-                setResourceList(prevList => [...prevList, ...newData]);
+                setStarredList(prevList => [...prevList, ...(newData ?? [])]);
             }
-        } else if (res?.errorCode === 'REQUEST_013') {
-            // 요청 수 제한(429) — 전체 검색은 사용자 분당 한도가 있다. 목록은 그대로 두고 안내만
-            setHasNext(false);
-            showSnackbar(t('search.tooManyRequests'), 'error');
         }
     };
 
-    const getPfsResources = async () => {
-        if (!router.query.pfs) return;
-        const data = await getResourceDetail(router.query.pfs);
+    // 다른 상단 액션 아이콘과 동일하게 선택 상태를 유지한다.
+    // 중요문서함에서 해제하면 해당 행이 목록에서 빠지고, 선택도 useSyncedSelection이 함께 정리한다.
+    const { toggleStarred } = useStarredToggle({
+        patchItem,
+        removeItem,
+        reload: isNewSearch => getListItems(isNewSearch),
+    });
 
-        if (data) {
-            setResource(data);
+    const handleMultiStarred = (type: 'active' | 'unactive') =>
+        toggleStarred(checkItems, {
+            forceRemove: type === 'unactive',
+            ss: typeof router.query.ss === 'string' ? router.query.ss : undefined,
+        });
+
+    const { handleDownload } = useDriveDownload({ t });
+
+    const handleDeleteDrive = async () => {
+        // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
+        const deletedSeqs: DriveRow['resourceSeq'][] = [];
+
+        try {
+            for (const item of checkItems) {
+                const res =
+                    item.resourceType === 'FILE'
+                        ? await api.Patch(`files/${item.resourceSeq}/delete`, {
+                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
+                          })
+                        : await api.Patch(`folders/${item.resourceSeq}/delete`, {
+                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
+                          });
+                if (!isApiError(res) && res?.status === 200) {
+                    deletedSeqs.push(item.resourceSeq);
+                    showSnackbar(t('moveToTrash.success'), 'success');
+                } else if (isApiError(res) && res.code === 423) {
+                    showSnackbar(t('lock.locked'), 'error');
+                } else {
+                    showSnackbar(t('moveToTrash.fail'), 'error');
+                }
+            }
+        } catch {
+            showSnackbar(t('moveToTrash.fail'), 'error');
+        } finally {
+            setCheckItems([]);
+            // 목록 전체 재조회 대신 휴지통으로 옮겨진 행만 제거한다(스크롤 위치 유지)
+            removeItem(deletedSeqs);
+            refreshResources();
         }
     };
 
@@ -202,16 +200,19 @@ export default function Search() {
         setModifyDate(undefined);
         const root = router.pathname;
         const queryParams = buildClearQuery(router.query);
-        router.push({ pathname: root, query: queryParams }, undefined, { shallow: true });
+        router.push({ pathname: root, query: toUrlQuery(queryParams) }, undefined, {
+            shallow: true,
+        });
 
         setCursorId(null);
     };
 
-    const handleContainerMouseDown = e => {
-        const clickedInsideTable = tableAreaRef.current?.contains(e.target);
-        const clickedInsideMenu = actionMenuAreaRef.current?.contains(e.target);
-        const clickedInsideDrawer = drawerRef.current?.contains(e.target);
-        const clickedInsideTitle = titleAreaRef.current?.contains(e.target);
+    const handleContainerMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+        const target = e.target instanceof Node ? e.target : null;
+        const clickedInsideTable = tableAreaRef.current?.contains(target);
+        const clickedInsideMenu = actionMenuAreaRef.current?.contains(target);
+        const clickedInsideDrawer = drawerRef.current?.contains(target);
+        const clickedInsideTitle = titleAreaRef.current?.contains(target);
 
         // 테이블 바깥 영역 & checkItems가 있다면
         if (
@@ -231,16 +232,15 @@ export default function Search() {
         if (lastHandledCountRef.current >= cursorSearchCount) return; // 불필요한 API 중복 호출 방지
 
         lastHandledCountRef.current = cursorSearchCount;
-        getResources(false);
+        getListItems(false);
     }, [cursorSearchCount, cursorId]);
 
     useEffect(() => {
-        if (!router.isReady) return;
         setCursorId(null);
         setCursorSearchCount(0); // 경로 변경 시 누적된 count 초기화 (이전 네비게이션 잔여값 제거)
         lastHandledCountRef.current = 0;
 
-        getResources(true);
+        getListItems(true);
     }, [router.query]);
 
     useEffect(() => {
@@ -256,24 +256,17 @@ export default function Search() {
     }, [router.query, router.isReady]);
 
     useEffect(() => {
-        getPfsResources();
-    }, [resourceList]);
-
-    useEffect(() => {
         setTimeout(() => setLoading(false), 200);
     }, []);
 
     useVvh();
 
-    useWindowMessage(() => getResources(true), 'drive_reload');
-
     return (
         <>
             <Head>
-                <title>{t('meta.search', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.starred', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
-
             <Box
                 id={'container'}
                 onMouseDown={handleContainerMouseDown}
@@ -283,8 +276,6 @@ export default function Search() {
                     display: 'flex',
                     flexDirection: 'row',
                     position: 'relative',
-                    justifyContent: 'space-between',
-                    overflow: 'hidden',
                 }}
             >
                 <Box
@@ -362,17 +353,16 @@ export default function Search() {
                                     position: 'relative',
                                 }}
                             >
-                                <Image src={'/menu/icon-ic-drive.svg'} alt="recent" fill />
+                                <Image src={'/menu/icon-ic-star.svg'} alt="starred" fill />
                             </Box>
                             <Typography variant="h2_h5" component={'span'}>
-                                {t('sidebar.search')}
+                                {t('common.label.starred')}
                             </Typography>
                         </Box>
                     </Stack>
-
                     {checkItems.length > 0 ? (
                         <DriveActionIconMenuBar
-                            page="search"
+                            page="starred"
                             t={t}
                             router={router}
                             actionMenuAreaRef={actionMenuAreaRef}
@@ -381,7 +371,7 @@ export default function Search() {
                             openDialog={openDialog}
                             handleDownload={handleDownload}
                             handleMultiStarred={handleMultiStarred}
-                            areAllItemsStarred={areAllItemsStarred}
+                            areAllItemsStarred={true} // starred에서는 항상 true
                             handleDeleteDrive={handleDeleteDrive}
                             listPatch={listPatch}
                             reload={() => getListItems(true)}
@@ -407,7 +397,7 @@ export default function Search() {
                                 setOpen={setTypeFilterOpen}
                                 placeholder={
                                     fileType
-                                        ? t(`${getFileTypeNameByValue(fileType)}`)
+                                        ? t(`${getFileTypeNameByValue(asText(fileType))}`)
                                         : t('fileTypeFilter.filterType')
                                 }
                                 filterList={TypeFilter}
@@ -418,8 +408,11 @@ export default function Search() {
                             <FilterDropdown
                                 open={userFilterOpen}
                                 setOpen={setUserFilterOpen}
-                                placeholder={userName ? userName : t('common.label.owner')}
-                                isSearch={true}
+                                placeholder={
+                                    typeof userName === 'string' && userName
+                                        ? userName
+                                        : t('common.label.owner')
+                                }
                                 filterList={[]}
                                 value={userName ? userId : undefined}
                                 type={'owner'}
@@ -428,7 +421,7 @@ export default function Search() {
                             <FilterDropdown
                                 open={modifyDateFilterOpen}
                                 setOpen={setModifyDateFilterOpen}
-                                placeholder={dateFilterLabel}
+                                placeholder={dateFilterLabel ?? undefined}
                                 type={'date'}
                                 value={modifyDate}
                                 setValue={setModifyDate}
@@ -436,11 +429,7 @@ export default function Search() {
                             />
                             {(userId || fileType || modifyDate) && (
                                 <IconButton
-                                    sx={{
-                                        border: `1px solid ${palette.btn_border}`,
-                                        width: 24,
-                                        height: 24,
-                                    }}
+                                    sx={{ border: `1px solid ${palette.btn_border}`, p: '5px' }}
                                     onClick={handleResetFilters}
                                 >
                                     <Image
@@ -453,9 +442,7 @@ export default function Search() {
                             )}
                         </Grid>
                     )}
-                    {documentAiEnabled && router.query.sk && (
-                        <AiAnswer question={router.query.sk} />
-                    )}
+
                     {/* 스크롤 되는 메인 테이블 영역 */}
                     <Box
                         sx={{
@@ -477,7 +464,7 @@ export default function Search() {
                                 </Typography>
                                 {/* 필요시 CircularProgress 같은 스피너 */}
                             </Stack>
-                        ) : resourceList.length > 0 ? (
+                        ) : starredList.length > 0 ? (
                             /*
                                 테이블 바깥 클릭 시 선택 해제를 위해 ref를 사용.
                                 중간 래퍼에 height가 없으면 스크롤 기준이 깨져 커서 페이징이 연속 호출됨.
@@ -485,7 +472,7 @@ export default function Search() {
                             */
                             <Box ref={tableAreaRef} sx={{ height: '100%' }}>
                                 <DriveTable
-                                    data={resourceList}
+                                    data={starredList}
                                     drawerOpen={drawerOpen}
                                     setDrawerOpen={setDrawerOpen}
                                     checkItems={checkItems}
@@ -496,9 +483,9 @@ export default function Search() {
                                     showDate={true}
                                     showLike={true}
                                     showShare={true}
-                                    getData={getResources}
+                                    shouldShowStar={true}
+                                    getData={getListItems}
                                     hasNext={hasNext}
-                                    isDragActive={isDragActive}
                                     cursorSearchCount={cursorSearchCount}
                                     setCursorSearchCount={setCursorSearchCount}
                                     scrollResetKey={scrollResetKey}
@@ -520,7 +507,7 @@ export default function Search() {
                                     height={120}
                                 />
                                 <Typography variant={'h3'} color={'text_80'} mt={4}>
-                                    {t('search.text1')}
+                                    {t('Starred.text1')}
                                 </Typography>
                                 <Typography
                                     variant={'body5'}
@@ -528,7 +515,7 @@ export default function Search() {
                                     textAlign={'center'}
                                     mt={1}
                                 >
-                                    {t('search.text2')}
+                                    {t('Starred.text2')}
                                 </Typography>
                             </Stack>
                         )}

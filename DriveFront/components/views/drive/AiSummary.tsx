@@ -5,35 +5,61 @@ import dayjs from 'dayjs';
 import api from '@/utils/api';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';
+import { body } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+
+type Summary = Schemas['ResourceSummaryResponse'];
+type SummaryEnvelope = Schemas['ApiResponseResourceSummaryResponse'];
 
 /** 요약을 만들 수 없는 상태 → 안내 문구 키 */
 const UNAVAILABLE_MESSAGE = {
     UNSUPPORTED: 'aiSummary.unsupported',
     TOO_LARGE: 'aiSummary.tooLarge',
     EXTRACTION_FAILED: 'aiSummary.extractionFailed',
+} as const;
+
+type UnavailableStatus = keyof typeof UNAVAILABLE_MESSAGE;
+
+const isUnavailable = (status: Summary['status'] | undefined): status is UnavailableStatus =>
+    status != null && status in UNAVAILABLE_MESSAGE;
+
+type SummaryState =
+    | { phase: 'loading' }
+    | { phase: 'generating' }
+    | { phase: 'idle' }
+    | { phase: 'ready'; data: Summary }
+    | { phase: 'unavailable'; status: UnavailableStatus }
+    | { phase: 'error'; message?: string };
+
+/** 실패 본문·성공 본문 모두 code·message·data 를 같은 자리에 둔다 */
+type SummaryBody = { code?: number; message?: string; data?: Summary | null } | null | undefined;
+
+type AiSummaryProps = {
+    selectedDrive: DriveRow;
 };
 
 /**
  * 상세 패널 "AI 요약" 탭 — 저장된 요약을 보여 주고, 없으면 사용자가 눌렀을 때만 만든다(본문이 외부 AI 로 나가므로 자동 생성하지 않는다).
  * 상태: loading(조회 중) · idle(요약 없음) · generating(생성 중) · ready · unavailable(형식·크기·추출 실패) · error
  */
-export default function AiSummary({ selectedDrive }) {
+export default function AiSummary({ selectedDrive }: AiSummaryProps) {
     const t = useTranslations();
     const resourceSeq = selectedDrive?.resourceSeq;
     const ss = selectedDrive?.sharedByUserSeq ?? selectedDrive?.userSeq;
-    const [state, setState] = useState({ phase: 'loading' });
+    const [state, setState] = useState<SummaryState>({ phase: 'loading' });
     // 다른 파일을 고른 뒤 늦게 도착한 응답은 버린다
-    const requestKey = useRef(null);
+    const requestKey = useRef<string | null>(null);
 
-    const apply = useCallback((key, body) => {
+    const apply = useCallback((key: string | null, envelope: SummaryBody) => {
         if (requestKey.current !== key) return;
-        if (body?.code !== 200) {
-            setState({ phase: 'error', message: body?.message });
+        if (envelope?.code !== 200) {
+            setState({ phase: 'error', message: envelope?.message });
             return;
         }
-        const data = body.data;
+        const data = envelope.data;
         if (data?.status === 'READY') setState({ phase: 'ready', data });
-        else if (UNAVAILABLE_MESSAGE[data?.status])
+        else if (isUnavailable(data?.status))
             setState({ phase: 'unavailable', status: data.status });
         else setState({ phase: 'idle' });
     }, []);
@@ -43,17 +69,21 @@ export default function AiSummary({ selectedDrive }) {
         const key = `${resourceSeq}:${ss}`;
         requestKey.current = key;
         setState({ phase: 'loading' });
-        api.Get(`resources/${resourceSeq}/summary`, { params: { ss } }).then(res =>
+        api.Get<SummaryEnvelope>(`resources/${resourceSeq}/summary`, { params: { ss } }).then(res =>
             // 성공은 axios 응답, 실패는 응답 본문이 온다
-            apply(key, res?.data?.code ? res.data : res)
+            apply(key, body(res))
         );
     }, [resourceSeq, ss, apply]);
 
     const generate = async () => {
         const key = requestKey.current;
         setState({ phase: 'generating' });
-        const body = await api.Post(`resources/${resourceSeq}/summary?ss=${ss ?? ''}`, null);
-        apply(key, body);
+        const res = await api.Post<SummaryEnvelope>(
+            `resources/${resourceSeq}/summary?ss=${ss ?? ''}`,
+            null
+        );
+        // 재발급 후 재시도면 axios 응답이 온다 — 본문으로 맞춘다
+        apply(key, body(res));
     };
 
     if (state.phase === 'loading' || state.phase === 'generating') {

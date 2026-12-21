@@ -1,9 +1,10 @@
 import { Box, ToggleButton, ToggleButtonGroup } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useState } from 'react';
+import type { SxProps, Theme } from '@mui/material/styles';
+import type { ReactNode } from 'react';
 import palette from '@/theme/palette';
 
-const StyledToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
+const StyledToggleGroup = styled(ToggleButtonGroup)(() => ({
     backgroundColor: '#ffffff',
     border: '1px solid #DFE0E2',
     height: 30,
@@ -13,7 +14,7 @@ const StyledToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
     },
 }));
 
-const StyledToggleButton = styled(ToggleButton)(({ theme }) => ({
+const StyledToggleButton = styled(ToggleButton)(() => ({
     fontSize: 13,
     fontWeight: 500,
     color: palette.text_80,
@@ -26,7 +27,7 @@ const StyledToggleButton = styled(ToggleButton)(({ theme }) => ({
 }));
 
 // 1개일 때 보여줄 박스
-const SingleLabelBox = styled(Box)(({ theme }) => ({
+const SingleLabelBox = styled(Box)(() => ({
     backgroundColor: '#ffffff',
     border: '1px solid #DFE0E2',
     height: 30,
@@ -38,14 +39,26 @@ const SingleLabelBox = styled(Box)(({ theme }) => ({
     borderRadius: '4px',
 }));
 
-export default function StyledToggle({ items, value, onChange, sx }) {
+export type StyledToggleItem<V extends string = string> = { title: ReactNode; value: V };
+
+export type StyledToggleProps<V extends string = string> = {
+    items: StyledToggleItem<V>[];
+    value: V;
+    onChange: (value: V) => void;
+    sx?: SxProps<Theme>;
+};
+
+export default function StyledToggle<V extends string = string>({
+    items,
+    value,
+    onChange,
+    sx,
+}: StyledToggleProps<V>) {
     if (items.length === 1) {
         return (
             <SingleLabelBox
-                sx={{
-                    ...sx,
-                    // width: sx?.width ? sx.width / 2 : '50%', // 전달된 width의 절반
-                }}
+                // width: sx?.width ? sx.width / 2 : '50%', // 전달된 width의 절반
+                sx={sx}
             >
                 {items[0].title}
             </SingleLabelBox>
@@ -56,7 +69,7 @@ export default function StyledToggle({ items, value, onChange, sx }) {
             value={value}
             sx={sx}
             exclusive
-            onChange={(e, newValue) => newValue && onChange(newValue)}
+            onChange={(_e, newValue: V | null) => newValue && onChange(newValue)}
         >
             {items.map((item, index) => (
                 <StyledToggleButton

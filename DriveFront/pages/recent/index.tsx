@@ -2,18 +2,23 @@
 
 import Image from 'next/image';
 import Box from '@mui/material/Box';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
 import { useUser } from '@/context/UserContext';
 import FilterDropdown from '@/components/common/input/FilterSelect';
+import type { FilterSelection } from '@/components/common/input/FilterSelect';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
 import dayjs from 'dayjs';
 import Head from 'next/head';
@@ -21,6 +26,7 @@ import useWindowMessage from '@/hooks/useWindowMessage';
 import { useResources } from '@/provider/ResourceProvider';
 import { buildClearQuery, parseRecentFiltersFromParams } from '@/utils/queryString';
 import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/utils/filter';
+import type { DateRange } from '@/utils/filter';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
@@ -30,6 +36,26 @@ import useDevice from '@/hooks/useDevice';
 import useResourceListPatch from '@/hooks/useResourceListPatch';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
 import useStarredToggle from '@/hooks/useStarredToggle';
+
+/** 날짜별 그룹 목록 — `{ 그룹 이름: 행[] }` */
+type RecentGroups = Record<string, DriveRow[]>;
+
+/** 쿼리에서 읽은 문자열만 필터 이름 찾기에 쓴다(고른 항목·배열이면 기본 이름) */
+const asText = (value: FilterSelection) => (typeof value === 'string' ? value : undefined);
+
+/** 날짜 필터 값 — 쿼리에서 읽은 [시작, 끝]만 기간으로 본다(고른 항목이면 기본 이름) */
+const asDateRange = (value: FilterSelection): DateRange =>
+    Array.isArray(value) ? value.map(v => String(v)) : null;
+
+/** buildClearQuery 결과에서 URL 에 실을 수 있는 값만 남긴다 — 라우터 쿼리라 문자열·문자열 배열뿐이다 */
+const toUrlQuery = (params: Record<string, unknown>): Record<string, string | string[]> =>
+    Object.fromEntries(
+        Object.entries(params).filter(
+            (entry): entry is [string, string | string[]] =>
+                typeof entry[1] === 'string' ||
+                (Array.isArray(entry[1]) && entry[1].every(v => typeof v === 'string'))
+        )
+    );
 
 export default function Recent() {
     const t = useTranslations();
@@ -42,43 +68,39 @@ export default function Recent() {
     const user = useUser();
     const router = useRouter();
 
-    const tableAreaRef = useRef(null);
-    const actionMenuAreaRef = useRef(null);
-    const drawerRef = useRef(null);
-    const titleAreaRef = useRef(null);
-    const [recentSeeMore, setRecentSeeMore] = useState(null);
-    const [subMenuOpen, setSubMenuOpen] = useState(false);
+    const tableAreaRef = useRef<HTMLDivElement>(null);
+    const actionMenuAreaRef = useRef<HTMLDivElement>(null);
+    const drawerRef = useRef<HTMLButtonElement>(null);
+    const titleAreaRef = useRef<HTMLDivElement>(null);
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [checkItems, setCheckItems] = useState([]);
-    const [selectedDrive, setSelectedDrive] = useState(null);
+    const [checkItems, setCheckItems] = useState<DriveRow[]>([]);
+    const [selectedDrive, setSelectedDrive] = useState<DriveRow | null>(null);
     const [loading, setLoading] = useState(true);
-    const [recentList, setRecentList] = useState([]);
+    // 첫 조회 전에는 빈 그룹(키 0개) — 빈 배열로 두던 것과 화면·키 수가 같다
+    const [recentList, setRecentList] = useState<RecentGroups>({});
 
     // 목록 갱신 시 checkItems를 새 목록의 최신 객체로 재동기화(상태 불일치 방지)
     useSyncedSelection(recentList, setCheckItems);
     // 중요문서함 토글처럼 한 행만 바뀌는 경우 전체 재조회 없이 그 행만 갱신
     const { patchItem, removeItem, listPatch } = useResourceListPatch(setRecentList);
 
-    const [filterOption, setFilterOption] = useState(false);
-
-    const [cursorId, setCursorId] = useState(null);
+    const [cursorId, setCursorId] = useState<number | null | undefined>(null);
     // 1페이지 재조회 시 증가시켜 테이블 스크롤을 맨 위로 되돌린다
     const [scrollResetKey, setScrollResetKey] = useState(0);
-    const [cursorValue, setCursorValue] = useState(null);
-    const [cursorType, setCursorType] = useState(null);
+    const [cursorValue, setCursorValue] = useState<unknown>(null);
+    const [cursorType, setCursorType] = useState<string | null | undefined>(null);
     const [hasNext, setHasNext] = useState(false);
 
     const [modifyDateFilterOpen, setModifyDateFilterOpen] = useState(false);
     const [typeFilterOpen, setTypeFilterOpen] = useState(false);
     const [userFilterOpen, setUserFilterOpen] = useState(false);
 
-    const [fileType, setFileType] = useState(router.query.ft || undefined);
-    const [userId, setUserId] = useState(router.query.oi || undefined);
+    const [fileType, setFileType] = useState<FilterSelection>(router.query.ft || undefined);
+    const [userId, setUserId] = useState<FilterSelection>(router.query.oi || undefined);
     const [userName, setUserName] = useState(router.query.oin || undefined);
-    const [modifyDate, setModifyDate] = useState(
+    const [modifyDate, setModifyDate] = useState<FilterSelection>(
         router.query.sd && router.query.ed ? [router.query.sd, router.query.ed] : undefined
     );
-    const [resource, setResource] = useState({});
 
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
     // 마지막으로 처리한 cursorSearchCount를 기록.
@@ -87,7 +109,7 @@ export default function Recent() {
     const lastHandledCountRef = useRef(0);
 
     const areAllItemsStarred = checkItems.every(item => item?.isStarred);
-    const rangeName = modifyDate ? getRangeNameByModifyDate(modifyDate) : null;
+    const rangeName = modifyDate ? getRangeNameByModifyDate(asDateRange(modifyDate)) : null;
     const dateFilterLabel = !modifyDate
         ? t('dateFilter.filterType')
         : rangeName?.startsWith('common.dateFilter.')
@@ -95,7 +117,7 @@ export default function Recent() {
           : rangeName;
 
     const getListItems = async (isNewSearch = false) => {
-        let params = parseRecentFiltersFromParams(router.query);
+        let params: Record<string, unknown> = parseRecentFiltersFromParams(router.query);
         if (!isNewSearch && cursorId) {
             params = {
                 ...params,
@@ -107,13 +129,16 @@ export default function Recent() {
         }
 
         try {
-            const res = await api.Get('recent', { params });
+            const res = await api.Get<Schemas['ApiResponseListRecentListResponse']>('recent', {
+                params,
+            });
 
-            if (res?.status === 200) {
-                setHasNext(res?.data?.hasNext);
-                setCursorValue(res?.data?.nextCursorValue);
-                setCursorType(res?.data?.nextCursorType);
-                setCursorId(res?.data?.nextCursor);
+            if (!isApiError(res) && res?.status === 200) {
+                const page = res.data;
+                setHasNext(page?.hasNext ?? false);
+                setCursorValue(page?.nextCursorValue);
+                setCursorType(page?.nextCursorType);
+                setCursorId(page?.nextCursor);
 
                 const groupOrder = [
                     t('common.dateFilter.today'),
@@ -123,13 +148,16 @@ export default function Recent() {
                     t('common.dateFilter.thisYear'),
                     t('data.older'),
                 ];
-                const groups = groupOrder.reduce((acc, key) => ({ ...acc, [key]: [] }), {});
+                const groups = groupOrder.reduce<RecentGroups>(
+                    (acc, key) => ({ ...acc, [key]: [] }),
+                    {}
+                );
 
                 const today = dayjs();
                 const todayFormatted = today.format('YYYY-MM-DD');
                 const yesterdayFormatted = today.subtract(1, 'day').format('YYYY-MM-DD');
 
-                res?.data?.data?.forEach(item => {
+                page?.data?.forEach(item => {
                     const itemDate = dayjs(item?.recentUpdateDate || item?.recentRegisterDate);
                     const itemDateFormatted = itemDate.format('YYYY-MM-DD');
 
@@ -158,7 +186,7 @@ export default function Recent() {
                     }
                 });
 
-                const orderedGroups = {};
+                const orderedGroups: RecentGroups = {};
                 groupOrder.forEach(key => {
                     if (groups[key]) {
                         orderedGroups[key] = groups[key];
@@ -192,10 +220,10 @@ export default function Recent() {
 
     const handleDeleteDrive = async () => {
         // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
-        const deletedSeqs = [];
+        const deletedSeqs: DriveRow['resourceSeq'][] = [];
 
         try {
-            for (let item of checkItems) {
+            for (const item of checkItems) {
                 const res =
                     item.resourceType === 'FILE'
                         ? await api.Patch(`files/${item.resourceSeq}/delete`, {
@@ -204,16 +232,16 @@ export default function Recent() {
                         : await api.Patch(`folders/${item.resourceSeq}/delete`, {
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
                           });
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     deletedSeqs.push(item.resourceSeq);
                     showSnackbar(t('moveToTrash.success'), 'success');
-                } else if (res?.code === 423) {
+                } else if (isApiError(res) && res.code === 423) {
                     showSnackbar(t('lock.locked'), 'error');
                 } else {
                     showSnackbar(t('moveToTrash.fail'), 'error');
                 }
             }
-        } catch (e) {
+        } catch {
             showSnackbar(t('moveToTrash.fail'), 'error');
         } finally {
             setCheckItems([]);
@@ -231,10 +259,10 @@ export default function Recent() {
         reload: isNewSearch => getListItems(isNewSearch),
     });
 
-    const handleMultiStarred = type =>
+    const handleMultiStarred = (type: 'active' | 'unactive') =>
         toggleStarred(checkItems, {
             forceRemove: type === 'unactive',
-            ss: router.query.ss,
+            ss: typeof router.query.ss === 'string' ? router.query.ss : undefined,
         });
 
     const { handleDownload } = useDriveDownload({ t });
@@ -246,16 +274,19 @@ export default function Recent() {
         setModifyDate(undefined);
         const root = router.pathname;
         const queryParams = buildClearQuery(router.query);
-        router.push({ pathname: root, query: queryParams }, undefined, { shallow: true });
+        router.push({ pathname: root, query: toUrlQuery(queryParams) }, undefined, {
+            shallow: true,
+        });
 
         setCursorId(null);
     };
 
-    const handleContainerMouseDown = e => {
-        const clickedInsideTable = tableAreaRef.current?.contains(e.target);
-        const clickedInsideMenu = actionMenuAreaRef.current?.contains(e.target);
-        const clickedInsideDrawer = drawerRef.current?.contains(e.target);
-        const clickedInsideTitle = titleAreaRef.current?.contains(e.target);
+    const handleContainerMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+        const target = e.target instanceof Node ? e.target : null;
+        const clickedInsideTable = tableAreaRef.current?.contains(target);
+        const clickedInsideMenu = actionMenuAreaRef.current?.contains(target);
+        const clickedInsideDrawer = drawerRef.current?.contains(target);
+        const clickedInsideTitle = titleAreaRef.current?.contains(target);
 
         // 테이블 바깥 영역 & checkItems가 있다면
         if (
@@ -310,8 +341,8 @@ export default function Recent() {
     return (
         <>
             <Head>
-                <title>{t('meta.recent', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.recent', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 id={'container'}
@@ -443,7 +474,7 @@ export default function Recent() {
                                 setOpen={setTypeFilterOpen}
                                 placeholder={
                                     fileType
-                                        ? t(`${getFileTypeNameByValue(fileType)}`)
+                                        ? t(`${getFileTypeNameByValue(asText(fileType))}`)
                                         : t('fileTypeFilter.filterType')
                                 }
                                 filterList={TypeFilter}
@@ -454,7 +485,11 @@ export default function Recent() {
                             <FilterDropdown
                                 open={userFilterOpen}
                                 setOpen={setUserFilterOpen}
-                                placeholder={userName ? userName : t('common.label.owner')}
+                                placeholder={
+                                    typeof userName === 'string' && userName
+                                        ? userName
+                                        : t('common.label.owner')
+                                }
                                 filterList={[]}
                                 value={userName ? userId : undefined}
                                 type={'owner'}
@@ -463,7 +498,7 @@ export default function Recent() {
                             <FilterDropdown
                                 open={modifyDateFilterOpen}
                                 setOpen={setModifyDateFilterOpen}
-                                placeholder={dateFilterLabel}
+                                placeholder={dateFilterLabel ?? undefined}
                                 type={'date'}
                                 value={modifyDate}
                                 setValue={setModifyDate}
