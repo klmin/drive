@@ -9,8 +9,25 @@ import useNavigate from '@/hooks/useNavigate';
 import ArrowIcon from '@/components/common/icons/ArrowIcon';
 import { ADMIN_MENU_PATHS } from '@/constants/routes';
 
+type MenuGroupKey = 'accounts' | 'system-settings' | 'security' | 'service';
+
+type MenuItem = {
+    labelKey: string;
+    path: string;
+    /** 화이트 라벨 유료 라이선스에서만 보인다 */
+    paidOnly?: boolean;
+};
+
+type MenuGroup = {
+    key: MenuGroupKey;
+    parentPath: string;
+    labelKey: string;
+    iconSrc: string;
+    items: MenuItem[];
+};
+
 /** 사이드바 메뉴 그룹 정의 */
-const MENU_GROUPS = [
+const MENU_GROUPS: MenuGroup[] = [
     {
         key: 'accounts',
         parentPath: 'accounts',
@@ -75,7 +92,11 @@ const MENU_BUTTON_SX = {
 };
 
 /** 관리자 사이드바 메뉴 */
-const AdminMenus = ({ paidWhiteLabel }) => {
+type AdminMenusProps = {
+    paidWhiteLabel: boolean;
+};
+
+const AdminMenus = ({ paidWhiteLabel }: AdminMenusProps) => {
     const t = useTranslations();
     const router = useRouter();
     const navigate = useNavigate();
@@ -87,14 +108,15 @@ const AdminMenus = ({ paidWhiteLabel }) => {
             .split('/')
             .filter(Boolean)
             .pop() || '';
-    const [expanded, setExpanded] = useState({
+    const [expanded, setExpanded] = useState<Record<MenuGroupKey, boolean>>({
         accounts: true,
         'system-settings': true,
         security: true,
         service: true,
     });
 
-    const handleToggle = key => setExpanded(prev => ({ ...prev, [key]: !prev[key] }));
+    const handleToggle = (key: MenuGroupKey) =>
+        setExpanded(prev => ({ ...prev, [key]: !prev[key] }));
 
     return (
         <Box
@@ -214,7 +236,7 @@ const AdminMenus = ({ paidWhiteLabel }) => {
 };
 
 /** 현재 경로의 [그룹 라벨 키, 메뉴 라벨 키] — 메뉴에 없는 화면은 null */
-export const findBreadcrumb = pathname => {
+export const findBreadcrumb = (pathname: string): [string, string] | null => {
     for (const group of MENU_GROUPS) {
         const item = group.items.find(({ path }) => path === pathname);
         if (item) return [group.labelKey, item.labelKey];

@@ -9,8 +9,23 @@ import useNavigate from '@/hooks/useNavigate';
 import ArrowIcon from '@/components/common/icons/ArrowIcon';
 import { SUPERADMIN_MENU_PATHS } from '@/constants/routes';
 
+type MenuGroupKey = 'tenants' | 'system-settings' | 'service';
+
+type MenuItem = {
+    labelKey: string;
+    path: string;
+};
+
+type MenuGroup = {
+    key: MenuGroupKey;
+    parentPath: string;
+    labelKey: string;
+    iconSrc: string;
+    items: MenuItem[];
+};
+
 /** 슈퍼관리자 사이드바 메뉴 그룹 정의 */
-const MENU_GROUPS = [
+const MENU_GROUPS: MenuGroup[] = [
     {
         key: 'tenants',
         parentPath: 'accounts',
@@ -71,13 +86,14 @@ const SuperAdminMenus = () => {
             .split('/')
             .filter(Boolean)
             .pop() || '';
-    const [expanded, setExpanded] = useState({
+    const [expanded, setExpanded] = useState<Record<MenuGroupKey, boolean>>({
         tenants: true,
         'system-settings': true,
         service: true,
     });
 
-    const handleToggle = key => setExpanded(prev => ({ ...prev, [key]: !prev[key] }));
+    const handleToggle = (key: MenuGroupKey) =>
+        setExpanded(prev => ({ ...prev, [key]: !prev[key] }));
 
     return (
         <Box
@@ -198,7 +214,7 @@ const SuperAdminMenus = () => {
 };
 
 /** 현재 경로의 [그룹 라벨 키, 메뉴 라벨 키] — 메뉴에 없는 화면은 null */
-export const findBreadcrumb = pathname => {
+export const findBreadcrumb = (pathname: string): [string, string] | null => {
     for (const group of MENU_GROUPS) {
         const item = group.items.find(({ path }) => path === pathname);
         if (item) return [group.labelKey, item.labelKey];
