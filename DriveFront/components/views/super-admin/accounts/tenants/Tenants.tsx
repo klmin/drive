@@ -1,7 +1,8 @@
 import { MenuItem, Stack, Typography } from '@mui/material';
 import Image from 'next/image';
 import Box from '@mui/material/Box';
-import React, { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
 import { useUser } from '@/context/UserContext';
@@ -11,7 +12,10 @@ import { useDialog } from '@/provider/DialogProvider';
 import { parseApiKeysFiltersFromParams } from '@/utils/queryString';
 import { useRouter } from '@/hooks/useRouter';
 import AdminFilterSelect from '@/components/common/input/AdminFilterSelect';
+import type { Schemas } from '@/types/api';
+import { isAxiosResponse } from '@/utils/apiResponse';
 import TenantTable from './TenantTable';
+import type { TenantListRow } from './TenantRowCells';
 
 /** 목록 유형 필터 값 — 서버 쿼리 tt(생략 = 전체) */
 const TENANT_TYPES = ['SELF_MANAGED', 'SYSTEM_MANAGED'];
@@ -22,9 +26,9 @@ export default function SuperAdminTenants() {
     const user = useUser();
     const { openDialog } = useDialog();
 
-    const [cursorId, setCursorId] = useState(null);
+    const [cursorId, setCursorId] = useState<number | null>(null);
     const [hasNext, setHasNext] = useState(false);
-    const [tenantList, setTenantList] = useState([]);
+    const [tenantList, setTenantList] = useState<TenantListRow[]>([]);
 
     const [loading, setLoading] = useState(true);
 
@@ -39,8 +43,12 @@ export default function SuperAdminTenants() {
     useEffect(() => {
         const fetchBaseDomain = async () => {
             try {
-                const res = await api.Get('super-admin/base-domain', {});
-                if (res?.status === 200) setHasBaseDomain(!!res?.data?.data?.baseDomain);
+                const res = await api.Get<Schemas['ApiResponseSuperAdminBaseDomainResponse']>(
+                    'super-admin/base-domain',
+                    {}
+                );
+                if (isAxiosResponse(res) && res.status === 200)
+                    setHasBaseDomain(!!res.data?.data?.baseDomain);
             } catch (err) {
                 console.error('Base domain fetch failed:', err);
             }
@@ -52,7 +60,7 @@ export default function SuperAdminTenants() {
     const listPatch = useMemo(
         () => ({
             /** 수정된 행의 변경 필드만 교체 */
-            patch: (tenantSeq, changed) => {
+            patch: (tenantSeq: number, changed: Partial<TenantListRow>) => {
                 setTenantList(prevList =>
                     prevList.map(it => (it.tenantSeq === tenantSeq ? { ...it, ...changed } : it))
                 );
@@ -62,26 +70,25 @@ export default function SuperAdminTenants() {
     );
 
     const getListItems = async (isNewSearch = false) => {
-        let params = parseApiKeysFiltersFromParams(router.query);
-        if (!isNewSearch && cursorId) {
-            params = {
-                ...params,
-                ci: cursorId,
-                ps: 20,
-            };
-        }
+        const filters = parseApiKeysFiltersFromParams(router.query);
+        const params = !isNewSearch && cursorId ? { ...filters, ci: cursorId, ps: 20 } : filters;
 
         try {
-            const res = await api.Get('super-admin/tenants', { params });
+            const res = await api.Get<Schemas['ApiResponseListSuperAdminTenantListResponse']>(
+                'super-admin/tenants',
+                { params }
+            );
 
-            if (res?.status === 200) {
-                setHasNext(res?.data?.hasNext);
-                setCursorId(res?.data?.nextCursor);
+            if (isAxiosResponse(res) && res.status === 200) {
+                const page = res.data;
+                setHasNext(page?.hasNext ?? false);
+                setCursorId(page?.nextCursor ?? null);
 
+                const rows = page?.data ?? [];
                 if (isNewSearch) {
-                    setTenantList(res?.data?.data);
+                    setTenantList(rows);
                 } else {
-                    setTenantList(prevList => [...prevList, ...res?.data?.data]);
+                    setTenantList(prevList => [...prevList, ...rows]);
                 }
             }
         } catch (err) {
@@ -90,7 +97,7 @@ export default function SuperAdminTenants() {
     };
 
     /** 유형 필터 — URL 쿼리(tt)를 바꾸면 아래 router.query 효과가 첫 페이지부터 다시 읽는다 */
-    const handleTenantTypeChange = e => {
+    const handleTenantTypeChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const query = { ...router.query };
         delete query.ci;
         if (e.target.value) query.tt = e.target.value;
