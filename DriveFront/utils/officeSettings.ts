@@ -7,7 +7,8 @@ const OFFICE_DOMAIN_PATTERN = /^https?:\/\/\S+$/i;
 
 /** 오피스 설정 폼 값 */
 export type OfficeSettingsValues = {
-    officeConnectionType: 'none' | 'onPremise' | string;
+    /** 서버 값을 그대로 담으면 null 도 온다(등록된 테넌트 수정) */
+    officeConnectionType: 'none' | 'onPremise' | string | null;
     officeDomain: string;
     officeAuthMode?: 'ticket' | 'legacy' | string | null;
     officeTicketServiceToken?: string | null;

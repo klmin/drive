@@ -1,9 +1,8 @@
-// components/dialog/AddUserGroupDialog.js
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import {
-    Box,
     ClickAwayListener,
     Dialog,
     DialogActions,
@@ -19,7 +18,6 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
-import SearchIcon from '@mui/icons-material/Search';
 import Image from 'next/image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
@@ -28,20 +26,45 @@ import StyledCheckbox from '@/components/common/button/StyledCheckbox';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import debounce from 'just-debounce-it';
 import ProfileImage from '@/components/common/input/ProfileImage';
 
-export default function AddUserGroupDialog({ open, onClose, ...props }) {
+type InviteUser = Schemas['UserSearchItem'];
+
+type AddUserGroupDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    selectedUserList: InviteUser[];
+    setSelectedUserList: (users: InviteUser[]) => void;
+    email: boolean;
+    setEmail: (email: boolean) => void;
+    /** 공유 대상 — 검색 범위(shareSeq)와 검색 기준 사용자(ss)를 정한다 */
+    item?: {
+        shareSeq?: number | null;
+        sharedByUserSeq?: number | null;
+        userSeq?: number | null;
+    };
+};
+
+export default function AddUserGroupDialog({
+    open,
+    onClose,
+    selectedUserList,
+    setSelectedUserList,
+    email,
+    setEmail,
+    item,
+}: AddUserGroupDialogProps) {
     const t = useTranslations();
-    const { selectedUserList, setSelectedUserList, email, setEmail, item } = props;
-    const [inviteUserList, setInviteUserList] = useState([]);
-    const [filteredUsers, setFilteredUsers] = useState([]);
+    const [inviteUserList, setInviteUserList] = useState<InviteUser[]>([]);
+    const [filteredUsers, setFilteredUsers] = useState<InviteUser[]>([]);
     const [searchValue, setSearchValue] = useState('');
-    const [sendEmail, setSendEmail] = useState(true);
-    const [anchorEl, setAnchorEl] = useState(null);
+    const [anchorEl, setAnchorEl] = useState<Element | null>(null);
     const fieldRef = useRef(null);
 
-    const handleSearchChange = event => {
+    const handleSearchChange = (event: ChangeEvent<HTMLInputElement>) => {
         const value = event.target.value;
         setSearchValue(value);
         setAnchorEl(event.currentTarget.closest('.MuiFormControl-root'));
@@ -54,7 +77,7 @@ export default function AddUserGroupDialog({ open, onClose, ...props }) {
         debouncedFetchUsers(value);
     };
 
-    const handleSelectUser = user => {
+    const handleSelectUser = (user: InviteUser) => {
         setInviteUserList(prev => {
             const exists = prev.some(u => u.userSeq === user.userSeq); // 또는 다른 고유 값
             if (exists) return prev;
@@ -66,7 +89,7 @@ export default function AddUserGroupDialog({ open, onClose, ...props }) {
         setAnchorEl(null);
     };
 
-    const handleRemoveUser = item => {
+    const handleRemoveUser = (item: InviteUser) => {
         console.log('inviteUserList before remove:', inviteUserList);
         setInviteUserList(prev => prev.filter(user => user.userName !== item.userName));
     };
@@ -75,22 +98,28 @@ export default function AddUserGroupDialog({ open, onClose, ...props }) {
         setAnchorEl(null);
     };
 
-    const fetchFilteredUsers = async value => {
+    const fetchFilteredUsers = async (value: string) => {
         try {
             const res = item?.shareSeq
-                ? await api.Get(`shares/${item?.shareSeq}/users/search`, {
-                      params: {
-                          ss: item?.sharedByUserSeq || item?.userSeq || undefined,
-                          sk: value,
-                      },
-                  })
-                : await api.Get(`shares/users/search`, {
-                      params: {
-                          ss: item?.sharedByUserSeq || item?.userSeq || undefined,
-                          sk: value,
-                      },
-                  });
-            if (res?.data?.data) {
+                ? await api.Get<Schemas['ApiResponseShareUserSearchResponse']>(
+                      `shares/${item?.shareSeq}/users/search`,
+                      {
+                          params: {
+                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
+                              sk: value,
+                          },
+                      }
+                  )
+                : await api.Get<Schemas['ApiResponseShareUserSearchResponse']>(
+                      `shares/users/search`,
+                      {
+                          params: {
+                              ss: item?.sharedByUserSeq || item?.userSeq || undefined,
+                              sk: value,
+                          },
+                      }
+                  );
+            if (!isApiError(res) && res?.data?.data) {
                 setFilteredUsers(res?.data?.data?.items || []);
             }
         } catch (err) {
@@ -99,7 +128,7 @@ export default function AddUserGroupDialog({ open, onClose, ...props }) {
     };
 
     const debouncedFetchUsers = useMemo(
-        () => debounce(value => fetchFilteredUsers(value), 300),
+        () => debounce((value: string) => fetchFilteredUsers(value), 300),
         []
     );
 
@@ -173,7 +202,7 @@ export default function AddUserGroupDialog({ open, onClose, ...props }) {
                     </IconButton>
                 </Stack>
                 <Popper
-                    open={Boolean(anchorEl) && searchValue}
+                    open={Boolean(anchorEl) && !!searchValue}
                     anchorEl={anchorEl}
                     placement="bottom-start"
                     // style={{ zIndex: 1300 }}
@@ -204,8 +233,7 @@ export default function AddUserGroupDialog({ open, onClose, ...props }) {
                         >
                             {filteredUsers?.map(user => (
                                 <ListItem
-                                    key={`${user.userName}-${user.userEmail}`}
-                                    button={'true'}
+                                    key={user.userSeq}
                                     onClick={() => handleSelectUser(user)}
                                     sx={{
                                         borderBottom: `1px solid ${palette.btn_white_bg_hover}`,

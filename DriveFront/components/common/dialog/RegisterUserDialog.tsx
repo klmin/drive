@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
     Avatar,
     Box,
@@ -19,6 +19,8 @@ import QuotaInput from '@/components/common/input/QuotaInput';
 import RoleCheckboxGroup from '@/components/common/input/RoleCheckboxGroup';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
+import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import {
     emptyCheck,
@@ -41,13 +43,14 @@ import {
     validateUserAvailableQuota,
     validateUserQuota,
 } from '@/utils/quota';
+import type { UserQuotaCapacity } from '@/utils/quota';
 import { useRouter } from '@/hooks/useRouter';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import palette from '@/theme/palette';
 import CountrySelect from '../input/CountrySelect';
+import type { CountryCode } from '../input/CountrySelect';
 import { getDialCodeDigits } from '@/utils/format';
-import { check } from 'prettier';
 
 const textFieldSx = {
     width: '100%',
@@ -57,7 +60,24 @@ const textFieldSx = {
     },
 };
 
-export default function RegisterUserDialog({ open, onClose }) {
+type RegisterUserDialogProps = {
+    open: boolean;
+    onClose: () => void;
+};
+
+type RegisterUserForm = {
+    userId: string;
+    encPwd: string;
+    userName: string;
+    totalQuotaByte: string;
+    totalQuotaUnit: string;
+    roles: string[];
+    countryCode: CountryCode | null;
+    phoneNumber: string;
+    profileImageFile: File | null;
+};
+
+export default function RegisterUserDialog({ open, onClose }: RegisterUserDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
 
@@ -67,16 +87,16 @@ export default function RegisterUserDialog({ open, onClose }) {
     const [errorMessageQuota, setErrorMessageQuota] = useState('');
     const [errorMessagePhone, setErrorMessagePhone] = useState('');
     const [isDisabled, setIsDisabled] = useState(true);
-    const [previewUrl, setPreviewUrl] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [errorMessageProfileImage, setErrorMessageProfileImage] = useState('');
     // ID 검사 요청 번호 — 마지막 요청의 응답만 반영(A→B→A 처럼 같은 값을 다시 입력한 경우도 구분)
     const userIdCheckSeqRef = useRef(0);
-    const [showPassword, setShowPassword] = useState(null);
+    const [showPassword, setShowPassword] = useState<boolean | null>(null);
 
     const router = useRouter();
 
     // 역할은 이 다이얼로그에서 고른다 — 처음엔 사용자(USER)만 체크(가장 흔한 경우)
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<RegisterUserForm>({
         userId: '',
         encPwd: '',
         userName: '',
@@ -92,12 +112,15 @@ export default function RegisterUserDialog({ open, onClose }) {
     const hasUserRole = formData.roles.includes('USER');
 
     // 테넌트 총 용량·사용자 할당량 합 — 조회 실패면 null(할당 가능 용량 표시·상한 판정 생략)
-    const [quotaCapacity, setQuotaCapacity] = useState(null);
+    const [quotaCapacity, setQuotaCapacity] = useState<UserQuotaCapacity>(null);
     const availableQuotaByte = userAvailableQuotaByte(quotaCapacity);
 
     const fetchQuotaCapacity = async () => {
-        const res = await api.Get('admins/system-config/storage-quota', {});
-        if (res?.data?.code === 200) setQuotaCapacity(res?.data?.data ?? null);
+        const res = await api.Get<Schemas['ApiResponseStorageQuotaResponse']>(
+            'admins/system-config/storage-quota',
+            {}
+        );
+        if (!isApiError(res) && res?.data?.code === 200) setQuotaCapacity(res.data.data ?? null);
     };
 
     useEffect(() => {
@@ -144,14 +167,14 @@ export default function RegisterUserDialog({ open, onClose }) {
     }, [formData, hasUserRole, errorMessageQuota, errorMessageUserId]);
 
     // 단위 변경 — 환산하지 않고 빈칸(저장 비활성, 오류 문구는 띄우지 않음)
-    const handleQuotaUnitChange = unit => {
+    const handleQuotaUnitChange = (unit: string) => {
         setFormData(prev => ({ ...prev, totalQuotaByte: '', totalQuotaUnit: unit }));
         setErrorMessageQuota('');
     };
 
     // USER 를 빼면 용량 칸이 사라지므로 그 칸의 오류 문구도 지운다(저장 버튼이 숨은 오류로 막히지 않게).
     // USER 를 다시 넣으면 남아 있던 용량 값을 다시 검사한다 — 빼면서 지운 오류가 다시 드러나게(빈칸이면 문구 없이 저장만 비활성)
-    const handleRolesChange = roles => {
+    const handleRolesChange = (roles: string[]) => {
         setFormData(prev => ({ ...prev, roles }));
         if (!roles.includes('USER')) {
             setErrorMessageQuota('');
@@ -196,7 +219,7 @@ export default function RegisterUserDialog({ open, onClose }) {
             return; // 여기서 끝내줌
         }
 
-        let checkValue =
+        const checkValue =
             name === 'countryCode' || name === 'userName' ? value : trimEdgeSpaces(value);
 
         setFormData(prev => ({
@@ -274,14 +297,14 @@ export default function RegisterUserDialog({ open, onClose }) {
             pif: formData.profileImageFile || null,
         });
         console.log(res);
-        if (res?.status === 201) {
+        if (isAxiosResponse(res) && res.status === 201) {
             showSnackbar(t('adminAccounts.register.success'), 'success');
             router.reload();
         } else {
-            const quotaError = hasUserRole ? quotaErrorMessage(res?.errorCode, t) : null;
+            const quotaError = hasUserRole ? quotaErrorMessage(errorCodeOf(res), t) : null;
             if (quotaError) setErrorMessageQuota(quotaError.inline);
             // 중복 확인 뒤 다른 관리자가 같은 ID 를 먼저 등록한 경우 — 입력 중 중복 확인과 같은 문구
-            if (res?.errorCode === 'USER_004') {
+            if (errorCodeOf(res) === 'USER_004') {
                 const duplicateMessage = t('common.validate.duplicateUserId');
                 setErrorMessageUserId(duplicateMessage);
                 showSnackbar(duplicateMessage, 'error');
@@ -289,7 +312,7 @@ export default function RegisterUserDialog({ open, onClose }) {
             }
             // 단건 등록의 USER_013 은 좌석(라이선스) 부족뿐
             const failToast =
-                res?.errorCode === 'USER_013'
+                errorCodeOf(res) === 'USER_013'
                     ? t('admin.userManagement.toast.seatLimitReached')
                     : t('adminAccounts.register.fail');
             showSnackbar(quotaError?.toast ?? failToast, 'error');
@@ -332,7 +355,10 @@ export default function RegisterUserDialog({ open, onClose }) {
                         }}
                     >
                         <FormLabel sx={{ pb: 1.5 }}>{t(`editUserDialog.profileImage`)}</FormLabel>
-                        <Avatar src={previewUrl} sx={{ width: 80, height: 80, mb: 1 }} />
+                        <Avatar
+                            src={previewUrl ?? undefined}
+                            sx={{ width: 80, height: 80, mb: 1 }}
+                        />
                         <Box sx={{ display: 'flex', gap: 1 }}>
                             <StyledButton
                                 size="small"
@@ -412,10 +438,7 @@ export default function RegisterUserDialog({ open, onClose }) {
                                             edge="end"
                                         >
                                             {showPassword ? (
-                                                <VisibilityOutlinedIcon
-                                                    size={20}
-                                                    fontSize={'small'}
-                                                />
+                                                <VisibilityOutlinedIcon fontSize={'small'} />
                                             ) : (
                                                 <VisibilityOffOutlinedIcon fontSize={'small'} />
                                             )}

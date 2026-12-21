@@ -1,4 +1,5 @@
-import React, { useCallback, useState } from 'react';
+import { useCallback, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import {
     Dialog,
     DialogActions,
@@ -13,12 +14,17 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api from '@/utils/api';
-import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
-export default function FindPassword({ open, onClose, ...props }) {
+type FindPasswordProps = {
+    open: boolean;
+    onClose: () => void;
+};
+
+export default function FindPassword({ open, onClose }: FindPasswordProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
-    const { type } = props;
 
     const [email, setEmail] = useState('');
     const [error, setError] = useState(''); // 에러가 없으면 ''로 두고, 아래 커스텀 헬퍼가 기본 문구 표시
@@ -27,7 +33,7 @@ export default function FindPassword({ open, onClose, ...props }) {
     const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     // 공용 검증 함수
-    const validateEmail = value => {
+    const validateEmail = (value: string): string => {
         console.log(value);
         if (!value) return t('common.validate.emptyCheck');
         if (!EMAIL_REGEX.test(value)) return t('common.validate.emailPattern'); // 예: "이메일 형식이 올바르지 않습니다."
@@ -45,24 +51,28 @@ export default function FindPassword({ open, onClose, ...props }) {
         setSending(true);
 
         try {
-            const res = await api.Post(`users/password/reset-link`, { userId: email });
-            if (res?.code === 200) {
+            const res = body(
+                await api.Post<Schemas['ApiResponseVoid']>(`users/password/reset-link`, {
+                    userId: email,
+                })
+            );
+            if (!isApiError(res) && res?.code === 200) {
                 showSnackbar(t('passwordResetEmail.success'), 'success');
                 onClose();
-            } else if (res?.errorCode === 'REQUEST_013') {
+            } else if (errorCodeOf(res) === 'REQUEST_013') {
                 // 요청 수 제한(429)
                 showSnackbar(t('passwordResetEmail.tooManyRequests'), 'error');
             } else {
                 showSnackbar(t('passwordResetEmail.fail'), 'error');
             }
-        } catch (e) {
+        } catch {
             showSnackbar(t('passwordResetEmail.fail'), 'error');
         } finally {
             setSending(false);
         }
     }, [email]);
 
-    const handleKeyDown = async e => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             await sendEmail();
@@ -147,7 +157,7 @@ export default function FindPassword({ open, onClose, ...props }) {
                     size="small"
                     sx={{ minWidth: { xs: '100%', tablet: 80 }, height: 40 }}
                     onClick={sendEmail}
-                    disabled={error}
+                    disabled={!!error}
                 >
                     <Typography variant={'body5'} color={'white'}>
                         {t('common.button.confirm')}

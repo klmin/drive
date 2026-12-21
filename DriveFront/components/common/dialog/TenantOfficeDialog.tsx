@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Box,
     Dialog,
@@ -15,10 +15,28 @@ import OfficeSettingsFields from '@/components/common/office/OfficeSettingsField
 import palette from '@/theme/palette';
 import api from '@/utils/api';
 import { officeSettingsErrors, officeSettingsPayload } from '@/utils/officeSettings';
+import type { OfficeSettingsValues } from '@/utils/officeSettings';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useTranslations } from 'next-intl';
 
-const initialValues = tenantSeq => ({
+/** 다이얼로그를 연 테넌트 행(슈퍼관리자 테넌트 목록) */
+type TenantRow = Pick<
+    Schemas['SuperAdminTenantListResponse'],
+    'tenantSeq' | 'tenantName' | 'tenantType'
+>;
+
+type TenantOfficeDialogProps = {
+    open: boolean;
+    onClose?: () => void;
+    item: TenantRow;
+    reload?: () => unknown;
+    /** 이미 등록된 Office 를 고치는지 */
+    registered?: boolean;
+};
+
+const initialValues = (tenantSeq: number | null | undefined): OfficeSettingsValues => ({
     officeConnectionType: 'onPremise',
     officeDomain: '',
     officeAuthMode: 'ticket',
@@ -33,11 +51,16 @@ const initialValues = tenantSeq => ({
  * 열 때 GET /super-admin/tenants/{tenantSeq}/office 로 현재 값을 채우고, 저장은 PUT(develop SuperAdminOfficeController).
  * 저장하면 서비스 관리 표시가 켜져 그 테넌트 관리자는 office 를 고칠 수 없다 — 끄는 API 가 없다.
  */
-export default function TenantOfficeDialog({ open, onClose, ...props }) {
+export default function TenantOfficeDialog({
+    open,
+    onClose,
+    item,
+    reload,
+    registered,
+}: TenantOfficeDialogProps) {
     const t = useTranslations();
     const to = useTranslations('officeIntegration');
     const { showSnackbar } = useSnackbarContext();
-    const { item, reload, registered } = props;
     const [values, setValues] = useState(initialValues(item?.tenantSeq));
     const [serviceManaged, setServiceManaged] = useState(false);
     const [savedAdapter, setSavedAdapter] = useState('');
@@ -51,9 +74,11 @@ export default function TenantOfficeDialog({ open, onClose, ...props }) {
         setValues(initialValues(item?.tenantSeq));
         setSavedAdapter('');
         (async () => {
-            const res = await api.Get(`super-admin/tenants/${item.tenantSeq}/office`);
+            const res = await api.Get<Schemas['ApiResponseAdminOfficeResponse']>(
+                `super-admin/tenants/${item.tenantSeq}/office`
+            );
             if (!active) return;
-            const data = res?.status === 200 ? res?.data?.data : null;
+            const data = !isApiError(res) && res?.status === 200 ? res.data.data : null;
             if (data) {
                 // 연동 안 함이어도 보관된 주소·키가 있으면 그대로 채운다(none 은 연결 유형만 바꾼다)
                 setValues({
@@ -77,7 +102,8 @@ export default function TenantOfficeDialog({ open, onClose, ...props }) {
         };
     }, [open]);
 
-    const change = (field, value) => setValues(prev => ({ ...prev, [field]: value }));
+    const change = (field: keyof OfficeSettingsValues, value: string) =>
+        setValues(prev => ({ ...prev, [field]: value }));
 
     const invalid = Object.keys(officeSettingsErrors(values)).length > 0;
 
@@ -89,7 +115,7 @@ export default function TenantOfficeDialog({ open, onClose, ...props }) {
                 `super-admin/tenants/${item.tenantSeq}/office`,
                 officeSettingsPayload(values)
             );
-            if (res?.status === 200) {
+            if (!isApiError(res) && res?.status === 200) {
                 showSnackbar(t('adminSetting.save.success'), 'success');
                 // 목록의 Office 컬럼·메뉴 이름(등록/수정)을 새 상태로
                 await reload?.();
@@ -142,7 +168,9 @@ export default function TenantOfficeDialog({ open, onClose, ...props }) {
             <DialogContent sx={{ p: 0, mt: 4 }}>
                 <Stack sx={{ pt: '4px', gap: '16px' }}>
                     <Typography variant="body5" color="text_80">
-                        {t('superAdmin.tenantOfficeDialog.desc', { tenantName: item?.tenantName })}
+                        {t('superAdmin.tenantOfficeDialog.desc', {
+                            tenantName: item?.tenantName ?? '',
+                        })}
                     </Typography>
 
                     {/* 서비스 관리 표시는 되돌릴 수 없다 — SELF_MANAGED 면 고객 관리자가 이후 office 를 못 고친다 */}

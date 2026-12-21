@@ -1,4 +1,3 @@
-// components/dialog/AddUserGroupDialog.js
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
@@ -19,15 +18,23 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api from '@/utils/api';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useRouter } from '@/hooks/useRouter';
 import { useDialog } from '@/provider/DialogProvider';
 import { clearAuth } from '@/utils/authTokens';
 import { ROUTES } from '@/constants/routes';
 
-export default function ChangePassword({ open, onClose, ...props }) {
+type ChangePasswordProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 관리자 화면에서 비밀번호를 바꿀 사용자 */
+    item?: { userSeq?: number | null };
+};
+
+export default function ChangePassword({ open, onClose, item }: ChangePasswordProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
-    const { type, item } = props;
     const router = useRouter();
     const { openDialog } = useDialog();
     const isAdmin = router.asPath.includes('admin');
@@ -38,7 +45,7 @@ export default function ChangePassword({ open, onClose, ...props }) {
     const [showPassword, setShowPassword] = useState(false);
     const [showNewPassword, setShowNewPassword] = useState(false);
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [errorPassword, setErrorPassword] = useState('');
+    const [errorPassword] = useState('');
     const [errorNewPassword, setErrorNewPassword] = useState('');
     const [errorConfirmPassword, setErrorConfirmPassword] = useState('');
     const [isDisabled, setIsDisabled] = useState(true);
@@ -49,16 +56,16 @@ export default function ChangePassword({ open, onClose, ...props }) {
             currentPwd: password,
             newPwd: newPassword,
         });
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             showSnackbar(t('changePasswordDialog.change.success'), 'success');
             router.reload();
         }
         // 입력한 비밀번호와 현재 비밀번호 불일치하는 경우
-        else if (res?.errorCode === 'USER_009') {
+        else if (errorCodeOf(res) === 'USER_009') {
             showSnackbar(t('changePasswordDialog.error.notCurrent'), 'error');
         }
         // 새 비밀번호가 이전 비밀번호와 동일한 경우
-        else if (res?.errorCode === 'USER_010') {
+        else if (errorCodeOf(res) === 'USER_010') {
             showSnackbar(t('changePasswordDialog.error.sameAsOld'), 'error');
         }
         // 기타 에러
@@ -67,7 +74,7 @@ export default function ChangePassword({ open, onClose, ...props }) {
         }
     }, [password, newPassword]);
 
-    const checkPassword = async (_password, type) => {
+    const checkPassword = async (_password: string, type: 'new' | 'confirm') => {
         const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^\w\s]).{8,64}$/;
 
         const typeBySetter =
@@ -98,19 +105,25 @@ export default function ChangePassword({ open, onClose, ...props }) {
 
     const handleResetMyPassword = async () => {
         try {
-            const res = await api.Post(`users/password/reset-link/me`, {});
+            const res = body(
+                await api.Post<Schemas['ApiResponseVoid']>(`users/password/reset-link/me`, {})
+            );
 
-            if (res?.code === 200) {
+            if (!isApiError(res) && res?.code === 200) {
                 showSnackbar(t('passwordResetEmail.success'), 'success');
 
                 // 비밀번호 초기화 후 로그아웃 처리
-                const res = await api.Post('auth/logout', null, null, { __roleType: 'USER' });
-                if (res?.code === 200) {
+                const res = body(
+                    await api.Post<Schemas['ApiResponseVoid']>('auth/logout', null, null, {
+                        __roleType: 'USER',
+                    })
+                );
+                if (!isApiError(res) && res?.code === 200) {
                     clearAuth('USER');
                     router.replace(ROUTES.LOGIN);
                 }
                 onClose();
-            } else if (res?.errorCode === 'REQUEST_013') {
+            } else if (errorCodeOf(res) === 'REQUEST_013') {
                 // 요청 수 제한(429)
                 showSnackbar(t('passwordResetEmail.tooManyRequests'), 'error');
             } else {
@@ -191,7 +204,6 @@ export default function ChangePassword({ open, onClose, ...props }) {
                                         >
                                             {showPassword ? (
                                                 <VisibilityOutlinedIcon
-                                                    size={20}
                                                     fontSize={'small'}
                                                     style={{ opacity: 0.8 }}
                                                 />
@@ -231,7 +243,6 @@ export default function ChangePassword({ open, onClose, ...props }) {
                                     >
                                         {showNewPassword ? (
                                             <VisibilityOutlinedIcon
-                                                size={20}
                                                 fontSize={'small'}
                                                 style={{ opacity: 0.8 }}
                                             />
@@ -270,7 +281,6 @@ export default function ChangePassword({ open, onClose, ...props }) {
                                     >
                                         {showConfirmPassword ? (
                                             <VisibilityOutlinedIcon
-                                                size={20}
                                                 fontSize={'small'}
                                                 style={{ opacity: 0.8 }}
                                             />

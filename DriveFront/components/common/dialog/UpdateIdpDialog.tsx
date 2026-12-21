@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import {
     Dialog,
     DialogActions,
@@ -17,6 +18,7 @@ import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import { emptyCheck } from '@/utils/userUtils';
+import type { Schemas } from '@/types/api';
 
 const formLabelSx = {
     fontSize: '14px',
@@ -29,7 +31,21 @@ const formLabelSx = {
     },
 };
 
-export default function UpdateIdpDialog({ open, onClose, provider, onSuccess }) {
+type OidcProvider = Schemas['OidcConfigResponse'];
+
+type UpdateIdpDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    provider: OidcProvider;
+    onSuccess?: (provider: OidcProvider) => void;
+};
+
+export default function UpdateIdpDialog({
+    open,
+    onClose,
+    provider,
+    onSuccess,
+}: UpdateIdpDialogProps) {
     const t = useTranslations();
 
     const [formData, setFormData] = useState({
@@ -71,7 +87,7 @@ export default function UpdateIdpDialog({ open, onClose, provider, onSuccess }) 
         setIsDisabled(!valid);
     }, [formData, errorDisplayName, errorIssuerUrl, errorClientId]);
 
-    const handleChange = e => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
         try {

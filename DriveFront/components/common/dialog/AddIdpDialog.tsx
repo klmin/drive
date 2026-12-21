@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import {
     Dialog,
     DialogActions,
@@ -17,6 +18,7 @@ import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import { emptyCheck } from '@/utils/userUtils';
+import type { Schemas } from '@/types/api';
 
 const INITIAL_FORM = {
     displayName: '',
@@ -36,7 +38,18 @@ const formLabelSx = {
     },
 };
 
-export default function AddIdpDialog({ open, onClose, onSuccess }) {
+/** 저장 전(서버 번호 없음) OIDC IdP — 부모 목록에 붙인 뒤 설정 저장 때 함께 보낸다 */
+type NewOidcProvider = Omit<Schemas['OidcConfigResponse'], 'ssoProviderSeq'> & {
+    ssoProviderSeq: null;
+};
+
+type AddIdpDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    onSuccess?: (provider: NewOidcProvider) => void;
+};
+
+export default function AddIdpDialog({ open, onClose, onSuccess }: AddIdpDialogProps) {
     const t = useTranslations();
 
     const [formData, setFormData] = useState(INITIAL_FORM);
@@ -68,7 +81,7 @@ export default function AddIdpDialog({ open, onClose, onSuccess }) {
         setIsDisabled(!valid);
     }, [formData, errorDisplayName, errorIssuerUrl, errorClientId]);
 
-    const handleChange = e => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
         try {

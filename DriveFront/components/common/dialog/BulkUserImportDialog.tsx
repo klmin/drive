@@ -1,9 +1,11 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
+import { isAxiosError } from 'axios';
+import type { AxiosResponse } from 'axios';
 import {
     Box,
-    Button,
     Chip,
     CircularProgress,
     Dialog,
@@ -19,7 +21,6 @@ import {
     TableRow,
     Typography,
     Link,
-    Checkbox,
 } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
@@ -27,10 +28,18 @@ import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import palette from '@/theme/palette';
 import StyledCheckbox from '../button/StyledCheckbox';
 import api from '@/utils/api';
+import { isAxiosResponse } from '@/utils/apiResponse';
 import { download, downloadCsvText } from '@/utils/file';
 import useClientConfig from '@/hooks/useClientConfig';
 
-export default function BulkUserImportDialog({ open, onClose, reload }) {
+type BulkUserImportDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 가져오기 성공 뒤 사용자 목록을 다시 읽는다 */
+    reload: (refresh?: boolean) => unknown;
+};
+
+export default function BulkUserImportDialog({ open, onClose, reload }: BulkUserImportDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     // SYSTEM_MANAGED 는 안내 메일 발송(se=true)이 막혀 있어(TENANT_011) 체크 해제·비활성으로 둔다
@@ -38,16 +47,16 @@ export default function BulkUserImportDialog({ open, onClose, reload }) {
 
     const [sending, setSending] = useState(false);
     const [failed, setFailed] = useState(false); // 실패/부분성공 여부 + 결과 CSV URL
-    const [failCsv, setFailCsv] = useState(null); // 서버 응답 저장 (결과 CSV 다운로드용)
+    const [failCsv, setFailCsv] = useState<AxiosResponse | null | undefined>(null); // 서버 응답 저장 (결과 CSV 다운로드용)
 
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<{ file: File | ''; se: boolean }>({
         file: '',
         se: true,
     });
     const sendEmail = formData.se && !isSystemManaged;
 
-    const handleChange = e => {
-        const { name, value, files, checked } = e.target;
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const { name, files, checked } = e.target;
 
         if (name === 'file') {
             const file = files?.[0];
@@ -88,12 +97,13 @@ export default function BulkUserImportDialog({ open, onClose, reload }) {
             true
         );
 
-        if (res?.status === 201) {
+        if (isAxiosResponse(res) && res.status === 201) {
             showSnackbar(t('bulkUserImportDialog.result.success'), 'success');
             setFailed(false);
             await reload(true);
         } else {
-            setFailCsv(res.response);
+            // 실패 결과 CSV 는 오류 응답(isCsv)에 담겨 온다
+            setFailCsv(isAxiosError(res) ? res.response : undefined);
             // console.log('res', res);
             setFailed(true);
             showSnackbar(t('bulkUserImportDialog.result.failed'), 'error');
@@ -105,7 +115,7 @@ export default function BulkUserImportDialog({ open, onClose, reload }) {
         try {
             const res = await api.Get('admins/users/import/csv/sample', {});
             console.log(res);
-            if (res.status === 200) {
+            if (isAxiosResponse(res) && res.status === 200) {
                 download(res);
             } else {
                 showSnackbar(t('bulkUserImportDialog.errors.downloadTemplateFailed'), 'error');
@@ -117,7 +127,7 @@ export default function BulkUserImportDialog({ open, onClose, reload }) {
 
     // 결과 CSV 파일 다운로드
     const handleDownloadResultCsv = async () => {
-        downloadCsvText(failCsv);
+        if (failCsv) downloadCsvText(failCsv);
     };
 
     const handleConfirm = async () => {

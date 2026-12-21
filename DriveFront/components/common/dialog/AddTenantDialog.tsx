@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ChangeEvent, KeyboardEvent } from 'react';
 import {
     Box,
     Dialog,
@@ -25,6 +26,9 @@ import {
     validateTenantQuotaCapacity,
     validateTenantTotalQuota,
 } from '@/utils/quota';
+import type { TenantQuotaCapacity } from '@/utils/quota';
+import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
 import { useTranslations } from 'next-intl';
@@ -71,15 +75,21 @@ const formLabelSx = {
     },
 };
 
-export default function AddTenantDialog({ open, onClose, reload }) {
+type AddTenantDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    reload?: () => unknown;
+};
+
+export default function AddTenantDialog({ open, onClose, reload }: AddTenantDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const { openDialog } = useDialog();
     const router = useRouter();
     const [formData, setFormData] = useState(INITIAL_FORM);
-    const [baseDomainSeq, setBaseDomainSeq] = useState(null);
+    const [baseDomainSeq, setBaseDomainSeq] = useState<number | null>(null);
     const [baseDomain, setBaseDomain] = useState('');
-    const [allowedIps, setAllowedIps] = useState([]);
+    const [allowedIps, setAllowedIps] = useState<string[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const [errorTenantName, setErrorTenantName] = useState('');
@@ -90,7 +100,7 @@ export default function AddTenantDialog({ open, onClose, reload }) {
     const [errorAdminPassword, setErrorAdminPassword] = useState('');
     const [errorAllowedIp, setErrorAllowedIp] = useState('');
     // 총 용량 입력 판정용 스토리지 가용량 — 조회 실패면 null(인라인 상한 판정 생략)
-    const [quotaCapacity, setQuotaCapacity] = useState(null);
+    const [quotaCapacity, setQuotaCapacity] = useState<TenantQuotaCapacity>(null);
 
     useEffect(() => {
         if (open) {
@@ -110,12 +120,15 @@ export default function AddTenantDialog({ open, onClose, reload }) {
     }, [open]);
 
     const fetchQuotaCapacity = async () => {
-        const res = await api.Get('super-admin/tenants/quota-capacity', {});
-        if (res?.status === 200) setQuotaCapacity(res?.data?.data ?? null);
+        const res = await api.Get<Schemas['ApiResponseSuperAdminTenantQuotaCapacityResponse']>(
+            'super-admin/tenants/quota-capacity',
+            {}
+        );
+        if (!isApiError(res) && res?.status === 200) setQuotaCapacity(res?.data?.data ?? null);
     };
 
     // 정수 형식 → 스토리지 가용량 순으로 판정(실패 시 throw)
-    const checkTotalQuota = (value, unit, capacity = quotaCapacity) => {
+    const checkTotalQuota = (value: string, unit: string, capacity = quotaCapacity) => {
         validateTenantTotalQuota(value, t);
         validateTenantQuotaCapacity(convertSizeToBytes(value, unit), capacity, t);
     };
@@ -132,8 +145,11 @@ export default function AddTenantDialog({ open, onClose, reload }) {
     }, [quotaCapacity]);
 
     const fetchBaseDomain = async () => {
-        const res = await api.Get('super-admin/base-domain', {});
-        if (res?.status === 200) {
+        const res = await api.Get<Schemas['ApiResponseSuperAdminBaseDomainResponse']>(
+            'super-admin/base-domain',
+            {}
+        );
+        if (!isApiError(res) && res?.status === 200) {
             const data = res?.data?.data;
             if (!data?.baseDomain) {
                 onClose();
@@ -168,14 +184,14 @@ export default function AddTenantDialog({ open, onClose, reload }) {
         !formData.adminPassword.trim();
 
     // 단위 변경 — 환산하지 않고 빈칸(저장 비활성, 오류 문구는 띄우지 않음)
-    const handleTotalQuotaUnitChange = unit => {
+    const handleTotalQuotaUnitChange = (unit: string) => {
         setFormData(prev => ({ ...prev, totalQuota: '', totalQuotaUnit: unit }));
         setErrorTotalQuota('');
     };
 
     const systemManaged = formData.tenantType === 'SYSTEM_MANAGED';
 
-    const handleChange = e => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         if (name === 'tenantType') {
             // SELF_MANAGED 는 MULTI 만 — 유형을 되돌리면 모드도 MULTI 로
@@ -227,7 +243,7 @@ export default function AddTenantDialog({ open, onClose, reload }) {
         }
     };
 
-    const isValidIpv4 = ip => {
+    const isValidIpv4 = (ip: string) => {
         const parts = ip.split('.');
         if (parts.length !== 4) return false;
         return parts.every(part => {
@@ -237,10 +253,10 @@ export default function AddTenantDialog({ open, onClose, reload }) {
         });
     };
 
-    const ipv4ToInt = octets =>
+    const ipv4ToInt = (octets: number[]) =>
         (octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3];
 
-    const isValidCidr = cidr => {
+    const isValidCidr = (cidr: string) => {
         if (!/^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/.test(cidr)) return false;
         const [ipPart, prefixPart] = cidr.split('/');
         const prefix = prefixPart !== undefined ? parseInt(prefixPart, 10) : 32;
@@ -252,7 +268,7 @@ export default function AddTenantDialog({ open, onClose, reload }) {
         return (networkInt & mask) === networkInt;
     };
 
-    const handleAllowedIpKeyDown = e => {
+    const handleAllowedIpKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             const ip = formData.allowedIp.trim();
@@ -273,7 +289,7 @@ export default function AddTenantDialog({ open, onClose, reload }) {
         if (isDisabled || isSubmitting) return;
         setIsSubmitting(true);
         try {
-            const body = {
+            const payload = {
                 tn: formData.tenantName,
                 sd: formData.subDomain,
                 bs: baseDomainSeq,
@@ -286,13 +302,20 @@ export default function AddTenantDialog({ open, onClose, reload }) {
                 // SYSTEM_MANAGED 는 ADMIN 허용 IP 를 두지 않는다(서버도 무시)
                 ips: systemManaged ? [] : allowedIps,
             };
-            const res = await api.Post('super-admin/tenants', body);
-            if (res?.status === 200 || res?.code === 200 || res?.code === 201) {
+            const res = await api.Post<Schemas['ApiResponseSuperAdminTenantCreateResponse']>(
+                'super-admin/tenants',
+                payload
+            );
+            // 재발급 후 재시도하면 axios 응답(status), 아니면 본문(code)이 온다
+            const ok = isAxiosResponse(res)
+                ? res.status === 200
+                : res?.code === 200 || res?.code === 201;
+            if (ok) {
                 showSnackbar(t('common.toast.addSuccess'), 'success');
                 await reload?.();
                 onClose();
             } else {
-                const quotaError = quotaErrorMessage(res?.errorCode, t);
+                const quotaError = quotaErrorMessage(errorCodeOf(res), t);
                 if (quotaError) setErrorTotalQuota(quotaError.inline);
                 showSnackbar(quotaError?.toast ?? t('common.toast.addFail'), 'error');
             }

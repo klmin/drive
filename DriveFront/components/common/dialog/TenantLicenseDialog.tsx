@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import {
     Box,
     Dialog,
@@ -16,9 +17,12 @@ import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useTranslations } from 'next-intl';
 import { getLicenseStatus } from '@/utils/license';
+import type { License, LicenseStatus } from '@/utils/license';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 /** 목록 상태 칸과 같은 문구 */
-const STATUS_LABEL_KEY = {
+const STATUS_LABEL_KEY: Partial<Record<LicenseStatus, string>> = {
     VALID: 'superAdmin.tenantManagement.badge.valid',
     EXPIRING_SOON: 'adminLicense.status.expiring',
     EXPIRED: 'superAdmin.tenantManagement.badge.expired',
@@ -29,21 +33,40 @@ const STATUS_LABEL_KEY = {
  * 슈퍼관리자 — 테넌트 라이선스 등록·갱신(POST /super-admin/tenants/{tenantSeq}/license, multipart licenseFile).
  * 관리자 라이선스 등록과 같은 처리라 SELF_MANAGED 도 진입 키 없이 등록할 수 있다.
  */
-export default function TenantLicenseDialog({ open, onClose, ...props }) {
+/** 다이얼로그를 연 테넌트 행(슈퍼관리자 테넌트 목록). 라이선스는 `getLicenseStatus` 가 받는 모양으로 읽는다 */
+type TenantRow = Pick<Schemas['SuperAdminTenantListResponse'], 'tenantSeq' | 'tenantName'> & {
+    license?: License;
+};
+
+type TenantLicenseDialogProps = {
+    open: boolean;
+    onClose?: () => void;
+    item: TenantRow;
+    reload?: () => unknown;
+    /** 이미 등록된 라이선스를 갱신하는지 */
+    registered?: boolean;
+};
+
+export default function TenantLicenseDialog({
+    open,
+    onClose,
+    item,
+    reload,
+    registered,
+}: TenantLicenseDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
-    const { item, reload, registered } = props;
     const license = item?.license;
     const licenseStatus = getLicenseStatus(license);
-    const fileInputRef = useRef(null);
-    const [licenseFile, setLicenseFile] = useState(null);
+    const fileInputRef = useRef<HTMLInputElement | null>(null);
+    const [licenseFile, setLicenseFile] = useState<File | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
         if (open) setLicenseFile(null);
     }, [open]);
 
-    const handleFileChange = e => {
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) setLicenseFile(e.target.files[0]);
         // 같은 파일을 다시 골라도 onChange 가 오도록 비운다
         e.target.value = '';
@@ -56,7 +79,7 @@ export default function TenantLicenseDialog({ open, onClose, ...props }) {
             const res = await api.PostForm(`super-admin/tenants/${item.tenantSeq}/license`, {
                 licenseFile,
             });
-            if (res?.status === 200) {
+            if (!isApiError(res) && res?.status === 200) {
                 showSnackbar(t('adminLicense.upload.success'), 'success');
                 await reload?.();
                 onClose?.();
@@ -111,7 +134,7 @@ export default function TenantLicenseDialog({ open, onClose, ...props }) {
                             registered
                                 ? 'superAdmin.tenantLicenseDialog.descRenew'
                                 : 'superAdmin.tenantLicenseDialog.desc',
-                            { tenantName: item?.tenantName }
+                            { tenantName: item?.tenantName ?? '' }
                         )}
                     </Typography>
 
