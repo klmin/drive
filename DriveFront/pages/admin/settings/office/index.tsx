@@ -1,8 +1,6 @@
 import Box from '@mui/material/Box';
-import React from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import AdminAuthLayout from '@/components/common/layout/AdminAuthLayout';
 import Office from '@/components/views/admin/setting/Office';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
@@ -13,12 +11,13 @@ export default function AdminOffice() {
     const t = useTranslations();
     const { tabTitle, serviceName } = useBrandingConfig();
 
-    const [loading, setLoading] = useState(true);
+    // Office 가 첫 조회를 마치면 끈다(이 화면은 값을 읽지 않는다)
+    const [, setLoading] = useState(true);
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{
@@ -82,7 +81,7 @@ export default function AdminOffice() {
                         },
                     }}
                 >
-                    <Office loading={loading} setLoading={setLoading} />
+                    <Office setLoading={setLoading} />
                 </Box>
             </Box>
         </>

@@ -1,5 +1,4 @@
 ﻿import Box from '@mui/material/Box';
-import React from 'react';
 import { useTranslations } from 'next-intl';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
@@ -14,8 +13,8 @@ export default function AdminService() {
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{

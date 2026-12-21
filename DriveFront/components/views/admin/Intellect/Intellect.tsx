@@ -1,7 +1,8 @@
 import { FormControl, FormControlLabel, RadioGroup, Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import palette from '@/theme/palette';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
 import StyledRadioButton from '@/components/common/button/StyledRadioButton';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
@@ -10,8 +11,19 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import useClientConfig from '@/hooks/useClientConfig';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
-const UserInfoStack = ({ title, text, ele, sx, id }) => {
+type UserInfoStackProps = {
+    title: ReactNode;
+    text?: ReactNode;
+    ele?: ReactNode;
+    /** 제목 칸 borderRight 의 반응형 값에 펼쳐 넣는다 */
+    sx?: Record<string, string>;
+    id?: string;
+};
+
+const UserInfoStack = ({ title, text, ele, sx, id }: UserInfoStackProps) => {
     return (
         <Stack
             direction={{
@@ -70,7 +82,12 @@ const UserInfoStack = ({ title, text, ele, sx, id }) => {
     );
 };
 
-export default function Intellect({ loading, setLoading }) {
+type IntellectProps = {
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+};
+
+export default function Intellect({ loading, setLoading }: IntellectProps) {
     const t = useTranslations();
     const user = useUser();
     const { openDialog } = useDialog();
@@ -78,23 +95,27 @@ export default function Intellect({ loading, setLoading }) {
     // SYSTEM_MANAGED 는 노트 설정 저장이 막혀 있어(TENANT_011) 선택·저장을 비활성으로 둔다
     const { isSystemManaged } = useClientConfig();
 
-    const [status, setStatus] = useState(null);
+    // 서버 값은 boolean, 라디오를 고르면 'true'/'false' 문자열이 들어온다(원래 동작)
+    const [status, setStatus] = useState<boolean | string | null>(null);
 
     useEffect(() => {
         if (!user) return;
     }, [user]);
 
     const getIntellectInfo = async () => {
-        const res = await api.Get('admins/system-config/intellect', {});
+        const res = await api.Get<Schemas['ApiResponseIntellectResponse']>(
+            'admins/system-config/intellect',
+            {}
+        );
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const data = res?.data?.data;
             setStatus(data?.enabled || false);
             setLoading(!loading);
         }
     };
 
-    const handleChange = event => {
+    const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
         setStatus(event.target.value);
     };
 
@@ -107,7 +128,7 @@ export default function Intellect({ loading, setLoading }) {
                     enabled: status || false,
                 });
 
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t('adminSetting.save.success'), 'success');
                     await getIntellectInfo();
                 } else {

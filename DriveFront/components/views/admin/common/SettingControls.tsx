@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { FormControl, FormControlLabel, RadioGroup, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
@@ -12,7 +13,12 @@ export const card = {
     background: palette.bg_white,
 };
 
-export function CardTitle({ title, description }) {
+type CardTitleProps = {
+    title: ReactNode;
+    description?: ReactNode;
+};
+
+export function CardTitle({ title, description }: CardTitleProps) {
     return (
         <Stack spacing={0.5} sx={{ mb: 3 }}>
             <Typography variant="body3" color="text_80">
@@ -28,7 +34,14 @@ export function CardTitle({ title, description }) {
 }
 
 /** 사용/사용 안 함 라디오 — 값은 'true'·'false' 문자열 */
-export function OnOff({ name, value, onChange, disabled }) {
+type OnOffProps = {
+    name: string;
+    value: 'true' | 'false' | string;
+    onChange: (value: string) => void;
+    disabled?: boolean;
+};
+
+export function OnOff({ name, value, onChange, disabled }: OnOffProps) {
     const t = useTranslations();
     return (
         <FormControl disabled={disabled} sx={disabled ? { opacity: 0.6 } : undefined}>
@@ -61,7 +74,20 @@ export function OnOff({ name, value, onChange, disabled }) {
 }
 
 /** 값 여러 개 중 하나 — options: [{ value, label }] */
-export function Choice({ name, value, onChange, options, disabled }) {
+export type ChoiceOption = {
+    value: string;
+    label: ReactNode;
+};
+
+type ChoiceProps = {
+    name: string;
+    value: string;
+    onChange: (value: string) => void;
+    options: readonly ChoiceOption[];
+    disabled?: boolean;
+};
+
+export function Choice({ name, value, onChange, options, disabled }: ChoiceProps) {
     return (
         <FormControl disabled={disabled} sx={disabled ? { opacity: 0.6 } : undefined}>
             <RadioGroup

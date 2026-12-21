@@ -5,7 +5,8 @@ import Image from 'next/image';
 import palette from '@/theme/palette';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { Dispatch, ReactNode, SetStateAction } from 'react';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
 import typography from '@/theme/typography';
@@ -15,11 +16,31 @@ import { useDialog } from '@/provider/DialogProvider';
 import useClientConfig from '@/hooks/useClientConfig';
 import MaskedValue from '@/components/common/MaskedValue';
 import { MASKED_PLACEHOLDER } from '@/utils/masking';
+import type { Schemas } from '@/types/api';
+import { body, isApiError } from '@/utils/apiResponse';
+
+type SmtpConfig = Schemas['SmtpConfigResponse'];
+type EncryptionType = NonNullable<SmtpConfig['encryptionType']>;
+type AuthType = NonNullable<SmtpConfig['authType']>;
+
+type UserInfoStackProps = {
+    title: ReactNode;
+    text?: ReactNode;
+    ele?: ReactNode;
+    /** 제목 칸 오른쪽 테두리에 더할 반응형 값 */
+    sx?: Record<string, string>;
+    id?: string;
+};
+
+type SmtpProps = {
+    loading?: boolean;
+    setLoading: Dispatch<SetStateAction<boolean>>;
+};
 
 /** 저장된 비밀번호·OAuth 토큰 표시값 — 길이를 드러내지 않도록 고정 */
 const SAVED_SECRET_MASK = '********';
 
-const UserInfoStack = ({ title, text, ele, sx, id }) => {
+const UserInfoStack = ({ title, text, ele, sx, id }: UserInfoStackProps) => {
     return (
         <Stack
             direction={{
@@ -78,86 +99,93 @@ const UserInfoStack = ({ title, text, ele, sx, id }) => {
     );
 };
 
-export default function Smtp({ loading, setLoading }) {
+export default function Smtp({ setLoading }: SmtpProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const [user] = useAuth();
 
-    const [smtpConfigSeq, setSmtpConfigSeq] = useState();
+    const [smtpConfigSeq, setSmtpConfigSeq] = useState<number | undefined>();
 
     // Client Name
     const [clientNameChange, setClientNameChange] = useState(false);
-    const [clientName, setClientName] = useState('');
-    const clientNameInputRef = useRef(null);
+    const [clientName, setClientName] = useState<string | undefined>('');
+    const clientNameInputRef = useRef<HTMLInputElement>(null);
 
     // Host
     const [hostChange, setHostChange] = useState(false);
-    const [host, setHost] = useState('');
-    const hostInputRef = useRef(null);
+    const [host, setHost] = useState<string | undefined>('');
+    const hostInputRef = useRef<HTMLInputElement>(null);
 
     // Port
-    const [port, setPort] = useState('');
-    const portTriggerRef = useRef(null);
-    const [portAnchorEl, setPortAnchorEl] = useState(null);
+    // 조회 값은 숫자, 메뉴에서 고른 값은 문자열이다(저장 요청에 그대로 보낸다)
+    const [port, setPort] = useState<number | string | undefined>('');
+    const portTriggerRef = useRef<HTMLButtonElement>(null);
+    const [portAnchorEl, setPortAnchorEl] = useState<HTMLElement | null>(null);
 
     // Encryption Type
-    const [encryptionType, setEncryptionType] = useState('');
-    const encryptionTriggerRef = useRef(null);
-    const [encryptionAnchorEl, setEncryptionAnchorEl] = useState(null);
+    const [encryptionType, setEncryptionType] = useState<EncryptionType | '' | undefined>('');
+    const encryptionTriggerRef = useRef<HTMLButtonElement>(null);
+    const [encryptionAnchorEl, setEncryptionAnchorEl] = useState<HTMLElement | null>(null);
 
     // Auth Type
-    const [authType, setAuthType] = useState('');
-    const authTypeTriggerRef = useRef(null);
-    const [authTypeAnchorEl, setAuthTypeAnchorEl] = useState(null);
+    const [authType, setAuthType] = useState<AuthType | '' | undefined>('');
+    const authTypeTriggerRef = useRef<HTMLButtonElement>(null);
+    const [authTypeAnchorEl, setAuthTypeAnchorEl] = useState<HTMLElement | null>(null);
 
-    const authTypeLabelMap = { IDPW: 'ID/PW', OAUTH: 'OAuth' };
+    const authTypeLabelMap: Record<AuthType, string> = { IDPW: 'ID/PW', OAUTH: 'OAuth' };
 
     // Username
     const [usernameChange, setUsernameChange] = useState(false);
-    const [username, setUsername] = useState('');
-    const usernameInputRef = useRef(null);
+    const [username, setUsername] = useState<string | undefined>('');
+    const usernameInputRef = useRef<HTMLInputElement>(null);
 
     // App Password — 저장된 값은 표시용 * 로만 두고, 새로 입력한 값만 저장 요청에 보낸다
     const [appPasswordChange, setAppPasswordChange] = useState(false);
     const [maskedAppPassword, setMaskedAppPassword] = useState('');
     const [appPassword, setAppPassword] = useState('');
-    const appPasswordInputRef = useRef(null);
+    const appPasswordInputRef = useRef<HTMLInputElement>(null);
 
     // OAuth Info — 앱 비밀번호와 같이 조회 값은 표시용, 새로 입력한 값만 저장 요청에 보낸다
     const [oAuthInfoChange, setOAuthInfoChange] = useState(false);
     const [maskedOAuthInfo, setMaskedOAuthInfo] = useState('');
     const [oAuthInfo, setOAuthInfo] = useState('');
-    const oAuthInfoInputRef = useRef(null);
+    const oAuthInfoInputRef = useRef<HTMLInputElement>(null);
 
     // From Address
     const [fromAddressChange, setFromAddressChange] = useState(false);
-    const [fromAddress, setFromAddress] = useState('');
-    const fromAddressInputRef = useRef(null);
+    const [fromAddress, setFromAddress] = useState<string | undefined>('');
+    const fromAddressInputRef = useRef<HTMLInputElement>(null);
 
     // Test Receiver Address
     const [testReceiverAddressChange, setTestReceiverAddressChange] = useState(false);
-    const [testReceiverAddress, setTestReceiverAddress] = useState('');
-    const testReceiverAddressInputRef = useRef(null);
+    const [testReceiverAddress, setTestReceiverAddress] = useState<string | undefined>('');
+    const testReceiverAddressInputRef = useRef<HTMLInputElement>(null);
 
     const { openDialog } = useDialog();
     // SYSTEM_MANAGED 는 SMTP 저장·발송 테스트가 막혀 있어(TENANT_011) 수정·선택·저장 버튼을 비활성으로 둔다
     const { isSystemManaged } = useClientConfig();
     // SYSTEM_MANAGED 는 SMTP 값이 보통 없어(조회 404) 빈 칸 대신 가짜 값을 블러로 보여준다
-    const displayValue = value => (isSystemManaged && !value ? MASKED_PLACEHOLDER : value);
+    const displayValue = (value: string | undefined) =>
+        isSystemManaged && !value ? MASKED_PLACEHOLDER : value;
     // 포트·암호화·인증 방식은 SYSTEM_MANAGED 면 값 유무와 관계없이 블러
-    const lockedValue = value => (isSystemManaged ? MASKED_PLACEHOLDER : value);
+    const lockedValue = (value: string | number | undefined) =>
+        isSystemManaged ? MASKED_PLACEHOLDER : value;
     // 비밀번호·OAuth 토큰은 조회 응답에 값이 없고 저장 여부만 오므로, 저장돼 있으면 고정 길이 * 로 표시
-    const savedSecretValue = saved => (saved ? SAVED_SECRET_MASK : '');
+    const savedSecretValue = (saved: boolean | undefined) => (saved ? SAVED_SECRET_MASK : '');
 
     useEffect(() => {
         if (!user) return;
     }, [user]);
 
     const getSmtpInfo = async () => {
-        const res = await api.Get('admins/smtp-config', {});
+        const res = await api.Get<Schemas['ApiResponseSmtpConfigResponse']>(
+            'admins/smtp-config',
+            {}
+        );
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const smtpConfig = res?.data?.data;
+            if (!smtpConfig) return;
 
             // 실제 값 세팅
             setSmtpConfigSeq(smtpConfig.smtpConfigSeq || undefined);
@@ -194,7 +222,7 @@ export default function Smtp({ loading, setLoading }) {
             title: t('adminSmtpSettingSaveConfirmDialog.title'),
             description: t('adminSmtpSettingSaveConfirmDialog.text'),
             onClick: async () => {
-                const res = await api.Post('admins/smtp-config', {
+                const res = await api.Post<Schemas['ApiResponseVoid']>('admins/smtp-config', {
                     smtpConfigSeq: smtpConfigSeq || undefined,
                     clientName: clientName || undefined,
                     host: host || undefined,
@@ -208,7 +236,8 @@ export default function Smtp({ loading, setLoading }) {
                     testReceiverAddress: testReceiverAddress || undefined,
                 });
 
-                if (res?.code === 200) {
+                const saved = body(res);
+                if (!isApiError(saved) && saved?.code === 200) {
                     showSnackbar(t('adminSetting.save.success'), 'success');
                     closeAllEditMode();
                     getSmtpInfo();
@@ -235,11 +264,12 @@ export default function Smtp({ loading, setLoading }) {
             title: t('adminSmtpSettingEmailConfirmDialog.title'),
             description: t('adminSmtpSettingEmailConfirmDialog.text'),
             onClick: async () => {
-                const res = await api.Post('admins/smtp-config/test', {
+                const res = await api.Post<Schemas['ApiResponseVoid']>('admins/smtp-config/test', {
                     smtpConfigSeq: smtpConfigSeq || undefined,
                 });
 
-                if (res?.code === 200) {
+                const tested = body(res);
+                if (!isApiError(tested) && tested?.code === 200) {
                     showSnackbar(t('adminSmtp.testemail.success'), 'success');
                 } else {
                     showSnackbar(t('adminSmtp.testemail.fail'), 'error');
@@ -608,7 +638,9 @@ export default function Smtp({ loading, setLoading }) {
                                 }}
                             >
                                 <MaskedValue
-                                    value={lockedValue(authTypeLabelMap[authType] ?? authType)}
+                                    value={lockedValue(
+                                        authType ? authTypeLabelMap[authType] : authType
+                                    )}
                                     dummy={'ID/PW'}
                                     color={'text_80'}
                                 />

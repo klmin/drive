@@ -1,8 +1,11 @@
 import { Stack, Typography, FormControl, RadioGroup, FormControlLabel } from '@mui/material';
 import Box from '@mui/material/Box';
 import palette from '@/theme/palette';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useTranslations } from 'next-intl';
 import { useUser } from '@/context/UserContext';
 import StyledButton from '@/components/common/button/StyledButton';
@@ -11,15 +14,14 @@ import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import typography from '@/theme/typography';
 import StyledRadioButton from '@/components/common/button/StyledRadioButton';
-import BrandingImageUploadRow from './BrandingImageUploadRow';
+import BrandingImageUploadRow, { BRANDING_IMAGE_TYPE } from './BrandingImageUploadRow';
 import { useRouter } from '@/hooks/useRouter';
 
-export const BRANDING_IMAGE_TYPE = {
-    FAVICON: 'favicon',
-    SYMBOL_LOGO: 'symbolLogo',
-    DEFAULT_LOGO: 'defaultLogo',
-    EMAIL_LOGO: 'emailLogo',
-};
+export { BRANDING_IMAGE_TYPE };
+
+type LogoSetting = 'default' | 'custom';
+
+type ImagePreview = { file: File | null; preview: string };
 
 export default function Branding() {
     const t = useTranslations();
@@ -28,29 +30,29 @@ export default function Branding() {
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
 
-    const [brandingSeq, setBrandingSeq] = useState('');
+    const [brandingSeq, setBrandingSeq] = useState<number | ''>('');
     const [tabTitle, setTabTitle] = useState('');
     const [serviceName, setServiceName] = useState('');
-    const [logoSetting, setLogoSetting] = useState('default'); // 'default' or 'custom'
-    const [faviconFile, setFaviconFile] = useState(null);
+    const [logoSetting, setLogoSetting] = useState<LogoSetting>('default'); // 'default' or 'custom'
+    const [faviconFile, setFaviconFile] = useState<File | null>(null);
     const [faviconPreview, setFaviconPreview] = useState('');
     const [faviconError, setFaviconError] = useState('');
-    const faviconInputRef = useRef(null);
+    const faviconInputRef = useRef<HTMLInputElement>(null);
 
-    const [symbolLogoFile, setSymbolLogoFile] = useState(null);
+    const [symbolLogoFile, setSymbolLogoFile] = useState<File | null>(null);
     const [symbolLogoPreview, setSymbolLogoPreview] = useState('');
     const [symbolLogoError, setSymbolLogoError] = useState('');
-    const symbolLogoInputRef = useRef(null);
+    const symbolLogoInputRef = useRef<HTMLInputElement>(null);
 
-    const [basicLogoFile, setBasicLogoFile] = useState(null);
+    const [basicLogoFile, setBasicLogoFile] = useState<File | null>(null);
     const [basicLogoPreview, setBasicLogoPreview] = useState('');
     const [basicLogoError, setBasicLogoError] = useState('');
-    const basicLogoInputRef = useRef(null);
+    const basicLogoInputRef = useRef<HTMLInputElement>(null);
 
-    const [emailLogoFile, setEmailLogoFile] = useState(null);
+    const [emailLogoFile, setEmailLogoFile] = useState<File | null>(null);
     const [emailLogoPreview, setEmailLogoPreview] = useState('');
     const [emailLogoError, setEmailLogoError] = useState('');
-    const emailLogoInputRef = useRef(null);
+    const emailLogoInputRef = useRef<HTMLInputElement>(null);
 
     const hasImageError = faviconError || symbolLogoError || basicLogoError || emailLogoError;
     const hasTextError = tabTitle.trim().length < 2 || serviceName.trim().length < 2;
@@ -58,7 +60,7 @@ export default function Branding() {
         logoSetting === 'default' ||
         (faviconFile && symbolLogoFile && basicLogoFile && emailLogoFile);
 
-    const mimeToExt = {
+    const mimeToExt: Record<string, string> = {
         'image/png': '.png',
         'image/svg+xml': '.svg',
         'image/vnd.microsoft.icon': '.ico',
@@ -68,15 +70,17 @@ export default function Branding() {
         'image/webp': '.webp',
     };
 
-    const fetchImagePreview = async urlPath => {
+    const fetchImagePreview = async (urlPath: string): Promise<ImagePreview> => {
         try {
-            const res = await api.Get(urlPath, { responseType: 'blob' });
-            if (res?.status === 200 && res.data instanceof Blob) {
-                const disposition = res.headers?.['content-disposition'] ?? '';
+            const res = await api.Get<Blob>(urlPath, { responseType: 'blob' });
+            if (!isApiError(res) && res?.status === 200 && res.data instanceof Blob) {
+                const contentDisposition: unknown = res.headers?.['content-disposition'];
+                const disposition =
+                    typeof contentDisposition === 'string' ? contentDisposition : '';
                 const dispositionMatch = disposition.match(
                     /filename\*?=(?:UTF-8'')?["']?([^"';\n]+)/i
                 );
-                let fileName;
+                let fileName: string;
                 if (dispositionMatch) {
                     fileName = decodeURIComponent(dispositionMatch[1].trim());
                 } else {
@@ -96,8 +100,11 @@ export default function Branding() {
     };
 
     const getBrandingInfo = async () => {
-        const res = await api.Get('admins/branding', {});
-        if (res?.data?.code === 200) {
+        const res = await api.Get<Schemas['ApiResponseBrandingSettingResponse']>(
+            'admins/branding',
+            {}
+        );
+        if (!isApiError(res) && res?.data?.code === 200) {
             setBrandingSeq(res.data?.data?.brandingSeq ?? '');
             setTabTitle(res.data?.data?.tabTitle ?? '');
             setServiceName(res.data?.data?.serviceName ?? '');
@@ -136,8 +143,8 @@ export default function Branding() {
         }
     };
 
-    const validateImageFile = (file, acceptedExts, maxBytes) => {
-        const ext = '.' + file.name.split('.').pop().toLowerCase();
+    const validateImageFile = (file: File, acceptedExts: string[], maxBytes: number) => {
+        const ext = '.' + (file.name.split('.').pop() ?? '').toLowerCase();
         if (!acceptedExts.includes(ext))
             return { error: t('admin.branding.upload.errorFileSizeExceeded') };
         if (file.size > maxBytes)
@@ -145,7 +152,7 @@ export default function Branding() {
         return { error: '' };
     };
 
-    const handleFaviconChange = e => {
+    const handleFaviconChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const { error } = validateImageFile(file, ['.ico', '.png'], 500 * 1024);
@@ -156,7 +163,7 @@ export default function Branding() {
         }
     };
 
-    const handleSymbolLogoChange = e => {
+    const handleSymbolLogoChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const { error } = validateImageFile(file, ['.png', '.svg'], 1 * 1024 * 1024);
@@ -167,7 +174,7 @@ export default function Branding() {
         }
     };
 
-    const handleBasicLogoChange = e => {
+    const handleBasicLogoChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const { error } = validateImageFile(file, ['.png', '.svg'], 2 * 1024 * 1024);
@@ -178,7 +185,7 @@ export default function Branding() {
         }
     };
 
-    const handleEmailLogoChange = e => {
+    const handleEmailLogoChange = (e: ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0];
         if (!file) return;
         const { error } = validateImageFile(file, ['.png', '.svg'], 2 * 1024 * 1024);
@@ -203,7 +210,7 @@ export default function Branding() {
             buttonName: t('common.button.save'),
             maxWidth: '400px !important',
             onClick: async () => {
-                const res = await api.PutForm('admins/branding', {
+                const res = await api.PutForm<Schemas['ApiResponseVoid']>('admins/branding', {
                     brandingSeq: brandingSeq, // 현재는 1하나만 존재
                     tabTitle: tabTitle,
                     serviceName: serviceName,
@@ -213,7 +220,7 @@ export default function Branding() {
                     logoImage: basicLogoFile,
                     emailLogo: emailLogoFile,
                 });
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t('adminSetting.save.success'), 'success');
                     router.reload();
                 } else {
@@ -223,8 +230,9 @@ export default function Branding() {
         });
     };
 
-    const handleLogoSettingChange = event => {
-        setLogoSetting(event.target.value);
+    const handleLogoSettingChange = (event: ChangeEvent<HTMLInputElement>) => {
+        // 라디오 값은 default·custom 둘뿐이다
+        setLogoSetting(event.target.value === 'custom' ? 'custom' : 'default');
     };
 
     return (

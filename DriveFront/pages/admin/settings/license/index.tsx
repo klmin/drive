@@ -1,8 +1,7 @@
-﻿import Box from '@mui/material/Box';
-import React, { useEffect, useRef } from 'react';
+import Box from '@mui/material/Box';
+import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import AdminAuthLayout from '@/components/common/layout/AdminAuthLayout';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import Head from 'next/head';
@@ -14,11 +13,12 @@ export default function AdminLicense() {
     const { tabTitle, serviceName } = useBrandingConfig();
 
     const [loading, setLoading] = useState(true);
-    const tableContainerRef = useRef(null);
+    const tableContainerRef = useRef<HTMLDivElement>(null);
 
     const hiddenOverflow = () => {
-        const container = document.querySelector('#container');
-        const generalContainer = document.querySelector('#general-container');
+        const container = document.querySelector<HTMLElement>('#container');
+        const generalContainer = document.querySelector<HTMLElement>('#general-container');
+        if (!container || !generalContainer) return;
 
         if (generalContainer.scrollHeight > container.clientHeight) {
             container.style.overflowY = 'scroll';
@@ -40,8 +40,8 @@ export default function AdminLicense() {
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{
