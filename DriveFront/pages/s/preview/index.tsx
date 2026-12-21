@@ -4,17 +4,29 @@ import { getResourceDetail } from '@/apis/resourceApi';
 import PreviewDialog from '@/components/common/dialog/PreviewDialog';
 import { getItemExt, isOfficePreviewable, isIntellectFile } from '@/constants/FILES';
 import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';
+import type { OfficeItem } from '@/apis/webOfficeApi';
+import type { Schemas } from '@/types/api';
 import { getIntellectUrl } from '@/apis/intellectApi';
 import { useUser } from '@/context/UserContext';
+
+type ResourceDetail = Schemas['ResourceDetailResponse'];
+
+/** 오피스로 열 수 있게 번호가 있는 상세만 넘긴다 */
+const toOfficeItem = (detail: ResourceDetail): OfficeItem | null =>
+    detail.resourceSeq != null ? { ...detail, resourceSeq: detail.resourceSeq } : null;
+
+const queryText = (value: string | string[] | undefined) =>
+    typeof value === 'string' ? value : undefined;
 
 export default function SharePreview() {
     const router = useRouter();
     const user = useUser();
-    const [previewItem, setPreviewItem] = useState(null);
+    const [previewItem, setPreviewItem] = useState<ResourceDetail | null>(null);
 
     useEffect(() => {
         if (!router.isReady) return;
-        const { rs, ss } = router.query;
+        const rs = queryText(router.query.rs);
+        const ss = queryText(router.query.ss);
         if (!rs) return;
 
         (async () => {
@@ -23,15 +35,15 @@ export default function SharePreview() {
 
             const ext = getItemExt(data);
             if (isOfficePreviewable(ext) || isIntellectFile(ext)) {
-                let url;
+                let url: string | undefined;
                 if (isIntellectFile(ext)) {
                     url = await getIntellectUrl(data, user, data.canEdit ? undefined : 'ro');
                 } else {
+                    const item = toOfficeItem(data);
                     url = data.canEdit
-                        ? await getOfficeEditUrl(data, user)
-                        : await getOfficeViewUrl(data, user); // 편집 권한이 없는 공유 문서는 Viewer로 엽니다.
+                        ? await getOfficeEditUrl(item, user)
+                        : await getOfficeViewUrl(item, user); // 편집 권한이 없는 공유 문서는 Viewer로 엽니다.
                 }
-                console.log('preview url', url);
                 if (url) {
                     window.open(url, '_self');
                     return;
@@ -44,15 +56,7 @@ export default function SharePreview() {
 
     if (!previewItem) return null;
 
-    console.log('previewItem', previewItem);
-
     return (
-        <PreviewDialog
-            open={true}
-            onClose={() => {}}
-            hideClose={true}
-            previewItem={previewItem}
-            user={user}
-        />
+        <PreviewDialog onClose={() => {}} hideClose={true} previewItem={previewItem} user={user} />
     );
 }

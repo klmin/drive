@@ -7,17 +7,47 @@ import { IconButton, Stack, TableCell, Typography } from '@mui/material';
 import ProfileImage from '@/components/common/input/ProfileImage';
 import dayjs from 'dayjs';
 import Image from 'next/image';
-import React from 'react';
+import { memo } from 'react';
+import type { MouseEvent } from 'react';
 import { useUser } from '@/context/UserContext';
+import type { DrivePreviewOptions, DriveRow } from '@/components/views/drive/DriveRowCells';
+import type { Translate } from '@/types/i18n';
+
+/** 공유 링크 폴더 목록의 한 행 — 리소스 목록 응답 행과 같다 */
+export type ShareRow = DriveRow;
+
+export type ShareRowCellsProps = {
+    item: ShareRow;
+    checked: boolean;
+    drawerOpen?: boolean;
+    showLocation?: boolean;
+    showDeleteUser?: boolean;
+    onToggleCheck: (item: ShareRow) => void;
+    onContextMenuOpen: (e: MouseEvent<HTMLElement>, item: ShareRow) => void;
+    onPreview: (item: ShareRow, options?: DrivePreviewOptions) => unknown;
+    onDownload: (item: ShareRow) => unknown;
+    hasMultipleSelection: boolean;
+    disablePreview: (item: ShareRow) => boolean;
+    disableDownload: (item: ShareRow) => boolean;
+    t: Translate;
+    getOwnerProfileSrc: (item: ShareRow) => string | undefined;
+    getDeleteUserProfileSrc: (item: ShareRow) => string;
+};
+
+type AvatarProps = {
+    ProfileImage: typeof ProfileImage;
+    src: string | null | undefined;
+    alt: string;
+};
 
 // DriveRow 리렌더 시 ProfileImage까지 함께 리렌더되는 문제를 방지하기 위해
 // Avatar 컴포넌트를 렌더링 경계로 분리
 // src가 동일한 경우 React.memo에 의해 Avatar 렌더 스킵 → ProfileImage 실행 방지
-const Avatar = React.memo(function Avatar({ ProfileImage, src, alt }) {
+const Avatar = memo(function Avatar({ ProfileImage, src, alt }: AvatarProps) {
     return <ProfileImage src={src} alt={alt} width={20} height={20} />;
 });
 
-export const ShareRowCells = React.memo(
+export const ShareRowCells = memo(
     function ShareRowCells({
         item,
         checked,
@@ -34,12 +64,13 @@ export const ShareRowCells = React.memo(
         t,
         getOwnerProfileSrc,
         getDeleteUserProfileSrc,
-    }) {
+    }: ShareRowCellsProps) {
         // TableRow는 Virtuoso가 이미 만들었으니 여기서는 TableCell만
         const ownerProfileSrc = getOwnerProfileSrc(item);
         const deleteUserProfileSrc = showDeleteUser ? getDeleteUserProfileSrc(item) : '';
         const user = useUser();
         const isExternalTenant = Number(item?.ownerTenantSeq) !== Number(user?.tenantSeq);
+        const fileKind = getFileByFileType(getItemExt(item), item?.resourceType);
 
         return (
             <>
@@ -73,13 +104,8 @@ export const ShareRowCells = React.memo(
                             </span>
                             <span className="toggle-layer toggle-icon">
                                 <Image
-                                    src={
-                                        getFileByFileType(getItemExt(item), item?.resourceType)?.src
-                                    }
-                                    alt={
-                                        getFileByFileType(getItemExt(item), item?.resourceType)
-                                            ?.name
-                                    }
+                                    src={fileKind.src}
+                                    alt={fileKind.name}
                                     width={24}
                                     height={24}
                                 />
@@ -121,12 +147,7 @@ export const ShareRowCells = React.memo(
                             alignItems="center"
                             sx={{ display: { xs: 'flex', md: 'none' } }}
                         >
-                            <Image
-                                src={getFileByFileType(getItemExt(item), item?.resourceType)?.src}
-                                alt={getFileByFileType(getItemExt(item), item?.resourceType)?.name}
-                                width={24}
-                                height={24}
-                            />
+                            <Image src={fileKind.src} alt={fileKind.name} width={24} height={24} />
                         </Stack>
                         <Stack direction={'column'} gap={1} sx={{ minWidth: 0 }}>
                             <Stack
@@ -138,7 +159,7 @@ export const ShareRowCells = React.memo(
                                 <BaseTooltip
                                     key={item.resourceSeq}
                                     title={item?.resourceName}
-                                    disableHoverListener={item.resourceName.length <= 30} // 추후 nameAreaWidth를 사용해 툴팁 표시하도록 수정 필요
+                                    disableHoverListener={(item.resourceName?.length ?? 0) <= 30} // 추후 nameAreaWidth를 사용해 툴팁 표시하도록 수정 필요
                                 >
                                     <Typography
                                         variant={'body5'}
@@ -175,7 +196,7 @@ export const ShareRowCells = React.memo(
                                 {item?.resourceType !== 'FOLDER' && (
                                     <>
                                         <Typography variant="body9" color={'text_60'}>
-                                            {convertBytesToReadableSize(item?.sizeByte)}
+                                            {convertBytesToReadableSize(item?.sizeByte ?? 0)}
                                         </Typography>
                                         <Typography variant="body9" color={'text_60'}>
                                             ·
@@ -301,7 +322,7 @@ export const ShareRowCells = React.memo(
                 >
                     <Typography variant="body9" color={'text_60'}>
                         {item?.resourceType !== 'FOLDER' &&
-                            convertBytesToReadableSize(item?.sizeByte)}
+                            convertBytesToReadableSize(item?.sizeByte ?? 0)}
                     </Typography>
                 </TableCell>
 
@@ -404,10 +425,6 @@ export const ShareRowCells = React.memo(
             prev.drawerOpen === next.drawerOpen &&
             prev.showLocation === next.showLocation &&
             prev.showDeleteUser === next.showDeleteUser &&
-            prev.showLike === next.showLike &&
-            prev.showShare === next.showShare &&
-            prev.shouldShowStar === next.shouldShowStar &&
-            prev.isShouldShare === next.isShouldShare &&
             // 처음으로 hasMultipleSelection === true가 될 때, 렌더링 된 row '더보기' 메뉴 모두 비활성화 처리 필요
             prev.hasMultipleSelection === next.hasMultipleSelection &&
             prev.item?.isShared === next.item?.isShared

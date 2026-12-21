@@ -2,7 +2,26 @@ import { Box } from '@mui/material';
 import Image from 'next/image';
 import palette from '@/theme/palette';
 
-const SHARE_TYPE_CONFIG = {
+/** 공유 유형 아이콘의 종류 */
+export type ShareIconType = 'restricted' | 'internal' | 'public';
+
+type ShareTypeIconProps = {
+    type: ShareIconType;
+    /** 바깥 박스 크기(px), 기본 32 */
+    boxSize?: number;
+    /** 바텀시트용 작은 아이콘 */
+    isBottomSheet?: boolean;
+};
+
+type ShareTypeConfig = {
+    icon: string;
+    bg: string;
+    iconSize: number;
+    bottomSheetIconSize: number;
+    padding: string;
+};
+
+const SHARE_TYPE_CONFIG: Record<ShareIconType, ShareTypeConfig> = {
     restricted: {
         icon: '/common/share/icon-ic-share-restricted.svg',
         bg: palette.share_restricted_bg,
@@ -26,12 +45,12 @@ const SHARE_TYPE_CONFIG = {
     },
 };
 
-/**
- * 공유 타입 아이콘 컴포넌트
- * @param {'restricted' | 'internal' | 'public'} type - 공유 타입
- * @param {number} [boxSize=32] - 외부 박스 크기 (px)
- */
-export default function ShareTypeIcon({ type, boxSize = 32, isBottomSheet = false }) {
+/** 공유 유형 아이콘 */
+export default function ShareTypeIcon({
+    type,
+    boxSize = 32,
+    isBottomSheet = false,
+}: ShareTypeIconProps) {
     const config = SHARE_TYPE_CONFIG[type];
     if (!config) return null;
     const iconSize = isBottomSheet ? config.bottomSheetIconSize : config.iconSize;
