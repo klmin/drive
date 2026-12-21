@@ -22,6 +22,7 @@ import {
 } from '@/utils/authTokens';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { ROUTES } from '@/constants/routes';
+import { safeRedirectPath } from '@/utils/safeRedirect';
 
 export default function SuperAdminLogin() {
     const t = useTranslations();
@@ -107,12 +108,7 @@ export default function SuperAdminLogin() {
     // 리다이렉트 저장
     useEffect(() => {
         if (!router.isReady) return;
-        const q = router.query.redirect;
-        if (typeof q === 'string' && q.startsWith('/')) {
-            setRedirect(q);
-        } else {
-            setRedirect('');
-        }
+        setRedirect(safeRedirectPath(router.query.redirect));
     }, [router.isReady, router.query.redirect]);
 
     // 로그인 성공 후 이동

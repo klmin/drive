@@ -11291,7 +11291,8 @@
                   "string",
                   "null"
                 ],
-                "description": "Address used when the external sign-in flow fails.",
+                "description": "Absolute http or https URL used when the external sign-in flow fails. Leave empty to use Drive's error page.",
+                "pattern": "^$|^[hH][tT][tT][pP][sS]?://\\S+$",
                 "title": "Sign-in error URL"
               }
             }

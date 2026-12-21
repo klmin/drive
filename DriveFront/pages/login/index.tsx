@@ -33,6 +33,7 @@ import Head from 'next/head';
 import { getLicenseBlockStatus } from '@/utils/license';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { ROUTES } from '@/constants/routes';
+import { safeRedirectPath } from '@/utils/safeRedirect';
 import { isEmbedded } from '@/utils/apiKeySession';
 import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
@@ -84,7 +85,8 @@ export default function Login() {
     const router = useRouter();
     const { openDialog } = useDialog();
     const { tabTitle, serviceName } = useBrandingConfig();
-    const { loginConfig, isLocal, isOidc, isJwt, passwordResetEnabled } = useLoginConfig();
+    const { loginConfig, isLocal, isOidc, isJwt, errorRedirectUrl, passwordResetEnabled } =
+        useLoginConfig();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -245,12 +247,7 @@ export default function Login() {
     // 리다이렉트 저장
     useEffect(() => {
         if (!router.isReady) return;
-        const q = router.query.redirect;
-        if (typeof q === 'string' && q.startsWith('/')) {
-            setRedirect(q);
-        } else {
-            setRedirect('');
-        }
+        setRedirect(safeRedirectPath(router.query.redirect));
     }, [router.isReady, router.query.redirect]);
 
     // 로그인 성공 후 이동
@@ -312,17 +309,15 @@ export default function Login() {
     // developers iframe 은 로그인 폼 대신 API Key 진입 화면으로
     useEffect(() => {
         if (!router.isReady || !loginConfig) return;
-        if (isJwt && loginConfig.errorRedirectUrl) {
-            sessionStorage.setItem('loginErrorRedirectUrl', loginConfig.errorRedirectUrl);
+        // useLoginConfig 가 거른 값만 쓴다 — 거부된 값으로 보내면 login ↔ login/error 를 오간다
+        if (isJwt && errorRedirectUrl) {
+            sessionStorage.setItem('loginErrorRedirectUrl', errorRedirectUrl);
             router.replace(ROUTES.LOGIN_ERROR);
             return;
         }
         if (isEmbedded()) {
-            const q = router.query.redirect;
-            const query =
-                typeof q === 'string' && q.startsWith('/')
-                    ? `?redirect=${encodeURIComponent(q)}`
-                    : '';
+            const q = safeRedirectPath(router.query.redirect);
+            const query = q ? `?redirect=${encodeURIComponent(q)}` : '';
             router.replace(ROUTES.LOGIN_API_KEY + query);
         }
     }, [router.isReady, loginConfig]);

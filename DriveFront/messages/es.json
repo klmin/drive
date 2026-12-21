@@ -1176,7 +1176,8 @@
             "keySourceType": "Tipo de clave",
             "publicKey": "Clave pública",
             "jwksUri": "JWKS URI",
-            "errorRedirectUrlDesc": "Redirige a los usuarios que fallen en la autenticación del token o accedan directamente al dominio de Drive a la URL especificada."
+            "errorRedirectUrlDesc": "Redirige a los usuarios que fallen en la autenticación del token o accedan directamente al dominio de Drive a la URL especificada.",
+            "errorRedirectUrlInvalid": "Introduce una dirección que empiece por http:// o https://."
         }
     },
     "adminLoginSettingSaveConfirmDialog": {

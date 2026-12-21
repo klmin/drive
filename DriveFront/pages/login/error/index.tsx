@@ -8,11 +8,12 @@ import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import useLoginConfig from '@/hooks/useLoginConfig';
 import { ROUTES } from '@/constants/routes';
+import { safeExternalUrl } from '@/utils/safeRedirect';
 
 export default function LoginError() {
     const t = useTranslations();
     const router = useRouter();
-    const { loginConfig, refetchLoginConfig } = useLoginConfig();
+    const { errorRedirectUrl: configRedirectUrl, refetchLoginConfig } = useLoginConfig();
     const [count, setCount] = useState(5);
     const [storedRedirectUrl, setStoredRedirectUrl] = useState('');
 
@@ -23,7 +24,8 @@ export default function LoginError() {
 
     // sessionStorage는 새로고침 직후 등 loginConfig 로딩 전 사용할 임시값이고,
     // loginConfig가 로드되면 항상 그 값을 우선한다 (sessionStorage 유실/불일치 시 /login <-> /login/error 무한 루프 방지)
-    const errorRedirectUrl = loginConfig?.errorRedirectUrl || storedRedirectUrl;
+    // 설정값은 useLoginConfig 가 이미 거른 값, sessionStorage 값만 여기서 거른다(javascript: 등은 '값 없음'과 같게 로그인으로)
+    const errorRedirectUrl = configRedirectUrl || safeExternalUrl(storedRedirectUrl);
 
     useEffect(() => {
         if (count <= 0) {

@@ -1,4 +1,5 @@
 import { useLoginConfigContext, type LoginConfig } from '@/provider/LoginConfigProvider';
+import { safeExternalUrl } from '@/utils/safeRedirect';
 
 export type LoginConfigState = {
     loginConfig: LoginConfig | null | undefined;
@@ -17,7 +18,8 @@ export default function useLoginConfig(): LoginConfigState {
         isLocal: loginConfig?.loginType === 'local',
         isOidc: loginConfig?.loginType === 'oidc',
         isJwt: loginConfig?.loginType === 'jwt',
-        errorRedirectUrl: loginConfig?.errorRedirectUrl ?? undefined,
+        // 관리자 설정값을 여기서 한 번 거른다 — 모든 소비처가 http·https 절대 URL 만 받는다
+        errorRedirectUrl: safeExternalUrl(loginConfig?.errorRedirectUrl) || undefined,
         // SYSTEM_MANAGED 는 재설정 메일 발송이 막혀 있다(TENANT_011) — 값이 없으면 허용으로 본다
         passwordResetEnabled: loginConfig?.passwordResetEnabled !== false,
         refetchLoginConfig,
