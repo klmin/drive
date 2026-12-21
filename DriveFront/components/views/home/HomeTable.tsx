@@ -1,25 +1,9 @@
-import {
-    IconButton,
-    Stack,
-    Table,
-    TableBody,
-    TableCell,
-    TableContainer,
-    TableRow,
-    Typography,
-    Menu,
-    MenuItem,
-    ListItemIcon,
-    ListItemText,
-} from '@mui/material';
+import { Table, TableBody, TableContainer } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { getFileByFileType } from '@/constants/FILES';
 import palette from '@/theme/palette';
-import Image from 'next/image';
-import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
-import StyledCheckbox from '@/components/common/button/StyledCheckbox';
+import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
+import type { Dispatch, KeyboardEvent, MouseEvent, SetStateAction } from 'react';
 import { useTranslations } from 'next-intl';
-import { DateFilter } from '@/constants/FILTER';
 import typography from '@/theme/typography';
 import { useDialog } from '@/provider/DialogProvider';
 import { useRouter } from '@/hooks/useRouter';
@@ -27,6 +11,7 @@ import api from '@/utils/api';
 import { useUser } from '@/context/UserContext';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import StyledContextMenu from '@/components/common/ContextMenu';
+import type { ContextMenuState } from '@/components/common/ContextMenu';
 import { useClipboard } from '@/provider/ClipboardProvider';
 import { copyTextToClipboard } from '@/utils/clipboard';
 import {
@@ -37,11 +22,49 @@ import {
 import useDevice from '@/hooks/useDevice';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
 import { useDrivePreview } from '@/hooks/useDrivePreview';
-import checkDevice from '@/utils/etc';
-import { ResourceActionButtons } from '@/components/common/resource/ResourceActionButtons';
-import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
 import { HomeRow } from './HomeRow';
 import useStarredToggle from '@/hooks/useStarredToggle';
+
+type ResourceSeq = DriveRow['resourceSeq'];
+
+export type HomeTableProps = {
+    data: DriveRow[];
+    checkItems: DriveRow[];
+    setCheckItems: Dispatch<SetStateAction<DriveRow[]>>;
+    drawerOpen?: boolean;
+    setDrawerOpen: (open: boolean) => void;
+    showLike?: boolean;
+    showShare?: boolean;
+    getData: (isNewSearch?: boolean) => unknown;
+};
+
+/** 글자를 입력하는 중인 대상인지(단축키·Shift 선택을 막지 않는다) */
+const isTextEditingTarget = (el: EventTarget | null) => {
+    if (!(el instanceof HTMLElement)) return false;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'textarea') return true;
+    if (el.isContentEditable) return true;
+    if (!(el instanceof HTMLInputElement)) return false;
+
+    const type = (el.type || '').toLowerCase();
+    // 텍스트 입력형만 true, checkbox, radio 등은 false
+    return [
+        'text',
+        'search',
+        'email',
+        'url',
+        'tel',
+        'password',
+        'number',
+        'date',
+        'datetime-local',
+        'month',
+        'time',
+        'week',
+    ].includes(type);
+};
 
 const Root = styled('div')(({ theme }) => ({
     overflowX: 'hidden',
@@ -186,34 +209,24 @@ export default function HomeTable({
     showLike,
     showShare,
     getData,
-}) {
+}: HomeTableProps) {
     const t = useTranslations();
     const user = useUser();
     const router = useRouter();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
-    const device = checkDevice();
 
-    const [recentSeeMore, setRecentSeeMore] = useState(null);
-
-    const [menuAnchorEl, setMenuAnchorEl] = useState(null);
-    const [menuTargetColumn, setMenuTargetColumn] = useState('');
-    const [dateFilter, setDateFilter] = useState('lastModified');
-
-    const [hoveredRow, setHoveredRow] = useState(null);
-    const [menuState, setMenuState] = useState({
+    const [menuState, setMenuState] = useState<ContextMenuState>({
         visible: false,
         top: 0,
         left: 0,
         selectedRow: null,
     });
 
-    const columnAnchorRefs = useRef({});
-
     // 단축키용
-    const [anchorIndex, setAnchorIndex] = useState(null); // 기준점 shift 선택 시 사용
-    const [activeIndex, setActiveIndex] = useState(null);
-    const rootRef = useRef(null);
+    const [anchorIndex, setAnchorIndex] = useState<number | null>(null); // 기준점 shift 선택 시 사용
+    const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
 
     // 클립보드
     const { setClipboard } = useClipboard();
@@ -221,14 +234,14 @@ export default function HomeTable({
     const isShared = router.asPath.includes('shared');
     /** 공유 버튼 활성화 여부 */
     const { isPc } = useDevice();
-    const isSharedRoot = item =>
+    const isSharedRoot = (item: DriveRow) =>
         (isShared && !router?.query?.pfs) || (!isShared && hasSharedRootResource([item]));
-    const isMyDrive = item => hasMyDriveResource([item]);
+    const isMyDrive = (item: DriveRow) => hasMyDriveResource([item]);
 
     // 액션 아이콘 Enabled 처리 조건
-    const disablePreview = item => !item?.canView;
-    const disableDownload = item => !item?.canDownload;
-    const disableShare = item =>
+    const disablePreview = (item: DriveRow) => !item?.canView;
+    const disableDownload = (item: DriveRow) => !item?.canDownload;
+    const disableShare = (item: DriveRow) =>
         !item?.canShare ||
         !(isMyDrive(item) || isSharedRoot(item) || (!isSharedRoot(item) && item?.shareSeq));
 
@@ -237,13 +250,13 @@ export default function HomeTable({
         return new Set((checkItems ?? []).map(it => it.resourceSeq));
     }, [checkItems]);
 
-    const hasMultipleSelection = checkItems?.length > 1;
+    const hasMultipleSelection = (checkItems?.length ?? 0) > 1;
 
     const handleClose = () => {
         setMenuState({ ...menuState, visible: false });
     };
 
-    const handleContextMenu = (e, row) => {
+    const handleContextMenu = (e: MouseEvent<HTMLElement>, row: DriveRow) => {
         e.preventDefault();
         setMenuState({
             visible: true,
@@ -253,7 +266,7 @@ export default function HomeTable({
         });
     };
 
-    const handleCheckItemList = item => {
+    const handleCheckItemList = (item: DriveRow) => {
         setCheckItems(prev =>
             prev.some(i => i.resourceSeq === item.resourceSeq)
                 ? prev.filter(i => i.resourceSeq !== item.resourceSeq)
@@ -267,11 +280,11 @@ export default function HomeTable({
     // 프론트가 계산할 수 없음) 목록 구성 자체가 바뀌므로 전체 재조회를 유지한다.
     // 낡아진 checkItems는 페이지의 useSyncedSelection이 새 목록 기준으로 다시 맞춘다.
     const { toggleStarred } = useStarredToggle({ reload: getData });
-    const handleStarred = useCallback(item => toggleStarred(item), [toggleStarred]);
+    const handleStarred = useCallback((item: DriveRow) => toggleStarred(item), [toggleStarred]);
 
     const { handlePreview } = useDrivePreview({ t, confirmRestore: false });
 
-    const handleDeleteDrive = async items => {
+    const handleDeleteDrive = async (items: DriveRow[]) => {
         let successCount = 0;
         let failCount = 0;
         let lockedCount = 0;
@@ -280,7 +293,7 @@ export default function HomeTable({
             title: t('common.action.moveToTrash'),
             description: t('Trash.text'),
             onClick: async () => {
-                for (let item of items) {
+                for (const item of items) {
                     const res = await (item?.resourceType === 'FOLDER'
                         ? api.Patch(`folders/${item?.resourceSeq}/delete`, {
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
@@ -289,9 +302,9 @@ export default function HomeTable({
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
                           }));
 
-                    if (res?.status === 200) {
+                    if (isAxiosResponse(res) && res.status === 200) {
                         successCount++;
-                    } else if (res?.code === 423) {
+                    } else if (isApiError(res) && res.code === 423) {
                         lockedCount++;
                         failCount++;
                     } else {
@@ -324,7 +337,7 @@ export default function HomeTable({
         });
     };
 
-    const handleRename = async item => {
+    const handleRename = async (item: DriveRow) => {
         openDialog('fileName', {
             item: item,
             setCheckItems,
@@ -332,27 +345,24 @@ export default function HomeTable({
         });
     };
 
-    // recent/일반 공통 플랫 데이터
-    const flatData = useMemo(() => {
-        return Array.isArray(data) ? data : Object.values(data).flat();
-    }, [data]);
+    const flatData = useMemo(() => (Array.isArray(data) ? data : []), [data]);
 
     // resourceSeq → index 매핑
     const idIndexMap = useMemo(() => {
-        const m = new Map();
+        const m = new Map<ResourceSeq, number>();
         flatData.forEach((it, i) => m.set(it.resourceSeq, i));
         return m;
     }, [flatData]);
 
     const updateSelection = useCallback(
-        nextItems => {
+        (nextItems: DriveRow[]) => {
             setCheckItems(nextItems);
         },
         [setCheckItems]
     );
 
     const selectSingleByIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const it = flatData[idx];
             if (it) {
                 updateSelection([it]);
@@ -363,7 +373,7 @@ export default function HomeTable({
     );
 
     const toggleOneByIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const it = flatData[idx];
             if (!it) return;
             const exists = checkedSet.has(it.resourceSeq);
@@ -378,7 +388,7 @@ export default function HomeTable({
     );
 
     const selectRangeToIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const anchor = anchorIndex ?? idx; // 기준점 없으면 현재 클릭으로
             const start = Math.min(anchor ?? idx, idx);
             const end = Math.max(anchor ?? idx, idx);
@@ -403,7 +413,7 @@ export default function HomeTable({
 
     // 행 클릭 공통 핸들러 (Shift/Ctrl/Cmd 지원)
     const handleRowClickCombined = useCallback(
-        (e, item) => {
+        (e: MouseEvent<HTMLElement>, item: DriveRow) => {
             const idx = idIndexMap.get(item.resourceSeq) ?? 0;
 
             if (e.metaKey || e.ctrlKey) {
@@ -443,33 +453,8 @@ export default function HomeTable({
         }
     }, [checkItems, setClipboard, showSnackbar, t]);
 
-    // 입력 요소라면 단축키 무시
-    const isTextEditingTarget = el => {
-        const tag = (el?.tagName || '').toLowerCase();
-        if (tag === 'textarea') return true;
-        if (el?.isContentEditable) return true;
-        if (tag !== 'input') return false;
-
-        const type = (el.type || '').toLowerCase();
-        // 텍스트 입력형만 true, checkbox, radio 등은 false
-        return [
-            'text',
-            'search',
-            'email',
-            'url',
-            'tel',
-            'password',
-            'number',
-            'date',
-            'datetime-local',
-            'month',
-            'time',
-            'week',
-        ].includes(type);
-    };
-
     // Shift 범위 선택 시 텍스트 선택 방지
-    const handleRowMouseDown = useCallback(e => {
+    const handleRowMouseDown = useCallback((e: MouseEvent<HTMLElement>) => {
         if (e.shiftKey && !isTextEditingTarget(e.target)) {
             e.preventDefault(); // 텍스트 선택 시작 자체 방지
             window.getSelection()?.removeAllRanges(); // Safari 등에서 이미 잡힌 텍스트 선택 해제
@@ -477,15 +462,15 @@ export default function HomeTable({
     }, []);
 
     // 빈 공간 클릭 시 Root에 포커스 (= 목록 영역 포커스)
-    const handleRootMouseDown = useCallback(e => {
+    const handleRootMouseDown = useCallback((e: MouseEvent<HTMLElement>) => {
         if (!isTextEditingTarget(e.target)) {
-            rootRef.current?.focus?.();
+            rootRef.current?.focus();
         }
     }, []);
 
     // 키보드 단축키
     const handleKeyDown = useCallback(
-        async e => {
+        async (e: KeyboardEvent<HTMLElement>) => {
             if (isTextEditingTarget(e.target)) return;
 
             const withCmd = e.metaKey;
@@ -536,13 +521,15 @@ export default function HomeTable({
                     break;
                 case 'ArrowUp': {
                     e.preventDefault();
-                    const next = Math.max(0, activeIndex - 1);
+                    const next = Math.max(0, (activeIndex ?? 0) - 1);
                     selectSingleByIndex(next);
                     break;
                 }
                 case 'ArrowDown': {
                     e.preventDefault();
-                    const next = Math.min(flatData.length - 1, activeIndex + 1);
+                    // 선택이 없으면 첫 행부터
+                    const next =
+                        activeIndex === null ? 0 : Math.min(flatData.length - 1, activeIndex + 1);
                     selectSingleByIndex(next);
                     break;
                 }
@@ -562,12 +549,12 @@ export default function HomeTable({
     );
 
     useEffect(() => {
-        rootRef.current?.focus?.();
+        rootRef.current?.focus();
     }, []);
 
     // 라우트 이동 시에도 자동 포커스
     useEffect(() => {
-        rootRef.current?.focus?.();
+        rootRef.current?.focus();
     }, [router.asPath]);
 
     return (
@@ -594,22 +581,6 @@ export default function HomeTable({
                                     drawerOpen={drawerOpen}
                                     showLike={showLike || false}
                                     showShare={showShare || false}
-                                    showLocation={false /* 홈은 location 컬럼 없으면 false */}
-                                    palette={palette}
-                                    getFileByFileType={getFileByFileType}
-                                    getLocation={null}
-                                    getLocationTooltip={null}
-                                    api={api}
-                                    Image={Image}
-                                    Stack={Stack}
-                                    TableRow={TableRow}
-                                    TableCell={TableCell}
-                                    Typography={Typography}
-                                    IconButton={IconButton}
-                                    StyledCheckbox={StyledCheckbox}
-                                    BaseTooltip={BaseTooltip}
-                                    ProfileImage={null /* 홈은 소유자 컬럼 없으면 null */}
-                                    ResourceActionButtons={ResourceActionButtons}
                                     disablePreview={disablePreview}
                                     disableDownload={disableDownload}
                                     disableShare={disableShare}
@@ -637,54 +608,6 @@ export default function HomeTable({
                         })}
                     </TableBody>
                 </Table>
-                <Menu
-                    open={!!menuAnchorEl}
-                    anchorEl={columnAnchorRefs.current?.[menuTargetColumn] || null}
-                    anchorOrigin={{
-                        vertical: 'bottom',
-                        horizontal: 'left',
-                    }}
-                    transformOrigin={{
-                        vertical: 'top',
-                        horizontal: 'left',
-                    }}
-                    PaperProps={{
-                        elevation: 2,
-                        sx: {
-                            mt: 2,
-                            minWidth: 179,
-                            borderRadius: 1,
-                            boxShadow: `0 1px 10px 0 ${palette.divider_12}`,
-                            border: `1px solid ${palette.control_border_normal}`,
-                            backgroundColor: palette.btn_white_bg_normal,
-                        },
-                    }}
-                    selected={dateFilter}
-                    onClose={() => setMenuAnchorEl(null)}
-                >
-                    {DateFilter.map(item => (
-                        <MenuItem
-                            key={item.name}
-                            onClick={() => {
-                                setDateFilter(item.value);
-                                setMenuAnchorEl(null);
-                            }}
-                        >
-                            <ListItemIcon>
-                                {item.value === dateFilter && (
-                                    <Image
-                                        src={'/common/icon-ic-check.svg'}
-                                        alt="check"
-                                        width={20}
-                                        height={20}
-                                    />
-                                )}
-                            </ListItemIcon>
-
-                            <ListItemText primary={t(item.name)} />
-                        </MenuItem>
-                    ))}
-                </Menu>
                 <StyledContextMenu
                     menuState={menuState}
                     onClose={handleClose}

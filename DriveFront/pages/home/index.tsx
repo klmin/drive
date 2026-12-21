@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Box from '@mui/material/Box';
 import StyledButton from '@/components/common/button/StyledButton';
 import React, { useEffect, useState, useRef, useMemo } from 'react';
+import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
@@ -20,7 +21,9 @@ import Head from 'next/head';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import useWindowMessage from '@/hooks/useWindowMessage';
 import { createDocument, getOfficeEditUrl } from '@/apis/webOfficeApi';
+import type { OfficeItem } from '@/apis/webOfficeApi';
 import useOfficeFeature, { OFFICE_CREATE_TYPES } from '@/hooks/useOfficeFeature';
+import type { OfficeCreateType } from '@/hooks/useOfficeFeature';
 import { getShareSeq } from '@/utils/resourceUtils';
 import { registerRecent } from '@/apis/recentApi';
 import { getResourceDetail } from '@/apis/resourceApi';
@@ -34,8 +37,36 @@ import useClientConfig from '@/hooks/useClientConfig';
 import { ROUTES } from '@/constants/routes';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
 import useStarredToggle from '@/hooks/useStarredToggle';
+import { useResources } from '@/provider/ResourceProvider';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+import type { Schemas } from '@/types/api';
+import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
 
-const homeMenu = [
+/** 빠른 메뉴에서 만드는 새 문서 종류 */
+type NewDocumentType = OfficeCreateType | 'note';
+
+const TEMPLATE_TYPE: Record<NewDocumentType, Schemas['DocumentCreateRequest']['tt']> = {
+    word: 'WORD',
+    excel: 'EXCEL',
+    ppt: 'PPT',
+    note: 'NOTE',
+};
+
+/** 빠른 메뉴 — 새 문서를 만들거나(value) 다른 화면으로 이동한다(route) */
+type HomeMenuItem = {
+    text: string;
+    backgroundColor: string;
+    src: string;
+    alt: string;
+    isBeta?: boolean;
+} & ({ value: NewDocumentType; route?: undefined } | { value?: 'shared'; route: string });
+
+type PinnedFolder = Schemas['PinnedFolderListResponse'];
+
+const isOfficeCreateType = (value: HomeMenuItem['value']): value is OfficeCreateType =>
+    OFFICE_CREATE_TYPES.some(type => type === value);
+
+const homeMenu: HomeMenuItem[] = [
     {
         text: 'home.quickMenu.newDocs',
         backgroundColor: '#8d9ef233',
@@ -82,51 +113,62 @@ const homeMenu = [
     },
 ];
 
+/**
+ * 빠른 메뉴 버튼 색 — palette 키가 아닌 값이라 MUI 색 변형이 붙지 않고 StyledButton 스타일만 적용된다(테두리는 currentColor).
+ * 'bg_gray' 로 고치면 MUI 가 테두리·글자색을 #fbfbfb 로 칠해 화면이 달라진다. 색 타입에 없는 값이라 속성 묶음으로 넘긴다.
+ * TODO(ts): StyledButton 을 옮길 때 '색 변형 없음' 을 정식으로 표현하고(예: color="inherit" 화면 비교 후) 이 묶음을 없앤다.
+ */
+const quickMenuButtonAttrs: Record<string, string> = { color: 'bg_gray.main' };
+
+/** 오피스로 열 수 있게 번호가 있는 상세만 넘긴다(번호 없으면 URL 을 못 만들어 실패 처리) */
+const toOfficeItem = (detail: Schemas['ResourceDetailResponse'] | undefined): OfficeItem | null =>
+    detail && detail.resourceSeq != null ? { ...detail, resourceSeq: detail.resourceSeq } : null;
+
 export default function Home() {
     const user = useUser();
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
+    const { refreshResources } = useResources();
     const hour = dayjs().hour();
     const { intellectEnabled } = useClientConfig();
     const officeFeature = useOfficeFeature();
     const { tabTitle, serviceName } = useBrandingConfig();
     const { shareEnabled } = useClientConfig();
 
-    const recentTableRef = useRef(null);
-    const starredTableRef = useRef(null);
-    const recentActionMenuAreaRef = useRef(null);
-    const starredActionMenuAreaRef = useRef(null);
-    const quickMenuAreaRef = useRef(null);
-    const drawerRef = useRef(null);
-    const homeInfoAreaRef = useRef(null);
-    const recentTitleAreaRef = useRef(null);
-    const starredTitleAreaRef = useRef(null);
-    const [recentCheckItems, setRecentCheckItems] = useState([]);
-    const [starredCheckItems, setStarredCheckItems] = useState([]);
+    const recentTableRef = useRef<HTMLDivElement>(null);
+    const starredTableRef = useRef<HTMLDivElement>(null);
+    const recentActionMenuAreaRef = useRef<HTMLDivElement>(null);
+    const starredActionMenuAreaRef = useRef<HTMLDivElement>(null);
+    const quickMenuAreaRef = useRef<HTMLDivElement>(null);
+    const homeInfoAreaRef = useRef<HTMLDivElement>(null);
+    const recentTitleAreaRef = useRef<HTMLSpanElement>(null);
+    const starredTitleAreaRef = useRef<HTMLSpanElement>(null);
+    const [recentCheckItems, setRecentCheckItems] = useState<DriveRow[]>([]);
+    const [starredCheckItems, setStarredCheckItems] = useState<DriveRow[]>([]);
     const checkItems = useMemo(
         () => [...recentCheckItems, ...starredCheckItems],
         [recentCheckItems, starredCheckItems]
     );
     const [drawerOpen, setDrawerOpen] = useState(false);
 
-    const [recentList, setRecentList] = useState([]);
-    const [starredList, setStarredList] = useState([]);
-    const [pinnedList, setPinnedList] = useState([]);
+    const [recentList, setRecentList] = useState<DriveRow[]>([]);
+    const [starredList, setStarredList] = useState<DriveRow[]>([]);
+    const [pinnedList, setPinnedList] = useState<PinnedFolder[]>([]);
 
     // 홈은 별 추가 시 중요문서함 목록 구성까지 바뀌어야 하므로 전체 재조회를 유지한다.
     // 대신 재조회 후 선택 항목을 새 목록의 최신 객체로 다시 맞춰 상태 불일치를 막는다.
     useSyncedSelection(recentList, setRecentCheckItems);
     useSyncedSelection(starredList, setStarredCheckItems);
 
-    const lastOpenedRsRef = useRef(null); // 공유 링크 미리보기 중복 오픈 방지
+    const lastOpenedRsRef = useRef<string | null>(null); // 공유 링크 미리보기 중복 오픈 방지
 
     const [isReady, setIsReady] = useState(false); // 화면 그릴 준비 완료 여부
     const [showUI, setShowUI] = useState(false); // 화면 로딩 가능 여부 (스크롤 위치 조정까지 완료된 상태)
 
     const filteredMenu = homeMenu.filter(item => {
-        if (!officeFeature.canCreate && OFFICE_CREATE_TYPES.includes(item.value)) return false;
+        if (!officeFeature.canCreate && isOfficeCreateType(item.value)) return false;
         if (!intellectEnabled && item.value === 'note') return false;
         if (!shareEnabled && item.value === 'shared') return false;
         return true;
@@ -135,7 +177,7 @@ export default function Home() {
 
     const handleDeleteDrive = async () => {
         try {
-            for (let item of checkItems) {
+            for (const item of checkItems) {
                 const res =
                     item.resourceType === 'FILE'
                         ? await api.Patch(`files/${item.resourceSeq}/delete`, {
@@ -144,20 +186,20 @@ export default function Home() {
                         : await api.Patch(`folders/${item.resourceSeq}/delete`, {
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
                           });
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t('moveToTrash.success'), 'success');
-                } else if (res?.code === 423) {
+                } else if (isApiError(res) && res.code === 423) {
                     showSnackbar(t('lock.locked'), 'error');
                 } else {
                     showSnackbar(t('moveToTrash.fail'), 'error');
                 }
             }
-        } catch (e) {
+        } catch {
             showSnackbar(t('moveToTrash.fail'), 'error');
         } finally {
             setRecentCheckItems([]);
             setStarredCheckItems([]);
-            getListItems(true);
+            getListItems();
             refreshResources();
         }
     };
@@ -166,37 +208,37 @@ export default function Home() {
     // 홈은 중요문서함 목록 구성까지 바뀌어야 해서 전체 재조회를 유지하고,
     // 재조회 후 선택 항목은 useSyncedSelection이 새 목록의 최신 객체로 다시 맞춘다.
     const { toggleStarred } = useStarredToggle({
-        reload: isNewSearch => getListItems(isNewSearch),
+        reload: () => getListItems(),
     });
 
-    const handleMultiStarred = type =>
+    const handleMultiStarred = (type: 'active' | 'unactive') =>
         toggleStarred(checkItems, {
             forceRemove: type === 'unactive',
-            ss: router.query.ss,
+            ss: typeof router.query.ss === 'string' ? router.query.ss : undefined,
         });
 
     const { handleDownload } = useDriveDownload({ t });
 
     const getListItems = async () => {
         try {
-            const [recent, starred, pinned] = await Promise.all([
-                api.Get('recent', {
+            const [recent, starred] = await Promise.all([
+                api.Get<Schemas['ApiResponseListRecentListResponse']>('recent', {
                     params: { pi: 1, ps: 8 },
                 }),
 
-                api.Get('starred', {
+                api.Get<Schemas['ApiResponseListStarredListResponse']>('starred', {
                     params: { pi: 1, ps: 8 },
                 }),
 
                 getPinnedList(),
             ]);
 
-            if (recent?.status === 200) {
-                setRecentList(recent?.data?.data || []);
+            if (!isApiError(recent) && recent?.status === 200) {
+                setRecentList(recent.data?.data || []);
             }
 
-            if (starred?.status === 200) {
-                setStarredList(starred?.data?.data || []);
+            if (!isApiError(starred) && starred?.status === 200) {
+                setStarredList(starred.data?.data || []);
             }
         } catch (err) {
             console.error('리스트 가져오기 실패:', err);
@@ -204,32 +246,36 @@ export default function Home() {
     };
 
     const getPinnedList = async () => {
-        const res = await api.Get('pinned-folders', {});
+        const res = await api.Get<Schemas['ApiResponseListPinnedFolderListResponse']>(
+            'pinned-folders',
+            {}
+        );
 
-        if (res?.status === 200) {
-            setPinnedList(res?.data?.data || []);
+        if (!isApiError(res) && res?.status === 200) {
+            setPinnedList(res.data?.data || []);
         }
     };
 
-    const handleNewDocument = async tt => {
+    const handleNewDocument = async (tt: NewDocumentType) => {
         const isNote = tt === 'note';
         const popup = openPendingPopup();
 
         try {
-            const res = await createDocument(tt, user);
-            if (res.code !== 201) {
+            const res = await createDocument(TEMPLATE_TYPE[tt], user);
+            if (isApiError(res) || res?.code !== 201) {
                 closePendingPopup(popup);
-                showSnackbar(res.message, 'error');
+                showSnackbar(res?.message ?? t('newOfficeCreate.fail'), 'error');
                 return;
             }
 
-            const resourceSeq = res.data.resourceSeq;
-            const result = await api.Get(`resources/${resourceSeq}`, {});
-            const newDocument = result.data?.data;
+            const resourceSeq = res.data?.resourceSeq;
+            // 만든 문서 번호가 없으면 열 수 없다 — 아래에서 URL 을 못 만들어 실패하던 경로와 같다
+            if (resourceSeq == null) throw new Error('Document not created');
+            const newDocument = await getResourceDetail(resourceSeq);
 
-            let editUrl = isNote
+            const editUrl = isNote
                 ? await getIntellectUrl(newDocument, user)
-                : await getOfficeEditUrl(newDocument, user);
+                : await getOfficeEditUrl(toOfficeItem(newDocument), user);
             if (!editUrl) throw new Error('Edit URL not generated');
 
             openDocumentWindow(editUrl, popup);
@@ -244,22 +290,24 @@ export default function Home() {
                 t(isNote ? 'newIntellectCreate.success' : 'newOfficeCreate.success'),
                 'success'
             );
-        } catch (error) {
-            console.log(error);
+        } catch {
             closePendingPopup(popup);
             showSnackbar(t(isNote ? 'common.toast.fail' : 'newOfficeCreate.fail'), 'error');
             return;
         }
     };
 
-    const handleDeletePinnedFolder = async item => {
+    const handleDeletePinnedFolder = async (item: PinnedFolder) => {
         const res = await api.Delete(`pinned-folders/${item?.pinnedFolderSeq}`, {});
 
-        if (res.status === 200) {
+        if (isAxiosResponse(res) && res.status === 200) {
             showSnackbar(t('pinnedFolder.remove.success'), 'success');
             await getPinnedList();
         } else {
-            showSnackbar(res?.message, 'error');
+            showSnackbar(
+                (isApiError(res) ? res.message : undefined) ?? t('common.toast.fail'),
+                'error'
+            );
         }
     };
 
@@ -268,15 +316,17 @@ export default function Home() {
         const ss = router.query.ss;
 
         try {
-            const data = await getResourceDetail(rs, { ss });
+            const data = await getResourceDetail(typeof rs === 'string' ? rs : undefined, {
+                ss: typeof ss === 'string' ? ss : undefined,
+            });
 
             if (data) {
                 return data;
             } else {
                 showSnackbar(t('resource.fetch.fail'), 'error');
             }
-        } catch (err) {
-            console.log(err);
+        } catch {
+            // 조회 실패는 getResourceDetail 이 기록한다
         }
     };
 
@@ -292,21 +342,21 @@ export default function Home() {
         });
     };
 
-    const handlePinnedFolderClick = item => {
+    const handlePinnedFolderClick = (item: PinnedFolder) => {
         const basePath = getShareSeq(item) === user?.userSeq ? '/drive' : '/shared';
         router.push(`${basePath}?pfs=${item?.resourceSeq}&ss=${getShareSeq(item)}`);
     };
 
-    const handleContainerMouseDown = e => {
-        const clickedInsideRecentTable = recentTableRef.current?.contains(e.target);
-        const clickedInsideStarredTable = starredTableRef.current?.contains(e.target);
-        const clickedInsideRecentMenu = recentActionMenuAreaRef.current?.contains(e.target);
-        const clickedInsideStarredMenu = starredActionMenuAreaRef.current?.contains(e.target);
-        const clickedInsideQuickMenu = quickMenuAreaRef.current?.contains(e.target);
-        const clickedInsideDrawer = drawerRef.current?.contains(e.target);
-        const clickedInsideRecentTitle = recentTitleAreaRef.current?.contains(e.target);
-        const clickedInsideStarredTitle = starredTitleAreaRef.current?.contains(e.target);
-        const clickedInsideHomeInfo = homeInfoAreaRef.current?.contains(e.target);
+    const handleContainerMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+        const target = e.target instanceof Node ? e.target : null;
+        const clickedInsideRecentTable = recentTableRef.current?.contains(target);
+        const clickedInsideStarredTable = starredTableRef.current?.contains(target);
+        const clickedInsideRecentMenu = recentActionMenuAreaRef.current?.contains(target);
+        const clickedInsideStarredMenu = starredActionMenuAreaRef.current?.contains(target);
+        const clickedInsideQuickMenu = quickMenuAreaRef.current?.contains(target);
+        const clickedInsideRecentTitle = recentTitleAreaRef.current?.contains(target);
+        const clickedInsideStarredTitle = starredTitleAreaRef.current?.contains(target);
+        const clickedInsideHomeInfo = homeInfoAreaRef.current?.contains(target);
 
         // 테이블 바깥 영역 & checkItems가 있다면
         if (
@@ -315,7 +365,6 @@ export default function Home() {
             !clickedInsideRecentMenu &&
             !clickedInsideStarredMenu &&
             !clickedInsideQuickMenu &&
-            !clickedInsideDrawer &&
             !clickedInsideRecentTitle &&
             !clickedInsideStarredTitle &&
             !clickedInsideHomeInfo &&
@@ -331,7 +380,7 @@ export default function Home() {
 
         // rs 있으면 미리보기 오픈
         const rs = router.query?.rs;
-        if (!rs) return;
+        if (typeof rs !== 'string' || !rs) return;
 
         if (lastOpenedRsRef.current === rs) return; // 같은 rs로 중복 오픈 방지
         lastOpenedRsRef.current = rs;
@@ -341,6 +390,7 @@ export default function Home() {
                 await handleFilePreview();
             } finally {
                 // rs 쿼리 제거
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars -- rs·ss 를 뺀 나머지만 남긴다
                 const { rs: _omitRs, ss: _omitSs, ...rest } = router.query;
                 router.replace({ pathname: router.pathname, query: rest }, undefined, {
                     shallow: true,
@@ -353,7 +403,7 @@ export default function Home() {
 
     // 세로 스크롤 상태만 맞춤 (위치 이동 X)
     const hiddenOverflow = () => {
-        const container = document.querySelector('#home-root');
+        const container = document.querySelector<HTMLElement>('#home-root');
         const target = document.querySelector('#container');
         if (!container || !target) return;
 
@@ -402,7 +452,7 @@ export default function Home() {
     // isReady가 true가 되면 스크롤 0 보정 후에 showUI=true
     useEffect(() => {
         if (!isReady) return;
-        const root = document.querySelector('#home-root');
+        const root = document.querySelector<HTMLElement>('#home-root');
         if (!root) return;
 
         // 잠깐 잠금(홈화면 잘림 방지)
@@ -453,13 +503,13 @@ export default function Home() {
         return () => clearTimeout(unblock);
     }, []);
 
-    useWindowMessage(() => getListItems({}, true), 'drive_reload');
+    useWindowMessage(() => getListItems(), 'drive_reload');
 
     return (
         <>
             <Head>
-                <title>{t('meta.home', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.home', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box sx={{ position: 'relative', width: '100%', height: '100vh', overflow: 'hidden' }}>
                 <Box
@@ -575,12 +625,12 @@ export default function Home() {
                                     </Typography>
                                 </Stack>
                                 <Typography variant="body6" color={'text_100'}>
-                                    {convertBytesToReadableSize(user?.useQuotaByte)}
+                                    {convertBytesToReadableSize(user?.useQuotaByte ?? 0)}
                                     <Typography variant="body6" color={'text_60'}>
                                         &nbsp;of&nbsp;
                                     </Typography>
                                     <Typography variant="body6" color={'text_80'}>
-                                        {convertBytesToReadableSize(user?.totalQuotaByte)} used
+                                        {convertBytesToReadableSize(user?.totalQuotaByte ?? 0)} used
                                     </Typography>
                                 </Typography>
                             </Stack>
@@ -610,12 +660,13 @@ export default function Home() {
                             >
                                 {filteredMenu.map((item, index) => (
                                     <StyledButton
-                                        color={'bg_gray.main'}
+                                        {...quickMenuButtonAttrs}
                                         variant={'outlined'}
                                         key={index}
                                         onClick={async () => {
-                                            if (item.route) router.push(item.route);
-                                            else await handleNewDocument(item.value);
+                                            if (item.route === undefined)
+                                                await handleNewDocument(item.value);
+                                            else router.push(item.route);
                                         }}
                                         sx={{
                                             width: 160,
@@ -676,7 +727,7 @@ export default function Home() {
 
                                 {pinnedList?.map((item, index) => (
                                     <StyledButton
-                                        color={'bg_gray.main'}
+                                        {...quickMenuButtonAttrs}
                                         variant={'outlined'}
                                         onClick={() => handlePinnedFolderClick(item)}
                                         key={index}
@@ -756,7 +807,7 @@ export default function Home() {
                                             <BaseTooltip
                                                 title={item?.resourceName}
                                                 disableHoverListener={
-                                                    item.resourceName.length <= 12
+                                                    (item.resourceName?.length ?? 0) <= 12
                                                 }
                                             >
                                                 <Typography
@@ -849,7 +900,7 @@ export default function Home() {
                                                 handleMultiStarred={handleMultiStarred}
                                                 areAllItemsStarred={areAllRecentItemsStarred}
                                                 handleDeleteDrive={handleDeleteDrive}
-                                                reload={() => getListItems(true)}
+                                                reload={() => getListItems()}
                                                 mt={0}
                                                 mb={0}
                                             />
@@ -933,7 +984,7 @@ export default function Home() {
                                                 handleMultiStarred={handleMultiStarred}
                                                 areAllItemsStarred={true} // 중요문서함에서는 항상 true
                                                 handleDeleteDrive={handleDeleteDrive}
-                                                reload={() => getListItems(true)}
+                                                reload={() => getListItems()}
                                                 mt={0}
                                                 mb={0}
                                             />

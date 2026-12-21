@@ -1,55 +1,68 @@
 import useClientConfig from '@/hooks/useClientConfig';
-import { getItemExt } from '@/constants/FILES';
-import React from 'react';
+import { getFileByFileType, getItemExt } from '@/constants/FILES';
+import { memo } from 'react';
+import type { MouseEvent } from 'react';
+import Image from 'next/image';
+import { IconButton, Stack, TableCell, TableRow, Typography } from '@mui/material';
+import palette from '@/theme/palette';
+import StyledCheckbox from '@/components/common/button/StyledCheckbox';
+import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+import { ResourceActionButtons } from '@/components/common/resource/ResourceActionButtons';
+import type { DrivePreviewOptions, DriveRow } from '@/components/views/drive/DriveRowCells';
+import type { useDialog } from '@/provider/DialogProvider';
+import type { Translate } from '@/types/i18n';
+
+export type HomeRowProps = {
+    item: DriveRow;
+    index: number;
+    checked: boolean;
+    /** 리렌더 비교에만 쓴다 */
+    drawerOpen?: boolean;
+    showLike: boolean;
+    showShare: boolean;
+    disablePreview: (item: DriveRow) => boolean;
+    disableDownload: (item: DriveRow) => boolean;
+    disableShare: (item: DriveRow) => boolean;
+    onRowMouseDown: (e: MouseEvent<HTMLElement>) => void;
+    onRowClickCombined: (e: MouseEvent<HTMLElement>, item: DriveRow) => void;
+    onPreview: (item: DriveRow, options?: DrivePreviewOptions) => unknown;
+    onToggleCheck: (item: DriveRow) => void;
+    onContextMenuOpen: (e: MouseEvent<HTMLElement>, item: DriveRow) => void;
+    onStar: (item: DriveRow) => unknown;
+    onDownload: (item: DriveRow) => unknown;
+    openDialog: ReturnType<typeof useDialog>['openDialog'];
+    getData: (isNewSearch?: boolean) => unknown;
+    hasMultipleSelection: boolean;
+    t: Translate;
+};
 
 /**
  * HomeTable 전용 Row
  */
-export const HomeRow = React.memo(
-    function HomeRow(props) {
-        const {
-            item,
-            index,
-            checked,
-
-            // 표시 조건/레이아웃
-            showLike,
-            showShare,
-
-            // utils/components
-            palette,
-            getFileByFileType,
-
-            Image,
-            Stack,
-            TableRow,
-            TableCell,
-            Typography,
-            IconButton,
-            StyledCheckbox,
-            BaseTooltip,
-            ResourceActionButtons,
-
-            disablePreview,
-            disableDownload,
-            disableShare,
-
-            // handlers
-            onRowMouseDown,
-            onRowClickCombined,
-            onPreview,
-            onToggleCheck,
-            onContextMenuOpen,
-            onStar,
-            onDownload,
-            openDialog,
-            getData,
-
-            hasMultipleSelection,
-            t,
-        } = props;
-
+export const HomeRow = memo(
+    function HomeRow({
+        item,
+        index,
+        checked,
+        showLike,
+        showShare,
+        disablePreview,
+        disableDownload,
+        disableShare,
+        onRowMouseDown,
+        onRowClickCombined,
+        onPreview,
+        onToggleCheck,
+        onContextMenuOpen,
+        onStar,
+        onDownload,
+        openDialog,
+        getData,
+        hasMultipleSelection,
+        t,
+    }: HomeRowProps) {
         const { shareEnabled } = useClientConfig();
+        const fileKind = getFileByFileType(getItemExt(item), item?.resourceType);
 
         return (
             <TableRow
@@ -101,14 +114,8 @@ export const HomeRow = React.memo(
                                 </span>
                                 <span className="toggle-layer toggle-icon">
                                     <Image
-                                        src={
-                                            getFileByFileType(getItemExt(item), item?.resourceType)
-                                                ?.src
-                                        }
-                                        alt={
-                                            getFileByFileType(getItemExt(item), item?.resourceType)
-                                                ?.name
-                                        }
+                                        src={fileKind.src}
+                                        alt={fileKind.name}
                                         width={24}
                                         height={24}
                                     />
@@ -128,12 +135,7 @@ export const HomeRow = React.memo(
                             }}
                         >
                             <StyledCheckbox checked={checked} />
-                            <Image
-                                src={getFileByFileType(getItemExt(item), item?.resourceType)?.src}
-                                alt={getFileByFileType(getItemExt(item), item?.resourceType)?.name}
-                                width={24}
-                                height={24}
-                            />
+                            <Image src={fileKind.src} alt={fileKind.name} width={24} height={24} />
                         </Stack>
 
                         {/* 리소스명 */}
@@ -244,16 +246,14 @@ export const HomeRow = React.memo(
                                         })
                                     }
                                     onToggleStar={onStar}
-                                    shareEnabled={shareEnabled}
+                                    shareEnabled={shareEnabled ?? undefined}
                                 />
                             </div>
                         </Stack>
 
                         {/* xs:  중요 표시 */}
                         {(showLike || item?.isStarred) && (
-                            <BaseTooltip
-                                title={props.t?.('actionIconTooltip.removeToStarred') ?? ''}
-                            >
+                            <BaseTooltip title={t('actionIconTooltip.removeToStarred') ?? ''}>
                                 <IconButton
                                     sx={{ display: { xs: 'flex', md: 'none' } }}
                                     onClick={e => {
@@ -278,7 +278,7 @@ export const HomeRow = React.memo(
                             }}
                             onClick={e => e.stopPropagation()}
                         >
-                            <BaseTooltip title={props.t?.('tooltip.moreOptions') ?? ''}>
+                            <BaseTooltip title={t('tooltip.moreOptions') ?? ''}>
                                 <IconButton
                                     onClick={e => {
                                         if (hasMultipleSelection) return;
