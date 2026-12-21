@@ -5,6 +5,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { IconButton, InputAdornment, TextField } from '@mui/material';
 import Image from 'next/image';
 import { useState } from 'react';
+import type { Dayjs } from 'dayjs';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
@@ -13,12 +14,9 @@ import { DesktopDatePicker, MobileDatePicker } from '@mui/x-date-pickers';
 import { useLocale } from 'next-intl';
 import { pickerLocaleTextOf } from '@/constants/dateFormats';
 
-const CustomStyledDateTextField = styled(TextField, {
-    shouldForwardProp: prop => prop !== 'fieldHeight' && prop !== 'fieldRadius',
-})(({ theme, fieldHeight = 36, fieldRadius = 6 }) => ({
+/** 높이·모서리는 slotProps.textField.sx 로 넘긴다(slot props 타입에 사용자 정의 prop 을 더할 수 없다) */
+const CustomStyledDateTextField = styled(TextField)(() => ({
     '& .MuiInputBase-root': {
-        height: fieldHeight,
-        borderRadius: fieldRadius,
         backgroundColor: 'transparent',
         color: palette.text_80,
         fontSize: typography.body3.fontSize,
@@ -53,6 +51,19 @@ const CustomStyledDateTextField = styled(TextField, {
     },
 }));
 
+/** 날짜 하나를 고르는 MUI DatePicker 래퍼 */
+export type StyledDatePickerProps = {
+    value: Dayjs | null;
+    setValue: (value: Dayjs | null) => void;
+    minDate?: Dayjs;
+    maxDate?: Dayjs;
+    fullWidth?: boolean;
+    height?: number;
+    borderRadius?: number;
+    iconSize?: number;
+    error?: boolean;
+};
+
 export default function StyledDatePicker({
     value,
     setValue,
@@ -63,7 +74,7 @@ export default function StyledDatePicker({
     borderRadius = 6,
     iconSize = 16,
     error = false,
-}) {
+}: StyledDatePickerProps) {
     const device = checkDevice();
     const isPhone = device?.isPhone;
     const [open, setOpen] = useState(false);
@@ -94,8 +105,9 @@ export default function StyledDatePicker({
                         size: 'small',
                         error,
                         fullWidth,
-                        fieldHeight: height,
-                        fieldRadius: borderRadius,
+                        sx: {
+                            '& .MuiInputBase-root': { height, borderRadius: `${borderRadius}px` },
+                        },
                         InputProps: {
                             endAdornment: (
                                 <InputAdornment position="end">

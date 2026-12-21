@@ -4,11 +4,21 @@ import { forwardRef } from 'react';
 import { Box } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
+import type { TextFieldProps } from '@mui/material/TextField';
 import palette from '@/theme/palette';
+
+/** `select` TextField 에 너비·높이를 더한다. ref 는 입력 요소(inputRef)를 가리킨다 */
+export type StyledSelectProps = TextFieldProps & {
+    width?: number | string;
+    height?: number | string;
+};
+
+/** 스타일 계산에 쓰는 크기 — height 는 DOM 으로 넘기지 않는다(width 는 기존처럼 넘어간다) */
+type SizeProps = { width?: number | string; height?: number | string };
 
 const TextFieldStyled = styled(TextField, {
     shouldForwardProp: prop => prop !== 'height',
-})(({ height }) => {
+})<SizeProps>(({ height }) => {
     return {
         '& .MuiInputBase-root': {
             height: height || '100%',
@@ -125,43 +135,49 @@ const DEFAULT_MENU_PROPS = {
     },
 };
 
-const StyledSelect = forwardRef(({ width, height, SelectProps, ...props }, ref) => {
-    const { size = 'small', slotProps, variant, ...rest } = props;
+const StyledSelect = forwardRef<HTMLInputElement, StyledSelectProps>(
+    ({ width, height, SelectProps, ...props }, ref) => {
+        const { size = 'small', slotProps, variant, ...rest } = props;
+        // 호출부 paper slotProps 는 객체일 때만 sx 를 합친다(함수형은 기존에도 sx 를 읽지 못했다)
+        const callerPaper = SelectProps?.MenuProps?.slotProps?.paper;
+        const callerPaperSx =
+            callerPaper && typeof callerPaper === 'object' ? callerPaper.sx : undefined;
 
-    const mergedSelectProps = {
-        ...SelectProps,
-        MenuProps: {
-            ...DEFAULT_MENU_PROPS,
-            ...SelectProps?.MenuProps,
-            slotProps: {
-                paper: {
-                    sx: {
-                        ...DEFAULT_MENU_PROPS.slotProps.paper.sx,
-                        ...SelectProps?.MenuProps?.slotProps?.paper?.sx,
+        const mergedSelectProps = {
+            ...SelectProps,
+            MenuProps: {
+                ...DEFAULT_MENU_PROPS,
+                ...SelectProps?.MenuProps,
+                slotProps: {
+                    paper: {
+                        sx: {
+                            ...DEFAULT_MENU_PROPS.slotProps.paper.sx,
+                            ...callerPaperSx,
+                        },
                     },
                 },
             },
-        },
-    };
+        };
 
-    return (
-        <Box sx={{ width: width || '100%' }}>
-            <TextFieldStyled
-                size={size}
-                inputRef={ref}
-                width={width}
-                height={height}
-                {...rest}
-                variant={variant || 'outlined'}
-                SelectProps={mergedSelectProps}
-                slotProps={{
-                    ...slotProps,
-                    inputLabel: { ...slotProps?.inputLabel, shrink: true },
-                }}
-            />
-        </Box>
-    );
-});
+        return (
+            <Box sx={{ width: width || '100%' }}>
+                <TextFieldStyled
+                    size={size}
+                    inputRef={ref}
+                    width={width}
+                    height={height}
+                    {...rest}
+                    variant={variant || 'outlined'}
+                    SelectProps={mergedSelectProps}
+                    slotProps={{
+                        ...slotProps,
+                        inputLabel: { ...slotProps?.inputLabel, shrink: true },
+                    }}
+                />
+            </Box>
+        );
+    }
+);
 
 StyledSelect.displayName = 'StyledSelect';
 

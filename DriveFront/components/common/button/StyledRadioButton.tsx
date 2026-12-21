@@ -1,9 +1,9 @@
 import { Radio } from '@mui/material';
+import type { RadioProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import React from 'react';
 import palette from '@/theme/palette';
 
-const CustomRadio = styled(props => <Radio disableRipple {...props} />)(({ theme }) => ({
+const CustomRadio = styled((props: RadioProps) => <Radio disableRipple {...props} />)(() => ({
     padding: 2,
     color: palette.control_border_normal,
     '&:hover': {
@@ -20,7 +20,14 @@ const CustomRadio = styled(props => <Radio disableRipple {...props} />)(({ theme
     // },
 }));
 
-export default function StyledRadioButton({ value, checked, onChange, disabled, ...props }) {
+/** 물결 효과를 끈 MUI Radio */
+export default function StyledRadioButton({
+    value,
+    checked,
+    onChange,
+    disabled,
+    ...props
+}: RadioProps) {
     return (
         <CustomRadio
             value={value}

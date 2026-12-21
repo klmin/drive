@@ -1,4 +1,5 @@
 import { Box, ButtonBase, InputAdornment, MenuItem, Stack, Typography } from '@mui/material';
+import type { SxProps, Theme } from '@mui/material';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import StyledTextField from '@/components/common/input/StyledTextField';
@@ -7,8 +8,11 @@ import palette from '@/theme/palette';
 import { QUOTA_UNITS } from '@/utils/quota';
 
 // ↑/↓ 증감 값 — 1씩, 1 아래로는 내려가지 않음(이미 1 이하면 그대로), 소수 셋째 자리 유지. 바꿀 값이 없으면 null
-export const stepQuotaValue = (value, direction) => {
-    const current = parseFloat(value);
+export const stepQuotaValue = (
+    value: string | number | null | undefined,
+    direction: number
+): string | null => {
+    const current = parseFloat(String(value));
     const base = isNaN(current) ? 0 : current;
     let next = base + direction;
     if (next < 1) {
@@ -27,6 +31,19 @@ const stepButtonSx = {
     '& .MuiSvgIcon-root': { fontSize: '18px' },
 };
 
+export type QuotaInputProps = {
+    name: string;
+    value: string;
+    unit: string;
+    /** 입력 이벤트 대신 `{ target: { name, value } }` 를 넘긴다 */
+    onChange: (e: { target: { name: string; value: string } }) => void;
+    onUnitChange: (unit: string) => void;
+    error?: boolean;
+    errorMessage?: string;
+    placeholder?: string;
+    sx?: SxProps<Theme>;
+};
+
 // 용량 입력칸 + 단위(GB/MB) 선택 — 숫자만 입력, 형식 판정은 호출부 검증
 export default function QuotaInput({
     name,
@@ -38,11 +55,11 @@ export default function QuotaInput({
     errorMessage,
     placeholder,
     sx,
-}) {
+}: QuotaInputProps) {
     const allowPattern = /^[0-9]*$/;
 
     // ▲/▼ 버튼·↑/↓ 키 공통
-    const step = direction => {
+    const step = (direction: number) => {
         const next = stepQuotaValue(value, direction);
         if (next !== null) onChange({ target: { name, value: next } });
     };
@@ -50,7 +67,12 @@ export default function QuotaInput({
     return (
         // sx(여백·글자색)는 입력칸·셀렉트를 감싼 줄에 — 입력칸에만 주면 셀렉트와 높이가 어긋난다
         // 셀렉트는 88px 고정, 입력칸이 간격 4px 을 뺀 나머지 폭을 차지
-        <Stack direction="row" alignItems="flex-start" gap="4px" sx={{ width: '100%', ...sx }}>
+        <Stack
+            direction="row"
+            alignItems="flex-start"
+            gap="4px"
+            sx={[{ width: '100%' }, ...(Array.isArray(sx) ? sx : [sx])]}
+        >
             <Box sx={{ flex: 1, minWidth: 0 }}>
                 <StyledTextField
                     name={name}

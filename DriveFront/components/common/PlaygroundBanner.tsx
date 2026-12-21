@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 
 /** developers 플레이그라운드 접속 표시 상단 배너 */
-const PlaygroundBanner = forwardRef(function PlaygroundBanner(props, ref) {
+const PlaygroundBanner = forwardRef<HTMLDivElement>(function PlaygroundBanner(_props, ref) {
     const t = useTranslations();
 
     return (

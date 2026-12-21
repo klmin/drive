@@ -1,12 +1,26 @@
-import React from 'react';
 import { Autocomplete, Typography } from '@mui/material';
 import { CountryCodes } from '@/constants/COUNTRY_CODES';
 import StyledTextField from './StyledTextField';
 import typography from '@/theme/typography';
 
-export default function CountrySelect({ countryCode, setCountryCode, handleChange }) {
+export type CountryCode = (typeof CountryCodes)[number];
+
+export type CountrySelectProps = {
+    countryCode: CountryCode | null | undefined;
+    setCountryCode?: (country: CountryCode) => void;
+    /** 고르면 `{ target: { name: 'countryCode', value } }` 로 부른다 */
+    handleChange?: (e: { target: { name: 'countryCode'; value: CountryCode } }) => void;
+};
+
+/** 국가 번호 선택 — typography.body5 가 fontWeight 를 정하므로 따로 주지 않는다 */
+export default function CountrySelect({
+    countryCode,
+    setCountryCode,
+    handleChange,
+}: CountrySelectProps) {
     return (
-        <Autocomplete
+        // 지우기 버튼은 숨기되(disableClearable) 아직 고르지 않은 값(null)도 받는다 — DisableClearable 를 boolean 으로 둔다
+        <Autocomplete<CountryCode, false, boolean, false>
             options={CountryCodes}
             getOptionLabel={option => `${option.name} (${option.value})`}
             isOptionEqualToValue={(option, value) =>
@@ -33,7 +47,6 @@ export default function CountrySelect({ countryCode, setCountryCode, handleChang
             noOptionsText={
                 <Typography
                     sx={{
-                        fontWeight: 400,
                         color: 'text.primary',
                         ...typography.body5,
                     }}
@@ -54,7 +67,6 @@ export default function CountrySelect({ countryCode, setCountryCode, handleChang
                     InputProps={{
                         ...params.InputProps,
                         sx: {
-                            fontWeight: 400,
                             color: 'text.primary',
                             ...typography.body5, // 옵션 리스트와 동일한 스타일 적용
 
@@ -76,7 +88,6 @@ export default function CountrySelect({ countryCode, setCountryCode, handleChang
                 <li {...props} key={`${option.name}-${option.value}`}>
                     <Typography
                         sx={{
-                            fontWeight: 400,
                             color: 'text.primary',
                             ...typography.body5,
                         }}
