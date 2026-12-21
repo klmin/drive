@@ -1,9 +1,11 @@
 /** 슈퍼관리자 API Key 관리 — 전체 테넌트 키 목록(테넌트 필터) + 테넌트 계정 대상 발급. */
 import React, { useEffect, useLayoutEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import { Box, MenuItem, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import { fetchAllSuperAdminTenants } from '@/utils/superAdminTenants';
+import type { SuperAdminTenant } from '@/utils/superAdminTenants';
 import { useRouter } from '@/hooks/useRouter';
 import { useDialog } from '@/provider/DialogProvider';
 import AdminFilterSelect from '@/components/common/input/AdminFilterSelect';
@@ -15,7 +17,7 @@ export default function SuperAdminApiKeys() {
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
-    const [tenants, setTenants] = useState([]);
+    const [tenants, setTenants] = useState<SuperAdminTenant[]>([]);
     // 발급 다이얼로그는 목록 상태를 모르므로, 발급이 끝나면 이 값만 올려 목록에 재조회를 알린다
     const [reloadToken, setReloadToken] = useState(0);
 
@@ -47,7 +49,7 @@ export default function SuperAdminApiKeys() {
     }, []);
 
     /** 테넌트 필터 — URL 쿼리(ts)를 바꾸면 목록이 첫 페이지부터 다시 읽는다 */
-    const handleTenantChange = e => {
+    const handleTenantChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const query = { ...router.query };
         delete query.ci;
         if (e.target.value) query.ts = e.target.value;
@@ -59,7 +61,8 @@ export default function SuperAdminApiKeys() {
         openDialog('addTenantApiKey', {
             defaultTenantSeq: router.query.ts ? Number(router.query.ts) : undefined,
             reload: () => setReloadToken(prev => prev + 1),
-            onCreated: apiKey => openDialog('reissueApiKeyComplete', { apiKey, mode: 'create' }),
+            onCreated: (apiKey: string) =>
+                openDialog('reissueApiKeyComplete', { apiKey, mode: 'create' }),
         });
 
     return (

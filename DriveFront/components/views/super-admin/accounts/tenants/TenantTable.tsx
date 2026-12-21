@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentProps, CSSProperties, Dispatch, SetStateAction } from 'react';
 import {
     Stack,
     Table,
@@ -11,14 +12,35 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { TableVirtuoso } from 'react-virtuoso';
+import type {
+    ContextProp,
+    ItemProps,
+    ScrollerProps,
+    TableBodyProps,
+    TableComponents,
+    TableProps,
+    TableVirtuosoHandle,
+} from 'react-virtuoso';
+import type { TableCellProps } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import { TenantRowCells } from './TenantRowCells';
-import TenantContextMenu from '../../../../common/TenantContextMenu';
+import type { TenantContextMenuOpen, TenantListRow } from './TenantRowCells';
+import TenantContextMenu from '@/components/common/TenantContextMenu';
+import type { TenantContextMenuProps } from '@/components/common/TenantContextMenu';
+
+type TenantColumn = {
+    field: string;
+    headerKey: string;
+    align: TableCellProps['align'];
+    /** 숫자는 px, 문자열은 비율(%). 없으면 auto */
+    width?: number | string;
+    style?: CSSProperties;
+};
 
 // tableLayout: fixed 에서 컬럼 너비는 width 만 적용됨 (minWidth/maxWidth 브라우저 무시)
 // width: 반응형 비율(%) or 고정(px)
-const COLUMNS = [
+const COLUMNS: TenantColumn[] = [
     {
         field: 'name',
         headerKey: 'superAdmin.tenantManagement.table.name',
@@ -154,26 +176,45 @@ const Root = styled('div')(() => ({
 }));
 
 /* ── 가상화 컴포넌트 ── */
+type TableContext = {
+    onContextMenuOpen: TenantContextMenuOpen;
+    data: TenantListRow[];
+};
+
+type TableHeadProps = Pick<ComponentProps<'thead'>, 'children' | 'style'>;
+
 const VirtuosoTableComponents = {
-    Scroller: React.forwardRef((props, ref) => (
-        <TableContainer {...props} ref={ref} sx={{ overflowX: 'auto', height: '100%' }} />
-    )),
-    Table: props => (
+    Scroller: forwardRef<HTMLDivElement, ScrollerProps & ContextProp<TableContext>>(
+        function TenantTableScroller(props, ref) {
+            return (
+                <TableContainer {...props} ref={ref} sx={{ overflowX: 'auto', height: '100%' }} />
+            );
+        }
+    ),
+    Table: (props: TableProps & ContextProp<TableContext>) => (
         <Table
             {...props}
             stickyHeader
             sx={{ width: '100%', height: 'auto !important', minHeight: 'unset !important' }}
         />
     ),
-    TableHead: React.forwardRef((props, ref) => <TableHead {...props} ref={ref} />),
-    TableBody: React.forwardRef((props, ref) => (
-        <TableBody
-            {...props}
-            ref={ref}
-            sx={{ display: 'table-row-group', height: 'auto !important' }}
-        />
-    )),
-    TableRow: rowProps => {
+    TableHead: forwardRef<HTMLTableSectionElement, TableHeadProps & ContextProp<TableContext>>(
+        function TenantTableTableHead(props, ref) {
+            return <TableHead {...props} ref={ref} />;
+        }
+    ),
+    TableBody: forwardRef<HTMLTableSectionElement, TableBodyProps & ContextProp<TableContext>>(
+        function TenantTableTableBody(props, ref) {
+            return (
+                <TableBody
+                    {...props}
+                    ref={ref}
+                    sx={{ display: 'table-row-group', height: 'auto !important' }}
+                />
+            );
+        }
+    ),
+    TableRow: (rowProps: ItemProps<TenantListRow> & ContextProp<TableContext>) => {
         const index = rowProps['data-index']; // Virtuoso가 넣어주는 현재 row index
         const ctx = rowProps.context; // TableVirtuoso context 접근
         const item = ctx?.data?.[index]; // 현재 row의 데이터
@@ -191,10 +232,18 @@ const VirtuosoTableComponents = {
             />
         );
     },
+} satisfies TableComponents<TenantListRow, TableContext>;
+
+type TenantMenuState = TenantContextMenuProps['menuState'] & { selectedRow: TenantListRow | null };
+
+type TenantTableProps = {
+    data?: TenantListRow[];
+    reload?: () => unknown;
+    hasNext: boolean;
+    setCursorSearchCount: Dispatch<SetStateAction<number>>;
+    listPatch?: TenantContextMenuProps['listPatch'];
+    hasBaseDomain: boolean;
 };
-VirtuosoTableComponents.Scroller.displayName = 'TenantTableScroller';
-VirtuosoTableComponents.TableHead.displayName = 'TenantTableTableHead';
-VirtuosoTableComponents.TableBody.displayName = 'TenantTableTableBody';
 
 /* ── 메인 컴포넌트 ── */
 export default function TenantTable({
@@ -204,19 +253,19 @@ export default function TenantTable({
     setCursorSearchCount,
     listPatch,
     hasBaseDomain,
-}) {
+}: TenantTableProps) {
     const t = useTranslations();
-    const virtuosoRef = useRef(null);
+    const virtuosoRef = useRef<TableVirtuosoHandle>(null);
     const loadingMoreRef = useRef(false);
 
-    const [menuState, setMenuState] = useState({
+    const [menuState, setMenuState] = useState<TenantMenuState>({
         visible: false,
         top: 0,
         left: 0,
         selectedRow: null,
     });
 
-    const handleContextMenu = useCallback((e, row) => {
+    const handleContextMenu = useCallback<TenantContextMenuOpen>((e, row) => {
         e.preventDefault();
         setMenuState({ visible: true, top: e.clientY, left: e.clientX, selectedRow: row });
     }, []);
@@ -225,7 +274,7 @@ export default function TenantTable({
         setMenuState(prev => ({ ...prev, visible: false }));
     }, []);
 
-    const onContextMenuOpen = useCallback(
+    const onContextMenuOpen = useCallback<TenantContextMenuOpen>(
         (e, row) => {
             handleContextMenu(e, row);
         },
@@ -240,7 +289,7 @@ export default function TenantTable({
         setCursorSearchCount(prev => prev + 1);
     }, [hasNext, setCursorSearchCount]);
 
-    const rootRef = useRef(null);
+    const rootRef = useRef<HTMLDivElement>(null);
 
     // atBottomStateChange는 isAtBottom 값이 '바뀔 때만' 호출됨.
     // 수정 등으로 목록이 1페이지로 리셋될 때, 리셋 전후 모두 화면을 못 채우는 상태(isAtBottom === true)면
@@ -256,10 +305,7 @@ export default function TenantTable({
         return () => cancelAnimationFrame(raf);
     }, [data, hasNext, tryLoadMore]);
 
-    const dataLen = useMemo(() => {
-        if (Array.isArray(data)) return data.length;
-        return Object.values(data ?? {}).flat().length;
-    }, [data]);
+    const dataLen = useMemo(() => data.length, [data]);
 
     useEffect(() => {
         loadingMoreRef.current = false;
@@ -286,7 +332,7 @@ export default function TenantTable({
 
     /* 행 */
     const itemContent = useCallback(
-        (index, item) => (
+        (_index: number, item: TenantListRow) => (
             <TenantRowCells
                 item={item}
                 onContextMenuOpen={onContextMenuOpen}
@@ -301,7 +347,7 @@ export default function TenantTable({
             <TableVirtuoso
                 ref={virtuosoRef}
                 data={data}
-                computeItemKey={(_, item) => item.tenantSeq}
+                computeItemKey={(index, item) => item.tenantSeq ?? index}
                 components={VirtuosoTableComponents}
                 fixedHeaderContent={fixedHeaderContent}
                 itemContent={itemContent}

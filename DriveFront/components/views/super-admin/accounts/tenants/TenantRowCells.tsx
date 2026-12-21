@@ -1,5 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { Box, CircularProgress, IconButton, Stack, TableCell, Typography } from '@mui/material';
+import type { MouseEvent, ReactNode } from 'react';
+import { Box, CircularProgress, IconButton, TableCell, Typography } from '@mui/material';
+import type { SxProps, Theme, TypographyProps } from '@mui/material';
 import StyledBadge from '@/components/common/button/StyledBadge';
 import { useTranslations } from 'next-intl';
 import dayjs from 'dayjs';
@@ -8,10 +10,29 @@ import Image from 'next/image';
 import api from '@/utils/api';
 import palette from '@/theme/palette';
 import { getDaysLeft, getDaysOver, getLicenseStatus } from '@/utils/license';
+import type { License, LicenseStatus } from '@/utils/license';
+import type { Schemas } from '@/types/api';
+import { body, isApiError } from '@/utils/apiResponse';
+
+export type TenantListRow = Schemas['SuperAdminTenantListResponse'];
+type LicenseInfo = TenantListRow['license'];
+
+export type TenantContextMenuOpen = (e: MouseEvent<HTMLElement>, row: TenantListRow) => void;
+
+/** 목록 응답의 라이선스(expiresOn 이 null 일 수 있음)를 라이선스 유틸이 받는 모양으로 */
+const toLicense = (license: LicenseInfo): License =>
+    license ? { ...license, expiresOn: license.expiresOn ?? undefined } : null;
+
+type EllipsisTooltipProps = {
+    title: string;
+    variant: TypographyProps['variant'];
+    sx?: SxProps<Theme>;
+    children: ReactNode;
+};
 
 /* ── 말줄임 감지 툴팁: scrollWidth > clientWidth 일 때만 툴팁 표시 ── */
-const EllipsisTooltip = ({ title, variant, sx, children }) => {
-    const ref = useRef(null);
+const EllipsisTooltip = ({ title, variant, sx, children }: EllipsisTooltipProps) => {
+    const ref = useRef<HTMLParagraphElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
     const handleMouseEnter = () => {
@@ -37,9 +58,15 @@ const EllipsisTooltip = ({ title, variant, sx, children }) => {
     );
 };
 
-const ellipsisSx = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const ellipsisSx = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' } as const;
 
-const LICENSE_STATUS_CONFIG = {
+type BadgeConfig = {
+    labelKey: string;
+    tooltipKey: string;
+    color: string;
+} & ({ pill: true; bg: string; outline: string } | { pill: false });
+
+const LICENSE_STATUS_CONFIG: Record<LicenseStatus, BadgeConfig> = {
     VALID: {
         labelKey: 'superAdmin.tenantManagement.badge.valid',
         tooltipKey: 'superAdmin.tenantManagement.badgeTooltip.valid',
@@ -81,9 +108,9 @@ const LICENSE_STATUS_CONFIG = {
 };
 
 /* ── 라이선스 상태 셀 ── */
-const StatusCell = ({ license }) => {
+const StatusCell = ({ license }: { license: LicenseInfo }) => {
     const t = useTranslations();
-    const status = getLicenseStatus(license);
+    const status = getLicenseStatus(toLicense(license));
     const cfg = LICENSE_STATUS_CONFIG[status];
 
     if (!cfg.pill) {
@@ -125,9 +152,9 @@ const StatusCell = ({ license }) => {
 };
 
 /* ── 라이선스 상세 셀 ── */
-const LicenseDetailCell = ({ license }) => {
+const LicenseDetailCell = ({ license }: { license: LicenseInfo }) => {
     const t = useTranslations();
-    const status = getLicenseStatus(license);
+    const status = getLicenseStatus(toLicense(license));
 
     if (status === 'NOT_ISSUED') {
         return (
@@ -137,9 +164,11 @@ const LicenseDetailCell = ({ license }) => {
         );
     }
 
-    let text;
-    let color = palette.text_60;
-    if (status === 'SEAT_EXCEEDED') {
+    // NOT_ISSUED 는 위에서 걸렀으므로 license 가 있다
+    if (!license) return null;
+    let text: string;
+    let color: string = palette.text_60;
+    if (status === 'SEAT_EXCEEDED' && license.seat) {
         text = t('superAdmin.tenantManagement.detail.seatCount', {
             used: license.seat.current,
             total: license.seat.max,
@@ -147,12 +176,12 @@ const LicenseDetailCell = ({ license }) => {
         color = palette.status_error;
     } else if (status === 'VALID' || status === 'EXPIRING_SOON') {
         text = t('superAdmin.tenantManagement.detail.daysLeft', {
-            day: getDaysLeft(license.expiresOn),
+            day: getDaysLeft(license.expiresOn ?? undefined),
         });
     } else {
         // EXPIRED
         text = t('superAdmin.tenantManagement.detail.daysOver', {
-            day: getDaysOver(license.expiresOn),
+            day: getDaysOver(license.expiresOn ?? undefined),
         });
     }
 
@@ -171,9 +200,15 @@ const cellSx = {
     borderBottom: `1px solid ${palette.table_divider_nomal}`,
 };
 
+type TenantRowCellsProps = {
+    item: TenantListRow;
+    onContextMenuOpen: TenantContextMenuOpen;
+    adminLinkDisabled: boolean;
+};
+
 /* ── 행 셀 ── */
 export const TenantRowCells = React.memo(
-    function TenantRowCells({ item, onContextMenuOpen, adminLinkDisabled }) {
+    function TenantRowCells({ item, onContextMenuOpen, adminLinkDisabled }: TenantRowCellsProps) {
         const t = useTranslations();
         const [isNavigating, setIsNavigating] = useState(false);
         // 서버가 테넌트 방식(서브도메인/PATH)에 맞춰 만든 주소에서 scheme 만 떼고 표시
@@ -196,14 +231,17 @@ export const TenantRowCells = React.memo(
             ? dayjs(item.registerDate).format('YYYY. M. D. H:mm')
             : '';
 
-        const handleAdminLink = async e => {
+        const handleAdminLink = async (e: MouseEvent<HTMLElement>) => {
             e.stopPropagation();
             if (adminLinkDisabled || isNavigating) return;
             setIsNavigating(true);
             try {
-                const res = await api.Post(`super-admin/tenants/${item.tenantSeq}/entry-key`);
+                const res = await api.Post<
+                    Schemas['ApiResponseSuperAdminTenantAccessTokenResponse']
+                >(`super-admin/tenants/${item.tenantSeq}/entry-key`);
                 // 진입 URL 은 서버가 테넌트 주소 체계(서브도메인 / `/t/{slug}` 경로)를 반영해 완성해 준다
-                const entryUrl = res?.data?.entryUrl;
+                const resBody = body(res);
+                const entryUrl = isApiError(resBody) ? null : resBody?.data?.entryUrl;
                 if (!entryUrl) throw new Error('entryUrl 없음');
                 window.open(entryUrl, '_blank');
             } catch (err) {
@@ -218,7 +256,7 @@ export const TenantRowCells = React.memo(
                 {/* 테넌트명 */}
                 <TableCell sx={{ ...cellSx }}>
                     <EllipsisTooltip
-                        title={item.tenantName}
+                        title={item.tenantName ?? ''}
                         variant="body7"
                         sx={{
                             color: palette.text_80,
@@ -377,7 +415,7 @@ export const TenantRowCells = React.memo(
             </>
         );
     },
-    (prev, next) => {
+    (prev: TenantRowCellsProps, next: TenantRowCellsProps) => {
         return (
             prev.item?.tenantSeq === next.item?.tenantSeq &&
             prev.item?.tenantName === next.item?.tenantName &&
