@@ -1,4 +1,5 @@
 import { Checkbox } from '@mui/material';
+import type { CheckboxProps } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import Image from 'next/image';
 import palette from '@/theme/palette';
@@ -35,7 +36,8 @@ const CustomCheckbox = styled(Checkbox)(() => ({
     },
 }));
 
-export default function StyledCheckbox({ checked, onChange, ...props }) {
+/** 아이콘만 바꾼 MUI Checkbox */
+export default function StyledCheckbox({ checked, onChange, ...props }: CheckboxProps) {
     return (
         <CustomCheckbox
             {...props}

@@ -3,7 +3,26 @@ import { useCallback, useEffect, useState } from 'react';
 
 const PLACEHOLDER = '/common/img-img-user.svg';
 
-export default function ProfileImage({ src, alt, width, height, fill, priority }) {
+/** src 가 없거나 못 읽으면 기본 이미지를 쓴다 */
+export type ProfileImageProps = {
+    src?: string | null;
+    alt?: string;
+    /** px, 기본 24 (fill 이면 무시) */
+    width?: number;
+    height?: number;
+    /** 부모 크기를 채운다 */
+    fill?: boolean;
+    priority?: boolean;
+};
+
+export default function ProfileImage({
+    src,
+    alt,
+    width,
+    height,
+    fill,
+    priority,
+}: ProfileImageProps) {
     const normalizedSrc = src || '';
 
     const [imgSrc, setImgSrc] = useState(src || '');

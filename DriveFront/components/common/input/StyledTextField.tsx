@@ -2,16 +2,29 @@
 
 // React Imports
 import { forwardRef } from 'react';
+import type { ReactNode } from 'react';
 
 // MUI Imports
 import { styled } from '@mui/material/styles';
 import TextField from '@mui/material/TextField';
+import type { TextFieldProps } from '@mui/material/TextField';
 import palette from '@/theme/palette';
 import { Box, Typography } from '@mui/material';
 
+/** MUI TextField props 에 너비·높이·오류 문구를 더한다. ref 는 입력 요소(inputRef)를 가리킨다 */
+export type StyledTextFieldProps = TextFieldProps & {
+    width?: number | string;
+    height?: number | string;
+    /** 입력 아래에 보이는 오류 문구 */
+    errorMessage?: ReactNode;
+};
+
+/** 스타일 계산에 쓰는 크기 — height 는 DOM 으로 넘기지 않는다(width 는 기존처럼 넘어간다) */
+type SizeProps = { width?: number | string; height?: number | string };
+
 const TextFieldStyled = styled(TextField, {
     shouldForwardProp: prop => prop !== 'height',
-})(({ theme, height, variant }) => {
+})<SizeProps>(({ theme, height, variant }) => {
     const targetHeight = typeof height === 'number' ? `${height}px` : height;
 
     return {
@@ -281,7 +294,7 @@ const TextFieldStyled = styled(TextField, {
 });
 
 /** 입력 아래 빨간 느낌표 + 오류 문구 — 입력칸 외 항목(체크박스 그룹 등)도 같은 모양으로 쓴다 */
-export function FieldErrorMessage({ message }) {
+export function FieldErrorMessage({ message }: { message?: ReactNode }) {
     return (
         <Box mt={2} gap={1} display="flex" alignItems="center">
             <svg
@@ -311,27 +324,29 @@ export function FieldErrorMessage({ message }) {
     );
 }
 
-const StyledTextField = forwardRef(({ width, height, errorMessage, ...props }, ref) => {
-    const { size = 'small', slotProps, variant, ...rest } = props;
+const StyledTextField = forwardRef<HTMLInputElement, StyledTextFieldProps>(
+    ({ width, height, errorMessage, ...props }, ref) => {
+        const { size = 'small', slotProps, variant, ...rest } = props;
 
-    return (
-        <Box sx={{ width: width || '100%' }}>
-            <TextFieldStyled
-                size={size}
-                inputRef={ref}
-                width={width}
-                height={height}
-                {...rest}
-                variant={variant || 'filled'}
-                slotProps={{
-                    ...slotProps,
-                    inputLabel: { ...slotProps?.inputLabel, shrink: true },
-                }}
-            />
-            {errorMessage && <FieldErrorMessage message={errorMessage} />}
-        </Box>
-    );
-});
+        return (
+            <Box sx={{ width: width || '100%' }}>
+                <TextFieldStyled
+                    size={size}
+                    inputRef={ref}
+                    width={width}
+                    height={height}
+                    {...rest}
+                    variant={variant || 'filled'}
+                    slotProps={{
+                        ...slotProps,
+                        inputLabel: { ...slotProps?.inputLabel, shrink: true },
+                    }}
+                />
+                {errorMessage && <FieldErrorMessage message={errorMessage} />}
+            </Box>
+        );
+    }
+);
 
 StyledTextField.displayName = 'CustomTextField';
 

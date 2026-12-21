@@ -3,12 +3,19 @@
 import { forwardRef } from 'react';
 import { styled } from '@mui/material/styles';
 import { Button } from '@mui/material';
+import type { ButtonProps } from '@mui/material';
 import palette from '@/theme/palette';
+
+/** contained hover 배경 — 'primary.main' 같은 점 경로는 앞 키만 본다. palette 에 없는 키면 배경을 두지 않는다 */
+const isPaletteKey = (key: string): key is keyof typeof palette => Object.hasOwn(palette, key);
+const hoverBackground = (color: ButtonProps['color']): string | undefined => {
+    const key = color?.split('.')[0];
+    return key && isPaletteKey(key) ? palette[key] : undefined;
+};
 
 const ButtonStyled = styled(Button)(props => {
     const { theme, color } = props;
 
-    const _color = color?.split('.')?.[0] || color;
     return {
         fontWeight: 600,
         fontSize: '0.875rem',
@@ -34,7 +41,7 @@ const ButtonStyled = styled(Button)(props => {
 
         '&.MuiButton-contained': {
             '&:hover': {
-                backgroundColor: palette[_color],
+                backgroundColor: hoverBackground(color),
                 boxShadow: 'none',
             },
         },
@@ -77,7 +84,8 @@ const ButtonStyled = styled(Button)(props => {
     };
 });
 
-const StyledButton = forwardRef((props, ref) => {
+/** MUI Button 그대로 — 기본값만 size small, variant contained */
+const StyledButton = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
     const { size = 'small', variant, ...rest } = props;
 
     return <ButtonStyled size={size} ref={ref} {...rest} variant={variant || 'contained'} />;
