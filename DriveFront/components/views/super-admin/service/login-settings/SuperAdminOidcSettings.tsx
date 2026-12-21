@@ -12,6 +12,8 @@ import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import { useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
+import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import OidcIdpContextMenu from '@/components/common/OidcIdpContextMenu';
@@ -81,17 +83,25 @@ const thInnerSx = {
     borderTop: `1px ${palette.divider_8} solid`,
 };
 
-export default function SuperAdminOidcSettings({ oidcProviders, setOidcProviders }) {
+type SuperAdminOidcSettingsProps = {
+    oidcProviders: OidcProviderItem[];
+    setOidcProviders: Dispatch<SetStateAction<OidcProviderItem[]>>;
+};
+
+export default function SuperAdminOidcSettings({
+    oidcProviders,
+    setOidcProviders,
+}: SuperAdminOidcSettingsProps) {
     const t = useTranslations();
     const { openDialog } = useDialog();
 
-    const [menuAnchor, setMenuAnchor] = useState(null);
-    const [menuTargetSeq, setMenuTargetSeq] = useState(null);
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+    const [menuTargetSeq, setMenuTargetSeq] = useState<OidcProviderItem['ssoProviderSeq']>(null);
     const [addIdpOpen, setAddIdpOpen] = useState(false);
 
     const displayProviders = oidcProviders;
 
-    const handleActivateOidcProvider = ssoProviderSeq => {
+    const handleActivateOidcProvider = (ssoProviderSeq: OidcProviderItem['ssoProviderSeq']) => {
         openDialog('alert', {
             title: t('admin.loginSetting.changeIdpDialog.title'),
             description: t('admin.loginSetting.changeIdpDialog.desc'),
@@ -347,7 +357,7 @@ export default function SuperAdminOidcSettings({ oidcProviders, setOidcProviders
                 onSuccess={newProvider =>
                     setOidcProviders(prev => [
                         newProvider,
-                        ...prev.map(p => ({ ...p, status: 'INACTIVE' })),
+                        ...prev.map((p): OidcProviderItem => ({ ...p, status: 'INACTIVE' })),
                     ])
                 }
             />
