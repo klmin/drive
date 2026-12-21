@@ -1,7 +1,9 @@
 import { QRCodeSVG } from 'qrcode.react';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import { Container, Box, Typography, InputAdornment } from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { isAxiosError } from 'axios';
 import StyledButton from '@/components/common/button/StyledButton';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
@@ -20,6 +22,11 @@ import { useRouter } from '@/hooks/useRouter';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { ROUTES } from '@/constants/routes';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+
+/** MFA 확인 실패 본문 — Spring 기본 오류 본문의 HTTP status 로 분기한다 */
+type MfaErrorBody = { status?: number };
 
 export default function Setup() {
     const t = useTranslations();
@@ -29,11 +36,11 @@ export default function Setup() {
 
     const [otpAuthUri, setOtpAuthUri] = useState('');
     const [otpCode, setOtpCode] = useState('');
-    const [confirmToken, setConfirmToken] = useState();
+    const [confirmToken, setConfirmToken] = useState<string | null>();
     const [timeLeft, setTimeLeft] = useState(0);
-    const timerRef = useRef(null);
+    const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
-    const formatTime = seconds => {
+    const formatTime = (seconds: number) => {
         const m = Math.floor(seconds / 60)
             .toString()
             .padStart(2, '0');
@@ -41,7 +48,7 @@ export default function Setup() {
         return `${m}:${s}`;
     };
 
-    const startTimer = expiresIn => {
+    const startTimer = (expiresIn: number) => {
         clearInterval(timerRef.current);
         setTimeLeft(expiresIn);
         timerRef.current = setInterval(() => {
@@ -57,16 +64,18 @@ export default function Setup() {
 
     const getOtpAuthUri = async () => {
         try {
-            const res = await api.Post('auth/mfa/setup', {
+            const res = await api.Post<Schemas['ApiResponseMfaSetupResponse']>('auth/mfa/setup', {
                 m: 'totp',
                 t: getMfaSetup(),
             });
-            if (res?.code === 200) {
-                setOtpAuthUri(res.data.otpAuthUri);
-                setConfirmToken(res.data.confirmToken);
-                startTimer(res.data.expiresIn - 2);
+            const setupBody = body(res);
+            if (setupBody && !isApiError(setupBody) && setupBody.code === 200) {
+                const setup = setupBody.data;
+                setOtpAuthUri(setup?.otpAuthUri ?? '');
+                setConfirmToken(setup?.confirmToken);
+                startTimer((setup?.expiresIn ?? 0) - 2);
             }
-        } catch (err) {
+        } catch {
             showSnackbar(t('mfaVerify.expiredChallenge'), 'error');
         }
     };
@@ -75,25 +84,27 @@ export default function Setup() {
 
     const handleConfirm = async () => {
         try {
-            const res = await api.Post('auth/mfa/confirm', {
+            const res = await api.Post<Schemas['ApiResponseLoginResponse']>('auth/mfa/confirm', {
                 m: 'totp',
                 c: otpCode,
                 t: confirmToken,
             });
 
             // 요청 수 제한(429) — api 공통 처리가 에러를 throw 하지 않고 본문을 돌려준다
-            if (res?.errorCode === 'REQUEST_013') {
+            if (errorCodeOf(res) === 'REQUEST_013') {
                 showSnackbar(t('mfaVerify.tooManyRequests'), 'error');
                 return;
             }
 
-            if (res?.code === 200) {
+            const confirmBody = body(res);
+            if (confirmBody && !isApiError(confirmBody) && confirmBody.code === 200) {
+                const loginData = confirmBody.data;
                 removeMfaSetup();
 
                 // 쿠키 저장
-                saveAuth('USER', res.data);
+                saveAuth('USER', loginData);
 
-                setLoginSuccessSession(res.data.userLanguage);
+                setLoginSuccessSession(loginData?.userLanguage);
 
                 // MCP OAuth 연동 중 시작된 MFA 설정 — 홈 대신 oauth2-login으로 복귀해
                 // 브리지(JWT→AS 세션 교환)를 이어간다 (MCP_OAUTH_BRIDGE_FLOW.md)
@@ -105,14 +116,13 @@ export default function Setup() {
 
                 // OTP 검증 성공
                 router.push(
-                    res?.data?.defaultLandingPage === 'my-drive' ? ROUTES.DRIVE : ROUTES.HOME
+                    loginData?.defaultLandingPage === 'my-drive' ? ROUTES.DRIVE : ROUTES.HOME
                 );
             }
         } catch (err) {
-            console.log('err?.response', err?.response);
-            const status = err?.response?.data?.status;
+            console.error(err);
+            const status = isAxiosError<MfaErrorBody>(err) ? err.response?.data?.status : undefined;
 
-            console.log(status);
             if (status === 400) {
                 // OTP 검증 실패 (잘못된 코드)
                 showSnackbar(t('mfaVerify.invalidCode'), 'error');
@@ -129,7 +139,7 @@ export default function Setup() {
         getOtpAuthUri();
     }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const handleKeyDown = async e => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             await handleConfirm();
@@ -139,12 +149,12 @@ export default function Setup() {
     return (
         <>
             <Head>
-                <title>{t('meta.common', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
 
             <Container
-                maxWidth
+                maxWidth={false}
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',

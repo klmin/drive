@@ -18,8 +18,12 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api from '@/utils/api';
+import { body, isApiError } from '@/utils/apiResponse';
 import { useRouter } from '@/hooks/useRouter';
 import { ROUTES } from '@/constants/routes';
+import type { Schemas } from '@/types/api';
+
+type PasswordField = 'new' | 'confirm';
 
 export default function ResetPasswordPage() {
     const t = useTranslations();
@@ -27,7 +31,7 @@ export default function ResetPasswordPage() {
     const router = useRouter();
     const { t: tokenParam } = router.query;
 
-    const [tokenValid, setTokenValid] = useState(null); // null: 검사중, true: 유효, false: 무효
+    const [tokenValid, setTokenValid] = useState<boolean | null>(null); // null: 검사중, true: 유효, false: 무효
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [showNewPassword, setShowNewPassword] = useState(false);
@@ -42,12 +46,16 @@ export default function ResetPasswordPage() {
     useEffect(() => {
         if (!tokenParam) return;
         const checkToken = async () => {
-            const res = await api.Get(`users/password/reset-link/verify`, {
-                params: {
-                    token: tokenParam,
-                },
-            });
-            setTokenValid(res?.data?.code === 200);
+            const res = await api.Get<Schemas['ApiResponseVoid']>(
+                `users/password/reset-link/verify`,
+                {
+                    params: {
+                        token: tokenParam,
+                    },
+                }
+            );
+            const verifyBody = body(res);
+            setTokenValid(!isApiError(verifyBody) && verifyBody?.code === 200);
         };
         checkToken();
     }, [tokenParam]);
@@ -65,10 +73,8 @@ export default function ResetPasswordPage() {
         }
     }, [newPassword, confirmPassword, errorNewPassword, errorConfirmPassword]);
 
-    const checkPassword = (_password, type) => {
-        const typeBySetter =
-            type === 'confirm' ? setErrorConfirmPassword : type === 'new' && setErrorNewPassword;
-        if (!typeBySetter) return;
+    const checkPassword = (_password: string, type: PasswordField) => {
+        const typeBySetter = type === 'confirm' ? setErrorConfirmPassword : setErrorNewPassword;
 
         if (!PASSWORD_REGEX.test(_password)) {
             return typeBySetter(t('common.validate.password'));
@@ -90,12 +96,15 @@ export default function ResetPasswordPage() {
     };
 
     const handleSubmit = useCallback(async () => {
-        const res = await api.Post(`users/password/reset-link/confirm`, {
-            token: tokenParam,
-            newPwd: newPassword,
-        });
-        console.log('비밀번호 재설정 결과: ', res);
-        if (res?.code === 200) {
+        const res = await api.Post<Schemas['ApiResponseVoid']>(
+            `users/password/reset-link/confirm`,
+            {
+                token: tokenParam,
+                newPwd: newPassword,
+            }
+        );
+        const resetBody = body(res);
+        if (!isApiError(resetBody) && resetBody?.code === 200) {
             showSnackbar(t('changePasswordDialog.change.success'), 'success');
             router.replace(ROUTES.LOGIN);
         } else {
@@ -194,7 +203,6 @@ export default function ResetPasswordPage() {
                                                 >
                                                     {showNewPassword ? (
                                                         <VisibilityOutlinedIcon
-                                                            size={20}
                                                             fontSize={'small'}
                                                             style={{ opacity: 0.8 }}
                                                         />
@@ -235,7 +243,6 @@ export default function ResetPasswordPage() {
                                                 >
                                                     {showConfirmPassword ? (
                                                         <VisibilityOutlinedIcon
-                                                            size={20}
                                                             fontSize={'small'}
                                                             style={{ opacity: 0.8 }}
                                                         />
