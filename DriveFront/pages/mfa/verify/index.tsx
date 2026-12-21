@@ -1,6 +1,8 @@
 import StyledTextField from '@/components/common/input/StyledTextField';
 import { Container, Box, Typography } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { isAxiosError } from 'axios';
 import StyledButton from '@/components/common/button/StyledButton';
 import palette from '@/theme/palette';
 import Head from 'next/head';
@@ -20,6 +22,11 @@ import {
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import useLoginConfig from '@/hooks/useLoginConfig';
 import { ROUTES } from '@/constants/routes';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+
+/** MFA 검증 실패 본문 — Spring 기본 오류 본문의 HTTP status 로 분기한다 */
+type MfaErrorBody = { status?: number };
 
 export default function Verify() {
     const [otpCode, setOtpCode] = useState('');
@@ -34,23 +41,24 @@ export default function Verify() {
     const handleVerify = async () => {
         if (type === 'totp') {
             try {
-                const res = await api.Post('auth/mfa/verify', {
+                const res = await api.Post<Schemas['ApiResponseLoginResponse']>('auth/mfa/verify', {
                     t: token,
                     c: otpCode,
                 });
-                console.log(res?.data);
                 // 요청 수 제한(429) — api 공통 처리가 에러를 throw 하지 않고 본문을 돌려준다
-                if (res?.errorCode === 'REQUEST_013') {
+                if (errorCodeOf(res) === 'REQUEST_013') {
                     showSnackbar(t('mfaVerify.tooManyRequests'), 'error');
                     return;
                 }
-                if (res?.code === 200) {
+                const verifyBody = body(res);
+                if (verifyBody && !isApiError(verifyBody) && verifyBody.code === 200) {
+                    const loginData = verifyBody.data;
                     // 쿠키 저장
-                    saveAuth('USER', res.data);
+                    saveAuth('USER', loginData);
 
                     removeMfaVerify();
 
-                    setLoginSuccessSession(res.data.userLanguage);
+                    setLoginSuccessSession(loginData?.userLanguage);
 
                     // MCP OAuth 연동 중 시작된 MFA — 홈 대신 oauth2-login으로 복귀해
                     // 브리지(JWT→AS 세션 교환)를 이어간다 (MCP_OAUTH_BRIDGE_FLOW.md)
@@ -62,14 +70,15 @@ export default function Verify() {
 
                     // OTP 검증 성공
                     router.push(
-                        res?.data?.defaultLandingPage === 'my-drive' ? ROUTES.DRIVE : ROUTES.HOME
+                        loginData?.defaultLandingPage === 'my-drive' ? ROUTES.DRIVE : ROUTES.HOME
                     );
                 }
             } catch (err) {
-                console.log('err', err);
-                const status = err?.response?.data?.status;
+                console.error(err);
+                const status = isAxiosError<MfaErrorBody>(err)
+                    ? err.response?.data?.status
+                    : undefined;
 
-                console.log(status);
                 if (status === 400) {
                     // OTP 검증 실패 (잘못된 코드)
                     showSnackbar(t('mfaVerify.invalidCode'), 'error');
@@ -83,7 +92,7 @@ export default function Verify() {
         }
     };
 
-    const handleKeyDown = async e => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             await handleVerify();
@@ -102,12 +111,12 @@ export default function Verify() {
     return (
         <>
             <Head>
-                <title>{t('meta.common', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
 
             <Container
-                maxWidth
+                maxWidth={false}
                 sx={{
                     display: 'flex',
                     flexDirection: 'column',
