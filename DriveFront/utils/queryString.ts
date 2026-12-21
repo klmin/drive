@@ -1,15 +1,21 @@
+/** 라우터 쿼리 — next/router 의 query 와 같은 모양 */
+export type Query = Record<string, string | string[] | undefined>;
+
 /** 비거나 undefined 값은 쿼리스트링에 포함하지 않도록 처리 */
-export const removeEmptyKeys = obj => {
-    return Object.entries(obj).reduce((acc, [key, value]) => {
+export const removeEmptyKeys = <T extends object>(obj: T): Partial<T> => {
+    return Object.entries(obj).reduce<Record<string, unknown>>((acc, [key, value]) => {
         if (value !== '' && value != null) {
             acc[key] = value;
         }
         return acc;
-    }, {});
+    }, {}) as Partial<T>;
 };
 
 /** 현재 쿼리와 새 쿼리 비교 */
-export const areParamsEqual = (obj1, obj2) => {
+export const areParamsEqual = (
+    obj1: Record<string, unknown>,
+    obj2: Record<string, unknown>
+): boolean => {
     const keys1 = Object.keys(obj1);
     const keys2 = Object.keys(obj2);
     if (keys1.length !== keys2.length) return false;
@@ -18,7 +24,7 @@ export const areParamsEqual = (obj1, obj2) => {
 };
 
 /** drive */
-export const parseDriveFiltersFromParams = query => {
+export const parseDriveFiltersFromParams = (query: Query) => {
     const defaults = {
         ss: '',
         sk: '',
@@ -41,7 +47,7 @@ export const parseDriveFiltersFromParams = query => {
 };
 
 /** recent */
-export const parseRecentFiltersFromParams = query => {
+export const parseRecentFiltersFromParams = (query: Query) => {
     const defaults = {
         rt: '',
         oi: '',
@@ -58,7 +64,7 @@ export const parseRecentFiltersFromParams = query => {
 };
 
 // /** starred */
-export const parseStarredFiltersFromParams = query => {
+export const parseStarredFiltersFromParams = (query: Query) => {
     const defaults = {
         rt: '',
         oi: '',
@@ -77,7 +83,7 @@ export const parseStarredFiltersFromParams = query => {
 };
 
 // /** shared */
-export const parseSharedFiltersFromParams = query => {
+export const parseSharedFiltersFromParams = (query: Query) => {
     const defaults = {
         st: query.pfs ? 'MY' : '',
         rt: '',
@@ -97,7 +103,7 @@ export const parseSharedFiltersFromParams = query => {
 };
 
 // /** trash */
-export const parseTrashFiltersFromParams = query => {
+export const parseTrashFiltersFromParams = (query: Query) => {
     const defaults = {
         rt: '',
         di: '',
@@ -116,7 +122,7 @@ export const parseTrashFiltersFromParams = query => {
 };
 
 // /** search */
-export const parseSearchFiltersFromParams = query => {
+export const parseSearchFiltersFromParams = (query: Query) => {
     const defaults = {
         sk: '',
         pfs: '',
@@ -138,7 +144,7 @@ export const parseSearchFiltersFromParams = query => {
 };
 
 /** 익명 공유 폴더 */
-export const parseShareFolderFiltersFromParams = query => {
+export const parseShareFolderFiltersFromParams = (query: Query) => {
     const defaults = {
         ss: '',
         sk: '',
@@ -161,7 +167,7 @@ export const parseShareFolderFiltersFromParams = query => {
 };
 
 /** 필터 초기화 */
-export const buildClearQuery = query => {
+export const buildClearQuery = (query: Record<string, unknown>) => {
     const params = { ...query };
     delete params.rt;
     delete params.ft;
@@ -182,8 +188,12 @@ export const buildClearQuery = query => {
 };
 
 /** 정렬 - 이름순, 파일크기순, 마지막수정일순, 마지막으로 열어본 날짜 */
-export const buildSortedQuery = (query, sortBy, sortOrder) => {
-    const params = { ...query };
+export const buildSortedQuery = (
+    query: Record<string, unknown>,
+    sortBy: string,
+    sortOrder: string
+) => {
+    const params: Record<string, unknown> = { ...query };
 
     params.sb = sortBy;
     params.so = sortOrder;
@@ -196,8 +206,16 @@ export const buildSortedQuery = (query, sortBy, sortOrder) => {
     return cleanedParams;
 };
 
-export const buildFilterQuery = (query, filterType, value, labelValue = '') => {
-    const params = { ...query };
+/** 필터 값 — 기간 필터는 [시작, 끝] */
+export type FilterValue = string | string[] | null | undefined;
+
+export const buildFilterQuery = (
+    query: Record<string, unknown>,
+    filterType: string,
+    value: FilterValue,
+    labelValue = ''
+) => {
+    const params: Record<string, unknown> = { ...query };
 
     switch (filterType) {
         case 'fileType':
@@ -256,7 +274,7 @@ export const buildFilterQuery = (query, filterType, value, labelValue = '') => {
 };
 
 /** users, admins */
-export const parseUsersFiltersFromParams = query => {
+export const parseUsersFiltersFromParams = (query: Query) => {
     const defaults = {
         ps: query.ps || '20',
         s: query.s || '',
@@ -266,7 +284,7 @@ export const parseUsersFiltersFromParams = query => {
 };
 
 /** pending-deletion */
-export const parseUsersDeletionFiltersFromParams = query => {
+export const parseUsersDeletionFiltersFromParams = (query: Query) => {
     const defaults = {
         ps: query.ps || '20',
         pdSd: query.pdSd || '',
@@ -279,7 +297,7 @@ export const parseUsersDeletionFiltersFromParams = query => {
 };
 
 /** ssoProvider */
-export const parseSsoProvidersFiltersFromParams = query => {
+export const parseSsoProvidersFiltersFromParams = (query: Query) => {
     const defaults = {
         ps: query.ps || '20',
     };
@@ -288,7 +306,7 @@ export const parseSsoProvidersFiltersFromParams = query => {
 };
 
 /** api-keys */
-export const parseApiKeysFiltersFromParams = query => {
+export const parseApiKeysFiltersFromParams = (query: Query) => {
     const defaults = {
         ps: query.ps || '20',
     };
@@ -303,9 +321,22 @@ export const parseApiKeysFiltersFromParams = query => {
  * 빈 쿼리를 넣으면 초기 필터값이 된다.
  */
 /** 콤마로 이어 담은 다중 선택 값을 배열로 */
-const splitCsv = value => (value ? String(value).split(',').filter(Boolean) : []);
+const splitCsv = (value: unknown): string[] =>
+    value ? String(value).split(',').filter(Boolean) : [];
 
-export const parseAuditLogFilters = query => ({
+/** 감사 로그 화면 필터 */
+export type AuditLogFilters = {
+    actorEmail: string;
+    from: string;
+    to: string;
+    eventCategories: string[];
+    eventTypes: string[];
+    channel: string;
+    outcomeStatus: string;
+};
+
+/** 같은 키가 두 번 와 배열이 된 쿼리는 받지 않는다(호출부가 문자열 쿼리를 넘긴다) */
+export const parseAuditLogFilters = (query: Partial<Record<string, string>>): AuditLogFilters => ({
     actorEmail: query.actorEmail ?? '',
     from: query.from ?? '',
     to: query.to ?? '',
@@ -319,7 +350,7 @@ export const parseAuditLogFilters = query => ({
  * auditLogs — 화면 필터 상태 + 페이지 → URL 쿼리. 빈 값과 1페이지는 키째 뺀다.
  * eventCategories만 API 이름과 다르고 나머지는 그대로 조회 파라미터로 쓴다.
  */
-export const buildAuditLogQuery = (filters, pi) =>
+export const buildAuditLogQuery = (filters: AuditLogFilters, pi: number) =>
     removeEmptyKeys({
         actorEmail: filters.actorEmail.trim(),
         from: filters.from,

@@ -1,4 +1,6 @@
-const getOS = () => {
+type OS = 'mac' | 'windows' | 'linux' | 'unknown';
+
+const getOS = (): OS => {
     if (typeof navigator === 'undefined') return 'unknown';
 
     // 1) UA-CH 우선 (Chromium 기반)
@@ -25,15 +27,15 @@ const getOS = () => {
     return 'unknown';
 };
 
-export const isMac = () => getOS() === 'mac';
-export const isWindows = () => getOS() === 'windows';
-export const isLinux = () => getOS() === 'linux';
+export const isMac = (): boolean => getOS() === 'mac';
+export const isWindows = (): boolean => getOS() === 'windows';
+export const isLinux = (): boolean => getOS() === 'linux';
 
 // "mod+shift+p" 같은 포맷을 표시용 문자열로 변환
-export const formatShortcut = combo => {
+export const formatShortcut = (combo: string | null | undefined): string => {
     const mac = isMac();
     const parts = (combo || '').split('+');
-    const map = k => {
+    const map = (k: string) => {
         const key = k.trim().toLowerCase();
         if (key === 'mod') return mac ? '⌘' : 'Ctrl';
         if (key === 'shift') return mac ? '⇧' : 'Shift';

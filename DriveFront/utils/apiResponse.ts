@@ -27,7 +27,7 @@ export const isApiError = (value: unknown): value is ApiError =>
     typeof value === 'object' && value !== null && 'result' in value && value.result === false;
 
 /** axios 응답인지 — 응답에만 있는 키(status·headers·config)로 본다. 본문의 `data` 와 헷갈리지 않는다 */
-const isAxiosResponse = (value: unknown): value is AxiosResponse =>
+export const isAxiosResponse = (value: unknown): value is AxiosResponse =>
     typeof value === 'object' &&
     value !== null &&
     'status' in value &&

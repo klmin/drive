@@ -1,4 +1,4 @@
-// 오피스 설정 폼(utils/officeSettings.js) — 저장 본문과 입력 오류
+// 오피스 설정 폼(utils/officeSettings.ts) — 저장 본문과 입력 오류
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';

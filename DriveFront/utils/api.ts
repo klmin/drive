@@ -5,12 +5,12 @@ import { clearApiKeySession, getApiKeySession } from '@/utils/apiKeySession';
 import { ROUTES } from '@/constants/routes';
 import { resolveLocale } from '@/utils/localeUtils';
 import { tenantHref, stripTenantPrefix, isTenantError } from '@/utils/tenantPrefix';
+import type { Role } from '@/utils/authTokens';
 import type { ApiError, ApiFailure } from '@/utils/apiResponse';
 
 export type { ApiError, ApiFailure } from '@/utils/apiResponse';
 
-/** 로그인 역할 — `X-Drive-Role` 값 */
-export type Role = 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'ANONYMOUS';
+export type { Role } from '@/utils/authTokens';
 
 /** 이전 호출 형태(token, config)의 토큰 자리 — 쓰지 않는다 */
 type Token = string | null;

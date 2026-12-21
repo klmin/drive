@@ -1,4 +1,20 @@
-export default function checkDevice() {
+/** 기기 판별 결과 */
+export type DeviceInfo = {
+    isMobile: boolean;
+    isPhone: boolean;
+    isTablet: boolean;
+    isAndroid: boolean;
+    isIos: boolean;
+    isIphone: boolean;
+    isIpad: boolean;
+    isWindows: boolean;
+    isChrome: boolean;
+    IsMac: boolean;
+    IsLinux: boolean;
+    isTizen: boolean;
+};
+
+export default function checkDevice(): DeviceInfo {
     const IPAD_WIDTH_BASIS = 768;
     const ATABLET_WIDTH_BASIS = 533; //갤럭시 탭 10.1 기준
     const uat = navigator.userAgent.toLowerCase(),
@@ -10,8 +26,8 @@ export default function checkDevice() {
     let isIphone = /(iphone)/i.test(uat),
         isIpad = /(ipad)/i.test(uat) || (isIos && !isIphone),
         isAphone = isAndroid && /(mobile)/i.test(uat),
-        isAtap = /(android)/i.test(uat) && !isAphone,
-        isMobileUat = isIpad || isIphone || isAphone || isAtap;
+        isAtap = /(android)/i.test(uat) && !isAphone;
+    const isMobileUat = isIpad || isIphone || isAphone || isAtap;
     // 브라우저에서 제공하는 데스크탑 보기 모드일 경우 user agent로 분류 불가능
     // 해당 경우에만 phone size로 분류
     if (isMobile && !isMobileUat) {

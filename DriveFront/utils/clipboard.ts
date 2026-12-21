@@ -3,7 +3,7 @@
  * @param {string} text 복사할 텍스트
  * @param {string} [promptMessage] HTTP 에서 복사 실패 시 수동 복사 안내창 문구
  */
-export async function copyTextToClipboard(text, promptMessage) {
+export async function copyTextToClipboard(text: string, promptMessage?: string): Promise<boolean> {
     // 1) HTTPS & 지원 브라우저: Clipboard API
     if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
         try {
@@ -15,7 +15,7 @@ export async function copyTextToClipboard(text, promptMessage) {
     }
 
     // 2) 폴백: execCommand('copy')
-    return new Promise(resolve => {
+    return new Promise<boolean>(resolve => {
         const textarea = document.createElement('textarea');
         textarea.value = text;
         // 화면에 보이지 않도록

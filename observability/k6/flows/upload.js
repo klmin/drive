@@ -19,7 +19,7 @@ const uploadFileDuration = new Trend('upload_file_duration', true);
 // 재시도까지 해서 끝내 올라간 파일 비율 — 첫 시도 실패는 http_req_failed 에 남고, 사용자가 보는 결과는 upload_ok 다
 const uploadRetries = new Counter('upload_retries');
 const uploadOk = new Rate('upload_ok');
-const RETRY_DELAYS_S = [1, 2, 4]; // DriveFront utils/chunkUpload.js·UploadDialog 와 같은 간격
+const RETRY_DELAYS_S = [1, 2, 4]; // DriveFront utils/chunkUpload.ts·UploadDialog 와 같은 간격
 const isBusy = (status) => status === 503 || status === 429 || status === 0;
 // 단일 업로드(POST /files)는 멱등하지 않다 — 보낼 때마다 새 파일이 생긴다. 응답 없이 끊긴(0) 경우는 본문을 쓰다 끊겼을 때만
 // (서버가 본문을 읽기 전에 거절하고 연결을 닫은 경우) 다시 보낸다. 타임아웃·응답 읽다 끊김은 서버가 이미 저장했을 수 있어

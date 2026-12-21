@@ -8,7 +8,7 @@
 - 다국어: `next-intl`, 메시지는 `messages/{ko,en,es}.json`
 
 ## 테넌트 경로
-같은 빌드가 SUBDOMAIN·PATH 두 모드에서 돈다. PATH 모드에서는 모든 화면 URL 과 API 가 `/t/{slug}` 접두를 단다. 접두는 현재 URL 에서 역산한다(`utils/tenantPrefix.js` 머리 주석).
+같은 빌드가 SUBDOMAIN·PATH 두 모드에서 돈다. PATH 모드에서는 모든 화면 URL 과 API 가 `/t/{slug}` 접두를 단다. 접두는 현재 URL 에서 역산한다(`utils/tenantPrefix.ts` 머리 주석).
 - 화면 이동은 `@/hooks/useRouter`(next/router 래퍼)만 쓴다. `next/router`·`next/link` 직접 import 는 ESLint 가 막는다
 - 링크·`window.location` 이동은 `tenantHref(path)` 로 감싼다(직접 대입은 ESLint 오류). 현재 경로 비교는 래퍼의 `asPath`(접두를 뗀 값)나 `stripTenantPrefix` 로 한다
 - 슈퍼관리자(`pages/superadmin/**`, `components/views/super-admin/**`, `SuperAdminAuthLayout`)는 테넌트 밖 루트 경로라 접두가 없다. 그래서 window.location 경고만 꺼져 있고, 라우터는 똑같이 래퍼를 쓴다
@@ -49,3 +49,4 @@
 - 파일을 옮길 때는 `git mv` 커밋을 먼저, 내용 변경은 다음 커밋
 - JSX 가 있으면 `.tsx`, 없으면 `.ts`. `node --test` 가 닿는 모듈은 `.ts` 이고 import 는 `@/` 로만(설계 §2-4)
 - `any` 대신 `unknown` + 좁히기. 불가피하면 `// TODO(ts):` 를 붙인다
+- 유틸이 번역 함수 `t` 를 받으면 `Translate`(`@/types/i18n`), 역할은 `Role`(`@/utils/authTokens`)

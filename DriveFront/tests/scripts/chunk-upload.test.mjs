@@ -1,4 +1,4 @@
-// 청크 업로더(utils/chunkUpload.js) — 가짜 서버로 분할·이어 올리기·재시도·409 중단·취소·complete 대기를 확인한다.
+// 청크 업로더(utils/chunkUpload.ts) — 가짜 서버로 분할·이어 올리기·재시도·409 중단·취소·complete 대기를 확인한다.
 // 실행: node --test tests/scripts/chunk-upload.test.mjs
 import test, { beforeEach } from 'node:test';
 import assert from 'node:assert/strict';

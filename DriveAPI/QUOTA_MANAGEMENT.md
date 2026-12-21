@@ -10,4 +10,4 @@ A repeated request with the existing tenant limit also repairs an outdated accou
 
 Deploy Drive before a client that relies on this atomic synchronization. Developers must send one Super Admin tenant PATCH, including when the tenant limit is unchanged. Developers must not follow it with a tenant-admin user PATCH. No schema migration or tenant recreation is required for this quota change.
 
-Tests: `ManagedSingleQuotaTest`, `ManagedSingleQuotaIntegrationTest`, existing tenant/quota/protected-account policy tests, and `DriveFront/scripts/test-tenant-quota.cjs`. Integration tests use a disposable PostgreSQL Testcontainer and verify committed limits, rollback after a later failure, rejection below usage, and concurrent usage changes.
+Tests: `ManagedSingleQuotaTest`, `ManagedSingleQuotaIntegrationTest`, existing tenant/quota/protected-account policy tests, and `DriveFront/tests/scripts/tenant-quota.test.mjs`. Integration tests use a disposable PostgreSQL Testcontainer and verify committed limits, rollback after a later failure, rejection below usage, and concurrent usage changes.
