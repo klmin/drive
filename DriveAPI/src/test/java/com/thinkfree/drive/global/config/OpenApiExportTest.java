@@ -93,6 +93,7 @@ import tools.jackson.databind.json.JsonMapper;
     DriveOperationExtensionCustomizer.class,
     QueryObjectParameterCustomizer.class,
     EmptyDefaultCleanupCustomizer.class,
+    RecordNullabilityCustomizer.class,
     ExternalApiConfig.class
 })
 @ContextConfiguration(initializers = OpenApiExportTest.AutoMock.class)
@@ -109,6 +110,9 @@ class OpenApiExportTest {
     @Autowired
     private ObjectMapper objectMapper;
 
+    @Autowired
+    private RecordNullabilityCustomizer recordNullability;
+
     @Test
     @DisplayName("drive·public 그룹 문서를 각각 파일로 쓰거나, 커밋된 파일과 같은지 본다")
     void export() throws Exception {
@@ -116,6 +120,8 @@ class OpenApiExportTest {
         Files.createDirectories(dir);
         export("/api-docs/" + SwaggerConfig.DRIVE_GROUP, dir.resolve("drive-api.json"));
         export("/api-docs/" + SwaggerConfig.PUBLIC_GROUP, dir.resolve("drive-public-api.json"));
+        // 단순 이름이 같은 record 는 한 스키마로 합쳐져 한쪽 필드·required 가 다른 쪽 응답에 붙는다 — @Schema(name = ...) 로 나눈다
+        assertEquals(Map.of(), recordNullability.duplicateSchemaNames(), "스키마 이름이 겹치는 record");
     }
 
     private void export(String url, Path file) throws Exception {

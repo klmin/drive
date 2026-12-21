@@ -24,7 +24,7 @@ DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router
 |---|---|---|---|
 | 0 | 도구·검사 준비: tsconfig, typecheck(CI·pre-push), ESLint 가드 확장, **테스트 하네스의 `.ts` 대응**(§2-4) | JS 그대로 lint·test·build 통과 + 새 체크아웃에서 `npm run typecheck` 통과 | PR 1~2 |
 | 1 | API 타입 생성 + drift 검사(§3) | 생성 코드 커밋, `docs/openapi` 만 바뀐 PR 에서도 검사가 돈다 | PR 1 |
-| 1b | 백엔드 DTO nullability 정리(§3-3) | 주요 응답 DTO 의 `required`·`nullable` 표기 | PR 여러 개(백엔드) |
+| 1b | 백엔드 DTO nullability 정리(§3-3) | record DTO 전체의 `required`·`nullable` 표기 | PR 1 + `@NonNull` 좁히기는 수시로 |
 | 2 | 기반 코드: `constants` → `utils/api` → `apis/*` → `utils/*` → `hooks/*` → `context`·`provider` | 이 폴더에 `.js` 없음. `apis/*` 반환 타입이 생성 타입 | PR 3~5 |
 | 3 | 화면: `components/*` → `pages/*` (기능 묶음 단위) | `.js`/`.jsx` 0 (설정 파일 제외) | PR 8~12 |
 | 4 | strict: `strict: true`, `noUncheckedIndexedAccess`, `allowJs: false` | typecheck strict 통과, `any` 개수 CI 출력 | PR 2~3 |
@@ -177,10 +177,20 @@ export const startConversation = async (question: string, scope: Scope[] = []) =
 
 ### 3-3. nullability (1b)
 
-지금 `drive-api.json` 스키마 300여 개 중 `required` 가 있는 것은 일부이고, `null` 을 표기한 속성은 없다. 생성 타입은 거의 모든 필드가 `?:`(undefined)이고 서버가 실제로 보내는 `null` 은 표현되지 않는다 — `strictNullChecks` 의 이득과 충돌한다.
+1b 전에는 `drive-api.json` 의 스키마 300여 개 중 일부에만 `required` 가 있었고, `null` 을 표기한 속성은 없었다. 그래서 생성 타입은 거의 모든 필드가 `?:`(undefined)였고, 서버가 실제로 보내는 `null` 은 타입에 나타나지 않았다. 이것은 `strictNullChecks` 로 얻으려던 이득과 맞지 않는다.
 
-- 백엔드 DTO 에 `@Schema(requiredMode = REQUIRED)`·`nullable` 을 표기한다. 프론트에서 타입을 덮어쓰지 않는다.
-- 범위가 DTO 전수라 크다. **2단계에서 옮기는 `apis/*` 가 쓰는 DTO 부터** 정리하고(1b), 나머지는 3단계 화면 묶음과 같이 간다.
+**결정: 전역 규칙 + 예외.** DTO 를 하나씩 표기하지 않고 `global/config/RecordNullabilityCustomizer` 한 곳에서 표기한다. 프론트에서 타입을 덮어쓰지 않는다.
+- 사실: Jackson 은 record 의 null 컴포넌트도 `"key": null` 로 쓴다(전역 inclusion 설정이 없다). 그래서 응답 record 의 필드는 "항상 오고, 값은 null 일 수 있다".
+- nullable(`ModelConverter`): 아래에 해당하지 않는 record 컴포넌트는 모두 `type: [T, "null"]` 로 표기한다(`$ref` 는 `anyOf: [$ref, null]`, enum 은 허용 값에 null 을 더한다).
+  - 예외: primitive, JSpecify `@NonNull`, `@NotNull`·`@NotBlank`·`@NotEmpty`
+- required(`GlobalOpenApiCustomizer`): 응답에서만 쓰는 record 스키마는 컴포넌트를 모두 required 로 표기한다. 요청 본문·파라미터에서 닿는 스키마에는 표기하지 않는다. 빠진 키도 받기 때문이다(기존 `@Schema(requiredMode)`·`@NotNull` 표기는 그대로 둔다).
+- 대상 밖:
+  - `@JsonInclude(NON_NULL 등)` 이 붙은 record·컴포넌트(null 이면 키가 빠진다)
+  - `@JsonIgnore` 컴포넌트
+  - class DTO(Lombok)와 `ApiResponse` 봉투(NON_NULL)
+- 이름 충돌: springdoc 은 단순 이름이 같은 record 를 한 스키마로 합친다. 어느 쪽이 남는지는 해석 순서에 달렸다. 모양이 다른 충돌이 있으면 한쪽 record 의 필드·required 가 다른 쪽 응답에 붙으므로 `@Schema(name = …)` 로 이름을 나눈다(1b 에서 5건). `OpenApiExportTest` 가 모양이 다른 충돌을 검사한다.
+- 기본값을 nullable 로 둔 이유: 프론트가 null 처리를 빠뜨리면 타입 오류로 드러난다. 절대 null 이 아닌 필드는 런타임 보장을 확인한 뒤 `@NonNull` 로 좁힌다. 화면을 옮기다 걸리는 필드부터 좁힌다.
+- 새 DTO 에는 따로 할 일이 없다. 생성 타입에서 `T | null` 은 `?.`·`??` 로 다루고, 값이 꼭 있어야 하는 곳은 `as` 대신 null 검사로 좁힌다.
 
 ## 4. 2단계 — 기반 코드
 
@@ -192,7 +202,7 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 - `Role` 은 `utils/authTokens` 에 둔다(`utils/api` 는 다시 내보낸다). sessionStorage 키는 `SESSION_KEY`(`as const`)로 모았다.
 - 유틸이 받는 번역 함수는 `types/i18n.ts` 의 `Translate`. lib.dom 에 없는 브라우저 API(`navigator.userAgentData`)는 `types/global.d.ts`.
 - `apis/*` 밖에서는 경로 문자열(`Ok<'/api/…'>`) 대신 `Schemas['ApiResponseXxx']` 로 응답 타입을 쓴다.
-- 서버 값에 화면이 `null` 을 넣는 곳(어시스턴트 칩 지우기)은 `Nullable<Schemas[…]>` — 생성 타입이 null 을 모르기 때문(1b 에서 정리).
+- 서버 값에 화면이 `null` 을 넣는 곳(어시스턴트 칩 지우기)은 `Nullable<Schemas[…]>` — 생성 타입이 null 을 모르기 때문(1b 에서 생성 타입이 null 을 표기해 `Partial<Schemas[…]>` 로 바꿨다).
 - `scripts/test-tenant-quota.cjs`(소스를 `vm` 으로 읽던 남은 테스트)는 `tests/scripts/tenant-quota.test.mjs` 로 옮겼다.
 
 (C) 에서 정한 것
@@ -250,6 +260,5 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 
 ## 9. 정할 것
 - 3단계 기능 묶음 경계와 순서(자주 바뀌는 화면을 먼저 할지, 안정된 화면을 먼저 할지).
-- 1b(DTO nullability)를 2단계와 나란히 할지, 2단계 뒤에 몰아서 할지.
 - `noUncheckedIndexedAccess` 를 켤지(0단계 직후 오류 양 측정).
 - `utils/api` 반환 모양 통일(전부 본문)을 할지 — 하면 별도 동작 변경 PR.

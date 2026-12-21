@@ -149,6 +149,7 @@ public record AssistantTurnResponse(
         }
     }
 
+    @Schema(name = "AssistantTurnSource") // 같은 이름의 record 와 스키마가 합쳐지지 않게
     public record Source(
             @Schema(title = "Citation number", description = "Matches [n] in the answer.")
             int no,

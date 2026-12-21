@@ -46,7 +46,7 @@ export type UploadTarget = {
     sharedByUserSeq?: number | null;
 };
 
-export type UploadResult = { resourceSeq?: number; resourceName?: string };
+export type UploadResult = { resourceSeq?: number | null; resourceName?: string | null };
 export type UploadPhase = 'preparing' | 'sending' | 'completing';
 
 export type UploadOptions = {
@@ -434,7 +434,7 @@ const waitForCompletion = async (sessionId: string): Promise<UploadResult> => {
             return { resourceSeq: s.resourceSeq, resourceName: s.resourceName };
         }
         if (s?.status === 'FAILED') {
-            throw new ChunkUploadError(410, 'UPLOAD_006', s.failReason);
+            throw new ChunkUploadError(410, 'UPLOAD_006', s.failReason ?? undefined);
         }
         await sleep(COMPLETE_POLL_MS);
     }

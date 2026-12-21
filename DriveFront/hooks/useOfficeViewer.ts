@@ -54,13 +54,16 @@ export default function useOfficeViewer(): OfficeViewer {
                     ss: item?.sharedByUserSeq || item?.userSeq,
                     d: deleted,
                 }));
-            if (!found) {
+            const resourceSeq = found?.resourceSeq;
+            if (!found || resourceSeq == null) {
                 closePendingPopup(popup);
                 showSnackbar(t('preview.fail'), 'error');
                 return;
             }
-            // 상세 응답에는 resourceSeq 가 늘 있다 — 생성 타입이 필드를 모두 선택으로 둬서 맞춘다(1b 에서 정리)
-            const detail = found as OfficeItem & Schemas['ResourceDetailResponse'];
+            const detail: OfficeItem & Schemas['ResourceDetailResponse'] = {
+                ...found,
+                resourceSeq,
+            };
 
             const openEditor =
                 preferEdit &&
@@ -79,7 +82,7 @@ export default function useOfficeViewer(): OfficeViewer {
 
             const registered = await registerRecent(
                 detail.resourceSeq,
-                detail.sharedByUserSeq || detail.userSeq
+                detail.sharedByUserSeq || detail.userSeq || undefined
             );
             if (!registered) {
                 showSnackbar(t('recent.register.fail'), 'error');
