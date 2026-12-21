@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import type { CSSProperties, MouseEvent, ReactNode } from 'react';
 import { Divider, MenuItem, Stack, Typography } from '@mui/material';
+import type { MenuItemProps } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import palette from '@/theme/palette';
@@ -29,8 +31,36 @@ import { ROUTES } from '@/constants/routes';
 import useOfficeFeature from '@/hooks/useOfficeFeature';
 import useStarredToggle from '@/hooks/useStarredToggle';
 import useTrashRestore from '@/hooks/useTrashRestore';
+import type { User } from '@/context/UserContext';
+import type { DriveDownload } from '@/hooks/useDriveDownload';
+import type { DrivePreview } from '@/hooks/useDrivePreview';
+import type { OfficeFeature } from '@/hooks/useOfficeFeature';
+import type { ListPatch } from '@/hooks/useResourceListPatch';
+import type { Router } from '@/hooks/useRouter';
+import type { Schemas } from '@/types/api';
+import type { Translate } from '@/types/i18n';
+import type { ResourceItem } from '@/types/resource';
+import { isApiError } from '@/utils/apiResponse';
+import type { DeviceInfo } from '@/utils/etc';
+import type { ExtSource } from '@/constants/FILES';
 
-const menuStyles = {
+/** 우클릭 메뉴가 읽는 목록 행 — 목록마다 응답 DTO 가 달라(내 드라이브·공유·휴지통…) 모든 필드를 선택으로 둔다 */
+export type ContextMenuItem = ResourceItem & Partial<Schemas['ResourceListResponse']>;
+
+/** 우클릭 메뉴 위치와 우클릭한 행 */
+export type ContextMenuState = {
+    visible: boolean;
+    top: number;
+    left: number;
+    selectedRow: ContextMenuItem | null;
+};
+
+/** 편집으로 열 상세 — 번호가 있어야 오피스·최근 문서함에 넘길 수 있다 */
+type EditableDetail = Schemas['ResourceDetailResponse'] & { resourceSeq: number };
+
+type SubMenuState = { visible: boolean; top: number; left: number; selectedRow?: null };
+
+const menuStyles: CSSProperties = {
     position: 'fixed',
     zIndex: 1199,
     minWidth: 220,
@@ -84,40 +114,35 @@ const T = {
     RECENT_REGISTER_FAIL: 'recent.register.fail',
 };
 
-function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }) {
-    const timeoutRef = useRef(null);
+type CustomMenuItemProps = Omit<MenuItemProps, 'children'> & {
+    text: ReactNode;
+    keyText?: ReactNode;
+    /** 지금은 그리지 않는다(아래 주석) */
+    img?: ReactNode;
+    isSubMenu?: boolean;
+};
 
-    const [menuState, setMenuState] = useState({
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- img 는 아이콘 자리(주석 처리)라 받아서 버린다
+function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }: CustomMenuItemProps) {
+    const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const [menuState, setMenuState] = useState<SubMenuState>({
         visible: false,
         top: 0,
         left: 0,
         selectedRow: null,
     });
 
-    const handleMenuOpen = e => {
+    const handleMenuOpen = (e: MouseEvent<HTMLLIElement>) => {
         if (!isSubMenu) return;
         // 혹시라도 남아있는 닫기 예약을 취소합니다.
-        clearTimeout(timeoutRef.current);
+        clearTimeout(timeoutRef.current ?? undefined);
 
         const rect = e.currentTarget.getBoundingClientRect();
         setMenuState({
             visible: true,
             top: rect.top,
             left: rect.right,
-        });
-    };
-
-    const handleClose = () => {
-        setMenuState({ ...menuState, visible: false });
-    };
-
-    const handleContextMenu = e => {
-        if (!isSubMenu) return;
-        e.preventDefault();
-        setMenuState({
-            visible: true,
-            top: e.clientY,
-            left: e.clientX,
         });
     };
 
@@ -131,7 +156,7 @@ function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }) {
     // 메뉴 닫기 '예약'을 '취소'하는 함수 (서브 메뉴에 마우스 진입 시)
     const cancelMenuClose = () => {
         // handleMenuClose에 의해 예약된 닫기 동작을 취소합니다.
-        clearTimeout(timeoutRef.current);
+        clearTimeout(timeoutRef.current ?? undefined);
     };
 
     // 즉시 메뉴를 닫는 함수
@@ -145,7 +170,7 @@ function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }) {
                 {...props}
                 sx={{ width: '100%', px: 3 }}
                 onClick={e => {
-                    props.onClick && props.onClick(e);
+                    props.onClick?.(e);
                 }}
                 onMouseEnter={handleMenuOpen}
                 // 2. 마우스가 나가면 메뉴 닫기를 '예약'합니다.
@@ -187,8 +212,35 @@ function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }) {
     );
 }
 
+type RenderItemsArgs = {
+    onClose: () => void;
+    reload: (isNewSearch?: boolean) => unknown;
+    t: Translate;
+    items: ContextMenuItem[];
+    setCheckItems: (items: ContextMenuItem[]) => void;
+    setDrawerOpen: (open: boolean) => void;
+    user: User | null;
+    openDialog: ReturnType<typeof useDialog>['openDialog'];
+    showSnackbar: ReturnType<typeof useSnackbarContext>['showSnackbar'];
+    refreshResources: () => void;
+    router: Router;
+    device: DeviceInfo;
+    intellectEnabled: boolean | null | undefined;
+    documentAiEnabled: boolean | null | undefined;
+    officeFeature: OfficeFeature;
+    shareEnabled: boolean | null | undefined;
+    handleRestore: () => Promise<void>;
+    handlePreview: DrivePreview['handlePreview'];
+    handleDownload: DriveDownload['handleDownload'];
+    toggleStarred: (items: ContextMenuItem[]) => Promise<void>;
+    listPatch?: Partial<ListPatch>;
+};
+
+/** 범위로 넘길 수 있는 행(번호 있음) — 번호 없는 행은 원래도 parseScopeParam 이 버렸다 */
+const hasResourceSeq = (item: ContextMenuItem): item is ContextMenuItem & { resourceSeq: number } =>
+    item.resourceSeq != null;
+
 const renderItems = ({
-    menuState,
     onClose,
     reload,
     t,
@@ -210,7 +262,7 @@ const renderItems = ({
     handleDownload,
     toggleStarred,
     listPatch,
-}) => {
+}: RenderItemsArgs) => {
     const canEditAll = items.length > 0 && items.every(item => item.canEdit);
     const isFolder = items.findIndex(i => i.resourceType === 'FOLDER') > -1;
     const isNotOffice = items.some(i => !officeFeature.canEdit(getItemExt(i)));
@@ -222,7 +274,10 @@ const renderItems = ({
         <CustomMenuItem
             text={t('assistant.askAbout')}
             onClick={() => {
-                router.push({ pathname: ROUTES.ASSISTANT, query: { scope: toScopeParam(items) } });
+                router.push({
+                    pathname: ROUTES.ASSISTANT,
+                    query: { scope: toScopeParam(items.filter(hasResourceSeq)) },
+                });
                 onClose();
             }}
         />
@@ -237,14 +292,13 @@ const renderItems = ({
     //     (isShared && !router.query.pfs) || (!isShared && hasSharedRootResource(items));
     // // 내드라이브에 있는 경우
     // const isMyDrive = items[0]?.resourceLocation === 'MY';
-    const isIntellect = item => isIntellectFile(getItemExt(item));
+    const isIntellect = (item: ExtSource | null | undefined) => isIntellectFile(getItemExt(item));
 
     // 공통 disabled 계산
     const hasCannotShare = items.some(i => !i?.canShare);
     const hasCannotEdit = items.some(i => !i?.canEdit);
     const hasShareSeq = items.some(i => i?.shareSeq); // shareSeq가 있다(= 공유된 리소스). 공유문서함 루트가 아니더라도, shareSeq가 있는 경우는 '공유' 메뉴 활성화 필요
 
-    const isMulti = items.length > 1;
     const isLocked = hasLockedFile(items);
 
     /** 컨텍스트 메뉴 및 아이콘 메뉴에서 '공유' 버튼 활성화 여부 판단
@@ -289,9 +343,9 @@ const renderItems = ({
             description: t(T.TRASH_DESCRIPTION),
             onClick: async () => {
                 // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
-                const deletedSeqs = [];
+                const deletedSeqs: (number | null | undefined)[] = [];
 
-                for (let item of items) {
+                for (const item of items) {
                     const res = await (item?.resourceType === 'FOLDER'
                         ? api.Patch(`folders/${item?.resourceSeq}/delete`, {
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
@@ -300,10 +354,10 @@ const renderItems = ({
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
                           }));
 
-                    if (res?.status === 200) {
+                    if (!isApiError(res) && res?.status === 200) {
                         successCount++;
                         deletedSeqs.push(item?.resourceSeq);
-                    } else if (res?.code === 423) {
+                    } else if (isApiError(res) && res.code === 423) {
                         lockedCount++;
                         failCount++;
                     } else {
@@ -348,17 +402,17 @@ const renderItems = ({
             title: t(T.HARD_DELETE_TITLE),
             description:
                 items.length === 1
-                    ? t(T.HARD_DELETE_DESC_SINGLE, { resourceName: items[0]?.resourceName })
+                    ? t(T.HARD_DELETE_DESC_SINGLE, { resourceName: items[0]?.resourceName ?? '' })
                     : items.length > 1 && t(T.HARD_DELETE_DESC_MULTI, { count: items.length }),
             onClick: async () => {
-                const deletedSeqs = [];
+                const deletedSeqs: (number | null | undefined)[] = [];
 
-                for (let item of items) {
+                for (const item of items) {
                     const res = await (item?.resourceType === 'FOLDER'
                         ? api.Delete(`trash/folders/${item?.resourceSeq}`, {})
                         : api.Delete(`trash/files/${item?.resourceSeq}`, {}));
 
-                    if (res?.status === 200) {
+                    if (!isApiError(res) && res?.status === 200) {
                         successCount++;
                         deletedSeqs.push(item?.resourceSeq);
                     } else {
@@ -389,11 +443,17 @@ const renderItems = ({
         onClose();
     };
 
-    const fetchPreviewResource = async previewItem => {
+    const fetchPreviewResource = async (
+        previewItem: ContextMenuItem | undefined
+    ): Promise<EditableDetail | undefined> => {
         try {
-            return await getResourceDetail(previewItem?.resourceSeq, {
+            const detail = await getResourceDetail(previewItem?.resourceSeq, {
                 ss: previewItem?.sharedByUserSeq || previewItem?.userSeq,
             });
+            // 번호 없는 상세는 열 수 없다 — 조회 실패와 같게 본다
+            return detail && detail.resourceSeq != null
+                ? { ...detail, resourceSeq: detail.resourceSeq }
+                : undefined;
         } catch (e) {
             console.error('Failed to fetch resource detail', e);
         }
@@ -417,7 +477,7 @@ const renderItems = ({
             onClose();
             return;
         }
-        let editUrl = isIntellect(previewResource)
+        const editUrl = isIntellect(previewResource)
             ? await getIntellectUrl(previewResource, user)
             : await getOfficeEditUrl(previewResource, user);
         if (!editUrl) {
@@ -427,9 +487,10 @@ const renderItems = ({
         }
         openDocumentWindow(editUrl, popup);
 
+        // 상세 응답에는 sharedByUserSeq 가 없어 원래도 userSeq 였다
         const registered = await registerRecent(
             previewResource.resourceSeq,
-            previewResource.sharedByUserSeq || previewResource.userSeq
+            previewResource.userSeq ?? undefined
         );
         if (!registered) {
             showSnackbar(t(T.RECENT_REGISTER_FAIL), 'error');
@@ -856,6 +917,21 @@ const renderItems = ({
     }
 };
 
+export type StyledContextMenuProps = {
+    menuState: ContextMenuState;
+    onClose: () => void;
+    reload: (isNewSearch?: boolean) => unknown;
+    checkItems?: ContextMenuItem[];
+    setCheckItems: (items: ContextMenuItem[]) => void;
+    setDrawerOpen: (open: boolean) => void;
+    /** DriveTable 이 넘기지만 쓰지 않는다 */
+    setSelectedDrive?: (...args: never[]) => unknown;
+    user: User | null;
+    patchItem?: ListPatch['patch'];
+    removeItem?: ListPatch['remove'];
+    listPatch?: Partial<ListPatch>;
+};
+
 const StyledContextMenu = ({
     menuState,
     onClose,
@@ -867,8 +943,8 @@ const StyledContextMenu = ({
     patchItem,
     removeItem,
     listPatch,
-}) => {
-    const menuRef = useRef(null);
+}: StyledContextMenuProps) => {
+    const menuRef = useRef<HTMLUListElement>(null);
     const t = useTranslations();
     const [position, setPosition] = useState({ top: menuState.top, left: menuState.left });
 
@@ -901,7 +977,9 @@ const StyledContextMenu = ({
     const { toggleStarred } = useStarredToggle({ patchItem, removeItem, reload });
 
     const items = useMemo(() => {
-        return checkItems?.length > 1 ? checkItems : [menuState.selectedRow];
+        const base = checkItems && checkItems.length > 1 ? checkItems : [menuState.selectedRow];
+        // [null] 방어 — 우클릭한 행이 없으면 메뉴 계산이 TypeError 로 멈췄다
+        return base.filter((item): item is ContextMenuItem => Boolean(item));
     }, [menuState.selectedRow, checkItems]);
 
     // 메뉴 위치 보정
@@ -909,17 +987,17 @@ const StyledContextMenu = ({
         if (!menuRef.current) return;
 
         const { offsetHeight, offsetWidth } = menuRef.current;
-        const { innerHeight, innerWidth, e } = window;
+        const { innerHeight, innerWidth } = window;
 
         let top = menuState.top;
         let left = menuState.left;
 
-        if (window.event.target.id === 'dots') {
-            console.log('window', window, window.event.target);
-            const rect = window.event.target.getBoundingClientRect();
+        const target = window.event?.target;
+        if (target instanceof Element && target.id === 'dots') {
+            const rect = target.getBoundingClientRect();
             top = rect.bottom + 12;
-        } else if (window.event.target.id === 'dots-button') {
-            const rect = window.event.target.getBoundingClientRect();
+        } else if (target instanceof Element && target.id === 'dots-button') {
+            const rect = target.getBoundingClientRect();
             top = rect.bottom + 6;
         }
 
@@ -935,8 +1013,9 @@ const StyledContextMenu = ({
     }, [menuState.top, menuState.left, menuState.visible]);
 
     useEffect(() => {
-        const handleClickOutside = event => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
+        const handleClickOutside = (event: globalThis.MouseEvent | TouchEvent) => {
+            const inside = event.target instanceof Node && menuRef.current?.contains(event.target);
+            if (menuRef.current && !inside) {
                 onClose();
             }
         };
@@ -967,7 +1046,6 @@ const StyledContextMenu = ({
             }}
         >
             {renderItems({
-                menuState,
                 onClose,
                 reload,
                 t,

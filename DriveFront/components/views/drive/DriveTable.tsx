@@ -15,9 +15,27 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { TableVirtuoso } from 'react-virtuoso';
+import type {
+    ContextProp,
+    ItemProps,
+    ScrollerProps,
+    TableBodyProps,
+    TableComponents,
+    TableProps,
+    TableVirtuosoHandle,
+} from 'react-virtuoso';
+import type { TableHeadProps } from '@mui/material';
 import palette from '@/theme/palette';
 import Image from 'next/image';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type {
+    Dispatch,
+    DragEvent,
+    KeyboardEvent,
+    MouseEvent,
+    MutableRefObject,
+    SetStateAction,
+} from 'react';
 import StyledCheckbox from '@/components/common/button/StyledCheckbox';
 import { useTranslations } from 'next-intl';
 import typography from '@/theme/typography';
@@ -44,10 +62,123 @@ import { useDrivePreview } from '@/hooks/useDrivePreview';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import { PerfProfiler } from '@/tests/perf/PerfProfiler';
 import { DriveRowCells } from './DriveRowCells';
+import type { DrivePreviewOptions, DriveRow } from './DriveRowCells';
+import type { ContextMenuState } from '@/components/common/ContextMenu';
+import type { ListPatch } from '@/hooks/useResourceListPatch';
+import type { Schemas } from '@/types/api';
+import { body, isApiError, isAxiosResponse } from '@/utils/apiResponse';
 import useDevice from '@/hooks/useDevice';
 import useMarqueeSelection from '@/hooks/useMarqueeSelection';
 import useStarredToggle from '@/hooks/useStarredToggle';
 import useTrashRestore from '@/hooks/useTrashRestore';
+
+type ResourceSeq = DriveRow['resourceSeq'];
+
+/** Virtuoso 가 그리는 한 줄 — 최근 문서함은 날짜 그룹 제목 줄이 섞인다 */
+type VirtuosoRow = { type: 'group'; groupTitle: string } | { type: 'row'; item: DriveRow };
+
+/** TableRow 가 TableVirtuoso context 로 받는 값 */
+type DriveTableContext = {
+    virtuosoData: VirtuosoRow[];
+    checkedSetRef: MutableRefObject<Set<ResourceSeq>>;
+    dragOverTargetSeq: ResourceSeq | null;
+    draggedItems: DriveRow[];
+    onRowMouseDown: (e: MouseEvent<HTMLElement>) => void;
+    onRowClickCombined: (e: MouseEvent<HTMLElement>, item: DriveRow) => void;
+    onPreview: (item: DriveRow, options?: DrivePreviewOptions) => unknown;
+    onContextMenuOpen: (e: MouseEvent<HTMLElement>, item: DriveRow) => void;
+    onDragStart: (e: DragEvent<HTMLElement>, item: DriveRow) => void;
+    onDragOver: (e: DragEvent<HTMLElement>, item: DriveRow) => void;
+    onDrop: (e: DragEvent<HTMLElement>, item: DriveRow) => void;
+    onDragLeave: (e: DragEvent<HTMLElement>) => void;
+    onDragEnd: () => void;
+};
+
+type HeaderColumn = {
+    field?: string;
+    headerName?: string;
+    isSort?: boolean;
+    isField?: boolean;
+    isMobile?: boolean;
+    isSize?: boolean;
+    isLocation?: boolean;
+    isOption?: boolean;
+    spacing?: boolean;
+    align?: 'left' | 'center' | 'right';
+    /** 날짜 컬럼에서 고를 수 있는 기준 */
+    filter?: { name: string; value: string }[];
+};
+
+/** 목록 — 배열이거나, 최근 문서함처럼 날짜 그룹 제목 → 항목 */
+export type DriveTableData = DriveRow[] | Record<string, DriveRow[] | null | undefined>;
+
+export type DriveTableProps = {
+    data: DriveTableData;
+    /** 목록 다시 읽기 — 참이면 1페이지부터 */
+    getData: (isNewSearch?: boolean) => unknown;
+    drawerOpen?: boolean;
+    setDrawerOpen: (open: boolean) => void;
+    checkItems: DriveRow[];
+    setCheckItems: Dispatch<SetStateAction<DriveRow[]>>;
+    /** 페이지가 넘기지만 표에서는 쓰지 않는다 */
+    selectedDrive?: unknown;
+    setSelectedDrive?: (...args: never[]) => unknown;
+    showLocation?: boolean;
+    /** 페이지가 넘기지만 표에서는 쓰지 않는다 */
+    showDate?: boolean;
+    showLike?: boolean;
+    showShare?: boolean;
+    shouldShowStar?: boolean;
+    showDeleteUser?: boolean;
+    isShouldShare?: boolean;
+    hasNext?: boolean;
+    isDragActive?: unknown;
+    /** 페이지가 넘기지만 표에서는 쓰지 않는다(setCursorSearchCount 로 다음 페이지를 부른다) */
+    cursorSearchCount?: number;
+    setCursorSearchCount: Dispatch<SetStateAction<number>>;
+    /** 바뀌면 스크롤을 맨 위로 */
+    scrollResetKey?: unknown;
+    /** 페이지가 넘기지만 표에서는 쓰지 않는다 */
+    shareType?: string | null;
+    patchItem?: ListPatch['patch'];
+    removeItem?: ListPatch['remove'];
+    listPatch?: Partial<ListPatch>;
+};
+
+/** router.push 에 넣을 수 있는 값(문자열·문자열 배열)만 남긴다 */
+const toUrlQuery = (query: Record<string, unknown>): Record<string, string | string[]> => {
+    const out: Record<string, string | string[]> = {};
+    for (const [key, value] of Object.entries(query)) {
+        if (typeof value === 'string') out[key] = value;
+        else if (Array.isArray(value) && value.every(v => typeof v === 'string')) out[key] = value;
+    }
+    return out;
+};
+
+/** 글자를 입력하는 중인 대상인지(단축키·Shift 선택을 막지 않는다) */
+const isTextEditingTarget = (el: EventTarget | null) => {
+    if (!(el instanceof HTMLElement)) return false;
+    const tag = el.tagName.toLowerCase();
+    if (tag === 'textarea') return true;
+    if (el.isContentEditable) return true;
+    if (!(el instanceof HTMLInputElement)) return false;
+
+    const type = (el.type || '').toLowerCase();
+    return [
+        'text',
+        'search',
+        'email',
+        'url',
+        'tel',
+        'password',
+        'number',
+        'date',
+        'datetime-local',
+        'month',
+        'time',
+        'week',
+    ].includes(type);
+};
 
 const Root = styled('div')(({ theme }) => ({
     width: '100%',
@@ -203,18 +334,22 @@ const Root = styled('div')(({ theme }) => ({
 }));
 
 const VirtuosoTableComponents = {
-    Scroller: React.forwardRef((props, ref) => (
-        <TableContainer
-            {...props}
-            ref={ref}
-            data-testid="drive-table-container"
-            sx={{
-                overflowX: 'hidden',
-                height: '100%',
-            }}
-        />
-    )),
-    Table: props => (
+    Scroller: forwardRef<HTMLDivElement, ScrollerProps & ContextProp<DriveTableContext>>(
+        function DriveTableScroller(props, ref) {
+            return (
+                <TableContainer
+                    {...props}
+                    ref={ref}
+                    data-testid="drive-table-container"
+                    sx={{
+                        overflowX: 'hidden',
+                        height: '100%',
+                    }}
+                />
+            );
+        }
+    ),
+    Table: (props: TableProps & ContextProp<DriveTableContext>) => (
         <Table
             {...props}
             stickyHeader
@@ -227,19 +362,27 @@ const VirtuosoTableComponents = {
             }}
         />
     ),
-    TableHead: React.forwardRef((props, ref) => <TableHead {...props} ref={ref} />),
-    TableBody: React.forwardRef((props, ref) => (
-        <TableBody
-            {...props}
-            ref={ref}
-            sx={{
-                display: 'table-row-group',
-                height: 'auto !important',
-            }}
-        />
-    )),
+    TableHead: forwardRef<HTMLTableSectionElement, TableHeadProps & ContextProp<DriveTableContext>>(
+        function DriveTableTableHead(props, ref) {
+            return <TableHead {...props} ref={ref} />;
+        }
+    ),
+    TableBody: forwardRef<HTMLTableSectionElement, TableBodyProps & ContextProp<DriveTableContext>>(
+        function DriveTableTableBody(props, ref) {
+            return (
+                <TableBody
+                    {...props}
+                    ref={ref}
+                    sx={{
+                        display: 'table-row-group',
+                        height: 'auto !important',
+                    }}
+                />
+            );
+        }
+    ),
 
-    TableRow: rowProps => {
+    TableRow: (rowProps: ItemProps<VirtuosoRow> & ContextProp<DriveTableContext>) => {
         const index = rowProps['data-index']; // Virtuoso가 넣어주는 현재 row index
         const ctx = rowProps.context; // TableVirtuoso context 접근
         const v = ctx?.virtuosoData?.[index]; // 현재 row의 데이터
@@ -301,7 +444,7 @@ const VirtuosoTableComponents = {
             />
         );
     },
-};
+} satisfies TableComponents<VirtuosoRow, DriveTableContext>;
 VirtuosoTableComponents.Scroller.displayName = 'DriveTableScroller';
 VirtuosoTableComponents.TableHead.displayName = 'DriveTableTableHead';
 VirtuosoTableComponents.TableBody.displayName = 'DriveTableTableBody';
@@ -313,10 +456,8 @@ export default function DriveTable({
     setDrawerOpen,
     checkItems,
     setCheckItems,
-    selectedDrive,
     setSelectedDrive,
     showLocation,
-    showDate,
     showLike,
     showShare,
     shouldShowStar,
@@ -324,14 +465,12 @@ export default function DriveTable({
     isShouldShare,
     hasNext,
     isDragActive,
-    cursorSearchCount,
     setCursorSearchCount,
     scrollResetKey,
-    shareType,
     patchItem,
     removeItem,
     listPatch,
-}) {
+}: DriveTableProps) {
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
@@ -340,27 +479,27 @@ export default function DriveTable({
     const { refreshResources } = useResources();
 
     // (가상화) Virtuoso의 스크롤/인덱스 제어용 ref
-    const virtuosoRef = useRef(null);
+    const virtuosoRef = useRef<TableVirtuosoHandle>(null);
 
-    const [recentSeeMore, setRecentSeeMore] = useState(null);
+    const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
+    // TODO(ts): sb=open 이면 true 가 들어가 날짜 기준 메뉴의 체크 표시가 맞지 않는다(기존 동작 유지)
+    const [dateFilter, setDateFilter] = useState<string | true>(
+        router.query.sb === 'open' || 'update'
+    );
 
-    const [menuAnchorEl, setMenuAnchorEl] = useState(null);
-    const [rowMenuAnchorEl, setRowMenuAnchorEl] = useState(null);
-    const [menuTargetRow, setMenuTargetRow] = useState('');
-    const [dateFilter, setDateFilter] = useState(router.query.sb === 'open' || 'update');
-
-    const columnAnchorRefs = useRef({});
     // recent/일반 공통: "아이템만" flat
-    const flatData = useMemo(
-        () => (Array.isArray(data) ? data : Object.values(data).flat()),
+    const flatData = useMemo<DriveRow[]>(
+        () =>
+            Array.isArray(data)
+                ? data
+                : Object.values(data).flatMap(items => (Array.isArray(items) ? items : [])),
         [data]
     );
     const allCheck = useMemo(() => {
         if (!flatData?.length) return false;
         return checkItems.length === flatData.length;
     }, [checkItems.length, flatData.length]);
-    const rowAnchorRefs = useRef({});
-    const [dragOverTargetSeq, setDragOverTargetSeq] = useState(null);
+    const [dragOverTargetSeq, setDragOverTargetSeq] = useState<ResourceSeq | null>(null);
 
     const { isPc } = useDevice();
     const isTrash = router.pathname.includes('/trash');
@@ -377,40 +516,40 @@ export default function DriveTable({
         return isTrash ? 'desc' : 'asc';
     };
 
-    const [draggedItems, setDraggedItems] = useState([]);
+    const [draggedItems, setDraggedItems] = useState<DriveRow[]>([]);
 
     // 단축키용
-    const [anchorIndex, setAnchorIndex] = useState(null);
-    const [activeIndex, setActiveIndex] = useState(null);
-    const rootRef = useRef(null);
+    const [anchorIndex, setAnchorIndex] = useState<number | null>(null);
+    const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
 
     // 클립보드
-    const { clipboard, setClipboard, getClipboard } = useClipboard();
+    const { setClipboard } = useClipboard();
 
     const activeIndexRef = useRef(0);
-    const flatDataRef = useRef([]);
+    const flatDataRef = useRef<DriveRow[]>([]);
 
     /** 공유 버튼 활성화 여부 */
-    const isSharedRoot = item =>
+    const isSharedRoot = (item: DriveRow) =>
         (isShared && !router?.query?.pfs) || (!isShared && hasSharedRootResource([item]));
-    const isMyDrive = item => hasMyDriveResource([item]);
+    const isMyDrive = (item: DriveRow) => hasMyDriveResource([item]);
 
-    const disablePreview = item => !isTrash && !item?.canView;
-    const disableDownload = item => !isTrash && !item?.canDownload;
-    const disableShare = item =>
+    const disablePreview = (item: DriveRow) => !isTrash && !item?.canView;
+    const disableDownload = (item: DriveRow) => !isTrash && !item?.canDownload;
+    const disableShare = (item: DriveRow) =>
         !item?.canShare ||
         !(isMyDrive(item) || isSharedRoot(item) || (!isSharedRoot(item) && item?.shareSeq));
 
-    const [hoveredSortField, setHoveredSortField] = useState(null);
+    const [hoveredSortField] = useState<string | null>(null);
 
-    const getLocation = item => {
+    const getLocation = (item: DriveRow) => {
         if (item?.parentFolderName) return item.parentFolderName;
         return router.pathname.includes('/shared') || item?.resourceLocation === 'SHARE'
             ? t('common.label.shared')
             : t('common.label.myDrive');
     };
 
-    const getLocationTooltip = item => {
+    const getLocationTooltip = (item: DriveRow) => {
         if (!item?.fullPath) return '';
         const root =
             router.pathname.includes('/shared') || item?.resourceLocation === 'SHARE'
@@ -419,7 +558,7 @@ export default function DriveTable({
         return root + '/' + item.fullPath;
     };
 
-    const [menuState, setMenuState] = useState({
+    const [menuState, setMenuState] = useState<ContextMenuState>({
         visible: false,
         top: 0,
         left: 0,
@@ -430,7 +569,7 @@ export default function DriveTable({
         setMenuState({ ...menuState, visible: false });
     };
 
-    const handleContextMenu = (e, row) => {
+    const handleContextMenu = (e: MouseEvent<HTMLElement>, row: DriveRow) => {
         e.preventDefault();
         setMenuState({
             visible: true,
@@ -440,7 +579,7 @@ export default function DriveTable({
         });
     };
 
-    const pathColumnConfig = {
+    const pathColumnConfig: Record<string, HeaderColumn> = {
         '/drive': {
             field: dateFilter === 'update' ? 'update' : 'open',
             headerName: dateFilter === 'update' ? 'data.lastModified' : 'data.lastActivity',
@@ -493,7 +632,7 @@ export default function DriveTable({
         },
     };
 
-    const columns = [
+    const columns: HeaderColumn[] = [
         {
             field: 'name',
             headerName: 'data.name',
@@ -516,7 +655,7 @@ export default function DriveTable({
     ];
 
     const handleToggleCheck = useCallback(
-        item => {
+        (item: DriveRow) => {
             setCheckItems(prev => {
                 const exists = (prev ?? []).some(i => i.resourceSeq === item.resourceSeq);
                 return exists
@@ -530,17 +669,17 @@ export default function DriveTable({
     // 중요문서함 토글은 목록 전체 재조회 대신 해당 행만 갱신한다(스크롤 위치·선택 상태 유지).
     // patchItem/removeItem을 넘기지 않은 페이지에서는 훅이 reload로 폴백한다.
     const { toggleStarred } = useStarredToggle({ patchItem, removeItem, reload: getData });
-    const handleStarred = useCallback(item => toggleStarred(item), [toggleStarred]);
+    const handleStarred = useCallback((item: DriveRow) => toggleStarred(item), [toggleStarred]);
 
     const { singleDownload } = useDriveDownload({ t });
 
-    const handleMoveItem = async (draggedItems, dropTargetItem) => {
+    const handleMoveItem = async (draggedItems: DriveRow[], dropTargetItem: DriveRow) => {
         if (draggedItems.some(i => i.resourceSeq === dropTargetItem.resourceSeq)) return;
         try {
             for (const item of draggedItems) {
                 const moveFunc = async () => {
                     if (dropTargetItem.resourceType === 'FILE') return;
-                    const res = await api.Post(
+                    const res = await api.Post<Schemas['ApiResponseVoid']>(
                         item?.resourceType === 'FILE'
                             ? `files/${item.resourceSeq}/move`
                             : `folders/${item.resourceSeq}/move`,
@@ -553,12 +692,14 @@ export default function DriveTable({
                             pfs: dropTargetItem.resourceSeq,
                         }
                     );
-                    if (res?.code === 200) {
+                    // 재발급 후 재시도하면 axios 응답이 온다 — 본문으로 맞춘다
+                    const moved = body(res);
+                    if (!isApiError(moved) && moved?.code === 200) {
                         showSnackbar(t('move.success'), 'success');
                         // 이동된 행만 반영한다(스크롤 위치 유지)
                         if (listPatch?.move) await listPatch.move(item);
-                        else await getData({}, true);
-                    } else if (res?.code === 423) {
+                        else await getData(true);
+                    } else if (isApiError(moved) && moved.code === 423) {
                         showSnackbar(t('lock.locked'), 'error');
                     } else {
                         showSnackbar(t('move.fail.general'), 'error');
@@ -572,23 +713,22 @@ export default function DriveTable({
                         resourceType: item.resourceType,
                         ss: dropTargetItem?.sharedByUserSeq || dropTargetItem?.userSeq,
                     },
-                    dropTargetItem.resourceSeq || router.query.pfs,
+                    dropTargetItem.resourceSeq ||
+                        (typeof router.query.pfs === 'string' ? router.query.pfs : undefined),
                     moveFunc
                 );
 
-                if (exists?.resourceSeq) {
+                // 중복이 없으면 checkExists 가 moveFunc 를 바로 부른다
+                if (typeof exists === 'object' && exists.resourceSeq) {
                     openDialog('alert', {
                         title: t('duplicateDialog.text1', {
-                            resourceName: item.resourceName,
-                            resourceType: item.resourceType,
+                            resourceName: item.resourceName ?? '',
+                            resourceType: item.resourceType ?? '',
                         }),
                         description: t('duplicateDialog.text2'),
                         onClick: moveFunc,
                         buttonName: t('common.button.upload'),
                     });
-                } else if (exists === 200) {
-                    await moveFunc();
-                    setCheckItems([]);
                 }
             }
         } catch (err) {
@@ -597,7 +737,7 @@ export default function DriveTable({
         }
     };
 
-    const handleDragStart = (e, item) => {
+    const handleDragStart = (e: DragEvent<HTMLElement>, item: DriveRow) => {
         if (!router.pathname.includes('/drive') && !router.pathname.includes('/shared')) {
             e.preventDefault();
             return;
@@ -606,7 +746,7 @@ export default function DriveTable({
 
         e.stopPropagation();
 
-        let dragData;
+        let dragData: DriveRow[];
         const isChecked = checkedSet.has(item.resourceSeq);
 
         if (isChecked) {
@@ -625,7 +765,7 @@ export default function DriveTable({
         e.dataTransfer.effectAllowed = 'move';
     };
 
-    const createDragGhost = count => {
+    const createDragGhost = (count: number) => {
         const ghost = document.createElement('div');
         ghost.style.position = 'absolute';
         ghost.style.top = '-1000px';
@@ -642,11 +782,11 @@ export default function DriveTable({
     };
 
     /** 드롭 가능 대상 — 폴더이면서 끌고 있는 항목이 아닌 것 */
-    const isDropTarget = item =>
+    const isDropTarget = (item: DriveRow) =>
         item?.resourceType !== 'FILE' &&
         !draggedItems.some(d => d.resourceSeq === item?.resourceSeq);
 
-    const handleDragOver = (e, item) => {
+    const handleDragOver = (e: DragEvent<HTMLElement>, item: DriveRow) => {
         if (!router.pathname.includes('/drive') && !router.pathname.includes('/shared')) {
             e.preventDefault();
             return;
@@ -663,13 +803,13 @@ export default function DriveTable({
         setDragOverTargetSeq(item.resourceSeq);
     };
 
-    const handleDragLeave = e => {
+    const handleDragLeave = (e: DragEvent<HTMLElement>) => {
         if (e.dataTransfer.types.includes('Files')) return;
         e.preventDefault();
         setDragOverTargetSeq(null);
     };
 
-    const handleDrop = (e, dropTargetItem) => {
+    const handleDrop = (e: DragEvent<HTMLElement>, dropTargetItem: DriveRow) => {
         if (!router.pathname.includes('/drive') && !router.pathname.includes('/shared')) {
             e.preventDefault();
             return;
@@ -681,7 +821,7 @@ export default function DriveTable({
 
         const draggedItemJson = e.dataTransfer.getData('application/json');
         if (draggedItemJson) {
-            const droppedItems = JSON.parse(draggedItemJson);
+            const droppedItems: DriveRow[] = JSON.parse(draggedItemJson);
             if (
                 dropTargetItem.resourceType !== 'FILE' &&
                 !droppedItems.some(d => d.resourceSeq === dropTargetItem.resourceSeq)
@@ -703,9 +843,11 @@ export default function DriveTable({
         },
     });
 
-    const handleRestore = item => restoreItems(item);
+    const handleRestore = (item: DriveRow) => restoreItems(item);
 
-    const handleCompletelyDeleteDrive = async items => {
+    /** 영구 삭제 — 행 버튼은 항목 하나, 단축키는 선택 목록을 넘긴다 */
+    const handleCompletelyDeleteDrive = async (target: DriveRow | DriveRow[]) => {
+        const items = Array.isArray(target) ? target : [target];
         let successCount = 0;
         let failCount = 0;
 
@@ -713,20 +855,22 @@ export default function DriveTable({
             title: t('hardDeleteDialog.text1'),
             description:
                 items.length === 1
-                    ? t('hardDeleteDialog.text2Single', { resourceName: items[0].resourceName })
+                    ? t('hardDeleteDialog.text2Single', {
+                          resourceName: items[0].resourceName ?? '',
+                      })
                     : items.length > 1 && t('hardDeleteDialog.text2', { count: items.length }),
             buttonName: t('common.action.hardDelete'),
             cancelText: t('common.button.cancel'),
             onClick: async () => {
                 // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
-                const deletedSeqs = [];
+                const deletedSeqs: ResourceSeq[] = [];
 
-                for (let item of items) {
+                for (const item of items) {
                     const res = await (item?.resourceType === 'FOLDER'
                         ? api.Delete(`trash/folders/${item?.resourceSeq}`, {})
                         : api.Delete(`trash/files/${item?.resourceSeq}`, {}));
 
-                    if (res?.status === 200) {
+                    if (isAxiosResponse(res) && res.status === 200) {
                         successCount++;
                         deletedSeqs.push(item?.resourceSeq);
                     } else failCount++;
@@ -750,7 +894,7 @@ export default function DriveTable({
         });
     };
 
-    const handleDeleteDrive = async items => {
+    const handleDeleteDrive = async (items: DriveRow[]) => {
         let successCount = 0;
         let failCount = 0;
         let lockedCount = 0;
@@ -759,9 +903,9 @@ export default function DriveTable({
             title: t('common.action.moveToTrash'),
             description: t('Trash.text'),
             onClick: async () => {
-                const deletedSeqs = [];
+                const deletedSeqs: ResourceSeq[] = [];
 
-                for (let item of items) {
+                for (const item of items) {
                     const res = await (item?.resourceType === 'FOLDER'
                         ? api.Patch(`folders/${item?.resourceSeq}/delete`, {
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
@@ -770,10 +914,10 @@ export default function DriveTable({
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
                           }));
 
-                    if (res?.status === 200) {
+                    if (isAxiosResponse(res) && res.status === 200) {
                         successCount++;
                         deletedSeqs.push(item?.resourceSeq);
-                    } else if (res?.code === 423) {
+                    } else if (isApiError(res) && res.code === 423) {
                         lockedCount++;
                         failCount++;
                     } else {
@@ -806,17 +950,19 @@ export default function DriveTable({
 
     const { handlePreview } = useDrivePreview({ t, handleRestore });
 
-    const handleSort = async newSortBy => {
+    const handleSort = async (newSortBy: string) => {
         const sb = newSortBy;
         let so = 'asc';
         if (sortBy() === newSortBy) so = sortOrder() === 'asc' || !sortOrder() ? 'desc' : 'asc';
 
         const root = router.pathname;
         const queryParams = buildSortedQuery(router.query, sb, so);
-        router.push({ pathname: root, query: queryParams }, undefined, { shallow: true });
+        router.push({ pathname: root, query: toUrlQuery(queryParams) }, undefined, {
+            shallow: true,
+        });
     };
 
-    const handleRename = async item => {
+    const handleRename = async (item: DriveRow) => {
         openDialog('fileName', { item, setCheckItems, reload: getData, listPatch });
     };
 
@@ -827,15 +973,18 @@ export default function DriveTable({
     const checkedSetRef = useRef(checkedSet);
 
     const idIndexMap = useMemo(() => {
-        const m = new Map();
+        const m = new Map<ResourceSeq, number>();
         flatData.forEach((it, i) => m.set(it.resourceSeq, i));
         return m;
     }, [flatData]);
 
-    const updateSelection = useCallback(nextItems => setCheckItems(nextItems), [setCheckItems]);
+    const updateSelection = useCallback(
+        (nextItems: DriveRow[]) => setCheckItems(nextItems),
+        [setCheckItems]
+    );
 
     const selectSingleByIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const it = flatData[idx];
             if (it) {
                 activeIndexRef.current = idx;
@@ -847,7 +996,7 @@ export default function DriveTable({
     );
 
     const toggleOneByIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const it = flatData[idx];
             if (!it) return;
             const exists = checkedSet.has(it.resourceSeq);
@@ -862,7 +1011,7 @@ export default function DriveTable({
     );
 
     const selectRangeToIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const anchor = anchorIndex ?? idx;
             const start = Math.min(anchor ?? idx, idx);
             const end = Math.max(anchor ?? idx, idx);
@@ -883,7 +1032,7 @@ export default function DriveTable({
     );
 
     const handleRowClickCombined = useCallback(
-        (e, item) => {
+        (e: MouseEvent<HTMLElement>, item: DriveRow) => {
             const idx = idIndexMap.get(item.resourceSeq) ?? 0;
 
             if (e.metaKey || e.ctrlKey) {
@@ -917,30 +1066,7 @@ export default function DriveTable({
         }
     }, [checkItems, setClipboard, showSnackbar, t]);
 
-    const isTextEditingTarget = el => {
-        const tag = (el?.tagName || '').toLowerCase();
-        if (tag === 'textarea') return true;
-        if (el?.isContentEditable) return true;
-        if (tag !== 'input') return false;
-
-        const type = (el.type || '').toLowerCase();
-        return [
-            'text',
-            'search',
-            'email',
-            'url',
-            'tel',
-            'password',
-            'number',
-            'date',
-            'datetime-local',
-            'month',
-            'time',
-            'week',
-        ].includes(type);
-    };
-
-    const handleRowMouseDown = useCallback(e => {
+    const handleRowMouseDown = useCallback((e: MouseEvent<HTMLElement>) => {
         if (e.shiftKey && !isTextEditingTarget(e.target)) {
             e.preventDefault();
             window.getSelection()?.removeAllRanges();
@@ -948,13 +1074,16 @@ export default function DriveTable({
     }, []);
 
     const handleRootMouseDown = useCallback(
-        e => {
+        (e: MouseEvent<HTMLDivElement>) => {
             if (!isTextEditingTarget(e.target)) rootRef.current?.focus?.();
             // 테이블 안 빈 영역(행/헤더/컨트롤이 아닌 곳, 예: 짧은 목록의 하단 여백)
             // 클릭 시 선택 해제
             if (
-                !e.target?.closest?.(
-                    '.drive-row, .table-section-label, thead, button, a, input, textarea, select, label, [role="menu"], [role="menuitem"], [data-marquee-ignore]'
+                !(
+                    e.target instanceof Element &&
+                    e.target.closest(
+                        '.drive-row, .table-section-label, thead, button, a, input, textarea, select, label, [role="menu"], [role="menuitem"], [data-marquee-ignore]'
+                    )
                 )
             ) {
                 setCheckItems(prev => (prev.length ? [] : prev));
@@ -973,12 +1102,12 @@ export default function DriveTable({
 
     // (가상화) "아이템 index" → "Virtuoso(렌더링) index" 매핑이 필요
     // - recent는 group row가 섞이므로, scrollToIndex에 그대로 item index를 넣으면 틀어짐
-    const virtuosoData = useMemo(() => {
+    const virtuosoData = useMemo<VirtuosoRow[]>(() => {
         // (가상화) 화면 렌더링은 group + row를 한 리스트로
         if (Array.isArray(data)) {
             return data.map(item => ({ type: 'row', item }));
         }
-        const list = [];
+        const list: VirtuosoRow[] = [];
         Object.entries(data).forEach(([groupTitle, items]) => {
             list.push({ type: 'group', groupTitle });
             (items ?? []).forEach(item => list.push({ type: 'row', item }));
@@ -988,7 +1117,7 @@ export default function DriveTable({
 
     const virtuosoIndexBySeq = useMemo(() => {
         // (가상화) resourceSeq → virtuoso index
-        const m = new Map();
+        const m = new Map<ResourceSeq, number>();
         virtuosoData.forEach((v, idx) => {
             if (v?.type === 'row' && v?.item?.resourceSeq) {
                 m.set(v.item.resourceSeq, idx);
@@ -998,7 +1127,7 @@ export default function DriveTable({
     }, [virtuosoData]);
 
     const setSelectionByIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const list = flatDataRef.current;
             const it = list[idx];
             if (!it) return;
@@ -1011,7 +1140,7 @@ export default function DriveTable({
     );
 
     const scrollToItemIndex = useCallback(
-        idx => {
+        (idx: number) => {
             // (가상화) 선택된 "아이템 index"를 virtuoso index로 변환해 스크롤
             const list = flatDataRef.current;
             const it = list[idx];
@@ -1029,7 +1158,7 @@ export default function DriveTable({
         [virtuosoIndexBySeq]
     );
 
-    function stepMove(dir) {
+    function stepMove(dir: number) {
         const list = flatDataRef.current;
         const last = activeIndexRef.current;
         const next = Math.max(0, Math.min(list.length - 1, last + dir));
@@ -1044,7 +1173,7 @@ export default function DriveTable({
         });
     }
 
-    function startHold(dir) {
+    function startHold(dir: number) {
         const h = holdRef.current;
         if (h.active && h.dir === dir) return;
 
@@ -1055,7 +1184,7 @@ export default function DriveTable({
 
         stepMove(dir);
 
-        const loop = t => {
+        const loop = (t: number) => {
             if (!h.active) return;
             if (t - h.lastStepAt >= h.interval) {
                 h.lastStepAt = t;
@@ -1074,7 +1203,7 @@ export default function DriveTable({
     }
 
     const handleKeyDown = useCallback(
-        async e => {
+        async (e: KeyboardEvent<HTMLDivElement>) => {
             if (isTextEditingTarget(e.target)) return;
 
             const withCmd = e.metaKey;
@@ -1146,7 +1275,7 @@ export default function DriveTable({
     }, [user?.userSeq, isDriveOrTrash]);
 
     const ownerProfileSrcMap = useMemo(() => {
-        const m = new Map();
+        const m = new Map<number, string>();
         if (isDriveOrTrash) return m;
 
         for (const it of flatData) {
@@ -1158,7 +1287,7 @@ export default function DriveTable({
     }, [flatData, isDriveOrTrash]);
 
     const deleteUserProfileSrcMap = useMemo(() => {
-        const m = new Map();
+        const m = new Map<number, string>();
         if (!showDeleteUser) return m;
 
         for (const it of flatData) {
@@ -1170,7 +1299,7 @@ export default function DriveTable({
     }, [flatData, showDeleteUser]);
 
     const getDeleteUserProfileSrc = useCallback(
-        item => {
+        (item: DriveRow) => {
             if (!showDeleteUser) return '';
             const seq = item?.deleteUserSeq;
             return (seq && deleteUserProfileSrcMap.get(seq)) || '';
@@ -1179,7 +1308,7 @@ export default function DriveTable({
     );
 
     const getOwnerProfileSrc = useCallback(
-        item => {
+        (item: DriveRow) => {
             if (isDriveOrTrash) return myProfileSrc;
             const ownerSeq = item?.ownerSeq;
             return (ownerSeq && ownerProfileSrcMap.get(ownerSeq)) || '';
@@ -1197,7 +1326,7 @@ export default function DriveTable({
     }, [allCheck, flatData, setCheckItems]);
 
     const onContextMenuOpen = useCallback(
-        (e, row) => {
+        (e: MouseEvent<HTMLElement>, row: DriveRow) => {
             if (!checkedSetRef.current.has(row.resourceSeq)) setCheckItems([row]);
             handleContextMenu(e, row);
         },
@@ -1213,14 +1342,14 @@ export default function DriveTable({
     const loadingMoreRef = useRef(false);
     // TableVirtuoso의 스크롤 컨테이너 DOM 엘리먼트를 직접 참조.
     // VirtuosoHandle의 getScrollElement()는 지원되지 않을 수 있으므로 scrollerRef prop으로 직접 획득
-    const scrollerElRef = useRef(null);
+    const scrollerElRef = useRef<HTMLElement | null>(null);
 
     // 빈 영역(좌우 여백 포함) 드래그로 행을 사각형 선택.
     // - 행 위에서 시작하는 드래그(=이동)와 충돌하지 않음(시작 대상으로 분기)
     // - 배열 데이터: 균일 행 높이 기반 기하 계산(화면 밖 행도 즉시 선택)
     // - 그룹 데이터(recent 등): 행 높이 불균일 → 히트테스트 모드. 날짜 그룹 헤더는
     //   데이터 행(.drive-row)이 아니므로 자연히 선택에서 제외됨.
-    const { marqueeRect } = useMarqueeSelection({
+    const { marqueeRect } = useMarqueeSelection<DriveRow>({
         scrollerRef: scrollerElRef,
         enabled: isPc,
         uniform: Array.isArray(data),
@@ -1242,11 +1371,6 @@ export default function DriveTable({
         loadingMoreRef.current = true;
         setCursorSearchCount(prev => prev + 1);
     }, [hasNext, setCursorSearchCount]);
-
-    const dataLen = useMemo(() => {
-        if (Array.isArray(data)) return data.length;
-        return Object.values(data ?? {}).flat().length;
-    }, [data]);
 
     // [리스트가 화면을 채우지 못할 때 자동 추가 로딩]
     //
@@ -1284,12 +1408,6 @@ export default function DriveTable({
     }, [scrollResetKey]);
 
     useEffect(() => {
-        if (rowAnchorRefs.current?.[menuTargetRow]) {
-            setRowMenuAnchorEl(rowAnchorRefs.current[menuTargetRow]);
-        }
-    }, [menuTargetRow]);
-
-    useEffect(() => {
         if (drawerOpen) handleClose();
     }, [drawerOpen]);
 
@@ -1321,7 +1439,7 @@ export default function DriveTable({
 
     // itemContent를 useCallback으로 고정
     const virtuosoItemContent = useCallback(
-        (index, v) => {
+        (index: number, v: VirtuosoRow) => {
             if (v.type === 'group') {
                 return (
                     <TableCell colSpan={10}>
@@ -1424,11 +1542,6 @@ export default function DriveTable({
                         <TableCell
                             key={col.field}
                             className={col.isSort ? 'th-sortable' : undefined}
-                            ref={el => {
-                                if (el && menuTargetRow === col.field) {
-                                    columnAnchorRefs.current[col.field] = el;
-                                }
-                            }}
                             align={col.align}
                             sx={{
                                 background:
@@ -1462,7 +1575,9 @@ export default function DriveTable({
                                         size="small"
                                         disabled={!col.isSort}
                                         onClick={
-                                            col.isSort ? () => handleSort(col.field) : undefined
+                                            col.isSort
+                                                ? () => handleSort(col.field ?? '')
+                                                : undefined
                                         }
                                         sx={{
                                             opacity:
@@ -1505,11 +1620,12 @@ export default function DriveTable({
                                     {col.isField && (
                                         <ArrowFilledDown
                                             opacity={'.6'}
-                                            onClick={e => {
+                                            onClick={(e: MouseEvent<SVGSVGElement>) => {
                                                 e.stopPropagation();
                                                 const parentCell =
                                                     e.currentTarget.closest('th, td');
-                                                if (parentCell) setMenuAnchorEl(parentCell);
+                                                if (parentCell instanceof HTMLElement)
+                                                    setMenuAnchorEl(parentCell);
                                             }}
                                         />
                                     )}
@@ -1530,7 +1646,6 @@ export default function DriveTable({
         hoveredSortField,
         menuAnchorEl,
         drawerOpen,
-        menuTargetRow,
         sortBy,
         sortOrder,
     ]);
@@ -1564,7 +1679,7 @@ export default function DriveTable({
                     }
                     ref={virtuosoRef} // (가상화) scrollToIndex 사용을 위한 ref
                     scrollerRef={el => {
-                        scrollerElRef.current = el;
+                        scrollerElRef.current = el instanceof HTMLElement ? el : null;
                     }} // 스크롤 컨테이너 DOM 직접 참조
                     data={virtuosoData} // (가상화) group row 포함한 렌더링 데이터
                     components={VirtuosoTableComponents} // (가상화) MUI Table 매핑
@@ -1620,7 +1735,6 @@ export default function DriveTable({
                     open={Boolean(menuAnchorEl)}
                     anchorEl={menuAnchorEl}
                     onClose={() => setMenuAnchorEl(null)}
-                    selected={dateFilter}
                     anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
                     transformOrigin={{ vertical: 'top', horizontal: 'left' }}
                     PaperProps={{

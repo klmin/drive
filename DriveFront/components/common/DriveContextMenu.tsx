@@ -1,4 +1,5 @@
-import React, { useEffect, useRef, useState, useLayoutEffect } from 'react';
+import { useEffect, useRef, useState, useLayoutEffect } from 'react';
+import type { CSSProperties } from 'react';
 import {
     Divider,
     ListItemButton,
@@ -19,13 +20,50 @@ import Image from 'next/image';
 import { createDocument, getOfficeEditUrl } from '@/apis/webOfficeApi';
 import { registerRecent } from '@/apis/recentApi';
 import checkDevice from '@/utils/etc';
-import typography from '@/theme/typography';
 import { getIntellectUrl } from '@/apis/intellectApi';
 import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils/documentWindow';
 import useClientConfig from '@/hooks/useClientConfig';
 import useOfficeFeature from '@/hooks/useOfficeFeature';
+import type { OfficeCreateType } from '@/hooks/useOfficeFeature';
+import type { UploadNode } from '@/components/common/dialog/UploadDialog';
+import type { Schemas } from '@/types/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { OfficeItem } from '@/apis/webOfficeApi';
 
-const menuStyles = {
+type FolderNode = Extract<UploadNode, { type: 'folder' }>;
+
+/** 메뉴 종류 → 문서 템플릿(tt). 서버는 대소문자를 가리지 않아(DocumentTemplateType.from) 원래 소문자도 받았다 */
+const TEMPLATE_TYPE: Record<OfficeCreateType | 'note', Schemas['DocumentCreateRequest']['tt']> = {
+    word: 'WORD',
+    excel: 'EXCEL',
+    ppt: 'PPT',
+    note: 'NOTE',
+};
+
+/** 빈 공간 우클릭 메뉴 위치 */
+export type DriveContextMenuState = { visible: boolean; top: number; left: number };
+
+type StyledDriveContextMenuProps = {
+    menuState: DriveContextMenuState;
+    onClose: () => void;
+    /** 페이지가 넘기지만 쓰지 않는다 — 새로고침은 drive_reload 메시지로 한다 */
+    reload?: (...args: never[]) => unknown;
+};
+
+/** 쿼리의 폴더·드라이브 번호 — 없으면 '', 숫자가 아니면 null(서버가 거절하던 값) */
+const querySeq = (value: string | string[] | undefined): number | '' | null => {
+    if (!value) return '';
+    return typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : null;
+};
+
+/** 오피스로 열 수 있게 번호가 있는 상세만 넘긴다(번호 없으면 URL 을 못 만들어 실패 처리) */
+const toOfficeItem = (detail: Schemas['ResourceDetailResponse'] | undefined): OfficeItem | null =>
+    detail && detail.resourceSeq != null ? { ...detail, resourceSeq: detail.resourceSeq } : null;
+
+/** 폴더 올리기 input 의 디렉터리 선택 속성 — React 타입에 없어 spread 로 넘긴다(DOM 에는 그대로 붙는다) */
+const directoryPickerAttributes = { webkitdirectory: '', directory: '' };
+
+const menuStyles: CSSProperties = {
     position: 'fixed',
     zIndex: 1300,
     minWidth: 179,
@@ -38,8 +76,8 @@ const menuStyles = {
     margin: 0,
 };
 
-const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
-    const menuRef = useRef(null);
+const StyledDriveContextMenu = ({ menuState, onClose }: StyledDriveContextMenuProps) => {
+    const menuRef = useRef<HTMLUListElement>(null);
     const t = useTranslations();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
@@ -47,8 +85,8 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
     const officeFeature = useOfficeFeature();
 
     const [position, setPosition] = useState({ top: menuState.top, left: menuState.left });
-    const fileInputRef = useRef(null);
-    const folderInputRef = useRef(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const folderInputRef = useRef<HTMLInputElement>(null);
 
     const device = checkDevice();
     const isPhone = device?.isPhone;
@@ -57,7 +95,7 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
     const router = useRouter();
     const user = useUser();
 
-    const createNewDocument = async type => {
+    const createNewDocument = async (type: OfficeCreateType | 'note') => {
         const isNote = type === 'note';
         const popup = openPendingPopup();
 
@@ -66,20 +104,37 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
             const ss = router.query.ss || '';
             const root = router.asPath.replace(/^\//, '').split(/[/?#]/)[0];
 
-            const res = await createDocument(type, user, pfs, ss ? ss : user?.userSeq);
-            if (res?.code !== 201) {
+            // 쿼리 값은 문자열이라 번호로 바꿔 보낸다. 숫자가 아니면 서버가 거절하던 것처럼 실패로 처리한다
+            const pfsSeq = querySeq(router.query.pfs);
+            const ssSeq = querySeq(router.query.ss);
+            if (pfsSeq === null || ssSeq === null) {
                 closePendingPopup(popup);
                 showSnackbar(t('newOfficeCreate.fail'), 'error');
                 return;
             }
 
-            const documentResourceSeq = res.data.resourceSeq;
-            const documentSs = res.data.sharedByUserSeq || res.data.userSeq;
+            const res = await createDocument(
+                TEMPLATE_TYPE[type],
+                user,
+                pfsSeq,
+                ssSeq ? ssSeq : user?.userSeq
+            );
+            if (isApiError(res) || res?.code !== 201) {
+                closePendingPopup(popup);
+                showSnackbar(t('newOfficeCreate.fail'), 'error');
+                return;
+            }
+
+            const documentResourceSeq = res.data?.resourceSeq;
+            // 만든 문서 번호가 없으면 열 수 없다 — 아래에서 URL 을 못 만들어 실패하던 경로와 같다
+            if (documentResourceSeq == null) throw new Error('Document not created');
+            // 생성 응답에는 sharedByUserSeq 가 없어 원래도 userSeq 였다
+            const documentSs = res.data?.userSeq ?? undefined;
             const newDocument = await getResourceDetail(documentResourceSeq, { ss: documentSs });
 
-            let editUrl = isNote
+            const editUrl = isNote
                 ? await getIntellectUrl(newDocument, user)
-                : await getOfficeEditUrl(newDocument, user);
+                : await getOfficeEditUrl(toOfficeItem(newDocument), user);
             if (!editUrl) throw new Error('Edit URL not generated');
 
             openDocumentWindow(editUrl, popup);
@@ -96,8 +151,7 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                 t(isNote ? 'newIntellectCreate.success' : 'newOfficeCreate.success'),
                 'success'
             );
-        } catch (error) {
-            console.log(error);
+        } catch {
             closePendingPopup(popup);
             showSnackbar(t(isNote ? 'common.toast.fail' : 'newOfficeCreate.fail'), 'error');
             return;
@@ -126,8 +180,9 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
     }, [menuState.top, menuState.left, menuState.visible]);
 
     useEffect(() => {
-        const handleClickOutside = event => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
+        const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+            const inside = event.target instanceof Node && menuRef.current?.contains(event.target);
+            if (menuRef.current && !inside) {
                 onClose();
             }
         };
@@ -169,7 +224,12 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                 }}
             >
                 <ListItemIcon sx={{ minWidth: 28 }}>
-                    <Image src={getFile('folder').src} alt={'folder'} width={24} height={24} />
+                    <Image
+                        src={getFile('folder')?.src ?? ''}
+                        alt={'folder'}
+                        width={24}
+                        height={24}
+                    />
                 </ListItemIcon>
                 <ListItemText
                     primary={t('uploadDialog.newFolder')}
@@ -188,7 +248,7 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                 >
                     <ListItemIcon sx={{ minWidth: 28 }}>
                         <Image
-                            src={getFile(menu.icon).src}
+                            src={getFile(menu.icon)?.src ?? ''}
                             alt={menu.type}
                             width={24}
                             height={24}
@@ -210,7 +270,7 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                 >
                     <ListItemIcon sx={{ minWidth: 28 }}>
                         <Image
-                            src={getFile('intellect').src}
+                            src={getFile('intellect')?.src ?? ''}
                             alt={'folder'}
                             width={24}
                             height={24}
@@ -219,7 +279,12 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                     <ListItemText
                         primary={
                             <Stack direction="row" alignItems="center" gap={1}>
-                                <Typography variant={typography.body8} color={palette.text_80}>
+                                {/* 원래 variant 에 typography.body8 객체를 넘겨 테마 variant 가 적용되지 않았다 — 같은 모양(글꼴 상속·span) */}
+                                <Typography
+                                    variant="inherit"
+                                    component="span"
+                                    color={palette.text_80}
+                                >
                                     {t('uploadDialog.newIntellect')}
                                 </Typography>
                                 <Typography
@@ -252,12 +317,12 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                     style={{ display: 'none' }}
                     multiple
                     onChange={e => {
-                        const files = Array.from(e.target.files);
+                        const files = Array.from(e.target.files ?? []);
                         if (files.length === 0) return;
 
-                        const uploadItems = files.map(file => ({
+                        const uploadItems: UploadNode[] = files.map(file => ({
                             name: file.name,
-                            type: 'file',
+                            type: 'file' as const,
                             file: file,
                         }));
 
@@ -300,10 +365,10 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                 style={{ display: 'none' }}
                 multiple
                 onChange={e => {
-                    const files = Array.from(e.target.files);
+                    const files = Array.from(e.target.files ?? []);
                     if (files.length === 0) return;
 
-                    const rootNodes = [];
+                    const rootNodes: UploadNode[] = [];
 
                     files.forEach(file => {
                         const path = file.webkitRelativePath || file.name;
@@ -312,11 +377,12 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                         const fileName = parts[parts.length - 1];
                         const folderParts = parts.slice(0, -1);
 
-                        let currentChildren = rootNodes;
+                        let currentChildren: UploadNode[] = rootNodes;
 
                         folderParts.forEach(part => {
                             let folderNode = currentChildren.find(
-                                child => child.name === part && child.type === 'folder'
+                                (child): child is FolderNode =>
+                                    child.name === part && child.type === 'folder'
                             );
 
                             if (!folderNode) {
@@ -328,6 +394,8 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                                 };
                                 currentChildren.push(folderNode);
                             }
+                            // 여기서 만든 폴더 노드는 늘 children 이 있다
+                            folderNode.children ??= [];
                             currentChildren = folderNode.children;
                         });
 
@@ -348,8 +416,7 @@ const StyledDriveContextMenu = ({ menuState, onClose, reload }) => {
                     e.target.value = '';
                     onClose();
                 }}
-                webkitdirectory=""
-                directory=""
+                {...directoryPickerAttributes}
             />
         </ul>
     );

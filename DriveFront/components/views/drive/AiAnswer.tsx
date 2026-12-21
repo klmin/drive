@@ -9,7 +9,12 @@ import { ROUTES } from '@/constants/routes';
  * 검색 결과 위 "AI 에게 묻기" — 검색어를 들고 AI 어시스턴트로 가서 바로 묻는다(이어 묻기·범위 지정은 거기서).
  * 근거 본문이 외부 AI 로 나가므로 사용자가 눌렀을 때만 묻는다.
  */
-export default function AiAnswer({ question }) {
+type AiAnswerProps = {
+    /** 검색어 */
+    question: string;
+};
+
+export default function AiAnswer({ question }: AiAnswerProps) {
     const t = useTranslations();
     const router = useRouter();
 

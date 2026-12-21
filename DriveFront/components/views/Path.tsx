@@ -1,21 +1,50 @@
-import { Box, ListItemText, MenuItem, Stack, Menu, Typography } from '@mui/material';
+import { Box, MenuItem, Stack, Menu, Typography } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
 import Image from 'next/image';
 import { getFile } from '@/constants/FILES';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
 import { BaseTooltip } from '../common/tooltip/BaseTooltip';
+import type { Schemas } from '@/types/api';
 
-const EllipsisMenuText = ({ text }) => {
-    const textRef = useRef(null);
+/** 지금 연 폴더 — 상세 응답의 경로 필드만 읽는다(최상위면 빈 객체) */
+export type PathResource = Partial<
+    Pick<
+        Schemas['ResourceDetailResponse'],
+        'fullPath' | 'fullPathSeq' | 'resourceName' | 'resourceSeq' | 'userSeq'
+    >
+>;
+
+/** FILES 의 'folder' 는 늘 있다 */
+const FOLDER_ICON = getFile('folder')?.src ?? '';
+
+type PathItem = {
+    path: string | null | undefined;
+    /** 상위 폴더는 fullPathSeq 를 나눈 문자열, 마지막(지금 폴더)은 resourceSeq */
+    seq: string | number | null | undefined;
+    isLast?: boolean;
+};
+
+type PathProps = {
+    title: ReactNode;
+    /** 제목을 누르면 가는 목록 경로(예: '/drive') */
+    pathName: string;
+    img: ReactNode;
+    resource: PathResource | null | undefined;
+    shareType?: string | null;
+    titleAreaRef?: Ref<HTMLDivElement> | null;
+};
+
+const EllipsisMenuText = ({ text }: { text: PathItem['path'] }) => {
+    const textRef = useRef<HTMLSpanElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
     useEffect(() => {
         if (!textRef.current) return;
         const el = textRef.current;
-        console.log(el.offsetWidth < el.scrollWidth);
         setIsTruncated(el.offsetWidth < el.scrollWidth);
     }, [text]);
 
@@ -45,19 +74,19 @@ export default function Path({
     resource,
     shareType = '',
     titleAreaRef = null,
-}) {
+}: PathProps) {
     const t = useTranslations();
     const router = useRouter();
-    const [anchorEl, setAnchorEl] = useState(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
     const isORG_LINK = shareType === 'ORG_LINK';
 
-    const fullPath = useMemo(() => {
+    const fullPath = useMemo((): PathItem[] => {
         if (!router.query.pfs || !resource) return [];
 
         const basePath = resource?.fullPath?.split('/').filter(f => f) ?? [];
         const basePathSeq = resource?.fullPathSeq?.split('/').filter(f => f) ?? [];
 
-        const result = basePath.map((path, index) => ({
+        const result: PathItem[] = basePath.map((path, index) => ({
             path,
             seq: basePathSeq[index],
         }));
@@ -113,8 +142,8 @@ export default function Path({
         setAnchorEl(null);
     };
 
-    const handlePathClick = item => {
-        let url = resource.userSeq
+    const handlePathClick = (item: PathItem) => {
+        let url = resource?.userSeq
             ? `${router.pathname}?pfs=${item.seq}&ss=${resource.userSeq}`
             : `${router.pathname}?pfs=${item.seq}`;
         router.push(!isORG_LINK ? url : (url += `&st=${shareType}`));
@@ -261,12 +290,7 @@ export default function Path({
                             <Typography variant={'body9'} color={'text_40'}>
                                 {isORG_LINK && index === 0 ? '' : '/'}
                             </Typography>
-                            <Image
-                                src={getFile('folder')?.src}
-                                alt={'folder'}
-                                width={20}
-                                height={20}
-                            />
+                            <Image src={FOLDER_ICON} alt={'folder'} width={20} height={20} />
                             <Typography
                                 component="span"
                                 onClick={() => {
@@ -350,7 +374,7 @@ export default function Path({
                         <Typography variant={'body9'} color={'text_40'}>
                             /
                         </Typography>
-                        <Image src={getFile('folder')?.src} alt={'folder'} width={20} height={20} />
+                        <Image src={FOLDER_ICON} alt={'folder'} width={20} height={20} />
                         <Typography
                             component="span"
                             onClick={() => {

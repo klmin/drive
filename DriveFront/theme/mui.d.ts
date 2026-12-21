@@ -26,4 +26,8 @@ declare module '@mui/material/Typography' {
 
 declare module '@mui/material/Button' {
     interface ButtonPropsColorOverrides extends Flags<CustomColor> {}
+    /** 테마에 스타일은 없지만 여러 화면이 쓰는 크기 값 — MUI 기본 크기 패딩을 받지 않는다 */
+    interface ButtonPropsSizeOverrides {
+        mdall: true;
+    }
 }
