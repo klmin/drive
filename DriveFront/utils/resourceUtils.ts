@@ -72,7 +72,7 @@ export const hasSharedRootResource = (items: Items): boolean => {
  * */
 // 공유받은 폴더/파일 -> 타켓 폴더 이동 시 내드라이브로 이동인지 판별 위해 사용
 export const isMyDriveOwnedItem = (
-    targetItem: ResourceItem | null | undefined,
+    targetItem: Pick<ResourceItem, 'userSeq'> | null | undefined,
     loginUser: { userSeq?: number | string | null }
 ): boolean => {
     if (targetItem?.userSeq) {

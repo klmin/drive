@@ -32,8 +32,23 @@ import FileShareDialog from './FileShareDialog';
 import AddTenantDialog from './AddTenantDialog';
 import UpdateTenantDialog from './UpdateTenantDialog';
 import { ROUTES } from '@/constants/routes';
+import type { ComponentType } from 'react';
+import type { Dialog } from '@/provider/DialogProvider';
 
-export default function GlobalDialog({ dialogs, onClose }) {
+type GlobalDialogProps = {
+    dialogs: Dialog[];
+    onClose: (id: number) => void;
+};
+
+/**
+ * 종류 이름 → 다이얼로그. 열 때 넘기는 props 는 종류마다 다르고(DialogProvider 의 DialogProps 는 느슨한 맵),
+ * JS 로 남은 다이얼로그는 구조 분해한 props 를 모두 필수로 추론해 공통 props 타입으로 묶이지 않는다.
+ */
+// TODO(ts): 다이얼로그를 다 옮긴 뒤 종류 이름 ↔ props 를 openDialog 와 묶어 좁힌다
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type DialogComponent = ComponentType<any>;
+
+export default function GlobalDialog({ dialogs }: GlobalDialogProps) {
     const router = useRouter();
 
     if (!dialogs || dialogs.length === 0) {
@@ -44,7 +59,7 @@ export default function GlobalDialog({ dialogs, onClose }) {
         dialogs = dialogs.filter(d => d.type !== 'uploadFiles');
     }
 
-    const modalMap = {
+    const modalMap: Record<string, DialogComponent> = {
         alert: AlertDialog,
         addUser: AddUserGroupDialog,
         fileName: FileNameDialog,

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Box,
     CircularProgress,
@@ -7,6 +7,7 @@ import {
     Typography,
     styled,
     tooltipClasses,
+    type TooltipProps,
 } from '@mui/material';
 import Image from 'next/image';
 import StyledButton from '@/components/common/button/StyledButton';
@@ -27,8 +28,21 @@ import useClientConfig from '@/hooks/useClientConfig';
 import useOfficeFeature from '@/hooks/useOfficeFeature';
 import useOfficeViewer from '@/hooks/useOfficeViewer';
 import LicenseWatermark from '@/components/common/LicenseWatermark';
+import { isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { ResourceItem } from '@/types/resource';
+import type { User } from '@/context/UserContext';
 
-export const CustomTooltip = styled(({ className, ...props }) => (
+/**
+ * 미리볼 상세 — 번호가 없는 응답(올 일 없음)은 조회 실패로 본다. sharedByUserSeq 는 상세 응답에 없지만
+ * 소유자 판정(sharedByUserSeq → userSeq)을 목록 항목과 같은 코드로 읽는다.
+ */
+type Detail = Schemas['ResourceDetailResponse'] & {
+    resourceSeq: number;
+    sharedByUserSeq?: number | null;
+};
+
+export const CustomTooltip = styled(({ className, ...props }: TooltipProps) => (
     <BaseTooltip {...props} arrow classes={{ popper: className }} />
 ))(() => ({
     [`& .${tooltipClasses.popper}`]: {
@@ -64,18 +78,34 @@ const TXT_WATERMARK_RIGHT = `calc((100vw - min(${CONTENT_WIDTH}, 1320px)) / 2)`;
 // 이미지·미리보기 불가는 본문 폭이 일정하지 않아 md 이상은 문서와 같은 선, md 미만은 고정값
 const MOBILE_WATERMARK_RIGHT = 16;
 
-export default function PreviewDialog({ open, onClose, hideClose = false, ...props }) {
+type PreviewDialogProps = {
+    onClose?: () => void;
+    /** 단독 페이지(딥링크)에서 닫기 버튼을 숨긴다 */
+    hideClose?: boolean;
+    /** 미리볼 항목 — 상세를 다시 조회한다 */
+    previewItem?: ResourceItem | null;
+    user?: User | null;
+    /** 편집 권한이 있으면 오피스 에디터로 연다(http TFO 새 창) */
+    preferEdit?: boolean;
+};
+
+export default function PreviewDialog({
+    onClose,
+    hideClose = false,
+    previewItem,
+    user,
+    preferEdit = false,
+}: PreviewDialogProps) {
     const t = useTranslations();
     const router = useRouter();
     const { showSnackbar } = useSnackbarContext();
-    const { previewItem, user, preferEdit = false } = props;
     const { intellectEnabled } = useClientConfig();
     const officeFeature = useOfficeFeature();
     const { isOfficeViewerTarget, openOfficeViewer } = useOfficeViewer();
 
     const isTrash = router.asPath.startsWith('/trash');
 
-    const [item, setItem] = useState(null);
+    const [item, setItem] = useState<Detail | null>(null);
     const [imageSize, setImageSize] = useState({ width: 0, height: 0 });
     const [imageUrl, setImageUrl] = useState('');
     const [txt, setTxt] = useState('');
@@ -87,28 +117,40 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
     const [frameLoaded, setFrameLoaded] = useState(false);
 
     const canView = item?.canView === true;
-    const canEdit = item?.canEdit === true;
     const canDownload = item?.canDownload === true || isTrash;
-    const isIntellect = item => isIntellectFile(getItemExt(item));
+    const isIntellect = (resource: Detail | null) => isIntellectFile(getItemExt(resource));
+    const registerRecentOf = (resource: Detail): Promise<boolean> =>
+        registerRecent(
+            resource.resourceSeq,
+            resource.sharedByUserSeq || resource.userSeq || undefined
+        );
 
     const { singleDownload } = useDriveDownload({ onClose, t });
 
-    const getResourceDetail = async previewItem => {
+    const getResourceDetail = async (
+        previewItem: ResourceItem | Detail | null
+    ): Promise<Detail | null | undefined> => {
         try {
-            const res = await api.Get(`resources/${previewItem?.resourceSeq}`, {
-                params: !isTrash
-                    ? {
-                          ss: previewItem?.sharedByUserSeq || previewItem?.userSeq || undefined,
-                      }
-                    : {
-                          ss: previewItem?.sharedByUserSeq || previewItem?.userSeq || undefined,
-                          d: true,
-                      },
-            });
+            const res = await api.Get<Schemas['ApiResponseResourceDetailResponse']>(
+                `resources/${previewItem?.resourceSeq}`,
+                {
+                    params: !isTrash
+                        ? {
+                              ss: previewItem?.sharedByUserSeq || previewItem?.userSeq || undefined,
+                          }
+                        : {
+                              ss: previewItem?.sharedByUserSeq || previewItem?.userSeq || undefined,
+                              d: true,
+                          },
+                }
+            );
 
-            if (res?.status === 200) {
-                setItem(res.data.data);
-                return res.data.data;
+            if (isAxiosResponse(res) && res.status === 200) {
+                const data = res.data.data;
+                const detail =
+                    data?.resourceSeq != null ? { ...data, resourceSeq: data.resourceSeq } : null;
+                setItem(detail);
+                return detail;
             }
             return null;
         } catch (e) {
@@ -126,16 +168,14 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
     };
 
     const loadPreview = async () => {
-        let objectUrl = null;
+        if (!item) return;
+        let objectUrl: string | null = null;
         // 오피스 off 면 오피스 문서도 일반 파일처럼(미리보기 불가·다운로드) 표시한다
         const isOffice = officeFeature.canPreview(getItemExt(item));
         const isIntellect = isIntellectFile(getItemExt(item));
         const fileTypeName = getFileByFileType(getItemExt(item), item?.resourceType)?.name;
         if (fileTypeName !== 'image' && fileTypeName !== 'txt' && !isOffice && !isIntellect) {
-            const registered = await registerRecent(
-                item.resourceSeq,
-                item.sharedByUserSeq || item.userSeq
-            );
+            const registered = await registerRecentOf(item);
             if (!registered) {
                 showSnackbar(t('preview.fail'), 'error');
             }
@@ -147,12 +187,9 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
                 ? await getIntellectUrl(item, user, 'ro')
                 : await getOfficeViewUrl(item, user);
             setFrameLoaded(false);
-            setOfficeUrl(previewUrl);
+            setOfficeUrl(previewUrl ?? '');
 
-            const registered = await registerRecent(
-                item.resourceSeq,
-                item.sharedByUserSeq || item.userSeq
-            );
+            const registered = await registerRecentOf(item);
             if (!registered) {
                 showSnackbar(t('preview.fail'), 'error');
             }
@@ -160,12 +197,12 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
         }
 
         try {
-            const res = await api.Get(`files/${item.resourceSeq}/view`, {
+            const res = await api.Get<Blob>(`files/${item.resourceSeq}/view`, {
                 params: { ss: item?.sharedByUserSeq || item?.userSeq || undefined },
                 responseType: 'blob',
             });
 
-            if (res.status === 200) {
+            if (isAxiosResponse(res) && res.status === 200) {
                 if (fileTypeName === 'txt') {
                     const text = await res.data.text();
                     setTxt(text);
@@ -189,10 +226,7 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
             console.error('Download failed:', error);
         }
 
-        const registered = await registerRecent(
-            item.resourceSeq,
-            item.sharedByUserSeq || item.userSeq
-        );
+        const registered = await registerRecentOf(item);
         if (registered) {
             showSnackbar(t('recent.register.success'), 'success');
         }
@@ -225,7 +259,7 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
         }
 
         if (!previewResource.canEdit) {
-            let viewUrl = isIntellect(previewResource)
+            const viewUrl = isIntellect(previewResource)
                 ? await getIntellectUrl(previewResource, user, 'ro')
                 : await getOfficeViewUrl(previewResource, user);
             if (!viewUrl) {
@@ -241,7 +275,7 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
                 return;
             }
 
-            let editUrl = isIntellect(previewResource)
+            const editUrl = isIntellect(previewResource)
                 ? await getIntellectUrl(previewResource, user)
                 : await getOfficeEditUrl(previewResource, user);
             if (!editUrl) {
@@ -252,15 +286,12 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
             openDocumentWindow(editUrl, popup);
         }
 
-        const registered = await registerRecent(
-            previewResource.resourceSeq,
-            previewResource.sharedByUserSeq || previewResource.userSeq
-        );
+        const registered = await registerRecentOf(previewResource);
         if (!registered) {
             showSnackbar(t('recent.register.fail'), 'error');
         }
         showSnackbar(t('user.filePreview.toast.openDocumentSuccess'), 'success');
-        onClose();
+        onClose?.();
     };
 
     useEffect(() => {
@@ -295,7 +326,7 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
     }, [previewItem]);
 
     useEffect(() => {
-        const handleEsc = e => {
+        const handleEsc = (e: KeyboardEvent) => {
             if (e.key === 'Escape') {
                 onClose?.();
             }
@@ -355,7 +386,9 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
                     />
                     <CustomTooltip
                         title={item?.resourceName}
-                        disableHoverListener={item?.resourceName?.length <= 30}
+                        disableHoverListener={
+                            !!item?.resourceName && item.resourceName.length <= 30
+                        }
                         PopperProps={{
                             sx: {
                                 zIndex: 10000, // 헤더보다 위
@@ -389,7 +422,7 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
                 {/* 우측: 액션 버튼 (고정 영역) */}
                 <Stack direction={'row'} gap={1} alignItems={'center'} flexShrink={0}>
                     <IconButton
-                        onClick={() => singleDownload(item)}
+                        onClick={() => item && singleDownload(item)}
                         title={t('common.action.download')}
                         disabled={!canDownload}
                     >
@@ -596,7 +629,7 @@ export default function PreviewDialog({ open, onClose, hideClose = false, ...pro
                                     alt={'download'}
                                 />
                             }
-                            onClick={() => singleDownload(item)}
+                            onClick={() => item && singleDownload(item)}
                             disabled={!canDownload}
                         >
                             <Typography variant={'body5'} sx={{ color: palette.white }}>

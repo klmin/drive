@@ -18,14 +18,20 @@ import {
     Stack,
 } from '@mui/material';
 import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import type { TypographyProps } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
-import { getFile } from '@/constants/FILES';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { ResourceItem } from '@/types/resource';
+import { FOLDER_ICON_SRC } from './folderPicker';
+import type { FolderListResponse, FolderRow, FolderSeq } from './folderPicker';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
 import FolderCreateDialog from '@/components/common/dialog/FolderCreateDialog';
@@ -75,8 +81,18 @@ const Root = styled('div')(({ theme }) => ({
     },
 }));
 
-const EllipsisTableText = ({ text, variant = 'body9', color = 'text_80' }) => {
-    const textRef = useRef(null);
+type EllipsisTableTextProps = {
+    text?: string | null;
+    variant?: TypographyProps['variant'];
+    color?: string;
+};
+
+const EllipsisTableText = ({
+    text,
+    variant = 'body9',
+    color = 'text_80',
+}: EllipsisTableTextProps) => {
+    const textRef = useRef<HTMLSpanElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
     useEffect(() => {
@@ -112,22 +128,39 @@ const EllipsisTableText = ({ text, variant = 'body9', color = 'text_80' }) => {
     return isTruncated ? <BaseTooltip title={text}>{content}</BaseTooltip> : content;
 };
 
-export default function FileCopyDialog({ open, onClose, ...props }) {
-    const { item, setCheckItems, reload } = props;
+/** 대상 드라이브 — 공유 문서함 화면에서 열면 'SHARE', 메뉴에서 고르면 'SHARED'(둘 다 공유 문서함) */
+type TargetDrive = 'MY' | 'SHARE' | 'SHARED';
+
+type FileCopyDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 복사할 항목 */
+    item: ResourceItem[];
+    setCheckItems: (items: ResourceItem[]) => void;
+    reload: (force?: boolean) => void;
+};
+
+export default function FileCopyDialog({
+    open,
+    onClose,
+    item,
+    setCheckItems,
+    reload,
+}: FileCopyDialogProps) {
     const t = useTranslations();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
     const router = useRouter();
     const user = useUser();
 
-    const [anchorEl, setAnchorEl] = useState(null);
-    const [selectedDrive, setSelectedDrive] = useState(
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const [selectedDrive, setSelectedDrive] = useState<TargetDrive>(
         router.pathname === '/shared' ? 'SHARE' : 'MY'
     );
-    const [pfs, setPfs] = useState(undefined);
-    const [ss, setSs] = useState(undefined);
-    const [path, setPath] = useState([]);
-    const [folderList, setFolderList] = useState([]);
+    const [pfs, setPfs] = useState<FolderSeq>(undefined);
+    const [ss, setSs] = useState<FolderSeq>(undefined);
+    const [path, setPath] = useState<FolderRow[]>([]);
+    const [folderList, setFolderList] = useState<FolderRow[]>([]);
     const [folderDialogOpen, setFolderDialogOpen] = useState(false);
     /** 드라이브 선택 변경 여부 — true면 뒤늦게 도착한 초기 경로 조회 결과를 반영하지 않는다 */
     const driveChangedRef = useRef(false);
@@ -143,8 +176,8 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
         return false;
     };
 
-    const handleMenuOpen = e => setAnchorEl(e.currentTarget);
-    const handleMenuClose = drive => {
+    const handleMenuOpen = (e: MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
+    const handleMenuClose = (drive?: TargetDrive) => {
         if (drive) {
             driveChangedRef.current = true;
             setSelectedDrive(drive);
@@ -166,31 +199,32 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
         try {
             for (const i of item) {
                 const copyFunc = async () => {
-                    const res = await api.Post(
-                        i?.resourceType === 'FILE'
-                            ? `files/${i.resourceSeq}/copy`
-                            : `folders/${i.resourceSeq}/copy`,
-                        {
-                            ts:
-                                targetFolder?.sharedByUserSeq ||
-                                targetFolder?.userSeq ||
-                                user?.userSeq,
-                            ss: !targetFolder
-                                ? i?.userSeq
-                                : i?.sharedByUserSeq || i?.userSeq || undefined,
-                            pfs:
-                                i.resourceSeq === targetFolder?.resourceSeq
-                                    ? ''
-                                    : targetFolder?.resourceSeq,
-                        }
+                    const res = body(
+                        await api.Post<Schemas['ApiResponseFileCopyResponse']>(
+                            i?.resourceType === 'FILE'
+                                ? `files/${i.resourceSeq}/copy`
+                                : `folders/${i.resourceSeq}/copy`,
+                            {
+                                ts:
+                                    targetFolder?.sharedByUserSeq ||
+                                    targetFolder?.userSeq ||
+                                    user?.userSeq,
+                                ss: !targetFolder
+                                    ? i?.userSeq
+                                    : i?.sharedByUserSeq || i?.userSeq || undefined,
+                                pfs:
+                                    i.resourceSeq === targetFolder?.resourceSeq
+                                        ? ''
+                                        : targetFolder?.resourceSeq,
+                            }
+                        )
                     );
 
                     if (res?.code === 201) {
-                        if (i?.resourceType === 'FILE') {
-                            const registered = await registerRecent(
-                                res?.data?.resourceSeq,
-                                res?.data?.sharedByUserSeq || res?.data?.userSeq
-                            );
+                        // 복사본은 내 소유로 만들어진다 — 응답에 소유자가 없어 ss 없이 등록한다
+                        const copiedSeq = isApiError(res) ? undefined : res.data?.resourceSeq;
+                        if (i?.resourceType === 'FILE' && copiedSeq != null) {
+                            const registered = await registerRecent(copiedSeq);
                             if (!registered) {
                                 showSnackbar(t('copy.fail'), 'error');
                             }
@@ -210,13 +244,9 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
                     pfs
                 );
 
-                if (exists?.resourceSeq) {
+                if (typeof exists === 'object') {
                     const userConfirmed = await openDialog('alert', {
-                        title: t('duplicateDialog.text1', {
-                            resourceName: i.resourceName,
-                            resourceType: i.resourceType,
-                            ss: ss,
-                        }),
+                        title: t('duplicateDialog.text1', { resourceName: i.resourceName ?? '' }),
                         description: t('duplicateDialog.text2'),
                         buttonName: t('common.button.upload'),
                     });
@@ -244,7 +274,7 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
         try {
             const res =
                 selectedDrive === 'MY'
-                    ? await api.Get('resources', {
+                    ? await api.Get<FolderListResponse>('resources', {
                           params: {
                               st: 'MY',
                               pi: 1,
@@ -253,12 +283,11 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
                               pfs,
                           },
                       })
-                    : await api.Get(!pfs ? 'shared' : `resources`, {
+                    : await api.Get<FolderListResponse>(!pfs ? 'shared' : `resources`, {
                           params: { st: 'MY', pi: 1, ps: 9999, pfs, ss },
                       });
-            if (res?.status === 200) {
-                const data = res.data?.data;
-                setFolderList(data);
+            if (!isApiError(res) && res?.status === 200) {
+                setFolderList(res.data?.data ?? []);
             }
         } catch (err) {
             console.error('리스트 가져오기 실패:', err);
@@ -328,7 +357,6 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
                         text={item?.[0]?.resourceName}
                         variant={'body1'}
                         color={'text_100'}
-                        sx={{ minWidth: 0 }} // 남은 영역만 차지
                     />
                     {isKo && (
                         <Typography
@@ -343,7 +371,7 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
             </DialogTitle>
 
             <DialogContent sx={{ p: 0, mt: 4 }}>
-                <Box display="flex" alignItems="center" flexWrap="noWrap" mb={2}>
+                <Box display="flex" alignItems="center" flexWrap="nowrap" mb={2}>
                     <StyledButton
                         variant={anchorEl ? 'contained' : 'text'}
                         size="small"
@@ -434,7 +462,7 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
                                                 >
                                                     <Box display="flex" alignItems="center" gap={3}>
                                                         <Image
-                                                            src={getFile('folder').src}
+                                                            src={FOLDER_ICON_SRC}
                                                             alt={'folder'}
                                                             width={24}
                                                             height={24}
@@ -547,8 +575,8 @@ export default function FileCopyDialog({ open, onClose, ...props }) {
             <FolderCreateDialog
                 open={folderDialogOpen}
                 onClose={() => setFolderDialogOpen(false)}
-                pfs={pfs}
-                ss={ss}
+                pfs={pfs ?? undefined}
+                ss={ss ?? undefined}
                 reloadResources={getResourceList} // 다이얼로그 내 목록 reload
                 reloadLibraries={reload} // 문서함 목록 reload
             />

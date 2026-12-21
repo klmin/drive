@@ -5,34 +5,33 @@ import {
     DialogTitle,
     DialogContent,
     DialogActions,
-    Button,
     Box,
     Typography,
     Menu,
     MenuItem,
-    Breadcrumbs,
     Table,
     TableHead,
     TableRow,
     TableCell,
     TableBody,
     TableContainer,
-    IconButton,
     Stack,
 } from '@mui/material';
-import FolderIcon from '@mui/icons-material/Folder';
 import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { MouseEvent } from 'react';
 import StyledButton from '@/components/common/button/StyledButton';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
-import FILES, { getFile } from '@/constants/FILES';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import { FOLDER_ICON_SRC } from './folderPicker';
+import type { FolderListResponse, FolderRow, FolderSeq } from './folderPicker';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import DialogPath from '@/components/views/DialogPath';
-import FolderCreateDialog from '@/components/common/dialog/FolderCreateDialog';
 import dayjs from 'dayjs';
 
 const Root = styled('div')(({ theme }) => ({
@@ -71,22 +70,28 @@ const Root = styled('div')(({ theme }) => ({
     },
 }));
 
-export default function FolderFixDialog({ open, onClose, ...props }) {
+/** 대상 드라이브 — 화면 문자열이 아니라 내부 구분 값이다(표시는 t() 로 한다) */
+type TargetDrive = '내 드라이브' | '공유 문서함';
+
+type FolderFixDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 고정 폴더 목록 다시 읽기 */
+    reload: () => unknown;
+};
+
+export default function FolderFixDialog({ open, onClose, reload }: FolderFixDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
-    const [anchorEl, setAnchorEl] = useState(null);
-    const [selectedDrive, setSelectedDrive] = useState('내 드라이브');
-    const [folderList, setFolderList] = useState([]);
-    const [pfs, setPfs] = useState(undefined);
-    const [ss, setSs] = useState(undefined);
-    const [path, setPath] = useState([]);
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const [selectedDrive, setSelectedDrive] = useState<TargetDrive>('내 드라이브');
+    const [folderList, setFolderList] = useState<FolderRow[]>([]);
+    const [pfs, setPfs] = useState<FolderSeq>(undefined);
+    const [ss, setSs] = useState<FolderSeq>(undefined);
+    const [path, setPath] = useState<FolderRow[]>([]);
 
-    const buttonRef = useRef(null);
-
-    const { reload } = props;
-
-    const handleMenuOpen = e => setAnchorEl(e.currentTarget);
-    const handleMenuClose = drive => {
+    const handleMenuOpen = (e: MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
+    const handleMenuClose = (drive?: TargetDrive) => {
         if (drive) setSelectedDrive(drive);
         setPfs(undefined);
         setSs(undefined);
@@ -98,7 +103,7 @@ export default function FolderFixDialog({ open, onClose, ...props }) {
         try {
             const res =
                 selectedDrive === '내 드라이브'
-                    ? await api.Get('resources', {
+                    ? await api.Get<FolderListResponse>('resources', {
                           params: {
                               st: 'MY',
                               pi: 1,
@@ -107,12 +112,11 @@ export default function FolderFixDialog({ open, onClose, ...props }) {
                               pfs,
                           },
                       })
-                    : await api.Get(!pfs ? 'shared' : `resources`, {
+                    : await api.Get<FolderListResponse>(!pfs ? 'shared' : `resources`, {
                           params: { st: 'MY', pi: 1, ps: 9999, pfs, ss },
                       });
-            if (res?.status === 200) {
-                const data = res.data?.data;
-                setFolderList(data);
+            if (!isApiError(res) && res?.status === 200) {
+                setFolderList(res.data?.data ?? []);
             }
         } catch (err) {
             console.error('리스트 가져오기 실패:', err);
@@ -124,10 +128,13 @@ export default function FolderFixDialog({ open, onClose, ...props }) {
     }, [selectedDrive, pfs]);
 
     const getPinnedList = async () => {
-        const res = await api.Get('pinned-folders', {});
+        const res = await api.Get<Schemas['ApiResponseListPinnedFolderListResponse']>(
+            'pinned-folders',
+            {}
+        );
 
-        let pinnedList = [];
-        if (res?.status === 200) {
+        let pinnedList: Schemas['PinnedFolderListResponse'][] = [];
+        if (!isApiError(res) && res?.status === 200) {
             pinnedList = res.data?.data || [];
         }
 
@@ -146,10 +153,12 @@ export default function FolderFixDialog({ open, onClose, ...props }) {
             return;
         }
 
-        const res = await api.Post(`pinned-folders`, {
-            rs: folderItem?.resourceSeq,
-            ss: folderItem?.sharedByUserSeq || folderItem?.userSeq || '',
-        });
+        const res = body(
+            await api.Post<Schemas['ApiResponseVoid']>(`pinned-folders`, {
+                rs: folderItem?.resourceSeq,
+                ss: folderItem?.sharedByUserSeq || folderItem?.userSeq || '',
+            })
+        );
 
         if (res?.code === 201) {
             showSnackbar(t('pinnedFolder.add.success'), 'success');
@@ -184,7 +193,7 @@ export default function FolderFixDialog({ open, onClose, ...props }) {
             </DialogTitle>
 
             <DialogContent sx={{ p: 0, mt: 4 }}>
-                <Box display="flex" alignItems="center" flexWrap="noWrap" mb={2}>
+                <Box display="flex" alignItems="center" flexWrap="nowrap" mb={2}>
                     <StyledButton
                         variant={anchorEl ? 'contained' : 'text'}
                         size="small"
@@ -270,7 +279,7 @@ export default function FolderFixDialog({ open, onClose, ...props }) {
                                                 >
                                                     <Box display="flex" alignItems="center" gap={3}>
                                                         <Image
-                                                            src={getFile('folder').src}
+                                                            src={FOLDER_ICON_SRC}
                                                             alt={'folder'}
                                                             width={24}
                                                             height={24}
