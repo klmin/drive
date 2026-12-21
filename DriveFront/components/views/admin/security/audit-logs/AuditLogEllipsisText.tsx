@@ -1,13 +1,20 @@
 'use client';
 
-import React, { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Typography } from '@mui/material';
+import type { TypographyProps } from '@mui/material';
+import type { SystemStyleObject, Theme } from '@mui/system';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import auditLogTokens from './auditLogTokens';
 
-const ellipsisSx = { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' };
+const ellipsisSx: SystemStyleObject<Theme> = {
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+};
 
-const clampSx = {
+const clampSx: SystemStyleObject<Theme> = {
     display: '-webkit-box',
     WebkitLineClamp: 2,
     WebkitBoxOrient: 'vertical',
@@ -27,8 +34,23 @@ const auditTooltipSx = {
  * 말줄임된 감사 로그 텍스트. 실제로 잘린 경우에만 툴팁으로 전체 값을 보여준다.
  * 판정은 hover 시점에 한다 — 마운트 직후엔 열 폭·웹폰트가 안 잡혀 잘못 측정된다.
  */
-export default function AuditLogEllipsisText({ text, variant, color, lines = 1, sx }) {
-    const textRef = useRef(null);
+type AuditLogEllipsisTextProps = {
+    text?: ReactNode;
+    variant?: TypographyProps['variant'];
+    color?: string;
+    /** 2 이상이면 그 줄 수까지 보여 주고 자른다 */
+    lines?: number;
+    sx?: SystemStyleObject<Theme>;
+};
+
+export default function AuditLogEllipsisText({
+    text,
+    variant,
+    color,
+    lines = 1,
+    sx,
+}: AuditLogEllipsisTextProps) {
+    const textRef = useRef<HTMLElement>(null);
     const [truncated, setTruncated] = useState(false);
 
     const measure = useCallback(() => {

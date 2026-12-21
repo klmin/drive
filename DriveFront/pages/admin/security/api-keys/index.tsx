@@ -1,5 +1,5 @@
 /** API Key 관리 페이지 — 헤더(제목 + 생성) + 목록. */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Head from 'next/head';
 import { Box, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
@@ -33,8 +33,8 @@ export default function AdminApiKeys() {
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{

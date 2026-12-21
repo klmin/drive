@@ -2,7 +2,8 @@ import { FormControlLabel, Stack, Typography, FormControl, RadioGroup } from '@m
 import StyledRadioButton from '@/components/common/button/StyledRadioButton';
 import Box from '@mui/material/Box';
 import palette from '@/theme/palette';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
 import { emptyCheck } from '@/utils/userUtils';
 import { useTranslations } from 'next-intl';
@@ -10,13 +11,30 @@ import { useUser } from '@/context/UserContext';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useRouter } from '@/hooks/useRouter';
 import useClientConfig from '@/hooks/useClientConfig';
 import JwtSettings from './JwtSettings';
+import type { JwtForm } from './JwtSettings';
 import OidcSettings from './OidcSettings';
 import Image from 'next/image';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
 
-const INITIAL_FORM = {
+type LoginType = NonNullable<Schemas['LoginSettingResponse']['loginType']>;
+
+const LOGIN_TYPES: readonly LoginType[] = ['local', 'oidc', 'jwt'];
+
+/** 응답 configs 한 칸 — 로그인 방식에 따라 JWT·OIDC 중 하나라 양쪽 필드를 모두 선택으로 읽는다 */
+type ProviderConfigFields = Partial<Schemas['JwtConfigResponse']> &
+    Partial<Schemas['OidcConfigResponse']>;
+
+type InitialSettings = {
+    loginType: LoginType | null;
+    formData: JwtForm;
+    oidcProviders: OidcProviderItem[];
+};
+
+const INITIAL_FORM: JwtForm = {
     redirectUri: '',
     ssoProviderSeq: '',
     displayName: '',
@@ -32,22 +50,21 @@ const INITIAL_FORM = {
 
 export default function LoginSettings() {
     const t = useTranslations();
-    const router = useRouter();
     const user = useUser();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
     // SYSTEM_MANAGED 는 로그인 설정 저장이 막혀 있어(TENANT_011) 로그인 방식 선택·저장을 비활성으로 둔다
     const { isSystemManaged } = useClientConfig();
 
-    const [loginType, setLoginType] = useState(null);
-    const [savedLoginType, setSavedLoginType] = useState(null);
-    const [formData, setFormData] = useState(INITIAL_FORM);
-    const [oidcProviders, setOidcProviders] = useState([]);
+    const [loginType, setLoginType] = useState<LoginType | null>(null);
+    const [savedLoginType, setSavedLoginType] = useState<LoginType | null>(null);
+    const [formData, setFormData] = useState<JwtForm>(INITIAL_FORM);
+    const [oidcProviders, setOidcProviders] = useState<OidcProviderItem[]>([]);
     // IdP 에 등록할 redirect_uri — 서버가 테넌트 주소 + 콜백 경로로 계산해 준다
     const [oidcCallbackUrl, setOidcCallbackUrl] = useState('');
     const [isDisabled, setIsDisabled] = useState(true);
-    const [superAdminEnforced, setSuperAdminEnforced] = useState(null);
-    const [initialSettings, setInitialSettings] = useState(null); // 조회 시점 값 (변경 여부 비교용)
+    const [superAdminEnforced, setSuperAdminEnforced] = useState<boolean | null>(null);
+    const [initialSettings, setInitialSettings] = useState<InitialSettings | null>(null); // 조회 시점 값 (변경 여부 비교용)
 
     const [errorMessageDisplayName, setErrorMessageDisplayName] = useState('');
     const [errorMessageIssuer, setErrorMessageIssuer] = useState('');
@@ -59,18 +76,21 @@ export default function LoginSettings() {
     const isOidc = () => loginType === 'oidc';
 
     const getLoginSettingInfo = async () => {
-        const res = await api.Get('admins/login-settings', {});
-        if (res?.data?.code === 200) {
+        const res = await api.Get<Schemas['ApiResponseLoginSettingResponse']>(
+            'admins/login-settings',
+            {}
+        );
+        if (!isApiError(res) && res?.data?.code === 200) {
             const data = res?.data?.data;
-            setLoginType(data?.loginType);
-            setSavedLoginType(data?.loginType);
-            setSuperAdminEnforced(data?.superAdminEnforced);
+            setLoginType(data?.loginType ?? null);
+            setSavedLoginType(data?.loginType ?? null);
+            setSuperAdminEnforced(data?.superAdminEnforced ?? null);
 
             let resolvedFormData = INITIAL_FORM;
-            let resolvedOidcProviders = [];
+            let resolvedOidcProviders: OidcProviderItem[] = [];
 
             if (data?.loginType === 'jwt') {
-                const configs = data?.configs[0];
+                const configs: ProviderConfigFields | undefined = data?.configs?.[0];
                 resolvedFormData = {
                     ssoProviderSeq: configs?.ssoProviderSeq,
                     displayName: configs?.displayName ?? '',
@@ -86,10 +106,10 @@ export default function LoginSettings() {
                 setFormData(resolvedFormData);
             } else if (data?.loginType === 'oidc') {
                 setOidcCallbackUrl(data?.redirectUri ?? '');
-                resolvedOidcProviders = (data?.configs ?? []).map(c => ({
-                    ssoProviderSeq: c.ssoProviderSeq,
+                resolvedOidcProviders = (data?.configs ?? []).map((c: ProviderConfigFields) => ({
+                    ssoProviderSeq: c.ssoProviderSeq ?? null,
                     displayName: c.displayName ?? '',
-                    status: c.status,
+                    status: c.status ?? null,
                     issuerUrl: c.issuerUrl ?? '',
                     clientId: c.clientId ?? '',
                     clientSecret: c.clientSecret ?? '',
@@ -101,21 +121,24 @@ export default function LoginSettings() {
             }
 
             setInitialSettings({
-                loginType: data?.loginType,
+                loginType: data?.loginType ?? null,
                 formData: resolvedFormData,
                 oidcProviders: resolvedOidcProviders,
             });
         }
     };
 
-    const getProviderConfig = async loginType => {
-        const res = await api.Get('admins/login-settings', { params: { loginType } });
-        if (res?.data?.code !== 200) return;
+    const getProviderConfig = async (loginType: LoginType) => {
+        const res = await api.Get<Schemas['ApiResponseLoginSettingResponse']>(
+            'admins/login-settings',
+            { params: { loginType } }
+        );
+        if (isApiError(res) || res?.data?.code !== 200) return;
 
         const data = res?.data?.data;
 
         if (loginType === 'jwt') {
-            const configs = data?.configs[0];
+            const configs: ProviderConfigFields | undefined = data?.configs?.[0];
             setFormData({
                 ssoProviderSeq: configs?.ssoProviderSeq,
                 displayName: configs?.displayName ?? '',
@@ -131,10 +154,10 @@ export default function LoginSettings() {
         } else if (loginType === 'oidc') {
             setOidcCallbackUrl(data?.redirectUri ?? '');
             setOidcProviders(
-                (data?.configs ?? []).map(c => ({
-                    ssoProviderSeq: c.ssoProviderSeq,
+                (data?.configs ?? []).map((c: ProviderConfigFields) => ({
+                    ssoProviderSeq: c.ssoProviderSeq ?? null,
                     displayName: c.displayName ?? '',
-                    status: c.status,
+                    status: c.status ?? null,
                     issuerUrl: c.issuerUrl ?? '',
                     clientId: c.clientId ?? '',
                     clientSecret: c.clientSecret ?? '',
@@ -146,9 +169,12 @@ export default function LoginSettings() {
         }
     };
 
-    const handleLoginTypeChange = event => {
-        setLoginType(event.target.value);
-        getProviderConfig(event.target.value);
+    const handleLoginTypeChange = (event: ChangeEvent<HTMLInputElement>) => {
+        // 라디오 값은 LOGIN_TYPES 중 하나다
+        const next = LOGIN_TYPES.find(type => type === event.target.value);
+        if (!next) return;
+        setLoginType(next);
+        getProviderConfig(next);
     };
 
     const buildLocalPayload = () => ({ loginType: 'local' });
@@ -195,8 +221,8 @@ export default function LoginSettings() {
               ? buildOidcPayload()
               : buildLocalPayload();
 
-        const res = await api.Patch('admins/login-settings', payload);
-        if (res?.data?.code === 200) {
+        const res = await api.Patch<Schemas['ApiResponseVoid']>('admins/login-settings', payload);
+        if (!isApiError(res) && res?.data?.code === 200) {
             getLoginSettingInfo();
             showSnackbar(t('adminSetting.save.success'), 'success');
         } else {
@@ -221,7 +247,7 @@ export default function LoginSettings() {
         });
     }, [loginType, formData, oidcProviders]);
 
-    const handleChange = e => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
         try {

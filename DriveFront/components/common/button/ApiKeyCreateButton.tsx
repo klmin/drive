@@ -1,5 +1,5 @@
 /** API Key 생성 버튼 — 관리자 API Key 관리 화면과 설정 화면의 본인 키 목록이 같이 쓴다. */
-import React from 'react';
+import type { MouseEventHandler } from 'react';
 import Image from 'next/image';
 import { Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
@@ -23,7 +23,12 @@ const createButtonSx = {
     },
 };
 
-export default function ApiKeyCreateButton({ onClick, disabled = false }) {
+type ApiKeyCreateButtonProps = {
+    onClick?: MouseEventHandler<HTMLButtonElement>;
+    disabled?: boolean;
+};
+
+export default function ApiKeyCreateButton({ onClick, disabled = false }: ApiKeyCreateButtonProps) {
     const t = useTranslations();
 
     return (

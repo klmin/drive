@@ -18,7 +18,7 @@ import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import { emptyCheck } from '@/utils/userUtils';
-import type { Schemas } from '@/types/api';
+import type { OidcProviderItem } from './oidcProvider';
 
 const INITIAL_FORM = {
     displayName: '',
@@ -39,9 +39,7 @@ const formLabelSx = {
 };
 
 /** 저장 전(서버 번호 없음) OIDC IdP — 부모 목록에 붙인 뒤 설정 저장 때 함께 보낸다 */
-type NewOidcProvider = Omit<Schemas['OidcConfigResponse'], 'ssoProviderSeq'> & {
-    ssoProviderSeq: null;
-};
+type NewOidcProvider = OidcProviderItem & { ssoProviderSeq: null };
 
 type AddIdpDialogProps = {
     open: boolean;

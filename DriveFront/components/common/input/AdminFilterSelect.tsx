@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { TextField } from '@mui/material';
+import type { TextFieldProps } from '@mui/material';
+import type { SystemStyleObject, Theme } from '@mui/system';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import ArrowIcon from '@/components/common/icons/ArrowIcon';
@@ -57,7 +59,19 @@ export const filterControlSx = {
  *
  * sx는 얕게 병합되므로 filterControlSx와 같은 선택자를 주면 덮어쓴다.
  */
-export default function AdminFilterSelect({ width = 140, sx, slotProps, children, ...props }) {
+type AdminFilterSelectProps = Omit<TextFieldProps, 'sx' | 'select' | 'size'> & {
+    width?: number | string;
+    /** filterControlSx 위에 얕게 덧쓴다 */
+    sx?: SystemStyleObject<Theme>;
+};
+
+export default function AdminFilterSelect({
+    width = 140,
+    sx,
+    slotProps,
+    children,
+    ...props
+}: AdminFilterSelectProps) {
     // MUI가 클릭을 받는 건 값 영역뿐이라 패딩·화살표 자리는 반응하지 않는다.
     // 열림 상태를 직접 들고 입력창 아무 곳이나 누르면 열리게 한다.
     const [open, setOpen] = useState(false);

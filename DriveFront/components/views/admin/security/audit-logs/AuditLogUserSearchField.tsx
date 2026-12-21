@@ -1,11 +1,16 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { KeyboardEvent, SyntheticEvent } from 'react';
 import { Autocomplete, Box, IconButton, Paper, TextField } from '@mui/material';
+import type { AutocompleteInputChangeReason, PaperProps } from '@mui/material';
+import type { SystemStyleObject, Theme } from '@mui/system';
 import Image from 'next/image';
 import debounce from 'just-debounce-it';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import palette from '@/theme/palette';
 import { filterControlSx } from '@/components/common/input/AdminFilterSelect';
 import AuditLogEllipsisText from './AuditLogEllipsisText';
@@ -30,13 +35,15 @@ const SEARCH_ROLE_TYPES = 'ADMIN,USER';
 const SEARCH_USER_STATUSES = 'ACTIVE,INACTIVE,PENDING_DELETE,DELETED';
 
 /** 시안 표기 — 이영희(younghee.lee@thinkfree.com) */
-const optionLabelOf = user => `${user.userName}(${user.userId})`;
+type SearchUser = Schemas['AdminUserSearchResponse'];
+
+const optionLabelOf = (user: SearchUser) => `${user.userName}(${user.userId})`;
 
 /**
  * filterControlSx 위에 얹는 Autocomplete 보정.
  * MUI가 inputRoot·input에 자체 패딩과 endAdornment 자리를 넣어서 시안 패딩을 덮는다.
  */
-const autocompleteInputSx = {
+const autocompleteInputSx: SystemStyleObject<Theme> = {
     '& .MuiAutocomplete-inputRoot': {
         padding: '4px 12px !important',
         flexWrap: 'nowrap',
@@ -54,7 +61,7 @@ const autocompleteInputSx = {
 };
 
 /** 지우기(X) 버튼 — 시안 아이콘이 20px 기준이라 여백 없이 20px 자리에 맞춘다 */
-const clearButtonSx = {
+const clearButtonSx: SystemStyleObject<Theme> = {
     p: 0,
     width: 20,
     height: 20,
@@ -62,7 +69,7 @@ const clearButtonSx = {
     '&:hover': { backgroundColor: 'transparent' },
 };
 
-const listboxSx = {
+const listboxSx: SystemStyleObject<Theme> = {
     maxHeight: LIST_MAX_HEIGHT,
     // 시안 상하 space/1(4). MUI 기본 8px을 덮는다
     py: 1,
@@ -81,7 +88,7 @@ const listboxSx = {
 };
 
 /** 시안 드롭다운 — radius 6 / 테두리 / 메뉴 그림자 */
-function UserSearchPaper(props) {
+function UserSearchPaper(props: PaperProps) {
     return (
         <Paper
             {...props}
@@ -101,24 +108,39 @@ function UserSearchPaper(props) {
  * 입력하면 같은 테넌트의 사용자를 찾아 후보를 띄우고, 고르면 그 계정의 userId가 필터값이 된다.
  * 후보에 없는 계정도 조회할 수 있게 직접 입력한 값은 그대로 둔다.
  */
-export default function AuditLogUserSearchField({ value, onChange, onSearch, width = 260 }) {
+type AuditLogUserSearchFieldProps = {
+    /** 입력값 — 고른 계정의 userId 또는 직접 입력한 값 */
+    value: string;
+    onChange: (value: string) => void;
+    onSearch: () => void;
+    width?: number;
+};
+
+export default function AuditLogUserSearchField({
+    value,
+    onChange,
+    onSearch,
+    width = 260,
+}: AuditLogUserSearchFieldProps) {
     const t = useTranslations();
 
-    const [options, setOptions] = useState([]);
+    const [options, setOptions] = useState<SearchUser[]>([]);
     const [open, setOpen] = useState(false);
 
     // 늦게 도착한 이전 검색 응답이 최신 결과를 덮지 않도록 순번으로 거른다
     const requestSeqRef = useRef(0);
 
-    const fetchUsers = useCallback(async keyword => {
+    const fetchUsers = useCallback(async (keyword: string) => {
         const seq = ++requestSeqRef.current;
         try {
-            const res = await api.Get('admins/users/search', {
-                params: { sk: keyword, rt: SEARCH_ROLE_TYPES, st: SEARCH_USER_STATUSES },
-            });
+            const res = await api.Get<Schemas['ApiResponseListAdminUserSearchResponse']>(
+                'admins/users/search',
+                { params: { sk: keyword, rt: SEARCH_ROLE_TYPES, st: SEARCH_USER_STATUSES } }
+            );
             if (seq !== requestSeqRef.current) return;
 
-            const users = res?.data?.data ?? [];
+            const found = body(res);
+            const users = isApiError(found) ? [] : (found?.data ?? []);
             setOptions(users.slice(0, MAX_OPTIONS));
             setOpen(users.length > 0);
         } catch (e) {
@@ -130,7 +152,7 @@ export default function AuditLogUserSearchField({ value, onChange, onSearch, wid
     }, []);
 
     const debouncedFetchUsers = useMemo(
-        () => debounce(keyword => fetchUsers(keyword), SEARCH_DEBOUNCE_MS),
+        () => debounce((keyword: string) => fetchUsers(keyword), SEARCH_DEBOUNCE_MS),
         [fetchUsers]
     );
 
@@ -144,7 +166,11 @@ export default function AuditLogUserSearchField({ value, onChange, onSearch, wid
         setOpen(false);
     }, [debouncedFetchUsers]);
 
-    const handleInputChange = (event, next, reason) => {
+    const handleInputChange = (
+        event: SyntheticEvent,
+        next: string,
+        reason: AutocompleteInputChangeReason
+    ) => {
         // 후보 선택·초기화로 생긴 변경은 여기서 다시 검색하지 않는다
         if (reason !== 'input') return;
 
@@ -157,7 +183,7 @@ export default function AuditLogUserSearchField({ value, onChange, onSearch, wid
         debouncedFetchUsers(next);
     };
 
-    const handleChange = (event, selected) => {
+    const handleChange = (event: SyntheticEvent, selected: SearchUser | string | null) => {
         // freeSolo라 직접 입력한 문자열이 그대로 올라오기도 한다
         onChange(typeof selected === 'string' ? selected : (selected?.userId ?? ''));
         setOpen(false);
@@ -168,14 +194,14 @@ export default function AuditLogUserSearchField({ value, onChange, onSearch, wid
         resetOptions();
     };
 
-    const handleKeyDown = e => {
+    const handleKeyDown = (e: KeyboardEvent) => {
         // 목록이 열려 있으면 Enter는 후보 선택용이다
         if (e.key !== 'Enter' || open) return;
         onSearch();
     };
 
     return (
-        <Autocomplete
+        <Autocomplete<SearchUser, false, false, true>
             freeSolo
             open={open}
             onOpen={() => setOpen(options.length > 0)}
@@ -185,7 +211,7 @@ export default function AuditLogUserSearchField({ value, onChange, onSearch, wid
             onInputChange={handleInputChange}
             onChange={handleChange}
             // 선택하면 입력창엔 userId가 남는다 — 그대로 조회 파라미터로 쓰는 값이다
-            getOptionLabel={option => (typeof option === 'string' ? option : option.userId)}
+            getOptionLabel={option => (typeof option === 'string' ? option : (option.userId ?? ''))}
             isOptionEqualToValue={(option, selected) => option.userSeq === selected?.userSeq}
             // 서버가 이미 걸러 준 결과다 — 화면에서 다시 거르면 이름·이메일 교차 검색이 깨진다
             filterOptions={x => x}
@@ -198,6 +224,8 @@ export default function AuditLogUserSearchField({ value, onChange, onSearch, wid
                 },
             }}
             renderOption={(props, option) => {
+                // MUI 가 준 key 는 버리고 userSeq 로 단다(spread 로 key 를 넘기지 않는다)
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                 const { key, ...optionProps } = props;
                 return (
                     <Box component="li" key={option.userSeq} {...optionProps}>

@@ -5,7 +5,7 @@
  * GET admins/audit-logs/export를 부른다 — 화면에 보이는 조건과 파일 조건이 항상 같아야 해서다.
  * 기간 안의 전체 행이 한 파일에 담기며(거버넌스 :export-range), 기간 필터는 이미 최대 3개월로 묶여 있다.
  */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Head from 'next/head';
 import Image from 'next/image';
 import { useRouter } from '@/hooks/useRouter';
@@ -19,9 +19,13 @@ import api from '@/utils/api';
 import { extractFilename } from '@/utils/file';
 import { parseAuditLogFilters } from '@/utils/queryString';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { isApiError } from '@/utils/apiResponse';
 import AuditLogs from '@/components/views/admin/security/audit-logs/AuditLogs';
 import auditLogTokens from '@/components/views/admin/security/audit-logs/auditLogTokens';
-import { buildAuditLogApiParams } from '@/components/views/admin/security/audit-logs/auditLogFormat';
+import {
+    auditLogQueryOf,
+    buildAuditLogApiParams,
+} from '@/components/views/admin/security/audit-logs/auditLogFormat';
 
 const headerButtonSx = {
     height: 32,
@@ -51,13 +55,15 @@ export default function AdminAuditLogs() {
     const handleExportCsv = async () => {
         setExporting(true);
         try {
-            const params = buildAuditLogApiParams(parseAuditLogFilters(router.query));
+            const params = buildAuditLogApiParams(
+                parseAuditLogFilters(auditLogQueryOf(router.query))
+            );
             const res = await api.Get('admins/audit-logs/export', {
                 params,
                 responseType: 'blob',
             });
             // TODO: 문구 정의 필요
-            if (!(res?.status === 200 && res.data instanceof Blob)) {
+            if (isApiError(res) || !(res?.status === 200 && res.data instanceof Blob)) {
                 throw new Error('문구 정의 필요');
             }
 
@@ -72,7 +78,7 @@ export default function AdminAuditLogs() {
             window.URL.revokeObjectURL(url);
         } catch (err) {
             // TODO: 문구 정의 필요
-            showSnackbar(err?.message || '문구 정의 필요', 'error');
+            showSnackbar((err instanceof Error && err.message) || '문구 정의 필요', 'error');
         } finally {
             setExporting(false);
         }
@@ -82,8 +88,8 @@ export default function AdminAuditLogs() {
         // 드롭다운 행 높이를 시안(32)으로 — 기본 테마는 36/40이다
         <ThemeProvider theme={withAuditLogTheme}>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{

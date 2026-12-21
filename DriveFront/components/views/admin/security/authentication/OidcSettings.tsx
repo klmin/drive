@@ -12,6 +12,7 @@ import Box from '@mui/material/Box';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import { useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import OidcIdpContextMenu from '@/components/common/OidcIdpContextMenu';
@@ -22,6 +23,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import dayjs from 'dayjs';
 import { copyTextToClipboard } from '@/utils/clipboard';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
 
 const STATUS_BADGE = {
     connected: {
@@ -83,7 +85,18 @@ const thInnerSx = {
     borderTop: `1px ${palette.divider_8} solid`,
 };
 
-export default function OidcSettings({ oidcProviders, setOidcProviders, callbackUrl }) {
+type OidcSettingsProps = {
+    oidcProviders: OidcProviderItem[];
+    setOidcProviders: Dispatch<SetStateAction<OidcProviderItem[]>>;
+    /** IdP 에 등록할 redirect_uri */
+    callbackUrl: string;
+};
+
+export default function OidcSettings({
+    oidcProviders,
+    setOidcProviders,
+    callbackUrl,
+}: OidcSettingsProps) {
     const t = useTranslations();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
@@ -100,13 +113,13 @@ export default function OidcSettings({ oidcProviders, setOidcProviders, callback
         );
     };
 
-    const [menuAnchor, setMenuAnchor] = useState(null);
-    const [menuTargetSeq, setMenuTargetSeq] = useState(null);
+    const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
+    const [menuTargetSeq, setMenuTargetSeq] = useState<OidcProviderItem['ssoProviderSeq']>(null);
     const [addIdpOpen, setAddIdpOpen] = useState(false);
 
     const displayProviders = oidcProviders;
 
-    const handleActivateOidcProvider = ssoProviderSeq => {
+    const handleActivateOidcProvider = (ssoProviderSeq: OidcProviderItem['ssoProviderSeq']) => {
         openDialog('alert', {
             title: t('admin.loginSetting.changeIdpDialog.title'),
             description: t('admin.loginSetting.changeIdpDialog.desc'),
@@ -440,7 +453,7 @@ export default function OidcSettings({ oidcProviders, setOidcProviders, callback
                 onSuccess={newProvider =>
                     setOidcProviders(prev => [
                         newProvider,
-                        ...prev.map(p => ({ ...p, status: 'INACTIVE' })),
+                        ...prev.map((p): OidcProviderItem => ({ ...p, status: 'INACTIVE' })),
                     ])
                 }
             />

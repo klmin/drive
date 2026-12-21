@@ -5,6 +5,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import StyledButton from '@/components/common/button/StyledButton';
 import { CardTitle, Choice, OnOff, card } from '@/components/views/admin/common/SettingControls';
 import { useDialog } from '@/provider/DialogProvider';
@@ -21,30 +23,42 @@ const PAGE_SIZE = 20;
  * 관리자 "민감정보 탐지" — 테넌트 설정(탐지 기본 꺼짐·외부 공유 정책 기본 WARN), 등급별 파일 수, 기존 파일 검사(백필), 고위험 파일 목록.
  * 서버에서 꺼져 있으면(available=false) 안내만 보이고 설정은 막는다.
  */
-export default function Pii({ loading, setLoading }) {
+type PiiProps = {
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+};
+
+/** 목록 다음 쪽 커서 — 서버가 준 nextCursorValue·nextCursor 그대로 */
+type Cursor = { value: unknown; id: number | undefined };
+
+export default function Pii({ loading, setLoading }: PiiProps) {
     const t = useTranslations();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
-    const [info, setInfo] = useState(null);
+    const [info, setInfo] = useState<Schemas['PiiStatusResponse'] | null>(null);
     const [scanEnabled, setScanEnabled] = useState('false');
     const [sharePolicy, setSharePolicy] = useState('WARN');
-    const [highFiles, setHighFiles] = useState([]);
-    const [cursor, setCursor] = useState(null);
+    const [highFiles, setHighFiles] = useState<Schemas['PiiHighFileResponse'][]>([]);
+    const [cursor, setCursor] = useState<Cursor | null>(null);
 
-    const loadHighFiles = useCallback(async after => {
-        const res = await api.Get('admins/pii/high-files', {
-            params: { ps: PAGE_SIZE, cv: after?.value, ci: after?.id },
-        });
-        if (res?.status !== 200) return;
-        const body = res.data;
-        setHighFiles(prev => (after ? [...prev, ...body.data] : body.data));
-        setCursor(body.hasNext ? { value: body.nextCursorValue, id: body.nextCursor } : null);
+    const loadHighFiles = useCallback(async (after: Cursor | null) => {
+        const res = await api.Get<Schemas['ApiResponseListPiiHighFileResponse']>(
+            'admins/pii/high-files',
+            {
+                params: { ps: PAGE_SIZE, cv: after?.value, ci: after?.id },
+            }
+        );
+        if (isApiError(res) || res?.status !== 200) return;
+        const page = res.data;
+        const files = page.data ?? [];
+        setHighFiles(prev => (after ? [...prev, ...files] : files));
+        setCursor(page.hasNext ? { value: page.nextCursorValue, id: page.nextCursor } : null);
     }, []);
 
     const load = useCallback(async () => {
-        const res = await api.Get('admins/pii', {});
-        if (res?.status === 200) {
-            const data = res.data.data;
+        const res = await api.Get<Schemas['ApiResponsePiiStatusResponse']>('admins/pii', {});
+        if (!isApiError(res) && res?.status === 200) {
+            const data = res.data.data ?? null;
             setInfo(data);
             setScanEnabled(String(data?.scanEnabled === true));
             setSharePolicy(data?.sharePolicy ?? 'WARN');
@@ -65,13 +79,14 @@ export default function Pii({ loading, setLoading }) {
                 scanEnabled === 'true' ? 'adminPii.saveConfirm' : 'adminPii.disableConfirm'
             ),
             onClick: async () => {
-                const res = await api.Put('admins/pii', {
+                const res = await api.Put<Schemas['ApiResponseVoid']>('admins/pii', {
                     scanEnabled: scanEnabled === 'true',
                     sharePolicy,
                 });
+                const saved = !isApiError(res) && res?.status === 200;
                 showSnackbar(
-                    t(res?.status === 200 ? 'adminSetting.save.success' : 'adminSetting.save.fail'),
-                    res?.status === 200 ? 'success' : 'error'
+                    t(saved ? 'adminSetting.save.success' : 'adminSetting.save.fail'),
+                    saved ? 'success' : 'error'
                 );
                 await load();
             },
@@ -82,10 +97,13 @@ export default function Pii({ loading, setLoading }) {
             title: t('adminPii.backfill'),
             description: t('adminPii.backfillConfirm'),
             onClick: async () => {
-                const res = await api.Post('admins/pii/backfill', null);
+                const res = body(
+                    await api.Post<Schemas['ApiResponseVoid']>('admins/pii/backfill', null)
+                );
+                const started = !isApiError(res) && res?.code === 200;
                 showSnackbar(
-                    t(res?.code === 200 ? 'adminPii.backfillStarted' : 'adminSetting.save.fail'),
-                    res?.code === 200 ? 'success' : 'error'
+                    t(started ? 'adminPii.backfillStarted' : 'adminSetting.save.fail'),
+                    started ? 'success' : 'error'
                 );
             },
         });
@@ -246,7 +264,16 @@ export default function Pii({ loading, setLoading }) {
                                                 {piiCountsText(file.counts, t)}
                                             </Typography>
                                             <Typography variant="body9" color="text_60">
-                                                {piiFindingNote(file, t)}
+                                                {piiFindingNote(
+                                                    // 고위험 목록이라 등급은 HIGH — 부가 설명은 firstPage·truncated 만 본다
+                                                    {
+                                                        level: 'HIGH',
+                                                        counts: file.counts,
+                                                        firstPage: file.firstPage,
+                                                        truncated: file.truncated,
+                                                    },
+                                                    t
+                                                )}
                                             </Typography>
                                         </TableCell>
                                         <TableCell>

@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ComponentProps, Dispatch, SetStateAction } from 'react';
 import {
     Box,
     Stack,
@@ -12,11 +13,22 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { TableVirtuoso } from 'react-virtuoso';
+import type {
+    ContextProp,
+    ItemProps,
+    ScrollerProps,
+    TableBodyProps,
+    TableComponents,
+    TableProps,
+    TableVirtuosoHandle,
+} from 'react-virtuoso';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import ApiKeyContextMenu from '@/components/common/ApiKeyContextMenu';
+import type { ApiKeyListPatch, ApiKeyMenuState } from '@/components/common/ApiKeyContextMenu';
 import EllipsisText from '@/components/common/tooltip/EllipsisText';
 import { ApiKeyRowCells } from './ApiKeyRowCells';
+import type { ApiKeyColumn, ApiKeyContextMenuOpen, ApiKeyRow } from './ApiKeyRowCells';
 
 // 시안: 헤더 30 + 그 아래로 그림자가 깔릴 여백 6
 const HEAD_INNER_HEIGHT = 30;
@@ -27,7 +39,7 @@ export const HEAD_HEIGHT = 36;
 const FLEX_MIN_WIDTH = 200;
 
 /** 관리자 API Key 관리 — 테넌트 전체 키라 역할·사용자 계정을 함께 보여준다 */
-export const ADMIN_API_KEY_COLUMNS = [
+export const ADMIN_API_KEY_COLUMNS: ApiKeyColumn[] = [
     { field: 'keyName', labelKey: 'adminApiKeyTable.keyName', width: 'auto' },
     { field: 'keyPurpose', labelKey: 'adminApiKeyTable.purpose', width: 'auto' },
     { field: 'roleType', labelKey: 'admin.apiKey.table.role', width: 110 },
@@ -42,7 +54,7 @@ export const ADMIN_API_KEY_COLUMNS = [
 ];
 
 /** 슈퍼관리자 — 테넌트 무관 전체 키라 역할 앞에 테넌트명을 둔다 */
-export const SUPER_ADMIN_API_KEY_COLUMNS = ADMIN_API_KEY_COLUMNS.flatMap(col =>
+export const SUPER_ADMIN_API_KEY_COLUMNS = ADMIN_API_KEY_COLUMNS.flatMap<ApiKeyColumn>(col =>
     col.field === 'roleType'
         ? [
               {
@@ -61,7 +73,7 @@ export const MY_API_KEY_COLUMNS = ADMIN_API_KEY_COLUMNS.filter(
 );
 
 // 고정 폭 합 + 가변 컬럼 최소 폭 — 이보다 좁아지면 테이블이 가로 스크롤된다
-const tableMinWidth = columns =>
+const tableMinWidth = (columns: ApiKeyColumn[]) =>
     columns.reduce((sum, col) => sum + (col.width === 'auto' ? FLEX_MIN_WIDTH : col.width), 0);
 
 const Root = styled('div')(() => ({
@@ -121,11 +133,23 @@ const headLabelSx = {
 };
 
 /* ── 가상화 컴포넌트 ── */
+type TableContext = {
+    onContextMenuOpen: ApiKeyContextMenuOpen;
+    data: ApiKeyRow[];
+    tableMinWidth: number;
+};
+
+type TableHeadProps = Pick<ComponentProps<'thead'>, 'children' | 'style'>;
+
 const VirtuosoTableComponents = {
-    Scroller: React.forwardRef((props, ref) => (
-        <TableContainer {...props} ref={ref} sx={{ overflow: 'auto', height: '100%' }} />
-    )),
-    Table: ({ context, ...props }) => (
+    Scroller: forwardRef<HTMLDivElement, ScrollerProps & ContextProp<TableContext>>(
+        function ApiKeyTableScroller(props, ref) {
+            return (
+                <TableContainer {...props} ref={ref} sx={{ overflow: 'auto', height: '100%' }} />
+            );
+        }
+    ),
+    Table: ({ context, ...props }: TableProps & ContextProp<TableContext>) => (
         <Table
             {...props}
             stickyHeader
@@ -138,15 +162,23 @@ const VirtuosoTableComponents = {
             }}
         />
     ),
-    TableHead: React.forwardRef((props, ref) => <TableHead {...props} ref={ref} />),
-    TableBody: React.forwardRef((props, ref) => (
-        <TableBody
-            {...props}
-            ref={ref}
-            sx={{ display: 'table-row-group', height: 'auto !important' }}
-        />
-    )),
-    TableRow: rowProps => {
+    TableHead: forwardRef<HTMLTableSectionElement, TableHeadProps & ContextProp<TableContext>>(
+        function ApiKeyTableTableHead(props, ref) {
+            return <TableHead {...props} ref={ref} />;
+        }
+    ),
+    TableBody: forwardRef<HTMLTableSectionElement, TableBodyProps & ContextProp<TableContext>>(
+        function ApiKeyTableTableBody(props, ref) {
+            return (
+                <TableBody
+                    {...props}
+                    ref={ref}
+                    sx={{ display: 'table-row-group', height: 'auto !important' }}
+                />
+            );
+        }
+    ),
+    TableRow: (rowProps: ItemProps<ApiKeyRow> & ContextProp<TableContext>) => {
         const index = rowProps['data-index']; // Virtuoso가 넣어주는 현재 row index
         const ctx = rowProps.context;
         const item = ctx?.data?.[index]; // 현재 row의 데이터
@@ -164,12 +196,20 @@ const VirtuosoTableComponents = {
             />
         );
     },
-};
-VirtuosoTableComponents.Scroller.displayName = 'ApiKeyTableScroller';
-VirtuosoTableComponents.TableHead.displayName = 'ApiKeyTableTableHead';
-VirtuosoTableComponents.TableBody.displayName = 'ApiKeyTableTableBody';
+} satisfies TableComponents<ApiKeyRow, TableContext>;
 
 /* ── 메인 컴포넌트 ── */
+type ApiKeyTableProps = {
+    data?: ApiKeyRow[];
+    reload?: () => unknown;
+    hasNext: boolean;
+    setCursorSearchCount: Dispatch<SetStateAction<number>>;
+    listResetToken?: number;
+    listPatch?: ApiKeyListPatch;
+    columns?: ApiKeyColumn[];
+    basePath?: string;
+};
+
 export default function ApiKeyTable({
     data = [],
     reload,
@@ -179,23 +219,23 @@ export default function ApiKeyTable({
     listPatch,
     columns = ADMIN_API_KEY_COLUMNS,
     basePath,
-}) {
+}: ApiKeyTableProps) {
     const t = useTranslations();
-    const virtuosoRef = useRef(null);
+    const virtuosoRef = useRef<TableVirtuosoHandle>(null);
     const loadingMoreRef = useRef(false);
     // TableVirtuoso의 스크롤 컨테이너 DOM — 가로로 밀렸는지 보려고 직접 참조한다
-    const [scrollerEl, setScrollerEl] = useState(null);
+    const [scrollerEl, setScrollerEl] = useState<HTMLElement | Window | null>(null);
     const [scrolledX, setScrolledX] = useState(false);
     const minWidth = useMemo(() => tableMinWidth(columns), [columns]);
 
-    const [menuState, setMenuState] = useState({
+    const [menuState, setMenuState] = useState<ApiKeyMenuState>({
         visible: false,
         top: 0,
         left: 0,
         selectedRow: null,
     });
 
-    const onContextMenuOpen = useCallback((e, row) => {
+    const onContextMenuOpen = useCallback<ApiKeyContextMenuOpen>((e, row) => {
         e.preventDefault();
         setMenuState({ visible: true, top: e.clientY, left: e.clientX, selectedRow: row });
     }, []);
@@ -230,7 +270,8 @@ export default function ApiKeyTable({
     }, [listResetToken]);
 
     useEffect(() => {
-        if (!scrollerEl) return;
+        // 스크롤러는 TableContainer(div) 라 window 가 올 일은 없다 — 타입을 좁히려는 검사
+        if (!(scrollerEl instanceof HTMLElement)) return;
 
         const handleScroll = () => setScrolledX(scrollerEl.scrollLeft > 0);
 
@@ -262,7 +303,7 @@ export default function ApiKeyTable({
 
     /* 행 */
     const itemContent = useCallback(
-        (index, item) => (
+        (_index: number, item: ApiKeyRow) => (
             <ApiKeyRowCells item={item} columns={columns} onContextMenuOpen={onContextMenuOpen} />
         ),
         [columns, onContextMenuOpen]
@@ -274,7 +315,7 @@ export default function ApiKeyTable({
                 ref={virtuosoRef}
                 scrollerRef={setScrollerEl}
                 data={data}
-                computeItemKey={(_, item) => item.apiKeySeq}
+                computeItemKey={(index, item) => item.apiKeySeq ?? index}
                 components={VirtuosoTableComponents}
                 fixedHeaderContent={fixedHeaderContent}
                 itemContent={itemContent}

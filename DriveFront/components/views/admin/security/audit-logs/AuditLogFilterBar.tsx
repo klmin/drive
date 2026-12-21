@@ -1,5 +1,6 @@
 /** 감사 로그 필터 바 — 사용자·이벤트·채널·결과·기간. */
-import React, { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
 import {
     Box,
     Button,
@@ -11,17 +12,21 @@ import {
     SvgIcon,
     Typography,
 } from '@mui/material';
+import type { SvgIconProps } from '@mui/material';
 import Image from 'next/image';
 import dayjs from 'dayjs';
+import type { Dayjs } from 'dayjs';
 import { useLocale, useTranslations } from 'next-intl';
 import { DesktopDatePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { PickersCalendarHeader } from '@mui/x-date-pickers/PickersCalendarHeader';
+import type { PickersCalendarHeaderProps } from '@mui/x-date-pickers/PickersCalendarHeader';
 import { calendarYearFormatOf, pickerLocaleTextOf } from '@/constants/dateFormats';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import AdminFilterSelect, { filterControlSx } from '@/components/common/input/AdminFilterSelect';
+import type { AuditLogFilters } from '@/utils/queryString';
 import auditLogTokens from './auditLogTokens';
 import AuditLogEllipsisText from './AuditLogEllipsisText';
 import AuditLogUserSearchField from './AuditLogUserSearchField';
@@ -131,7 +136,7 @@ const menuLabelGroupSx = {
 };
 
 /** 카테고리 접기/펴기 삼각형 — 시안은 16 자리 안의 8×8이라 MUI 아이콘보다 좁고 뾰족하다. */
-function CategoryArrowIcon(props) {
+function CategoryArrowIcon(props: SvgIconProps) {
     return (
         <SvgIcon {...props} viewBox="0 0 8 8">
             <path d="M4 5.92847L7 2.07132H1L4 5.92847Z" fill="currentColor" />
@@ -142,7 +147,7 @@ function CategoryArrowIcon(props) {
 // 달력 연·월 이동 화살표 — 목록 푸터(icon-ic-arrow-back/forward.svg)와 같은 도형.
 // MUI가 className·ownerState를 슬롯에 넘기므로 SvgIcon으로 받는다. next/image는
 // 그 props를 못 받고 Next가 붙이는 스타일 탓에 버튼이 폭을 잃어 두 개가 겹친다
-function CalendarPrevIcon(props) {
+function CalendarPrevIcon(props: SvgIconProps) {
     return (
         <SvgIcon {...props} viewBox="0 0 20 20">
             <path
@@ -153,7 +158,7 @@ function CalendarPrevIcon(props) {
     );
 }
 
-function CalendarNextIcon(props) {
+function CalendarNextIcon(props: SvgIconProps) {
     return (
         <SvgIcon {...props} viewBox="0 0 20 20">
             <path
@@ -428,7 +433,7 @@ const yearArrowSx = {
  * 달력 헤더. 월 선택 화면만 시안대로 "연도 + 좌우 연 이동"으로 그리고, 나머지는 기본 헤더를 쓴다.
  * MUI 기본 헤더는 일 화면에서만 화살표를 보여주고 라벨도 항상 연·월이라 대체가 필요하다.
  */
-function CalendarHeader(props) {
+function CalendarHeader(props: PickersCalendarHeaderProps) {
     const { view, currentMonth, onMonthChange, minDate, maxDate, disabled } = props;
     const locale = useLocale();
 
@@ -471,7 +476,15 @@ function CalendarHeader(props) {
  * 기간 입력 한 칸. 네이티브 input[type=date]는 값이 세그먼트라 말줄임이 안 먹어
  * 공용 StyledDatePicker와 같은 방식(단일 텍스트 input)을 쓴다.
  */
-function DateField({ value, onChange, minDate, maxDate }) {
+type DateFieldProps = {
+    /** YYYY-MM-DD, 비었으면 '' */
+    value: string;
+    onChange: (value: string) => void;
+    minDate?: Dayjs;
+    maxDate?: Dayjs;
+};
+
+function DateField({ value, onChange, minDate, maxDate }: DateFieldProps) {
     const [open, setOpen] = useState(false);
 
     return (
@@ -542,7 +555,13 @@ function DateField({ value, onChange, minDate, maxDate }) {
  * 라벨 + 컨트롤 한 쌍. 컨트롤 폭이 고정이라 좁아지면 Field 단위로 줄바꿈되고,
  * 혼자 한 줄을 넘길 때만 부모 폭까지 줄어든다.
  */
-function Field({ label, minWidth, children }) {
+type FieldProps = {
+    label: ReactNode;
+    minWidth?: number;
+    children: ReactNode;
+};
+
+function Field({ label, minWidth, children }: FieldProps) {
     return (
         <Stack
             direction="row"
@@ -569,6 +588,22 @@ function Field({ label, minWidth, children }) {
     );
 }
 
+type AuditLogFilterBarProps = {
+    filters: AuditLogFilters;
+    onChange: <K extends keyof AuditLogFilters>(key: K, value: AuditLogFilters[K]) => void;
+    onToggleEventCategory: (category: string) => void;
+    onToggleAllEvents: () => void;
+    onSearch: () => void;
+    onReset: () => void;
+    loading: boolean;
+};
+
+/** 다중 Select 의 값 — 배열로 오고, 브라우저 자동 완성은 쉼표로 이은 문자열을 준다(MUI 문서) */
+const selectedValues = (value: unknown): string[] => {
+    if (Array.isArray(value)) return value.filter((v): v is string => typeof v === 'string');
+    return typeof value === 'string' ? value.split(',') : [];
+};
+
 export default function AuditLogFilterBar({
     filters,
     onChange,
@@ -577,15 +612,18 @@ export default function AuditLogFilterBar({
     onSearch,
     onReset,
     loading,
-}) {
+}: AuditLogFilterBarProps) {
     const t = useTranslations();
     const locale = useLocale();
 
-    const [collapsed, setCollapsed] = useState({});
-    const toggleCollapsed = category =>
+    const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
+    const toggleCollapsed = (category: string) =>
         setCollapsed(prev => ({ ...prev, [category]: !prev[category] }));
 
-    const handleChange = key => e => onChange(key, e.target.value);
+    const handleChange =
+        (key: 'channel' | 'outcomeStatus') =>
+        (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+            onChange(key, e.target.value);
 
     // 전체 선택 체크 상태 — 카테고리를 모두 켠 경우만 체크, 일부만 고르면 중간 상태
     const allOn = filters.eventCategories.length === EVENT_CATEGORIES.length;
@@ -593,8 +631,8 @@ export default function AuditLogFilterBar({
 
     // 조회 버튼이 첫 필드와 같은 줄에 있을 때만 우측 끝으로 민다.
     // 줄바꿈돼 기간 필드와 함께 아래로 내려오면 기본 흐름(좌측 정렬 + gap)을 그대로 둔다.
-    const filterBarRef = useRef(null);
-    const searchBtnRef = useRef(null);
+    const filterBarRef = useRef<HTMLDivElement>(null);
+    const searchBtnRef = useRef<HTMLButtonElement>(null);
     const [searchBtnPinned, setSearchBtnPinned] = useState(true);
 
     const measureSearchBtnPin = useCallback(() => {
@@ -652,7 +690,7 @@ export default function AuditLogFilterBar({
                     <AdminFilterSelect
                         width="100%"
                         value={filters.eventTypes}
-                        onChange={e => onChange('eventTypes', e.target.value)}
+                        onChange={e => onChange('eventTypes', selectedValues(e.target.value))}
                         slotProps={{
                             select: {
                                 multiple: true,
