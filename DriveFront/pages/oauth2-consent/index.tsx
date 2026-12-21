@@ -13,6 +13,12 @@ import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useTranslations } from 'next-intl';
 import { ROUTES } from '@/constants/routes';
 
+/** GET /oauth2/consent-info 응답 — OpenAPI 문서 밖(SAS 커스텀 엔드포인트)이라 지역 타입으로 둔다 */
+type ConsentInfo = {
+    clientName?: string | null;
+    redirectHosts?: unknown;
+};
+
 /**
  * MCP OAuth 동의(consent) 화면 (MCP_OAUTH_FLOW.md — 커스텀 consentPage).
  *
@@ -39,7 +45,7 @@ export default function OAuth2Consent() {
 
     const [clientName, setClientName] = useState('');
     // 인가 코드가 전달될 redirect 목적지 — 표시명은 등록자가 아무 값으로 정할 수 있어 목적지를 함께 보여준다
-    const [redirectHosts, setRedirectHosts] = useState([]);
+    const [redirectHosts, setRedirectHosts] = useState<string[]>([]);
     const [bridging, setBridging] = useState(true);
     const [submitting, setSubmitting] = useState(false);
 
@@ -64,12 +70,15 @@ export default function OAuth2Consent() {
 
         (async () => {
             try {
-                const res = await axios.get(`${getDomain()}/oauth2/consent-info`, {
+                const res = await axios.get<ConsentInfo>(`${getDomain()}/oauth2/consent-info`, {
                     params: { client_id: clientId },
                 });
                 setClientName(res.data.clientName || String(clientId));
+                const hosts = res.data.redirectHosts;
                 setRedirectHosts(
-                    Array.isArray(res.data.redirectHosts) ? res.data.redirectHosts : []
+                    Array.isArray(hosts)
+                        ? hosts.filter((h): h is string => typeof h === 'string')
+                        : []
                 );
             } catch {
                 // 이름 조회 실패는 치명적이지 않음 — client_id로 대체 표기
@@ -86,7 +95,7 @@ export default function OAuth2Consent() {
      * approvedScopes가 비어 있으면 백엔드(SAS)가 거부(access_denied)로 처리한다.
      */
     const submitConsent = useCallback(
-        approvedScopes => {
+        (approvedScopes: string[]) => {
             // state는 백엔드가 진행 중 인가 건을 찾는 1회용 키 — 없이 제출하면 400
             if (!clientId || !state) {
                 router.replace(ROUTES.ERROR_PAGE);
@@ -97,15 +106,15 @@ export default function OAuth2Consent() {
             form.method = 'POST';
             form.action = `${getDomain()}/oauth2/authorize`;
 
-            const addField = (name, value) => {
+            const addField = (name: string, value: string) => {
                 const input = document.createElement('input');
                 input.type = 'hidden';
                 input.name = name;
                 input.value = value;
                 form.appendChild(input);
             };
-            addField('client_id', clientId);
-            addField('state', state);
+            addField('client_id', String(clientId));
+            addField('state', String(state));
             approvedScopes.forEach(s => addField('scope', s));
 
             document.body.appendChild(form);
@@ -121,11 +130,11 @@ export default function OAuth2Consent() {
     return (
         <>
             <Head>
-                <title>{t('meta.common', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Container
-                maxWidth
+                maxWidth={false}
                 disableGutters
                 sx={{
                     display: 'flex',
@@ -225,7 +234,9 @@ export default function OAuth2Consent() {
                                             textAlign: 'center',
                                         }}
                                     >
-                                        {t('user.mcpOauth.desc', { serviceName })}
+                                        {t('user.mcpOauth.desc', {
+                                            serviceName: serviceName ?? '',
+                                        })}
                                     </Typography>
                                 </Box>
                             </Box>

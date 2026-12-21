@@ -2,13 +2,14 @@ import Image from 'next/image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import Box from '@mui/material/Box';
 import { CircularProgress, Container, Typography, IconButton, InputAdornment } from '@mui/material';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import StyledButton from '@/components/common/button/StyledButton';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
 import typography from '@/theme/typography';
 import palette from '@/theme/palette';
-import axios from 'axios';
+import axios, { isAxiosError } from 'axios';
 import api, { getBaseURL, getDomain } from '@/utils/api';
 import {
     saveAuth,
@@ -27,6 +28,8 @@ import useBrandingConfig from '@/hooks/useBrandingConfig';
 import useLoginConfig from '@/hooks/useLoginConfig';
 import { ROUTES } from '@/constants/routes';
 import { tenantHref } from '@/utils/tenantPrefix';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 /**
  * MCP OAuth 연동용 로그인 페이지 (C안 브리지 — MCP_OAUTH_BRIDGE_FLOW.md).
@@ -42,6 +45,33 @@ import { tenantHref } from '@/utils/tenantPrefix';
  *
  * 기존 /login과의 차이는 "성공 후 홈 이동" 대신 "브리지 후 authorize 복귀" 뿐이다.
  */
+
+/** POST /oauth2/session 성공 본문(`OAuth2SessionBridgeResponse`) — OpenAPI 밖 경로라 손으로 정의한다 */
+type SessionBridgeResponse = { redirectUrl: string };
+
+/** POST /oauth2/session 실패 본문(`OAuth2SessionBridgeErrorResponse`) — `error` 는 OAuth2 오류 코드 */
+type SessionBridgeError = { error?: string; message?: string };
+
+/** 실패 값의 HTTP status — 오류 본문(Spring 기본 오류 등)에 status 가 있으면 읽는다 */
+const statusOf = (value: unknown): number | undefined =>
+    typeof value === 'object' &&
+    value !== null &&
+    'status' in value &&
+    typeof value.status === 'number'
+        ? value.status
+        : undefined;
+
+/** 실패 값의 메시지 — 없으면 undefined */
+const messageOf = (value: unknown): string | undefined =>
+    typeof value === 'object' &&
+    value !== null &&
+    'message' in value &&
+    typeof value.message === 'string'
+        ? value.message
+        : undefined;
+
+/** 428(MFA 필요) 응답 본문의 data — 서버가 MFA 진입 토큰과 단계를 준다 */
+type MfaChallenge = { mfaChallengeType?: string; token?: string; challengeType?: string };
 export default function OAuth2Login() {
     const t = useTranslations();
     const router = useRouter();
@@ -66,15 +96,21 @@ export default function OAuth2Login() {
      */
     const bridge = useCallback(async () => {
         try {
-            const res = await axios.post(`${getDomain()}/oauth2/session`, null, {
-                headers: { 'X-Drive-Role': 'USER' },
-                withCredentials: true,
-            });
+            const res = await axios.post<SessionBridgeResponse>(
+                `${getDomain()}/oauth2/session`,
+                null,
+                {
+                    headers: { 'X-Drive-Role': 'USER' },
+                    withCredentials: true,
+                }
+            );
             // 브라우저 네비게이션이어야 이후 백엔드 302(→ MCP 콜백)를 따라간다 (XHR 금지)
             // eslint-disable-next-line no-restricted-syntax -- 백엔드가 준 MCP 콜백 URL
             window.location.replace(res.data.redirectUrl);
         } catch (err) {
-            const errorCode = err?.response?.data?.error;
+            const errorCode = isAxiosError<SessionBridgeError>(err)
+                ? err.response?.data?.error
+                : undefined;
             if (errorCode === 'no_pending_authorization') {
                 // authorize를 거치지 않고 직접 진입 — 연동 요청이 없으므로 홈으로
                 router.replace(ROUTES.HOME);
@@ -106,32 +142,37 @@ export default function OAuth2Login() {
             if (!email || !password) {
                 return showSnackbar(t('Validation.RequiredLoginFields'), 'error');
             }
-            const res = await api.Post('auth/login', {
+            const res = await api.Post<Schemas['ApiResponseLoginResponse']>('auth/login', {
                 userId: email,
                 encPwd: password,
             });
 
             // 요청 수 제한(429) — 잠시 뒤 다시
-            if (res?.errorCode === 'REQUEST_013') {
+            if (errorCodeOf(res) === 'REQUEST_013') {
                 return showSnackbar(t('loginToast.tooManyRequests'), 'error');
             }
 
-            if (res?.status > 399) {
-                if (res?.status === 403) {
+            const status = statusOf(res);
+            if (status !== undefined && status > 399) {
+                if (status === 403) {
                     return setError(t('loginToast.fail'));
                 }
-                return showSnackbar(res.message, 'error');
+                return showSnackbar(messageOf(res) ?? t('loginToast.fail'), 'error');
             }
 
-            if (res?.code === 200) {
-                saveAuth('USER', res.data);
+            const loginBody = body(res);
+            if (!isApiError(loginBody) && loginBody?.code === 200) {
+                saveAuth('USER', loginBody.data);
                 setBridging(true);
                 await bridge();
             }
         } catch (err) {
-            const code = err?.response?.data?.code; // 428이면 mfa인증 필요
-            const errorCode = err?.response?.data?.errorCode;
-            const data = err?.response?.data?.data;
+            const errData: { code?: number; data?: MfaChallenge } | undefined = isAxiosError(err)
+                ? err.response?.data
+                : undefined;
+            const code = errData?.code; // 428이면 mfa인증 필요
+            const errorCode = isAxiosError(err) ? errorCodeOf(err.response?.data) : undefined;
+            const data = errData?.data;
             const mfaChallengeType = data?.mfaChallengeType;
             const token = data?.token;
 
@@ -155,12 +196,12 @@ export default function OAuth2Login() {
                 switch (mfaChallengeType) {
                     case 'setup':
                         saveOAuth2LoginPending();
-                        saveMfaSetup(token);
+                        saveMfaSetup(token ?? '');
                         window.location.replace(tenantHref(ROUTES.MFA_SETUP));
                         break;
                     case 'verify':
                         saveOAuth2LoginPending();
-                        saveMfaVerify(token, data.challengeType);
+                        saveMfaVerify(token ?? '', data?.challengeType ?? '');
                         window.location.replace(tenantHref(ROUTES.MFA_VERIFY));
                         break;
                     default:
@@ -198,7 +239,7 @@ export default function OAuth2Login() {
         if (!email || !password) setError('');
     }, [email, password]);
 
-    const handleKeyDown = async e => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             await login();
@@ -208,11 +249,11 @@ export default function OAuth2Login() {
     return (
         <>
             <Head>
-                <title>{t('meta.common', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Container
-                maxWidth
+                maxWidth={false}
                 disableGutters
                 sx={{
                     display: 'flex',
@@ -345,7 +386,6 @@ export default function OAuth2Login() {
                                                     >
                                                         {showPassword ? (
                                                             <VisibilityOutlinedIcon
-                                                                size={20}
                                                                 fontSize={'small'}
                                                                 style={{ opacity: 0.8 }}
                                                             />
