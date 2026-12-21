@@ -1,4 +1,5 @@
-import React, { useMemo } from 'react';
+import { memo, useMemo } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { Box, Typography, Stack, IconButton } from '@mui/material';
 import Image from 'next/image';
 import dayjs from 'dayjs';
@@ -18,14 +19,38 @@ import useOfficeViewer from '@/hooks/useOfficeViewer';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import EllipsisText from '@/components/common/tooltip/EllipsisText';
 import { formatUnreadCount } from '@/utils/format';
+import type { Schemas } from '@/types/api';
+import type { Translate } from '@/types/i18n';
+import { isAxiosResponse } from '@/utils/apiResponse';
 
-const groupNotificationsByDate = (notifications, t) => {
-    const grouped = {};
+/**
+ * 알림 설명 — 서버가 JSON 원문(`@JsonRawValue`)으로 보내 OpenAPI 에는 string 으로 나오지만 실제로는 객체다.
+ * 알림 종류마다 채워지는 필드가 다르다.
+ */
+export type NotificationDescription = {
+    tenantSeq?: number | null;
+    tenantName?: string | null;
+    userName?: string | null;
+    fileName?: string | null;
+    folderName?: string | null;
+    permission?: string | null;
+    usagePercentage?: number | string | null;
+};
+
+/** 알림 목록 한 건 — description 만 실제 모양(객체)으로 바꾼다 */
+export type NotificationRow = Omit<Schemas['NotificationListResponse'], 'description'> & {
+    description: NotificationDescription | null;
+};
+
+type ShowSnackbar = ReturnType<typeof useSnackbarContext>['showSnackbar'];
+
+const groupNotificationsByDate = (notifications: NotificationRow[], t: Translate) => {
+    const grouped: Record<string, NotificationRow[]> = {};
     const today = dayjs();
 
     notifications.forEach(notification => {
         const itemDate = dayjs(notification.registerDate);
-        let dateKey;
+        let dateKey: string;
 
         if (itemDate.isSame(today, 'day')) {
             dateKey = t('common.dateFilter.today'); // 오늘
@@ -50,8 +75,20 @@ const groupNotificationsByDate = (notifications, t) => {
     return grouped;
 };
 
-const NotificationItem = React.memo(
-    function NotificationItem({ notification, showSnackbar, onToggleRead, onUnreadCountChange }) {
+type NotificationItemProps = {
+    notification: NotificationRow;
+    showSnackbar: ShowSnackbar;
+    onToggleRead: (notificationSeq: number | null, nextIsRead: boolean) => void;
+    onUnreadCountChange?: (count: number) => void;
+};
+
+const NotificationItem = memo(
+    function NotificationItem({
+        notification,
+        showSnackbar,
+        onToggleRead,
+        onUnreadCountChange,
+    }: NotificationItemProps) {
         const t = useTranslations();
         const {
             actionType,
@@ -69,6 +106,11 @@ const NotificationItem = React.memo(
         const { isOfficeViewerTarget, openOfficeViewer } = useOfficeViewer();
         const isFile = resourceType === 'FILE';
         const isExternalTenant = description?.tenantSeq !== user?.tenantSeq;
+        // 메시지 값 — 다른 테넌트 사용자는 이름 뒤에 테넌트 이름을 붙인다
+        const userName = isExternalTenant
+            ? `${description?.userName}(${description?.tenantName})`
+            : (description?.userName ?? '');
+        const fileName = description?.fileName ?? '';
 
         const checkResourceAccess = async () => {
             const data = await getResourceDetail(resourceSeq, { ss: sharedByUserSeq });
@@ -95,7 +137,7 @@ const NotificationItem = React.memo(
                 title: t('admin.share.disabledResourceDialog.title'),
                 description: t('admin.share.disabledResourceDialog.desc', {
                     // 접근 불가 리소스는 resourceName이 없으므로 description.fileName으로 대체
-                    resourceName: resourceName ? resourceName : description?.fileName,
+                    resourceName: resourceName ? resourceName : fileName,
                 }),
                 cancelButtonName: '',
                 maxWidth: '423PX',
@@ -139,60 +181,6 @@ const NotificationItem = React.memo(
 
         const renderContent = () => {
             switch (actionType) {
-                case 'PERMISSION_REQUESTED':
-                    return (
-                        <Stack>
-                            <Typography
-                                variant="body7"
-                                color={'text_80'}
-                                component="div"
-                                sx={{
-                                    minWidth: 0, // flex 안에서 줄바꿈하려면 필수
-                                    wordBreak: 'break-word', // 긴 파일명 줄바꿈
-                                    overflowWrap: 'anywhere', // 공백 없는 문자열도 줄바꿈
-                                }}
-                            >
-                                {t.rich('Notification.PERMISSION_REQUESTED', {
-                                    userName: isExternalTenant
-                                        ? description?.userName + `(${description?.tenantName})`
-                                        : description?.userName,
-                                    fileName: description?.fileName,
-                                    highlight: chunks => (
-                                        <Typography
-                                            variant="body6"
-                                            component={'span'}
-                                            color={isRead ? 'text_100' : 'text_tab_selected'}
-                                            sx={{ display: 'inline' }}
-                                        >
-                                            {chunks}
-                                        </Typography>
-                                    ),
-                                })}
-                            </Typography>
-                            <Stack direction={'row'} alignItems={'center'} gap={1} mt={2}>
-                                <StyledButton
-                                    variant="contained"
-                                    color={'btn_point_bg'}
-                                    size="small"
-                                    sx={{ px: { xs: '29.5px', md: 2 }, height: { xs: 32, md: 24 } }}
-                                >
-                                    <Typography variant={'body9'} color={'white'}>
-                                        {t('Notification.APPROVE')}
-                                    </Typography>
-                                </StyledButton>
-                                <StyledButton
-                                    variant="outlined"
-                                    color={'btn_white_bg_normal'}
-                                    size="small"
-                                    sx={{ px: { xs: '29.5px', md: 2 }, height: { xs: 32, md: 24 } }}
-                                >
-                                    <Typography variant={'body9'} color={'text_100'}>
-                                        {t('Notification.REJECT')}
-                                    </Typography>
-                                </StyledButton>
-                            </Stack>
-                        </Stack>
-                    );
                 case 'SHARED':
                 case 'UNSHARED':
                     return (
@@ -212,10 +200,8 @@ const NotificationItem = React.memo(
                                         ? 'Notification.UNSHARED'
                                         : 'Notification.SHARED',
                                     {
-                                        userName: isExternalTenant
-                                            ? description?.userName + `(${description?.tenantName})`
-                                            : description?.userName,
-                                        fileName: description?.fileName,
+                                        userName,
+                                        fileName,
                                         highlight: chunks => (
                                             <Typography
                                                 variant="body6"
@@ -264,38 +250,16 @@ const NotificationItem = React.memo(
                                         textOverflow: 'ellipsis',
                                     }}
                                 >
-                                    <EllipsisText>{description.fileName}</EllipsisText>
+                                    <EllipsisText>{description?.fileName}</EllipsisText>
                                 </Typography>
                             </StyledButton>
                         </Stack>
                     );
-                case 'PERMISSION_CHANGED':
-                    return (
-                        <Typography variant="body7" color={'text_80'} component={'span'}>
-                            {t.rich('Notification.PERMISSION_CHANGED', {
-                                userName: isExternalTenant
-                                    ? description?.userName + `(${description?.tenantName})`
-                                    : description?.userName,
-                                fileName: description?.fileName,
-                                permission: description?.permission,
-                                highlight: chunks => (
-                                    <Typography
-                                        variant="body6"
-                                        component={'span'}
-                                        color={isRead ? 'text_100' : 'text_tab_selected'}
-                                    >
-                                        {chunks}
-                                    </Typography>
-                                ),
-                            })}
-                        </Typography>
-                    );
-
                 case 'STORAGE_WARNING':
                     return (
                         <Typography variant="body7" color={'text_80'} component={'span'}>
                             {t.rich('Notification.STORAGE_WARNING', {
-                                usagePercentage: description?.usagePercentage,
+                                usagePercentage: description?.usagePercentage ?? '',
                                 highlight: chunks => (
                                     <Typography
                                         variant="body6"
@@ -313,11 +277,9 @@ const NotificationItem = React.memo(
                     return (
                         <Typography variant="body7" color={'text_80'} component={'span'}>
                             {t.rich('Notification.FILE_UPLOAD', {
-                                userName: isExternalTenant
-                                    ? description?.userName + `(${description?.tenantName})`
-                                    : description?.userName,
-                                fileName: description?.fileName,
-                                folderName: description?.folderName,
+                                userName,
+                                fileName,
+                                folderName: description?.folderName ?? '',
                                 highlight: chunks => (
                                     <Typography
                                         variant="body6"
@@ -353,7 +315,7 @@ const NotificationItem = React.memo(
                     return (
                         <Typography variant="body7" color={'text_80'} component={'span'}>
                             {t.rich(`Notification.${actionType}`, {
-                                fileName: description?.fileName,
+                                fileName,
                                 highlight: chunks => (
                                     <Typography
                                         variant="body6"
@@ -376,12 +338,12 @@ const NotificationItem = React.memo(
             const url = notification?.isRead
                 ? `notifications/${notification?.notificationSeq}/unread`
                 : `notifications/${notification?.notificationSeq}/read`;
-            const res = await api.Patch(url, {});
+            const res = await api.Patch<Schemas['ApiResponseNotificationReadResponse']>(url, {});
 
-            if (res.status === 200) {
+            if (isAxiosResponse(res) && res.status === 200) {
                 onToggleRead(notification.notificationSeq, !notification.isRead);
                 // 응답이 갱신된 전체 안 읽은 수를 돌려준다
-                if (typeof res?.data?.data?.unreadCount === 'number') {
+                if (typeof res.data?.data?.unreadCount === 'number') {
                     onUnreadCountChange?.(res.data.data.unreadCount);
                 }
             } else {
@@ -451,6 +413,18 @@ const NotificationItem = React.memo(
     }
 );
 
+export type NotificationsProps = {
+    notificationList: NotificationRow[];
+    onReload: () => unknown;
+    onToggleRead: NotificationItemProps['onToggleRead'];
+    unreadCount?: number;
+    onUnreadCountChange?: (count: number) => void;
+    /** 읽은 알림도 보이는지(true = 전체, false = 안 읽은 것만). 스위치 문구는 "안 읽은 알림만 표시" 라 반대로 넘긴다 */
+    isRead: boolean;
+    setIsRead: Dispatch<SetStateAction<boolean>>;
+    loading: boolean;
+};
+
 export default function Notifications({
     notificationList,
     onReload,
@@ -460,7 +434,7 @@ export default function Notifications({
     isRead,
     setIsRead,
     loading,
-}) {
+}: NotificationsProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
 
@@ -470,7 +444,7 @@ export default function Notifications({
     );
     const handleAllRead = async () => {
         const res = await api.Patch(`notifications/read-all`, {});
-        if (res.status === 200) {
+        if (isAxiosResponse(res) && res.status === 200) {
             onUnreadCountChange?.(0); // read-all 응답에는 개수가 없다. 모두 읽었으므로 0
 
             await onReload();
@@ -524,7 +498,7 @@ export default function Notifications({
                         </Typography>
                     </Typography>
 
-                    <StyledSwitchButton value={isRead} onChange={() => setIsRead(!isRead)} />
+                    <StyledSwitchButton checked={!isRead} onChange={() => setIsRead(!isRead)} />
                 </Stack>
             </Stack>
 
