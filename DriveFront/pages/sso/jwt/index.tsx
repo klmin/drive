@@ -3,6 +3,7 @@ import api from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
 import { saveAuth, saveMfaSetup, saveMfaVerify, setLoginSuccessSession } from '@/utils/authTokens';
 import { ROUTES } from '@/constants/routes';
+import { safeExternalUrl } from '@/utils/safeRedirect';
 import { isAxiosError } from 'axios';
 import { body, isApiError } from '@/utils/apiResponse';
 import type { ApiError } from '@/utils/apiResponse';
@@ -27,6 +28,8 @@ export default function JwtLogin() {
     };
 
     const authenticateWithJwt = async (settingInfo: LoginConfig | null) => {
+        // login/error 가 따르는 것과 같은 기준(http·https)으로 거른 오류 이동 URL
+        const errorRedirectUrl = safeExternalUrl(settingInfo?.errorRedirectUrl);
         try {
             const res = body(
                 await api.Post<Schemas['ApiResponseSsoJwtLoginResponse']>('auth/sso/jwt', {
@@ -73,19 +76,16 @@ export default function JwtLogin() {
                         break;
                     default:
                         console.error('jwt Login 실패 - 428');
-                        if (settingInfo?.loginType === 'jwt' && settingInfo?.errorRedirectUrl) {
-                            sessionStorage.setItem(
-                                'loginErrorRedirectUrl',
-                                settingInfo.errorRedirectUrl
-                            );
+                        if (settingInfo?.loginType === 'jwt' && errorRedirectUrl) {
+                            sessionStorage.setItem('loginErrorRedirectUrl', errorRedirectUrl);
                             router.replace(ROUTES.LOGIN_ERROR);
                         }
                 }
             } else {
                 // ex) SSO_018 - jwt 유저와 기존 드라이브 로그인 유저 불일치
                 console.error('jwt Login 실패 - ' + errorCode);
-                if (settingInfo?.errorRedirectUrl) {
-                    sessionStorage.setItem('loginErrorRedirectUrl', settingInfo.errorRedirectUrl);
+                if (errorRedirectUrl) {
+                    sessionStorage.setItem('loginErrorRedirectUrl', errorRedirectUrl);
                     router.replace(ROUTES.LOGIN_ERROR);
                 } else {
                     router.replace(ROUTES.ERROR_PAGE);

@@ -11,6 +11,7 @@ import type { License, LicenseBlockStatus, LicenseStatusResponse } from '@/utils
 import ApiKeyEntryStatus from '@/components/common/ApiKeyEntryStatus';
 import type { ApiKeyEntryFailure } from '@/components/common/ApiKeyEntryStatus';
 import { ROUTES } from '@/constants/routes';
+import { safeRedirectPath } from '@/utils/safeRedirect';
 import { isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
@@ -94,8 +95,7 @@ export default function AdminApiKeyLogin() {
             // API Key 진입은 비밀번호 변경을 유도하지 않음
             removePasswordChangeRequired();
 
-            const q = router.query.redirect;
-            const redirect = typeof q === 'string' && q.startsWith('/') ? q : '';
+            const redirect = safeRedirectPath(router.query.redirect);
             router.replace(redirect || ROUTES.ADMIN_ACCOUNTS_USERS);
         };
 

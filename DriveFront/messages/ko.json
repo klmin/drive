@@ -1176,7 +1176,8 @@
             "keySourceType": "Key 유형",
             "publicKey": "Public Key",
             "jwksUri": "JWKS URI",
-            "errorRedirectUrlDesc": "토큰 인증을 실패하거나, 드라이브 도메인 주소로 직접 접속한 사용자를 지정한 URL로 이동합니다."
+            "errorRedirectUrlDesc": "토큰 인증을 실패하거나, 드라이브 도메인 주소로 직접 접속한 사용자를 지정한 URL로 이동합니다.",
+            "errorRedirectUrlInvalid": "http:// 또는 https:// 로 시작하는 주소를 입력하세요."
         }
     },
     "adminLoginSettingSaveConfirmDialog": {

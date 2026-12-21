@@ -4003,7 +4003,7 @@ export interface components {
             emailClaimName?: string | null;
             /**
              * Sign-in error URL
-             * @description Address used when the external sign-in flow fails.
+             * @description Absolute http or https URL used when the external sign-in flow fails. Leave empty to use Drive's error page.
              */
             errorRedirectUrl?: string | null;
         });

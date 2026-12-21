@@ -102,7 +102,7 @@ export default function Verify() {
     useEffect(() => {
         if (!token && loginConfig !== null) {
             removeMfaVerify();
-            router.replace(isJwtLogin ? `${errorRedirectUrl}` : ROUTES.LOGIN);
+            router.replace((isJwtLogin && errorRedirectUrl) || ROUTES.LOGIN);
         }
     }, [loginConfig]);
 

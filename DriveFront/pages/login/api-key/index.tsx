@@ -9,6 +9,7 @@ import type { LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license'
 import ApiKeyEntryStatus from '@/components/common/ApiKeyEntryStatus';
 import type { ApiKeyEntryFailure } from '@/components/common/ApiKeyEntryStatus';
 import { ROUTES } from '@/constants/routes';
+import { safeRedirectPath } from '@/utils/safeRedirect';
 import { isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
@@ -75,8 +76,7 @@ export default function ApiKeyLogin() {
             if (user.userLanguage) setLanguage('USER', user.userLanguage);
             sessionStorage.removeItem('treeExpandedState');
 
-            const q = router.query.redirect;
-            const redirect = typeof q === 'string' && q.startsWith('/') ? q : '';
+            const redirect = safeRedirectPath(router.query.redirect);
             const dlp = user.defaultLandingPage;
             const defaultRoute = dlp
                 ? dlp === 'my-drive'

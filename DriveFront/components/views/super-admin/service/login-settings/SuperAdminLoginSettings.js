@@ -12,6 +12,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
 import { emptyCheck } from '@/utils/userUtils';
+import { safeExternalUrl } from '@/utils/safeRedirect';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
@@ -201,7 +202,7 @@ export default function SuperAdminLoginSettings() {
                     publicKey: formData.keySourceType === 'public_key' ? formData.publicKey : null,
                     jwksUri: formData.keySourceType === 'jwks' ? formData.jwksUri : null,
                     emailClaimName: formData.emailClaimName || null,
-                    errorRedirectUrl: formData.errorRedirectUrl || null,
+                    errorRedirectUrl: formData.errorRedirectUrl.trim() || null,
                 },
             },
         ],
@@ -289,6 +290,9 @@ export default function SuperAdminLoginSettings() {
             }
             if (name === 'errorRedirectUrl') {
                 emptyCheck(value, t);
+                // 서버도 http·https 절대 URL 만 받는다 — 저장 전에 필드에서 알린다
+                if (!safeExternalUrl(value.trim()))
+                    throw new Error(t('adminLogin.jwt.errorRedirectUrlInvalid'));
                 setErrorMessageErrorRedirectUrl('');
             }
         } catch (error) {
@@ -299,6 +303,13 @@ export default function SuperAdminLoginSettings() {
             if (name === 'errorRedirectUrl') setErrorMessageErrorRedirectUrl(error.message);
         }
     };
+
+    // 불러온 값이 서버 규칙에 맞지 않으면(이전에 저장된 값 등) 입력 전에도 이유를 보여 준다
+    useEffect(() => {
+        const url = formData.errorRedirectUrl.trim();
+        if (url && !safeExternalUrl(url))
+            setErrorMessageErrorRedirectUrl(t('adminLogin.jwt.errorRedirectUrlInvalid'));
+    }, [formData.errorRedirectUrl, t]);
 
     useEffect(() => {
         const commonValid = errorMessageDisplayName === '' && formData.displayName.trim() !== '';
@@ -314,7 +325,7 @@ export default function SuperAdminLoginSettings() {
             formData.issuer.trim() !== '' &&
             jwtKeyValid &&
             errorMessageErrorRedirectUrl === '' &&
-            formData.errorRedirectUrl.trim() !== '';
+            safeExternalUrl(formData.errorRedirectUrl.trim()) !== '';
 
         if (isJwt()) {
             setIsDisabled(!(commonValid && jwtValid));

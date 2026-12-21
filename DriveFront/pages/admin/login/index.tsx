@@ -31,6 +31,7 @@ import type { License, LicenseBlockStatus, LicenseStatusResponse } from '@/utils
 import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { ROUTES } from '@/constants/routes';
+import { safeRedirectPath } from '@/utils/safeRedirect';
 import { tenantHref } from '@/utils/tenantPrefix';
 import { isEmbedded } from '@/utils/apiKeySession';
 
@@ -182,12 +183,7 @@ export default function AdminLogin() {
     // 리다이렉트 저장
     useEffect(() => {
         if (!router.isReady) return;
-        const q = router.query.redirect;
-        if (typeof q === 'string' && q.startsWith('/')) {
-            setRedirect(q);
-        } else {
-            setRedirect('');
-        }
+        setRedirect(safeRedirectPath(router.query.redirect));
     }, [router.isReady, router.query.redirect]);
 
     // 로그인 성공 후 이동
@@ -196,11 +192,8 @@ export default function AdminLogin() {
 
         // developers iframe 은 로그인 폼 대신 API Key 진입 화면으로
         if (isEmbedded()) {
-            const q = router.query.redirect;
-            const to =
-                typeof q === 'string' && q.startsWith('/')
-                    ? `?redirect=${encodeURIComponent(q)}`
-                    : '';
+            const q = safeRedirectPath(router.query.redirect);
+            const to = q ? `?redirect=${encodeURIComponent(q)}` : '';
             router.replace(ROUTES.ADMIN_LOGIN_API_KEY + to);
             return;
         }
