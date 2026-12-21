@@ -1,0 +1,73 @@
+import type { Ok, Schemas } from '@/types/api';
+import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+
+type ResourceDetail = '/api/v1/resources/{resourceSeq}';
+
+/** 브레드크럼 한 칸 */
+export type FolderInfo = {
+    resourceSeq: number | string | undefined;
+    resourceName: string | undefined;
+    ss: number | string | null | undefined;
+    userSeq: number | undefined;
+};
+
+// 리소스 상세 정보
+export const getResourceDetail = async (
+    resourceSeq: number | string,
+    { ss, d }: { ss?: number | string | null; d?: boolean } = {}
+): Promise<Schemas['ResourceDetailResponse'] | undefined> => {
+    try {
+        const res = await api.Get<Ok<ResourceDetail, 'get'>>(`resources/${resourceSeq}`, {
+            // d: 휴지통 리소스 조회
+            params: { ss: ss || undefined, d: d || undefined },
+        });
+        if (!isApiError(res) && res?.status === 200) return res.data.data;
+    } catch (e) {
+        console.error('Failed to fetch resource detail', e);
+    }
+};
+
+// 현재 폴더의 부모 폴더 리스트
+export const getParentFolderInfoList = async (
+    resourceSeq: number | string | null | undefined,
+    ss?: number | string | null
+): Promise<FolderInfo[]> => {
+    let folderList: FolderInfo[] = [];
+    try {
+        if (resourceSeq) {
+            const res = await api.Get<Ok<ResourceDetail, 'get'>>(`resources/${resourceSeq}`, {
+                params: {
+                    ss: ss || '',
+                },
+            });
+
+            if (!isApiError(res) && res?.status === 200) {
+                const data = res?.data?.data;
+                console.log('폴더의 부모 폴더 리스트 가져오기 성공: ', data);
+                if (!data) throw new TypeError('resource detail has no data');
+
+                const {
+                    fullPath = '',
+                    fullPathSeq = '',
+                    resourceSeq,
+                    resourceName,
+                    userSeq,
+                } = data;
+
+                const seqList = [...(fullPathSeq || '').split('/').filter(Boolean), resourceSeq];
+                const nameList = [...(fullPath || '').split('/').filter(Boolean), resourceName];
+                folderList = seqList.map((seq, idx) => ({
+                    resourceSeq: seq,
+                    resourceName: nameList[idx],
+                    ss,
+                    userSeq,
+                }));
+            }
+        }
+    } catch (err) {
+        console.log('폴더의 부모 폴더 리스트 가져오기 실패: ', err);
+    } finally {
+        return folderList;
+    }
+};

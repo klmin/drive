@@ -1,4 +1,7 @@
-const USERS = [
+/** 계정 상태 표시 — type 은 해당 상태값 */
+export type UserKind = { name: string; label: string; src: string; type: string[] };
+
+const USERS: UserKind[] = [
     {
         name: 'active',
         label: '활성화',
@@ -19,7 +22,7 @@ const USERS = [
     },
 ];
 
-export const getUserByUserType = status => {
+export const getUserByUserType = (status: string | null | undefined): UserKind | undefined => {
     if (status === undefined || status === null) return;
     const user = USERS.find(f => Array.isArray(f.type) && f.type.some(t => t === status));
     return user || USERS[0];

@@ -133,10 +133,16 @@ export interface paths {
 | `Post` 성공 | 본문(`res.data`) |
 | 실패(`handleAuthError`) | 오류 본문(`err.response.data`), `null`, 끝나지 않는 Promise(이동 중), `isCsv` 면 `err` |
 
-그래서 `apis/assistantApi.js` 의 `body()` 가 둘을 맞춘다. 2단계 첫 PR 에서 다음을 정한다.
+그래서 `apis/assistantApi.js` 의 `body()` 가 둘을 맞췄다. 2단계 첫 PR 에서 다음을 정한다.
 - 메서드별 반환 타입을 시그니처로 드러낸다: `Get<T>(): Promise<AxiosResponse<T> | ApiError | null>` 처럼 **성공·오류를 유니온으로**. 오류를 성공 타입으로 가장하지 않는다(OpenAPI 에는 오류 응답 스키마가 없다 — `ApiError` 는 손으로 정의: `{ result, code, message }`).
 - `body()` 를 공용으로 옮기고 타입 가드(`isApiError`)를 같이 둔다.
 - 반환 모양을 통일(전부 본문)할지는 **별도 PR**(동작 변경이다).
+
+> 2단계 (A) 에서 반영. `utils/apiResponse.ts` 에 `ApiError`·`ApiFailure`(`ApiError | null | undefined` — 응답 없는 네트워크 오류는 `undefined`)·`isApiError`·`body()`. 메서드는 `Get<T>(): Promise<AxiosResponse<T> | ApiFailure>`, `Post<T>(): Promise<T | AxiosResponse<T> | ApiFailure>`, `PostForm` 은 `isCsv` 때문에 `| AxiosError`. 요청 config 의 `__roleType`·`__probe`·`_retry` 는 `types/axios.d.ts` 로 axios 타입을 넓힌다.
+> 타입을 붙이며 드러난 기존 동작(통일 PR 에서 다룬다):
+> - `Post` 는 401 → 재발급 → 재시도에 성공하면 본문이 아니라 axios 응답을 돌려준다. `res.code` 를 바로 보는 호출부는 그때 실패로 본다. `apis/*` 는 `body()` 로 맞췄다(`registerRecent`·오피스 URL 발급·`createDocument` 는 이 경우가 고쳐진다 — 문서 생성은 실패 토스트 뒤 다시 만들어 중복 문서가 생길 수 있었다). `body()` 는 axios 응답을 `res.data.code` 대신 응답 고유 키(status·headers·config)로 가른다(봉투 안 `data` 에 `code` 가 있는 본문을 잘못 꺼내지 않는다).
+> - 실패 때 응답 본문을 가리지 않고 돌려주므로 `ApiError` 모양이 아닌 값(프록시 502 HTML, Spring 기본 오류, Blob)도 온다. `isApiError` 가 false 라도 성공으로 단정하지 않는다.
+> - `PatchForm`·`PutForm` 은 토큰 자리 기본값이 없어 `undefined` 로 부르면 `getAuthConfig` 가 config(`__roleType`·헤더)를 버린다. 역할은 경로로 정해지고 multipart 헤더는 axios 가 FormData 로 붙여 지금은 증상이 없다.
 
 ```ts
 // types/api.ts
@@ -179,6 +185,8 @@ export const startConversation = async (question: string, scope: Scope[] = []) =
 ## 4. 2단계 — 기반 코드
 
 순서: `constants` → `utils/api` → `apis/*` → 나머지 `utils` → `hooks` → `context`·`provider`.
+
+PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 진행 중, (B) 나머지 `utils`, (C) `hooks`·`context`·`provider`.
 
 규칙
 - 파일 하나 = `git mv` + 타입 추가. **이름 변경 커밋을 먼저** 두고 내용 변경은 다음 커밋(main 은 merge commit 으로 머지하므로 커밋이 그대로 남아 `git log --follow` 가 따라간다).

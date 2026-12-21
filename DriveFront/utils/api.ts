@@ -1,9 +1,25 @@
 import axios from 'axios';
+import type { AxiosError, AxiosRequestConfig, AxiosResponse } from 'axios';
 import { clearAuth, inferRoleFromPath, isLoggedIn, normalizeRole } from '@/utils/authTokens';
 import { clearApiKeySession, getApiKeySession } from '@/utils/apiKeySession';
 import { ROUTES } from '@/constants/routes';
 import { resolveLocale } from '@/utils/localeUtils';
 import { tenantHref, stripTenantPrefix, isTenantError } from '@/utils/tenantPrefix';
+import type { ApiError, ApiFailure } from '@/utils/apiResponse';
+
+export type { ApiError, ApiFailure } from '@/utils/apiResponse';
+
+/** 로그인 역할 — `X-Drive-Role` 값 */
+export type Role = 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'ANONYMOUS';
+
+/** 이전 호출 형태(token, config)의 토큰 자리 — 쓰지 않는다 */
+type Token = string | null;
+
+/** 성공은 axios 응답, 실패는 {@link ApiFailure} */
+type Result<T> = Promise<AxiosResponse<T> | ApiFailure>;
+
+/** `*Form` 의 필드 — null·undefined 는 빼고, Blob 이 아니면 문자열로 싣는다 */
+type FormFields = Record<string, unknown>;
 
 // API 응답 인터셉터
 // 모든 API 응답 시 'api-response' 이벤트를 발행해 공유 상태 최신화.
@@ -17,24 +33,24 @@ axios.interceptors.response.use(res => {
 });
 
 // export const baseURL = process.env.NEXT_PUBLIC_HOST || process.env.NEXT_PUBLIC_API_URL;
-let baseURL = '';
-let domain = '';
+let baseURL: string | undefined = '';
+let domain: string | undefined = '';
 
-export const setAppConfig = appConfig => {
+export const setAppConfig = (appConfig: { apiUrl?: string | null; domain?: string }) => {
     if (appConfig.apiUrl !== undefined) {
         baseURL = appConfig.apiUrl?.replace(/\/$/, ''); // 끝에 / 있으면 제거
         domain = appConfig.domain;
     }
 };
 
-export const getBaseURL = () => baseURL || '';
-export const getDomain = () => domain || '';
+export const getBaseURL = (): string => baseURL || '';
+export const getDomain = (): string => domain || '';
 
 /**
  * navigator.language에서 언어 코드 반환.
  * Drive API 요청의 Accept-Language 헤더에 사용.
  */
-export const getLanguageCode = () => {
+export const getLanguageCode = (): string => {
     if (typeof navigator !== 'undefined' && typeof navigator.language === 'string') {
         return navigator.language;
     }
@@ -50,7 +66,10 @@ const ROLE_HEADER = 'X-Drive-Role';
  * - 첫 인자 자리는 이전 호출 형태(token, config) 호환용이며 토큰은 쓰지 않는다
  * - developers iframe 은 쿠키 대신 `Authorization: Bearer <API Key>` (developers BE 로 가므로 쿠키를 싣지 않음)
  */
-export const getAuthConfig = (tokenOrConfig, maybeConfig) => {
+export const getAuthConfig = (
+    tokenOrConfig?: Token | AxiosRequestConfig,
+    maybeConfig?: AxiosRequestConfig
+): AxiosRequestConfig => {
     const config =
         (typeof tokenOrConfig === 'string' || tokenOrConfig === null
             ? maybeConfig
@@ -67,29 +86,44 @@ export const getAuthConfig = (tokenOrConfig, maybeConfig) => {
     return { ...config, headers, withCredentials: !apiKeySession };
 };
 
-const reissuing = {};
+const reissuing: Partial<Record<Role, Promise<boolean>>> = {};
 
 /** refresh 쿠키로 재발급 — 같은 역할의 재발급은 한 번만 보내고 동시에 401 난 요청들이 결과를 함께 기다린다 */
-const reissue = role => {
-    if (!reissuing[role]) {
-        reissuing[role] = axios
-            .post(`${getBaseURL()}/token/reissue`, null, getAuthConfig({ __roleType: role }))
+const reissue = (role: Role): Promise<boolean> => {
+    let pending = reissuing[role];
+    if (!pending) {
+        pending = reissuing[role] = axios
+            .post<{ code?: number }>(
+                `${getBaseURL()}/token/reissue`,
+                null,
+                getAuthConfig({ __roleType: role })
+            )
             .then(res => res?.data?.code === 200)
             .catch(() => false)
             .finally(() => {
                 delete reissuing[role];
             });
     }
-    return reissuing[role];
+    return pending;
 };
 
-const handleAuthError = async (err, isCsv) => {
-    const status = err?.response?.data?.status || err?.response?.status; // 401, 403, 428 등
-    const errorCode = err?.response?.data?.errorCode;
-    const code = err?.response?.data?.code || 0; // 428
+/**
+ * 실패 처리 — 로그인·오류 화면 이동(끝나지 않는 Promise), 재발급 후 재시도(axios 응답), 로그인 화면 오류는 reject,
+ * 그 밖에는 오류 본문(`isCsv` 면 axios 오류 그대로)
+ */
+function handleAuthError<T>(err: unknown, isCsv?: false): Result<T>;
+function handleAuthError<T>(
+    err: unknown,
+    isCsv: boolean
+): Promise<AxiosResponse<T> | ApiFailure | AxiosError>;
+async function handleAuthError<T>(err: unknown, isCsv = false): Promise<unknown> {
+    const e = axios.isAxiosError<ApiError & { status?: number }>(err) ? err : undefined;
+    const status = e?.response?.data?.status || e?.response?.status; // 401, 403, 428 등
+    const errorCode = e?.response?.data?.errorCode;
+    const code = e?.response?.data?.code || 0; // 428
 
     // 요청 때 넣은 role 정보 있으면 그걸 우선 사용
-    const role = err?.config?.__roleType || inferRoleFromPath();
+    const role = e?.config?.__roleType || inferRoleFromPath();
     const isAdmin = role === 'ADMIN';
     const loginPageByRole =
         role === 'SUPER_ADMIN'
@@ -108,7 +142,7 @@ const handleAuthError = async (err, isCsv) => {
     const isJwtAUthPage = pathname.startsWith(ROUTES.SSO_JWT);
     const isErrorPage = pathname.startsWith(ROUTES.ERROR_PAGE);
 
-    // console.log('API error:', { status, errorCode, code, url: err?.config?.url });
+    // console.log('API error:', { status, errorCode, code, url: e?.config?.url });
 
     // 테넌트 경로 누락 또는 없는 테넌트 - 에러 페이지 이동
     // clearAuth 하지 않음, 에러 페이지는 루프 방지·슈퍼관리자는 테넌트 미소속이라 이동하지 않음
@@ -122,7 +156,7 @@ const handleAuthError = async (err, isCsv) => {
     // 진입 화면의 요청이면 그 화면이 실패를 표시
     if (status === 401 && getApiKeySession()) {
         if (pathname === ROUTES.LOGIN_API_KEY || pathname === ROUTES.ADMIN_LOGIN_API_KEY) {
-            return err?.response?.data;
+            return e?.response?.data;
         }
         clearApiKeySession();
         window.location.replace(
@@ -133,7 +167,7 @@ const handleAuthError = async (err, isCsv) => {
 
     // 토큰 없음, 만료, 유효하지 않음
     if (status === 401 && errorCode === 'AUTH_002') {
-        const originalRequest = err.config;
+        const originalRequest = e?.config;
         const isProbe = !!originalRequest?.__probe;
         // 로그인 표시가 있거나 표시 없이 확인하는 요청이면 재발급 후 한 번만 재시도
         if (
@@ -146,7 +180,7 @@ const handleAuthError = async (err, isCsv) => {
                 originalRequest._retry = true;
                 // 재시도 실패도 최초 요청과 같은 규칙으로 처리
                 try {
-                    return await axios(originalRequest);
+                    return await axios<T>(originalRequest);
                 } catch (retryErr) {
                     return await handleAuthError(retryErr, isCsv);
                 }
@@ -154,7 +188,7 @@ const handleAuthError = async (err, isCsv) => {
         }
 
         // 표시 없이 확인하는 요청은 호출부(가드)가 로그인 화면으로 보낸다
-        if (isProbe) return err?.response?.data;
+        if (isProbe) return e?.response?.data;
 
         clearAuth(role);
         window.location.replace(tenantHref(loginPageByRole));
@@ -230,52 +264,87 @@ const handleAuthError = async (err, isCsv) => {
         return Promise.reject(err);
     }
 
-    return isCsv ? err : err?.response?.data;
+    return isCsv ? err : e?.response?.data;
+}
+
+const toFormData = (data: FormFields): FormData => {
+    const formData = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+        if (value !== undefined && value !== null) {
+            formData.append(key, value instanceof Blob ? value : String(value));
+        }
+    });
+    return formData;
 };
 
+const multipartConfig = (token: Token | undefined, config: AxiosRequestConfig) =>
+    getAuthConfig(token, {
+        ...config,
+        headers: {
+            ...(config.headers || {}),
+            'Content-Type': 'multipart/form-data',
+        },
+    });
+
 const api = {
-    getBaseURL: () => {
+    getBaseURL: (): string => {
         return getBaseURL();
     },
 
-    getProfileImage: userSeq => {
+    getProfileImage: (userSeq?: number | string | null): string => {
         if (!userSeq) return '';
         return getBaseURL() + '/users/' + userSeq + '/profile-image';
     },
 
-    getFaviconImage: () => getDomain() + `/branding/images/favicon`,
-    getSymbolLogoImage: () => getDomain() + `/branding/images/logo-icon`,
-    getBasicLogoImage: () => getDomain() + `/branding/images/logo-image`,
-    getEmailLogoImage: () => getDomain() + `/branding/images/email-logo`,
+    getFaviconImage: (): string => getDomain() + `/branding/images/favicon`,
+    getSymbolLogoImage: (): string => getDomain() + `/branding/images/logo-icon`,
+    getBasicLogoImage: (): string => getDomain() + `/branding/images/logo-image`,
+    getEmailLogoImage: (): string => getDomain() + `/branding/images/email-logo`,
 
-    Get: async (url, data = {}, token = null, config = {}) => {
+    Get: async <T = unknown>(
+        url: string,
+        data: AxiosRequestConfig = {},
+        token: Token = null,
+        config: AxiosRequestConfig = {}
+    ): Result<T> => {
         try {
-            const res = await axios.get(`${getBaseURL()}/${url}`, {
+            const res = await axios.get<T>(`${getBaseURL()}/${url}`, {
                 ...getAuthConfig(token, config),
                 ...data,
             });
             return res;
         } catch (err) {
-            return await handleAuthError(err);
+            return await handleAuthError<T>(err);
         }
     },
 
-    Post: async (url, data, token = null, config = {}) => {
+    /** 성공은 본문 — 단 재발급 후 재시도한 요청은 axios 응답이 온다(`body()` 로 맞춘다) */
+    Post: async <T = unknown>(
+        url: string,
+        data?: unknown,
+        token: Token = null,
+        config: AxiosRequestConfig = {}
+    ): Promise<T | AxiosResponse<T> | ApiFailure> => {
         try {
-            const res = await axios.post(
+            const res = await axios.post<T>(
                 `${getBaseURL()}/${url}`,
                 data,
                 getAuthConfig(token, config) ? getAuthConfig(token, config) : {}
             );
             return res.data;
         } catch (err) {
-            return await handleAuthError(err);
+            return await handleAuthError<T>(err);
         }
     },
 
-    PostRaw: async (url, data, token = null, config = {}) => {
+    PostRaw: async <T = unknown>(
+        url: string,
+        data?: unknown,
+        token: Token = null,
+        config: AxiosRequestConfig = {}
+    ): Result<T> => {
         try {
-            const res = await axios.post(
+            const res = await axios.post<T>(
                 `${getBaseURL()}/${url}`,
                 data,
                 getAuthConfig(token, config)
@@ -283,120 +352,112 @@ const api = {
             return res;
         } catch (err) {
             console.log(err);
-            return await handleAuthError(err);
+            return await handleAuthError<T>(err);
         }
     },
 
-    Put: async (url, data, token = null, config = {}) => {
+    Put: async <T = unknown>(
+        url: string,
+        data?: unknown,
+        token: Token = null,
+        config: AxiosRequestConfig = {}
+    ): Result<T> => {
         try {
-            const res = await axios.put(
+            const res = await axios.put<T>(
                 `${getBaseURL()}/${url}`,
                 data,
                 getAuthConfig(token, config)
             );
             return res;
         } catch (err) {
-            return await handleAuthError(err);
+            return await handleAuthError<T>(err);
         }
     },
 
-    Delete: async (url, data, token = null, config = {}) => {
+    Delete: async <T = unknown>(
+        url: string,
+        data?: AxiosRequestConfig,
+        token: Token = null,
+        config: AxiosRequestConfig = {}
+    ): Result<T> => {
         try {
-            const res = await axios.delete(`${getBaseURL()}/${url}`, {
+            const res = await axios.delete<T>(`${getBaseURL()}/${url}`, {
                 ...getAuthConfig(token, config),
                 ...data,
             });
             return res;
         } catch (err) {
-            return await handleAuthError(err);
+            return await handleAuthError<T>(err);
         }
     },
-    Patch: async (url, data, token = null, config = {}) => {
+    Patch: async <T = unknown>(
+        url: string,
+        data?: unknown,
+        token: Token = null,
+        config: AxiosRequestConfig = {}
+    ): Result<T> => {
         try {
-            const res = await axios.patch(
+            const res = await axios.patch<T>(
                 `${getBaseURL()}/${url}`,
                 data,
                 getAuthConfig(token, config)
             );
             return res;
         } catch (err) {
-            return await handleAuthError(err);
+            return await handleAuthError<T>(err);
         }
     },
     // csv 파일 전송 -> 일괄 사용자 등록 실패 결과 파일 응답
-    PostForm: async (url, data = {}, token = null, config = {}, isCsv = false) => {
+    PostForm: async <T = unknown>(
+        url: string,
+        data: FormFields = {},
+        token: Token = null,
+        config: AxiosRequestConfig = {},
+        isCsv = false
+    ): Promise<AxiosResponse<T> | ApiFailure | AxiosError> => {
         try {
-            const formData = new FormData();
+            const formData = toFormData(data);
+            const cfg = multipartConfig(token, config);
 
-            Object.entries(data).forEach(([key, value]) => {
-                if (value !== undefined && value !== null) {
-                    formData.append(key, value);
-                }
-            });
-
-            const cfg = getAuthConfig(token, {
-                ...config,
-                headers: {
-                    ...(config.headers || {}),
-                    'Content-Type': 'multipart/form-data',
-                },
-            });
-
-            const res = await axios.post(`${getBaseURL()}/${url}`, formData, cfg);
+            const res = await axios.post<T>(`${getBaseURL()}/${url}`, formData, cfg);
 
             return res;
         } catch (err) {
-            return await handleAuthError(err, isCsv);
+            return await handleAuthError<T>(err, isCsv);
         }
     },
-    PatchForm: async (url, data = {}, token, config = {}) => {
+    PatchForm: async <T = unknown>(
+        url: string,
+        data: FormFields = {},
+        token?: Token,
+        config: AxiosRequestConfig = {}
+    ): Result<T> => {
         try {
-            const formData = new FormData();
+            const formData = toFormData(data);
+            const cfg = multipartConfig(token, config);
 
-            Object.entries(data).forEach(([key, value]) => {
-                if (value !== undefined && value !== null) {
-                    formData.append(key, value);
-                }
-            });
-
-            const cfg = getAuthConfig(token, {
-                ...config,
-                headers: {
-                    ...(config.headers || {}),
-                    'Content-Type': 'multipart/form-data',
-                },
-            });
-
-            const res = await axios.patch(`${getBaseURL()}/${url}`, formData, cfg);
+            const res = await axios.patch<T>(`${getBaseURL()}/${url}`, formData, cfg);
 
             return res;
         } catch (err) {
-            return await handleAuthError(err);
+            return await handleAuthError<T>(err);
         }
     },
-    PutForm: async (url, data = {}, token, config = {}) => {
+    PutForm: async <T = unknown>(
+        url: string,
+        data: FormFields = {},
+        token?: Token,
+        config: AxiosRequestConfig = {}
+    ): Result<T> => {
         try {
-            const formData = new FormData();
+            const formData = toFormData(data);
+            const cfg = multipartConfig(token, config);
 
-            Object.entries(data).forEach(([key, value]) => {
-                if (value !== undefined && value !== null) {
-                    formData.append(key, value);
-                }
-            });
-
-            const cfg = getAuthConfig(token, {
-                ...config,
-                headers: {
-                    ...(config.headers || {}),
-                    'Content-Type': 'multipart/form-data',
-                },
-            });
-
-            const res = await axios.put(`${getBaseURL()}/${url}`, formData, cfg);
+            const res = await axios.put<T>(`${getBaseURL()}/${url}`, formData, cfg);
 
             return res;
         } catch (err) {
-            return await handleAuthError(err);
+            return await handleAuthError<T>(err);
         }
     },
 };

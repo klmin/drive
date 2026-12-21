@@ -15,29 +15,29 @@ import { enUS, esES, koKR } from '@mui/x-date-pickers/locales';
  * (PickersCalendarHeader). 로케일을 바꿔도 토큰만 번역돼 한국어에서 "6월 2026"처럼 어색해지므로,
  * 관습에 맞는 형식을 직접 지정한다. _app에서 테마 defaultProps로 주입해 모든 피커에 적용된다.
  */
-export const CALENDAR_HEADER_FORMAT = {
+export const CALENDAR_HEADER_FORMAT: Record<string, string> = {
     ko: 'YYYY년 M월',
     es: 'MMMM [de] YYYY',
     en: 'MMMM YYYY',
 };
 
 /** 지원하지 않는 로케일은 영어 형식으로 */
-export const calendarHeaderFormatOf = locale =>
+export const calendarHeaderFormatOf = (locale: string): string =>
     CALENDAR_HEADER_FORMAT[locale] ?? CALENDAR_HEADER_FORMAT.en;
 
 /** 월 선택 화면 헤더의 연도 표기 */
-export const CALENDAR_YEAR_FORMAT = {
+export const CALENDAR_YEAR_FORMAT: Record<string, string> = {
     ko: 'YYYY년',
     es: 'YYYY',
     en: 'YYYY',
 };
 
 /** 지원하지 않는 로케일은 영어 형식으로 */
-export const calendarYearFormatOf = locale =>
+export const calendarYearFormatOf = (locale: string): string =>
     CALENDAR_YEAR_FORMAT[locale] ?? CALENDAR_YEAR_FORMAT.en;
 
 /** 달력 문구(요일 약자·"오늘"·이동 버튼 aria-label 등) 번역 */
-const PICKER_LOCALE = { ko: koKR, es: esES, en: enUS };
+const PICKER_LOCALE: Record<string, typeof enUS> = { ko: koKR, es: esES, en: enUS };
 
-export const pickerLocaleTextOf = locale =>
+export const pickerLocaleTextOf = (locale: string) =>
     (PICKER_LOCALE[locale] ?? enUS).components.MuiLocalizationProvider.defaultProps.localeText;

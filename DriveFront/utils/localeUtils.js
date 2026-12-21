@@ -30,7 +30,7 @@ const fromNavigator = () =>
 /**
  * 사용자 언어 설정을 백엔드가 인식할 수 있는 로케일 문자열(하이픈)로 변환.
  *
- * @param {string} userLanguage - short code('ko', 'en' 등), 'auto', full locale('ko-KR' / 'ko_KR'), 또는 undefined
+ * @param {string | null} [userLanguage] - short code('ko', 'en' 등), 'auto', full locale('ko-KR' / 'ko_KR'), 또는 undefined
  * @returns {string} 예: 'ko-KR'
  */
 export const resolveLocale = userLanguage => {
