@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
     Box,
     CssBaseline,
@@ -35,6 +36,9 @@ import LicenseWatermark from '@/components/common/LicenseWatermark';
 import PlaygroundBanner from '@/components/common/PlaygroundBanner';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { isPoweredByPlan } from '@/utils/license';
+import { isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { LicenseBanner } from '@/provider/LicenseProvider';
 
 const SIDEBAR_WIDTH = 260;
 // 캔버스 바깥 여백·사이드바와 본문 카드 사이 간격
@@ -53,7 +57,7 @@ const PROFILE_MENU_ITEM_SX = {
 };
 
 /** 프로필 메뉴 아이콘 — mask 로 그려 선택 상태 색을 따른다 */
-const ProfileMenuIcon = ({ src, color }) => (
+const ProfileMenuIcon = ({ src, color }: { src: string; color: string }) => (
     <Box
         sx={{
             width: 16,
@@ -67,7 +71,8 @@ const ProfileMenuIcon = ({ src, color }) => (
 );
 
 /** keepMounted 메뉴는 MenuList autoFocus 가 첫 마운트에만 돌아, 열릴 때 목록에 직접 포커스를 준다 */
-const focusProfileMenuList = paper => paper.querySelector('[role="menu"]')?.focus();
+const focusProfileMenuList = (paper: HTMLElement) =>
+    paper.querySelector<HTMLElement>('[role="menu"]')?.focus();
 
 // 스크롤은 각 페이지 컨테이너가 맡는다 — 기존 레이아웃에서 body(overflow: hidden)가 하던 역할
 const Main = styled('main')({
@@ -78,7 +83,13 @@ const Main = styled('main')({
 
 // 배너 상태별 i18n 키
 // titleKey 파라미터: SEAT_EXCEEDED → {usedSeats, totalSeats}, 나머지 → {expireDate, dDay}
-const BANNER_CONFIG = {
+type BannerConfig = {
+    titleKey: string;
+    descKey: string;
+    sidebar: { iconSrc: string; iconBg: string; highlightColor: string | null };
+};
+
+const BANNER_CONFIG: Record<LicenseBanner['status'], BannerConfig> = {
     // 미발급
     NOT_ISSUED: {
         titleKey: 'admin.licenseBanner.noLicense.title',
@@ -131,7 +142,13 @@ const BANNER_CONFIG = {
     },
 };
 
-const AdminAuthLayout = ({ children, loading }) => {
+export type AdminAuthLayoutProps = {
+    children?: ReactNode;
+    /** 참이면 본문을 그리지 않는다 */
+    loading?: boolean;
+};
+
+const AdminAuthLayout = ({ children, loading }: AdminAuthLayoutProps) => {
     const t = useTranslations();
     const { openDialog } = useDialog();
     const router = useRouter();
@@ -142,14 +159,14 @@ const AdminAuthLayout = ({ children, loading }) => {
     const isAccountPage = router.pathname === ROUTES.ADMIN_ACCOUNT;
 
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [menuAnchorEl, setMenuAnchorEl] = useState(null);
+    const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
     const [isContentsScroll, setIsContentsScroll] = useState(false);
 
     // 메뉴 스크롤 위치 저장을 위한 상태
     const [menusScrollPosition, setMenusScrollPosition] = useState(0);
 
-    const menusScrollRef = useRef(null);
-    const headerRef = useRef(null);
+    const menusScrollRef = useRef<HTMLDivElement>(null);
+    const headerRef = useRef<HTMLDivElement>(null);
     const [headerHeight, setHeaderHeight] = useState(0);
     const { banner, paidWhiteLabel } = useLicense();
     const { plan } = useBrandingConfig();
@@ -170,8 +187,11 @@ const AdminAuthLayout = ({ children, loading }) => {
     }, []);
 
     const handleAdminLogout = async () => {
-        const res = await api.Post('auth/logout', null, null, { __roleType: 'ADMIN' });
-        if (res?.code !== 200) return;
+        const res = await api.Post<Schemas['ApiResponseVoid']>('auth/logout', null, null, {
+            __roleType: 'ADMIN',
+        });
+        // 재발급 후 재시도로 axios 응답이 오면 code 가 없어 기존처럼 멈춘다
+        if (isAxiosResponse(res) || res?.code !== 200) return;
 
         clearAuth('ADMIN');
         window.location.replace(tenantHref(ROUTES.ADMIN_LOGIN));
@@ -211,7 +231,7 @@ const AdminAuthLayout = ({ children, loading }) => {
             const container = document.querySelector('#container');
             if (!container) return;
             const isContentsScroll =
-                container.clientHeight >= document.querySelector('html').clientHeight;
+                container.clientHeight >= document.documentElement.clientHeight;
             setIsContentsScroll(isContentsScroll);
         };
 
@@ -355,14 +375,30 @@ const AdminAuthLayout = ({ children, loading }) => {
 
                 {/** 사이드바 라이선스 배너 */}
                 {bannerCfg &&
+                    banner &&
                     (() => {
                         const { iconSrc, iconBg, highlightColor } = bannerCfg.sidebar;
                         // 문구의 <b> 구간을 상태 색으로 강조
-                        const params = {
+                        const expireDate =
+                            banner.params && 'expireDate' in banner.params
+                                ? banner.params.expireDate
+                                : undefined;
+                        // 값이 없는 인자는 빼고 넘긴다(next-intl 값 타입은 undefined 를 받지 않는다)
+                        const values: Record<string, string | number> = {};
+                        for (const [key, value] of Object.entries({
                             ...banner.params,
-                            expireDate: banner.params?.expireDate?.replace(/-/g, '.'),
-                            b: chunks => (
-                                <span style={{ color: highlightColor, fontWeight: 500 }}>
+                            expireDate: expireDate?.replace(/-/g, '.'),
+                        })) {
+                            if (typeof value === 'string' || typeof value === 'number') {
+                                values[key] = value;
+                            }
+                        }
+                        const params = {
+                            ...values,
+                            b: (chunks: ReactNode) => (
+                                <span
+                                    style={{ color: highlightColor ?? undefined, fontWeight: 500 }}
+                                >
                                     {chunks}
                                 </span>
                             ),
@@ -617,7 +653,6 @@ const AdminAuthLayout = ({ children, loading }) => {
                                     <Stack direction="row" alignItems="center" gap="8px">
                                         <ProfileImage
                                             src={profileImageSrc}
-                                            style={{ cursor: 'pointer' }}
                                             alt="user"
                                             width={20}
                                             height={20}
