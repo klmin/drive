@@ -12,6 +12,17 @@ import { useTranslations } from 'next-intl';
 import dayjs from 'dayjs';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';
+import type { Schemas } from '@/types/api';
+
+type ConversationListProps = {
+    conversations: Schemas['AssistantConversationSummaryResponse'][];
+    selectedSeq: number | null | undefined;
+    hasNext: boolean;
+    onSelect: (conversationSeq: number | null) => void;
+    onNew: () => void;
+    onDelete: (conversationSeq: number | null) => void;
+    onMore: () => void;
+};
 
 /** 내 대화 목록(최근 순) — 누르면 열고, X 로 지운다 */
 export default function ConversationList({
@@ -22,7 +33,7 @@ export default function ConversationList({
     onNew,
     onDelete,
     onMore,
-}) {
+}: ConversationListProps) {
     const t = useTranslations();
     return (
         <Stack sx={{ height: '100%', minHeight: 0 }} gap={1}>

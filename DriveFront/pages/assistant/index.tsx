@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import Head from 'next/head';
 import { Box, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
@@ -24,10 +25,27 @@ import {
 } from '@/apis/assistantApi';
 import { parseScopeParam } from '@/utils/assistantScope';
 import { toCriteriaRequest } from '@/utils/assistantCriteria';
+import type { AssistantCriteria } from '@/utils/assistantCriteria';
+import type { ConversationCursor } from '@/apis/assistantApi';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import StyledButton from '@/components/common/button/StyledButton';
 import ConversationList from '@/components/views/assistant/ConversationList';
 import AssistantTurn from '@/components/views/assistant/AssistantTurn';
 import ScopeChips from '@/components/views/assistant/ScopeChips';
+import type { ScopeChipItem } from '@/components/views/assistant/ScopeChips';
+import type { AssistantTurnItem } from '@/components/views/assistant/AssistantTurn';
+
+/** 열린 대화 — 대화 정보와 지금까지의 턴 */
+type OpenedConversation = {
+    conversation: Schemas['AssistantConversationResponse'];
+    turns: AssistantTurnItem[];
+};
+
+type ListPage = ConversationCursor & { hasNext: boolean };
+
+/** 출처·찾은 파일을 열 때 필요한 키 */
+type ResourceRef = { resourceSeq: number; ss: number };
 
 /**
  * AI 어시스턴트 — 범위를 정해 묻고 이어 묻는다(docs/design/ai-assistant.md §5).
@@ -46,22 +64,25 @@ export default function Assistant() {
     const { handlePreview } = useDrivePreview({ t });
     useVvh();
 
-    const [conversations, setConversations] = useState([]);
-    const [page, setPage] = useState({ hasNext: false });
+    const [conversations, setConversations] = useState<
+        Schemas['AssistantConversationSummaryResponse'][]
+    >([]);
+    const [page, setPage] = useState<ListPage>({ hasNext: false });
     // 열린 대화 { conversation, turns } — null 이면 새 대화(draftScope 로 시작)
-    const [opened, setOpened] = useState(null);
-    const [draftScope, setDraftScope] = useState([]);
+    const [opened, setOpened] = useState<OpenedConversation | null>(null);
+    const [draftScope, setDraftScope] = useState<ScopeChipItem[]>([]);
     const [question, setQuestion] = useState('');
     // 답을 기다리는 질문 — 화면에 먼저 보여 주고 입력을 막는다
-    const [pending, setPending] = useState(null);
+    const [pending, setPending] = useState<string | null>(null);
     const [showList, setShowList] = useState(false);
-    const threadEnd = useRef(null);
-    const handledQuery = useRef(null);
+    const threadEnd = useRef<HTMLDivElement>(null);
+    const handledQuery = useRef<string | null>(null);
 
-    const loadList = useCallback(async (cursor = null) => {
+    const loadList = useCallback(async (cursor: ConversationCursor | null = null) => {
         const body = await listConversations(cursor);
-        if (body?.code !== 200) return;
-        setConversations(prev => (cursor ? [...prev, ...body.data] : body.data));
+        if (isApiError(body) || body?.code !== 200) return;
+        const data = body.data ?? [];
+        setConversations(prev => (cursor ? [...prev, ...data] : data));
         setPage({
             hasNext: body.hasNext === true,
             nextCursor: body.nextCursor,
@@ -70,13 +91,19 @@ export default function Assistant() {
     }, []);
 
     const open = useCallback(
-        async conversationSeq => {
+        async (conversationSeq: number) => {
             const body = await getConversation(conversationSeq);
-            if (body?.code !== 200) {
+            if (isApiError(body) || body?.code !== 200) {
                 showSnackbar(body?.message || t('assistant.loadFailed'), 'error');
                 return;
             }
-            setOpened(body.data);
+            // 성공 봉투의 message 는 "OK" 라 data 가 빈 경우는 번역 문구로 알린다
+            const conversation = body.data?.conversation;
+            if (!conversation) {
+                showSnackbar(t('assistant.loadFailed'), 'error');
+                return;
+            }
+            setOpened({ conversation, turns: body.data?.turns ?? [] });
             setShowList(false);
         },
         [showSnackbar, t]
@@ -85,46 +112,74 @@ export default function Assistant() {
     const ask = useCallback(
         // conversation: 이어 물을 대화(null 이면 scope 로 새 대화) — 쿼리 진입은 이전 대화에 붙지 않게 null 을 넘긴다
         // criteria: 칩을 고친 조건 — 질문 대신 보내 LLM 없이 다시 찾는다(입력창은 건드리지 않는다)
-        async (text, scope, conversation = opened, criteria = null) => {
+        async (
+            text: string,
+            scope: ScopeChipItem[],
+            conversation: OpenedConversation | null = opened,
+            criteria: AssistantCriteria | null = null
+        ) => {
             const q = text.trim();
             if ((!q && !criteria) || pending) return;
             setPending(q || t('assistant.criteriaChanged'));
             if (!criteria) setQuestion('');
-            const body = conversation
-                ? await askInConversation(
-                      conversation.conversation.conversationSeq,
-                      q || undefined,
-                      criteria ? toCriteriaRequest(criteria) : undefined
-                  )
-                : await startConversation(
-                      q,
-                      scope.map(({ ss, resourceSeq }) => ({ ss, resourceSeq }))
-                  );
-            setPending(null);
-            if (body?.code !== 200) {
-                if (!criteria) setQuestion(q); // 다시 보낼 수 있게 돌려 둔다
-                showSnackbar(body?.message || t('assistant.failed'), 'error');
-                return;
-            }
+            // 실패하면 다시 보낼 수 있게 질문을 돌려 둔다
+            const fail = (message?: string) => {
+                if (!criteria) setQuestion(q);
+                showSnackbar(message || t('assistant.failed'), 'error');
+            };
             if (conversation) {
-                setOpened(prev => ({
-                    conversation: {
-                        ...prev.conversation,
-                        turnCount: prev.conversation.turnCount + 1,
-                    },
-                    turns: [...prev.turns, body.data],
-                }));
+                const body = await askInConversation(
+                    // TODO(ts): 열린 대화는 늘 seq 가 있다 — 서버 DTO 에 @NonNull 을 붙이면 Number() 를 뺀다
+                    Number(conversation.conversation.conversationSeq),
+                    q || undefined,
+                    criteria ? toCriteriaRequest(criteria) : undefined
+                );
+                setPending(null);
+                if (isApiError(body) || body?.code !== 200) {
+                    fail(body?.message);
+                    return;
+                }
+                const turn = body.data;
+                if (!turn) {
+                    fail();
+                    return;
+                }
+                setOpened(
+                    prev =>
+                        prev && {
+                            conversation: {
+                                ...prev.conversation,
+                                turnCount: prev.conversation.turnCount + 1,
+                            },
+                            turns: [...prev.turns, turn],
+                        }
+                );
             } else {
-                setOpened({ conversation: body.data.conversation, turns: [body.data.turn] });
+                const body = await startConversation(
+                    q,
+                    scope.map(({ ss, resourceSeq }) => ({ ss, resourceSeq }))
+                );
+                setPending(null);
+                if (isApiError(body) || body?.code !== 200) {
+                    fail(body?.message);
+                    return;
+                }
+                const started = body.data;
+                if (!started?.conversation) {
+                    fail();
+                    return;
+                }
+                setOpened({
+                    conversation: started.conversation,
+                    turns: started.turn ? [started.turn] : [],
+                });
                 router.replace(
                     {
                         pathname: ROUTES.ASSISTANT,
-                        query: { c: body.data.conversation.conversationSeq },
+                        query: { c: started.conversation.conversationSeq },
                     },
                     undefined,
-                    {
-                        shallow: true,
-                    }
+                    { shallow: true }
                 );
             }
             loadList();
@@ -133,22 +188,23 @@ export default function Assistant() {
     );
 
     // 찾기 턴의 칩 수정 — 찾기 턴은 열린 대화에만 있다
-    const research = criteria => ask('', [], opened, criteria);
+    const research = (criteria: AssistantCriteria) => ask('', [], opened, criteria);
 
-    const startNew = (scope = []) => {
+    const startNew = (scope: ScopeChipItem[] = []) => {
         setOpened(null);
         setDraftScope(scope);
         setShowList(false);
         router.replace(ROUTES.ASSISTANT, undefined, { shallow: true });
     };
 
-    const remove = conversationSeq =>
+    const remove = (conversationSeq: number | null) =>
         openDialog('alert', {
             title: t('assistant.deleteTitle'),
             description: t('assistant.deleteDescription'),
             onClick: async () => {
-                const body = await deleteConversation(conversationSeq);
-                if (body?.code !== 200) {
+                // TODO(ts): 목록 항목은 늘 seq 가 있다 — 서버 DTO 에 @NonNull 을 붙이면 Number() 를 뺀다
+                const body = await deleteConversation(Number(conversationSeq));
+                if (isApiError(body) || body?.code !== 200) {
                     showSnackbar(body?.message || t('assistant.failed'), 'error');
                     return;
                 }
@@ -157,7 +213,7 @@ export default function Assistant() {
             },
         });
 
-    const openSource = async source => {
+    const openSource = async (source: ResourceRef) => {
         const detail = await getResourceDetail(source.resourceSeq, { ss: source.ss });
         if (!detail) {
             showSnackbar(t('assistant.openFailed'), 'error');
@@ -178,7 +234,7 @@ export default function Assistant() {
         handledQuery.current = key;
         const { c, scope, q } = router.query;
         if (c) {
-            open(c);
+            open(Number(c));
             return;
         }
         (async () => {
@@ -186,16 +242,18 @@ export default function Assistant() {
             const details = await Promise.all(
                 keys.map(k => getResourceDetail(k.resourceSeq, { ss: k.ss }))
             );
-            const items = keys
-                .map(
-                    (k, i) =>
-                        details[i] && {
-                            ...k,
-                            name: details[i].resourceName,
-                            folder: details[i].resourceType === 'FOLDER',
-                        }
-                )
-                .filter(Boolean);
+            const items = keys.flatMap((k, i): ScopeChipItem[] => {
+                const detail = details[i];
+                return detail
+                    ? [
+                          {
+                              ...k,
+                              name: detail.resourceName,
+                              folder: detail.resourceType === 'FOLDER',
+                          },
+                      ]
+                    : [];
+            });
             setOpened(null);
             setDraftScope(items);
             if (q) ask(String(q), items, null);
@@ -208,7 +266,7 @@ export default function Assistant() {
         threadEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }, [opened?.turns?.length, pending]);
 
-    const onKeyDown = e => {
+    const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
         // 한글 조합 중 Enter 는 글자 확정이다
         if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
@@ -218,15 +276,19 @@ export default function Assistant() {
 
     if (documentAiEnabled === null) return null;
 
-    const scope = opened ? opened.conversation.scope : draftScope;
+    const scope: ScopeChipItem[] = (opened ? opened.conversation.scope : draftScope) ?? [];
     const turns = opened?.turns ?? [];
     const listVisible = !isTabletOrMobile || showList;
+    const rawExamples: unknown = t.raw('assistant.examples');
+    const examples = Array.isArray(rawExamples)
+        ? rawExamples.filter((e): e is string => typeof e === 'string')
+        : [];
 
     return (
         <>
             <Head>
-                <title>{t('meta.assistant', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.assistant', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             {/* 헤더 아래 남은 높이를 채운다 — 대화는 안에서 스크롤, 입력창은 아래에 고정 */}
             <Stack
@@ -314,7 +376,7 @@ export default function Assistant() {
                                                     flexWrap="wrap"
                                                     justifyContent="center"
                                                 >
-                                                    {t.raw('assistant.examples').map(example => (
+                                                    {examples.map(example => (
                                                         <Chip
                                                             key={example}
                                                             size="small"
