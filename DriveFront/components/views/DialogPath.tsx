@@ -1,15 +1,34 @@
-import { Box, ListItemText, MenuItem, Stack, Menu, Typography } from '@mui/material';
+import { Box, MenuItem, Stack, Menu, Typography } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
 import Image from 'next/image';
-import { getFile } from '@/constants/FILES';
-import React, { useMemo, useState, useRef, useEffect } from 'react';
+import { useMemo, useState, useRef, useEffect } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import { BaseTooltip } from '../common/tooltip/BaseTooltip';
+import { FOLDER_ICON_SRC } from '@/components/common/dialog/folderPicker';
+import type { FolderRow, FolderSeq } from '@/components/common/dialog/folderPicker';
 
-const PathItem = ({ item, resources, handlePathClick, maxWidth }) => {
+type PathItemProps = {
+    item: FolderRow;
+    resources: FolderRow[];
+    handlePathClick: (item: FolderRow) => void;
+    maxWidth?: number | string;
+};
+
+type EllipsisMenuTextProps = {
+    text: FolderRow['resourceName'];
+};
+
+type DialogPathProps = {
+    resources: FolderRow[];
+    setPfs: Dispatch<SetStateAction<FolderSeq>>;
+    setPath: Dispatch<SetStateAction<FolderRow[]>>;
+};
+
+const PathItem = ({ item, resources, handlePathClick, maxWidth }: PathItemProps) => {
     const isLastItem = resources[resources.length - 1].resourceSeq === item.resourceSeq;
-    const typographyRef = useRef(null);
+    const typographyRef = useRef<HTMLSpanElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
     useEffect(() => {
@@ -35,7 +54,7 @@ const PathItem = ({ item, resources, handlePathClick, maxWidth }) => {
             <Typography variant={'body9'} color={'text_40'}>
                 /
             </Typography>
-            <Image src={getFile('folder')?.src} alt={'folder'} width={20} height={20} />
+            <Image src={FOLDER_ICON_SRC} alt={'folder'} width={20} height={20} />
             <BaseTooltip title={item.resourceName} disableHoverListener={!isTruncated}>
                 <Typography
                     ref={typographyRef}
@@ -52,14 +71,13 @@ const PathItem = ({ item, resources, handlePathClick, maxWidth }) => {
     );
 };
 
-const EllipsisMenuText = ({ text }) => {
-    const textRef = useRef(null);
+const EllipsisMenuText = ({ text }: EllipsisMenuTextProps) => {
+    const textRef = useRef<HTMLSpanElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
     useEffect(() => {
         if (!textRef.current) return;
         const el = textRef.current;
-        console.log(el.offsetWidth < el.scrollWidth);
         setIsTruncated(el.offsetWidth < el.scrollWidth);
     }, [text]);
 
@@ -88,10 +106,10 @@ const EllipsisMenuText = ({ text }) => {
     );
 };
 
-export default function DialogPath({ resources, setPfs, setPath }) {
+export default function DialogPath({ resources, setPfs, setPath }: DialogPathProps) {
     const t = useTranslations();
-    const [anchorElMd, setAnchorElMd] = useState(null);
-    const [anchorElXs, setAnchorElXs] = useState(null);
+    const [anchorElMd, setAnchorElMd] = useState<HTMLElement | null>(null);
+    const [anchorElXs, setAnchorElXs] = useState<HTMLElement | null>(null);
 
     const {
         isTruncatedMd,
@@ -134,7 +152,7 @@ export default function DialogPath({ resources, setPfs, setPath }) {
     const handleMenuCloseMd = () => setAnchorElMd(null);
     const handleMenuCloseXs = () => setAnchorElXs(null);
 
-    const handlePathClick = clickedItem => {
+    const handlePathClick = (clickedItem: FolderRow) => {
         const originalIndex = resources.findIndex(
             item => item.resourceSeq === clickedItem.resourceSeq
         );
@@ -189,7 +207,6 @@ export default function DialogPath({ resources, setPfs, setPath }) {
                                         boxShadow: `0 1px 10px 0 ${palette.divider_12}`,
                                     },
                                 }}
-                                onClick={() => console.log('Menu 클릭')}
                             >
                                 {truncatedItemsMd.map(item => (
                                     <MenuItem
