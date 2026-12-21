@@ -1,29 +1,61 @@
 'use client';
 
-import * as React from 'react';
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import List from '@mui/material/List';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import Collapse from '@mui/material/Collapse';
-import { ListItem, Typography } from '@mui/material';
+import { ListItem } from '@mui/material';
 import Image from 'next/image';
 import { useRouter } from '@/hooks/useRouter';
 import { useTranslations } from 'next-intl';
-import { TreeItem } from '@mui/x-tree-view/TreeItem';
 import Box from '@mui/material/Box';
 import palette from '@/theme/palette';
 import { ArrowFiledRight, ArrowFilledDown } from '@/icon/Arrow';
 import { useResources } from '@/provider/ResourceProvider';
+import type { ResourceTreeNode } from '@/provider/ResourceProvider';
 import { BaseTooltip } from '../common/tooltip/BaseTooltip';
 import useNavigate from '@/hooks/useNavigate';
 import { ROUTES } from '@/constants/routes';
 import useClientConfig from '@/hooks/useClientConfig';
+import type { ClientConfigState } from '@/hooks/useClientConfig';
 
-function findAncestors(flatData, childId) {
+/** 사이드바 폴더 트리 한 칸 — 트리 응답 행에 하위 폴더를 붙인 것 */
+type TreeNode = ResourceTreeNode & { children: TreeNode[] };
+
+type CustomTreeItemProps = {
+    node: TreeNode;
+    level: number;
+    expanded: string[];
+    onToggle: (itemId: string) => void;
+    onNavigate: (node: TreeNode) => void;
+    selectedId: string | null;
+};
+
+type CustomListItemButtonProps = {
+    route: string;
+    text: string;
+    activeIconSrc: string;
+    inactiveIconSrc: string;
+};
+
+type MenusProps = {
+    shareEnabled: ClientConfigState['shareEnabled'];
+};
+
+/** sessionStorage 에 저장한 펼침 상태 — 문자열 배열이 아니면 기본값 */
+function readExpandedState(): string[] {
+    const savedState = sessionStorage.getItem('treeExpandedState');
+    if (!savedState) return [''];
+    const parsed: unknown = JSON.parse(savedState);
+    return Array.isArray(parsed) ? parsed.map(String) : [''];
+}
+
+function findAncestors(flatData: ResourceTreeNode[], childId: number): string[] {
     const map = new Map(flatData.map(item => [item.resourceSeq, item]));
-    const ancestors = [];
+    const ancestors: string[] = [];
     let current = map.get(childId);
 
     while (current && current.parentFolderSeq) {
@@ -33,9 +65,9 @@ function findAncestors(flatData, childId) {
     return ancestors;
 }
 
-function buildTree(data) {
-    const map = new Map();
-    const roots = [];
+function buildTree(data: ResourceTreeNode[]): TreeNode[] {
+    const map = new Map<ResourceTreeNode['resourceSeq'], TreeNode>();
+    const roots: TreeNode[] = [];
     const foldersOnly = data.filter(item => item.resourceType === 'FOLDER');
 
     foldersOnly.forEach(item => {
@@ -43,66 +75,31 @@ function buildTree(data) {
     });
 
     foldersOnly.forEach(item => {
+        const node = map.get(item.resourceSeq);
+        if (!node) return;
         if (item.parentFolderSeq === null || item.parentFolderSeq === undefined) {
-            roots.push(map.get(item.resourceSeq));
+            roots.push(node);
         } else {
-            const parent = map.get(item.parentFolderSeq);
-            if (parent) {
-                parent.children.push(map.get(item.resourceSeq));
-            }
+            map.get(item.parentFolderSeq)?.children.push(node);
         }
     });
 
     return roots;
 }
 
-const renderTreeItems = (nodes, navigate, level = 1) => {
-    const indentation = 16;
-    return nodes.map((node, index) => {
-        return (
-            <TreeItem
-                key={node.resourceSeq}
-                itemId={`${node.resourceSeq}`}
-                slotProps={{
-                    content: {
-                        sx: {
-                            paddingLeft: `${6.5 + level * indentation}px !important`,
-                            height: 32,
-                            borderRadius: 0,
-                            '&.Mui-selected': {
-                                backgroundColor: 'action.selected',
-                            },
-                        },
-                    },
-                }}
-                label={
-                    <Box
-                        sx={{ display: 'flex', alignItems: 'center', width: '100%' }}
-                        onClick={e => {
-                            e.stopPropagation();
-                            navigate(`/drive?pfs=${node.resourceSeq}`);
-                        }}
-                    >
-                        <Typography variant={'body7'} color={'text_100'} noWrap>
-                            {node.resourceName}
-                        </Typography>
-                    </Box>
-                }
-            >
-                {node.resourceType === 'FOLDER' && node.children?.length > 0
-                    ? renderTreeItems(node.children, navigate, level + 1)
-                    : null}
-            </TreeItem>
-        );
-    });
-};
-
-function CustomTreeItem({ node, level, expanded, onToggle, onNavigate, selectedId }) {
+function CustomTreeItem({
+    node,
+    level,
+    expanded,
+    onToggle,
+    onNavigate,
+    selectedId,
+}: CustomTreeItemProps) {
     const hasChildren = node.children && node.children.length > 0;
     const isExpanded = expanded.includes(String(node.resourceSeq));
     const isSelected = selectedId === String(node.resourceSeq);
 
-    const handleToggleClick = e => {
+    const handleToggleClick = (e: MouseEvent) => {
         e.stopPropagation();
         onToggle(String(node.resourceSeq));
     };
@@ -111,7 +108,7 @@ function CustomTreeItem({ node, level, expanded, onToggle, onNavigate, selectedI
         onNavigate(node);
     };
 
-    const textRef = useRef(null);
+    const textRef = useRef<HTMLSpanElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
     useEffect(() => {
@@ -204,7 +201,12 @@ function CustomTreeItem({ node, level, expanded, onToggle, onNavigate, selectedI
     );
 }
 
-function CustomListItemButton({ route, text, activeIconSrc, inactiveIconSrc }) {
+function CustomListItemButton({
+    route,
+    text,
+    activeIconSrc,
+    inactiveIconSrc,
+}: CustomListItemButtonProps) {
     const router = useRouter();
     const navigate = useNavigate();
     const isActive = router.pathname === route;
@@ -243,18 +245,15 @@ function CustomListItemButton({ route, text, activeIconSrc, inactiveIconSrc }) {
     );
 }
 
-export default memo(function Menus({ shareEnabled }) {
+export default memo(function Menus({ shareEnabled }: MenusProps) {
     const t = useTranslations();
     const router = useRouter();
     const navigate = useNavigate();
     const { pathname, query } = router;
     const { resources } = useResources();
     const { documentAiEnabled } = useClientConfig();
-    const [expanded, setExpanded] = useState(() => {
-        const savedState = sessionStorage.getItem('treeExpandedState');
-        return savedState ? JSON.parse(savedState) : [''];
-    });
-    const scrollContainerRef = useRef(null);
+    const [expanded, setExpanded] = useState<string[]>(readExpandedState);
+    const scrollContainerRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
         if (pathname.includes('drive')) {
@@ -302,7 +301,7 @@ export default memo(function Menus({ shareEnabled }) {
     }, [resources, query.pfs, pathname]);
 
     const treeData = useMemo(() => buildTree(resources), [resources]);
-    const handleToggle = useCallback(itemId => {
+    const handleToggle = useCallback((itemId: string) => {
         setExpanded(prevExpanded => {
             const isExpanded = prevExpanded.includes(itemId);
             if (isExpanded) {
@@ -315,7 +314,7 @@ export default memo(function Menus({ shareEnabled }) {
 
     const isDriveSelected = !query.pfs && pathname.includes('/drive');
     const handleNavigate = useCallback(
-        node => {
+        (node: TreeNode) => {
             navigate(`/drive?pfs=${node.resourceSeq}`);
         },
         [navigate]
@@ -377,7 +376,7 @@ export default memo(function Menus({ shareEnabled }) {
                         }}
                         onClick={e => {
                             e.stopPropagation();
-                            if (e.target.closest('#right')) {
+                            if (e.target instanceof Element && e.target.closest('#right')) {
                                 sessionStorage.setItem(
                                     'treeExpandedState',
                                     JSON.stringify(['drive'])
