@@ -1,8 +1,10 @@
 import Image from 'next/image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import Box from '@mui/material/Box';
-import { Container, Typography, IconButton, InputAdornment, Toolbar, Link } from '@mui/material';
-import React, { useCallback, useEffect, useState } from 'react';
+import { Container, Typography, IconButton, InputAdornment, Link } from '@mui/material';
+import { useCallback, useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { isAxiosError } from 'axios';
 import StyledButton from '@/components/common/button/StyledButton';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
@@ -32,9 +34,15 @@ import { getLicenseBlockStatus } from '@/utils/license';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { ROUTES } from '@/constants/routes';
 import { isEmbedded } from '@/utils/apiKeySession';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license';
+import useLoginConfig from '@/hooks/useLoginConfig';
 
 // 로그인 차단 다이얼로그 i18n 키 — 미등록 외 차단은 원인을 드러내지 않고 만료로 안내
-const LICENSE_BLOCK_DIALOG = {
+const LICENSE_BLOCK_DIALOG: Partial<
+    Record<LicenseBlockStatus, { titleKey: string; descKey: string }>
+> & { BLOCKED: { titleKey: string; descKey: string } } = {
     NOT_ISSUED: {
         titleKey: 'licenseDialog.unregistered.title',
         descKey: 'licenseDialog.unregistered.message',
@@ -49,7 +57,27 @@ const LICENSE_BLOCK_DIALOG = {
         descKey: 'licenseDialog.expired.message',
     },
 };
-import useLoginConfig from '@/hooks/useLoginConfig';
+
+/** 실패 값의 HTTP status — 오류 본문(Spring 기본 오류 등)에 status 가 있으면 읽는다 */
+const statusOf = (value: unknown): number | undefined =>
+    typeof value === 'object' &&
+    value !== null &&
+    'status' in value &&
+    typeof value.status === 'number'
+        ? value.status
+        : undefined;
+
+/** 실패 값의 메시지 — 없으면 undefined */
+const messageOf = (value: unknown): string | undefined =>
+    typeof value === 'object' &&
+    value !== null &&
+    'message' in value &&
+    typeof value.message === 'string'
+        ? value.message
+        : undefined;
+
+/** 428(MFA 필요) 응답 본문의 data — 서버가 MFA 진입 토큰과 단계를 준다 */
+type MfaChallenge = { mfaChallengeType?: string; token?: string; challengeType?: string };
 
 export default function Login() {
     const t = useTranslations();
@@ -61,7 +89,6 @@ export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const [count, setCount] = useState(0);
     const [error, setError] = useState('');
     const [defaultRoute, setDefaultRoute] = useState('');
     const [redirect, setRedirect] = useState('');
@@ -73,26 +100,32 @@ export default function Login() {
             if (!email || !password) {
                 return showSnackbar(t('Validation.RequiredLoginFields'), 'error');
             }
-            const res = await api.Post('auth/login', {
+            const res = await api.Post<Schemas['ApiResponseLoginResponse']>('auth/login', {
                 userId: email,
                 encPwd: password,
             });
 
             // 요청 수 제한(429) — 잠시 뒤 다시
-            if (res?.errorCode === 'REQUEST_013') {
+            if (errorCodeOf(res) === 'REQUEST_013') {
                 return showSnackbar(t('loginToast.tooManyRequests'), 'error');
             }
 
-            if (res?.status > 399) {
-                if (res?.status === 403) {
+            const status = statusOf(res);
+            if (status !== undefined && status > 399) {
+                if (status === 403) {
                     return setError(t('loginToast.fail'));
                 }
 
-                return showSnackbar(res.message, 'error');
+                return showSnackbar(messageOf(res) ?? t('loginToast.fail'), 'error');
             }
 
-            if (res?.code === 200) {
-                const result = await api.Get(`config/license-status`);
+            const loginBody = body(res);
+            if (!isApiError(loginBody) && loginBody?.code === 200 && loginBody.data) {
+                const loginData = loginBody.data;
+                const result =
+                    await api.Get<NonNullable<LicenseStatusResponse>['data']>(
+                        'config/license-status'
+                    );
 
                 const blockStatus = getLicenseBlockStatus(result);
                 if (blockStatus) {
@@ -108,11 +141,11 @@ export default function Login() {
                     return; // 로그인 불가
                 }
 
-                const dlp = res?.data?.defaultLandingPage;
+                const dlp = loginData.defaultLandingPage;
                 setDefaultRoute(dlp === 'my-drive' ? ROUTES.DRIVE : `/${dlp}`);
 
                 // 쿠키 저장
-                saveAuth('USER', res.data);
+                saveAuth('USER', loginData);
 
                 const target =
                     redirect ||
@@ -122,13 +155,16 @@ export default function Login() {
                     window.location.replace(tenantHref(target));
                 }
 
-                setLoginSuccessSession(res.data.userLanguage);
+                setLoginSuccessSession(loginData.userLanguage);
             }
         } catch (err) {
-            const code = err?.response?.data?.code; // 428이면 mfa인증 필요
-            const errorCode = err?.response?.data?.errorCode;
+            const errData: { code?: number; data?: MfaChallenge } | undefined = isAxiosError(err)
+                ? err.response?.data
+                : undefined;
+            const code = errData?.code; // 428이면 mfa인증 필요
+            const errorCode = isAxiosError(err) ? errorCodeOf(err.response?.data) : undefined;
 
-            const data = err?.response?.data?.data;
+            const data = errData?.data;
             const mfaChallengeType = data?.mfaChallengeType;
             const token = data?.token;
 
@@ -162,21 +198,19 @@ export default function Login() {
             else if (code === 428 && mfaChallengeType) {
                 switch (mfaChallengeType) {
                     case 'setup':
-                        saveMfaSetup(token);
+                        saveMfaSetup(token ?? '');
                         window.location.replace(tenantHref(ROUTES.MFA_SETUP));
                         break;
 
                     case 'verify':
-                        saveMfaVerify(token, data.challengeType);
+                        saveMfaVerify(token ?? '', data.challengeType ?? '');
                         window.location.replace(tenantHref(ROUTES.MFA_VERIFY));
                         break;
                     default:
-                        console.log('local Login 실패 - 428');
                         showSnackbar(t('loginToast.fail'), 'error');
                         window.location.replace(tenantHref(ROUTES.LOGIN));
                 }
             } else {
-                console.log('jwt Login 실패 - ' + errorCode);
                 showSnackbar(t('loginToast.fail'), 'error');
                 window.location.replace(tenantHref(ROUTES.LOGIN));
             }
@@ -293,7 +327,7 @@ export default function Login() {
         }
     }, [router.isReady, loginConfig]);
 
-    const handleKeyDown = async e => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             await login();
@@ -305,11 +339,11 @@ export default function Login() {
     return (
         <>
             <Head>
-                <title>{t('meta.common', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Container
-                maxWidth
+                maxWidth={false}
                 disableGutters
                 sx={{
                     display: 'flex',
@@ -438,7 +472,6 @@ export default function Login() {
                                                 >
                                                     {showPassword ? (
                                                         <VisibilityOutlinedIcon
-                                                            size={20}
                                                             fontSize={'small'}
                                                             style={{ opacity: 0.8 }}
                                                         />
