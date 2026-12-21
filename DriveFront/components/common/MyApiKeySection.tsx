@@ -1,5 +1,5 @@
 /** 설정 화면 하단의 API Key 목록 — 사용자·관리자·슈퍼관리자 공용. */
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Stack, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
@@ -11,6 +11,18 @@ import {
     SUPER_ADMIN_API_KEY_COLUMNS,
 } from '@/components/views/admin/security/api-keys/ApiKeyTable';
 import useClientConfig from '@/hooks/useClientConfig';
+import type { ApiKeyColumn } from '@/components/views/admin/security/api-keys/ApiKeyRowCells';
+import type { Query } from '@/utils/queryString';
+
+/** 키를 다루는 역할 — 역할마다 API 경로·발급 다이얼로그·컬럼이 다르다 */
+export type ApiKeyRoleType = 'USER' | 'ADMIN' | 'SUPER_ADMIN';
+
+type RoleConfig = {
+    basePath: string;
+    listParams: Query;
+    addDialog: string;
+    columns: ApiKeyColumn[];
+};
 
 /** 목록에 한 번에 보이는 행 수 — 넘치면 목록 안에서 스크롤한다 */
 const MAX_VISIBLE_ROWS = 5;
@@ -20,7 +32,7 @@ const MAX_VISIBLE_ROWS = 5;
  * 관리자·슈퍼관리자는 각자의 API Key 관리 화면과 같은 목록(관리자는 테넌트 전체, 슈퍼관리자는 전체)을 보여준다.
  * 다른 계정 대상 키도 섞이므로 역할·사용자 계정 컬럼을 보여준다.
  */
-const ROLE_CONFIG = {
+const ROLE_CONFIG: Record<ApiKeyRoleType, RoleConfig> = {
     USER: {
         basePath: 'users/api-keys',
         listParams: {},
@@ -41,7 +53,11 @@ const ROLE_CONFIG = {
     },
 };
 
-export default function MyApiKeySection({ roleType }) {
+type MyApiKeySectionProps = {
+    roleType: ApiKeyRoleType;
+};
+
+export default function MyApiKeySection({ roleType }: MyApiKeySectionProps) {
     const t = useTranslations();
     const { openDialog } = useDialog();
     // 발급 다이얼로그는 목록 상태를 모르므로, 발급이 끝나면 이 값만 올려 목록에 재조회를 알린다
@@ -56,7 +72,8 @@ export default function MyApiKeySection({ roleType }) {
     const handleAddApiKey = () =>
         openDialog(config.addDialog, {
             reload: () => setReloadToken(prev => prev + 1),
-            onCreated: apiKey => openDialog('reissueApiKeyComplete', { apiKey, mode: 'create' }),
+            onCreated: (apiKey: string) =>
+                openDialog('reissueApiKeyComplete', { apiKey, mode: 'create' }),
         });
 
     return (

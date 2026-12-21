@@ -1,12 +1,19 @@
-﻿'use client';
+'use client';
 
 import Image from 'next/image';
 import Box from '@mui/material/Box';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
 import FilterDropdown from '@/components/common/input/FilterSelect';
+import type { FilterSelection } from '@/components/common/input/FilterSelect';
+import type { AdminUserListPatch } from '@/components/common/AdminContextMenu';
+import type { UserListRow } from '@/components/views/admin/users/UserRowCells';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { DateRange } from '@/utils/filter';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
 import UserTable from '@/components/views/admin/users/UserTable';
@@ -14,62 +21,78 @@ import Head from 'next/head';
 import { buildClearQuery, parseUsersDeletionFiltersFromParams } from '@/utils/queryString';
 import { getRangeNameByModifyDate } from '@/utils/filter';
 import { RangeDateFilter, WithinDateFilter } from '@/constants/FILTER';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 
+/** 쿼리에서 읽은 [시작, 끝]만 기간 이름 찾기에 쓴다(고른 항목이면 '직접 입력' 이름) */
+const asDateRange = (value: FilterSelection): DateRange =>
+    Array.isArray(value) ? value.map(v => String(v)) : null;
+
+/** buildClearQuery 결과에서 URL 에 실을 수 있는 값만 남긴다 — 라우터 쿼리라 문자열·문자열 배열뿐이다 */
+const toUrlQuery = (params: Record<string, unknown>): Record<string, string | string[]> =>
+    Object.fromEntries(
+        Object.entries(params).filter(
+            (entry): entry is [string, string | string[]] =>
+                typeof entry[1] === 'string' ||
+                (Array.isArray(entry[1]) && entry[1].every(v => typeof v === 'string'))
+        )
+    );
+
 export default function Users() {
     const t = useTranslations();
     const router = useRouter();
-    const { showSnackbar } = useSnackbarContext();
     const { tabTitle, serviceName } = useBrandingConfig();
 
-    const [cursorId, setCursorId] = useState(null);
-    const [cursorValue, setCursorValue] = useState(null);
+    const [cursorId, setCursorId] = useState<number | null>(null);
+    const [cursorValue, setCursorValue] = useState<unknown>(null);
     const [hasNext, setHasNext] = useState(false);
 
-    const [checkItems, setCheckItems] = useState([]);
+    const [checkItems, setCheckItems] = useState<UserListRow[]>([]);
 
     // 테이블 바깥(여백/필터/제목 등) 클릭 시 선택 해제 — DriveTable과 동일 동작
-    const tableAreaRef = useRef(null);
-    const handleContainerMouseDown = e => {
-        if (tableAreaRef.current?.contains(e.target)) return;
+    const tableAreaRef = useRef<HTMLDivElement>(null);
+    const handleContainerMouseDown = (e: MouseEvent) => {
+        if (e.target instanceof Node && tableAreaRef.current?.contains(e.target)) return;
         setCheckItems(prev => (prev.length ? [] : prev));
     };
     const [loading, setLoading] = useState(true);
-    const [userList, setUserList] = useState([]);
+    const [userList, setUserList] = useState<UserListRow[]>([]);
 
     const [requestedDateFilterOpen, setRequestedDateFilterOpen] = useState(false);
     const [scheduledDateFilterOpen, setScheduledDateFilterOpen] = useState(false);
-    const [requestedDate, setRequestedDate] = useState(
+    const [requestedDate, setRequestedDate] = useState<FilterSelection>(
         router.query.pdSd && router.query.pdEd ? [router.query.pdSd, router.query.pdEd] : undefined
     );
-    const [scheduledDate, setScheduledDate] = useState(
+    const [scheduledDate, setScheduledDate] = useState<FilterSelection>(
         router.query.dsSd && router.query.dsEd ? [router.query.dsSd, router.query.dsEd] : undefined
     );
 
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
 
     const getListItems = async (isNewSearch = false) => {
-        let params = parseUsersDeletionFiltersFromParams(router.query);
-        if (!isNewSearch && cursorId) {
-            params = {
-                ...params,
-                ci: cursorId,
-                cv: cursorValue,
-                ps: 10,
-            };
-        }
+        const filters = parseUsersDeletionFiltersFromParams(router.query);
+        const params =
+            !isNewSearch && cursorId
+                ? {
+                      ...filters,
+                      ci: cursorId,
+                      cv: cursorValue,
+                      ps: 10,
+                  }
+                : filters;
 
         try {
-            const res = await api.Get('admins/users/pending-delete', { params });
+            const res = await api.Get<Schemas['ApiResponseListAdminPendingDeleteUserListResponse']>(
+                'admins/users/pending-delete',
+                { params }
+            );
 
-            if (res?.status === 200) {
-                setHasNext(res?.data?.hasNext);
-                setCursorId(res?.data?.nextCursor);
+            if (!isApiError(res) && res?.status === 200) {
+                setHasNext(res?.data?.hasNext ?? false);
+                setCursorId(res?.data?.nextCursor ?? null);
                 setCursorValue(res?.data?.nextCursorValue);
-                const newData = res?.data?.data;
+                const newData = res?.data?.data ?? [];
 
                 if (isNewSearch) {
                     setUserList(newData);
@@ -87,7 +110,7 @@ export default function Users() {
     };
 
     // 목록을 1페이지부터 다시 읽는 대신 바뀐 행만 갱신한다 — 스크롤 위치가 유지된다
-    const listPatch = useMemo(
+    const listPatch = useMemo<AdminUserListPatch>(
         () => ({
             /** 상태 변경된 행들의 status만 교체 */
             patchStatus: (userSeqs, status) => {
@@ -103,8 +126,11 @@ export default function Users() {
             },
             /** 수정된 행 하나를 다시 읽어 교체 */
             refresh: async userSeq => {
-                const res = await api.Get(`admins/users/${userSeq}`, {});
-                if (res?.status !== 200) return;
+                const res = await api.Get<Schemas['ApiResponseAdminResponse']>(
+                    `admins/users/${userSeq}`,
+                    {}
+                );
+                if (isApiError(res) || res?.status !== 200) return;
 
                 const data = res?.data?.data;
                 setUserList(prevList =>
@@ -120,7 +146,9 @@ export default function Users() {
         setScheduledDate(undefined);
         const root = router.pathname;
         const queryParams = buildClearQuery(router.query);
-        router.push({ pathname: root, query: queryParams }, undefined, { shallow: true });
+        router.push({ pathname: root, query: toUrlQuery(queryParams) }, undefined, {
+            shallow: true,
+        });
 
         setCursorId(null);
     };
@@ -165,8 +193,8 @@ export default function Users() {
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 id={'container'}
@@ -282,7 +310,9 @@ export default function Users() {
                                 setOpen={setRequestedDateFilterOpen}
                                 placeholder={
                                     requestedDate
-                                        ? t(`${getRangeNameByModifyDate(requestedDate)}`)
+                                        ? t(
+                                              `${getRangeNameByModifyDate(asDateRange(requestedDate))}`
+                                          )
                                         : t('dateFilter.requestedDateFilterType')
                                 }
                                 type={'requestedDate'}
@@ -295,7 +325,9 @@ export default function Users() {
                                 setOpen={setScheduledDateFilterOpen}
                                 placeholder={
                                     scheduledDate
-                                        ? t(`${getRangeNameByModifyDate(scheduledDate, true)}`)
+                                        ? t(
+                                              `${getRangeNameByModifyDate(asDateRange(scheduledDate), true)}`
+                                          )
                                         : t('dateFilter.scheduledDateFilterType')
                                 }
                                 type={'scheduledDate'}

@@ -1,8 +1,10 @@
-﻿import Image from 'next/image';
+import Image from 'next/image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import Box from '@mui/material/Box';
-import { Container, Typography, IconButton, InputAdornment, Toolbar } from '@mui/material';
-import React, { useCallback, useEffect, useState } from 'react';
+import { Container, Typography, IconButton, InputAdornment } from '@mui/material';
+import { useCallback, useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { isAxiosError } from 'axios';
 import StyledButton from '@/components/common/button/StyledButton';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
@@ -25,12 +27,17 @@ import {
 } from '@/utils/authTokens';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { getLicenseBlockStatus, isAuthGracePeriod } from '@/utils/license';
+import type { License, LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license';
+import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { ROUTES } from '@/constants/routes';
 import { tenantHref } from '@/utils/tenantPrefix';
 import { isEmbedded } from '@/utils/apiKeySession';
 
 // 라이선스 상태별 알림 다이얼로그 i18n 키 (모든 상태에서 로그인은 허용됨)
-const LICENSE_DIALOG_CONFIG = {
+const LICENSE_DIALOG_CONFIG: Partial<
+    Record<LicenseBlockStatus, { titleKey: string; descKey: string }>
+> = {
     // 미발급
     NOT_ISSUED: {
         titleKey: 'admin.noLicenseDialog.title',
@@ -53,6 +60,15 @@ const LICENSE_DIALOG_CONFIG = {
     },
 };
 
+/** 실패 값의 HTTP status — 오류 본문(Spring 기본 오류 등)에 status 가 있으면 읽는다 */
+const statusOf = (value: unknown): number | undefined =>
+    typeof value === 'object' &&
+    value !== null &&
+    'status' in value &&
+    typeof value.status === 'number'
+        ? value.status
+        : undefined;
+
 export default function AdminLogin() {
     const t = useTranslations();
     const router = useRouter();
@@ -62,9 +78,8 @@ export default function AdminLogin() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const [count, setCount] = useState(0);
     const [error, setError] = useState('');
-    const [defaultRoute, setDefaultRoute] = useState(ROUTES.ADMIN_ACCOUNTS_USERS);
+    const [defaultRoute] = useState<string>(ROUTES.ADMIN_ACCOUNTS_USERS);
     const [redirect, setRedirect] = useState('');
 
     const { showSnackbar } = useSnackbarContext();
@@ -74,40 +89,49 @@ export default function AdminLogin() {
             if (!email || !password) {
                 return showSnackbar(t('Validation.RequiredLoginFields'), 'error');
             }
-            const res = await api.Post('auth/admin/login', {
+            const res = await api.Post<Schemas['ApiResponseLoginResponse']>('auth/admin/login', {
                 userId: email,
                 encPwd: password,
             });
 
             // 요청 수 제한(429) — 잠시 뒤 다시
-            if (res?.errorCode === 'REQUEST_013') {
+            if (errorCodeOf(res) === 'REQUEST_013') {
                 return showSnackbar(t('loginToast.tooManyRequests'), 'error');
             }
 
-            if (res?.status > 399) {
-                if (res?.status === 403) {
+            const status = statusOf(res);
+            if (status !== undefined && status > 399) {
+                if (status === 403) {
                     return setError(t('loginToast.fail'));
                 }
 
                 return showSnackbar(t('user.login.toast.fail'), 'error');
             }
 
-            if (res?.data) {
-                const result = await api.Get('config/license-status');
+            const loginBody = body(res);
+            const loginData = isApiError(loginBody) ? undefined : loginBody?.data;
+            if (loginData) {
+                const result =
+                    await api.Get<NonNullable<LicenseStatusResponse>['data']>(
+                        'config/license-status'
+                    );
 
                 let licenseStatus = getLicenseBlockStatus(result);
                 // 미등록 안내는 최초 로그인 다음 로그인부터
-                if (licenseStatus === 'NOT_ISSUED' && res?.data?.isFirstLogin) {
+                if (licenseStatus === 'NOT_ISSUED' && loginData.isFirstLogin) {
                     licenseStatus = null;
                 }
                 // 차단 전 인증 실패 유예 중이면 인증 실패로 안내 (authStatus 는 admins/license 에만 있음)
-                if (!licenseStatus && result?.data?.state) {
-                    const licenseRes = await api.Get('admins/license');
-                    if (isAuthGracePeriod(licenseRes?.data)) licenseStatus = 'AUTH_FAILED';
+                if (!licenseStatus && isAxiosResponse(result) && result.data?.state) {
+                    const licenseRes = await api.Get<NonNullable<License>>('admins/license');
+                    if (
+                        isAuthGracePeriod(isAxiosResponse(licenseRes) ? licenseRes.data : undefined)
+                    )
+                        licenseStatus = 'AUTH_FAILED';
                 }
 
                 // 응답 없음(NO_RESPONSE)은 안내 없이 로그인
-                const cfg = LICENSE_DIALOG_CONFIG[licenseStatus];
+                const cfg = licenseStatus ? LICENSE_DIALOG_CONFIG[licenseStatus] : undefined;
                 if (cfg) {
                     await openDialog('alert', {
                         title: t(cfg.titleKey),
@@ -117,16 +141,16 @@ export default function AdminLogin() {
                 }
 
                 // 쿠키 저장
-                saveAuth('ADMIN', res.data);
+                saveAuth('ADMIN', loginData);
 
                 // 비밀번호 변경 유도 세션 설정 (로그인 성공 시점에 설정)
-                if (res?.data?.hasChangedPassword === false) {
+                if (loginData.hasChangedPassword === false) {
                     savePasswordChangeRequired();
                 } else {
                     removePasswordChangeRequired();
                 }
 
-                setLoginSuccessSession(res.data.userLanguage);
+                setLoginSuccessSession(loginData.userLanguage);
 
                 const target =
                     redirect ||
@@ -138,7 +162,7 @@ export default function AdminLogin() {
                 }
             }
         } catch (err) {
-            const errorCode = err?.response?.data?.errorCode;
+            const errorCode = isAxiosError(err) ? errorCodeOf(err.response?.data) : undefined;
 
             // 로그인 실패
             if (errorCode === 'AUTH_006') {
@@ -150,7 +174,6 @@ export default function AdminLogin() {
                 sessionStorage.removeItem('accessError');
                 showSnackbar(t('adminAccessRestriction.accessDeniedMessage'), 'error');
             } else {
-                console.log(err);
                 showSnackbar(t('loginToast.fail'), 'error');
             }
         }
@@ -205,7 +228,7 @@ export default function AdminLogin() {
         if (!email || !password) setError('');
     }, [email, password]);
 
-    const handleKeyDown = async e => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             await login();
@@ -217,11 +240,11 @@ export default function AdminLogin() {
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Container
-                maxWidth
+                maxWidth={false}
                 disableGutters
                 sx={{
                     display: 'flex',
@@ -356,7 +379,6 @@ export default function AdminLogin() {
                                             >
                                                 {showPassword ? (
                                                     <VisibilityOutlinedIcon
-                                                        size={20}
                                                         fontSize={'small'}
                                                         style={{ opacity: 0.8 }}
                                                     />
