@@ -10,15 +10,33 @@ import {
 import Switch from '@mui/material/Switch';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useTranslations } from 'next-intl';
-import { useUser } from '@/context/UserContext';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import StyledRadioButton from '@/components/common/button/StyledRadioButton';
 import ShareTypeIcon from '@/components/common/share/ShareTypeIcon';
+import type { ShareIconType } from '@/components/common/share/ShareTypeIcon';
+
+/** 'global' 이면 전체 적용, 'tenant' 이면 테넌트별 개별 설정 */
+type Scope = 'global' | 'tenant';
+
+/** 조회 전·응답에 값이 없을 때를 그대로 둔다(원래 동작) */
+type Flag = boolean | null | undefined;
+
+type AllowedScopes = Record<ShareIconType, Flag>;
+
+type ShareSettings = {
+    scope: Scope;
+    shareEnabled: Flag;
+    externalShareAllowed: Flag;
+    allowedScopes: AllowedScopes;
+};
 
 const PrimarySwitch = styled(Switch)({
     width: 30,
@@ -57,27 +75,29 @@ const radioSx = {
 
 export default function SuperAdminShareFeature() {
     const t = useTranslations();
-    const user = useUser();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
 
-    const [scope, setScope] = useState('global'); // 'global'이면 전체 적용, 'tenant'이면 테넌트별 개별 설정
+    const [scope, setScope] = useState<Scope>('global');
     // 아래 초기값을 변경하여 화면 테스트 가능 (API 연동 후 getShareSettingInfo에서 실제 값으로 대체됨)
-    const [shareEnabled, setShareEnabled] = useState(null); // 공유 기능 on/off
+    const [shareEnabled, setShareEnabled] = useState<Flag>(null); // 공유 기능 on/off
     const [checkingShareExists, setCheckingShareExists] = useState(false); // 공유 데이터 조회 중 토글 잠금
-    const [externalShareAllowed, setExternalShareAllowed] = useState(false); // 외부 공유 허용 on/off
-    const [allowedScopes, setAllowedScopes] = useState({
+    const [externalShareAllowed, setExternalShareAllowed] = useState<Flag>(false); // 외부 공유 허용 on/off
+    const [allowedScopes, setAllowedScopes] = useState<AllowedScopes>({
         restricted: false, // 제한됨 on/off
         internal: false, // 조직 내부 공개 on/off
         public: false, // 전체 공개 on/off
     });
-    const [initialSettings, setInitialSettings] = useState(null); // 조회 시점 값 (변경 여부 비교용)
+    const [initialSettings, setInitialSettings] = useState<ShareSettings | null>(null); // 조회 시점 값 (변경 여부 비교용)
 
     const getShareSettingInfo = async () => {
-        const res = await api.Get('super-admin/share-settings', {});
-        if (res?.data?.code === 200) {
+        const res = await api.Get<Schemas['ApiResponseSuperAdminShareSettingResponse']>(
+            'super-admin/share-settings',
+            {}
+        );
+        if (!isApiError(res) && res?.data?.code === 200) {
             const data = res?.data?.data;
-            const resolved = {
+            const resolved: ShareSettings = {
                 scope: data?.isEnforced ? 'global' : 'tenant',
                 shareEnabled: data?.shareEnabled,
                 externalShareAllowed: data?.externalShareAllowed,
@@ -96,7 +116,7 @@ export default function SuperAdminShareFeature() {
     };
 
     const saveShareSettings = async () => {
-        const res = await api.Put('super-admin/share-settings', {
+        const res = await api.Put<Schemas['ApiResponseVoid']>('super-admin/share-settings', {
             e: scope === 'global', // 전체 적용 on/off
             se: shareEnabled, // 공유 기능 on/off
             esa: externalShareAllowed, // 외부 공유 허용 on/off
@@ -104,7 +124,7 @@ export default function SuperAdminShareFeature() {
             ola: allowedScopes.internal, // 조직 내부 공개 on/off
             pa: allowedScopes.public, // 전체 공개 on/off
         });
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             showSnackbar(t('adminSetting.save.success'), 'success');
             setInitialSettings({ scope, shareEnabled, externalShareAllowed, allowedScopes });
         } else {
@@ -112,8 +132,8 @@ export default function SuperAdminShareFeature() {
         }
     };
 
-    const handleScopeChange = e => {
-        const newScope = e.target.value;
+    const handleScopeChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const newScope: Scope = e.target.value === 'global' ? 'global' : 'tenant';
         const isGlobal = newScope === 'global';
         openDialog('alert', {
             title: t(
@@ -133,11 +153,14 @@ export default function SuperAdminShareFeature() {
 
     /** 공유 데이터 존재 여부. 조회 실패 시 안내를 띄우도록 true. */
     const getShareExists = async () => {
-        const res = await api.Get('super-admin/share-settings/shares/exists', {});
-        return res?.data?.code === 200 ? res?.data?.data?.exists : true;
+        const res = await api.Get<Schemas['ApiResponseShareExistsResponse']>(
+            'super-admin/share-settings/shares/exists',
+            {}
+        );
+        return !isApiError(res) && res?.data?.code === 200 ? res?.data?.data?.exists : true;
     };
 
-    const handleShareEnabledChange = async e => {
+    const handleShareEnabledChange = async (e: ChangeEvent<HTMLInputElement>) => {
         const checked = e.target.checked;
         if (checked) {
             setShareEnabled(true);
@@ -156,7 +179,7 @@ export default function SuperAdminShareFeature() {
             return;
         }
         setCheckingShareExists(true);
-        let exists;
+        let exists: boolean | null | undefined;
         try {
             exists = await getShareExists();
         } finally {
@@ -176,7 +199,7 @@ export default function SuperAdminShareFeature() {
         });
     };
 
-    const handleExternalShareChange = e => {
+    const handleExternalShareChange = (e: ChangeEvent<HTMLInputElement>) => {
         const checked = e.target.checked;
         setExternalShareAllowed(checked);
         if (!checked) {
@@ -184,7 +207,7 @@ export default function SuperAdminShareFeature() {
         }
     };
 
-    const handleAccessScopeChange = (key, e) => {
+    const handleAccessScopeChange = (key: ShareIconType, e: ChangeEvent<HTMLInputElement>) => {
         const checked = e.target.checked;
         if (!checked) {
             const onCount = Object.values(allowedScopes).filter(Boolean).length;
@@ -221,14 +244,10 @@ export default function SuperAdminShareFeature() {
     }, [scope, shareEnabled, externalShareAllowed, allowedScopes]);
 
     useEffect(() => {
-        if (!user) return;
-    }, [user]);
-
-    useEffect(() => {
         getShareSettingInfo();
     }, []);
 
-    const ACCESS_SCOPE_ITEMS = [
+    const ACCESS_SCOPE_ITEMS: { key: ShareIconType; label: string; desc: string }[] = [
         {
             key: 'restricted',
             label: t('common.shareType.restricted'),
@@ -398,7 +417,7 @@ export default function SuperAdminShareFeature() {
                                 </Typography>
                             </Box>
                             <PrimarySwitch
-                                checked={shareEnabled}
+                                checked={shareEnabled ?? undefined}
                                 disabled={checkingShareExists}
                                 onChange={handleShareEnabledChange}
                             />
@@ -434,7 +453,7 @@ export default function SuperAdminShareFeature() {
                                 </Typography>
                             </Box>
                             <PrimarySwitch
-                                checked={externalShareAllowed}
+                                checked={externalShareAllowed ?? undefined}
                                 onChange={handleExternalShareChange}
                             />
                         </Box>
@@ -519,7 +538,7 @@ export default function SuperAdminShareFeature() {
                                             </Box>
                                         ) : (
                                             <PrimarySwitch
-                                                checked={allowedScopes[key]}
+                                                checked={allowedScopes[key] ?? undefined}
                                                 onChange={e => handleAccessScopeChange(key, e)}
                                             />
                                         )}
