@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
     CircularProgress,
     Dialog,
@@ -15,6 +15,7 @@ import dayjs from 'dayjs';
 import StyledButton from '@/components/common/button/StyledButton';
 import convertBytesToReadableSize from '@/utils/math';
 import { cancelPendingUpload, listPendingUploads } from '@/utils/chunkUpload';
+import type { UploadSession } from '@/utils/chunkUpload';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 
 /**
@@ -24,11 +25,21 @@ import { useSnackbarContext } from '@/provider/SnackbarProvider';
  *
  * @param sessions 여는 쪽이 이미 읽은 목록(없으면 열 때 읽는다)
  */
-export default function PendingUploadsDialog({ open, onClose, sessions: initialSessions }) {
+type PendingUploadsDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    sessions?: UploadSession[] | null;
+};
+
+export default function PendingUploadsDialog({
+    open,
+    onClose,
+    sessions: initialSessions,
+}: PendingUploadsDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
-    const [sessions, setSessions] = useState(initialSessions ?? null);
-    const [busyId, setBusyId] = useState(null);
+    const [sessions, setSessions] = useState<UploadSession[] | null>(initialSessions ?? null);
+    const [busyId, setBusyId] = useState<string | null>(null);
 
     const load = useCallback(async () => {
         const list = await listPendingUploads();
@@ -41,7 +52,8 @@ export default function PendingUploadsDialog({ open, onClose, sessions: initialS
 
     const totalByte = (sessions || []).reduce((sum, s) => sum + (s.size || 0), 0);
 
-    const handleCancel = async sessionId => {
+    const handleCancel = async (sessionId: UploadSession['sessionId']) => {
+        if (!sessionId) return;
         setBusyId(sessionId);
         const ok = await cancelPendingUpload(sessionId);
         setBusyId(null);

@@ -18,14 +18,21 @@ import {
     Stack,
 } from '@mui/material';
 import Image from 'next/image';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import type { TypographyProps } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
-import { getFile } from '@/constants/FILES';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { ResourceItem } from '@/types/resource';
+import type { ListPatch } from '@/hooks/useResourceListPatch';
+import { FOLDER_ICON_SRC } from './folderPicker';
+import type { FolderListResponse, FolderRow, FolderSeq } from './folderPicker';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import FolderCreateDialog from '@/components/common/dialog/FolderCreateDialog';
@@ -76,8 +83,14 @@ const Root = styled('div')(({ theme }) => ({
     },
 }));
 
-const EllipsisTableText = ({ text, variant = 'body9' }) => {
-    const textRef = useRef(null);
+type EllipsisTableTextProps = {
+    text?: string | null;
+    variant?: TypographyProps['variant'];
+    color?: string;
+};
+
+const EllipsisTableText = ({ text, variant = 'body9' }: EllipsisTableTextProps) => {
+    const textRef = useRef<HTMLSpanElement>(null);
     const [isTruncated, setIsTruncated] = useState(false);
 
     useEffect(() => {
@@ -113,30 +126,49 @@ const EllipsisTableText = ({ text, variant = 'body9' }) => {
     return isTruncated ? <BaseTooltip title={text}>{content}</BaseTooltip> : content;
 };
 
-export default function FileMoveDialog({ open, onClose, ...props }) {
-    const { items, reload, setCheckItems, listPatch } = props;
+/** 대상 드라이브 — 공유 문서함 화면에서 열면 'SHARE', 메뉴에서 고르면 'SHARED'(둘 다 공유 문서함) */
+type TargetDrive = 'MY' | 'SHARE' | 'SHARED';
+
+type FileMoveDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 이동할 항목 */
+    items: ResourceItem[];
+    setCheckItems: (items: ResourceItem[]) => void;
+    reload: (force?: boolean) => void;
+    /** 있으면 목록 전체 재조회 대신 이동한 행만 반영한다 */
+    listPatch?: ListPatch;
+};
+
+export default function FileMoveDialog({
+    open,
+    onClose,
+    items,
+    reload,
+    setCheckItems,
+    listPatch,
+}: FileMoveDialogProps) {
     const t = useTranslations();
     const router = useRouter();
     const user = useUser();
 
     const { showSnackbar } = useSnackbarContext();
-    const [anchorEl, setAnchorEl] = useState(null);
-    const [selectedDrive, setSelectedDrive] = useState(
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const [selectedDrive, setSelectedDrive] = useState<TargetDrive>(
         router.pathname === '/shared' ? 'SHARE' : 'MY'
     );
-    const [pfs, setPfs] = useState(undefined);
-    const [ss, setSs] = useState(undefined);
-    const [path, setPath] = useState([]);
-    const [folderList, setFolderList] = useState([]);
+    const [pfs, setPfs] = useState<FolderSeq>(undefined);
+    const [ss, setSs] = useState<FolderSeq>(undefined);
+    const [path, setPath] = useState<FolderRow[]>([]);
+    const [folderList, setFolderList] = useState<FolderRow[]>([]);
     const [folderDialogOpen, setFolderDialogOpen] = useState(false);
-    const [updateSuccess, setUpdateSuccess] = useState(false);
     const { openDialog } = useDialog();
     /** 드라이브 선택 변경 여부 — true면 뒤늦게 도착한 초기 경로 조회 결과를 반영하지 않는다 */
     const driveChangedRef = useRef(false);
 
     const shouldReloadLeftTree = items?.some(i => i.resourceType === 'FOLDER');
     /** 이동 중인 폴더 — 자기 자신·하위로는 이동할 수 없어 목록에서 진입을 막는다 */
-    const movingFolderSeqs = new Set(
+    const movingFolderSeqs = new Set<FolderRow['resourceSeq']>(
         (items || []).filter(i => i.resourceType === 'FOLDER').map(i => i.resourceSeq)
     );
     const { getResources } = useResources(); // 폴더가 이동된 경우 좌측 폴더 트리 reload 필요
@@ -162,8 +194,8 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
         return false;
     };
 
-    const handleMenuOpen = e => setAnchorEl(e.currentTarget);
-    const handleMenuClose = drive => {
+    const handleMenuOpen = (e: MouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
+    const handleMenuClose = (drive?: TargetDrive) => {
         if (drive) {
             driveChangedRef.current = true;
             setSelectedDrive(drive);
@@ -185,7 +217,7 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
                 : targetFolder?.sharedByUserSeq || targetFolder?.userSeq || user?.userSeq;
         let successCount = 0;
         // 성공한 항목만 목록에 반영하기 위해 따로 모은다
-        const movedItems = [];
+        const movedItems: ResourceItem[] = [];
         let failCount = 0;
         let lockedCount = 0;
         let quotaExceededCount = 0;
@@ -196,7 +228,7 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
         const isShared = router.asPath.includes('shared');
         let isMovingFolderShared = false;
         if ((isShared && router.query.pfs && router.query.ss) || hasShareResource(items)) {
-            if (isMyDriveOwnedItem(targetFolder, user)) {
+            if (isMyDriveOwnedItem(targetFolder, user ?? {})) {
                 isMovingFolderShared = true;
             }
         }
@@ -218,20 +250,22 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
             for (const i of items) {
                 console.log('i', i);
                 const moveFunc = async () => {
-                    const res = await api.Post(
-                        i?.resourceType === 'FILE'
-                            ? `files/${i.resourceSeq}/move`
-                            : `folders/${i.resourceSeq}/move`,
-                        {
-                            ts:
-                                targetFolder?.sharedByUserSeq ||
-                                targetFolder?.userSeq ||
-                                user?.userSeq,
-                            ss: !targetFolder
-                                ? i?.userSeq
-                                : i?.sharedByUserSeq || i?.userSeq || undefined,
-                            pfs: targetFolder?.resourceSeq,
-                        }
+                    const res = body(
+                        await api.Post<Schemas['ApiResponseVoid']>(
+                            i?.resourceType === 'FILE'
+                                ? `files/${i.resourceSeq}/move`
+                                : `folders/${i.resourceSeq}/move`,
+                            {
+                                ts:
+                                    targetFolder?.sharedByUserSeq ||
+                                    targetFolder?.userSeq ||
+                                    user?.userSeq,
+                                ss: !targetFolder
+                                    ? i?.userSeq
+                                    : i?.sharedByUserSeq || i?.userSeq || undefined,
+                                pfs: targetFolder?.resourceSeq,
+                            }
+                        )
                     );
                     if (res?.code === 200) {
                         successCount++;
@@ -239,7 +273,7 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
                     } else if (res?.code === 423) {
                         failCount++;
                         lockedCount++;
-                    } else if (res?.errorCode === 'QUOTA_003') {
+                    } else if (errorCodeOf(res) === 'QUOTA_003') {
                         quotaExceededCount++;
                         failCount++;
                     } else {
@@ -256,13 +290,9 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
                     pfs
                 );
 
-                if (exists?.resourceSeq) {
+                if (typeof exists === 'object') {
                     const userConfirmed = await openDialog('alert', {
-                        title: t('duplicateDialog.text1', {
-                            resourceName: i.resourceName,
-                            resourceType: i.resourceType,
-                            ss: ss,
-                        }),
+                        title: t('duplicateDialog.text1', { resourceName: i.resourceName ?? '' }),
                         description: t('duplicateDialog.text2'),
                         buttonName: t('common.button.upload'),
                     });
@@ -320,7 +350,7 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
         try {
             const res =
                 selectedDrive === 'MY'
-                    ? await api.Get('resources', {
+                    ? await api.Get<FolderListResponse>('resources', {
                           params: {
                               st: 'MY',
                               pi: 1,
@@ -329,12 +359,11 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
                               pfs,
                           },
                       })
-                    : await api.Get(!pfs ? 'shared' : `resources`, {
+                    : await api.Get<FolderListResponse>(!pfs ? 'shared' : `resources`, {
                           params: { st: 'MY', pi: 1, ps: 9999, pfs, ss },
                       });
-            if (res?.status === 200) {
-                const data = res.data?.data;
-                setFolderList(data);
+            if (!isApiError(res) && res?.status === 200) {
+                setFolderList(res.data?.data ?? []);
             }
         } catch (err) {
             console.error('리스트 가져오기 실패:', err);
@@ -409,7 +438,6 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
                             text={items?.[0]?.resourceName}
                             variant={'body1'}
                             color={'text_100'}
-                            sx={{ minWidth: 0 }} // 남은 영역만 차지
                         />
                     )}
                     {isKo && (
@@ -429,7 +457,7 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
             </DialogTitle>
 
             <DialogContent sx={{ p: 0, mt: 4 }}>
-                <Box display="flex" alignItems="center" flexWrap="noWrap" mb={2}>
+                <Box display="flex" alignItems="center" flexWrap="nowrap" mb={2}>
                     <StyledButton
                         variant={anchorEl ? 'contained' : 'text'}
                         size="small"
@@ -540,7 +568,7 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
                                                 >
                                                     <Box display="flex" alignItems="center" gap={3}>
                                                         <Image
-                                                            src={getFile('folder').src}
+                                                            src={FOLDER_ICON_SRC}
                                                             alt={'folder'}
                                                             width={24}
                                                             height={24}
@@ -656,8 +684,8 @@ export default function FileMoveDialog({ open, onClose, ...props }) {
             <FolderCreateDialog
                 open={folderDialogOpen}
                 onClose={() => setFolderDialogOpen(false)}
-                pfs={pfs}
-                ss={ss}
+                pfs={pfs ?? undefined}
+                ss={ss ?? undefined}
                 reloadResources={getResourceList} // 다이얼로그 내 목록 reload
                 reloadLibraries={reload} // 문서함 목록 reload
             />

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
     CircularProgress,
     Dialog,
@@ -13,9 +13,30 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 
-export default function AlertDialog({ open, onClose, onConfirm, ...props }) {
+type AlertDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 확인 — DialogProvider 가 onClick 을 실행하고 닫는다 */
+    onConfirm?: () => unknown;
+    title?: ReactNode;
+    description?: ReactNode;
+    buttonName?: ReactNode;
+    /** 취소 버튼 문구. '' 이면 취소 버튼을 숨긴다 */
+    cancelButtonName?: string;
+    maxWidth?: string | number;
+};
+
+export default function AlertDialog({
+    open,
+    onClose,
+    onConfirm,
+    title,
+    description,
+    buttonName,
+    cancelButtonName,
+    maxWidth,
+}: AlertDialogProps) {
     const t = useTranslations();
-    const { title, description, onClick, buttonName, cancelButtonName, maxWidth } = props;
     const btn = cancelButtonName === undefined ? t('common.button.cancel') : cancelButtonName;
     const [sending, setSending] = useState(false);
 

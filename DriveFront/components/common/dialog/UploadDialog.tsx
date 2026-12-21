@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState, useRef } from 'react';
+import { useEffect, useMemo, useState, useRef } from 'react';
+import type { MouseEvent, ReactElement } from 'react';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
@@ -24,6 +25,80 @@ import {
     UPLOAD_PAUSED,
     uploadInChunks,
 } from '@/utils/chunkUpload';
+import type { UploadOptions, UploadPhase, UploadResult, UploadTarget } from '@/utils/chunkUpload';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { Translate } from '@/types/i18n';
+
+type Seq = number | string | null | undefined;
+type QueryValue = string | string[] | undefined;
+type SaveType = 'version';
+
+/** 올릴 항목 — 파일 선택은 파일만, 폴더 선택은 폴더 아래 파일까지 트리로 온다(AuthLayout) */
+type UploadNodeBase = { name: string; pfs?: Seq };
+export type UploadNode = UploadNodeBase &
+    ({ type: 'file'; file: File } | { type: 'folder'; file?: null; children?: UploadNode[] });
+/** 다이얼로그 안에서 쓰는 트리 — 노드마다 id, 자식은 늘 배열 */
+type UploadTreeNode = UploadNodeBase & { id: string; children: UploadTreeNode[] } & (
+        | { type: 'file'; file: File }
+        | { type: 'folder'; file?: null }
+    );
+
+/** 업로드를 시작한 화면 — 목록 위치로 이동할 때와 멈춘 업로드를 다시 보낼 때 쓴다 */
+type Origin = {
+    currentSs: string | undefined;
+    url: 'shared' | 'drive';
+    query: Record<string, string>;
+};
+
+/** 업로드 목록 한 줄(폴더·파일) */
+type UploadRow = {
+    id: string;
+    rootId: string;
+    path: string;
+    name: string;
+    type: UploadNode['type'];
+    status: UploadStatus;
+    /** 올린 결과 resourceSeq */
+    pfs?: Seq;
+    parent?: Seq;
+    url?: Origin['url'];
+    query?: Origin['query'];
+    progress?: number;
+    phase?: UploadPhase;
+    cancelling?: boolean;
+};
+/** 화면에 그리는 줄 — 폴더 업로드는 대표 한 줄로 묶는다 */
+type DisplayRow = UploadRow & {
+    isGroup?: boolean;
+    totalFileCount?: number;
+    successFileCount?: number;
+    canCancel?: boolean;
+};
+/** 취소·일시정지한 파일을 다시 보낼 때 쓰는 정보 */
+type StoppedEntry = Origin & {
+    node: UploadTreeNode;
+    parentPfs: Seq;
+    existingResourceSeq?: number | null;
+    saveType?: SaveType | null;
+};
+
+/** 업로드 한 건의 결과 — 단일 요청(PostForm 응답·오류 본문)과 청크(sendChunked)를 같은 모양으로 읽는다 */
+type UploadReply =
+    | {
+          status?: number;
+          code?: number | string;
+          errorCode?: string;
+          data?: { data?: UploadResult | null };
+      }
+    | null
+    | undefined;
+
+/** 쿼리 값 하나 — pfs·ss 는 한 번만 온다 */
+const single = (value: QueryValue): string | undefined => (Array.isArray(value) ? value[0] : value);
+/** 폴더·리소스 번호 — 쿼리에서 온 문자열도 숫자로 */
+const toSeq = (value: Seq): number | undefined =>
+    value == null || value === '' ? undefined : Number(value);
 
 // 컴포넌트 내부에 두면 매 렌더마다 새 Symbol이 생성되어
 // 비동기 흐름에서 "e === STOP" 비교가 실패할 수 있음 → 컴포넌트 외부로 이동
@@ -34,10 +109,18 @@ const STOP = Symbol('STOP_UPLOAD');
 // 응답 없이 연결이 끊긴 경우는 본문을 다 보내기 전일 때만 재시도한다 — 다 보낸 뒤라면 서버가 이미 저장했을 수 있어 다시 보내면 파일이 둘이 된다.
 const SINGLE_UPLOAD_ATTEMPTS = 4;
 const SINGLE_UPLOAD_RETRY_BASE_MS = 1000;
-const isBusyUploadResponse = (res, signal, bodyFullySent) =>
+const isBusyUploadResponse = (
+    res: UploadReply,
+    signal: AbortSignal | undefined,
+    bodyFullySent: () => boolean
+) =>
     !signal?.aborted &&
     (res?.code === 503 || res?.code === 429 || (res === undefined && !bodyFullySent()));
-const postSingleUploadWithRetry = async (send, signal, bodyFullySent) => {
+const postSingleUploadWithRetry = async (
+    send: () => Promise<UploadReply>,
+    signal: AbortSignal | undefined,
+    bodyFullySent: () => boolean
+): Promise<UploadReply> => {
     let res = await send();
     for (
         let attempt = 1;
@@ -66,18 +149,23 @@ const UPLOAD_STATUS = {
     USER_CANCELLED: '업로드취소',
     PAUSED: '일시정지',
     CAPACITY_LIMIT_EXCEEDED: '용량제한초과',
-};
+} as const;
+type UploadStatus = (typeof UPLOAD_STATUS)[keyof typeof UPLOAD_STATUS];
 
-const addUniqueIdsToTree = nodes => {
+const addUniqueIdsToTree = (nodes: UploadNode[]): UploadTreeNode[] => {
     return nodes.map(node => ({
         ...node,
         id: uuidv4(),
-        children: node.children ? addUniqueIdsToTree(node.children) : [],
+        children: node.type === 'folder' && node.children ? addUniqueIdsToTree(node.children) : [],
     }));
 };
 
-const flattenTree = (nodes, parentPath = '', rootId = null) => {
-    let list = [];
+const flattenTree = (
+    nodes: UploadTreeNode[],
+    parentPath = '',
+    rootId: string | null = null
+): UploadRow[] => {
+    let list: UploadRow[] = [];
     for (const node of nodes) {
         const currentPath = parentPath ? `${parentPath}/${node.name}` : node.name;
         const currentRootId = rootId || node.id; // 최상위 폴더의 id를 rootId로 설정
@@ -106,9 +194,9 @@ const flattenTree = (nodes, parentPath = '', rootId = null) => {
  * (폴더 자체는 totalFilesToUpload에 포함되지 않으므로
  *  하위 파일 수만큼만 카운터를 올려야 함)
  */
-const countFilesInSubtree = node => {
+const countFilesInSubtree = (node: UploadTreeNode): number => {
     if (node.type === 'file') return 1;
-    return (node.children || []).reduce((sum, child) => sum + countFilesInSubtree(child), 0);
+    return node.children.reduce((sum, child) => sum + countFilesInSubtree(child), 0);
 };
 
 /**
@@ -123,16 +211,46 @@ const countFilesInSubtree = node => {
  */
 const USE_SINGLE_REQUEST = Symbol('USE_SINGLE_REQUEST');
 
+/** 청크 API 의 saveType 값 */
+const CHUNK_SAVE_TYPE = { version: 'VERSION' } as const satisfies Record<
+    SaveType,
+    UploadTarget['saveType']
+>;
+
+type ChunkTargetInput = {
+    accountKey?: number | null;
+    parentPfs: Seq;
+    currentSs?: string;
+    existingResourceSeq?: number | null;
+    saveType?: SaveType | null;
+};
+
 /** 청크 업로드 대상 — 이어 올리기 지문에 들어가므로 일시정지·재개·취소가 모두 같은 함수로 만든다 */
-const toChunkTarget = ({ accountKey, parentPfs, currentSs, existingResourceSeq, saveType }) => ({
+const toChunkTarget = ({
     accountKey,
-    parentFolderSeq: parentPfs ?? undefined,
+    parentPfs,
+    currentSs,
+    existingResourceSeq,
+    saveType,
+}: ChunkTargetInput): UploadTarget => ({
+    accountKey,
+    parentFolderSeq: toSeq(parentPfs),
     resourceSeq: existingResourceSeq ?? undefined,
-    saveType: existingResourceSeq && saveType ? String(saveType).toUpperCase() : undefined,
+    saveType: existingResourceSeq && saveType ? CHUNK_SAVE_TYPE[saveType] : undefined,
     sharedByUserSeq: currentSs ? Number(currentSs) : undefined,
 });
 
-async function sendChunked(file, { signal, pauseSignal, onProgress, onSent, onPhase, ...target }) {
+async function sendChunked(
+    file: File,
+    {
+        signal,
+        pauseSignal,
+        onProgress,
+        onSent,
+        onPhase,
+        ...target
+    }: ChunkTargetInput & Omit<UploadOptions, 'onPartsSent'> & { onSent: () => void }
+): Promise<UploadReply | typeof UPLOAD_PAUSED | typeof USE_SINGLE_REQUEST> {
     try {
         const result = await uploadInChunks(file, toChunkTarget(target), {
             signal,
@@ -154,9 +272,11 @@ async function sendChunked(file, { signal, pauseSignal, onProgress, onSent, onPh
 }
 
 // 동시 업로드 요청 개수 제한
-function createLimiter(limit) {
+type Limiter = { run: <T>(fn: () => Promise<T>) => Promise<T>; clearQueue: () => void };
+
+function createLimiter(limit: number): Limiter {
     let active = 0; // 현재 실행 중인 작업 수
-    const queue = []; // 대기 중인 작업 큐
+    const queue: Array<() => Promise<void>> = []; // 대기 중인 작업 큐
 
     // 큐에서 다음 작업 꺼내서 실행 (실행 중인 작업 수가 limit 미만일 때)
     const runNext = () => {
@@ -175,8 +295,8 @@ function createLimiter(limit) {
     };
 
     // 작업을 큐에 등록하고 실행 시도
-    const run = fn =>
-        new Promise((resolve, reject) => {
+    const run = <T,>(fn: () => Promise<T>) =>
+        new Promise<T>((resolve, reject) => {
             queue.push(async () => {
                 try {
                     const res = await fn();
@@ -197,9 +317,9 @@ function createLimiter(limit) {
 }
 
 /** 청크 업로드 단계 — 준비 중 / 전송 % / 일시정지 % / 마무리 중 / 취소하는 중. 단일 요청 업로드는 단계가 없어 표시하지 않는다 */
-function ChunkPhaseLabel({ item, t }) {
+function ChunkPhaseLabel({ item, t }: { item: UploadRow; t: Translate }) {
     const { status, phase, progress, cancelling } = item;
-    let text = null;
+    let text: string | null = null;
     let tooltip = '';
     if (status === UPLOAD_STATUS.PAUSED && progress != null) {
         text = `${progress}%`;
@@ -223,6 +343,21 @@ function ChunkPhaseLabel({ item, t }) {
     );
 }
 
+type UploadStatusIconProps = {
+    item: DisplayRow;
+    isHovered: boolean;
+    /** 요청 본문을 다 보냈다 — 취소할 수 없다 */
+    isSentLocked?: boolean;
+    onGoToLocation: () => void;
+    onCancel: () => void;
+    onCancelFolder: () => void;
+    onRetry: () => void;
+    onRetryFolder: () => void;
+    onPause: () => void;
+    onCancelPaused: () => void;
+    t: Translate;
+};
+
 function UploadStatusIcon({
     item,
     isHovered,
@@ -235,16 +370,16 @@ function UploadStatusIcon({
     onPause,
     onCancelPaused,
     t,
-}) {
+}: UploadStatusIconProps): ReactElement {
     const { status, isGroup, canCancel } = item;
 
-    const stopAndCall = (e, fn) => {
+    const stopAndCall = (e: MouseEvent, fn: () => void) => {
         e.preventDefault();
         e.stopPropagation();
         fn();
     };
 
-    const iconButton = (title, src, onClick) => (
+    const iconButton = (title: string, src: string, onClick: () => void) => (
         <BaseTooltip title={title}>
             <Box
                 sx={{ p: 0, cursor: 'pointer', height: 20 }}
@@ -467,10 +602,21 @@ function UploadStatusIcon({
     );
 }
 
-export default function UploadDialog({ open, onClose, uploadSource = 'input', ...props }) {
-    const { uploadItems, reload } = props;
+type UploadDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 이번에 올릴 항목 — 다이얼로그가 열려 있으면 DialogProvider 가 새 배치로 바꿔 넣는다 */
+    uploadItems?: UploadNode[];
+    /** 업로드가 끝나면 목록을 다시 읽는다 */
+    reload: (force?: boolean) => void;
+};
+
+export default function UploadDialog({ open, onClose, uploadItems, reload }: UploadDialogProps) {
     const LIMIT = 3;
-    const limiterRef = useRef(null);
+    const limiterRef = useRef<Limiter | null>(null);
+    /** 제한기는 마운트 effect 가 마운트마다 새로 만든다. 그보다 먼저 불리면 null 로 죽지 않게 여기서 만든다(실제로는 늘 await 뒤에 불려 그런 순서는 없다) */
+    const runLimited = <T,>(fn: () => Promise<T>) =>
+        (limiterRef.current ??= createLimiter(LIMIT)).run(fn);
 
     const t = useTranslations();
     const user = useUser();
@@ -480,8 +626,8 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
     const initialUploadRef = useRef(router.query.pfs);
 
     const [collOpen, setCollOpen] = useState(true);
-    const [uploadList, setUploadList] = useState([]);
-    const [hover, setHover] = useState(null);
+    const [uploadList, setUploadList] = useState<UploadRow[]>([]);
+    const [hover, setHover] = useState<number | null>(null);
     const [updateSuccess, setUpdateSuccess] = useState(false);
 
     // totalFilesToUpload: 연속 업로드 시 덮어쓰지 않고 누적
@@ -489,12 +635,12 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
     const totalFilesToUpload = useRef(0);
     const [completedUploads, setCompletedUploads] = useState(0);
 
-    const cancelMapRef = useRef(new Map()); // id -> true (큐 대기 중 취소)
-    const controllerMapRef = useRef(new Map()); // id -> AbortController
-    const pauseControllerMapRef = useRef(new Map()); // id -> AbortController (청크 업로드 일시정지)
-    const sentLockRef = useRef(new Map()); // id -> true (request body 전송 완료 → 취소 불가)
+    const cancelMapRef = useRef(new Map<string, boolean>()); // id -> true (큐 대기 중 취소)
+    const controllerMapRef = useRef(new Map<string, AbortController>()); // id -> AbortController
+    const pauseControllerMapRef = useRef(new Map<string, AbortController>()); // id -> AbortController (청크 업로드 일시정지)
+    const sentLockRef = useRef(new Map<string, boolean>()); // id -> true (request body 전송 완료 → 취소 불가)
     // id -> { node, parentPfs, existingResourceSeq, saveType } (취소·일시정지된 파일 재업로드용)
-    const stoppedNodeMapRef = useRef(new Map());
+    const stoppedNodeMapRef = useRef(new Map<string, StoppedEntry>());
     // QUOTA_003 발생 시 true로 설정 → 이후 대기 중인 파일들이 checkExists/업로드를 시도하지 않고 즉시 실패 처리
     const quotaExceededRef = useRef(false);
     // 용량 부족 때 "진행 중 업로드" 안내는 배치당 한 번만
@@ -511,13 +657,13 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
         if (pendingNoticeShownRef.current) return;
         pendingNoticeShownRef.current = true;
         const sessions = await listPendingUploads();
-        if (sessions?.length > 0) {
+        if (sessions && sessions.length > 0) {
             openDialog('pendingUploads', { sessions });
         }
     };
 
     /** 업로드 세션 오류 코드(UPLOAD_*)별 안내 — 처리했으면 true */
-    const notifyChunkFailure = res => {
+    const notifyChunkFailure = (res: UploadReply) => {
         if (res?.errorCode === 'UPLOAD_002') {
             showSnackbar(t('upload.fail.sessionLimit'), 'error');
             return true;
@@ -535,8 +681,8 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
     };
 
     // 진행률(%) — 정수 단위로 바뀔 때만 상태 갱신(파트 전송 이벤트마다 목록 전체를 다시 그리지 않게)
-    const progressRef = useRef(new Map());
-    const updateProgress = (id, loaded, total) => {
+    const progressRef = useRef(new Map<string, number>());
+    const updateProgress = (id: string, loaded: number, total: number) => {
         const percent = total > 0 ? Math.floor((loaded / total) * 100) : 0;
         if (progressRef.current.get(id) === percent) return;
         progressRef.current.set(id, percent);
@@ -545,7 +691,15 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
         );
     };
 
-    const updateStatus = (id, pfs, status, parent, url, query, uploadName) => {
+    const updateStatus = (
+        id: string,
+        pfs: Seq,
+        status: UploadStatus,
+        parent?: Seq,
+        url?: Origin['url'],
+        query?: Origin['query'],
+        uploadName?: string | null
+    ) => {
         setUploadList(prev => {
             const list = Array.isArray(prev) ? prev : [];
             return list.map(item =>
@@ -564,12 +718,12 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
         });
     };
 
-    const updateItem = (id, patch) => {
+    const updateItem = (id: string, patch: Partial<UploadRow>) => {
         setUploadList(prev => prev.map(item => (item.id === id ? { ...item, ...patch } : item)));
     };
 
     /** 사용자 취소가 끝났다 — 다시 올리면 처음부터이므로 진행률·단계도 지운다 */
-    const markUserCancelled = id => {
+    const markUserCancelled = (id: string) => {
         progressRef.current.delete(id);
         updateItem(id, {
             status: UPLOAD_STATUS.USER_CANCELLED,
@@ -580,13 +734,13 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
     };
 
     /** 마무리 중 취소했는데 서버가 이미 반영했다 — 완료로 두고 알린다 */
-    const noteLateCancel = id => {
+    const noteLateCancel = (id: string) => {
         if (!cancelMapRef.current.get(id)) return;
         cancelMapRef.current.delete(id);
         showSnackbar(t('uploadProgressDialog.cancelTooLate'), 'warning');
     };
 
-    const removeItemFromList = idToRemove => {
+    const removeItemFromList = (idToRemove: string) => {
         setUploadList(prevList => {
             const itemToRemove = prevList.find(i => i.id === idToRemove);
             if (!itemToRemove) {
@@ -662,7 +816,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                     setUpdateSuccess(true);
                 }
 
-                const rootPfs = router.query.pfs || null;
+                const rootPfs = single(router.query.pfs) || null;
                 try {
                     await uploadNodeRecursive(itemsWithIds, rootPfs, '', () => {
                         setCompletedUploads(prev => prev + 1);
@@ -719,10 +873,11 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
      * completedUploads는 최초 취소 시 이미 증가했으므로 여기서 다시 증가시키지 않음
      * 재시도 완료 후 setUpdateSuccess(true)를 직접 호출해 파일 목록을 갱신함
      */
-    const retryUpload = async item => {
+    const retryUpload = async (item: UploadRow) => {
         const entry = stoppedNodeMapRef.current.get(item.id);
+        const file = entry?.node.file;
 
-        if (!entry?.node?.file) {
+        if (!entry || !file) {
             // stoppedNodeMapRef에 없는 경우 = 파일이 아직 limiter 큐 또는 checkExists 단계에 있음
             // 취소 플래그만 제거 -> limiter 잡이 실행될 때 자동으로 업로드 재개됨
             if (cancelMapRef.current.has(item.id)) {
@@ -766,10 +921,10 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
         pauseControllerMapRef.current.set(node.id, pauseController);
 
         const createFunc = async () => {
-            const fileToSend = new File([node.file], node.name, {
-                type: node.file.type,
+            const fileToSend = new File([file], node.name, {
+                type: file.type,
                 // 청크 업로드 이어 올리기 지문에 쓴다 — 빼면 지금 시각이 되어 같은 파일을 다시 골라도 못 찾는다
-                lastModified: node.file.lastModified,
+                lastModified: file.lastModified,
             });
             const controller = new AbortController();
             controllerMapRef.current.set(node.id, controller);
@@ -799,17 +954,17 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
             if (res === USE_SINGLE_REQUEST) {
                 res = await postSingleUploadWithRetry(
                     () =>
-                        api.PostForm(
+                        api.PostForm<Schemas['ApiResponseFileUploadResponse']>(
                             'files',
                             {
                                 file: fileToSend,
                                 pfs: parentPfs,
                                 ss: currentSs || undefined,
-                                ...(existingResourceSeq && {
-                                    rs: existingResourceSeq,
-                                    st: saveType,
-                                }),
+                                ...(existingResourceSeq
+                                    ? { rs: existingResourceSeq, st: saveType }
+                                    : {}),
                             },
+                            null,
                             {
                                 signal: controller.signal,
                                 onUploadProgress: event => {
@@ -839,11 +994,11 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                 );
                 // 재시도 완료 -> 파일 목록 갱신
                 setUpdateSuccess(true);
-                const registered = await registerRecent(
-                    res?.data?.data?.resourceSeq,
-                    currentSs || undefined
-                );
-                if (!registered) showSnackbar(t('recent.register.fail'), 'error');
+                const resourceSeq = res.data?.data?.resourceSeq;
+                if (resourceSeq != null) {
+                    const registered = await registerRecent(resourceSeq, currentSs || undefined);
+                    if (!registered) showSnackbar(t('recent.register.fail'), 'error');
+                }
             } else if (res?.errorCode === 'QUOTA_003') {
                 updateStatus(node.id, undefined, UPLOAD_STATUS.FAILED, undefined, url, query);
                 notifyQuotaExceeded();
@@ -871,7 +1026,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
             }
         };
 
-        await limiterRef.current.run(async () => {
+        await runLimited(async () => {
             // limiter 슬롯 진입 시 재취소 여부 재확인
             if (cancelMapRef.current.get(node.id)) {
                 stoppedNodeMapRef.current.set(node.id, entry);
@@ -890,22 +1045,23 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
      * 상태는 sendChunked 가 UPLOAD_PAUSED 를 돌려줄 때 바꾼다(그 전에 바꾸면 재개를 눌렀을 때 아직 안 멈춘 업로드와 겹친다).
      * 서버 세션은 마지막 활동 후 1시간(upload.chunk.session-ttl) 안 이어 올리면 만료되어 처음부터 다시 올린다.
      */
-    const pauseUpload = item => {
+    const pauseUpload = (item: UploadRow) => {
         pauseControllerMapRef.current.get(item.id)?.abort();
     };
 
-    const markPaused = (entry, url, query) => {
+    const markPaused = (entry: StoppedEntry, url: Origin['url'], query: Origin['query']) => {
         stoppedNodeMapRef.current.set(entry.node.id, entry);
         updateStatus(entry.node.id, undefined, UPLOAD_STATUS.PAUSED, undefined, url, query);
     };
 
     /** 일시정지한 업로드 취소 — 서버 세션까지 지운다. 항목은 남겨 '다시 올리기'로 처음부터 올릴 수 있게 한다 */
-    const cancelPausedUpload = item => {
+    const cancelPausedUpload = (item: UploadRow) => {
         const entry = stoppedNodeMapRef.current.get(item.id);
-        if (entry?.node?.file) {
-            const file = new File([entry.node.file], entry.node.name, {
-                type: entry.node.file.type,
-                lastModified: entry.node.file.lastModified,
+        const pausedFile = entry?.node.file;
+        if (entry && pausedFile) {
+            const file = new File([pausedFile], entry.node.name, {
+                type: pausedFile.type,
+                lastModified: pausedFile.lastModified,
             });
             discardPausedUpload(
                 file,
@@ -928,7 +1084,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
         );
     };
 
-    const cancelFolderUpload = folderId => {
+    const cancelFolderUpload = (folderId: string) => {
         setUploadList(prev => {
             const childFiles = prev.filter(
                 item => item.rootId === folderId && item.type === 'file'
@@ -961,7 +1117,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
         });
     };
 
-    const retryFolderUpload = folderId => {
+    const retryFolderUpload = (folderId: string) => {
         const cancelledFiles = uploadList.filter(
             item =>
                 item.rootId === folderId &&
@@ -1008,7 +1164,10 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
      *   단, 폴더 업로드 시에는 onUploadComplete를 전달하지 않음
      *   (폴더 자체는 totalFilesToUpload 카운터 포함 대상x)
      */
-    const withUploadWrapper = async (uploadFunc, onUploadComplete) => {
+    const withUploadWrapper = async (
+        uploadFunc: () => Promise<void>,
+        onUploadComplete?: () => void
+    ) => {
         try {
             await uploadFunc();
         } catch (e) {
@@ -1023,19 +1182,25 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
      * 업로드를 시작한 화면(공유자 ss·목록 위치). 멈춘 업로드의 entry 에 같이 남겨, 재개·다시 올리기·취소를
      * 다른 화면에서 눌러도 같은 대상으로 보낸다 — ss 는 이어 올리기 지문에도 들어가 바뀌면 세션을 못 찾는다
      */
-    const currentOrigin = () => {
-        const currentSs = router.query.ss;
-        const query = {};
-        if (router.query.pfs) query.pfs = router.query.pfs;
+    const currentOrigin = (): Origin => {
+        const currentSs = single(router.query.ss);
+        const query: Origin['query'] = {};
+        const pfs = single(router.query.pfs);
+        if (pfs) query.pfs = pfs;
         if (currentSs) query.ss = currentSs;
         return { currentSs, url: router.pathname.includes('shared') ? 'shared' : 'drive', query };
     };
 
-    const uploadNodeRecursive = async (nodes, parentPfs, parentPath = '', onUploadComplete) => {
+    const uploadNodeRecursive = async (
+        nodes: UploadTreeNode[],
+        parentPfs: Seq,
+        parentPath: string,
+        onUploadComplete: () => void
+    ): Promise<boolean> => {
         const origin = currentOrigin();
         const { currentSs, url, query } = origin;
 
-        const fileJobs = []; // 파일 작업만 따로 모아둠 (동시 업로드 요청을 위해)
+        const fileJobs: Promise<void>[] = []; // 파일 작업만 따로 모아둠 (동시 업로드 요청을 위해)
 
         for (const node of nodes) {
             const currentPath = parentPath ? `${parentPath}/${node.name}` : node.name;
@@ -1044,14 +1209,16 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                 updateStatus(node.id, undefined, UPLOAD_STATUS.UPLOADING, undefined, url, query);
 
                 const createFunc = async () => {
-                    const res = await api.Post('folders', {
-                        fn: node.name,
-                        pfs: parentPfs,
-                        ss: currentSs || undefined,
-                    });
-                    if (res?.code === 201) {
-                        const newPfs = res.data.resourceSeq;
-                        const uploadName = res.data.resourceName;
+                    const res = body(
+                        await api.Post<Schemas['ApiResponseFolderUploadResponse']>('folders', {
+                            fn: node.name,
+                            pfs: parentPfs,
+                            ss: currentSs || undefined,
+                        })
+                    );
+                    if (!isApiError(res) && res?.code === 201) {
+                        const newPfs = res.data?.resourceSeq;
+                        const uploadName = res.data?.resourceName;
                         updateStatus(
                             node.id,
                             newPfs,
@@ -1073,7 +1240,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                             if (!ok) throw STOP;
                         }
                         setUpdateSuccess(true);
-                    } else if (res?.errorCode === 'QUOTA_003') {
+                    } else if (errorCodeOf(res) === 'QUOTA_003') {
                         // 저장 용량 초과: 남은 모든 업로드를 중단
                         // 플래그를 세팅해 checkExists 단계에 있는 파일도 즉시 실패 처리되도록 함
                         quotaExceededRef.current = true;
@@ -1115,7 +1282,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                         parentPfs || undefined
                     );
 
-                    if (exists?.resourceSeq) {
+                    if (typeof exists === 'object' && exists.resourceSeq) {
                         const userConfirmed = await openDialog('alert', {
                             title: t('duplicateDialog.text1', {
                                 resourceName: node.name,
@@ -1172,7 +1339,10 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                     updateStatus(node.id, undefined, UPLOAD_STATUS.WAITING, undefined, url, query);
                 }
 
-                const createFunc = async (existingResourceSeq = null, saveType = null) => {
+                const createFunc = async (
+                    existingResourceSeq: number | null = null,
+                    saveType: SaveType | null = null
+                ) => {
                     const fileToSend = new File([node.file], node.name, {
                         type: node.file.type,
                         // 청크 업로드 이어 올리기 지문에 쓴다 — 빼면 지금 시각이 되어 같은 파일을 다시 골라도 못 찾는다
@@ -1220,17 +1390,17 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                     if (res === USE_SINGLE_REQUEST) {
                         res = await postSingleUploadWithRetry(
                             () =>
-                                api.PostForm(
+                                api.PostForm<Schemas['ApiResponseFileUploadResponse']>(
                                     'files',
                                     {
                                         file: fileToSend,
                                         pfs: parentPfs,
                                         ss: currentSs || undefined,
-                                        ...(existingResourceSeq && {
-                                            rs: existingResourceSeq,
-                                            st: saveType,
-                                        }),
+                                        ...(existingResourceSeq
+                                            ? { rs: existingResourceSeq, st: saveType }
+                                            : {}),
                                     },
+                                    null,
                                     {
                                         signal: controller.signal,
                                         onUploadProgress: event => {
@@ -1265,12 +1435,15 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                             uploadName
                         );
                         setUpdateSuccess(true);
-                        const registered = await registerRecent(
-                            res?.data?.data?.resourceSeq,
-                            currentSs || undefined
-                        );
-                        if (!registered) {
-                            showSnackbar(t('recent.register.fail'), 'error');
+                        const resourceSeq = res.data?.data?.resourceSeq;
+                        if (resourceSeq != null) {
+                            const registered = await registerRecent(
+                                resourceSeq,
+                                currentSs || undefined
+                            );
+                            if (!registered) {
+                                showSnackbar(t('recent.register.fail'), 'error');
+                            }
                         }
                     } else if (res?.errorCode === 'QUOTA_003') {
                         // 저장 용량 초과: 플래그 세팅 후 전체 중단
@@ -1389,7 +1562,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                                 return;
                             }
 
-                            if (exists?.resourceSeq) {
+                            if (typeof exists === 'object' && exists.resourceSeq) {
                                 const existingResourceSeq = exists.resourceSeq;
 
                                 const choice = await openDialog('fileDuplicate', {
@@ -1431,7 +1604,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                         }
 
                         // limiter.run() 내부에서만 업로드를 실행 (동시 업로드 요청 최대 LIMIT개 유지)
-                        await limiterRef.current.run(async () => {
+                        await runLimited(async () => {
                             // limiter 슬롯 진입 직전에도 취소/용량초과 여부 재확인
                             // checkExists 완료 후 슬롯 대기 중 QUOTA_003이 발생한 경우도 차단
                             if (cancelMapRef.current.get(node.id)) {
@@ -1477,7 +1650,7 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
     };
 
     const totalUpload = useMemo(() => {
-        const seen = new Set();
+        const seen = new Set<string>();
         return uploadList.filter(item => {
             if (!item || !item.rootId) return false;
             if (seen.has(item.rootId)) {
@@ -1490,23 +1663,21 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
     }, [uploadList]);
 
     const displayList = useMemo(() => {
-        const resultList = [];
-        const allGroups = new Map();
+        const resultList: DisplayRow[] = [];
+        const allGroups = new Map<string, UploadRow[]>();
 
         uploadList.forEach(item => {
             const groupKey = item.rootId || item.id;
-
-            if (!allGroups.has(groupKey)) {
-                allGroups.set(groupKey, []);
-            }
-            allGroups.get(groupKey).push(item);
+            const group = allGroups.get(groupKey) ?? [];
+            group.push(item);
+            allGroups.set(groupKey, group);
         });
 
-        for (const [groupKey, group] of allGroups.entries()) {
-            const isFolderUpload = group.some(item => item.type === 'folder');
+        for (const group of allGroups.values()) {
+            const folder = group.find(item => item.type === 'folder');
 
-            if (isFolderUpload) {
-                const representativeItem = { ...group.find(i => i.type === 'folder') };
+            if (folder) {
+                const representativeItem: DisplayRow = { ...folder };
                 representativeItem.isGroup = true;
 
                 const filesInGroup = group.filter(item => item.type === 'file');
@@ -1578,11 +1749,6 @@ export default function UploadDialog({ open, onClose, uploadSource = 'input', ..
                 border: `1px solid #6b88ffcc`,
                 boxShadow: 'none',
                 zIndex: 1204,
-            }}
-            PaperProps={{
-                sx: {
-                    boxShadow: 'none',
-                },
             }}
         >
             <Box

@@ -1,17 +1,35 @@
-// components/dialog/FileDuplicateDialog.js
 'use client';
 
-import React from 'react';
+import type { ReactNode } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
 
-export default function FileDuplicateDialog({ open, onClose, onSelect, ...props }) {
-    const t = useTranslations();
-    const { title, description, keepBothText, replaceText } = props;
+export type DuplicateChoice = 'keepBoth' | 'replace';
 
-    const handleSelect = choice => {
-        if (onSelect) onSelect(choice); // 'keepBoth' | 'replace'
+type FileDuplicateDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    onSelect?: (choice: DuplicateChoice) => void;
+    title?: ReactNode;
+    description?: ReactNode;
+    keepBothText?: ReactNode;
+    replaceText?: ReactNode;
+};
+
+export default function FileDuplicateDialog({
+    open,
+    onClose,
+    onSelect,
+    title,
+    description,
+    keepBothText,
+    replaceText,
+}: FileDuplicateDialogProps) {
+    const t = useTranslations();
+
+    const handleSelect = (choice: DuplicateChoice) => {
+        if (onSelect) onSelect(choice);
         onClose();
     };
 

@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { isAxiosResponse } from '@/utils/apiResponse';
+import type { ResourceItem } from '@/types/resource';
 
 const INVALID_CHARS_REGEX = /[\\/:*?"<>|]/g;
 const RESERVED_WORDS = [
@@ -16,16 +18,22 @@ const RESERVED_WORDS = [
     ...Array.from({ length: 9 }, (_, i) => `LPT${i + 1}`),
 ];
 
-export default function FileNameDialog({ open, onClose, ...props }) {
+type FolderNameDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    item?: ResourceItem | null;
+    reload: () => unknown;
+};
+
+export default function FolderNameDialog({ open, onClose, item, reload }: FolderNameDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
-    const { item, reload } = props;
 
     const [name, setName] = useState('');
     const [error, setError] = useState('');
 
-    const handleChange = e => {
-        let val = e.target.value;
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value;
 
         const trimmed = val.trim();
 
@@ -65,7 +73,7 @@ export default function FileNameDialog({ open, onClose, ...props }) {
             rn: name,
         });
 
-        if (res.status === 200 || res.status === 201) {
+        if (isAxiosResponse(res) && (res.status === 200 || res.status === 201)) {
             showSnackbar(t('common.toast.changeSuccess'), 'success');
             reload();
             onClose();
@@ -73,7 +81,7 @@ export default function FileNameDialog({ open, onClose, ...props }) {
     };
 
     useEffect(() => {
-        setName(item?.resourceName);
+        setName(item?.resourceName ?? '');
     }, [item]);
 
     return (
@@ -106,7 +114,7 @@ export default function FileNameDialog({ open, onClose, ...props }) {
                     size="small"
                     value={name}
                     onChange={handleChange}
-                    onKeyDown={async e => {
+                    onKeyDown={async (e: KeyboardEvent) => {
                         if (e.key === 'Enter') {
                             e.preventDefault();
                             await handleChangeFileName();

@@ -228,6 +228,18 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 - next-intl(v4): 메시지 키를 타입으로 — `declare module 'next-intl' { interface AppConfig { Messages: typeof import('./messages/ko.json') } }`. 기준은 `ko.json`, en·es 키가 ko 와 같은지는 기존 메시지 검사(`add-message` 스킬)로 맞춘다. 없는 키가 컴파일 오류가 된다.
 - 전환 PR 마다 확인: `npm run build`(정적 export), 해당 화면 스모크(또는 MSW 모드), 테스트.
 
+순서: **자주 바뀌는 화면부터**(git 변경 횟수 기준). 1순위인 `components/common/dialog`(34파일, 약 15,000줄)는 drive·admin 화면이 쓰는 아래쪽 코드이기도 해서 먼저 옮기고, 셋으로 나눈다.
+- (3-1) 파일 작업: 업로드·복사·이동·폴더 정리·버전·미리보기와 공용 Alert·GlobalDialog
+- (3-2) 공유: FileShareDialog
+- (3-3) 계정·관리: 사용자·비밀번호·API Key·IdP·테넌트·그룹
+- 그다음은 관리자 화면(`components/views/admin`·`pages/admin`) → 드라이브 목록 화면 → 인증 화면
+
+(3-1) 에서 정한 것
+- MUI 테마 확장(typography variant·palette 색·breakpoint)은 `theme/mui.d.ts` 의 모듈 보강으로 둔다. 키는 테마 JS 에서 읽는다.
+- 아직 JS 인 공용 컴포넌트(`StyledButton`·`StyledTextField`·`LicenseWatermark`)는 옆에 `.d.ts` 를 두고, 옮길 때 지운다. `skipLibCheck` 라 `.d.ts` 안의 오류는 typecheck 가 잡지 않는다. 실제 컴포넌트와 눈으로 맞춘다.
+- `GlobalDialog` 의 종류 → 컴포넌트 맵은 `ComponentType<any>`(TODO(ts))로 둔다. 종류별 props 를 묶는 일은 dialog 를 다 옮긴 뒤에 한다.
+- 폴더 선택 dialog(복사·이동·폴더 정리)가 같이 쓰는 행 타입은 `dialog/folderPicker.ts` 에 둔다.
+
 ## 6. 4단계 — strict
 
 - `strict: true` 를 켜고 나오는 오류를 폴더 단위 PR 로 고친다.
@@ -259,6 +271,5 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 | 정적 export·next-intl 플러그인과 TS 설정 충돌 | 0단계 PR 에서 build·dev·MSW 모드를 다 돌려 본다 |
 
 ## 9. 정할 것
-- 3단계 기능 묶음 경계와 순서(자주 바뀌는 화면을 먼저 할지, 안정된 화면을 먼저 할지).
 - `noUncheckedIndexedAccess` 를 켤지(0단계 직후 오류 양 측정).
 - `utils/api` 반환 모양 통일(전부 본문)을 할지 — 하면 별도 동작 변경 PR.

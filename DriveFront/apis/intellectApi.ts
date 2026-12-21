@@ -6,7 +6,7 @@ import { getTenantPrefix } from '@/utils/tenantPrefix';
  * 인텔릭트 열기 주소 — 화면은 `/intellect` 고정, API 용 테넌트 접두(tp)·쿠키 역할(r: USER|ANONYMOUS)을 넘긴다.
  * developers iframe 안이면 `em=1` — 인텔릭트가 쿠키 대신 developers API Key 로 호출
  */
-export const getIntellectUrl = async (item, user, mode) => {
+export const getIntellectUrl = async (item, user, mode?: 'ro') => {
     if (!item) {
         console.warn('No item or user available for edit');
         return;

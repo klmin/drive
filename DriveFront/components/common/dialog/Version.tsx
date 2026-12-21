@@ -16,13 +16,18 @@ import {
     Stack,
 } from '@mui/material';
 import Image from 'next/image';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { MouseEvent } from 'react';
 import StyledButton from '@/components/common/button/StyledButton';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import { useTranslations } from 'next-intl';
 import api, { getBaseURL } from '@/utils/api';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { ResourceItem } from '@/types/resource';
+import type { ListPatch } from '@/hooks/useResourceListPatch';
 import { malwareErrorMessage } from '@/utils/malware';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import convertBytesToReadableSize from '@/utils/math';
@@ -64,14 +69,37 @@ const Root = styled('div')(({ theme }) => ({
         },
     },
 }));
-export default function VersionDialog({ open, onClose, ...props }) {
-    const { item, reload, listPatch } = props;
+type Version = Schemas['ResourceVersionListResponse'];
+
+/** 버전 기록을 볼 파일 — 상세 응답의 권한 값을 함께 받는다 */
+type VersionTarget = ResourceItem & {
+    canView?: boolean | null;
+    canDownload?: boolean | null;
+    canDelete?: boolean | null;
+};
+
+type VersionDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    item: VersionTarget;
+    reload: (force?: boolean) => void;
+    /** 있으면 목록 전체 재조회 대신 해당 행만 갱신한다 */
+    listPatch?: ListPatch;
+};
+
+export default function VersionDialog({
+    open,
+    onClose,
+    item,
+    reload,
+    listPatch,
+}: VersionDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const user = useUser();
     // 테넌트 표기는 행(=그 버전을 만든 사용자) 기준이다 — 파일 소유자(item)가 아니라 v.ownerTenantSeq와 비교한다.
     // 익명 작성자는 테넌트가 없어 ownerTenant*가 null일 수 있으므로 값이 있을 때만 괄호를 붙인다.
-    const ownerLabel = v => {
+    const ownerLabel = (v: Version) => {
         const name = v?.ownerName ?? '';
         const isExternalTenant =
             v?.ownerTenantSeq != null &&
@@ -80,13 +108,11 @@ export default function VersionDialog({ open, onClose, ...props }) {
         return isExternalTenant && v?.ownerTenantName ? `${name}(${v.ownerTenantName})` : name;
     };
 
-    const [anchorEl, setAnchorEl] = useState(null);
-    const [selectedDrive, setSelectedDrive] = useState('내 드라이브');
-    const [selectedRow, setSelectedRow] = useState();
-    const [pfs, setPfs] = useState(undefined);
-    const [path, setPath] = useState([]);
-    const [versionList, setVersionList] = useState([]);
-    const [row, setRow] = useState(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const [selectedRow, setSelectedRow] = useState<Version | null>(null);
+    const [versionList, setVersionList] = useState<Version[]>([]);
+    /** 마우스가 올라간 행 번호 */
+    const [row, setRow] = useState<number | null>(null);
     const [alertDialogOpen, setAlertDialogOpen] = useState(false);
     // const user = useUser()
     const ss = item?.sharedByUserSeq || item?.userSeq || undefined;
@@ -99,16 +125,18 @@ export default function VersionDialog({ open, onClose, ...props }) {
     const getVersionList = async () => {
         if (!canView) return;
         try {
-            const res = await api.Get(`resources/${item?.resourceSeq}/versions`, {
-                params: {
-                    ss: ss,
-                    pi: 1,
-                    ps: 9999,
-                },
-            });
-            if (res?.status === 200) {
-                const data = res.data?.data;
-                setVersionList(data);
+            const res = await api.Get<Schemas['ApiResponseListResourceVersionListResponse']>(
+                `resources/${item?.resourceSeq}/versions`,
+                {
+                    params: {
+                        ss: ss,
+                        pi: 1,
+                        ps: 9999,
+                    },
+                }
+            );
+            if (!isApiError(res) && res?.status === 200) {
+                setVersionList(res.data?.data ?? []);
             }
         } catch (err) {
             console.error('리스트 가져오기 실패 : ', err);
@@ -119,26 +147,25 @@ export default function VersionDialog({ open, onClose, ...props }) {
         getVersionList();
     }, []);
 
-    const handleVersionDownload = async item => {
-        if (!canDownload) return;
-        const { resourceSeq, resourceVersionSeq } = item;
+    const handleVersionDownload = async (version: Version | null) => {
+        if (!canDownload || !version) return;
+        const { resourceSeq, resourceVersionSeq } = version;
 
         try {
             const url = `resources/${resourceSeq}/versions/${resourceVersionSeq}/download-token`;
-            const params = {};
-            params.ss = ss;
 
-            const res = await api.Get(url, {
-                params,
+            const res = await api.Get<Schemas['ApiResponseDownloadLinkResponse']>(url, {
+                params: { ss },
             });
 
-            if (res.status === 200) {
-                const signedUrl = getBaseURL() + res.data.data.linkUrl;
+            const linkUrl = isApiError(res) ? undefined : res?.data?.data?.linkUrl;
+            if (!isApiError(res) && res?.status === 200 && linkUrl) {
+                const signedUrl = getBaseURL() + linkUrl;
                 // eslint-disable-next-line no-restricted-syntax -- API 가 준 절대 다운로드 URL(기준 주소에 접두 포함)
                 window.location.href = signedUrl;
             } else {
                 showSnackbar(
-                    malwareErrorMessage(res?.errorCode, t) ?? t('download.single.fail'),
+                    malwareErrorMessage(errorCodeOf(res), t) ?? t('download.single.fail'),
                     'error'
                 );
             }
@@ -149,26 +176,23 @@ export default function VersionDialog({ open, onClose, ...props }) {
         handleClose();
     };
 
-    const handleVersionRestore = async item => {
-        if (!canEdit) return;
-        const { resourceSeq, resourceVersionSeq } = item;
+    const handleVersionRestore = async (version: Version | null) => {
+        if (!canEdit || !version) return;
+        const { resourceSeq, resourceVersionSeq } = version;
 
         try {
             const url = `resources/${resourceSeq}/versions/${resourceVersionSeq}/restore`;
 
-            const body = {};
-            body.ss = ss;
+            const res = body(await api.Post<Schemas['ApiResponseVoid']>(url, { ss }));
 
-            const res = await api.Post(url, body);
-
-            if (res.code === 201) {
+            if (res?.code === 201) {
                 showSnackbar(t('restore.success'), 'success');
                 getVersionList();
                 // 복원으로 크기·수정일이 바뀌므로 해당 행만 갱신
-                if (listPatch?.refresh) await listPatch.refresh(item);
+                if (listPatch?.refresh) await listPatch.refresh(version);
             } else if (res?.code === 423) {
                 showSnackbar(t('lock.locked'), 'error');
-                if (listPatch?.refresh) await listPatch.refresh(item);
+                if (listPatch?.refresh) await listPatch.refresh(version);
                 else reload(true);
             } else {
                 showSnackbar(t('restore.fail'), 'error');
@@ -180,18 +204,16 @@ export default function VersionDialog({ open, onClose, ...props }) {
         handleClose();
     };
 
-    const handleVersionDelete = async item => {
-        if (!canDelete) return;
-        const { resourceSeq, resourceVersionSeq } = item;
+    const handleVersionDelete = async (version: Version | null) => {
+        if (!canDelete || !version) return;
+        const { resourceSeq, resourceVersionSeq } = version;
 
         try {
             const url = `resources/${resourceSeq}/versions/${resourceVersionSeq}`;
-            const params = {};
-            params.ss = ss;
 
-            const res = await api.Delete(url, { params });
+            const res = await api.Delete(url, { params: { ss } });
 
-            if (res.status === 200 || res.status === 204) {
+            if (!isApiError(res) && (res?.status === 200 || res?.status === 204)) {
                 showSnackbar(t('version.delete.single.success'), 'success');
                 getVersionList();
             } else {
@@ -207,11 +229,9 @@ export default function VersionDialog({ open, onClose, ...props }) {
     const handleVersionMultiDelete = async () => {
         try {
             const url = `resources/${item?.resourceSeq}/versions`;
-            const params = {};
-            params.ss = ss;
 
-            const res = await api.Delete(url, { params });
-            if (res.status === 200 || res.status === 204) {
+            const res = await api.Delete(url, { params: { ss } });
+            if (!isApiError(res) && (res?.status === 200 || res?.status === 204)) {
                 showSnackbar(t('version.delete.all.success'), 'success');
                 getVersionList();
             } else {
@@ -223,7 +243,7 @@ export default function VersionDialog({ open, onClose, ...props }) {
         }
     };
 
-    const handleClick = (e, row) => {
+    const handleClick = (e: MouseEvent<HTMLElement>, row: Version) => {
         e.preventDefault();
         e.stopPropagation();
         setAnchorEl(e.currentTarget);
@@ -271,7 +291,7 @@ export default function VersionDialog({ open, onClose, ...props }) {
             <DialogContent sx={{ p: 0, mt: 4 }}>
                 <Root>
                     <TableContainer sx={{ maxHeight: 500 }}>
-                        <Table stickyHeader size="mdall" sx={{ mt: 1 }}>
+                        <Table stickyHeader sx={{ mt: 1 }}>
                             <TableHead
                                 sx={{
                                     display: {
@@ -385,7 +405,7 @@ export default function VersionDialog({ open, onClose, ...props }) {
                                                             variant={'body9'}
                                                         >
                                                             {convertBytesToReadableSize(
-                                                                v?.sizeByte
+                                                                v?.sizeByte ?? 0
                                                             )}
                                                         </Typography>
                                                         <Typography
@@ -424,7 +444,7 @@ export default function VersionDialog({ open, onClose, ...props }) {
                                                 },
                                             }}
                                         >
-                                            {convertBytesToReadableSize(v?.sizeByte)}
+                                            {convertBytesToReadableSize(v?.sizeByte ?? 0)}
                                         </TableCell>
                                         <TableCell
                                             sx={{
@@ -534,7 +554,7 @@ export default function VersionDialog({ open, onClose, ...props }) {
                 <StyledButton
                     color={'btn_border'}
                     variant="outlined"
-                    size="mdall"
+                    size="medium"
                     sx={{ minWidth: { xs: '100%', tablet: 'auto' } }}
                     onClick={() => setAlertDialogOpen(true)}
                     disabled={!canDelete}
@@ -546,7 +566,7 @@ export default function VersionDialog({ open, onClose, ...props }) {
                 <StyledButton
                     color={'btn_point_bg'}
                     variant="contained"
-                    size="mdall"
+                    size="medium"
                     sx={{ minWidth: { xs: '100%', tablet: 80 } }}
                     onClick={onClose}
                 >

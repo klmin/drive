@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import {
     Dialog,
     DialogActions,
@@ -15,6 +15,9 @@ import { getResourceDetail } from '@/apis/resourceApi';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { registerRecent } from '@/apis/recentApi';
 import { useResources } from '@/provider/ResourceProvider';
+import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { ListPatch } from '@/hooks/useResourceListPatch';
+import type { ResourceItem } from '@/types/resource';
 
 const INVALID_CHARS_TEST = /[\\/:*?"<>|]/;
 const RESERVED_WORDS = [
@@ -26,19 +29,33 @@ const RESERVED_WORDS = [
     ...Array.from({ length: 9 }, (_, i) => `LPT${i + 1}`),
 ];
 
-export default function FileNameDialog({ open, onClose, ...props }) {
+type FileNameDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    item?: ResourceItem | null;
+    /** listPatch 가 없을 때 목록 전체 재조회 */
+    reload?: (force?: boolean) => unknown;
+    listPatch?: ListPatch;
+};
+
+export default function FileNameDialog({
+    open,
+    onClose,
+    item,
+    reload,
+    listPatch,
+}: FileNameDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
-    const { item, reload, listPatch } = props;
-    const inputRef = useRef(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const { refreshResources } = useResources();
 
     const [name, setName] = useState('');
     const [error, setError] = useState('');
     // 고정 확장자(서버 ext 기준, 확장자 없는 파일이면 ''). null = 조회 중
-    const [extension, setExtension] = useState(null);
+    const [extension, setExtension] = useState<string | null>(null);
 
-    const checkValidation = val => {
+    const checkValidation = (val: string): boolean => {
         const trimmed = val.trim();
 
         if (val !== trimmed) {
@@ -73,8 +90,8 @@ export default function FileNameDialog({ open, onClose, ...props }) {
         return true;
     };
 
-    const handleChange = e => {
-        let val = e.target.value;
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value;
 
         setName(val);
         const check = checkValidation(val);
@@ -95,11 +112,11 @@ export default function FileNameDialog({ open, onClose, ...props }) {
                   rn: extension ? `${name}.${extension}` : name,
               }));
 
-        if (res.status === 200 || res.status === 201) {
-            if (item?.resourceType === 'FILE') {
+        if (isAxiosResponse(res) && (res.status === 200 || res.status === 201)) {
+            if (item?.resourceType === 'FILE' && item.resourceSeq != null) {
                 const registered = await registerRecent(
                     item.resourceSeq,
-                    item.sharedByUserSeq || item.userSeq
+                    item.sharedByUserSeq || item.userSeq || undefined
                 );
                 if (!registered) {
                     showSnackbar(t('common.toast.changeFail'), 'error');
@@ -109,10 +126,10 @@ export default function FileNameDialog({ open, onClose, ...props }) {
             }
             showSnackbar(t('common.toast.changeSuccess'), 'success');
             onClose();
-        } else if (res?.code === 423) {
+        } else if (isApiError(res) && res.code === 423) {
             showSnackbar(t('lock.locked'), 'error');
             onClose();
-        } else if (res?.errorCode === 'RESOURCE_006') {
+        } else if (errorCodeOf(res) === 'RESOURCE_006') {
             // 같은 위치에 같은 이름이 이미 있음
             showSnackbar(t('user.fileList.toast.renameFailDuplicate'), 'error');
         } else {
@@ -121,7 +138,7 @@ export default function FileNameDialog({ open, onClose, ...props }) {
 
         // 목록 전체 재조회 대신 이름이 바뀐 행만 교체한다(스크롤 위치·선택 상태 유지)
         if (listPatch?.refresh) await listPatch.refresh(item);
-        else await reload(true);
+        else await reload?.(true);
     };
 
     // 확장자는 이름의 마지막 점이 아니라 서버 ext 기준 — 확장자 없는 파일의 "a.txt" 는 이름 전체
@@ -129,11 +146,11 @@ export default function FileNameDialog({ open, onClose, ...props }) {
         if (!open || !item) return;
         if (item.resourceType === 'FOLDER') {
             setExtension('');
-            setName(item.resourceName);
+            setName(item.resourceName ?? '');
             return;
         }
-        const apply = ext => {
-            const fullName = item.resourceName;
+        const apply = (ext: string) => {
+            const fullName = item.resourceName ?? '';
             const suffix = `.${ext}`;
             const hasSuffix = ext && fullName.toLowerCase().endsWith(suffix.toLowerCase());
             setExtension(ext);
@@ -150,8 +167,10 @@ export default function FileNameDialog({ open, onClose, ...props }) {
             detail => {
                 if (cancelled || !detail) return;
                 // ext 없음('')은 이름 전체, null 은 서버와 같이 마지막 점 기준
-                const fullName = item.resourceName;
-                apply(detail.ext ?? (fullName.includes('.') ? fullName.split('.').pop() : ''));
+                const fullName = item.resourceName ?? '';
+                apply(
+                    detail.ext ?? (fullName.includes('.') ? (fullName.split('.').pop() ?? '') : '')
+                );
             }
         );
         return () => {
@@ -198,7 +217,7 @@ export default function FileNameDialog({ open, onClose, ...props }) {
                     value={name}
                     ref={inputRef}
                     onChange={handleChange}
-                    onKeyDown={async e => {
+                    onKeyDown={async (e: KeyboardEvent) => {
                         if (e.key === 'Enter') {
                             e.preventDefault();
                             await handleChangeFileName();
@@ -210,16 +229,17 @@ export default function FileNameDialog({ open, onClose, ...props }) {
                     sx={{ width: '100%' }}
                     height={40}
                     InputProps={
-                        item?.resourceType === 'FILE' &&
-                        !!extension && {
-                            endAdornment: (
-                                <InputAdornment position="end">
-                                    <Typography variant={'body3'} color={'text_80'}>
-                                        .{extension}
-                                    </Typography>
-                                </InputAdornment>
-                            ),
-                        }
+                        item?.resourceType === 'FILE' && !!extension
+                            ? {
+                                  endAdornment: (
+                                      <InputAdornment position="end">
+                                          <Typography variant={'body3'} color={'text_80'}>
+                                              .{extension}
+                                          </Typography>
+                                      </InputAdornment>
+                                  ),
+                              }
+                            : undefined
                     }
                 />
             </DialogContent>
@@ -237,7 +257,7 @@ export default function FileNameDialog({ open, onClose, ...props }) {
                 <StyledButton
                     color={'btn_point_bg'}
                     variant="contained"
-                    disabled={error || !name || extension === null}
+                    disabled={!!error || !name || extension === null}
                     sx={{ minWidth: { xs: '100%', tablet: 80 } }}
                     onClick={handleChangeFileName}
                 >

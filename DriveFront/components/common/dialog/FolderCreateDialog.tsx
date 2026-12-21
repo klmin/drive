@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
@@ -9,6 +9,8 @@ import { useRouter } from '@/hooks/useRouter';
 import checkExists from '@/utils/checkExists';
 import { useDialog } from '@/provider/DialogProvider';
 import { useResources } from '@/provider/ResourceProvider';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 const INVALID_CHARS_TEST = /[\\/:*?"<>|]/;
 const RESERVED_WORDS = [
@@ -20,12 +22,29 @@ const RESERVED_WORDS = [
     ...Array.from({ length: 9 }, (_, i) => `LPT${i + 1}`),
 ];
 
-export default function FolderCreateDialog({ open, onClose, ...props }) {
+type FolderCreateDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 만들 위치(상위 폴더). 라우터 query 값을 그대로 받는다 */
+    pfs?: string | number;
+    ss?: string | number;
+    reloadResources?: (force?: boolean) => unknown;
+    /** 현재 위치에 만들었을 때 문서함 목록 재조회 */
+    reloadLibraries?: (force?: boolean) => unknown;
+};
+
+export default function FolderCreateDialog({
+    open,
+    onClose,
+    reloadResources,
+    reloadLibraries,
+    pfs,
+    ss,
+}: FolderCreateDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const router = useRouter();
-    const { reloadResources, reloadLibraries, pfs, ss } = props;
-    const inputRef = useRef(null);
+    const inputRef = useRef<HTMLInputElement>(null);
     const { openDialog } = useDialog();
 
     const [name, setName] = useState(t('newFolderDialog.defaultFolderName'));
@@ -33,7 +52,7 @@ export default function FolderCreateDialog({ open, onClose, ...props }) {
 
     const { getResources } = useResources(); // 새폴더 생성 시 좌측 폴더 트리 reload 필요
 
-    const checkValidation = val => {
+    const checkValidation = (val: string): boolean => {
         const trimmed = val.trim();
 
         if (val !== trimmed) {
@@ -65,8 +84,8 @@ export default function FolderCreateDialog({ open, onClose, ...props }) {
         return true;
     };
 
-    const handleChange = e => {
-        let val = e.target.value;
+    const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const val = e.target.value;
 
         setName(val);
         const check = checkValidation(val);
@@ -80,13 +99,14 @@ export default function FolderCreateDialog({ open, onClose, ...props }) {
         if (error) return;
         try {
             const createFunc = async () => {
-                const res = await api.Post('folders', {
+                const res = await api.Post<Schemas['ApiResponseFolderUploadResponse']>('folders', {
                     fn: name,
                     pfs: pfs,
                     ss: ss,
                 });
 
-                if (res?.code === 201) {
+                const created = body(res);
+                if (!isApiError(created) && created?.code === 201) {
                     showSnackbar(t('newFolderCreate.success'), 'success');
                     if (reloadResources) {
                         await reloadResources(true);
@@ -122,7 +142,7 @@ export default function FolderCreateDialog({ open, onClose, ...props }) {
                 createFunc
             );
 
-            if (exists?.resourceSeq) {
+            if (typeof exists === 'object' && exists.resourceSeq) {
                 const userConfirmed = await openDialog('alert', {
                     title: t('duplicateDialog.text1', {
                         resourceName: name,
@@ -185,7 +205,7 @@ export default function FolderCreateDialog({ open, onClose, ...props }) {
                     value={name}
                     ref={inputRef}
                     onChange={handleChange}
-                    onKeyDown={async e => {
+                    onKeyDown={async (e: KeyboardEvent) => {
                         if (e.key === 'Enter') {
                             e.preventDefault();
                             await handleCreateFolder();
@@ -214,7 +234,7 @@ export default function FolderCreateDialog({ open, onClose, ...props }) {
                     color={'btn_point_bg'}
                     variant="contained"
                     size="small"
-                    disabled={error || !name}
+                    disabled={!!error || !name}
                     sx={{ minWidth: { xs: '100%', tablet: 80 } }}
                     onClick={handleCreateFolder}
                 >
