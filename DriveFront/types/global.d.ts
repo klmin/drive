@@ -7,3 +7,8 @@ interface Navigator {
     /** User-Agent Client Hints — Chromium 계열만 */
     readonly userAgentData?: NavigatorUAData;
 }
+
+interface Window {
+    /** 조립한 API 주소(`provider/configLoader`) — 디버깅용으로 전역에 둔다 */
+    __APP_CONFIG__?: import('@/provider/configLoader').AppConfig;
+}

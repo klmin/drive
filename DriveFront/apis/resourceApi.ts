@@ -12,9 +12,9 @@ export type FolderInfo = {
     userSeq: number | undefined;
 };
 
-// 리소스 상세 정보
+// 리소스 상세 정보 — 번호가 없으면(목록에서 빠진 항목 등) 조회가 실패해 undefined
 export const getResourceDetail = async (
-    resourceSeq: number | string,
+    resourceSeq: number | string | null | undefined,
     { ss, d }: { ss?: number | string | null; d?: boolean } = {}
 ): Promise<Schemas['ResourceDetailResponse'] | undefined> => {
     try {

@@ -41,3 +41,12 @@ export const isAxiosResponse = (value: unknown): value is AxiosResponse =>
 export function body<T>(res: AxiosResponse<T> | T | ApiFailure): T | ApiFailure {
     return isAxiosResponse(res) ? (res.data as T) : (res as T | ApiFailure);
 }
+
+/** 실패 값의 오류 코드(`errorCode`) — `isApiError` 와 달리 `result` 없이 온 본문에서도 읽는다. 없으면 undefined */
+export const errorCodeOf = (value: unknown): string | undefined =>
+    typeof value === 'object' &&
+    value !== null &&
+    'errorCode' in value &&
+    typeof value.errorCode === 'string'
+        ? value.errorCode
+        : undefined;

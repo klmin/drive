@@ -7,6 +7,7 @@ import { resolveLocale } from '@/utils/localeUtils';
 import { tenantHref, stripTenantPrefix, isTenantError } from '@/utils/tenantPrefix';
 import type { Role } from '@/utils/authTokens';
 import type { ApiError, ApiFailure } from '@/utils/apiResponse';
+import { APP_EVENT } from '@/constants/events';
 
 export type { ApiError, ApiFailure } from '@/utils/apiResponse';
 
@@ -27,7 +28,7 @@ type FormFields = Record<string, unknown>;
 // ClientConfigProvider 해당 이벤트를 구독해 공유 상태를 갱신함.
 axios.interceptors.response.use(res => {
     if (!res.config.url?.includes('config')) {
-        window.dispatchEvent(new Event('api-response'));
+        window.dispatchEvent(new Event(APP_EVENT.API_RESPONSE));
     }
     return res;
 });

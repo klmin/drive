@@ -186,7 +186,7 @@ export const startConversation = async (question: string, scope: Scope[] = []) =
 
 순서: `constants` → `utils/api` → `apis/*` → 나머지 `utils` → `hooks` → `context`·`provider`.
 
-PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#179), (B) 나머지 `utils` — 진행 중, (C) `hooks`·`context`·`provider`.
+PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#179), (B) 나머지 `utils` — 끝남(#180), (C) `hooks`·`context`·`provider` — 진행 중.
 
 (B) 에서 정한 것
 - `Role` 은 `utils/authTokens` 에 둔다(`utils/api` 는 다시 내보낸다). sessionStorage 키는 `SESSION_KEY`(`as const`)로 모았다.
@@ -194,6 +194,14 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 - `apis/*` 밖에서는 경로 문자열(`Ok<'/api/…'>`) 대신 `Schemas['ApiResponseXxx']` 로 응답 타입을 쓴다.
 - 서버 값에 화면이 `null` 을 넣는 곳(어시스턴트 칩 지우기)은 `Nullable<Schemas[…]>` — 생성 타입이 null 을 모르기 때문(1b 에서 정리).
 - `scripts/test-tenant-quota.cjs`(소스를 `vm` 으로 읽던 남은 테스트)는 `tests/scripts/tenant-quota.test.mjs` 로 옮겼다.
+
+(C) 에서 정한 것
+- provider 는 JSX 가 있어 `.tsx`(`configLoader` 만 `.ts`), hooks·context 는 `.ts`.
+- 컨텍스트는 `createContext<Value | null>(null)` 로 두고, 꺼내는 훅이 Provider 밖이면 던진다(예전에도 구조 분해에서 TypeError 로 멈추던 자리라 메시지만 분명해졌다). `useUser` 만 예외 — 공개 공유 페이지처럼 Provider 밖에서 null 을 읽는다.
+- 목록·다이얼로그가 주고받는 리소스 행은 `types/resource.ts` 의 `ResourceItem`(목록마다 DTO 가 달라 공통 필드만 선택으로).
+- window 이벤트·`postMessage` 신호 이름은 `constants/events.ts`(`APP_EVENT`·`WINDOW_MESSAGE`). 보내는 쪽 JS 화면은 3단계에서 바꾼다.
+- 실패 값의 `errorCode` 는 `errorCodeOf()` 로 읽는다. `isApiError` 는 `result: false` 가 있어야 참이라, 봉투가 아닌 오류 본문(라이선스 `{ code, error }` 등)을 놓친다.
+- `Post` 결과를 `code` 로 판정하던 곳(묶음 다운로드·붙여넣기·중요 표시)은 `body()` 로 감쌌다 — 재발급 후 재시도한 요청이 axios 응답으로 와서 실패로 보이던 것이 성공으로 처리된다(A 의 `createDocument` 와 같은 수정).
 
 규칙
 - 파일 하나 = `git mv` + 타입 추가. **이름 변경 커밋을 먼저** 두고 내용 변경은 다음 커밋(main 은 merge commit 으로 머지하므로 커밋이 그대로 남아 `git log --follow` 가 따라간다).
