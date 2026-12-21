@@ -2,43 +2,60 @@
 
 import Box from '@mui/material/Box';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
 import General from '@/components/views/setting/General';
-import Notifications from '@/components/views/setting/Notifications';
+import Notifications, { type NotificationRow } from '@/components/views/setting/Notifications';
 import { useRouter } from '@/hooks/useRouter';
 import Head from 'next/head';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import { ROUTES } from '@/constants/routes';
+import type { Schemas } from '@/types/api';
+import { isApiError } from '@/utils/apiResponse';
+
+/**
+ * 알림 목록 응답 — 서버는 description 을 원시 JSON(@JsonRawValue, 객체)으로 보내는데 OpenAPI 는 string 으로 적는다.
+ * 생성 타입을 as 로 덮지 않고 description 만 실제 모양(NotificationRow)으로 바꾼 봉투 타입으로 받는다.
+ */
+type NotificationPage = Omit<Schemas['ApiResponseListNotificationListResponse'], 'data'> & {
+    data?: NotificationRow[];
+};
+
+/** 목록 조회 파라미터 — ir: ''(모두) | false(안 읽은 알림만), ci: 다음 페이지 커서 */
+type NotificationParams = { ps: number; ir: '' | false; ci?: number };
+
+/** URL 의 menu 쿼리 — 문자열일 때만 쓴다 */
+const menuOf = (value: string | string[] | undefined): string | null =>
+    typeof value === 'string' && value ? value : null;
 
 export default function Setting() {
     const t = useTranslations();
     const router = useRouter();
     const { tabTitle, serviceName } = useBrandingConfig();
 
-    const [menu, setMenu] = useState(router.query.menu || 'general');
-    const [notificationList, setNotificationList] = useState([]);
+    const [menu, setMenu] = useState<string>(menuOf(router.query.menu) ?? 'general');
+    const [notificationList, setNotificationList] = useState<NotificationRow[]>([]);
     // 전체 안 읽은 알림 수. 로드된 목록으로 세면 창 밖의 알림이 빠지므로 서버 값을 쓴다.
     const [unreadCount, setUnreadCount] = useState(0);
     const [isRead, setIsRead] = useState(true); // 알림 탭 필터
 
-    const [cursorId, setCursorId] = useState(null);
+    const [cursorId, setCursorId] = useState<number | null>(null);
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
     const [hasNext, setHasNext] = useState(false);
 
     const [loading, setLoading] = useState(true);
 
-    const tableContainerRef = useRef(null);
+    const tableContainerRef = useRef<HTMLDivElement>(null);
     const loadingMoreRef = useRef(false);
     const dataLen = useMemo(() => notificationList.length, [notificationList]);
 
     const getNotificationList = async (isNewSearch = false) => {
-        let params = { ps: 20, ir: isRead === true ? '' : false };
+        let params: NotificationParams = { ps: 20, ir: isRead === true ? '' : false };
         if (!isNewSearch && cursorId) {
             params = {
                 ps: 10,
@@ -49,17 +66,15 @@ export default function Setting() {
 
         try {
             if (isNewSearch) setLoading(true);
-            let res;
-            if (menu !== 'general') {
-                res = await api.Get('notifications', {
-                    params,
-                });
-            }
+            const res =
+                menu !== 'general'
+                    ? await api.Get<NotificationPage>('notifications', { params })
+                    : undefined;
 
-            if (res?.status === 200 && res.data) {
-                setHasNext(res?.data?.hasNext);
-                setCursorId(res?.data?.nextCursor);
-                const newData = res?.data?.data;
+            if (res && !isApiError(res) && res.status === 200 && res.data) {
+                setHasNext(res.data.hasNext ?? false);
+                setCursorId(res.data.nextCursor ?? null);
+                const newData = res.data.data ?? [];
 
                 if (isNewSearch) {
                     setNotificationList(newData);
@@ -71,7 +86,6 @@ export default function Setting() {
         } catch (error) {
             console.error('Failed to fetch data:', error);
         } finally {
-            console.log('로딩 끝남');
             if (isNewSearch) setLoading(false);
         }
     };
@@ -81,9 +95,13 @@ export default function Setting() {
 
     const getUnreadCount = async () => {
         try {
-            const res = await api.Get('notifications/unread-count');
-            if (res?.status === 200 && typeof res?.data?.data?.unreadCount === 'number') {
-                setUnreadCount(res.data.data.unreadCount);
+            const res = await api.Get<Schemas['ApiResponseNotificationReadResponse']>(
+                'notifications/unread-count'
+            );
+            const count =
+                !isApiError(res) && res?.status === 200 ? res.data?.data?.unreadCount : undefined;
+            if (typeof count === 'number') {
+                setUnreadCount(count);
             }
         } catch (error) {
             console.error('Failed to fetch unread notification count:', error);
@@ -92,7 +110,7 @@ export default function Setting() {
 
     // row 단건 업데이트(읽음/안읽음) - Notifications에서 호출
     const updateNotificationReadLocal = useCallback(
-        (seq, nextIsRead) => {
+        (seq: number | null, nextIsRead: boolean) => {
             setNotificationList(prev => {
                 // 안읽은 목록만 볼 때(isRead === false), 읽음 처리되면 목록에서 제거
                 if (isRead === false && nextIsRead === true) {
@@ -165,8 +183,9 @@ export default function Setting() {
     }, [handleTableScroll]);
 
     useEffect(() => {
-        if (router.query.menu) {
-            setMenu(router.query.menu);
+        const next = menuOf(router.query.menu);
+        if (next) {
+            setMenu(next);
         }
     }, [router.query]);
 
@@ -175,8 +194,8 @@ export default function Setting() {
     return (
         <>
             <Head>
-                <title>{t('meta.common', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 id={'container'}

@@ -16,7 +16,8 @@ import palette from '@/theme/palette';
 import convertBytesToReadableSize from '@/utils/math';
 import StyledTextField, { FieldErrorMessage } from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
 import { styled } from '@mui/material/styles';
@@ -29,10 +30,13 @@ import { ArrowFilledDown, ArrowFilledUp } from '@/icon/Arrow';
 import ProfileImageEditor from '@/components/common/input/ProfileImageEditor';
 import dayjs from 'dayjs';
 import CountrySelect from '@/components/common/input/CountrySelect';
+import type { CountryCode } from '@/components/common/input/CountrySelect';
 import { trimEdgeSpaces, validatePhoneAndCountry } from '@/utils/userUtils';
 import { setLanguage } from '@/utils/authTokens';
 import { useUser } from '@/context/UserContext';
 import MyApiKeySection from '@/components/common/MyApiKeySection';
+import type { Schemas } from '@/types/api';
+import { isAxiosResponse } from '@/utils/apiResponse';
 
 const Root = styled('div')(({ theme }) => ({
     table: {
@@ -102,7 +106,20 @@ const PasswordRoundBox = () => {
     );
 };
 
-const UserInfoStack = ({ title, ele, isFirst, isLast, noFixedHeight }) => {
+type UserInfoStackProps = {
+    title: ReactNode;
+    ele: ReactNode;
+    isFirst?: boolean;
+    isLast?: boolean;
+    noFixedHeight?: boolean;
+};
+
+type LandingPage = 'home' | 'my-drive';
+type LanguageOption = 'ko' | 'en' | 'es' | 'auto';
+
+type UserLog = Schemas['UserLogListResponse'];
+
+const UserInfoStack = ({ title, ele, isFirst, isLast, noFixedHeight }: UserInfoStackProps) => {
     const border = { md: `1px solid ${palette.control_border_normal}` };
     return (
         <Stack direction={{ md: 'row', xs: 'column' }}>
@@ -158,44 +175,44 @@ export default function General() {
     const passwordLocked = user?.isSelfPasswordChangeable === false;
     const router = useRouter();
 
-    const tableContainerRef = useRef(null);
-    const screenTriggerRef = useRef(null);
-    const langTriggerRef = useRef(null);
+    const tableContainerRef = useRef<HTMLDivElement>(null);
+    const screenTriggerRef = useRef<HTMLButtonElement>(null);
+    const langTriggerRef = useRef<HTMLButtonElement>(null);
 
-    const langLabelMap = {
+    const langLabelMap: Partial<Record<string, string>> = {
         ko: t('common.language.ko'),
         en: t('common.language.en'),
         es: t('common.language.es'),
     };
 
-    const [passwordChange, setPasswordChange] = useState(false);
     const [phoneChange, setPhoneChange] = useState(false);
-    const [profileImageFile, setProfileImageFile] = useState('');
+    const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
     const [deleteProfileImage, setDeleteProfileImage] = useState(false);
     const [profileImageError, setProfileImageError] = useState('');
-    const [countryCode, setCountryCode] = useState(null);
+    const [countryCode, setCountryCode] = useState<CountryCode | null>(null);
     const [phone, setPhone] = useState('');
     const [lang, setLang] = useState('');
     const [screen, setScreen] = useState('');
-    const [screenAnchorEl, setScreenAnchorEl] = useState(null);
-    const [langAnchorEl, setLangAnchorEl] = useState(null);
+    const [screenAnchorEl, setScreenAnchorEl] = useState<HTMLElement | null>(null);
+    const [langAnchorEl, setLangAnchorEl] = useState<HTMLElement | null>(null);
 
-    const [cursorId, setCursorId] = useState(null);
+    const [cursorId, setCursorId] = useState<number | null>(null);
     const [hasNext, setHasNext] = useState(false);
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
-    const [securityList, setSecurityList] = useState([]);
+    const [securityList, setSecurityList] = useState<UserLog[]>([]);
     const [version, setVersion] = useState('');
     const [errorMessagePhone, setErrorMessagePhone] = useState('');
     const [isDisabled, setIsDisabled] = useState(true);
-    const [loadingInit, setLoadingInit] = useState(false);
+    const [, setLoadingInit] = useState(false);
     const [loadingMore, setLoadingMore] = useState(false);
 
-    const phoneInputRef = useRef(null);
-    const passwordInputRef = useRef(null);
+    const phoneInputRef = useRef<HTMLInputElement>(null);
 
     const { openDialog } = useDialog();
 
     const currentProfileImageUrl = api.getProfileImage(user?.userSeq);
+    const useQuotaByte = user?.useQuotaByte ?? 0;
+    const totalQuotaByte = user?.totalQuotaByte ?? 0;
     const [previewUrl, setPreviewUrl] = useState(currentProfileImageUrl || '');
 
     useEffect(() => {
@@ -217,7 +234,7 @@ export default function General() {
         setProfileImageError('');
     }, [user]);
 
-    const handleSelectProfileImage = useCallback(file => {
+    const handleSelectProfileImage = useCallback((file: File) => {
         setProfileImageFile(file);
         setPreviewUrl(URL.createObjectURL(file));
         setDeleteProfileImage(false);
@@ -232,7 +249,7 @@ export default function General() {
     }, []);
 
     // 서버 기준에 안 맞는 파일 — 기본 이미지로 변경과 같이 비우고 문구 표시
-    const handleInvalidProfileImage = useCallback(message => {
+    const handleInvalidProfileImage = useCallback((message: string) => {
         setProfileImageFile(null);
         setPreviewUrl('');
         setDeleteProfileImage(true);
@@ -253,7 +270,7 @@ export default function General() {
                     dpi: deleteProfileImage,
                 });
 
-                if (res?.status === 200) {
+                if (isAxiosResponse(res) && res.status === 200) {
                     setLanguage('USER', lang);
                     showSnackbar(t('account.save.success'), 'success');
                     router.reload();
@@ -264,22 +281,22 @@ export default function General() {
         });
     }, [phone, lang, profileImageFile, deleteProfileImage, screen, countryCode, version]);
 
-    const getSecurityList = async isNewSearch => {
+    const getSecurityList = async (isNewSearch: boolean) => {
         if (isNewSearch) setLoadingInit(true);
         else setLoadingMore(true);
 
         try {
-            const res = await api.Get('users/log', {
+            const res = await api.Get<Schemas['ApiResponseListUserLogListResponse']>('users/log', {
                 params: {
                     ps: isNewSearch || !cursorId ? 20 : 10,
                     ci: isNewSearch ? null : cursorId,
                 },
             });
 
-            if (res?.status === 200) {
-                setHasNext(res?.data?.hasNext);
-                setCursorId(res?.data?.nextCursor);
-                const newData = res?.data?.data ?? [];
+            if (isAxiosResponse(res) && res.status === 200) {
+                setHasNext(res.data?.hasNext ?? false);
+                setCursorId(res.data?.nextCursor ?? null);
+                const newData = res.data?.data ?? [];
                 if (isNewSearch) {
                     setSecurityList(newData);
                 } else {
@@ -297,31 +314,26 @@ export default function General() {
     };
 
     const getBuildInfo = async () => {
-        const res = await api.Get('build/summary', {});
+        const res = await api.Get<Schemas['BuildInfoResponse']>('build/summary', {});
 
-        if (res?.status === 200) {
-            const build = res?.data;
-            setVersion(build.buildInfo);
+        if (isAxiosResponse(res) && res.status === 200) {
+            setVersion(res.data?.buildInfo ?? '');
         }
     };
 
-    const handleChange = async e => {
+    /** 전화번호 입력 — 앞뒤 공백을 다듬어 담고 국가 번호와 함께 검증한다 */
+    const handleChange = (e: { target: { name: string; value: string } }) => {
         const { name, value } = e.target;
+        if (name !== 'phoneNumber') return;
 
-        let checkValue = name === 'countryCode' ? value : trimEdgeSpaces(value);
-        setPhone(checkValue);
+        const nextPhone = trimEdgeSpaces(value);
+        setPhone(nextPhone);
 
         try {
-            if (name === 'phoneNumber' || name === 'countryCode') {
-                const phone = name === 'phoneNumber' ? checkValue : phone;
-                const code = name === 'countryCode' ? checkValue : countryCode?.value || '';
-                validatePhoneAndCountry(phone, code, t);
-                setErrorMessagePhone('');
-            }
+            validatePhoneAndCountry(nextPhone, countryCode?.value || '', t);
+            setErrorMessagePhone('');
         } catch (error) {
-            if (name === 'phoneNumber' || name === 'countryCode') {
-                setErrorMessagePhone(error.message);
-            }
+            setErrorMessagePhone(error instanceof Error ? error.message : '');
         }
     };
 
@@ -336,11 +348,11 @@ export default function General() {
         }
     }, [hasNext, loadingMore]);
 
-    const handleScreenMenuOpen = e => {
+    const handleScreenMenuOpen = (e: MouseEvent<HTMLElement>) => {
         setScreenAnchorEl(e.currentTarget);
     };
 
-    const handleLangMenuOpen = e => {
+    const handleLangMenuOpen = (e: MouseEvent<HTMLElement>) => {
         setLangAnchorEl(e.currentTarget);
     };
 
@@ -358,7 +370,7 @@ export default function General() {
         });
     };
 
-    const handleScreenSelect = value => {
+    const handleScreenSelect = (value: LandingPage) => {
         setScreenAnchorEl(null);
         requestAnimationFrame(() => {
             screenTriggerRef.current?.focus();
@@ -366,7 +378,7 @@ export default function General() {
         });
     };
 
-    const handleLangSelect = value => {
+    const handleLangSelect = (value: LanguageOption) => {
         setLangAnchorEl(null);
         requestAnimationFrame(() => {
             langTriggerRef.current?.focus();
@@ -462,23 +474,21 @@ export default function General() {
                         >
                             <Box
                                 sx={{
-                                    width: `${(user?.useQuotaByte / user?.totalQuotaByte) * 100}%`,
+                                    width: `${(useQuotaByte / totalQuotaByte) * 100}%`,
                                     height: 7,
                                     background: 'black',
                                     borderRadius:
-                                        user?.useQuotaByte >= user?.totalQuotaByte
-                                            ? 0
-                                            : '8px 0px 0px 8px',
+                                        useQuotaByte >= totalQuotaByte ? 0 : '8px 0px 0px 8px',
                                 }}
                             />
                         </Box>
                         <Typography variant="body8" color={'text_100'} component={'span'}>
-                            {convertBytesToReadableSize(user?.useQuotaByte)}
+                            {convertBytesToReadableSize(useQuotaByte)}
                             <Typography variant="body9" color={'text_60'} component={'span'}>
                                 &nbsp;of&nbsp;
                             </Typography>
                             <Typography variant="body8" color={'text_80'} component={'span'}>
-                                {convertBytesToReadableSize(user?.totalQuotaByte)}
+                                {convertBytesToReadableSize(totalQuotaByte)}
                             </Typography>
                             <Typography variant="body9" color={'text_80'} component={'span'}>
                                 &nbsp;used
@@ -508,32 +518,16 @@ export default function General() {
                             alignItems={'center'}
                             sx={{ width: '100%' }}
                         >
-                            {passwordChange ? (
-                                <StyledTextField
-                                    ref={passwordInputRef}
-                                    variant="outlined"
-                                    sx={{ width: '100%' }}
-                                    InputProps={{
-                                        sx: {
-                                            ...typography.body5,
-                                            width: '100%',
-                                            backgroundColor: '#f5f5f5',
-                                            '& fieldset': { border: 'none' },
-                                        },
-                                    }}
-                                />
-                            ) : (
-                                <Stack
-                                    direction={'row'}
-                                    sx={{ gap: 1, width: { xs: 'max-content', md: '100%' } }}
-                                >
-                                    {/* 바꿀 수 없는 비밀번호는 점 표시도 하지 않는다 */}
-                                    {!passwordLocked &&
-                                        Array(6)
-                                            .fill(0)
-                                            .map((_, i) => <PasswordRoundBox key={i} />)}
-                                </Stack>
-                            )}
+                            <Stack
+                                direction={'row'}
+                                sx={{ gap: 1, width: { xs: 'max-content', md: '100%' } }}
+                            >
+                                {/* 바꿀 수 없는 비밀번호는 점 표시도 하지 않는다 */}
+                                {!passwordLocked &&
+                                    Array(6)
+                                        .fill(0)
+                                        .map((_, i) => <PasswordRoundBox key={i} />)}
+                            </Stack>
 
                             <StyledButton
                                 variant={'text'}
