@@ -4,14 +4,31 @@ import { styled } from '@mui/material/styles';
 import Image from 'next/image';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import palette from '@/theme/palette';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useTranslations } from 'next-intl';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import useClientConfig from '@/hooks/useClientConfig';
 import ShareTypeIcon from '@/components/common/share/ShareTypeIcon';
+import type { ShareIconType } from '@/components/common/share/ShareTypeIcon';
+
+/** 조회 전·응답에 값이 없을 때를 그대로 둔다(원래 동작) */
+type Flag = boolean | null | undefined;
+
+type AllowedScopes = Record<ShareIconType, Flag>;
+
+type ShareSettings = {
+    shareEnabled: Flag;
+    externalShareAllowed: Flag;
+    allowedScopes: AllowedScopes;
+};
+
+type DisabledToggleProps = { checked: Flag };
 
 const PrimarySwitch = styled(Switch)({
     width: 30,
@@ -40,12 +57,12 @@ const PrimarySwitch = styled(Switch)({
     },
 });
 
-function DisabledToggle({ checked }) {
+function DisabledToggle({ checked }: DisabledToggleProps) {
     return (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <LockOutlinedIcon sx={{ fontSize: 16, color: '#898B92' }} />
             <Box sx={{ opacity: 0.4, pointerEvents: 'none' }}>
-                <PrimarySwitch checked={checked} />
+                <PrimarySwitch checked={checked ?? undefined} />
             </Box>
         </Box>
     );
@@ -56,25 +73,28 @@ export default function ShareFeature() {
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
 
-    const [isEnforced, setIsEnforced] = useState(null); // true면 전역 설정, false면 개별 설정
+    const [isEnforced, setIsEnforced] = useState<Flag>(null); // true면 전역 설정, false면 개별 설정
     // SYSTEM_MANAGED 는 공유 설정 저장이 막혀 있어(TENANT_011) 전역 강제와 같이 토글을 잠근다
     const { isSystemManaged } = useClientConfig();
     const toggleLocked = isEnforced || isSystemManaged;
-    const [shareEnabled, setShareEnabled] = useState(null); // 공유 기능 on/off
+    const [shareEnabled, setShareEnabled] = useState<Flag>(null); // 공유 기능 on/off
     const [checkingShareExists, setCheckingShareExists] = useState(false); // 공유 데이터 조회 중 토글 잠금
-    const [externalShareAllowed, setExternalShareAllowed] = useState(false); // 외부 공유 허용 on/off
-    const [allowedScopes, setAllowedScopes] = useState({
+    const [externalShareAllowed, setExternalShareAllowed] = useState<Flag>(false); // 외부 공유 허용 on/off
+    const [allowedScopes, setAllowedScopes] = useState<AllowedScopes>({
         restricted: false, // 제한됨 on/off
         internal: false, // 조직 내부 공개 on/off
         public: false, // 전체 공개 on/off
     });
-    const [initialSettings, setInitialSettings] = useState(null); // 조회 시점 값 (변경 여부 비교용)
+    const [initialSettings, setInitialSettings] = useState<ShareSettings | null>(null); // 조회 시점 값 (변경 여부 비교용)
 
     const getShareSettingInfo = async () => {
-        const res = await api.Get('admins/share-settings', {});
-        if (res?.data?.code === 200) {
+        const res = await api.Get<Schemas['ApiResponseAdminShareSettingResponse']>(
+            'admins/share-settings',
+            {}
+        );
+        if (!isApiError(res) && res?.data?.code === 200) {
             const data = res?.data?.data;
-            const resolved = {
+            const resolved: ShareSettings = {
                 shareEnabled: data?.shareEnabled,
                 externalShareAllowed: data?.externalShareAllowed,
                 allowedScopes: {
@@ -92,14 +112,14 @@ export default function ShareFeature() {
     };
 
     const saveShareSettings = async () => {
-        const res = await api.Patch('admins/share-settings', {
+        const res = await api.Patch<Schemas['ApiResponseVoid']>('admins/share-settings', {
             se: shareEnabled, // 공유 기능 on/off
             esa: externalShareAllowed, // 외부 공유 허용 on/off
             sua: allowedScopes.restricted, // 제한됨 on/off
             ola: allowedScopes.internal, // 조직 내부 공개 on/off
             pa: allowedScopes.public, // 전체 공개 on/off
         });
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             showSnackbar(t('adminSetting.save.success'), 'success');
             setInitialSettings({ shareEnabled, externalShareAllowed, allowedScopes });
         } else {
@@ -109,11 +129,14 @@ export default function ShareFeature() {
 
     /** 공유 데이터 존재 여부. 조회 실패 시 안내를 띄우도록 true. */
     const getShareExists = async () => {
-        const res = await api.Get('admins/system-config/shares/exists', {});
-        return res?.data?.code === 200 ? res?.data?.data?.exists : true;
+        const res = await api.Get<Schemas['ApiResponseShareExistsResponse']>(
+            'admins/system-config/shares/exists',
+            {}
+        );
+        return !isApiError(res) && res?.data?.code === 200 ? res?.data?.data?.exists : true;
     };
 
-    const handleShareEnabledChange = async e => {
+    const handleShareEnabledChange = async (e: ChangeEvent<HTMLInputElement>) => {
         const checked = e.target.checked;
         if (checked) {
             setShareEnabled(true);
@@ -132,7 +155,7 @@ export default function ShareFeature() {
             return;
         }
         setCheckingShareExists(true);
-        let exists;
+        let exists: boolean | undefined;
         try {
             exists = await getShareExists();
         } finally {
@@ -152,7 +175,7 @@ export default function ShareFeature() {
         });
     };
 
-    const handleExternalShareChange = e => {
+    const handleExternalShareChange = (e: ChangeEvent<HTMLInputElement>) => {
         const checked = e.target.checked;
         setExternalShareAllowed(checked);
         if (!checked) {
@@ -160,7 +183,7 @@ export default function ShareFeature() {
         }
     };
 
-    const handleAccessScopeChange = (key, e) => {
+    const handleAccessScopeChange = (key: ShareIconType, e: ChangeEvent<HTMLInputElement>) => {
         const checked = e.target.checked;
         if (!checked) {
             const onCount = Object.values(allowedScopes).filter(Boolean).length;
@@ -199,7 +222,7 @@ export default function ShareFeature() {
         getShareSettingInfo();
     }, []);
 
-    const ACCESS_SCOPE_ITEMS = [
+    const ACCESS_SCOPE_ITEMS: { key: ShareIconType; label: string; desc: string }[] = [
         {
             key: 'restricted',
             label: t('common.shareType.restricted'),
@@ -330,7 +353,7 @@ export default function ShareFeature() {
                             <DisabledToggle checked={shareEnabled} />
                         ) : (
                             <PrimarySwitch
-                                checked={shareEnabled}
+                                checked={shareEnabled ?? undefined}
                                 disabled={checkingShareExists}
                                 onChange={handleShareEnabledChange}
                             />
@@ -369,7 +392,7 @@ export default function ShareFeature() {
                                 <DisabledToggle checked={externalShareAllowed} />
                             ) : (
                                 <PrimarySwitch
-                                    checked={externalShareAllowed}
+                                    checked={externalShareAllowed ?? undefined}
                                     onChange={handleExternalShareChange}
                                 />
                             )}
@@ -453,7 +476,7 @@ export default function ShareFeature() {
                                             </Box>
                                         ) : (
                                             <PrimarySwitch
-                                                checked={allowedScopes[key]}
+                                                checked={allowedScopes[key] ?? undefined}
                                                 onChange={e => handleAccessScopeChange(key, e)}
                                             />
                                         )}

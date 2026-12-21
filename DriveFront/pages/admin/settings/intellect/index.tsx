@@ -1,24 +1,47 @@
 import Box from '@mui/material/Box';
-import React from 'react';
+import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
-import AdminAuthLayout from '@/components/common/layout/AdminAuthLayout';
-import Office from '@/components/views/admin/setting/Office';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import Head from 'next/head';
+import Intellect from '@/components/views/admin/Intellect/Intellect';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 
-export default function AdminOffice() {
+export default function AdminIntellect() {
     const t = useTranslations();
     const { tabTitle, serviceName } = useBrandingConfig();
 
     const [loading, setLoading] = useState(true);
+    const tableContainerRef = useRef<HTMLDivElement>(null);
+
+    const hiddenOverflow = () => {
+        const container = document.querySelector<HTMLElement>('#container');
+        const generalContainer = document.querySelector<HTMLElement>('#general-container');
+        if (!container || !generalContainer) return;
+
+        if (generalContainer.scrollHeight > container.clientHeight) {
+            container.style.overflowY = 'scroll';
+        } else {
+            container.scrollTo(0, 0);
+            container.style.overflowY = 'hidden';
+        }
+    };
+
+    useEffect(() => {
+        hiddenOverflow();
+        window.addEventListener('resize', hiddenOverflow);
+
+        return () => {
+            window.removeEventListener('resize', hiddenOverflow);
+        };
+    }, [loading]);
+
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{
@@ -27,6 +50,7 @@ export default function AdminOffice() {
                     overflowY: 'auto',
                     pb: 16,
                 }}
+                ref={tableContainerRef}
                 id={'container'}
             >
                 <Box
@@ -48,7 +72,7 @@ export default function AdminOffice() {
                     <Stack
                         direction={'row'}
                         alignItems={'flex-end'}
-                        gap={6}
+                        gap={1}
                         sx={{
                             position: 'relative',
                             '&:after': {
@@ -63,7 +87,7 @@ export default function AdminOffice() {
                         }}
                     >
                         <Typography noWrap variant={'h4_h5'} color={'text_100'}>
-                            {t('AdminSidebar.Office')}
+                            {t('AdminSidebar.Intellect')}
                         </Typography>
                     </Stack>
                 </Box>
@@ -82,7 +106,7 @@ export default function AdminOffice() {
                         },
                     }}
                 >
-                    <Office loading={loading} setLoading={setLoading} />
+                    <Intellect loading={loading} setLoading={setLoading} />
                 </Box>
             </Box>
         </>

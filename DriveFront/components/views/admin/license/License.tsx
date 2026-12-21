@@ -2,19 +2,80 @@ import { Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ChangeEvent, ReactNode } from 'react';
 import api from '@/utils/api';
+import { body, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useTranslations } from 'next-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useRouter } from '@/hooks/useRouter';
 import useAuth from '@/hooks/useAuth';
 import { useDialog } from '@/provider/DialogProvider';
 import dayjs from 'dayjs';
-import { getDaysOver, getLicenseBlockStatus, isAuthGracePeriod } from '@/utils/license';
+import {
+    getDaysOver,
+    getLicenseBlockStatus,
+    isAuthGracePeriod,
+    type License as LicenseResponse,
+    type LicenseBlockStatus,
+    type LicenseStatusResponse,
+} from '@/utils/license';
 import { useLicense } from '@/provider/LicenseProvider';
 import useClientConfig from '@/hooks/useClientConfig';
 
-const UserInfoStack = ({ title, text, ele, sx, id }) => {
+/** admins/license 응답 — OpenAPI 에 형태가 없다(Map). 라이선스 파일 키는 대문자로 온다 */
+type AdminLicense = NonNullable<LicenseResponse> & {
+    publisher?: string;
+    CATEGORY?: string;
+    LICENSE_TYPE?: string;
+    LICENSE_ID?: string;
+    CLIENT_NAME?: string;
+    START_DATE?: string;
+    END_DATE?: string;
+    currentSeatNum?: number;
+    constrainValue?: number;
+    availableSeatNum?: number;
+    paidWhiteLabel?: boolean;
+    onlineAuth?: boolean;
+    lastAuthAt?: string;
+};
+
+/** 화면 표시용 — 값이 없으면 빈 문자열·false */
+type LicenseInfo = {
+    publisher: string;
+    category: string;
+    licenseType: string | undefined;
+    licenseId: string;
+    clientName: string;
+    startDate: string;
+    endDate: string;
+    expiresOn: string;
+    currentSeatNum: number | '';
+    constrainValue: number | '';
+    availableSeatNum: number | '';
+    paidWhiteLabel: boolean;
+    onlineAuth: boolean;
+    lastAuthAt: string;
+};
+
+/** 라이선스 오류 본문은 ApiResponse 봉투가 아니다({ code, error } — result 없음). 숫자 code 만 읽는다 */
+const licenseFailCode = (value: unknown): number | undefined =>
+    typeof value === 'object' && value !== null && 'code' in value && typeof value.code === 'number'
+        ? value.code
+        : undefined;
+
+type UserInfoStackProps = {
+    title: ReactNode;
+    /** 값이 있으면 글자로, 없으면 ele 를 보인다 */
+    text?: string;
+    ele?: ReactNode;
+    /** 제목 칸 오른쪽 테두리 객체에 그대로 펼친다 */
+    sx?: Record<string, string>;
+    id?: string;
+};
+
+const UserInfoStack = ({ title, text, ele, sx, id }: UserInfoStackProps) => {
     return (
         <Stack
             direction={{
@@ -78,7 +139,9 @@ const UserInfoStack = ({ title, text, ele, sx, id }) => {
     );
 };
 
-const LICENSE_STATUS_LABEL = {
+type LicenseState = 'VALID' | 'EXPIRED' | 'SEAT_EXCEEDED' | 'AUTH_FAILED';
+
+const LICENSE_STATUS_LABEL: Record<LicenseState, string> = {
     VALID: 'adminLicense.status.valid',
     EXPIRED: 'adminLicense.status.expired',
     SEAT_EXCEEDED: 'adminLicense.status.exceeded',
@@ -86,7 +149,7 @@ const LICENSE_STATUS_LABEL = {
 };
 
 // 차단·인증 실패 상태별 안내 다이얼로그 i18n 키 (관리자 로그인과 동일)
-const LICENSE_DIALOG = {
+const LICENSE_DIALOG: Partial<Record<LicenseBlockStatus, { titleKey: string; descKey: string }>> = {
     SEAT_EXCEEDED: {
         titleKey: 'licenseDialog.seatExceeded.title',
         descKey: 'licenseDialog.seatExceeded.message',
@@ -102,28 +165,36 @@ const LICENSE_DIALOG = {
 };
 
 // 만료일 기준 D-day 문자열: 양수(초과)면 D+N, 음수(잔여)면 D-N
-function formatDDay(expiresOn) {
+const isLicenseState = (status: string | null): status is LicenseState =>
+    status !== null && status in LICENSE_STATUS_LABEL;
+
+function formatDDay(expiresOn: string | undefined) {
     const diff = getDaysOver(expiresOn);
     return diff >= 0 ? `D+${diff}` : `D${diff}`;
 }
 
-function formatDate(date) {
+function formatDate(date: string | undefined) {
     return dayjs(date).format('YYYY. M. D');
 }
 
-function formatDateTime(date) {
+function formatDateTime(date: string | undefined) {
     return date ? dayjs(date).format('YYYY. M. D  HH:mm:ss') : '-';
 }
 
-export default function License({ loading, setLoading }) {
+type LicenseProps = {
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+};
+
+export default function License({ loading, setLoading }: LicenseProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
-    const [user] = useAuth();
+    useAuth();
     const router = useRouter();
 
-    const [licenseInfo, setLicenseInfo] = useState(null);
-    const [licenseFile, setLicenseFile] = useState(null);
-    const [state, setState] = useState(null);
+    const [licenseInfo, setLicenseInfo] = useState<LicenseInfo | null>(null);
+    const [licenseFile, setLicenseFile] = useState<File | null>(null);
+    const [state, setState] = useState<LicenseState | null>(null);
     const [verifying, setVerifying] = useState(false);
     const { refreshLicense } = useLicense();
     // SYSTEM_MANAGED 는 라이선스 등록·수동 인증이 막혀 있어(TENANT_011) 파일 선택·업로드·인증 버튼을 비활성으로 둔다
@@ -132,9 +203,9 @@ export default function License({ loading, setLoading }) {
     const isSeat = licenseInfo?.licenseType === 'SEAT';
 
     const { openDialog } = useDialog();
-    const fileInputRef = useRef(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
 
-    const handleFileChange = e => {
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
         if (e.target.files && e.target.files[0]) {
             setLicenseFile(e.target.files[0]);
         }
@@ -149,7 +220,7 @@ export default function License({ loading, setLoading }) {
                     licenseFile: licenseFile || '',
                 });
 
-                if (res?.status === 200) {
+                if (isAxiosResponse(res) && res.status === 200) {
                     showSnackbar(t('adminLicense.upload.success'), 'success');
                     router.reload();
                 } else {
@@ -160,11 +231,12 @@ export default function License({ loading, setLoading }) {
     }, [licenseFile]);
 
     // showDialog: 수동 인증 후 재조회처럼 결과를 스낵바로 알린 경우엔 다이얼로그를 띄우지 않는다
-    const getLicenseInfo = async ({ showDialog = true } = {}) => {
-        const res = await api.Get('admins/license', {});
-        if (res?.status !== 200) {
+    const getLicenseInfo = async ({ showDialog = true }: { showDialog?: boolean } = {}) => {
+        const res = await api.Get<AdminLicense>('admins/license', {});
+        if (!isAxiosResponse(res) || res.status !== 200) {
             // 미등록·예전 형식이 아닌 조회 실패는 미등록 화면과 구분되게 알린다
-            if (res?.code !== 6998 && res?.code !== 6997) {
+            const failCode = licenseFailCode(res);
+            if (failCode !== 6998 && failCode !== 6997) {
                 showSnackbar(t('common.toast.fail'), 'error');
             }
             return;
@@ -189,9 +261,14 @@ export default function License({ loading, setLoading }) {
             lastAuthAt: data?.lastAuthAt || '',
         });
 
-        let blockStatus = null;
-        if (!data?.state || data?.availableSeatNum < 0) {
-            blockStatus = getLicenseBlockStatus(await api.Get('config/license-status', {}));
+        let blockStatus: LicenseBlockStatus | null = null;
+        if (!data?.state || (data?.availableSeatNum ?? 0) < 0) {
+            blockStatus = getLicenseBlockStatus(
+                await api.Get<NonNullable<LicenseStatusResponse>['data']>(
+                    'config/license-status',
+                    {}
+                )
+            );
 
             // 상태 재조회 실패 — 실패를 알리고, 1차 조회에서 확인한 무효 상태를 유지
             if (blockStatus === 'NO_RESPONSE') {
@@ -199,16 +276,16 @@ export default function License({ loading, setLoading }) {
                 showDialog = false;
             }
             if (blockStatus === 'NO_RESPONSE' || blockStatus === 'NOT_ISSUED') {
-                blockStatus = data?.availableSeatNum < 0 ? 'SEAT_EXCEEDED' : 'EXPIRED';
+                blockStatus = (data?.availableSeatNum ?? 0) < 0 ? 'SEAT_EXCEEDED' : 'EXPIRED';
             }
         }
         // 인증 실패 30일 유예 중이면 사용은 가능해도 인증 실패로 표시
         if (!blockStatus && isAuthGracePeriod(data)) blockStatus = 'AUTH_FAILED';
 
-        setState(LICENSE_STATUS_LABEL[blockStatus] ? blockStatus : 'VALID');
+        setState(isLicenseState(blockStatus) ? blockStatus : 'VALID');
         setLoading(!loading);
 
-        const dialogCfg = LICENSE_DIALOG[blockStatus];
+        const dialogCfg = blockStatus ? LICENSE_DIALOG[blockStatus] : undefined;
         if (showDialog && dialogCfg) {
             openDialog('alert', {
                 title: t(dialogCfg.titleKey),
@@ -223,8 +300,13 @@ export default function License({ loading, setLoading }) {
         if (verifying) return;
         setVerifying(true);
         try {
-            const res = await api.Post('admins/license/auth', null);
-            if (res?.data?.authStatus === 'SUCCESS') {
+            const res = body(
+                await api.Post<Schemas['ApiResponseLicenseAuthResultResponse']>(
+                    'admins/license/auth',
+                    null
+                )
+            );
+            if (!isApiError(res) && res?.data?.authStatus === 'SUCCESS') {
                 showSnackbar(t('admin.license.toast.verifySuccess'), 'success');
             } else {
                 showSnackbar(t('admin.license.toast.verifyFail'), 'error');

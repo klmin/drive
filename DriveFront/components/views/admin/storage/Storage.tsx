@@ -4,7 +4,8 @@ import Image from 'next/image';
 import palette from '@/theme/palette';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledSelect from '@/components/common/input/StyledSelect';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import useAuth from '@/hooks/useAuth';
 import { useStorageInfo } from '@/hooks/useStorageInfo';
@@ -13,6 +14,8 @@ import MaskedValue from '@/components/common/MaskedValue';
 import useClientConfig from '@/hooks/useClientConfig';
 import { MASKED_PLACEHOLDER } from '@/utils/masking';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import {
     bytesToQuotaInput,
@@ -26,7 +29,17 @@ const UPLOAD_SIZE_UNITS = ['GB', 'MB'];
 /** 테넌트 총 용량 표시용 — 1GB(1024MB) 이상이면 GB(소수 셋째 자리), 미만이면 MB */
 const formatSizeLabel = formatQuotaLabel;
 
-const UserInfoStack = ({ title, text, ele, sx, id }) => {
+type UserInfoStackProps = {
+    title: ReactNode;
+    /** 값이 있으면 MaskedValue 로, 없으면 ele 를 보인다 */
+    text?: string | null;
+    ele?: ReactNode;
+    /** 제목 칸 오른쪽 테두리 객체에 그대로 펼친다 */
+    sx?: Record<string, string>;
+    id?: string;
+};
+
+const UserInfoStack = ({ title, text, ele, sx, id }: UserInfoStackProps) => {
     return (
         <Stack
             direction={{
@@ -86,7 +99,14 @@ const UserInfoStack = ({ title, text, ele, sx, id }) => {
     );
 };
 
-export default function Storage({ loading, setLoading }) {
+type StorageProps = {
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+};
+
+type UploadSizeOrigin = { bytes: number | null; value: string; unit: string };
+
+export default function Storage({ loading, setLoading }: StorageProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const [user] = useAuth();
@@ -94,34 +114,40 @@ export default function Storage({ loading, setLoading }) {
     const [uploadSizeLimit, setUploadSizeLimit] = useState('');
     const [uploadSizeUnit, setUploadSizeUnit] = useState('GB');
     // 조회(저장)한 업로드 용량 제한 — 단위를 바꿨다 돌아오면 복원, 그대로 저장하면 이 byte 를 보낸다
-    const [uploadSizeOrigin, setUploadSizeOrigin] = useState({
+    const [uploadSizeOrigin, setUploadSizeOrigin] = useState<UploadSizeOrigin>({
         bytes: null,
         value: '',
         unit: 'GB',
     });
-    const uploadSizeLimitInputRef = useRef(null);
-    const [storageQuota, setStorageQuota] = useState(null);
+    const uploadSizeLimitInputRef = useRef<HTMLInputElement>(null);
+    const [storageQuota, setStorageQuota] = useState<Schemas['StorageQuotaResponse'] | null>(null);
 
     // 테넌트 총 용량 조회 (화면엔 총 용량만 표시)
     const getStorageQuota = async () => {
-        const res = await api.Get('admins/system-config/storage-quota', {});
+        const res = await api.Get<Schemas['ApiResponseStorageQuotaResponse']>(
+            'admins/system-config/storage-quota',
+            {}
+        );
 
-        if (res?.data?.code === 200) {
-            setStorageQuota(res?.data?.data);
+        if (!isApiError(res) && res?.data?.code === 200) {
+            setStorageQuota(res.data.data ?? null);
         }
     };
 
     // 총 용량 키가 없으면(null) "설정되지 않음"
-    const formatQuota = bytes => {
+    const formatQuota = (bytes: number | null | undefined) => {
         if (bytes === null || bytes === undefined) return t('adminStorage.quotaNotSet');
         return formatSizeLabel(bytes);
     };
 
     // 현재 업로드 용량 제한 설정 조회
     const getUploadSizeLimit = async () => {
-        const res = await api.Get('admins/system-config/file-size-limit', {});
+        const res = await api.Get<Schemas['ApiResponseFileSizeLimitResponse']>(
+            'admins/system-config/file-size-limit',
+            {}
+        );
 
-        if (res?.data?.code === 200) {
+        if (!isApiError(res) && res?.data?.code === 200) {
             // 제한 없음(null)이면 빈칸
             const bytes = res?.data?.data?.maxFileUploadSize ?? null;
             const { value, unit } = bytesToQuotaInput(bytes);
@@ -132,28 +158,31 @@ export default function Storage({ loading, setLoading }) {
     };
 
     // 단위 변경 — 환산하지 않고 빈칸(빈칸 저장은 제한 없음), 조회한 단위로 돌아오면 조회 값 복원
-    const handleUploadSizeUnitChange = unit => {
+    const handleUploadSizeUnitChange = (unit: string) => {
         setUploadSizeUnit(unit);
         setUploadSizeLimit(quotaValueForUnit(unit, uploadSizeOrigin));
     };
 
-    // 업로드 용량 제한 설정 저장
-    const handleUploadSizeLimitSave = useCallback(async () => {
+    // 업로드 용량 제한 설정 저장 — 원래 의존성 없는 useCallback(매 렌더 새 함수)이라 그냥 함수로 둔다
+    const handleUploadSizeLimitSave = async () => {
         const bytes = uploadSizeLimit
             ? resolveQuotaBytes(uploadSizeLimit, uploadSizeUnit, uploadSizeOrigin)
             : null;
-        const res = await api.Put('admins/system-config/file-size-limit', {
-            maxFileUploadSize: bytes,
-        });
+        const res = await api.Put<Schemas['ApiResponseVoid']>(
+            'admins/system-config/file-size-limit',
+            {
+                maxFileUploadSize: bytes,
+            }
+        );
 
-        if (res?.data?.code === 200) {
+        if (!isApiError(res) && res?.data?.code === 200) {
             showSnackbar(t('adminSetting.save.success'), 'success');
             setUploadSizeOrigin({ bytes, value: uploadSizeLimit, unit: uploadSizeUnit });
             setUploadSizeLimitChange(false);
         } else {
             showSnackbar(t('adminSetting.save.fail'), 'error');
         }
-    });
+    };
 
     useEffect(() => {
         if (!user) return;
@@ -162,7 +191,7 @@ export default function Storage({ loading, setLoading }) {
     const { storageInfo, isCeph } = useStorageInfo();
     // SYSTEM_MANAGED 는 유형까지 블러 — 유형별로 다른 행(리전·엔드포인트)이 유형을 드러내지 않게 두 행 모두 블러로 보여준다
     const { isSystemManaged } = useClientConfig();
-    const lockedValue = value => (isSystemManaged ? MASKED_PLACEHOLDER : value);
+    const lockedValue = (value: string) => (isSystemManaged ? MASKED_PLACEHOLDER : value);
 
     useEffect(() => {
         if (storageInfo) {

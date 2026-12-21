@@ -1,23 +1,24 @@
 import Box from '@mui/material/Box';
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import Head from 'next/head';
-import DocumentAi from '@/components/views/admin/DocumentAi/DocumentAi';
+import Smtp from '@/components/views/admin/smtp/Smtp';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 
-export default function AdminDocumentAi() {
+export default function AdminSMTP() {
     const t = useTranslations();
     const { tabTitle, serviceName } = useBrandingConfig();
 
     const [loading, setLoading] = useState(true);
-    const tableContainerRef = useRef(null);
+    const tableContainerRef = useRef<HTMLDivElement>(null);
 
     const hiddenOverflow = () => {
-        const container = document.querySelector('#container');
-        const generalContainer = document.querySelector('#general-container');
+        const container = document.querySelector<HTMLElement>('#container');
+        const generalContainer = document.querySelector<HTMLElement>('#general-container');
+        if (!container || !generalContainer) return;
 
         if (generalContainer.scrollHeight > container.clientHeight) {
             container.style.overflowY = 'scroll';
@@ -39,8 +40,8 @@ export default function AdminDocumentAi() {
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{
@@ -71,7 +72,7 @@ export default function AdminDocumentAi() {
                     <Stack
                         direction={'row'}
                         alignItems={'flex-end'}
-                        gap={1}
+                        gap={6}
                         sx={{
                             position: 'relative',
                             '&:after': {
@@ -86,7 +87,7 @@ export default function AdminDocumentAi() {
                         }}
                     >
                         <Typography noWrap variant={'h4_h5'} color={'text_100'}>
-                            {t('AdminSidebar.DocumentAi')}
+                            {t('AdminSidebar.SMTP')}
                         </Typography>
                     </Stack>
                 </Box>
@@ -105,7 +106,7 @@ export default function AdminDocumentAi() {
                         },
                     }}
                 >
-                    <DocumentAi loading={loading} setLoading={setLoading} />
+                    <Smtp loading={loading} setLoading={setLoading} />
                 </Box>
             </Box>
         </>

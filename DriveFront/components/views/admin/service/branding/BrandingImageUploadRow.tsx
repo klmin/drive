@@ -4,12 +4,29 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';
+import type { ChangeEventHandler, RefObject } from 'react';
 
 export const BRANDING_IMAGE_TYPE = {
     FAVICON: 'favicon',
     SYMBOL_LOGO: 'symbolLogo',
     DEFAULT_LOGO: 'defaultLogo',
     EMAIL_LOGO: 'emailLogo',
+} as const;
+
+export type BrandingImageType = (typeof BRANDING_IMAGE_TYPE)[keyof typeof BRANDING_IMAGE_TYPE];
+
+type BrandingImageUploadRowProps = {
+    imageType: BrandingImageType;
+    title: string;
+    description: string;
+    /** 파일 선택 창의 accept(확장자 목록) */
+    accept: string;
+    formatText: string;
+    /** 미리보기 object URL — 없으면 '' */
+    preview: string;
+    inputRef: RefObject<HTMLInputElement | null>;
+    onChange: ChangeEventHandler<HTMLInputElement>;
+    errorMessage: string;
 };
 
 /**
@@ -26,7 +43,7 @@ export default function BrandingImageUploadRow({
     inputRef,
     onChange,
     errorMessage,
-}) {
+}: BrandingImageUploadRowProps) {
     const t = useTranslations();
 
     const getUploadButtonText = () => {

@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import type { ChangeEvent, ComponentProps, ReactNode } from 'react';
 import {
     Alert,
     Box,
@@ -20,6 +21,7 @@ import StyledBadge from '@/components/common/button/StyledBadge';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import ArrowIcon from '@/components/common/icons/ArrowIcon';
 import { OFFICE_SIGNING_KEY_MIN_LENGTH, officeSettingsErrors } from '@/utils/officeSettings';
+import type { OfficeSettingsErrors, OfficeSettingsValues } from '@/utils/officeSettings';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import { isMaskedValue } from '@/utils/masking';
@@ -85,7 +87,7 @@ const sectionSx = {
 const radioLabelSx = { m: 0, gap: '6px' };
 
 /** 연결 방식 카드 — 카드 전체가 라벨이라 어디를 눌러도 선택 */
-const choiceCardSx = (selected, disabled) => ({
+const choiceCardSx = (selected: boolean, disabled?: boolean) => ({
     m: 0,
     p: '16px',
     gap: '8px',
@@ -104,7 +106,7 @@ const choiceCardSx = (selected, disabled) => ({
 });
 
 /** 회색 안내 박스 */
-export function InfoNote({ children }) {
+export function InfoNote({ children }: { children: ReactNode }) {
     return (
         <Box
             sx={{
@@ -121,12 +123,26 @@ export function InfoNote({ children }) {
     );
 }
 
-function OfficeBadge({ type, label }) {
+type OfficeBadgeProps = {
+    type: keyof typeof BADGE;
+    label: ReactNode;
+};
+
+function OfficeBadge({ type, label }: OfficeBadgeProps) {
     return <StyledBadge {...BADGE[type]}>{label}</StyledBadge>;
 }
 
 /** 라벨 + 공용 입력칸 — 서버가 숨긴 값이면 가짜 글자를 블러로 보여준다(형식 오류 표시 없음) */
-export function LabeledField({ id, label, required, ...props }) {
+type LabeledFieldProps = Omit<
+    ComponentProps<typeof StyledTextField>,
+    'id' | 'label' | 'required'
+> & {
+    id: string;
+    label: ReactNode;
+    required?: boolean;
+};
+
+export function LabeledField({ id, label, required, ...props }: LabeledFieldProps) {
     const masked = isMaskedValue(props.value);
     return (
         <Box>
@@ -147,7 +163,9 @@ export function LabeledField({ id, label, required, ...props }) {
     );
 }
 
-function SecretInput({ label, ...props }) {
+type SecretInputProps = Omit<LabeledFieldProps, 'label' | 'required'> & { label: string };
+
+function SecretInput({ label, ...props }: SecretInputProps) {
     const t = useTranslations('officeIntegration');
     const [visible, setVisible] = useState(false);
     return (
@@ -186,7 +204,13 @@ function SecretInput({ label, ...props }) {
 }
 
 /** 제목을 눌러 펼치는 안내 */
-function Expandable({ id, title, children }) {
+type ExpandableProps = {
+    id: string;
+    title: ReactNode;
+    children: ReactNode;
+};
+
+function Expandable({ id, title, children }: ExpandableProps) {
     const [open, setOpen] = useState(false);
     return (
         <Box>
@@ -216,6 +240,26 @@ function Expandable({ id, title, children }) {
  * Office 연결 입력 영역. 관리자 설정 화면(variant="page")과 슈퍼관리자 테넌트 다이얼로그(variant="dialog")가 함께 쓴다.
  * page: 2칸 카드·파란 테두리 패널·안내 펼침, dialog: 세로 카드·테두리 없음·안내 접힘.
  */
+type OfficeChoice = {
+    value: 'onPremise' | 'none';
+    label: string;
+    description: string;
+    /** 준비 중인 방식 — 카드만 보이고 고를 수 없다 */
+    disabled?: boolean;
+};
+
+type OfficeSettingsFieldsProps = {
+    variant?: 'page' | 'dialog';
+    idPrefix?: string;
+    values: OfficeSettingsValues;
+    onChange: (field: keyof OfficeSettingsValues, value: string) => void;
+    disabled?: boolean;
+    /** 저장된 어댑터 이름 — 바꾸면 경고 */
+    savedAdapter?: string | null;
+    /** 바뀌면 비밀값 입력칸을 새로 그린다(보기 상태 초기화) */
+    revision?: number;
+};
+
 export default function OfficeSettingsFields({
     variant = 'page',
     idPrefix = 'office',
@@ -224,18 +268,21 @@ export default function OfficeSettingsFields({
     disabled,
     savedAdapter,
     revision = 0,
-}) {
+}: OfficeSettingsFieldsProps) {
     const t = useTranslations('officeIntegration');
     const isPage = variant === 'page';
     const errors = officeSettingsErrors(values);
-    const change = field => event => onChange(field, event.target.value);
+    const change =
+        (field: keyof OfficeSettingsValues) =>
+        (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+            onChange(field, event.target.value);
     /** 입력한 값의 형식 오류만 빨갛게 — 빈 필수 칸은 저장 버튼 비활성으로만 */
-    const invalid = field => errors[field] === 'invalid';
-    const id = name => `${idPrefix}-${name}`;
+    const invalid = (field: keyof OfficeSettingsErrors) => errors[field] === 'invalid';
+    const id = (name: string) => `${idPrefix}-${name}`;
 
     // TODO: Expose Cloud Office only after automatic connection and recovery are implemented.
     // See the deferred Cloud Office integration task in DriveFront/README.md.
-    const choices = [
+    const choices: OfficeChoice[] = [
         { value: 'onPremise', label: t('onPremise'), description: t('onPremiseChoice') },
         { value: 'none', label: t('none'), description: t('noneChoice') },
     ];
@@ -278,10 +325,12 @@ export default function OfficeSettingsFields({
                     row
                     sx={{ gap: '24px' }}
                 >
-                    {[
-                        { value: 'ticket', label: 'Ticket', badge: 'recommended' },
-                        { value: 'legacy', label: 'Legacy', badge: 'deprecated' },
-                    ].map(mode => (
+                    {(
+                        [
+                            { value: 'ticket', label: 'Ticket', badge: 'recommended' },
+                            { value: 'legacy', label: 'Legacy', badge: 'deprecated' },
+                        ] satisfies { value: string; label: string; badge: keyof typeof BADGE }[]
+                    ).map(mode => (
                         <FormControlLabel
                             key={mode.value}
                             value={mode.value}

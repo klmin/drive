@@ -1,46 +1,23 @@
-﻿import Box from '@mui/material/Box';
-import React, { useEffect, useRef } from 'react';
+import Box from '@mui/material/Box';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import Office from '@/components/views/admin/setting/Office';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import Head from 'next/head';
-import Smtp from '@/components/views/admin/smtp/Smtp';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 
-export default function AdminSMTP() {
+export default function AdminOffice() {
     const t = useTranslations();
     const { tabTitle, serviceName } = useBrandingConfig();
 
-    const [loading, setLoading] = useState(true);
-    const tableContainerRef = useRef(null);
-
-    const hiddenOverflow = () => {
-        const container = document.querySelector('#container');
-        const generalContainer = document.querySelector('#general-container');
-
-        if (generalContainer.scrollHeight > container.clientHeight) {
-            container.style.overflowY = 'scroll';
-        } else {
-            container.scrollTo(0, 0);
-            container.style.overflowY = 'hidden';
-        }
-    };
-
-    useEffect(() => {
-        hiddenOverflow();
-        window.addEventListener('resize', hiddenOverflow);
-
-        return () => {
-            window.removeEventListener('resize', hiddenOverflow);
-        };
-    }, [loading]);
-
+    // Office 가 첫 조회를 마치면 끈다(이 화면은 값을 읽지 않는다)
+    const [, setLoading] = useState(true);
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{
@@ -49,7 +26,6 @@ export default function AdminSMTP() {
                     overflowY: 'auto',
                     pb: 16,
                 }}
-                ref={tableContainerRef}
                 id={'container'}
             >
                 <Box
@@ -86,7 +62,7 @@ export default function AdminSMTP() {
                         }}
                     >
                         <Typography noWrap variant={'h4_h5'} color={'text_100'}>
-                            {t('AdminSidebar.SMTP')}
+                            {t('AdminSidebar.Office')}
                         </Typography>
                     </Stack>
                 </Box>
@@ -105,7 +81,7 @@ export default function AdminSMTP() {
                         },
                     }}
                 >
-                    <Smtp loading={loading} setLoading={setLoading} />
+                    <Office setLoading={setLoading} />
                 </Box>
             </Box>
         </>

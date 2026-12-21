@@ -1,46 +1,20 @@
 ﻿import Box from '@mui/material/Box';
-import React, { useEffect, useRef } from 'react';
-import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import Head from 'next/head';
-import Storage from '@/components/views/admin/storage/Storage';
+import Branding from '@/components/views/admin/service/branding/Branding';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 
-export default function AdminStorage() {
+export default function AdminService() {
     const t = useTranslations();
     const { tabTitle, serviceName } = useBrandingConfig();
-
-    const [loading, setLoading] = useState(true);
-    const tableContainerRef = useRef(null);
-
-    const hiddenOverflow = () => {
-        const container = document.querySelector('#container');
-        const generalContainer = document.querySelector('#general-container');
-
-        if (generalContainer.scrollHeight > container.clientHeight) {
-            container.style.overflowY = 'scroll';
-        } else {
-            container.scrollTo(0, 0);
-            container.style.overflowY = 'hidden';
-        }
-    };
-
-    useEffect(() => {
-        hiddenOverflow();
-        window.addEventListener('resize', hiddenOverflow);
-
-        return () => {
-            window.removeEventListener('resize', hiddenOverflow);
-        };
-    }, [loading]);
 
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{
@@ -49,8 +23,6 @@ export default function AdminStorage() {
                     overflowY: 'auto',
                     pb: 16,
                 }}
-                ref={tableContainerRef}
-                id={'container'}
             >
                 <Box
                     sx={{
@@ -58,24 +30,23 @@ export default function AdminStorage() {
                         position: 'fixed',
                         background: 'white',
                         zIndex: 999,
-                        px: {
-                            md: 12,
-                            xs: 4,
-                        },
                         pt: {
-                            xs: 7,
-                            md: 5,
+                            xs: 8, // 32px
+                            md: 8, // 32px
+                        },
+                        px: {
+                            md: 12, // 48px
+                            xs: 4, // 16px
                         },
                     }}
                 >
                     <Stack
                         direction={'row'}
                         alignItems={'flex-end'}
-                        gap={6}
+                        gap={1}
                         sx={{
                             position: 'relative',
                             '&:after': {
-                                content: '""',
                                 position: 'absolute',
                                 bottom: 0,
                                 left: 0,
@@ -86,7 +57,7 @@ export default function AdminStorage() {
                         }}
                     >
                         <Typography noWrap variant={'h4_h5'} color={'text_100'}>
-                            {t('AdminSidebar.Storage')}
+                            {t('AdminSidebar.Branding')}
                         </Typography>
                     </Stack>
                 </Box>
@@ -99,13 +70,17 @@ export default function AdminStorage() {
                         position: 'relative',
                         backgroundColor: 'inherit',
                         pb: 16,
+                        pt: {
+                            xs: 8, // 32px
+                            md: 8, // 32px
+                        },
                         px: {
-                            md: 12,
-                            xs: 4,
+                            md: 12, // 48px
+                            xs: 4, // 16px
                         },
                     }}
                 >
-                    <Storage loading={loading} setLoading={setLoading} />
+                    <Branding />
                 </Box>
             </Box>
         </>

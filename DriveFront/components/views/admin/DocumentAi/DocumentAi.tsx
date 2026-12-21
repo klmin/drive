@@ -8,6 +8,8 @@ import StyledButton from '@/components/common/button/StyledButton';
 import StyledRadioButton from '@/components/common/button/StyledRadioButton';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 /** 상태별 파일 수 표시 순서 */
 const STATUSES = ['PENDING', 'EXTRACTED', 'INDEXED', 'FAILED', 'UNSUPPORTED', 'TOO_LARGE'];
@@ -16,18 +18,26 @@ const STATUSES = ['PENDING', 'EXTRACTED', 'INDEXED', 'FAILED', 'UNSUPPORTED', 'T
  * 관리자 "문서 AI" — 테넌트 opt-in(기본 꺼짐), 기존 파일 색인(백필), 상태별 파일 수.
  * 서버에서 꺼져 있으면(available=false) 안내만 보이고 설정은 막는다.
  */
-export default function DocumentAi({ loading, setLoading }) {
+type DocumentAiProps = {
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+};
+
+export default function DocumentAi({ loading, setLoading }: DocumentAiProps) {
     const t = useTranslations();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
-    const [info, setInfo] = useState(null);
+    const [info, setInfo] = useState<Schemas['DocumentAiStatusResponse'] | null>(null);
     const [enabled, setEnabled] = useState('false');
 
     const load = useCallback(async () => {
-        const res = await api.Get('admins/document-ai', {});
-        if (res?.status === 200) {
+        const res = await api.Get<Schemas['ApiResponseDocumentAiStatusResponse']>(
+            'admins/document-ai',
+            {}
+        );
+        if (!isApiError(res) && res?.status === 200) {
             const data = res.data.data;
-            setInfo(data);
+            setInfo(data ?? null);
             setEnabled(String(data?.enabled === true));
             setLoading(!loading);
         }
@@ -48,9 +58,10 @@ export default function DocumentAi({ loading, setLoading }) {
             ),
             onClick: async () => {
                 const res = await api.Put('admins/document-ai', { enabled: enabled === 'true' });
+                const saved = !isApiError(res) && res?.status === 200;
                 showSnackbar(
-                    t(res?.status === 200 ? 'adminSetting.save.success' : 'adminSetting.save.fail'),
-                    res?.status === 200 ? 'success' : 'error'
+                    t(saved ? 'adminSetting.save.success' : 'adminSetting.save.fail'),
+                    saved ? 'success' : 'error'
                 );
                 await load();
             },
@@ -61,14 +72,13 @@ export default function DocumentAi({ loading, setLoading }) {
             title: t('adminDocumentAi.backfill'),
             description: t('adminDocumentAi.backfillConfirm'),
             onClick: async () => {
-                const res = await api.Post('admins/document-ai/backfill', null);
+                const res = body(
+                    await api.Post<Schemas['ApiResponseVoid']>('admins/document-ai/backfill', null)
+                );
+                const started = !isApiError(res) && res?.code === 200;
                 showSnackbar(
-                    t(
-                        res?.code === 200
-                            ? 'adminDocumentAi.backfillStarted'
-                            : 'adminSetting.save.fail'
-                    ),
-                    res?.code === 200 ? 'success' : 'error'
+                    t(started ? 'adminDocumentAi.backfillStarted' : 'adminSetting.save.fail'),
+                    started ? 'success' : 'error'
                 );
             },
         });

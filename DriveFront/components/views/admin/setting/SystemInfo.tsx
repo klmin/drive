@@ -3,7 +3,8 @@ import Image from 'next/image';
 import palette from '@/theme/palette';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
 import typography from '@/theme/typography';
@@ -11,8 +12,17 @@ import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
 import useClientConfig from '@/hooks/useClientConfig';
 import MaskedValue from '@/components/common/MaskedValue';
+import type { Schemas } from '@/types/api';
+import { isApiError } from '@/utils/apiResponse';
 
-const UserInfoStack = ({ title, ele, isFirst, isLast }) => {
+type UserInfoStackProps = {
+    title: ReactNode;
+    ele: ReactNode;
+    isFirst?: boolean;
+    isLast?: boolean;
+};
+
+const UserInfoStack = ({ title, ele, isFirst, isLast }: UserInfoStackProps) => {
     const border = { md: `1px solid ${palette.control_border_normal}` };
     return (
         <Stack direction={{ md: 'row', xs: 'column' }}>
@@ -71,7 +81,7 @@ export default function SystemInfo() {
     const [clientDomain, setClientDomain] = useState('');
     const [version, setVersion] = useState('');
 
-    const clientDomainInputRef = useRef(null);
+    const clientDomainInputRef = useRef<HTMLInputElement>(null);
 
     const PLACEHOLDER_CLIENT_DOMAIN = 'ex) drive.example.com / http://drive.example.com';
 
@@ -80,12 +90,16 @@ export default function SystemInfo() {
     }, []);
 
     const getGeneralInfo = async () => {
-        const res = await api.Get('admins/system-config/general', {});
+        const res = await api.Get<Schemas['ApiResponseGeneralResponse']>(
+            'admins/system-config/general',
+            {}
+        );
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const generalConfig = res?.data?.data;
-            setServerIp(generalConfig.serverIp || '');
-            setClientDomain(generalConfig.clientDomain || '');
+            // 응답(GeneralResponse)에 serverIp 가 없어 원래도 늘 '' 였다 — 저장 요청 모양은 그대로 둔다
+            setServerIp('');
+            setClientDomain(generalConfig?.clientDomain || '');
         }
     };
 
@@ -94,12 +108,15 @@ export default function SystemInfo() {
             title: t('adminServerSettingSaveConfirmDialog.title'),
             description: t('adminServerSettingSaveConfirmDialog.text'),
             onClick: async () => {
-                const res = await api.Put('admins/system-config/general', {
-                    serverIp: serverIp || '',
-                    clientDomain: clientDomain || '',
-                });
+                const res = await api.Put<Schemas['ApiResponseVoid']>(
+                    'admins/system-config/general',
+                    {
+                        serverIp: serverIp || '',
+                        clientDomain: clientDomain || '',
+                    }
+                );
 
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t('adminSetting.save.success'), 'success');
                     closeAllEditMode();
                 } else {
@@ -110,11 +127,11 @@ export default function SystemInfo() {
     }, [serverIp, clientDomain, openDialog, showSnackbar, closeAllEditMode, t]);
 
     const getBuildInfo = async () => {
-        const res = await api.Get('build/summary', {});
+        const res = await api.Get<Schemas['BuildInfoResponse']>('build/summary', {});
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const build = res?.data;
-            setVersion(build.buildInfo);
+            setVersion(build?.buildInfo ?? '');
         }
     };
 

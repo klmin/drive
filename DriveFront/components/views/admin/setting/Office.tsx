@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Alert, Box, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
@@ -7,6 +8,9 @@ import {
     officeSettingsErrors,
     officeSettingsPayload,
 } from '@/utils/officeSettings';
+import type { OfficeSettingsValues } from '@/utils/officeSettings';
+import { isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import StyledButton from '@/components/common/button/StyledButton';
 import useClientConfig from '@/hooks/useClientConfig';
@@ -15,7 +19,10 @@ import OfficeSettingsFields, {
     LabeledField,
 } from '@/components/common/office/OfficeSettingsFields';
 
-const empty = {
+/** 화면 값 — 서비스가 관리하는 연결이면 읽기 전용으로만 보인다 */
+type OfficeFormValues = OfficeSettingsValues & { serviceManaged?: boolean };
+
+const empty: OfficeFormValues = {
     officeConnectionType: 'none',
     officeDomain: '',
     officeAuthMode: 'ticket',
@@ -24,8 +31,23 @@ const empty = {
     officeHttpStorageRequestJwtSecret: '',
 };
 
+/** 저장 대상 필드(empty 의 키) */
+const SETTING_KEYS: (keyof OfficeSettingsValues)[] = [
+    'officeConnectionType',
+    'officeDomain',
+    'officeAuthMode',
+    'officeTicketServiceToken',
+    'officeHttpStorageAdapterName',
+    'officeHttpStorageRequestJwtSecret',
+];
+
 /** 저장 대상 필드만 비교 */
-const isSameSettings = (a, b) => Object.keys(empty).every(key => (a[key] ?? '') === (b[key] ?? ''));
+const isSameSettings = (a: OfficeFormValues, b: OfficeFormValues) =>
+    SETTING_KEYS.every(key => (a[key] ?? '') === (b[key] ?? ''));
+
+type OfficeProps = {
+    setLoading: (loading: boolean) => void;
+};
 
 /** 다른 관리자 설정 화면(Intellect 등)과 같은 폭·상단 여백 */
 const pageSx = {
@@ -34,7 +56,7 @@ const pageSx = {
     pt: { md: 'calc(32px + 30px + 32px + 16px)', xs: '87px' },
 };
 
-export default function Office({ setLoading }) {
+export default function Office({ setLoading }: OfficeProps) {
     const t = useTranslations('officeIntegration');
     const tc = useTranslations();
     const { showSnackbar } = useSnackbarContext();
@@ -51,13 +73,22 @@ export default function Office({ setLoading }) {
         let active = true;
         (async () => {
             try {
-                const response = await api.Get(OFFICE_SETTINGS_PATH);
+                const response =
+                    await api.Get<Schemas['ApiResponseAdminOfficeResponse']>(OFFICE_SETTINGS_PATH);
                 if (!active) return;
-                if (response?.status !== 200 || !response.data?.data) throw new Error();
-                const loaded = { ...empty, ...response.data.data };
+                const data = isAxiosResponse(response) ? response.data?.data : null;
+                if (!isAxiosResponse(response) || response.status !== 200 || !data) {
+                    throw new Error();
+                }
+                // 서버 null 주소는 빈 칸으로(비교는 원래도 null·'' 를 같게 본다)
+                const loaded: OfficeFormValues = {
+                    ...empty,
+                    ...data,
+                    officeDomain: data.officeDomain ?? '',
+                };
                 setValues(loaded);
                 setSavedValues(loaded);
-                setSavedAdapter(response.data.data.officeHttpStorageAdapterName || '');
+                setSavedAdapter(data.officeHttpStorageAdapterName || '');
                 setReady(true);
             } catch {
                 if (active) setError(t('loadFailed'));
@@ -69,24 +100,27 @@ export default function Office({ setLoading }) {
             active = false;
         };
     }, [setLoading, t]);
-    const change = (field, value) => setValues(v => ({ ...v, [field]: value }));
+    const change = (field: keyof OfficeSettingsValues, value: string) =>
+        setValues(v => ({ ...v, [field]: value }));
     const busy = !ready || saving;
     const changed = !isSameSettings(values, savedValues);
     const hasErrors = Object.keys(officeSettingsErrors(values)).length > 0;
-    const save = async event => {
+    const save = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         if (busy || !changed || hasErrors || isSystemManaged) return;
         setSaving(true);
         try {
             const response = await api.Put(OFFICE_SETTINGS_PATH, officeSettingsPayload(values));
-            if (![200, 201].includes(response?.status)) throw new Error();
+            if (!isAxiosResponse(response) || ![200, 201].includes(response.status)) {
+                throw new Error();
+            }
             const saved =
                 values.officeConnectionType === 'onPremise' && values.officeAuthMode === 'legacy'
                     ? { ...values, officeTicketServiceToken: '' }
                     : values;
             setValues(saved);
             setSavedValues(saved);
-            setSavedAdapter(values.officeHttpStorageAdapterName);
+            setSavedAdapter(values.officeHttpStorageAdapterName ?? '');
             setRevision(v => v + 1);
             window.dispatchEvent(new Event('api-response'));
             showSnackbar(tc('adminSetting.save.success'), 'success');
