@@ -1,9 +1,13 @@
 import Image from 'next/image';
 import { Box } from '@mui/material';
-import React from 'react';
 
-export default function UploadBox({ isDragActive }) {
-    if (!isDragActive) return;
+type UploadBoxProps = {
+    /** 참으로 평가되면 드롭 영역을 그린다(호출처가 쿼리 값과 && 로 넘기기도 한다) */
+    isDragActive?: unknown;
+};
+
+export default function UploadBox({ isDragActive }: UploadBoxProps) {
+    if (!isDragActive) return null;
     return (
         <Box
             sx={{

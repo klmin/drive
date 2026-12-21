@@ -1,6 +1,6 @@
 import { Typography } from '@mui/material';
 
-const ENTITIES = {
+const ENTITIES: Record<string, string> = {
     '&amp;': '&',
     '&lt;': '<',
     '&gt;': '>',
@@ -9,14 +9,19 @@ const ENTITIES = {
     '&#39;': "'",
     '&#x2F;': '/',
 };
-const decode = text =>
+const decode = (text: string) =>
     text.replace(/&(amp|lt|gt|quot|#x27|#39|#x2F);/g, entity => ENTITIES[entity]);
 
 /**
  * 전체 검색 본문 하이라이트 — 서버가 본문을 HTML 이스케이프하고 맞은 낱말만 <em> 으로 감싸 준다.
  * HTML 로 넣지 않고(<em> 외 태그가 끼어들 여지 없음) 조각으로 나눠 텍스트 노드로 그린다.
  */
-export default function ContentHighlight({ text }) {
+type ContentHighlightProps = {
+    /** 서버가 HTML 이스케이프하고 맞은 낱말만 `<em>` 으로 감싼 본문 조각 */
+    text: string;
+};
+
+export default function ContentHighlight({ text }: ContentHighlightProps) {
     const parts = text.split(/(<em>.*?<\/em>)/g).filter(Boolean);
     return (
         <Typography

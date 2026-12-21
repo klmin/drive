@@ -3,8 +3,36 @@
 import { useRouter } from '@/hooks/useRouter';
 import ActionIconButton from '../tooltip/ActionIconButton';
 import { useTranslations } from 'next-intl';
+import type { ResourceItem } from '@/types/resource';
 
-export const ResourceActionButtons = ({
+type ActionContext = 'DEFAULT' | 'STARRED' | 'TRASH';
+
+type ActionPolicy = {
+    showPreview: boolean;
+    showDownload: boolean;
+    showShare: boolean;
+    showStar: boolean;
+    showRestore: boolean;
+    showHardDelete: boolean;
+};
+
+export type ResourceActionButtonsProps<T extends ResourceItem> = {
+    item: T;
+    disablePreview: (item: T) => boolean;
+    disableDownload: (item: T) => boolean;
+    disableShare: (item: T) => boolean;
+    onPreview: (item: T) => unknown;
+    onDownload: (item: T) => unknown;
+    onShare: (item: T) => unknown;
+    /** 휴지통 목록에서만 쓴다 */
+    onRestore?: (item: T) => unknown;
+    /** 휴지통 목록에서만 쓴다 */
+    onHardDelete?: (item: T) => unknown;
+    onToggleStar: (item: T) => unknown;
+    shareEnabled?: boolean;
+};
+
+export const ResourceActionButtons = <T extends ResourceItem>({
     item,
     disablePreview,
     disableDownload,
@@ -16,11 +44,11 @@ export const ResourceActionButtons = ({
     onHardDelete,
     onToggleStar,
     shareEnabled,
-}) => {
+}: ResourceActionButtonsProps<T>) => {
     const router = useRouter();
     const t = useTranslations();
 
-    const getActionContextByPath = pathname => {
+    const getActionContextByPath = (pathname: string): ActionContext => {
         switch (pathname) {
             case '/home':
             case '/drive':
@@ -41,7 +69,7 @@ export const ResourceActionButtons = ({
     };
     const actionContext = getActionContextByPath(router.pathname);
 
-    const actionPolicy = {
+    const actionPolicy: Record<ActionContext, ActionPolicy> = {
         DEFAULT: {
             showPreview: true,
             showDownload: true,
@@ -114,14 +142,14 @@ export const ResourceActionButtons = ({
             {policy.showRestore && (
                 <ActionIconButton
                     title={t('common.action.restore')}
-                    onClick={() => onRestore(item)}
+                    onClick={() => onRestore?.(item)}
                     icon="/common/icon-ic-update.svg"
                 />
             )}
             {policy.showHardDelete && (
                 <ActionIconButton
                     title={t('common.action.hardDelete')}
-                    onClick={() => onHardDelete(item)}
+                    onClick={() => onHardDelete?.(item)}
                     icon="/common/icon-ic-trash-outline.svg"
                 />
             )}

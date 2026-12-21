@@ -1,12 +1,25 @@
-// FileDropZone.jsx
-
-import React, { useState, useCallback, useRef, useEffect } from 'react';
+import { useCallback, useRef, useEffect } from 'react';
+import type { DragEvent, ReactNode } from 'react';
 import { Box } from '@mui/material';
 
-const traverseFileTree = (entry, path, files, folders) => {
-    return new Promise(resolve => {
+/** 끌어다 놓은 폴더 — path 는 놓은 위치 기준 상대 경로 */
+export type DroppedFolder = { name: string; path: string; type: 'folder' };
+
+export type DroppedItems = { files: File[]; folders: DroppedFolder[] };
+
+const isFileEntry = (entry: FileSystemEntry): entry is FileSystemFileEntry => entry.isFile;
+const isDirectoryEntry = (entry: FileSystemEntry): entry is FileSystemDirectoryEntry =>
+    entry.isDirectory;
+
+const traverseFileTree = (
+    entry: FileSystemEntry,
+    path: string,
+    files: File[],
+    folders: DroppedFolder[]
+) => {
+    return new Promise<void>(resolve => {
         path = path || '';
-        if (entry.isFile) {
+        if (isFileEntry(entry)) {
             entry.file(file => {
                 const newFile = new File([file], file.name, {
                     type: file.type,
@@ -22,7 +35,7 @@ const traverseFileTree = (entry, path, files, folders) => {
                 files.push(newFile);
                 resolve();
             });
-        } else if (entry.isDirectory) {
+        } else if (isDirectoryEntry(entry)) {
             const dirReader = entry.createReader();
             const fullPath = path + entry.name;
             folders.push({ name: entry.name, path: fullPath, type: 'folder' });
@@ -45,10 +58,22 @@ const traverseFileTree = (entry, path, files, folders) => {
     });
 };
 
-export default function FileDropZone({ onFilesDropped, children, isDragActive, setIsDragActive }) {
+type FileDropZoneProps = {
+    onFilesDropped: (dropped: DroppedItems) => unknown;
+    children?: ReactNode;
+    /** 호출처가 넘기지만 이 컴포넌트는 읽지 않는다(드롭 영역 표시는 UploadBox 가 한다) */
+    isDragActive?: boolean;
+    setIsDragActive: (active: boolean) => void;
+};
+
+export default function FileDropZone({
+    onFilesDropped,
+    children,
+    setIsDragActive,
+}: FileDropZoneProps) {
     const dragCounter = useRef(0);
 
-    const handleDragEnter = e => {
+    const handleDragEnter = (e: DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
         if (!e.dataTransfer.types.includes('Files')) {
@@ -61,7 +86,7 @@ export default function FileDropZone({ onFilesDropped, children, isDragActive, s
         }
     };
 
-    const handleDragLeave = e => {
+    const handleDragLeave = (e: DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
         if (!e.dataTransfer.types.includes('Files')) {
@@ -73,7 +98,7 @@ export default function FileDropZone({ onFilesDropped, children, isDragActive, s
         }
     };
 
-    const handleDragOver = e => {
+    const handleDragOver = (e: DragEvent<HTMLDivElement>) => {
         e.preventDefault();
         e.stopPropagation();
         if (!e.dataTransfer.types.includes('Files')) {
@@ -82,7 +107,7 @@ export default function FileDropZone({ onFilesDropped, children, isDragActive, s
     };
 
     const handleDrop = useCallback(
-        async e => {
+        async (e: DragEvent<HTMLDivElement>) => {
             e.preventDefault();
             e.stopPropagation();
             if (!e.dataTransfer.types.includes('Files')) return;
@@ -91,15 +116,11 @@ export default function FileDropZone({ onFilesDropped, children, isDragActive, s
             dragCounter.current = 0;
 
             const items = e.dataTransfer.items;
-            const files = [];
-            const folders = [];
-            const promises = [];
-
-            console.log('items');
-            console.log(items);
+            const files: File[] = [];
+            const folders: DroppedFolder[] = [];
+            const promises: Promise<void>[] = [];
 
             if (items && items.length) {
-                console.log(items.length);
                 for (let i = 0; i < items.length; i++) {
                     const entry = items[i].webkitGetAsEntry();
                     if (entry) {

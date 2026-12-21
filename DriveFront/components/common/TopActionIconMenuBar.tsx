@@ -1,11 +1,54 @@
-import React, { useMemo } from 'react';
+import { useMemo } from 'react';
+import type { Dispatch, Ref, SetStateAction } from 'react';
 import { IconButton, Stack, Typography } from '@mui/material';
 import Image from 'next/image';
 import { hasLockedFile, hasMyDriveResource, hasSharedRootResource } from '@/utils/resourceUtils';
 import { BaseTooltip } from './tooltip/BaseTooltip';
 import useClientConfig from '@/hooks/useClientConfig';
+import type { useTranslations } from 'next-intl';
+import type { ResponsiveStyleValue } from '@mui/system';
+import type { Router } from '@/hooks/useRouter';
+import type { DialogProps } from '@/provider/DialogProvider';
+import type { ListPatch } from '@/hooks/useResourceListPatch';
+import type { ResourceItem as ActionTarget } from '@/utils/resourceUtils';
 
-const DriveActionIconMenuBar = ({
+/** 선택 막대가 읽는 행 필드 — 권한·잠금·위치 판정용 */
+export type SelectedResource = ActionTarget & {
+    canShare?: boolean | null;
+    /** 있으면 공유된 리소스 — 공유문서함 루트가 아니어도 '공유' 를 켠다 */
+    shareSeq?: number | null;
+};
+
+export type ActionMenuPage = 'drive' | 'recent' | 'search' | 'starred' | 'shared' | 'trash';
+
+export type DriveActionIconMenuBarProps<T extends SelectedResource> = {
+    page: ActionMenuPage;
+    t: ReturnType<typeof useTranslations>;
+    router: Router;
+    actionMenuAreaRef?: Ref<HTMLDivElement>;
+
+    checkItems: T[] | null | undefined;
+    setCheckItems: Dispatch<SetStateAction<T[]>>;
+
+    openDialog: (type: string, props?: DialogProps) => Promise<unknown>;
+
+    handleDownload?: (items: T[]) => unknown;
+    handleMultiStarred?: (status: 'active' | 'unactive') => unknown;
+
+    areAllItemsStarred?: boolean;
+
+    handleDeleteDrive?: () => unknown;
+    handleRestore?: () => unknown;
+    handleCompletelyDeleteDrive?: () => unknown;
+
+    reload?: (...args: never[]) => unknown;
+    listPatch?: ListPatch;
+
+    mt?: ResponsiveStyleValue<number>;
+    mb?: ResponsiveStyleValue<number>;
+};
+
+const DriveActionIconMenuBar = <T extends SelectedResource>({
     page, // 'drive' | 'recent' | 'search' | 'starred' | 'shared' | 'trash'
     t,
     router,
@@ -33,7 +76,7 @@ const DriveActionIconMenuBar = ({
     // 스타일 유지용(각 페이지의 mt/mb 차이를 그대로 반영) trash일때는 mt x
     mt = { xs: 6, md: 8 },
     mb = 4,
-}) => {
+}: DriveActionIconMenuBarProps<T>) => {
     const { shareEnabled } = useClientConfig();
     const items = useMemo(() => checkItems ?? [], [checkItems]);
 
@@ -43,7 +86,6 @@ const DriveActionIconMenuBar = ({
     const isTrash = page === 'trash';
 
     // 공통 disabled 계산
-    const hasCannotView = items.some(c => !c?.canView);
     const hasCannotShare = items.some(c => !c?.canShare);
     const hasCannotDownload = items.some(c => !c?.canDownload);
     const hasCannotEdit = items.some(c => !c?.canEdit);
@@ -182,7 +224,7 @@ const DriveActionIconMenuBar = ({
                             <IconButton
                                 sx={{ p: '6px' }}
                                 disabled={disableDownload}
-                                onClick={() => handleDownload(items)}
+                                onClick={() => handleDownload?.(items)}
                             >
                                 <Image
                                     src="/common/icon-ic-download.svg"
@@ -214,7 +256,7 @@ const DriveActionIconMenuBar = ({
                             <BaseTooltip title={t('common.action.addStarred')}>
                                 <IconButton
                                     sx={{ p: '6px' }}
-                                    onClick={() => handleMultiStarred('active')}
+                                    onClick={() => handleMultiStarred?.('active')}
                                 >
                                     <Image
                                         src="/common/icon-ic-star-outline.svg"
@@ -229,7 +271,7 @@ const DriveActionIconMenuBar = ({
                             <BaseTooltip title={t('tooltip.removeStarred')}>
                                 <IconButton
                                     sx={{ p: '6px' }}
-                                    onClick={() => handleMultiStarred('unactive')}
+                                    onClick={() => handleMultiStarred?.('unactive')}
                                 >
                                     <Image
                                         src="/common/icon-ic-star.svg"
