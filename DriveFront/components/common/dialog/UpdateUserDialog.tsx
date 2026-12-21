@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Avatar,
     Box,
@@ -17,6 +17,8 @@ import QuotaInput from '@/components/common/input/QuotaInput';
 import RoleCheckboxGroup from '@/components/common/input/RoleCheckboxGroup';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
+import { errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import convertBytesToReadableSize from '@/utils/math';
 import dayjs from 'dayjs';
@@ -40,14 +42,16 @@ import {
     validateUserAvailableQuota,
     validateUserQuota,
 } from '@/utils/quota';
+import type { UserQuotaCapacity } from '@/utils/quota';
 import { useRouter } from '@/hooks/useRouter';
 import { useDialog } from '@/provider/DialogProvider';
 import CountrySelect from '../input/CountrySelect';
+import type { CountryCode } from '../input/CountrySelect';
 import palette from '@/theme/palette';
 import { getDialCodeDigits } from '@/utils/format';
 
 // 역할 해제 거부 오류 → 안내 문구(다이얼로그 체크박스 잠금을 지나 서버가 거부한 경우)
-const ROLE_ERROR_MESSAGE_KEYS = {
+const ROLE_ERROR_MESSAGE_KEYS: Record<string, string | undefined> = {
     USER_030: 'editUserDialog.roleUserInUse',
     USER_031: 'editUserDialog.roleSelfAdmin',
 };
@@ -60,7 +64,29 @@ const textFieldSx = {
     },
 };
 
-export default function UpdateUserDialog({ open, onClose, ...props }) {
+type UpdateUserDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 관리자 목록에서 고른 사용자 행 */
+    item: Schemas['AdminUserListResponse'];
+    /** 로그인한 관리자 — 본인이면 ADMIN 역할 해제를 막는다 */
+    loginUserSeq?: number | null;
+    /** 있으면 저장 뒤 페이지 새로고침 대신 이것을 부른다 */
+    onUpdated?: () => unknown;
+};
+
+type UpdateUserForm = {
+    userName?: string;
+    totalQuotaByte: string;
+    totalQuotaUnit: string;
+    roles: string[];
+    countryCode: CountryCode | null;
+    phoneNumber: string;
+    profileImageFile?: File | null;
+    deleteProfileImage: boolean;
+};
+
+export default function UpdateUserDialog({ open, onClose, ...props }: UpdateUserDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const { item } = props;
@@ -69,13 +95,17 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
     const [errorMessageQuota, setErrorMessageQuota] = useState('');
     const [errorMessagePhone, setErrorMessagePhone] = useState('');
     const [isDisabled, setIsDisabled] = useState(true);
-    const [user, setUser] = useState();
+    const [user, setUser] = useState<Schemas['AdminResponse']>();
     // 조회한 할당 용량 — 입력을 건드리지 않았으면 이 값을 그대로 보낸다(MB 반올림 표시로 값이 바뀌지 않게)
-    const [quotaOrigin, setQuotaOrigin] = useState({ bytes: null, value: '', unit: 'GB' });
-    const [previewUrl, setPreviewUrl] = useState(null);
+    const [quotaOrigin, setQuotaOrigin] = useState<{
+        bytes: number | null;
+        value: string;
+        unit: string;
+    }>({ bytes: null, value: '', unit: 'GB' });
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [errorMessageProfileImage, setErrorMessageProfileImage] = useState('');
     // 테넌트 총 용량·사용자 할당량 합 — 조회 실패면 null(할당 가능 용량 표시·상한 판정 생략)
-    const [quotaCapacity, setQuotaCapacity] = useState(null);
+    const [quotaCapacity, setQuotaCapacity] = useState<UserQuotaCapacity>(null);
     // 할당 가능 용량 — 대상 사용자의 현재 할당량은 합계에 이미 들어 있으므로 되돌려 더한다
     const currentQuotaByte = quotaOrigin.bytes ?? 0;
     const availableQuotaByte = userAvailableQuotaByte(quotaCapacity, currentQuotaByte);
@@ -86,7 +116,7 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
 
     const { openDialog } = useDialog();
 
-    const [formData, setFormData] = useState({
+    const [formData, setFormData] = useState<UpdateUserForm>({
         userName: '',
         totalQuotaByte: '',
         totalQuotaUnit: 'GB',
@@ -98,9 +128,12 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
     });
 
     const getUser = async () => {
-        const res = await api.Get(`admins/users/${item?.userSeq}`, {});
+        const res = await api.Get<Schemas['ApiResponseAdminResponse']>(
+            `admins/users/${item?.userSeq}`,
+            {}
+        );
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const data = res.data?.data;
             setUser(data);
             const { value: totalQuotaInput, unit: totalQuotaUnit } = bytesToQuotaInput(
@@ -138,8 +171,11 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
     };
 
     const fetchQuotaCapacity = async () => {
-        const res = await api.Get('admins/system-config/storage-quota', {});
-        if (res?.data?.code === 200) setQuotaCapacity(res?.data?.data ?? null);
+        const res = await api.Get<Schemas['ApiResponseStorageQuotaResponse']>(
+            'admins/system-config/storage-quota',
+            {}
+        );
+        if (!isApiError(res) && res?.data?.code === 200) setQuotaCapacity(res.data.data ?? null);
     };
 
     // 용량은 USER 역할이 있을 때만 — USER 를 빼면 서버가 할당 용량을 0 으로 저장
@@ -147,14 +183,14 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
 
     // 해제할 수 없는 역할 — 서버도 같은 규칙으로 거부(USER_030·USER_031)
     const lockedRoles = {
-        ...(user?.useQuotaByte > 0 && { USER: t('editUserDialog.roleUserInUse') }),
+        ...((user?.useQuotaByte ?? 0) > 0 && { USER: t('editUserDialog.roleUserInUse') }),
         ...(props.loginUserSeq === item?.userSeq && { ADMIN: t('editUserDialog.roleSelfAdmin') }),
     };
 
     // USER 를 새로 체크하면 용량을 다시 입력받는다(관리자 전용 계정은 0), 남은 값은 다시 판정, 빼면 그 칸의 오류 문구를 지운다
-    const handleRolesChange = roles => {
+    const handleRolesChange = (roles: string[]) => {
         const addsUser = roles.includes('USER') && !formData.roles.includes('USER');
-        const keepsQuota = quotaOrigin.bytes > 0;
+        const keepsQuota = (quotaOrigin.bytes ?? 0) > 0;
         setFormData(prev => ({
             ...prev,
             roles,
@@ -195,7 +231,7 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
     // - 조회한 값·단위 그대로면 원래 byte 를 보내므로 생략(기존 0 은 검증)
     const checkQuota = (value, unit, available = availableQuotaByte) => {
         emptyCheck(value, t);
-        if (!isQuotaInputUnchanged(value, unit, quotaOrigin) || !(quotaOrigin.bytes > 0)) {
+        if (!isQuotaInputUnchanged(value, unit, quotaOrigin) || !((quotaOrigin.bytes ?? 0) > 0)) {
             validateUserQuota(value, unit, user?.useQuotaByte || 0, t, { basis: quotaOrigin });
             validateUserAvailableQuota(
                 resolveQuotaBytes(value, unit, quotaOrigin),
@@ -219,7 +255,7 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
     }, [quotaCapacity]);
 
     // 단위 변경 — 빈칸(저장 비활성, 오류 문구는 띄우지 않음), 조회한 단위로 돌아오면 조회 값 복원
-    const handleQuotaUnitChange = unit => {
+    const handleQuotaUnitChange = (unit: string) => {
         const value = quotaValueForUnit(unit, quotaOrigin);
         setFormData(prev => ({ ...prev, totalQuotaByte: value, totalQuotaUnit: unit }));
         try {
@@ -262,7 +298,7 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
         }
 
         // 그 외 필드 처리
-        let checkValue =
+        const checkValue =
             name === 'countryCode' || name === 'userName' ? value : trimEdgeSpaces(value);
 
         setFormData(prev => ({
@@ -315,7 +351,7 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
             dpi: formData.deleteProfileImage,
         });
         // console.log('formData', formData);
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             showSnackbar(
                 !isAdmins ? t('adminUsers.update.success') : t('adminAdmins.update.success'),
                 'success'
@@ -329,13 +365,13 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
                 router.reload();
             }
         } else {
-            const quotaError = hasUserRole ? quotaErrorMessage(res?.errorCode, t) : null;
+            const errorCode = errorCodeOf(res);
+            const quotaError = hasUserRole ? quotaErrorMessage(errorCode, t) : null;
             if (quotaError) setErrorMessageQuota(quotaError.inline);
+            const roleMessageKey = errorCode ? ROLE_ERROR_MESSAGE_KEYS[errorCode] : undefined;
             showSnackbar(
                 quotaError?.toast ??
-                    (ROLE_ERROR_MESSAGE_KEYS[res?.errorCode]
-                        ? t(ROLE_ERROR_MESSAGE_KEYS[res?.errorCode])
-                        : null) ??
+                    (roleMessageKey ? t(roleMessageKey) : null) ??
                     (!isAdmins ? t('adminUsers.update.fail') : t('adminAdmins.update.fail')),
                 'error'
             );
@@ -351,9 +387,11 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
     // 관리자 > 특정 사용자 2FA 초기화
     const reset2FA = async () => {
         try {
-            const res = await api.Patch(`admins/users/${item?.userSeq}/mfa/reset`);
+            const res = await api.Patch<Schemas['ApiResponseVoid']>(
+                `admins/users/${item?.userSeq}/mfa/reset`
+            );
 
-            if (res?.data?.code === 200) {
+            if (!isApiError(res) && res?.data?.code === 200) {
                 showSnackbar(t('adminResetUser2fa.success'), 'success');
                 await getUser();
             }
@@ -459,11 +497,11 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
                         >
                             <Typography variant="body9" color={'text_80'}>
                                 {t(`editUserDialog.totalQuota`)}:{' '}
-                                {convertBytesToReadableSize(user.totalQuotaByte)}
+                                {convertBytesToReadableSize(user.totalQuotaByte ?? 0)}
                             </Typography>
                             <Typography variant="body9" color={'text_80'}>
                                 {t(`editUserDialog.useQuota`)}:{' '}
-                                {convertBytesToReadableSize(user.useQuotaByte)}
+                                {convertBytesToReadableSize(user.useQuotaByte ?? 0)}
                             </Typography>
                         </Box>
                     </Box>
@@ -517,7 +555,10 @@ export default function UpdateUserDialog({ open, onClose, ...props }) {
                         }}
                     >
                         <FormLabel sx={{ pb: 1.5 }}>{t(`editUserDialog.profileImage`)}</FormLabel>
-                        <Avatar src={previewUrl} sx={{ width: 80, height: 80, mb: 1 }} />
+                        <Avatar
+                            src={previewUrl ?? undefined}
+                            sx={{ width: 80, height: 80, mb: 1 }}
+                        />
                         <Box sx={{ display: 'flex', gap: 1 }}>
                             <StyledButton
                                 size="small"

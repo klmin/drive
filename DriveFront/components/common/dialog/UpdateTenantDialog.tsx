@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ChangeEvent, KeyboardEvent } from 'react';
 import {
     Box,
     Dialog,
@@ -27,6 +28,9 @@ import {
     validateTenantQuotaCapacity,
     validateTenantTotalQuota,
 } from '@/utils/quota';
+import type { TenantQuotaCapacity } from '@/utils/quota';
+import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
@@ -53,7 +57,29 @@ const formLabelSx = {
     },
 };
 
-export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, listPatch }) {
+type TenantDetail = Schemas['SuperAdminTenantDetailResponse'];
+
+type UpdateTenantDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    reload?: () => unknown;
+    tenantSeq: number;
+    /** 목록의 바뀐 행만 갱신(테넌트 목록 화면) — 없으면 reload 로 다시 읽는다 */
+    listPatch?: {
+        patch: (
+            tenantSeq: number,
+            changed: Partial<Schemas['SuperAdminTenantListResponse']>
+        ) => void;
+    };
+};
+
+export default function UpdateTenantDialog({
+    open,
+    onClose,
+    reload,
+    tenantSeq,
+    listPatch,
+}: UpdateTenantDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const [formData, setFormData] = useState({
@@ -64,13 +90,20 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
         allowedIp: '',
     });
     // 조회한 총 용량 — 입력을 건드리지 않았으면 이 값을 그대로 보낸다(MB 반올림 표시로 값이 바뀌지 않게)
-    const [origin, setOrigin] = useState({ bytes: null, value: '', unit: 'GB' });
+    const [origin, setOrigin] = useState<{ bytes: number | null; value: string; unit: string }>({
+        bytes: null,
+        value: '',
+        unit: 'GB',
+    });
     const [baseDomain, setBaseDomain] = useState('');
-    const [baseDomainSeq, setBaseDomainSeq] = useState(null);
+    const [baseDomainSeq, setBaseDomainSeq] = useState<number | null>(null);
     const [originSubdomain, setOriginSubdomain] = useState('');
-    const [allowedIps, setAllowedIps] = useState([]);
+    const [allowedIps, setAllowedIps] = useState<string[]>([]);
     // 유형·사용자 모드 — 생성 후 바꿀 수 없어 표시만 한다
-    const [tenantKind, setTenantKind] = useState({ tenantType: null, userMode: null });
+    const [tenantKind, setTenantKind] = useState<Pick<TenantDetail, 'tenantType' | 'userMode'>>({
+        tenantType: null,
+        userMode: null,
+    });
     const [isSubmitting, setIsSubmitting] = useState(false);
     const systemManaged = tenantKind.tenantType === 'SYSTEM_MANAGED';
 
@@ -79,7 +112,7 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
     const [errorTotalQuota, setErrorTotalQuota] = useState('');
     const [errorAllowedIp, setErrorAllowedIp] = useState('');
     // 총 용량 입력 판정용 스토리지 가용량·할당량 합 — 조회 실패면 null(인라인 상·하한 판정 생략)
-    const [quotaCapacity, setQuotaCapacity] = useState(null);
+    const [quotaCapacity, setQuotaCapacity] = useState<TenantQuotaCapacity>(null);
 
     useEffect(() => {
         if (open) {
@@ -95,21 +128,30 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
     }, [open]);
 
     const fetchBaseDomain = async () => {
-        const res = await api.Get('super-admin/base-domain', {});
-        if (res?.status === 200) {
+        const res = await api.Get<Schemas['ApiResponseSuperAdminBaseDomainResponse']>(
+            'super-admin/base-domain',
+            {}
+        );
+        if (!isApiError(res) && res?.status === 200) {
             setBaseDomain(res?.data?.data?.address ?? res?.data?.data?.baseDomain ?? '');
             setBaseDomainSeq(res?.data?.data?.baseDomainSeq ?? null);
         }
     };
 
     const fetchQuotaCapacity = async () => {
-        const res = await api.Get(`super-admin/tenants/quota-capacity?ts=${tenantSeq}`, {});
-        if (res?.status === 200) setQuotaCapacity(res?.data?.data ?? null);
+        const res = await api.Get<Schemas['ApiResponseSuperAdminTenantQuotaCapacityResponse']>(
+            `super-admin/tenants/quota-capacity?ts=${tenantSeq}`,
+            {}
+        );
+        if (!isApiError(res) && res?.status === 200) setQuotaCapacity(res?.data?.data ?? null);
     };
 
     const fetchTenants = async () => {
-        const res = await api.Get(`super-admin/tenants/${tenantSeq}`, {});
-        if (res?.status === 200) {
+        const res = await api.Get<Schemas['ApiResponseSuperAdminTenantDetailResponse']>(
+            `super-admin/tenants/${tenantSeq}`,
+            {}
+        );
+        if (!isApiError(res) && res?.status === 200) {
             // 키가 없는 테넌트(데이터 누락)는 null → 빈칸, 입력해야 저장 가능
             const totalQuotaByte = res?.data?.data?.totalQuotaByte ?? null;
             const { value: totalQuota, unit: totalQuotaUnit } = bytesToQuotaInput(totalQuotaByte);
@@ -142,7 +184,7 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
 
     // 조회한 값·단위 그대로(MB 로 나누어떨어지지 않는 값 포함)면 저장 때 원래 byte 를 보내므로 검증하지 않는다
     // 형식 → 할당량 합·스토리지 가용량 순으로 판정
-    const validateTotalQuota = (value, unit, capacity = quotaCapacity) => {
+    const validateTotalQuota = (value: string, unit: string, capacity = quotaCapacity) => {
         try {
             if (!isQuotaInputUnchanged(value, unit, origin)) {
                 validateTenantTotalQuota(value, t);
@@ -161,14 +203,14 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
     }, [quotaCapacity]);
 
     // 단위 변경 — 빈칸(저장 비활성, 오류 문구는 띄우지 않음), 조회한 단위로 돌아오면 조회 값 복원
-    const handleTotalQuotaUnitChange = unit => {
+    const handleTotalQuotaUnitChange = (unit: string) => {
         const value = quotaValueForUnit(unit, origin);
         setFormData(prev => ({ ...prev, totalQuota: value, totalQuotaUnit: unit }));
         if (value === '') setErrorTotalQuota('');
         else validateTotalQuota(value, unit);
     };
 
-    const handleChange = e => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
         try {
@@ -192,7 +234,7 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
         }
     };
 
-    const isValidIpv4 = ip => {
+    const isValidIpv4 = (ip: string) => {
         const parts = ip.split('.');
         if (parts.length !== 4) return false;
         return parts.every(part => {
@@ -202,10 +244,10 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
         });
     };
 
-    const ipv4ToInt = octets =>
+    const ipv4ToInt = (octets: number[]) =>
         (octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3];
 
-    const isValidCidr = cidr => {
+    const isValidCidr = (cidr: string) => {
         if (!/^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/.test(cidr)) return false;
         const [ipPart, prefixPart] = cidr.split('/');
         const prefix = prefixPart !== undefined ? parseInt(prefixPart, 10) : 32;
@@ -217,7 +259,7 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
         return (networkInt & mask) === networkInt;
     };
 
-    const handleAllowedIpKeyDown = e => {
+    const handleAllowedIpKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             const ip = formData.allowedIp.trim();
@@ -238,15 +280,18 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
         if (isDisabled || isSubmitting) return;
         setIsSubmitting(true);
         try {
-            const body = {
+            const payload = {
                 tn: formData.tenantName,
                 sd: formData.subdomain,
                 bs: baseDomainSeq,
                 tq: resolveQuotaBytes(formData.totalQuota, formData.totalQuotaUnit, origin),
                 ips: allowedIps,
             };
-            const res = await api.Patch(`super-admin/tenants/${tenantSeq}`, body);
-            if (res?.status === 200 || res?.code === 200) {
+            const res = await api.Patch<Schemas['ApiResponseVoid']>(
+                `super-admin/tenants/${tenantSeq}`,
+                payload
+            );
+            if (isAxiosResponse(res) ? res.status === 200 : res?.code === 200) {
                 showSnackbar(t('common.toast.editSuccess'), 'success');
                 // 주소(clientUrl)는 서버가 만들어 주므로 테넌트 코드가 바뀌면 목록을 다시 읽고, 아니면 바뀐 행만 갱신
                 if (listPatch && formData.subdomain === originSubdomain) {
@@ -256,7 +301,7 @@ export default function UpdateTenantDialog({ open, onClose, reload, tenantSeq, l
                 }
                 onClose();
             } else {
-                const quotaError = quotaErrorMessage(res?.errorCode, t);
+                const quotaError = quotaErrorMessage(errorCodeOf(res), t);
                 if (quotaError) setErrorTotalQuota(quotaError.inline);
                 showSnackbar(quotaError?.toast ?? t('common.toast.editFail'), 'error');
             }

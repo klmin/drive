@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import {
     Dialog,
     DialogActions,
@@ -17,13 +18,7 @@ import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import { emptyCheck } from '@/utils/userUtils';
-
-const INITIAL_FORM = {
-    displayName: '',
-    issuerUrl: '',
-    clientId: '',
-    clientSecret: '',
-};
+import type { Schemas } from '@/types/api';
 
 const formLabelSx = {
     fontSize: '14px',
@@ -36,10 +31,29 @@ const formLabelSx = {
     },
 };
 
-export default function AddIdpDialog({ open, onClose, onSuccess }) {
+type OidcProvider = Schemas['OidcConfigResponse'];
+
+type UpdateIdpDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    provider: OidcProvider;
+    onSuccess?: (provider: OidcProvider) => void;
+};
+
+export default function UpdateIdpDialog({
+    open,
+    onClose,
+    provider,
+    onSuccess,
+}: UpdateIdpDialogProps) {
     const t = useTranslations();
 
-    const [formData, setFormData] = useState(INITIAL_FORM);
+    const [formData, setFormData] = useState({
+        displayName: '',
+        issuerUrl: '',
+        clientId: '',
+        clientSecret: '',
+    });
     const [showSecret, setShowSecret] = useState(false);
     const [isDisabled, setIsDisabled] = useState(true);
 
@@ -48,14 +62,19 @@ export default function AddIdpDialog({ open, onClose, onSuccess }) {
     const [errorClientId, setErrorClientId] = useState('');
 
     useEffect(() => {
-        if (open) {
-            setFormData(INITIAL_FORM);
+        if (open && provider) {
+            setFormData({
+                displayName: provider.displayName ?? '',
+                issuerUrl: provider.issuerUrl ?? '',
+                clientId: provider.clientId ?? '',
+                clientSecret: provider.clientSecret ?? '',
+            });
             setErrorDisplayName('');
             setErrorIssuerUrl('');
             setErrorClientId('');
             setShowSecret(false);
         }
-    }, [open]);
+    }, [open, provider]);
 
     useEffect(() => {
         const valid =
@@ -68,7 +87,7 @@ export default function AddIdpDialog({ open, onClose, onSuccess }) {
         setIsDisabled(!valid);
     }, [formData, errorDisplayName, errorIssuerUrl, errorClientId]);
 
-    const handleChange = e => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
         try {
@@ -93,15 +112,11 @@ export default function AddIdpDialog({ open, onClose, onSuccess }) {
 
     const handleSave = () => {
         onSuccess?.({
-            ssoProviderSeq: null,
+            ...provider,
             displayName: formData.displayName,
-            status: 'ACTIVE',
             issuerUrl: formData.issuerUrl,
             clientId: formData.clientId,
             clientSecret: formData.clientSecret || '',
-            scopes: '',
-            allowIdpInitiated: false,
-            registerDate: '',
         });
         onClose();
     };
@@ -139,7 +154,7 @@ export default function AddIdpDialog({ open, onClose, onSuccess }) {
                         color: palette.text_100,
                     }}
                 >
-                    {t('admin.loginSetting.idpDialog.addTitle')}
+                    {t('admin.loginSetting.idpDialog.editTitle')}
                 </Typography>
             </DialogTitle>
 
@@ -254,7 +269,7 @@ export default function AddIdpDialog({ open, onClose, onSuccess }) {
                     disabled={isDisabled}
                 >
                     <Typography variant="body5" color="white">
-                        {t('common.button.add')}
+                        {t('common.button.update')}
                     </Typography>
                 </StyledButton>
             </DialogActions>

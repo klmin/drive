@@ -18,7 +18,20 @@ import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useTranslations } from 'next-intl';
 import { copyTextToClipboard } from '@/utils/clipboard';
 
-export default function ReissueApiKeyCompleteDialog({ open, onClose, ...props }) {
+type ReissueApiKeyCompleteDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    /** 발급·재발급한 키 원문 — 이 화면에서만 한 번 보여준다 */
+    apiKey: string;
+    /** 'create' 면 폐기 안내를 숨긴다 */
+    mode?: 'reissue' | 'create';
+};
+
+export default function ReissueApiKeyCompleteDialog({
+    open,
+    onClose,
+    ...props
+}: ReissueApiKeyCompleteDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     // 신규 발급도 같은 화면을 쓴다 — 폐기 안내는 재발급일 때만 보여준다.

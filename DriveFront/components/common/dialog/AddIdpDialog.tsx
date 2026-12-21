@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import {
     Dialog,
     DialogActions,
@@ -17,6 +18,14 @@ import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import { emptyCheck } from '@/utils/userUtils';
+import type { Schemas } from '@/types/api';
+
+const INITIAL_FORM = {
+    displayName: '',
+    issuerUrl: '',
+    clientId: '',
+    clientSecret: '',
+};
 
 const formLabelSx = {
     fontSize: '14px',
@@ -29,15 +38,21 @@ const formLabelSx = {
     },
 };
 
-export default function UpdateIdpDialog({ open, onClose, provider, onSuccess }) {
+/** 저장 전(서버 번호 없음) OIDC IdP — 부모 목록에 붙인 뒤 설정 저장 때 함께 보낸다 */
+type NewOidcProvider = Omit<Schemas['OidcConfigResponse'], 'ssoProviderSeq'> & {
+    ssoProviderSeq: null;
+};
+
+type AddIdpDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    onSuccess?: (provider: NewOidcProvider) => void;
+};
+
+export default function AddIdpDialog({ open, onClose, onSuccess }: AddIdpDialogProps) {
     const t = useTranslations();
 
-    const [formData, setFormData] = useState({
-        displayName: '',
-        issuerUrl: '',
-        clientId: '',
-        clientSecret: '',
-    });
+    const [formData, setFormData] = useState(INITIAL_FORM);
     const [showSecret, setShowSecret] = useState(false);
     const [isDisabled, setIsDisabled] = useState(true);
 
@@ -46,19 +61,14 @@ export default function UpdateIdpDialog({ open, onClose, provider, onSuccess }) 
     const [errorClientId, setErrorClientId] = useState('');
 
     useEffect(() => {
-        if (open && provider) {
-            setFormData({
-                displayName: provider.displayName ?? '',
-                issuerUrl: provider.issuerUrl ?? '',
-                clientId: provider.clientId ?? '',
-                clientSecret: provider.clientSecret ?? '',
-            });
+        if (open) {
+            setFormData(INITIAL_FORM);
             setErrorDisplayName('');
             setErrorIssuerUrl('');
             setErrorClientId('');
             setShowSecret(false);
         }
-    }, [open, provider]);
+    }, [open]);
 
     useEffect(() => {
         const valid =
@@ -71,7 +81,7 @@ export default function UpdateIdpDialog({ open, onClose, provider, onSuccess }) 
         setIsDisabled(!valid);
     }, [formData, errorDisplayName, errorIssuerUrl, errorClientId]);
 
-    const handleChange = e => {
+    const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
         try {
@@ -96,11 +106,15 @@ export default function UpdateIdpDialog({ open, onClose, provider, onSuccess }) 
 
     const handleSave = () => {
         onSuccess?.({
-            ...provider,
+            ssoProviderSeq: null,
             displayName: formData.displayName,
+            status: 'ACTIVE',
             issuerUrl: formData.issuerUrl,
             clientId: formData.clientId,
             clientSecret: formData.clientSecret || '',
+            scopes: '',
+            allowIdpInitiated: false,
+            registerDate: '',
         });
         onClose();
     };
@@ -138,7 +152,7 @@ export default function UpdateIdpDialog({ open, onClose, provider, onSuccess }) 
                         color: palette.text_100,
                     }}
                 >
-                    {t('admin.loginSetting.idpDialog.editTitle')}
+                    {t('admin.loginSetting.idpDialog.addTitle')}
                 </Typography>
             </DialogTitle>
 
@@ -253,7 +267,7 @@ export default function UpdateIdpDialog({ open, onClose, provider, onSuccess }) 
                     disabled={isDisabled}
                 >
                     <Typography variant="body5" color="white">
-                        {t('common.button.update')}
+                        {t('common.button.add')}
                     </Typography>
                 </StyledButton>
             </DialogActions>

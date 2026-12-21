@@ -22,6 +22,9 @@ import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useTranslations } from 'next-intl';
 import dayjs from 'dayjs';
+import type { Dayjs } from 'dayjs';
+import type { Schemas } from '@/types/api';
+import { body, isApiError } from '@/utils/apiResponse';
 
 /** 만료일 기본값 — 발급 시점 기준 90일 */
 const DEFAULT_EXPIRE_DAYS = 90;
@@ -103,7 +106,7 @@ function ScopeCard({ selected, title, description, onSelect }) {
     );
 }
 
-function requireField(value, message) {
+function requireField(value: string, message: string) {
     if (!value.trim()) throw new Error(message);
 }
 
@@ -111,13 +114,21 @@ function requireField(value, message) {
  * 사용자 본인 API Key 발급 다이얼로그 — 발급된 키 원문은 호출 측의 완료 다이얼로그가 보여준다.
  * 대상 계정은 로그인 사용자 본인으로 서버가 고정한다. 슈퍼관리자는 AddSuperAdminApiKeyDialog 를 쓴다.
  */
-export default function AddUserApiKeyDialog({ open, onClose, ...props }) {
+type AddUserApiKeyDialogProps = {
+    open: boolean;
+    onClose?: () => void;
+    /** 발급한 키(한 번만 보여 준다)를 완료 다이얼로그로 넘긴다 */
+    onCreated?: (apiKey: string) => void;
+    reload?: () => unknown;
+};
+
+export default function AddUserApiKeyDialog({ open, onClose, ...props }: AddUserApiKeyDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const { onCreated, reload } = props;
 
     const [formData, setFormData] = useState(INITIAL_FORM);
-    const [expireDate, setExpireDate] = useState(null);
+    const [expireDate, setExpireDate] = useState<Dayjs | null>(null);
     const [isDisabled, setIsDisabled] = useState(true);
 
     const [errorMessageKeyName, setErrorMessageKeyName] = useState('');
@@ -145,7 +156,7 @@ export default function AddUserApiKeyDialog({ open, onClose, ...props }) {
         setIsDisabled(!valid);
     }, [formData, expireDate, errorMessageKeyName, errorMessagePurpose]);
 
-    const handleChange = e => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
 
@@ -165,9 +176,11 @@ export default function AddUserApiKeyDialog({ open, onClose, ...props }) {
     };
 
     const handleSave = async () => {
+        // 저장 버튼은 isDisabled 라 눌리지 않는다 — 타입을 좁히려는 검사
+        if (!expireDate) return;
         const selectedScope = SCOPE_OPTIONS.find(option => option.key === formData.scopeKey);
 
-        const res = await api.Post('users/api-keys', {
+        const res = await api.Post<Schemas['ApiResponseApiKeyCreateResponse']>('users/api-keys', {
             keyName: formData.keyName,
             keyPurpose: formData.purpose,
             scopes: selectedScope?.scopes,
@@ -175,10 +188,11 @@ export default function AddUserApiKeyDialog({ open, onClose, ...props }) {
             expireDate: expireDate.format('YYYY-MM-DD'),
         });
 
-        if (res?.code === 201) {
+        const created = body(res);
+        if (!isApiError(created) && created?.code === 201) {
             await reload?.();
             onClose?.();
-            onCreated?.(res?.data?.apiKey ?? '');
+            onCreated?.(created?.data?.apiKey ?? '');
         } else {
             showSnackbar(t('adminApiKeyDialog.addFail'), 'error');
         }

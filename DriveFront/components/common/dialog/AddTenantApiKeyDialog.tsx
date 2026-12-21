@@ -14,6 +14,7 @@ import {
     TextField,
     Typography,
 } from '@mui/material';
+import type { AutocompleteInputChangeReason } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
 import debounce from 'just-debounce-it';
 import StyledButton from '@/components/common/button/StyledButton';
@@ -25,9 +26,13 @@ import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import api from '@/utils/api';
 import { fetchAllSuperAdminTenants } from '@/utils/superAdminTenants';
+import type { SuperAdminTenant } from '@/utils/superAdminTenants';
+import type { Schemas } from '@/types/api';
+import { body, isApiError } from '@/utils/apiResponse';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useTranslations } from 'next-intl';
 import dayjs from 'dayjs';
+import type { Dayjs } from 'dayjs';
 
 /** 만료일 기본값 — 발급 시점 기준 90일 */
 const DEFAULT_EXPIRE_DAYS = 90;
@@ -38,13 +43,28 @@ const SCOPE_OPTIONS = [
     { key: 'readOnly', scopes: ['api:read', 'mcp:read'] },
 ];
 
+type KeyRole = 'ADMIN' | 'USER';
+
+/** 대상 계정 검색 결과 한 줄 */
+type TenantUser = Schemas['SuperAdminUserSearchResponse'];
+
+/** 발급 폼 — select 가 아직 비어 있으면 '' */
+type ApiKeyForm = {
+    tenantSeq: number | '';
+    keyName: string;
+    purpose: string;
+    roleType: KeyRole | '';
+    scopeKey: string;
+    isProtected: boolean;
+};
+
 /** 키 역할로 고를 수 있는 역할 — 대상 계정이 가진 것 중에서만(서버 검사) */
-const KEY_ROLES = ['ADMIN', 'USER'];
+const KEY_ROLES: KeyRole[] = ['ADMIN', 'USER'];
 
 const SEARCH_DEBOUNCE_MS = 300;
 const MAX_USER_OPTIONS = 50;
 
-const INITIAL_FORM = {
+const INITIAL_FORM: ApiKeyForm = {
     tenantSeq: '',
     keyName: '',
     purpose: '',
@@ -88,9 +108,9 @@ const searchInputSx = {
     },
 };
 
-const userLabelOf = user => `${user.userName}(${user.userId})`;
+const userLabelOf = (user: TenantUser) => `${user.userName}(${user.userId})`;
 
-function requireField(value, message) {
+function requireField(value: string, message: string) {
     if (!value.trim()) throw new Error(message);
 }
 
@@ -99,17 +119,31 @@ function requireField(value, message) {
  * 테넌트 → 대상 계정 → 키 역할 순으로 고른다. 보호 키(pt)는 관리자·사용자 화면에서 만료일·활성화·비활성화·재발급을 할 수 없다.
  * 발급된 키 원문은 호출 측의 완료 다이얼로그(onCreated)가 보여준다.
  */
-export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
+type AddTenantApiKeyDialogProps = {
+    open: boolean;
+    onClose?: () => void;
+    /** 발급한 키(한 번만 보여 준다)를 완료 다이얼로그로 넘긴다 */
+    onCreated?: (apiKey: string) => void;
+    reload?: () => unknown;
+    /** 테넌트 화면에서 열었을 때 미리 고를 테넌트 */
+    defaultTenantSeq?: number;
+};
+
+export default function AddTenantApiKeyDialog({
+    open,
+    onClose,
+    ...props
+}: AddTenantApiKeyDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const { onCreated, reload, defaultTenantSeq } = props;
 
     const [formData, setFormData] = useState(INITIAL_FORM);
-    const [expireDate, setExpireDate] = useState(null);
-    const [tenants, setTenants] = useState([]);
-    const [targetUser, setTargetUser] = useState(null);
+    const [expireDate, setExpireDate] = useState<Dayjs | null>(null);
+    const [tenants, setTenants] = useState<SuperAdminTenant[]>([]);
+    const [targetUser, setTargetUser] = useState<TenantUser | null>(null);
     const [userKeyword, setUserKeyword] = useState('');
-    const [userOptions, setUserOptions] = useState([]);
+    const [userOptions, setUserOptions] = useState<TenantUser[]>([]);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     const [errorMessageKeyName, setErrorMessageKeyName] = useState('');
@@ -139,14 +173,17 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
         }
     };
 
-    const fetchUsers = useCallback(async (tenantSeq, keyword) => {
+    const fetchUsers = useCallback(async (tenantSeq: number, keyword: string) => {
         const seq = ++requestSeqRef.current;
         try {
-            const res = await api.Get(`super-admin/tenants/${tenantSeq}/users/search`, {
-                params: { sk: keyword },
-            });
+            const res = await api.Get<Schemas['ApiResponseListSuperAdminUserSearchResponse']>(
+                `super-admin/tenants/${tenantSeq}/users/search`,
+                { params: { sk: keyword } }
+            );
             if (seq !== requestSeqRef.current) return;
-            setUserOptions((res?.data?.data ?? []).slice(0, MAX_USER_OPTIONS));
+            const found = body(res);
+            const users = isApiError(found) ? [] : (found?.data ?? []);
+            setUserOptions(users.slice(0, MAX_USER_OPTIONS));
         } catch (err) {
             if (seq !== requestSeqRef.current) return;
             console.error(err);
@@ -155,7 +192,11 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
     }, []);
 
     const debouncedFetchUsers = useMemo(
-        () => debounce((tenantSeq, keyword) => fetchUsers(tenantSeq, keyword), SEARCH_DEBOUNCE_MS),
+        () =>
+            debounce(
+                (tenantSeq: number, keyword: string) => fetchUsers(tenantSeq, keyword),
+                SEARCH_DEBOUNCE_MS
+            ),
         [fetchUsers]
     );
 
@@ -177,7 +218,8 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
     );
 
     /** 역할 표시 이름 — 목록 화면과 같은 문구(관리자·사용자) */
-    const roleLabel = role => t(role === 'ADMIN' ? 'common.label.admin' : 'common.label.user');
+    const roleLabel = (role: KeyRole) =>
+        t(role === 'ADMIN' ? 'common.label.admin' : 'common.label.user');
 
     const selectedTenant = tenants.find(it => it.tenantSeq === formData.tenantSeq);
     const singleTenant =
@@ -196,7 +238,7 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
         expireDate?.isValid?.() !== true ||
         expireDate.endOf('day').isBefore(dayjs());
 
-    const handleChange = e => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const { name, value } = e.target;
         if (name === 'tenantSeq') {
             // 테넌트가 바뀌면 그 테넌트 계정을 다시 고른다
@@ -219,7 +261,11 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
         }
     };
 
-    const handleUserInputChange = (event, next, reason) => {
+    const handleUserInputChange = (
+        event: React.SyntheticEvent,
+        next: string,
+        reason: AutocompleteInputChangeReason
+    ) => {
         if (reason !== 'input') return;
         setUserKeyword(next);
         if (!next.trim() || !formData.tenantSeq) {
@@ -229,7 +275,7 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
         debouncedFetchUsers(formData.tenantSeq, next);
     };
 
-    const handleUserChange = (event, selected) => {
+    const handleUserChange = (event: React.SyntheticEvent, selected: TenantUser | null) => {
         setTargetUser(selected);
         setUserKeyword(selected ? userLabelOf(selected) : '');
         const roles = KEY_ROLES.filter(role => (selected?.roles ?? []).includes(role));
@@ -238,26 +284,31 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
     };
 
     const handleSave = async () => {
-        if (isDisabled) return;
+        // targetUser·expireDate 는 isDisabled 가 이미 막는다 — 타입을 좁히려는 검사
+        if (isDisabled || !targetUser || !expireDate) return;
         setIsSubmitting(true);
         try {
             const scopes = SCOPE_OPTIONS.find(option => option.key === formData.scopeKey)?.scopes;
-            const res = await api.Post('super-admin/api-keys', {
-                tenantSeq: formData.tenantSeq,
-                userSeq: targetUser.userSeq,
-                roleType: formData.roleType,
-                keyName: formData.keyName,
-                keyPurpose: formData.purpose,
-                scopes,
-                // 날짜만 보내고 만료 시각(그 날 23:59:59)은 서버가 정한다
-                expireDate: expireDate.format('YYYY-MM-DD'),
-                pt: formData.isProtected,
-            });
+            const res = await api.Post<Schemas['ApiResponseApiKeyCreateResponse']>(
+                'super-admin/api-keys',
+                {
+                    tenantSeq: formData.tenantSeq,
+                    userSeq: targetUser.userSeq,
+                    roleType: formData.roleType,
+                    keyName: formData.keyName,
+                    keyPurpose: formData.purpose,
+                    scopes,
+                    // 날짜만 보내고 만료 시각(그 날 23:59:59)은 서버가 정한다
+                    expireDate: expireDate.format('YYYY-MM-DD'),
+                    pt: formData.isProtected,
+                }
+            );
 
-            if (res?.code === 201) {
+            const created = body(res);
+            if (!isApiError(created) && created?.code === 201) {
                 await reload?.();
                 onClose?.();
-                onCreated?.(res?.data?.apiKey ?? '');
+                onCreated?.(created?.data?.apiKey ?? '');
             } else {
                 showSnackbar(t('adminApiKeyDialog.addFail'), 'error');
             }
@@ -324,7 +375,10 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
                                 </Typography>
                             </MenuItem>
                             {tenants.map(tenant => (
-                                <MenuItem key={tenant.tenantSeq} value={tenant.tenantSeq}>
+                                <MenuItem
+                                    key={tenant.tenantSeq}
+                                    value={tenant.tenantSeq ?? undefined}
+                                >
                                     <Typography variant="body5">
                                         {tenant.tenantName} ·{' '}
                                         {t(
@@ -359,6 +413,8 @@ export default function AddTenantApiKeyDialog({ open, onClose, ...props }) {
                             filterOptions={x => x}
                             noOptionsText={t('superAdmin.apiKey.createDialog.noUser')}
                             renderOption={(optionProps, option) => {
+                                // MUI 가 준 key 는 버리고 userSeq 로 단다(spread 로 key 를 넘기지 않는다)
+                                // eslint-disable-next-line @typescript-eslint/no-unused-vars
                                 const { key, ...rest } = optionProps;
                                 return (
                                     <Box component="li" key={option.userSeq} {...rest}>

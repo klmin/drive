@@ -17,9 +17,18 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useTranslations } from 'next-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api from '@/utils/api';
+import { errorCodeOf, isApiError } from '@/utils/apiResponse';
 import { useRouter } from '@/hooks/useRouter';
 
-export default function InitialPasswordChangeDialog({ open, onClose }) {
+type InitialPasswordChangeDialogProps = {
+    open: boolean;
+    onClose: () => void;
+};
+
+export default function InitialPasswordChangeDialog({
+    open,
+    onClose,
+}: InitialPasswordChangeDialogProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const router = useRouter();
@@ -32,7 +41,7 @@ export default function InitialPasswordChangeDialog({ open, onClose }) {
     const [errorConfirmPassword, setErrorConfirmPassword] = useState('');
     const [isDisabled, setIsDisabled] = useState(true);
 
-    const checkPassword = (value, type) => {
+    const checkPassword = (value: string, type: 'new' | 'confirm') => {
         const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^\w\s]).{8,64}$/;
         const setError = type === 'confirm' ? setErrorConfirmPassword : setErrorNewPassword;
 
@@ -56,12 +65,12 @@ export default function InitialPasswordChangeDialog({ open, onClose }) {
     const handleChange = useCallback(async () => {
         // 새 비밀번호만 받음
         const res = await api.Patch('users/password', { currentPwd: null, newPwd: newPassword });
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             showSnackbar(t('changePasswordDialog.change.success'), 'success');
             router.reload();
         }
         // 새 비밀번호가 이전 비밀번호와 동일한 경우
-        else if (res?.errorCode === 'USER_010') {
+        else if (errorCodeOf(res) === 'USER_010') {
             showSnackbar(t('changePasswordDialog.error.sameAsOld'), 'error');
         } else {
             showSnackbar(t('changePasswordDialog.change.fail'), 'error');
