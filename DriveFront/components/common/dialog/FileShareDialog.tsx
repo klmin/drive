@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent, MouseEvent } from 'react';
 import {
     Box,
     Checkbox,
@@ -44,8 +45,58 @@ import {
     piiShareBlockedMessage,
     piiShareConfirmMessage,
 } from '@/utils/pii';
+import type { PiiFinding } from '@/utils/pii';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { ResourceItem } from '@/types/resource';
+import type { ListPatch } from '@/hooks/useResourceListPatch';
+import type { ShareIconType } from '@/components/common/share/ShareTypeIcon';
 
-const PERM_LABELS = {
+/** 공유 권한 키 — 보기·편집·다운로드·업로드·공유 */
+type PermKey = 'cv' | 'ce' | 'cd' | 'cu' | 'cs';
+/** 권한 플래그 — 서버 값(canView 등)을 그대로 담으므로 null 도 온다 */
+type Perms = Record<PermKey, boolean | null>;
+/** 공유 대상 사용자 한 명의 권한 — us 는 사용자 번호 */
+type UserPerms = Perms & { us: number | null };
+/** 공유 대상 사용자 — 공유 사용자 목록과 검색 결과가 같은 모양이다 */
+type ShareUser = Schemas['ShareUserListResponse'] | Schemas['UserSearchItem'];
+
+/** 공유할 항목 — 목록 행에 공유 정보가 더 붙어 온다 */
+type ShareItem = ResourceItem & {
+    shareSeq?: number | null;
+    linkUrl?: string | null;
+};
+
+type FileShareDialogProps = {
+    open: boolean;
+    onClose: () => void;
+    item?: ShareItem | null;
+    /** listPatch 가 없는 화면(홈)에서 전체 재조회 */
+    reload: (force?: boolean) => unknown;
+    listPatch?: ListPatch;
+};
+
+type ShareTypeOption = {
+    value: string;
+    label: string;
+    desc: string;
+    iconType: ShareIconType;
+};
+
+/** 실패 본문의 민감정보 요약(errors) */
+const piiFindingOf = (res: unknown): PiiFinding => {
+    const errors =
+        typeof res === 'object' && res !== null && 'errors' in res ? res.errors : undefined;
+    return typeof errors === 'object' && errors !== null ? errors : undefined;
+};
+
+/** 허용되지 않은 권한은 끈다(허용된 권한은 값을 그대로 둔다) */
+const restrictPerms = (perms: Perms, allowed: readonly PermKey[]): Perms => {
+    const keep = (key: PermKey) => (allowed.includes(key) ? perms[key] : false);
+    return { cv: keep('cv'), ce: keep('ce'), cd: keep('cd'), cu: keep('cu'), cs: keep('cs') };
+};
+
+const PERM_LABELS: Record<PermKey, string> = {
     cv: 'user.sharePermission.view',
     ce: 'user.sharePermission.edit',
     cd: 'user.sharePermission.download',
@@ -53,12 +104,18 @@ const PERM_LABELS = {
     cs: 'user.sharePermission.share',
 };
 
-export default function FileShareDialog({ open, onClose, ...props }) {
+export default function FileShareDialog({
+    open,
+    onClose,
+    item,
+    reload,
+    listPatch,
+}: FileShareDialogProps) {
     const SHARE_TYPES = {
         RESTRICTED: 'SPECIFIC_USERS',
         INTERNAL: 'ORG_LINK',
         PUBLIC: 'PUBLIC_LINK',
-    };
+    } as const;
 
     const theme = useTheme();
     const isTablet = useMediaQuery(theme.breakpoints.down('tablet'));
@@ -66,24 +123,23 @@ export default function FileShareDialog({ open, onClose, ...props }) {
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
-    const { item, reload, listPatch } = props;
     const { showSnackbar } = useSnackbarContext();
     const user = useUser();
 
     // ── 공유 유형 ───────────────────────────────────────────────────────────
-    const [shareType, setShareType] = useState(SHARE_TYPES.RESTRICTED); // 현재 선택된 공유 유형
-    const [initialShareType, setInitialShareType] = useState(null); // 변경 감지용 초기값
-    const [availableShareTypes, setAvailableShareTypes] = useState([]); // 상위/하위 폴더 공유 설정에 의해 선택 가능한 공유 유형 목록
+    const [shareType, setShareType] = useState<string | null>(SHARE_TYPES.RESTRICTED); // 현재 선택된 공유 유형
+    const [initialShareType, setInitialShareType] = useState<string | null>(null); // 변경 감지용 초기값
+    const [availableShareTypes, setAvailableShareTypes] = useState<string[]>([]); // 상위/하위 폴더 공유 설정에 의해 선택 가능한 공유 유형 목록
 
     // ── 링크 접근 권한 ──────────────────────────────────────────────────────
-    const [selectedLinkPermission, setSelectedLinkPermission] = useState({
+    const [selectedLinkPermission, setSelectedLinkPermission] = useState<Perms>({
         cv: true,
         ce: false,
         cd: false,
         cu: false,
         cs: false,
     }); // 링크로 접근하는 사용자에게 부여되는 권한
-    const [initialSelectedLinkPermission, setInitialSelectedLinkPermission] = useState({
+    const [initialSelectedLinkPermission, setInitialSelectedLinkPermission] = useState<Perms>({
         cv: true,
         ce: false,
         cd: false,
@@ -92,17 +148,19 @@ export default function FileShareDialog({ open, onClose, ...props }) {
     }); // 변경 감지용 초기값
 
     // ── 공유 사용자 ─────────────────────────────────────────────────────────
-    const [selectedUserList, setSelectedUserList] = useState([]); // 공유 대상 사용자 정보 목록 (이름, 이메일 등)
-    const [initialSelectedUserList, setInitialSelectedUserList] = useState([]); // 변경 감지용 초기값
-    const [selectedUserPermission, setSelectedUserPermission] = useState([]); // 공유 대상 사용자별 권한 목록 ({ us, cv, ce, cd, cu, cs })
-    const [initialSelectedUserPermission, setInitialSelectedUserPermission] = useState([]); // 변경 감지용 초기값
+    const [selectedUserList, setSelectedUserList] = useState<ShareUser[]>([]); // 공유 대상 사용자 정보 목록 (이름, 이메일 등)
+    const [initialSelectedUserList, setInitialSelectedUserList] = useState<ShareUser[]>([]); // 변경 감지용 초기값
+    const [selectedUserPermission, setSelectedUserPermission] = useState<UserPerms[]>([]); // 공유 대상 사용자별 권한 목록 ({ us, cv, ce, cd, cu, cs })
+    const [initialSelectedUserPermission, setInitialSelectedUserPermission] = useState<UserPerms[]>(
+        []
+    ); // 변경 감지용 초기값
 
     // ── 리소스 / 공유 정보 ──────────────────────────────────────────────────
-    const [fileInfo, setFileInfo] = useState({}); // 공유 대상 리소스 상세 정보
-    const [shareSeq, setShareSeq] = useState(null); // 공유 seq (신규 공유 시 null, 저장 후 발급)
-    const [canShare, setCanShare] = useState(false); // 현재 로그인 사용자의 공유 권한 여부
-    const [canView, setCanView] = useState(false); // 현재 로그인 사용자의 보기 권한 여부
-    const [shareTypePermissions, setShareTypePermissions] = useState({}); // 공유 유형별 허용 권한 키 목록 ({ ORG_LINK: ['cv', 'ce', ...], ... })
+    const [fileInfo, setFileInfo] = useState<{ userSeq?: number | null }>({}); // 공유 대상 리소스 상세 정보(공유 상세 또는 리소스 상세)
+    const [shareSeq, setShareSeq] = useState<number | null>(null); // 공유 seq (신규 공유 시 null, 저장 후 발급)
+    const [canShare, setCanShare] = useState<boolean | null>(false); // 현재 로그인 사용자의 공유 권한 여부
+    const [, setCanView] = useState<boolean | null>(false); // 현재 로그인 사용자의 보기 권한 여부
+    const [shareTypePermissions, setShareTypePermissions] = useState<Record<string, PermKey[]>>({}); // 공유 유형별 허용 권한 키 목록 ({ ORG_LINK: ['cv', 'ce', ...], ... })
     const [editable, setEditable] = useState(true); // 공유 유형 변경 가능 여부 (상위 폴더 공유 설정에 의해 제한될 수 있음)
 
     // ── 관리자 > 공유 유형별 on/off 설정값 ─────────────────────────────────
@@ -115,15 +173,15 @@ export default function FileShareDialog({ open, onClose, ...props }) {
 
     // ── 사용자 검색 ─────────────────────────────────────────────────────────
     const [searchValue, setSearchValue] = useState(''); // 검색 입력값
-    const [filteredUsers, setFilteredUsers] = useState([]); // 검색 API 결과 (raw); 렌더 시점에 selectedUserList와 비교해 이미 추가된 사용자 제외
-    const [searchAnchorEl, setSearchAnchorEl] = useState(null); // 검색 드롭다운 Popper 앵커
-    const searchFieldRef = useRef(null);
+    const [filteredUsers, setFilteredUsers] = useState<ShareUser[]>([]); // 검색 API 결과 (raw); 렌더 시점에 selectedUserList와 비교해 이미 추가된 사용자 제외
+    const [searchAnchorEl, setSearchAnchorEl] = useState<Element | null>(null); // 검색 드롭다운 Popper 앵커
+    const searchFieldRef = useRef<HTMLDivElement | null>(null);
 
     // ── 메뉴 / 드로어 상태 ──────────────────────────────────────────────────
-    const [userMenuAnchor, setUserMenuAnchor] = useState({}); // 사용자별 권한 메뉴 앵커 ({ [index]: el })
-    const [activeMenuIndex, setActiveMenuIndex] = useState(null); // 현재 열린 사용자 권한 메뉴의 인덱스
-    const [shareTypeMenuAnchor, setShareTypeMenuAnchor] = useState(null); // 공유 유형 선택 메뉴 앵커
-    const [linkPermMenuAnchor, setLinkPermMenuAnchor] = useState(null); // 링크 권한 선택 메뉴 앵커
+    const [userMenuAnchor, setUserMenuAnchor] = useState<Record<number, HTMLElement>>({}); // 사용자별 권한 메뉴 앵커 ({ [index]: el })
+    const [activeMenuIndex, setActiveMenuIndex] = useState<number | null>(null); // 현재 열린 사용자 권한 메뉴의 인덱스
+    const [shareTypeMenuAnchor, setShareTypeMenuAnchor] = useState<HTMLElement | null>(null); // 공유 유형 선택 메뉴 앵커
+    const [linkPermMenuAnchor, setLinkPermMenuAnchor] = useState<HTMLElement | null>(null); // 링크 권한 선택 메뉴 앵커
     const [linkAccessSheetOpen, setLinkAccessSheetOpen] = useState(false); // 태블릿 링크 접근 권한 바텀시트 열림 여부
 
     const isFile = item?.resourceType === 'FILE';
@@ -146,8 +204,10 @@ export default function FileShareDialog({ open, onClose, ...props }) {
 
     // 사용자 권한 레이블: 사용자에게는 모든 권한 부여가 가능하므로
     // 리소스 타입(파일/폴더) 기준 전체 권한 키가 모두 활성화된 경우 '전체 허용' 표시
-    const getPermLabel = (perms, excludeShare = false) => {
-        const allKeys = isFile ? ['cv', 'ce', 'cd', 'cs'] : ['cv', 'ce', 'cu', 'cd', 'cs'];
+    const getPermLabel = (perms: Partial<Perms> | null | undefined, excludeShare = false) => {
+        const allKeys: PermKey[] = isFile
+            ? ['cv', 'ce', 'cd', 'cs']
+            : ['cv', 'ce', 'cu', 'cd', 'cs'];
         const keys = excludeShare ? allKeys.filter(k => k !== 'cs') : allKeys;
         const active = keys.filter(k => perms?.[k]);
         if (active.length === 0 || (active.length === 1 && active[0] === 'cv'))
@@ -161,11 +221,13 @@ export default function FileShareDialog({ open, onClose, ...props }) {
 
     // 링크 접근 권한 레이블: shareType별로 허용 불가 권한(isCheckboxDisabled)과
     // 백엔드 allowedPermissions 필터를 적용한 실제 허용 가능한 권한 기준으로 '전체 허용' 판단
-    const getLinkPermLabel = perms => {
-        const allKeys = isFile ? ['cv', 'ce', 'cd', 'cs'] : ['cv', 'ce', 'cu', 'cd', 'cs'];
+    const getLinkPermLabel = (perms: Partial<Perms> | null | undefined) => {
+        const allKeys: PermKey[] = isFile
+            ? ['cv', 'ce', 'cd', 'cs']
+            : ['cv', 'ce', 'cu', 'cd', 'cs'];
         const availableKeys = allKeys
             .filter(key => {
-                const allowed = shareTypePermissions[shareType];
+                const allowed = shareType === null ? undefined : shareTypePermissions[shareType];
                 if (shareType === SHARE_TYPES.PUBLIC && key === 'ce') return true;
                 return !allowed || allowed.includes(key);
             })
@@ -185,17 +247,17 @@ export default function FileShareDialog({ open, onClose, ...props }) {
 
     // ── 사용자 검색 ──────────────────────────────────────────────────────────
 
-    const fetchFilteredUsers = async value => {
+    const fetchFilteredUsers = async (value: string) => {
         try {
             const _shareSeq = item?.shareSeq || shareSeq;
             const endpoint = _shareSeq ? `shares/${_shareSeq}/users/search` : 'shares/users/search';
-            const res = await api.Get(endpoint, {
+            const res = await api.Get<Schemas['ApiResponseShareUserSearchResponse']>(endpoint, {
                 params: {
                     ss: item?.sharedByUserSeq || item?.userSeq || undefined,
                     sk: value,
                 },
             });
-            if (res?.data?.data) {
+            if (!isApiError(res) && res?.data?.data) {
                 setFilteredUsers(res.data.data?.items || []);
             }
         } catch (err) {
@@ -203,11 +265,14 @@ export default function FileShareDialog({ open, onClose, ...props }) {
         }
     };
 
-    const debouncedFetch = useMemo(() => debounce(val => fetchFilteredUsers(val), 300), []);
+    const debouncedFetch = useMemo(
+        () => debounce((val: string) => fetchFilteredUsers(val), 300),
+        []
+    );
 
     useEffect(() => () => debouncedFetch.cancel?.(), [debouncedFetch]);
 
-    const handleSearchChange = e => {
+    const handleSearchChange = (e: ChangeEvent<HTMLInputElement>) => {
         const value = e.target.value;
         setSearchValue(value);
         if (!value.trim()) {
@@ -222,7 +287,7 @@ export default function FileShareDialog({ open, onClose, ...props }) {
         debouncedFetch(value);
     };
 
-    const handleSelectUser = u => {
+    const handleSelectUser = (u: ShareUser) => {
         if (!selectedUserList.some(x => x.userSeq === u.userSeq)) {
             setSelectedUserList(prev => [...prev, u]);
         }
@@ -232,10 +297,10 @@ export default function FileShareDialog({ open, onClose, ...props }) {
     };
 
     // 리소스 유형에 따른 권한 키 목록 (파일: 업로드 없음, 폴더: 업로드 포함)
-    const permKeys = isFile ? ['cv', 'ce', 'cd', 'cs'] : ['cv', 'ce', 'cu', 'cd', 'cs'];
+    const permKeys: PermKey[] = isFile ? ['cv', 'ce', 'cd', 'cs'] : ['cv', 'ce', 'cu', 'cd', 'cs'];
 
     // 공유 타입에 따라 특정 권한 키의 체크박스 비활성화 여부
-    const isCheckboxDisabled = (key, forShareType) => {
+    const isCheckboxDisabled = (key: PermKey, forShareType: string | null) => {
         if (key === 'cv') return true; // 보기는 항상 활성화
         if (forShareType === SHARE_TYPES.INTERNAL && key === 'cs') return true; // 조직 내부 공개: 공유 불가
         if (forShareType === SHARE_TYPES.PUBLIC && (key === 'cs' || key === 'cu')) return true; // 전체 공개: 공유·업로드 불가
@@ -243,26 +308,30 @@ export default function FileShareDialog({ open, onClose, ...props }) {
         return false;
     };
 
-    const isUserCheckboxDisabled = key => key === 'cv';
+    const isUserCheckboxDisabled = (key: PermKey) => key === 'cv';
 
     // ── 사용자 권한 메뉴 ────────────────────────────────────────────────────
 
-    const handleUserMenuOpen = (e, index) => {
+    const handleUserMenuOpen = (e: MouseEvent<HTMLElement>, index: number) => {
         const target = e.currentTarget;
         setUserMenuAnchor(prev => ({ ...prev, [index]: target }));
         setActiveMenuIndex(index);
     };
 
-    const handleUserMenuClose = index => {
+    const handleUserMenuClose = (index: number | null) => {
         setUserMenuAnchor(prev => {
             const next = { ...prev };
-            delete next[index];
+            if (index !== null) delete next[index];
             return next;
         });
         setActiveMenuIndex(null);
     };
 
-    const handleUserPermChange = (key, value, userSeq) => {
+    const handleUserPermChange = (
+        key: PermKey,
+        value: boolean,
+        userSeq: number | null | undefined
+    ) => {
         setSelectedUserPermission(prev => {
             const idx = prev.findIndex(p => p.us === userSeq);
             if (idx === -1) return prev;
@@ -274,32 +343,30 @@ export default function FileShareDialog({ open, onClose, ...props }) {
 
     // ── 공유 타입 메뉴 ──────────────────────────────────────────────────────
 
-    const handleShareTypeMenuOpen = e => setShareTypeMenuAnchor(e.currentTarget);
+    const handleShareTypeMenuOpen = (e: MouseEvent<HTMLElement>) =>
+        setShareTypeMenuAnchor(e.currentTarget);
     const handleShareTypeMenuClose = () => setShareTypeMenuAnchor(null);
-    const handleShareTypeSelect = type => {
+    const handleShareTypeSelect = (type: string) => {
         setShareType(type);
         setShareTypeMenuAnchor(null);
         const allowed = shareTypePermissions[type];
         if (allowed) {
-            setSelectedLinkPermission(prev =>
-                Object.fromEntries(
-                    Object.entries(prev).map(([k, v]) => [k, allowed.includes(k) ? v : false])
-                )
-            );
+            setSelectedLinkPermission(prev => restrictPerms(prev, allowed));
         }
     };
 
     // ── 링크 권한 메뉴 ──────────────────────────────────────────────────────
 
-    const handleLinkPermMenuOpen = e => setLinkPermMenuAnchor(e.currentTarget);
+    const handleLinkPermMenuOpen = (e: MouseEvent<HTMLElement>) =>
+        setLinkPermMenuAnchor(e.currentTarget);
     const handleLinkPermMenuClose = () => setLinkPermMenuAnchor(null);
-    const handleLinkPermChange = (key, value) => {
+    const handleLinkPermChange = (key: PermKey, value: boolean) => {
         setSelectedLinkPermission(prev => ({ ...prev, [key]: value }));
     };
 
     // ── 사용자 제거 ─────────────────────────────────────────────────────────
 
-    const handleRemoveUser = u => {
+    const handleRemoveUser = (u: ShareUser) => {
         setSelectedUserList(prev => prev.filter(x => x.userSeq !== u.userSeq));
     };
 
@@ -327,7 +394,7 @@ export default function FileShareDialog({ open, onClose, ...props }) {
      *
      * @param patch 성공한 경우의 부분 갱신값. 실패했으면 undefined
      */
-    const applyRowChange = async patch => {
+    const applyRowChange = async (patch?: Partial<ResourceItem> & { [key: string]: unknown }) => {
         if (!listPatch?.patch) {
             await reload(true);
             return;
@@ -339,18 +406,19 @@ export default function FileShareDialog({ open, onClose, ...props }) {
      * 민감정보 거절이면 안내하고 true — 다이얼로그를 닫지 않는다(공유 설정을 바꿔 다시 저장할 수 있게).
      * 확인이 필요하면(WARN) 확인 창을 띄우고, 확인하면 같은 요청을 pa=true 로 다시 보낸다.
      */
-    const handlePiiRefusal = (res, resend) => {
-        if (res?.errorCode === PII_SHARE_CONFIRM) {
+    const handlePiiRefusal = (res: unknown, resend: () => Promise<void>) => {
+        const errorCode = errorCodeOf(res);
+        if (errorCode === PII_SHARE_CONFIRM) {
             openDialog('alert', {
                 title: t('pii.share.confirmTitle'),
-                description: piiShareConfirmMessage(res.errors, t),
+                description: piiShareConfirmMessage(piiFindingOf(res), t),
                 buttonName: t('pii.share.confirmButton'),
                 onClick: async () => resend(),
             });
             return true;
         }
-        if (res?.errorCode === PII_SHARE_BLOCKED) {
-            showSnackbar(piiShareBlockedMessage(res.errors, t), 'error');
+        if (errorCode === PII_SHARE_BLOCKED) {
+            showSnackbar(piiShareBlockedMessage(piiFindingOf(res), t), 'error');
             return true;
         }
         return false;
@@ -358,25 +426,27 @@ export default function FileShareDialog({ open, onClose, ...props }) {
 
     const handleSubmit = () => submitShare(false);
 
-    const submitShare = async piiAcknowledged => {
-        let patch;
+    const submitShare = async (piiAcknowledged: boolean): Promise<void> => {
+        let patch: Parameters<typeof applyRowChange>[0];
         let refused = false;
         try {
             const _shareSeq = item?.shareSeq || shareSeq;
             const safeUserPermission = buildSafeUserPermission();
 
             if (!_shareSeq) {
-                const res = await api.Post('shares', {
-                    rs: item?.resourceSeq || undefined,
-                    st: shareType,
-                    ...selectedLinkPermission,
-                    ts: safeUserPermission,
-                    pa: piiAcknowledged || undefined,
-                });
+                const res = body(
+                    await api.Post<Schemas['ApiResponseShareSaveResponse']>('shares', {
+                        rs: item?.resourceSeq || undefined,
+                        st: shareType,
+                        ...selectedLinkPermission,
+                        ts: safeUserPermission,
+                        pa: piiAcknowledged || undefined,
+                    })
+                );
                 refused = handlePiiRefusal(res, () => submitShare(true));
                 if (refused) return;
                 // 다시 열었을 때 신규 등록이 아니라 수정으로 가도록 shareSeq도 함께 반영한다
-                if (res?.code === 201)
+                if (!isApiError(res) && res?.code === 201)
                     patch = { isShared: true, shareSeq: res?.data?.shareSeq ?? null, shareType };
                 showSnackbar(
                     t(res?.code === 201 ? 'share.register.success' : 'share.register.fail'),
@@ -392,10 +462,11 @@ export default function FileShareDialog({ open, onClose, ...props }) {
                 });
                 refused = handlePiiRefusal(res, () => submitShare(true));
                 if (refused) return;
-                if (res?.status === 200) patch = { isShared: true, shareSeq: _shareSeq, shareType };
+                const ok = !isApiError(res) && res?.status === 200;
+                if (ok) patch = { isShared: true, shareSeq: _shareSeq, shareType };
                 showSnackbar(
-                    t(res?.status === 200 ? 'share.update.success' : 'share.update.fail'),
-                    res?.status === 200 ? 'success' : 'error'
+                    t(ok ? 'share.update.success' : 'share.update.fail'),
+                    ok ? 'success' : 'error'
                 );
             }
         } catch (err) {
@@ -411,8 +482,8 @@ export default function FileShareDialog({ open, onClose, ...props }) {
 
     const handleSubmitForSpecificUsers = () => submitTargets(false);
 
-    const submitTargets = async piiAcknowledged => {
-        let patch;
+    const submitTargets = async (piiAcknowledged: boolean): Promise<void> => {
+        let patch: Parameters<typeof applyRowChange>[0];
         let refused = false;
         try {
             if (!canShare) return;
@@ -426,10 +497,11 @@ export default function FileShareDialog({ open, onClose, ...props }) {
             });
             refused = handlePiiRefusal(res, () => submitTargets(true));
             if (refused) return;
-            if (res?.status === 200) patch = { isShared: true, shareSeq: _shareSeq };
+            const ok = !isApiError(res) && res?.status === 200;
+            if (ok) patch = { isShared: true, shareSeq: _shareSeq };
             showSnackbar(
-                t(res?.status === 200 ? 'share.update.success' : 'share.update.fail'),
-                res?.status === 200 ? 'success' : 'error'
+                t(ok ? 'share.update.success' : 'share.update.fail'),
+                ok ? 'success' : 'error'
             );
         } catch (err) {
             console.error(err);
@@ -446,7 +518,7 @@ export default function FileShareDialog({ open, onClose, ...props }) {
         const _shareSeq = item?.shareSeq || shareSeq;
         try {
             const res = await api.Delete(`shares/${_shareSeq}`, {});
-            if (res?.status === 200) {
+            if (!isApiError(res) && res?.status === 200) {
                 // 공유 문서함에서는 해제된 행이 목록에서 빠져야 한다
                 if (listPatch?.remove && router.pathname.includes('/shared'))
                     listPatch.remove(item?.resourceSeq);
@@ -463,15 +535,21 @@ export default function FileShareDialog({ open, onClose, ...props }) {
     const handleCopyLink = async () => {
         let linkUrl = item?.linkUrl;
         try {
-            const res = await api.Get(`resources/${item?.resourceSeq}/link`, {
-                params: { ss: item?.sharedByUserSeq || item?.userSeq || undefined },
-            });
-            if (res?.status === 200) linkUrl = res.data?.data?.linkUrl;
+            const res = await api.Get<Schemas['ApiResponseResourceShareLinkResponse']>(
+                `resources/${item?.resourceSeq}/link`,
+                {
+                    params: { ss: item?.sharedByUserSeq || item?.userSeq || undefined },
+                }
+            );
+            if (!isApiError(res) && res?.status === 200) linkUrl = res.data?.data?.linkUrl;
         } catch {
             showSnackbar(t('share.linkCopy.fail'), 'error');
             return;
         }
-        const success = await copyTextToClipboard(linkUrl, t('shareClipboardPrompt.description'));
+        // 링크가 없으면 복사할 것이 없다 — 예전에는 'undefined' 를 복사하거나 폴백에서 예외가 났다
+        const success =
+            !!linkUrl &&
+            (await copyTextToClipboard(linkUrl, t('shareClipboardPrompt.description')));
         showSnackbar(
             t(success ? 'share.linkCopy.success' : 'share.linkCopy.fail'),
             success ? 'success' : 'error',
@@ -487,20 +565,24 @@ export default function FileShareDialog({ open, onClose, ...props }) {
         if (!_shareSeq) return;
         try {
             const [users, targets] = await Promise.all([
-                api.Get(`shares/${_shareSeq}/users`, {
-                    params: { ss: item?.sharedByUserSeq || item?.userSeq || undefined },
-                }),
-                api.Get(`shares/${_shareSeq}`, {
+                api.Get<Schemas['ApiResponseListShareUserListResponse']>(
+                    `shares/${_shareSeq}/users`,
+                    {
+                        params: { ss: item?.sharedByUserSeq || item?.userSeq || undefined },
+                    }
+                ),
+                api.Get<Schemas['ApiResponseShareDetailResponse']>(`shares/${_shareSeq}`, {
                     params: { ss: item?.sharedByUserSeq || item?.userSeq || undefined },
                 }),
             ]);
 
-            if (users?.status === 200) {
+            // 목록이 없으면 덮지 않는다 — 빈 목록으로 저장하면 공유 대상이 모두 지워진다
+            if (!isApiError(users) && users?.status === 200 && users.data.data) {
                 setSelectedUserList(users.data.data);
                 setInitialSelectedUserList(users.data.data);
             }
 
-            if (targets?.status === 200) {
+            if (!isApiError(targets) && targets?.status === 200 && targets.data.data) {
                 const file = targets.data.data;
                 setFileInfo(file);
                 setShareSeq(file.shareSeq);
@@ -540,21 +622,24 @@ export default function FileShareDialog({ open, onClose, ...props }) {
     // ss 파라미터로 비등록자도 호출 가능
     const getShareType = async () => {
         try {
-            const res = await api.Get(`shares/${item.resourceSeq}/share-types`, {
-                params: { ss: item?.sharedByUserSeq || item?.userSeq || undefined },
-            });
-            if (res?.data?.code === 200) {
+            const res = await api.Get<Schemas['ApiResponseShareTypesResponse']>(
+                `shares/${item?.resourceSeq}/share-types`,
+                {
+                    params: { ss: item?.sharedByUserSeq || item?.userSeq || undefined },
+                }
+            );
+            if (!isApiError(res) && res?.data?.code === 200) {
                 const data = res.data.data;
                 setEditable(data?.editable !== false);
                 setAllowSpecificUsers(data?.allowSpecificUsers === true);
                 setAllowOrgLink(data?.allowOrgLink === true);
                 setAllowPublic(data?.allowPublic === true);
-                const API_CODE_MAP = {
+                const API_CODE_MAP: Record<string, string> = {
                     SPECIFIC_USERS: 'SPECIFIC_USERS',
                     ORG_LINK: 'ORG_LINK',
                     PUBLIC_LINK: 'PUBLIC_LINK',
                 };
-                const PERM_CODE_MAP = {
+                const PERM_CODE_MAP: Record<string, PermKey> = {
                     VIEW: 'cv',
                     EDIT: 'ce',
                     DOWNLOAD: 'cd',
@@ -562,17 +647,19 @@ export default function FileShareDialog({ open, onClose, ...props }) {
                     SHARE: 'cs',
                 };
                 const shareTypes = data?.shareTypes || [];
-                const codes = shareTypes.map(s => API_CODE_MAP[s?.code]).filter(Boolean);
+                const codes = shareTypes
+                    .map(s => API_CODE_MAP[s?.code ?? ''])
+                    .filter((c): c is string => Boolean(c));
                 setAvailableShareTypes(codes);
 
                 // shareType별 허용 권한 키 목록 저장
-                const permMap = {};
+                const permMap: Record<string, PermKey[]> = {};
                 shareTypes.forEach(s => {
-                    const type = API_CODE_MAP[s?.code];
+                    const type = API_CODE_MAP[s?.code ?? ''];
                     if (type) {
                         permMap[type] = (s.allowedPermissions || [])
                             .map(p => PERM_CODE_MAP[p])
-                            .filter(Boolean);
+                            .filter((k): k is PermKey => Boolean(k));
                     }
                 });
                 setShareTypePermissions(permMap);
@@ -580,12 +667,12 @@ export default function FileShareDialog({ open, onClose, ...props }) {
                 // 기존 공유가 없을 때 가능한 첫 번째 타입을 기본값으로 설정
                 // 우선순위(제한됨 > 조직 내부 공개 > 전체 공개) 중 관리자 설정(allowSpecificUsers 등)이 꺼져있지 않은 첫 항목을 사용
                 if (!item?.shareSeq) {
-                    const priorityOrder = [
+                    const priorityOrder: string[] = [
                         SHARE_TYPES.RESTRICTED,
                         SHARE_TYPES.INTERNAL,
                         SHARE_TYPES.PUBLIC,
                     ];
-                    const allowMap = {
+                    const allowMap: Record<string, boolean> = {
                         [SHARE_TYPES.RESTRICTED]: data?.allowSpecificUsers === true,
                         [SHARE_TYPES.INTERNAL]: data?.allowOrgLink === true,
                         [SHARE_TYPES.PUBLIC]: data?.allowPublic === true,
@@ -617,7 +704,7 @@ export default function FileShareDialog({ open, onClose, ...props }) {
         }
     };
 
-    const handleSetPermissionsFromUserSeq = userSeq => {
+    const handleSetPermissionsFromUserSeq = (userSeq: number | null | undefined) => {
         if (!isShareCreator) {
             const target = selectedUserPermission.find(u => u.us === userSeq);
             if (target) {
@@ -730,7 +817,7 @@ export default function FileShareDialog({ open, onClose, ...props }) {
 
     // ── 렌더 ────────────────────────────────────────────────────────────────
 
-    const SHARE_TYPE_OPTIONS = [
+    const SHARE_TYPE_OPTIONS: ShareTypeOption[] = [
         {
             value: SHARE_TYPES.RESTRICTED,
             label: t('common.shareType.restricted'),
@@ -1673,7 +1760,8 @@ export default function FileShareDialog({ open, onClose, ...props }) {
                                             <Box sx={{ px: '20px', borderRadius: '4px' }}>
                                                 <Box
                                                     onClick={() => {
-                                                        handleRemoveUser(activeUser);
+                                                        if (activeUser)
+                                                            handleRemoveUser(activeUser);
                                                         handleUserMenuClose(activeMenuIndex);
                                                     }}
                                                     sx={{
@@ -2034,7 +2122,10 @@ export default function FileShareDialog({ open, onClose, ...props }) {
                                 >
                                     {permKeys
                                         .filter(key => {
-                                            const allowed = shareTypePermissions[shareType];
+                                            const allowed =
+                                                shareType === null
+                                                    ? undefined
+                                                    : shareTypePermissions[shareType];
                                             if (shareType === SHARE_TYPES.PUBLIC && key === 'ce')
                                                 return true;
                                             return !allowed || allowed.includes(key);
@@ -2435,7 +2526,10 @@ export default function FileShareDialog({ open, onClose, ...props }) {
                                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                                     {permKeys
                                         .filter(key => {
-                                            const allowed = shareTypePermissions[shareType];
+                                            const allowed =
+                                                shareType === null
+                                                    ? undefined
+                                                    : shareTypePermissions[shareType];
                                             if (shareType === SHARE_TYPES.PUBLIC && key === 'ce')
                                                 return true;
                                             return !allowed || allowed.includes(key);
