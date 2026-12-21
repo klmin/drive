@@ -4,6 +4,8 @@ import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledSelect from '@/components/common/input/StyledSelect';
+import type { ChangeEvent } from 'react';
+import type { JwtForm } from '@/components/views/admin/security/authentication/JwtSettings';
 
 const KEY_SOURCE_TYPE_OPTIONS = ['public_key', 'jwks'];
 
@@ -20,6 +22,16 @@ const selectSx = {
     width: '100%',
 };
 
+type SuperAdminJwtSettingsProps = {
+    formData: JwtForm;
+    handleChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+    errorMessageDisplayName: string;
+    errorMessageIssuer: string;
+    errorMessagePublicKey: string;
+    errorMessageJwksUri: string;
+    errorMessageErrorRedirectUrl: string;
+};
+
 export default function SuperAdminJwtSettings({
     formData,
     handleChange,
@@ -28,7 +40,7 @@ export default function SuperAdminJwtSettings({
     errorMessagePublicKey,
     errorMessageJwksUri,
     errorMessageErrorRedirectUrl,
-}) {
+}: SuperAdminJwtSettingsProps) {
     const t = useTranslations();
 
     return (

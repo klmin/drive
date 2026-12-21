@@ -1,8 +1,10 @@
 import Image from 'next/image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import Box from '@mui/material/Box';
-import { Container, Typography, IconButton, InputAdornment, Toolbar } from '@mui/material';
-import React, { useCallback, useEffect, useState } from 'react';
+import { Container, Typography, IconButton, InputAdornment } from '@mui/material';
+import { useCallback, useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
+import { isAxiosError } from 'axios';
 import StyledButton from '@/components/common/button/StyledButton';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
@@ -23,6 +25,17 @@ import {
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { ROUTES } from '@/constants/routes';
 import { safeRedirectPath } from '@/utils/safeRedirect';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+
+/** 실패 값의 HTTP status — 오류 본문(Spring 기본 오류 등)에 status 가 있으면 읽는다 */
+const statusOf = (value: unknown): number | undefined =>
+    typeof value === 'object' &&
+    value !== null &&
+    'status' in value &&
+    typeof value.status === 'number'
+        ? value.status
+        : undefined;
 
 export default function SuperAdminLogin() {
     const t = useTranslations();
@@ -32,9 +45,8 @@ export default function SuperAdminLogin() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const [count, setCount] = useState(0);
     const [error, setError] = useState('');
-    const [defaultRoute, setDefaultRoute] = useState(ROUTES.SUPERADMIN_ACCOUNTS_TENANTS);
+    const [defaultRoute] = useState<string>(ROUTES.SUPERADMIN_ACCOUNTS_TENANTS);
     const [redirect, setRedirect] = useState('');
 
     const { showSnackbar } = useSnackbarContext();
@@ -44,38 +56,44 @@ export default function SuperAdminLogin() {
             if (!email || !password) {
                 return showSnackbar(t('Validation.RequiredLoginFields'), 'error');
             }
-            const res = await api.Post('auth/super-admin/login', {
-                userId: email,
-                encPwd: password,
-            });
+            const res = await api.Post<Schemas['ApiResponseLoginResponse']>(
+                'auth/super-admin/login',
+                {
+                    userId: email,
+                    encPwd: password,
+                }
+            );
 
             // 요청 수 제한(429) — 잠시 뒤 다시
-            if (res?.errorCode === 'REQUEST_013') {
+            if (errorCodeOf(res) === 'REQUEST_013') {
                 return showSnackbar(t('loginToast.tooManyRequests'), 'error');
             }
 
-            if (res?.status > 399) {
-                if (res?.status === 403) {
+            const status = statusOf(res);
+            if (status !== undefined && status > 399) {
+                if (status === 403) {
                     return setError(t('loginToast.fail'));
                 }
                 return showSnackbar(t('user.login.toast.fail'), 'error');
             }
 
-            if (res?.data) {
+            const loginBody = body(res);
+            const loginData = isApiError(loginBody) ? undefined : loginBody?.data;
+            if (loginData) {
                 // 라이선스 상태(config/license-status)는 테넌트 단위 API 라 슈퍼어드민 로그인에서는 조회하지 않는다.
                 // 슈퍼어드민 API 는 테넌트 없이(tenant-less) 호출되므로 그 API 를 부르면 다중 테넌트 배포에서 404 가 났다.
 
                 // 쿠키 저장
-                saveAuth('SUPER_ADMIN', res.data);
+                saveAuth('SUPER_ADMIN', loginData);
 
                 // 비밀번호 변경 유도 세션 설정 (로그인 성공 시점에 설정)
-                if (res?.data?.hasChangedPassword === false) {
+                if (loginData.hasChangedPassword === false) {
                     savePasswordChangeRequired();
                 } else {
                     removePasswordChangeRequired();
                 }
 
-                setLoginSuccessSession(res.data.userLanguage);
+                setLoginSuccessSession(loginData.userLanguage);
 
                 const target =
                     redirect ||
@@ -87,7 +105,7 @@ export default function SuperAdminLogin() {
                 }
             }
         } catch (err) {
-            const errorCode = err?.response?.data?.errorCode;
+            const errorCode = isAxiosError(err) ? errorCodeOf(err.response?.data) : undefined;
 
             // 로그인 실패
             if (errorCode === 'AUTH_006') {
@@ -99,7 +117,6 @@ export default function SuperAdminLogin() {
                 sessionStorage.removeItem('accessError');
                 showSnackbar(t('adminAccessRestriction.accessDeniedMessage'), 'error');
             } else {
-                console.log(err);
                 showSnackbar(t('loginToast.fail'), 'error');
             }
         }
@@ -132,7 +149,7 @@ export default function SuperAdminLogin() {
         if (!email || !password) setError('');
     }, [email, password]);
 
-    const handleKeyDown = async e => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
         if (e.key === 'Enter') {
             e.preventDefault();
             await login();
@@ -142,11 +159,11 @@ export default function SuperAdminLogin() {
     return (
         <>
             <Head>
-                <title>{t('meta.superAdmin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.superAdmin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Container
-                maxWidth
+                maxWidth={false}
                 disableGutters
                 sx={{
                     display: 'flex',
@@ -281,7 +298,6 @@ export default function SuperAdminLogin() {
                                             >
                                                 {showPassword ? (
                                                     <VisibilityOutlinedIcon
-                                                        size={20}
                                                         fontSize={'small'}
                                                         style={{ opacity: 0.8 }}
                                                     />
