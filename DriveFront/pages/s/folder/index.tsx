@@ -12,19 +12,28 @@ import ShareFolderTable from '@/components/views/s/ShareFolderTable';
 import ShareFolderPath from '@/components/views/s/ShareFolderPath';
 import Image from 'next/image';
 import { useVvh } from '@/hooks/useVvh';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { SharePathItem } from '@/components/views/s/ShareFolderPath';
+import type { ShareRow } from '@/components/views/s/ShareRowCells';
+
+type ResourcePage = Schemas['ApiResponseListResourceListResponse'];
+
+const queryText = (value: string | string[] | undefined) =>
+    typeof value === 'string' ? value : undefined;
 
 export default function ShareFolder() {
     const router = useRouter();
     const t = useTranslations();
 
     // { resourceSeq, resourceName } 배열 — 루트부터 현재 폴더까지
-    const [pathStack, setPathStack] = useState([]);
+    const [pathStack, setPathStack] = useState<SharePathItem[]>([]);
 
-    const [fileList, setFileList] = useState([]);
+    const [fileList, setFileList] = useState<ShareRow[]>([]);
     const [hasNext, setHasNext] = useState(false);
-    const [cursorId, setCursorId] = useState(null);
-    const [cursorValue, setCursorValue] = useState(null);
-    const [cursorType, setCursorType] = useState(null);
+    const [cursorId, setCursorId] = useState<ResourcePage['nextCursor'] | null>(null);
+    const [cursorValue, setCursorValue] = useState<unknown>(null);
+    const [cursorType, setCursorType] = useState<ResourcePage['nextCursorType'] | null>(null);
     const [loading, setLoading] = useState(true);
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
 
@@ -33,7 +42,10 @@ export default function ShareFolder() {
         if (!router.isReady || !router.query.pfs) return;
         if (pathStack.length > 0) return;
 
-        getResourceDetail(router.query.pfs, { ss: router.query.ss }).then(data => {
+        const pfs = queryText(router.query.pfs);
+        if (!pfs) return;
+
+        getResourceDetail(pfs, { ss: queryText(router.query.ss) }).then(data => {
             if (data) {
                 setPathStack([{ resourceSeq: data.resourceSeq, resourceName: data.resourceName }]);
             }
@@ -42,27 +54,27 @@ export default function ShareFolder() {
 
     const getListItems = useCallback(
         async (isNewSearch = false) => {
-            let params = parseShareFolderFiltersFromParams(router.query);
+            let params: Record<string, unknown> = parseShareFolderFiltersFromParams(router.query);
             if (!params.pfs) return;
 
             if (!isNewSearch) {
                 params = { ...params, ci: cursorId, cv: cursorValue, ct: cursorType };
             }
 
-            const res = await api.Get('resources', { params });
-            if (res?.status === 200) {
-                setHasNext(res.data?.hasNext);
-                setCursorId(res.data?.nextCursor);
+            const res = await api.Get<ResourcePage>('resources', { params });
+            if (!isApiError(res) && res?.status === 200) {
+                const page = res.data;
+                setHasNext(page?.hasNext ?? false);
+                setCursorId(page?.nextCursor);
                 setCursorValue(
-                    !res.data?.nextCursorValue && router.query.sb === 'size'
-                        ? 0
-                        : res.data?.nextCursorValue
+                    !page?.nextCursorValue && router.query.sb === 'size' ? 0 : page?.nextCursorValue
                 );
-                setCursorType(res.data?.nextCursorType);
+                setCursorType(page?.nextCursorType);
+                const rows = page?.data ?? [];
                 if (isNewSearch) {
-                    setFileList(res.data?.data ?? []);
+                    setFileList(rows);
                 } else {
-                    setFileList(prev => [...prev, ...(res.data?.data ?? [])]);
+                    setFileList(prev => [...prev, ...rows]);
                 }
             }
         },
@@ -76,10 +88,10 @@ export default function ShareFolder() {
 
     // 목록에서 폴더 클릭 → 스택에 push하고 이동
     const handleFolderClick = useCallback(
-        item => {
+        (item: ShareRow) => {
             setPathStack(prev => [
                 ...prev,
-                { resourceSeq: item.resourceSeq, resourceName: item.resourceName },
+                { resourceSeq: item.resourceSeq ?? null, resourceName: item.resourceName ?? null },
             ]);
             router.push({
                 pathname: '/s/folder',
@@ -91,7 +103,7 @@ export default function ShareFolder() {
 
     // breadcrumb 클릭 → 해당 위치까지 스택을 slice하고 이동
     const handleBreadcrumbClick = useCallback(
-        (item, index) => {
+        (item: SharePathItem, index: number) => {
             setPathStack(prev => prev.slice(0, index + 1));
             router.push({
                 pathname: '/s/folder',

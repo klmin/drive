@@ -10,25 +10,44 @@ import { getItemExt, isOfficePreviewable, isIntellectFile } from '@/constants/FI
 import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';
 import { getIntellectUrl } from '@/apis/intellectApi';
 import { getTenantPrefix } from '@/utils/tenantPrefix';
+import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { OfficeItem } from '@/apis/webOfficeApi';
+
+type CurrentUser = Schemas['UserResponse'];
+
+/** 실패 값의 `status` 필드(Spring 기본 오류 본문 등) — 원래 `res?.status` 로 읽던 판정을 그대로 둔다 */
+const statusOf = (value: unknown): unknown =>
+    typeof value === 'object' && value !== null && 'status' in value ? value.status : undefined;
+
+/** 오피스로 열 수 있게 번호가 있는 상세만 넘긴다 */
+const toOfficeItem = (detail: Schemas['ResourceDetailResponse']): OfficeItem | null =>
+    detail.resourceSeq != null ? { ...detail, resourceSeq: detail.resourceSeq } : null;
 
 export default function SToken() {
     const router = useRouter();
     // 로그인 후 복귀 경로 — 접두 없는 앱 내부 경로(다른 테넌트 로그인 페이지가 자기 접두를 붙임)
     const redirect = router.asPath;
-    const token = router.query.t;
+    const token = typeof router.query.t === 'string' ? router.query.t : undefined;
     const isORG_LINK = router.query.sht === 'ORG_LINK';
 
     // 공유링크 첫 진입 페이지는 UserContext.Provider 없이 렌더링되므로(_app.js) useUser()로는
     // 로그인 유저 정보를 가져올 수 없어 직접 조회
-    const getCurrentUser = async () => {
+    const getCurrentUser = async (): Promise<CurrentUser | null> => {
         if (!isLoggedIn('USER')) return null;
 
-        const res = await api.Get('users', {}, null, { __roleType: 'USER' });
-        return res?.status === 200 ? res?.data?.data : null;
+        const res = await api.Get<Schemas['ApiResponseUserResponse']>('users', {}, null, {
+            __roleType: 'USER',
+        });
+        return isAxiosResponse(res) && res.status === 200 ? (res.data?.data ?? null) : null;
     };
 
     // 오피스/인텔릭트 파일이면 문서 URL을, 아니면 null을 반환
-    const getOfficeOrIntellectUrl = async (resourceSeq, ss, user) => {
+    const getOfficeOrIntellectUrl = async (
+        resourceSeq: number | null,
+        ss: number | null,
+        user: CurrentUser | null
+    ): Promise<string | null | undefined> => {
         const data = await getResourceDetail(resourceSeq, { ss });
         if (!data) return null;
 
@@ -38,19 +57,23 @@ export default function SToken() {
         if (isIntellectFile(ext)) {
             return await getIntellectUrl(data, user, data.canEdit ? undefined : 'ro');
         }
-        return data?.canEdit
-            ? await getOfficeEditUrl(data, user)
-            : await getOfficeViewUrl(data, user);
+        const item = toOfficeItem(data);
+        return data.canEdit
+            ? await getOfficeEditUrl(item, user)
+            : await getOfficeViewUrl(item, user);
     };
 
     const loginAnonymous = async () => {
-        const res = await api.Post('auth/anonymous/login', { linkToken: token });
-        if (res?.code === 200) {
-            const data = res?.data;
-            saveAuth('ANONYMOUS', data);
+        const res = body(
+            await api.Post<Schemas['ApiResponseAnonymousLoginResponse']>('auth/anonymous/login', {
+                linkToken: token,
+            })
+        );
+        if (!isApiError(res) && res?.code === 200) {
+            saveAuth('ANONYMOUS', res.data);
             return true;
         }
-        if (res?.errorCode === 'REQUEST_013') {
+        if (errorCodeOf(res) === 'REQUEST_013') {
             // 요청 수 제한(429) — 오류 페이지에서 "접근 실패" 대신 잠시 뒤 다시 시도 안내
             saveShareLinkToast('TOO_MANY_REQUESTS');
         }
@@ -60,10 +83,15 @@ export default function SToken() {
     const getShareLink = async () => {
         try {
             // 이 테넌트에 사용자 로그인이 있으면 그 쿠키로 보는 사람을 식별한다
-            const res = await api.Get(`shares/link/${token}`, {}, null, { __roleType: 'USER' });
+            const res = await api.Get<Schemas['ApiResponseShareLinkAccessResponse']>(
+                `shares/link/${token}`,
+                {},
+                null,
+                { __roleType: 'USER' }
+            );
 
-            if (res?.status === 200) {
-                const shareLinkResponse = res?.data?.data;
+            if (isAxiosResponse(res) && res.status === 200) {
+                const shareLinkResponse = res.data?.data;
                 if (!shareLinkResponse) return;
 
                 const isPublicLink = shareLinkResponse?.isPublicLink;
@@ -134,7 +162,6 @@ export default function SToken() {
                             ss,
                             currentUser
                         );
-                        console.log('officeOrIntellectUrl', officeOrIntellectUrl);
                         // eslint-disable-next-line no-restricted-syntax -- 오피스·인텔릭트 URL 또는 공유 리소스의 테넌트 도메인(접두 포함)
                         window.location.href = officeOrIntellectUrl
                             ? officeOrIntellectUrl
@@ -142,11 +169,11 @@ export default function SToken() {
                     }
                     return;
                 }
-            } else if (res?.status === 401) {
+            } else if (statusOf(res) === 401) {
                 // 토큰 만료 또는 미인증
                 saveShareLinkToast('NEED_LOGIN');
                 await router.replace(`${ROUTES.LOGIN}?redirect=${encodeURIComponent(redirect)}`);
-            } else if (res?.errorCode === 'REQUEST_013') {
+            } else if (errorCodeOf(res) === 'REQUEST_013') {
                 // 요청 수 제한(429) — api 공통 처리가 에러를 throw 하지 않고 본문을 돌려준다
                 saveShareLinkToast('TOO_MANY_REQUESTS');
                 await router.push(ROUTES.ERROR_PAGE_SHARE);
@@ -156,7 +183,7 @@ export default function SToken() {
                 await router.push(ROUTES.ERROR_PAGE_SHARE);
             }
         } catch (err) {
-            console.log(err);
+            console.error(err);
         }
     };
 

@@ -12,10 +12,21 @@ import {
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { TableVirtuoso } from 'react-virtuoso';
+import type {
+    ContextProp,
+    ItemProps,
+    ScrollerProps,
+    TableBodyProps,
+    TableComponents,
+    TableProps,
+    TableVirtuosoHandle,
+} from 'react-virtuoso';
+import type { TableHeadProps } from '@mui/material';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import Image from 'next/image';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Dispatch, MouseEvent, MutableRefObject, SetStateAction } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/hooks/useRouter';
 import api from '@/utils/api';
@@ -27,8 +38,73 @@ import StyledCheckbox from '@/components/common/button/StyledCheckbox';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
 import useDevice from '@/hooks/useDevice';
 import { ShareRowCells } from './ShareRowCells';
+import type { ShareRow } from './ShareRowCells';
 import ShareContextMenu from '@/components/common/ShareContextMenu';
+import type { ShareContextMenuState } from '@/components/common/ShareContextMenu';
 import { useUser } from '@/context/UserContext';
+import type { DrivePreviewOptions } from '@/components/views/drive/DriveRowCells';
+
+type ResourceSeq = ShareRow['resourceSeq'];
+
+/** TableRow 가 TableVirtuoso context 로 받는 값 */
+type ShareFolderTableContext = {
+    data: ShareRow[];
+    checkedSetRef: MutableRefObject<Set<ResourceSeq>>;
+    onRowClick: (e: MouseEvent<HTMLElement>, item: ShareRow) => void;
+    onPreview: (item: ShareRow, options?: DrivePreviewOptions) => void;
+    onContextMenuOpen: (e: MouseEvent<HTMLElement>, item: ShareRow) => void;
+};
+
+type HeaderColumn = {
+    field: string;
+    headerName: string;
+    isSort?: boolean;
+    isMobile?: boolean;
+    isSize?: boolean;
+    isOption?: boolean;
+    spacing?: boolean;
+    align?: 'left' | 'center' | 'right';
+};
+
+export type ShareFolderTableProps = {
+    data: ShareRow[];
+    hasNext?: boolean;
+    /** 페이지가 넘기지만 표에서는 쓰지 않는다(setCursorSearchCount 로 다음 페이지를 부른다) */
+    cursorSearchCount?: number;
+    setCursorSearchCount: Dispatch<SetStateAction<number>>;
+    onFolderClick?: (item: ShareRow) => void;
+};
+
+/** router.push 에 넣을 수 있는 값(문자열·문자열 배열)만 남긴다 */
+const toUrlQuery = (query: Record<string, unknown>): Record<string, string | string[]> => {
+    const out: Record<string, string | string[]> = {};
+    for (const [key, value] of Object.entries(query)) {
+        if (typeof value === 'string') out[key] = value;
+        else if (Array.isArray(value) && value.every(v => typeof v === 'string')) out[key] = value;
+    }
+    return out;
+};
+
+const COLUMNS: HeaderColumn[] = [
+    { field: 'name', headerName: 'data.name', isSort: true, isMobile: true },
+    { field: '', headerName: '', align: 'center' },
+    { field: 'owner', headerName: 'common.label.owner', spacing: true, align: 'left' },
+    {
+        field: 'update',
+        headerName: 'data.lastModified',
+        isSort: true,
+        spacing: true,
+        align: 'center',
+    },
+    {
+        field: 'size',
+        headerName: 'common.label.fileSize',
+        isSort: true,
+        align: 'left',
+        isSize: true,
+    },
+    { field: 'options', headerName: '', isMobile: true, isOption: true },
+];
 
 const Root = styled('div')(({ theme }) => ({
     width: '100%',
@@ -153,30 +229,44 @@ const Root = styled('div')(({ theme }) => ({
 }));
 
 const VirtuosoTableComponents = {
-    Scroller: React.forwardRef((props, ref) => (
-        <TableContainer
-            {...props}
-            ref={ref}
-            data-testid="drive-table-container"
-            sx={{ overflowX: 'hidden', height: '100%' }}
-        />
-    )),
-    Table: props => (
+    Scroller: forwardRef<HTMLDivElement, ScrollerProps & ContextProp<ShareFolderTableContext>>(
+        function ShareFolderTableScroller(props, ref) {
+            return (
+                <TableContainer
+                    {...props}
+                    ref={ref}
+                    data-testid="drive-table-container"
+                    sx={{ overflowX: 'hidden', height: '100%' }}
+                />
+            );
+        }
+    ),
+    Table: (props: TableProps & ContextProp<ShareFolderTableContext>) => (
         <Table
             {...props}
             stickyHeader
             sx={{ width: '100%', height: 'auto !important', minHeight: 'unset !important' }}
         />
     ),
-    TableHead: React.forwardRef((props, ref) => <TableHead {...props} ref={ref} />),
-    TableBody: React.forwardRef((props, ref) => (
-        <TableBody
-            {...props}
-            ref={ref}
-            sx={{ display: 'table-row-group', height: 'auto !important' }}
-        />
-    )),
-    TableRow: rowProps => {
+    TableHead: forwardRef<
+        HTMLTableSectionElement,
+        TableHeadProps & ContextProp<ShareFolderTableContext>
+    >(function ShareFolderTableTableHead(props, ref) {
+        return <TableHead {...props} ref={ref} />;
+    }),
+    TableBody: forwardRef<
+        HTMLTableSectionElement,
+        TableBodyProps & ContextProp<ShareFolderTableContext>
+    >(function ShareFolderTableTableBody(props, ref) {
+        return (
+            <TableBody
+                {...props}
+                ref={ref}
+                sx={{ display: 'table-row-group', height: 'auto !important' }}
+            />
+        );
+    }),
+    TableRow: (rowProps: ItemProps<ShareRow> & ContextProp<ShareFolderTableContext>) => {
         const index = rowProps['data-index'];
         const ctx = rowProps.context;
         const item = ctx?.data?.[index];
@@ -204,7 +294,7 @@ const VirtuosoTableComponents = {
             />
         );
     },
-};
+} satisfies TableComponents<ShareRow, ShareFolderTableContext>;
 VirtuosoTableComponents.Scroller.displayName = 'ShareFolderTableScroller';
 VirtuosoTableComponents.TableHead.displayName = 'ShareFolderTableTableHead';
 VirtuosoTableComponents.TableBody.displayName = 'ShareFolderTableTableBody';
@@ -212,10 +302,9 @@ VirtuosoTableComponents.TableBody.displayName = 'ShareFolderTableTableBody';
 export default function ShareFolderTable({
     data,
     hasNext,
-    cursorSearchCount,
     setCursorSearchCount,
     onFolderClick,
-}) {
+}: ShareFolderTableProps) {
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
@@ -223,12 +312,13 @@ export default function ShareFolderTable({
     const { isPc } = useDevice();
     const user = useUser();
 
-    const virtuosoRef = useRef(null);
-    const scrollerElRef = useRef(null);
+    const virtuosoRef = useRef<TableVirtuosoHandle>(null);
+    const scrollerElRef = useRef<HTMLElement | null>(null);
     const loadingMoreRef = useRef(false);
 
-    const [checkItems, setCheckItems] = useState([]);
-    const [hoveredSortField, setHoveredSortField] = useState(null);
+    const [checkItems, setCheckItems] = useState<ShareRow[]>([]);
+    // 정렬 아이콘을 hover 로 보여 주던 자리 — 지금은 바꾸는 곳이 없어 늘 null
+    const [hoveredSortField] = useState<string | null>(null);
 
     const checkedSet = useMemo(
         () => new Set((checkItems ?? []).map(it => it.resourceSeq)),
@@ -245,10 +335,10 @@ export default function ShareFolderTable({
         [checkItems.length, data?.length]
     );
 
-    const sortBy = router.query.sb ?? 'name';
-    const sortOrder = router.query.so ?? 'asc';
+    const sortBy = typeof router.query.sb === 'string' ? router.query.sb : 'name';
+    const sortOrder = typeof router.query.so === 'string' ? router.query.so : 'asc';
 
-    const handleToggleCheck = useCallback(item => {
+    const handleToggleCheck = useCallback((item: ShareRow) => {
         setCheckItems(prev => {
             const exists = prev.some(i => i.resourceSeq === item.resourceSeq);
             return exists ? prev.filter(i => i.resourceSeq !== item.resourceSeq) : [...prev, item];
@@ -261,7 +351,7 @@ export default function ShareFolderTable({
 
     /** preferEdit(이름 클릭·더블클릭)면 편집 권한 있는 http 오피스는 에디터로 */
     const handlePreview = useCallback(
-        (item, { preferEdit = false } = {}) => {
+        (item: ShareRow, { preferEdit = false }: DrivePreviewOptions = {}) => {
             if (item.resourceType === 'FOLDER') {
                 onFolderClick?.(item);
             } else if (isOfficeViewerTarget(item)) {
@@ -279,7 +369,7 @@ export default function ShareFolderTable({
     );
 
     const handleRowClick = useCallback(
-        (e, item) => {
+        (e: MouseEvent<HTMLElement>, item: ShareRow) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey) {
                 handleToggleCheck(item);
                 return;
@@ -289,7 +379,7 @@ export default function ShareFolderTable({
         [handleToggleCheck]
     );
 
-    const [menuState, setMenuState] = useState({
+    const [menuState, setMenuState] = useState<ShareContextMenuState>({
         visible: false,
         top: 0,
         left: 0,
@@ -301,7 +391,7 @@ export default function ShareFolderTable({
         []
     );
 
-    const onContextMenuOpen = useCallback((e, row) => {
+    const onContextMenuOpen = useCallback((e: MouseEvent<HTMLElement>, row: ShareRow) => {
         if (!checkedSetRef.current.has(row.resourceSeq)) setCheckItems([row]);
         setMenuState({ visible: true, top: e.clientY, left: e.clientX, selectedRow: row });
     }, []);
@@ -309,7 +399,7 @@ export default function ShareFolderTable({
     const { singleDownload } = useDriveDownload({ t });
 
     const ownerProfileSrcMap = useMemo(() => {
-        const m = new Map();
+        const m = new Map<number, string>();
         for (const it of data ?? []) {
             const seq = it?.ownerSeq;
             if (seq && !m.has(seq)) m.set(seq, api.getProfileImage(seq));
@@ -318,41 +408,22 @@ export default function ShareFolderTable({
     }, [data]);
 
     const getOwnerProfileSrc = useCallback(
-        item => ownerProfileSrcMap.get(item?.ownerSeq) || '',
+        (item: ShareRow) => (item?.ownerSeq ? ownerProfileSrcMap.get(item.ownerSeq) : '') || '',
         [ownerProfileSrcMap]
     );
 
     const getDeleteUserProfileSrc = useCallback(() => '', []);
 
     const handleSort = useCallback(
-        field => {
+        (field: string) => {
             const nextOrder = sortBy === field ? (sortOrder === 'asc' ? 'desc' : 'asc') : 'asc';
-            const query = buildSortedQuery(router.query, field, nextOrder);
+            const query = toUrlQuery(buildSortedQuery(router.query, field, nextOrder));
             router.push({ pathname: router.pathname, query }, undefined, { shallow: true });
         },
         [router, sortBy, sortOrder]
     );
 
-    const columns = [
-        { field: 'name', headerName: 'data.name', isSort: true, isMobile: true },
-        { field: '', headerName: '', align: 'center' },
-        { field: 'owner', headerName: 'common.label.owner', spacing: true, align: 'left' },
-        {
-            field: 'update',
-            headerName: 'data.lastModified',
-            isSort: true,
-            spacing: true,
-            align: 'center',
-        },
-        {
-            field: 'size',
-            headerName: 'common.label.fileSize',
-            isSort: true,
-            align: 'left',
-            isSize: true,
-        },
-        { field: 'options', headerName: '', isMobile: true, isOption: true },
-    ];
+    const columns = COLUMNS;
 
     const fixedHeaderContent = useCallback(
         () => (
@@ -461,7 +532,7 @@ export default function ShareFolderTable({
     );
 
     const virtuosoItemContent = useCallback(
-        (index, item) => (
+        (_index: number, item: ShareRow) => (
             <ShareRowCells
                 item={item}
                 checked={checkedSetRef.current.has(item.resourceSeq)}
@@ -534,10 +605,10 @@ export default function ShareFolderTable({
             <TableVirtuoso
                 ref={virtuosoRef}
                 scrollerRef={el => {
-                    scrollerElRef.current = el;
+                    scrollerElRef.current = el instanceof HTMLElement ? el : null;
                 }}
                 data={data}
-                computeItemKey={(_, item) => item.resourceSeq}
+                computeItemKey={(index, item) => item.resourceSeq ?? `i:${index}`}
                 components={VirtuosoTableComponents}
                 fixedHeaderContent={fixedHeaderContent}
                 itemContent={virtuosoItemContent}

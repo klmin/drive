@@ -1,5 +1,7 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from 'react';
 import { MenuItem, Stack, Typography } from '@mui/material';
+import type { MenuItemProps } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import palette from '@/theme/palette';
@@ -19,8 +21,34 @@ import useOfficeFeature from '@/hooks/useOfficeFeature';
 import useOfficeViewer from '@/hooks/useOfficeViewer';
 import { useUser } from '@/context/UserContext';
 import { formatShortcut } from '@/utils/platform';
+import type { Schemas } from '@/types/api';
+import type { ShareRow } from '@/components/views/s/ShareRowCells';
 
-const menuStyles = {
+/** 공유 링크 목록의 우클릭 메뉴 위치와 우클릭한 행 */
+export type ShareContextMenuState = {
+    visible: boolean;
+    top: number;
+    left: number;
+    selectedRow: ShareRow | null;
+};
+
+export type ShareContextMenuProps = {
+    menuState: ShareContextMenuState;
+    onClose: () => void;
+    checkItems: ShareRow[];
+    /** 표가 넘기지만 메뉴에서는 쓰지 않는다 */
+    setCheckItems?: Dispatch<SetStateAction<ShareRow[]>>;
+};
+
+/** 편집으로 열 상세 — 번호가 있어야 오피스·최근 문서함에 넘길 수 있다 */
+type EditableDetail = Schemas['ResourceDetailResponse'] & { resourceSeq: number };
+
+type CustomMenuItemProps = Omit<MenuItemProps, 'children'> & {
+    text: ReactNode;
+    keyText?: ReactNode;
+};
+
+const menuStyles: CSSProperties = {
     position: 'fixed',
     zIndex: 1202,
     minWidth: 220,
@@ -33,7 +61,7 @@ const menuStyles = {
     margin: 0,
 };
 
-function CustomMenuItem({ text, keyText, ...props }) {
+function CustomMenuItem({ text, keyText, ...props }: CustomMenuItemProps) {
     return (
         <MenuItem {...props} sx={{ width: '100%', px: 3 }}>
             <Stack
@@ -53,8 +81,12 @@ function CustomMenuItem({ text, keyText, ...props }) {
     );
 }
 
-export default function ShareContextMenu({ menuState, onClose, checkItems, setCheckItems }) {
-    const menuRef = useRef(null);
+export default function ShareContextMenu({
+    menuState,
+    onClose,
+    checkItems,
+}: ShareContextMenuProps) {
+    const menuRef = useRef<HTMLUListElement>(null);
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
@@ -69,8 +101,13 @@ export default function ShareContextMenu({ menuState, onClose, checkItems, setCh
 
     const { handleDownload } = useDriveDownload({ onClose, t });
 
-    const items = useMemo(
-        () => (checkItems?.length > 1 ? checkItems : [menuState.selectedRow]),
+    const items = useMemo<ShareRow[]>(
+        () =>
+            checkItems?.length > 1
+                ? checkItems
+                : menuState.selectedRow
+                  ? [menuState.selectedRow]
+                  : [],
         [menuState.selectedRow, checkItems]
     );
 
@@ -86,7 +123,9 @@ export default function ShareContextMenu({ menuState, onClose, checkItems, setCh
 
     const handlePreview = () => {
         if (isFolder) {
-            router.push({ pathname: '/s/folder', query: { pfs: item.resourceSeq, ss } });
+            const query: Record<string, string | string[]> = { ss };
+            if (item.resourceSeq != null) query.pfs = String(item.resourceSeq);
+            router.push({ pathname: '/s/folder', query });
         } else if (isOfficeViewerTarget(item)) {
             // http TFO 오피스는 다이얼로그 대신 뷰어 새 창
             openOfficeViewer(item);
@@ -99,11 +138,19 @@ export default function ShareContextMenu({ menuState, onClose, checkItems, setCh
         onClose();
     };
 
-    const handleEdit = async () => {
-        const popup = openPendingPopup();
-        const previewResource = await getResourceDetail(item?.resourceSeq, {
+    /** 편집할 상세 — 번호 없는 상세는 열 수 없어 조회 실패와 같게 본다 */
+    const fetchEditableDetail = async (): Promise<EditableDetail | undefined> => {
+        const detail = await getResourceDetail(item?.resourceSeq, {
             ss: item?.sharedByUserSeq || item?.userSeq,
         });
+        return detail && detail.resourceSeq != null
+            ? { ...detail, resourceSeq: detail.resourceSeq }
+            : undefined;
+    };
+
+    const handleEdit = async () => {
+        const popup = openPendingPopup();
+        const previewResource = await fetchEditableDetail();
         if (!previewResource) {
             closePendingPopup(popup);
             return;
@@ -128,14 +175,15 @@ export default function ShareContextMenu({ menuState, onClose, checkItems, setCh
 
         openDocumentWindow(editUrl, popup);
 
+        // 상세 응답에는 sharedByUserSeq 가 없어 원래도 userSeq 였다
         const registered = await registerRecent(
             previewResource.resourceSeq,
-            previewResource.sharedByUserSeq || previewResource.userSeq
+            previewResource.userSeq ?? undefined
         );
         if (!registered) {
             showSnackbar(t('recent.register.fail'), 'error');
         }
-        showSnackbar(t('user.filePreview.toast.openDocumentFail'), 'success');
+        showSnackbar(t('user.filePreview.toast.openDocumentSuccess'), 'success');
 
         onClose();
     };
@@ -158,12 +206,11 @@ export default function ShareContextMenu({ menuState, onClose, checkItems, setCh
         let top = menuState.top;
         let left = menuState.left;
 
-        if (window.event?.target?.id === 'dots') {
-            const rect = window.event.target.getBoundingClientRect();
-            top = rect.bottom + 12;
-        } else if (window.event?.target?.id === 'dots-button') {
-            const rect = window.event.target.getBoundingClientRect();
-            top = rect.bottom + 6;
+        const target = window.event?.target;
+        if (target instanceof Element && target.id === 'dots') {
+            top = target.getBoundingClientRect().bottom + 12;
+        } else if (target instanceof Element && target.id === 'dots-button') {
+            top = target.getBoundingClientRect().bottom + 6;
         }
 
         if (top + offsetHeight > innerHeight) top = innerHeight - offsetHeight - 10;
@@ -173,8 +220,9 @@ export default function ShareContextMenu({ menuState, onClose, checkItems, setCh
     }, [menuState.top, menuState.left, menuState.visible]);
 
     useEffect(() => {
-        const handleClickOutside = e => {
-            if (menuRef.current && !menuRef.current.contains(e.target)) onClose();
+        const handleClickOutside = (e: Event) => {
+            const inside = e.target instanceof Node && menuRef.current?.contains(e.target);
+            if (menuRef.current && !inside) onClose();
         };
         if (menuState.visible) {
             document.addEventListener('mousedown', handleClickOutside);

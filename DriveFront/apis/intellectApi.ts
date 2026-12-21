@@ -23,7 +23,6 @@ export const getIntellectUrl = async (item, user, mode?: 'ro') => {
         intellectUrl = tp ? intellectUrl + `&tp=${encodeURIComponent(tp)}` : intellectUrl;
         intellectUrl = mode === 'ro' ? intellectUrl + `&mode=${mode}` : intellectUrl;
         intellectUrl = isDevelopersEmbed() ? intellectUrl + '&em=1' : intellectUrl;
-        console.log('intellectUrl', intellectUrl);
         return intellectUrl;
     } catch (error) {
         console.error('getIntellectEditUrl: Failed to generate URL', error);

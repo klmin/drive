@@ -31,7 +31,7 @@ export default function ErrorPage() {
     return (
         <>
             <Head>
-                <title>{t('meta.common', { tabTitle })}</title>
+                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
             </Head>
             <Box
                 sx={{
