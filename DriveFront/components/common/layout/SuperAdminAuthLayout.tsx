@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
     Box,
     CssBaseline,
@@ -28,6 +29,8 @@ import {
 } from '@/utils/authTokens';
 import { ROUTES } from '@/constants/routes';
 import { BaseTooltip } from '../tooltip/BaseTooltip';
+import { isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 const SIDEBAR_WIDTH = 260;
 // 캔버스 바깥 여백·사이드바와 본문 카드 사이 간격
@@ -46,7 +49,7 @@ const PROFILE_MENU_ITEM_SX = {
 };
 
 /** 프로필 메뉴 아이콘 — mask 로 그려 선택 상태 색을 따른다 */
-const ProfileMenuIcon = ({ src, color }) => (
+const ProfileMenuIcon = ({ src, color }: { src: string; color: string }) => (
     <Box
         sx={{
             width: 16,
@@ -60,7 +63,8 @@ const ProfileMenuIcon = ({ src, color }) => (
 );
 
 /** keepMounted 메뉴는 MenuList autoFocus 가 첫 마운트에만 돌아, 열릴 때 목록에 직접 포커스를 준다 */
-const focusProfileMenuList = paper => paper.querySelector('[role="menu"]')?.focus();
+const focusProfileMenuList = (paper: HTMLElement) =>
+    paper.querySelector<HTMLElement>('[role="menu"]')?.focus();
 
 // 스크롤은 각 페이지 컨테이너가 맡는다 — 기존 레이아웃에서 body(overflow: hidden)가 하던 역할
 const Main = styled('main')({
@@ -69,7 +73,13 @@ const Main = styled('main')({
     overflow: 'hidden',
 });
 
-const SuperAdminAuthLayout = ({ children, loading }) => {
+export type SuperAdminAuthLayoutProps = {
+    children?: ReactNode;
+    /** 참이면 본문을 그리지 않는다 */
+    loading?: boolean;
+};
+
+const SuperAdminAuthLayout = ({ children, loading }: SuperAdminAuthLayoutProps) => {
     const t = useTranslations();
     const { openDialog } = useDialog();
     const router = useRouter();
@@ -78,14 +88,14 @@ const SuperAdminAuthLayout = ({ children, loading }) => {
     const isAccountPage = router.pathname === ROUTES.SUPERADMIN_ACCOUNT;
 
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [menuAnchorEl, setMenuAnchorEl] = useState(null);
+    const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
     const [isContentsScroll, setIsContentsScroll] = useState(false);
 
     // 메뉴 스크롤 위치 저장을 위한 상태
     const [menusScrollPosition, setMenusScrollPosition] = useState(0);
 
-    const menusScrollRef = useRef(null);
-    const headerRef = useRef(null);
+    const menusScrollRef = useRef<HTMLDivElement>(null);
+    const headerRef = useRef<HTMLDivElement>(null);
     const [headerHeight, setHeaderHeight] = useState(0);
 
     const breadcrumb = findBreadcrumb(
@@ -104,8 +114,11 @@ const SuperAdminAuthLayout = ({ children, loading }) => {
     }, []);
 
     const handleAdminLogout = async () => {
-        const res = await api.Post('auth/logout', null, null, { __roleType: 'SUPER_ADMIN' });
-        if (res?.code !== 200) return;
+        const res = await api.Post<Schemas['ApiResponseVoid']>('auth/logout', null, null, {
+            __roleType: 'SUPER_ADMIN',
+        });
+        // 재발급 후 재시도로 axios 응답이 오면 code 가 없어 기존처럼 멈춘다
+        if (isAxiosResponse(res) || res?.code !== 200) return;
 
         clearAuth('SUPER_ADMIN');
         window.location.replace(ROUTES.SUPERADMIN_LOGIN);
@@ -145,7 +158,7 @@ const SuperAdminAuthLayout = ({ children, loading }) => {
             const container = document.querySelector('#container');
             if (!container) return;
             const isContentsScroll =
-                container.clientHeight >= document.querySelector('html').clientHeight;
+                container.clientHeight >= document.documentElement.clientHeight;
             setIsContentsScroll(isContentsScroll);
         };
 
@@ -368,7 +381,6 @@ const SuperAdminAuthLayout = ({ children, loading }) => {
                                 <Stack direction="row" alignItems="center" gap="8px">
                                     <ProfileImage
                                         src={profileImageSrc}
-                                        style={{ cursor: 'pointer' }}
                                         alt="user"
                                         width={20}
                                         height={20}

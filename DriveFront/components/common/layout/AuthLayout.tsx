@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
+import type { ChangeEvent, MouseEvent as ReactMouseEvent, ReactNode } from 'react';
 import {
     AppBar,
     Box,
@@ -26,13 +27,17 @@ import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import { getFile } from '@/constants/FILES';
 import api from '@/utils/api';
+import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import NotificationsPopover from '@/components/views/NotificationsPopover';
 import { useDialog } from '@/provider/DialogProvider';
 import convertBytesToReadableSize from '@/utils/math';
 import { useUser } from '@/context/UserContext';
 import typography from '@/theme/typography';
 import { createDocument, getOfficeEditUrl } from '@/apis/webOfficeApi';
+import type { OfficeItem } from '@/apis/webOfficeApi';
 import useOfficeFeature from '@/hooks/useOfficeFeature';
+import type { OfficeCreateType } from '@/hooks/useOfficeFeature';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import useDevice from '@/hooks/useDevice';
 import useNavigate from '@/hooks/useNavigate';
@@ -54,13 +59,10 @@ import LicenseWatermark from '@/components/common/LicenseWatermark';
 import PlaygroundBanner from '@/components/common/PlaygroundBanner';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { isPoweredByPlan } from '@/utils/license';
+import type { UploadNode } from '@/components/common/dialog/UploadDialog';
+import type { NotificationRow } from '@/components/views/setting/Notifications';
 
-// const Main = styled('main')(({ theme }) => ({
-//     flexGrow: 1,
-//     backgroundColor: '#FAFAFA',
-//     minHeight: '100vh',
-// }));
-const Main = styled('main')(({ theme }) => ({
+const Main = styled('main')(() => ({
     flexGrow: 1,
     backgroundColor: '#FAFAFA',
     minHeight: 0,
@@ -74,7 +76,16 @@ const MyAppBar = styled(AppBar)(({ theme }) => ({
     borderBottom: '1px solid #e0e0e0',
 }));
 
-function BellIcon({ isActive, activeSrc, inactiveSrc, alt, width, height }) {
+type BellIconProps = {
+    isActive: boolean;
+    activeSrc: string;
+    inactiveSrc: string;
+    alt: string;
+    width: number;
+    height: number;
+};
+
+function BellIcon({ isActive, activeSrc, inactiveSrc, alt, width, height }: BellIconProps) {
     return (
         <Box sx={{ position: 'relative', width, height, flexShrink: 0 }}>
             <Image
@@ -95,13 +106,90 @@ function BellIcon({ isActive, activeSrc, inactiveSrc, alt, width, height }) {
     );
 }
 
-const AuthLayout = ({ children, loading }) => {
+/** 메뉴 종류 → 문서 템플릿(tt). 서버는 대소문자를 가리지 않아(DocumentTemplateType.from) 원래 소문자도 받았다 */
+const TEMPLATE_TYPE: Record<OfficeCreateType | 'note', Schemas['DocumentCreateRequest']['tt']> = {
+    word: 'WORD',
+    excel: 'EXCEL',
+    ppt: 'PPT',
+    note: 'NOTE',
+};
+
+/** 라우터 query 의 폴더·공유자 번호 — 없으면 '', 숫자가 아니면 null(서버가 거절하던 값) */
+const querySeq = (value: string | string[] | undefined): number | '' | null => {
+    if (!value) return '';
+    return typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : null;
+};
+
+/** 오피스로 열 수 있게 번호가 있는 상세만 넘긴다(번호 없으면 URL 을 못 만들어 실패 처리) */
+const toOfficeItem = (detail: Schemas['ResourceDetailResponse'] | undefined): OfficeItem | null =>
+    detail && detail.resourceSeq != null ? { ...detail, resourceSeq: detail.resourceSeq } : null;
+
+/** 알림 목록 응답 — 서버는 description 을 원본 JSON(@JsonRawValue, 객체)으로 보내지만 OpenAPI 에는 string 으로 문서화돼 있어 행 타입만 바꿔 받는다 */
+type NotificationPage = Omit<Schemas['ApiResponseListNotificationListResponse'], 'data'> & {
+    data?: NotificationRow[];
+};
+
+/** 알림 목록 조회 파라미터 — ir: ''(모두) | false(안 읽은 알림만), ci: 다음 페이지 커서 */
+type NotificationParams = { ps: number; ir: '' | false; ci?: number };
+
+type FolderNode = Extract<UploadNode, { type: 'folder' }>;
+
+/** 파일 올리기 — 고른 파일을 업로드 항목으로 */
+const toFileUploadItems = (files: File[]): UploadNode[] =>
+    files.map(file => ({ name: file.name, type: 'file', file }));
+
+/** 폴더 올리기 — webkitRelativePath 로 폴더 트리를 만든다 */
+const toFolderUploadTree = (files: File[]): UploadNode[] => {
+    const rootNodes: UploadNode[] = [];
+
+    files.forEach(file => {
+        const path = file.webkitRelativePath || file.name;
+        const parts = path.split('/').filter(p => p);
+
+        const fileName = parts[parts.length - 1];
+        const folderParts = parts.slice(0, -1);
+
+        let currentChildren: UploadNode[] = rootNodes;
+
+        folderParts.forEach(part => {
+            let folderNode = currentChildren.find(
+                (child): child is FolderNode => child.name === part && child.type === 'folder'
+            );
+
+            if (!folderNode) {
+                folderNode = { name: part, type: 'folder', children: [], file: null };
+                currentChildren.push(folderNode);
+            }
+            // 여기서 만든 폴더 노드는 늘 children 이 있다
+            folderNode.children ??= [];
+            currentChildren = folderNode.children;
+        });
+
+        if (fileName) {
+            currentChildren.push({ name: fileName, type: 'file', file });
+        }
+    });
+
+    return rootNodes;
+};
+
+/** 폴더 올리기 input 의 디렉터리 선택 속성 — React 타입에 없어 spread 로 넘긴다(DOM 에는 그대로 붙는다) */
+const directoryPickerAttributes = { webkitdirectory: '', directory: '' };
+
+export type AuthLayoutProps = {
+    children?: ReactNode;
+    /** true 면 본문(children)을 그리지 않는다 */
+    loading?: boolean;
+};
+
+const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
     const t = useTranslations();
     const { openDialog } = useDialog();
-    const { quota, refreshQuota } = useQuota();
+    const { quota } = useQuota();
     const { plan } = useBrandingConfig();
-    const usageRatio =
-        quota?.totalQuotaByte > 0 ? Math.min(quota.useQuotaByte / quota.totalQuotaByte, 1) : 0; // 용량 사용 비율이 1을 넘지 않도록 제한
+    const useQuotaByte = quota?.useQuotaByte ?? 0;
+    const totalQuotaByte = quota?.totalQuotaByte ?? 0;
+    const usageRatio = totalQuotaByte > 0 ? Math.min(useQuotaByte / totalQuotaByte, 1) : 0; // 용량 사용 비율이 1을 넘지 않도록 제한
 
     const router = useRouter();
     const user = useUser();
@@ -128,23 +216,24 @@ const AuthLayout = ({ children, loading }) => {
 
     const [notificationLoading, setNotificationLoading] = useState(true);
     const [subMenuOpen, setSubMenuOpen] = useState(false);
-    const subMenuRef = useRef(null);
+    const subMenuRef = useRef<HTMLUListElement>(null);
 
     const [newMenuOpen, setNewMenuOpen] = useState(false);
 
-    const [notificationAnchorEl, setNotificationAnchorEl] = useState(null);
+    const [notificationAnchorEl, setNotificationAnchorEl] = useState<HTMLElement | null>(null);
 
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [menuAnchorEl, setMenuAnchorEl] = useState(null);
+    const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
     const [searchText, setSearchText] = useState('');
-    const [anchorEl, setAnchorEl] = useState(null);
-    const [notificationList, setNotificationList] = React.useState([]);
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const [notificationList, setNotificationList] = useState<NotificationRow[]>([]);
 
-    const [cursorId, setCursorId] = useState(null);
+    const [cursorId, setCursorId] = useState<number | null>(null);
     const [hasNext, setHasNext] = useState(false);
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
 
-    const [isContentsScroll, setIsContentsScroll] = useState(false);
+    // 본문 스크롤 여부 — 읽던 효과(body overflow 조정)는 주석 처리돼 있어 지금은 설정만 한다
+    const [, setIsContentsScroll] = useState(false);
     const [isRead, setIsRead] = useState(true);
 
     // 메뉴 스크롤 위치 저장을 위한 상태
@@ -154,16 +243,16 @@ const AuthLayout = ({ children, loading }) => {
     const [unreadCount, setUnreadCount] = useState(0);
     const hasUnread = useMemo(() => unreadCount > 0, [unreadCount]);
 
-    const searchRef = useRef(null);
-    const fileInputRef = useRef(null);
-    const folderInputRef = useRef(null);
-    const menusScrollRef = useRef(null);
+    const searchRef = useRef<HTMLDivElement>(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const folderInputRef = useRef<HTMLInputElement>(null);
+    const menusScrollRef = useRef<HTMLDivElement>(null);
     const notificationLoadingMoreRef = useRef(false);
     const notificationDataLen = useMemo(() => notificationList.length, [notificationList]);
 
     const isHome = router.asPath.startsWith('/home');
     const isPlayground = isApiKeyLogin('USER');
-    const bannerRef = useRef(null);
+    const bannerRef = useRef<HTMLDivElement>(null);
 
     // 상단 배너 높이를 --app-banner-height 로 공유 — 각 화면의 높이·위치 계산에서 제외한다
     useLayoutEffect(() => {
@@ -191,8 +280,8 @@ const AuthLayout = ({ children, loading }) => {
         return api.getProfileImage(user.userSeq);
     }, [user?.userSeq]);
 
-    const handleMenuOpen = e => setAnchorEl(e.currentTarget);
-    const handleMenuClose = drive => {
+    const handleMenuOpen = (e: ReactMouseEvent<HTMLElement>) => setAnchorEl(e.currentTarget);
+    const handleMenuClose = () => {
         setAnchorEl(null);
     };
 
@@ -202,7 +291,7 @@ const AuthLayout = ({ children, loading }) => {
         }
     }, []);
 
-    const createNewDocument = async type => {
+    const createNewDocument = async (type: OfficeCreateType | 'note') => {
         const isNote = type === 'note';
         const popup = openPendingPopup();
 
@@ -211,20 +300,37 @@ const AuthLayout = ({ children, loading }) => {
             const ss = router.query.ss || '';
             const root = router.asPath.replace(/^\//, '').split(/[/?#]/)[0];
 
-            const res = await createDocument(type, user, pfs, ss ? ss : user?.userSeq);
-            if (res?.code !== 201) {
+            // 쿼리 값은 문자열이라 번호로 바꿔 보낸다. 숫자가 아니면 서버가 거절하던 것처럼 실패로 처리한다
+            const pfsSeq = querySeq(router.query.pfs);
+            const ssSeq = querySeq(router.query.ss);
+            if (pfsSeq === null || ssSeq === null) {
                 closePendingPopup(popup);
                 showSnackbar(t('newOfficeCreate.fail'), 'error');
                 return;
             }
 
-            const documentResourceSeq = res.data.resourceSeq;
-            const documentSs = res.data.sharedByUserSeq || res.data.userSeq;
+            const res = await createDocument(
+                TEMPLATE_TYPE[type],
+                user,
+                pfsSeq,
+                ssSeq ? ssSeq : user?.userSeq
+            );
+            if (isApiError(res) || res?.code !== 201) {
+                closePendingPopup(popup);
+                showSnackbar(t('newOfficeCreate.fail'), 'error');
+                return;
+            }
+
+            const documentResourceSeq = res.data?.resourceSeq;
+            // 만든 문서 번호가 없으면 열 수 없다 — 아래에서 URL 을 못 만들어 실패하던 경로와 같다
+            if (documentResourceSeq == null) throw new Error('Document not created');
+            // 생성 응답에는 sharedByUserSeq 가 없어 원래도 userSeq 였다
+            const documentSs = res.data?.userSeq ?? undefined;
             const newDocument = await getResourceDetail(documentResourceSeq, { ss: documentSs });
 
-            let editUrl = isNote
+            const editUrl = isNote
                 ? await getIntellectUrl(newDocument, user)
-                : await getOfficeEditUrl(newDocument, user);
+                : await getOfficeEditUrl(toOfficeItem(newDocument), user);
             if (!editUrl) throw new Error('Edit URL not generated');
 
             openDocumentWindow(editUrl, popup);
@@ -243,7 +349,7 @@ const AuthLayout = ({ children, loading }) => {
                 'success'
             );
         } catch (error) {
-            console.log(error);
+            console.error('createNewDocument', error);
             closePendingPopup(popup);
             showSnackbar(t(isNote ? 'common.toast.fail' : 'newOfficeCreate.fail'), 'error');
             return;
@@ -257,7 +363,7 @@ const AuthLayout = ({ children, loading }) => {
     };
 
     const getNotificationList = async (isNewSearch = false) => {
-        let params = { ps: 20, ir: isRead === true ? '' : false };
+        let params: NotificationParams = { ps: 20, ir: isRead === true ? '' : false };
         if (!isNewSearch && cursorId) {
             params = {
                 ps: 10,
@@ -268,14 +374,14 @@ const AuthLayout = ({ children, loading }) => {
 
         try {
             if (isNewSearch) setNotificationLoading(true);
-            const res = await api.Get('notifications', {
+            const res = await api.Get<NotificationPage>('notifications', {
                 params,
             });
 
-            if (res?.status === 200) {
-                setHasNext(res?.data?.hasNext);
-                setCursorId(res?.data?.nextCursor);
-                const newData = res?.data?.data;
+            if (!isApiError(res) && res?.status === 200) {
+                setHasNext(res.data?.hasNext ?? false);
+                setCursorId(res.data?.nextCursor ?? null);
+                const newData = res.data?.data ?? [];
 
                 if (isNewSearch) {
                     setNotificationList(newData);
@@ -295,8 +401,14 @@ const AuthLayout = ({ children, loading }) => {
 
     const getUnreadCount = async () => {
         try {
-            const res = await api.Get('notifications/unread-count');
-            if (res?.status === 200 && typeof res?.data?.data?.unreadCount === 'number') {
+            const res = await api.Get<Schemas['ApiResponseNotificationReadResponse']>(
+                'notifications/unread-count'
+            );
+            if (
+                !isApiError(res) &&
+                res?.status === 200 &&
+                typeof res.data?.data?.unreadCount === 'number'
+            ) {
                 setUnreadCount(res.data.data.unreadCount);
             }
         } catch (error) {
@@ -306,7 +418,7 @@ const AuthLayout = ({ children, loading }) => {
 
     // row 단건 업데이트(읽음/안읽음) - Notifications에서 호출
     const updateNotificationReadLocal = useCallback(
-        (seq, nextIsRead) => {
+        (seq: number | null, nextIsRead: boolean) => {
             setNotificationList(prev => {
                 // 안읽은 목록만 볼 때(isRead === false), 읽음 처리되면 목록에서 제거
                 if (isRead === false && nextIsRead === true) {
@@ -321,8 +433,11 @@ const AuthLayout = ({ children, loading }) => {
     );
 
     const handleLogout = async () => {
-        const res = await api.Post('auth/logout', null, null, { __roleType: 'USER' });
-        if (res?.code !== 200) return;
+        const res = await api.Post<Schemas['ApiResponseVoid']>('auth/logout', null, null, {
+            __roleType: 'USER',
+        });
+        // 재발급 후 재시도로 axios 응답이 오면 code 가 없어 기존처럼 멈춘다
+        if (isAxiosResponse(res) || res?.code !== 200) return;
 
         if (isJwtLogin) {
             clearAuth('USER');
@@ -412,7 +527,7 @@ const AuthLayout = ({ children, loading }) => {
             if (!container) return;
 
             const isContentsScroll =
-                container.clientHeight >= document.querySelector('html').clientHeight;
+                container.clientHeight >= document.documentElement.clientHeight;
             if (isContentsScroll) {
                 setIsContentsScroll(true);
             } else {
@@ -438,9 +553,10 @@ const AuthLayout = ({ children, loading }) => {
     // }, [isContentsScroll]);
 
     useEffect(() => {
-        if (router.query.sk) {
-            document.querySelector('#search-input').focus();
-            setSearchText(router.query.sk);
+        const sk = router.query.sk;
+        if (typeof sk === 'string' && sk) {
+            document.getElementById('search-input')?.focus();
+            setSearchText(sk);
         }
     }, [router.query.sk]);
 
@@ -452,8 +568,13 @@ const AuthLayout = ({ children, loading }) => {
 
     // 플로팅 메뉴 외부 클릭 시 닫기
     useEffect(() => {
-        const handleClickOutside = event => {
-            if (subMenuRef.current && !subMenuRef.current.contains(event.target)) {
+        const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+            const target = event.target;
+            if (
+                subMenuRef.current &&
+                target instanceof Node &&
+                !subMenuRef.current.contains(target)
+            ) {
                 setSubMenuOpen(false);
             }
         };
@@ -567,7 +688,7 @@ const AuthLayout = ({ children, loading }) => {
                                 }}
                             >
                                 <Image
-                                    src={getFile('folder').src}
+                                    src={getFile('folder')?.src ?? ''}
                                     alt={'folder'}
                                     width={24}
                                     height={24}
@@ -597,7 +718,7 @@ const AuthLayout = ({ children, loading }) => {
                                     }}
                                 >
                                     <Image
-                                        src={getFile(menu.icon).src}
+                                        src={getFile(menu.icon)?.src ?? ''}
                                         alt={menu.type}
                                         width={24}
                                         height={24}
@@ -620,14 +741,16 @@ const AuthLayout = ({ children, loading }) => {
                                     }}
                                 >
                                     <Image
-                                        src={getFile('intellect').src}
+                                        src={getFile('intellect')?.src ?? ''}
                                         alt={'folder'}
                                         width={24}
                                         height={24}
                                     />
                                     <Stack direction="row" alignItems="center" gap={1}>
+                                        {/* 원래 variant 에 typography.body8 객체를 넘겨 테마 variant 가 적용되지 않았다 — 같은 모양(글꼴 상속·span) */}
                                         <Typography
-                                            variant={typography.body8}
+                                            variant="inherit"
+                                            component="span"
                                             color={palette.text_80}
                                         >
                                             {t('uploadDialog.newIntellect')}
@@ -668,18 +791,12 @@ const AuthLayout = ({ children, loading }) => {
                                     ref={fileInputRef}
                                     style={{ display: 'none' }}
                                     multiple
-                                    onChange={e => {
-                                        const files = Array.from(e.target.files);
+                                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                                        const files = Array.from(e.target.files ?? []);
                                         if (files.length === 0) return;
 
-                                        const uploadItems = files.map(file => ({
-                                            name: file.name,
-                                            type: 'file',
-                                            file: file,
-                                        }));
-
                                         openDialog('uploadFiles', {
-                                            uploadItems: uploadItems,
+                                            uploadItems: toFileUploadItems(files),
                                             reload: () => window.postMessage('drive_reload', '*'),
                                         });
 
@@ -714,58 +831,19 @@ const AuthLayout = ({ children, loading }) => {
                                 type="file"
                                 ref={folderInputRef}
                                 style={{ display: 'none' }}
-                                onChange={e => {
-                                    const files = Array.from(e.target.files);
+                                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                                    const files = Array.from(e.target.files ?? []);
                                     if (files.length === 0) return;
 
-                                    const rootNodes = [];
-
-                                    files.forEach(file => {
-                                        const path = file.webkitRelativePath || file.name;
-                                        const parts = path.split('/').filter(p => p);
-
-                                        const fileName = parts[parts.length - 1];
-                                        const folderParts = parts.slice(0, -1);
-
-                                        let currentChildren = rootNodes;
-
-                                        folderParts.forEach(part => {
-                                            let folderNode = currentChildren.find(
-                                                child =>
-                                                    child.name === part && child.type === 'folder'
-                                            );
-
-                                            if (!folderNode) {
-                                                folderNode = {
-                                                    name: part,
-                                                    type: 'folder',
-                                                    children: [],
-                                                    file: null,
-                                                };
-                                                currentChildren.push(folderNode);
-                                            }
-                                            currentChildren = folderNode.children;
-                                        });
-
-                                        if (fileName) {
-                                            currentChildren.push({
-                                                name: fileName,
-                                                type: 'file',
-                                                file: file,
-                                            });
-                                        }
-                                    });
-
                                     openDialog('uploadFiles', {
-                                        uploadItems: rootNodes,
+                                        uploadItems: toFolderUploadTree(files),
                                         reload: () => window.postMessage('drive_reload', '*'),
                                     });
 
                                     e.target.value = '';
                                     setAnchorEl(null);
                                 }}
-                                webkitdirectory=""
-                                directory=""
+                                {...directoryPickerAttributes}
                             />
                         </Menu>
                     </Box>
@@ -804,14 +882,14 @@ const AuthLayout = ({ children, loading }) => {
                                             height: 8,
                                             background: 'black',
                                             borderRadius:
-                                                quota?.useQuotaByte >= quota?.totalQuotaByte
+                                                useQuotaByte >= totalQuotaByte
                                                     ? 0
                                                     : '8px 0px 0px 8px',
                                         }}
                                     />
                                 </Box>
                                 <Typography variant="body8" color={'text_100'} component={'span'}>
-                                    {convertBytesToReadableSize(quota?.useQuotaByte)}
+                                    {convertBytesToReadableSize(useQuotaByte)}
                                     <Typography
                                         variant="body9"
                                         color={'text_60'}
@@ -824,7 +902,7 @@ const AuthLayout = ({ children, loading }) => {
                                         color={'text_80'}
                                         component={'span'}
                                     >
-                                        {convertBytesToReadableSize(quota?.totalQuotaByte)}
+                                        {convertBytesToReadableSize(totalQuotaByte)}
                                     </Typography>
                                     <Typography
                                         variant="body9"
@@ -938,7 +1016,7 @@ const AuthLayout = ({ children, loading }) => {
                                 onKeyDown={e => {
                                     if (e.key === 'Enter') {
                                         e.preventDefault();
-                                        handleSearch(e);
+                                        handleSearch();
                                     }
                                 }}
                                 onChange={e => setSearchText(e.target.value)}
@@ -1051,7 +1129,6 @@ const AuthLayout = ({ children, loading }) => {
                                 >
                                     <ProfileImage
                                         src={profileImageSrc}
-                                        style={{ cursor: 'pointer' }}
                                         alt="user"
                                         width={24}
                                         height={24}
@@ -1190,7 +1267,7 @@ const AuthLayout = ({ children, loading }) => {
                                 }}
                             >
                                 <Image
-                                    src={getFile('folder').src}
+                                    src={getFile('folder')?.src ?? ''}
                                     alt={'folder'}
                                     width={24}
                                     height={24}
@@ -1221,7 +1298,7 @@ const AuthLayout = ({ children, loading }) => {
                                     }}
                                 >
                                     <Image
-                                        src={getFile(menu.icon).src}
+                                        src={getFile(menu.icon)?.src ?? ''}
                                         alt={menu.type}
                                         width={24}
                                         height={24}
@@ -1244,7 +1321,7 @@ const AuthLayout = ({ children, loading }) => {
                                     }}
                                 >
                                     <Image
-                                        src={getFile('intellect').src}
+                                        src={getFile('intellect')?.src ?? ''}
                                         alt={'folder'}
                                         width={24}
                                         height={24}
@@ -1252,8 +1329,10 @@ const AuthLayout = ({ children, loading }) => {
                                     <ListItemText
                                         primary={
                                             <Stack direction="row" alignItems="center" gap={1}>
+                                                {/* 원래 variant 에 typography.body8 객체를 넘겨 테마 variant 가 적용되지 않았다 — 같은 모양(글꼴 상속·span) */}
                                                 <Typography
-                                                    variant={typography.body8}
+                                                    variant="inherit"
+                                                    component="span"
                                                     color={palette.text_80}
                                                 >
                                                     {t('uploadDialog.newIntellect')}
@@ -1296,18 +1375,12 @@ const AuthLayout = ({ children, loading }) => {
                                     ref={fileInputRef}
                                     style={{ display: 'none' }}
                                     multiple
-                                    onChange={e => {
-                                        const files = Array.from(e.target.files);
+                                    onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                                        const files = Array.from(e.target.files ?? []);
                                         if (files.length === 0) return;
 
-                                        const uploadItems = files.map(file => ({
-                                            name: file.name,
-                                            type: 'file',
-                                            file: file,
-                                        }));
-
                                         openDialog('uploadFiles', {
-                                            uploadItems: uploadItems,
+                                            uploadItems: toFileUploadItems(files),
                                             reload: () => window.postMessage('drive_reload', '*'),
                                         });
 
@@ -1342,58 +1415,19 @@ const AuthLayout = ({ children, loading }) => {
                                 type="file"
                                 ref={folderInputRef}
                                 style={{ display: 'none' }}
-                                onChange={e => {
-                                    const files = Array.from(e.target.files);
+                                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                                    const files = Array.from(e.target.files ?? []);
                                     if (files.length === 0) return;
 
-                                    const rootNodes = [];
-
-                                    files.forEach(file => {
-                                        const path = file.webkitRelativePath || file.name;
-                                        const parts = path.split('/').filter(p => p);
-
-                                        const fileName = parts[parts.length - 1];
-                                        const folderParts = parts.slice(0, -1);
-
-                                        let currentChildren = rootNodes;
-
-                                        folderParts.forEach(part => {
-                                            let folderNode = currentChildren.find(
-                                                child =>
-                                                    child.name === part && child.type === 'folder'
-                                            );
-
-                                            if (!folderNode) {
-                                                folderNode = {
-                                                    name: part,
-                                                    type: 'folder',
-                                                    children: [],
-                                                    file: null,
-                                                };
-                                                currentChildren.push(folderNode);
-                                            }
-                                            currentChildren = folderNode.children;
-                                        });
-
-                                        if (fileName) {
-                                            currentChildren.push({
-                                                name: fileName,
-                                                type: 'file',
-                                                file: file,
-                                            });
-                                        }
-                                    });
-
                                     openDialog('uploadFiles', {
-                                        uploadItems: rootNodes,
+                                        uploadItems: toFolderUploadTree(files),
                                         reload: () => window.postMessage('drive_reload', '*'),
                                     });
 
                                     e.target.value = '';
                                     setSubMenuOpen(!subMenuOpen);
                                 }}
-                                webkitdirectory=""
-                                directory=""
+                                {...directoryPickerAttributes}
                             />
                             <Stack alignItems={'flex-end'} sx={{ pr: 3 }}>
                                 <IconButton

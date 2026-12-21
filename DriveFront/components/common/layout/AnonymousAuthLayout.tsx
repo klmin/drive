@@ -1,26 +1,14 @@
-import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useMemo } from 'react';
-import {
-    AppBar,
-    Box,
-    CssBaseline,
-    Drawer,
-    IconButton,
-    Stack,
-    Toolbar,
-    Typography,
-} from '@mui/material';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { AppBar, Box, Stack, Toolbar, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import Image from 'next/image';
-import StyledButton from '@/components/common/button/StyledButton';
 import { useRouter } from '@/hooks/useRouter';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
-import { useUser } from '@/context/UserContext';
 import useNavigate from '@/hooks/useNavigate';
-import ProfileImage from '@/components/common/input/ProfileImage';
 import { clearAuth } from '@/utils/authTokens';
-import { BaseTooltip } from '../tooltip/BaseTooltip';
 import useLoginConfig from '@/hooks/useLoginConfig';
 import { ROUTES } from '@/constants/routes';
 import LicenseWatermark from '@/components/common/LicenseWatermark';
@@ -30,7 +18,7 @@ import LicenseWatermark from '@/components/common/LicenseWatermark';
 //     backgroundColor: '#FAFAFA',
 //     minHeight: '100vh',
 // }));
-const Main = styled('main')(({ theme }) => ({
+const Main = styled('main')(() => ({
     flexGrow: 1,
     backgroundColor: '#FAFAFA',
     minHeight: 0,
@@ -44,22 +32,22 @@ const MyAppBar = styled(AppBar)(({ theme }) => ({
     borderBottom: '1px solid #e0e0e0',
 }));
 
-const AnonymousAuthLayout = ({ children, loading }) => {
+export type AnonymousAuthLayoutProps = {
+    children?: ReactNode;
+    /** 참이면 본문을 그리지 않는다 */
+    loading?: boolean;
+};
+
+const AnonymousAuthLayout = ({ children, loading }: AnonymousAuthLayoutProps) => {
     const t = useTranslations();
     const router = useRouter();
-    const user = useUser();
     const navigate = useNavigate();
 
     const { isJwt: isJwtLogin, errorRedirectUrl } = useLoginConfig();
 
     // 메뉴 스크롤 위치 저장을 위한 상태
-    const [menusScrollPosition, setMenusScrollPosition] = useState(0);
-    const menusScrollRef = useRef(null);
-
-    const profileImageSrc = useMemo(() => {
-        if (!user?.userSeq) return '';
-        return api.getProfileImage(user.userSeq);
-    }, [user?.userSeq]);
+    const [menusScrollPosition] = useState(0);
+    const menusScrollRef = useRef<HTMLDivElement>(null);
 
     const handleLogin = async () => {
         if (isJwtLogin) {
