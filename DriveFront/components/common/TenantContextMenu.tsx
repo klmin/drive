@@ -1,12 +1,16 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { MenuItem, Stack, Typography } from '@mui/material';
+import type { MenuItemProps } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
+import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
-const menuStyles = {
+const menuStyles: CSSProperties = {
     position: 'fixed',
     zIndex: 1202,
     minWidth: 77,
@@ -19,7 +23,9 @@ const menuStyles = {
     margin: 0,
 };
 
-function CustomMenuItem({ text, ...props }) {
+type CustomMenuItemProps = Omit<MenuItemProps, 'children'> & { text: string };
+
+function CustomMenuItem({ text, ...props }: CustomMenuItemProps) {
     return (
         <MenuItem {...props} sx={{ width: '100%', px: 3 }}>
             <Stack
@@ -36,8 +42,34 @@ function CustomMenuItem({ text, ...props }) {
     );
 }
 
-export default function TenantContextMenu({ menuState, onClose, reload, item, listPatch }) {
-    const menuRef = useRef(null);
+/** 테넌트 목록 행 — 메뉴는 열린 행 하나를 받는다 */
+export type TenantRow = Schemas['SuperAdminTenantListResponse'];
+
+export type TenantContextMenuState = { visible: boolean; top: number; left: number };
+
+export type TenantContextMenuProps = {
+    menuState: TenantContextMenuState;
+    onClose: () => void;
+    reload?: () => unknown;
+    /** 수정 다이얼로그가 목록 한 행만 고칠 때 쓴다(UpdateTenantDialog 로 그대로 넘긴다) */
+    listPatch?: unknown;
+    item: TenantRow | null | undefined;
+};
+
+/** 클릭한 요소 — 점 세 개 버튼이면 메뉴를 버튼 바로 아래에 붙인다 */
+const eventTargetElement = (): Element | null => {
+    const target = window.event?.target;
+    return target instanceof Element ? target : null;
+};
+
+export default function TenantContextMenu({
+    menuState,
+    onClose,
+    reload,
+    item,
+    listPatch,
+}: TenantContextMenuProps) {
+    const menuRef = useRef<HTMLUListElement>(null);
     const t = useTranslations();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
@@ -50,12 +82,11 @@ export default function TenantContextMenu({ menuState, onClose, reload, item, li
         let top = menuState.top;
         let left = menuState.left;
 
-        if (window.event?.target?.id === 'dots') {
-            const rect = window.event.target.getBoundingClientRect();
-            top = rect.bottom + 12;
-        } else if (window.event?.target?.id === 'dots-button') {
-            const rect = window.event.target.getBoundingClientRect();
-            top = rect.bottom + 6;
+        const target = eventTargetElement();
+        if (target?.id === 'dots') {
+            top = target.getBoundingClientRect().bottom + 12;
+        } else if (target?.id === 'dots-button') {
+            top = target.getBoundingClientRect().bottom + 6;
         }
 
         if (top + offsetHeight > window.innerHeight) top = window.innerHeight - offsetHeight - 10;
@@ -65,7 +96,8 @@ export default function TenantContextMenu({ menuState, onClose, reload, item, li
     }, [menuState.top, menuState.left, menuState.visible]);
 
     useEffect(() => {
-        const handleClickOutside = e => {
+        const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+            if (!(e.target instanceof Node)) return;
             if (menuRef.current && !menuRef.current.contains(e.target)) onClose();
         };
         if (menuState.visible) {
@@ -104,13 +136,18 @@ export default function TenantContextMenu({ menuState, onClose, reload, item, li
         const tenantSeq = item.tenantSeq;
         openDialog('alert', {
             title: t('superAdmin.tenantDeleteDialog.title'),
-            description: t('superAdmin.tenantDeleteDialog.desc', { tenantName: item.tenantName }),
+            description: t('superAdmin.tenantDeleteDialog.desc', {
+                tenantName: item.tenantName ?? '',
+            }),
             buttonName: t('common.action.delete'),
             onClick: async () => {
                 const res = await api.Delete(`super-admin/tenants/${tenantSeq}`);
                 // 이미 지워진 테넌트(404)도 목록에서 빠지면 되므로 성공으로 본다
                 // 실패면 api 헬퍼가 응답 본문({ code, errorCode })을 돌려준다
-                if (res?.status === 200 || res?.code === 404) {
+                if (
+                    (isAxiosResponse(res) && res.status === 200) ||
+                    (isApiError(res) && res.code === 404)
+                ) {
                     showSnackbar(t('superAdmin.tenantDeleteDialog.success'), 'success');
                     await reload?.();
                 } else {
