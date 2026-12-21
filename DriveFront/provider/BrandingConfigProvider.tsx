@@ -1,24 +1,34 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { Schemas } from '@/types/api';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
 import { LICENSE_PLAN } from '@/utils/license';
 
-const BrandingConfigContext = createContext(null);
+export type BrandingConfig = {
+    tabTitle: string | null;
+    serviceName: string | null;
+    /** 라이선스 플랜(SUB_CATEGORY), 미등록·테넌트 없음은 null */
+    plan: string | null;
+};
 
-export function BrandingConfigProvider({ children }) {
-    const [tabTitle, setTabTitle] = useState(null);
-    const [serviceName, setServiceName] = useState(null);
-    // 라이선스 플랜(SUB_CATEGORY), 미등록·테넌트 없음은 빈 값
-    const [plan, setPlan] = useState(null);
+const BrandingConfigContext = createContext<BrandingConfig | null>(null);
+
+const KNOWN_PLANS: readonly string[] = Object.values(LICENSE_PLAN);
+
+export function BrandingConfigProvider({ children }: { children: ReactNode }) {
+    const [tabTitle, setTabTitle] = useState<string | null>(null);
+    const [serviceName, setServiceName] = useState<string | null>(null);
+    const [plan, setPlan] = useState<string | null>(null);
 
     useEffect(() => {
         (async () => {
-            const res = await api.Get('branding', {});
-            if (res?.status === 200) {
+            const res = await api.Get<Schemas['BrandingMetaResponse']>('branding', {});
+            if (!isApiError(res) && res?.status === 200) {
                 setTabTitle(res.data?.tabTitle || 'Thinkfree Drive');
                 setServiceName(res.data?.serviceName || 'Thinkfree Drive');
                 const plan = res.data?.plan || null;
                 // 새 플랜 추가 감지용 — 목록에 없는 값은 워터마크 미노출로 처리된다
-                if (plan && !Object.values(LICENSE_PLAN).includes(plan)) {
+                if (plan && !KNOWN_PLANS.includes(plan)) {
                     console.warn(`[license] unknown plan: ${plan}`);
                 }
                 setPlan(plan);
@@ -33,4 +43,9 @@ export function BrandingConfigProvider({ children }) {
     );
 }
 
-export const useBrandingConfigContext = () => useContext(BrandingConfigContext);
+export const useBrandingConfigContext = (): BrandingConfig => {
+    const context = useContext(BrandingConfigContext);
+    if (!context)
+        throw new Error('useBrandingConfigContext must be used within BrandingConfigProvider');
+    return context;
+};

@@ -2,13 +2,19 @@ import { setAppConfig } from '@/utils/api';
 import { getTenantPrefix } from '@/utils/tenantPrefix';
 import { getApiKeySession } from '@/utils/apiKeySession';
 
+export type AppConfig = {
+    apiUrl: string;
+    domain: string;
+    tenantPrefix: string;
+};
+
 /**
  * API base URL 조립.
  *  - 백엔드 origin: next dev 3000 포트 직접 접속은 8080 직결, 그 외(Caddy 경유·jar 배포)는 같은 origin.
  *  - 테넌트 접두: PATH 모드면 현재 URL 에서 역산한 `/{slug}` 를 origin 뒤에 붙인다(SUBDOMAIN 모드는 '').
  *    → `/{slug}/api/v1/...`, `/{slug}/oauth2/...`, `/{slug}/branding/images/...`
  */
-export async function loadConfig() {
+export async function loadConfig(): Promise<AppConfig> {
     // developers iframe 에서 새로고침·전체 이동한 경우 저장해 둔 prefix 를 다시 적용
     const apiKeySession = getApiKeySession();
     if (apiKeySession?.prefix) return applyApiPrefix(apiKeySession.prefix);
@@ -28,13 +34,13 @@ export async function loadConfig() {
  * 경로는 그대로(`{prefix}/{slug}/api/v1/...`)이고 developers BE 가 prefix 를 떼고 Drive BE 로 넘긴다.
  * API 래퍼·다운로드·프로필·브랜딩 이미지 주소가 함께 따라간다.
  */
-export function applyApiPrefix(prefix) {
+export function applyApiPrefix(prefix: string): AppConfig {
     return applyConfig(prefix.replace(/\/+$/, ''));
 }
 
-function applyConfig(origin) {
+function applyConfig(origin: string): AppConfig {
     const tenantPrefix = getTenantPrefix();
-    const appConfig = {
+    const appConfig: AppConfig = {
         apiUrl: `${origin}${tenantPrefix}/api/v1`,
         domain: `${origin}${tenantPrefix}`,
         tenantPrefix,

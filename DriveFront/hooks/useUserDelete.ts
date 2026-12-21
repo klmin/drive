@@ -1,7 +1,17 @@
+import type { Dispatch, SetStateAction } from 'react';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import type { Schemas } from '@/types/api';
+import type { Translate } from '@/types/i18n';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
 
+/** 계정 목록 행 */
+export type UserRow = { userSeq?: number; userName?: string };
+
+type Handler = (items: UserRow[]) => Promise<void>;
+
+/** 관리자·사용자 탈퇴와 탈퇴 대기 계정 영구 삭제 — 확인 다이얼로그 → 처리 → 목록 반영 */
 export function useUserDelete({
     onClose = () => {},
     t,
@@ -9,11 +19,23 @@ export function useUserDelete({
     getData,
     refreshLicense = () => {},
     listPatch,
-}) {
+}: {
+    onClose?: () => void;
+    t: Translate;
+    setCheckItems: Dispatch<SetStateAction<UserRow[]>>;
+    getData: (isNewSearch?: boolean) => unknown;
+    refreshLicense?: () => unknown;
+    /** 있으면 목록을 다시 읽지 않고 삭제된 행만 뺀다(userSeq 로 찾는다) */
+    listPatch?: { remove: (seqs: (number | undefined)[]) => void };
+}): {
+    handleDeleteAdmin: Handler;
+    handleDeleteUser: Handler;
+    handleCompletelyDeleteUser: Handler;
+} {
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
 
-    const handleDeleteAdmin = async items => {
+    const handleDeleteAdmin: Handler = async items => {
         let successCount = 0;
         let failCount = 0;
 
@@ -23,13 +45,16 @@ export function useUserDelete({
             description:
                 items.length > 1
                     ? t('deleteAdminDialog.textMultiple', { count: items.length })
-                    : t('deleteAdminDialog.textSingle', { userName: userName }),
+                    : t('deleteAdminDialog.textSingle', { userName: userName ?? '' }),
             onClick: async () => {
-                const deletedSeqs = [];
-                for (let item of items) {
-                    const res = await api.Patch(`admins/users/${item?.userSeq}/withdraw`, {});
+                const deletedSeqs: (number | undefined)[] = [];
+                for (const item of items) {
+                    const res = await api.Patch<Schemas['ApiResponseVoid']>(
+                        `admins/users/${item?.userSeq}/withdraw`,
+                        {}
+                    );
 
-                    if (res?.status === 200) {
+                    if (!isApiError(res) && res?.status === 200) {
                         successCount++;
                         deletedSeqs.push(item?.userSeq);
                     } else {
@@ -62,11 +87,10 @@ export function useUserDelete({
         onClose();
     };
 
-    const handleDeleteUser = async items => {
+    const handleDeleteUser: Handler = async items => {
         let successCount = 0;
         let failCount = 0;
 
-        const userName = items[0].userName;
         openDialog('alert', {
             title: t('deleteUserDialog.title'),
             description:
@@ -74,11 +98,14 @@ export function useUserDelete({
                     ? t('deleteUserDialog.textMultiple', { n: items.length })
                     : t('deleteUserDialog.textSingle'),
             onClick: async () => {
-                const deletedSeqs = [];
-                for (let item of items) {
-                    const res = await api.Patch(`admins/users/${item?.userSeq}/withdraw`, {});
+                const deletedSeqs: (number | undefined)[] = [];
+                for (const item of items) {
+                    const res = await api.Patch<Schemas['ApiResponseVoid']>(
+                        `admins/users/${item?.userSeq}/withdraw`,
+                        {}
+                    );
 
-                    if (res?.status === 200) {
+                    if (!isApiError(res) && res?.status === 200) {
                         successCount++;
                         deletedSeqs.push(item?.userSeq);
                     } else {
@@ -116,7 +143,7 @@ export function useUserDelete({
         onClose();
     };
 
-    const handleCompletelyDeleteUser = async items => {
+    const handleCompletelyDeleteUser: Handler = async items => {
         openDialog('alert', {
             title: t('completelyDeleteAccountDialog.title'),
             description:
@@ -125,11 +152,14 @@ export function useUserDelete({
                     : t('completelyDeleteAccountDialog.textSingle'),
             buttonName: t('common.action.hardDelete'),
             onClick: async () => {
-                const res = await api.Patch(`admins/users/pending-delete/permanent-delete`, {
-                    ul: items.map(item => item.userSeq),
-                });
+                const res = await api.Patch<Schemas['ApiResponseVoid']>(
+                    `admins/users/pending-delete/permanent-delete`,
+                    { ul: items.map(item => item.userSeq) }
+                );
+                // 실패 값이 null·undefined 면 여기서 던진다(원래 동작)
+                const ok = (res as { status?: unknown }).status === 200;
 
-                if (res.status === 200) {
+                if (ok) {
                     showSnackbar(
                         items.length > 1
                             ? t('pendingDeletion.delete.successMultiple', { n: items.length })
@@ -141,7 +171,7 @@ export function useUserDelete({
                 }
 
                 setCheckItems([]);
-                if (listPatch && res.status === 200) {
+                if (listPatch && ok) {
                     listPatch.remove(items.map(item => item.userSeq));
                 } else {
                     await getData(true);

@@ -1,12 +1,15 @@
-import { createContext, useContext, useEffect, useMemo } from 'react';
+import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react';
 import { getTenantPrefix, getTenantSlug, isInvalidTenantPath } from '@/utils/tenantPrefix';
 import { ROUTES } from '@/constants/routes';
 
-const TenantContext = createContext(null);
+/** prefix: '' 또는 '/t/{slug}', slug: 없으면 null */
+export type Tenant = { prefix: string; slug: string | null };
 
-/** 현재 문서의 테넌트 정보 제공 (prefix: '' 또는 '/t/{slug}', slug: 없으면 null) */
-export function TenantProvider({ children }) {
-    const value = useMemo(() => ({ prefix: getTenantPrefix(), slug: getTenantSlug() }), []);
+const TenantContext = createContext<Tenant | null>(null);
+
+/** 현재 문서의 테넌트 정보 제공 */
+export function TenantProvider({ children }: { children: ReactNode }) {
+    const value = useMemo<Tenant>(() => ({ prefix: getTenantPrefix(), slug: getTenantSlug() }), []);
     const isInvalid = useMemo(() => isInvalidTenantPath(), []);
 
     // /t, /t/ 처럼 테넌트 값이 없으면 하위(loadConfig·API 호출) 마운트 없이 에러 페이지로 이동
@@ -20,4 +23,8 @@ export function TenantProvider({ children }) {
     return <TenantContext.Provider value={value}>{children}</TenantContext.Provider>;
 }
 
-export const useTenantContext = () => useContext(TenantContext);
+export const useTenantContext = (): Tenant => {
+    const context = useContext(TenantContext);
+    if (!context) throw new Error('useTenantContext must be used within TenantProvider');
+    return context;
+};

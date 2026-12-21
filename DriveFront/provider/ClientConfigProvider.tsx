@@ -1,44 +1,67 @@
-// ClientConfigProvider.js
-
+import {
+    createContext,
+    useContext,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
+import { APP_EVENT } from '@/constants/events';
+import type { Schemas } from '@/types/api';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
 import { isLoggedIn, inferRoleFromPath } from '@/utils/authTokens';
-import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-const ClientConfigContext = createContext(null);
+type TenantConfig = Schemas['TenantConfigResponse'];
 
-const debounce = (fn, delay) => {
-    let timer;
-    const debounced = (...args) => {
+/** null = 아직 모름(/config 응답 전) */
+export type ClientConfig = {
+    officeEnabled: boolean | null;
+    /** TFO 접속 주소가 https 인지 — 오피스가 켜졌을 때 한 번만 읽는다 */
+    officeHttps: boolean | null;
+    shareEnabled: boolean | null;
+    intellectEnabled: boolean | null;
+    /** 문서 AI(AI 요약) — 서버에서 켜져 있고 테넌트가 사용으로 설정했을 때만 true */
+    documentAiEnabled: boolean | null;
+    /** AI 어시스턴트 자연어 파일 찾기 — 문서 AI 가 켜져 있고 서버 토글도 켜졌을 때만 true */
+    assistantSearchEnabled: boolean | null;
+    isMultiTenant: boolean | null;
+    /** 테넌트 유형·사용자 모드 — 생성 후 바뀌지 않아 한 번만 읽는다 */
+    tenantType: TenantConfig['tenantType'] | null;
+    userMode: TenantConfig['userMode'] | null;
+};
+
+const ClientConfigContext = createContext<ClientConfig | null>(null);
+
+const debounce = <A extends unknown[]>(fn: (...args: A) => void, delay: number) => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const debounced = (...args: A) => {
         clearTimeout(timer);
         timer = setTimeout(() => fn(...args), delay);
     };
     return debounced;
 };
 
-export function ClientConfigProvider({ children }) {
-    // null = 아직 모름(/config 응답 전)
-    const [officeEnabled, setOfficeEnabled] = useState(null);
-    const [shareEnabled, setShareEnabled] = useState(null);
-    const [intellectEnabled, setIntellectEnabled] = useState(null);
-    // 문서 AI(AI 요약) — 서버에서 켜져 있고 테넌트가 사용으로 설정했을 때만 true
-    const [documentAiEnabled, setDocumentAiEnabled] = useState(null);
-    // AI 어시스턴트 자연어 파일 찾기 — 문서 AI 가 켜져 있고 서버 토글도 켜졌을 때만 true
-    const [assistantSearchEnabled, setAssistantSearchEnabled] = useState(null);
-    const [isMultiTenant, setIsMultiTenant] = useState(null);
-    // 테넌트 유형(SELF_MANAGED·SYSTEM_MANAGED)·사용자 모드(MULTI·SINGLE) — 생성 후 바뀌지 않아 한 번만 읽는다
-    const [tenantType, setTenantType] = useState(null);
-    const [userMode, setUserMode] = useState(null);
+export function ClientConfigProvider({ children }: { children: ReactNode }) {
+    const [officeEnabled, setOfficeEnabled] = useState<boolean | null>(null);
+    const [shareEnabled, setShareEnabled] = useState<boolean | null>(null);
+    const [intellectEnabled, setIntellectEnabled] = useState<boolean | null>(null);
+    const [documentAiEnabled, setDocumentAiEnabled] = useState<boolean | null>(null);
+    const [assistantSearchEnabled, setAssistantSearchEnabled] = useState<boolean | null>(null);
+    const [isMultiTenant, setIsMultiTenant] = useState<boolean | null>(null);
+    const [tenantType, setTenantType] = useState<ClientConfig['tenantType']>(null);
+    const [userMode, setUserMode] = useState<ClientConfig['userMode']>(null);
     const tenantConfigLoadedRef = useRef(false);
-    // TFO 접속 주소가 https 인지 — 오피스가 켜졌을 때 한 번만 읽는다
-    const [officeHttps, setOfficeHttps] = useState(null);
+    const [officeHttps, setOfficeHttps] = useState<boolean | null>(null);
     const officeConfigLoadedRef = useRef(false);
 
     const fetchTenantConfig = () => {
         if (tenantConfigLoadedRef.current) return;
         tenantConfigLoadedRef.current = true;
-        api.Get('config/tenant')
+        api.Get<Schemas['ApiResponseTenantConfigResponse']>('config/tenant')
             .then(res => {
-                if (res?.status !== 200) {
+                if (isApiError(res) || res?.status !== 200) {
                     tenantConfigLoadedRef.current = false;
                     return;
                 }
@@ -54,10 +77,12 @@ export function ClientConfigProvider({ children }) {
     const fetchOfficeConfig = () => {
         if (officeConfigLoadedRef.current) return;
         officeConfigLoadedRef.current = true;
-        api.Get('config/office')
+        api.Get<Schemas['ApiResponseOfficeResponse']>('config/office')
             // 실패하면 재시도 없이 기존 방식(iframe 미리보기)으로 둔다 — api-response 재조회 반복 방지
             .then(res =>
-                setOfficeHttps(res?.status !== 200 || res.data?.data?.officeHttps !== false)
+                setOfficeHttps(
+                    isApiError(res) || res?.status !== 200 || res.data?.data?.officeHttps !== false
+                )
             )
             .catch(() => setOfficeHttps(true));
     };
@@ -74,9 +99,9 @@ export function ClientConfigProvider({ children }) {
         // 다중 테넌트 배포에서 404 만 나는 죽은 호출이라 생략한다.
         if (role === 'SUPER_ADMIN') return settleOfficeOff();
         fetchTenantConfig();
-        api.Get('config')
+        api.Get<Schemas['ApiResponseClientConfigResponse']>('config')
             .then(res => {
-                if (res?.status !== 200) return settleOfficeOff();
+                if (isApiError(res) || res?.status !== 200) return settleOfficeOff();
 
                 const data = res.data?.data;
 
@@ -98,10 +123,10 @@ export function ClientConfigProvider({ children }) {
     }, []);
 
     useEffect(() => {
-        window.addEventListener('api-response', debouncedFetch);
+        window.addEventListener(APP_EVENT.API_RESPONSE, debouncedFetch);
 
         return () => {
-            window.removeEventListener('api-response', debouncedFetch);
+            window.removeEventListener(APP_EVENT.API_RESPONSE, debouncedFetch);
         };
     }, [debouncedFetch]);
 
@@ -124,4 +149,9 @@ export function ClientConfigProvider({ children }) {
     );
 }
 
-export const useClientConfigContext = () => useContext(ClientConfigContext);
+export const useClientConfigContext = (): ClientConfig => {
+    const context = useContext(ClientConfigContext);
+    if (!context)
+        throw new Error('useClientConfigContext must be used within ClientConfigProvider');
+    return context;
+};

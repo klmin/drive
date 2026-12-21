@@ -1,14 +1,37 @@
-import React, { useState, useContext, createContext } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import GlobalDialog from '@/components/common/dialog/GlobalDialog';
 
-const DialogContext = createContext();
+/** 다이얼로그마다 다른 props — 다이얼로그 컴포넌트를 옮길 때(3단계) 종류별로 좁힌다 */
+export type DialogProps = Record<string, unknown> & {
+    /** 확인 버튼 동작 — 끝나면 true 로 닫히고, 던지면 false 로 닫힌 뒤 다시 던진다 */
+    onClick?: () => unknown;
+    files?: unknown[];
+    folders?: unknown[];
+};
 
-export const useDialog = () => useContext(DialogContext);
+export type Dialog = { id: number; type: string; props: DialogProps };
 
-export const DialogProvider = ({ children }) => {
-    const [dialogs, setDialogs] = useState([]);
+type DialogContextValue = {
+    /**
+     * 다이얼로그를 열고 닫힐 때까지 기다린다. 확인 true, 닫기 false, 선택형(onSelect)은 고른 값.
+     * 업로드(uploadFiles)는 이미 열려 있으면 파일을 합치고 바로 true.
+     */
+    openDialog: (type: string, props?: DialogProps) => Promise<unknown>;
+    closeDialog: (id: number) => void;
+};
 
-    const openDialog = (type, props = {}) => {
+const DialogContext = createContext<DialogContextValue | null>(null);
+
+export const useDialog = (): DialogContextValue => {
+    const context = useContext(DialogContext);
+    if (!context) throw new Error('useDialog must be used within DialogProvider');
+    return context;
+};
+
+export const DialogProvider = ({ children }: { children: ReactNode }) => {
+    const [dialogs, setDialogs] = useState<Dialog[]>([]);
+
+    const openDialog: DialogContextValue['openDialog'] = (type, props = {}) => {
         // 👇 함수 전체를 Promise로 감싸서 await가 가능하도록 합니다.
         return new Promise(resolve => {
             setDialogs(prevDialogs => {
@@ -44,7 +67,7 @@ export const DialogProvider = ({ children }) => {
                 }
 
                 const id = Date.now();
-                const dialogProps = {
+                const dialogProps: DialogProps = {
                     ...props,
                     onClose: () => {
                         closeDialog(id);
@@ -64,7 +87,7 @@ export const DialogProvider = ({ children }) => {
                             closeDialog(id);
                         }
                     },
-                    onSelect: choice => {
+                    onSelect: (choice: unknown) => {
                         resolve(choice);
                         closeDialog(id);
                     },
@@ -76,7 +99,7 @@ export const DialogProvider = ({ children }) => {
         });
     };
 
-    const closeDialog = id => {
+    const closeDialog = (id: number) => {
         setDialogs(prevDialogs => prevDialogs.filter(dialog => dialog.id !== id));
     };
 

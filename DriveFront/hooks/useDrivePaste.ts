@@ -1,8 +1,28 @@
-import { useCallback } from 'react';
-import api from '@/utils/api';
-import { malwareErrorMessage } from '@/utils/malware';
-import checkExists from '@/utils/checkExists';
+import { useCallback, type Dispatch, type SetStateAction } from 'react';
 import { registerRecent } from '@/apis/recentApi';
+import type { User } from '@/context/UserContext';
+import type { Router } from '@/hooks/useRouter';
+import type { ClipboardState } from '@/provider/ClipboardProvider';
+import type { DialogProps } from '@/provider/DialogProvider';
+import type { Schemas } from '@/types/api';
+import type { Translate } from '@/types/i18n';
+import type { ResourceItem } from '@/types/resource';
+import api from '@/utils/api';
+import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
+import checkExists from '@/utils/checkExists';
+import { malwareErrorMessage } from '@/utils/malware';
+
+/** 화면이 이미 가진 것들을 받는다(라우터·클립보드·목록 재조회·선택·스낵바·다이얼로그) */
+export type DrivePasteDeps = {
+    router: Router;
+    getClipboard: () => ClipboardState;
+    getData: (isNewSearch?: boolean) => unknown;
+    setCheckItems: Dispatch<SetStateAction<ResourceItem[]>>;
+    showSnackbar: (message: string, severity?: 'success' | 'error') => void;
+    t: Translate;
+    user: User | null;
+    openDialog: (type: string, props?: DialogProps) => Promise<unknown>;
+};
 
 export function useDrivePaste({
     router,
@@ -13,10 +33,11 @@ export function useDrivePaste({
     t,
     user,
     openDialog,
-}) {
+}: DrivePasteDeps): { onPasteFromClipboard: () => Promise<void> } {
     const onPasteFromClipboard = useCallback(async () => {
         const { items = [] } = getClipboard();
-        const pfs = router.query.pfs || '';
+        // 쿼리는 키마다 하나로 보고 문자열로 다룬다(같은 키를 여러 번 넣는 화면이 없다)
+        const pfs = (router.query.pfs || '') as string;
 
         // 1) 클립보드 비어있으면 return
         if (!items.length) {
@@ -56,36 +77,40 @@ export function useDrivePaste({
         }
 
         // 3) targetFolder - 현재 위치
+        const ss = (router.query.ss || '') as string;
         const targetFolder = {
             resourceSeq: pfs || '',
-            sharedByUserSeq: router.query.ss || '',
-            userSeq: router.query.ss || user?.userSeq || '',
+            sharedByUserSeq: ss || '',
+            userSeq: ss || user?.userSeq || '',
         };
 
         try {
             for (const i of items) {
                 // 파일만 복사 대상 (위에서 폴더 차단)
                 const copyFunc = async () => {
-                    const res = await api.Post(`files/${i.resourceSeq}/copy`, {
-                        // 타겟 폴더 ss
-                        ts: targetFolder?.sharedByUserSeq || targetFolder?.userSeq,
-                        // 원본 ss
-                        ss: !targetFolder
-                            ? i?.userSeq
-                            : i?.sharedByUserSeq || i?.userSeq || undefined,
-                        // 붙여넣기 하려는 폴더 (= 현재 위치)
-                        pfs:
-                            i.resourceSeq === targetFolder?.resourceSeq
-                                ? ''
-                                : targetFolder?.resourceSeq,
-                    });
+                    const res = body(
+                        await api.Post<Schemas['ApiResponseFileCopyResponse']>(
+                            `files/${i.resourceSeq}/copy`,
+                            {
+                                // 타겟 폴더 ss
+                                ts: targetFolder?.sharedByUserSeq || targetFolder?.userSeq,
+                                // 원본 ss
+                                ss: !targetFolder
+                                    ? i?.userSeq
+                                    : i?.sharedByUserSeq || i?.userSeq || undefined,
+                                // 붙여넣기 하려는 폴더 (= 현재 위치)
+                                pfs: targetFolder?.resourceSeq,
+                            }
+                        )
+                    );
 
-                    if (res?.code === 201) {
+                    if (!isApiError(res) && res?.code === 201) {
                         // 최근 문서함 등록
                         if (i?.resourceType === 'FILE') {
+                            // 생성 타입은 응답 필드를 모두 선택으로 둔다(1b 에서 정리)
                             const registered = await registerRecent(
-                                res?.data?.resourceSeq,
-                                router.query.ss
+                                res.data?.resourceSeq as number,
+                                ss
                             );
                             if (!registered) {
                                 showSnackbar(t('clipboard.pasteFail'), 'error');
@@ -97,7 +122,7 @@ export function useDrivePaste({
                         );
                     } else {
                         showSnackbar(
-                            malwareErrorMessage(res?.errorCode, t) ?? t('clipboard.pasteFail'),
+                            malwareErrorMessage(errorCodeOf(res), t) ?? t('clipboard.pasteFail'),
                             'error'
                         );
                     }
@@ -113,12 +138,12 @@ export function useDrivePaste({
                     pfs
                 );
 
-                if (exists?.resourceSeq) {
+                if (typeof exists === 'object' && exists.resourceSeq) {
                     const userConfirmed = await openDialog('alert', {
                         title: t('duplicateDialog.text1', {
-                            resourceName: i.resourceName,
-                            resourceType: i.resourceType,
-                            ss: router.query.ss || '',
+                            resourceName: i.resourceName ?? '',
+                            resourceType: i.resourceType ?? '',
+                            ss: ss || '',
                         }),
                         description: t('duplicateDialog.text2'),
                         buttonName: t('common.button.upload'),

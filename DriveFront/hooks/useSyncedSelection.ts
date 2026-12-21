@@ -1,4 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, type Dispatch, type SetStateAction } from 'react';
+import type { ResourceList } from '@/hooks/useResourceListPatch';
+import type { ResourceItem } from '@/types/resource';
 
 /**
  * 목록이 갱신될 때 checkItems를 새 목록의 최신 객체로 다시 맞춘다.
@@ -13,7 +15,10 @@ import { useEffect } from 'react';
  * @param list         현재 목록. 배열 또는 그룹 객체 `{ 그룹명: item[] }`(recent)
  * @param setCheckItems 선택 state setter
  */
-export default function useSyncedSelection(list, setCheckItems) {
+export default function useSyncedSelection<T extends ResourceItem>(
+    list: ResourceList<T> | null | undefined,
+    setCheckItems: Dispatch<SetStateAction<T[]>>
+): void {
     useEffect(() => {
         setCheckItems(prev => {
             if (!prev?.length) return prev;
@@ -22,7 +27,7 @@ export default function useSyncedSelection(list, setCheckItems) {
             const flat = Array.isArray(list) ? list : Object.values(list ?? {}).flat();
             const byId = new Map(flat.map(r => [r?.resourceSeq, r]));
 
-            const next = [];
+            const next: T[] = [];
             for (const item of prev) {
                 const fresh = byId.get(item.resourceSeq);
                 if (fresh) next.push(fresh);

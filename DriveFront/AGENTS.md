@@ -17,14 +17,14 @@
 
 ## API 호출
 - `/api/v1` API 는 `@/utils/api` 의 `api`(Get·Post… 메서드 객체)로 부른다. 래퍼가 하는 일:
-  - 기준 주소(`.../api/v1`, 테넌트 접두는 `provider/configLoader.js` 가 넣는다)
+  - 기준 주소(`.../api/v1`, 테넌트 접두는 `provider/configLoader.ts` 가 넣는다)
   - 역할 헤더 `X-Drive-Role`, 401 때 refresh 쿠키로 재발급, 테넌트 오류 처리
   - 로그인 토큰은 HttpOnly 쿠키라 JS 가 다루지 않는다. developers iframe 의 API Key 세션일 때만 `Authorization` 을 붙인다
 - 예외(이유가 있어 직접 부른다 — 래퍼로 바꾸지 않는다)
   - SSO 시작 URL 확인: `fetch(..., { redirect: 'manual' })`. axios 는 302 를 따라가 버려 판정할 수 없다(`pages/login`, `pages/oauth2-login`)
   - `/oauth2/**` 처럼 `/api/v1` 밖의 경로: `getDomain()` + axios(`pages/oauth2-login`, `pages/oauth2-consent`)
 - 여러 화면이 쓰는 호출은 `apis/*Api.ts` 에 함수로 모은다(새 도메인은 여기에 추가)
-- 반환 모양이 메서드마다 다르다(`Post` 는 본문, 나머지는 axios 응답, 실패는 오류 본문·`null`·`undefined`). `@/utils/apiResponse` 의 `body()` 로 본문에 맞추고 `isApiError` 로 가른다(실패 값은 HTML·Blob 등 `ApiError` 모양이 아닐 수도 있어 필드는 `?.` 로 읽는다)
+- 반환 모양이 메서드마다 다르다(`Post` 는 본문, 나머지는 axios 응답, 실패는 오류 본문·`null`·`undefined`). `@/utils/apiResponse` 의 `body()` 로 본문에 맞추고 `isApiError` 로 가른다(실패 값은 HTML·Blob 등 `ApiError` 모양이 아닐 수도 있어 필드는 `?.` 로 읽는다). 오류 코드는 `errorCodeOf()` 로 읽는다(`result` 없는 오류 본문도 읽는다)
 - 요청·응답 형태는 `docs/openapi/drive-api.json` 이 기준이다
 
 ## 메시지
@@ -50,3 +50,4 @@
 - JSX 가 있으면 `.tsx`, 없으면 `.ts`. `node --test` 가 닿는 모듈은 `.ts` 이고 import 는 `@/` 로만(설계 §2-4)
 - `any` 대신 `unknown` + 좁히기. 불가피하면 `// TODO(ts):` 를 붙인다
 - 유틸이 번역 함수 `t` 를 받으면 `Translate`(`@/types/i18n`), 역할은 `Role`(`@/utils/authTokens`)
+- 목록 행은 `ResourceItem`(`@/types/resource`), 로그인 사용자는 `User`(`@/context/UserContext`). window 이벤트·`postMessage` 신호 이름은 `@/constants/events`

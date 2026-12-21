@@ -1,9 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 
-export default function useDragDrop({ onDrop }) {
-    const [isDraggingOver, setIsDraggingOver] = useState(false);
+/** 화면에 파일을 끌어오기 시작하면(dragenter) onDrop 을 부른다 — 업로드 영역을 띄우는 신호 */
+export default function useDragDrop({ onDrop }: { onDrop: () => void }): {
+    isDraggingOver: boolean;
+} {
+    const [isDraggingOver] = useState(false);
 
-    const handleDragEnter = useCallback(e => {
+    const handleDragEnter = useCallback((e: DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
         onDrop();
@@ -14,15 +17,9 @@ export default function useDragDrop({ onDrop }) {
         if (!dropZone) return;
 
         dropZone.addEventListener('dragenter', handleDragEnter);
-        // dropZone.addEventListener('dragleave', handleDragLeave);
-        // dropZone.addEventListener('dragover', handleDragOver);
-        // dropZone.addEventListener('drop', handleDrop);
 
         return () => {
             dropZone.removeEventListener('dragenter', handleDragEnter);
-            // dropZone.removeEventListener('dragleave', handleDragLeave);
-            // dropZone.removeEventListener('dragover', handleDragOver);
-            // dropZone.removeEventListener('drop', handleDrop);
         };
     }, [handleDragEnter]);
 

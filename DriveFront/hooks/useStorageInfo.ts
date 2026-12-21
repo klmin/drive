@@ -1,23 +1,36 @@
-// hooks/useStorageInfo.js
 import { useEffect, useState } from 'react';
+import type { Schemas } from '@/types/api';
 import api from '@/utils/api';
-import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { isApiError } from '@/utils/apiResponse';
 
-export const useStorageInfo = () => {
-    const [storageInfo, setStorageInfo] = useState(null);
+/** 관리자 시스템 설정의 스토리지 연결 정보(화면 표시용) */
+export type StorageInfo = {
+    storageType: string;
+    accessKey: string;
+    secretKey: string | undefined;
+    bucketName: string;
+    region: string;
+    endPoint: string;
+    status: 'OK' | 'FAIL';
+};
+
+export const useStorageInfo = (): { storageInfo: StorageInfo | null; isCeph: boolean } => {
+    const [storageInfo, setStorageInfo] = useState<StorageInfo | null>(null);
     const [isCeph, setIsCeph] = useState(false);
-    const { showSnackbar } = useSnackbarContext();
 
     useEffect(() => {
         let mounted = true;
 
         const fetchStorageInfo = async () => {
             try {
-                const res = await api.Get('admins/system-config/storage', {});
+                const res = await api.Get<Schemas['ApiResponseStorageResponse']>(
+                    'admins/system-config/storage',
+                    {}
+                );
 
                 if (!mounted) return;
 
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     const data = res?.data?.data;
 
                     setStorageInfo({

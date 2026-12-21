@@ -1,33 +1,69 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { useRouter } from '@/hooks/useRouter';
 import api from '@/utils/api';
-import { getDaysLeft, getLicenseBlockStatus, isAuthGracePeriod } from '@/utils/license';
+import { isAxiosResponse } from '@/utils/apiResponse';
+import {
+    getDaysLeft,
+    getLicenseBlockStatus,
+    isAuthGracePeriod,
+    type License,
+    type LicenseBlockStatus,
+    type LicenseStatusResponse,
+} from '@/utils/license';
 
-const LicenseContext = createContext(null);
+/** admins/license 응답 — OpenAPI 에 형태가 없다(`type: object`) */
+type AdminLicense = NonNullable<License> & {
+    paidWhiteLabel?: boolean;
+    availableSeatNum?: number;
+    currentSeatNum?: number;
+    constrainValue?: number;
+};
 
-export function LicenseProvider({ children }) {
+/** 라이선스 배너 — status 는 BANNER_CONFIG 의 키 */
+export type LicenseBanner =
+    | { status: 'NOT_ISSUED' | 'AUTH_FAILED'; params?: undefined }
+    | { status: 'SEAT_EXCEEDED'; params: { usedSeats?: number; totalSeats?: number } }
+    | { status: 'EXPIRED'; params: { expireDate?: string } }
+    | { status: 'EXPIRING'; params: { expireDate?: string; dDay: number } };
+
+type LicenseContextValue = {
+    banner: LicenseBanner | null;
+    paidWhiteLabel: boolean;
+    refreshLicense: () => Promise<void>;
+};
+
+const LicenseContext = createContext<LicenseContextValue | null>(null);
+
+export function LicenseProvider({ children }: { children: ReactNode }) {
     const router = useRouter();
-    // { status: keyof BANNER_CONFIG, params: object } | null
-    const [banner, setBanner] = useState(null);
+    const [banner, setBanner] = useState<LicenseBanner | null>(null);
     const [paidWhiteLabel, setPaidWhiteLabel] = useState(false);
 
     // TODO: config/license-status가 admins/license 데이터를 포함해 내려주므로, 추후 config/license-status 단일 호출로 통합 가능
     const getLicenseInfo = async () => {
-        const res = await api.Get('admins/license', {});
+        const res = await api.Get<AdminLicense>('admins/license', {});
+        // 라이선스 오류 본문은 ApiResponse 봉투가 아니다({ code, error } — result 없음). isApiError 로 가르지 않는다
+        const failCode =
+            res && !isAxiosResponse(res) ? (res as { code?: unknown }).code : undefined;
         // 미등록, 예전 형식(6997) 모두 새로 등록해야 하므로 미등록 배너
-        if (res?.code === 6998 || res?.code === 6997) {
+        if (failCode === 6998 || failCode === 6997) {
             setBanner({
                 status: 'NOT_ISSUED',
             });
         }
-        if (res?.status !== 200) return;
+        if (!isAxiosResponse(res) || res.status !== 200) return;
 
         const data = res.data;
         setPaidWhiteLabel(data?.paidWhiteLabel || false);
 
-        let blockStatus = null;
-        if (!data?.state || data?.availableSeatNum < 0) {
-            blockStatus = getLicenseBlockStatus(await api.Get('config/license-status', {}));
+        let blockStatus: LicenseBlockStatus | null = null;
+        if (!data?.state || (data?.availableSeatNum ?? 0) < 0) {
+            blockStatus = getLicenseBlockStatus(
+                await api.Get<NonNullable<LicenseStatusResponse>['data']>(
+                    'config/license-status',
+                    {}
+                )
+            );
         }
 
         if (blockStatus === 'SEAT_EXCEEDED') {
@@ -69,7 +105,7 @@ export function LicenseProvider({ children }) {
     return <LicenseContext.Provider value={value}>{children}</LicenseContext.Provider>;
 }
 
-export function useLicense() {
+export function useLicense(): LicenseContextValue {
     const context = useContext(LicenseContext);
     if (!context) {
         throw new Error('useLicense must be used within a LicenseProvider');

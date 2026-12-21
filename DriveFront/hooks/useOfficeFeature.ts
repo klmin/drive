@@ -7,12 +7,28 @@ export const OFFICE_CREATE_MENUS = [
     { type: 'word', icon: 'doc', label: 'uploadDialog.newDocs' },
     { type: 'excel', icon: 'xlsx', label: 'uploadDialog.newExcel' },
     { type: 'ppt', icon: 'ppt', label: 'uploadDialog.newPpt' },
-];
+] as const;
 
-export const OFFICE_CREATE_TYPES = OFFICE_CREATE_MENUS.map(menu => menu.type);
+export type OfficeCreateMenu = (typeof OFFICE_CREATE_MENUS)[number];
+export type OfficeCreateType = OfficeCreateMenu['type'];
+
+export const OFFICE_CREATE_TYPES: OfficeCreateType[] = OFFICE_CREATE_MENUS.map(menu => menu.type);
+
+export type OfficeFeature = {
+    ready: boolean;
+    canCreate: boolean;
+    createMenus: readonly OfficeCreateMenu[];
+    canEdit: (ext: unknown) => boolean;
+    canPreview: (ext: unknown) => boolean;
+    previewReady: boolean;
+    previewInNewTab: (ext: unknown) => boolean;
+};
 
 /** 오피스 on/off 에 따른 기능 노출 판정. 정책이 바뀌면 여기만 고친다. */
-export const getOfficeFeature = (officeEnabled, officeHttps = null) => {
+export const getOfficeFeature = (
+    officeEnabled: boolean | null | undefined,
+    officeHttps: boolean | null | undefined = null
+): OfficeFeature => {
     const enabled = officeEnabled === true;
     return {
         /** on/off 확인 완료 여부(/config 응답 전엔 false) */
@@ -36,7 +52,7 @@ export const getOfficeFeature = (officeEnabled, officeHttps = null) => {
 };
 
 /** 현재 테넌트의 오피스 기능 노출 판정. */
-export default function useOfficeFeature() {
+export default function useOfficeFeature(): OfficeFeature {
     const { officeEnabled, officeHttps } = useClientConfig();
     return useMemo(
         () => getOfficeFeature(officeEnabled, officeHttps),

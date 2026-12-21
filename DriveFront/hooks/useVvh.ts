@@ -1,6 +1,6 @@
 import { useLayoutEffect } from 'react';
 
-export function useVvh() {
+export function useVvh(): void {
     useLayoutEffect(() => {
         const setVvh = () => {
             const h = window.visualViewport?.height ?? window.innerHeight;

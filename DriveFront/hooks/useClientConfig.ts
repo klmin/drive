@@ -1,6 +1,11 @@
-import { useClientConfigContext } from '@/provider/ClientConfigProvider';
+import { useClientConfigContext, type ClientConfig } from '@/provider/ClientConfigProvider';
 
-export default function useClientConfig() {
+export type ClientConfigState = ClientConfig & {
+    isSystemManaged: boolean;
+    isSingleUser: boolean;
+};
+
+export default function useClientConfig(): ClientConfigState {
     const {
         officeEnabled,
         officeHttps,

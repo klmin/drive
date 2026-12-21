@@ -1,6 +1,16 @@
-import { useLoginConfigContext } from '@/provider/LoginConfigProvider';
+import { useLoginConfigContext, type LoginConfig } from '@/provider/LoginConfigProvider';
 
-export default function useLoginConfig() {
+export type LoginConfigState = {
+    loginConfig: LoginConfig | null | undefined;
+    isLocal: boolean;
+    isOidc: boolean;
+    isJwt: boolean;
+    errorRedirectUrl: string | undefined;
+    passwordResetEnabled: boolean;
+    refetchLoginConfig: () => void;
+};
+
+export default function useLoginConfig(): LoginConfigState {
     const { loginConfig, refetchLoginConfig } = useLoginConfigContext();
     return {
         loginConfig,

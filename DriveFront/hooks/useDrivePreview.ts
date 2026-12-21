@@ -4,14 +4,30 @@ import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { useRouter } from '@/hooks/useRouter';
 import useOfficeViewer from '@/hooks/useOfficeViewer';
+import type { Translate } from '@/types/i18n';
+import type { ResourceItem } from '@/types/resource';
 import { isInfected } from '@/utils/malware';
+
+/** 업로드 다이얼로그 행 — 올린 위치(pfs)와 그때의 쿼리 */
+type UploadedEntry = { pfs?: number | string | null; query?: { ss?: number | string | null } };
+
+export type DrivePreview = {
+    /** 폴더는 열고, 파일은 미리보기(휴지통 항목은 복원 안내). preferEdit 면 편집 가능한 오피스는 에디터로 */
+    handlePreview: (item: ResourceItem, options?: { preferEdit?: boolean }) => Promise<void>;
+    handleUploadDialogPreview: (item: UploadedEntry | null | undefined) => Promise<void>;
+};
 
 export function useDrivePreview({
     onClose = () => {},
     t,
     confirmRestore = true,
     handleRestore = () => {},
-}) {
+}: {
+    onClose?: () => void;
+    t: Translate;
+    confirmRestore?: boolean;
+    handleRestore?: (item: ResourceItem) => unknown;
+}): DrivePreview {
     const user = useUser();
     const router = useRouter();
     const { showSnackbar } = useSnackbarContext();
@@ -19,12 +35,12 @@ export function useDrivePreview({
     const { isOfficeViewerTarget, openOfficeViewer } = useOfficeViewer();
 
     // preview 다이얼로그 열기
-    const openPreviewDialog = (item, preferEdit = false) => {
+    const openPreviewDialog = (item: ResourceItem, preferEdit = false) => {
         openDialog('preview', { previewItem: item, user, preferEdit });
         onClose();
     };
 
-    const handleDeletedPreview = (item, isFile) => {
+    const handleDeletedPreview = (item: ResourceItem, isFile: boolean) => {
         if (!isFile) {
             openDialog('alert', {
                 title: t('restoreBeforeViewDialog.folderText1'),
@@ -42,7 +58,7 @@ export function useDrivePreview({
     };
 
     /** 폴더 이동 처리 (default / upload 모드) */
-    const navigateToFolder = (item, mode = 'default') => {
+    const navigateToFolder = (item: ResourceItem, mode: 'default' | 'upload' = 'default') => {
         const ss = item.sharedByUserSeq || item.userSeq || '';
         const isOrgLink = router.query.st === 'ORG_LINK';
 
@@ -66,7 +82,10 @@ export function useDrivePreview({
 
     // ------------------------------------------------------------------------------------
     // 일반 프리뷰 — preferEdit(이름 클릭·더블클릭)면 편집 권한 있는 http 오피스는 에디터로
-    const handlePreview = async (item, { preferEdit = false } = {}) => {
+    const handlePreview: DrivePreview['handlePreview'] = async (
+        item,
+        { preferEdit = false } = {}
+    ) => {
         const isFile = item.resourceType === 'FILE';
         const isDeleted = !!item?.deleteDate;
 
@@ -96,7 +115,7 @@ export function useDrivePreview({
     };
 
     // 업로드 다이얼로그 프리뷰
-    const handleUploadDialogPreview = async item => {
+    const handleUploadDialogPreview: DrivePreview['handleUploadDialogPreview'] = async item => {
         try {
             const result = await getResourceDetail(item?.pfs, { ss: item?.query?.ss });
 

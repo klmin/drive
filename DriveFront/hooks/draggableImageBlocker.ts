@@ -2,7 +2,7 @@
 
 import { useEffect } from 'react';
 
-const setImagesDraggableFalse = container => {
+const setImagesDraggableFalse = (container: ParentNode) => {
     const images = container.querySelectorAll('img');
     images.forEach(img => {
         if (!img.hasAttribute('draggable')) {
@@ -11,7 +11,7 @@ const setImagesDraggableFalse = container => {
     });
 };
 
-export default function DraggableImageBlocker() {
+export default function DraggableImageBlocker(): null {
     useEffect(() => {
         setImagesDraggableFalse(document);
 
@@ -19,8 +19,8 @@ export default function DraggableImageBlocker() {
             mutations.forEach(mutation => {
                 if (mutation.addedNodes.length > 0) {
                     mutation.addedNodes.forEach(node => {
-                        if (node.nodeType === 1) {
-                            setImagesDraggableFalse(node);
+                        if (node.nodeType === Node.ELEMENT_NODE) {
+                            setImagesDraggableFalse(node as Element);
                         }
                     });
                 }

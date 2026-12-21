@@ -1,30 +1,48 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
-import { Snackbar, Alert, Box, Typography } from '@mui/material';
-import CheckCircleIcon from '@mui/icons-material/CheckCircle';
-import ErrorIcon from '@mui/icons-material/Error';
+import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { Box, Snackbar, Typography, type AlertColor, type SnackbarOrigin } from '@mui/material';
 import palette from '@/theme/palette';
 import Image from 'next/image';
 
-const SnackbarContext = createContext();
+type SnackbarContextValue = {
+    /** 기본 3초, 위 가운데. warning 은 일부 실패 */
+    showSnackbar: (
+        message: string,
+        severity?: AlertColor,
+        duration?: number,
+        anchor?: SnackbarOrigin
+    ) => void;
+};
 
-export const SnackbarProvider = ({ children }) => {
+const SnackbarContext = createContext<SnackbarContextValue | null>(null);
+
+export const SnackbarProvider = ({ children }: { children: ReactNode }) => {
     const [open, setOpen] = useState(false);
     const [message, setMessage] = useState('');
-    const [severity, setSeverity] = useState('info');
+    const [severity, setSeverity] = useState<AlertColor>('info');
     const [duration, setDuration] = useState(1500);
-    const [anchorOrigin, setAnchorOrigin] = useState({ vertical: 'top', horizontal: 'center' });
+    const [anchorOrigin, setAnchorOrigin] = useState<SnackbarOrigin>({
+        vertical: 'top',
+        horizontal: 'center',
+    });
 
-    const showSnackbar = useCallback((msg, sev = 'info', dur = 3000, anchor) => {
-        setMessage(msg);
-        setSeverity(sev);
-        setDuration(dur);
-        setAnchorOrigin(anchor ?? { vertical: 'top', horizontal: 'center' });
-        setOpen(true);
-    }, []);
+    const showSnackbar = useCallback<SnackbarContextValue['showSnackbar']>(
+        (msg, sev = 'info', dur = 3000, anchor) => {
+            setMessage(msg);
+            setSeverity(sev);
+            setDuration(dur);
+            setAnchorOrigin(anchor ?? { vertical: 'top', horizontal: 'center' });
+            setOpen(true);
+        },
+        []
+    );
 
     const handleClose = () => setOpen(false);
 
-    const iconMap = {
+    const errorIcon = (
+        <Image src={'/toast/icon-ic-message-error.svg'} width={20} height={20} alt={'confirm'} />
+    );
+    // 경고(일부 실패) 전용 아이콘이 없어 error 아이콘을 함께 사용, info 는 아이콘 없음
+    const iconMap: Partial<Record<AlertColor, ReactNode>> = {
         success: (
             <Image
                 src={'/toast/icon-ic-message-confirm.svg'}
@@ -33,17 +51,9 @@ export const SnackbarProvider = ({ children }) => {
                 alt={'confirm'}
             />
         ),
-        error: (
-            <Image
-                src={'/toast/icon-ic-message-error.svg'}
-                width={20}
-                height={20}
-                alt={'confirm'}
-            />
-        ),
+        error: errorIcon,
+        warning: errorIcon,
     };
-    // 경고(일부 실패) 전용 아이콘이 없어 error 아이콘을 함께 사용
-    iconMap.warning = iconMap.error;
 
     return (
         <SnackbarContext.Provider value={{ showSnackbar }}>
@@ -107,7 +117,7 @@ export const SnackbarProvider = ({ children }) => {
     );
 };
 
-export const useSnackbarContext = () => {
+export const useSnackbarContext = (): SnackbarContextValue => {
     const context = useContext(SnackbarContext);
     if (!context) {
         throw new Error('useSnackbarContext must be used within a SnackbarProvider');

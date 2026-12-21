@@ -1,11 +1,10 @@
-// provider/AppProvider.jsx
-import React, { createContext, useEffect, useState } from 'react';
-import { loadConfig } from '@/provider/configLoader';
+import { createContext, useEffect, useState, type ReactNode } from 'react';
+import { loadConfig, type AppConfig } from '@/provider/configLoader';
 
-export const AppConfigContext = createContext(null);
+export const AppConfigContext = createContext<AppConfig | null>(null);
 
-export function AppProvider({ children }) {
-    const [config, setConfig] = useState(null);
+export function AppProvider({ children }: { children: ReactNode }) {
+    const [config, setConfig] = useState<AppConfig | null>(null);
 
     useEffect(() => {
         async function init() {

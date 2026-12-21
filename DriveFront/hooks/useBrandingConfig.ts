@@ -1,6 +1,6 @@
-import { useBrandingConfigContext } from '@/provider/BrandingConfigProvider';
+import { useBrandingConfigContext, type BrandingConfig } from '@/provider/BrandingConfigProvider';
 
-export default function useBrandingConfig() {
+export default function useBrandingConfig(): BrandingConfig {
     const { tabTitle, serviceName, plan } = useBrandingConfigContext();
     return {
         tabTitle,

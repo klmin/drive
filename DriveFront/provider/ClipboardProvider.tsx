@@ -1,16 +1,37 @@
-import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react';
+import {
+    createContext,
+    useCallback,
+    useContext,
+    useEffect,
+    useRef,
+    useState,
+    type ReactNode,
+} from 'react';
+import type { ResourceItem } from '@/types/resource';
 
-const ClipboardContext = createContext(null);
+export type ClipboardState = { mode: 'copy'; items: ResourceItem[] };
 
-export function ClipboardProvider({ children }) {
-    const ref = useRef({ mode: 'copy', items: [] });
-    const [clipboard, setClipboardState] = useState(ref.current);
+type ClipboardContextValue = {
+    clipboard: ClipboardState;
+    setClipboard: (next: ClipboardState | ((prev: ClipboardState) => ClipboardState)) => void;
+    /** 렌더를 기다리지 않고 최신 값을 읽는다(붙여넣기 단축키) */
+    getClipboard: () => ClipboardState;
+    clearClipboard: () => void;
+};
 
-    const setClipboard = useCallback(next => {
+const STORAGE_KEY = 'appClipboard';
+
+const ClipboardContext = createContext<ClipboardContextValue | null>(null);
+
+export function ClipboardProvider({ children }: { children: ReactNode }) {
+    const ref = useRef<ClipboardState>({ mode: 'copy', items: [] });
+    const [clipboard, setClipboardState] = useState<ClipboardState>(ref.current);
+
+    const setClipboard = useCallback<ClipboardContextValue['setClipboard']>(next => {
         ref.current = typeof next === 'function' ? next(ref.current) : next;
         setClipboardState(ref.current);
         try {
-            sessionStorage.setItem('appClipboard', JSON.stringify(ref.current));
+            sessionStorage.setItem(STORAGE_KEY, JSON.stringify(ref.current));
         } catch {}
     }, []);
 
@@ -22,22 +43,13 @@ export function ClipboardProvider({ children }) {
     );
 
     useEffect(() => {
-        const saved = sessionStorage.getItem('appClipboard');
+        const saved = sessionStorage.getItem(STORAGE_KEY);
         if (saved) {
             try {
-                ref.current = JSON.parse(saved);
+                ref.current = JSON.parse(saved) as ClipboardState;
                 setClipboardState(ref.current);
             } catch {}
         }
-    }, []);
-
-    // 디버깅: 재마운트 여부 확인
-    useEffect(() => {
-        // mount
-        // console.log('ClipboardProvider mounted');
-        return () => {
-            // console.log('ClipboardProvider unmounted');
-        };
     }, []);
 
     return (
@@ -49,7 +61,7 @@ export function ClipboardProvider({ children }) {
     );
 }
 
-export function useClipboard() {
+export function useClipboard(): ClipboardContextValue {
     const ctx = useContext(ClipboardContext);
     if (!ctx) throw new Error('useClipboard must be used within ClipboardProvider');
     return ctx;

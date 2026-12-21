@@ -1,17 +1,27 @@
 'use client';
 
-import React, { createContext, useState, useEffect, useContext } from 'react';
-import api from '@/utils/api';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { WINDOW_MESSAGE } from '@/constants/events';
 import useWindowMessage from '@/hooks/useWindowMessage';
+import type { Schemas } from '@/types/api';
+import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
 import { isLoggedIn, isAdminArea } from '@/utils/authTokens';
 
-const QuotaContext = createContext(null);
+export type Quota = Schemas['UserQuotaResponse'];
 
-export function QuotaProvider({ children }) {
-    const [quota, setQuota] = useState(null);
+type QuotaContextValue = {
+    quota: Quota | null;
+    refreshQuota: () => void;
+};
+
+const QuotaContext = createContext<QuotaContextValue | null>(null);
+
+export function QuotaProvider({ children }: { children: ReactNode }) {
+    const [quota, setQuota] = useState<Quota | null>(null);
     const [isFetched, setIsFetched] = useState(false);
 
-    useWindowMessage(() => getQuota({}, true), 'quota_reload');
+    useWindowMessage(() => getQuota(), WINDOW_MESSAGE.QUOTA_RELOAD);
 
     useEffect(() => {
         if (isFetched || !isLoggedIn('USER')) return;
@@ -22,9 +32,9 @@ export function QuotaProvider({ children }) {
     const getQuota = async () => {
         if (isAdminArea()) return;
         try {
-            const res = await api.Get('users/quota', {});
+            const res = await api.Get<Schemas['ApiResponseUserQuotaResponse']>('users/quota', {});
 
-            if (res?.data?.data) {
+            if (!isApiError(res) && res?.data?.data) {
                 setQuota(res.data.data);
                 setIsFetched(true);
             }
@@ -43,7 +53,7 @@ export function QuotaProvider({ children }) {
     return <QuotaContext.Provider value={value}>{children}</QuotaContext.Provider>;
 }
 
-export function useQuota() {
+export function useQuota(): QuotaContextValue {
     const context = useContext(QuotaContext);
     if (!context) {
         throw new Error('useQuota must be used within a ResourcesProvider');

@@ -1,15 +1,31 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import type { Schemas } from '@/types/api';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
 
-const LoginConfigContext = createContext(null);
+export type LoginConfig = Schemas['LoginConfigResponse'];
+
+type LoginConfigContextValue = {
+    /** null = 아직 안 읽음, undefined = 응답에 data 가 없었음 */
+    loginConfig: LoginConfig | null | undefined;
+    refetchLoginConfig: () => void;
+};
+
+const LoginConfigContext = createContext<LoginConfigContextValue | null>(null);
 
 /** @param enabled false 면 조회하지 않음 (로그인 설정을 쓰지 않는 관리자·슈퍼관리자 영역) */
-export function LoginConfigProvider({ children, enabled = true }) {
-    const [loginConfig, setLoginConfig] = useState(null);
+export function LoginConfigProvider({
+    children,
+    enabled = true,
+}: {
+    children: ReactNode;
+    enabled?: boolean;
+}) {
+    const [loginConfig, setLoginConfig] = useState<LoginConfig | null | undefined>(null);
 
     const fetchLoginConfig = () => {
-        api.Get('auth/login-config').then(res => {
-            if (res?.data?.code === 200) {
+        api.Get<Schemas['ApiResponseLoginConfigResponse']>('auth/login-config').then(res => {
+            if (!isApiError(res) && res?.data?.code === 200) {
                 setLoginConfig(res.data.data);
             }
         });
@@ -26,4 +42,8 @@ export function LoginConfigProvider({ children, enabled = true }) {
     );
 }
 
-export const useLoginConfigContext = () => useContext(LoginConfigContext);
+export const useLoginConfigContext = (): LoginConfigContextValue => {
+    const context = useContext(LoginConfigContext);
+    if (!context) throw new Error('useLoginConfigContext must be used within LoginConfigProvider');
+    return context;
+};

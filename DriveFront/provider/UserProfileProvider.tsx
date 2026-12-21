@@ -1,10 +1,17 @@
-import { createContext, useState, useCallback, useContext, useEffect } from 'react';
+import { createContext, useState, useCallback, useContext, useEffect, type ReactNode } from 'react';
 import api from '@/utils/api';
+import { isAxiosResponse } from '@/utils/apiResponse';
 import { isAdminArea } from '@/utils/authTokens';
 
-const UserProfileContext = createContext(null);
+type UserProfileContextValue = {
+    /** 프로필 이미지 주소 — 없으면 기본 아바타, 있으면 blob: URL */
+    previewUrl: string;
+    refreshProfileImage: () => void;
+};
 
-export function UserProfileProvider({ children }) {
+const UserProfileContext = createContext<UserProfileContextValue | null>(null);
+
+export function UserProfileProvider({ children }: { children: ReactNode }) {
     const [previewUrl, setPreviewUrl] = useState('/common/img-img-user.svg');
     const [isFetched, setIsFetched] = useState(false);
 
@@ -12,11 +19,11 @@ export function UserProfileProvider({ children }) {
         // 관리자 화면 아바타는 users/{userSeq}/profile-image(공개 URL)를 쓴다
         if (isAdminArea()) return;
         try {
-            const res = await api.Get('users/profile-image', {}, null, {
+            const res = await api.Get<Blob>('users/profile-image', {}, null, {
                 responseType: 'blob',
             });
 
-            if (res?.status === 200) {
+            if (isAxiosResponse(res) && res.status === 200) {
                 if (res.data.size !== 0) {
                     setIsFetched(true);
 
@@ -62,7 +69,7 @@ export function UserProfileProvider({ children }) {
     return <UserProfileContext.Provider value={value}>{children}</UserProfileContext.Provider>;
 }
 
-export function useUserProfile() {
+export function useUserProfile(): UserProfileContextValue {
     const context = useContext(UserProfileContext);
     if (!context) {
         throw new Error('UserProfileProvider 안에서 사용해야 합니다.');

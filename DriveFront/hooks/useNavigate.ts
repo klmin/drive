@@ -1,13 +1,13 @@
 import { useRouter } from '@/hooks/useRouter';
-import useDevice from './useDevice';
+import useDevice from '@/hooks/useDevice';
 import { tenantHref } from '@/utils/tenantPrefix';
 
-const useNavigate = () => {
+/** 앱 내부 경로로 이동 — 모바일은 새 페이지로, 데스크톱은 SPA 라우팅 */
+const useNavigate = (): ((url: string) => void) => {
     const router = useRouter();
     const { isMobile } = useDevice();
 
-    const navigate = url => {
-        // 모바일에서는 새 페이지로 이동, 데스크탑에서는 SPA 방식으로 라우팅
+    const navigate = (url: string) => {
         if (isMobile) {
             window.location.href = tenantHref(url);
         } else {

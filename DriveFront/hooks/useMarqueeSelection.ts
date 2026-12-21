@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type RefObject } from 'react';
 
 /**
  * 빈 영역(좌우 여백 포함) 드래그로 행을 사각형 선택하는 훅.
@@ -22,19 +22,51 @@ const IGNORE_BASE =
     'thead, button, a, input, textarea, select, label,' +
     ' [role="menuitem"], [role="menu"], .MuiModal-root, .MuiMenu-paper, [data-marquee-ignore]';
 
-export default function useMarqueeSelection({
+/** 오버레이 사각형(뷰포트 좌표) */
+export type MarqueeRect = { left: number; top: number; width: number; height: number };
+
+export type MarqueeOptions<T> = {
+    scrollerRef: RefObject<HTMLElement | null>;
+    enabled: boolean;
+    getItems: () => T[] | null | undefined;
+    setCheckItems: (items: T[]) => void;
+    rowClassName?: string;
+    /**
+     * uniform=false(그룹/펼침 등 행 높이 불균일)일 때는 기하 계산 대신
+     * 보이는 행 DOM을 실제로 히트테스트해서 누적 선택한다.
+     */
+    uniform?: boolean;
+    /** virtuoso 인덱스 → 항목(히트테스트 모드에서 필요) */
+    resolveIndex?: (virtuosoIndex: number) => T | null | undefined;
+    /** 누적/정렬용 고유키 */
+    getKey?: (item: T) => unknown;
+};
+
+/** 드래그 중 상태 */
+type DragState = {
+    startClientX: number;
+    startClientY: number;
+    startContentY: number;
+    lastClientX: number;
+    lastClientY: number;
+    moved: boolean;
+    rafId: number;
+    autoDir: -1 | 0 | 1;
+    /** 히트테스트 모드 누적 선택 */
+    keySet: Set<unknown>;
+};
+
+export default function useMarqueeSelection<T>({
     scrollerRef,
     enabled,
     getItems,
     setCheckItems,
     rowClassName = 'drive-row',
-    // uniform=false(그룹/펼침 등 행 높이 불균일)일 때는 기하 계산 대신
-    // 보이는 행 DOM을 실제로 히트테스트해서 누적 선택한다.
     uniform = true,
-    resolveIndex, // (virtuosoIndex) => item | null  (히트테스트 모드에서 필요)
-    getKey = it => it?.resourceSeq, // 누적/정렬용 고유키
-}) {
-    const [rect, setRect] = useState(null); // 오버레이(뷰포트 좌표)
+    resolveIndex,
+    getKey = it => (it as { resourceSeq?: unknown } | null | undefined)?.resourceSeq,
+}: MarqueeOptions<T>): { marqueeRect: MarqueeRect | null } {
+    const [rect, setRect] = useState<MarqueeRect | null>(null); // 오버레이(뷰포트 좌표)
 
     // effect는 mount 시 1회만 등록하고, 최신 값은 ref로 읽는다.
     const enabledRef = useRef(enabled);
@@ -52,7 +84,7 @@ export default function useMarqueeSelection({
     resolveIndexRef.current = resolveIndex;
     getKeyRef.current = getKey;
 
-    const stRef = useRef(null); // 진행 중인 드래그 상태
+    const stRef = useRef<DragState | null>(null); // 진행 중인 드래그 상태
     const lastRangeRef = useRef(''); // 마지막으로 적용한 선택 행 범위(중복 setState 방지)
 
     useEffect(() => {
@@ -123,7 +155,7 @@ export default function useMarqueeSelection({
             if (rangeSig === lastRangeRef.current) return;
             lastRangeRef.current = rangeSig;
 
-            const selected = [];
+            const selected: T[] = [];
             for (let i = i0; i <= i1; i++) {
                 if (items[i]) selected.push(items[i]);
             }
@@ -214,7 +246,7 @@ export default function useMarqueeSelection({
             st.rafId = requestAnimationFrame(runFrame);
         };
 
-        const onMouseMove = e => {
+        const onMouseMove = (e: MouseEvent) => {
             const st = stRef.current;
             if (!st) return;
             st.lastClientX = e.clientX;
@@ -253,12 +285,12 @@ export default function useMarqueeSelection({
             document.removeEventListener('mouseup', onMouseUp, true);
         };
 
-        const onMouseDown = e => {
+        const onMouseDown = (e: MouseEvent) => {
             if (!enabledRef.current) return;
             if (e.button !== 0) return;
             const scroller = getScroller();
             if (!scroller) return;
-            const target = e.target;
+            const target = e.target as Element | null;
             if (target?.closest?.('.' + rowClassRef.current + ', ' + IGNORE_BASE)) return;
 
             const srect = scroller.getBoundingClientRect();
