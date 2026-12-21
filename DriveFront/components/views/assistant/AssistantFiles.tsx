@@ -8,13 +8,29 @@ import { getFileByFileType } from '@/constants/FILES';
 import convertBytesToReadableSize from '@/utils/math';
 import { toSearchPageQuery } from '@/utils/assistantCriteria';
 import ContentHighlight from '@/components/views/drive/ContentHighlight';
+import type { AssistantCriteria } from '@/utils/assistantCriteria';
+import type { Schemas } from '@/types/api';
+
+export type AssistantFile = Schemas['File'];
+
+type AssistantFilesProps = {
+    files: AssistantFile[] | null | undefined;
+    criteria: AssistantCriteria;
+    scoped: boolean;
+    onOpen: (file: AssistantFile) => void;
+};
+
+type FileRowProps = {
+    file: AssistantFile;
+    onOpen: (file: AssistantFile) => void;
+};
 
 /**
  * 찾기 결과(FILES 턴) — 아이콘·이름·소유자·수정일·크기, 본문이 맞았으면 하이라이트 한 줄.
  * 누르면 파일 미리보기 / 폴더 열기(onOpen). 지금 볼 수 없는 파일(available=false)은 이름 없이 회색으로.
  * 아래 "검색 화면에서 모두 보기" — 같은 조건의 전체 검색(나머지 결과·우클릭 메뉴는 거기서).
  */
-export default function AssistantFiles({ files, criteria, scoped, onOpen }) {
+export default function AssistantFiles({ files, criteria, scoped, onOpen }: AssistantFilesProps) {
     const t = useTranslations();
     const router = useRouter();
     if (!files?.length) {
@@ -65,7 +81,7 @@ export default function AssistantFiles({ files, criteria, scoped, onOpen }) {
     );
 }
 
-function FileRow({ file, onOpen }) {
+function FileRow({ file, onOpen }: FileRowProps) {
     const icon = getFileByFileType(file.ext, file.resourceType);
     const meta = [
         file.ownerName,
@@ -88,9 +104,9 @@ function FileRow({ file, onOpen }) {
                 '&:hover': { bgcolor: palette.menu_item_selected_bg },
             }}
         >
-            <Image src={icon?.src} alt={icon?.name ?? ''} width={24} height={24} />
+            <Image src={icon.src} alt={icon.name} width={24} height={24} />
             <Stack sx={{ minWidth: 0, flex: 1 }}>
-                <Typography variant="body8" color="text_80" noWrap title={file.name}>
+                <Typography variant="body8" color="text_80" noWrap title={file.name ?? undefined}>
                     {file.name}
                 </Typography>
                 <Typography variant="body9" color="text_60" noWrap>

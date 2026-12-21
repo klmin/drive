@@ -4,6 +4,22 @@ import palette from '@/theme/palette';
 import AssistantSources from '@/components/views/assistant/AssistantSources';
 import AssistantFiles from '@/components/views/assistant/AssistantFiles';
 import CriteriaChips from '@/components/views/assistant/CriteriaChips';
+import type { AssistantSource } from '@/components/views/assistant/AssistantSources';
+import type { AssistantFile } from '@/components/views/assistant/AssistantFiles';
+import type { AssistantCriteria } from '@/utils/assistantCriteria';
+import type { Schemas } from '@/types/api';
+
+export type AssistantTurnItem = Schemas['AssistantTurnResponse'];
+type TurnStatus = NonNullable<AssistantTurnItem['status']>;
+
+type AssistantTurnProps = {
+    turn: AssistantTurnItem;
+    scoped: boolean;
+    busy: boolean;
+    onOpenSource: (source: AssistantSource) => void;
+    onOpenFile: (file: AssistantFile) => void;
+    onCriteriaChange: (criteria: AssistantCriteria) => void;
+};
 
 const bubble = {
     px: 2,
@@ -14,7 +30,7 @@ const bubble = {
     wordBreak: 'break-word',
 };
 
-const STATUS_MESSAGE = {
+const STATUS_MESSAGE: Partial<Record<TurnStatus, string>> = {
     SCOPE_UNAVAILABLE: 'assistant.scopeUnavailable',
     NO_SOURCES: 'assistant.noSources',
 };
@@ -31,11 +47,12 @@ export default function AssistantTurn({
     onOpenSource,
     onOpenFile,
     onCriteriaChange,
-}) {
+}: AssistantTurnProps) {
     const t = useTranslations();
     const files = turn.status === 'FILES';
     // 칩으로 다시 찾은 턴은 질문이 비어 있다 — 보낼 때와 같은 문구로, 조건은 아래 칩이 보여 준다
     const researched = files && !turn.question;
+    const statusMessage = turn.status ? STATUS_MESSAGE[turn.status] : undefined;
     return (
         <Stack gap={1.5}>
             <Box sx={{ ...bubble, alignSelf: 'flex-end', bgcolor: palette.menu_item_selected_bg }}>
@@ -56,9 +73,9 @@ export default function AssistantTurn({
                         {turn.answer}
                     </Typography>
                 )}
-                {STATUS_MESSAGE[turn.status] && (
+                {statusMessage && (
                     <Typography variant="body7" color="text_60" component="p">
-                        {t(STATUS_MESSAGE[turn.status])}
+                        {t(statusMessage)}
                     </Typography>
                 )}
                 {files && turn.criteria && (

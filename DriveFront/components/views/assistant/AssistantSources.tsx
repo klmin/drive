@@ -1,11 +1,19 @@
 import { Link, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
+import type { Schemas } from '@/types/api';
+
+export type AssistantSource = Schemas['AssistantTurnSource'];
+
+type AssistantSourcesProps = {
+    sources: AssistantSource[] | null | undefined;
+    onOpen: (source: AssistantSource) => void;
+};
 
 /**
  * 답변 출처 — 번호는 답변 본문의 [n] 과 같다. 지금 볼 수 없는 파일(available=false)은 이름·앞부분 없이 회색으로.
  * 번호는 직접 그린다 — 목록 마커는 좁은 패딩에서 잘린다.
  */
-export default function AssistantSources({ sources, onOpen }) {
+export default function AssistantSources({ sources, onOpen }: AssistantSourcesProps) {
     const t = useTranslations();
     if (!sources?.length) return null;
     return (
