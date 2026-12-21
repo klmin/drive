@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
@@ -23,19 +23,23 @@ export default function AdminSecurity() {
     const router = useRouter();
     const { tabTitle, serviceName } = useBrandingConfig();
 
-    const [menu, setMenu] = useState(router.query.menu || '2fa');
+    // 탭 키는 문자열 하나 — 배열(?menu=a&menu=b)이면 첫 값을 쓴다
+    const menuOf = (value: string | string[] | undefined) =>
+        Array.isArray(value) ? value[0] : value;
+    const [menu, setMenu] = useState(menuOf(router.query.menu) || '2fa');
 
     useEffect(() => {
-        if (router.query.menu) {
-            setMenu(router.query.menu);
+        const next = menuOf(router.query.menu);
+        if (next) {
+            setMenu(next);
         }
     }, [router.query]);
 
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{

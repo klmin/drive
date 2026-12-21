@@ -1,23 +1,24 @@
 import Box from '@mui/material/Box';
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import Head from 'next/head';
-import Malware from '@/components/views/admin/Malware/Malware';
+import Pii from '@/components/views/admin/Pii/Pii';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 
-export default function AdminMalware() {
+export default function AdminPii() {
     const t = useTranslations();
     const { tabTitle, serviceName } = useBrandingConfig();
 
     const [loading, setLoading] = useState(true);
-    const tableContainerRef = useRef(null);
+    const tableContainerRef = useRef<HTMLDivElement>(null);
 
     const hiddenOverflow = () => {
-        const container = document.querySelector('#container');
-        const generalContainer = document.querySelector('#general-container');
+        const container = document.querySelector<HTMLElement>('#container');
+        const generalContainer = document.querySelector<HTMLElement>('#general-container');
+        if (!container || !generalContainer) return;
 
         if (generalContainer.scrollHeight > container.clientHeight) {
             container.style.overflowY = 'scroll';
@@ -39,8 +40,8 @@ export default function AdminMalware() {
     return (
         <>
             <Head>
-                <title>{t('meta.admin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{
@@ -86,7 +87,7 @@ export default function AdminMalware() {
                         }}
                     >
                         <Typography noWrap variant={'h4_h5'} color={'text_100'}>
-                            {t('AdminSidebar.Malware')}
+                            {t('AdminSidebar.Pii')}
                         </Typography>
                     </Stack>
                 </Box>
@@ -105,7 +106,7 @@ export default function AdminMalware() {
                         },
                     }}
                 >
-                    <Malware loading={loading} setLoading={setLoading} />
+                    <Pii loading={loading} setLoading={setLoading} />
                 </Box>
             </Box>
         </>

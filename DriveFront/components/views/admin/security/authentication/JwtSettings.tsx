@@ -4,6 +4,8 @@ import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledSelect from '@/components/common/input/StyledSelect';
+import type { ChangeEvent } from 'react';
+import type { Schemas } from '@/types/api';
 
 const KEY_SOURCE_TYPE_OPTIONS = ['public_key', 'jwks'];
 
@@ -20,6 +22,34 @@ const selectSx = {
     width: '100%',
 };
 
+/**
+ * JWT 로그인 입력값 — 응답이 없을 때는 빈 값(`ssoProviderSeq: ''`, `status: ''`)으로 시작한다.
+ * `redirectUri` 는 빈 초기값에만 있다(변경 여부를 JSON 으로 비교하므로 모양을 그대로 둔다).
+ */
+export type JwtForm = {
+    redirectUri?: string;
+    ssoProviderSeq: number | '' | undefined;
+    displayName: string;
+    status: Schemas['JwtConfigResponse']['status'] | '' | undefined;
+    issuer: string;
+    audience: string;
+    keySourceType: string;
+    publicKey: string;
+    jwksUri: string;
+    emailClaimName: string;
+    errorRedirectUrl: string;
+};
+
+type JwtSettingsProps = {
+    formData: JwtForm;
+    handleChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+    errorMessageDisplayName: string;
+    errorMessageIssuer: string;
+    errorMessagePublicKey: string;
+    errorMessageJwksUri: string;
+    errorMessageErrorRedirectUrl: string;
+};
+
 export default function JwtSettings({
     formData,
     handleChange,
@@ -28,7 +58,7 @@ export default function JwtSettings({
     errorMessagePublicKey,
     errorMessageJwksUri,
     errorMessageErrorRedirectUrl,
-}) {
+}: JwtSettingsProps) {
     const t = useTranslations();
 
     return (

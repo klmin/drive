@@ -1,13 +1,48 @@
 /** API Key 행 옵션 메뉴 — 활성/비활성 토글, 재발급, 만료일 수정. */
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { Box, MenuItem, Typography } from '@mui/material';
+import type { MenuItemProps } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
-const menuStyles = {
+type ApiKeyRow = Schemas['ApiKeyListResponse'];
+
+/** 메뉴가 다루는 키 — 사용자·관리자·슈퍼관리자 목록 행이 모두 이 필드를 가진다 */
+export type ApiKeyMenuTarget = Pick<
+    ApiKeyRow,
+    'apiKeySeq' | 'status' | 'isProtected' | 'expireDate'
+>;
+
+export type ApiKeyMenuState = {
+    visible: boolean;
+    top: number;
+    left: number;
+    selectedRow?: ApiKeyMenuTarget | null;
+};
+
+/** 목록 전체 재조회 대신 바뀐 행만 고칠 때 넘긴다 */
+export type ApiKeyListPatch = {
+    patchStatus?: (apiKeySeq: number | null, status: 'ACTIVE' | 'INACTIVE') => void;
+    patchExpireDate?: (apiKeySeq: number | null | undefined, expireDate: string) => void;
+};
+
+type ApiKeyContextMenuProps = {
+    menuState: ApiKeyMenuState;
+    onClose: () => void;
+    reload?: () => unknown;
+    listPatch?: ApiKeyListPatch;
+    item?: ApiKeyMenuTarget | null;
+    /** 역할별 키 API 경로(관리자 admins/api-keys, 사용자 users/api-keys, 슈퍼관리자 super-admin/api-keys) */
+    basePath?: string;
+};
+
+const menuStyles: CSSProperties = {
     position: 'fixed',
     zIndex: 1202,
     minWidth: 160,
@@ -28,7 +63,9 @@ const menuItemSx = {
     px: 3,
 };
 
-function CustomMenuItem({ text, ...props }) {
+type CustomMenuItemProps = Omit<MenuItemProps, 'children' | 'sx'> & { text: ReactNode };
+
+function CustomMenuItem({ text, ...props }: CustomMenuItemProps) {
     return (
         <MenuItem {...props} sx={menuItemSx}>
             <Typography variant="body5" color="text_80">
@@ -46,8 +83,8 @@ export default function ApiKeyContextMenu({
     listPatch,
     item,
     basePath = 'admins/api-keys',
-}) {
-    const menuRef = useRef(null);
+}: ApiKeyContextMenuProps) {
+    const menuRef = useRef<HTMLUListElement>(null);
     const t = useTranslations();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
@@ -60,12 +97,12 @@ export default function ApiKeyContextMenu({
         let top = menuState.top;
         let left = menuState.left;
 
-        if (window.event?.target?.id === 'dots') {
-            const rect = window.event.target.getBoundingClientRect();
-            top = rect.bottom + 12;
-        } else if (window.event?.target?.id === 'dots-button') {
-            const rect = window.event.target.getBoundingClientRect();
-            top = rect.bottom + 6;
+        // 점 세 개 버튼으로 열었으면 클릭 위치 대신 버튼 아래에 붙인다
+        const target = window.event?.target;
+        if (target instanceof Element && target.id === 'dots') {
+            top = target.getBoundingClientRect().bottom + 12;
+        } else if (target instanceof Element && target.id === 'dots-button') {
+            top = target.getBoundingClientRect().bottom + 6;
         }
 
         if (top + offsetHeight > window.innerHeight) top = window.innerHeight - offsetHeight - 10;
@@ -75,8 +112,9 @@ export default function ApiKeyContextMenu({
     }, [menuState.top, menuState.left, menuState.visible]);
 
     useEffect(() => {
-        const handleClickOutside = e => {
-            if (menuRef.current && !menuRef.current.contains(e.target)) onClose();
+        const handleClickOutside = (e: MouseEvent | TouchEvent) => {
+            const inside = e.target instanceof Node && menuRef.current?.contains(e.target);
+            if (menuRef.current && !inside) onClose();
         };
         if (menuState.visible) {
             document.addEventListener('mousedown', handleClickOutside);
@@ -100,8 +138,11 @@ export default function ApiKeyContextMenu({
             description: t('updateApiKeyStatusDialog.activateText'),
             buttonName: t('common.action.activate'),
             onClick: async () => {
-                const res = await api.Patch(`${basePath}/${item.apiKeySeq}/activate`, {});
-                if (res?.status === 200) {
+                const res = await api.Patch<Schemas['ApiResponseVoid']>(
+                    `${basePath}/${item.apiKeySeq}/activate`,
+                    {}
+                );
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t('updateApiKeyStatusDialog.activate.success'), 'success');
                     // 목록 전체 재조회 대신 상태가 바뀐 행만 갱신한다(스크롤 위치 유지)
                     if (listPatch?.patchStatus) listPatch.patchStatus(item.apiKeySeq, 'ACTIVE');
@@ -120,8 +161,11 @@ export default function ApiKeyContextMenu({
             description: t('updateApiKeyStatusDialog.deactivateText'),
             buttonName: t('common.action.deactivate'),
             onClick: async () => {
-                const res = await api.Patch(`${basePath}/${item.apiKeySeq}/deactivate`, {});
-                if (res?.status === 200) {
+                const res = await api.Patch<Schemas['ApiResponseVoid']>(
+                    `${basePath}/${item.apiKeySeq}/deactivate`,
+                    {}
+                );
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t('updateApiKeyStatusDialog.deactivate.success'), 'success');
                     if (listPatch?.patchStatus) listPatch.patchStatus(item.apiKeySeq, 'INACTIVE');
                     else await reload?.();
@@ -139,8 +183,13 @@ export default function ApiKeyContextMenu({
             description: t('reissueApiKeyDialog.text'),
             buttonName: t('reissueApiKeyDialog.confirm'),
             onClick: async () => {
-                const res = await api.Post(`${basePath}/${item.apiKeySeq}/reissue`, {});
-                if (res?.code === 200) {
+                const res = body(
+                    await api.Post<Schemas['ApiResponseApiKeyReissueResponse']>(
+                        `${basePath}/${item.apiKeySeq}/reissue`,
+                        {}
+                    )
+                );
+                if (!isApiError(res) && res?.code === 200) {
                     // TODO: 재발급 응답이 apiKey만 돌려줘 행을 채울 수 없다.
                     // 단건 조회 API가 생기거나 응답에 목록 필드가 추가되면 행만 갱신하도록 바꾼다.
                     await reload?.();
@@ -168,10 +217,11 @@ export default function ApiKeyContextMenu({
             description: t(`superAdmin.apiKey.protectionDialog.${key}Text`),
             buttonName: t(`superAdmin.apiKey.menu.${key}`),
             onClick: async () => {
-                const res = await api.Patch(`${basePath}/${item.apiKeySeq}/protection`, {
-                    pt: next,
-                });
-                if (res?.status === 200) {
+                const res = await api.Patch<Schemas['ApiResponseVoid']>(
+                    `${basePath}/${item.apiKeySeq}/protection`,
+                    { pt: next }
+                );
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t(`superAdmin.apiKey.protectionDialog.${key}Success`), 'success');
                     await reload?.();
                 } else {

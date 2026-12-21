@@ -1,11 +1,14 @@
-import { FormControlLabel, Stack, Typography, InputBase, IconButton } from '@mui/material';
+import { Stack, Typography, InputBase, IconButton } from '@mui/material';
 import StyledSwitchButton from '@/components/common/button/StyledSwitchButton';
 import Box from '@mui/material/Box';
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import palette from '@/theme/palette';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { ChangeEvent, KeyboardEvent } from 'react';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useTranslations } from 'next-intl';
 import { useUser } from '@/context/UserContext';
 import StyledButton from '@/components/common/button/StyledButton';
@@ -20,10 +23,11 @@ export default function AccessControll() {
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
 
-    const [accessRestrictStatus, setAccessRestrictStatus] = useState(null);
-    const [allowedCountries, setAllowedCountries] = useState([]);
+    // null: 아직 불러오지 않음
+    const [accessRestrictStatus, setAccessRestrictStatus] = useState<boolean | null>(null);
+    const [allowedCountries, setAllowedCountries] = useState<string[]>([]);
     const [countryInput, setCountryInput] = useState('');
-    const [allowedIps, setAllowedIps] = useState([]);
+    const [allowedIps, setAllowedIps] = useState<string[]>([]);
     const [ipInput, setIpInput] = useState('');
     const [countryError, setCountryError] = useState('');
     const [ipError, setIpError] = useState('');
@@ -36,11 +40,13 @@ export default function AccessControll() {
     }, [user]);
 
     const getAccessRestrictStatusInfo = async () => {
-        const res = await api.Get('admins/system-config/access-restriction-status', {});
+        const res = await api.Get<Schemas['ApiResponseAccessRestrictionResponse']>(
+            'admins/system-config/access-restriction-status',
+            {}
+        );
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const data = res?.data?.data;
-            console.log('data', data);
             setAccessRestrictStatus(data?.enabled || false);
             setAllowedCountries(data?.allowedCountries || []);
             setAllowedIps(data?.allowedIps || []);
@@ -50,7 +56,7 @@ export default function AccessControll() {
     // SYSTEM_MANAGED 는 접근 제한 저장이 막혀 있어(TENANT_011) 토글·허용 국가·IP 입력·저장을 비활성으로 둔다
     const { isSystemManaged } = useClientConfig();
 
-    const handleAccessRestrictChange = event => {
+    const handleAccessRestrictChange = (event: ChangeEvent<HTMLInputElement>) => {
         setAccessRestrictStatus(event.target.checked);
         setAccessRestrictionError('');
     };
@@ -66,20 +72,26 @@ export default function AccessControll() {
             title: t('adminAccessRestrictionSettingSaveConfirmDialog.title'),
             buttonName: t('common.button.save'),
             onClick: async () => {
-                const res1 = await api.Put('admins/access-restriction/countries', {
-                    countries: allowedCountries,
-                });
-                const res2 = await api.Put('admins/access-restriction/ips', {
-                    ips: allowedIps,
-                });
-                const res3 = await api.Put('admins/system-config/access-restriction-status', {
-                    enabled: accessRestrictStatus,
-                });
-                if (
-                    res1?.data?.code === 200 &&
-                    res2?.data?.code === 200 &&
-                    res3?.data?.code === 200
-                ) {
+                const res1 = await api.Put<Schemas['ApiResponseVoid']>(
+                    'admins/access-restriction/countries',
+                    {
+                        countries: allowedCountries,
+                    }
+                );
+                const res2 = await api.Put<Schemas['ApiResponseVoid']>(
+                    'admins/access-restriction/ips',
+                    {
+                        ips: allowedIps,
+                    }
+                );
+                const res3 = await api.Put<Schemas['ApiResponseVoid']>(
+                    'admins/system-config/access-restriction-status',
+                    {
+                        enabled: accessRestrictStatus,
+                    }
+                );
+                const saved = (res: typeof res1) => !isApiError(res) && res?.data?.code === 200;
+                if (saved(res1) && saved(res2) && saved(res3)) {
                     showSnackbar(t('adminSetting.save.success'), 'success');
                     getAccessRestrictStatusInfo();
                 } else {
@@ -89,7 +101,7 @@ export default function AccessControll() {
         });
     }, [isAllowListEmpty, accessRestrictStatus, allowedCountries, allowedIps]);
 
-    const handleCountryKeyDown = e => {
+    const handleCountryKeyDown = (e: KeyboardEvent) => {
         if (e.key !== 'Enter') return;
         const code = countryInput.trim().toUpperCase();
         if (!/^[A-Z]{2}$/.test(code)) {
@@ -105,11 +117,11 @@ export default function AccessControll() {
         setCountryInput('');
     };
 
-    const handleRemoveCountry = code => {
+    const handleRemoveCountry = (code: string) => {
         setAllowedCountries(prev => prev.filter(c => c !== code));
     };
 
-    const isValidIpv4 = ip => {
+    const isValidIpv4 = (ip: string) => {
         const parts = ip.split('.');
         if (parts.length !== 4) return false;
 
@@ -120,10 +132,10 @@ export default function AccessControll() {
         });
     };
 
-    const ipv4ToInt = octets =>
+    const ipv4ToInt = (octets: number[]) =>
         (octets[0] << 24) | (octets[1] << 16) | (octets[2] << 8) | octets[3];
 
-    const isValidCidr = cidr => {
+    const isValidCidr = (cidr: string) => {
         if (!/^(\d{1,3}\.){3}\d{1,3}(\/\d{1,2})?$/.test(cidr)) return false;
 
         const [ipPart, prefixPart] = cidr.split('/');
@@ -140,7 +152,7 @@ export default function AccessControll() {
         return (networkInt & mask) === networkInt;
     };
 
-    const handleIpKeyDown = e => {
+    const handleIpKeyDown = (e: KeyboardEvent) => {
         if (e.key !== 'Enter') return;
         const ip = ipInput.trim();
         if (!isValidCidr(ip)) {
@@ -156,7 +168,7 @@ export default function AccessControll() {
         setIpInput('');
     };
 
-    const handleRemoveIp = ip => {
+    const handleRemoveIp = (ip: string) => {
         setAllowedIps(prev => prev.filter(i => i !== ip));
     };
 
@@ -230,7 +242,7 @@ export default function AccessControll() {
                             }}
                         >
                             <StyledSwitchButton
-                                checked={accessRestrictStatus}
+                                checked={accessRestrictStatus ?? undefined}
                                 onChange={handleAccessRestrictChange}
                                 disabled={isSystemManaged}
                                 label={

@@ -18,7 +18,7 @@ import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
 import { useTranslations } from 'next-intl';
 import { emptyCheck } from '@/utils/userUtils';
-import type { Schemas } from '@/types/api';
+import type { OidcProviderItem } from './oidcProvider';
 
 const formLabelSx = {
     fontSize: '14px',
@@ -31,7 +31,8 @@ const formLabelSx = {
     },
 };
 
-type OidcProvider = Schemas['OidcConfigResponse'];
+/** 저장 전 IdP(번호 null)도 고칠 수 있다 */
+type OidcProvider = OidcProviderItem;
 
 type UpdateIdpDialogProps = {
     open: boolean;

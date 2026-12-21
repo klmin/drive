@@ -2,7 +2,8 @@ import { Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import palette from '@/theme/palette';
 import StyledSwitchButton from '@/components/common/button/StyledSwitchButton';
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
 import { useUser } from '@/context/UserContext';
@@ -10,6 +11,8 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import useClientConfig from '@/hooks/useClientConfig';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 export default function Authentication() {
     const t = useTranslations();
@@ -17,7 +20,7 @@ export default function Authentication() {
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
 
-    const [mfaStatus, setMfaStatus] = useState(null);
+    const [mfaStatus, setMfaStatus] = useState<boolean | null>(null);
     // SYSTEM_MANAGED 는 2FA 사용 여부 저장이 막혀 있어(TENANT_011) 스위치·저장을 비활성으로 둔다
     const { isSystemManaged } = useClientConfig();
 
@@ -26,15 +29,18 @@ export default function Authentication() {
     }, [user]);
 
     const getMfaStatusInfo = async () => {
-        const res = await api.Get('admins/system-config/mfa-status', {});
+        const res = await api.Get<Schemas['ApiResponseMfaStatusResponse']>(
+            'admins/system-config/mfa-status',
+            {}
+        );
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const data = res?.data?.data;
             setMfaStatus(data?.enabled || false);
         }
     };
 
-    const handleMfaChange = event => {
+    const handleMfaChange = (event: ChangeEvent<HTMLInputElement>) => {
         setMfaStatus(event.target.checked);
     };
 
@@ -52,11 +58,14 @@ export default function Authentication() {
             ),
             buttonName: t('common.button.save'),
             onClick: async () => {
-                const res = await api.Put('admins/system-config/mfa-status', {
-                    enabled: mfaStatus,
-                });
+                const res = await api.Put<Schemas['ApiResponseVoid']>(
+                    'admins/system-config/mfa-status',
+                    {
+                        enabled: mfaStatus,
+                    }
+                );
 
-                if (res?.data?.code === 200) {
+                if (!isApiError(res) && res?.data?.code === 200) {
                     showSnackbar(t('adminSetting.save.success'), 'success');
                     getMfaStatusInfo();
                 } else {
@@ -141,7 +150,7 @@ export default function Authentication() {
                             }}
                         >
                             <StyledSwitchButton
-                                checked={mfaStatus}
+                                checked={mfaStatus ?? false}
                                 onChange={handleMfaChange}
                                 disabled={isSystemManaged}
                                 label={

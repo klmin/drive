@@ -1,8 +1,9 @@
 'use client';
 
-import React from 'react';
+import type { ReactNode } from 'react';
 import { styled } from '@mui/material/styles';
 import { Switch, Typography, Stack } from '@mui/material';
+import type { SwitchProps } from '@mui/material';
 import palette from '@/theme/palette';
 
 // const CustomSwitch = styled(Switch)(({ theme }) => ({
@@ -83,7 +84,19 @@ const CustomSwitch = styled(Switch)({
     },
 });
 
-export default function StyledSwitchButton({ label, checked, onChange, disabled = false }) {
+type StyledSwitchButtonProps = {
+    label?: ReactNode;
+    checked?: boolean;
+    onChange?: SwitchProps['onChange'];
+    disabled?: boolean;
+};
+
+export default function StyledSwitchButton({
+    label,
+    checked,
+    onChange,
+    disabled = false,
+}: StyledSwitchButtonProps) {
     return (
         <Stack direction="row" spacing={1} alignItems="center">
             <CustomSwitch
@@ -101,7 +114,11 @@ export default function StyledSwitchButton({ label, checked, onChange, disabled 
     );
 }
 
-export function AdminStyledSwitchButton({ label, checked, onChange }) {
+export function AdminStyledSwitchButton({
+    label,
+    checked,
+    onChange,
+}: Omit<StyledSwitchButtonProps, 'disabled'>) {
     return (
         <Stack direction="row" spacing={0.5} alignItems="center">
             {label && (

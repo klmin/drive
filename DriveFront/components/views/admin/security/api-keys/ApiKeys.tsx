@@ -1,12 +1,34 @@
 /** 발급된 API Key 목록 — 커서 기반 조회 + 무한 스크롤. */
 import { Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import api from '@/utils/api';
 import ApiKeyTable, { ADMIN_API_KEY_COLUMNS, HEAD_HEIGHT } from './ApiKeyTable';
+import type { ApiKeyColumn, ApiKeyRow } from './ApiKeyRowCells';
+import type { ApiKeyListPatch } from '@/components/common/ApiKeyContextMenu';
 import { ROW_HEIGHT } from './ApiKeyRowCells';
 import { parseApiKeysFiltersFromParams } from '@/utils/queryString';
+import type { Query } from '@/utils/queryString';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { useRouter } from '@/hooks/useRouter';
+
+/** 사용자·관리자·슈퍼관리자 목록 응답 — 목록 URL 에 따라 하나가 온다 */
+type ApiKeyListBody =
+    | Schemas['ApiResponseListApiKeyListResponse']
+    | Schemas['ApiResponseListAdminApiKeyListResponse']
+    | Schemas['ApiResponseListSuperAdminApiKeyListResponse'];
+
+type ApiKeysProps = {
+    /** 값이 바뀌면 첫 페이지부터 다시 읽는다 */
+    reloadToken?: number;
+    listUrl?: string;
+    listParams?: Query;
+    basePath?: string;
+    columns?: ApiKeyColumn[];
+    syncWithQuery?: boolean;
+    maxVisibleRows?: number;
+};
 
 /**
  * 관리자 화면은 URL 쿼리로 필터를 받고(syncWithQuery), 설정 화면은 본인 발급 키만 고정 높이로 보여준다.
@@ -20,12 +42,12 @@ export default function ApiKeys({
     columns = ADMIN_API_KEY_COLUMNS,
     syncWithQuery = true,
     maxVisibleRows,
-}) {
+}: ApiKeysProps) {
     const router = useRouter();
 
-    const [cursorId, setCursorId] = useState(null);
+    const [cursorId, setCursorId] = useState<number | null>(null);
     const [hasNext, setHasNext] = useState(false);
-    const [apiKeyList, setApiKeyList] = useState([]);
+    const [apiKeyList, setApiKeyList] = useState<ApiKeyRow[]>([]);
 
     const [loading, setLoading] = useState(true);
 
@@ -36,7 +58,7 @@ export default function ApiKeys({
     // 목록을 1페이지부터 다시 읽는 대신 바뀐 행만 갱신한다 — 스크롤 위치가 유지된다
     // 단건 조회 API가 없어 서버 값을 다시 읽어올 수 없으므로, 응답으로 결과가 확정되는
     // 액션(활성화/비활성화/만료일 수정)에만 쓴다. 재발급은 목록 필드를 돌려주지 않아 제외.
-    const listPatch = useMemo(
+    const listPatch = useMemo<ApiKeyListPatch>(
         () => ({
             /** 상태가 바뀐 행의 status만 교체 */
             patchStatus: (apiKeySeq, status) => {
@@ -60,7 +82,7 @@ export default function ApiKeys({
     );
 
     const getListItems = async (isNewSearch = false) => {
-        let params = syncWithQuery
+        let params: Record<string, unknown> = syncWithQuery
             ? parseApiKeysFiltersFromParams(router.query)
             : parseApiKeysFiltersFromParams({ ...listParams });
         if (!isNewSearch && cursorId) {
@@ -72,12 +94,12 @@ export default function ApiKeys({
         }
 
         try {
-            const res = await api.Get(listUrl, { params });
+            const res = await api.Get<ApiKeyListBody>(listUrl, { params });
 
-            if (res?.status === 200) {
-                setHasNext(res?.data?.hasNext);
-                setCursorId(res?.data?.nextCursor);
-                const newData = res?.data?.data;
+            if (!isApiError(res) && res?.status === 200) {
+                setHasNext(res.data?.hasNext ?? false);
+                setCursorId(res.data?.nextCursor ?? null);
+                const newData: ApiKeyRow[] = res.data?.data ?? [];
 
                 if (isNewSearch) {
                     setApiKeyList(newData);

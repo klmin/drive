@@ -4,14 +4,23 @@
  * 조회 조건은 URL 쿼리가 단일 소스다. 필터 입력은 화면 상태로 들고 있다가 "조회"에서 URL에 반영하고,
  * URL이 바뀌면(조회·페이지 이동·새로고침·뒤로가기) 그 값으로 목록을 부른다.
  */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from '@/hooks/useRouter';
 import { Stack } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { buildAuditLogQuery, parseAuditLogFilters } from '@/utils/queryString';
-import { buildAuditLogApiParams, EVENT_CATEGORIES, typesOfCategory } from './auditLogFormat';
+import type { AuditLogFilters } from '@/utils/queryString';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import {
+    auditLogQueryOf,
+    buildAuditLogApiParams,
+    EVENT_CATEGORIES,
+    typesOfCategory,
+} from './auditLogFormat';
+import type { AuditLogItem } from './auditLogFormat';
 import AuditLogFilterBar from './AuditLogFilterBar';
 import AuditLogTable from './AuditLogTable';
 
@@ -25,15 +34,16 @@ export default function AuditLogs() {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const [filters, setFilters] = useState(INITIAL_FILTERS);
-    const [items, setItems] = useState([]);
+    const [items, setItems] = useState<AuditLogItem[]>([]);
     const [pageIndex, setPageIndex] = useState(1);
-    const [totalCount, setTotalCount] = useState(null);
+    const [totalCount, setTotalCount] = useState<number | null>(null);
     const [loading, setLoading] = useState(false);
 
-    const handleChange = (key, value) => setFilters(prev => ({ ...prev, [key]: value }));
+    const handleChange = <K extends keyof AuditLogFilters>(key: K, value: AuditLogFilters[K]) =>
+        setFilters(prev => ({ ...prev, [key]: value }));
 
     // 카테고리를 켜면 하위 개별 선택은 걷어낸다 — 이미 전체를 뜻해서 중복된다
-    const handleToggleEventCategory = category => {
+    const handleToggleEventCategory = (category: string) => {
         setFilters(prev => {
             const on = prev.eventCategories.includes(category);
             const types = typesOfCategory(category);
@@ -61,7 +71,7 @@ export default function AuditLogs() {
         }));
     };
 
-    const buildParams = (pi, currentFilters) => ({
+    const buildParams = (pi: number, currentFilters: AuditLogFilters) => ({
         ...buildAuditLogApiParams(currentFilters),
         pi,
         ps: PAGE_SIZE,
@@ -75,25 +85,27 @@ export default function AuditLogs() {
     const fetchLogs = async (pi = 1, currentFilters = filters) => {
         setLoading(true);
         try {
-            const res = await api.Get('admins/audit-logs', {
-                params: buildParams(pi, currentFilters),
-            });
-            if (res?.status === 200 && Array.isArray(res?.data?.data)) {
-                setItems(res.data.data);
-                setPageIndex(res.data.pageIndex ?? pi);
-                setTotalCount(res.data.totalCount ?? null);
+            const res = await api.Get<Schemas['ApiResponseListAuditLogItemResponse']>(
+                'admins/audit-logs',
+                { params: buildParams(pi, currentFilters) }
+            );
+            const page = isApiError(res) || res?.status !== 200 ? null : body(res);
+            if (!isApiError(page) && Array.isArray(page?.data)) {
+                setItems(page.data);
+                setPageIndex(page.pageIndex ?? pi);
+                setTotalCount(page.totalCount ?? null);
             } else {
                 // 감사 로그 비활성 응답 포함
                 handleFetchFail();
             }
-        } catch (err) {
+        } catch {
             handleFetchFail();
         } finally {
             setLoading(false);
         }
     };
 
-    const applyQuery = (nextFilters, pi) =>
+    const applyQuery = (nextFilters: AuditLogFilters, pi: number) =>
         router.push(
             { pathname: router.pathname, query: buildAuditLogQuery(nextFilters, pi) },
             undefined,
@@ -103,7 +115,7 @@ export default function AuditLogs() {
     useEffect(() => {
         if (!router.isReady) return;
 
-        const next = parseAuditLogFilters(router.query);
+        const next = parseAuditLogFilters(auditLogQueryOf(router.query));
         setFilters(next);
         fetchLogs(Number(router.query.pi) || 1, next);
     }, [router.isReady, router.query]);
@@ -130,7 +142,9 @@ export default function AuditLogs() {
                 pageSize={PAGE_SIZE}
                 totalCount={totalCount}
                 loading={loading}
-                onMovePage={pi => applyQuery(parseAuditLogFilters(router.query), pi)}
+                onMovePage={pi =>
+                    applyQuery(parseAuditLogFilters(auditLogQueryOf(router.query)), pi)
+                }
             />
         </Stack>
     );

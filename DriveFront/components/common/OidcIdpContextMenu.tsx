@@ -1,9 +1,22 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Menu, MenuItem, Typography } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
 import { useDialog } from '@/provider/DialogProvider';
 import UpdateIdpDialog from '@/components/common/dialog/UpdateIdpDialog';
+import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
+
+type OidcProvider = OidcProviderItem;
+
+type OidcIdpContextMenuProps = {
+    anchorEl: HTMLElement | null;
+    onClose: () => void;
+    /** 메뉴를 연 IdP — 목록에서 찾지 못하면 null */
+    provider: OidcProvider | null;
+    onEditSuccess?: (provider: OidcProvider) => void;
+    /** 저장 전에 붙인 IdP 는 번호가 없어 null 이다 */
+    onDeleteSuccess?: (ssoProviderSeq: OidcProvider['ssoProviderSeq']) => void;
+};
 
 const menuItemSx = {
     height: '40px',
@@ -23,7 +36,7 @@ export default function OidcIdpContextMenu({
     provider,
     onEditSuccess,
     onDeleteSuccess,
-}) {
+}: OidcIdpContextMenuProps) {
     const t = useTranslations();
     const { openDialog } = useDialog();
     const [editOpen, setEditOpen] = useState(false);
@@ -41,7 +54,7 @@ export default function OidcIdpContextMenu({
             buttonName: t('common.action.delete'),
             maxWidth: 360,
             onClick: () => {
-                onDeleteSuccess?.(provider.ssoProviderSeq);
+                if (provider) onDeleteSuccess?.(provider.ssoProviderSeq);
             },
         });
     };
@@ -77,12 +90,14 @@ export default function OidcIdpContextMenu({
                     </Typography>
                 </MenuItem>
             </Menu>
-            <UpdateIdpDialog
-                open={editOpen}
-                onClose={() => setEditOpen(false)}
-                provider={provider}
-                onSuccess={onEditSuccess}
-            />
+            {provider && (
+                <UpdateIdpDialog
+                    open={editOpen}
+                    onClose={() => setEditOpen(false)}
+                    provider={provider}
+                    onSuccess={onEditSuccess}
+                />
+            )}
         </>
     );
 }

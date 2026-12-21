@@ -1,4 +1,5 @@
-import React from 'react';
+import { memo } from 'react';
+import type { MouseEvent, ReactElement } from 'react';
 import Image from 'next/image';
 import { Box, IconButton, Stack, TableCell } from '@mui/material';
 import { useTranslations } from 'next-intl';
@@ -8,6 +9,50 @@ import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import EllipsisText from '@/components/common/tooltip/EllipsisText';
 import MaskedValue from '@/components/common/MaskedValue';
 import { isMaskedValue } from '@/utils/masking';
+import type { Schemas } from '@/types/api';
+import type { Translate } from '@/types/i18n';
+
+/**
+ * 목록 행 — 사용자·관리자·슈퍼관리자 응답을 한 테이블이 그린다.
+ * 사용자 응답에는 역할·계정, 관리자 응답에는 테넌트명이 없어 셀이 '-' 로 보여 준다.
+ */
+export type ApiKeyRow = Schemas['ApiKeyListResponse'] &
+    Partial<
+        Pick<
+            Schemas['SuperAdminApiKeyListResponse'],
+            'tenantName' | 'userId' | 'userName' | 'roleType'
+        >
+    >;
+
+/** 컬럼 field — CELL_RENDERERS 의 키와 짝을 이룬다 */
+export type ApiKeyColumnField =
+    | 'keyName'
+    | 'keyPurpose'
+    | 'tenantName'
+    | 'roleType'
+    | 'userAccount'
+    | 'scopes'
+    | 'status'
+    | 'registerDate'
+    | 'lastUsedDate'
+    | 'expireDate'
+    | 'maskedApiKey'
+    | 'actions';
+
+export type ApiKeyColumn = {
+    field: ApiKeyColumnField;
+    labelKey: string;
+    /** 'auto' 는 남는 폭을 나눠 갖는 가변 컬럼 */
+    width: number | 'auto';
+};
+
+export type ApiKeyContextMenuOpen = (e: MouseEvent<HTMLElement>, row: ApiKeyRow) => void;
+
+type CellProps = {
+    item: ApiKeyRow;
+    t: Translate;
+    onContextMenuOpen?: ApiKeyContextMenuOpen;
+};
 
 export const ROW_HEIGHT = 68;
 
@@ -18,7 +63,7 @@ const STATUS_BADGE = {
     expired: { bg: '#EFF1F5', border: '#DCDFE5', text: '#727B8C' },
 };
 
-const ROLE_LABEL_KEY = {
+const ROLE_LABEL_KEY: Partial<Record<NonNullable<ApiKeyRow['roleType']>, string>> = {
     SUPER_ADMIN: 'common.label.superAdmin',
     ADMIN: 'common.label.admin',
     USER: 'common.label.user',
@@ -53,10 +98,11 @@ const actionCellSx = {
 /** 숨긴 키 값 자리에 블러로 깔아 두는 글자 */
 const API_KEY_DUMMY = '************************';
 
-const formatDate = value => (value ? dayjs(value).format('YYYY. M. D') : '-');
+const formatDate = (value: string | null | undefined) =>
+    value ? dayjs(value).format('YYYY. M. D') : '-';
 
 /** scope 조합 → 발급 화면과 같은 라벨. 쓰기 권한이 하나라도 있으면 전체 권한이다. */
-const scopeLabelKey = scopes => {
+const scopeLabelKey = (scopes: string[] | null) => {
     if (!scopes?.length) return null;
     return scopes.some(scope => scope.endsWith(':write'))
         ? 'admin.apiKey.badge.fullAccess'
@@ -64,7 +110,7 @@ const scopeLabelKey = scopes => {
 };
 
 /** 상태 배지 — 만료가 활성/비활성보다 앞선다 */
-function StatusBadge({ item, t }) {
+function StatusBadge({ item, t }: Pick<CellProps, 'item' | 't'>) {
     const isExpired = item.isExpired === true;
     const isActive = item.status === 'ACTIVE';
 
@@ -101,7 +147,7 @@ function StatusBadge({ item, t }) {
 }
 
 /** 보호 키 배지 — 관리자·사용자 경로에서는 만료일·활성화·비활성화·재발급이 거부된다(API_KEY_PROTECTED) */
-function ProtectedBadge({ t }) {
+function ProtectedBadge({ t }: Pick<CellProps, 't'>) {
     const color = STATUS_BADGE.inactive;
     return (
         <BaseTooltip title={t('admin.apiKey.badge.protectedTooltip')}>
@@ -128,7 +174,7 @@ function ProtectedBadge({ t }) {
 
 /* ── 행 셀 ── */
 /** 컬럼 field → 셀. 테이블 COLUMNS의 field와 짝을 이룬다. */
-const CELL_RENDERERS = {
+const CELL_RENDERERS: Record<ApiKeyColumnField, (props: CellProps) => ReactElement> = {
     // Key 이름 — 가로 스크롤 시 고정. 보호 키(슈퍼관리자 발급)는 이름 옆에 배지
     keyName: ({ item, t }) => (
         <TableCell sx={stickyCellSx}>
@@ -158,13 +204,16 @@ const CELL_RENDERERS = {
         </TableCell>
     ),
 
-    roleType: ({ item, t }) => (
-        <TableCell sx={cellSx}>
-            <EllipsisText variant="body9" color="text_60">
-                {ROLE_LABEL_KEY[item.roleType] ? t(ROLE_LABEL_KEY[item.roleType]) : '-'}
-            </EllipsisText>
-        </TableCell>
-    ),
+    roleType: ({ item, t }) => {
+        const labelKey = item.roleType && ROLE_LABEL_KEY[item.roleType];
+        return (
+            <TableCell sx={cellSx}>
+                <EllipsisText variant="body9" color="text_60">
+                    {labelKey ? t(labelKey) : '-'}
+                </EllipsisText>
+            </TableCell>
+        );
+    },
 
     // 사용자 계정 — 관리자 키처럼 대상 계정이 없으면 '-'
     userAccount: ({ item }) => (
@@ -270,8 +319,14 @@ const CELL_RENDERERS = {
     ),
 };
 
-export const ApiKeyRowCells = React.memo(
-    function ApiKeyRowCells({ item, columns, onContextMenuOpen }) {
+type ApiKeyRowCellsProps = {
+    item: ApiKeyRow;
+    columns: ApiKeyColumn[];
+    onContextMenuOpen?: ApiKeyContextMenuOpen;
+};
+
+export const ApiKeyRowCells = memo(
+    function ApiKeyRowCells({ item, columns, onContextMenuOpen }: ApiKeyRowCellsProps) {
         const t = useTranslations();
 
         return (
@@ -290,7 +345,7 @@ export const ApiKeyRowCells = React.memo(
             </>
         );
     },
-    (prev, next) => {
+    (prev: ApiKeyRowCellsProps, next: ApiKeyRowCellsProps) => {
         // 변화가 있는 row만 리렌더 (전체 리렌더 x)
         return (
             prev.columns === next.columns &&

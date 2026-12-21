@@ -1,5 +1,6 @@
 /** 감사 로그 목록 테이블 + 하단 페이지네이션. */
-import React, { useCallback, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import {
     Box,
     Stack,
@@ -11,6 +12,8 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
+import type { TypographyProps } from '@mui/material';
+import type { SystemStyleObject, Theme } from '@mui/system';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import palette from '@/theme/palette';
@@ -25,9 +28,11 @@ import {
     formatResourceSub,
     formatTarget,
 } from './auditLogFormat';
+import type { AuditLogItem } from './auditLogFormat';
+import type { Translate } from '@/types/i18n';
 
 // 타겟만 가변 컬럼(최소 110px), 나머지는 고정 폭
-const COLUMNS = [
+const COLUMNS: { field: string; labelKey: string; width: number | 'auto' }[] = [
     { field: 'actor', labelKey: 'admin.auditLog.table.user', width: 140 },
     { field: 'event', labelKey: 'admin.auditLog.table.event', width: 410 },
     { field: 'outcome', labelKey: 'admin.auditLog.filter.result.label', width: 92 },
@@ -53,7 +58,7 @@ const SCROLLBAR_SIZE = 6;
 const CARD_HEIGHT_SLACK = SCROLLBAR_SIZE;
 
 /** 행 n개를 다 보여주는 카드 높이 — 헤더·푸터·위아래 테두리 포함 */
-const cardHeightFor = rows =>
+const cardHeightFor = (rows: number) =>
     HEAD_HEIGHT + ROW_HEIGHT * rows + FOOTER_HEIGHT + CARD_BORDER * 2 + CARD_HEIGHT_SLACK;
 
 // 고정 폭 합 + 타겟 최소 폭 — 이보다 좁아지면 테이블이 가로 스크롤된다
@@ -65,15 +70,15 @@ const TABLE_MIN_WIDTH =
 const PAGE_BLOCK = 5;
 
 /** pageIndex가 속한 블록의 첫 페이지 번호 */
-const blockStart = pageIndex => Math.floor((pageIndex - 1) / PAGE_BLOCK) * PAGE_BLOCK + 1;
+const blockStart = (pageIndex: number) => Math.floor((pageIndex - 1) / PAGE_BLOCK) * PAGE_BLOCK + 1;
 
-const pageNumbers = (pageIndex, totalPages) => {
+const pageNumbers = (pageIndex: number, totalPages: number) => {
     const start = blockStart(pageIndex);
     const end = Math.min(totalPages, start + PAGE_BLOCK - 1);
     return Array.from({ length: end - start + 1 }, (_, i) => start + i);
 };
 
-const headCellSx = {
+const headCellSx: SystemStyleObject<Theme> = {
     // 관리자 사용자 목록(UserTable)과 같은 헤더 박스 모델 — 높이 30 / 본문과 같은 좌우 20 패딩
     height: HEAD_HEIGHT,
     padding: '0px 20px',
@@ -87,7 +92,7 @@ const headCellSx = {
     boxShadow: `0 3px 5px -2px ${palette.divider_12}`,
 };
 
-const bodyCellSx = {
+const bodyCellSx: SystemStyleObject<Theme> = {
     height: ROW_HEIGHT,
     py: 3,
     px: 5,
@@ -97,7 +102,7 @@ const bodyCellSx = {
 };
 
 // 커스텀 variant는 Typography가 span으로 렌더돼 ellipsis가 안 먹는다 — 블록으로 고정한다
-const ellipsisSx = {
+const ellipsisSx: SystemStyleObject<Theme> = {
     display: 'block',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
@@ -116,8 +121,14 @@ const auditTooltipSx = {
  * 말줄임된 셀 텍스트. 실제로 잘린 경우에만 툴팁으로 전체 값을 보여준다.
  * 판정은 hover 시점에 한다 — 마운트 직후엔 열 폭·웹폰트가 안 잡혀 잘못 측정된다.
  */
-function EllipsisText({ text, variant, color }) {
-    const textRef = useRef(null);
+type CellTextProps = {
+    text: ReactNode;
+    variant: TypographyProps['variant'];
+    color: string;
+};
+
+function EllipsisText({ text, variant, color }: CellTextProps) {
+    const textRef = useRef<HTMLElement>(null);
     const [truncated, setTruncated] = useState(false);
 
     const measure = useCallback(() => {
@@ -141,7 +152,7 @@ function EllipsisText({ text, variant, color }) {
 }
 
 /** 폭이 값의 최대 길이를 넘어 말줄임이 없는 셀 — 툴팁·측정 없이 그대로 렌더한다 */
-function PlainText({ text, variant, color }) {
+function PlainText({ text, variant, color }: CellTextProps) {
     return (
         <Typography variant={variant} sx={{ color, whiteSpace: 'nowrap' }}>
             {text}
@@ -150,7 +161,7 @@ function PlainText({ text, variant, color }) {
 }
 
 /** 이벤트 배지 */
-function EventBadge({ item, t }) {
+function EventBadge({ item, t }: { item: AuditLogItem; t: Translate }) {
     const color = badgeColorOf(item.eventCategory);
     return (
         <Box
@@ -174,13 +185,18 @@ function EventBadge({ item, t }) {
  * 이름/경로처럼 2줄로 쌓이는 셀.
  * 툴팁은 셀 단위로 하나만 띄우고, 두 줄 중 하나라도 잘리면 양쪽 전체 값을 함께 보여준다.
  */
-function StackedCell({ primary, secondary }) {
-    const primaryRef = useRef(null);
-    const secondaryRef = useRef(null);
+type StackedCellProps = {
+    primary?: string | null;
+    secondary?: string | null;
+};
+
+function StackedCell({ primary, secondary }: StackedCellProps) {
+    const primaryRef = useRef<HTMLElement>(null);
+    const secondaryRef = useRef<HTMLElement>(null);
     const [truncated, setTruncated] = useState(false);
 
     const measure = useCallback(() => {
-        const overflowed = el => !!el && el.scrollWidth > el.clientWidth;
+        const overflowed = (el: HTMLElement | null) => !!el && el.scrollWidth > el.clientWidth;
         setTruncated(overflowed(primaryRef.current) || overflowed(secondaryRef.current));
     }, []);
 
@@ -227,8 +243,15 @@ function StackedCell({ primary, secondary }) {
     );
 }
 
-function Pagination({ pageIndex, totalPages, onMovePage, disabled }) {
-    const buttonSx = active => ({
+type PaginationProps = {
+    pageIndex: number;
+    totalPages: number;
+    onMovePage: (pi: number) => void;
+    disabled?: boolean;
+};
+
+function Pagination({ pageIndex, totalPages, onMovePage, disabled }: PaginationProps) {
+    const buttonSx = (active: boolean): SystemStyleObject<Theme> => ({
         width: 32,
         height: 32,
         display: 'flex',
@@ -293,6 +316,15 @@ function Pagination({ pageIndex, totalPages, onMovePage, disabled }) {
     );
 }
 
+type AuditLogTableProps = {
+    items: AuditLogItem[];
+    pageIndex: number;
+    pageSize: number;
+    totalCount: number | null;
+    loading: boolean;
+    onMovePage: (pi: number) => void;
+};
+
 export default function AuditLogTable({
     items,
     pageIndex,
@@ -300,7 +332,7 @@ export default function AuditLogTable({
     totalCount,
     loading,
     onMovePage,
-}) {
+}: AuditLogTableProps) {
     const t = useTranslations();
 
     const totalPages = totalCount == null ? null : Math.max(1, Math.ceil(totalCount / pageSize));

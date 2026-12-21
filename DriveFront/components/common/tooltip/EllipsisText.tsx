@@ -1,6 +1,18 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Box, Typography } from '@mui/material';
+import type { TypographyProps } from '@mui/material';
+import type { SystemStyleObject, Theme } from '@mui/system';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
+
+type EllipsisTextProps = {
+    children?: ReactNode;
+    variant?: TypographyProps['variant'];
+    color?: TypographyProps['color'];
+    /** 기본 스타일 위에 얕게 덧쓴다 */
+    sx?: SystemStyleObject<Theme>;
+    boxSx?: SystemStyleObject<Theme>;
+};
 
 export default function EllipsisText({
     children,
@@ -8,8 +20,8 @@ export default function EllipsisText({
     color = 'text_80',
     sx,
     boxSx,
-}) {
-    const textRef = useRef(null);
+}: EllipsisTextProps) {
+    const textRef = useRef<HTMLSpanElement>(null);
     const [isEllipsis, setIsEllipsis] = useState(false);
 
     const measure = () => {
