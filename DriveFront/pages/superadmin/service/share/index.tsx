@@ -11,8 +11,8 @@ export default function Share() {
     return (
         <>
             <Head>
-                <title>{t('meta.superAdmin', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.superAdmin', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 sx={{

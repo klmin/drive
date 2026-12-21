@@ -3,14 +3,24 @@ import Image from 'next/image';
 import palette from '@/theme/palette';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
 import typography from '@/theme/typography';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
+import type { Schemas } from '@/types/api';
+import { isApiError } from '@/utils/apiResponse';
 
-const UserInfoStack = ({ title, ele, isFirst, isLast }) => {
+type UserInfoStackProps = {
+    title: ReactNode;
+    ele: ReactNode;
+    isFirst?: boolean;
+    isLast?: boolean;
+};
+
+const UserInfoStack = ({ title, ele, isFirst, isLast }: UserInfoStackProps) => {
     const border = { md: `1px solid ${palette.control_border_normal}` };
     return (
         <Stack direction={{ md: 'row', xs: 'column' }}>
@@ -66,7 +76,7 @@ export default function SuperAdminSystemInfo() {
     const [baseDomain, setBaseDomain] = useState('');
     const [version, setVersion] = useState('');
 
-    const baseDomainInputRef = useRef(null);
+    const baseDomainInputRef = useRef<HTMLInputElement>(null);
 
     const PLACEHOLDER_BASE_DOMAIN = t('superAdmin.setting.baseDomain.placeholder');
 
@@ -75,9 +85,12 @@ export default function SuperAdminSystemInfo() {
     }, []);
 
     const getBaseDomain = async () => {
-        const res = await api.Get('super-admin/base-domain', {});
+        const res = await api.Get<Schemas['ApiResponseSuperAdminBaseDomainResponse']>(
+            'super-admin/base-domain',
+            {}
+        );
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const data = res?.data?.data;
             setBaseDomain(data?.address || data?.baseDomain || '');
         }
@@ -92,7 +105,7 @@ export default function SuperAdminSystemInfo() {
                     bd: baseDomain || '',
                 });
 
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t('adminSetting.save.success'), 'success');
                     closeAllEditMode();
                 } else {
@@ -103,11 +116,11 @@ export default function SuperAdminSystemInfo() {
     }, [baseDomain, openDialog, showSnackbar, closeAllEditMode, t]);
 
     const getBuildInfo = async () => {
-        const res = await api.Get('build/summary', {});
+        const res = await api.Get<Schemas['BuildInfoResponse']>('build/summary', {});
 
-        if (res?.status === 200) {
+        if (!isApiError(res) && res?.status === 200) {
             const build = res?.data;
-            setVersion(build.buildInfo);
+            setVersion(build?.buildInfo ?? '');
         }
     };
 
