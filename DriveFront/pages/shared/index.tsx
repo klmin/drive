@@ -2,47 +2,94 @@
 
 import Image from 'next/image';
 import Box from '@mui/material/Box';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent, MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
 import { useUser } from '@/context/UserContext';
 import FilterDropdown from '@/components/common/input/FilterSelect';
+import type { FilterSelection } from '@/components/common/input/FilterSelect';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
 import { useTranslations } from 'next-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
 import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
 import Head from 'next/head';
 import FileDropZone from '@/components/views/FileDropZone';
+import type { DroppedItems } from '@/components/views/FileDropZone';
+import type { UploadNode } from '@/components/common/dialog/UploadDialog';
 import Path from '@/components/views/Path';
+import type { PathResource } from '@/components/views/Path';
 import useDevice from '@/hooks/useDevice';
 import { useResources } from '@/provider/ResourceProvider';
 import UploadBox from '@/components/views/UploadBox';
 import useWindowMessage from '@/hooks/useWindowMessage';
 import { buildClearQuery, parseSharedFiltersFromParams } from '@/utils/queryString';
 import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/utils/filter';
+import type { DateRange } from '@/utils/filter';
 import { useClipboard } from '@/provider/ClipboardProvider';
 import { useDrivePaste } from '@/hooks/useDrivePaste';
-import { hasLockedFile, hasMyDriveResource, hasSharedRootResource } from '@/utils/resourceUtils';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import StyledDriveContextMenu from '@/components/common/DriveContextMenu';
+import type { DriveContextMenuState } from '@/components/common/DriveContextMenu';
 import useResourceListPatch from '@/hooks/useResourceListPatch';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
 import useStarredToggle from '@/hooks/useStarredToggle';
 
-function isTextEditingTarget(el) {
-    const tag = (el?.tagName || '').toLowerCase();
+type ResourcePage = Schemas['ApiResponseListResourceListResponse'];
+
+/** 드롭한 파일·폴더로 만드는 업로드 트리 — 파일 노드는 children 이 없다 */
+type DropNode = { name: string; type: 'file' | 'folder'; children?: DropNode[]; file: File | null };
+
+const toUploadNodes = (nodes: DropNode[]): UploadNode[] =>
+    nodes.map(node =>
+        node.type === 'file' && node.file
+            ? { name: node.name, type: 'file', file: node.file }
+            : {
+                  name: node.name,
+                  type: 'folder',
+                  file: null,
+                  children: toUploadNodes(node.children ?? []),
+              }
+    );
+
+/** 쿼리 값 하나 — 같은 키가 여러 번 오면(배열) 쓰지 않는다 */
+const queryText = (value: string | string[] | undefined) =>
+    typeof value === 'string' ? value : undefined;
+
+const asText = (value: FilterSelection) => (typeof value === 'string' ? value : undefined);
+
+/** 쿼리에서 읽은 [시작, 끝]만 기간 이름 찾기에 쓴다(고른 항목이면 '직접 입력' 이름) */
+const asDateRange = (value: FilterSelection): DateRange =>
+    Array.isArray(value) ? value.map(v => String(v)) : null;
+
+/** buildClearQuery 결과에서 URL 에 실을 수 있는 값만 남긴다 — 라우터 쿼리라 문자열·문자열 배열뿐이다 */
+const toUrlQuery = (params: Record<string, unknown>): Record<string, string | string[]> =>
+    Object.fromEntries(
+        Object.entries(params).filter(
+            (entry): entry is [string, string | string[]] =>
+                typeof entry[1] === 'string' ||
+                (Array.isArray(entry[1]) && entry[1].every(v => typeof v === 'string'))
+        )
+    );
+
+function isTextEditingTarget(el: EventTarget | null) {
+    if (!(el instanceof HTMLElement)) return false;
+    const tag = el.tagName.toLowerCase();
     if (tag === 'textarea') return true;
-    if (el?.isContentEditable) return true;
-    if (tag !== 'input') return false;
+    if (el.isContentEditable) return true;
+    if (!(el instanceof HTMLInputElement)) return false;
     const type = (el.type || '').toLowerCase();
     return [
         'text',
@@ -71,24 +118,23 @@ export default function Shared() {
     const user = useUser();
     const router = useRouter();
 
-    const tableAreaRef = useRef(null);
-    const actionMenuAreaRef = useRef(null);
-    const drawerRef = useRef(null);
-    const titleAreaRef = useRef(null);
-    const [cursorId, setCursorId] = useState(null);
+    const tableAreaRef = useRef<HTMLDivElement>(null);
+    const actionMenuAreaRef = useRef<HTMLDivElement>(null);
+    const drawerRef = useRef<HTMLButtonElement>(null);
+    const titleAreaRef = useRef<HTMLDivElement>(null);
+    const [cursorId, setCursorId] = useState<ResourcePage['nextCursor'] | null>(null);
     // 1페이지 재조회 시 증가시켜 테이블 스크롤을 맨 위로 되돌린다
     const [scrollResetKey, setScrollResetKey] = useState(0);
-    const [cursorValue, setCursorValue] = useState(null);
-    const [cursorType, setCursorType] = useState(null);
+    const [cursorValue, setCursorValue] = useState<unknown>(null);
+    const [cursorType, setCursorType] = useState<ResourcePage['nextCursorType'] | null>(null);
     const [hasNext, setHasNext] = useState(false);
 
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [checkItems, setCheckItems] = useState([]);
-    const [selectedDrive, setSelectedDrive] = useState(null);
+    const [checkItems, setCheckItems] = useState<DriveRow[]>([]);
+    const [selectedDrive, setSelectedDrive] = useState<unknown>(null);
 
-    const [filterOption, setFilterOption] = useState(false);
     const [loading, setLoading] = useState(true);
-    const [sharedList, setSharedList] = useState([]);
+    const [sharedList, setSharedList] = useState<DriveRow[]>([]);
 
     // 목록 갱신 시 checkItems를 새 목록의 최신 객체로 재동기화(상태 불일치 방지)
     useSyncedSelection(sharedList, setCheckItems);
@@ -102,16 +148,16 @@ export default function Shared() {
     const [typeFilterOpen, setTypeFilterOpen] = useState(false);
     const [userFilterOpen, setUserFilterOpen] = useState(false);
 
-    const [fileType, setFileType] = useState(router.query.ft || undefined);
-    const [userId, setUserId] = useState(router.query.oi || undefined);
-    const [userName, setUserName] = useState(router.query.oin || undefined);
-    const [modifyDate, setModifyDate] = useState(
+    const [fileType, setFileType] = useState<FilterSelection>(router.query.ft || undefined);
+    const [userId, setUserId] = useState<FilterSelection>(router.query.oi || undefined);
+    const [userName, setUserName] = useState<FilterSelection>(router.query.oin || undefined);
+    const [modifyDate, setModifyDate] = useState<FilterSelection>(
         router.query.sd && router.query.ed ? [router.query.sd, router.query.ed] : undefined
     );
-    const [resource, setResource] = useState({});
+    const [resource, setResource] = useState<PathResource>({});
     const [isDragActive, setIsDragActive] = useState(false);
 
-    const [menuState, setMenuState] = useState({
+    const [menuState, setMenuState] = useState<DriveContextMenuState & { selectedRow: null }>({
         visible: false,
         top: 0,
         left: 0,
@@ -125,21 +171,21 @@ export default function Shared() {
     const lastHandledCountRef = useRef(0);
 
     const areAllItemsStarred = checkItems.every(item => item?.isStarred);
-    const rangeName = modifyDate ? getRangeNameByModifyDate(modifyDate) : null;
+    const rangeName = modifyDate ? getRangeNameByModifyDate(asDateRange(modifyDate)) : null;
     const dateFilterLabel = !modifyDate
         ? t('dateFilter.filterType')
         : rangeName?.startsWith('common.dateFilter.')
           ? t(rangeName)
-          : rangeName;
+          : (rangeName ?? undefined);
 
-    const shareType = router.query.st;
+    const shareType = queryText(router.query.st);
     const isSharedRoot = router.asPath.startsWith('/shared') && !router.query.pfs;
 
     // 클립보드
     const { getClipboard } = useClipboard();
-    const rootRef = useRef(null);
+    const rootRef = useRef<HTMLDivElement>(null);
 
-    const handleEmptyAreaContextMenu = e => {
+    const handleEmptyAreaContextMenu = (e: MouseEvent) => {
         // 공유 문서함 루트에서는 빈 영역 클릭 시 드라이브 메뉴 표시x
         if (isSharedRoot) return;
 
@@ -162,14 +208,14 @@ export default function Shared() {
         reload: isNewSearch => getListItems(isNewSearch),
     });
 
-    const handleMultiStarred = type =>
+    const handleMultiStarred = (type: 'active' | 'unactive') =>
         toggleStarred(checkItems, {
             forceRemove: type === 'unactive',
-            ss: router.query.ss,
+            ss: queryText(router.query.ss),
         });
 
     const getListItems = async (isNewSearch = false) => {
-        let params = parseSharedFiltersFromParams(router.query);
+        let params: Record<string, unknown> = parseSharedFiltersFromParams(router.query);
         if (!isNewSearch) {
             params = {
                 ...params,
@@ -180,18 +226,19 @@ export default function Shared() {
             };
         }
 
-        const res = await api.Get(router.query.pfs ? 'resources' : 'shared', { params });
+        const res = await api.Get<ResourcePage>(router.query.pfs ? 'resources' : 'shared', {
+            params,
+        });
 
-        if (res?.status === 200) {
-            setHasNext(res?.data?.hasNext);
+        if (!isApiError(res) && res?.status === 200) {
+            const page = res.data;
+            setHasNext(page?.hasNext ?? false);
             setCursorValue(
-                !res?.data?.nextCursorValue && router.query.sb === 'size'
-                    ? 0
-                    : res?.data?.nextCursorValue
+                !page?.nextCursorValue && router.query.sb === 'size' ? 0 : page?.nextCursorValue
             ); // 폴더인 경우 size 0
-            setCursorType(res?.data?.nextCursorType);
-            setCursorId(res?.data?.nextCursor);
-            const newData = res?.data?.data;
+            setCursorType(page?.nextCursorType);
+            setCursorId(page?.nextCursor);
+            const newData = page?.data ?? [];
             if (isNewSearch) {
                 setSharedList(newData);
                 setScrollResetKey(k => k + 1);
@@ -202,9 +249,9 @@ export default function Shared() {
     };
 
     const getPfsResources = async () => {
-        console.log(router.query);
-        if (!router.query.pfs) return;
-        const data = await getResourceDetail(router.query.pfs, { ss: router.query.ss });
+        const pfs = queryText(router.query.pfs);
+        if (!pfs) return;
+        const data = await getResourceDetail(pfs, { ss: queryText(router.query.ss) });
 
         if (data) {
             setResource(data);
@@ -213,10 +260,10 @@ export default function Shared() {
 
     const handleDeleteDrive = async () => {
         // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
-        const deletedSeqs = [];
+        const deletedSeqs: (number | null | undefined)[] = [];
 
         try {
-            for (let item of checkItems) {
+            for (const item of checkItems) {
                 const res =
                     item.resourceType === 'FILE'
                         ? await api.Patch(`files/${item.resourceSeq}/delete`, {
@@ -225,16 +272,16 @@ export default function Shared() {
                         : await api.Patch(`folders/${item.resourceSeq}/delete`, {
                               ss: item?.sharedByUserSeq || item?.userSeq || undefined,
                           });
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     deletedSeqs.push(item.resourceSeq);
                     showSnackbar(t('moveToTrash.success'), 'success');
-                } else if (res?.code === 423) {
+                } else if (isApiError(res) && res.code === 423) {
                     showSnackbar(t('lock.locked'), 'error');
                 } else {
                     showSnackbar(t('moveToTrash.fail'), 'error');
                 }
             }
-        } catch (e) {
+        } catch {
             showSnackbar(t('moveToTrash.fail'), 'error');
         } finally {
             setCheckItems([]);
@@ -244,16 +291,15 @@ export default function Shared() {
         }
     };
 
-    const handleFilesDropped = ({ files, folders: droppedFolders }) => {
+    const handleFilesDropped = ({ files, folders: droppedFolders }: DroppedItems) => {
         if (!router.query.pfs) return;
         const allFileObjects = [...files];
         const allFolderPaths = droppedFolders.map(f => f.path);
 
-        const rootNodes = [];
-        const nodeMap = new Map();
+        const rootNodes: DropNode[] = [];
 
-        const findOrCreateNode = (part, parentNode) => {
-            const children = parentNode ? parentNode.children : rootNodes;
+        const findOrCreateNode = (part: string, parentNode: DropNode | null): DropNode => {
+            const children = parentNode ? (parentNode.children ??= []) : rootNodes;
             let node = children.find(child => child.name === part);
 
             if (!node) {
@@ -271,21 +317,22 @@ export default function Shared() {
         allFileObjects.forEach(file => {
             const path = file.webkitRelativePath || file.name;
             const parts = path.split('/');
-            let currentNode = null;
+            let currentNode: DropNode | null = null;
 
             parts.forEach((part, index) => {
-                currentNode = findOrCreateNode(part, currentNode);
+                const node = findOrCreateNode(part, currentNode);
+                currentNode = node;
                 if (index === parts.length - 1) {
-                    currentNode.type = 'file';
-                    currentNode.file = file;
-                    delete currentNode.children;
+                    node.type = 'file';
+                    node.file = file;
+                    delete node.children;
                 }
             });
         });
 
         allFolderPaths.forEach(path => {
             const parts = path.split('/');
-            let currentNode = null;
+            let currentNode: DropNode | null = null;
             parts.forEach(part => {
                 currentNode = findOrCreateNode(part, currentNode);
             });
@@ -296,7 +343,7 @@ export default function Shared() {
         }
 
         openDialog('uploadFiles', {
-            uploadItems: rootNodes,
+            uploadItems: toUploadNodes(rootNodes),
             reload: () => getListItems(true),
         });
     };
@@ -313,7 +360,7 @@ export default function Shared() {
     });
 
     const handleKeyDownGlobal = useCallback(
-        e => {
+        (e: KeyboardEvent<HTMLDivElement>) => {
             if (isTextEditingTarget(e.target)) return;
             const withCtrlOrCmd = e.metaKey || e.ctrlKey;
             const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -332,16 +379,19 @@ export default function Shared() {
         setModifyDate(undefined);
         const root = router.pathname;
         const queryParams = buildClearQuery(router.query);
-        router.push({ pathname: root, query: queryParams }, undefined, { shallow: true });
+        router.push({ pathname: root, query: toUrlQuery(queryParams) }, undefined, {
+            shallow: true,
+        });
 
         setCursorId(null);
     };
 
-    const handleContainerMouseDown = e => {
-        const clickedInsideTable = tableAreaRef.current?.contains(e.target);
-        const clickedInsideMenu = actionMenuAreaRef.current?.contains(e.target);
-        const clickedInsideDrawer = drawerRef.current?.contains(e.target);
-        const clickedInsideTitle = titleAreaRef.current?.contains(e.target);
+    const handleContainerMouseDown = (e: MouseEvent) => {
+        const target = e.target instanceof Node ? e.target : null;
+        const clickedInsideTable = tableAreaRef.current?.contains(target);
+        const clickedInsideMenu = actionMenuAreaRef.current?.contains(target);
+        const clickedInsideDrawer = drawerRef.current?.contains(target);
+        const clickedInsideTitle = titleAreaRef.current?.contains(target);
 
         // 테이블 바깥 영역 & checkItems가 있다면
         if (
@@ -404,8 +454,8 @@ export default function Shared() {
     return (
         <>
             <Head>
-                <title>{t('meta.shared', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.shared', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <FileDropZone
                 onFilesDropped={handleFilesDropped}
@@ -532,7 +582,7 @@ export default function Shared() {
                                     setOpen={setTypeFilterOpen}
                                     placeholder={
                                         fileType
-                                            ? t(`${getFileTypeNameByValue(fileType)}`)
+                                            ? t(`${getFileTypeNameByValue(asText(fileType))}`)
                                             : t('fileTypeFilter.filterType')
                                     }
                                     filterList={TypeFilter}
@@ -543,7 +593,7 @@ export default function Shared() {
                                 <FilterDropdown
                                     open={userFilterOpen}
                                     setOpen={setUserFilterOpen}
-                                    placeholder={userName ? userName : t('common.label.owner')}
+                                    placeholder={asText(userName) || t('common.label.owner')}
                                     filterList={[]}
                                     value={userName ? userId : undefined}
                                     type={'owner'}

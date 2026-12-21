@@ -1,18 +1,19 @@
 'use client';
 
 import Image from 'next/image';
-import StyledTextField from '@/components/common/input/StyledTextField';
 import Box from '@mui/material/Box';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
-import { useState } from 'react';
 import { useRouter } from '@/hooks/useRouter';
 import { useUser } from '@/context/UserContext';
 import FilterDropdown from '@/components/common/input/FilterSelect';
+import type { FilterSelection } from '@/components/common/input/FilterSelect';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
 import useResourceListPatch from '@/hooks/useResourceListPatch';
 import { useTranslations } from 'next-intl';
 import api from '@/utils/api';
@@ -23,6 +24,7 @@ import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
 import { CloseFilled } from '@/icon/Close';
 import { buildClearQuery, parseTrashFiltersFromParams } from '@/utils/queryString';
 import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/utils/filter';
+import type { DateRange } from '@/utils/filter';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
@@ -30,6 +32,27 @@ import { useVvh } from '@/hooks/useVvh';
 import useDevice from '@/hooks/useDevice';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
 import useTrashRestore from '@/hooks/useTrashRestore';
+import type { Schemas } from '@/types/api';
+import { isApiError } from '@/utils/apiResponse';
+
+type TrashListPage = Schemas['ApiResponseListTrashListResponse'];
+
+/** 쿼리에서 읽은 필터 값 중 문자열만 — 고른 항목·배열이면 기본 문구를 쓴다 */
+const asText = (value: FilterSelection) => (typeof value === 'string' ? value : undefined);
+
+/** 기간 필터 값 — 쿼리에서 읽은 [시작, 끝] 만 기간으로 본다 */
+const asDateRange = (value: FilterSelection): DateRange =>
+    Array.isArray(value) ? value.map(v => String(v)) : null;
+
+/** buildClearQuery 결과에서 URL 에 실을 수 있는 값만 남긴다 — 라우터 쿼리라 문자열·문자열 배열뿐이다 */
+const toUrlQuery = (params: Record<string, unknown>): Record<string, string | string[]> =>
+    Object.fromEntries(
+        Object.entries(params).filter(
+            (entry): entry is [string, string | string[]] =>
+                typeof entry[1] === 'string' ||
+                (Array.isArray(entry[1]) && entry[1].every(v => typeof v === 'string'))
+        )
+    );
 
 export default function Trash() {
     const t = useTranslations();
@@ -40,40 +63,35 @@ export default function Trash() {
     const { openDialog } = useDialog();
     const { tabTitle, serviceName } = useBrandingConfig();
 
-    const tableAreaRef = useRef(null);
-    const actionMenuAreaRef = useRef(null);
-    const drawerRef = useRef(null);
-    const titleAreaRef = useRef(null);
-    const emptyTrashAreaRef = useRef(null);
-    const [recentSeeMore, setRecentSeeMore] = useState(null);
-    const [subMenuOpen, setSubMenuOpen] = useState(false);
+    const tableAreaRef = useRef<HTMLDivElement>(null);
+    const actionMenuAreaRef = useRef<HTMLDivElement>(null);
+    const drawerRef = useRef<HTMLButtonElement>(null);
+    const titleAreaRef = useRef<HTMLDivElement>(null);
+    const emptyTrashAreaRef = useRef<HTMLDivElement>(null);
     const [drawerOpen, setDrawerOpen] = useState(false);
-    const [checkItems, setCheckItems] = useState([]);
-    const [selectedDrive, setSelectedDrive] = useState(null);
+    const [checkItems, setCheckItems] = useState<DriveRow[]>([]);
+    const [selectedDrive, setSelectedDrive] = useState<DriveRow | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const [filterOption, setFilterOptdion] = useState(false);
-
-    const [cursorId, setCursorId] = useState(null);
+    const [cursorId, setCursorId] = useState<number | null>(null);
     // 1페이지 재조회 시 증가시켜 테이블 스크롤을 맨 위로 되돌린다
     const [scrollResetKey, setScrollResetKey] = useState(0);
-    const [cusorValue, setCursorValue] = useState(null);
-    const [cursorType, setCursorType] = useState(null);
+    const [cursorValue, setCursorValue] = useState<unknown>(null);
+    const [cursorType, setCursorType] = useState<TrashListPage['nextCursorType'] | null>(null);
     const [hasNext, setHasNext] = useState(false);
 
     const [modifyDateFilterOpen, setModifyDateFilterOpen] = useState(false);
     const [typeFilterOpen, setTypeFilterOpen] = useState(false);
     const [userFilterOpen, setUserFilterOpen] = useState(false);
 
-    const [fileType, setFileType] = useState(router.query.ft || undefined);
-    const [userId, setUserId] = useState(router.query.di || undefined);
-    const [userName, setUserName] = useState(router.query.din || undefined);
-    const [modifyDate, setModifyDate] = useState(
+    const [fileType, setFileType] = useState<FilterSelection>(router.query.ft || undefined);
+    const [userId, setUserId] = useState<FilterSelection>(router.query.di || undefined);
+    const [userName, setUserName] = useState<FilterSelection>(router.query.din || undefined);
+    const [modifyDate, setModifyDate] = useState<FilterSelection>(
         router.query.sd && router.query.ed ? [router.query.sd, router.query.ed] : undefined
     );
-    const [resource, setResource] = useState({});
 
-    const [trashList, setTrashList] = useState([]);
+    const [trashList, setTrashList] = useState<DriveRow[]>([]);
 
     // 목록 갱신 시 checkItems를 새 목록의 최신 객체로 재동기화(상태 불일치 방지).
     useSyncedSelection(trashList, setCheckItems);
@@ -85,9 +103,7 @@ export default function Trash() {
     // 동일한 count에 대한 불필요한 API 중복 호출을 방지하기 위한 가드.
     const lastHandledCountRef = useRef(0);
 
-    const [fileMoveDialogOpen, setFileMoveDialogOpen] = useState(false);
-
-    const rangeName = modifyDate ? getRangeNameByModifyDate(modifyDate) : null;
+    const rangeName = modifyDate ? getRangeNameByModifyDate(asDateRange(modifyDate)) : null;
     const dateFilterLabel = !modifyDate
         ? t('dateFilter.filterType')
         : rangeName?.startsWith('common.dateFilter.')
@@ -95,32 +111,25 @@ export default function Trash() {
           : rangeName;
 
     const getListItems = async (isNewSearch = false) => {
-        let params = parseTrashFiltersFromParams(router.query);
-        if (!isNewSearch) {
-            params = {
-                ...params,
-                ci: cursorId,
-                cv: cusorValue,
-                ct: cursorType,
-                ps: 10,
-            };
-        }
+        const filters = parseTrashFiltersFromParams(router.query);
+        const params = isNewSearch
+            ? filters
+            : { ...filters, ci: cursorId, cv: cursorValue, ct: cursorType, ps: 10 };
 
         try {
-            const res = await api.Get('trash', { params });
+            const res = await api.Get<TrashListPage>('trash', { params });
 
-            if (res?.status === 200) {
-                setHasNext(res?.data?.hasNext);
+            if (!isApiError(res) && res?.status === 200) {
+                const page = res.data;
+                setHasNext(page?.hasNext ?? false);
                 setCursorValue(
-                    !res?.data?.nextCursorValue && router.query.sb === 'size'
-                        ? 0
-                        : res?.data?.nextCursorValue
+                    !page?.nextCursorValue && router.query.sb === 'size' ? 0 : page?.nextCursorValue
                 ); // 폴더인 경우 size 0
-                setCursorType(res?.data?.nextCursorType);
-                setCursorId(res?.data?.nextCursor);
-                const newData = res?.data?.data;
+                setCursorType(page?.nextCursorType ?? null);
+                setCursorId(page?.nextCursor ?? null);
+                const newData = page?.data ?? [];
                 if (isNewSearch) {
-                    setTrashList(newData || []);
+                    setTrashList(newData);
                     setScrollResetKey(k => k + 1);
                 } else {
                     setTrashList(prevList => [...prevList, ...newData]);
@@ -141,7 +150,7 @@ export default function Trash() {
             description:
                 items.length === 1
                     ? t('hardDeleteDialog.text2Single', {
-                          resourceName: items[0]?.resourceName,
+                          resourceName: items[0]?.resourceName ?? '',
                       })
                     : items.length > 1 && t('hardDeleteDialog.text2', { count: items.length }),
             buttonName: t('common.action.hardDelete'),
@@ -149,14 +158,14 @@ export default function Trash() {
 
             onClick: async () => {
                 // 성공한 항목만 목록에서 제거하기 위해 따로 모은다
-                const deletedSeqs = [];
+                const deletedSeqs: (number | null | undefined)[] = [];
 
-                for (let item of items) {
+                for (const item of items) {
                     const res = await (item?.resourceType === 'FOLDER'
                         ? api.Delete(`trash/folders/${item?.resourceSeq}`, {})
                         : api.Delete(`trash/files/${item?.resourceSeq}`, {}));
 
-                    if (res?.status === 200) {
+                    if (!isApiError(res) && res?.status === 200) {
                         successCount++;
                         deletedSeqs.push(item?.resourceSeq);
                     } else {
@@ -194,13 +203,13 @@ export default function Trash() {
             onClick: async () => {
                 const res = await api.Delete('trash/empty', {});
 
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     showSnackbar(t('hardDelete.success'), 'success');
                     await getListItems(true);
                     window.postMessage('quota_reload', '*');
                     setCheckItems([]);
                 } else {
-                    showSnackbar(t('hardDelete.fail'), '');
+                    showSnackbar(t('hardDelete.fail'), 'error');
                 }
             },
         });
@@ -222,17 +231,20 @@ export default function Trash() {
         setModifyDate(undefined);
         const root = router.pathname;
         const queryParams = buildClearQuery(router.query);
-        router.push({ pathname: root, query: queryParams }, undefined, { shallow: true });
+        router.push({ pathname: root, query: toUrlQuery(queryParams) }, undefined, {
+            shallow: true,
+        });
 
         setCursorId(null);
     };
 
-    const handleContainerMouseDown = e => {
-        const clickedInsideTable = tableAreaRef.current?.contains(e.target);
-        const clickedInsideMenu = actionMenuAreaRef.current?.contains(e.target);
-        const clickedInsideDrawer = drawerRef.current?.contains(e.target);
-        const clickedInsideTitle = titleAreaRef.current?.contains(e.target);
-        const clickedInsideEmptyTrash = emptyTrashAreaRef.current?.contains(e.target);
+    const handleContainerMouseDown = (e: MouseEvent<HTMLDivElement>) => {
+        const target = e.target instanceof Node ? e.target : null;
+        const clickedInsideTable = tableAreaRef.current?.contains(target);
+        const clickedInsideMenu = actionMenuAreaRef.current?.contains(target);
+        const clickedInsideDrawer = drawerRef.current?.contains(target);
+        const clickedInsideTitle = titleAreaRef.current?.contains(target);
+        const clickedInsideEmptyTrash = emptyTrashAreaRef.current?.contains(target);
 
         // 테이블 바깥 영역 & checkItems가 있다면
         if (
@@ -285,8 +297,8 @@ export default function Trash() {
     return (
         <>
             <Head>
-                <title>{t('meta.trash', { tabTitle })}</title>
-                <meta property="title" content={serviceName} />
+                <title>{t('meta.trash', { tabTitle: tabTitle ?? '' })}</title>
+                <meta property="title" content={serviceName ?? undefined} />
             </Head>
             <Box
                 id={'container'}
@@ -441,7 +453,7 @@ export default function Trash() {
                                 setOpen={setTypeFilterOpen}
                                 placeholder={
                                     fileType
-                                        ? t(`${getFileTypeNameByValue(fileType)}`)
+                                        ? t(`${getFileTypeNameByValue(asText(fileType))}`)
                                         : t('fileTypeFilter.filterType')
                                 }
                                 filterList={TypeFilter}
@@ -452,7 +464,7 @@ export default function Trash() {
                             <FilterDropdown
                                 open={userFilterOpen}
                                 setOpen={setUserFilterOpen}
-                                placeholder={userName ? userName : t('ownerFilter.trashFilterType')}
+                                placeholder={asText(userName) || t('ownerFilter.trashFilterType')}
                                 filterList={[]}
                                 value={userName ? userId : undefined}
                                 type={'deleteUser'}
@@ -461,7 +473,7 @@ export default function Trash() {
                             <FilterDropdown
                                 open={modifyDateFilterOpen}
                                 setOpen={setModifyDateFilterOpen}
-                                placeholder={dateFilterLabel}
+                                placeholder={dateFilterLabel ?? undefined}
                                 type={'date'}
                                 value={modifyDate}
                                 setValue={setModifyDate}
@@ -488,6 +500,7 @@ export default function Trash() {
                     ) : (
                         <DriveActionIconMenuBar
                             page="trash"
+                            openDialog={openDialog}
                             t={t}
                             router={router}
                             actionMenuAreaRef={actionMenuAreaRef}

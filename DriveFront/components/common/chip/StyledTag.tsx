@@ -1,9 +1,16 @@
 import palette from '@/theme/palette';
 import { Box, IconButton } from '@mui/material';
 import Image from 'next/image';
-import React from 'react';
+import type { ReactNode } from 'react';
 
-function StyledTag({ label, variant, index, ...props }) {
+type StyledTagProps = {
+    label: ReactNode;
+    /** 쓰이지 않지만 호출처가 넘긴다 */
+    variant?: string;
+    index?: number;
+};
+
+function StyledTag({ label, index }: StyledTagProps) {
     return (
         <Box
             sx={{

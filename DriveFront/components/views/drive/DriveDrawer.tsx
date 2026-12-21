@@ -2,7 +2,8 @@ import { Box, Drawer, IconButton, Stack, Typography } from '@mui/material';
 import Image from 'next/image';
 import palette from '@/theme/palette';
 import { getFileByFileType, getItemExt } from '@/constants/FILES';
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import type { Dispatch, SetStateAction } from 'react';
 import StyledToggle from '@/components/common/button/StyledToggle';
 import { useTranslations } from 'next-intl';
 import Details from '@/components/views/drive/Details';
@@ -11,29 +12,8 @@ import AiSimilar from '@/components/views/drive/AiSimilar';
 import useClientConfig from '@/hooks/useClientConfig';
 import { router } from 'next/client';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-
-const FileItem = ({ icon, name }) => (
-    <Box
-        display="flex"
-        alignItems="center"
-        gap={1}
-        px={1.5}
-        py={1}
-        border={`1px solid ${palette.btn_border}`}
-        borderRadius={1}
-        bgcolor="#fff"
-        maxWidth="100%"
-    >
-        <Image src={icon} alt="icon" width={18} height={18} />
-        <Typography
-            variant="body9"
-            color={'text_80'}
-            sx={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-        >
-            {name}
-        </Typography>
-    </Box>
-);
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+import type { User } from '@/context/UserContext';
 
 const PAGE_LABEL_KEYS = [
     { path: '/drive', key: 'common.label.myDrive' },
@@ -44,7 +24,17 @@ const PAGE_LABEL_KEYS = [
     { path: '/trash', key: 'common.label.trash' },
 ];
 
-export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItems, user }) {
+type DrawerTab = 'details' | 'summary' | 'similar';
+
+export type DriveDrawerProps = {
+    drawerOpen: boolean;
+    setDrawerOpen: Dispatch<SetStateAction<boolean>> | ((open: boolean) => void);
+    checkItems: DriveRow[] | null | undefined;
+    /** 쓰이지 않지만 모든 목록 페이지가 넘긴다 */
+    user?: User | null;
+};
+
+export default function DriveDrawer({ drawerOpen, setDrawerOpen, checkItems }: DriveDrawerProps) {
     const t = useTranslations();
 
     const getPageLabel = (fallbackKey = 'sidebar.search') => {
@@ -52,8 +42,12 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
         return t(match ? match.key : fallbackKey);
     };
     const { documentAiEnabled } = useClientConfig();
-    const [toggle, setToggle] = useState('details');
-    const drive = useMemo(() => (checkItems?.length === 1 ? checkItems?.[0] : {}), [checkItems]);
+    const [toggle, setToggle] = useState<DrawerTab>('details');
+    const selectedCount = checkItems?.length ?? 0;
+    const drive = useMemo<DriveRow>(
+        () => (checkItems?.length === 1 ? checkItems[0] : {}),
+        [checkItems]
+    );
     // AI 요약·유사 문서 탭 — 문서 AI 를 쓰는 테넌트의 휴지통 밖 파일 하나를 골랐을 때만
     const canUseDocumentAi =
         documentAiEnabled === true &&
@@ -65,7 +59,7 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
     }, [canUseDocumentAi]);
 
     const tabs = canUseDocumentAi ? (
-        <StyledToggle
+        <StyledToggle<DrawerTab>
             items={[
                 { title: t('aiSummary.details'), value: 'details' },
                 { title: t('aiSummary.tab'), value: 'summary' },
@@ -78,10 +72,10 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
     ) : null;
 
     const panel =
-        checkItems?.length > 1 ? (
+        selectedCount > 1 ? (
             <Stack justifyContent={'center'} alignItems={'center'} mt={12}>
                 <Typography variant={'body7'} color={'text_60'}>
-                    {t('dataDetail.multiSelected', { count: checkItems.length })}
+                    {t('dataDetail.multiSelected', { count: selectedCount })}
                 </Typography>
             </Stack>
         ) : Object.keys(drive).length === 0 ? (
@@ -146,10 +140,10 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
                     background: 'white',
                 }}
             >
-                {checkItems.length === 1 ? (
+                {selectedCount === 1 ? (
                     <Stack direction="row" alignItems="center" gap={2}>
                         <Image
-                            src={getFileByFileType(getItemExt(drive), drive?.resourceType)?.src}
+                            src={getFileByFileType(getItemExt(drive), drive?.resourceType).src}
                             alt={'/common/icon-file-ic-file-presentation-24.svg'}
                             width={24}
                             height={24}
@@ -164,7 +158,7 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
                     </Typography>
                 )}
 
-                <Box py={checkItems.length === 1 && drive ? 6 : 0}>{tabs}</Box>
+                <Box py={selectedCount === 1 && drive ? 6 : 0}>{tabs}</Box>
 
                 {panel}
             </Box>
@@ -208,10 +202,10 @@ export default function DriveDrawer({ drawerOpen, setDrawerOpen, data, checkItem
                         position: 'relative',
                     }}
                 >
-                    {checkItems.length === 1 ? (
+                    {selectedCount === 1 ? (
                         <Stack direction="row" alignItems="center" gap={2}>
                             <Image
-                                src={getFileByFileType(getItemExt(drive), drive?.resourceType)?.src}
+                                src={getFileByFileType(getItemExt(drive), drive?.resourceType).src}
                                 alt={'/common/icon-file-ic-file-presentation-24.svg'}
                                 width={24}
                                 height={24}

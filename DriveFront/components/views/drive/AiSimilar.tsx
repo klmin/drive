@@ -9,13 +9,29 @@ import { getFileByFileType, getItemExt } from '@/constants/FILES';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { useDrivePreview } from '@/hooks/useDrivePreview';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { DriveRow } from '@/components/views/drive/DriveRowCells';
+
+type SimilarFile = Schemas['Item'];
+type SimilarStatus = Schemas['ResourceSimilarResponse']['status'];
 
 /** 비교할 수 없는 상태 → 안내 문구 키 */
-const UNAVAILABLE_MESSAGE = {
+const UNAVAILABLE_MESSAGE: Partial<Record<NonNullable<SimilarStatus>, string>> = {
     NOT_INDEXED: 'aiSimilar.notIndexed',
     UNSUPPORTED: 'aiSimilar.unsupported',
     TOO_LARGE: 'aiSimilar.tooLarge',
     EXTRACTION_FAILED: 'aiSimilar.extractionFailed',
+};
+
+type SimilarState =
+    | { phase: 'loading' }
+    | { phase: 'ready'; files: SimilarFile[] }
+    | { phase: 'unavailable'; status: SimilarStatus | undefined }
+    | { phase: 'error'; message?: string };
+
+type AiSimilarProps = {
+    selectedDrive: DriveRow;
 };
 
 /** 이 이상이면 사실상 같은 내용(사본·다른 이름으로 저장) */
@@ -25,33 +41,35 @@ const SAME_CONTENT = 0.99;
  * 상세 패널 "유사 문서" 탭 — 내가 볼 수 있는 파일 중 내용이 비슷한 문서. 색인된 벡터만 비교해 외부 AI 호출이 없으므로 탭을 열면 바로 조회한다.
  * 상태: loading · ready · unavailable(색인 전·형식·크기·추출 실패) · error
  */
-export default function AiSimilar({ selectedDrive }) {
+export default function AiSimilar({ selectedDrive }: AiSimilarProps) {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const { handlePreview } = useDrivePreview({ t });
     const resourceSeq = selectedDrive?.resourceSeq;
     const ss = selectedDrive?.sharedByUserSeq ?? selectedDrive?.userSeq;
-    const [state, setState] = useState({ phase: 'loading' });
+    const [state, setState] = useState<SimilarState>({ phase: 'loading' });
     // 다른 파일을 고른 뒤 늦게 도착한 응답은 버린다
-    const requestKey = useRef(null);
+    const requestKey = useRef<string | null>(null);
 
     const load = useCallback(() => {
         if (!resourceSeq) return;
         const key = `${resourceSeq}:${ss}`;
         requestKey.current = key;
         setState({ phase: 'loading' });
-        api.Get(`resources/${resourceSeq}/similar`, { params: { ss } }).then(res => {
+        api.Get<Schemas['ApiResponseResourceSimilarResponse']>(`resources/${resourceSeq}/similar`, {
+            params: { ss },
+        }).then(res => {
             if (requestKey.current !== key) return;
             // 성공은 axios 응답, 실패는 응답 본문이 온다
-            const body = res?.data?.code ? res.data : res;
-            if (body?.code !== 200) {
-                setState({ phase: 'error', message: body?.message });
+            const envelope = body(res);
+            if (isApiError(envelope) || envelope?.code !== 200) {
+                setState({ phase: 'error', message: envelope?.message });
                 return;
             }
-            const data = body.data;
+            const data = envelope.data;
             setState(
                 data?.status === 'READY'
-                    ? { phase: 'ready', files: data.files }
+                    ? { phase: 'ready', files: data.files ?? [] }
                     : { phase: 'unavailable', status: data?.status }
             );
         });
@@ -59,7 +77,7 @@ export default function AiSimilar({ selectedDrive }) {
 
     useEffect(load, [load]);
 
-    const open = async file => {
+    const open = async (file: SimilarFile) => {
         const detail = await getResourceDetail(file.resourceSeq, { ss: file.userSeq });
         if (!detail) {
             showSnackbar(t('aiSimilar.openFailed'), 'error');
@@ -99,7 +117,11 @@ export default function AiSimilar({ selectedDrive }) {
     if (state.phase === 'unavailable' || state.files.length === 0) {
         return (
             <Typography variant="body7" color="text_60" textAlign="center" mt={12}>
-                {t(UNAVAILABLE_MESSAGE[state.status] ?? 'aiSimilar.empty')}
+                {t(
+                    (state.phase === 'unavailable' && state.status
+                        ? UNAVAILABLE_MESSAGE[state.status]
+                        : undefined) ?? 'aiSimilar.empty'
+                )}
             </Typography>
         );
     }
