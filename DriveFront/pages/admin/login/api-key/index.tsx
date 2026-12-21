@@ -7,11 +7,15 @@ import { applyApiPrefix } from '@/provider/configLoader';
 import { clearAuth, setLanguage, removePasswordChangeRequired } from '@/utils/authTokens';
 import { clearApiKeySession, setApiKeySession, waitForApiKeyMessage } from '@/utils/apiKeySession';
 import { getLicenseBlockStatus, isAuthGracePeriod } from '@/utils/license';
+import type { License, LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license';
 import ApiKeyEntryStatus from '@/components/common/ApiKeyEntryStatus';
+import type { ApiKeyEntryFailure } from '@/components/common/ApiKeyEntryStatus';
 import { ROUTES } from '@/constants/routes';
+import { isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 // 라이선스 상태별 알림 다이얼로그 i18n 키 (관리자 로그인 화면과 동일, 모든 상태에서 진입 허용)
-const LICENSE_DIALOG_CONFIG = {
+const LICENSE_DIALOG_CONFIG: Partial<Record<LicenseBlockStatus, ApiKeyEntryFailure>> = {
     NOT_ISSUED: {
         titleKey: 'admin.noLicenseDialog.title',
         descKey: 'admin.noLicenseDialog.desc',
@@ -30,7 +34,7 @@ const LICENSE_DIALOG_CONFIG = {
     },
 };
 
-const AUTH_FAILURE = {
+const AUTH_FAILURE: ApiKeyEntryFailure = {
     titleKey: 'common.errorPage.authFail.title',
     descKey: 'common.errorPage.authFail.desc',
 };
@@ -41,7 +45,7 @@ export default function AdminApiKeyLogin() {
     const router = useRouter();
     const { openDialog } = useDialog();
     const startedRef = useRef(false);
-    const [failure, setFailure] = useState(null);
+    const [failure, setFailure] = useState<ApiKeyEntryFailure | null>(null);
 
     useEffect(() => {
         if (!router.isReady || startedRef.current) return;
@@ -60,20 +64,24 @@ export default function AdminApiKeyLogin() {
             if (message.prefix) applyApiPrefix(message.prefix);
             setApiKeySession('ADMIN', message.apiKey, message.prefix);
 
-            const userRes = await api.Get('users', {}, null, { __roleType: 'ADMIN' });
-            const user = userRes?.data?.data;
+            const userRes = await api.Get<Schemas['ApiResponseUserResponse']>('users', {}, null, {
+                __roleType: 'ADMIN',
+            });
+            const user = isAxiosResponse(userRes) ? userRes.data?.data : undefined;
             if (!user) return fail();
 
-            const result = await api.Get('config/license-status');
+            const result =
+                await api.Get<NonNullable<LicenseStatusResponse>['data']>('config/license-status');
             let licenseStatus = getLicenseBlockStatus(result);
             // 차단 전 인증 실패 유예 중이면 인증 실패로 안내 (authStatus 는 admins/license 에만 있음)
-            if (!licenseStatus && result?.data?.state) {
-                const licenseRes = await api.Get('admins/license');
-                if (isAuthGracePeriod(licenseRes?.data)) licenseStatus = 'AUTH_FAILED';
+            if (!licenseStatus && isAxiosResponse(result) && result.data?.state) {
+                const licenseRes = await api.Get<NonNullable<License>>('admins/license');
+                if (isAuthGracePeriod(isAxiosResponse(licenseRes) ? licenseRes.data : undefined))
+                    licenseStatus = 'AUTH_FAILED';
             }
 
             // 응답 없음(NO_RESPONSE)은 안내 없이 진입
-            const cfg = LICENSE_DIALOG_CONFIG[licenseStatus];
+            const cfg = licenseStatus ? LICENSE_DIALOG_CONFIG[licenseStatus] : undefined;
             if (cfg) {
                 await openDialog('alert', {
                     title: t(cfg.titleKey),

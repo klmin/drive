@@ -4,6 +4,8 @@ import { Box, CircularProgress } from '@mui/material';
 import api from '@/utils/api';
 import { saveAuth } from '@/utils/authTokens';
 import { ROUTES } from '@/constants/routes';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 export default function AdminAuthEntry() {
     const router = useRouter();
@@ -19,8 +21,13 @@ export default function AdminAuthEntry() {
 
         const verify = async () => {
             try {
-                const res = await api.Post('auth/admin/entry-key/verify', { token: key });
-                if (res?.code === 200) {
+                const res = body(
+                    await api.Post<Schemas['ApiResponseLoginResponse']>(
+                        'auth/admin/entry-key/verify',
+                        { token: key }
+                    )
+                );
+                if (!isApiError(res) && res?.code === 200) {
                     saveAuth('ADMIN', res.data);
                     router.replace(ROUTES.ADMIN_ACCOUNTS_USERS);
                 } else {

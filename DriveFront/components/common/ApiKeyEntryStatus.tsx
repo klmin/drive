@@ -3,11 +3,18 @@ import { CircularProgress, Typography } from '@mui/material';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 
+/** 진입 실패 사유 — 다국어 메시지 키 */
+export type ApiKeyEntryFailure = { titleKey: string; descKey: string };
+
+type ApiKeyEntryStatusProps = {
+    failure: ApiKeyEntryFailure | null;
+};
+
 /**
  * developers iframe 진입 화면 표시 — 인증 중이면 로딩, 실패면 사유.
  * @param failure 실패 시 `{ titleKey, descKey }`, 인증 중이면 null
  */
-export default function ApiKeyEntryStatus({ failure }) {
+export default function ApiKeyEntryStatus({ failure }: ApiKeyEntryStatusProps) {
     const t = useTranslations();
 
     return (

@@ -7,7 +7,7 @@ import api from '@/utils/api';
 import { isApiError } from '@/utils/apiResponse';
 
 /** 계정 목록 행 */
-export type UserRow = { userSeq?: number; userName?: string };
+export type UserRow = { userSeq?: number | null; userName?: string | null };
 
 type Handler = (items: UserRow[]) => Promise<void>;
 
@@ -26,7 +26,7 @@ export function useUserDelete({
     getData: (isNewSearch?: boolean) => unknown;
     refreshLicense?: () => unknown;
     /** 있으면 목록을 다시 읽지 않고 삭제된 행만 뺀다(userSeq 로 찾는다) */
-    listPatch?: { remove: (seqs: (number | undefined)[]) => void };
+    listPatch?: { remove: (seqs: (number | null | undefined)[]) => void };
 }): {
     handleDeleteAdmin: Handler;
     handleDeleteUser: Handler;
@@ -47,7 +47,7 @@ export function useUserDelete({
                     ? t('deleteAdminDialog.textMultiple', { count: items.length })
                     : t('deleteAdminDialog.textSingle', { userName: userName ?? '' }),
             onClick: async () => {
-                const deletedSeqs: (number | undefined)[] = [];
+                const deletedSeqs: (number | null | undefined)[] = [];
                 for (const item of items) {
                     const res = await api.Patch<Schemas['ApiResponseVoid']>(
                         `admins/users/${item?.userSeq}/withdraw`,
@@ -98,7 +98,7 @@ export function useUserDelete({
                     ? t('deleteUserDialog.textMultiple', { n: items.length })
                     : t('deleteUserDialog.textSingle'),
             onClick: async () => {
-                const deletedSeqs: (number | undefined)[] = [];
+                const deletedSeqs: (number | null | undefined)[] = [];
                 for (const item of items) {
                     const res = await api.Patch<Schemas['ApiResponseVoid']>(
                         `admins/users/${item?.userSeq}/withdraw`,

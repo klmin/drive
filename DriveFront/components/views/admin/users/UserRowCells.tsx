@@ -1,4 +1,5 @@
 import React from 'react';
+import type { MouseEvent } from 'react';
 import { TableCell, Stack, Typography, IconButton, Chip } from '@mui/material';
 import Image from 'next/image';
 import dayjs from 'dayjs';
@@ -8,8 +9,40 @@ import ExpandMore from '@mui/icons-material/ExpandMore';
 import StyledCheckbox from '@/components/common/button/StyledCheckbox';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import { getUserByUserType } from '@/constants/USERS';
+import type { Schemas } from '@/types/api';
+import type { Translate } from '@/types/i18n';
 
-const StatusChip = ({ t, status }) => {
+/** 계정 목록 행 — 사용자 목록(AdminUserListResponse)과 탈퇴 대기 목록(AdminPendingDeleteUserListResponse) 둘 다 담는다 */
+export type UserListRow = Partial<Schemas['AdminUserListResponse']> &
+    Partial<Schemas['AdminPendingDeleteUserListResponse']>;
+
+export type UserContextMenuOpen = (e: MouseEvent<HTMLElement>, row: UserListRow) => void;
+
+type UserRowCellsProps = {
+    item: UserListRow;
+    checked: boolean;
+    showRole?: boolean;
+    showLastLogin?: boolean;
+    showStatus?: boolean;
+    showRequestedDate?: boolean;
+    showScheduledDate?: boolean;
+    showDeletedBy?: boolean;
+    onContextMenuOpen: UserContextMenuOpen;
+    onToggleCheck: (item: UserListRow) => void;
+    t: Translate;
+    hasMultipleSelection: boolean;
+    onToggleExpand: (userSeq: number | null | undefined) => void;
+    expanded: boolean;
+};
+
+/** 상태 아이콘 — 상태가 없으면(USERS 에 맞는 종류가 없으면) 그리지 않는다 */
+const UserKindIcon = ({ status }: { status: UserListRow['status'] }) => {
+    const kind = getUserByUserType(status);
+    if (!kind) return null;
+    return <Image src={kind.src} alt={kind.name} width={24} height={24} />;
+};
+
+const StatusChip = ({ t, status }: { t: Translate; status: UserListRow['status'] }) => {
     const isActive = status === 'ACTIVE';
     return (
         <Chip
@@ -28,7 +61,7 @@ const StatusChip = ({ t, status }) => {
 };
 
 /** 보호 계정 배지 — 테넌트 생성 때 만든 계정. 관리자 경로의 탈퇴·삭제·비활성·역할·비밀번호 변경은 서버가 USER_034 로 거부(유형 무관) */
-const ProtectedUserBadge = ({ t }) => (
+const ProtectedUserBadge = ({ t }: { t: Translate }) => (
     <BaseTooltip title={t('admin.protectedUser.tooltip')}>
         <Chip
             label={t('admin.protectedUser.badge')}
@@ -47,7 +80,7 @@ const ProtectedUserBadge = ({ t }) => (
 );
 
 export const UserRowCells = React.memo(
-    function UserRowCells(props) {
+    function UserRowCells(props: UserRowCellsProps) {
         const {
             item,
             checked,
@@ -100,12 +133,7 @@ export const UserRowCells = React.memo(
                                 <StyledCheckbox checked={checked} />
                             </span>
                             <span className="toggle-layer toggle-icon">
-                                <Image
-                                    src={getUserByUserType(item?.status)?.src}
-                                    alt={getUserByUserType(item?.status)?.name}
-                                    width={24}
-                                    height={24}
-                                />
+                                <UserKindIcon status={item?.status} />
                             </span>
                         </div>
                     </Stack>
@@ -144,12 +172,7 @@ export const UserRowCells = React.memo(
                                 display: { xs: 'flex', md: 'none' },
                             }}
                         >
-                            <Image
-                                src={getUserByUserType(item?.status)?.src}
-                                alt={getUserByUserType(item?.status)?.name}
-                                width={24}
-                                height={24}
-                            />
+                            <UserKindIcon status={item?.status} />
                         </Stack>
                         <Stack direction={'column'} gap={1} sx={{ minWidth: 0 }}>
                             <Stack
@@ -177,7 +200,7 @@ export const UserRowCells = React.memo(
                                 <BaseTooltip
                                     key={item.userSeq}
                                     title={item?.userName}
-                                    disableHoverListener={item.userName.length <= 30} // 추후 nameAreaWidth를 사용해 툴팁 표시하도록 수정 필요
+                                    disableHoverListener={(item.userName?.length ?? 0) <= 30} // 추후 nameAreaWidth를 사용해 툴팁 표시하도록 수정 필요
                                 >
                                     <Typography
                                         variant={'body5'}
@@ -423,7 +446,6 @@ export const UserRowCells = React.memo(
             prev.showRequestedDate === next.showRequestedDate &&
             prev.showScheduledDate === next.showScheduledDate &&
             prev.showDeletedBy === next.showDeletedBy &&
-            prev.menuTargetRow === next.menuTargetRow &&
             // 처음으로 hasMultipleSelection === true가 될 때, 렌더링 된 row '더보기' 메뉴 모두 비활성화 처리 필요
             prev.hasMultipleSelection === next.hasMultipleSelection &&
             prev.expanded === next.expanded

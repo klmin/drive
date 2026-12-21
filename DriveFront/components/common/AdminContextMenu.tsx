@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import { useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
+import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from 'react';
 import { Menu, MenuItem, Stack, Typography } from '@mui/material';
+import type { MenuItemProps } from '@mui/material';
 import { useTranslations } from 'next-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import palette from '@/theme/palette';
@@ -11,6 +13,31 @@ import { useUserDelete } from '@/hooks/useUserDelete';
 import { useLicense } from '@/provider/LicenseProvider';
 import useClientConfig from '@/hooks/useClientConfig';
 import { ROUTES } from '@/constants/routes';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+import type { Translate } from '@/types/i18n';
+import type { User } from '@/context/UserContext';
+import type { UserRow } from '@/hooks/useUserDelete';
+
+type AdminUserListItem = Schemas['AdminUserListResponse'];
+
+/** 메뉴 대상 계정 행 — 사용자 목록·삭제 대기 목록 */
+export type AdminUserRow = UserRow &
+    Partial<Pick<AdminUserListItem, 'status' | 'roles' | 'isProtected'>>;
+
+/** 목록을 다시 읽지 않고 바뀐 행만 고치는 콜백 */
+export type AdminUserListPatch = {
+    patchStatus: (userSeqs: (number | null | undefined)[], status: 'ACTIVE' | 'INACTIVE') => void;
+    remove: (userSeqs: (number | null | undefined)[]) => void;
+    refresh: (userSeq: number | null | undefined) => unknown;
+};
+
+export type AdminMenuState = {
+    visible: boolean;
+    top: number;
+    left: number;
+    selectedRow: AdminUserRow | null;
+};
 
 /** 파일 전체에서 사용되는 번역 키 상수 */
 const T = {
@@ -52,7 +79,7 @@ const T = {
     SSO_MENU_EDIT: 'common.action.modify',
 };
 
-const menuStyles = {
+const menuStyles: CSSProperties = {
     position: 'fixed',
     zIndex: 1199,
     minWidth: 220,
@@ -65,9 +92,17 @@ const menuStyles = {
     margin: 0,
 };
 
-function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }) {
-    const [anchorEl, setAnchorEl] = useState(null);
-    const handleMenuClose = drive => {
+type CustomMenuItemProps = Omit<MenuItemProps, 'children'> & {
+    text: ReactNode;
+    keyText?: string;
+    img?: ReactNode;
+    isSubMenu?: boolean;
+};
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- img 는 MenuItem 으로 넘기지 않으려고 뺀다(아이콘은 주석 처리돼 있다)
+function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }: CustomMenuItemProps) {
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
+    const handleMenuClose = () => {
         setAnchorEl(null);
     };
     return (
@@ -77,7 +112,7 @@ function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }) {
                 sx={{ width: '100%', px: 3 }}
                 onClick={e => {
                     if (isSubMenu) setAnchorEl(e.currentTarget);
-                    props.onClick && props.onClick(e);
+                    props.onClick?.(e);
                 }}
             >
                 <Stack
@@ -132,8 +167,25 @@ function CustomMenuItem({ text, keyText, img, isSubMenu, ...props }) {
     );
 }
 
+type RenderItemsArgs = {
+    onClose: () => void;
+    reload: (isNewSearch?: boolean) => unknown;
+    listPatch?: AdminUserListPatch;
+    refreshLicense: () => unknown;
+    t: Translate;
+    items: AdminUserRow[];
+    setCheckItems: Dispatch<SetStateAction<AdminUserRow[]>>;
+    user: User | null;
+    openDialog: (type: string, props?: Record<string, unknown>) => unknown;
+    showSnackbar: (message: string, severity: 'success' | 'error' | 'warning') => void;
+    pathname: string;
+    handleDeleteAdmin: (items: AdminUserRow[]) => Promise<void>;
+    handleDeleteUser: (items: AdminUserRow[]) => Promise<void>;
+    handleCompletelyDeleteUser: (items: AdminUserRow[]) => Promise<void>;
+    isSystemManaged: boolean;
+};
+
 const renderItems = ({
-    menuState,
     onClose,
     reload,
     listPatch,
@@ -144,21 +196,18 @@ const renderItems = ({
     user,
     openDialog,
     showSnackbar,
-    router,
+    pathname,
     handleDeleteAdmin,
     handleDeleteUser,
     handleCompletelyDeleteUser,
     isSystemManaged,
-}) => {
+}: RenderItemsArgs) => {
     const areAllItemsActive = items.every(item => item.status === 'ACTIVE');
     const areAllItemsInactive = items.every(item => item.status === 'INACTIVE');
-    const hasNonDeactivatableAccounts = items.some(
-        item => item.userSeq === 1 || item.userSeq === user.userSeq
-    );
     // 보호 계정(테넌트 생성 때 만든 계정)은 테넌트 유형과 관계없이 탈퇴·삭제·비활성화를 막는다(서버도 USER_034 로 거부). 활성화는 허용
     const hasProtectedAccounts = items.some(item => item.isProtected === true);
     const hasNonDeletableAccounts = items.some(
-        item => item.userSeq === 1 || item.userSeq === user.userSeq || item.isProtected === true
+        item => item.userSeq === 1 || item.userSeq === user?.userSeq || item.isProtected === true
     );
     const deactivateBlocked = areAllItemsActive && hasProtectedAccounts;
 
@@ -168,9 +217,9 @@ const renderItems = ({
             description: t(T.UPDATE_USER_STATUS_ACTIVATE),
             onClick: async () => {
                 let success = true;
-                for (let item of items) {
+                for (const item of items) {
                     const res = await api.Patch(`admins/users/${item?.userSeq}/activate`, {});
-                    if (res?.status !== 200) {
+                    if (isApiError(res) || res?.status !== 200) {
                         success = false;
                         break;
                     }
@@ -202,9 +251,9 @@ const renderItems = ({
             description: t(T.UPDATE_USER_STATUS_DEACTIVATE),
             onClick: async () => {
                 let success = true;
-                for (let item of items) {
+                for (const item of items) {
                     const res = await api.Patch(`admins/users/${item?.userSeq}/deactivate`, {});
-                    if (res?.status !== 200) {
+                    if (isApiError(res) || res?.status !== 200) {
                         success = false;
                         break;
                     }
@@ -253,13 +302,13 @@ const renderItems = ({
                     : t(T.RESTORE_ACCOUNT_TEXT_SINGLE),
             buttonName: t(T.RESTORE_ACCOUNT_BUTTON),
             onClick: async () => {
-                for (let item of items) {
+                for (const item of items) {
                     const res = await api.Patch(
                         `admins/users/pending-delete/${item.userSeq}/restore`,
                         {}
                     );
 
-                    if (res?.status === 200) {
+                    if (!isApiError(res) && res?.status === 200) {
                         successCount++;
                     } else {
                         failCount++;
@@ -293,12 +342,12 @@ const renderItems = ({
     };
 
     // 계정 목록(사용자·관리자 통합) — 삭제 안내 문구는 선택 행에 관리자가 있으면 관리자용
-    const handleDeleteAccounts = targets =>
+    const handleDeleteAccounts = (targets: AdminUserRow[]) =>
         targets.some(it => it?.roles?.includes('ADMIN'))
             ? handleDeleteAdmin(targets)
             : handleDeleteUser(targets);
 
-    switch (router.pathname) {
+    switch (pathname) {
         case ROUTES.ADMIN_ACCOUNTS_USERS:
             return (
                 <>
@@ -383,6 +432,16 @@ const renderItems = ({
     }
 };
 
+type StyledContextMenuProps = {
+    menuState: AdminMenuState;
+    onClose: () => void;
+    reload: (isNewSearch?: boolean) => unknown;
+    checkItems?: AdminUserRow[];
+    setCheckItems: Dispatch<SetStateAction<AdminUserRow[]>>;
+    user: User | null;
+    listPatch?: AdminUserListPatch;
+};
+
 const StyledContextMenu = ({
     menuState,
     onClose,
@@ -391,8 +450,8 @@ const StyledContextMenu = ({
     setCheckItems,
     user,
     listPatch,
-}) => {
-    const menuRef = useRef(null);
+}: StyledContextMenuProps) => {
+    const menuRef = useRef<HTMLUListElement>(null);
     const t = useTranslations();
     const [position, setPosition] = useState({ top: menuState.top, left: menuState.left });
 
@@ -412,8 +471,9 @@ const StyledContextMenu = ({
     });
 
     const items = useMemo(() => {
-        const base = checkItems?.length > 1 ? checkItems : [menuState.selectedRow];
-        return (base ?? []).filter(Boolean); // [null] 방어
+        const base = checkItems && checkItems.length > 1 ? checkItems : [menuState.selectedRow];
+        // [null] 방어
+        return (base ?? []).filter((item): item is AdminUserRow => Boolean(item));
     }, [menuState.selectedRow, checkItems]);
 
     // 메뉴 위치 보정
@@ -421,16 +481,17 @@ const StyledContextMenu = ({
         if (!menuRef.current) return;
 
         const { offsetHeight, offsetWidth } = menuRef.current;
-        const { innerHeight, innerWidth, e } = window;
+        const { innerHeight, innerWidth } = window;
 
         let top = menuState.top;
         let left = menuState.left;
 
-        if (window.event.target.id === 'dots') {
-            const rect = window.event.target.getBoundingClientRect();
+        const target = window.event?.target;
+        if (target instanceof Element && target.id === 'dots') {
+            const rect = target.getBoundingClientRect();
             top = rect.bottom + 12;
-        } else if (window.event.target.id === 'dots-button') {
-            const rect = window.event.target.getBoundingClientRect();
+        } else if (target instanceof Element && target.id === 'dots-button') {
+            const rect = target.getBoundingClientRect();
             top = rect.bottom + 6;
         }
 
@@ -446,8 +507,9 @@ const StyledContextMenu = ({
     }, [menuState.top, menuState.left, menuState.visible]);
 
     useEffect(() => {
-        const handleClickOutside = event => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
+        const handleClickOutside = (event: MouseEvent | TouchEvent) => {
+            const inside = event.target instanceof Node && menuRef.current?.contains(event.target);
+            if (menuRef.current && !inside) {
                 onClose();
             }
         };
@@ -478,7 +540,6 @@ const StyledContextMenu = ({
             }}
         >
             {renderItems({
-                menuState,
                 onClose,
                 reload,
                 listPatch,
@@ -489,7 +550,7 @@ const StyledContextMenu = ({
                 user,
                 openDialog,
                 showSnackbar,
-                router,
+                pathname: router.pathname,
                 handleDeleteAdmin,
                 handleDeleteUser,
                 handleCompletelyDeleteUser,

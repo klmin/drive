@@ -26,12 +26,25 @@ const menuItemLabelSx = {
 };
 
 /** 프로필 이미지와 수정 드롭다운(이미지 업로드 / 기본 이미지로 변경) — 서버 기준에 안 맞는 파일은 onInvalidImage(문구)로만 알린다 */
-export default function ProfileImageEditor({ src, onSelectImage, onResetImage, onInvalidImage }) {
+type ProfileImageEditorProps = {
+    src?: string | null;
+    onSelectImage?: (file: File) => void;
+    onResetImage?: () => void;
+    /** 서버 기준에 안 맞는 파일 — 사용자에게 보일 문구 */
+    onInvalidImage?: (message: string) => void;
+};
+
+export default function ProfileImageEditor({
+    src,
+    onSelectImage,
+    onResetImage,
+    onInvalidImage,
+}: ProfileImageEditorProps) {
     const t = useTranslations();
 
-    const fileInputRef = useRef(null);
-    const editTriggerRef = useRef(null);
-    const [anchorEl, setAnchorEl] = useState(null);
+    const fileInputRef = useRef<HTMLInputElement>(null);
+    const editTriggerRef = useRef<HTMLButtonElement>(null);
+    const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
 
     const closeMenu = () => {
         setAnchorEl(null);
@@ -123,13 +136,15 @@ export default function ProfileImageEditor({ src, onSelectImage, onResetImage, o
                 style={{ display: 'none' }}
                 accept={PROFILE_IMAGE_ACCEPT}
                 onChange={e => {
-                    const file = e.target.files[0];
+                    const file = e.target.files?.[0];
                     if (file) {
                         try {
                             validateProfileImage(file, t);
                             onSelectImage?.(file);
                         } catch (error) {
-                            onInvalidImage?.(error.message);
+                            onInvalidImage?.(
+                                error instanceof Error ? error.message : String(error)
+                            );
                         }
                     }
                     e.target.value = ''; // 같은 파일 재선택도 변경으로 잡기 위해 초기화

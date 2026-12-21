@@ -3,7 +3,8 @@ import { ArrowFilledDown, ArrowFilledUp } from '@/icon/Arrow';
 import Image from 'next/image';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import api from '@/utils/api';
 import { useTranslations } from 'next-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
@@ -13,12 +14,14 @@ import { setLanguage } from '@/utils/authTokens';
 import ProfileImageEditor from '@/components/common/input/ProfileImageEditor';
 import StyledTextField, { FieldErrorMessage } from '@/components/common/input/StyledTextField';
 import CountrySelect from '@/components/common/input/CountrySelect';
+import type { CountryCode } from '@/components/common/input/CountrySelect';
 import typography from '@/theme/typography';
 import { getDialCodeDigits } from '@/utils/format';
 import { trimEdgeSpaces, validatePhoneAndCountry } from '@/utils/userUtils';
 import { useUser } from '@/context/UserContext';
 import { ROUTES } from '@/constants/routes';
 import MyApiKeySection from '@/components/common/MyApiKeySection';
+import { isApiError } from '@/utils/apiResponse';
 
 const PasswordRoundBox = () => {
     return (
@@ -26,7 +29,15 @@ const PasswordRoundBox = () => {
     );
 };
 
-const UserInfoStack = ({ title, ele, isFirst, isLast, noFixedHeight }) => {
+type UserInfoStackProps = {
+    title: ReactNode;
+    ele: ReactNode;
+    isFirst?: boolean;
+    isLast?: boolean;
+    noFixedHeight?: boolean;
+};
+
+const UserInfoStack = ({ title, ele, isFirst, isLast, noFixedHeight }: UserInfoStackProps) => {
     const border = { md: `1px solid ${palette.control_border_normal}` };
     return (
         <Stack direction={{ md: 'row', xs: 'column' }}>
@@ -83,22 +94,22 @@ export default function Account() {
     const router = useRouter();
     const { openDialog } = useDialog();
 
-    const [profileImageFile, setProfileImageFile] = useState(null);
+    const [profileImageFile, setProfileImageFile] = useState<File | null>(null);
     const [deleteProfileImage, setDeleteProfileImage] = useState(false);
     const [profileImageError, setProfileImageError] = useState('');
     const [lang, setLang] = useState('');
-    const langTriggerRef = useRef(null);
-    const [langAnchorEl, setLangAnchorEl] = useState(null);
-    const langLabelMap = {
+    const langTriggerRef = useRef<HTMLButtonElement>(null);
+    const [langAnchorEl, setLangAnchorEl] = useState<HTMLElement | null>(null);
+    const langLabelMap: Record<string, string> = {
         ko: t('common.language.ko'),
         en: t('common.language.en'),
         es: t('common.language.es'),
     };
     const [screen, setScreen] = useState('');
     const [phoneChange, setPhoneChange] = useState(false);
-    const [countryCode, setCountryCode] = useState(null);
+    const [countryCode, setCountryCode] = useState<CountryCode | null>(null);
     const [phone, setPhone] = useState('');
-    const phoneInputRef = useRef(null);
+    const phoneInputRef = useRef<HTMLInputElement>(null);
 
     // 국가 번호·전화번호는 둘 다 있거나 둘 다 없어야 한다 — 어긋나면 문구를 띄우고 저장을 막는다
     const errorMessagePhone = useMemo(() => {
@@ -106,7 +117,7 @@ export default function Account() {
             validatePhoneAndCountry(phone, countryCode?.value || '', t);
             return '';
         } catch (error) {
-            return error.message;
+            return error instanceof Error ? error.message : '';
         }
     }, [phone, countryCode, t]);
 
@@ -125,7 +136,7 @@ export default function Account() {
         setProfileImageError('');
     }, [user]);
 
-    const handleSelectProfileImage = useCallback(file => {
+    const handleSelectProfileImage = useCallback((file: File) => {
         setProfileImageFile(file);
         setPreviewUrl(URL.createObjectURL(file));
         setDeleteProfileImage(false);
@@ -140,7 +151,7 @@ export default function Account() {
     }, []);
 
     // 서버 기준에 안 맞는 파일 — 기본 이미지로 변경과 같이 비우고 문구 표시
-    const handleInvalidProfileImage = useCallback(message => {
+    const handleInvalidProfileImage = useCallback((message: string) => {
         setProfileImageFile(null);
         setPreviewUrl('');
         setDeleteProfileImage(true);
@@ -162,7 +173,7 @@ export default function Account() {
                     dpi: deleteProfileImage,
                 });
 
-                if (res?.status === 200) {
+                if (!isApiError(res) && res?.status === 200) {
                     setLanguage('ADMIN', lang);
                     showSnackbar(t('adminSetting.save.success'), 'success');
                     router.reload();

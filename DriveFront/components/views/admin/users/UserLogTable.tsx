@@ -18,6 +18,14 @@ import api from '@/utils/api';
 import { styled } from '@mui/material/styles';
 import typography from '@/theme/typography';
 import { useTranslations } from 'use-intl';
+import { isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
+
+type UserLog = Schemas['AdminUserLogResponse'];
+
+type UserLogTableProps = {
+    userSeq: number | null | undefined;
+};
 
 const Root = styled('div')(({ theme }) => ({
     table: {
@@ -81,36 +89,38 @@ const Root = styled('div')(({ theme }) => ({
     },
 }));
 
-const UserLogTable = ({ userSeq }) => {
+const UserLogTable = ({ userSeq }: UserLogTableProps) => {
     const t = useTranslations();
-    const [logs, setLogs] = useState([]);
+    const [logs, setLogs] = useState<UserLog[]>([]);
     const [loadingInit, setLoadingInit] = useState(false); // 초기 로딩
     const [loadingMore, setLoadingMore] = useState(false);
 
-    const tableContainerRef = useRef(null);
-    const [cursorId, setCursorId] = useState(null);
+    const tableContainerRef = useRef<HTMLDivElement>(null);
+    const [cursorId, setCursorId] = useState<number | null>(null);
     const [hasNext, setHasNext] = useState(false);
     const [cursorSearchCount, setCursorSearchCount] = useState(0);
 
     // 간단 캐시: 이 컴포넌트 인스턴스 기준
     // const fetchedRef = useRef(false);
-    console.log(userSeq);
 
-    const getLogs = async isNewSearch => {
+    const getLogs = async (isNewSearch: boolean) => {
         if (isNewSearch) setLoadingInit(true);
         else setLoadingMore(true);
 
         try {
-            const res = await api.Get(`admins/users/${userSeq}/log`, {
-                params: {
-                    ps: isNewSearch || !cursorId ? 20 : 10,
-                    ci: isNewSearch ? null : cursorId,
-                },
-            });
+            const res = await api.Get<Schemas['ApiResponseListAdminUserLogResponse']>(
+                `admins/users/${userSeq}/log`,
+                {
+                    params: {
+                        ps: isNewSearch || !cursorId ? 20 : 10,
+                        ci: isNewSearch ? null : cursorId,
+                    },
+                }
+            );
 
-            if (res?.status === 200) {
-                setHasNext(res?.data?.hasNext);
-                setCursorId(res?.data?.nextCursor);
+            if (!isApiError(res) && res?.status === 200) {
+                setHasNext(res?.data?.hasNext ?? false);
+                setCursorId(res?.data?.nextCursor ?? null);
                 const newData = res?.data?.data ?? [];
                 if (isNewSearch) {
                     setLogs(newData);
@@ -188,7 +198,10 @@ const UserLogTable = ({ userSeq }) => {
                         height={24}
                     />
                 </Box>
-                <Typography variant={'h7'}>{t('Settings.security.title')}</Typography>
+                {/* 테마에 없는 'h7' 을 쓰고 있었다 — 스타일 없이 상속받던 그대로 둔다 */}
+                <Typography variant="inherit" component="span">
+                    {t('Settings.security.title')}
+                </Typography>
             </Stack>
             <Root>
                 <TableContainer ref={tableContainerRef} sx={{ maxHeight: 44 * 5 }}>
@@ -216,7 +229,7 @@ const UserLogTable = ({ userSeq }) => {
 
                         <TableBody>
                             {logs.map((s, index) => (
-                                <TableRow key={s.logSeq ?? index}>
+                                <TableRow key={s.userLogSeq ?? index}>
                                     {/* 위치 */}
                                     <TableCell sx={{ maxWidth: 580 }}>
                                         <Box display="flex" alignItems="center" gap={2}>
@@ -297,7 +310,7 @@ const UserLogTable = ({ userSeq }) => {
 
 export default UserLogTable;
 
-const getColor = type => {
+const getColor = (type: string | null) => {
     if (type === 'LOGIN') return palette.text_tab_selected;
     if (type === 'LOGOUT') return palette.status_error;
     return palette.status_confirm;

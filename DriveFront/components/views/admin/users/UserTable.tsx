@@ -13,18 +13,36 @@ import {
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type {
+    ComponentProps,
+    Dispatch,
+    KeyboardEvent,
+    MouseEvent,
+    RefObject,
+    SetStateAction,
+} from 'react';
 import { useTranslations } from 'next-intl';
 import { useUser } from '@/context/UserContext';
 import StyledContextMenu from '@/components/common/AdminContextMenu';
+import type { AdminMenuState, AdminUserListPatch } from '@/components/common/AdminContextMenu';
 import { useRouter } from '@/hooks/useRouter';
 import { useUserDelete } from '@/hooks/useUserDelete';
 import { useLicense } from '@/provider/LicenseProvider';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import React from 'react';
 import { PerfProfiler } from '@/tests/perf/PerfProfiler';
 import { TableVirtuoso } from 'react-virtuoso';
+import type {
+    ContextProp,
+    ItemProps,
+    ScrollerProps,
+    TableBodyProps,
+    TableComponents,
+    TableProps,
+    TableVirtuosoHandle,
+} from 'react-virtuoso';
 import { UserRowCells } from './UserRowCells';
+import type { UserContextMenuOpen, UserListRow } from './UserRowCells';
 import UserLogTable from './UserLogTable';
 import useDevice from '@/hooks/useDevice';
 import useMarqueeSelection from '@/hooks/useMarqueeSelection';
@@ -156,19 +174,39 @@ const Root = styled('div')(({ theme }) => ({
     },
 }));
 
+/** Virtuoso 가 그리는 한 줄 — 계정 행, 펼친 로그 행, (그룹 목록일 때) 그룹 제목 */
+type VirtuosoItem =
+    | { type: 'row'; item: UserListRow }
+    | { type: 'detail'; item: UserListRow }
+    | { type: 'group'; groupTitle: string };
+
+type TableContext = {
+    virtuosoData: VirtuosoItem[];
+    checkedSetRef: RefObject<Set<number | null | undefined>>;
+    onRowMouseDown: (e: MouseEvent) => void;
+    onRowClickCombined: (e: MouseEvent, item: UserListRow) => void;
+    onContextMenuOpen: UserContextMenuOpen;
+};
+
+type TableHeadProps = Pick<ComponentProps<'thead'>, 'children' | 'style'>;
+
 const VirtuosoTableComponents = {
-    Scroller: React.forwardRef((props, ref) => (
-        <TableContainer
-            {...props}
-            ref={ref}
-            data-testid="drive-table-container"
-            sx={{
-                overflowX: 'hidden',
-                height: '100%',
-            }}
-        />
-    )),
-    Table: props => (
+    Scroller: forwardRef<HTMLDivElement, ScrollerProps & ContextProp<TableContext>>(
+        function UserTableScroller(props, ref) {
+            return (
+                <TableContainer
+                    {...props}
+                    ref={ref}
+                    data-testid="drive-table-container"
+                    sx={{
+                        overflowX: 'hidden',
+                        height: '100%',
+                    }}
+                />
+            );
+        }
+    ),
+    Table: (props: TableProps & ContextProp<TableContext>) => (
         <Table
             {...props}
             stickyHeader
@@ -181,32 +219,41 @@ const VirtuosoTableComponents = {
             }}
         />
     ),
-    TableHead: React.forwardRef((props, ref) => <TableHead {...props} ref={ref} />),
-    TableBody: React.forwardRef((props, ref) => (
-        <TableBody
-            {...props}
-            ref={ref}
-            sx={{
-                display: 'table-row-group',
-                height: 'auto !important',
-            }}
-        />
-    )),
+    TableHead: forwardRef<HTMLTableSectionElement, TableHeadProps & ContextProp<TableContext>>(
+        function UserTableTableHead(props, ref) {
+            return <TableHead {...props} ref={ref} />;
+        }
+    ),
+    TableBody: forwardRef<HTMLTableSectionElement, TableBodyProps & ContextProp<TableContext>>(
+        function UserTableTableBody(props, ref) {
+            return (
+                <TableBody
+                    {...props}
+                    ref={ref}
+                    sx={{
+                        display: 'table-row-group',
+                        height: 'auto !important',
+                    }}
+                />
+            );
+        }
+    ),
 
-    TableRow: rowProps => {
+    TableRow: (rowProps: ItemProps<VirtuosoItem> & ContextProp<TableContext>) => {
         const index = rowProps['data-index']; // Virtuoso가 넣어주는 현재 row index
         const ctx = rowProps.context; // TableVirtuoso context 접근
         const v = ctx?.virtuosoData?.[index]; // 현재 row의 데이터
 
         // group row는 이벤트 최소화
         // group 구분 row나 detail인 경우 TableRow Custom에서 제외
-        if (!v || v.type === 'group' || v.type === 'detail') {
+        if (!v || v.type !== 'row') {
             return <TableRow {...rowProps} className="table-section-label" />;
         }
 
         const item = v.item;
         const checked = ctx.checkedSetRef.current.has(item.userSeq);
 
+        // 드래그 핸들러(onDragStart 등)는 context 에 없어 부르면 예외가 났다 — 넘기지 않는다
         return (
             <TableRow
                 {...rowProps} // data-index/aria/virt style 유지
@@ -222,11 +269,6 @@ const VirtuosoTableComponents = {
                     ctx.onContextMenuOpen(e, item);
                 }}
                 draggable
-                onDragStart={e => ctx.onDragStart(e, item)}
-                onDragOver={e => ctx.onDragOver(e, item)}
-                onDrop={e => ctx.onDrop(e, item)}
-                onDragLeave={ctx.onDragLeave}
-                onDragEnd={ctx.onDragEnd}
                 sx={{
                     cursor: 'pointer',
                     borderBottom: `1px solid ${palette.table_divider_nomal}`,
@@ -235,10 +277,33 @@ const VirtuosoTableComponents = {
             />
         );
     },
+} satisfies TableComponents<VirtuosoItem, TableContext>;
+
+type UserColumn = {
+    field: string;
+    headerName: string;
+    align?: 'left' | 'center' | 'right';
+    isMobile?: boolean;
+    isDeletedBy?: boolean;
 };
-VirtuosoTableComponents.Scroller.displayName = 'UserTableScroller';
-VirtuosoTableComponents.TableHead.displayName = 'UserTableTableHead';
-VirtuosoTableComponents.TableBody.displayName = 'UserTableTableBody';
+
+type UserTableProps = {
+    /** 평평한 목록, 또는 그룹 제목별 목록 */
+    data: UserListRow[] | Record<string, UserListRow[]>;
+    getData: (isNewSearch?: boolean) => unknown;
+    checkItems: UserListRow[];
+    setCheckItems: Dispatch<SetStateAction<UserListRow[]>>;
+    hasNext: boolean;
+    cursorSearchCount?: number;
+    setCursorSearchCount: Dispatch<SetStateAction<number>>;
+    showRole?: boolean;
+    showLastLogin?: boolean;
+    showStatus?: boolean;
+    showRequestedDate?: boolean;
+    showScheduledDate?: boolean;
+    showDeletedBy?: boolean;
+    listPatch?: AdminUserListPatch;
+};
 
 export default function UserTable({
     data,
@@ -246,7 +311,6 @@ export default function UserTable({
     checkItems,
     setCheckItems,
     hasNext,
-    cursorSearchCount,
     setCursorSearchCount,
     showRole,
     showLastLogin,
@@ -255,17 +319,15 @@ export default function UserTable({
     showScheduledDate,
     showDeletedBy,
     listPatch,
-}) {
+}: UserTableProps) {
     const t = useTranslations();
     const user = useUser();
     const router = useRouter();
 
     // (가상화) Virtuoso의 스크롤/인덱스 제어용 ref
-    const virtuosoRef = useRef(null);
+    const virtuosoRef = useRef<TableVirtuosoHandle>(null);
     // 스크롤 컨테이너 DOM 직접 참조(marquee 선택용)
-    const scrollerElRef = useRef(null);
-
-    const [menuTargetRow, setMenuTargetRow] = useState('');
+    const scrollerElRef = useRef<HTMLElement | null>(null);
 
     // recent/일반 공통 플랫 데이터
     const flatData = useMemo(() => {
@@ -280,18 +342,16 @@ export default function UserTable({
     const hasMultipleSelection = checkItems.length >= 2;
 
     // 단축키용
-    const [anchorIndex, setAnchorIndex] = useState(null); // 기준점 shift 선택 시 사용
-    const [activeIndex, setActiveIndex] = useState(null);
-    const rootRef = useRef(null);
-
-    const rowAnchorRefs = useRef({});
+    const [anchorIndex, setAnchorIndex] = useState<number | null>(null); // 기준점 shift 선택 시 사용
+    const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const rootRef = useRef<HTMLDivElement>(null);
 
     const { isPc } = useDevice();
     // 최신 activeIndex/flatData를 raf 루프에서 읽을 수 있게 ref로 미러링
     const activeIndexRef = useRef(0);
-    const flatDataRef = useRef([]);
+    const flatDataRef = useRef<UserListRow[]>([]);
 
-    const [menuState, setMenuState] = useState({
+    const [menuState, setMenuState] = useState<AdminMenuState>({
         visible: false,
         top: 0,
         left: 0,
@@ -300,9 +360,9 @@ export default function UserTable({
     const isPendingDeletion = router.asPath.includes('pending-deletion');
 
     // UserRow 확장 상태
-    const [expandedSet, setExpandedSet] = useState(() => new Set());
+    const [expandedSet, setExpandedSet] = useState(() => new Set<number | null | undefined>());
 
-    const toggleExpand = useCallback(userSeq => {
+    const toggleExpand = useCallback((userSeq: number | null | undefined) => {
         setExpandedSet(prev => {
             const next = new Set(prev);
             if (next.has(userSeq)) next.delete(userSeq);
@@ -315,7 +375,7 @@ export default function UserTable({
         setMenuState({ ...menuState, visible: false });
     };
 
-    const handleContextMenu = (e, row) => {
+    const handleContextMenu = (e: MouseEvent<HTMLElement>, row: UserListRow) => {
         // console.log('Row right-clicked:', row);
         e.preventDefault();
         setMenuState({
@@ -326,7 +386,7 @@ export default function UserTable({
         });
     };
 
-    const columns = [
+    const columns: UserColumn[] = [
         {
             field: 'name',
             headerName: 'common.label.userName',
@@ -359,7 +419,7 @@ export default function UserTable({
 
     // handleToggleCheck는 함수 참조가 고정되어서 memo Row에 유리하도록 useCallback 사용?
     const handleToggleCheck = useCallback(
-        user => {
+        (user: UserListRow) => {
             setCheckItems(prev => {
                 const exists = (prev ?? []).some(i => i.userSeq === user.userSeq);
                 return exists ? prev.filter(i => i.userSeq !== user.userSeq) : [...prev, user];
@@ -387,20 +447,20 @@ export default function UserTable({
 
     // userSeq → index 매핑
     const idIndexMap = useMemo(() => {
-        const m = new Map();
+        const m = new Map<number | null | undefined, number>();
         flatData.forEach((it, i) => m.set(it.userSeq, i));
         return m;
     }, [flatData]);
 
     const updateSelection = useCallback(
-        nextItems => {
+        (nextItems: UserListRow[]) => {
             setCheckItems(nextItems);
         },
         [setCheckItems]
     );
 
     const selectSingleByIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const it = flatData[idx];
             if (it) {
                 activeIndexRef.current = idx;
@@ -412,7 +472,7 @@ export default function UserTable({
     );
 
     const toggleOneByIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const it = flatData[idx];
             if (!it) return;
             const exists = checkedSet.has(it.userSeq);
@@ -425,7 +485,7 @@ export default function UserTable({
     );
 
     const selectRangeToIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const anchor = anchorIndex ?? idx; // 기준점 없으면 현재 클릭으로
             const start = Math.min(anchor ?? idx, idx);
             const end = Math.max(anchor ?? idx, idx);
@@ -450,7 +510,7 @@ export default function UserTable({
 
     // 행 클릭 공통 핸들러 (Shift/Ctrl/Cmd 지원)
     const handleRowClickCombined = useCallback(
-        (e, item) => {
+        (e: MouseEvent, item: UserListRow) => {
             const idx = idIndexMap.get(item.userSeq) ?? 0;
 
             if (e.metaKey || e.ctrlKey) {
@@ -474,11 +534,12 @@ export default function UserTable({
     );
 
     // 입력 요소라면 단축키 무시
-    const isTextEditingTarget = el => {
-        const tag = (el?.tagName || '').toLowerCase();
+    const isTextEditingTarget = (el: EventTarget | null) => {
+        if (!(el instanceof HTMLElement)) return false;
+        const tag = (el.tagName || '').toLowerCase();
         if (tag === 'textarea') return true;
-        if (el?.isContentEditable) return true;
-        if (tag !== 'input') return false;
+        if (el.isContentEditable) return true;
+        if (!(el instanceof HTMLInputElement)) return false;
 
         const type = (el.type || '').toLowerCase();
         // 텍스트 입력형만 true, checkbox, radio 등은 false
@@ -499,7 +560,7 @@ export default function UserTable({
     };
 
     // Shift 범위 선택 시 텍스트 선택 방지
-    const handleRowMouseDown = useCallback(e => {
+    const handleRowMouseDown = useCallback((e: MouseEvent) => {
         if (e.shiftKey && !isTextEditingTarget(e.target)) {
             e.preventDefault(); // 텍스트 선택 시작 자체 방지
             window.getSelection()?.removeAllRanges(); // Safari 등에서 이미 잡힌 텍스트 선택 해제
@@ -508,15 +569,18 @@ export default function UserTable({
 
     // 빈 공간 클릭 시 Root에 포커스 (= 목록 영역 포커스)
     const handleRootMouseDown = useCallback(
-        e => {
+        (e: MouseEvent<HTMLDivElement>) => {
             if (!isTextEditingTarget(e.target)) {
                 rootRef.current?.focus?.();
             }
             // 테이블 안 빈 영역(행/헤더/컨트롤이 아닌 곳, 예: 짧은 목록의 하단 여백)
             // 클릭 시 선택 해제
             if (
-                !e.target?.closest?.(
-                    '.user-row, .table-section-label, thead, button, a, input, textarea, select, label, [role="menu"], [role="menuitem"], [data-marquee-ignore]'
+                !(
+                    e.target instanceof Element &&
+                    e.target.closest(
+                        '.user-row, .table-section-label, thead, button, a, input, textarea, select, label, [role="menu"], [role="menuitem"], [data-marquee-ignore]'
+                    )
                 )
             ) {
                 setCheckItems(prev => (prev.length ? [] : prev));
@@ -537,9 +601,9 @@ export default function UserTable({
     // (가상화) "아이템 index" → "Virtuoso(렌더링) index" 매핑이 필요
     // - recent는 group row가 섞이므로, scrollToIndex에 그대로 item index를 넣으면 틀어짐
     const virtuosoData = useMemo(() => {
-        const list = [];
+        const list: VirtuosoItem[] = [];
 
-        const pushRowWithDetail = item => {
+        const pushRowWithDetail = (item: UserListRow) => {
             list.push({ type: 'row', item });
             if (expandedSet.has(item.userSeq)) {
                 list.push({ type: 'detail', item }); // 확장용 추가 row (사용자 로그)
@@ -579,9 +643,9 @@ export default function UserTable({
 
     const virtuosoIndexBySeq = useMemo(() => {
         // (가상화) userSeq → virtuoso index
-        const m = new Map();
+        const m = new Map<number, number>();
         virtuosoData.forEach((v, idx) => {
-            if (v?.type === 'row' && v?.item?.userSeq) {
+            if (v.type === 'row' && v.item.userSeq) {
                 m.set(v.item.userSeq, idx);
             }
         });
@@ -590,7 +654,7 @@ export default function UserTable({
 
     // 선택 요소 즉시 갱싱
     const setSelectionByIndex = useCallback(
-        idx => {
+        (idx: number) => {
             const list = flatDataRef.current;
             const it = list[idx];
             if (!it) return;
@@ -606,13 +670,13 @@ export default function UserTable({
     );
 
     const scrollToItemIndex = useCallback(
-        idx => {
+        (idx: number) => {
             // (가상화) 선택된 "아이템 index"를 virtuoso index로 변환해 스크롤
             const list = flatDataRef.current;
             const it = list[idx];
             if (!it) return;
 
-            const vIdx = virtuosoIndexBySeq.get(it.userSeq);
+            const vIdx = it.userSeq == null ? undefined : virtuosoIndexBySeq.get(it.userSeq);
             if (vIdx == null) return;
 
             virtuosoRef.current?.scrollToIndex({
@@ -624,7 +688,7 @@ export default function UserTable({
         [virtuosoIndexBySeq]
     );
 
-    function stepMove(dir) {
+    function stepMove(dir: number) {
         const list = flatDataRef.current;
         const last = activeIndexRef.current;
 
@@ -640,7 +704,7 @@ export default function UserTable({
         });
     }
 
-    function startHold(dir) {
+    function startHold(dir: number) {
         const h = holdRef.current;
         if (h.active && h.dir === dir) return;
 
@@ -653,7 +717,7 @@ export default function UserTable({
         stepMove(dir);
 
         // raf 루프
-        const loop = t => {
+        const loop = (t: number) => {
             if (!h.active) return;
             if (t - h.lastStepAt >= h.interval) {
                 h.lastStepAt = t;
@@ -673,7 +737,7 @@ export default function UserTable({
 
     // 키보드 단축키
     const handleKeyDown = useCallback(
-        async e => {
+        async (e: KeyboardEvent<HTMLDivElement>) => {
             if (isTextEditingTarget(e.target)) return;
 
             const withCmd = e.metaKey;
@@ -709,11 +773,13 @@ export default function UserTable({
                 case 'Delete':
                     // 보호 계정이 섞여 있으면 메뉴와 같이 삭제하지 않는다(서버도 USER_034 로 거부)
                     if (checkItems.length > 0 && !checkItems.some(it => it?.isProtected === true)) {
-                        isPendingDeletion
-                            ? await handleCompletelyDeleteUser(checkItems)
-                            : checkItems.some(it => it?.roles?.includes('ADMIN'))
-                              ? await handleDeleteAdmin(checkItems)
-                              : await handleDeleteUser(checkItems);
+                        if (isPendingDeletion) {
+                            await handleCompletelyDeleteUser(checkItems);
+                        } else if (checkItems.some(it => it?.roles?.includes('ADMIN'))) {
+                            await handleDeleteAdmin(checkItems);
+                        } else {
+                            await handleDeleteUser(checkItems);
+                        }
                     }
                     break;
                 case 'Enter':
@@ -763,7 +829,7 @@ export default function UserTable({
     }, [allCheck, flatData, setCheckItems]);
 
     const onContextMenuOpen = useCallback(
-        (e, row) => {
+        (e: MouseEvent<HTMLElement>, row: UserListRow) => {
             if (!checkedSetRef.current.has(row.userSeq)) setCheckItems([row]);
             handleContextMenu(e, row);
         },
@@ -792,12 +858,6 @@ export default function UserTable({
     useEffect(() => {
         loadingMoreRef.current = false;
     }, [dataLen]);
-
-    useEffect(() => {
-        if (rowAnchorRefs.current?.[menuTargetRow]) {
-            setRowMenuAnchorEl(rowAnchorRefs.current[menuTargetRow]);
-        }
-    }, [menuTargetRow]);
 
     useEffect(() => {
         rootRef.current?.focus?.();
@@ -845,7 +905,9 @@ export default function UserTable({
 
     // itemContent를 useCallback으로 고정
     const virtuosoItemContent = useCallback(
-        (index, v) => {
+        (index: number, v: VirtuosoItem) => {
+            // 그룹 제목 행은 TableRow 가 그린다(평평한 목록만 쓰여 지금은 나오지 않는다)
+            if (v.type === 'group') return null;
             if (v.type === 'detail') {
                 return (
                     <TableCell
@@ -947,11 +1009,6 @@ export default function UserTable({
                     return (
                         <TableCell
                             key={col.field}
-                            ref={el => {
-                                if (el && menuTargetRow === col.field) {
-                                    columnAnchorRefs.current[col.field] = el;
-                                }
-                            }}
                             align={col.align}
                             sx={{
                                 // background: menuAnchorEl && col.isField && `${palette.btn_white_bg_hover} !important`,
@@ -994,7 +1051,6 @@ export default function UserTable({
         showRequestedDate,
         showScheduledDate,
         showDeletedBy,
-        menuTargetRow,
     ]);
 
     return (
@@ -1013,7 +1069,7 @@ export default function UserTable({
             >
                 {/* (가상화) TableContainer/Table/TableBody 직접 렌더 대신 TableVirtuoso 사용 */}
                 <TableVirtuoso
-                    computeItemKey={(index, v) => {
+                    computeItemKey={(index, v: VirtuosoItem) => {
                         // v.type === 'group' ? `g:${v.groupTitle}` : `r:${v.item.userSeq}`
                         if (v.type === 'group') return `g:${v.groupTitle}`;
                         if (v.type === 'detail') return `d:${v.item.userSeq}`;
@@ -1021,7 +1077,7 @@ export default function UserTable({
                     }}
                     ref={virtuosoRef} // (가상화) scrollToIndex 사용을 위한 ref
                     scrollerRef={el => {
-                        scrollerElRef.current = el;
+                        scrollerElRef.current = el instanceof HTMLElement ? el : null;
                     }} // 스크롤 컨테이너 DOM 직접 참조(marquee 선택용)
                     data={virtuosoData} // (가상화) group row 포함한 렌더링 데이터
                     components={VirtuosoTableComponents} // (가상화) MUI Table 매핑
