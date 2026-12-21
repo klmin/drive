@@ -186,7 +186,14 @@ export const startConversation = async (question: string, scope: Scope[] = []) =
 
 순서: `constants` → `utils/api` → `apis/*` → 나머지 `utils` → `hooks` → `context`·`provider`.
 
-PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 진행 중, (B) 나머지 `utils`, (C) `hooks`·`context`·`provider`.
+PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#179), (B) 나머지 `utils` — 진행 중, (C) `hooks`·`context`·`provider`.
+
+(B) 에서 정한 것
+- `Role` 은 `utils/authTokens` 에 둔다(`utils/api` 는 다시 내보낸다). sessionStorage 키는 `SESSION_KEY`(`as const`)로 모았다.
+- 유틸이 받는 번역 함수는 `types/i18n.ts` 의 `Translate`. lib.dom 에 없는 브라우저 API(`navigator.userAgentData`)는 `types/global.d.ts`.
+- `apis/*` 밖에서는 경로 문자열(`Ok<'/api/…'>`) 대신 `Schemas['ApiResponseXxx']` 로 응답 타입을 쓴다.
+- 서버 값에 화면이 `null` 을 넣는 곳(어시스턴트 칩 지우기)은 `Nullable<Schemas[…]>` — 생성 타입이 null 을 모르기 때문(1b 에서 정리).
+- `scripts/test-tenant-quota.cjs`(소스를 `vm` 으로 읽던 남은 테스트)는 `tests/scripts/tenant-quota.test.mjs` 로 옮겼다.
 
 규칙
 - 파일 하나 = `git mv` + 타입 추가. **이름 변경 커밋을 먼저** 두고 내용 변경은 다음 커밋(main 은 merge commit 으로 머지하므로 커밋이 그대로 남아 `git log --follow` 가 따라간다).

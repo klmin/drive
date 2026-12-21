@@ -1,5 +1,11 @@
-export const extractFilename = headers => {
-    const contentDisposition = headers?.['content-disposition'] || '';
+/** 응답 헤더 — axios 는 소문자 키 */
+type Headers = Record<string, unknown> | null | undefined;
+
+/** 내려받을 응답 */
+type DownloadResponse = { headers?: Headers; data?: unknown };
+
+export const extractFilename = (headers: Headers): string => {
+    const contentDisposition = String(headers?.['content-disposition'] || '');
 
     const utf8FilenameMatch = contentDisposition.match(/filename\*\=UTF-8''(.+?)(?:;|$)/);
     if (utf8FilenameMatch) {
@@ -15,14 +21,14 @@ export const extractFilename = headers => {
 };
 
 // CSV 템플릿 파일 다운로드 시 사용
-export const download = res => {
+export const download = (res: DownloadResponse): void => {
     const fileName = extractFilename(res.headers);
 
-    const contentType = res.headers?.['content-type'] || 'application/octet-stream';
+    const contentType = String(res.headers?.['content-type'] || 'application/octet-stream');
 
     const BOM = '\uFEFF';
 
-    const blob = new Blob([BOM, res.data], { type: contentType });
+    const blob = new Blob([BOM, res.data as BlobPart], { type: contentType });
     const url = window.URL.createObjectURL(blob);
 
     const link = document.createElement('a');
@@ -35,7 +41,7 @@ export const download = res => {
 };
 
 // 결과 CSV 파일 다운로드 시 사용
-export const downloadCsvText = res => {
+export const downloadCsvText = (res: DownloadResponse): void => {
     const fileName = extractFilename(res.headers);
 
     // 서버가 내려준 CSV 텍스트 (문자열만 처리)

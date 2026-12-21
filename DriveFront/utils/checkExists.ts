@@ -1,7 +1,23 @@
+import type { Schemas } from '@/types/api';
 import api from '@/utils/api';
+import { isAxiosResponse } from '@/utils/apiResponse';
 
-export default async function checkExists(item, pfs, onClick = () => {}) {
-    const res = await api.Get(`resources/exists`, {
+/** 이름 중복을 확인할 항목 — 공유받은 위치면 ss 또는 sharedByUserSeq */
+export type ExistsItem = {
+    ss?: number | string | null;
+    sharedByUserSeq?: number | string | null;
+    userSeq?: number | string | null;
+    resourceName?: string | null;
+    resourceType?: string | null;
+};
+
+/** 중복 없음이면 true(onClick 실행), 같은 이름이 있으면 그 resourceSeq, 실패면 false */
+export default async function checkExists(
+    item: ExistsItem | null | undefined,
+    pfs?: number | string | null,
+    onClick: (() => void) | null = () => {}
+): Promise<boolean | { resourceSeq: number }> {
+    const res = await api.Get<Schemas['ApiResponseResourceExistsResponse']>(`resources/exists`, {
         params: {
             ss: item?.ss || item?.sharedByUserSeq || item?.userSeq,
             pfs: pfs || undefined,
@@ -13,14 +29,15 @@ export default async function checkExists(item, pfs, onClick = () => {}) {
     // 중복 아님 ex) {"result":true,"code":200,"message":"OK"}
     // 중복 ex) {"result":true,"code":200,"message":"OK","data":{"resourceSeq":37432}}
 
-    const resourceSeq = res?.data?.data?.resourceSeq;
+    const body = isAxiosResponse(res) ? res.data : undefined;
+    const resourceSeq = body?.data?.resourceSeq;
     // console.log('res?.data', res?.data);
 
-    if (res?.data?.code === 200 && !resourceSeq) {
+    if (body?.code === 200 && !resourceSeq) {
         // 중복 조회 통과 -> 바로 업로드 가능
         if (onClick) onClick();
         return true;
-    } else if (res?.data?.code === 200 && resourceSeq) {
+    } else if (body?.code === 200 && resourceSeq) {
         // 중복 이름 존재하면 그 resourceSeq 전달
         return { resourceSeq };
     } else {

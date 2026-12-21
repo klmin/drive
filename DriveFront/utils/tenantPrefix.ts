@@ -11,7 +11,7 @@
  *  결정적 규칙이라 페이지 라우트(`__NEXT_DATA__.page`) 역산·예약어 목록이 필요 없고, 404 페이지도 접두를 유지한다.
  *  `/superadmin/**` 은 루트 라우트(tenant-less)라 마커가 없어 자동으로 ''.
  *
- * 이 모듈은 의존성이 없는 leaf 모듈이다 — api.js ↔ authTokens.js 순환에 끼지 않도록 여기서만 import 한다.
+ * 이 모듈은 의존성이 없는 leaf 모듈이다 — api ↔ authTokens 순환에 끼지 않도록 여기서만 import 한다.
  */
 
 /** 테넌트 경로 마커 세그먼트. 백엔드 `TenantPathMarker.SEGMENT` 와 값이 일치해야 한다. */
@@ -22,21 +22,21 @@ export const TENANT_NOT_FOUND_ERROR_CODE = 'TENANT_004';
 
 const MARKER_PATTERN = new RegExp(`^/${TENANT_PATH_MARKER}/([^/]+)`);
 
-let cachedPrefix; // undefined = 아직 계산 안 함(브라우저에서 첫 호출 때 1회 계산·고정)
+let cachedPrefix: string | undefined; // undefined = 아직 계산 안 함(브라우저에서 첫 호출 때 1회 계산·고정)
 
 /**
  * pathname 에서 접두를 계산한다. 순수 함수(테스트·재사용용).
  * @param {string} pathname  location.pathname (끝 슬래시 유무 무관)
  * @returns {string} '' 또는 '/t/{slug}'
  */
-export function detectTenantPrefix(pathname) {
+export function detectTenantPrefix(pathname: unknown): string {
     if (typeof pathname !== 'string') return '';
     const m = MARKER_PATTERN.exec(pathname);
     return m ? `/${TENANT_PATH_MARKER}/${m[1]}` : '';
 }
 
 /** 현재 문서의 테넌트 접두. SUBDOMAIN 모드·슈퍼어드민·마커 없음이면 ''. 브라우저에서 첫 호출 때 계산해 고정한다. */
-export function getTenantPrefix() {
+export function getTenantPrefix(): string {
     if (typeof window === 'undefined') return ''; // 빌드(정적 export) 시점 — 캐시하지 않음
     if (cachedPrefix === undefined) {
         cachedPrefix = detectTenantPrefix(window.location.pathname);
@@ -45,31 +45,31 @@ export function getTenantPrefix() {
 }
 
 /** 현재 문서의 테넌트 슬러그. 접두가 없으면 null. */
-export function getTenantSlug() {
+export function getTenantSlug(): string | null {
     const prefix = getTenantPrefix();
     return prefix ? prefix.slice(`/${TENANT_PATH_MARKER}/`.length) : null;
 }
 
 /** pathname 이 슬러그 없는 마커 경로(`/t`, `/t/`, `/t//…`)인지 여부 */
-export function isEmptyTenantPath(pathname) {
+export function isEmptyTenantPath(pathname: unknown): boolean {
     if (typeof pathname !== 'string') return false;
     const [first, second] = pathname.split('/').slice(1);
     return first === TENANT_PATH_MARKER && !second;
 }
 
 /** 현재 문서가 슬러그 없는 마커 경로인지 여부 */
-export function isInvalidTenantPath() {
+export function isInvalidTenantPath(): boolean {
     if (typeof window === 'undefined') return false;
     return isEmptyTenantPath(window.location.pathname);
 }
 
 /** 테넌트 판별 실패 errorCode 여부 */
-export function isTenantError(errorCode) {
+export function isTenantError(errorCode: unknown): boolean {
     return errorCode === TENANT_NOT_FOUND_ERROR_CODE;
 }
 
 /** 테스트·재판별용 캐시 초기화 */
-export function resetTenantPrefixCache() {
+export function resetTenantPrefixCache(): void {
     cachedPrefix = undefined;
 }
 
@@ -80,10 +80,12 @@ export function resetTenantPrefixCache() {
  * next/router 의 URL 객체(`{ pathname, query }`)도 받는다 — `pathname` 만 접두를 붙인 새 객체를 돌려준다
  * (쿼리 갱신·shallow 라우팅 호출부가 이 형태를 쓴다).
  */
-export function tenantHref(path) {
+export function tenantHref(path: string): string;
+export function tenantHref<T>(path: T): T;
+export function tenantHref(path: unknown): unknown {
     if (path && typeof path === 'object') {
         const prefix = getTenantPrefix();
-        if (!prefix || typeof path.pathname !== 'string') return path;
+        if (!prefix || !('pathname' in path) || typeof path.pathname !== 'string') return path;
         return { ...path, pathname: tenantHref(path.pathname) };
     }
     if (typeof path !== 'string' || path === '') return path;
@@ -96,7 +98,9 @@ export function tenantHref(path) {
 }
 
 /** 접두가 붙은 pathname(`/t/acme/admin/login/`)에서 접두를 뗀 앱 내부 경로(`/admin/login/`)를 돌려준다. */
-export function stripTenantPrefix(pathname) {
+export function stripTenantPrefix(pathname: string): string;
+export function stripTenantPrefix<T>(pathname: T): T;
+export function stripTenantPrefix(pathname: unknown): unknown {
     if (typeof pathname !== 'string') return pathname;
     const prefix = getTenantPrefix();
     if (!prefix) return pathname;
@@ -106,11 +110,11 @@ export function stripTenantPrefix(pathname) {
 }
 
 /** 테넌트 주소 입력란 앞 고정 표기 — `{baseDomain}/t/` (PATH 모드) */
-export function tenantAddressPrefix(baseDomain) {
+export function tenantAddressPrefix(baseDomain: string): string {
     return `${baseDomain}/${TENANT_PATH_MARKER}/`;
 }
 
 /** 토큰 쿠키 path — 같은 origin 의 다른 테넌트(`/t/a/`, `/t/b/`)가 토큰을 덮어쓰지 않도록 접두로 스코프한다. SUBDOMAIN 모드는 '/'. */
-export function tenantCookiePath() {
+export function tenantCookiePath(): string {
     return `${getTenantPrefix()}/`;
 }

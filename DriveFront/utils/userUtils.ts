@@ -1,14 +1,16 @@
-import api from './api';
+import type { Translate } from '@/types/i18n';
+import api from '@/utils/api';
+import { isApiError } from '@/utils/apiResponse';
 
 // 빈 값인 경우
-export const emptyCheck = (value, t) => {
+export const emptyCheck = (value: unknown, t: Translate): void => {
     if (value === '') {
         throw new Error(t(`common.validate.emptyCheck`));
     }
 };
 
 // 사용자 ID - 이메일 형식 확인
-export const validateEmailPattern = (userId, t) => {
+export const validateEmailPattern = (userId: string, t: Translate): void => {
     const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
     if (!emailPattern.test(userId)) {
         throw new Error(t(`common.validate.emailPattern`));
@@ -16,9 +18,9 @@ export const validateEmailPattern = (userId, t) => {
 };
 
 // 사용자 ID - 중복 이메일 확인
-export const validateDuplicate = async (userId, t) => {
+export const validateDuplicate = async (userId: string, t: Translate): Promise<void> => {
     const res = await api.Get(`users/exists?userId=${encodeURIComponent(userId)}`, {});
-    if (res?.errorCode === 'USER_004') {
+    if (isApiError(res) && res.errorCode === 'USER_004') {
         throw new Error(t(`common.validate.duplicateUserId`));
     }
 };
@@ -28,7 +30,7 @@ export const PROFILE_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 export const PROFILE_IMAGE_ACCEPT = 'image/png,image/jpeg,image/gif,image/webp';
 const PROFILE_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/jpg', 'image/gif', 'image/webp'];
 
-export const validateProfileImage = (file, t) => {
+export const validateProfileImage = (file: File, t: Translate): void => {
     if (file.size > PROFILE_IMAGE_MAX_BYTES) {
         throw new Error(t('admin.branding.upload.errorFileSizeExceeded'));
     }
@@ -38,7 +40,7 @@ export const validateProfileImage = (file, t) => {
 };
 
 // 비밀번호 - 대문자, 소문자, 숫자, 특수문자(ASCII 기호 전체) 각각 1자 이상 포함, 최소 8자 최대 64자
-export const validatePassword = (password, t) => {
+export const validatePassword = (password: string, t: Translate): void => {
     const passwordPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^\w\s]).{8,64}$/;
     if (!passwordPattern.test(password)) {
         throw new Error(t(`common.validate.password`));
@@ -46,26 +48,26 @@ export const validatePassword = (password, t) => {
 };
 
 // 사용자 이름 - 1자 이상
-export const validateUserName = (userName, t) => {
+export const validateUserName = (userName: string, t: Translate): void => {
     if (userName.length <= 1) {
         throw new Error(t(`common.validate.minLengthUserName`));
     }
 };
 
 // 입력 value  앞뒤 공백 검증
-export const validateNoEdgeSpaces = (value, t) => {
+export const validateNoEdgeSpaces = (value: string, t: Translate): void => {
     if (value.trim() !== value) {
         throw new Error(t(`common.validate.noEdgeSpaces`));
     }
 };
 
 // 입력값 앞뒤 공백 제거
-export const trimEdgeSpaces = value => {
+export const trimEdgeSpaces = <T>(value: T): T | string => {
     return typeof value === 'string' ? value.trim() : value;
 };
 
 // 시간대별 user 인사말
-export const getGreetingKeyByHour = () => {
+export const getGreetingKeyByHour = (): string => {
     const hour = new Date().getHours(); // 로컬 시간 기준
 
     if (hour >= 5 && hour < 10) {
@@ -78,7 +80,11 @@ export const getGreetingKeyByHour = () => {
 };
 
 // 전화번호 검사 (국가 번호와 전화번호 모두 있거나 모두 없어야 함)
-export const validatePhoneAndCountry = (phoneNumber, countryCode, t) => {
+export const validatePhoneAndCountry = (
+    phoneNumber: string | null | undefined,
+    countryCode: string | null | undefined,
+    t: Translate
+): void => {
     // console.log('phoneNumber', phoneNumber);
     // console.log('countryCode', countryCode);
     // 둘 다 없는 경우 통과

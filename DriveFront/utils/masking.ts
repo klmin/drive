@@ -2,4 +2,4 @@
 export const MASKED_PLACEHOLDER = '__MASKED__';
 
 /** 서버가 숨긴 값인지 */
-export const isMaskedValue = value => value === MASKED_PLACEHOLDER;
+export const isMaskedValue = (value: unknown): boolean => value === MASKED_PLACEHOLDER;

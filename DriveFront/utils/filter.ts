@@ -6,8 +6,15 @@ import {
     WithinDateFilter,
 } from '@/constants/FILTER';
 
+/** 기간 — [시작, 끝] 또는 { start, end } / { from, to } */
+export type DateRange =
+    | string[]
+    | { start?: string | null; end?: string | null; from?: string | null; to?: string | null }
+    | null
+    | undefined;
+
 // modifyDate -> 'dateFilter.xxx' 키 반환
-export function getRangeNameByModifyDate(modifyDate, isScheduledDate = false) {
+export function getRangeNameByModifyDate(modifyDate: DateRange, isScheduledDate = false): string {
     const start = Array.isArray(modifyDate)
         ? modifyDate[0]
         : (modifyDate?.start ?? modifyDate?.from);
@@ -21,7 +28,7 @@ export function getRangeNameByModifyDate(modifyDate, isScheduledDate = false) {
 }
 
 // fileType -> 'fileTypeFilter.xxx' 키 반환
-export function getFileTypeNameByValue(fileType) {
+export function getFileTypeNameByValue(fileType: string | null | undefined): string {
     if (!fileType) return 'fileTypeFilter.filterType'; // 기본값
 
     const filterList = TypeFilter;
@@ -30,12 +37,12 @@ export function getFileTypeNameByValue(fileType) {
 }
 
 // status -> 'statusFilter.xxx' 키 반환
-export function getRoleNameByValue(role) {
+export function getRoleNameByValue(role: string | null | undefined): string {
     const found = RoleFilter.find(it => it.value === role);
     return found ? found.name : 'common.label.role';
 }
 
-export function getStatusNameByValue(fileType) {
+export function getStatusNameByValue(fileType: string | null | undefined): string {
     if (!fileType) return 'common.label.status'; // 기본값
 
     const filterList = StatusFilter;

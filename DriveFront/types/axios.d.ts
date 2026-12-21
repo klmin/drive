@@ -1,4 +1,4 @@
-import type { Role } from '@/utils/api';
+import type { Role } from '@/utils/authTokens';
 
 /** `utils/api` 가 요청 config 에 싣는 값 — axios 는 모르는 키라 그대로 err.config 로 돌아온다 */
 declare module 'axios' {

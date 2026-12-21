@@ -4,7 +4,7 @@
  *
  * 'zh'는 navigator.language를 참조해 zh-CN / zh-TW를 구분.
  */
-const LANG_TO_LOCALE = {
+const LANG_TO_LOCALE: Record<string, string> = {
     ko: 'ko-KR',
     en: 'en-US',
     de: 'de-DE',
@@ -22,7 +22,7 @@ const LANG_TO_LOCALE = {
     tr: 'tr-TR',
 };
 
-const fromNavigator = () =>
+const fromNavigator = (): string =>
     typeof navigator !== 'undefined' && typeof navigator.language === 'string'
         ? navigator.language
         : 'en-US';
@@ -30,10 +30,10 @@ const fromNavigator = () =>
 /**
  * 사용자 언어 설정을 백엔드가 인식할 수 있는 로케일 문자열(하이픈)로 변환.
  *
- * @param {string | null} [userLanguage] - short code('ko', 'en' 등), 'auto', full locale('ko-KR' / 'ko_KR'), 또는 undefined
- * @returns {string} 예: 'ko-KR'
+ * @param userLanguage short code('ko', 'en' 등), 'auto', full locale('ko-KR' / 'ko_KR'), 또는 없음
+ * @returns 예: 'ko-KR'
  */
-export const resolveLocale = userLanguage => {
+export const resolveLocale = (userLanguage?: string | null): string => {
     if (!userLanguage || userLanguage === 'auto') {
         return resolveLocale(fromNavigator());
     }

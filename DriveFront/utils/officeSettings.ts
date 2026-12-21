@@ -5,12 +5,30 @@ export const OFFICE_SIGNING_KEY_MIN_LENGTH = 32;
 export const OFFICE_ADAPTER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
 const OFFICE_DOMAIN_PATTERN = /^https?:\/\/\S+$/i;
 
+/** 오피스 설정 폼 값 */
+export type OfficeSettingsValues = {
+    officeConnectionType: 'none' | 'onPremise' | string;
+    officeDomain: string;
+    officeAuthMode?: 'ticket' | 'legacy' | string | null;
+    officeTicketServiceToken?: string | null;
+    officeHttpStorageAdapterName?: string | null;
+    officeHttpStorageRequestJwtSecret?: string | null;
+};
+
+type OfficeField =
+    | 'officeDomain'
+    | 'officeTicketServiceToken'
+    | 'officeHttpStorageAdapterName'
+    | 'officeHttpStorageRequestJwtSecret';
+
+export type OfficeSettingsErrors = Partial<Record<OfficeField, 'required' | 'invalid'>>;
+
 /**
  * 필드별 입력 오류. 'required' 는 비어 있음, 'invalid' 는 형식 오류. 빈 객체면 저장 가능.
  */
-export const officeSettingsErrors = values => {
+export const officeSettingsErrors = (values: OfficeSettingsValues): OfficeSettingsErrors => {
     if (values.officeConnectionType !== 'onPremise') return {};
-    const errors = {};
+    const errors: OfficeSettingsErrors = {};
     const domain = values.officeDomain?.trim() || '';
     if (!domain) errors.officeDomain = 'required';
     else if (!OFFICE_DOMAIN_PATTERN.test(domain)) errors.officeDomain = 'invalid';
@@ -28,7 +46,7 @@ export const officeSettingsErrors = values => {
     return errors;
 };
 
-export const officeSettingsPayload = values =>
+export const officeSettingsPayload = (values: OfficeSettingsValues) =>
     values.officeConnectionType === 'none'
         ? { officeConnectionType: 'none' }
         : {
