@@ -4,7 +4,6 @@ import {
     saveAuth,
     saveMfaSetup,
     saveMfaVerify,
-    saveSsoSignupSession,
     saveSsoLoginError,
     getOAuth2LoginPending,
     removeOAuth2LoginPending,
@@ -13,6 +12,8 @@ import { useRouter } from '@/hooks/useRouter';
 import { useEffect } from 'react';
 import { useTranslations } from 'use-intl';
 import { ROUTES } from '@/constants/routes';
+import { body, isApiError } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 export default function SsoCallback() {
     const router = useRouter();
@@ -23,14 +24,27 @@ export default function SsoCallback() {
     useEffect(() => {
         const run = async () => {
             try {
-                const res = await api.Get(`auth/sso/session`);
+                const res = body(
+                    await api.Get<Schemas['ApiResponseSsoSessionResponse']>(`auth/sso/session`)
+                );
+                // 응답 없음(네트워크 오류 등)은 세션 무효로 본다
+                if (res == null) {
+                    router.replace(ROUTES.LOGIN_SSO_SESSION_INVALID);
+                    return;
+                }
 
-                const data = res.data?.data;
-                const token = data?.token;
+                const data = isApiError(res) ? undefined : res.data;
+                const login = data && 'userLanguage' in data ? data : null;
+                const mfa = data && 'token' in data ? data : null;
+                const token = mfa?.token ?? '';
+                const challengeType =
+                    mfa && 'challengeType' in mfa && typeof mfa.challengeType === 'string'
+                        ? mfa.challengeType
+                        : '';
 
                 switch (data?.status) {
                     case 'login':
-                        saveAuth('USER', data);
+                        saveAuth('USER', login);
                         // MCP OAuth 연동 중 시작된 SSO 로그인 — 홈 대신 oauth2-login으로
                         // 복귀해 브리지(JWT→AS 세션 교환)를 이어간다 (MCP_OAUTH_BRIDGE_FLOW.md)
                         if (getOAuth2LoginPending()) {
@@ -38,7 +52,7 @@ export default function SsoCallback() {
                             router.replace(ROUTES.OAUTH2_LOGIN);
                             break;
                         }
-                        const dlp = data.defaultLandingPage;
+                        const dlp = login?.defaultLandingPage;
                         router.push(dlp === 'my-drive' ? ROUTES.DRIVE : `/${dlp}`);
                         break;
                     case 'mfa_setup':
@@ -47,23 +61,25 @@ export default function SsoCallback() {
                         break;
 
                     case 'mfa_verify':
-                        saveMfaVerify(token, data.challengeType);
+                        saveMfaVerify(token, challengeType);
                         router.replace(ROUTES.MFA_VERIFY);
                         break;
 
-                    case 'error':
-                        console.log('sso Login 실패 - error', data.errorCode);
-                        saveSsoLoginError(data.errorCode);
+                    case 'error': {
+                        const errorCode = data && 'errorCode' in data ? data.errorCode : null;
+                        console.error('sso Login 실패 - error', errorCode);
+                        saveSsoLoginError(errorCode);
                         router.replace(ROUTES.LOGIN);
                         break;
+                    }
 
                     default:
-                        console.log('sso Login 실패 - UNKNOWN');
+                        console.error('sso Login 실패 - UNKNOWN');
                         showSnackbar(t('loginToast.fail'), 'error');
                         router.replace(ROUTES.LOGIN);
                 }
             } catch (e) {
-                console.log('e', e);
+                console.error(e);
                 router.replace(ROUTES.LOGIN_SSO_SESSION_INVALID);
             }
         };

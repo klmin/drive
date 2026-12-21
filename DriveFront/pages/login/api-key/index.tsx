@@ -5,11 +5,15 @@ import { applyApiPrefix } from '@/provider/configLoader';
 import { clearAuth, setLanguage } from '@/utils/authTokens';
 import { clearApiKeySession, setApiKeySession, waitForApiKeyMessage } from '@/utils/apiKeySession';
 import { getLicenseBlockStatus } from '@/utils/license';
+import type { LicenseBlockStatus, LicenseStatusResponse } from '@/utils/license';
 import ApiKeyEntryStatus from '@/components/common/ApiKeyEntryStatus';
+import type { ApiKeyEntryFailure } from '@/components/common/ApiKeyEntryStatus';
 import { ROUTES } from '@/constants/routes';
+import { isAxiosResponse } from '@/utils/apiResponse';
+import type { Schemas } from '@/types/api';
 
 // 진입 차단 안내 i18n 키 (사용자 로그인 화면과 동일)
-const LICENSE_BLOCK_MESSAGE = {
+const LICENSE_BLOCK_MESSAGE: Partial<Record<LicenseBlockStatus, ApiKeyEntryFailure>> = {
     NOT_ISSUED: {
         titleKey: 'licenseDialog.unregistered.title',
         descKey: 'licenseDialog.unregistered.message',
@@ -19,13 +23,15 @@ const LICENSE_BLOCK_MESSAGE = {
         titleKey: 'licenseDialog.unregistered.title',
         descKey: 'licenseDialog.unregistered.message',
     },
-    BLOCKED: {
-        titleKey: 'common.label.licenseExpired',
-        descKey: 'licenseDialog.expired.message',
-    },
 };
 
-const AUTH_FAILURE = {
+// 그 밖의 차단 상태(만료·시트 초과·인증 실패)
+const LICENSE_BLOCKED_MESSAGE: ApiKeyEntryFailure = {
+    titleKey: 'common.label.licenseExpired',
+    descKey: 'licenseDialog.expired.message',
+};
+
+const AUTH_FAILURE: ApiKeyEntryFailure = {
     titleKey: 'common.errorPage.authFail.title',
     descKey: 'common.errorPage.authFail.desc',
 };
@@ -34,13 +40,13 @@ const AUTH_FAILURE = {
 export default function ApiKeyLogin() {
     const router = useRouter();
     const startedRef = useRef(false);
-    const [failure, setFailure] = useState(null);
+    const [failure, setFailure] = useState<ApiKeyEntryFailure | null>(null);
 
     useEffect(() => {
         if (!router.isReady || startedRef.current) return;
         startedRef.current = true;
 
-        const fail = message => {
+        const fail = (message: ApiKeyEntryFailure) => {
             clearAuth('USER');
             setFailure(message);
         };
@@ -53,14 +59,17 @@ export default function ApiKeyLogin() {
             if (message.prefix) applyApiPrefix(message.prefix);
             setApiKeySession('USER', message.apiKey, message.prefix);
 
-            const userRes = await api.Get('users', {}, null, { __roleType: 'USER' });
-            const user = userRes?.data?.data;
+            const userRes = await api.Get<Schemas['ApiResponseUserResponse']>('users', {}, null, {
+                __roleType: 'USER',
+            });
+            const user = isAxiosResponse(userRes) ? userRes.data?.data : undefined;
             if (!user) return fail(AUTH_FAILURE);
 
-            const result = await api.Get('config/license-status');
+            const result =
+                await api.Get<NonNullable<LicenseStatusResponse>['data']>('config/license-status');
             const blockStatus = getLicenseBlockStatus(result);
             if (blockStatus) {
-                return fail(LICENSE_BLOCK_MESSAGE[blockStatus] || LICENSE_BLOCK_MESSAGE.BLOCKED);
+                return fail(LICENSE_BLOCK_MESSAGE[blockStatus] || LICENSE_BLOCKED_MESSAGE);
             }
 
             if (user.userLanguage) setLanguage('USER', user.userLanguage);
