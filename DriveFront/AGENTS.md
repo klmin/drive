@@ -23,7 +23,8 @@
 - 예외(이유가 있어 직접 부른다 — 래퍼로 바꾸지 않는다)
   - SSO 시작 URL 확인: `fetch(..., { redirect: 'manual' })`. axios 는 302 를 따라가 버려 판정할 수 없다(`pages/login`, `pages/oauth2-login`)
   - `/oauth2/**` 처럼 `/api/v1` 밖의 경로: `getDomain()` + axios(`pages/oauth2-login`, `pages/oauth2-consent`)
-- 여러 화면이 쓰는 호출은 `apis/*Api.js` 에 함수로 모은다(새 도메인은 여기에 추가)
+- 여러 화면이 쓰는 호출은 `apis/*Api.ts` 에 함수로 모은다(새 도메인은 여기에 추가)
+- 반환 모양이 메서드마다 다르다(`Post` 는 본문, 나머지는 axios 응답, 실패는 오류 본문·`null`·`undefined`). `@/utils/apiResponse` 의 `body()` 로 본문에 맞추고 `isApiError` 로 가른다(실패 값은 HTML·Blob 등 `ApiError` 모양이 아닐 수도 있어 필드는 `?.` 로 읽는다)
 - 요청·응답 형태는 `docs/openapi/drive-api.json` 이 기준이다
 
 ## 메시지

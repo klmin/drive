@@ -1,4 +1,4 @@
-// 웹오피스 URL 발급(apis/webOfficeApi.js) — 앱 모드·티켓 요청 본문·오피스 꺼짐
+// 웹오피스 URL 발급(apis/webOfficeApi.ts) — 앱 모드·티켓 요청 본문·오피스 꺼짐
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
@@ -78,4 +78,13 @@ test('disabled Office does not request a document URL', async () => {
         undefined
     );
     assert.equal(api.calls.length, 0);
+});
+
+test('a Post retried after token reissue (axios response) still yields the URL', async () => {
+    const api = setup();
+    globalThis.webOfficeFake.retried = true;
+    assert.equal(
+        await api.getOfficeEditUrl({ resourceSeq: 12, resourceName: 'a.docx' }, { userSeq: 4 }),
+        'https://office.test/cloud-office/api/open-document?ticket=issued'
+    );
 });

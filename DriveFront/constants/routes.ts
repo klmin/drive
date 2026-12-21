@@ -53,7 +53,7 @@ export const ROUTES = {
     SUPERADMIN_ACCOUNT: '/superadmin/account',
     SUPERADMIN_ACCOUNTS_TENANTS: '/superadmin/accounts/tenants',
     SUPERADMIN_SETTINGS_SYSTEM_INFO: '/superadmin/settings/system-info',
-};
+} as const;
 
 // Path segments used in AdminMenus / SuperAdminMenus renderSubItem
 export const ADMIN_MENU_PATHS = {
@@ -78,7 +78,7 @@ export const ADMIN_MENU_PATHS = {
     // service
     BRANDING: 'branding',
     SHARE: 'share',
-};
+} as const;
 
 export const SUPERADMIN_MENU_PATHS = {
     // accounts
@@ -89,4 +89,4 @@ export const SUPERADMIN_MENU_PATHS = {
     // service
     SHARE: 'share',
     LOGIN_SETTINGS: 'login-settings',
-};
+} as const;
