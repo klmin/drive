@@ -76,9 +76,9 @@ DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router
 ```
 
 - `next typegen`(15.5+)이 `next-env.d.ts`·`.next/types` 를 만든다. 이것 없이 `tsc` 만 돌리면 새 체크아웃(CI)에서 실패하고 로컬(`.next` 가 남아 있음)에서만 통과한다.
-- CI `frontend` 잡: `npm run lint` → `npm run typecheck` → 테스트 → `npm run build`.
+- CI `frontend` 잡: API 타입 drift(1단계) → `npm run lint` → `npm run typecheck` → 테스트 → `npm run build`.
 - `next build` 는 타입 오류로도 실패한다(기본값). `ignoreBuildErrors` 는 쓰지 않는다.
-- `.githooks/pre-push`: DriveFront 가 바뀌면 lint 와 함께 typecheck.
+- `.githooks/pre-push`: DriveFront 가 바뀌면 lint 와 함께 typecheck. 1단계부터 `docs/openapi` 변경도 프론트 검사를 켜고, API 타입 drift(§3-1)를 먼저 본다.
 
 ### 2-3. ESLint
 
@@ -104,6 +104,8 @@ DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router
 
 ## 3. 1단계 — API 타입 생성
 
+> 끝남(2026-12-20). openapi-typescript 7.13.0, `types/api.ts`(`Schemas`·`Ok`·`Body`·`Method`), `types/api.typecheck.ts`(도우미가 생성 타입과 맞물리는지 컴파일 검사), CI·pre-push drift 검사와 경로 필터, 생성 파일 보호 훅. 알림 훅은 따로 두지 않고 기존 `remind-openapi.sh` 문구에 `npm run api:types` 를 더했다(`docs/openapi` 는 Bash 로 만들어져 Edit 훅이 걸리지 않으므로, 원인인 컨트롤러·DTO 수정 때 한 번에 알린다).
+
 ### 3-1. 생성·drift 검사
 
 `openapi-typescript` 는 OpenAPI 3.1 을 런타임 코드 없이 `paths`·`components` 타입으로 만든다. **정확한 버전으로 고정**한다(버전마다 출력이 다르다).
@@ -118,7 +120,7 @@ export interface paths {
 ```
 
 - 생성 파일은 커밋한다(빌드에 백엔드가 필요 없게). `types/*.gen.ts` 는 eslint·prettier 제외.
-- **drift 검사**: CI 가 `npm run api:types` 후 `git status --porcelain types/` 가 비어 있는지 본다(`git diff` 는 새로 생긴 파일을 못 잡는다).
+- **drift 검사**: CI·pre-push 가 `npm run api:types` 후 `git status --porcelain -- 'types/*.gen.ts'` 가 비어 있는지 본다(`git diff` 는 새로 생긴 파일을 못 잡는다. 생성 파일로 좁혀 `types/` 의 손으로 쓴 초안은 보지 않는다).
 - **CI 경로 필터**: frontend 잡과 pre-push 의 프론트 판정에 `docs/openapi/` 를 넣는다. 지금은 `docs/openapi` 변경이 backend 만 켜서, 컨트롤러 + `docs/openapi` 만 바꾼 PR 이 재생성 없이 통과하고 다음 프론트 PR 에서 터진다. 이것까지 해야 컨트롤러 → `docs/openapi` → 프론트 타입 → 화면이 한 PR 안에서 닫힌다.
 
 ### 3-2. `utils/api` 의 타입
@@ -144,9 +146,18 @@ export type Schemas = components['schemas'];
 type Json<T> = T extends { content: { 'application/json': infer B } } ? B : never;
 type Success<R> = R extends { 200: infer X } ? X : R extends { 201: infer X } ? X : never;
 
+/** 경로에 실제로 있는 메서드 — 없는 메서드(`?: never`)·parameters 는 고를 수 없다 */
+export type Method<P extends keyof paths> = {
+  [M in keyof paths[P]]-?: paths[P][M] extends { responses: unknown } ? M : never;
+}[keyof paths[P]];
+
 /** 경로·메서드의 성공(200/201) 응답 본문 — { result, code, message, data } 전체 */
-export type Ok<P extends keyof paths, M extends keyof paths[P]> =
+export type Ok<P extends keyof paths, M extends Method<P>> =
   paths[P][M] extends { responses: infer R } ? Json<Success<R>> : never;
+
+/** JSON 요청 본문 — GET(`requestBody?: never`)·multipart 전용은 never(NonNullable 로 먼저 거른다) */
+export type Body<P extends keyof paths, M extends Method<P>> =
+  paths[P][M] extends { requestBody?: infer RB } ? Json<NonNullable<RB>> : never;
 ```
 
 ```ts
@@ -197,7 +208,7 @@ export const startConversation = async (question: string, scope: Scope[] = []) =
 |---|---|
 | `AGENTS.md` | 프로젝트 맥락에 "DriveFront: TypeScript(전환 중, allowJs)", 명령에 `typecheck`·`api:types`, 생성 타입 손대지 않기, 테스트가 닿는 모듈 규칙(§2-4) |
 | `.claude/hooks/guard-files.sh`·`guard-bash.sh` | `DriveFront/types/*.gen.ts` 보호(`guard-bash` 는 `PROTECTED_TREES`·판정 함수) + **`test-hooks.sh` 사례 추가** |
-| `.claude/hooks/remind-api-types.sh`(새로) | `docs/openapi/*.json` 이 바뀌면 "`npm run api:types`" 알림. `.claude/settings.json` PostToolUse 에 등록 |
+| ~~`.claude/hooks/remind-api-types.sh`(새로)~~ | 1단계에서 기존 `remind-openapi.sh` 문구에 합쳤다(§3 머리말) |
 | `.githooks/pre-push` | DriveFront 또는 `docs/openapi` 변경 시 typecheck·drift |
 | CI `frontend` | 경로 필터에 `docs/openapi/`, typecheck, drift, Node 22.18+ |
 | `.claude/skills/add-message` | next-intl 타입 기준(ko.json) |

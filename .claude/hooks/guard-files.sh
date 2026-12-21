@@ -6,6 +6,7 @@
 #      꼭 고쳐야 하면 DRIVE_ALLOW_MIGRATION_EDIT=1 (settings.local.json 의 env) 로 잠시 허용한다. 적용된 DB 는 flyway repair 필요.
 #   2) jOOQ 생성 코드(DriveAPI/src/main/jooq) — ./gradlew jooqCodegen 으로만 만든다.
 #   3) OpenAPI 문서(docs/openapi/*.json) — ./gradlew openapiExport 로만 만든다.
+#   4) 프론트 API 생성 타입(DriveFront/types/*.gen.ts) — npm run api:types 로만 만든다.
 # 한계: Bash(sed -i, 리다이렉트 등)로 고치는 것은 이 훅에 걸리지 않는다. AGENTS.md 지침과 리뷰·CI 로 막는다.
 set -u
 . "$(dirname "$0")/lib.sh"
@@ -26,5 +27,7 @@ case "$file" in
     block "jOOQ 생성 코드는 직접 고치지 않습니다. 마이그레이션을 고친 뒤 'cd DriveAPI && ./gradlew jooqCodegen' 으로 다시 만드세요." ;;
   */docs/openapi/*.json)
     block "OpenAPI 문서는 직접 고치지 않습니다. 컨트롤러를 고친 뒤 'cd DriveAPI && ./gradlew openapiExport' 로 다시 만드세요." ;;
+  */DriveFront/types/*.gen.ts)
+    block "프론트 API 생성 타입은 직접 고치지 않습니다. docs/openapi 를 다시 내보낸 뒤 'cd DriveFront && npm run api:types' 로 다시 만드세요." ;;
 esac
 exit 0

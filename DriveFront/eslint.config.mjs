@@ -24,6 +24,7 @@ export default [
             'node_modules/**',
             '.claude/**',
             'public/mockServiceWorker.js',
+            'types/*.gen.ts', // docs/openapi 에서 생성(npm run api:types) — 손대지 않는다
         ],
     },
     {

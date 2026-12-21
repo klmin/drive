@@ -40,9 +40,11 @@
 - `npm run perf:dev`: 성능 측정 모드. MSW(`tests/mocks/`)가 리소스 목록 API 만 가짜 대량 자료(500·1000건)로 바꾸고, 나머지 요청은 실제 백엔드로 간다 — 백엔드 없이는 화면이 뜨지 않는다
 
 ## TypeScript 전환
-계획은 `docs/design/typescript-migration.md`. 0단계(tsconfig·typecheck·테스트 로더)는 끝났다.
+계획은 `docs/design/typescript-migration.md`. 0단계(tsconfig·typecheck·테스트 로더)와 1단계(API 타입 생성)는 끝났다.
 - `tsconfig.json`: `strict: false` 지만 `strictNullChecks` 는 켜져 있다. `verbatimModuleSyntax`(타입은 `import type`), `erasableSyntaxOnly`(enum·namespace 금지)
-- 생성된 API 타입은 손으로 고치지 않는다(`docs/openapi` 에서 다시 만든다)
+- API 타입: `types/api.gen.ts`·`types/public-api.gen.ts` 는 `docs/openapi` 에서 생성한다(`npm run api:types`, openapi-typescript 고정 버전). 손으로 고치지 않는다(훅이 막는다)
+  - 백엔드 응답·요청이 바뀌면: `cd DriveAPI && ./gradlew openapiExport` → `cd DriveFront && npm run api:types` → 같은 커밋. 안 하면 CI·pre-push 의 drift 검사가 실패한다
+  - 쓰는 쪽은 `types/api.ts` 의 `Schemas['XxxResponse']`(화면), `Ok<'/api/…', 'get'>`·`Body<…>`(`apis/*` 안에서만 경로 문자열)
 - 파일을 옮길 때는 `git mv` 커밋을 먼저, 내용 변경은 다음 커밋
 - JSX 가 있으면 `.tsx`, 없으면 `.ts`. `node --test` 가 닿는 모듈은 `.ts` 이고 import 는 `@/` 로만(설계 §2-4)
 - `any` 대신 `unknown` + 좁히기. 불가피하면 `// TODO(ts):` 를 붙인다
