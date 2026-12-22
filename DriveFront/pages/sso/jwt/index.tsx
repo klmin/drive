@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import api from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
 import {
+    keepLoginRedirect,
     saveAuth,
     saveMfaSetup,
     saveMfaVerify,
@@ -71,6 +72,7 @@ export default function JwtLogin() {
             console.error(err);
             // MFA 활성화된 유저 -> OTP 인증 필요
             if (code === 428 && mfaChallengeType) {
+                keepLoginRedirect();
                 switch (mfaChallengeType) {
                     case 'setup':
                         saveMfaSetup(token);

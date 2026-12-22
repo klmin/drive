@@ -1,7 +1,7 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from './support/app';
 import { CLIENT_ID, startIdp } from './support/idp';
-import { createOrgLink, enableMfa, setupMfa, tenantWithUser } from './support/signIn';
+import { createOrgLink, enableMfa, setupMfa, submitOtp, tenantWithUser } from './support/signIn';
 import { BASE_URL } from '../../playwright.config';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
@@ -66,7 +66,11 @@ test('OIDC — 취소하거나 MFA 를 거쳐도 로그인하면 원래 링크�
     idp.close();
 });
 
-test('JWT — 외부 포털에서 로그인하고 돌아오면 원래 링크를 연다', async ({ page, context }) => {
+test('JWT — 외부 포털(새 탭 포함)에서 로그인하고 돌아오면 원래 링크를 연다', async ({
+    page,
+    context,
+}) => {
+    test.slow(); // 안내 화면이 5초씩 세 번 뜬다
     const { prefix, admin, user } = await tenantWithUser('jwt');
     const idp = await startIdp(user);
     idp.state.jwtLoginUrl = `${BASE_URL}${prefix}/sso/jwt/`;
@@ -89,9 +93,47 @@ test('JWT — 외부 포털에서 로그인하고 돌아오면 원래 링크를 
     await expect(page).toHaveURL(/\/login\/error/);
     await expect(page.getByText(text)).toBeVisible({ timeout: 20_000 });
 
-    // 한 번 쓴 경로는 남지 않는다
+    // 포털이 새 탭으로 열어도 이어진다
+    const openPortal = async () => {
+        await context.clearCookies();
+        await page.goto(link);
+        await expect(page.getByRole('link', { name: '드라이브 열기' })).toBeVisible({
+            timeout: 20_000,
+        });
+    };
+    const openInNewTab = async () => {
+        const opened = context.waitForEvent('page');
+        await page.getByRole('link', { name: '드라이브 열기' }).click();
+        return opened;
+    };
+    idp.state.newTab = true;
+    await openPortal();
+    const tab = await openInNewTab();
+    await expect(tab.getByText(text)).toBeVisible();
+    await tab.close();
+
+    // 새 탭이 쓴 경로는 원래 탭에서도 다시 쓰지 않는다
+    await enableMfa(admin);
     await context.clearCookies();
-    await page.goto(`${idp.issuer}/portal`);
+    idp.state.newTab = false;
+    const visited: string[] = [];
+    page.on('framenavigated', frame => visited.push(new URL(frame.url()).pathname));
+    const secret = await setupMfa(page, prefix, async () => {
+        await page.goto(`${idp.issuer}/portal`);
+    });
+    // 파일 링크도 끝에는 /home 이 되므로 링크 화면을 거쳤는지 본다
     await expect(page).toHaveURL(new RegExp(`${prefix}/home`));
+    expect(visited.filter(path => path.startsWith(`${prefix}/s/`))).toEqual([]);
+
+    idp.state.newTab = true;
+    await openPortal();
+    // MFA 를 그만두고 포털에서 다시 열어도 이어진다
+    const abandoned = await openInNewTab();
+    await expect(abandoned).toHaveURL(new RegExp(`${prefix}/mfa/verify`));
+    await abandoned.close();
+    const mfaTab = await openInNewTab();
+    await expect(mfaTab).toHaveURL(new RegExp(`${prefix}/mfa/verify`));
+    await submitOtp(mfaTab, secret, Date.now() + 30_000);
+    await expect(mfaTab.getByText(text)).toBeVisible();
     idp.close();
 });

@@ -142,7 +142,7 @@ export function clearAuth(roleType?: string | null): void {
         removeMfaVerify();
         removeMfaSetup();
         removeSsoSignupSession();
-        saveLoginRedirect('');
+        saveLoginRedirect('', { shared: true });
         removePasswordChangeRequired();
     }
 }
@@ -198,31 +198,54 @@ export function removeMfaSetup(): void {
 
 /**
  * 로그인 뒤 돌아갈 경로 — `/login?redirect=` 값은 MFA·SSO 화면을 거치면 주소에서 사라지므로 떠나기 전에 저장한다.
- * PATH 모드 테넌트끼리는 sessionStorage 를 함께 쓰므로 키에 테넌트를 넣는다.
+ * - 탭마다 sessionStorage 에 둔다. 외부 JWT 포털은 드라이브를 새 탭으로 열 수 있어 localStorage 에도 둔다(`shared`)
+ * - 읽을 때는 이 탭의 값을 먼저 본다 — 여러 탭에서 링크를 열어도 섞이지 않게
+ * - 새 탭이 로그인을 마쳐도 원래 탭의 값은 지울 수 없어, 쓴 값의 저장 시각을 남겨 다시 쓰지 않는다
+ * - PATH 모드 테넌트끼리는 저장소를 함께 쓰므로 키에 테넌트를 넣는다
  */
+type LoginRedirect = { redirect: string; savedAt: number };
 const loginRedirectKey = (): string => `${SESSION_KEY.LOGIN_REDIRECT}:${getTenantSlug() ?? ''}`;
-/** 그만둔 로그인의 경로가 한참 뒤 다른 로그인(외부 포털 → `/sso/jwt`)에 쓰이지 않게 한다 */
+const usedLoginRedirectKey = (): string => `${loginRedirectKey()}:used`;
+/** 그만둔 로그인의 경로가 한참 뒤 다른 로그인에 쓰이지 않게 한다 — 다른 탭·다음 사용자도 읽는 값은 더 짧게 */
 const LOGIN_REDIRECT_TTL_MS = 30 * 60 * 1000;
+const SHARED_LOGIN_REDIRECT_TTL_MS = 10 * 60 * 1000;
+
+function readLoginRedirect(storage: Storage, ttl: number): LoginRedirect | null {
+    const raw = storage.getItem(loginRedirectKey());
+    if (!raw) return null;
+    const saved: LoginRedirect = JSON.parse(raw);
+    const used = localStorage.getItem(usedLoginRedirectKey()) === String(saved.savedAt);
+    return used || Date.now() >= saved.savedAt + ttl ? null : saved;
+}
+const findLoginRedirect = (): LoginRedirect | null =>
+    readLoginRedirect(sessionStorage, LOGIN_REDIRECT_TTL_MS) ??
+    readLoginRedirect(localStorage, SHARED_LOGIN_REDIRECT_TTL_MS);
+
+function writeLoginRedirect(storage: Storage, saved: LoginRedirect | null): void {
+    if (saved) storage.setItem(loginRedirectKey(), JSON.stringify(saved));
+    else storage.removeItem(loginRedirectKey());
+}
 
 /** 돌아갈 곳이 없으면 지운다. 있으면 앞서 그만둔 MCP 연동 대신 이 경로로 돌아간다 */
-export function saveLoginRedirect(redirect: string): void {
-    if (!redirect) {
-        sessionStorage.removeItem(loginRedirectKey());
-        return;
-    }
-    removeOAuth2LoginPending();
-    sessionStorage.setItem(
-        loginRedirectKey(),
-        JSON.stringify({ redirect, expiresAt: Date.now() + LOGIN_REDIRECT_TTL_MS })
-    );
+export function saveLoginRedirect(redirect: string, { shared = false } = {}): void {
+    const saved = redirect ? { redirect, savedAt: Date.now() } : null;
+    if (saved) removeOAuth2LoginPending();
+    writeLoginRedirect(sessionStorage, saved);
+    if (shared) writeLoginRedirect(localStorage, saved);
 }
-/** 한 번 꺼내면 지운다. 없거나 오래됐거나 앱 내부 경로가 아니면 '' */
+/** MFA 로 넘어갈 때 — 이 탭의 값으로 둔다. 공유 값은 MFA 를 그만두고 새 탭으로 다시 들어올 때 쓰도록 남긴다 */
+export function keepLoginRedirect(): void {
+    const saved = findLoginRedirect();
+    if (saved) removeOAuth2LoginPending();
+    writeLoginRedirect(sessionStorage, saved);
+}
+/** 로그인을 마쳤을 때 — 꺼내면서 지운다. 없거나 오래됐거나 앱 내부 경로가 아니면 '' */
 export function takeLoginRedirect(): string {
-    const saved = sessionStorage.getItem(loginRedirectKey());
-    saveLoginRedirect('');
+    const saved = findLoginRedirect();
+    saveLoginRedirect('', { shared: true });
     if (!saved) return '';
-    const { redirect, expiresAt } = JSON.parse(saved);
-    return Date.now() < expiresAt ? safeRedirectPath(redirect) : '';
+    localStorage.setItem(usedLoginRedirectKey(), String(saved.savedAt));
+    return safeRedirectPath(saved.redirect);
 }
 
 /** 로그인 성공 토스트 세션 */

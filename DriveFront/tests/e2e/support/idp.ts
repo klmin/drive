@@ -13,7 +13,7 @@ export const CLIENT_ID = 'e2e-client';
 export async function startIdp(email: string) {
     const { publicKey, privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
     const nonces = new Map<string, string>();
-    const state = { deny: false, jwtLoginUrl: '' };
+    const state = { deny: false, jwtLoginUrl: '', newTab: false };
 
     const server = createServer((req, res) => {
         const url = new URL(req.url ?? '/', issuer);
@@ -69,6 +69,12 @@ export async function startIdp(email: string) {
                 return;
             }
             case '/portal':
+                if (state.newTab) {
+                    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+                    return res.end('<a href="/portal/open" target="_blank">드라이브 열기</a>');
+                }
+            // fallthrough
+            case '/portal/open':
                 return redirect(`${state.jwtLoginUrl}?t=${issue()}`);
             default:
                 res.writeHead(204).end();
@@ -93,7 +99,7 @@ export async function startIdp(email: string) {
     return {
         issuer,
         publicKey: publicKey.export({ format: 'der', type: 'spki' }).toString('base64'),
-        /** `deny` 면 로그인을 거절한 것으로 돌려보내고, `jwtLoginUrl` 은 포털이 토큰을 들려 보낼 드라이브 주소다 */
+        /** `deny` 면 로그인을 거절한 것으로 돌려보내고, `jwtLoginUrl` 은 포털이 토큰을 들려 보낼 드라이브 주소다. `newTab` 이면 포털이 새 탭으로 연다 */
         state,
         close: () => server.close(),
     };

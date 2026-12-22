@@ -3,13 +3,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
-const store = new Map();
-globalThis.sessionStorage = {
-    getItem: key => store.get(key) ?? null,
-    setItem: (key, value) => store.set(key, String(value)),
-    removeItem: key => store.delete(key),
+const fakeStorage = () => {
+    const store = new Map();
+    return {
+        getItem: key => store.get(key) ?? null,
+        setItem: (key, value) => store.set(key, String(value)),
+        removeItem: key => store.delete(key),
+        clear: () => store.clear(),
+        entries: () => store.entries(),
+    };
 };
-globalThis.localStorage = globalThis.sessionStorage;
+globalThis.sessionStorage = fakeStorage();
+globalThis.localStorage = fakeStorage();
 globalThis.window = { location: { pathname: '/login/' } };
 
 const source = code => `data:text/javascript,${encodeURIComponent(code)}`;
@@ -33,7 +38,8 @@ register('./support/hooks.mjs', import.meta.url, {
 const auth = await import('@/utils/authTokens');
 
 test.beforeEach(() => {
-    store.clear();
+    sessionStorage.clear();
+    localStorage.clear();
     globalThis.slug = null;
 });
 
@@ -68,11 +74,63 @@ test('external and expired paths are rejected', t => {
     assert.equal(auth.takeLoginRedirect(), '');
 });
 
+/** 지금 탭의 sessionStorage 를 떼어 두고 새 탭을 연다. 돌려준 함수를 부르면 원래 탭으로 돌아온다 */
+function openTab() {
+    const entries = [...sessionStorage.entries()];
+    sessionStorage.clear();
+    return () => {
+        sessionStorage.clear();
+        for (const [key, value] of entries) sessionStorage.setItem(key, value);
+    };
+}
+
+test('a shared path survives an abandoned MFA and is used once across tabs', () => {
+    auth.saveLoginRedirect('/s?t=a', { shared: true });
+    const backToFirstTab = openTab();
+    auth.keepLoginRedirect();
+    openTab(); // MFA 를 그만두고 다시 열었다
+    auth.keepLoginRedirect();
+    assert.equal(auth.takeLoginRedirect(), '/s?t=a');
+
+    backToFirstTab();
+    assert.equal(auth.takeLoginRedirect(), '');
+});
+
+test("a tab's own path wins over the shared one", t => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1000 });
+    auth.saveLoginRedirect('/s?t=a', { shared: true });
+    const backToFirstTab = openTab();
+    t.mock.timers.tick(1);
+    auth.saveLoginRedirect('/s?t=b', { shared: true });
+    const backToSecondTab = openTab();
+
+    backToFirstTab();
+    assert.equal(auth.takeLoginRedirect(), '/s?t=a');
+    backToSecondTab();
+    assert.equal(auth.takeLoginRedirect(), '/s?t=b');
+});
+
+test('the shared path expires sooner and is cleared on logout', t => {
+    t.mock.timers.enable({ apis: ['Date'] });
+    auth.saveLoginRedirect('/home', { shared: true });
+    const backToFirstTab = openTab();
+    t.mock.timers.tick(10 * 60 * 1000);
+    assert.equal(auth.takeLoginRedirect(), '');
+    backToFirstTab();
+    assert.equal(auth.takeLoginRedirect(), '/home');
+
+    auth.saveLoginRedirect('/home', { shared: true });
+    auth.clearAuth('USER');
+    openTab();
+    assert.equal(auth.takeLoginRedirect(), '');
+});
+
 test('only clearing the user login drops the path', () => {
     auth.saveLoginRedirect('/home');
     auth.clearAuth('ANONYMOUS');
     auth.saveAuth('USER', null);
     assert.equal(auth.takeLoginRedirect(), '/home');
+    localStorage.clear();
     auth.saveLoginRedirect('/home');
     auth.clearAuth('USER');
     assert.equal(auth.takeLoginRedirect(), '');
