@@ -208,7 +208,7 @@ export default function Intellect({ loading, setLoading }: IntellectProps) {
                         border: `1px solid ${palette.control_border_normal}`,
                         borderRadius: 2,
                         p: 6,
-                        background: palette.bg_white,
+                        background: palette.white,
                     }}
                 >
                     {/* 노란색 영역 - Title + Desc */}

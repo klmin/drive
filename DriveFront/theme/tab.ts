@@ -1,6 +1,6 @@
-import palette from '@/theme/palette';
+import type { Components, Theme } from '@mui/material/styles';
 
-const tab = {
+const tab: Components<Theme>['MuiTab'] = {
     styleOverrides: {
         root: {
             color: 'black',
@@ -25,7 +25,7 @@ const tab = {
     },
 };
 
-export const tabs = {
+export const tabs: Components<Theme>['MuiTabs'] = {
     styleOverrides: {
         indicator: {
             backgroundColor: 'black',

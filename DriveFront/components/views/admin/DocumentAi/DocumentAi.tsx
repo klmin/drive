@@ -88,7 +88,7 @@ export default function DocumentAi({ loading, setLoading }: DocumentAiProps) {
         border: `1px solid ${palette.control_border_normal}`,
         borderRadius: 2,
         p: 6,
-        background: palette.bg_white,
+        background: palette.white,
     };
 
     return (

@@ -1,5 +1,3 @@
-import palette from '@/theme/palette';
-
 const typography = {
     fontFamily:
         '"Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, system-ui, Roboto, "Helvetica Neue", sans-serif',

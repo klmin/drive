@@ -1,7 +1,8 @@
+import type { Components, Theme } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 
-const tooltip = {
+const tooltip: Components<Theme>['MuiTooltip'] = {
     styleOverrides: {
         popper: {
             '&[data-popper-placement*="right"] .MuiTooltip-tooltip': {

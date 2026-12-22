@@ -1,7 +1,6 @@
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
+import type { Components, Theme } from '@mui/material/styles';
 
-const divider = {
+const divider: Components<Theme>['MuiDivider'] = {
     styleOverrides: {
         root: {
             // height: '1px',
