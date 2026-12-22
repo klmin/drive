@@ -1,8 +1,10 @@
 import Document, { Html, Head, Main, NextScript } from 'next/document';
-import React from 'react';
+import type { DocumentContext, DocumentInitialProps } from 'next/document';
 
-class MyDocument extends Document {
-    static async getInitialProps(ctx) {
+type MyDocumentProps = DocumentInitialProps & { locale: string };
+
+class MyDocument extends Document<MyDocumentProps> {
+    static async getInitialProps(ctx: DocumentContext): Promise<MyDocumentProps> {
         const initialProps = await Document.getInitialProps(ctx);
         const { locale } = ctx;
 
