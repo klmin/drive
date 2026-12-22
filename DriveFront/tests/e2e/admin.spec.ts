@@ -1,0 +1,43 @@
+import { confirmDialog, expect, row, test, unique } from './support/app';
+import { PASSWORD, stateOf } from './support/accounts';
+
+test.describe('관리자', () => {
+    test.use({ storageState: stateOf('admin') });
+
+    test('메뉴로 화면을 옮겨 다닌다', async ({ page }) => {
+        await page.goto('/admin/accounts/users/');
+        await expect(row(page, 'alice@e2e.test')).toBeVisible();
+        const navigation = page.getByRole('navigation').first();
+        for (const [menu, path] of [
+            ['삭제 대기 계정', 'accounts/pending-deletion'],
+            ['시스템 정보', 'settings/system-info'],
+            ['API Key 관리', 'security/api-keys'],
+            ['공유 설정', 'service/share'],
+        ]) {
+            await navigation.getByText(menu, { exact: true }).first().click();
+            await expect(page).toHaveURL(new RegExp(`/admin/${path}/?$`));
+        }
+        await page.goBack();
+        await expect(page).toHaveURL(/\/admin\/security\/api-keys\/?$/);
+    });
+
+    test('사용자를 등록한다', async ({ page }) => {
+        const id = `${unique('new')}@e2e.test`;
+        await page.goto('/admin/accounts/users/');
+        await page.getByRole('button', { name: '계정 추가' }).click();
+        const dialog = page.getByRole('dialog');
+        await dialog.getByRole('textbox').nth(0).fill(id);
+        await dialog.getByRole('textbox').nth(1).fill(PASSWORD);
+        await dialog.getByRole('textbox').nth(2).fill('신규 사용자');
+        await confirmDialog(page, '추가');
+        await expect(row(page, id)).toBeVisible();
+    });
+});
+
+test('슈퍼관리자 — 테넌트 목록과 메뉴 이동', async ({ openAs }) => {
+    const page = await openAs('superAdmin');
+    await page.goto('/superadmin/accounts/tenants/');
+    await expect(row(page, 'acme')).toBeVisible();
+    await page.getByRole('navigation').first().getByText('시스템 정보', { exact: true }).click();
+    await expect(page).toHaveURL(/\/superadmin\/settings\/system-info\/?$/);
+});

@@ -10,6 +10,7 @@
         "build": "next build",
         "start": "next start",
         "lint": "next lint",
+        "e2e": "playwright test",
         "typecheck": "next typegen && tsc --noEmit",
         "api:types": "openapi-typescript ../docs/openapi/drive-api.json -o types/api.gen.ts && openapi-typescript ../docs/openapi/drive-public-api.json -o types/public-api.gen.ts",
         "prebuild": "node scripts/generate-env.js",
@@ -46,6 +47,7 @@
     },
     "devDependencies": {
         "@eslint/eslintrc": "^3",
+        "@playwright/test": "1.63.0",
         "@types/node": "22.20.8",
         "@types/react": "19.1.8",
         "@types/react-dom": "19.1.11",

@@ -1,0 +1,119 @@
+#!/usr/bin/env bash
+# E2E 스택 — 실제 백엔드(jar)·PostgreSQL·RustFS ·Redis 앞에 설치본 nginx 설정으로 화면 빌드 결과를 띄운다.
+# 로컬 개발 DB(drive)·버킷은 건드리지 않고 drive_e2e DB·drive-e2e 버킷·전용 Redis 를 따로 쓴다. Docker·Java 25 필요
+# (PATH 의 java 가 25 가 아니면 E2E_JAVA=<java 실행 파일>).
+#   bash tests/e2e/stack.sh up [화면 폴더]   DB 를 새로 만들고 모두 띄운다(기본 화면 폴더: DriveFront/out)
+#   bash tests/e2e/stack.sh web [화면 폴더]  nginx 만 다시 띄운다(화면만 바꿔 볼 때)
+#   bash tests/e2e/stack.sh down             백엔드·nginx·Redis 를 내린다(DB·스토리지 컨테이너는 둔다)
+# 먼저: (DriveAPI) ./gradlew bootJar -Pfrontend.skip=true, (DriveFront) npm run build
+set -euo pipefail
+
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+repo=$(cd "$here/../../.." && pwd)
+api="$repo/DriveAPI"
+nginx="$repo/DriveInstaller/thinkfree/TFD/template/nginx"
+work=${E2E_WORK_DIR:-${TMPDIR:-/tmp}/drive-e2e}
+api_port=${E2E_API_PORT:-18081}
+web_port=${E2E_WEB_PORT:-18080}
+redis_port=${E2E_REDIS_PORT:-16379}
+java=${E2E_JAVA:-java}
+compose=(docker compose -f "$api/docker-compose.local.yml")
+mkdir -p "$work"
+
+psql() { "${compose[@]}" exec -T postgres psql -v ON_ERROR_STOP=1 -q -U drive "$@"; }
+
+wait_for() { # wait_for <설명> <초> <명령...>
+    local name=$1 limit=$2
+    shift 2
+    for _ in $(seq "$limit"); do "$@" >/dev/null 2>&1 && return; sleep 1; done
+    echo "[ERROR] $name 이(가) ${limit}초 안에 뜨지 않았다" >&2
+    exit 1
+}
+
+stop_api() {
+    [ -f "$work/api.pid" ] || return 0
+    local pid
+    pid=$(cat "$work/api.pid")
+    rm -f "$work/api.pid"
+    # 번호가 다른 프로세스에 다시 쓰였을 수 있다 — 이 스택의 백엔드일 때만 끈다
+    ps -o args= -p "$pid" 2>/dev/null | grep -qF "$work/e2e.properties" || return 0
+    kill "$pid"
+    for _ in $(seq 60); do kill -0 "$pid" 2>/dev/null || return 0; sleep 0.5; done
+    echo "[ERROR] 백엔드(pid $pid)가 30초 안에 끝나지 않았다" >&2
+    exit 1
+}
+
+start_api() {
+    local jar
+    jar=$(ls -t "$api"/build/libs/*.jar 2>/dev/null | grep -v -- '-plain' | head -1)
+    [ -n "$jar" ] || { echo '[ERROR] jar 없음 — DriveAPI 에서 ./gradlew bootJar -Pfrontend.skip=true' >&2; exit 1; }
+    "${compose[@]}" up -d postgres rustfs
+    wait_for PostgreSQL 60 psql -d postgres -c 'select 1'
+    psql -d postgres -c 'drop database if exists drive_e2e with (force)' -c 'create database drive_e2e'
+    docker rm -f drive-e2e-redis >/dev/null 2>&1 || true
+    docker run -d --name drive-e2e-redis -p "127.0.0.1:$redis_port:6379" redis:7.4-alpine >/dev/null
+    wait_for Redis 20 docker exec drive-e2e-redis redis-cli ping
+    # 로컬 기본값(.env.example)에 E2E 용 값만 덮어쓴다
+    { cat "$api/.env.example"; cat <<ENV
+
+DRIVE_DATABASE_NAME=drive_e2e
+DRIVE_STORAGE_BUCKET_NAME=drive-e2e
+DRIVE_FRONT_BASE_URL=http://localhost:$web_port
+DRIVE_CORS_ALLOWED_ORIGINS=http://localhost:$web_port
+DRIVE_LICENSE_ENFORCEMENT_ENABLED=false
+DRIVE_REST_CLIENT_TRACE_ENABLED=false
+DRIVE_MANAGEMENT_PORT=$((api_port + 10))
+GOVERNANCE_AUDIT_ENABLED=false
+DRIVE_REDIS_HOST=localhost
+DRIVE_REDIS_PORT=$redis_port
+DRIVE_RATE_LIMIT_ENABLED=false
+DRIVE_OAUTH2_REGISTRATION_PER_IP_LIMIT=1000
+decorator.datasource.enabled=false
+server.port=$api_port
+ENV
+    } > "$work/e2e.properties"
+    # 환경변수는 설정 파일보다 우선한다 — 셸에 export 된 개발 DB·스토리지 값이 섞이지 않게 지우고 띄운다
+    local clean=()
+    while IFS= read -r name; do clean+=(-u "$name"); done < <(compgen -e | grep -E '^(DRIVE|SPRING|GOVERNANCE|SERVER|TENANT|LOGGING|MANAGEMENT)_' || true)
+    (cd "$work" && exec env "${clean[@]}" setsid nohup "$java" -Dspring.config.import="file:$work/e2e.properties" -jar "$jar") > "$work/api.log" 2>&1 &
+    echo $! > "$work/api.pid"
+    local pid=$!
+    for _ in $(seq 180); do
+        curl -fs -o /dev/null "http://localhost:$api_port/api/v1/auth/login-config" && break
+        kill -0 "$pid" 2>/dev/null || { grep -v '^\s*at ' "$work/api.log" | tail -20 >&2; echo "[ERROR] 백엔드 기동 실패 — $work/api.log" >&2; exit 1; }
+        sleep 1
+    done
+    # Flyway 시드 계정(admin·superadmin)은 비밀번호를 모른다 — 테스트 값 'LoadTest!2026' 으로 맞춘다(k6/seed-admin.sql 과 같은 해시)
+    psql -d drive_e2e <<'SQL'
+UPDATE tb_user
+   SET enc_pwd = '{bcrypt}$2a$10$5OowjmKjmx501v0bYtTsjOe6RGu/59s3J94gPcWMbGR/SRqxUInVW', login_failure_count = 0
+ WHERE enc_pwd IS NOT NULL;
+SQL
+}
+
+start_web() {
+    local html
+    html=$(cd "${1:-$repo/DriveFront/out}" && pwd)
+    docker rm -f drive-e2e-web drive-e2e-api >/dev/null 2>&1 || true
+    docker network create drive-e2e >/dev/null 2>&1 || true
+    # nginx 설정은 compose 서비스명 drive:8080 을 본다 — 호스트의 jar 로 TCP 만 넘기는 중계를 그 이름으로 둔다
+    printf 'events {}\nstream { server { listen 8080; proxy_pass host.docker.internal:%s; } }\n' "$api_port" > "$work/relay.conf"
+    docker run -d --name drive-e2e-api --network drive-e2e --network-alias drive \
+        --add-host host.docker.internal:host-gateway \
+        -v "$work/relay.conf:/etc/nginx/nginx.conf:ro" nginx:1.28-alpine >/dev/null
+    docker run -d --name drive-e2e-web --network drive-e2e -p "$web_port:80" \
+        -v "$nginx/conf.d:/etc/nginx/conf.d:ro" -v "$nginx/drive:/etc/nginx/drive-src:ro" \
+        -v "$nginx/15-drive-frame-ancestors.sh:/frame-ancestors.sh:ro" \
+        -v "$html:/usr/share/nginx/html:ro" --entrypoint sh nginx:1.28-alpine \
+        -c 'cp -r /etc/nginx/drive-src /etc/nginx/drive && sh /frame-ancestors.sh && exec nginx -g "daemon off;"' >/dev/null
+    wait_for nginx 20 curl -fs "http://localhost:$web_port/login/"
+    wait_for '백엔드 프록시' 20 curl -fs "http://localhost:$web_port/api/v1/auth/login-config"
+    echo "[OK] http://localhost:$web_port ← $html"
+}
+
+case "${1:-}" in
+    up) stop_api; start_api; start_web "${2:-}" ;;
+    web) start_web "${2:-}" ;;
+    down) stop_api; docker rm -f drive-e2e-web drive-e2e-api drive-e2e-redis >/dev/null 2>&1 || true; docker network rm drive-e2e >/dev/null 2>&1 || true ;;
+    *) sed -n '2,9p' "$0"; exit 1 ;;
+esac
