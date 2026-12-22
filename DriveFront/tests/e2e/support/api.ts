@@ -35,7 +35,7 @@ export async function createTenant(
             sd: slug,
             bs: domain.data.baseDomainSeq,
             e: adminId,
-            n: `${slug} 관리자`,
+            n: '관리자',
             p: PASSWORD,
             tq: 1024 ** 3,
         },

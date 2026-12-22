@@ -5,7 +5,9 @@
 #   bash tests/e2e/stack.sh up [화면 폴더]   DB 를 새로 만들고 모두 띄운다(기본 화면 폴더: DriveFront/out)
 #   bash tests/e2e/stack.sh web [화면 폴더]  nginx 만 다시 띄운다(화면만 바꿔 볼 때)
 #   bash tests/e2e/stack.sh sso              키클록을 띄운다(keycloak.spec.ts 용, 없으면 그 테스트만 건너뛴다)
-#   bash tests/e2e/stack.sh down             백엔드·nginx·Redis 를 내린다(DB·스토리지·키클록 컨테이너는 둔다)
+#   bash tests/e2e/stack.sh mail             메일 서버(Mailpit)를 띄운다(mail.spec.ts 용)
+#   bash tests/e2e/stack.sh office           웹오피스(씽크프리 오피스 시험판)를 띄운다(office.spec.ts 용, up 다음에. 이미지 6.5GB·메모리 4GB)
+#   bash tests/e2e/stack.sh down             백엔드·nginx·Redis·메일·웹오피스를 내린다(DB·스토리지·키클록 컨테이너는 둔다)
 # 먼저: (DriveAPI) ./gradlew bootJar -Pfrontend.skip=true, (DriveFront) npm run build
 set -euo pipefail
 
@@ -17,6 +19,9 @@ work=${E2E_WORK_DIR:-${TMPDIR:-/tmp}/drive-e2e}
 api_port=${E2E_API_PORT:-18081}
 web_port=${E2E_WEB_PORT:-18080}
 redis_port=${E2E_REDIS_PORT:-16379}
+office_port=${E2E_OFFICE_PORT:-18085}
+mail_port=${E2E_MAIL_PORT:-18025}
+smtp_port=${E2E_SMTP_PORT:-11025}
 java=${E2E_JAVA:-java}
 compose=(docker compose -f "$api/docker-compose.local.yml")
 mkdir -p "$work"
@@ -112,13 +117,45 @@ start_web() {
     echo "[OK] http://localhost:$web_port ← $html"
 }
 
+start_mail() {
+    docker rm -f drive-e2e-mail >/dev/null 2>&1 || true
+    docker run -d --name drive-e2e-mail -p "127.0.0.1:$mail_port:8025" -p "127.0.0.1:$smtp_port:1025" \
+        -e MP_SMTP_AUTH_ACCEPT_ANY=1 -e MP_SMTP_AUTH_ALLOW_INSECURE=1 \
+        "${E2E_MAIL_IMAGE:-ghcr.io/axllent/mailpit:v1.27}" >/dev/null
+    wait_for 메일 20 curl -fs "http://localhost:$mail_port/api/v1/info"
+}
+
+# 웹오피스는 문서를 nginx 를 거쳐 드라이브에서 읽고 쓴다. 토큰·시크릿은 support/office.ts 와 같은 테스트 값이다
+start_office() {
+    docker network inspect drive-e2e >/dev/null 2>&1 || { echo '[ERROR] 먼저 stack.sh up' >&2; exit 1; }
+    docker rm -f drive-e2e-office >/dev/null 2>&1 || true
+    docker run -d --name drive-e2e-office --network drive-e2e -p "127.0.0.1:$office_port:8070" \
+        -e TFO_DOCUMENT_OPEN_AUTH_MODE=ticket \
+        -e TFO_DOCUMENT_OPEN_TICKET_ISSUE_SERVICE_TOKEN=e2e-office-ticket-service-token-0001 \
+        -e TFO_DOCUMENT_OPEN_TICKET_JWT_SECRET=e2e-office-ticket-jwt-secret-0123456789abcdef \
+        -e TFO_DOCUMENT_OPEN_TICKET_JWT_ISSUER=tfo-e2e \
+        -e TFO_DOCUMENT_OPEN_TICKET_JWT_AUDIENCE=tfo-e2e \
+        -e TFO_BROWSER_SESSION_COOKIE_SECURE=false \
+        -e TFO_BROWSER_SESSION_COOKIE_SAME_SITE=Lax \
+        -e TFO_ADAPTERS_1_NAME=drive-e2e \
+        -e TFO_ADAPTERS_1_TYPE=httpStorage \
+        -e TFO_ADAPTERS_1_HTTP_STORAGE_NAME=drive-e2e \
+        -e TFO_ADAPTERS_1_HTTP_STORAGE_ENDPOINT_URL=http://drive-e2e-web/t/acme/api/v1 \
+        -e TFO_ADAPTERS_1_HTTP_STORAGE_REQUEST_JWT_SECRET=e2e-http-storage-request-secret-0123456789 \
+        "${E2E_OFFICE_IMAGE:-thinkfree/office-single-node-trial:latest}" >/dev/null
+    wait_for 웹오피스 180 curl -fs "http://localhost:$office_port/cloud-office/"
+}
+
 case "${1:-}" in
-    up) stop_api; start_api; start_web "${2:-}" ;;
+    # 웹오피스는 문서 번호로 캐시한다 — DB 를 새로 만들면 번호가 겹치므로 함께 내린다
+    up) docker rm -f drive-e2e-office >/dev/null 2>&1 || true; stop_api; start_api; start_web "${2:-}" ;;
     web) start_web "${2:-}" ;;
     sso)
         "${compose[@]}" --profile sso up -d keycloak
         wait_for 키클록 120 curl -fs http://localhost:8180/realms/master
         ;;
-    down) stop_api; docker rm -f drive-e2e-web drive-e2e-api drive-e2e-redis >/dev/null 2>&1 || true; docker network rm drive-e2e >/dev/null 2>&1 || true ;;
-    *) sed -n '2,10p' "$0"; exit 1 ;;
+    mail) start_mail ;;
+    office) start_office ;;
+    down) stop_api; docker rm -f drive-e2e-web drive-e2e-api drive-e2e-redis drive-e2e-mail drive-e2e-office >/dev/null 2>&1 || true; docker network rm drive-e2e >/dev/null 2>&1 || true ;;
+    *) sed -n '2,12p' "$0"; exit 1 ;;
 esac
