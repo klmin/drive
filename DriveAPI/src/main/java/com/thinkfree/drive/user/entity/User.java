@@ -13,14 +13,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.Objects;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.type.YesNoConverter;
-
-import java.time.Instant;
-import java.util.Objects;
 
 /**
  * tb_user 엔티티.
@@ -37,49 +36,75 @@ import java.util.Objects;
 @SuperBuilder
 @NoArgsConstructor
 public class User extends BaseAuditEntity {
+    /** tb_user.user_name 길이 — 이름을 받는 입력(API·CSV·MCP)이 모두 이 값으로 검증한다 */
+    public static final int USER_NAME_MAX_LENGTH = 50;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer userSeq;
+
     private String userId;
+
     @Convert(converter = PasswordConverter.class)
     private Password encPwd;
+
     private String userName;
+
     @Enumerated(EnumType.STRING)
     private UserStatus status;
+
     private Long totalQuotaByte;
     private Long useQuotaByte;
     private String profileImageKey;
     private String countryCode;
     private String phoneNumber;
+
     @Convert(converter = UserLanguageConverter.class)
     private UserLanguage userLanguage;
+
     private Integer loginFailureCount;
     /** 마지막 로그인 실패(시도) 시각 — 잠금 해제 판단(LoginLockPolicy). 쓰기는 DefaultUserRepository#countLoginFailure */
     private Instant loginFailedAt;
+
     @Deprecated
     private String isDelete;
+
     private Instant deleteScheduleTime;
     private Instant pendingDeleteDate;
     private Instant deleteDate;
+
     @Convert(converter = DefaultLandingPageConverter.class)
     private DefaultLandingPage defaultLandingPage;
+
     @Enumerated(EnumType.STRING)
     private MfaStatus mfaStatus;
+
     @Enumerated(EnumType.STRING)
     private MfaMethod mfaMethod;
+
     private String mfaSecretKey;
     private Instant mfaSetupDate;
     private Instant mfaConfirmDate;
     private Integer tenantSeq;
+
     @Enumerated(EnumType.STRING)
     private SignupType signupType;
     /** 보호 계정(테넌트 생성 시 만든 관리자 계정). 탈퇴·삭제·비활성·역할·관리자 비밀번호 변경은 테넌트 유형과 관계없이 거부(USER_034), 본인 비밀번호 변경 거부는 SYSTEM_MANAGED 테넌트에서만. INSERT 는 jOOQ(null = N) */
     @Convert(converter = YesNoConverter.class)
     private Boolean isProtected;
 
-    private User(String userId, Integer tenantSeq, Password encPwd, SignupType signupType, String userName, UserStatus status, Long totalQuotaByte,
-                 Integer registerUserSeq, String profileImageKey, String countryCode, String phoneNumber) {
+    private User(
+            String userId,
+            Integer tenantSeq,
+            Password encPwd,
+            SignupType signupType,
+            String userName,
+            UserStatus status,
+            Long totalQuotaByte,
+            Integer registerUserSeq,
+            String profileImageKey,
+            String countryCode,
+            String phoneNumber) {
         this.userId = userId;
         this.tenantSeq = tenantSeq;
         this.encPwd = encPwd;
@@ -94,8 +119,30 @@ public class User extends BaseAuditEntity {
     }
 
     // 추후 이미지 설정 가능하도록 변경 필요
-    public static User createUser(String userId, Integer tenantSeq, Password encPwd, SignupType signupType, String userName, UserStatus status, Long totalQuotaByte, Integer registerUserSeq, String profileImageKey, String countryCode, String phoneNumber) {
-        return new User(userId, tenantSeq, encPwd, signupType, userName, status, totalQuotaByte, registerUserSeq, profileImageKey, countryCode, phoneNumber);
+    public static User createUser(
+            String userId,
+            Integer tenantSeq,
+            Password encPwd,
+            SignupType signupType,
+            String userName,
+            UserStatus status,
+            Long totalQuotaByte,
+            Integer registerUserSeq,
+            String profileImageKey,
+            String countryCode,
+            String phoneNumber) {
+        return new User(
+                userId,
+                tenantSeq,
+                encPwd,
+                signupType,
+                userName,
+                status,
+                totalQuotaByte,
+                registerUserSeq,
+                profileImageKey,
+                countryCode,
+                phoneNumber);
     }
 
     /** INSERT 전 보호 계정 표시 — 테넌트 생성 시 만드는 관리자 계정 전용. 나중에 보호로 바꾸는 경로는 없다 */
@@ -108,10 +155,12 @@ public class User extends BaseAuditEntity {
         this.userSeq = userSeq;
     }
 
-    // ------------------------------------------------------------------ 변경 메서드 — Service 가 쓰기 리포에서 로드한 관리 엔티티에 호출, 커밋 때 변경 감지(감사는 Auditing, W7)
+    // ------------------------------------------------------------------ 변경 메서드 — Service 가 쓰기 리포에서 로드한 관리 엔티티에 호출, 커밋
+    // 때 변경 감지(감사는 Auditing, W7)
 
     /** 관리자 수정(이름·총 용량·전화·프로필 이미지·국가) */
-    public void changeByAdmin(String userName, Long totalQuotaByte, String phoneNumber, String profileImageKey, String countryCode) {
+    public void changeByAdmin(
+            String userName, Long totalQuotaByte, String phoneNumber, String profileImageKey, String countryCode) {
         this.userName = userName;
         this.totalQuotaByte = totalQuotaByte;
         this.phoneNumber = phoneNumber;
@@ -125,7 +174,12 @@ public class User extends BaseAuditEntity {
     }
 
     /** 본인 수정(전화·언어·기본 화면·프로필 이미지·국가) */
-    public void changeProfile(String phoneNumber, UserLanguage userLanguage, DefaultLandingPage defaultLandingPage, String profileImageKey, String countryCode) {
+    public void changeProfile(
+            String phoneNumber,
+            UserLanguage userLanguage,
+            DefaultLandingPage defaultLandingPage,
+            String profileImageKey,
+            String countryCode) {
         this.phoneNumber = phoneNumber;
         this.userLanguage = userLanguage;
         this.defaultLandingPage = defaultLandingPage;
@@ -196,5 +250,4 @@ public class User extends BaseAuditEntity {
     public boolean isInvalidTotalQuotaChange(long newTotalQuotaByte) {
         return useQuotaByte > newTotalQuotaByte;
     }
-
 }

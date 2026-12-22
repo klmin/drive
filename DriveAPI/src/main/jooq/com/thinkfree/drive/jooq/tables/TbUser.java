@@ -102,7 +102,7 @@ public class TbUser extends TableImpl<TbUserRecord> {
     /**
      * The column <code>tb_user.user_name</code>. 유저 이름
      */
-    public final TableField<TbUserRecord, String> USER_NAME = createField(DSL.name("user_name"), SQLDataType.VARCHAR(20).nullable(false), this, "유저 이름");
+    public final TableField<TbUserRecord, String> USER_NAME = createField(DSL.name("user_name"), SQLDataType.VARCHAR(50).nullable(false), this, "유저 이름");
 
     /**
      * The column <code>tb_user.status</code>.

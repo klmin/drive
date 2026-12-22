@@ -2,38 +2,29 @@ package com.thinkfree.drive.api.v1.superadmin.tenant.request;
 
 import com.thinkfree.drive.tenant.enums.TenantType;
 import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import com.thinkfree.drive.user.entity.User;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-
 import java.util.List;
 
 public record SuperAdminTenantCreateRequest(
+        @NotBlank String tn,
 
-        @NotBlank
-        String tn,
+        @NotBlank @Size(max = 253) String sd,
 
-        @NotBlank
-        @Size(max = 253)
-        String sd,
+        @NotNull Integer bs,
 
-        @NotNull
-        Integer bs,
+        @NotBlank String e,
 
-        @NotBlank
-        String e,
-
-        @NotBlank
+        @NotBlank @Size(min = 1, max = User.USER_NAME_MAX_LENGTH)
         String n,
 
-        @NotBlank
-        String p,
+        @NotBlank String p,
 
         /** 테넌트 총 용량(byte) — 양수만(무제한 없음) */
-        @NotNull
-        @Positive
-        Long tq,
+        @NotNull @Positive Long tq,
 
         /** ADMIN 허용 IP — SYSTEM_MANAGED 는 무시 */
         List<String> ips,
@@ -42,8 +33,7 @@ public record SuperAdminTenantCreateRequest(
         TenantType tt,
 
         /** 사용자 모드 — 생략 시 MULTI, SELF_MANAGED 는 MULTI 만, 생성 후 변경 불가 */
-        TenantUserMode um
-) {
+        TenantUserMode um) {
     public TenantType tenantTypeOrDefault() {
         return tt == null ? TenantType.SELF_MANAGED : tt;
     }

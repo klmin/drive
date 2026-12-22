@@ -12181,6 +12181,7 @@
           },
           "n": {
             "type": "string",
+            "maxLength": 50,
             "minLength": 1
           },
           "p": {
@@ -13869,6 +13870,7 @@
           },
           "n": {
             "type": "string",
+            "maxLength": 50,
             "minLength": 1
           },
           "st": {
@@ -15428,6 +15430,7 @@
           "un": {
             "type": "string",
             "description": "Name that Drive displays for this user.",
+            "maxLength": 50,
             "minLength": 1,
             "title": "Display name"
           },
@@ -15605,6 +15608,7 @@
           "un": {
             "type": "string",
             "description": "Name that Drive displays for this user.",
+            "maxLength": 50,
             "minLength": 1,
             "title": "Display name"
           },
@@ -16513,6 +16517,7 @@
           "un": {
             "type": "string",
             "description": "Name that Drive displays for this user.",
+            "maxLength": 50,
             "minLength": 1,
             "title": "Display name"
           },

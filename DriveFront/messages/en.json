@@ -1344,6 +1344,7 @@
             "emailPattern": "Please enter a valid email address.",
             "duplicateUserId": "This ID is already in use.",
             "minLengthUserName": "Name must be at least 2 characters.",
+            "maxLengthUserName": "Name can be up to {max} characters.",
             "phoneAndCountry": "Please enter both the phone number and country code, or leave both empty.",
             "numericOnly": "Please enter numbers only.",
             "noEdgeSpaces": "Spaces are not allowed at the beginning or end of the name."

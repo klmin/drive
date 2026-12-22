@@ -1344,6 +1344,7 @@
             "emailPattern": "올바른 이메일 주소를 입력하세요.",
             "duplicateUserId": "이미 사용 중인 ID입니다.",
             "minLengthUserName": "이름은 2자 이상 입력하세요.",
+            "maxLengthUserName": "이름은 최대 {max}자까지 입력할 수 있습니다.",
             "phoneAndCountry": "전화번호와 국가 번호는 함께 입력하거나 둘 다 비워두세요.",
             "numericOnly": "숫자만 입력하세요.",
             "noEdgeSpaces": "이름의 앞뒤에는 공백을 사용할 수 없습니다."
