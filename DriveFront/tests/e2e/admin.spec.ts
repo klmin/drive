@@ -29,7 +29,11 @@ test.describe('관리자', () => {
         const dialog = page.getByRole('dialog');
         await dialog.getByRole('textbox').nth(0).fill(id);
         await dialog.getByRole('textbox').nth(1).fill(PASSWORD);
-        await dialog.getByRole('textbox').nth(2).fill('신규 사용자');
+        // 이름은 50자까지
+        await dialog.getByRole('textbox').nth(2).fill('가'.repeat(51));
+        await expect(dialog.getByText('이름은 최대 50자까지 입력할 수 있습니다.')).toBeVisible();
+        await expect(dialog.getByRole('button', { name: '추가', exact: true })).toBeDisabled();
+        await dialog.getByRole('textbox').nth(2).fill('가'.repeat(50));
         await confirmDialog(page, '추가');
         await expect(row(page, id)).toBeVisible();
     });
