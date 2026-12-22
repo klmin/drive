@@ -52,7 +52,7 @@ export function useDriveDownload({
                 );
             }
         } catch (err) {
-            console.log(err);
+            console.error(err);
             showSnackbar(t('download.single.fail'), 'error');
         }
     };
@@ -72,7 +72,6 @@ export function useDriveDownload({
             if ((res as { code?: unknown }).code === 200 && !isApiError(res)) {
                 // POST 요청은 code로 상태 확인, Status 없음
                 const signedUrl = getBaseURL() + res!.data!.linkUrl; // 위 code 판정을 지났으면 있다 — 없으면 던져 catch 로(원래 동작)
-                console.log('signedUrl', signedUrl);
                 // eslint-disable-next-line no-restricted-syntax -- API 가 준 절대 다운로드 URL(기준 주소에 접두 포함)이라 화면 경로가 아니다
                 window.location.href = signedUrl;
             } else if (errorCodeOf(res) === 'REQUEST_013') {
@@ -85,7 +84,7 @@ export function useDriveDownload({
                 );
             }
         } catch (err) {
-            console.log(err);
+            console.error(err);
             showSnackbar(t('download.multiple.fail'), 'error');
         }
     };

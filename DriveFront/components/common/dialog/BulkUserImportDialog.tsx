@@ -114,7 +114,6 @@ export default function BulkUserImportDialog({ open, onClose, reload }: BulkUser
     const handleDownloadTemplate = async () => {
         try {
             const res = await api.Get('admins/users/import/csv/sample', {});
-            console.log(res);
             if (isAxiosResponse(res) && res.status === 200) {
                 download(res);
             } else {

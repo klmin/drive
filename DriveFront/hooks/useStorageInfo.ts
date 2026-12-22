@@ -46,7 +46,7 @@ export const useStorageInfo = (): { storageInfo: StorageInfo | null; isCeph: boo
                     setIsCeph(data?.storageType === 'CEPH');
                 }
             } catch (err) {
-                console.log(err);
+                console.error(err);
             }
         };
 

@@ -60,7 +60,6 @@ export default function useAuth({ probe = false }: { probe?: boolean } = {}): [
                 });
                 // 응답 전에 경로가 바뀌었으면 쿠키·상태를 건드리지 않음
                 if (isStale()) return;
-                console.log('useAuth 호출');
 
                 // 응답 모양과 무관하게 status 를 본다. 실패 값이 null·undefined 면 여기서 던져 catch 로 간다
                 if ((res as { status?: unknown }).status === 401) {

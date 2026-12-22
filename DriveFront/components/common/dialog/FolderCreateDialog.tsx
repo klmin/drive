@@ -111,9 +111,6 @@ export default function FolderCreateDialog({
                     if (reloadResources) {
                         await reloadResources(true);
                     }
-                    console.log('pfs', pfs);
-                    console.log('router.query.pfs', router.query.pfs);
-                    console.log('ddd', pfs === router.query.pfs);
                     // 현재 위치 문서함에서 새 폴더 생성이면 문서함 목록도 reload
                     if (reloadLibraries && pfs === (router.query.pfs || '')) {
                         await reloadLibraries(true);

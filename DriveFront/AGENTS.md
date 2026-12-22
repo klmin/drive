@@ -3,7 +3,7 @@
 `DriveFront/` 를 다룰 때 루트 `AGENTS.md` 에 더해 따르는 프론트 전용 지침. 보안 체크리스트(프론트엔드 항목 포함)는 루트에 있다.
 
 ## 맥락
-- Next.js 15(pages 라우터) 정적 내보내기(`output: 'export'`, `trailingSlash: true`) — 서버 런타임이 없다. `getServerSideProps`·API Route·미들웨어를 쓰지 않는다(`pages/api/hello.js` 는 템플릿 잔재로, 결과물에 들어가지 않는다)
+- Next.js 15(pages 라우터) 정적 내보내기(`output: 'export'`, `trailingSlash: true`) — 서버 런타임이 없다. `getServerSideProps`·API Route·미들웨어를 쓰지 않는다
 - TypeScript 전환 중 — `allowJs` 로 JS·TS 가 섞여 있다(아래 "TypeScript 전환")
 - 다국어: `next-intl`, 메시지는 `messages/{ko,en,es}.json`
 

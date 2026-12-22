@@ -248,22 +248,12 @@ export default memo(function Menus({ shareEnabled }: MenusProps) {
     const { resources } = useResources();
     const { documentAiEnabled } = useClientConfig();
     const [expanded, setExpanded] = useState<string[]>(readExpandedState);
-    const scrollContainerRef = useRef<HTMLElement>(null);
 
     useEffect(() => {
         if (pathname.includes('drive')) {
             sessionStorage.setItem('treeExpandedState', JSON.stringify(expanded));
         }
     }, [expanded]);
-
-    useEffect(() => {
-        if (scrollContainerRef.current) {
-            sessionStorage.setItem(
-                'menusScrollPosition',
-                scrollContainerRef.current.scrollTop.toString()
-            );
-        }
-    }, [pathname]);
 
     useEffect(() => {
         if (pathname.includes('/drive')) {
