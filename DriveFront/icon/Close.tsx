@@ -1,6 +1,10 @@
-import { SvgIcon } from '@mui/material';
+type CloseFilledProps = {
+    width?: number | string;
+    height?: number | string;
+    opacity?: number | string;
+};
 
-export function CloseFilled({ width = 12, height = 12, opacity = '.8' }) {
+export function CloseFilled({ width = 12, height = 12, opacity = '.8' }: CloseFilledProps) {
     return (
         <svg
             width={width}
