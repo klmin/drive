@@ -1,25 +1,17 @@
-import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test } from './support/app';
 import { CLIENT_ID, startIdp } from './support/idp';
-import { createOrgLink, enableMfa, setupMfa, submitOtp, tenantWithUser } from './support/signIn';
+import {
+    createOrgLink,
+    enableMfa,
+    setupMfa,
+    ssoLogin,
+    submitOtp,
+    tenantWithUser,
+    useSso,
+} from './support/signIn';
 import { BASE_URL } from '../../playwright.config';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
-
-async function useSso(
-    admin: APIRequestContext,
-    config: { type: 'oidc' | 'jwt'; [key: string]: string }
-) {
-    const res = await admin.patch('admins/login-settings', {
-        data: {
-            loginType: config.type,
-            providers: [{ displayName: 'E2E IdP', status: 'ACTIVE', config }],
-        },
-    });
-    expect(res.ok(), await res.text()).toBe(true);
-}
-
-const ssoLogin = (page: Page) => page.getByRole('button', { name: '회사 계정으로 로그인' }).click();
 
 test('OIDC — 취소하거나 MFA 를 거쳐도 로그인하면 원래 링크를 연다', async ({ page, context }) => {
     const { prefix, admin, user } = await tenantWithUser('oidc');
