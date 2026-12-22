@@ -1,56 +1,37 @@
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { createHash, createHmac, randomBytes } from 'node:crypto';
-import { expect, fillLogin, test, unique } from './support/app';
-import { apiLogin, apiLoginAs, createTenant } from './support/api';
+import { createHash, randomBytes } from 'node:crypto';
+import { expect, fillLogin, test } from './support/app';
+import { createOrgLink, enableMfa, setupMfa, submitOtp, tenantWithUser } from './support/signIn';
 import { accounts, PASSWORD, stateOf } from './support/accounts';
 
-/** RFC 6238(SHA-1·6자리·30초) */
-function totp(secret: string, now = Date.now()): string {
-    const bits = [...secret.replace(/=+$/, '')]
-        .map(c => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'))
-        .join('');
-    const key = Buffer.from((bits.match(/.{8}/g) ?? []).map(b => parseInt(b, 2)));
-    const counter = Buffer.alloc(8);
-    counter.writeBigUInt64BE(BigInt(Math.floor(now / 30_000)));
-    const mac = createHmac('sha1', key).update(counter).digest();
-    const code = mac.readUInt32BE(mac[19] & 0xf) & 0x7fffffff;
-    return String(code % 1_000_000).padStart(6, '0');
-}
-
-test('MFA — 처음 로그인하면 등록하고, 다음부터 인증 번호를 묻는다', async ({ page }) => {
-    // MFA 는 테넌트 단위로 켜지므로 다른 테스트와 섞이지 않게 테넌트를 따로 만든다
-    const slug = unique('mfa');
-    const adminId = `admin@${slug}.test`;
-    await createTenant(await apiLogin('superAdmin'), slug, adminId);
-    const admin = await apiLoginAs('ADMIN', adminId, slug);
-    const user = `user@${slug}.test`;
-    const created = await admin.post('admins/users', {
-        multipart: { ui: user, encPwd: PASSWORD, un: 'Mfa', roles: 'USER', tq: '1048576' },
-    });
-    expect(created.status(), await created.text()).toBe(201);
-    const enabled = await admin.put('admins/system-config/mfa-status', { data: { enabled: true } });
-    expect(enabled.ok(), await enabled.text()).toBe(true);
-
-    const setup = page.waitForResponse(/\/auth\/mfa\/setup$/);
-    await page.goto(`/t/${slug}/login/`);
+test('MFA — 처음 로그인하면 등록하고 다음부터 인증 번호를 물으며, 끝나면 원래 링크를 연다', async ({
+    page,
+    context,
+}) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    const { prefix, admin, user } = await tenantWithUser('mfa');
+    await page.goto(`${prefix}/login/`);
     await fillLogin(page, user, PASSWORD);
-    await expect(page).toHaveURL(new RegExp(`/t/${slug}/mfa/setup`));
-    const { otpAuthUri } = (await (await setup).json()).data;
-    const secret = new URL(otpAuthUri).searchParams.get('secret') ?? '';
-    await page.getByRole('textbox').fill(totp(secret));
-    await page.getByRole('button', { name: '로그인', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/t/${slug}/home`));
+    await expect(page).toHaveURL(new RegExp(`${prefix}/home`));
+    const { link, text } = await createOrgLink(page, prefix);
+    await enableMfa(admin);
 
-    await page.context().clearCookies();
-    await page.goto(`/t/${slug}/login/`);
+    await context.clearCookies();
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/login\/?\?redirect=/);
+    const secret = await setupMfa(page, prefix, () => fillLogin(page, user, PASSWORD));
+    await expect(page.getByText(text)).toBeVisible();
+
+    await context.clearCookies();
+    await page.goto(link);
+    await expect(page).toHaveURL(/\/login\/?\?redirect=/);
     await fillLogin(page, user, PASSWORD);
-    await expect(page).toHaveURL(new RegExp(`/t/${slug}/mfa/verify`));
+    await expect(page).toHaveURL(new RegExp(`${prefix}/mfa/verify`));
     // 같은 30초 구간의 번호는 다시 못 쓸 수 있어 다음 구간 번호를 쓴다(서버는 앞뒤 한 구간을 받는다)
-    await page.getByRole('textbox').fill(totp(secret, Date.now() + 30_000));
-    await page.getByRole('button', { name: '로그인', exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`/t/${slug}/home`));
+    await submitOtp(page, secret, Date.now() + 30_000);
+    await expect(page.getByText(text)).toBeVisible();
 });
 
 test('MCP OAuth — 연동 로그인과 동의를 거쳐 code 를 받는다', async ({ page, request }) => {

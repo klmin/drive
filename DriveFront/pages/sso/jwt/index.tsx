@@ -1,7 +1,13 @@
 import { useEffect } from 'react';
 import api from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
-import { saveAuth, saveMfaSetup, saveMfaVerify, setLoginSuccessSession } from '@/utils/authTokens';
+import {
+    saveAuth,
+    saveMfaSetup,
+    saveMfaVerify,
+    setLoginSuccessSession,
+    takeLoginRedirect,
+} from '@/utils/authTokens';
 import { ROUTES } from '@/constants/routes';
 import { safeExternalUrl } from '@/utils/safeRedirect';
 import { isAxiosError } from 'axios';
@@ -38,9 +44,10 @@ export default function JwtLogin() {
             );
             if (!isApiError(res) && res?.code === 200) {
                 const data = res.data;
+                const redirect = takeLoginRedirect();
                 // 로그인 필요 없음 - 이미 로그인 된 상태 (접속하려는 토큰 정보의 유저 = 드라이브에 로그인된 유저)
                 if (data && 'status' in data && data.status === 'already_logged_in') {
-                    router.replace(ROUTES.HOME);
+                    router.replace(redirect || ROUTES.HOME);
                 } else {
                     // jwt로 로그인
                     // 쿠키 저장
@@ -50,7 +57,7 @@ export default function JwtLogin() {
                     setLoginSuccessSession(login?.userLanguage);
 
                     const dlp = login?.defaultLandingPage;
-                    router.replace(dlp === 'my-drive' ? ROUTES.DRIVE : `/${dlp}`);
+                    router.replace(redirect || (dlp === 'my-drive' ? ROUTES.DRIVE : `/${dlp}`));
                 }
             }
         } catch (err) {

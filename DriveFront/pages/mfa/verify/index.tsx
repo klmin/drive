@@ -16,6 +16,7 @@ import {
     removeMfaVerify,
     saveAuth,
     setLoginSuccessSession,
+    takeLoginRedirect,
     getOAuth2LoginPending,
     removeOAuth2LoginPending,
 } from '@/utils/authTokens';
@@ -57,6 +58,7 @@ export default function Verify() {
                     removeMfaVerify();
 
                     setLoginSuccessSession(loginData?.userLanguage);
+                    const redirect = takeLoginRedirect();
 
                     // MCP OAuth 연동 중 시작된 MFA — 홈 대신 oauth2-login으로 복귀해
                     // 브리지(JWT→AS 세션 교환)를 이어간다 (MCP_OAUTH_BRIDGE_FLOW.md)
@@ -68,7 +70,10 @@ export default function Verify() {
 
                     // OTP 검증 성공
                     router.push(
-                        loginData?.defaultLandingPage === 'my-drive' ? ROUTES.DRIVE : ROUTES.HOME
+                        redirect ||
+                            (loginData?.defaultLandingPage === 'my-drive'
+                                ? ROUTES.DRIVE
+                                : ROUTES.HOME)
                     );
                 }
             } catch (err) {

@@ -18,6 +18,12 @@ export function safeRedirectPath(value: unknown): string {
     }
 }
 
+/** 로그인 뒤 돌아갈 경로를 `?redirect=` 로 붙인 로그인 화면 주소 — 돌아갈 곳이 없으면 그대로 */
+export function withRedirect(loginRoute: string, redirect: string): string {
+    if (!redirect) return loginRoute;
+    return `${loginRoute}${loginRoute.includes('?') ? '&' : '?'}redirect=${encodeURIComponent(redirect)}`;
+}
+
 // 서버 JwtConfigRequest.errorRedirectUrl 의 @Pattern 과 같은 규칙 — 설정 폼이 서버가 거부할 값을 미리 막는다
 const HTTP_URL = /^https?:\/\/\S+$/i;
 

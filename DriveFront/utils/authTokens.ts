@@ -2,6 +2,7 @@ import Cookies from 'js-cookie';
 import { getLanguageCode } from '@/utils/api';
 import { tenantCookiePath, stripTenantPrefix, getTenantSlug } from '@/utils/tenantPrefix';
 import { clearApiKeySession, hasApiKeySession } from '@/utils/apiKeySession';
+import { safeRedirectPath } from '@/utils/safeRedirect';
 
 /** 로그인 역할 — `X-Drive-Role` 값 */
 export type Role = 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'ANONYMOUS';
@@ -12,6 +13,7 @@ export const SESSION_KEY = {
     MFA_SETUP_TOKEN: 'driveMfaSetupToken',
     MFA_VERIFY_TOKEN: 'driveMfaVerifyToken',
     PASSWORD_CHANGE_REQUIRED: 'drivePasswordChangeRequired',
+    LOGIN_REDIRECT: 'loginRedirect',
     LOGIN_SUCCESS: 'loginSuccess',
     LOGIN_SUCCESS_MESSAGE: 'loginSuccessMessage',
     OAUTH2_LOGIN_PENDING: 'oauth2LoginPending',
@@ -140,6 +142,7 @@ export function clearAuth(roleType?: string | null): void {
         removeMfaVerify();
         removeMfaSetup();
         removeSsoSignupSession();
+        saveLoginRedirect('');
         removePasswordChangeRequired();
     }
 }
@@ -193,6 +196,35 @@ export function removeMfaSetup(): void {
     sessionStorage.removeItem(SESSION_KEY.MFA_SETUP_TOKEN);
 }
 
+/**
+ * 로그인 뒤 돌아갈 경로 — `/login?redirect=` 값은 MFA·SSO 화면을 거치면 주소에서 사라지므로 떠나기 전에 저장한다.
+ * PATH 모드 테넌트끼리는 sessionStorage 를 함께 쓰므로 키에 테넌트를 넣는다.
+ */
+const loginRedirectKey = (): string => `${SESSION_KEY.LOGIN_REDIRECT}:${getTenantSlug() ?? ''}`;
+/** 그만둔 로그인의 경로가 한참 뒤 다른 로그인(외부 포털 → `/sso/jwt`)에 쓰이지 않게 한다 */
+const LOGIN_REDIRECT_TTL_MS = 30 * 60 * 1000;
+
+/** 돌아갈 곳이 없으면 지운다. 있으면 앞서 그만둔 MCP 연동 대신 이 경로로 돌아간다 */
+export function saveLoginRedirect(redirect: string): void {
+    if (!redirect) {
+        sessionStorage.removeItem(loginRedirectKey());
+        return;
+    }
+    removeOAuth2LoginPending();
+    sessionStorage.setItem(
+        loginRedirectKey(),
+        JSON.stringify({ redirect, expiresAt: Date.now() + LOGIN_REDIRECT_TTL_MS })
+    );
+}
+/** 한 번 꺼내면 지운다. 없거나 오래됐거나 앱 내부 경로가 아니면 '' */
+export function takeLoginRedirect(): string {
+    const saved = sessionStorage.getItem(loginRedirectKey());
+    saveLoginRedirect('');
+    if (!saved) return '';
+    const { redirect, expiresAt } = JSON.parse(saved);
+    return Date.now() < expiresAt ? safeRedirectPath(redirect) : '';
+}
+
 /** 로그인 성공 토스트 세션 */
 const loginSuccessMessages: Record<string, string> = {
     ko: '로그인 성공',
@@ -221,8 +253,9 @@ export function removePasswordChangeRequired(): void {
 }
 
 /** MCP OAuth 연동 로그인 진행 세션 — oauth2-login 페이지가 SSO(IdP 왕복) 시작 전에 저장,
- *  /sso/callback이 로그인 성공 시 홈 대신 oauth2-login으로 복귀시키는 근거 */
+ *  /sso/callback이 로그인 성공 시 홈 대신 oauth2-login으로 복귀시키는 근거. 앞서 그만둔 로그인의 복귀 경로는 버린다 */
 export function saveOAuth2LoginPending(): void {
+    saveLoginRedirect('');
     sessionStorage.setItem(SESSION_KEY.OAUTH2_LOGIN_PENDING, '1');
 }
 export function getOAuth2LoginPending(): boolean {

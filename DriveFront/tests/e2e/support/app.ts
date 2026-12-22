@@ -141,5 +141,24 @@ export async function openWorkspace(page: Page, prefix = ''): Promise<string> {
     return url;
 }
 
+export async function openShare(page: Page, name: string) {
+    await rowMenu(page, name, /^공유/);
+    return page.getByRole('dialog');
+}
+
+/** 일반 접근 권한을 바꾸고 링크를 복사한다 */
+export async function copyLink(page: Page, name: string, access: RegExp): Promise<string> {
+    const dialog = await openShare(page, name);
+    await dialog.getByRole('button', { name: '제한됨' }).click();
+    await page.getByRole('menuitem', { name: access }).click();
+    await confirmDialog(page);
+    await openShare(page, name);
+    // 클립보드는 브라우저 전체가 함께 쓴다 — 앞 테스트의 링크를 읽지 않게 비운다
+    await page.evaluate(() => navigator.clipboard.writeText(''));
+    await dialog.getByRole('button', { name: '링크 복사' }).click();
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('/s');
+    return page.evaluate(() => navigator.clipboard.readText());
+}
+
 /** 실행마다 다른 이름 — 스택을 다시 만들지 않고 여러 번 돌려도 겹치지 않는다 */
 export const unique = (name: string): string => `${name}-${Date.now().toString(36)}`;

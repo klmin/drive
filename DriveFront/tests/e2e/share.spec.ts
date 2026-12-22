@@ -1,39 +1,20 @@
 import {
     confirmDialog,
+    copyLink,
     createFolder,
     expect,
     fillLogin,
+    openShare,
     openWorkspace,
     row,
-    rowMenu,
     test,
     textFile,
     unique,
     upload,
 } from './support/app';
-import type { Page } from '@playwright/test';
 import { accounts, PASSWORD, stateOf } from './support/accounts';
 
 test.use({ storageState: stateOf('alice'), permissions: ['clipboard-read', 'clipboard-write'] });
-
-async function openShare(page: Page, name: string) {
-    await rowMenu(page, name, /^공유/);
-    return page.getByRole('dialog');
-}
-
-/** 일반 접근 권한을 바꾸고 링크를 복사한다 */
-async function copyLink(page: Page, name: string, access: RegExp): Promise<string> {
-    const dialog = await openShare(page, name);
-    await dialog.getByRole('button', { name: '제한됨' }).click();
-    await page.getByRole('menuitem', { name: access }).click();
-    await confirmDialog(page);
-    await openShare(page, name);
-    // 클립보드는 브라우저 전체가 함께 쓴다 — 앞 테스트의 링크를 읽지 않게 비운다
-    await page.evaluate(() => navigator.clipboard.writeText(''));
-    await dialog.getByRole('button', { name: '링크 복사' }).click();
-    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('/s');
-    return page.evaluate(() => navigator.clipboard.readText());
-}
 
 test('사용자를 지정해 공유하면 상대의 공유 문서함에 보인다', async ({ page, openAs }) => {
     const name = `${unique('shared')}.txt`;

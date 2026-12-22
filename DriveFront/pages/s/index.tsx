@@ -7,6 +7,7 @@ import { isLoggedIn, saveAuth, clearAuth, saveShareLinkToast } from '@/utils/aut
 import { ROUTES } from '@/constants/routes';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { getItemExt, isOfficePreviewable, isIntellectFile } from '@/constants/FILES';
+import { withRedirect } from '@/utils/safeRedirect';
 import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';
 import { getIntellectUrl } from '@/apis/intellectApi';
 import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
@@ -81,7 +82,7 @@ export default function SToken() {
 
     const goToLogin = async () => {
         saveShareLinkToast('NEED_LOGIN');
-        await router.replace(`${ROUTES.LOGIN}?redirect=${encodeURIComponent(redirect)}`);
+        await router.replace(withRedirect(ROUTES.LOGIN, redirect));
     };
 
     const getShareLink = async () => {

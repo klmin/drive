@@ -5,6 +5,7 @@ import {
     saveMfaSetup,
     saveMfaVerify,
     saveSsoLoginError,
+    takeLoginRedirect,
     getOAuth2LoginPending,
     removeOAuth2LoginPending,
 } from '@/utils/authTokens';
@@ -12,6 +13,7 @@ import { useRouter } from '@/hooks/useRouter';
 import { useEffect } from 'react';
 import { useTranslations } from 'use-intl';
 import { ROUTES } from '@/constants/routes';
+import { withRedirect } from '@/utils/safeRedirect';
 import { body, isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 
@@ -22,6 +24,10 @@ export default function SsoCallback() {
 
     // /sso/callback
     useEffect(() => {
+        // 실패하면 돌아갈 곳을 다시 주소에 실어 재시도해도 이어지게 한다
+        const backToLogin = (route: string) =>
+            router.replace(withRedirect(route, takeLoginRedirect()));
+
         const run = async () => {
             try {
                 const res = body(
@@ -29,7 +35,7 @@ export default function SsoCallback() {
                 );
                 // 응답 없음(네트워크 오류 등)은 세션 무효로 본다
                 if (res == null) {
-                    router.replace(ROUTES.LOGIN_SSO_SESSION_INVALID);
+                    backToLogin(ROUTES.LOGIN_SSO_SESSION_INVALID);
                     return;
                 }
 
@@ -45,6 +51,7 @@ export default function SsoCallback() {
                 switch (data?.status) {
                     case 'login':
                         saveAuth('USER', login);
+                        const redirect = takeLoginRedirect();
                         // MCP OAuth 연동 중 시작된 SSO 로그인 — 홈 대신 oauth2-login으로
                         // 복귀해 브리지(JWT→AS 세션 교환)를 이어간다 (MCP_OAUTH_BRIDGE_FLOW.md)
                         if (getOAuth2LoginPending()) {
@@ -53,7 +60,7 @@ export default function SsoCallback() {
                             break;
                         }
                         const dlp = login?.defaultLandingPage;
-                        router.push(dlp === 'my-drive' ? ROUTES.DRIVE : `/${dlp}`);
+                        router.push(redirect || (dlp === 'my-drive' ? ROUTES.DRIVE : `/${dlp}`));
                         break;
                     case 'mfa_setup':
                         saveMfaSetup(token);
@@ -69,18 +76,18 @@ export default function SsoCallback() {
                         const errorCode = data && 'errorCode' in data ? data.errorCode : null;
                         console.error('sso Login 실패 - error', errorCode);
                         saveSsoLoginError(errorCode);
-                        router.replace(ROUTES.LOGIN);
+                        backToLogin(ROUTES.LOGIN);
                         break;
                     }
 
                     default:
                         console.error('sso Login 실패 - UNKNOWN');
                         showSnackbar(t('loginToast.fail'), 'error');
-                        router.replace(ROUTES.LOGIN);
+                        backToLogin(ROUTES.LOGIN);
                 }
             } catch (e) {
                 console.error(e);
-                router.replace(ROUTES.LOGIN_SSO_SESSION_INVALID);
+                backToLogin(ROUTES.LOGIN_SSO_SESSION_INVALID);
             }
         };
 

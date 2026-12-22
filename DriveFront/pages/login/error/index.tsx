@@ -6,7 +6,8 @@ import palette from '@/theme/palette';
 import { useTranslations } from 'use-intl';
 import useLoginConfig from '@/hooks/useLoginConfig';
 import { ROUTES } from '@/constants/routes';
-import { safeExternalUrl } from '@/utils/safeRedirect';
+import { takeLoginRedirect } from '@/utils/authTokens';
+import { safeExternalUrl, withRedirect } from '@/utils/safeRedirect';
 
 export default function LoginError() {
     const t = useTranslations();
@@ -33,7 +34,7 @@ export default function LoginError() {
                 window.location.href = errorRedirectUrl;
             } else {
                 refetchLoginConfig();
-                router.replace(ROUTES.LOGIN);
+                router.replace(withRedirect(ROUTES.LOGIN, takeLoginRedirect()));
             }
             return;
         }
