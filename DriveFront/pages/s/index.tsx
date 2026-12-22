@@ -9,7 +9,6 @@ import { getResourceDetail } from '@/apis/resourceApi';
 import { getItemExt, isOfficePreviewable, isIntellectFile } from '@/constants/FILES';
 import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';
 import { getIntellectUrl } from '@/apis/intellectApi';
-import { getTenantPrefix } from '@/utils/tenantPrefix';
 import { body, errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import type { OfficeItem } from '@/apis/webOfficeApi';
@@ -80,6 +79,11 @@ export default function SToken() {
         return false;
     };
 
+    const goToLogin = async () => {
+        saveShareLinkToast('NEED_LOGIN');
+        await router.replace(`${ROUTES.LOGIN}?redirect=${encodeURIComponent(redirect)}`);
+    };
+
     const getShareLink = async () => {
         try {
             // 이 테넌트에 사용자 로그인이 있으면 그 쿠키로 보는 사람을 식별한다
@@ -97,22 +101,9 @@ export default function SToken() {
                 const isPublicLink = shareLinkResponse?.isPublicLink;
                 const isUserLoggedIn = isLoggedIn('USER');
 
-                // ORG_LINK + 비로그인: 로그인 유도
-                // - 현재 도메인 = 리소스 오너의 테넌트, redirectDomain = 뷰어의 테넌트
-                // - 두 도메인이 다르면 외부 테넌트이므로 뷰어 도메인 로그인 페이지로 이동
+                // 브라우저를 닫으면 로그인 표시 쿠키만 사라져, 서버는 로그인으로 보고 200 을 줄 수 있다
                 if (!isPublicLink && !isUserLoggedIn) {
-                    saveShareLinkToast('NEED_LOGIN');
-                    const redirectDomain = shareLinkResponse?.redirectUrl;
-                    // PATH 테넌트 모드에서 백엔드 redirectUrl 은 `https://base/{slug}` 라 origin 만으로는 같은 테넌트인지 판별되지 않는다
-                    const currentTenantOrigin = window.location.origin + getTenantPrefix();
-                    if (redirectDomain && currentTenantOrigin !== redirectDomain) {
-                        // eslint-disable-next-line no-restricted-syntax -- 공유 리소스의 테넌트 도메인(redirectUrl, 접두 포함)
-                        window.location.href = `${redirectDomain}/login?redirect=${encodeURIComponent(redirect)}`;
-                    } else {
-                        await router.replace(
-                            `${ROUTES.LOGIN}?redirect=${encodeURIComponent(redirect)}`
-                        );
-                    }
+                    await goToLogin();
                     return;
                 }
 
@@ -169,10 +160,12 @@ export default function SToken() {
                     }
                     return;
                 }
-            } else if (statusOf(res) === 401) {
-                // 토큰 만료 또는 미인증
-                saveShareLinkToast('NEED_LOGIN');
-                await router.replace(`${ROUTES.LOGIN}?redirect=${encodeURIComponent(redirect)}`);
+            } else if (
+                statusOf(res) === 401 ||
+                (!isLoggedIn('USER') && errorCodeOf(res) === 'PERMISSION_002')
+            ) {
+                // 토큰 만료 또는 미인증. 전체 공개가 아닌 링크를 비로그인으로 열면 백엔드가 403(PERMISSION_002)을 준다
+                await goToLogin();
             } else if (errorCodeOf(res) === 'REQUEST_013') {
                 // 요청 수 제한(429) — api 공통 처리가 에러를 throw 하지 않고 본문을 돌려준다
                 saveShareLinkToast('TOO_MANY_REQUESTS');
