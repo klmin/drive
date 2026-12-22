@@ -15,7 +15,7 @@ import StyledButton from '@/components/common/button/StyledButton';
 import StyledTextField, { FieldErrorMessage } from '@/components/common/input/StyledTextField';
 import QuotaInput from '@/components/common/input/QuotaInput';
 import RoleCheckboxGroup from '@/components/common/input/RoleCheckboxGroup';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { errorCodeOf, isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';

@@ -6,7 +6,7 @@ import convertBytesToReadableSize from '@/utils/math';
 import { IconButton, Stack, TableCell, Typography } from '@mui/material';
 import ProfileImage from '@/components/common/input/ProfileImage';
 import dayjs from 'dayjs';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { memo } from 'react';
 import type { MouseEvent } from 'react';
 import { useUser } from '@/context/UserContext';

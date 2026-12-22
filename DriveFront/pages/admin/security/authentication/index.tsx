@@ -1,13 +1,12 @@
 import Box from '@mui/material/Box';
 import { useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import Authentication from '@/components/views/admin/security/authentication/Authentication';
 import { useRouter } from '@/hooks/useRouter';
 import LoginSettings from '@/components/views/admin/security/authentication/LoginSettings';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 
 const TABS = [
     { key: '2fa', labelKey: 'adminMfa.title', path: '/admin/security/authentication?menu=2fa' },
@@ -21,7 +20,6 @@ const TABS = [
 export default function AdminSecurity() {
     const t = useTranslations();
     const router = useRouter();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     // 탭 키는 문자열 하나 — 배열(?menu=a&menu=b)이면 첫 값을 쓴다
     const menuOf = (value: string | string[] | undefined) =>
@@ -37,10 +35,7 @@ export default function AdminSecurity() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 sx={{
                     height: '100vh',

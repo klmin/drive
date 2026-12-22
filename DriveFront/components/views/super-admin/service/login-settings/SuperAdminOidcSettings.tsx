@@ -14,7 +14,7 @@ import palette from '@/theme/palette';
 import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import type { OidcProviderItem } from '@/components/common/dialog/oidcProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import OidcIdpContextMenu from '@/components/common/OidcIdpContextMenu';
 import AddIdpDialog from '@/components/common/dialog/AddIdpDialog';

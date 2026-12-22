@@ -6,7 +6,7 @@ import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
 import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useUser } from '@/context/UserContext';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useDialog } from '@/provider/DialogProvider';

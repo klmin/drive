@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api from '@/utils/api';
 import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';

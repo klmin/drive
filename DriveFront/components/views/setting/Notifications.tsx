@@ -1,10 +1,10 @@
 import { memo, useMemo } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { Box, Typography, Stack, IconButton } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import dayjs from 'dayjs';
 import 'dayjs/locale/ko';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { getResourceDetail } from '@/apis/resourceApi';
 import StyledSwitchButton from '@/components/common/button/StyledSwitchButton';

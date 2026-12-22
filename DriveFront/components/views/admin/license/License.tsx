@@ -7,7 +7,7 @@ import type { ChangeEvent, ReactNode } from 'react';
 import api from '@/utils/api';
 import { body, isApiError, isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useRouter } from '@/hooks/useRouter';
 import useAuth from '@/hooks/useAuth';

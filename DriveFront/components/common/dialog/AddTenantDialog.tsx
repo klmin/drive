@@ -31,9 +31,9 @@ import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useRouter } from '@/hooks/useRouter';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { ROUTES } from '@/constants/routes';
 
 /** 테넌트 유형(tt)·사용자 모드(um) — 생성 후 바꿀 수 없다. SINGLE 은 SYSTEM_MANAGED 만(서버 TENANT_009) */

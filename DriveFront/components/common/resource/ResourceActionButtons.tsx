@@ -2,7 +2,7 @@
 
 import { useRouter } from '@/hooks/useRouter';
 import ActionIconButton from '../tooltip/ActionIconButton';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import type { ResourceItem } from '@/types/resource';
 
 type ActionContext = 'DEFAULT' | 'STARRED' | 'TRASH';

@@ -5,8 +5,8 @@ import type { KeyboardEvent } from 'react';
 import { isAxiosError } from 'axios';
 import StyledButton from '@/components/common/button/StyledButton';
 import palette from '@/theme/palette';
-import Head from 'next/head';
-import { useTranslations } from 'next-intl';
+import PageHead from '@/components/common/PageHead';
+import { useTranslations } from 'use-intl';
 import typography from '@/theme/typography';
 import { useRouter } from '@/hooks/useRouter';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
@@ -19,7 +19,6 @@ import {
     getOAuth2LoginPending,
     removeOAuth2LoginPending,
 } from '@/utils/authTokens';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import useLoginConfig from '@/hooks/useLoginConfig';
 import { ROUTES } from '@/constants/routes';
 import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
@@ -33,7 +32,6 @@ export default function Verify() {
     const t = useTranslations();
     const { showSnackbar } = useSnackbarContext();
     const router = useRouter();
-    const { tabTitle, serviceName } = useBrandingConfig();
     const { token, type } = getMfaVerify();
     const { loginConfig, isJwt: isJwtLogin, errorRedirectUrl } = useLoginConfig();
 
@@ -110,10 +108,7 @@ export default function Verify() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="common" />
 
             <Container
                 maxWidth={false}

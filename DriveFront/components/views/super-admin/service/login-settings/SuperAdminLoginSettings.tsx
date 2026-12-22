@@ -11,7 +11,7 @@ import palette from '@/theme/palette';
 import { useCallback, useEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { emptyCheck } from '@/utils/userUtils';
 import { safeExternalUrl } from '@/utils/safeRedirect';
 import StyledButton from '@/components/common/button/StyledButton';

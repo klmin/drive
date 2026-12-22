@@ -1,10 +1,10 @@
 import { Box, MenuItem, Stack, Menu, Typography } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { getFile } from '@/constants/FILES';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, Ref } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
 import { BaseTooltip } from '../common/tooltip/BaseTooltip';

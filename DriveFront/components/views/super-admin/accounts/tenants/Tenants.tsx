@@ -1,10 +1,10 @@
 import { MenuItem, Stack, Typography } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import api from '@/utils/api';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useUser } from '@/context/UserContext';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';

@@ -2,7 +2,7 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Box, MenuItem, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { fetchAllSuperAdminTenants } from '@/utils/superAdminTenants';
 import type { SuperAdminTenant } from '@/utils/superAdminTenants';

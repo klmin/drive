@@ -1,8 +1,8 @@
 import { memo } from 'react';
 import type { MouseEvent, ReactElement } from 'react';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { Box, IconButton, Stack, TableCell } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
 import palette from '@/theme/palette';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';

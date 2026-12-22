@@ -11,7 +11,7 @@
 | DB / 캐시 | PostgreSQL, Redis |
 | 스토리지 | S3 호환(AWS SDK v2) — AWS S3, Ceph RGW, RustFS, MinIO |
 | 기타 | ShedLock(분산 스케줄러), Apache Tika(파일 형식 판별), springdoc-openapi |
-| Frontend | Next.js 15, React 19, MUI 7, next-intl |
+| Frontend | Next.js 15, React 19, MUI 7, use-intl |
 | 관측성 | Micrometer, OpenTelemetry, Grafana Alloy · Prometheus · Loki · Tempo · Grafana, k6 부하 테스트 |
 | 배포 | Docker Compose, Kubernetes 매니페스트 |
 

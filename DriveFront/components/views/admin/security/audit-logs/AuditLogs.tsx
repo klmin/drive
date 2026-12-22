@@ -7,7 +7,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/hooks/useRouter';
 import { Stack } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { buildAuditLogQuery, parseAuditLogFilters } from '@/utils/queryString';

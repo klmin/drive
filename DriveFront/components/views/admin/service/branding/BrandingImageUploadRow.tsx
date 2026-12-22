@@ -1,7 +1,7 @@
 import { Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import Image from '@/components/common/Image';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';
 import type { ChangeEventHandler, RefObject } from 'react';

@@ -1,5 +1,5 @@
 import { Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 

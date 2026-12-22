@@ -10,7 +10,7 @@ import { getResourceDetail } from '@/apis/resourceApi';
 import { parseShareFolderFiltersFromParams } from '@/utils/queryString';
 import ShareFolderTable from '@/components/views/s/ShareFolderTable';
 import ShareFolderPath from '@/components/views/s/ShareFolderPath';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { useVvh } from '@/hooks/useVvh';
 import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';

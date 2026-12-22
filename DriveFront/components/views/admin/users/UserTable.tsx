@@ -22,7 +22,7 @@ import type {
     RefObject,
     SetStateAction,
 } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useUser } from '@/context/UserContext';
 import StyledContextMenu from '@/components/common/AdminContextMenu';
 import type { AdminMenuState, AdminUserListPatch } from '@/components/common/AdminContextMenu';

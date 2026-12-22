@@ -1,10 +1,9 @@
 /** API Key 관리 페이지 — 헤더(제목 + 생성) + 목록. */
 import { useState } from 'react';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import { Box, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import { useUser } from '@/context/UserContext';
 import { useDialog } from '@/provider/DialogProvider';
@@ -14,7 +13,6 @@ import useClientConfig from '@/hooks/useClientConfig';
 
 export default function AdminApiKeys() {
     const t = useTranslations();
-    const { tabTitle, serviceName } = useBrandingConfig();
     const user = useUser();
     const { openDialog } = useDialog();
     // 발급 다이얼로그는 목록 상태를 모르므로, 발급이 끝나면 이 값만 올려 목록에 재조회를 알린다
@@ -32,10 +30,7 @@ export default function AdminApiKeys() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 sx={{
                     width: '100%',

@@ -1,5 +1,5 @@
 import { Link, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import type { Schemas } from '@/types/api';
 
 export type AssistantSource = Schemas['AssistantTurnSource'];

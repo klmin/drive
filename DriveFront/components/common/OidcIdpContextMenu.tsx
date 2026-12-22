@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Menu, MenuItem, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { useDialog } from '@/provider/DialogProvider';
 import UpdateIdpDialog from '@/components/common/dialog/UpdateIdpDialog';

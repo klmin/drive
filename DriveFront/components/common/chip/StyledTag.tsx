@@ -1,6 +1,6 @@
 import palette from '@/theme/palette';
 import { Box, IconButton } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import type { ReactNode } from 'react';
 
 type StyledTagProps = {

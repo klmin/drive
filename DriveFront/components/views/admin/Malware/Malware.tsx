@@ -2,7 +2,7 @@ import { Stack, Table, TableBody, TableCell, TableHead, TableRow, Typography } f
 import Box from '@mui/material/Box';
 import dayjs from 'dayjs';
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
 import { body, isApiError } from '@/utils/apiResponse';

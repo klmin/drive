@@ -1,21 +1,16 @@
 import Box from '@mui/material/Box';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { Typography } from '@mui/material';
 import palette from '@/theme/palette';
-import Head from 'next/head';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
+import PageHead from '@/components/common/PageHead';
 import SuperAdminAccount from '@/components/views/super-admin/account/SuperAdminAccount';
 
 export default function AdminGeneral() {
     const t = useTranslations();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     return (
         <>
-            <Head>
-                <title>{t('meta.superAdmin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="superAdmin" />
             <Box
                 sx={{
                     height: '100vh',

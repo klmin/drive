@@ -11,7 +11,7 @@ import {
     TableRow,
     Typography,
 } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import palette from '@/theme/palette';
 import convertBytesToReadableSize from '@/utils/math';
 import StyledTextField, { FieldErrorMessage } from '@/components/common/input/StyledTextField';
@@ -19,7 +19,7 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MouseEvent, ReactNode } from 'react';
 import api from '@/utils/api';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { styled } from '@mui/material/styles';
 import typography from '@/theme/typography';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';

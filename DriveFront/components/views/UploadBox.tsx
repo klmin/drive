@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { Box } from '@mui/material';
 
 type UploadBoxProps = {

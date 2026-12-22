@@ -1,5 +1,5 @@
 import { FormControlLabel, FormHelperText, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import StyledCheckbox from '@/components/common/button/StyledCheckbox';
 import { FieldErrorMessage } from '@/components/common/input/StyledTextField';
 

@@ -1,11 +1,11 @@
 import { useMemo } from 'react';
 import type { Dispatch, Ref, SetStateAction } from 'react';
 import { IconButton, Stack, Typography } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { hasLockedFile, hasMyDriveResource, hasSharedRootResource } from '@/utils/resourceUtils';
 import { BaseTooltip } from './tooltip/BaseTooltip';
 import useClientConfig from '@/hooks/useClientConfig';
-import type { useTranslations } from 'next-intl';
+import type { useTranslations } from 'use-intl';
 import type { ResponsiveStyleValue } from '@mui/system';
 import type { Router } from '@/hooks/useRouter';
 import type { DialogProps } from '@/provider/DialogProvider';

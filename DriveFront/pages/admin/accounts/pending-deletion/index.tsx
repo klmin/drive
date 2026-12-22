@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
@@ -14,15 +14,14 @@ import type { UserListRow } from '@/components/views/admin/users/UserRowCells';
 import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import type { DateRange } from '@/utils/filter';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import UserTable from '@/components/views/admin/users/UserTable';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import { buildClearQuery, parseUsersDeletionFiltersFromParams } from '@/utils/queryString';
 import { getRangeNameByModifyDate } from '@/utils/filter';
 import { RangeDateFilter, WithinDateFilter } from '@/constants/FILTER';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 
 /** 쿼리에서 읽은 [시작, 끝]만 기간 이름 찾기에 쓴다(고른 항목이면 '직접 입력' 이름) */
@@ -42,7 +41,6 @@ const toUrlQuery = (params: Record<string, unknown>): Record<string, string | st
 export default function Users() {
     const t = useTranslations();
     const router = useRouter();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     const [cursorId, setCursorId] = useState<number | null>(null);
     const [cursorValue, setCursorValue] = useState<unknown>(null);
@@ -192,10 +190,7 @@ export default function Users() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 id={'container'}
                 onMouseDown={handleContainerMouseDown}

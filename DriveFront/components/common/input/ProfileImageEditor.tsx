@@ -1,7 +1,7 @@
 import { Box, IconButton, Menu, MenuItem } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import ProfileImage from '@/components/common/input/ProfileImage';

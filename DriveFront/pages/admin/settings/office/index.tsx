@@ -1,24 +1,19 @@
 import Box from '@mui/material/Box';
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import Office from '@/components/views/admin/setting/Office';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
-import Head from 'next/head';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
+import PageHead from '@/components/common/PageHead';
 
 export default function AdminOffice() {
     const t = useTranslations();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     // Office 가 첫 조회를 마치면 끈다(이 화면은 값을 읽지 않는다)
     const [, setLoading] = useState(true);
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 sx={{
                     height: '100vh',

@@ -8,7 +8,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
@@ -16,7 +16,7 @@ import { getResourceDetail } from '@/apis/resourceApi';
 import { useUser } from '@/context/UserContext';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { getFile } from '@/constants/FILES';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { createDocument, getOfficeEditUrl } from '@/apis/webOfficeApi';
 import { registerRecent } from '@/apis/recentApi';
 import checkDevice from '@/utils/etc';

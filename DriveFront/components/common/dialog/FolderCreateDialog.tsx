@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } fro
 import { Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useRouter } from '@/hooks/useRouter';

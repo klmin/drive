@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useEffect, useRef, useState } from 'react';
@@ -15,11 +15,11 @@ import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
 import type { DriveRow } from '@/components/views/drive/DriveRowCells';
 import useResourceListPatch from '@/hooks/useResourceListPatch';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
 import { CloseFilled } from '@/icon/Close';
 import { buildClearQuery, parseTrashFiltersFromParams } from '@/utils/queryString';
@@ -27,7 +27,6 @@ import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/utils/filter
 import type { DateRange } from '@/utils/filter';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import useDevice from '@/hooks/useDevice';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
@@ -61,7 +60,6 @@ export default function Trash() {
     const router = useRouter();
     const { showSnackbar } = useSnackbarContext();
     const { openDialog } = useDialog();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     const tableAreaRef = useRef<HTMLDivElement>(null);
     const actionMenuAreaRef = useRef<HTMLDivElement>(null);
@@ -296,10 +294,7 @@ export default function Trash() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.trash', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="trash" />
             <Box
                 id={'container'}
                 onMouseDown={handleContainerMouseDown}

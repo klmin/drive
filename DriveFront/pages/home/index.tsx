@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import StyledButton from '@/components/common/button/StyledButton';
 import React, { useEffect, useState, useRef, useMemo } from 'react';
@@ -11,13 +11,13 @@ import { useRouter } from '@/hooks/useRouter';
 import AddOutlinedIcon from '@mui/icons-material/AddOutlined';
 import { useUser } from '@/context/UserContext';
 import convertBytesToReadableSize from '@/utils/math';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import HomeTable from '@/components/views/home/HomeTable';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
 import dayjs from 'dayjs';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import useWindowMessage from '@/hooks/useWindowMessage';
 import { createDocument, getOfficeEditUrl } from '@/apis/webOfficeApi';
@@ -32,7 +32,6 @@ import { closePendingPopup, openDocumentWindow, openPendingPopup } from '@/utils
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import useClientConfig from '@/hooks/useClientConfig';
 import { ROUTES } from '@/constants/routes';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
@@ -134,7 +133,6 @@ export default function Home() {
     const hour = dayjs().hour();
     const { intellectEnabled } = useClientConfig();
     const officeFeature = useOfficeFeature();
-    const { tabTitle, serviceName } = useBrandingConfig();
     const { shareEnabled } = useClientConfig();
 
     const recentTableRef = useRef<HTMLDivElement>(null);
@@ -507,10 +505,7 @@ export default function Home() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.home', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="home" />
             <Box sx={{ position: 'relative', width: '100%', height: '100vh', overflow: 'hidden' }}>
                 <Box
                     id={'home-root'}

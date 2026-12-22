@@ -1,21 +1,16 @@
 ﻿import Box from '@mui/material/Box';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import Branding from '@/components/views/admin/service/branding/Branding';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 
 export default function AdminService() {
     const t = useTranslations();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 sx={{
                     height: '100vh',

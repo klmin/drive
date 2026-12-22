@@ -12,9 +12,9 @@ import {
     Typography,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { useRouter } from '@/hooks/useRouter';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { useDialog } from '@/provider/DialogProvider';
 import { useUser } from '@/context/UserContext';
@@ -383,7 +383,7 @@ const AdminAuthLayout = ({ children, loading }: AdminAuthLayoutProps) => {
                             banner.params && 'expireDate' in banner.params
                                 ? banner.params.expireDate
                                 : undefined;
-                        // 값이 없는 인자는 빼고 넘긴다(next-intl 값 타입은 undefined 를 받지 않는다)
+                        // 값이 없는 인자는 빼고 넘긴다(use-intl 값 타입은 undefined 를 받지 않는다)
                         const values: Record<string, string | number> = {};
                         for (const [key, value] of Object.entries({
                             ...banner.params,

@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { Box, Typography } from '@mui/material';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import Image from '@/components/common/Image';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 
 /** developers 플레이그라운드 접속 표시 상단 배너 */

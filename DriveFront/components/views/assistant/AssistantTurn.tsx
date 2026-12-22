@@ -1,5 +1,5 @@
 import { Box, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import AssistantSources from '@/components/views/assistant/AssistantSources';
 import AssistantFiles from '@/components/views/assistant/AssistantFiles';

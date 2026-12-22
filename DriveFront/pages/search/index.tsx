@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
@@ -13,14 +13,14 @@ import type { FilterSelection } from '@/components/common/input/FilterSelect';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
 import type { DriveRow } from '@/components/views/drive/DriveRowCells';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
 import api from '@/utils/api';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
 import useWindowMessage from '@/hooks/useWindowMessage';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import useDevice from '@/hooks/useDevice';
 import { useResources } from '@/provider/ResourceProvider';
 import { buildClearQuery, parseSearchFiltersFromParams } from '@/utils/queryString';
@@ -29,7 +29,6 @@ import type { DateRange } from '@/utils/filter';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import useResourceListPatch from '@/hooks/useResourceListPatch';
 import useSyncedSelection from '@/hooks/useSyncedSelection';
@@ -64,7 +63,6 @@ export default function Search() {
     const { showSnackbar } = useSnackbarContext();
     const { isTabletOrMobile } = useDevice();
     const { refreshResources } = useResources();
-    const { tabTitle, serviceName } = useBrandingConfig();
     const { documentAiEnabled } = useClientConfig();
 
     const user = useUser();
@@ -287,10 +285,7 @@ export default function Search() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.search', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="search" />
 
             <Box
                 id={'container'}

@@ -9,7 +9,7 @@ import {
 } from '@mui/material';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledButton from '@/components/common/button/StyledButton';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';

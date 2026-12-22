@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import Box from '@mui/material/Box';
 import { Container, Typography, IconButton, InputAdornment } from '@mui/material';
@@ -13,8 +13,8 @@ import palette from '@/theme/palette';
 import api from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
-import Head from 'next/head';
+import { useTranslations } from 'use-intl';
+import PageHead from '@/components/common/PageHead';
 import {
     saveAuth,
     isLoggedIn,
@@ -40,7 +40,7 @@ const statusOf = (value: unknown): number | undefined =>
 export default function SuperAdminLogin() {
     const t = useTranslations();
     const router = useRouter();
-    const { tabTitle, serviceName } = useBrandingConfig();
+    const { serviceName } = useBrandingConfig();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -158,10 +158,7 @@ export default function SuperAdminLogin() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.superAdmin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="superAdmin" />
             <Container
                 maxWidth={false}
                 disableGutters

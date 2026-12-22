@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { CircularProgress, Container, Typography } from '@mui/material';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
@@ -8,9 +8,9 @@ import palette from '@/theme/palette';
 import axios from 'axios';
 import { getDomain } from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { ROUTES } from '@/constants/routes';
 
 /** GET /oauth2/consent-info 응답 — OpenAPI 문서 밖(SAS 커스텀 엔드포인트)이라 지역 타입으로 둔다 */
@@ -40,7 +40,7 @@ type ConsentInfo = {
  */
 export default function OAuth2Consent() {
     const router = useRouter();
-    const { tabTitle, serviceName } = useBrandingConfig();
+    const { serviceName } = useBrandingConfig();
     const t = useTranslations();
 
     const [clientName, setClientName] = useState('');
@@ -129,10 +129,7 @@ export default function OAuth2Consent() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="common" />
             <Container
                 maxWidth={false}
                 disableGutters

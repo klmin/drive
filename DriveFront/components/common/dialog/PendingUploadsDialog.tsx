@@ -10,7 +10,7 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
 import StyledButton from '@/components/common/button/StyledButton';
 import convertBytesToReadableSize from '@/utils/math';

@@ -1,7 +1,7 @@
 import Box from '@mui/material/Box';
 import { CircularProgress, Typography } from '@mui/material';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import Image from '@/components/common/Image';
+import { useTranslations } from 'use-intl';
 
 /** 진입 실패 사유 — 다국어 메시지 키 */
 export type ApiKeyEntryFailure = { titleKey: string; descKey: string };

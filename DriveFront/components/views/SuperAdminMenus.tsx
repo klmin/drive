@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Box, ButtonBase, Collapse, Typography } from '@mui/material';
 import { useRouter } from '@/hooks/useRouter';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import useNavigate from '@/hooks/useNavigate';
 import ArrowIcon from '@/components/common/icons/ArrowIcon';

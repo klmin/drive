@@ -9,9 +9,9 @@ import {
     tooltipClasses,
     type TooltipProps,
 } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import StyledButton from '@/components/common/button/StyledButton';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { getFileByFileType, getItemExt, isIntellectFile } from '@/constants/FILES';
 import { getOfficeEditUrl, getOfficeViewUrl } from '@/apis/webOfficeApi';

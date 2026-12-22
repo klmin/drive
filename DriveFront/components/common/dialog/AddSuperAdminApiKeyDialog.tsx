@@ -18,7 +18,7 @@ import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 import type { Schemas } from '@/types/api';

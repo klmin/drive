@@ -1,21 +1,17 @@
 import Box from '@mui/material/Box';
 import { Typography } from '@mui/material';
 import { useRouter } from '@/hooks/useRouter';
-import { useTranslations } from 'next-intl';
-import Head from 'next/head';
-import Image from 'next/image';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
+import { useTranslations } from 'use-intl';
+import PageHead from '@/components/common/PageHead';
+import Image from '@/components/common/Image';
 
 export default function ErrorPage() {
     const router = useRouter();
     const t = useTranslations();
-    const { tabTitle } = useBrandingConfig();
 
     return (
         <>
-            <Head>
-                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
-            </Head>
+            <PageHead section="common" />
             <Box
                 sx={{
                     width: '100%',

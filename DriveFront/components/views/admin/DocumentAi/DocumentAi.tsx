@@ -1,7 +1,7 @@
 import { FormControl, FormControlLabel, RadioGroup, Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
 import { useCallback, useEffect, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
 import StyledButton from '@/components/common/button/StyledButton';

@@ -1,7 +1,7 @@
 import { Box, CircularProgress, Link, Stack, Typography } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';

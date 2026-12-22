@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import Box from '@mui/material/Box';
 import { Container, Typography, IconButton, InputAdornment, Link } from '@mui/material';
@@ -27,9 +27,9 @@ import {
 } from '@/utils/authTokens';
 import { useRouter } from '@/hooks/useRouter';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import { getLicenseBlockStatus } from '@/utils/license';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { ROUTES } from '@/constants/routes';
@@ -84,7 +84,7 @@ export default function Login() {
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
-    const { tabTitle, serviceName } = useBrandingConfig();
+    const { serviceName } = useBrandingConfig();
     const { loginConfig, isLocal, isOidc, isJwt, errorRedirectUrl, passwordResetEnabled } =
         useLoginConfig();
 
@@ -333,10 +333,7 @@ export default function Login() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="common" />
             <Container
                 maxWidth={false}
                 disableGutters

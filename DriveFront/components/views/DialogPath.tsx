@@ -1,9 +1,9 @@
 import { Box, MenuItem, Stack, Menu, Typography } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { useMemo, useState, useRef, useEffect } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { BaseTooltip } from '../common/tooltip/BaseTooltip';
 import { FOLDER_ICON_SRC } from '@/components/common/dialog/folderPicker';

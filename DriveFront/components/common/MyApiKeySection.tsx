@@ -1,7 +1,7 @@
 /** 설정 화면 하단의 API Key 목록 — 사용자·관리자·슈퍼관리자 공용. */
 import { useState } from 'react';
 import { Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import ApiKeyCreateButton from '@/components/common/button/ApiKeyCreateButton';
 import ApiKeys from '@/components/views/admin/security/api-keys/ApiKeys';

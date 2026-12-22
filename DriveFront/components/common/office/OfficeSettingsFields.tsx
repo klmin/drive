@@ -15,7 +15,7 @@ import {
 } from '@mui/material';
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import StyledRadioButton from '@/components/common/button/StyledRadioButton';
 import StyledBadge from '@/components/common/button/StyledBadge';
 import StyledTextField from '@/components/common/input/StyledTextField';

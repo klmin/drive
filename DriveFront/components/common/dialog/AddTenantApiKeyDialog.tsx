@@ -30,7 +30,7 @@ import type { SuperAdminTenant } from '@/utils/superAdminTenants';
 import type { Schemas } from '@/types/api';
 import { body, isApiError } from '@/utils/apiResponse';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
 

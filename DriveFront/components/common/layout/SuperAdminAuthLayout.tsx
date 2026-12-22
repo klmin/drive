@@ -12,9 +12,9 @@ import {
     Typography,
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { useRouter } from '@/hooks/useRouter';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { useDialog } from '@/provider/DialogProvider';
 import { useUser } from '@/context/UserContext';

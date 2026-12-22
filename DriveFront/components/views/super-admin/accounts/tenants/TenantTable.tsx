@@ -22,7 +22,7 @@ import type {
     TableVirtuosoHandle,
 } from 'react-virtuoso';
 import type { TableCellProps } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { TenantRowCells } from './TenantRowCells';
 import type { TenantContextMenuOpen, TenantListRow } from './TenantRowCells';

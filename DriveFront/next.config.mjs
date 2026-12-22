@@ -1,7 +1,4 @@
-import createNextIntlPlugin from 'next-intl/plugin';
 import { PHASE_DEVELOPMENT_SERVER } from 'next/constants.js';
-
-const withNextIntl = createNextIntlPlugin();
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -23,7 +20,6 @@ const nextConfig = {
             'constants',
             'context',
             'hooks',
-            'i18n',
             'icon',
             'provider',
             'scripts',
@@ -51,8 +47,6 @@ const devTenantPathRewrites = async () => ({
 });
 
 export default phase =>
-    withNextIntl(
-        phase === PHASE_DEVELOPMENT_SERVER
-            ? { ...nextConfig, rewrites: devTenantPathRewrites }
-            : nextConfig
-    );
+    phase === PHASE_DEVELOPMENT_SERVER
+        ? { ...nextConfig, rewrites: devTenantPathRewrites }
+        : nextConfig;

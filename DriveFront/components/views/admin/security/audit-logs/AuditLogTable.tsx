@@ -14,8 +14,8 @@ import {
 } from '@mui/material';
 import type { TypographyProps } from '@mui/material';
 import type { SystemStyleObject, Theme } from '@mui/system';
-import Image from 'next/image';
-import { useTranslations } from 'next-intl';
+import Image from '@/components/common/Image';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import auditLogTokens from './auditLogTokens';
