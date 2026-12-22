@@ -26,7 +26,7 @@ public class DriveConstants {
     public static final long UNLIMITED_QUOTA = -1L;
     /** 사용자 할당량 기본값(1GB) — 입력 없이 만들어지는 계정(SSO 가입) */
     public static final long DEFAULT_USER_QUOTA_BYTE = 1L * 1024 * 1024 * 1024;
-    /** 사용자 이름 최대 길이 — tb_user.user_name varchar(20). 넘으면 DB 오류라 진입점(웹·MCP·CSV)이 먼저 막는다 */
+    /** 사용자 이름 최대 길이 — tb_user.user_name varchar(20). 넘으면 DB 오류라 진입점(웹·MCP·CSV)이 먼저 막는다. 웹 DTO 는 DB 처럼 코드 포인트로 센다(@CodePointLength) */
     public static final int USER_NAME_MAX_LENGTH = 20;
 
     public static final long SIZE_LIMIT_UNLIMITED = -1L;

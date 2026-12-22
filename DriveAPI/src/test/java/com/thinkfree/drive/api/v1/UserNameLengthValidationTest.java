@@ -152,8 +152,19 @@ class UserNameLengthValidationTest {
     @EnumSource(EntryPoint.class)
     @DisplayName("20자 → 검증을 통과해 유스케이스까지 간다")
     void maxLength(EntryPoint entryPoint) {
+        assertReachesUseCase(entryPoint, "가".repeat(COLUMN_LENGTH));
+    }
+
+    @ParameterizedTest
+    @EnumSource(EntryPoint.class)
+    @DisplayName("이모지가 든 20자 → DB 처럼 코드 포인트로 세어 통과한다")
+    void maxLengthWithSupplementaryCharacter(EntryPoint entryPoint) {
+        assertReachesUseCase(entryPoint, "가".repeat(COLUMN_LENGTH - 1) + "😀");
+    }
+
+    private void assertReachesUseCase(EntryPoint entryPoint, String name) {
         try {
-            mockMvc.perform(entryPoint.request("가".repeat(COLUMN_LENGTH)));
+            mockMvc.perform(entryPoint.request(name));
         } catch (Exception ignored) {
             // 유스케이스가 목이라 응답을 만들다 실패할 수 있다 — 여기서는 호출 여부만 본다
         }

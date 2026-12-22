@@ -9744,7 +9744,7 @@
             "type": "string",
             "description": "Name that Drive displays for this user.",
             "maxLength": 20,
-            "minLength": 0,
+            "minLength": 1,
             "title": "Display name"
           },
           "tq": {
@@ -9922,7 +9922,7 @@
             "type": "string",
             "description": "Name that Drive displays for this user.",
             "maxLength": 20,
-            "minLength": 0,
+            "minLength": 1,
             "title": "Display name"
           },
           "tq": {
@@ -10770,7 +10770,7 @@
             "type": "string",
             "description": "Name that Drive displays for this user.",
             "maxLength": 20,
-            "minLength": 0,
+            "minLength": 1,
             "title": "Display name"
           },
           "tq": {

@@ -6,10 +6,10 @@ import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import org.hibernate.validator.constraints.CodePointLength;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -19,8 +19,11 @@ import org.springframework.web.multipart.MultipartFile;
 @AllArgsConstructor
 public class AdminUserUpdateRequest {
     @NotBlank
-    @Size(max = DriveConstants.USER_NAME_MAX_LENGTH, message = "{drive.validation.maxLength.message}")
-    @Schema(title = "Display name", description = "Name that Drive displays for this user.")
+    @CodePointLength(max = DriveConstants.USER_NAME_MAX_LENGTH, message = "{drive.validation.maxLength.message}")
+    @Schema(
+            title = "Display name",
+            description = "Name that Drive displays for this user.",
+            maxLength = DriveConstants.USER_NAME_MAX_LENGTH)
     private String un; // userName
 
     @PositiveOrZero

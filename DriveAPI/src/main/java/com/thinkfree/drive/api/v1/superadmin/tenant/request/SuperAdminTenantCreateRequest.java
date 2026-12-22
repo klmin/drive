@@ -3,11 +3,13 @@ package com.thinkfree.drive.api.v1.superadmin.tenant.request;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.tenant.enums.TenantType;
 import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 import java.util.List;
+import org.hibernate.validator.constraints.CodePointLength;
 
 public record SuperAdminTenantCreateRequest(
         @NotBlank String tn,
@@ -18,7 +20,9 @@ public record SuperAdminTenantCreateRequest(
 
         @NotBlank String e,
 
-        @NotBlank @Size(max = DriveConstants.USER_NAME_MAX_LENGTH, message = "{drive.validation.maxLength.message}")
+        @NotBlank
+        @CodePointLength(max = DriveConstants.USER_NAME_MAX_LENGTH, message = "{drive.validation.maxLength.message}")
+        @Schema(maxLength = DriveConstants.USER_NAME_MAX_LENGTH)
         String n,
 
         @NotBlank String p,

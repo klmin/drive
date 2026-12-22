@@ -8,8 +8,8 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.PositiveOrZero;
-import jakarta.validation.constraints.Size;
 import java.util.List;
+import org.hibernate.validator.constraints.CodePointLength;
 
 /**
  * 순수 웹 입력 DTO — insert/update 분리·정규화·필수값 검증은
@@ -35,9 +35,14 @@ public record AdminUserBulkUpsertRequest(
                             "Password for the account. Required when creating; use 8–64 characters with uppercase, lowercase, a number and a symbol.")
             String encPwd, // encPwd (insert 시 필수)
 
-            @Schema(title = "Display name", description = "Name that Drive displays for this user.")
+            @Schema(
+                    title = "Display name",
+                    description = "Name that Drive displays for this user.",
+                    maxLength = DriveConstants.USER_NAME_MAX_LENGTH)
             @NotBlank
-            @Size(max = DriveConstants.USER_NAME_MAX_LENGTH, message = "{drive.validation.maxLength.message}")
+            @CodePointLength(
+                    max = DriveConstants.USER_NAME_MAX_LENGTH,
+                    message = "{drive.validation.maxLength.message}")
             String un, // userName
 
             @Schema(
