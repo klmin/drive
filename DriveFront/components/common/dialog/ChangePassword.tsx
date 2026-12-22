@@ -130,7 +130,7 @@ export default function ChangePassword({ open, onClose, item }: ChangePasswordPr
                 showSnackbar(t('passwordResetEmail.fail'), 'error');
             }
         } catch (err) {
-            console.log(err);
+            console.error(err);
             showSnackbar(t('passwordResetEmail.fail'), 'error');
         }
     };

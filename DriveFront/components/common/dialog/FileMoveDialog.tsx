@@ -248,7 +248,6 @@ export default function FileMoveDialog({
 
         try {
             for (const i of items) {
-                console.log('i', i);
                 const moveFunc = async () => {
                     const res = body(
                         await api.Post<Schemas['ApiResponseVoid']>(

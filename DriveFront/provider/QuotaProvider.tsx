@@ -38,7 +38,6 @@ export function QuotaProvider({ children }: { children: ReactNode }) {
                 setQuota(res.data.data);
                 setIsFetched(true);
             }
-            console.log('quota');
         } catch (error) {
             console.error('Failed to fetch resources:', error);
         }

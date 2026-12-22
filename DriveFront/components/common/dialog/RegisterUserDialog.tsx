@@ -282,7 +282,6 @@ export default function RegisterUserDialog({ open, onClose }: RegisterUserDialog
     };
 
     const handleCreateUser = async () => {
-        console.log('formDate', formData);
         const res = await api.PostForm(`admins/users`, {
             ui: formData.userId,
             encPwd: formData.encPwd,
@@ -296,7 +295,6 @@ export default function RegisterUserDialog({ open, onClose }: RegisterUserDialog
             pn: formData.phoneNumber,
             pif: formData.profileImageFile || null,
         });
-        console.log(res);
         if (isAxiosResponse(res) && res.status === 201) {
             showSnackbar(t('adminAccounts.register.success'), 'success');
             router.reload();

@@ -396,7 +396,7 @@ export default function UpdateUserDialog({ open, onClose, ...props }: UpdateUser
                 await getUser();
             }
         } catch (err) {
-            console.log(err);
+            console.error(err);
             showSnackbar(t('adminResetUser2fa.fail'), 'error');
         }
     };

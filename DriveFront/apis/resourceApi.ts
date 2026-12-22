@@ -44,7 +44,6 @@ export const getParentFolderInfoList = async (
 
             if (!isApiError(res) && res?.status === 200) {
                 const data = res?.data?.data;
-                console.log('폴더의 부모 폴더 리스트 가져오기 성공: ', data);
                 if (!data) throw new TypeError('resource detail has no data');
 
                 const {
@@ -66,7 +65,7 @@ export const getParentFolderInfoList = async (
             }
         }
     } catch (err) {
-        console.log('폴더의 부모 폴더 리스트 가져오기 실패: ', err);
+        console.error('폴더의 부모 폴더 리스트 가져오기 실패: ', err);
     } finally {
         return folderList;
     }

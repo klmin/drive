@@ -249,13 +249,11 @@ async function handleAuthError<T>(err: unknown, isCsv = false): Promise<unknown>
 
     // MFA 인증 필요
     else if (code === 428 && (isLoginPage || isJwtAUthPage)) {
-        console.log('428');
         return Promise.reject(err);
     }
 
     // MFA 인증 실패 ex) 토큰 만료, 잘못된 인증 코드
     else if (isMfaPage && (status === 401 || status === 400)) {
-        console.log('인증 실패');
         return Promise.reject(err);
     }
 
@@ -352,7 +350,7 @@ const api = {
             );
             return res;
         } catch (err) {
-            console.log(err);
+            console.error(err);
             return await handleAuthError<T>(err);
         }
     },

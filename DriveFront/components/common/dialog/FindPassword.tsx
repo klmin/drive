@@ -34,7 +34,6 @@ export default function FindPassword({ open, onClose }: FindPasswordProps) {
 
     // 공용 검증 함수
     const validateEmail = (value: string): string => {
-        console.log(value);
         if (!value) return t('common.validate.emptyCheck');
         if (!EMAIL_REGEX.test(value)) return t('common.validate.emailPattern'); // 예: "이메일 형식이 올바르지 않습니다."
         return '';

@@ -261,7 +261,7 @@ export default function FileCopyDialog({
                 }
             }
         } catch (error) {
-            console.log(error);
+            console.error(error);
             showSnackbar(t('copy.fail'), 'error');
         } finally {
             reload(true);

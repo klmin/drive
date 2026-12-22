@@ -90,7 +90,6 @@ export default function AddUserGroupDialog({
     };
 
     const handleRemoveUser = (item: InviteUser) => {
-        console.log('inviteUserList before remove:', inviteUserList);
         setInviteUserList(prev => prev.filter(user => user.userName !== item.userName));
     };
 
