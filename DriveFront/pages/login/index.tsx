@@ -312,10 +312,12 @@ export default function Login() {
     // developers iframe 은 로그인 폼 대신 API Key 진입 화면으로
     useEffect(() => {
         if (!router.isReady || !loginConfig) return;
-        // useLoginConfig 가 거른 값만 쓴다 — 거부된 값으로 보내면 login ↔ login/error 를 오간다
+        // errorRedirectUrl 은 useLoginConfig 가 거른 값만 쓴다 — 거부된 값으로 보내면 login ↔ login/error 를 오간다
+        if (isJwt) {
+            // 외부 시스템이 로그인시켜 /sso/jwt 로 보내면(새 탭일 수도 있다) 이어서 연다
+            saveLoginRedirect(safeRedirectPath(router.query.redirect), { shared: true });
+        }
         if (isJwt && errorRedirectUrl) {
-            // 외부 시스템이 로그인시켜 /sso/jwt 로 돌려보내면 이어서 연다
-            saveLoginRedirect(safeRedirectPath(router.query.redirect));
             sessionStorage.setItem('loginErrorRedirectUrl', errorRedirectUrl);
             router.replace(ROUTES.LOGIN_ERROR);
             return;
