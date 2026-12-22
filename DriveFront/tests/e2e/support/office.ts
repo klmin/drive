@@ -51,5 +51,5 @@ export async function savedText(page: Page, url: string, testInfo: TestInfo): Pr
     const file = testInfo.outputPath('saved.zip');
     writeFileSync(file, await res.body());
     const xml = execFileSync('unzip', ['-p', file, '*.xml'], { encoding: 'utf8' });
-    return xml.replace(/<[^>]*>/g, '');
+    return Array.from(xml.matchAll(/>([^<]+)</g), ([, text]) => text).join('');
 }
