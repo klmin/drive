@@ -5,8 +5,11 @@ import theme from '@/theme';
 import { calendarHeaderFormatOf } from '@/constants/dateFormats';
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
+import type { EmotionCache } from '@emotion/cache';
 import { useState, useEffect, useMemo } from 'react';
-import { CookiesProvider, useCookies } from 'react-cookie';
+import type { AbstractIntlMessages } from 'next-intl';
+import type { AppProps } from 'next/app';
+import { CookiesProvider } from 'react-cookie';
 import { SnackbarProvider } from '@/provider/SnackbarProvider';
 import { DialogProvider } from '@/provider/DialogProvider';
 import { IntlProvider } from 'next-intl';
@@ -24,6 +27,7 @@ import AnonymousAuthLayout from '@/components/common/layout/AnonymousAuthLayout'
 import { useRouter } from '@/hooks/useRouter';
 import { ClipboardProvider } from '@/provider/ClipboardProvider';
 import { isLoggedIn, getLanguage } from '@/utils/authTokens';
+import type { Role } from '@/utils/authTokens';
 import { BrandingConfigProvider } from '@/provider/BrandingConfigProvider';
 import LoginSuccessToast from '@/components/common/LoginSuccessToast';
 import Head from 'next/head';
@@ -36,7 +40,7 @@ import { ROUTES } from '@/constants/routes';
 import { getTenantPrefix } from '@/utils/tenantPrefix';
 import { listenIntellectApiKeyRequest } from '@/utils/apiKeySession';
 
-function createEmotionCache() {
+function createEmotionCache(): EmotionCache {
     return createCache({ key: 'muicss', prepend: true });
 }
 
@@ -48,10 +52,16 @@ function FaviconHead() {
     );
 }
 
-export default function App({ Component, pageProps, emotionCache }) {
+type DriveAppProps = AppProps & {
+    emotionCache?: EmotionCache;
+};
+
+type AppWithUserProps = Pick<AppProps, 'Component' | 'pageProps'>;
+
+export default function App({ Component, pageProps, emotionCache }: DriveAppProps) {
     const cache = useMemo(() => emotionCache || createEmotionCache(), []);
     const [loading, setLoading] = useState(true);
-    const [messages, setMessages] = useState(null);
+    const [messages, setMessages] = useState<AbstractIntlMessages | null>(null);
     const [locale, setLocale] = useState('en');
 
     // 달력 헤더의 연·월 순서는 로케일마다 다른데 MUI는 항상 "월 년"으로 조립한다.
@@ -89,7 +99,6 @@ export default function App({ Component, pageProps, emotionCache }) {
                 : 'en';
         const shortBrowserLang = browserLang.split('-')[0];
         const isAuto = !cookieLang || cookieLang === 'auto';
-        console.log('cookieLang', cookieLang);
 
         let lang = 'en';
         if (isAuto) {
@@ -105,7 +114,8 @@ export default function App({ Component, pageProps, emotionCache }) {
 
         const loadMessages = async () => {
             try {
-                const msgs = (await import(`../messages/${lang}.json`)).default;
+                const msgs: AbstractIntlMessages = (await import(`../messages/${lang}.json`))
+                    .default;
                 setMessages(msgs);
             } catch (e) {
                 console.error(`Failed to load messages for locale '${lang}'`, e);
@@ -132,13 +142,6 @@ export default function App({ Component, pageProps, emotionCache }) {
     }, []);
 
     if (!messages || loading) return null;
-
-    console.log(
-        'PERF_MODE:',
-        process.env.NEXT_PUBLIC_PERF_MODE,
-        'DATASET:',
-        process.env.NEXT_PUBLIC_PERF_DATASET
-    );
 
     return (
         <TenantProvider>
@@ -181,7 +184,7 @@ export default function App({ Component, pageProps, emotionCache }) {
     );
 }
 
-function AppWithUser({ Component, pageProps }) {
+function AppWithUser({ Component, pageProps }: AppWithUserProps) {
     const router = useRouter();
 
     const isUserLoginPage = router.pathname === ROUTES.LOGIN;
@@ -220,7 +223,8 @@ function AppWithUser({ Component, pageProps }) {
     );
 
     const [user, checkedPath] = useAuth({ probe: isProtectedPage });
-    const memoUser = useMemo(() => user, [user]);
+    // undefined(확인 전)는 아래에서 렌더를 보류하므로 Provider 에는 User | null 만 간다
+    const memoUser = useMemo(() => user ?? null, [user]);
 
     useEffect(() => {
         if (!router.isReady) return;
@@ -228,7 +232,7 @@ function AppWithUser({ Component, pageProps }) {
         // 공유링크/공개 공유 페이지는 자체 인증하므로 auth guard 스킵
         if (isShareLinkPage || isSharePublicPage) return;
 
-        const go = target => {
+        const go = (target: string) => {
             // 슈퍼어드민 영역은 테넌트 접두 없는 루트 — 접두 붙은 페이지에서 넘어갈 때는 접두 캐시를 버리기 위해 전체 이동
             if (target.startsWith(ROUTES.SUPERADMIN_BASE) && getTenantPrefix()) {
                 // eslint-disable-next-line no-restricted-syntax -- 슈퍼관리자 영역은 테넌트 접두 없는 루트 경로
@@ -262,7 +266,7 @@ function AppWithUser({ Component, pageProps }) {
         }
 
         // 로그인 표시가 없으면 현재 경로의 users 확인이 실패로 끝난 뒤에만 로그인 화면으로 (이전 화면의 null 은 무시)
-        const requireLogin = (role, to) => {
+        const requireLogin = (role: Role, to: string) => {
             if (isLoggedIn(role) || user !== null || checkedPath !== router.asPath) return;
             go(to);
         };
