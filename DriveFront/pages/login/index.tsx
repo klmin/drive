@@ -19,6 +19,7 @@ import {
     isApiKeyLogin,
     saveMfaSetup,
     saveMfaVerify,
+    saveLoginRedirect,
     setLoginSuccessSession,
     getSsoLoginError,
     removeSsoLoginError,
@@ -33,7 +34,7 @@ import PageHead from '@/components/common/PageHead';
 import { getLicenseBlockStatus } from '@/utils/license';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { ROUTES } from '@/constants/routes';
-import { safeRedirectPath } from '@/utils/safeRedirect';
+import { safeRedirectPath, withRedirect } from '@/utils/safeRedirect';
 import { isEmbedded } from '@/utils/apiKeySession';
 import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
@@ -198,6 +199,7 @@ export default function Login() {
 
             // 로컬 로그인 시 MFA 활성화된 유저 -> OTP 인증 필요
             else if (code === 428 && mfaChallengeType) {
+                saveLoginRedirect(redirect);
                 switch (mfaChallengeType) {
                     case 'setup':
                         saveMfaSetup(token ?? '');
@@ -210,17 +212,18 @@ export default function Login() {
                         break;
                     default:
                         showSnackbar(t('loginToast.fail'), 'error');
-                        window.location.replace(tenantHref(ROUTES.LOGIN));
+                        window.location.replace(tenantHref(withRedirect(ROUTES.LOGIN, redirect)));
                 }
             } else {
                 showSnackbar(t('loginToast.fail'), 'error');
-                window.location.replace(tenantHref(ROUTES.LOGIN));
+                window.location.replace(tenantHref(withRedirect(ROUTES.LOGIN, redirect)));
             }
         }
-    }, [email, password, t, openDialog, showSnackbar]);
+    }, [email, password, redirect, t, openDialog, showSnackbar]);
 
     const ssoLogin = async () => {
         try {
+            saveLoginRedirect(redirect);
             const res = await fetch(
                 `${getBaseURL()}/auth/sso/${loginConfig?.ssoProviderSeq}/login`,
                 { redirect: 'manual' }
@@ -240,7 +243,7 @@ export default function Login() {
             window.location.href = `${getBaseURL()}/auth/sso/${loginConfig?.ssoProviderSeq}/login`;
         } catch {
             showSnackbar(t('user.login.toast.fail'), 'error');
-            router.push(ROUTES.LOGIN);
+            router.push(withRedirect(ROUTES.LOGIN, redirect));
         }
     };
 
@@ -311,14 +314,15 @@ export default function Login() {
         if (!router.isReady || !loginConfig) return;
         // useLoginConfig 가 거른 값만 쓴다 — 거부된 값으로 보내면 login ↔ login/error 를 오간다
         if (isJwt && errorRedirectUrl) {
+            // 외부 시스템이 로그인시켜 /sso/jwt 로 돌려보내면 이어서 연다
+            saveLoginRedirect(safeRedirectPath(router.query.redirect));
             sessionStorage.setItem('loginErrorRedirectUrl', errorRedirectUrl);
             router.replace(ROUTES.LOGIN_ERROR);
             return;
         }
         if (isEmbedded()) {
             const q = safeRedirectPath(router.query.redirect);
-            const query = q ? `?redirect=${encodeURIComponent(q)}` : '';
-            router.replace(ROUTES.LOGIN_API_KEY + query);
+            router.replace(withRedirect(ROUTES.LOGIN_API_KEY, q));
         }
     }, [router.isReady, loginConfig]);
 

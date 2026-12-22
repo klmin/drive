@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
 register('./support/hooks.mjs', import.meta.url);
-const { safeRedirectPath, safeExternalUrl } = await import('@/utils/safeRedirect');
+const { safeRedirectPath, safeExternalUrl, withRedirect } = await import('@/utils/safeRedirect');
 
 test('safeRedirectPath keeps same-origin app paths', () => {
     for (const path of ['/home', '/s?k=a%2Fb', '/t/acme/drive', '/drive#top']) {
@@ -72,4 +72,10 @@ test('safeExternalUrl rejects script, data, relative and empty values', () => {
     ]) {
         assert.equal(safeExternalUrl(value), '', JSON.stringify(value));
     }
+});
+
+test('withRedirect carries the return path on the login URL', () => {
+    assert.equal(withRedirect('/login', ''), '/login');
+    assert.equal(withRedirect('/login', '/s?t=a&b=1'), '/login?redirect=%2Fs%3Ft%3Da%26b%3D1');
+    assert.equal(withRedirect('/login?error=X', '/home'), '/login?error=X&redirect=%2Fhome');
 });
