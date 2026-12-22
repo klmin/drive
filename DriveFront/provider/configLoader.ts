@@ -10,7 +10,7 @@ export type AppConfig = {
 
 /**
  * API base URL 조립.
- *  - 백엔드 origin: 개발 서버 3000 포트 직접 접속은 8080 직결, 그 외(Caddy 경유·jar 배포)는 같은 origin.
+ *  - 백엔드 origin: 개발 서버 3000 포트 직접 접속은 8080 직결, 그 외(Caddy 경유·nginx 배포)는 같은 origin.
  *  - 테넌트 접두: PATH 모드면 현재 URL 에서 역산한 `/{slug}` 를 origin 뒤에 붙인다(SUBDOMAIN 모드는 '').
  *    → `/{slug}/api/v1/...`, `/{slug}/oauth2/...`, `/{slug}/branding/images/...`
  */

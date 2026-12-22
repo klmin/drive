@@ -58,10 +58,10 @@ if $backend; then
   fi
   if docker info >/dev/null 2>&1; then
     echo "[pre-push] DriveAPI: ${spotless:+spotlessCheck + }test + jooqVerify"
-    ./gradlew -q $spotless test jooqVerify -Pfrontend.skip=true
+    ./gradlew -q $spotless test jooqVerify
   else
     echo "[pre-push] DriveAPI: Docker 가 없어 테스트는 건너뛰고 ${spotless:+spotlessCheck + }컴파일만 한다(테스트는 CI 에서)" >&2
-    ./gradlew -q $spotless compileJava compileTestJava -Pfrontend.skip=true
+    ./gradlew -q $spotless compileJava compileTestJava
   fi
 fi
 

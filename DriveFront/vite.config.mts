@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 import type { Plugin, Rolldown } from 'vite';
 
 /**
- * 화면마다 `{경로}/index.html`(없는 화면은 `404.html`)을 만든다 — nginx·백엔드가 주소를 정적 파일로 찾는다.
+ * 화면마다 `{경로}/index.html`(없는 화면은 `404.html`)을 만든다 — nginx 가 주소를 정적 파일로 찾는다.
  * 그 화면이 쓰는 파일을 미리 받게 적어, 화면 코드가 앱 코드 다음 차례로 밀리지 않게 한다.
  */
 function routeHtml(): Plugin {
@@ -55,7 +55,7 @@ export default defineConfig({
     },
     build: {
         outDir: 'out',
-        // nginx·백엔드가 이 경로를 1년 캐시한다(파일 이름에 해시가 있다)
+        // nginx 가 이 경로를 1년 캐시한다(파일 이름에 해시가 있다)
         assetsDir: '_next/static',
         target: ['chrome64', 'edge79', 'firefox67', 'opera51', 'safari12'],
         rolldownOptions: { output: { minify: { compress: { dropConsole: true } } } },

@@ -264,7 +264,7 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 | 위험 | 대응 |
 |---|---|
 | 전환 중 기능 PR 과 충돌 | 기능 묶음 단위로 짧게, 이름 변경 커밋 분리, 한 번에 한 묶음만 |
-| 프론트 타입 오류 = **배포 jar 생성 실패** | `bootJar` 가 `frontendBuild`(`next build`)에 의존한다. CI backend 잡은 `frontend.skip=true` 라 이 경로를 안 본다. frontend 잡의 typecheck·build 를 필수 체크(`ci-passed`)로 두어 main 에 타입 오류가 들어가지 않게 한다 |
+| 프론트 타입 오류 = **화면 이미지 생성 실패** | `stage-web.sh` 가 `npm run build` 를 돌린다. frontend 잡의 typecheck·build 를 필수 체크(`ci-passed`)로 두어 main 에 타입 오류가 들어가지 않게 한다 |
 | 생성 타입의 nullability 부족 | §3-3. 프론트에서 덮어쓰지 않고 백엔드 어노테이션을 고친다 |
 | 로컬·CI 환경 차이(Node 버전, `.next` 잔존) | `typecheck` 에 `next typegen`, Node 버전 정렬. 0단계 PR 은 새 클론에서 확인 |
 | 테넌트 경로 가드가 TS 에서 꺼짐 | §2-3 ESLint glob 확장 |

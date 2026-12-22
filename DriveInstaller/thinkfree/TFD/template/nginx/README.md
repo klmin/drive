@@ -17,6 +17,7 @@ docker compose build nginx && docker compose up -d nginx
 ```
 
 - 화면과 jar 는 **같은 커밋**에서 만든 것을 함께 배포한다.
+- 인텔릭트 번들(`intellect/`)은 소스 없이 빌드된 결과만 커밋돼 있다. `stage-web.sh` 가 `html/intellect` 로 복사한다.
 - `html/` 은 빌드 산출물이라 저장소에 넣지 않는다(`.gitkeep` 만 있다). 비어 있으면(`index.html`·`404.html`·`intellect/index.html` 이 없으면) 이미지 빌드가 실패한다.
 - `drive` 만 다시 만들어도(jar 교체) nginx 는 재시작하지 않아도 된다.
 
@@ -29,6 +30,7 @@ docker compose build nginx && docker compose up -d nginx
 | `drive/html-headers.conf` | HTML 응답 헤더 — `no-cache`, `nosniff`, Referrer-Policy, frame-ancestors |
 | `15-drive-frame-ancestors.sh` | 컨테이너 시작 때 `DRIVE_EMBED_ALLOWED_ORIGINS` 로 frame-ancestors 헤더 파일을 만든다 |
 | `stage-web.sh` | 화면 파일을 `html/` 에 놓는다 |
+| `intellect/` | 인텔릭트 화면의 빌드 결과(커밋됨, 손으로 고치지 않는다) |
 | `test/run.sh` | 가짜 백엔드로 설정을 검사한다(Docker 필요, 실제 백엔드·화면 빌드 없이) |
 
 ## 백엔드 경로
@@ -79,8 +81,8 @@ curl -s -o /dev/null -w '%{http_code}\n' -X PUT -H 'Content-Type: application/oc
   http://<주소>/api/v1/uploads/00000000-0000-0000-0000-000000000000/parts/1
 ```
 
-## 되돌리기(Apache)
+## 되돌리기
 
-`jar` 에 아직 화면이 들어 있어서(분리 2단계) Apache 로 바로 되돌릴 수 있다. `docker-compose.yml` 의 `nginx` 서비스를 `httpd` 서비스(git 이력)로 바꾸고, `drive` 의 `8080:8080` 포트 공개를 되살린다. Apache 설정은 `template/httpd`.
+jar 에는 화면이 없다(분리 3단계). 문제가 생기면 `drive`·`drive-web` 이미지를 **함께** 이전 버전 태그로 되돌린다. jar 만 띄우거나 앞단을 Apache(프록시 전용)로 바꾸면 화면이 나오지 않는다.
 
 로그는 `template/logs/nginx`(access.log·error.log).

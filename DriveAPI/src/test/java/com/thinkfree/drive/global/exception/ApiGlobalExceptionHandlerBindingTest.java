@@ -1,12 +1,21 @@
 package com.thinkfree.drive.global.exception;
 
+import static org.hamcrest.Matchers.anyOf;
+import static org.hamcrest.Matchers.is;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.thinkfree.drive.document.enums.DocumentTemplateType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -18,15 +27,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.LocalDate;
-
-import static org.hamcrest.Matchers.anyOf;
-import static org.hamcrest.Matchers.is;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 /**
  * 요청 값을 객체로 바꾸지 못한 경우(바인딩 실패)의 응답 검증.
@@ -44,11 +45,11 @@ class ApiGlobalExceptionHandlerBindingTest {
 
     private MockMvc mockMvc;
 
-    record BodyRequest(@NotNull DocumentTemplateType tt, Long pfs, LocalDate d) {
-    }
+    record BodyRequest(@NotNull DocumentTemplateType tt, Long pfs, LocalDate d) {}
 
-    record QueryRequest(DocumentTemplateType tt, @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate d) {
-    }
+    record QueryRequest(
+            DocumentTemplateType tt,
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate d) {}
 
     @RestController
     static class BindingTestController {
@@ -59,8 +60,9 @@ class ApiGlobalExceptionHandlerBindingTest {
         }
 
         @GetMapping("/test/param")
-        String param(@RequestParam(required = false) DocumentTemplateType tt,
-                     @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate d) {
+        String param(
+                @RequestParam(required = false) DocumentTemplateType tt,
+                @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate d) {
             return "ok";
         }
 
@@ -78,6 +80,11 @@ class ApiGlobalExceptionHandlerBindingTest {
         String pathEnum(@PathVariable DocumentTemplateType tt) {
             return "ok";
         }
+
+        @GetMapping("/test/no-resource")
+        String noResource() throws NoResourceFoundException {
+            throw new NoResourceFoundException(HttpMethod.GET, "/drive/", "drive");
+        }
     }
 
     @BeforeEach
@@ -88,22 +95,24 @@ class ApiGlobalExceptionHandlerBindingTest {
     }
 
     private ResultActions postBody(String json) throws Exception {
-        return mockMvc.perform(post("/test/body").contentType(MediaType.APPLICATION_JSON).content(json));
+        return mockMvc.perform(
+                post("/test/body").contentType(MediaType.APPLICATION_JSON).content(json));
     }
 
     private static void expectError(ResultActions actions, int status, String errorCode) throws Exception {
         actions.andExpect(status().is(status))
-               .andExpect(jsonPath("$.result").value(false))
-               .andExpect(jsonPath("$.code").value(status))
-               .andExpect(jsonPath("$.errorCode").value(errorCode))
-               .andExpect(jsonPath("$.errors").doesNotExist());
+                .andExpect(jsonPath("$.result").value(false))
+                .andExpect(jsonPath("$.code").value(status))
+                .andExpect(jsonPath("$.errorCode").value(errorCode))
+                .andExpect(jsonPath("$.errors").doesNotExist());
     }
 
     /** 필드 1개 메시지 전체 일치 — Map.of 순서가 고정이 아니므로 두 순서 모두 허용 */
     private static void expectFieldMessage(ResultActions actions, String field, String msg) throws Exception {
-        actions.andExpect(jsonPath("$.message").value(anyOf(
-                is("[{field=" + field + ", msg=" + msg + "}]"),
-                is("[{msg=" + msg + ", field=" + field + "}]"))));
+        actions.andExpect(jsonPath("$.message")
+                .value(anyOf(
+                        is("[{field=" + field + ", msg=" + msg + "}]"),
+                        is("[{msg=" + msg + ", field=" + field + "}]"))));
     }
 
     // ---------------- @RequestBody ----------------
@@ -160,7 +169,8 @@ class ApiGlobalExceptionHandlerBindingTest {
         var actions = postBody("{\"tt\":null}");
         expectError(actions, 400, VALIDATION_ERROR);
         actions.andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("field=tt")))
-               .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(INVALID_FORMAT))));
+                .andExpect(jsonPath("$.message")
+                        .value(org.hamcrest.Matchers.not(org.hamcrest.Matchers.containsString(INVALID_FORMAT))));
     }
 
     // ---------------- @RequestParam ----------------
@@ -169,7 +179,7 @@ class ApiGlobalExceptionHandlerBindingTest {
     @DisplayName("param: 정상 값은 200")
     void param_ok() throws Exception {
         mockMvc.perform(get("/test/param").param("tt", "WORD").param("d", "2026-11-13"))
-               .andExpect(status().isOk());
+                .andExpect(status().isOk());
     }
 
     @Test
@@ -237,5 +247,11 @@ class ApiGlobalExceptionHandlerBindingTest {
         var actions = mockMvc.perform(get("/test/unknown"));
         expectError(actions, 404, NOT_SUPPORTED_URI);
         actions.andExpect(jsonPath("$.message").value(GlobalErrorCode.NOT_SUPPORTED_URI_ERROR.getMessage()));
+    }
+
+    @Test
+    @DisplayName("/api 밖의 없는 리소스도 화면으로 보내지 않고 404 NOT_SUPPORTED_URI")
+    void unknownResource() throws Exception {
+        expectError(mockMvc.perform(get("/test/no-resource")), 404, NOT_SUPPORTED_URI);
     }
 }

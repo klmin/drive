@@ -4,14 +4,13 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.web.filter.OncePerRequestFilter;
-
 import java.io.IOException;
 import java.util.List;
+import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Drive 화면을 iframe 으로 넣을 수 있는 곳을 같은 origin 과 {@code embed.allowed-origins}(developers 등)로 제한한다.
- * 정적 화면은 시큐리티 체인 밖에서 서빙되므로 서블릿 필터로 모든 응답에 붙인다. 허용 목록이 비어 있으면 같은 origin 만 허용.
+ * 화면 HTML 의 헤더는 nginx 가 붙이고, 이 필터는 백엔드가 직접 내는 응답(오류·리다이렉트 포함)에 같은 값을 붙인다. 허용 목록이 비어 있으면 같은 origin 만 허용.
  * <p>
  * iframe 진입 화면은 부모 창이 보낸 postMessage 만 받는다({@code event.source === window.parent}) — 부모가 될 수 있는
  * origin 을 이 헤더가 제한하므로 프론트가 origin 목록을 따로 비교하지 않아도 된다.

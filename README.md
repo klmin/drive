@@ -18,7 +18,7 @@
 ## 디렉터리 구조
 
 ```
-DriveAPI/        Spring Boot 백엔드 (빌드 시 DriveFront 정적 산출물을 함께 패키징)
+DriveAPI/        Spring Boot 백엔드 (API 만 담은 jar. 화면은 nginx 이미지가 서빙)
 DriveFront/      React(Vite) 프론트엔드
 DriveInstaller/  설치 스크립트 · Docker Compose · Kubernetes 매니페스트
 observability/   관측성 스택(Alloy/Prometheus/Loki/Tempo/Grafana) + k6 부하 테스트
@@ -53,6 +53,8 @@ cd DriveFront
 npm install
 npm run dev                   # http://localhost:3000
 ```
+
+백엔드(8080)는 화면을 내보내지 않습니다. OAuth2 로그인·동의 화면(MCP 연결)처럼 화면과 API 가 같은 주소여야 하는 기능은 nginx 를 거쳐 확인합니다 — `DriveFront/tests/e2e/stack.sh`([사용법](DriveFront/tests/e2e/README.md)).
 
 ### 4. 관측성 스택 (선택)
 
