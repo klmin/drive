@@ -11,7 +11,7 @@
 | DB / 캐시 | PostgreSQL, Redis |
 | 스토리지 | S3 호환(AWS SDK v2) — AWS S3, Ceph RGW, RustFS, MinIO |
 | 기타 | ShedLock(분산 스케줄러), Apache Tika(파일 형식 판별), springdoc-openapi |
-| Frontend | Next.js 15, React 19, MUI 7, use-intl |
+| Frontend | Vite 8, React 19, React Router 7, MUI 7, use-intl |
 | 관측성 | Micrometer, OpenTelemetry, Grafana Alloy · Prometheus · Loki · Tempo · Grafana, k6 부하 테스트 |
 | 배포 | Docker Compose, Kubernetes 매니페스트 |
 
@@ -19,7 +19,7 @@
 
 ```
 DriveAPI/        Spring Boot 백엔드 (빌드 시 DriveFront 정적 산출물을 함께 패키징)
-DriveFront/      Next.js 프론트엔드
+DriveFront/      React(Vite) 프론트엔드
 DriveInstaller/  설치 스크립트 · Docker Compose · Kubernetes 매니페스트
 observability/   관측성 스택(Alloy/Prometheus/Loki/Tempo/Grafana) + k6 부하 테스트
 docs/openapi/    OpenAPI 스펙(JSON)

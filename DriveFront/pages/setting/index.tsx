@@ -1,5 +1,3 @@
-'use client';
-
 import Box from '@mui/material/Box';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useCallback, useEffect, useMemo, useRef } from 'react';

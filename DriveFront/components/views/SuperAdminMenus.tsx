@@ -1,5 +1,3 @@
-'use client';
-
 import { useState } from 'react';
 import { Box, ButtonBase, Collapse, Typography } from '@mui/material';
 import { useRouter } from '@/hooks/useRouter';

@@ -1,4 +1,4 @@
-import React, { Profiler } from 'react';
+import { Profiler } from 'react';
 import { recordProfilerEntry } from './reactProfilerStore';
 
 export function PerfProfiler({ id, enabled, children }) {

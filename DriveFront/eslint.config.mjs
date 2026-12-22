@@ -1,26 +1,28 @@
-import { dirname } from 'path';
-import { fileURLToPath } from 'url';
-import { FlatCompat } from '@eslint/eslintrc';
+import react from 'eslint-plugin-react';
+import reactHooks from 'eslint-plugin-react-hooks';
 import prettierRecommended from 'eslint-plugin-prettier/recommended';
 import tseslint from 'typescript-eslint';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
-
-const compat = new FlatCompat({
-    baseDirectory: __dirname,
-});
-
 export default [
-    ...compat.extends('next/core-web-vitals'),
+    react.configs.flat.recommended,
+    react.configs.flat['jsx-runtime'],
+    {
+        plugins: { 'react-hooks': reactHooks },
+        rules: {
+            ...reactHooks.configs.recommended.rules,
+            'react/prop-types': 'off', // 타입으로 검사한다
+        },
+        settings: { react: { version: 'detect' } },
+    },
     // TS 로 옮긴 파일만 — 타입 정보가 필요한 규칙은 strict 단계(docs/design/typescript-migration.md §6)
     ...tseslint.configs.recommended.map(c => ({ ...c, files: ['**/*.{ts,tsx}'] })),
     {
         ignores: [
-            '.next/**',
+            '.next/**', // 전환 전 산출물이 남아 있을 수 있다
             'out/**',
             'build/**',
             'node/**',
+            'test-results/**',
             'node_modules/**',
             '.claude/**',
             'public/mockServiceWorker.js',
@@ -44,7 +46,7 @@ export default [
         rules: { 'prettier/prettier': ['error', { endOfLine: 'auto' }] },
     },
     {
-        // 테넌트 경로(/t/{slug}) 누락 방지 — 라우터는 hooks/useRouter 래퍼만 사용
+        // 테넌트 경로(/t/{slug}) 누락 방지 — 화면 이동은 hooks/useRouter 만 사용
         files: ['**/*.{js,jsx,ts,tsx}'],
         rules: {
             'no-restricted-imports': [
@@ -52,26 +54,15 @@ export default [
                 {
                     paths: [
                         {
-                            name: 'next/router',
-                            message: "테넌트 접두를 붙이는 '@/hooks/useRouter' 를 사용하세요.",
-                        },
-                        {
-                            name: 'next/link',
-                            message:
-                                '테넌트 접두가 붙지 않습니다. useRouter 래퍼나 tenantHref 를 사용하세요.',
-                        },
-                        // Vite 전환 준비 — Next 전용 모듈을 다시 들이지 않는다
-                        {
-                            name: 'next/client',
+                            name: 'react-router',
+                            importNames: [
+                                'useNavigate',
+                                'useLocation',
+                                'Link',
+                                'NavLink',
+                                'Navigate',
+                            ],
                             message: "'@/hooks/useRouter' 를 사용하세요.",
-                        },
-                        {
-                            name: 'next/image',
-                            message: "'@/components/common/Image' 를 사용하세요.",
-                        },
-                        {
-                            name: 'next/head',
-                            message: "'@/components/common/PageHead' 를 사용하세요.",
                         },
                     ],
                 },
@@ -93,7 +84,7 @@ export default [
         },
     },
     {
-        files: ['hooks/useRouter.{js,ts}'],
+        files: ['hooks/useRouter.ts', 'routing/**'],
         rules: { 'no-restricted-imports': 'off' },
     },
     {

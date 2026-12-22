@@ -1651,7 +1651,7 @@ export default function DriveTable({
     ]);
 
     return (
-        <PerfProfiler id="DriveTable" enabled={process.env.NEXT_PUBLIC_PERF_MODE === '1'}>
+        <PerfProfiler id="DriveTable" enabled={import.meta.env.VITE_PERF_MODE === '1'}>
             <Root
                 ref={rootRef}
                 tabIndex={0}

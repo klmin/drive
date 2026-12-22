@@ -1,13 +1,18 @@
 // 로그인 전후 이동 대상 검증 — 요청·설정값을 그대로 location 에 넣지 않도록 허용할 모양만 통과시킨다.
 // 판정은 브라우저와 같은 WHATWG URL 파서에 맡긴다: 탭·개행 제거, `\` → `/` 처리 뒤의 실제 이동 대상을 본다.
 
+import { detectTenantPrefix } from '@/utils/tenantPrefix';
+
 const SAME_ORIGIN_BASE = 'http://same.invalid';
 
 /** `?redirect=` 값이 같은 출처의 앱 내부 경로(`/...`)면 그대로, 아니면 '' (`//evil`, `/\evil` 등 거부). */
 export function safeRedirectPath(value: unknown): string {
     if (typeof value !== 'string' || !value.startsWith('/')) return '';
     try {
-        return new URL(value, SAME_ORIGIN_BASE).origin === SAME_ORIGIN_BASE ? value : '';
+        const { origin, pathname } = new URL(value, SAME_ORIGIN_BASE);
+        // 정규화하거나 테넌트 접두를 떼면 `//evil` 이 되는 값(`/.//evil`, `/t/acme//evil`)도 거부한다
+        const path = pathname.slice(detectTenantPrefix(pathname).length);
+        return origin === SAME_ORIGIN_BASE && !path.startsWith('//') ? value : '';
     } catch {
         return '';
     }

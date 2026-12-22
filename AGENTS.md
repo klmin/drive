@@ -10,7 +10,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - PostgreSQL, Redis, ShedLock 분산 스케줄러, Flyway 마이그레이션
 - S3 호환 스토리지(AWS S3, Ceph RGW, RustFS, MinIO)
 - 멀티 테넌트 구조
-- `DriveAPI/` 백엔드, `DriveFront/` Next.js 프론트엔드, `DriveInstaller/` 설치·배포
+- `DriveAPI/` 백엔드, `DriveFront/` React(Vite) 프론트엔드, `DriveInstaller/` 설치·배포
 - 프론트 전용 지침(테넌트 경로·API 호출·메시지·확인 방법)은 `DriveFront/AGENTS.md` 에 있다
 
 ## 명령어
@@ -75,7 +75,7 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - 프론트엔드(`DriveFront/`)
   - `dangerouslySetInnerHTML`, 사용자 입력을 그대로 `href`·`window.location` 에 넣는 코드(XSS·오픈 리다이렉트)
   - 토큰을 `localStorage` 등 스크립트 접근 가능한 저장소에 새로 두는지
-  - 생성 API 타입(`types/api.gen.ts`)을 `any`·`as` 단언으로 우회하는지, `next/router`·`next/link` 를 직접 쓰는지(PATH 테넌트 접두 누락)
+  - 생성 API 타입(`types/api.gen.ts`)을 `any`·`as` 단언으로 우회하는지, `react-router` 의 이동 API 를 직접 쓰는지(PATH 테넌트 접두 누락)
 
 ### 심각도 기준
 - P0: 테넌트 간 데이터 노출(쿼리 조건·캐시 키·스토리지 경로에 테넌트 식별자 누락), 권한 우회, 데이터 유실·손상

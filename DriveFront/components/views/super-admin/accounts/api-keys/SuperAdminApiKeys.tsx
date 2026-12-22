@@ -1,5 +1,5 @@
 /** 슈퍼관리자 API Key 관리 — 전체 테넌트 키 목록(테넌트 필터) + 테넌트 계정 대상 발급. */
-import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import type { ChangeEvent } from 'react';
 import { Box, MenuItem, Stack, Typography } from '@mui/material';
 import { useTranslations } from 'use-intl';

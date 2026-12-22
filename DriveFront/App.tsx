@@ -1,14 +1,12 @@
-import '@/styles/globals.css';
 import { ThemeProvider, createTheme } from '@mui/material/styles';
 import CssBaseline from '@mui/material/CssBaseline';
 import theme from '@/theme';
 import { calendarHeaderFormatOf } from '@/constants/dateFormats';
 import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
-import type { EmotionCache } from '@emotion/cache';
 import { useState, useEffect, useMemo } from 'react';
 import type { AbstractIntlMessages } from 'use-intl';
-import type { AppProps } from 'next/app';
+import { Outlet } from 'react-router';
 import { CookiesProvider } from 'react-cookie';
 import { SnackbarProvider } from '@/provider/SnackbarProvider';
 import { DialogProvider } from '@/provider/DialogProvider';
@@ -39,18 +37,9 @@ import { ROUTES } from '@/constants/routes';
 import { getTenantPrefix } from '@/utils/tenantPrefix';
 import { listenIntellectApiKeyRequest } from '@/utils/apiKeySession';
 
-function createEmotionCache(): EmotionCache {
-    return createCache({ key: 'muicss', prepend: true });
-}
+const emotionCache = createCache({ key: 'muicss', prepend: true });
 
-type DriveAppProps = AppProps & {
-    emotionCache?: EmotionCache;
-};
-
-type AppWithUserProps = Pick<AppProps, 'Component' | 'pageProps'>;
-
-export default function App({ Component, pageProps, emotionCache }: DriveAppProps) {
-    const cache = useMemo(() => emotionCache || createEmotionCache(), []);
+export default function App() {
     const [loading, setLoading] = useState(true);
     const [messages, setMessages] = useState<AbstractIntlMessages | null>(null);
     const [locale, setLocale] = useState('en');
@@ -105,7 +94,7 @@ export default function App({ Component, pageProps, emotionCache }: DriveAppProp
 
         const loadMessages = async () => {
             try {
-                const msgs: AbstractIntlMessages = (await import(`../messages/${lang}.json`))
+                const msgs: AbstractIntlMessages = (await import(`./messages/${lang}.json`))
                     .default;
                 setMessages(msgs);
             } catch (e) {
@@ -123,7 +112,7 @@ export default function App({ Component, pageProps, emotionCache }: DriveAppProp
     useEffect(() => listenIntellectApiKeyRequest(), []);
 
     useEffect(() => {
-        if (process.env.NEXT_PUBLIC_PERF_MODE !== '1') return;
+        if (import.meta.env.VITE_PERF_MODE !== '1') return;
         (async () => {
             const { worker } = await import('@/tests/mocks/browser');
             await worker.start({
@@ -140,7 +129,7 @@ export default function App({ Component, pageProps, emotionCache }: DriveAppProp
                 <CookiesProvider>
                     <BrandingConfigProvider>
                         <IntlProvider messages={messages} locale={locale}>
-                            <CacheProvider value={cache}>
+                            <CacheProvider value={emotionCache}>
                                 <ThemeProvider theme={themeWithPickerLocale}>
                                     <link rel="icon" href={api.getFaviconImage()} />
                                     <DraggableImageBlocker />
@@ -149,17 +138,14 @@ export default function App({ Component, pageProps, emotionCache }: DriveAppProp
                                         <ClipboardProvider>
                                             <DialogProvider>
                                                 {isErrorPage ? (
-                                                    <Component {...pageProps} />
+                                                    <Outlet />
                                                 ) : isLoginPage ? (
                                                     <LoginConfigProvider enabled={usesLoginConfig}>
-                                                        <Component {...pageProps} />
+                                                        <Outlet />
                                                     </LoginConfigProvider>
                                                 ) : (
                                                     <LoginConfigProvider enabled={usesLoginConfig}>
-                                                        <AppWithUser
-                                                            Component={Component}
-                                                            pageProps={pageProps}
-                                                        />
+                                                        <AppWithUser />
                                                     </LoginConfigProvider>
                                                 )}
                                             </DialogProvider>
@@ -175,7 +161,7 @@ export default function App({ Component, pageProps, emotionCache }: DriveAppProp
     );
 }
 
-function AppWithUser({ Component, pageProps }: AppWithUserProps) {
+function AppWithUser() {
     const router = useRouter();
 
     const isUserLoginPage = router.pathname === ROUTES.LOGIN;
@@ -306,10 +292,10 @@ function AppWithUser({ Component, pageProps }: AppWithUserProps) {
                         <DialogProvider>
                             {router.pathname === ROUTES.SHARE_PUBLIC_FOLDER ? (
                                 <AnonymousAuthLayout>
-                                    <Component {...pageProps} />
+                                    <Outlet />
                                 </AnonymousAuthLayout>
                             ) : (
-                                <Component {...pageProps} />
+                                <Outlet />
                             )}
                         </DialogProvider>
                     </ResourcesProvider>
@@ -320,7 +306,7 @@ function AppWithUser({ Component, pageProps }: AppWithUserProps) {
 
     // SSO 인증 페이지/에러 페이지/공유링크 첫 진입 페이지: config 등 불필요한 API 호출 없이 컴포넌트만 렌더
     if (isSsoAuthPage || isErrorPage || isShareLinkPage || isLoginErrorPage) {
-        return <Component {...pageProps} />;
+        return <Outlet />;
     }
 
     // 인증 불필요 페이지: UserContext 없이 컴포넌트만 렌더
@@ -329,7 +315,7 @@ function AppWithUser({ Component, pageProps }: AppWithUserProps) {
             <ClientConfigProvider>
                 <ResourcesProvider>
                     <DialogProvider>
-                        <Component {...pageProps} />
+                        <Outlet />
                     </DialogProvider>
                 </ResourcesProvider>
             </ClientConfigProvider>
@@ -341,14 +327,14 @@ function AppWithUser({ Component, pageProps }: AppWithUserProps) {
         // MCP 딥링크 미리보기(/preview) — 인증·프로바이더는 일반 사용자 페이지와 동일하되
         // AuthLayout(GNB·사이드바)만 빼고 단독 렌더 (미리보기 다이얼로그 전용 화면)
         if (router.pathname === ROUTES.PREVIEW) {
-            return <Component {...pageProps} />;
+            return <Outlet />;
         }
 
         if (isSuperAdminArea) {
             return (
                 <SuperAdminAuthLayout>
                     <LoginSuccessToast />
-                    <Component {...pageProps} />
+                    <Outlet />
                 </SuperAdminAuthLayout>
             );
         }
@@ -358,7 +344,7 @@ function AppWithUser({ Component, pageProps }: AppWithUserProps) {
                 <LicenseProvider>
                     <AdminAuthLayout>
                         <LoginSuccessToast />
-                        <Component {...pageProps} />
+                        <Outlet />
                     </AdminAuthLayout>
                 </LicenseProvider>
             );
@@ -367,7 +353,7 @@ function AppWithUser({ Component, pageProps }: AppWithUserProps) {
         return (
             <AuthLayout>
                 <LoginSuccessToast />
-                <Component {...pageProps} />
+                <Outlet />
             </AuthLayout>
         );
     };

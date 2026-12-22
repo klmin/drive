@@ -1,5 +1,3 @@
-'use client';
-
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { WINDOW_MESSAGE } from '@/constants/events';
 import { useUser } from '@/context/UserContext';

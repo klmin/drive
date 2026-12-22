@@ -17,7 +17,7 @@ import java.util.*;
 /**
  * 프론트 정적 번들({@code classpath:/static}) 의 <b>최상위 세그먼트 집합</b>. 기동 시 한 번 스캔해 불변으로 보관한다.
  * <p>
- * Next 정적 export 는 자산 URL 을 절대 경로({@code /_next/…}, {@code /common/…}, {@code /favicon.ico})로 굽는다.
+ * 프론트 정적 빌드는 자산 URL 을 절대 경로({@code /_next/…}, {@code /common/…}, {@code /favicon.ico})로 굽는다.
  * PATH 테넌트 모드에서 페이지가 {@code /t/acme/drive} 로 열려도 브라우저는 origin 기준 {@code /_next/…} 로 요청하므로
  * 슬러그가 없고, 정적 핸들러({@code StaticResourceConfig})는 테넌트를 읽지 않는다. 따라서 이 집합에 속한 첫 세그먼트의 요청은
  * {@code TenantFilter} 가 판별 자체를 건너뛴다(fallback 없는 다중 테넌트 배포에서 정적 파일이 404 JSON 으로 막히는 것을 방지).

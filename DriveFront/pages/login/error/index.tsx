@@ -1,5 +1,3 @@
-'use client';
-
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/hooks/useRouter';
 import { Box, Stack, Typography } from '@mui/material';

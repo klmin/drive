@@ -1,5 +1,5 @@
 /** API Key 만료일 수정 — 만료된 키도 미래 날짜로 연장하면 다시 쓸 수 있다. */
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
     Dialog,
     DialogActions,

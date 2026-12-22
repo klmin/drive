@@ -1,7 +1,7 @@
 import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { CircularProgress, Container, Typography } from '@mui/material';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import StyledButton from '@/components/common/button/StyledButton';
 import typography from '@/theme/typography';
 import palette from '@/theme/palette';

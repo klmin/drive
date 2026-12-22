@@ -1,5 +1,3 @@
-'use client';
-
 import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { useEffect, useMemo, useRef, useState } from 'react';

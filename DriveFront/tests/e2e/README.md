@@ -14,7 +14,7 @@ bash tests/e2e/stack.sh down
 
 - PATH 의 `java` 가 25 가 아니면 `E2E_JAVA` 로 지정한다. 브라우저가 없으면 `npx playwright install chromium`
 - 계정·비밀번호는 `support/accounts.ts`(로컬 E2E DB 전용). `setup.ts` 가 테넌트 `acme`(PATH `/t/acme`)와 사용자를 만들고 화면으로 로그인해 쿠키를 저장한다
-- 운영 빌드는 앱 코드의 `console.*` 를 지운다(`next.config.mjs` 의 `removeConsole`) — 콘솔 오류까지 보려면 그 설정을 잠시 끄고 빌드한다
+- 운영 빌드는 `console.*` 를 지운다(`vite.config.mts` 의 `dropConsole`) — 콘솔 오류까지 보려면 그 설정을 잠시 끄고 빌드한다
 - 모든 테스트가 끝날 때 처리되지 않은 예외·콘솔 오류·404·5xx 가 없었는지도 본다(`support/app.ts` 의 `problems`)
 - 업로드한 파일은 `openWorkspace` 로 만든 폴더에 둔다 — 목록이 가상 스크롤이라 파일이 많으면 행이 그려지지 않는다
 
