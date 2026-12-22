@@ -1,6 +1,7 @@
+import type { Components, Theme } from '@mui/material/styles';
 import palette from '@/theme/palette';
 
-const button = {
+const button: Components<Theme>['MuiButton'] = {
     styleOverrides: {
         // MUI 기본 uppercase 해제 — 버튼 문구는 스트링 리소스 값 그대로 보여준다
         root: {

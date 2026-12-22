@@ -1,6 +1,7 @@
+import type { Components, Theme } from '@mui/material/styles';
 import palette from '@/theme/palette';
 
-const iconButton = {
+const iconButton: Components<Theme>['MuiIconButton'] = {
     styleOverrides: {
         root: {
             '&:hover': {

@@ -1,9 +1,9 @@
+import type { Components, Theme } from '@mui/material/styles';
 import palette from '@/theme/palette';
-import typography from '@/theme/typography';
 import breakpoints from '@/theme/breakpoints';
 
 //list-button - 36px (AuthLayout New Drop Menu)
-const menuListItemButton = {
+const menuListItemButton: Components<Theme>['MuiListItemButton'] = {
     styleOverrides: {
         root: {
             [breakpoints.up('md')]: {

@@ -1,7 +1,6 @@
-import palette from '@/theme/palette';
-import typography from '@/theme/typography';
+import type { Components, Theme } from '@mui/material/styles';
 
-const dialog = {
+const dialog: Components<Theme>['MuiDialog'] = {
     styleOverrides: {
         // root: {
         //     padding: '0 8px'

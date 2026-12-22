@@ -1,7 +1,8 @@
+import type { Components, Theme } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 
-const ListItemText = {
+const ListItemText: Components<Theme>['MuiListItemText'] = {
     styleOverrides: {
         primary: {
             color: palette.text_80,

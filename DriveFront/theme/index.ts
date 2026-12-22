@@ -1,5 +1,5 @@
-// CustomThemeProvider.js
 import { createTheme } from '@mui/material/styles';
+import type { Theme } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import breakpoints from './breakpoints';
 import typography from '@/theme/typography';
@@ -15,12 +15,15 @@ import dialog from '@/theme/dialog';
 import dialogActions from '@/theme/dialogActions';
 import tooltip from '@/theme/tooltip';
 
-const muiCompatiblePalette = Object.entries(palette).reduce((acc, [key, value]) => {
-    acc[key] = {
-        main: value,
-    };
-    return acc;
-}, {});
+const muiCompatiblePalette = Object.entries(palette).reduce<Record<string, { main: string }>>(
+    (acc, [key, value]) => {
+        acc[key] = {
+            main: value,
+        };
+        return acc;
+    },
+    {}
+);
 
 const theme = createTheme({
     palette: {
@@ -85,7 +88,7 @@ const theme = createTheme({
  * 기본 theme이 아니라 바깥 테마를 받아 합친다. _app이 언어에 따라 달력 헤더 형식을
  * defaultProps로 얹고 있어서, 기본 theme에서 새로 만들면 그게 통째로 날아간다.
  */
-export const withAuditLogTheme = outerTheme =>
+export const withAuditLogTheme = (outerTheme: Theme) =>
     createTheme(outerTheme, {
         components: {
             MuiMenuItem: {

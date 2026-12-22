@@ -26,7 +26,7 @@ const menuItemSx = {
     justifyContent: 'center',
     backgroundColor: palette.btn_white_bg_normal,
     '&:hover': {
-        backgroundColor: palette.bg_hover,
+        backgroundColor: palette.btn_white_bg_hover,
     },
 };
 

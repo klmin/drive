@@ -1,3 +1,4 @@
+import type { Components, Theme } from '@mui/material/styles';
 import breakpoints from '@/theme/breakpoints';
 
 /**
@@ -7,7 +8,7 @@ import breakpoints from '@/theme/breakpoints';
  * 평문 minHeight만 주면 안 된다 — createTheme이 기본값과 깊게 합쳐 미디어쿼리 키가 남고,
  * stylis가 @media 블록을 평문 선언 뒤로 빼기 때문에 같은 키를 직접 눌러야 32가 산다.
  */
-const auditLogMenuItem = {
+const auditLogMenuItem: Components<Theme>['MuiMenuItem'] = {
     styleOverrides: {
         root: {
             minHeight: 32,
