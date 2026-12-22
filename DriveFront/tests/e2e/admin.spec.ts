@@ -1,4 +1,5 @@
 import { confirmDialog, expect, row, test, unique } from './support/app';
+import { apiLogin, createTenant } from './support/api';
 import { PASSWORD, stateOf } from './support/accounts';
 
 test.describe('관리자', () => {
@@ -35,9 +36,12 @@ test.describe('관리자', () => {
 });
 
 test('슈퍼관리자 — 테넌트 목록과 메뉴 이동', async ({ openAs }) => {
+    // 목록은 최신순 한 페이지라, 스택을 두고 여러 번 돌리면 처음 만든 테넌트는 밀려난다
+    const slug = unique('tenant');
+    await createTenant(await apiLogin('superAdmin'), slug, `admin@${slug}.test`);
     const page = await openAs('superAdmin');
     await page.goto('/superadmin/accounts/tenants/');
-    await expect(row(page, 'acme')).toBeVisible();
+    await expect(row(page, slug)).toBeVisible();
     await page.getByRole('navigation').first().getByText('시스템 정보', { exact: true }).click();
     await expect(page).toHaveURL(/\/superadmin\/settings\/system-info\/?$/);
 });
