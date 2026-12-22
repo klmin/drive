@@ -37,6 +37,7 @@
 - 단위 테스트: `node --test "tests/scripts/*.test.*"` (pre-push 가 lint·typecheck 와 이것을, CI 는 build 까지 돌린다. CI·배포 빌드는 Node 22.23.5)
   - 소스는 `tests/scripts/support/hooks.mjs` 로더로 `import('@/...')` 한다. 가짜 모듈은 `register(..., { data: { mocks } })` 로 끼운다
   - `.ts` 는 Node 타입 제거로 읽는다(22.18+). `.tsx`·tsconfig `paths` 는 지원하지 않는다
+- E2E(실제 백엔드·nginx, Docker 필요): `tests/e2e/README.md`. 화면 이동·로그인·공유·업로드를 바꾸면 돌린다(CI 에는 아직 없다)
 - 빌드: `npm run build` (`prebuild` 가 `scripts/generate-env.js` 로 환경값을 만든다). 결과는 `out/`
 - `npm run perf:dev`: 성능 측정 모드. MSW(`tests/mocks/`)가 리소스 목록 API 만 가짜 대량 자료(500·1000건)로 바꾸고, 나머지 요청은 실제 백엔드로 간다 — 백엔드 없이는 화면이 뜨지 않는다
 
