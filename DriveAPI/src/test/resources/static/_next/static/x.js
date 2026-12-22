@@ -1,1 +1,0 @@
-// StaticBundleIndexTest fixture

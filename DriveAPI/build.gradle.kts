@@ -1,4 +1,3 @@
-import com.github.gradle.node.npm.task.NpmTask
 import com.github.jk1.license.filter.ExcludeTransitiveDependenciesFilter
 import com.github.jk1.license.render.TextReportRenderer
 import java.time.ZoneId
@@ -9,7 +8,6 @@ plugins {
     java
     alias(libs.plugins.spring.boot)
     alias(libs.plugins.spring.dependency.management)
-    alias(libs.plugins.node.gradle)
     alias(libs.plugins.license.report)
     alias(libs.plugins.spotless)
 }
@@ -24,8 +22,6 @@ java {
 // 빌드 시각은 /api/v1/build 가 BuildProperties(currentTime·finalName)로 내려준다
 val buildTime: String = ZonedDateTime.now(ZoneId.of("Asia/Seoul")).format(DateTimeFormatter.ofPattern("yyyyMMddHHmm"))
 val finalName = "${project.name}-${project.version}_$buildTime"
-val frontendSkip = providers.gradleProperty("frontend.skip").map(String::toBoolean).getOrElse(false)
-val frontendDir: Directory = layout.projectDirectory.dir("../DriveFront")
 
 repositories {
     mavenCentral()
@@ -177,28 +173,8 @@ val copyOtelAgent = tasks.register<Copy>("copyOtelAgent") {
 
 tasks.classes { dependsOn(copyOtelAgent) }
 
-// ── 프런트(DriveFront) 정적 빌드 → bootJar 의 static/ ──────────────────────────────
-node {
-    version = "22.23.5" // DriveFront/.nvmrc 와 같게(CI 가 그 파일을 읽는다)
-    download = true
-    nodeProjectDir = frontendDir
-}
-
-val frontendBuild = tasks.register<NpmTask>("frontendBuild") {
-    group = "build"
-    description = "DriveFront 정적 빌드(vite build → out/)"
-    args = listOf("run", "build")
-    outputs.dir(frontendDir.dir("out"))
-    outputs.upToDateWhen { false }
-}
-
-tasks.bootJar {
-    archiveFileName = "$finalName.jar"
-    if (!frontendSkip) {
-        dependsOn(frontendBuild)
-        from(frontendDir.dir("out")) { into("BOOT-INF/classes/static") }
-    }
-}
+// ── 배포 jar — API 만 담는다. 화면(DriveFront)은 nginx 이미지(drive-web)가 서빙한다(docs/design/front-separation.md) ──
+tasks.bootJar { archiveFileName = "$finalName.jar" }
 
 // plain jar(-plain.jar) 은 쓰지 않는다
 tasks.jar { enabled = false }

@@ -4,7 +4,7 @@
 화면 폴더만 바꿔 같은 테스트를 돌릴 수 있어 빌드 도구를 바꿀 때 전후 비교에 쓴다.
 
 ```bash
-(cd ../DriveAPI && ./gradlew bootJar -Pfrontend.skip=true)
+(cd ../DriveAPI && ./gradlew bootJar)
 npm run build
 bash tests/e2e/stack.sh up        # E2E 전용 DB(drive_e2e)를 새로 만들고 http://localhost:18080 에 띄운다
 bash tests/e2e/stack.sh sso       # 선택: 키클록을 띄운다 — 꺼져 있으면 keycloak.spec.ts 만 건너뛴다

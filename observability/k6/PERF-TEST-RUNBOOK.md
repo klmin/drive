@@ -58,7 +58,7 @@ IntelliJ 실행 구성 **"DriveAPI (loadtest)"** 로 띄운다(서비스 8082, �
 - IntelliJ 없이 띄울 때는 jar 로 같은 인자를 준다.
   ```powershell
   cd C:\intelliJProject\klmin-drive\DriveAPI
-  .\gradlew.bat bootJar -Pfrontend.skip=true
+  .\gradlew.bat bootJar
   ```
   그다음 실행 구성의 `OTEL_*` 환경변수를 셸에 넣고 `java <실행 구성의 VM 옵션> -jar build\libs\Thinkfree-Drive-*.jar <실행 구성의 프로그램 인자>` (`.run/DriveAPI (loadtest).run.xml` 에서 복사)
 - IntelliJ·jar 로 띄운 앱은 CPU 제한이 없다. TPS 숫자는 사양 비교용이 아니라 흐름·회귀 확인용이다(vCPU·힙을 묶은 사양 측정은 5장 `run-sweep.ps1`).
@@ -166,7 +166,7 @@ $env:GRAFANA_TOKEN = "<Administration → Service accounts 에서 만든 토큰>
 
 ```powershell
 cd C:\intelliJProject\klmin-drive\DriveAPI
-.\gradlew.bat bootJar -Pfrontend.skip=true                # 측정할 코드로 jar 를 만든다(DriveAPI/build/libs 의 최신 jar 를 쓴다)
+.\gradlew.bat bootJar                # 측정할 코드로 jar 를 만든다(DriveAPI/build/libs 의 최신 jar 를 쓴다)
 cd ..\observability\k6
 .\run-sweep.ps1 -SweepId 2c-1203                           # 2 vCPU · 힙 2GB · 85,120,145,170 TPS 각 3분 (약 20분)
 ```

@@ -4,7 +4,7 @@
 
 ## 맥락
 - Vite + React Router 정적 빌드(`out/`) — 서버 런타임이 없다. `pages/` 의 파일 경로가 곧 화면 주소다(`pages/drive/index.tsx` → `/drive`, 등록은 `routing/pages.ts` 가 자동으로 한다). `pages/` 에는 화면 파일만 둔다
-- 빌드는 화면마다 `{경로}/index.html` 을 만들고 자산은 `_next/static/` 에 둔다(`vite.config.mts`) — nginx·백엔드 캐시 규칙이 이 경로를 쓰므로 바꾸려면 함께 고친다
+- 빌드는 화면마다 `{경로}/index.html` 을 만들고 자산은 `_next/static/` 에 둔다(`vite.config.mts`) — nginx 캐시 규칙이 이 경로를 쓰므로 바꾸려면 함께 고친다
 - 브라우저에 노출할 빌드 변수는 `VITE_` 로 시작하고 `import.meta.env` 로 읽는다
 - TypeScript 전환 중 — `allowJs` 로 JS·TS 가 섞여 있다(아래 "TypeScript 전환")
 - 다국어: `use-intl`, 메시지는 `messages/{ko,en,es}.json`

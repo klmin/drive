@@ -8,7 +8,7 @@
 #   bash tests/e2e/stack.sh mail             메일 서버(Mailpit)를 띄운다(mail.spec.ts 용)
 #   bash tests/e2e/stack.sh office           웹오피스(씽크프리 오피스 시험판)를 띄운다(office.spec.ts 용, up 다음에. 이미지 6.5GB·메모리 4GB)
 #   bash tests/e2e/stack.sh down             백엔드·nginx·Redis·메일·웹오피스를 내린다(DB·스토리지·키클록 컨테이너는 둔다)
-# 먼저: (DriveAPI) ./gradlew bootJar -Pfrontend.skip=true, (DriveFront) npm run build
+# 먼저: (DriveAPI) ./gradlew bootJar, (DriveFront) npm run build
 set -euo pipefail
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -52,7 +52,7 @@ stop_api() {
 start_api() {
     local jar
     jar=$(ls -t "$api"/build/libs/*.jar 2>/dev/null | grep -v -- '-plain' | head -1)
-    [ -n "$jar" ] || { echo '[ERROR] jar 없음 — DriveAPI 에서 ./gradlew bootJar -Pfrontend.skip=true' >&2; exit 1; }
+    [ -n "$jar" ] || { echo '[ERROR] jar 없음 — DriveAPI 에서 ./gradlew bootJar' >&2; exit 1; }
     "${compose[@]}" up -d postgres rustfs
     wait_for PostgreSQL 60 psql -d postgres -c 'select 1'
     psql -d postgres -c 'drop database if exists drive_e2e with (force)' -c 'create database drive_e2e'
@@ -65,6 +65,7 @@ start_api() {
 DRIVE_DATABASE_NAME=drive_e2e
 DRIVE_STORAGE_BUCKET_NAME=drive-e2e
 DRIVE_FRONT_BASE_URL=http://localhost:$web_port
+app.front.port=$web_port
 DRIVE_CORS_ALLOWED_ORIGINS=http://localhost:$web_port
 DRIVE_LICENSE_ENFORCEMENT_ENABLED=false
 DRIVE_REST_CLIENT_TRACE_ENABLED=false
