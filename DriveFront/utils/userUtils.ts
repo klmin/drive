@@ -47,6 +47,9 @@ export const validatePassword = (password: string, t: Translate): void => {
     }
 };
 
+/** 사용자 이름 최대 길이 — 서버 검증·tb_user.user_name varchar(20) 과 같은 값 */
+export const USER_NAME_MAX_LENGTH = 20;
+
 // 사용자 이름 - 1자 이상
 export const validateUserName = (userName: string, t: Translate): void => {
     if (userName.length <= 1) {

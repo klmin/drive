@@ -19,7 +19,12 @@ import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import api from '@/utils/api';
 import { tenantAddressPrefix } from '@/utils/tenantPrefix';
-import { emptyCheck, validateEmailPattern, validatePassword } from '@/utils/userUtils';
+import {
+    emptyCheck,
+    validateEmailPattern,
+    validatePassword,
+    USER_NAME_MAX_LENGTH,
+} from '@/utils/userUtils';
 import { convertSizeToBytes } from '@/utils/math';
 import {
     quotaErrorMessage,
@@ -672,6 +677,7 @@ export default function AddTenantDialog({ open, onClose, reload }: AddTenantDial
                                 name="adminName"
                                 value={formData.adminName}
                                 onChange={handleChange}
+                                inputProps={{ maxLength: USER_NAME_MAX_LENGTH }}
                                 placeholder={t('common.placeholder.name')}
                                 variant="outlined"
                                 height={40}

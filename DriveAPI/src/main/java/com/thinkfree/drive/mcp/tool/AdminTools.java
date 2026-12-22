@@ -1,9 +1,10 @@
 package com.thinkfree.drive.mcp.tool;
 
-import com.thinkfree.drive.application.admin.user.AdminUserQueryUseCase;
-import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
 import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
 import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
+import com.thinkfree.drive.application.admin.user.AdminUserQueryUseCase;
+import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
+import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.mcp.security.McpToolRole;
 import com.thinkfree.drive.mcp.security.McpToolScope;
 import com.thinkfree.drive.mcp.security.McpToolTenantUser;
@@ -13,8 +14,9 @@ import com.thinkfree.drive.mcp.tool.response.*;
 import com.thinkfree.drive.mcp.util.McpToolParams;
 import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
 import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.HashSet;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
@@ -22,9 +24,6 @@ import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.util.HashSet;
-import java.util.List;
 
 /**
  * 관리자(ADMIN) 전용 MCP 툴 — 웹 AdminController(/api/v1/admins)와 1:1 대응, application.admin.user 의 AdminUserUseCase·AdminUserQueryUseCase를
@@ -51,10 +50,8 @@ public class AdminTools {
     private final AdminUserQueryUseCase adminUserQueryUseCase;
     private final AdminUserToolConverter adminUserToolConverter;
 
-    // TB_USER.USER_NAME varchar(20). 웹은 @NotBlank만 있고 길이는 화면 maxLength가 막는다 — MCP는 화면이 없어 어댑터가 선검증(초과 시 SQL "Data too long" 예외).
-    private static final int USER_NAME_MAX_LENGTH = 20;
-
-    @Tool(name = "drive_admin_get_user",
+    @Tool(
+            name = "drive_admin_get_user",
             description = "관리자 전용 — 특정 사용자 한 명의 상세 정보를 조회한다 (웹 관리자 화면의 사용자 상세와 동일 데이터). "
                     + "'이 계정 상세 정보 보여줘', '이 사용자 할당 용량이랑 전화번호 알려줘'처럼 개별 계정의 전체 프로필이 필요할 때 사용한다. "
                     + "대상 userSeq는 drive_admin_list_users 또는 drive_admin_search_users로 먼저 조회해 얻는다. "
@@ -67,16 +64,19 @@ public class AdminTools {
                     + "여러 계정을 훑을 때는 drive_admin_list_users를, 이메일 여러 개의 상태만 한 번에 확인할 때는 drive_admin_get_users_status를 쓴다. "
                     + "다른 테넌트에 속하거나 존재하지 않는 userSeq면 '사용자를 찾을 수 없음' 에러를 반환한다. "
                     + "이 툴은 조회 전용이며 계정 정보를 변경하지 않는다.")
-    public McpToolResult<AdminUserDetailToolResponse> getUser(@McpToolTenantUser @ToolParam(description = "대상 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq") Integer userSeq) {
+    public McpToolResult<AdminUserDetailToolResponse> getUser(
+            @McpToolTenantUser @ToolParam(description = "대상 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq")
+                    Integer userSeq) {
 
         log.info("[MCP] drive_admin_get_user called. userSeq : {}", userSeq);
 
-        return McpToolResult.executeAuthed(details ->
-                adminUserToolConverter.toDetailResponse(adminUserQueryUseCase.getUser(userSeq)));
+        return McpToolResult.executeAuthed(
+                details -> adminUserToolConverter.toDetailResponse(adminUserQueryUseCase.getUser(userSeq)));
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_admin_activate_user",
+    @Tool(
+            name = "drive_admin_activate_user",
             description = "관리자 전용 — 비활성(INACTIVE) 사용자 계정을 활성(ACTIVE)으로 전환한다 (웹 관리자 화면의 활성화 버튼과 동일 동작). "
                     + "'이 계정 다시 활성화해줘', '휴면 계정 풀어줘'처럼 비활성 계정을 되살릴 때 사용한다. "
                     + "대상 userSeq는 drive_admin_list_users(비활성 계정은 status=INACTIVE 필터, 관리자는 roles=ADMIN 필터)로 먼저 조회해 얻는다. "
@@ -85,7 +85,9 @@ public class AdminTools {
                     + "다른 테넌트에 속하거나 존재하지 않는 userSeq면 '사용자를 찾을 수 없음' 에러를 반환한다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음). "
                     + "되돌리기(비활성화)는 drive_admin_deactivate_user를 사용한다.")
-    public McpToolResult<Void> activateUser(@McpToolTenantUser @ToolParam(description = "활성화할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq") Integer userSeq) {
+    public McpToolResult<Void> activateUser(
+            @McpToolTenantUser @ToolParam(description = "활성화할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq")
+                    Integer userSeq) {
 
         log.info("[MCP] drive_admin_activate_user called. userSeq : {}", userSeq);
 
@@ -96,7 +98,8 @@ public class AdminTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_admin_deactivate_user",
+    @Tool(
+            name = "drive_admin_deactivate_user",
             description = "관리자 전용 — 활성(ACTIVE) 사용자 계정을 비활성(INACTIVE)으로 전환한다 (웹 관리자 화면의 비활성화 버튼과 동일 동작). "
                     + "'이 계정 비활성화해줘', '이 사용자 로그인 막아줘'처럼 계정 사용을 중지시킬 때 사용한다. "
                     + "삭제가 아니다 — 계정과 데이터는 유지되며 로그인만 불가능해지고, drive_admin_activate_user로 되돌릴 수 있다. "
@@ -106,7 +109,9 @@ public class AdminTools {
                     + "이미 비활성(INACTIVE) 상태인 계정이면 에러(USER_018)가 반환된다 — 먼저 상세 조회로 status를 확인하고, INACTIVE면 호출하지 않는다. "
                     + "다른 테넌트에 속하거나 존재하지 않는 userSeq면 '사용자를 찾을 수 없음' 에러를 반환한다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
-    public McpToolResult<Void> deactivateUser(@McpToolTenantUser @ToolParam(description = "비활성화할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq") Integer userSeq) {
+    public McpToolResult<Void> deactivateUser(
+            @McpToolTenantUser @ToolParam(description = "비활성화할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq")
+                    Integer userSeq) {
 
         log.info("[MCP] drive_admin_deactivate_user called. userSeq : {}", userSeq);
 
@@ -117,7 +122,8 @@ public class AdminTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_admin_update_user",
+    @Tool(
+            name = "drive_admin_update_user",
             description = "관리자 전용 — 사용자 계정의 정보(이름·할당 용량·국가코드·전화번호·프로필 이미지 삭제·역할)를 수정한다 "
                     + "(웹 관리자 화면의 사용자 정보 수정과 동일 동작). '이 사용자 이름 바꿔줘', '할당 용량 10GB로 늘려줘', "
                     + "'전화번호 수정해줘'처럼 계정 프로필을 변경할 때 사용한다 "
@@ -139,22 +145,39 @@ public class AdminTools {
                     + "다른 테넌트에 속하거나 존재하지 않는 userSeq면 '사용자를 찾을 수 없음' 에러를 반환한다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음) — 변경 결과는 drive_admin_get_user로 확인한다.")
     public McpToolResult<Void> updateUser(
-            @McpToolTenantUser @ToolParam(description = "수정할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq") Integer userSeq,
+            @McpToolTenantUser @ToolParam(description = "수정할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq")
+                    Integer userSeq,
             @ToolParam(description = "변경할 사용자 이름 — 최대 20자. 생략 시 현재 값 유지", required = false) String userName,
-            @ToolParam(description = "변경할 할당 용량(byte). 현재 사용량 미만으로 줄일 수 없음. 생략 시 현재 값 유지", required = false) Long totalQuotaByte,
-            @ToolParam(description = "변경할 전화번호 국가코드 — '+'를 뺀 숫자 (예: 82. '+82'로 보내도 '+'는 자동 제거). "
-                    + "전화번호와 함께 지정. 생략 시 현재 값 유지, 전화번호와 함께 빈 문자열(\"\")을 보내면 삭제", required = false) String countryCode,
-            @ToolParam(description = "변경할 전화번호 — '-'를 뺀 숫자 (예: 01012345678. '-'가 있어도 자동 제거). "
-                    + "국가코드와 함께 지정. 생략 시 현재 값 유지, 국가코드와 함께 빈 문자열(\"\")을 보내면 삭제", required = false) String phoneNumber,
-            @ToolParam(description = "프로필 이미지를 삭제하려면 true. 생략 시 현재 이미지 유지", required = false) Boolean deleteProfileImage,
-            @ToolParam(description = "교체 후 보유할 역할 목록 — USER(일반 사용자)·ADMIN(관리자) 중 1개 이상. 생략 시 현재 역할 유지. "
-                    + "현재 역할은 drive_admin_get_user 응답의 roles", required = false) List<RoleType> roles) {
+            @ToolParam(description = "변경할 할당 용량(byte). 현재 사용량 미만으로 줄일 수 없음. 생략 시 현재 값 유지", required = false)
+                    Long totalQuotaByte,
+            @ToolParam(
+                            description = "변경할 전화번호 국가코드 — '+'를 뺀 숫자 (예: 82. '+82'로 보내도 '+'는 자동 제거). "
+                                    + "전화번호와 함께 지정. 생략 시 현재 값 유지, 전화번호와 함께 빈 문자열(\"\")을 보내면 삭제",
+                            required = false)
+                    String countryCode,
+            @ToolParam(
+                            description = "변경할 전화번호 — '-'를 뺀 숫자 (예: 01012345678. '-'가 있어도 자동 제거). "
+                                    + "국가코드와 함께 지정. 생략 시 현재 값 유지, 국가코드와 함께 빈 문자열(\"\")을 보내면 삭제",
+                            required = false)
+                    String phoneNumber,
+            @ToolParam(description = "프로필 이미지를 삭제하려면 true. 생략 시 현재 이미지 유지", required = false)
+                    Boolean deleteProfileImage,
+            @ToolParam(
+                            description = "교체 후 보유할 역할 목록 — USER(일반 사용자)·ADMIN(관리자) 중 1개 이상. 생략 시 현재 역할 유지. "
+                                    + "현재 역할은 drive_admin_get_user 응답의 roles",
+                            required = false)
+                    List<RoleType> roles) {
 
-        log.info("[MCP] drive_admin_update_user called. userSeq : {}, userName : {}, totalQuotaByte : {}, countryCode : {}, phoneNumber : {}, deleteProfileImage : {}",
-                userSeq, userName, totalQuotaByte, countryCode, phoneNumber, deleteProfileImage);
+        log.info(
+                "[MCP] drive_admin_update_user called. userSeq : {}, userName : {}, totalQuotaByte : {}, countryCode : {}, phoneNumber : {}, deleteProfileImage : {}",
+                userSeq,
+                userName,
+                totalQuotaByte,
+                countryCode,
+                phoneNumber,
+                deleteProfileImage);
 
         return McpToolResult.executeAuthed(details -> {
-
             McpToolParams.require(userSeq, "userSeq");
 
             // 하부 UPDATE SQL은 5개 컬럼 전체 교체라 "생략=유지"는 어댑터가 만든다 — 웹은 화면이 현재 값을
@@ -164,13 +187,16 @@ public class AdminTools {
 
             String mergedUserName = userName != null ? userName : current.userName();
             McpToolParams.requireText(mergedUserName, "userName");
-            McpToolParams.requireMaxLength(mergedUserName, USER_NAME_MAX_LENGTH, "userName"); // TB_USER.USER_NAME varchar(20)
+            McpToolParams.requireMaxLength(
+                    mergedUserName, DriveConstants.USER_NAME_MAX_LENGTH, "userName"); // TB_USER.USER_NAME varchar(20)
 
             var command = AdminUpdateUserCommand.builder()
                     .userName(mergedUserName)
                     // 용량 생략 = 유지. 단 USER 를 빼는(관리자만 남는) 교체면 0 으로 확정되도록 비워 둔다(현재 값을 채우면 QUOTA_009)
-                    .totalQuotaByte(totalQuotaByte != null ? totalQuotaByte
-                            : roles != null && !roles.contains(RoleType.USER) ? null : current.totalQuotaByte())
+                    .totalQuotaByte(
+                            totalQuotaByte != null
+                                    ? totalQuotaByte
+                                    : roles != null && !roles.contains(RoleType.USER) ? null : current.totalQuotaByte())
                     // 전화 쌍은 웹 계약 그대로 — 빈 문자열 쌍이 오면 웹이 두 필드를 비우고 저장하는 것과 동일하게 삭제로 도달,
                     // 한쪽만 오면 병합 후 usecase의 동반 필수 검증이 판정(PHONE_FIELDS_REQUIRED_TOGETHER)
                     .countryCode(countryCode != null ? countryCode : current.countryCode())
@@ -185,7 +211,8 @@ public class AdminTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_admin_register_user",
+    @Tool(
+            name = "drive_admin_register_user",
             description = "관리자 전용 — 새 사용자 계정을 등록한다 (웹 관리자 화면의 사용자 등록과 동일 동작). "
                     + "'신규 계정 만들어줘', '이 이메일로 사용자 등록해줘'처럼 사용자가 등록을 명시적으로 요청한 경우에만 사용한다 "
                     + "(여러 명을 한 번에 등록·수정할 때는 drive_admin_bulk_upsert_users). "
@@ -201,26 +228,46 @@ public class AdminTools {
                     + "임시 비밀번호를 지정하고, 등록 후 사용자가 직접 변경하도록 안내한다. "
                     + "성공 시 생성된 계정의 userSeq를 반환한다 — 상세는 drive_admin_get_user로 확인한다.")
     public McpToolResult<AdminUserRegisterToolResponse> registerUser(
-            @ToolParam(description = "로그인 ID — 이메일 형식. 같은 테넌트에 이미 존재하는(활성·비활성·삭제 대기) 이메일이면 에러, 삭제 완료된 계정의 이메일과 다른 테넌트에 있는 이메일은 사용 가능") String userId,
-            @ToolParam(description = "초기 비밀번호 — 8~64자, 대문자·소문자·숫자·특수문자 각 1자 이상 포함. "
-                    + "임시 비밀번호 권장(대화 기록에 평문으로 남음)") String password,
+            @ToolParam(
+                            description =
+                                    "로그인 ID — 이메일 형식. 같은 테넌트에 이미 존재하는(활성·비활성·삭제 대기) 이메일이면 에러, 삭제 완료된 계정의 이메일과 다른 테넌트에 있는 이메일은 사용 가능")
+                    String userId,
+            @ToolParam(description = "초기 비밀번호 — 8~64자, 대문자·소문자·숫자·특수문자 각 1자 이상 포함. " + "임시 비밀번호 권장(대화 기록에 평문으로 남음)")
+                    String password,
             @ToolParam(description = "사용자 이름 — 최대 20자") String userName,
-            @ToolParam(description = "할당 용량(byte) — roles에 USER가 있으면 필수(0보다 커야 함), ADMIN만이면 생략 또는 0", required = false) Long totalQuotaByte,
-            @ToolParam(description = "부여할 역할 목록 — USER(일반 사용자)·ADMIN(관리자) 중 1개 이상. 둘 다 주면 사용자 겸 관리자 계정") List<RoleType> roles,
-            @ToolParam(description = "전화번호 국가코드 — '+'를 뺀 숫자, 최대 4자 (예: 82. '+82'로 보내도 '+'는 자동 제거). "
-                    + "전화번호와 함께 지정. 생략 시 미설정", required = false) String countryCode,
-            @ToolParam(description = "전화번호 — '-'를 뺀 숫자, 최대 20자 (예: 01012345678. '-'가 있어도 자동 제거). "
-                    + "국가코드와 함께 지정. 생략 시 미설정", required = false) String phoneNumber) {
+            @ToolParam(description = "할당 용량(byte) — roles에 USER가 있으면 필수(0보다 커야 함), ADMIN만이면 생략 또는 0", required = false)
+                    Long totalQuotaByte,
+            @ToolParam(description = "부여할 역할 목록 — USER(일반 사용자)·ADMIN(관리자) 중 1개 이상. 둘 다 주면 사용자 겸 관리자 계정")
+                    List<RoleType> roles,
+            @ToolParam(
+                            description = "전화번호 국가코드 — '+'를 뺀 숫자, 최대 4자 (예: 82. '+82'로 보내도 '+'는 자동 제거). "
+                                    + "전화번호와 함께 지정. 생략 시 미설정",
+                            required = false)
+                    String countryCode,
+            @ToolParam(
+                            description = "전화번호 — '-'를 뺀 숫자, 최대 20자 (예: 01012345678. '-'가 있어도 자동 제거). "
+                                    + "국가코드와 함께 지정. 생략 시 미설정",
+                            required = false)
+                    String phoneNumber) {
 
         // 비밀번호는 로그에 남기지 않는다
-        log.info("[MCP] drive_admin_register_user called. userId : {}, userName : {}, totalQuotaByte : {}, roleType : {}, countryCode : {}, phoneNumber : {}",
-                userId, userName, totalQuotaByte, roles, countryCode, phoneNumber);
+        log.info(
+                "[MCP] drive_admin_register_user called. userId : {}, userName : {}, totalQuotaByte : {}, roleType : {}, countryCode : {}, phoneNumber : {}",
+                userId,
+                userName,
+                totalQuotaByte,
+                roles,
+                countryCode,
+                phoneNumber);
 
         return McpToolResult.executeAuthed(details -> {
             McpToolParams.requireText(userId, "userId");
             McpToolParams.requireText(password, "password");
             McpToolParams.requireText(userName, "userName");
-            McpToolParams.requireMaxLength(userName, USER_NAME_MAX_LENGTH, "userName"); // TB_USER.USER_NAME varchar(20) — 초과 시 SQL 예외라 선검증
+            McpToolParams.requireMaxLength(
+                    userName,
+                    DriveConstants.USER_NAME_MAX_LENGTH,
+                    "userName"); // TB_USER.USER_NAME varchar(20) — 초과 시 SQL 예외라 선검증
             McpToolParams.requireNonEmpty(roles, "roles");
             // 허용 역할(USER/ADMIN)·할당 용량 필수 여부는 웹과 같이 usecase 가 판정(SUPER_ADMIN·ANONYMOUS 는 USER_028)
 
@@ -235,13 +282,13 @@ public class AdminTools {
                     .phoneNumber(phoneNumber)
                     .build();
 
-            return new AdminUserRegisterToolResponse(
-                    adminUserUseCase.registerUser(command, details.getUserSeq()));
+            return new AdminUserRegisterToolResponse(adminUserUseCase.registerUser(command, details.getUserSeq()));
         });
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_admin_update_user_password",
+    @Tool(
+            name = "drive_admin_update_user_password",
             description = "관리자 전용 — 특정 사용자 계정의 비밀번호를 새 비밀번호로 즉시 변경한다 "
                     + "(웹 관리자 화면의 비밀번호 변경과 동일 동작). '이 계정 비밀번호 초기화해줘', "
                     + "'임시 비밀번호로 바꿔줘'처럼 사용자가 변경을 명시적으로 요청한 경우에만 사용한다. "
@@ -255,9 +302,10 @@ public class AdminTools {
                     + "임시 비밀번호를 지정하고, 변경 후 사용자가 직접 다시 변경하도록 안내한다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> updateUserPassword(
-            @McpToolTenantUser @ToolParam(description = "대상 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq") Integer userSeq,
-            @ToolParam(description = "새 비밀번호 — 8~64자, 대문자·소문자·숫자·특수문자 각 1자 이상 포함. "
-                    + "임시 비밀번호 권장(대화 기록에 평문으로 남음)") String newPassword) {
+            @McpToolTenantUser @ToolParam(description = "대상 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq")
+                    Integer userSeq,
+            @ToolParam(description = "새 비밀번호 — 8~64자, 대문자·소문자·숫자·특수문자 각 1자 이상 포함. " + "임시 비밀번호 권장(대화 기록에 평문으로 남음)")
+                    String newPassword) {
 
         // 비밀번호는 로그에 남기지 않는다
         log.info("[MCP] drive_admin_update_user_password called. userSeq : {}", userSeq);
@@ -273,7 +321,8 @@ public class AdminTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_admin_withdraw_user",
+    @Tool(
+            name = "drive_admin_withdraw_user",
             description = "관리자 전용 — 사용자 계정을 탈퇴(삭제 대기) 처리한다 (웹 관리자 화면의 사용자 삭제와 동일 동작). "
                     + "'이 계정 탈퇴 처리해줘', '이 사용자 삭제해줘'처럼 사용자가 명시적으로 요청한 경우에만, "
                     + "대상 계정(userSeq·userId)을 사용자에게 확인시킨 후 사용한다. "
@@ -289,7 +338,8 @@ public class AdminTools {
                     + "다른 테넌트에 속하거나 존재하지 않는 userSeq면 '사용자를 찾을 수 없음' 에러를 반환한다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> withdrawUser(
-            @McpToolTenantUser @ToolParam(description = "탈퇴 처리할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq") Integer userSeq) {
+            @McpToolTenantUser @ToolParam(description = "탈퇴 처리할 사용자 식별자(userSeq). drive_admin_list_users 응답의 userSeq")
+                    Integer userSeq) {
 
         log.info("[MCP] drive_admin_withdraw_user called. userSeq : {}", userSeq);
 
@@ -311,5 +361,4 @@ public class AdminTools {
         }
         throw new IllegalStateException("HTTP 요청 컨텍스트가 없습니다 — MCP 툴은 요청 스레드에서 실행되어야 합니다");
     }
-
 }

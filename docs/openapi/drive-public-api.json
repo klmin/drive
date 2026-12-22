@@ -9743,7 +9743,8 @@
           "un": {
             "type": "string",
             "description": "Name that Drive displays for this user.",
-            "minLength": 1,
+            "maxLength": 20,
+            "minLength": 0,
             "title": "Display name"
           },
           "tq": {
@@ -9920,7 +9921,8 @@
           "un": {
             "type": "string",
             "description": "Name that Drive displays for this user.",
-            "minLength": 1,
+            "maxLength": 20,
+            "minLength": 0,
             "title": "Display name"
           },
           "tq": {
@@ -10767,7 +10769,8 @@
           "un": {
             "type": "string",
             "description": "Name that Drive displays for this user.",
-            "minLength": 1,
+            "maxLength": 20,
+            "minLength": 0,
             "title": "Display name"
           },
           "tq": {
