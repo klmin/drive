@@ -38,6 +38,22 @@ export async function enableMfa(admin: APIRequestContext): Promise<void> {
     expect(res.ok(), await res.text()).toBe(true);
 }
 
+export async function useSso(
+    admin: APIRequestContext,
+    config: { type: 'oidc' | 'jwt'; [key: string]: string }
+): Promise<void> {
+    const res = await admin.patch('admins/login-settings', {
+        data: {
+            loginType: config.type,
+            providers: [{ displayName: 'E2E IdP', status: 'ACTIVE', config }],
+        },
+    });
+    expect(res.ok(), await res.text()).toBe(true);
+}
+
+export const ssoLogin = (page: Page): Promise<void> =>
+    page.getByRole('button', { name: '회사 계정으로 로그인' }).click();
+
 /** 로그인한 화면에서 파일을 올리고 조직 링크를 만든다 */
 export async function createOrgLink(
     page: Page,

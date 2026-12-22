@@ -4,7 +4,8 @@
 # (PATH 의 java 가 25 가 아니면 E2E_JAVA=<java 실행 파일>).
 #   bash tests/e2e/stack.sh up [화면 폴더]   DB 를 새로 만들고 모두 띄운다(기본 화면 폴더: DriveFront/out)
 #   bash tests/e2e/stack.sh web [화면 폴더]  nginx 만 다시 띄운다(화면만 바꿔 볼 때)
-#   bash tests/e2e/stack.sh down             백엔드·nginx·Redis 를 내린다(DB·스토리지 컨테이너는 둔다)
+#   bash tests/e2e/stack.sh sso              키클록을 띄운다(keycloak.spec.ts 용, 없으면 그 테스트만 건너뛴다)
+#   bash tests/e2e/stack.sh down             백엔드·nginx·Redis 를 내린다(DB·스토리지·키클록 컨테이너는 둔다)
 # 먼저: (DriveAPI) ./gradlew bootJar -Pfrontend.skip=true, (DriveFront) npm run build
 set -euo pipefail
 
@@ -114,6 +115,10 @@ start_web() {
 case "${1:-}" in
     up) stop_api; start_api; start_web "${2:-}" ;;
     web) start_web "${2:-}" ;;
+    sso)
+        "${compose[@]}" --profile sso up -d keycloak
+        wait_for 키클록 120 curl -fs http://localhost:8180/realms/master
+        ;;
     down) stop_api; docker rm -f drive-e2e-web drive-e2e-api drive-e2e-redis >/dev/null 2>&1 || true; docker network rm drive-e2e >/dev/null 2>&1 || true ;;
-    *) sed -n '2,9p' "$0"; exit 1 ;;
+    *) sed -n '2,10p' "$0"; exit 1 ;;
 esac
