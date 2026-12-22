@@ -2,6 +2,7 @@ import {
     confirmDialog,
     createFolder,
     expect,
+    fillLogin,
     openWorkspace,
     row,
     rowMenu,
@@ -11,7 +12,7 @@ import {
     upload,
 } from './support/app';
 import type { Page } from '@playwright/test';
-import { accounts, stateOf } from './support/accounts';
+import { accounts, PASSWORD, stateOf } from './support/accounts';
 
 test.use({ storageState: stateOf('alice'), permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -50,7 +51,10 @@ test('사용자를 지정해 공유하면 상대의 공유 문서함에 보인�
     await expect(bob.getByText('함께 봐요')).toBeVisible();
 });
 
-test('조직 링크는 로그인한 구성원만 연다', async ({ page, openAs }) => {
+test('조직 링크는 로그인한 구성원만 열고, 비로그인은 로그인 뒤 이어서 연다', async ({
+    page,
+    openAs,
+}) => {
     const name = `${unique('org')}.txt`;
     await openWorkspace(page);
     await upload(page, textFile(name, '조직 문서'));
@@ -60,10 +64,20 @@ test('조직 링크는 로그인한 구성원만 연다', async ({ page, openAs 
     await bob.goto(link);
     await expect(bob.getByText('조직 문서')).toBeVisible();
 
-    // 화면(pages/s)은 비로그인이면 로그인으로 보내려 하지만 백엔드가 먼저 403(PERMISSION_002)을 줘 오류 화면이 뜬다 — 현재 동작 그대로 기록
+    // 비로그인이면 로그인으로 보내고, 로그인하면 원래 링크를 연다
     const guest = await openAs(null);
     await guest.goto(link);
-    await expect(guest.getByText('링크에 접근할 수 없습니다')).toBeVisible();
+    await expect(guest).toHaveURL(/\/login\/?\?redirect=/);
+    await expect(guest.getByText('조직 문서')).toBeHidden();
+    await fillLogin(guest, accounts.bob.id, PASSWORD);
+    await expect(guest.getByText('조직 문서')).toBeVisible();
+
+    // 브라우저를 닫았다 열어 로그인 표시 쿠키만 사라진 상태(서버 쿠키는 남음)도 로그인 뒤 링크로 돌아온다
+    await guest.context().clearCookies({ name: 'driveRoleType_user' });
+    await guest.goto(link);
+    await expect(guest).toHaveURL(/\/login\/?\?redirect=/);
+    await fillLogin(guest, accounts.bob.id, PASSWORD);
+    await expect(guest.getByText('조직 문서')).toBeVisible();
 });
 
 test('전체 공개 링크는 로그인 없이 파일을 본다', async ({ page, openAs }) => {
