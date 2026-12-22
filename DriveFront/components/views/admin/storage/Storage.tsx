@@ -1,12 +1,12 @@
 import { MenuItem, Stack, Typography } from '@mui/material';
 import Box from '@mui/material/Box';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import palette from '@/theme/palette';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import StyledSelect from '@/components/common/input/StyledSelect';
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import useAuth from '@/hooks/useAuth';
 import { useStorageInfo } from '@/hooks/useStorageInfo';
 import StyledButton from '@/components/common/button/StyledButton';

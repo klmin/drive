@@ -6,14 +6,13 @@
  * 기간 안의 전체 행이 한 파일에 담기며(거버넌스 :export-range), 기간 필터는 이미 최대 3개월로 묶여 있다.
  */
 import { useState } from 'react';
-import Head from 'next/head';
-import Image from 'next/image';
+import PageHead from '@/components/common/PageHead';
+import Image from '@/components/common/Image';
 import { useRouter } from '@/hooks/useRouter';
 import { Box, Button, CircularProgress, Stack, ThemeProvider, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { withAuditLogTheme } from '@/theme';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import api from '@/utils/api';
 import { extractFilename } from '@/utils/file';
@@ -46,7 +45,6 @@ const headerButtonSx = {
 export default function AdminAuditLogs() {
     const t = useTranslations();
     const router = useRouter();
-    const { tabTitle, serviceName } = useBrandingConfig();
     const { showSnackbar } = useSnackbarContext();
     const [exporting, setExporting] = useState(false);
 
@@ -87,10 +85,7 @@ export default function AdminAuditLogs() {
     return (
         // 드롭다운 행 높이를 시안(32)으로 — 기본 테마는 36/40이다
         <ThemeProvider theme={withAuditLogTheme}>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 sx={{
                     width: '100%',

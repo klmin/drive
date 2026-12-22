@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Alert, Box, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import {
     OFFICE_SETTINGS_PATH,

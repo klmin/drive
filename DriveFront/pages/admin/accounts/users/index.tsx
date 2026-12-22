@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
@@ -13,17 +13,16 @@ import type { AdminUserListPatch } from '@/components/common/AdminContextMenu';
 import type { UserListRow } from '@/components/views/admin/users/UserRowCells';
 import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import api from '@/utils/api';
 import UserTable from '@/components/views/admin/users/UserTable';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import { RoleFilter, StatusFilter } from '@/constants/FILTER';
 import { buildClearQuery, parseUsersFiltersFromParams } from '@/utils/queryString';
 import StyledButton from '@/components/common/button/StyledButton';
 import { getRoleNameByValue, getStatusNameByValue } from '@/utils/filter';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import useClientConfig from '@/hooks/useClientConfig';
 
@@ -44,7 +43,6 @@ export default function Users() {
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
-    const { tabTitle, serviceName } = useBrandingConfig();
     // SINGLE 은 계정 추가·일괄 등록이 막혀 있어(TENANT_011) 버튼을 비활성으로 둔다
     const { isSingleUser } = useClientConfig();
 
@@ -189,10 +187,7 @@ export default function Users() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 id={'container'}
                 onMouseDown={handleContainerMouseDown}

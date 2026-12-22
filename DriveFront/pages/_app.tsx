@@ -7,12 +7,12 @@ import { CacheProvider } from '@emotion/react';
 import createCache from '@emotion/cache';
 import type { EmotionCache } from '@emotion/cache';
 import { useState, useEffect, useMemo } from 'react';
-import type { AbstractIntlMessages } from 'next-intl';
+import type { AbstractIntlMessages } from 'use-intl';
 import type { AppProps } from 'next/app';
 import { CookiesProvider } from 'react-cookie';
 import { SnackbarProvider } from '@/provider/SnackbarProvider';
 import { DialogProvider } from '@/provider/DialogProvider';
-import { IntlProvider } from 'next-intl';
+import { IntlProvider } from 'use-intl';
 import useAuth from '@/hooks/useAuth';
 import { UserContext } from '@/context/UserContext';
 import { ResourcesProvider } from '@/provider/ResourceProvider';
@@ -30,7 +30,6 @@ import { isLoggedIn, getLanguage } from '@/utils/authTokens';
 import type { Role } from '@/utils/authTokens';
 import { BrandingConfigProvider } from '@/provider/BrandingConfigProvider';
 import LoginSuccessToast from '@/components/common/LoginSuccessToast';
-import Head from 'next/head';
 import api from '@/utils/api';
 import { LoginConfigProvider } from '@/provider/LoginConfigProvider';
 import { LicenseProvider } from '@/provider/LicenseProvider';
@@ -42,14 +41,6 @@ import { listenIntellectApiKeyRequest } from '@/utils/apiKeySession';
 
 function createEmotionCache(): EmotionCache {
     return createCache({ key: 'muicss', prepend: true });
-}
-
-function FaviconHead() {
-    return (
-        <Head>
-            <link rel="icon" href={api.getFaviconImage()} />
-        </Head>
-    );
 }
 
 type DriveAppProps = AppProps & {
@@ -151,7 +142,7 @@ export default function App({ Component, pageProps, emotionCache }: DriveAppProp
                         <IntlProvider messages={messages} locale={locale}>
                             <CacheProvider value={cache}>
                                 <ThemeProvider theme={themeWithPickerLocale}>
-                                    <FaviconHead />
+                                    <link rel="icon" href={api.getFaviconImage()} />
                                     <DraggableImageBlocker />
                                     <CssBaseline />
                                     <SnackbarProvider>

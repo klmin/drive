@@ -18,13 +18,13 @@ import {
     Stack,
     Typography,
 } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
 import StyledCheckbox from '@/components/common/button/StyledCheckbox';
 import StyledButton from '@/components/common/button/StyledButton';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';

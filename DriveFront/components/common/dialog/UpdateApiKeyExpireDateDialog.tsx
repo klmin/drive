@@ -14,7 +14,7 @@ import {
 import CloseIcon from '@mui/icons-material/Close';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import StyledButton from '@/components/common/button/StyledButton';
 import StyledDatePicker from '@/components/common/input/StyledDatePicker';
 import palette from '@/theme/palette';

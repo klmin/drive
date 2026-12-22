@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useUser } from '@/context/UserContext';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import useOfficeFeature from '@/hooks/useOfficeFeature';

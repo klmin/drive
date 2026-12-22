@@ -3,7 +3,7 @@ import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import type { Dispatch, KeyboardEvent, MouseEvent, SetStateAction } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import typography from '@/theme/typography';
 import { useDialog } from '@/provider/DialogProvider';
 import { useRouter } from '@/hooks/useRouter';

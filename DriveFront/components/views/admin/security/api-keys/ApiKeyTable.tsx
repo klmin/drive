@@ -22,7 +22,7 @@ import type {
     TableProps,
     TableVirtuosoHandle,
 } from 'react-virtuoso';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import ApiKeyContextMenu from '@/components/common/ApiKeyContextMenu';
 import type { ApiKeyListPatch, ApiKeyMenuState } from '@/components/common/ApiKeyContextMenu';

@@ -3,9 +3,9 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/hooks/useRouter';
 import { Box, Stack, Typography } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import palette from '@/theme/palette';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import useLoginConfig from '@/hooks/useLoginConfig';
 import { ROUTES } from '@/constants/routes';
 import { safeExternalUrl } from '@/utils/safeRedirect';

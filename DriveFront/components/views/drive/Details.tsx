@@ -3,9 +3,9 @@ import { getItemExt } from '@/constants/FILES';
 import { useEffect, useState } from 'react';
 import convertBytesToReadableSize from '@/utils/math';
 import dayjs from 'dayjs';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
-import { router } from 'next/client';
+import { useRouter } from '@/hooks/useRouter';
 import ProfileImage from '@/components/common/input/ProfileImage';
 import useClientConfig from '@/hooks/useClientConfig';
 import { useUser } from '@/context/UserContext';
@@ -21,6 +21,7 @@ type DetailsProps = {
 
 export default function Details({ selectedDrive }: DetailsProps) {
     const t = useTranslations();
+    const router = useRouter();
     const { shareEnabled } = useClientConfig();
     const user = useUser();
     const isExternalTenant = Number(selectedDrive?.ownerTenantSeq) !== Number(user?.tenantSeq);

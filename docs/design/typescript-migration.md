@@ -2,7 +2,7 @@
 
 ## 0. 왜, 무엇을
 
-DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router, `output: 'export'`) · MUI 7 · next-intl 4 다. 타입이 없어서 생기는 문제는 두 가지다.
+DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router, `output: 'export'`) · MUI 7 · use-intl 4 다. 타입이 없어서 생기는 문제는 두 가지다.
 
 | 문제 | 예 | TS 로 |
 |---|---|---|
@@ -225,7 +225,7 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 - 기능 묶음 단위 PR(파일 목록·업로드·공유·휴지통·관리자 설정·어시스턴트 …). PR 하나에 20~30 파일.
 - 컴포넌트 props 는 `type XxxProps = {…}` 로 파일 안에 둔다. `React.FC` 는 쓰지 않는다.
 - MUI 테마 확장이 있으면 `theme/` 에 모듈 보강(`declare module '@mui/material/styles'`).
-- next-intl(v4): 메시지 키를 타입으로 — `declare module 'next-intl' { interface AppConfig { Messages: typeof import('./messages/ko.json') } }`. 기준은 `ko.json`, en·es 키가 ko 와 같은지는 기존 메시지 검사(`add-message` 스킬)로 맞춘다. 없는 키가 컴파일 오류가 된다.
+- use-intl(v4): 메시지 키를 타입으로 — `declare module 'use-intl' { interface AppConfig { Messages: typeof import('./messages/ko.json') } }`. 기준은 `ko.json`, en·es 키가 ko 와 같은지는 기존 메시지 검사(`add-message` 스킬)로 맞춘다. 없는 키가 컴파일 오류가 된다.
 - 전환 PR 마다 확인: `npm run build`(정적 export), 해당 화면 스모크(또는 MSW 모드), 테스트.
 
 순서: **자주 바뀌는 화면부터**(git 변경 횟수 기준). 1순위인 `components/common/dialog`(34파일, 약 15,000줄)는 drive·admin 화면이 쓰는 아래쪽 코드이기도 해서 먼저 옮기고, 셋으로 나눈다.
@@ -256,7 +256,7 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 | ~~`.claude/hooks/remind-api-types.sh`(새로)~~ | 1단계에서 기존 `remind-openapi.sh` 문구에 합쳤다(§3 머리말) |
 | `.githooks/pre-push` | DriveFront 또는 `docs/openapi` 변경 시 typecheck·drift |
 | CI `frontend` | 경로 필터에 `docs/openapi/`, typecheck, drift, Node 22.18+ |
-| `.claude/skills/add-message` | next-intl 타입 기준(ko.json) |
+| `.claude/skills/add-message` | use-intl 타입 기준(ko.json) |
 | 리뷰 가이드 | 프론트 항목에 "`any`·`as` 단언으로 생성 타입을 우회하는지", "`next/router`·`next/link` 직접 사용" 추가 |
 
 ## 8. 위험
@@ -268,7 +268,7 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 | 생성 타입의 nullability 부족 | §3-3. 프론트에서 덮어쓰지 않고 백엔드 어노테이션을 고친다 |
 | 로컬·CI 환경 차이(Node 버전, `.next` 잔존) | `typecheck` 에 `next typegen`, Node 버전 정렬. 0단계 PR 은 새 클론에서 확인 |
 | 테넌트 경로 가드가 TS 에서 꺼짐 | §2-3 ESLint glob 확장 |
-| 정적 export·next-intl 플러그인과 TS 설정 충돌 | 0단계 PR 에서 build·dev·MSW 모드를 다 돌려 본다 |
+| 정적 export·use-intl과 TS 설정 충돌 | 0단계 PR 에서 build·dev·MSW 모드를 다 돌려 본다 |
 
 ## 9. 정할 것
 - `noUncheckedIndexedAccess` 를 켤지(0단계 직후 오류 양 측정).

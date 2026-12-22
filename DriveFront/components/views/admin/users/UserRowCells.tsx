@@ -1,7 +1,7 @@
 import React from 'react';
 import type { MouseEvent } from 'react';
 import { TableCell, Stack, Typography, IconButton, Chip } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import dayjs from 'dayjs';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';

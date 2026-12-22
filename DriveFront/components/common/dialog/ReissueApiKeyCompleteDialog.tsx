@@ -15,7 +15,7 @@ import StyledButton from '@/components/common/button/StyledButton';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { copyTextToClipboard } from '@/utils/clipboard';
 
 type ReissueApiKeyCompleteDialogProps = {

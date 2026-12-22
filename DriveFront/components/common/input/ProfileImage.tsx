@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { useCallback, useEffect, useState } from 'react';
 
 const PLACEHOLDER = '/common/img-img-user.svg';

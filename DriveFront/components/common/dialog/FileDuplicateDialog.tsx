@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { Dialog, DialogActions, DialogContent, DialogTitle, Typography } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 
 export type DuplicateChoice = 'keepBoth' | 'replace';
 

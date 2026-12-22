@@ -23,7 +23,7 @@ import {
     Link,
 } from '@mui/material';
 import StyledButton from '@/components/common/button/StyledButton';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import palette from '@/theme/palette';
 import StyledCheckbox from '../button/StyledCheckbox';

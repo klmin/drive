@@ -15,7 +15,7 @@ import StyledButton from '@/components/common/button/StyledButton';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { getLicenseStatus } from '@/utils/license';
 import type { License, LicenseStatus } from '@/utils/license';
 import { isApiError } from '@/utils/apiResponse';

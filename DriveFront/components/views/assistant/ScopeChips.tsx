@@ -1,5 +1,5 @@
 import { Chip, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import type { ScopeKey } from '@/utils/assistantScope';
 
 /** 범위 칩 한 칸 — 대화의 범위(서버) 또는 새 대화에서 고른 항목(available 없음) */

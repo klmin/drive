@@ -10,7 +10,7 @@ import {
     Box,
     CircularProgress,
 } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import dayjs from 'dayjs';
 import palette from '@/theme/palette';
 import { useCallback, useEffect, useRef, useState } from 'react';

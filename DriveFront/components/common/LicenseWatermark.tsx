@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { LICENSE_PLAN } from '@/utils/license';
 

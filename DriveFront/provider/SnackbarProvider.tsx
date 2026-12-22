@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
 import { Box, Snackbar, Typography, type AlertColor, type SnackbarOrigin } from '@mui/material';
 import palette from '@/theme/palette';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 
 type SnackbarContextValue = {
     /** 기본 3초, 위 가운데. warning 은 일부 실패 */

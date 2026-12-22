@@ -1,16 +1,16 @@
 import { Box, Drawer, IconButton, Stack, Typography } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import palette from '@/theme/palette';
 import { getFileByFileType, getItemExt } from '@/constants/FILES';
 import { useEffect, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import StyledToggle from '@/components/common/button/StyledToggle';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import Details from '@/components/views/drive/Details';
 import AiSummary from '@/components/views/drive/AiSummary';
 import AiSimilar from '@/components/views/drive/AiSimilar';
 import useClientConfig from '@/hooks/useClientConfig';
-import { router } from 'next/client';
+import { useRouter } from '@/hooks/useRouter';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import type { DriveRow } from '@/components/views/drive/DriveRowCells';
 import type { User } from '@/context/UserContext';
@@ -36,6 +36,7 @@ export type DriveDrawerProps = {
 
 export default function DriveDrawer({ drawerOpen, setDrawerOpen, checkItems }: DriveDrawerProps) {
     const t = useTranslations();
+    const router = useRouter();
 
     const getPageLabel = (fallbackKey = 'sidebar.search') => {
         const match = PAGE_LABEL_KEYS.find(({ path }) => router.pathname.includes(path));

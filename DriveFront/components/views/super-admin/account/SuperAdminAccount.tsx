@@ -1,12 +1,12 @@
 import { Box, Menu, MenuItem, Stack, Typography } from '@mui/material';
 import { ArrowFilledDown, ArrowFilledUp } from '@/icon/Arrow';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import api from '@/utils/api';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useRouter } from '@/hooks/useRouter';
 import { useDialog } from '@/provider/DialogProvider';

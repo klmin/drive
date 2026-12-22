@@ -19,7 +19,7 @@ import type { OfficeSettingsValues } from '@/utils/officeSettings';
 import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 
 /** 다이얼로그를 연 테넌트 행(슈퍼관리자 테넌트 목록) */
 type TenantRow = Pick<

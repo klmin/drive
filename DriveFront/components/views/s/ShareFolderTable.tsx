@@ -24,10 +24,10 @@ import type {
 import type { TableHeadProps } from '@mui/material';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, MouseEvent, MutableRefObject, SetStateAction } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useRouter } from '@/hooks/useRouter';
 import api from '@/utils/api';
 import { useDialog } from '@/provider/DialogProvider';

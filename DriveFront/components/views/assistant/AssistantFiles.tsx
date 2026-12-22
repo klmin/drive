@@ -1,7 +1,7 @@
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import dayjs from 'dayjs';
 import { ButtonBase, Link, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
 import { getFileByFileType } from '@/constants/FILES';

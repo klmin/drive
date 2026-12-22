@@ -5,14 +5,13 @@ import StyledButton from '@/components/common/button/StyledButton';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Stack, Typography } from '@mui/material';
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import api from '@/utils/api';
 import General from '@/components/views/setting/General';
 import Notifications, { type NotificationRow } from '@/components/views/setting/Notifications';
 import { useRouter } from '@/hooks/useRouter';
-import Head from 'next/head';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
+import PageHead from '@/components/common/PageHead';
 import { useVvh } from '@/hooks/useVvh';
 import { ROUTES } from '@/constants/routes';
 import type { Schemas } from '@/types/api';
@@ -36,7 +35,6 @@ const menuOf = (value: string | string[] | undefined): string | null =>
 export default function Setting() {
     const t = useTranslations();
     const router = useRouter();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     const [menu, setMenu] = useState<string>(menuOf(router.query.menu) ?? 'general');
     const [notificationList, setNotificationList] = useState<NotificationRow[]>([]);
@@ -193,10 +191,7 @@ export default function Setting() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="common" />
             <Box
                 id={'container'}
                 sx={{

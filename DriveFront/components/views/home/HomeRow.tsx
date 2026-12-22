@@ -2,7 +2,7 @@ import useClientConfig from '@/hooks/useClientConfig';
 import { getFileByFileType, getItemExt } from '@/constants/FILES';
 import { memo } from 'react';
 import type { MouseEvent } from 'react';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { IconButton, Stack, TableCell, TableRow, Typography } from '@mui/material';
 import palette from '@/theme/palette';
 import StyledCheckbox from '@/components/common/button/StyledCheckbox';

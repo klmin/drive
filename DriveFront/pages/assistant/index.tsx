@@ -2,14 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import { Box, Chip, CircularProgress, Stack, TextField, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { ROUTES } from '@/constants/routes';
 import { useRouter } from '@/hooks/useRouter';
 import useClientConfig from '@/hooks/useClientConfig';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import useDevice from '@/hooks/useDevice';
 import { useVvh } from '@/hooks/useVvh';
 import { useDialog } from '@/provider/DialogProvider';
@@ -57,7 +56,6 @@ export default function Assistant() {
     const t = useTranslations();
     const router = useRouter();
     const { documentAiEnabled, assistantSearchEnabled } = useClientConfig();
-    const { tabTitle, serviceName } = useBrandingConfig();
     const { isTabletOrMobile } = useDevice();
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
@@ -286,10 +284,7 @@ export default function Assistant() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.assistant', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="assistant" />
             {/* 헤더 아래 남은 높이를 채운다 — 대화는 안에서 스크롤, 입력창은 아래에 고정 */}
             <Stack
                 sx={{

@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent } from 'react';
@@ -13,7 +13,7 @@ import type { FilterSelection } from '@/components/common/input/FilterSelect';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
 import type { DriveRow } from '@/components/views/drive/DriveRowCells';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
 import api from '@/utils/api';
@@ -21,7 +21,7 @@ import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import FileDropZone from '@/components/views/FileDropZone';
 import type { DroppedItems } from '@/components/views/FileDropZone';
 import type { UploadNode } from '@/components/common/dialog/UploadDialog';
@@ -39,7 +39,6 @@ import { useDrivePaste } from '@/hooks/useDrivePaste';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import StyledDriveContextMenu from '@/components/common/DriveContextMenu';
 import type { DriveContextMenuState } from '@/components/common/DriveContextMenu';
@@ -113,7 +112,6 @@ export default function Shared() {
     const { showSnackbar } = useSnackbarContext();
     const { isMobile, isTabletOrMobile } = useDevice();
     const { refreshResources } = useResources();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     const user = useUser();
     const router = useRouter();
@@ -453,10 +451,7 @@ export default function Shared() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.shared', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="shared" />
             <FileDropZone
                 onFilesDropped={handleFilesDropped}
                 isDragActive={isDragActive}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { MouseEvent } from 'react';
 import { Chip, Menu, MenuItem, Stack } from '@mui/material';
 import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import {
     CRITERIA_CHIPS,
     hasChip,

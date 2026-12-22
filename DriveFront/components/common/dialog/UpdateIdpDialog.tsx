@@ -16,7 +16,7 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import StyledButton from '@/components/common/button/StyledButton';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import palette from '@/theme/palette';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { emptyCheck } from '@/utils/userUtils';
 import type { OidcProviderItem } from './oidcProvider';
 

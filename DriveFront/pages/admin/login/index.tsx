@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import StyledTextField from '@/components/common/input/StyledTextField';
 import Box from '@mui/material/Box';
 import { Container, Typography, IconButton, InputAdornment } from '@mui/material';
@@ -13,9 +13,9 @@ import palette from '@/theme/palette';
 import api from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import {
     saveAuth,
     clearAuth,
@@ -74,7 +74,7 @@ export default function AdminLogin() {
     const t = useTranslations();
     const router = useRouter();
     const { openDialog } = useDialog();
-    const { tabTitle, serviceName } = useBrandingConfig();
+    const { serviceName } = useBrandingConfig();
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -232,10 +232,7 @@ export default function AdminLogin() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Container
                 maxWidth={false}
                 disableGutters

@@ -9,13 +9,13 @@ import type { ChangeEvent, KeyboardEvent } from 'react';
 import api from '@/utils/api';
 import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useUser } from '@/context/UserContext';
 import StyledButton from '@/components/common/button/StyledButton';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import useClientConfig from '@/hooks/useClientConfig';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 
 export default function AccessControll() {
     const t = useTranslations();

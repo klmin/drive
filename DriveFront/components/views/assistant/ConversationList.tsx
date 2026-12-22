@@ -8,7 +8,7 @@ import {
     Typography,
 } from '@mui/material';
 import CloseIcon from '@mui/icons-material/Close';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import dayjs from 'dayjs';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';

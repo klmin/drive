@@ -1,16 +1,14 @@
 import Box from '@mui/material/Box';
 import { useEffect, useRef } from 'react';
 import { useState } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import Storage from '@/components/views/admin/storage/Storage';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 
 export default function AdminStorage() {
     const t = useTranslations();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     const [loading, setLoading] = useState(true);
     const tableContainerRef = useRef<HTMLDivElement>(null);
@@ -39,10 +37,7 @@ export default function AdminStorage() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 sx={{
                     height: '100vh',

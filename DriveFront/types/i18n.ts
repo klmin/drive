@@ -1,4 +1,4 @@
-import type { TranslationValues } from 'next-intl';
+import type { TranslationValues } from 'use-intl';
 
 /**
  * 메시지 키 → 문구. 화면의 `useTranslations()` 결과를 유틸에 넘길 때 받는 쪽 타입.

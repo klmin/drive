@@ -1,11 +1,10 @@
 import Box from '@mui/material/Box';
 import { Typography } from '@mui/material';
 import { useRouter } from '@/hooks/useRouter';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useEffect } from 'react';
-import Head from 'next/head';
-import Image from 'next/image';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
+import PageHead from '@/components/common/PageHead';
+import Image from '@/components/common/Image';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { isLoggedIn, getShareLinkToast, removeShareLinkToast } from '@/utils/authTokens';
 import { ROUTES } from '@/constants/routes';
@@ -13,7 +12,6 @@ import { ROUTES } from '@/constants/routes';
 export default function ErrorPage() {
     const router = useRouter();
     const t = useTranslations();
-    const { tabTitle } = useBrandingConfig();
     const { showSnackbar } = useSnackbarContext();
 
     // 공유링크 접근 실패 토스트 (s 페이지에서 sessionStorage에 저장 후 이동)
@@ -30,9 +28,7 @@ export default function ErrorPage() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
-            </Head>
+            <PageHead section="common" />
             <Box
                 sx={{
                     width: '100%',

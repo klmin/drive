@@ -1,9 +1,9 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dispatch, RefObject, SetStateAction, UIEvent } from 'react';
 import { Popover, Box, Typography, Stack, IconButton, Skeleton } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { getFileByFileType, getItemExt } from '@/constants/FILES';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
 import dayjs from 'dayjs';

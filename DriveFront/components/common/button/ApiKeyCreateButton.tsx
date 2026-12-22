@@ -1,8 +1,8 @@
 /** API Key 생성 버튼 — 관리자 API Key 관리 화면과 설정 화면의 본인 키 목록이 같이 쓴다. */
 import type { MouseEventHandler } from 'react';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import StyledButton from '@/components/common/button/StyledButton';
 

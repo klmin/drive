@@ -7,8 +7,8 @@ import { isAxiosError } from 'axios';
 import StyledButton from '@/components/common/button/StyledButton';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
-import Head from 'next/head';
-import { useTranslations } from 'next-intl';
+import PageHead from '@/components/common/PageHead';
+import { useTranslations } from 'use-intl';
 import {
     getMfaSetup,
     removeMfaSetup,
@@ -20,7 +20,6 @@ import {
 import api from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { ROUTES } from '@/constants/routes';
 import { body, errorCodeOf, isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
@@ -32,7 +31,6 @@ export default function Setup() {
     const t = useTranslations();
     const router = useRouter();
     const { showSnackbar } = useSnackbarContext();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     const [otpAuthUri, setOtpAuthUri] = useState('');
     const [otpCode, setOtpCode] = useState('');
@@ -148,10 +146,7 @@ export default function Setup() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.common', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="common" />
 
             <Container
                 maxWidth={false}

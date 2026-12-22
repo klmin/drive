@@ -17,14 +17,14 @@ import {
     TableContainer,
     Stack,
 } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import StyledButton from '@/components/common/button/StyledButton';
 import { styled } from '@mui/material/styles';
 import palette from '@/theme/palette';
 import typography from '@/theme/typography';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { body, isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';

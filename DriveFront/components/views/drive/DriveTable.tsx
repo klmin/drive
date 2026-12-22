@@ -26,7 +26,7 @@ import type {
 } from 'react-virtuoso';
 import type { TableHeadProps } from '@mui/material';
 import palette from '@/theme/palette';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { forwardRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
     Dispatch,
@@ -37,7 +37,7 @@ import type {
     SetStateAction,
 } from 'react';
 import StyledCheckbox from '@/components/common/button/StyledCheckbox';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import typography from '@/theme/typography';
 import { useDialog } from '@/provider/DialogProvider';
 import { useRouter } from '@/hooks/useRouter';

@@ -13,10 +13,10 @@ import {
     Typography,
 } from '@mui/material';
 import type { SvgIconProps } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import dayjs from 'dayjs';
 import type { Dayjs } from 'dayjs';
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'use-intl';
 import { DesktopDatePicker } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -145,8 +145,8 @@ function CategoryArrowIcon(props: SvgIconProps) {
 }
 
 // 달력 연·월 이동 화살표 — 목록 푸터(icon-ic-arrow-back/forward.svg)와 같은 도형.
-// MUI가 className·ownerState를 슬롯에 넘기므로 SvgIcon으로 받는다. next/image는
-// 그 props를 못 받고 Next가 붙이는 스타일 탓에 버튼이 폭을 잃어 두 개가 겹친다
+// MUI가 className·ownerState를 슬롯에 넘기므로 SvgIcon으로 받는다
+// (이미지로 넣으면 버튼이 폭을 잃어 두 개가 겹친다)
 function CalendarPrevIcon(props: SvgIconProps) {
     return (
         <SvgIcon {...props} viewBox="0 0 20 20">

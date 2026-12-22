@@ -60,6 +60,19 @@ export default [
                             message:
                                 '테넌트 접두가 붙지 않습니다. useRouter 래퍼나 tenantHref 를 사용하세요.',
                         },
+                        // Vite 전환 준비 — Next 전용 모듈을 다시 들이지 않는다
+                        {
+                            name: 'next/client',
+                            message: "'@/hooks/useRouter' 를 사용하세요.",
+                        },
+                        {
+                            name: 'next/image',
+                            message: "'@/components/common/Image' 를 사용하세요.",
+                        },
+                        {
+                            name: 'next/head',
+                            message: "'@/components/common/PageHead' 를 사용하세요.",
+                        },
                     ],
                 },
             ],

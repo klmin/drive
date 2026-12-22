@@ -32,8 +32,8 @@ import type { TenantQuotaCapacity } from '@/utils/quota';
 import { errorCodeOf, isApiError, isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
+import { useTranslations } from 'use-intl';
+import Image from '@/components/common/Image';
 
 const fieldSx = {
     width: '100%',

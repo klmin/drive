@@ -5,11 +5,12 @@
 ## 맥락
 - Next.js 15(pages 라우터) 정적 내보내기(`output: 'export'`, `trailingSlash: true`) — 서버 런타임이 없다. `getServerSideProps`·API Route·미들웨어를 쓰지 않는다
 - TypeScript 전환 중 — `allowJs` 로 JS·TS 가 섞여 있다(아래 "TypeScript 전환")
-- 다국어: `next-intl`, 메시지는 `messages/{ko,en,es}.json`
+- 다국어: `use-intl`, 메시지는 `messages/{ko,en,es}.json`
 
 ## 테넌트 경로
 같은 빌드가 SUBDOMAIN·PATH 두 모드에서 돈다. PATH 모드에서는 모든 화면 URL 과 API 가 `/t/{slug}` 접두를 단다. 접두는 현재 URL 에서 역산한다(`utils/tenantPrefix.ts` 머리 주석).
 - 화면 이동은 `@/hooks/useRouter`(next/router 래퍼)만 쓴다. `next/router`·`next/link` 직접 import 는 ESLint 가 막는다
+- 이미지는 `@/components/common/Image`, 탭 제목은 `@/components/common/PageHead` 를 쓴다(`next/image`·`next/head`·`next/client` 는 ESLint 가 막는다)
 - 링크·`window.location` 이동은 `tenantHref(path)` 로 감싼다(직접 대입은 ESLint 오류). 현재 경로 비교는 래퍼의 `asPath`(접두를 뗀 값)나 `stripTenantPrefix` 로 한다
 - 슈퍼관리자(`pages/superadmin/**`, `components/views/super-admin/**`, `SuperAdminAuthLayout`)는 테넌트 밖 루트 경로라 접두가 없다. 그래서 window.location 경고만 꺼져 있고, 라우터는 똑같이 래퍼를 쓴다
 - ESLint 검사 폴더는 `next.config.mjs` 의 `eslint.dirs` 에 있다. 새 소스 폴더를 만들면 여기에 추가한다(빠지면 위 규칙이 걸리지 않는다)

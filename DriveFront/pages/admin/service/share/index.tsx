@@ -1,19 +1,11 @@
-﻿import useBrandingConfig from '@/hooks/useBrandingConfig';
-import { useTranslations } from 'next-intl';
-import Head from 'next/head';
+﻿import PageHead from '@/components/common/PageHead';
 import { Box } from '@mui/material';
 import ShareFeature from '@/components/views/admin/service/share/ShareFeature';
 
 export default function AdminLoginSettings() {
-    const t = useTranslations();
-    const { tabTitle, serviceName } = useBrandingConfig();
-
     return (
         <>
-            <Head>
-                <title>{t('meta.admin', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="admin" />
             <Box
                 sx={{
                     height: '100vh',

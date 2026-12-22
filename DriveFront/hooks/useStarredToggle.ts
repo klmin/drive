@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { useRouter } from '@/hooks/useRouter';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import type { ListPatch } from '@/hooks/useResourceListPatch';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';

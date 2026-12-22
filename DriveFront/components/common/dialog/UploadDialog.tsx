@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import type { MouseEvent, ReactElement } from 'react';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useRouter } from '@/hooks/useRouter';
 import { Box, Collapse, List, ListItemText, Paper, Stack, Typography } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import { getFileByFileType, getFileExtension } from '@/constants/FILES';
 import palette from '@/theme/palette';
 import checkExists from '@/utils/checkExists';

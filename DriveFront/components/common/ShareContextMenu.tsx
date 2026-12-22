@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, Dispatch, ReactNode, SetStateAction } from 'react';
 import { MenuItem, Stack, Typography } from '@mui/material';
 import type { MenuItemProps } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';

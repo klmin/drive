@@ -1,5 +1,5 @@
 import { Box } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import palette from '@/theme/palette';
 
 /** 공유 유형 아이콘의 종류 */

@@ -22,13 +22,13 @@ import {
     useMediaQuery,
     useTheme,
 } from '@mui/material';
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import StyledButton from '@/components/common/button/StyledButton';
 import ProfileImage from '@/components/common/input/ProfileImage';
 import ShareTypeIcon from '@/components/common/share/ShareTypeIcon';
 import palette from '@/theme/palette';
 import { useRouter } from '@/hooks/useRouter';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useUser } from '@/context/UserContext';

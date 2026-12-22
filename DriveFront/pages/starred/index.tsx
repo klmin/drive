@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
@@ -13,14 +13,14 @@ import type { FilterSelection } from '@/components/common/input/FilterSelect';
 import DriveDrawer from '@/components/views/drive/DriveDrawer';
 import DriveTable from '@/components/views/drive/DriveTable';
 import type { DriveRow } from '@/components/views/drive/DriveRowCells';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import { useDialog } from '@/provider/DialogProvider';
 import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import api from '@/utils/api';
 import { isApiError } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
 import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
-import Head from 'next/head';
+import PageHead from '@/components/common/PageHead';
 import { useResources } from '@/provider/ResourceProvider';
 import { buildClearQuery, parseStarredFiltersFromParams } from '@/utils/queryString';
 import { getFileTypeNameByValue, getRangeNameByModifyDate } from '@/utils/filter';
@@ -28,7 +28,6 @@ import type { DateRange } from '@/utils/filter';
 import { useDriveDownload } from '@/hooks/useDriveDownload';
 import { BaseTooltip } from '@/components/common/tooltip/BaseTooltip';
 import DriveActionIconMenuBar from '@/components/common/TopActionIconMenuBar';
-import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { useVvh } from '@/hooks/useVvh';
 import useDevice from '@/hooks/useDevice';
 import useResourceListPatch from '@/hooks/useResourceListPatch';
@@ -58,7 +57,6 @@ export default function Stared() {
     const { openDialog } = useDialog();
     const { showSnackbar } = useSnackbarContext();
     const { refreshResources } = useResources();
-    const { tabTitle, serviceName } = useBrandingConfig();
 
     const user = useUser();
     const router = useRouter();
@@ -263,10 +261,7 @@ export default function Stared() {
 
     return (
         <>
-            <Head>
-                <title>{t('meta.starred', { tabTitle: tabTitle ?? '' })}</title>
-                <meta property="title" content={serviceName ?? undefined} />
-            </Head>
+            <PageHead section="starred" />
             <Box
                 id={'container'}
                 onMouseDown={handleContainerMouseDown}

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { FormControl, FormControlLabel, RadioGroup, Stack, Typography } from '@mui/material';
-import { useTranslations } from 'next-intl';
+import { useTranslations } from 'use-intl';
 import palette from '@/theme/palette';
 import StyledRadioButton from '@/components/common/button/StyledRadioButton';
 
