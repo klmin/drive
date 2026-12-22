@@ -1,6 +1,9 @@
 package com.thinkfree.drive.tenant.addressing;
 
 import com.thinkfree.drive.util.RequestPathUtil;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.core.io.ResourceLoader;
@@ -9,10 +12,6 @@ import org.springframework.core.io.support.ResourcePatternUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.util.UriUtils;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.*;
 
 /**
  * 프론트 정적 번들({@code classpath:/static}) 의 <b>최상위 세그먼트 집합</b>. 기동 시 한 번 스캔해 불변으로 보관한다.
@@ -41,11 +40,14 @@ public class StaticBundleIndex {
     private final Set<String> rootSegments;
 
     public StaticBundleIndex(ResourceLoader resourceLoader) {
-        this.rootSegments = Collections.unmodifiableSet(scan(ResourcePatternUtils.getResourcePatternResolver(resourceLoader)));
+        this.rootSegments =
+                Collections.unmodifiableSet(scan(ResourcePatternUtils.getResourcePatternResolver(resourceLoader)));
         log.info("[StaticBundleIndex] static bundle root segments : {} {}", rootSegments.size(), rootSegments);
         if (rootSegments.contains(TenantPathMarker.SEGMENT)) {
-            log.warn("[StaticBundleIndex] 정적 번들 최상위에 테넌트 경로 마커 '{}' 가 있다 — PATH 모드 /{}/{slug} 와 충돌하므로 루트 라우트/파일명을 바꿔야 한다",
-                    TenantPathMarker.SEGMENT, TenantPathMarker.SEGMENT);
+            log.warn(
+                    "[StaticBundleIndex] 정적 번들 최상위에 테넌트 경로 마커 '{}' 가 있다 — PATH 모드 /{}/{slug} 와 충돌하므로 루트 라우트/파일명을 바꿔야 한다",
+                    TenantPathMarker.SEGMENT,
+                    TenantPathMarker.SEGMENT);
         }
     }
 
