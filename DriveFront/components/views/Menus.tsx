@@ -158,12 +158,7 @@ function CustomTreeItem({
                     }}
                     onClick={handleToggleClick}
                 >
-                    {hasChildren &&
-                        (isExpanded ? (
-                            <ArrowFilledDown sx={{ width: 12, height: 12 }} />
-                        ) : (
-                            <ArrowFiledRight sx={{ width: 12, height: 12 }} />
-                        ))}
+                    {hasChildren && (isExpanded ? <ArrowFilledDown /> : <ArrowFiledRight />)}
                 </Box>
 
                 {/* 폴더 이름 */}
@@ -387,9 +382,9 @@ export default memo(function Menus({ shareEnabled }: MenusProps) {
                         }}
                     >
                         {stableExpanded.includes('drive') ? (
-                            <ArrowFilledDown sx={{ width: 12, height: 12 }} />
+                            <ArrowFilledDown />
                         ) : (
-                            <ArrowFiledRight id={'right'} sx={{ width: 12, height: 12 }} />
+                            <ArrowFiledRight id={'right'} />
                         )}
                     </Box>
                     <Image

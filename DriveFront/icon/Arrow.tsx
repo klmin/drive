@@ -1,4 +1,9 @@
-import { SvgIcon } from '@mui/material';
+import type { SVGProps } from 'react';
+
+type ArrowProps = Omit<SVGProps<SVGSVGElement>, 'opacity' | 'fill'> & {
+    opacity?: string | number;
+    fill?: string;
+};
 
 export function ArrowFilledDown({
     width = 12,
@@ -6,7 +11,7 @@ export function ArrowFilledDown({
     opacity = '.8',
     fill = '#3A3D49',
     ...props
-}) {
+}: ArrowProps) {
     return (
         <svg
             width={width}
@@ -32,7 +37,7 @@ export function ArrowFilledUp({
     opacity = '.8',
     fill = '#3A3D49',
     ...props
-}) {
+}: ArrowProps) {
     return (
         <svg
             width={width}
@@ -53,19 +58,12 @@ export function ArrowFilledUp({
     );
 }
 
-//
-// export function ArrowFilledDown() {
-//     return (
-//         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-//             <path opacity=".8"
-//                   d="M2.854 4.854A.5.5 0 0 1 3.207 4h5.586a.5.5 0 0 1 .353.854L6.354 7.646a.5.5 0 0 1-.708 0L2.854 4.854z"
-//                   fill="#3A3D49"/>
-//         </svg>
-//
-//     );
-// }
-
-export function ArrowFiledRight({ width = 12, height = 12, opacity = '.8', ...props }) {
+export function ArrowFiledRight({
+    width = 12,
+    height = 12,
+    opacity = '.8',
+    ...props
+}: Omit<ArrowProps, 'fill'>) {
     return (
         <svg
             width={width}
