@@ -186,7 +186,7 @@ node {
 
 val frontendBuild = tasks.register<NpmTask>("frontendBuild") {
     group = "build"
-    description = "DriveFront 정적 빌드(next build → out/)"
+    description = "DriveFront 정적 빌드(vite build → out/)"
     args = listOf("run", "build")
     outputs.dir(frontendDir.dir("out"))
     outputs.upToDateWhen { false }

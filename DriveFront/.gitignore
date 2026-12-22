@@ -15,9 +15,9 @@
 /coverage
 /test-results
 
-# next.js
-/.next/
+# vite
 /out/
+/.next/
 
 # production
 /build
@@ -40,4 +40,3 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
-next-env.d.ts

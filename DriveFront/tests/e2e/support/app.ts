@@ -81,6 +81,15 @@ export async function rowMenu(page: Page, name: string, item: string | RegExp): 
     await page.getByRole('menuitem', { name: item }).click();
 }
 
+/**
+ * 왼쪽 메뉴로 이동하고 새 화면이 그려질 때까지 기다린다 —
+ * 주소가 화면보다 먼저 바뀌어, 주소만 보면 이전 화면에 남은 같은 이름의 행을 누르게 된다
+ */
+export async function openMenu(page: Page, menu: string): Promise<void> {
+    await page.getByRole('navigation').getByText(menu, { exact: true }).click();
+    await expect(page).toHaveTitle(`${menu} - Drive`);
+}
+
 /** 확인 창을 누르고 닫힐 때까지 기다린다 — 열려 있는 동안 뒤 화면은 접근성 트리에서 빠져 '없음'으로 보인다 */
 export async function confirmDialog(page: Page, button: string | RegExp = '확인'): Promise<void> {
     const dialog = page.getByRole('dialog');

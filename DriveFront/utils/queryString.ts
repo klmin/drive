@@ -1,4 +1,4 @@
-/** 라우터 쿼리 — next/router 의 query 와 같은 모양 */
+/** 라우터 쿼리. 같은 이름이 여러 번 나오면 배열 */
 export type Query = Record<string, string | string[] | undefined>;
 
 /** 비거나 undefined 값은 쿼리스트링에 포함하지 않도록 처리 */

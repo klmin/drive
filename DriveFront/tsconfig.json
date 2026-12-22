@@ -4,7 +4,8 @@
         "lib": ["dom", "dom.iterable", "es2023"],
         "module": "esnext",
         "moduleResolution": "bundler",
-        "jsx": "preserve",
+        "jsx": "react-jsx",
+        "types": ["vite/client", "node"],
         "allowJs": true,
         "checkJs": false,
         "strict": false,
@@ -19,13 +20,6 @@
         "incremental": true,
         "paths": { "@/*": ["./*"] }
     },
-    "include": [
-        "next-env.d.ts",
-        ".next/types/**/*.ts",
-        "**/*.ts",
-        "**/*.tsx",
-        "**/*.js",
-        "**/*.jsx"
-    ],
-    "exclude": ["node_modules", "out", ".next/cache", "public", "node"]
+    "include": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx"],
+    "exclude": ["node_modules", "out", "public", "node"]
 }

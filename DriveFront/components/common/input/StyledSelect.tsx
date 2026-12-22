@@ -1,5 +1,3 @@
-'use client';
-
 import { forwardRef } from 'react';
 import { Box } from '@mui/material';
 import { styled } from '@mui/material/styles';

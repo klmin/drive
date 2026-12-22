@@ -1,5 +1,3 @@
-'use client';
-
 import AlertDialog from '@/components/common/dialog/AlertDialog';
 import AddUserGroupDialog from '@/components/common/dialog/AddUserGroupDialog';
 import FileCopyDialog from '@/components/common/dialog/FileCopyDialog';

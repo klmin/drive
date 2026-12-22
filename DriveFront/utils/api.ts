@@ -33,7 +33,6 @@ axios.interceptors.response.use(res => {
     return res;
 });
 
-// export const baseURL = process.env.NEXT_PUBLIC_HOST || process.env.NEXT_PUBLIC_API_URL;
 let baseURL: string | undefined = '';
 let domain: string | undefined = '';
 

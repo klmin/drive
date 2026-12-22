@@ -3,6 +3,7 @@ import {
     confirmDialog,
     createFolder,
     expect,
+    openMenu,
     openWorkspace,
     row,
     rowMenu,
@@ -49,7 +50,7 @@ for (const [mode, account, prefix] of [
             await expect(row(page, `${base}-new.txt`)).toBeVisible();
 
             await rowMenu(page, `${base}-new.txt`, '중요 문서함에 추가');
-            await page.getByRole('navigation').getByText('중요 문서함').click();
+            await openMenu(page, '중요 문서함');
             await expect(page).toHaveURL(new RegExp(`${prefix}/starred/?$`));
             await expect(row(page, `${base}-new.txt`)).toBeVisible();
 
@@ -57,13 +58,15 @@ for (const [mode, account, prefix] of [
             await confirmDialog(page);
             await expect(row(page, `${base}-new.txt`)).toBeHidden();
 
-            await page.getByRole('navigation').getByText('휴지통').click();
+            await openMenu(page, '휴지통');
             await expect(row(page, `${base}-new.txt`)).toBeVisible();
             await rowMenu(page, `${base}-new.txt`, /복원/);
             await confirmDialog(page, /복원|확인/);
             await expect(row(page, `${base}-new.txt`)).toBeHidden();
             await page.goto(workspace);
             await expect(row(page, `${base}-new.txt`)).toBeVisible();
+            // 중요 문서함에 쌓이면 다음 실행에서 새 파일이 화면 밖으로 밀린다
+            await rowMenu(page, `${base}-new.txt`, /중요 문서함에서/);
         });
 
         test('폴더 만들기·이동·새로고침·뒤로 가기', async ({ page }) => {

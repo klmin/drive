@@ -3,17 +3,18 @@
 `DriveFront/` 를 다룰 때 루트 `AGENTS.md` 에 더해 따르는 프론트 전용 지침. 보안 체크리스트(프론트엔드 항목 포함)는 루트에 있다.
 
 ## 맥락
-- Next.js 15(pages 라우터) 정적 내보내기(`output: 'export'`, `trailingSlash: true`) — 서버 런타임이 없다. `getServerSideProps`·API Route·미들웨어를 쓰지 않는다
+- Vite + React Router 정적 빌드(`out/`) — 서버 런타임이 없다. `pages/` 의 파일 경로가 곧 화면 주소다(`pages/drive/index.tsx` → `/drive`, 등록은 `routing/pages.ts` 가 자동으로 한다). `pages/` 에는 화면 파일만 둔다
+- 빌드는 화면마다 `{경로}/index.html` 을 만들고 자산은 `_next/static/` 에 둔다(`vite.config.mts`) — nginx·백엔드 캐시 규칙이 이 경로를 쓰므로 바꾸려면 함께 고친다
+- 브라우저에 노출할 빌드 변수는 `VITE_` 로 시작하고 `import.meta.env` 로 읽는다
 - TypeScript 전환 중 — `allowJs` 로 JS·TS 가 섞여 있다(아래 "TypeScript 전환")
 - 다국어: `use-intl`, 메시지는 `messages/{ko,en,es}.json`
 
 ## 테넌트 경로
 같은 빌드가 SUBDOMAIN·PATH 두 모드에서 돈다. PATH 모드에서는 모든 화면 URL 과 API 가 `/t/{slug}` 접두를 단다. 접두는 현재 URL 에서 역산한다(`utils/tenantPrefix.ts` 머리 주석).
-- 화면 이동은 `@/hooks/useRouter`(next/router 래퍼)만 쓴다. `next/router`·`next/link` 직접 import 는 ESLint 가 막는다
-- 이미지는 `@/components/common/Image`, 탭 제목은 `@/components/common/PageHead` 를 쓴다(`next/image`·`next/head`·`next/client` 는 ESLint 가 막는다)
+- 화면 이동은 `@/hooks/useRouter`(React Router 래퍼)만 쓴다. `react-router` 의 `useNavigate`·`useLocation`·`Link` 직접 import 는 ESLint 가 막는다
+- 이미지는 `@/components/common/Image`, 탭 제목은 `@/components/common/PageHead` 를 쓴다
 - 링크·`window.location` 이동은 `tenantHref(path)` 로 감싼다(직접 대입은 ESLint 오류). 현재 경로 비교는 래퍼의 `asPath`(접두를 뗀 값)나 `stripTenantPrefix` 로 한다
 - 슈퍼관리자(`pages/superadmin/**`, `components/views/super-admin/**`, `SuperAdminAuthLayout`)는 테넌트 밖 루트 경로라 접두가 없다. 그래서 window.location 경고만 꺼져 있고, 라우터는 똑같이 래퍼를 쓴다
-- ESLint 검사 폴더는 `next.config.mjs` 의 `eslint.dirs` 에 있다. 새 소스 폴더를 만들면 여기에 추가한다(빠지면 위 규칙이 걸리지 않는다)
 - 접두 없이 이동하는 것이 맞는 곳(API·백엔드가 준 절대 URL, 외부 오피스·SSO URL, 공유 링크의 테넌트 도메인, 테넌트 판별 실패 시 루트 오류 페이지)은 `eslint-disable-next-line no-restricted-syntax -- 이유` 로 표시한다
 
 ## API 호출
@@ -33,13 +34,13 @@
 
 ## 확인 방법
 - 의존성: `cd DriveFront && npm ci`
-- 린트: `npm run lint` (ESLint + Prettier — 작은따옴표, 세미콜론. `.ts`·`.tsx` 에는 typescript-eslint recommended 도)
-- 타입 검사: `npm run typecheck` (`next typegen` 으로 `next-env.d.ts` 를 만든 뒤 `tsc --noEmit`. 옮긴 TS 파일만 검사하고 JS 는 `checkJs: false`)
+- 린트: `npm run lint` (ESLint + Prettier — 작은따옴표, 세미콜론. 폴더 전체를 검사한다. `.ts`·`.tsx` 에는 typescript-eslint recommended 도)
+- 타입 검사: `npm run typecheck` (`tsc --noEmit`. 옮긴 TS 파일만 검사하고 JS 는 `checkJs: false`)
 - 단위 테스트: `node --test "tests/scripts/*.test.*"` (pre-push 가 lint·typecheck 와 이것을, CI 는 build 까지 돌린다. CI·배포 빌드는 Node 22.23.5)
   - 소스는 `tests/scripts/support/hooks.mjs` 로더로 `import('@/...')` 한다. 가짜 모듈은 `register(..., { data: { mocks } })` 로 끼운다
   - `.ts` 는 Node 타입 제거로 읽는다(22.18+). `.tsx`·tsconfig `paths` 는 지원하지 않는다
 - E2E(실제 백엔드·nginx, Docker 필요): `tests/e2e/README.md`. 화면 이동·로그인·공유·업로드를 바꾸면 돌린다(CI 에는 아직 없다)
-- 빌드: `npm run build` (`prebuild` 가 `scripts/generate-env.js` 로 환경값을 만든다). 결과는 `out/`
+- 빌드: `npm run build`. 결과는 `out/`(`npm run preview` 로 열어 볼 수 있다)
 - `npm run perf:dev`: 성능 측정 모드. MSW(`tests/mocks/`)가 리소스 목록 API 만 가짜 대량 자료(500·1000건)로 바꾸고, 나머지 요청은 실제 백엔드로 간다 — 백엔드 없이는 화면이 뜨지 않는다
 
 ## TypeScript 전환

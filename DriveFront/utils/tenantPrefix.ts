@@ -8,7 +8,7 @@
  *
  * 판별 규칙 (TENANT_PATH_MARKER_HANDOFF.md §2·§4-1):
  *  `location.pathname` 의 첫 세그먼트가 고정 마커 `t` 이면 둘째 세그먼트가 슬러그 → 접두 `/t/{slug}`. 아니면 ''.
- *  결정적 규칙이라 페이지 라우트(`__NEXT_DATA__.page`) 역산·예약어 목록이 필요 없고, 404 페이지도 접두를 유지한다.
+ *  결정적 규칙이라 페이지 라우트 역산·예약어 목록이 필요 없고, 404 페이지도 접두를 유지한다.
  *  `/superadmin/**` 은 루트 라우트(tenant-less)라 마커가 없어 자동으로 ''.
  *
  * 이 모듈은 의존성이 없는 leaf 모듈이다 — api ↔ authTokens 순환에 끼지 않도록 여기서만 import 한다.
@@ -77,7 +77,7 @@ export function resetTenantPrefixCache(): void {
  * 앱 내부 절대 경로(`/login`, `/login?x=1`)에 접두를 붙인다.
  * 이미 접두가 붙어 있거나, 외부 URL(`http://…`, `//…`), 상대 경로면 그대로 반환한다(멱등).
  *
- * next/router 의 URL 객체(`{ pathname, query }`)도 받는다 — `pathname` 만 접두를 붙인 새 객체를 돌려준다
+ * 라우터의 URL 객체(`{ pathname, query }`)도 받는다 — `pathname` 만 접두를 붙인 새 객체를 돌려준다
  * (쿼리 갱신·shallow 라우팅 호출부가 이 형태를 쓴다).
  */
 export function tenantHref(path: string): string;

@@ -27,6 +27,13 @@ test('safeRedirectPath rejects paths that leave the origin', () => {
     }
 });
 
+test('safeRedirectPath rejects paths that become protocol-relative', () => {
+    for (const value of ['/.//evil.example', '/a/..//evil.example', '/t/acme//evil.example']) {
+        assert.equal(safeRedirectPath(value), '', value);
+    }
+    assert.equal(safeRedirectPath('/t/acme/drive/'), '/t/acme/drive/');
+});
+
 test('safeRedirectPath rejects non-string query values', () => {
     for (const value of [1, ['/home'], undefined, null, {}]) {
         assert.equal(safeRedirectPath(value), '');

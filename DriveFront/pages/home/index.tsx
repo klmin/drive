@@ -1,9 +1,7 @@
-'use client';
-
 import Image from '@/components/common/Image';
 import Box from '@mui/material/Box';
 import StyledButton from '@/components/common/button/StyledButton';
-import React, { useEffect, useState, useRef, useMemo } from 'react';
+import { useEffect, useState, useRef, useMemo } from 'react';
 import type { MouseEvent } from 'react';
 import { Grid, IconButton, Stack, Typography } from '@mui/material';
 import palette from '@/theme/palette';

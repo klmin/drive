@@ -1,5 +1,3 @@
-'use client';
-
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
 import List from '@mui/material/List';

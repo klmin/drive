@@ -21,7 +21,6 @@ export default function Image({ src, alt, fill, priority, style, onError, ...res
 
     return (
         // loading 은 src 보다 앞에 둔다 — 뒤에 두면 일부 브라우저가 이미 받기 시작한다
-        // eslint-disable-next-line @next/next/no-img-element -- 이 컴포넌트가 next/image 를 대신한다
         <img
             loading={priority || inline ? undefined : 'lazy'}
             fetchPriority={priority ? 'high' : undefined}
