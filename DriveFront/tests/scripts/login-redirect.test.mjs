@@ -110,6 +110,37 @@ test("a tab's own path wins over the shared one", t => {
     assert.equal(auth.takeLoginRedirect(), '/s?t=b');
 });
 
+test("finishing one tab keeps another tab's shared path", t => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1000 });
+    auth.saveLoginRedirect('/s?t=a', { shared: true });
+    const backToFirstTab = openTab();
+    t.mock.timers.tick(1);
+    auth.saveLoginRedirect('/s?t=b', { shared: true });
+
+    backToFirstTab();
+    assert.equal(auth.takeLoginRedirect(), '/s?t=a');
+    openTab(); // B 의 포털이 연 새 탭
+    assert.equal(auth.takeLoginRedirect(), '/s?t=b');
+});
+
+test('a used path stays used after later logins', t => {
+    t.mock.timers.enable({ apis: ['Date'], now: 1000 });
+    auth.saveLoginRedirect('/s?t=a', { shared: true });
+    const backToFirstTab = openTab();
+    assert.equal(auth.takeLoginRedirect(), '/s?t=a');
+    t.mock.timers.tick(1);
+    auth.saveLoginRedirect('/s?t=b', { shared: true });
+    assert.equal(auth.takeLoginRedirect(), '/s?t=b');
+
+    backToFirstTab();
+    assert.equal(auth.takeLoginRedirect(), '');
+});
+
+test('a value saved by the previous version is dropped', () => {
+    sessionStorage.setItem('loginRedirect:', JSON.stringify({ redirect: '/s?t=a', expiresAt: 1 }));
+    assert.equal(auth.takeLoginRedirect(), '');
+});
+
 test('the shared path expires sooner and is cleared on logout', t => {
     t.mock.timers.enable({ apis: ['Date'] });
     auth.saveLoginRedirect('/home', { shared: true });

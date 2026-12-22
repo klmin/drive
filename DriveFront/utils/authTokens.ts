@@ -210,12 +210,18 @@ const usedLoginRedirectKey = (): string => `${loginRedirectKey()}:used`;
 const LOGIN_REDIRECT_TTL_MS = 30 * 60 * 1000;
 const SHARED_LOGIN_REDIRECT_TTL_MS = 10 * 60 * 1000;
 
+/** 다른 탭에 아직 남아 있을 수 있는 동안만 기억한다 */
+function usedLoginRedirects(): number[] {
+    const used: number[] = JSON.parse(localStorage.getItem(usedLoginRedirectKey()) ?? '[]');
+    return used.filter(savedAt => Date.now() < savedAt + LOGIN_REDIRECT_TTL_MS);
+}
 function readLoginRedirect(storage: Storage, ttl: number): LoginRedirect | null {
     const raw = storage.getItem(loginRedirectKey());
     if (!raw) return null;
     const saved: LoginRedirect = JSON.parse(raw);
-    const used = localStorage.getItem(usedLoginRedirectKey()) === String(saved.savedAt);
-    return used || Date.now() >= saved.savedAt + ttl ? null : saved;
+    // savedAt 이 없는 값(이전 버전이 저장)은 비교가 거짓이라 버려진다
+    const fresh = Date.now() < saved.savedAt + ttl;
+    return fresh && !usedLoginRedirects().includes(saved.savedAt) ? saved : null;
 }
 const findLoginRedirect = (): LoginRedirect | null =>
     readLoginRedirect(sessionStorage, LOGIN_REDIRECT_TTL_MS) ??
@@ -242,10 +248,16 @@ export function keepLoginRedirect(): void {
 /** 로그인을 마쳤을 때 — 꺼내면서 지운다. 없거나 오래됐거나 앱 내부 경로가 아니면 '' */
 export function takeLoginRedirect(): string {
     const saved = findLoginRedirect();
-    saveLoginRedirect('', { shared: true });
-    if (!saved) return '';
-    localStorage.setItem(usedLoginRedirectKey(), String(saved.savedAt));
-    return safeRedirectPath(saved.redirect);
+    writeLoginRedirect(sessionStorage, null);
+    if (saved) {
+        const used = [...usedLoginRedirects(), saved.savedAt];
+        localStorage.setItem(usedLoginRedirectKey(), JSON.stringify(used));
+    }
+    // 다른 탭이 새로 저장한 공유 값은 남긴다
+    if (!readLoginRedirect(localStorage, SHARED_LOGIN_REDIRECT_TTL_MS)) {
+        writeLoginRedirect(localStorage, null);
+    }
+    return safeRedirectPath(saved?.redirect);
 }
 
 /** 로그인 성공 토스트 세션 */
