@@ -13,7 +13,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.exception.ErrorCode;
-import com.stowbase.license.service.LicenseService.SeatPolicy;
+import com.stowbase.platform.license.service.LicenseService.SeatPolicy;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
 import com.stowbase.user.admin.dto.AdminUserUpdateDto;

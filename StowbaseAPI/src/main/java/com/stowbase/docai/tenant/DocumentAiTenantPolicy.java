@@ -2,7 +2,7 @@ package com.stowbase.docai.tenant;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;

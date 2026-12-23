@@ -16,6 +16,7 @@ import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.mfa.service.MfaService;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.sso.converter.SsoConverter;
 import com.stowbase.sso.exception.SsoErrorCode;
 import com.stowbase.sso.handler.SsoAuthHandler;
@@ -29,7 +30,6 @@ import com.stowbase.sso.provider.data.SsoProviderDetailData;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.sso.registry.SsoHandlerRegistry;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.user.audit.UserAuditLookupService;
 import com.stowbase.user.data.UserAuthData;
 import com.stowbase.user.service.UserFindService;
@@ -154,7 +154,7 @@ class SsoOidcServiceIdentityTest {
     void notLinkedSavesNewIdentity() {
         when(userSsoIdentityFindService.isLinkedToProvider(USER, PROVIDER)).thenReturn(false);
         when(systemConfigFindService.findMfaStatusConfig(TENANT))
-                .thenReturn(com.stowbase.systemconfig.data.MfaStatusData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.MfaStatusData.builder()
                         .enabled(false)
                         .build());
         when(jwtProvider.createSsoLoginToken(USER, TENANT, SsoProviderProtocolType.OIDC))

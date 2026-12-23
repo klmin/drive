@@ -6,6 +6,8 @@ import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettin
 import com.stowbase.api.v1.superadmin.loginsetting.response.SuperAdminLoginSettingResponse;
 import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.platform.systemconfig.audit.SettingAuditLookupService;
+import com.stowbase.platform.systemconfig.audit.SettingAuditService;
 import com.stowbase.sso.protocol.exception.SsoProtocolErrorCode;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
@@ -13,8 +15,6 @@ import com.stowbase.sso.provider.service.SsoProviderService;
 import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingService;
-import com.stowbase.systemconfig.audit.SettingAuditLookupService;
-import com.stowbase.systemconfig.audit.SettingAuditService;
 import com.stowbase.tenant.enums.LoginType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

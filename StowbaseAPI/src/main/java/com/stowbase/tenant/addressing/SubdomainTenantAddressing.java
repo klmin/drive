@@ -1,11 +1,11 @@
 package com.stowbase.tenant.addressing;
 
-import com.stowbase.basedomain.address.BaseDomainAddress;
-import com.stowbase.basedomain.data.BaseDomainData;
-import com.stowbase.basedomain.service.BaseDomainFindService;
 import com.stowbase.common.app.properties.AppFrontProperty;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.util.RequestHostUtil;
+import com.stowbase.platform.basedomain.address.BaseDomainAddress;
+import com.stowbase.platform.basedomain.data.BaseDomainData;
+import com.stowbase.platform.basedomain.service.BaseDomainFindService;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.resolver.TenantSeqResolver;

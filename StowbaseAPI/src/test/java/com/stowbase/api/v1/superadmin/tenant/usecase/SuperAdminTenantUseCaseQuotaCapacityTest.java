@@ -9,10 +9,10 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.common.restclient.exception.ExternalApiException;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.storage.enums.CapacityMode;
 import com.stowbase.storage.result.StorageCapacityResult;
 import com.stowbase.storage.service.StorageAdminService;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.DisplayName;

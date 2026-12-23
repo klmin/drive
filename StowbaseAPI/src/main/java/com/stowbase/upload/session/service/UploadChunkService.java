@@ -2,6 +2,8 @@ package com.stowbase.upload.session.service;
 
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.permission.support.RequestActor;
+import com.stowbase.platform.systemconfig.exception.SystemConfigErrorCode;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.enums.ResourceSaveType;
 import com.stowbase.resource.result.ResourceSaveResult;
@@ -11,8 +13,6 @@ import com.stowbase.storage.exception.StorageErrorCode;
 import com.stowbase.storage.exception.StorageException;
 import com.stowbase.storage.result.StoragePart;
 import com.stowbase.storage.service.StorageService;
-import com.stowbase.systemconfig.exception.SystemConfigErrorCode;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.upload.session.data.UploadSessionData;
 import com.stowbase.upload.session.enums.UploadSessionFailReason;
 import com.stowbase.upload.session.enums.UploadSessionStatus;

@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.license.service.LicenseService.SeatPolicy;
+import com.stowbase.platform.license.service.LicenseService.SeatPolicy;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.sso.protocol.oidc.dto.OidcSignupDto;
 import com.stowbase.sso.protocol.oidc.service.OidcSignupService;

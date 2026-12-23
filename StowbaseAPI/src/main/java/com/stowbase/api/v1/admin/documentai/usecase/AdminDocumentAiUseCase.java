@@ -8,8 +8,8 @@ import com.stowbase.docai.config.DocumentAiProperty;
 import com.stowbase.docai.exception.DocumentAiErrorCode;
 import com.stowbase.docai.repository.DocumentRepository;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
-import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

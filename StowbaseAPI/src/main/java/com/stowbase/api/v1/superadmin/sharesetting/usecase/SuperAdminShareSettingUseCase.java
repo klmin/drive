@@ -1,22 +1,22 @@
 package com.stowbase.api.v1.superadmin.sharesetting.usecase;
 
-import com.stowbase.api.v1.admin.systemconfig.response.ShareExistsResponse;
 import com.stowbase.api.v1.superadmin.sharesetting.converter.SuperAdminShareSettingRequestConverter;
 import com.stowbase.api.v1.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
 import com.stowbase.api.v1.superadmin.sharesetting.response.SuperAdminShareSettingResponse;
 import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
 import com.stowbase.global.security.SecurityUtil;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.response.ShareExistsResponse;
+import com.stowbase.platform.systemconfig.audit.SettingAuditLookupService;
+import com.stowbase.platform.systemconfig.audit.SettingAuditService;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import com.stowbase.share.service.ShareFindService;
 import com.stowbase.share.setting.data.ShareSettingData;
 import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.share.setting.service.ShareSettingFindService;
 import com.stowbase.share.setting.service.ShareSettingService;
-import com.stowbase.systemconfig.audit.SettingAuditLookupService;
-import com.stowbase.systemconfig.audit.SettingAuditService;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
-import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantFindService;
 import java.util.LinkedHashMap;
 import java.util.Map;

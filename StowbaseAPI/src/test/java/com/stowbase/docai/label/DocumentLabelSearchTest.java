@@ -9,7 +9,7 @@ import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.common.StowbaseFixtures.Perm;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.cache.HostTenantCache;
 import com.stowbase.user.enums.RoleType;
 import java.util.ArrayList;

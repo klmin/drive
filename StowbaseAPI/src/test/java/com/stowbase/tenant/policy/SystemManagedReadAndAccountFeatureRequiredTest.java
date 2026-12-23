@@ -2,13 +2,13 @@ package com.stowbase.tenant.policy;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
 import com.stowbase.api.v1.user.controller.UserController;
 import com.stowbase.application.admin.user.AdminUserQueryUseCase;
 import com.stowbase.application.admin.user.AdminUserUseCase;
 import com.stowbase.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
 import com.stowbase.application.share.ShareTargetUseCase;
 import com.stowbase.application.share.ShareUseCase;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.usecase.AdminSystemConfigUseCase;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;

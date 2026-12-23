@@ -8,7 +8,7 @@ import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.weboffice.enums.WebOfficeType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;

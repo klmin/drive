@@ -8,8 +8,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.common.exception.ApiRuntimeException;
-import com.stowbase.systemconfig.data.OfficeData;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.data.OfficeData;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.service.TenantFindService;
 import org.junit.jupiter.api.DisplayName;

@@ -9,7 +9,7 @@ import com.stowbase.accessrestriction.service.AccessAllowedIpService;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.geoip.IpLocationService;
 import com.stowbase.common.util.LogSafe;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
 import com.stowbase.user.enums.RoleType;
 import java.net.InetAddress;
 import java.net.UnknownHostException;

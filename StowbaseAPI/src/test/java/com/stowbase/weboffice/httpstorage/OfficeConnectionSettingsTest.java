@@ -2,7 +2,7 @@ package com.stowbase.weboffice.httpstorage;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 
@@ -45,12 +45,14 @@ class OfficeConnectionSettingsTest {
 
     @Test
     void disablingPreservesExistingConnectionForOpenDocuments() {
-        var repository = org.mockito.Mockito.mock(com.stowbase.systemconfig.repository.SystemConfigRepository.class);
-        var converter = org.mockito.Mockito.mock(com.stowbase.systemconfig.converter.SystemConfigConverter.class);
-        var service = new com.stowbase.systemconfig.service.SystemConfigService(
+        var repository =
+                org.mockito.Mockito.mock(com.stowbase.platform.systemconfig.repository.SystemConfigRepository.class);
+        var converter =
+                org.mockito.Mockito.mock(com.stowbase.platform.systemconfig.converter.SystemConfigConverter.class);
+        var service = new com.stowbase.platform.systemconfig.service.SystemConfigService(
                 repository,
                 converter,
-                org.mockito.Mockito.mock(com.stowbase.systemconfig.service.SystemConfigFindService.class),
+                org.mockito.Mockito.mock(com.stowbase.platform.systemconfig.service.SystemConfigFindService.class),
                 new com.stowbase.accessrestriction.cache.AccessPolicyCache());
         service.upsertOffice(
                 42, 7, new OfficeUpdateRequest("https://old.test", "ticket", "old-token", "old-key", "none"));
@@ -64,8 +66,8 @@ class OfficeConnectionSettingsTest {
     @Test
     void publicResponseNeverContainsSecrets() throws Exception {
         var mapper = org.mapstruct.factory.Mappers.getMapper(
-                com.stowbase.api.v1.config.converter.ConfigResponseConverter.class);
-        var data = com.stowbase.systemconfig.data.OfficeData.builder()
+                com.stowbase.platform.adapter.in.web.config.converter.ConfigResponseConverter.class);
+        var data = com.stowbase.platform.systemconfig.data.OfficeData.builder()
                 .officeConnectionType("none")
                 .officeTicketServiceToken("private-ticket-token")
                 .officeHttpStorageRequestJwtSecret("private-storage-key")
@@ -99,28 +101,30 @@ class OfficeConnectionSettingsTest {
 
     @Test
     void configuredNameReplacesTenantDefaultAndMissingNameUsesTenantNumber() {
-        var query = org.mockito.Mockito.mock(com.stowbase.systemconfig.repository.SystemConfigQueryRepository.class);
-        var find = new com.stowbase.systemconfig.service.SystemConfigFindService(query);
+        var query = org.mockito.Mockito.mock(
+                com.stowbase.platform.systemconfig.repository.SystemConfigQueryRepository.class);
+        var find = new com.stowbase.platform.systemconfig.service.SystemConfigFindService(query);
         org.mockito.Mockito.when(query.findByTenantAndSettingConfigKeys(
                         org.mockito.ArgumentMatchers.eq(42), org.mockito.ArgumentMatchers.anyList()))
                 .thenReturn(java.util.List.of());
         assertEquals("42", find.findOfficeConfig(42).getOfficeHttpStorageAdapterName());
         org.mockito.Mockito.when(query.findByTenantAndSettingConfigKeys(
                         org.mockito.ArgumentMatchers.eq(42), org.mockito.ArgumentMatchers.anyList()))
-                .thenReturn(java.util.List.of(new com.stowbase.systemconfig.data.SystemConfigValueData(
+                .thenReturn(java.util.List.of(new com.stowbase.platform.systemconfig.data.SystemConfigValueData(
                         "office_http_storage_adapter_name", "storage-uuid")));
         assertEquals("storage-uuid", find.findOfficeConfig(42).getOfficeHttpStorageAdapterName());
     }
 
     @Test
     void storesAdapterNameAndOmittedNamePreservesCurrentSetting() {
-        var repository = org.mockito.Mockito.mock(com.stowbase.systemconfig.repository.SystemConfigRepository.class);
-        var find = org.mockito.Mockito.mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        var repository =
+                org.mockito.Mockito.mock(com.stowbase.platform.systemconfig.repository.SystemConfigRepository.class);
+        var find = org.mockito.Mockito.mock(com.stowbase.platform.systemconfig.service.SystemConfigFindService.class);
         org.mockito.Mockito.when(find.findOfficeConfig(42))
-                .thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
+                .thenReturn(com.stowbase.platform.systemconfig.data.OfficeData.builder()
                         .officeHttpStorageAdapterName("existing-id")
                         .build());
-        var service = new com.stowbase.systemconfig.service.SystemConfigService(
+        var service = new com.stowbase.platform.systemconfig.service.SystemConfigService(
                 repository, null, find, new com.stowbase.accessrestriction.cache.AccessPolicyCache());
         service.upsertOffice(
                 42,

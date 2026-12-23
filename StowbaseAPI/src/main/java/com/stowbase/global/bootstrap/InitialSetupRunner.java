@@ -1,13 +1,13 @@
 package com.stowbase.global.bootstrap;
 
-import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
 import com.stowbase.common.constants.StowbaseConstants;
-import com.stowbase.license.repository.LicenseQueryRepository;
-import com.stowbase.license.service.LicenseService;
-import com.stowbase.systemconfig.enums.SystemConfigKey;
-import com.stowbase.systemconfig.repository.SystemConfigRepository;
-import com.stowbase.systemconfig.service.SystemConfigFindService;
-import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.platform.adapter.in.web.admin.systemconfig.request.OfficeUpdateRequest;
+import com.stowbase.platform.license.repository.LicenseQueryRepository;
+import com.stowbase.platform.license.service.LicenseService;
+import com.stowbase.platform.systemconfig.enums.SystemConfigKey;
+import com.stowbase.platform.systemconfig.repository.SystemConfigRepository;
+import com.stowbase.platform.systemconfig.service.SystemConfigFindService;
+import com.stowbase.platform.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantFindService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;

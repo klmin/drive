@@ -11,11 +11,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.stowbase.audit.enums.EventName;
-import com.stowbase.branding.service.BrandingMetaService;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
-import com.stowbase.license.service.LicenseService;
+import com.stowbase.platform.branding.service.BrandingMetaService;
+import com.stowbase.platform.license.service.LicenseService;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.audit.UserAuditService;
