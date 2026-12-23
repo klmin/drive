@@ -27,9 +27,19 @@ public class KafkaTopicInitializer {
         if (ready) {
             return;
         }
-        ready = kafkaAdmin.initialize();
+        ready = tryInitialize();
         if (!ready) {
             log.warn("[KafkaTopic] broker not available — events stay in the outbox, retrying in 1m");
+        }
+    }
+
+    /** 기동 뒤의 initialize() 는 브로커가 없으면 false 가 아니라 예외를 던진다 */
+    private boolean tryInitialize() {
+        try {
+            return kafkaAdmin.initialize();
+        } catch (RuntimeException e) {
+            log.debug("[KafkaTopic] initialize failed", e);
+            return false;
         }
     }
 }

@@ -105,6 +105,9 @@ public class DocumentMetadataService {
 
     private void trashed(int userSeq, long seq) {
         var source = sourceReader.find(userSeq, seq);
+        if (source.isPresent() && !source.get().deleted()) {
+            return; // 그 사이 복원됨 — 늦게 온(다시 넣은) 휴지통 이벤트가 살아 있는 파일을 지우지 않게
+        }
         boolean folder = source.map(s -> !s.isFile()).orElse(true); // 이미 영구 삭제돼 종류를 모르면 둘 다
         searchIndex.deleteResources(List.of(seq));
         if (folder) {

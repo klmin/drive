@@ -15,7 +15,9 @@ class KafkaTopicInitializerTest {
 
     @Test
     void 브로커가_늦게_떠도_토픽을_만들_때까지_시도하고_만든_뒤에는_멈춘다() {
-        when(kafkaAdmin.initialize()).thenReturn(false, true);
+        when(kafkaAdmin.initialize())
+                .thenThrow(new IllegalStateException("Could not configure topics"))
+                .thenReturn(true);
 
         initializer.ensureTopics();
         initializer.ensureTopics();
