@@ -19,7 +19,8 @@ import org.springframework.stereotype.Component;
 public class MailSenderFactory {
 
     private static final String CONNECT_TIMEOUT_MILLIS = "10000";
-    private static final String IO_TIMEOUT_MILLIS = "30000";
+    /** 본문을 받은 뒤 검사를 마치고서야 답하는 서버가 있다 — 먼저 끊으면 이미 간 메일을 또 보낸다 */
+    private static final String IO_TIMEOUT_MILLIS = "120000";
 
     private final SmtpPasswordEncryptor smtpPasswordEncryptor;
     private final OutboundAddressGuard outboundAddressGuard;

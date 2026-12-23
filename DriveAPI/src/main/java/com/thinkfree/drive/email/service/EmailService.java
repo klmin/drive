@@ -10,6 +10,7 @@ import com.thinkfree.drive.email.template.data.EmailTemplateData;
 import com.thinkfree.drive.email.template.enums.EmailTemplateKey;
 import com.thinkfree.drive.email.template.service.EmailTemplateFindService;
 import com.thinkfree.drive.email.util.MailSenderFactory;
+import com.thinkfree.drive.email.util.SendTimeLimit;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.messagesource.service.MessageSourceService;
 import com.thinkfree.drive.resource.enums.ResourceType;
@@ -22,6 +23,7 @@ import com.thinkfree.drive.user.service.UserFindService;
 import jakarta.mail.internet.MimeMessage;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -39,6 +41,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 @Slf4j
 public class EmailService {
+
+    /** 관리자가 화면에서 결과를 기다린다 */
+    private static final Duration TEST_SEND_LIMIT = Duration.ofSeconds(30);
 
     private final SmtpConfigFindService smtpConfigFindService;
     private final MailSenderFactory mailSenderFactory;
@@ -58,7 +63,7 @@ public class EmailService {
             message.setSubject("[SMTP 연동 테스트]");
             message.setText("SMTP 설정이 정상적으로 동작합니다.");
 
-            mailSender.send(message);
+            SendTimeLimit.run(TEST_SEND_LIMIT, () -> mailSender.send(message));
 
         } catch (Exception e) {
             throw ApiRuntimeException.type(SmtpConfigErrorCode.SMTP_SEND_FAILED);

@@ -4,13 +4,12 @@ import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.util.IpUtil;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.stereotype.Component;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.HexFormat;
+import org.springframework.stereotype.Component;
 
 /**
  * 무거운 API 의 요청 수 제한 — docs/design/scaling-strategy.md §3-4 "무거운 API → 테넌트".
@@ -19,6 +18,7 @@ import java.util.HexFormat;
  *   <li>zip 다운로드 링크 발급(폴더·여러 항목) — 사용자 분당 {@code zipDownloadPerUser}</li>
  *   <li>둘의 합계를 테넌트 하나 분당 {@code heavyApiPerTenant} — 한 테넌트가 서버를 독점하지 못하게</li>
  *   <li>zip 다운로드 토큰 하나는 분당 {@link #ZIP_TOKEN_USES} 번까지 — 링크 한 번 발급받아 같은 토큰으로 zip 을 대량으로 만들지 못하게</li>
+ *   <li>SMTP 설정 테스트 발송 — 테넌트 분당 {@link #SMTP_TESTS} 번. 느린 SMTP 서버를 기다리는 요청 스레드가 쌓이지 않게</li>
  * </ul>
  * 익명(공유 링크) 세션은 모든 방문자가 같은 익명 계정이라 사용자 대신 IP(테넌트별)로 센다.
  * 사용자 한도를 먼저 센다 — 한 사용자가 넘긴 요청이 테넌트 토큰을 쓰지 않게.
@@ -31,6 +31,8 @@ public class HeavyApiRateLimitGuard {
     /** 다운로드 토큰 하나의 분당 사용 횟수 — 브라우저는 한 번 받는다(재시도 여유 포함). 토큰 수명은 download.expire(기본 1분) */
     static final long ZIP_TOKEN_USES = 3;
 
+    static final long SMTP_TESTS = 5;
+
     private final RateLimiter rateLimiter;
     private final RateLimitProperty property;
     private final MeterRegistry meterRegistry;
@@ -40,6 +42,7 @@ public class HeavyApiRateLimitGuard {
     private final RateLimitRule zipPerIp;
     private final RateLimitRule zipPerToken;
     private final RateLimitRule perTenant;
+    private final RateLimitRule smtpTestPerTenant;
 
     public HeavyApiRateLimitGuard(RateLimiter rateLimiter, RateLimitProperty property, MeterRegistry meterRegistry) {
         this.rateLimiter = rateLimiter;
@@ -51,6 +54,7 @@ public class HeavyApiRateLimitGuard {
         this.zipPerIp = new RateLimitRule("zip-download-ip", property.zipDownloadPerUser(), PERIOD);
         this.zipPerToken = new RateLimitRule("zip-download-token", ZIP_TOKEN_USES, PERIOD);
         this.perTenant = new RateLimitRule("heavy-tenant", property.heavyApiPerTenant(), PERIOD);
+        this.smtpTestPerTenant = new RateLimitRule("smtp-test-tenant", SMTP_TESTS, PERIOD);
     }
 
     /**
@@ -88,7 +92,16 @@ public class HeavyApiRateLimitGuard {
         consume(zipPerToken, sha256Prefix(validatedToken));
     }
 
-    private void consumeUserOrIp(Integer userSeq, HttpServletRequest request, RateLimitRule perUser, RateLimitRule perIp) {
+    /** SMTP 설정 테스트 발송 */
+    public void checkSmtpTest() {
+        if (!property.enabled()) {
+            return;
+        }
+        consume(smtpTestPerTenant, tenantScope());
+    }
+
+    private void consumeUserOrIp(
+            Integer userSeq, HttpServletRequest request, RateLimitRule perUser, RateLimitRule perIp) {
         if (userSeq != null) {
             // userSeq 는 전체에서 유일해 테넌트를 따로 넣지 않는다
             consume(perUser, String.valueOf(userSeq));
@@ -100,7 +113,9 @@ public class HeavyApiRateLimitGuard {
     private void consume(RateLimitRule rule, String key) {
         Duration wait = rateLimiter.tryConsume(key, rule);
         if (!wait.isZero()) {
-            meterRegistry.counter("drive.rate.limit.rejected", "rule", rule.name()).increment();
+            meterRegistry
+                    .counter("drive.rate.limit.rejected", "rule", rule.name())
+                    .increment();
             throw new RateLimitExceededException(rule.name(), wait);
         }
     }

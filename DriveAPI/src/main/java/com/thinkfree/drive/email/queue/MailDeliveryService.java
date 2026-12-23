@@ -1,6 +1,7 @@
 package com.thinkfree.drive.email.queue;
 
 import com.thinkfree.drive.email.queue.MailRepository.PendingMail;
+import com.thinkfree.drive.email.util.SendTimeLimit;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import io.micrometer.core.instrument.MeterRegistry;

@@ -366,6 +366,6 @@ clamd 는 필수 구성요소다(끄는 스위치 없음, 메모리 최대 약 2
 | `DRIVE_MAIL_EXPIRY` | `24h` | 이 시간 안에 못 보내면 포기한다. 재설정 메일은 링크 유효 시간(1시간)까지 |
 | `DRIVE_MAIL_MAX_ATTEMPTS` | `10` | 발송 시도 상한 — 기본값이면 첫 실패부터 약 9~13시간에 걸쳐 시도 |
 | `DRIVE_MAIL_RETRY_INTERVAL` | `1m` | 첫 재시도 간격. 실패할 때마다 두 배(+최대 50% 흩뜨림) |
-| `DRIVE_MAIL_SEND_TIMEOUT` | `60s` | 한 건을 보내는 데 쓰는 전체 시간 상한 |
+| `DRIVE_MAIL_SEND_TIMEOUT` | `3m` | 한 건을 보내는 데 쓰는 전체 시간 상한. 응답 한 번은 2분까지 기다린다(고정) |
 | `DRIVE_MAIL_LANE_CONCURRENCY` | `2` | 테넌트·메일 종류마다 동시에 보내는 수(WAS 당). 한 통마다 SMTP 에 새로 접속하므로, 접속 횟수를 제한하는 메일 서버면 `1` |
 | `DRIVE_MAIL_RETENTION` | `30d` | 끝난 발송 기록 보관 기간 |

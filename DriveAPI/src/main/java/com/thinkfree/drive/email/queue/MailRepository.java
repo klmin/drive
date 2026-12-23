@@ -2,6 +2,7 @@ package com.thinkfree.drive.email.queue;
 
 import static com.thinkfree.drive.jooq.Tables.TB_MAIL;
 import static com.thinkfree.drive.jooq.Tables.TB_OUTBOX_EVENT;
+import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
+import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Record1;
 import org.springframework.stereotype.Repository;
@@ -21,6 +23,9 @@ import org.springframework.stereotype.Repository;
 @Repository
 @RequiredArgsConstructor
 public class MailRepository {
+
+    /** 값을 그대로 쓴다 — 바인드 변수면 일반 계획(plan_cache_mode)이 부분 인덱스 idx_mail_pending 을 쓰지 못한다 */
+    private static final Condition IS_PENDING = TB_MAIL.STATUS.eq(inline(MailStatus.PENDING, TB_MAIL.STATUS));
 
     private final DSLContext dsl;
 
@@ -67,7 +72,7 @@ public class MailRepository {
                 .from(TB_MAIL)
                 .where(TB_MAIL.TENANT_SEQ.eq(lane.tenantSeq()))
                 .and(TB_MAIL.MAIL_TYPE.eq(lane.type()))
-                .and(TB_MAIL.STATUS.eq(MailStatus.PENDING))
+                .and(IS_PENDING)
                 .and(TB_MAIL.NEXT_ATTEMPT_DATE.le(now))
                 .orderBy(TB_MAIL.NEXT_ATTEMPT_DATE, TB_MAIL.MAIL_SEQ)
                 .limit(1)
@@ -91,7 +96,7 @@ public class MailRepository {
                 .set(TB_MAIL.FAIL_REASON, failReason)
                 .set(TB_MAIL.UPDATE_DATE, now)
                 .where(TB_MAIL.MAIL_SEQ.eq(mailSeq))
-                .and(TB_MAIL.STATUS.eq(MailStatus.PENDING))
+                .and(IS_PENDING)
                 .execute();
     }
 
@@ -103,7 +108,7 @@ public class MailRepository {
                 .set(TB_MAIL.UPDATE_DATE, now)
                 .where(TB_MAIL.MAIL_SEQ.eq(mail.mailSeq()))
                 .and(TB_MAIL.ATTEMPT.eq(mail.attempt()))
-                .and(TB_MAIL.STATUS.eq(MailStatus.PENDING))
+                .and(IS_PENDING)
                 .execute();
     }
 
@@ -114,7 +119,7 @@ public class MailRepository {
     public List<Long> findWaiting(Instant now) {
         return dsl.select(min(TB_MAIL.MAIL_SEQ))
                 .from(TB_MAIL)
-                .where(TB_MAIL.STATUS.eq(MailStatus.PENDING))
+                .where(IS_PENDING)
                 .and(TB_MAIL.NEXT_ATTEMPT_DATE.le(now))
                 .and(notExists(selectOne()
                         .from(TB_OUTBOX_EVENT)
@@ -140,7 +145,7 @@ public class MailRepository {
                 .setNull(TB_MAIL.PAYLOAD)
                 .set(TB_MAIL.FAIL_REASON, failReason)
                 .set(TB_MAIL.UPDATE_DATE, now)
-                .where(TB_MAIL.STATUS.eq(MailStatus.PENDING))
+                .where(IS_PENDING)
                 .and(TB_MAIL.EXPIRE_DATE.lt(now))
                 .execute();
     }

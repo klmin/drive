@@ -231,6 +231,23 @@ class MailQueueIntegrationTest {
     }
 
     @Test
+    void 임대가_끝나_다시_꺼낸_메일은_앞선_일꾼의_실패_기록이_건드리지_않는다() {
+        MailLane lane = MailLane.of(resetMessage());
+        Instant later = Instant.now().plus(Duration.ofHours(2));
+        insert(resetMessage(), later, later.plusSeconds(3600));
+        PendingMail first = claim(lane, later).orElseThrow();
+        claim(lane, later.plus(LEASE)).orElseThrow();
+        Object leased = mail().get("next_attempt_date");
+
+        tx.executeWithoutResult(s -> mailRepository.scheduleRetry(first, "late", later, later));
+
+        assertThat(mail())
+                .containsEntry("next_attempt_date", leased)
+                .containsEntry("fail_reason", null)
+                .containsEntry("attempt", 2);
+    }
+
+    @Test
     void 만료된_메일은_워커가_꺼내도_보내지_않고_내용을_지운다() {
         insert(resetMessage(), Instant.now(), Instant.now().minusSeconds(1));
 

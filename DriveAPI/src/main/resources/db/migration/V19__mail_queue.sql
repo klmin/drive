@@ -17,7 +17,7 @@ CREATE TABLE tb_mail (
   PRIMARY KEY (mail_seq),
   CONSTRAINT ck_mail_payload CHECK ((status = 'PENDING') = (payload IS NOT NULL))
 );
-CREATE INDEX idx_mail_pending ON tb_mail (tenant_seq, mail_type, next_attempt_date) WHERE status = 'PENDING';
+CREATE INDEX idx_mail_pending ON tb_mail (tenant_seq, mail_type, next_attempt_date, mail_seq) WHERE status = 'PENDING';
 CREATE INDEX idx_mail_register_date ON tb_mail (register_date);
 COMMENT ON TABLE  tb_mail               IS '메일 발송 대기열 — 수신자 한 명에 한 행';
 COMMENT ON COLUMN tb_mail.mail_seq      IS '메일 seq';

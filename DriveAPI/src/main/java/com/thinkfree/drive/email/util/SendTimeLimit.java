@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.thinkfree.drive.email.util;
 
 import com.thinkfree.drive.email.exception.EmailSendException;
 import java.time.Duration;
@@ -11,11 +11,11 @@ import java.util.concurrent.TimeoutException;
  * 발송 한 건 전체의 시간 상한. JavaMail 의 timeout 은 읽기 한 번의 제한이라, 응답을 조금씩 흘리는 서버는 끝없이 붙잡을 수 있다.
  * 가상 스레드에서 보내므로 interrupt 가 막힌 소켓을 닫아 연결까지 정리된다(플랫폼 스레드는 그렇지 않다).
  */
-final class SendTimeLimit {
+public final class SendTimeLimit {
 
     private SendTimeLimit() {}
 
-    static void run(Duration limit, Runnable send) {
+    public static void run(Duration limit, Runnable send) {
         var task = new FutureTask<Void>(send, null);
         Thread.ofVirtual().name("mail-send").start(task);
         try {

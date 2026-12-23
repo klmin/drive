@@ -67,12 +67,23 @@ class MailWorkerTest {
 
         await().untilAsserted(() -> assertThat(sent).hasValue(10));
         assertThat(other).isEmpty();
-        assertThat(sending).hasValue(LANE_CONCURRENCY);
+        await().untilAsserted(() -> assertThat(sending).hasValue(LANE_CONCURRENCY));
         assertThat(slow).hasSize(50 - LANE_CONCURRENCY);
     }
 
     @Test
-    void 한_번_깨우면_남은_메일을_모두_꺼내고_자리를_돌려준다() {
+    void 한_번만_깨워도_남은_메일을_모두_보낸다() {
+        AtomicInteger sent = new AtomicInteger();
+        doAnswer(call -> sent.incrementAndGet()).when(delivery).deliver(any());
+        queue(OTHER, 30);
+
+        worker.wake(OTHER);
+
+        await().untilAsserted(() -> assertThat(sent).hasValue(30));
+    }
+
+    @Test
+    void 다_보내면_자리를_돌려줘_다음_메일도_나간다() {
         AtomicInteger sent = new AtomicInteger();
         doAnswer(call -> sent.incrementAndGet()).when(delivery).deliver(any());
 
