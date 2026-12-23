@@ -40,8 +40,7 @@ class PageCodec {
         return decoders.keySet();
     }
 
-    /** @return 원본의 전체 쪽 수 */
-    int write(Path file, String ext, RenderSpec spec, Path directory) throws Exception {
+    DecodedSource write(Path file, String ext, RenderSpec spec, Path directory) throws Exception {
         var pages = new AtomicInteger();
         return decoders.get(ext.toLowerCase(Locale.ROOT)).decode(file, spec.edge(), spec.maxPages(), page -> {
             byte[] image = encode(shrink(page, spec), spec.format());

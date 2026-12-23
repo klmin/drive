@@ -23,6 +23,8 @@ import org.apache.tika.metadata.Metadata;
 import org.apache.tika.parser.AutoDetectParser;
 import org.apache.tika.parser.ParseContext;
 import org.apache.tika.parser.Parser;
+import org.apache.tika.parser.ocr.TesseractOCRConfig;
+import org.apache.tika.parser.pdf.PDFParserConfig;
 import org.xml.sax.Attributes;
 import org.xml.sax.SAXException;
 import org.xml.sax.helpers.DefaultHandler;
@@ -93,7 +95,7 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
     private ExtractedText parse(Path file) throws Exception {
         var handler = new PageTrackingHandler(limits.writeLimit());
         try (InputStream content = TikaInputStream.get(file)) {
-            parser.parse(content, handler, new Metadata(), new ParseContext());
+            parser.parse(content, handler, new Metadata(), withoutOcr());
         } catch (Exception e) {
             // 상한 도달 신호는 파서에 따라 TikaException·IOException 으로 감싸여 나온다 — 상한에 걸린 뒤의 예외는 정상 종료로 본다
             if (!handler.truncated()) {
@@ -101,6 +103,18 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
             }
         }
         return handler.result();
+    }
+
+    /** Tika 는 서버에 tesseract 가 있으면 스스로 OCR 한다 — 그림은 대기열을 거쳐 격리 프로세스에서만 읽는다(OcrTextExtractor) */
+    private static ParseContext withoutOcr() {
+        var ocr = new TesseractOCRConfig();
+        ocr.setSkipOcr(true);
+        var pdf = new PDFParserConfig();
+        pdf.setOcrStrategy(PDFParserConfig.OCR_STRATEGY.NO_OCR);
+        var context = new ParseContext();
+        context.set(TesseractOCRConfig.class, ocr);
+        context.set(PDFParserConfig.class, pdf);
+        return context;
     }
 
     /** 입력이 로컬 파일이라 여기서 나는 예외는 모두 파일 자체 문제다(손상 zip 의 ZipException 같은 IOException 포함) */

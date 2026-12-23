@@ -1,6 +1,7 @@
 package com.thinkfree.drive.docai.ocr;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -29,6 +30,9 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.stream.LongStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -270,6 +274,23 @@ class OcrQueueTest {
         tx.executeWithoutResult(s -> queue.drop(claim));
 
         assertThat(documentRepository.findIndex(heavy, 1)).isEmpty();
+    }
+
+    @Test
+    void 파일을_빼는_동안_온_복원_이벤트는_끝날_때까지_기다렸다가_처리한_적_없는_파일로_본다() throws Exception {
+        pending(heavy, 1, NOW);
+        OcrClaim claim = claim(NOW);
+        try (var executor = Executors.newSingleThreadExecutor()) {
+            var restored = tx.execute(s -> {
+                queue.lock(claim);
+                var restoring = executor.submit(() -> tx.execute(n -> documentRepository.lockIndex(heavy, 1)));
+                assertThatThrownBy(() -> restoring.get(500, TimeUnit.MILLISECONDS))
+                        .isInstanceOf(TimeoutException.class);
+                queue.drop(claim);
+                return restoring;
+            });
+            assertThat(restored.get(5, TimeUnit.SECONDS)).isEmpty(); // 비어 있으면 추출부터 다시 쌓는다
+        }
     }
 
     @Test

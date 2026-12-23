@@ -133,6 +133,7 @@ public class DocumentMetadataService {
 
     /**
      * 다시 처리할 이벤트 — 청크가 있으면 색인 단계(extracted), 처리한 적이 없으면 추출부터(내용 변경). OCR 대기(PENDING)는 대기열에 그대로 있다.
+     * 행을 잠그고 본다 — OCR 워커가 그 행을 빼는 중이면 끝난 뒤의 상태로 판단한다.
      *
      * @param includeIndexed 이미 색인된 파일도 다시 색인할지(복원: 휴지통 때 색인에서 지웠다)
      */
@@ -141,7 +142,7 @@ public class DocumentMetadataService {
         List<OutboxEvent> events = new ArrayList<>();
         for (long fileSeq : fileSeqs) {
             DocumentIndexState state =
-                    documentRepository.findIndex(userSeq, fileSeq).orElse(null);
+                    documentRepository.lockIndex(userSeq, fileSeq).orElse(null);
             if (state == null) {
                 events.add(OutboxEvent.contentChanged(userSeq, fileSeq));
             } else if (state.status().hasChunks() && (includeIndexed || state.embeddingModel() == null)) {

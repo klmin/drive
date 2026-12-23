@@ -121,7 +121,17 @@ public class OcrWorker implements SmartLifecycle {
 
     private void finish(OcrClaim claim, Outcome outcome) {
         if (outcome == Outcome.SKIPPED) {
-            tx.executeWithoutResult(s -> queue.drop(claim));
+            tx.executeWithoutResult(s -> dropUnlessWanted(claim));
+        }
+    }
+
+    /** 읽지 않기로 한 뒤 복원됐으면 남긴다 — 복원 이벤트는 대기 중인 파일을 다시 쌓지 않으므로 여기서 지우면 아무도 읽지 않는다 */
+    private void dropUnlessWanted(OcrClaim claim) {
+        queue.lock(claim);
+        if (extractionService.isWanted(claim)) {
+            queue.release(claim, Instant.now());
+        } else {
+            queue.drop(claim);
         }
     }
 

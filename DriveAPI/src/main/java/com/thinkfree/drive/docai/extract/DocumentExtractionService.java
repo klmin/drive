@@ -170,6 +170,11 @@ public class DocumentExtractionService {
         return job == null ? Outcome.SKIPPED : unavailable(job, DocumentIndexStatus.FAILED, OCR_GAVE_UP, "ocr_gave_up");
     }
 
+    /** 지금도 읽어야 하는 파일인지 */
+    public boolean isWanted(OcrClaim claim) {
+        return findJob(claim) != null;
+    }
+
     private Job findJob(OcrClaim claim) {
         DocumentSource source = findTarget(claim.userSeq(), claim.resourceSeq());
         if (source == null || !source.storageKey().equals(claim.contentKey())) {

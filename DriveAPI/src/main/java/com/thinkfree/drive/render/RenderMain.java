@@ -8,7 +8,7 @@ import javax.imageio.ImageIO;
 /**
  * 원본 하나를 쪽 그림으로 풀고 끝나는 프로세스의 진입점({@link PageRenderer} 가 띄운다). Spring 을 쓰지 않는다.
  * 인자: 원본, 결과 폴더, 확장자, 형식, 긴 변, 쪽 상한, 픽셀 상한, 스스로 끝낼 시간(ms).
- * 결과 폴더의 {@link #RESULT} 에 전체 쪽 수를, {@link #UNAVAILABLE} 로 끝나면 사유를 쓴다.
+ * 결과 폴더의 {@link #RESULT} 에 {@link DecodedSource} 를, {@link #UNAVAILABLE} 로 끝나면 사유를 쓴다.
  */
 public final class RenderMain {
 
@@ -27,7 +27,9 @@ public final class RenderMain {
         String output;
         int exit = 0;
         try {
-            output = String.valueOf(new PageCodec(Long.parseLong(args[6])).write(source, args[2], spec, directory));
+            output = new PageCodec(Long.parseLong(args[6]))
+                    .write(source, args[2], spec, directory)
+                    .format();
         } catch (UncheckedIOException e) {
             throw e; // 디스크 문제 — 다른 종료 코드로 끝나 다시 시도된다
         } catch (Exception | StackOverflowError e) {

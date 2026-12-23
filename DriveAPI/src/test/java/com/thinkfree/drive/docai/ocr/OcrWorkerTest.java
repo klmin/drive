@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.assertArg;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.timeout;
@@ -55,6 +56,21 @@ class OcrWorkerTest {
 
         assertThat(worker.processNext()).isTrue();
         verify(queue).drop(claim);
+    }
+
+    @Test
+    void 읽지_않기로_한_사이_복원된_파일은_대기열에_남긴다() {
+        OcrClaim claim = claimed(Duration.ZERO);
+        when(extraction.recognize(claim)).thenReturn(Outcome.SKIPPED);
+        when(extraction.isWanted(claim)).thenReturn(true);
+
+        assertThat(worker.processNext()).isTrue();
+
+        var inOrder = inOrder(queue, extraction);
+        inOrder.verify(queue).lock(claim);
+        inOrder.verify(extraction).isWanted(claim);
+        inOrder.verify(queue).release(eq(claim), any());
+        verify(queue, never()).drop(any());
     }
 
     @Test

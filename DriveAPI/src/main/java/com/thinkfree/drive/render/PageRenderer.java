@@ -57,8 +57,11 @@ public class PageRenderer {
      */
     public RenderedPages render(Path file, String ext, RenderSpec spec, Path directory) throws RenderException {
         try {
-            int total = run(file, ext, spec, directory);
-            return new RenderedPages(completed(directory, spec), total > spec.maxPages(), null);
+            DecodedSource source = run(file, ext, spec, directory);
+            return new RenderedPages(
+                    completed(directory, spec),
+                    source.pages() > spec.maxPages() || source.skipped() != null,
+                    source.skipped() == null ? null : new RenderException(source.skipped()));
         } catch (RenderException e) {
             List<Path> completed = completed(directory, spec);
             if (completed.isEmpty()) {
@@ -77,8 +80,8 @@ public class PageRenderer {
                 .toList();
     }
 
-    /** @return 원본의 전체 쪽 수 */
-    private int run(Path file, String ext, RenderSpec spec, Path directory) throws IOException, RenderException {
+    private DecodedSource run(Path file, String ext, RenderSpec spec, Path directory)
+            throws IOException, RenderException {
         var command = new ArrayList<>(launch);
         command.addAll(List.of(
                 file.toAbsolutePath().toString(),
@@ -104,7 +107,7 @@ public class PageRenderer {
             }
             Path result = directory.resolve(RenderMain.RESULT);
             return switch (process.exitValue()) {
-                case 0 -> Integer.parseInt(Files.readString(result));
+                case 0 -> DecodedSource.parse(Files.readString(result));
                 case RenderMain.UNAVAILABLE -> throw new RenderException(Files.readString(result));
                 case OUT_OF_MEMORY -> throw new RenderException("OUT_OF_MEMORY");
                 default -> throw new RenderProcessException(process.exitValue());

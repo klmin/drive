@@ -54,6 +54,17 @@ class PageRendererTest {
                 .hasMessage("TOO_MANY_PIXELS");
     }
 
+    @Test
+    void 너무_큰_그림을_빼고_그린_PDF_는_다_읽지_못한_것이다() throws Exception {
+        Path file = Files.write(source.resolve("source"), OcrFixtures.scannedPdf("a", "b"));
+
+        var pages = renderer.render(file, "pdf", new RenderSpec(PageFormat.PNG, 100, 5), output);
+
+        assertThat(pages.files()).hasSize(2);
+        assertThat(pages.truncated()).isTrue();
+        assertThat(pages.failure()).hasMessage("TOO_MANY_PIXELS");
+    }
+
     private RenderedPages render(int maxPages, BufferedImage... pages) throws Exception {
         Path file = Files.write(source.resolve("source"), OcrFixtures.tiff(pages));
         return renderer.render(file, "tiff", new RenderSpec(PageFormat.PNG, 100, maxPages), output);

@@ -88,6 +88,15 @@ public class OcrQueue {
                 .execute();
     }
 
+    /** 점유한 행을 잠근다 — 뺄지 정하는 동안 복원 이벤트(DocumentMetadataService)가 끼어들지 않게 */
+    public void lock(OcrClaim claim) {
+        dsl.selectOne()
+                .from(TB_DOCUMENT_INDEX)
+                .where(isHeldBy(claim))
+                .forUpdate()
+                .fetch();
+    }
+
     /** 파일 탓이 아닌 이유(스토리지·DB 장애, 서버 종료)로 끝난 시도 — 세지 않고 retryAt 뒤에 다시 읽는다 */
     public void release(OcrClaim claim, Instant retryAt) {
         var d = TB_DOCUMENT_INDEX;

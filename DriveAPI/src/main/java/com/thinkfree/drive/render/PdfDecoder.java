@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.encryption.InvalidPasswordException;
@@ -15,7 +14,6 @@ import org.apache.pdfbox.rendering.PageDrawer;
 import org.apache.pdfbox.rendering.PageDrawerParameters;
 
 /** PDF — 쪽마다 하나 */
-@Slf4j
 @RequiredArgsConstructor
 class PdfDecoder implements SourceDecoder {
 
@@ -27,7 +25,7 @@ class PdfDecoder implements SourceDecoder {
     }
 
     @Override
-    public int decode(Path file, int edge, int maxPages, PageSink sink) throws Exception {
+    public DecodedSource decode(Path file, int edge, int maxPages, PageSink sink) throws Exception {
         try (PDDocument document = Loader.loadPDF(file.toFile())) {
             int total = document.getNumberOfPages();
             if (total == 0) {
@@ -43,7 +41,7 @@ class PdfDecoder implements SourceDecoder {
                 }
                 sink.accept(renderer.renderImage(page, edge / longest, ImageType.RGB));
             }
-            return total;
+            return new DecodedSource(total, renderer.skipped ? RenderException.TOO_MANY_PIXELS : null);
         } catch (InvalidPasswordException e) {
             throw new RenderException("ENCRYPTED", e);
         }
@@ -51,6 +49,8 @@ class PdfDecoder implements SourceDecoder {
 
     /** 쪽 안에 든 그림도 픽셀 상한을 지킨다 — 넘는 그림만 빼고 그린다 */
     private final class BoundedRenderer extends PDFRenderer {
+
+        private boolean skipped;
 
         BoundedRenderer(PDDocument document) {
             super(document);
@@ -62,7 +62,7 @@ class PdfDecoder implements SourceDecoder {
                 @Override
                 public void drawImage(PDImage image) throws IOException {
                     if ((long) image.getWidth() * image.getHeight() > maxPixels) {
-                        log.debug("[Render] oversized image in pdf skipped");
+                        skipped = true;
                         return;
                     }
                     super.drawImage(image);

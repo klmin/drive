@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.thinkfree.drive.application.file.properties.FileContentProperty;
 import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.thinkfree.drive.docai.ocr.OcrFixtures;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
@@ -18,6 +20,7 @@ import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
 import org.apache.pdfbox.pdmodel.font.PDType1Font;
 import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.apache.poi.common.usermodel.PictureType;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -46,6 +49,35 @@ class TikaTextExtractorTest {
 
         assertThat(extractor.extract(utf8, "txt").text()).isEqualTo("드라이브 본문입니다.\n둘째 줄");
         assertThat(extractor.extract(ms949, "txt").text()).startsWith("한글 윈도우 인코딩");
+    }
+
+    /** Tika 는 tesseract 가 깔린 서버에서 스스로 OCR 한다 — 그러면 대기열·동시 수·격리 프로세스를 거치지 않는다 */
+    @Test
+    void 그림뿐인_PDF_를_스스로_OCR_하지_않는다() throws Exception {
+        OcrFixtures.assumeEngine();
+        Path file = Files.write(dir.resolve("scan.pdf"), OcrFixtures.scannedPdf("Quarterly budget report 2026"));
+
+        assertThat(extractor.extract(file, "pdf").text()).isBlank();
+    }
+
+    @Test
+    void 문서에_든_그림을_스스로_OCR_하지_않는다() throws Exception {
+        OcrFixtures.assumeEngine();
+        Path file = dir.resolve("a.docx");
+        try (var document = new XWPFDocument();
+                OutputStream out = Files.newOutputStream(file)) {
+            var run = document.createParagraph().createRun();
+            run.setText("본문");
+            run.addPicture(
+                    new ByteArrayInputStream(OcrFixtures.png("Quarterly budget report 2026")),
+                    PictureType.PNG,
+                    "a.png",
+                    4_000_000,
+                    1_000_000);
+            document.write(out);
+        }
+
+        assertThat(extractor.extract(file, "docx").text()).contains("본문").doesNotContainIgnoringCase("budget");
     }
 
     @Test

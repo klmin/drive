@@ -95,7 +95,7 @@ class DocumentMetadataServiceTest {
     @Test
     void OCR_을_기다리던_파일은_복원해도_대기열에_그대로_있다() {
         when(sourceReader.find(anyInt(), anyLong())).thenReturn(Optional.of(file(false)));
-        when(repository.findIndex(USER, 1))
+        when(repository.lockIndex(USER, 1))
                 .thenReturn(Optional.of(new DocumentIndexState(
                         USER, 1, 1, "key", DocumentIndexStatus.PENDING, 0, 0, false, null, null, 1)));
 

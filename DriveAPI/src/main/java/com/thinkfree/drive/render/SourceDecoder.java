@@ -13,9 +13,8 @@ interface SourceDecoder {
     /**
      * @param edge     최종 긴 변 — 이보다 작게만 줄이지 않으면 된다
      * @param maxPages 앞에서부터 이만큼만
-     * @return 원본의 전체 쪽 수
      */
-    int decode(Path file, int edge, int maxPages, PageSink sink) throws Exception;
+    DecodedSource decode(Path file, int edge, int maxPages, PageSink sink) throws Exception;
 
     /** 한 쪽씩 받는다 — 여러 쪽을 메모리에 함께 두지 않게 */
     @FunctionalInterface
