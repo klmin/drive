@@ -39,7 +39,7 @@ public class TbOutboxEventRecord extends UpdatableRecordImpl<TbOutboxEventRecord
 
     /**
      * Setter for <code>tb_outbox_event.aggregate_type</code>. 대상 종류(RESOURCE,
-     * USER)
+     * USER, MAIL)
      */
     public void setAggregateType(AggregateType value) {
         set(1, value);
@@ -47,7 +47,7 @@ public class TbOutboxEventRecord extends UpdatableRecordImpl<TbOutboxEventRecord
 
     /**
      * Getter for <code>tb_outbox_event.aggregate_type</code>. 대상 종류(RESOURCE,
-     * USER)
+     * USER, MAIL)
      */
     public AggregateType getAggregateType() {
         return (AggregateType) get(1);
@@ -70,14 +70,14 @@ public class TbOutboxEventRecord extends UpdatableRecordImpl<TbOutboxEventRecord
     }
 
     /**
-     * Setter for <code>tb_outbox_event.user_seq</code>. 드라이브 소유자 seq
+     * Setter for <code>tb_outbox_event.user_seq</code>. 드라이브 소유자 seq(MAIL 은 0)
      */
     public void setUserSeq(Integer value) {
         set(3, value);
     }
 
     /**
-     * Getter for <code>tb_outbox_event.user_seq</code>. 드라이브 소유자 seq
+     * Getter for <code>tb_outbox_event.user_seq</code>. 드라이브 소유자 seq(MAIL 은 0)
      */
     public Integer getUserSeq() {
         return (Integer) get(3);
@@ -85,7 +85,8 @@ public class TbOutboxEventRecord extends UpdatableRecordImpl<TbOutboxEventRecord
 
     /**
      * Setter for <code>tb_outbox_event.event_type</code>. 이벤트(CONTENT_CHANGED,
-     * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED)
+     * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED,
+     * MAIL_REQUESTED, BULK_MAIL_REQUESTED)
      */
     public void setEventType(OutboxEventType value) {
         set(4, value);
@@ -93,7 +94,8 @@ public class TbOutboxEventRecord extends UpdatableRecordImpl<TbOutboxEventRecord
 
     /**
      * Getter for <code>tb_outbox_event.event_type</code>. 이벤트(CONTENT_CHANGED,
-     * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED)
+     * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED,
+     * MAIL_REQUESTED, BULK_MAIL_REQUESTED)
      */
     public OutboxEventType getEventType() {
         return (OutboxEventType) get(4);

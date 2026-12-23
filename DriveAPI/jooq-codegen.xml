@@ -204,6 +204,16 @@
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_pii_scan\.level)</includeExpression>
                 </forcedType>
+                <forcedType>
+                    <userType>com.thinkfree.drive.email.queue.MailType</userType>
+                    <enumConverter>true</enumConverter>
+                    <includeExpression>(?i:(.*\.)?tb_mail\.mail_type)</includeExpression>
+                </forcedType>
+                <forcedType>
+                    <userType>com.thinkfree.drive.email.queue.MailStatus</userType>
+                    <enumConverter>true</enumConverter>
+                    <includeExpression>(?i:(.*\.)?tb_mail\.status)</includeExpression>
+                </forcedType>
             </forcedTypes>
         </database>
         <generate>

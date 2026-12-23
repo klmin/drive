@@ -8,16 +8,18 @@ import com.thinkfree.drive.smtpconfig.util.SmtpPasswordEncryptor;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.Transport;
+import java.net.UnknownHostException;
+import java.util.Properties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Component;
 
-import java.net.UnknownHostException;
-import java.util.Properties;
-
 @Component
 @RequiredArgsConstructor
 public class MailSenderFactory {
+
+    private static final String CONNECT_TIMEOUT_MILLIS = "10000";
+    private static final String IO_TIMEOUT_MILLIS = "30000";
 
     private final SmtpPasswordEncryptor smtpPasswordEncryptor;
     private final OutboundAddressGuard outboundAddressGuard;
@@ -30,12 +32,17 @@ public class MailSenderFactory {
         mailSender.setHost(smtpConfig.getHost());
         mailSender.setPort(smtpConfig.getPort());
         mailSender.setUsername(smtpConfig.getUsername());
-        mailSender.setPassword(smtpPasswordEncryptor.decrypt(smtpConfig.getEncPwd().getValue()));
+        mailSender.setPassword(
+                smtpPasswordEncryptor.decrypt(smtpConfig.getEncPwd().getValue()));
 
         Properties props = mailSender.getJavaMailProperties();
         props.put("mail.transport.protocol", "smtp");
         props.put("mail.smtp.auth", "true");
         props.put("mail.debug", "false");
+        // 기본값은 무한 대기 — 응답 없는 SMTP 서버 하나가 발송 워커를 붙잡지 않게
+        props.put("mail.smtp.connectiontimeout", CONNECT_TIMEOUT_MILLIS);
+        props.put("mail.smtp.timeout", IO_TIMEOUT_MILLIS);
+        props.put("mail.smtp.writetimeout", IO_TIMEOUT_MILLIS);
 
         if ("TLS".equalsIgnoreCase(smtpConfig.getEncryptionType().getValue())) {
             props.put("mail.smtp.starttls.enable", "true");
@@ -44,13 +51,15 @@ public class MailSenderFactory {
             props.put("mail.smtp.ssl.checkserveridentity", "true");
         } else if ("SSL".equalsIgnoreCase(smtpConfig.getEncryptionType().getValue())) {
             props.put("mail.smtp.ssl.enable", "true");
-            props.put("mail.smtp.ssl.checkserveridentity", "true");   // 인증서의 호스트 이름 검증
+            props.put("mail.smtp.ssl.checkserveridentity", "true"); // 인증서의 호스트 이름 검증
         }
 
         // 인증 방식 분기
         if (AuthType.IDPW.equals(smtpConfig.getAuthType())) {
             mailSender.setUsername(smtpConfig.getUsername());
-            mailSender.setPassword(smtpPasswordEncryptor.decrypt(smtpConfig.getEncPwd().getValue()).trim());
+            mailSender.setPassword(smtpPasswordEncryptor
+                    .decrypt(smtpConfig.getEncPwd().getValue())
+                    .trim());
         } else if (AuthType.OAUTH.equals(smtpConfig.getAuthType())) {
             // OAUTH 설정 (구글이나 마이크로소프트 연동 시)
             props.put("mail.smtp.auth.mechanisms", "XOAUTH2");
@@ -61,7 +70,8 @@ public class MailSenderFactory {
             // 실제 OAUTH2 인증은 별도의 Authenticator 구현 필요
             String accessToken = smtpConfig.getOauthInfo();
 
-            Session session = Session.getInstance(props, new OAuth2Authenticator(smtpConfig.getUsername(), accessToken));
+            Session session =
+                    Session.getInstance(props, new OAuth2Authenticator(smtpConfig.getUsername(), accessToken));
             mailSender.setSession(session);
 
         } else {

@@ -352,3 +352,18 @@ clamd 는 필수 구성요소다(끄는 스위치 없음, 메모리 최대 약 2
 | `DRIVE_MALWARE_WORKER_ENABLED` | `true` | 이 WAS 에서 검사 워커를 돌릴지. API 전용 WAS 는 `false` |
 | `DRIVE_MALWARE_CONCURRENCY` | `2` | 검사 컨슈머 수(WAS 당) — clamd 스레드 수(`MaxThreads`, 기본 10)를 넘지 않게 |
 | `DRIVE_MALWARE_RETRY_ATTEMPTS` | `5` | clamd 장애 시 재시도 횟수 — 다 실패하면 `drive.malware.scan.dlq` 로 보내고 상태는 `FAILED` |
+
+### 5-3. 메일·용량 경고 (`docs/design/mail-queue.md`)
+
+메일과 업로드 뒤 용량 경고는 Kafka 를 거친다. 메일 내용(초기 비밀번호·재설정 토큰 포함)은 `DRIVE_SMTP_AES_SECRET_KEY` 에서 뽑은 키로 암호화해 `tb_mail` 에만 두고, 보내거나 포기하면 지운다. 이 키를 바꾸면 대기 중이던 메일은 실패로 끝난다.
+
+| 키 | 기본값 | 설명 |
+|---|---|---|
+| `DRIVE_NOTIFICATION_WORKER_ENABLED` | `true` | 이 WAS 에서 메일·용량 경고 워커를 돌릴지. **모든 WAS 가 `false` 면 메일이 나가지 않는다** |
+| `DRIVE_NOTIFICATION_CONCURRENCY` | `3` | 토픽마다 동시 처리 수(WAS 당) |
+| `DRIVE_NOTIFICATION_TOPIC_PARTITIONS` | `6` | 토픽 파티션 수(없을 때 만들면서) |
+| `DRIVE_NOTIFICATION_TOPIC_REPLICAS` | `DRIVE_DOCUMENT_TOPIC_REPLICAS` 와 같음 | 토픽 복제 수 |
+| `DRIVE_MAIL_EXPIRY` | `24h` | 이 시간 안에 못 보내면 포기한다. 재설정 메일은 링크 유효 시간(1시간)까지 |
+| `DRIVE_MAIL_MAX_ATTEMPTS` | `6` | 발송 시도 상한 |
+| `DRIVE_MAIL_RETRY_INTERVAL` | `1m` | 첫 재시도 간격. 실패할 때마다 두 배 |
+| `DRIVE_MAIL_RETENTION` | `30d` | 끝난 발송 기록 보관 기간 |

@@ -20,6 +20,13 @@ import com.thinkfree.drive.tenant.service.TenantFindService;
 import com.thinkfree.drive.user.data.UserData;
 import com.thinkfree.drive.user.service.UserFindService;
 import jakarta.mail.internet.MimeMessage;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
@@ -27,15 +34,6 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -67,25 +65,20 @@ public class EmailService {
         }
     }
 
-
     // 비밀번호 재설정 링크 이메일 발송
     public void sendPasswordResetEmail(UserPasswordResetEmailDto dto) {
         SmtpConfigData smtpConfig = smtpConfigFindService.findCurrentSmtpConfig(dto.getTenantSeq());
         JavaMailSender mailSender = mailSenderFactory.createDynamicMailSender(smtpConfig);
 
         Map<String, String> params = Map.of(
-                "logoUrl",     dto.getLogoUrl(),
+                "logoUrl", dto.getLogoUrl(),
                 "serviceName", dto.getServiceName(),
-                "userName",    dto.getUserName(),
-                "resetLink",   dto.getResetLink()
-        );
+                "userName", dto.getUserName(),
+                "resetLink", dto.getResetLink());
 
         // subject: {0} = serviceName / body: {0} = logoUrl, {1} = userName, {2} = resetLink
         EmailTemplateContext ctx = EmailTemplateContext.create(
-                params,
-                List.of("serviceName"),
-                List.of("logoUrl", "userName", "resetLink")
-        );
+                params, List.of("serviceName"), List.of("logoUrl", "userName", "resetLink"));
 
         EmailContent content = buildEmailContent(EmailTemplateKey.PASSWORD_RESET, ctx, dto.getLocale());
 
@@ -98,11 +91,9 @@ public class EmailService {
             helper.setText(content.body(), true); // true = HTML
             mailSender.send(message);
         } catch (Exception e) {
-            throw new EmailSendException("비밀번호 재설정 메일 발송에 실패했습니다.");
+            throw new EmailSendException("비밀번호 재설정 메일 발송에 실패했습니다.", e);
         }
     }
-
-
 
     public void sendShareTargetAddedEmail(ShareTargetAddedEmailDto dto) {
 
@@ -121,39 +112,42 @@ public class EmailService {
                 .map(UserData::getUserId)
                 .collect(Collectors.toSet());
 
-        List<String> sameTenantEmails = recipients.stream()
-                .filter(sameTenantUserIds::contains)
-                .toList();
+        List<String> sameTenantEmails =
+                recipients.stream().filter(sameTenantUserIds::contains).toList();
         List<String> otherTenantEmails = recipients.stream()
                 .filter(email -> !sameTenantUserIds.contains(email))
                 .toList();
-        
+
         sendShareTargetAddedMail(mailSender, smtpConfig, templateKey, dto, dto.getRequestUserName(), sameTenantEmails);
-        
+
         if (!otherTenantEmails.isEmpty()) {
-            String actorTenantName = tenantFindService.findByTenantSeq(actorTenantSeq).getTenantName();
+            String actorTenantName =
+                    tenantFindService.findByTenantSeq(actorTenantSeq).getTenantName();
             String displayUserName = dto.getRequestUserName() + "(" + actorTenantName + ") ";
             sendShareTargetAddedMail(mailSender, smtpConfig, templateKey, dto, displayUserName, otherTenantEmails);
         }
     }
 
-    private void sendShareTargetAddedMail(JavaMailSender mailSender, SmtpConfigData smtpConfig, EmailTemplateKey templateKey,
-                                          ShareTargetAddedEmailDto dto, String displayUserName, List<String> toEmailList) {
+    private void sendShareTargetAddedMail(
+            JavaMailSender mailSender,
+            SmtpConfigData smtpConfig,
+            EmailTemplateKey templateKey,
+            ShareTargetAddedEmailDto dto,
+            String displayUserName,
+            List<String> toEmailList) {
         if (toEmailList == null || toEmailList.isEmpty()) {
             return;
         }
         String[] toEmails = toEmailList.toArray(new String[0]);
 
         Map<String, String> params = Map.of(
-                    "resourceName",    dto.getResourceName(),
-                    "requestUserName", displayUserName,
-                    "requestUserId",   dto.getRequestUserId()
-        );
+                "resourceName", dto.getResourceName(),
+                "requestUserName", displayUserName,
+                "requestUserId", dto.getRequestUserId());
 
-        EmailTemplateContext emailTemplateContext = EmailTemplateContext.create(params, List.of("resourceName"), List.of("requestUserName", "requestUserId", "resourceName"));
+        EmailTemplateContext emailTemplateContext = EmailTemplateContext.create(
+                params, List.of("resourceName"), List.of("requestUserName", "requestUserId", "resourceName"));
         EmailContent content = buildEmailContent(templateKey, emailTemplateContext, dto.getLocale());
-
-        log.info("[sendShareTargetAddedEmail] toEmails : {}", Arrays.toString(toEmails));
 
         try {
 
@@ -166,13 +160,13 @@ public class EmailService {
             mailSender.send(message);
 
         } catch (Exception e) {
-            throw new EmailSendException("공유 대상 등록 이메일 전송에 실패했습니다.");
+            throw new EmailSendException("공유 대상 등록 이메일 전송에 실패했습니다.", e);
         }
     }
-    
+
     public void sendUserCsvRegisteredEmail(Integer tenantSeq, List<UserCsvRegisteredEmailDto> dtoList, Locale locale) {
 
-        if(dtoList == null || dtoList.isEmpty()){
+        if (dtoList == null || dtoList.isEmpty()) {
             return;
         }
 
@@ -180,37 +174,38 @@ public class EmailService {
         JavaMailSender mailSender = mailSenderFactory.createDynamicMailSender(smtpConfig);
         EmailTemplateKey templateKey = EmailTemplateKey.ADMIN_USER_CSV_REGISTER;
         EmailTemplateData emailTemplate = emailTemplateFindService.findByTemplateKeyAndLocale(templateKey, locale);
-        
+
         List<SimpleMailMessage> messages = dtoList.stream()
-                                                  .map(dto -> {
-                                                        Map<String, String> params = Map.of(
-                                                        "baseUrl",  dto.getBaseUrl(),
-                                                        "userId",   dto.getRecipientEmail(),
-                                                        "pw",       dto.getPw(),
-                                                        "loginUrl", dto.getLoginUrl(),
-                                                                "serviceName", dto.getServiceName()
-                                                        );
-                                                        
-                                                        EmailTemplateContext ctx = EmailTemplateContext.create(
-                                                            params,
-                                                            List.of("serviceName"),
-                                                            List.of("baseUrl", "userId", "pw", "loginUrl", "serviceName")
-                                                        );
-                                                        
-                                                        EmailContent emailContent = renderEmailContent(emailTemplate, templateKey, ctx, locale);
-                                                        return buildMailMessage(smtpConfig, dto.getRecipientEmail(), emailContent);
-                                                  })
-                                                  .toList();
-        
-        try{
+                .map(dto -> {
+                    Map<String, String> params = Map.of(
+                            "baseUrl",
+                            dto.getBaseUrl(),
+                            "userId",
+                            dto.getRecipientEmail(),
+                            "pw",
+                            dto.getPw(),
+                            "loginUrl",
+                            dto.getLoginUrl(),
+                            "serviceName",
+                            dto.getServiceName());
+
+                    EmailTemplateContext ctx = EmailTemplateContext.create(
+                            params,
+                            List.of("serviceName"),
+                            List.of("baseUrl", "userId", "pw", "loginUrl", "serviceName"));
+
+                    EmailContent emailContent = renderEmailContent(emailTemplate, templateKey, ctx, locale);
+                    return buildMailMessage(smtpConfig, dto.getRecipientEmail(), emailContent);
+                })
+                .toList();
+
+        try {
             mailSender.send(messages.toArray(new SimpleMailMessage[0]));
-        }catch (Exception e){
-            log.error("sendUserCsvRegisteredEmail Exception ", e);
-            throw new EmailSendException("csv 유저 등록 이메일 전송에 실패했습니다.");
+        } catch (Exception e) {
+            throw new EmailSendException("csv 유저 등록 이메일 전송에 실패했습니다.", e);
         }
-            
     }
-    
+
     private SimpleMailMessage buildMailMessage(SmtpConfigData smtpConfig, String recipientEmail, EmailContent content) {
         SimpleMailMessage msg = new SimpleMailMessage();
         msg.setFrom(smtpConfig.getFromAddress());
@@ -219,31 +214,37 @@ public class EmailService {
         msg.setText(content.body());
         return msg;
     }
-    
-    private EmailContent buildEmailContent(EmailTemplateKey templateKey, EmailTemplateContext emailTemplateContext, Locale locale) {
+
+    private EmailContent buildEmailContent(
+            EmailTemplateKey templateKey, EmailTemplateContext emailTemplateContext, Locale locale) {
         EmailTemplateData emailTemplate = emailTemplateFindService.findByTemplateKeyAndLocale(templateKey, locale);
         return renderEmailContent(emailTemplate, templateKey, emailTemplateContext, locale);
     }
-    
-    private EmailContent renderEmailContent(EmailTemplateData emailTemplate, EmailTemplateKey templateKey, EmailTemplateContext emailTemplateContext, Locale locale){
+
+    private EmailContent renderEmailContent(
+            EmailTemplateData emailTemplate,
+            EmailTemplateKey templateKey,
+            EmailTemplateContext emailTemplateContext,
+            Locale locale) {
         if (emailTemplate != null) {
             return new EmailContent(
                     emailTemplateContext.renderTemplate(emailTemplate.getSubjectTemplate()),
-                    emailTemplateContext.renderTemplate(emailTemplate.getBodyTemplate())
-            );
+                    emailTemplateContext.renderTemplate(emailTemplate.getBodyTemplate()));
         }
 
-        String subject = messageSourceService.getMessage(templateKey.getSubjectMessageKey(), emailTemplateContext.getSubjectArgs(), locale);
+        String subject = messageSourceService.getMessage(
+                templateKey.getSubjectMessageKey(), emailTemplateContext.getSubjectArgs(), locale);
 
         if (templateKey == EmailTemplateKey.PASSWORD_RESET) {
-            String body = loadClasspathEmailTemplate("password_reset_" + locale.getLanguage() + ".html", emailTemplateContext);
+            String body = loadClasspathEmailTemplate(
+                    "password_reset_" + locale.getLanguage() + ".html", emailTemplateContext);
             return new EmailContent(subject, body);
         }
 
         return new EmailContent(
                 subject,
-                messageSourceService.getMessage(templateKey.getBodyMessageKey(), emailTemplateContext.getBodyArgs(), locale)
-        );
+                messageSourceService.getMessage(
+                        templateKey.getBodyMessageKey(), emailTemplateContext.getBodyArgs(), locale));
     }
 
     private String loadClasspathEmailTemplate(String filename, EmailTemplateContext ctx) {
@@ -254,7 +255,9 @@ public class EmailService {
         } catch (IOException e) {
             log.warn("[loadClasspathEmailTemplate] 파일 로드 실패: {}, fallback to en", path);
             try {
-                byte[] bytes = new ClassPathResource("email-templates/password_reset_en.html").getInputStream().readAllBytes();
+                byte[] bytes = new ClassPathResource("email-templates/password_reset_en.html")
+                        .getInputStream()
+                        .readAllBytes();
                 return ctx.renderTemplate(new String(bytes, StandardCharsets.UTF_8));
             } catch (IOException ex) {
                 log.error("[loadClasspathEmailTemplate] en fallback도 실패", ex);
@@ -262,6 +265,4 @@ public class EmailService {
             }
         }
     }
-    
-
 }
