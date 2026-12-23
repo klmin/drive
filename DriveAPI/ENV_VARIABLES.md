@@ -195,13 +195,14 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 - 서버가 스스로 서명·검증(대칭)하므로 외부와 맞출 필요 없다. 같은 DB 를 쓰는 WAS 끼리만 같은 값이면 된다.
 - 기존 서버(운영·dev)는 지금까지 jar 내장값으로 돌았다 — SMTP AES 는 그 값을 계속 쓴다(`generate_secret_keys.sh --existing-db` 가 넣는 값, `LEGACY` 상수, 로컬 `.env.example` 과 같은 값).
 
-## 5. 선택 — 안 넣으면 기본값 (73개)
+## 5. 선택 — 안 넣으면 기본값 (74개)
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
 | `GOVERNANCE_AUDIT_ENABLED` | `true` | 감사 로그 Governance 전송 |
 | `GOVERNANCE_ORIGIN_INSTANCE_ID` | `tfd` | 감사 로그에 찍히는 설치 인스턴스 이름(origin.instanceId). **서버마다 설치처 이름을 넣기 권장**(안 넣으면 모든 서버가 `tfd` 로 찍힘). 로컬 `.env` 는 `tfd-local` |
 | `DRIVE_DATABASE_OPTIONS` | (빈 값) | JDBC URL 뒤에 붙일 옵션 (예: `?sslmode=require`) |
+| `DRIVE_DATABASE_PLAN_CACHE_MODE` | `force_generic_plan` | 쿼리 실행 계획 재사용 방식(PostgreSQL `plan_cache_mode`). 특정 쿼리가 느려지거나 DB 메모리가 모자라면(연결마다 계획을 들고 있는다) `auto` 로 되돌린다. 재사용은 드라이버의 준비된 쿼리(`prepareThreshold=1`, yml 고정)에만 적용된다. PgBouncer transaction 모드를 앞에 두면 연결별 `SET` 이 유지되지 않으므로 `ALTER ROLE … SET plan_cache_mode` 로 넣고, PgBouncer 는 `max_prepared_statements` 를 켠다 |
 | `DRIVE_STORAGE_TYPE` | (빈 값 → 코드에서 `ceph`) | `ceph` / `s3` / `rustfs` |
 | `DRIVE_STORAGE_ADMIN_URL` | (빈 값) | Ceph 대시보드 주소 — 스토리지 용량 조회용 |
 | `DRIVE_STORAGE_ADMIN_USERNAME` | (빈 값) | Ceph 대시보드 계정 |
