@@ -52,7 +52,7 @@
 ## C. 비동기·확장
 
 - [ ] **큰 복사·복원 비동기** — 설계 §3-6, upload-session todo 의 같은 항목과 하나로 처리. 기준 크기 결정, 202 + sessionId, 워커 `SKIP LOCKED`, 프론트 상태 칩 + 폴링
-  - 주의: 정리 스케줄러가 COMPLETING 30분(`completing-timeout`)을 넘은 세션을 FAILED 로 바꾸고 ABORT·DELETE 를 등록한다 — 수 GB 복사가 30분을 넘으면 작업 도중에 지워진다. 진행 중 갱신 시각(heartbeat) 또는 종류별 기준 시간
+  - 주의: 정리 스케줄러가 COMPLETING 30분(`completing-timeout`)을 넘은 세션을 FAILED 로 바꾸고 ABORT·DELETE 를 등록한다 — 단, 이 제한은 `markCompleting` 이후(조립·커밋)에만 걸린다. 복사 자체는 PENDING 상태에서 돌고 5GiB 초과 멀티파트 복사는 파트마다 갱신 시각을 올리므로 30분을 넘어도 지워지지 않는다. 5GiB 이하 단일 CopyObject 는 갱신이 없어 유휴 제한(1시간)이 한도
 - [ ] **DB 커넥션 계획** — WAS 3대 이상 배포 전에 Hikari × 대수 vs `max_connections`, PgBouncer 여부
 - [ ] **롤링 배포 종료 시간** — `spring.lifecycle.timeout-per-shutdown-phase`·LB deregistration delay
 - [ ] **사용자 인증 정보 캐시** — 키 `userSeq + role`. 비활성화·권한 변경·삭제 무효화가 빠지면 보안 문제라 B 의 pub/sub 이 안정된 뒤

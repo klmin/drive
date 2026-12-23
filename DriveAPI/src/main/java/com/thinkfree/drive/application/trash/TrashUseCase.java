@@ -18,8 +18,8 @@ import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRe
 import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessTrashDto;
 import com.thinkfree.drive.resource.converter.ResourceConverter;
 import com.thinkfree.drive.resource.converter.TrashToResourceConverter;
-import com.thinkfree.drive.resource.data.ResourcePathData;
 import com.thinkfree.drive.resource.data.ResourceDetailData;
+import com.thinkfree.drive.resource.data.ResourcePathData;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.resource.query.ResourcePathQuery;
 import com.thinkfree.drive.resource.service.ResourceFindService;
@@ -31,13 +31,12 @@ import com.thinkfree.drive.trash.exception.TrashErrorCode;
 import com.thinkfree.drive.trash.service.TrashFindService;
 import com.thinkfree.drive.trash.service.TrashService;
 import com.thinkfree.drive.user.service.UserService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 진입점(내부 API·외부 API·MCP) 공용 휴지통 usecase — 휴지통 수명주기(입고 moveToTrash/복원 restore/
@@ -74,8 +73,13 @@ public class TrashUseCase {
 
         // SQL은 sortBy·sortOrder 미지정 시 삭제일(REGISTER_DATE) 내림차순 — 커서 값 추출도 같은 기본값을 따른다
         TrashSortField sortField = command.sortBy() != null ? command.sortBy() : TrashSortField.REGISTER;
-        return CursorPageInfo.of(trashInfoConverter.toListInfos(list), list, command.pageSize(),
-                sortField.getExtractor()::apply, TrashData::getResourceSeq, TrashData::getResourceType);
+        return CursorPageInfo.of(
+                trashInfoConverter.toListInfos(list),
+                list,
+                command.pageSize(),
+                sortField.getExtractor()::apply,
+                TrashData::getResourceSeq,
+                TrashData::getResourceType);
     }
 
     /**
@@ -87,6 +91,7 @@ public class TrashUseCase {
     @AuditLog
     public void moveToTrash(Long resourceSeq, int userSeq) {
 
+        userService.lockUserBySeq(userSeq); // 잠금 순서 1 — 소유자 사용자 행
         // 본인 스코프(USER_SEQ=요청자) + 미삭제 한정 — 없으면(남의 것이거나 이미 삭제) RESOURCE_005
         var resource = resourceService.lockActiveUnlocked(resourceSeq, userSeq, null);
 
@@ -100,6 +105,7 @@ public class TrashUseCase {
     @Transactional
     @AuditLog
     public void moveFileToTrash(Long resourceSeq, int userSeq) {
+        userService.lockUserBySeq(userSeq); // 잠금 순서 1 — 소유자 사용자 행
         // 웹 파일 삭제 계약 유지 — FILE 스코프라 폴더 seq면 RESOURCE_005 (구 FileUseCase.delete 동형)
         var resource = resourceService.lockActiveUnlocked(resourceSeq, userSeq, ResourceType.FILE);
         moveFileToTrashInternal(resource, userSeq);
@@ -108,6 +114,7 @@ public class TrashUseCase {
     @Transactional
     @AuditLog
     public void moveFolderToTrash(Long resourceSeq, int userSeq) {
+        userService.lockUserBySeq(userSeq); // 잠금 순서 1 — 소유자 사용자 행
         // 웹 폴더 삭제 계약 유지 — FOLDER 스코프라 파일 seq면 RESOURCE_005 (구 FolderUseCase.delete 동형)
         var resource = resourceService.lockActiveUnlocked(resourceSeq, userSeq, ResourceType.FOLDER);
         moveFolderToTrashInternal(resource, userSeq);
@@ -141,7 +148,6 @@ public class TrashUseCase {
         }
     }
 
-
     // moveToTrash(통합)와 moveFileToTrash/moveFolderToTrash(웹)가 본문을 공유 — 조회된 entity를 받아 이중 조회가 없고,
     // 같은 클래스 내 public 자기호출의 프록시 우회 문제도 애노테이션 없는 private이라 없다
     private void moveFileToTrashInternal(ResourceDetailData resource, int userSeq) {
@@ -163,11 +169,14 @@ public class TrashUseCase {
 
         var resourcePathQuery = new ResourcePathQuery(entity.getUserSeq(), entity.getFullPathSeq(), false);
         var resourcePathDataList = resourceFindService.findFolderAndDescendants(resourcePathQuery);
-        var pinnedFolderDeleteResourceSeqList = resourcePathDataList.stream().map(ResourcePathData::getResourceSeq).toList();
+        var pinnedFolderDeleteResourceSeqList = resourcePathDataList.stream()
+                .map(ResourcePathData::getResourceSeq)
+                .toList();
 
         resourceCleanupService.deletePinnedFolders(entity.getUserSeq(), pinnedFolderDeleteResourceSeqList);
 
-        var deleteStateQuery = trashCommandConverter.toFolderDeleteStateQuery(entity.getResourceSeq(), entity.getFullPathSeq(), userSeq);
+        var deleteStateQuery = trashCommandConverter.toFolderDeleteStateQuery(
+                entity.getResourceSeq(), entity.getFullPathSeq(), userSeq);
         resourceService.updateIsDeleteByFullPathSeq(deleteStateQuery);
 
         var trashSaveDto = resourceToTrashConverter.toSaveDto(entity);
@@ -191,8 +200,8 @@ public class TrashUseCase {
         var resource = resourceFindService.findDetail(findQuery);
 
         boolean parentExists = resource.getParentFolderSeq() != null
-                && resourceFindService.existsByResource(
-                        resourceConverter.toFindQuery(resource.getParentFolderSeq(), userSeq, ResourceType.FOLDER, false));
+                && resourceFindService.existsByResource(resourceConverter.toFindQuery(
+                        resource.getParentFolderSeq(), userSeq, ResourceType.FOLDER, false));
 
         if (resource.getResourceType() == ResourceType.FILE) {
             restoreFileInternal(resourceSeq, parentExists, userSeq);
@@ -217,7 +226,8 @@ public class TrashUseCase {
     // 우회해 @Transactional·@AuditLog가 안 걸리므로, 애노테이션 없는 private으로 내려 공유한다
     private void restoreFileInternal(Long resourceSeq, boolean parentExists, int userSeq) {
 
-        var resourceRestoreDto = trashToResourceConverter.toRestoreDto(resourceSeq, userSeq, ResourceType.FILE, parentExists);
+        var resourceRestoreDto =
+                trashToResourceConverter.toRestoreDto(resourceSeq, userSeq, ResourceType.FILE, parentExists);
         resourceService.restoreFile(resourceRestoreDto);
 
         var toDeleteQuery = trashCommandConverter.toDeleteQuery(resourceSeq, userSeq);
@@ -226,7 +236,8 @@ public class TrashUseCase {
 
     private void restoreFolderInternal(Long resourceSeq, boolean parentExists, int userSeq) {
 
-        var resourceRestoreDto = trashToResourceConverter.toRestoreDto(resourceSeq, userSeq, ResourceType.FOLDER, parentExists);
+        var resourceRestoreDto =
+                trashToResourceConverter.toRestoreDto(resourceSeq, userSeq, ResourceType.FOLDER, parentExists);
         resourceService.restoreFolder(resourceRestoreDto);
 
         var toDeleteQuery = trashCommandConverter.toDeleteQuery(resourceSeq, userSeq);
@@ -280,10 +291,18 @@ public class TrashUseCase {
         trashService.delete(toDeleteQuery);
 
         for (var brief : result.resourceBriefs()) {
-            resourceAuditService.recordPermanentDelete(EventName.FILE_PERMANENT_DELETE, brief.resourceSeq(), brief.resourceName());
+            resourceAuditService.recordPermanentDelete(
+                    EventName.FILE_PERMANENT_DELETE, brief.resourceSeq(), brief.resourceName());
         }
 
-        var postProcessTrashDto = new PostProcessTrashDto(userSeq, userName, result.resourceBriefs(), ResourceType.FILE, userSeq, result.occurredDatetime(), TenantContext.getOrThrow());
+        var postProcessTrashDto = new PostProcessTrashDto(
+                userSeq,
+                userName,
+                result.resourceBriefs(),
+                ResourceType.FILE,
+                userSeq,
+                result.occurredDatetime(),
+                TenantContext.getOrThrow());
         postProcessingOrchestratorRetry.processTrashAndNotify(postProcessTrashDto);
 
         resourceCleanupService.deleteResourceCascade(resourceSeq, userSeq);
@@ -297,7 +316,7 @@ public class TrashUseCase {
 
         var result = resourceService.deleteResourcesAndVersions(resourceSeq, userSeq);
 
-        if(result == null){
+        if (result == null) {
             throw ApiRuntimeException.type(TrashErrorCode.DELETE_FAIL);
         }
 
@@ -306,13 +325,19 @@ public class TrashUseCase {
         var toDeleteQuery = trashCommandConverter.toDeleteQuery(resourceSeq, userSeq);
         trashService.delete(toDeleteQuery);
 
-        var postProcessTrashDto = new PostProcessTrashDto(userSeq, userName, result.resourceBriefs(), ResourceType.FOLDER, userSeq, result.occurredDatetime(), TenantContext.getOrThrow());
+        var postProcessTrashDto = new PostProcessTrashDto(
+                userSeq,
+                userName,
+                result.resourceBriefs(),
+                ResourceType.FOLDER,
+                userSeq,
+                result.occurredDatetime(),
+                TenantContext.getOrThrow());
         postProcessingOrchestratorRetry.processTrashAndNotify(postProcessTrashDto);
 
         resourceCleanupService.deleteResourcesCascade(result.deleteResourceSeqList(), userSeq);
 
         publisher.publishEvent(new ResourceDeletedEvent(result.deleteKeys()));
-
     }
 
     /**
@@ -335,10 +360,10 @@ public class TrashUseCase {
         int batches = 0;
         int deleted = 0;
         for (int from = 0; from < trashSeqs.size(); from += batchSize) {
-            deleted += trashCleanUpService.cleanUpResourcesByUser(userSeq, trashSeqs.subList(from, Math.min(from + batchSize, trashSeqs.size())));
+            deleted += trashCleanUpService.cleanUpResourcesByUser(
+                    userSeq, trashSeqs.subList(from, Math.min(from + batchSize, trashSeqs.size())));
             batches++;
         }
         log.info("[TrashUseCase emptyTrash] userSeq: {}, batches: {}, deleted: {}", userSeq, batches, deleted);
     }
-
 }

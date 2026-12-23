@@ -199,9 +199,13 @@ public class User extends BaseAuditEntity {
         }
     }
 
-    /** 비활성 — 이미 INACTIVE 면 false(변경 없음) */
+    public boolean isDeleted() {
+        return status == UserStatus.DELETED;
+    }
+
+    /** 비활성 — 이미 INACTIVE 거나 DELETED 면 false(변경 없음) */
     public boolean deactivate() {
-        if (status == UserStatus.INACTIVE) {
+        if (status == UserStatus.INACTIVE || isDeleted()) {
             return false;
         }
         this.status = UserStatus.INACTIVE;

@@ -1,15 +1,15 @@
 package com.thinkfree.drive.upload.session.repository;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.upload.session.enums.UploadSaveType;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-import org.jooq.DSLContext;
-
-import java.util.Optional;
-
 import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
 import static com.thinkfree.drive.jooq.Tables.TB_USER;
+
+import com.thinkfree.drive.resource.enums.ResourceType;
+import com.thinkfree.drive.upload.session.enums.UploadSaveType;
+import com.thinkfree.drive.user.enums.UserStatus;
+import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Repository;
 
 /**
  * 업로드 세션·커밋 tx 의 행 잠금(docs/design/upload-session-redesign.md 규칙 8·9, §8).
@@ -40,15 +40,16 @@ public class UploadLockRepository {
      *
      * @param resourceName 폴더 이름(결과의 parentFolderName)
      */
-    public record LockedFolder(long resourceSeq, String resourceName) {
-    }
+    public record LockedFolder(long resourceSeq, String resourceName) {}
 
+    /** 영구 삭제된(DELETED) 사용자면 empty — 삭제를 기다렸다가 잠근 쓰기가 주인 없는 파일을 만들지 않게 */
     public Optional<UserQuota> lockUser(int userSeq) {
         return dsl.select(TB_USER.USE_QUOTA_BYTE, TB_USER.TOTAL_QUOTA_BYTE)
-                  .from(TB_USER)
-                  .where(TB_USER.USER_SEQ.eq(userSeq))
-                  .forNoKeyUpdate()
-                  .fetchOptional(r -> new UserQuota(nz(r.value1()), nz(r.value2())));
+                .from(TB_USER)
+                .where(TB_USER.USER_SEQ.eq(userSeq))
+                .and(TB_USER.STATUS.ne(UserStatus.DELETED))
+                .forNoKeyUpdate()
+                .fetchOptional(r -> new UserQuota(nz(r.value1()), nz(r.value2())));
     }
 
     /**
@@ -57,13 +58,13 @@ public class UploadLockRepository {
      */
     public Optional<LockedFolder> lockLiveFolder(int userSeq, long folderSeq) {
         return dsl.select(TB_RESOURCE.RESOURCE_SEQ, TB_RESOURCE.RESOURCE_NAME)
-                  .from(TB_RESOURCE)
-                  .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
-                  .and(TB_RESOURCE.RESOURCE_SEQ.eq(folderSeq))
-                  .and(TB_RESOURCE.RESOURCE_TYPE.eq(ResourceType.FOLDER))
-                  .and(TB_RESOURCE.IS_DELETE.eq(false))
-                  .forNoKeyUpdate()
-                  .fetchOptional(r -> new LockedFolder(r.value1(), r.value2()));
+                .from(TB_RESOURCE)
+                .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
+                .and(TB_RESOURCE.RESOURCE_SEQ.eq(folderSeq))
+                .and(TB_RESOURCE.RESOURCE_TYPE.eq(ResourceType.FOLDER))
+                .and(TB_RESOURCE.IS_DELETE.eq(false))
+                .forNoKeyUpdate()
+                .fetchOptional(r -> new LockedFolder(r.value1(), r.value2()));
     }
 
     /**
@@ -72,8 +73,7 @@ public class UploadLockRepository {
      * @param storageKey 현재 저장 key — 커밋 tx 가 잠근 뒤 다시 비교하는 base key
      * @param sizeByte   현재 크기 — 진행 중 용량(reserve_byte) = 새 크기 − 이 값(0 이상)
      */
-    public record FileBase(String storageKey, long sizeByte) {
-    }
+    public record FileBase(String storageKey, long sizeByte) {}
 
     /** 살아 있는 파일의 현재 저장 key·크기(잠금 없음) — 덮어쓰기 세션의 base key 와 진행 중 용량 계산용. */
     public Optional<FileBase> findFileBase(int userSeq, Long resourceSeq) {
@@ -81,12 +81,12 @@ public class UploadLockRepository {
             return Optional.empty();
         }
         return dsl.select(TB_RESOURCE.RESOURCE_SAVE_NAME, TB_RESOURCE.SIZE_BYTE)
-                  .from(TB_RESOURCE)
-                  .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
-                  .and(TB_RESOURCE.RESOURCE_SEQ.eq(resourceSeq))
-                  .and(TB_RESOURCE.RESOURCE_TYPE.eq(ResourceType.FILE))
-                  .and(TB_RESOURCE.IS_DELETE.eq(false))
-                  .fetchOptional(r -> new FileBase(r.value1(), nz(r.value2())));
+                .from(TB_RESOURCE)
+                .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
+                .and(TB_RESOURCE.RESOURCE_SEQ.eq(resourceSeq))
+                .and(TB_RESOURCE.RESOURCE_TYPE.eq(ResourceType.FILE))
+                .and(TB_RESOURCE.IS_DELETE.eq(false))
+                .fetchOptional(r -> new FileBase(r.value1(), nz(r.value2())));
     }
 
     /**
@@ -98,13 +98,13 @@ public class UploadLockRepository {
             return Optional.empty();
         }
         return dsl.select(TB_RESOURCE.EXT)
-                  .from(TB_RESOURCE)
-                  .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
-                  .and(TB_RESOURCE.RESOURCE_SEQ.eq(resourceSeq))
-                  .and(TB_RESOURCE.RESOURCE_TYPE.eq(ResourceType.FILE))
-                  .and(TB_RESOURCE.IS_DELETE.eq(false))
-                  .fetchOptional(TB_RESOURCE.EXT)
-                  .filter(ext -> !ext.isBlank());
+                .from(TB_RESOURCE)
+                .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
+                .and(TB_RESOURCE.RESOURCE_SEQ.eq(resourceSeq))
+                .and(TB_RESOURCE.RESOURCE_TYPE.eq(ResourceType.FILE))
+                .and(TB_RESOURCE.IS_DELETE.eq(false))
+                .fetchOptional(TB_RESOURCE.EXT)
+                .filter(ext -> !ext.isBlank());
     }
 
     /**
@@ -117,18 +117,19 @@ public class UploadLockRepository {
     public boolean isTargetLive(int userSeq, UploadSaveType saveType, Long parentFolderSeq, Long resourceSeq) {
         return switch (saveType) {
             case DUPLICATE -> parentFolderSeq == null || existsLive(userSeq, parentFolderSeq, ResourceType.FOLDER);
-            case VERSION, OVERWRITE, RESTORE -> resourceSeq != null && existsLive(userSeq, resourceSeq, ResourceType.FILE);
+            case VERSION, OVERWRITE, RESTORE ->
+                resourceSeq != null && existsLive(userSeq, resourceSeq, ResourceType.FILE);
         };
     }
 
     /** 살아 있는(휴지통 아님) 리소스인지(잠금 없음). */
     public boolean existsLive(int userSeq, long resourceSeq, ResourceType type) {
         return dsl.fetchExists(dsl.selectOne()
-                                  .from(TB_RESOURCE)
-                                  .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
-                                  .and(TB_RESOURCE.RESOURCE_SEQ.eq(resourceSeq))
-                                  .and(TB_RESOURCE.RESOURCE_TYPE.eq(type))
-                                  .and(TB_RESOURCE.IS_DELETE.eq(false)));
+                .from(TB_RESOURCE)
+                .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
+                .and(TB_RESOURCE.RESOURCE_SEQ.eq(resourceSeq))
+                .and(TB_RESOURCE.RESOURCE_TYPE.eq(type))
+                .and(TB_RESOURCE.IS_DELETE.eq(false)));
     }
 
     private static long nz(Long value) {

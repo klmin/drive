@@ -208,8 +208,8 @@ public class DefaultUserService implements UserService {
     @Override
     @Transactional
     public void lockUsersInSeqOrder(Collection<Integer> userSeqs) {
-        // IN 한 문장(lockUsers)은 잠그는 순서가 정해지지 않아 행마다 따로 — 정렬 순서가 곧 잠금 순서
-        userSeqs.stream().filter(Objects::nonNull).distinct().sorted().forEach(userRepository::lockUser);
+        userRepository.lockUsers(
+                userSeqs.stream().filter(Objects::nonNull).distinct().toList());
     }
 
     @Transactional
@@ -264,13 +264,24 @@ public class DefaultUserService implements UserService {
                 beforeUser.getProfileImageKey(),
                 updateDto.profileImageFile(),
                 updateDto.deleteProfileImage());
-        requireUser(loginUserSeq)
-                .changeProfile(
-                        updateDto.phoneNumber(),
-                        updateDto.userLanguage(),
-                        updateDto.defaultLandingPage(),
-                        storageKey,
-                        updateDto.countryCode());
+
+        // 이미지를 올린 뒤에 잠근다(업로드 동안 잠금을 쥐지 않게). 그 사이 영구 삭제됐으면 실패
+        User user = lockUserBySeq(loginUserSeq);
+        if (user.isDeleted()) {
+            if (updateDto.profileImageFile() != null) {
+                // 이전과 같은 키로 덮어쓴 경우도 지운다 — 삭제된 계정이라 되돌릴 이미지가 없다
+                deleteProfileImageOnRollback(storageKey);
+            }
+            throw ApiRuntimeException.type(UserErrorCode.USER_NOT_FOUND);
+        }
+        // 이미지를 안 건드리면 잠근 뒤의 값을 유지한다 — 잠그기 전에 읽은 키를 넣으면 기다리는 동안 바뀐 이미지를 되돌린다
+        boolean imageChanged = updateDto.profileImageFile() != null || updateDto.deleteProfileImage();
+        user.changeProfile(
+                updateDto.phoneNumber(),
+                updateDto.userLanguage(),
+                updateDto.defaultLandingPage(),
+                imageChanged ? storageKey : user.getProfileImageKey(),
+                updateDto.countryCode());
 
         userAuditService.recordSelfInfoUpdate(beforeUser, updateDto.countryCode(), updateDto.phoneNumber());
         log.info("{ UserService } : 사용자 정보 수정 완료");
@@ -521,17 +532,17 @@ public class DefaultUserService implements UserService {
             throw ApiRuntimeException.type(UserErrorCode.CANNOT_DEACTIVATE_SELF_OR_DEFAULT_ADMIN);
         }
 
-        // 없거나 이미 INACTIVE 면 실패(구 JPQL 0행과 같음). 수정자·수정일은 Auditing
-        User user = userSeq == null ? null : userRepository.findById(userSeq);
+        // 없거나 이미 INACTIVE·DELETED 면 실패. 잠근 뒤 판정 — 영구 삭제와 겹치면 옛 상태를 보고 삭제된 계정을 되살린다. 수정자·수정일은 Auditing
+        User user = userSeq == null ? null : userRepository.lockUser(userSeq);
         DriveAssert.throwIfFalse(user != null && user.deactivate(), UserErrorCode.INACTIVATE_FAIL);
 
         log.info("{ UserService } : 사용자 비활성화 완료");
     }
 
-    /** 없거나 ACTIVE·INACTIVE 가 아니면 실패(구 JPQL 0행과 같음). 수정자·수정일은 Auditing */
+    /** 없거나 ACTIVE·INACTIVE 가 아니면 실패(구 JPQL 0행과 같음). 잠근 뒤 판정(deactivateUser 와 같은 이유). 수정자·수정일은 Auditing */
     @Transactional
     public void withdraw(int userSeq, Instant pendingDeleteDate, Instant deleteScheduleTime) {
-        User user = userRepository.findById(userSeq);
+        User user = userRepository.lockUser(userSeq);
         DriveAssert.throwIfFalse(
                 user != null && user.withdraw(pendingDeleteDate, deleteScheduleTime),
                 UserErrorCode.WITHDRAW_PENDING_FAIL);
@@ -626,24 +637,27 @@ public class DefaultUserService implements UserService {
         var resetContext = resolveValidResetToken(token);
         tenantPolicy.requireSelfPasswordChangeable(resetContext.user().getUserSeq());
 
+        // 사용자 행 먼저 — 영구 삭제(사용자 행 → 토큰 행)와 순서가 엇갈리면 교착
+        User user = lockUserBySeq(resetContext.passwordResetToken().getUserSeq());
+
         // 1회용 보장 — 토큰을 먼저 소비(삭제 0행 = 이미 소비, 동시 요청 포함)하고 나서 비밀번호를 바꾼다
         DriveAssert.throwIfZero(
                 passwordResetTokenRepository.deleteByTokenHash(
                         resetContext.passwordResetToken().getTokenHash()),
                 UserErrorCode.INVALID_PASSWORD_RESET_TOKEN);
         // 미인증 경로 — Auditing 수정자는 시큐리티 사용자가 없어 이전 값 유지, 수정일만 갱신
-        requireUser(resetContext.passwordResetToken().getUserSeq()).changePassword(Password.encrypt(newPwd, ENCODER));
+        user.changePassword(Password.encrypt(newPwd, ENCODER));
         userLogService.registerChangePasswordLog(
                 resetContext.passwordResetToken().getUserSeq(), httpRequest, ActorType.USER);
 
         // 이벤트는 "대상 계정"의 role로 결정(대상=본인). ADMIN 역할 보유면 ADMIN_PASSWORD_CHANGE, 아니면 USER_PASSWORD_CHANGE(다중 역할 —
         // tb_user_role).
         // 미인증(SecurityContext 비어있음)이라 행위자를 Aspect가 채울 수 없어 대상 본인을 행위자로 직접 override(LOGIN 경로와 동일 패턴).
-        UserDetailData user = resetContext.user();
-        EventName eventName = userRoleFindService.holds(user.getUserSeq(), RoleType.ADMIN)
+        UserDetailData resetUser = resetContext.user();
+        EventName eventName = userRoleFindService.holds(resetUser.getUserSeq(), RoleType.ADMIN)
                 ? EventName.ADMIN_PASSWORD_CHANGE
                 : EventName.USER_PASSWORD_CHANGE;
-        userAuditService.recordSelfActed(eventName, user);
+        userAuditService.recordSelfActed(eventName, resetUser);
     }
 
     private record ResetContext(PasswordResetToken passwordResetToken, UserDetailData user) {}

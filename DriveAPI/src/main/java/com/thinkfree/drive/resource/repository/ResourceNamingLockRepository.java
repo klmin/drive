@@ -1,12 +1,13 @@
 package com.thinkfree.drive.resource.repository;
 
+import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
+import static com.thinkfree.drive.jooq.Tables.TB_USER;
+
 import com.thinkfree.drive.resource.enums.ResourceType;
+import com.thinkfree.drive.user.enums.UserStatus;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
 
 /**
  * 이름을 정하는 경로(폴더 생성·이름 변경·이동·복원·업로드)의 직렬화 잠금(docs/design/upload-session-redesign.md 규칙 9, §3 #8·#9).
@@ -27,38 +28,38 @@ public class ResourceNamingLockRepository {
      *
      * @param parentFolderSeq 부모 폴더 seq(루트면 null)
      */
-    public record Parent(Long parentFolderSeq) {
-    }
+    public record Parent(Long parentFolderSeq) {}
 
     /** @return 대상이 없으면 empty(뒤이은 대상 잠금이 NOT_FOUND 를 낸다) */
     public java.util.Optional<Parent> findParent(int userSeq, long resourceSeq) {
         return dsl.select(TB_RESOURCE.PARENT_FOLDER_SEQ)
-                  .from(TB_RESOURCE)
-                  .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
-                  .and(TB_RESOURCE.RESOURCE_SEQ.eq(resourceSeq))
-                  .fetchOptional(r -> new Parent(r.value1()));
+                .from(TB_RESOURCE)
+                .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
+                .and(TB_RESOURCE.RESOURCE_SEQ.eq(resourceSeq))
+                .fetchOptional(r -> new Parent(r.value1()));
     }
 
-    /** 루트에 이름을 정할 때 — 사용자 행 잠금. @return 행이 있으면 true */
+    /** 루트에 이름을 정할 때 — 사용자 행 잠금. @return 영구 삭제되지 않은 사용자 행이 있으면 true */
     public boolean lockUser(int userSeq) {
         return dsl.select(TB_USER.USER_SEQ)
-                  .from(TB_USER)
-                  .where(TB_USER.USER_SEQ.eq(userSeq))
-                  .forNoKeyUpdate()
-                  .fetchOptional()
-                  .isPresent();
+                .from(TB_USER)
+                .where(TB_USER.USER_SEQ.eq(userSeq))
+                .and(TB_USER.STATUS.ne(UserStatus.DELETED))
+                .forNoKeyUpdate()
+                .fetchOptional()
+                .isPresent();
     }
 
     /** 폴더 안에 이름을 정할 때 — 살아 있는(휴지통 아님) 폴더 행 잠금. @return 그런 폴더가 있으면 true */
     public boolean lockLiveFolder(int userSeq, long folderSeq) {
         return dsl.select(TB_RESOURCE.RESOURCE_SEQ)
-                  .from(TB_RESOURCE)
-                  .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
-                  .and(TB_RESOURCE.RESOURCE_SEQ.eq(folderSeq))
-                  .and(TB_RESOURCE.RESOURCE_TYPE.eq(ResourceType.FOLDER))
-                  .and(TB_RESOURCE.IS_DELETE.eq(false))
-                  .forNoKeyUpdate()
-                  .fetchOptional()
-                  .isPresent();
+                .from(TB_RESOURCE)
+                .where(TB_RESOURCE.USER_SEQ.eq(userSeq))
+                .and(TB_RESOURCE.RESOURCE_SEQ.eq(folderSeq))
+                .and(TB_RESOURCE.RESOURCE_TYPE.eq(ResourceType.FOLDER))
+                .and(TB_RESOURCE.IS_DELETE.eq(false))
+                .forNoKeyUpdate()
+                .fetchOptional()
+                .isPresent();
     }
 }
