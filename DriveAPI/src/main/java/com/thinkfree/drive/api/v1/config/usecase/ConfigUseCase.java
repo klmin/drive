@@ -1,12 +1,12 @@
 package com.thinkfree.drive.api.v1.config.usecase;
 
+import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
 import com.thinkfree.drive.api.v1.config.converter.ConfigResponseConverter;
 import com.thinkfree.drive.api.v1.config.response.ClientConfigResponse;
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
 import com.thinkfree.drive.api.v1.config.response.FileSizeLimitResponse;
 import com.thinkfree.drive.api.v1.config.response.OfficeResponse;
 import com.thinkfree.drive.api.v1.config.response.TenantConfigResponse;
-import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
+import com.thinkfree.drive.docai.config.DocumentAiProperty;
 import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.license.Constants;
 import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
@@ -15,13 +15,12 @@ import com.thinkfree.drive.license.service.SeatLicenseService;
 import com.thinkfree.drive.share.setting.facade.ShareSettingFacade;
 import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import com.thinkfree.drive.tenant.service.TenantFindService;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
-
-import java.util.Map;
 
 @Slf4j
 @Service
@@ -53,7 +52,7 @@ public class ConfigUseCase {
         return configResponseConverter.toFileSizeLimitResponse(dto);
     }
 
-    public OfficeResponse getOfficeConfig(){
+    public OfficeResponse getOfficeConfig() {
         var dto = systemConfigFindService.findOfficeConfig(TenantContext.getOrThrow());
         return configResponseConverter.toOfficeResponse(dto);
     }
@@ -64,9 +63,12 @@ public class ConfigUseCase {
         boolean shareStatus = shareSettingFacade.resolve(tenantSeq).shareEnabled();
         var dto = systemConfigFindService.findClientConfig(tenantSeq, shareStatus);
         int tenantCount = tenantFindService.countActiveSelfManagedTenants();
-        boolean documentAiStatus = documentAiProperty.enabled() && systemConfigFindService.isDocumentAiEnabled(tenantSeq);
-        boolean assistantSearchStatus = documentAiStatus && documentAiProperty.assistant().search().enabled();
-        return configResponseConverter.toClientConfigResponse(dto, tenantCount, documentAiStatus, assistantSearchStatus);
+        boolean documentAiStatus =
+                documentAiProperty.enabled() && systemConfigFindService.isDocumentAiEnabled(tenantSeq);
+        boolean assistantSearchStatus =
+                documentAiStatus && documentAiProperty.assistant().search().enabled();
+        return configResponseConverter.toClientConfigResponse(
+                dto, tenantCount, documentAiStatus, assistantSearchStatus);
     }
 
     /** 요청 테넌트의 유형·사용자 모드 — 화면의 버튼 on/off 용(거부 판정은 TenantPolicy) */
@@ -101,5 +103,4 @@ public class ConfigUseCase {
         int currentActiverUserNum = seatLicenseService.getCurrentActiveUserNum(tenantSeq);
         return licenseService.convertLicenseForDisplay(licenseStateMap, currentActiverUserNum);
     }
-
 }

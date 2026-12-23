@@ -1,7 +1,6 @@
 package com.thinkfree.drive.api.v1.admin.documentai.response;
 
 import com.thinkfree.drive.docai.model.DocumentIndexStatus;
-
 import java.util.Map;
 
 /**
@@ -9,5 +8,4 @@ import java.util.Map;
  * @param enabled   이 테넌트의 opt-in
  * @param documents 상태별 파일 수(available 일 때만)
  */
-public record DocumentAiStatusResponse(boolean available, boolean enabled, Map<DocumentIndexStatus, Long> documents) {
-}
+public record DocumentAiStatusResponse(boolean available, boolean enabled, Map<DocumentIndexStatus, Long> documents) {}

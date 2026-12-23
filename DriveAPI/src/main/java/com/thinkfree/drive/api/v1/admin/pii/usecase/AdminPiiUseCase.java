@@ -17,12 +17,11 @@ import com.thinkfree.drive.pii.query.PiiQueryRepository.Cursor;
 import com.thinkfree.drive.pii.query.PiiQueryRepository.HighFile;
 import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import com.thinkfree.drive.systemconfig.service.SystemConfigService;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Map;
 
 /** 테넌트 관리자 — 민감정보 탐지 설정·현황·고위험 파일·백필(설계 Phase 3). 모두 요청자 테넌트(TenantContext) 범위 */
 @Service
@@ -45,8 +44,12 @@ public class AdminPiiUseCase {
     public PiiStatusResponse status() {
         int tenantSeq = TenantContext.getOrThrow();
         boolean available = documentAiProperty.enabled();
-        return new PiiStatusResponse(available, settings.isPiiScanEnabled(tenantSeq), settings.findPiiSharePolicy(tenantSeq), property.lowThreshold(),
-                                     available ? queryRepository.countByLevelOfTenant(tenantSeq) : Map.of());
+        return new PiiStatusResponse(
+                available,
+                settings.isPiiScanEnabled(tenantSeq),
+                settings.findPiiSharePolicy(tenantSeq),
+                property.lowThreshold(),
+                available ? queryRepository.countByLevelOfTenant(tenantSeq) : Map.of());
     }
 
     /** 바꾼 서버는 캐시를 바로 비운다 — 다른 서버는 최대 30초 늦게 반영된다 */

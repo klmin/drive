@@ -1,5 +1,14 @@
 package com.thinkfree.drive.api.v1.admin.pii;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.thinkfree.drive.api.v1.admin.pii.usecase.AdminPiiUseCase;
 import com.thinkfree.drive.auditlog.service.SettingAuditService;
 import com.thinkfree.drive.docai.config.DocumentAiProperty;
@@ -13,21 +22,11 @@ import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
 import com.thinkfree.drive.pii.query.PiiQueryRepository;
 import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import com.thinkfree.drive.systemconfig.service.SystemConfigService;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
-
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 class AdminPiiUseCaseTest {
 
@@ -84,17 +83,22 @@ class AdminPiiUseCaseTest {
         order.verify(systemConfigService).upsertPiiSharePolicy(TENANT, PiiSharePolicy.BLOCK, ADMIN);
         order.verify(tenantPolicy).evict(TENANT);
         verify(settingAuditService).recordSwitchChangeIfNeeded("piiScan", true, false);
-        verify(settingAuditService).recordChoiceChangeIfNeeded("piiSharePolicy", PiiSharePolicy.WARN, PiiSharePolicy.BLOCK);
+        verify(settingAuditService)
+                .recordChoiceChangeIfNeeded("piiSharePolicy", PiiSharePolicy.WARN, PiiSharePolicy.BLOCK);
     }
 
     @Test
     void 백필은_서버와_테넌트가_모두_켜져_있어야_한다() {
         assertThatThrownBy(() -> useCase(false).backfill())
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(PiiErrorCode.SERVER_DISABLED));
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(PiiErrorCode.SERVER_DISABLED));
 
         when(settings.isPiiScanEnabled(TENANT)).thenReturn(false);
         assertThatThrownBy(() -> useCase(true).backfill())
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(PiiErrorCode.TENANT_DISABLED));
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(PiiErrorCode.TENANT_DISABLED));
         verify(backfillService, never()).enqueueTenantAsync(TENANT);
 
         when(settings.isPiiScanEnabled(TENANT)).thenReturn(true);
@@ -106,8 +110,15 @@ class AdminPiiUseCaseTest {
     private AdminPiiUseCase useCase(boolean serverEnabled) {
         DocumentAiProperty documentAi = mock(DocumentAiProperty.class);
         when(documentAi.enabled()).thenReturn(serverEnabled);
-        return new AdminPiiUseCase(documentAi, new PiiProperty(20, 2), settings, systemConfigService, settingAuditService, tenantPolicy,
-                                   queryRepository, provider(serverEnabled ? backfillService : null));
+        return new AdminPiiUseCase(
+                documentAi,
+                new PiiProperty(20, 2),
+                settings,
+                systemConfigService,
+                settingAuditService,
+                tenantPolicy,
+                queryRepository,
+                provider(serverEnabled ? backfillService : null));
     }
 
     @SuppressWarnings("unchecked")

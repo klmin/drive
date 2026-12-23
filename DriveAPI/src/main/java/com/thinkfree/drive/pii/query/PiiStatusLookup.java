@@ -6,13 +6,12 @@ import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.pii.detect.PiiLevel;
 import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
 import com.thinkfree.drive.pii.query.PiiQueryRepository.Finding;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 목록·상세에 붙일 탐지 결과 — 서버가 탐지하지 않거나 보는 사람의 테넌트가 탐지를 꺼 두었으면 묻지 않는다.

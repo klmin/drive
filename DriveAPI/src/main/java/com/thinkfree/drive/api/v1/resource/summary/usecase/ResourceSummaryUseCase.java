@@ -21,7 +21,8 @@ public class ResourceSummaryUseCase {
     }
 
     public SummaryView generate(long resourceSeq, Integer sharedByUserSeq, int requestUserSeq) {
-        return service().generate(MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq), resourceSeq, requestUserSeq);
+        return service()
+                .generate(MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq), resourceSeq, requestUserSeq);
     }
 
     private DocumentSummaryService service() {

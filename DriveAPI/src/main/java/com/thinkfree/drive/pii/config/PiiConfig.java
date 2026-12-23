@@ -48,31 +48,52 @@ public class PiiConfig {
     }
 
     @Bean
-    PiiScanService piiScanService(DocumentSourceReader sourceReader, DocumentRepository documentRepository, PiiScanRepository scanRepository,
-                                  PiiTenantPolicy tenantPolicy, PiiDetector detector, PiiProperty property, PiiMetrics metrics,
-                                  PiiExposureAlerts exposureAlerts) {
-        return new PiiScanService(sourceReader, documentRepository, scanRepository, tenantPolicy, detector, property.lowThreshold(), metrics,
-                                  exposureAlerts);
+    PiiScanService piiScanService(
+            DocumentSourceReader sourceReader,
+            DocumentRepository documentRepository,
+            PiiScanRepository scanRepository,
+            PiiTenantPolicy tenantPolicy,
+            PiiDetector detector,
+            PiiProperty property,
+            PiiMetrics metrics,
+            PiiExposureAlerts exposureAlerts) {
+        return new PiiScanService(
+                sourceReader,
+                documentRepository,
+                scanRepository,
+                tenantPolicy,
+                detector,
+                property.lowThreshold(),
+                metrics,
+                exposureAlerts);
     }
 
     @Bean
     KafkaAdmin.NewTopics piiTopics(DocumentAiProperty documentAiProperty) {
         var topic = documentAiProperty.topic();
-        return new KafkaAdmin.NewTopics(TopicBuilder.name(DLQ_TOPIC).partitions(topic.partitions()).replicas(topic.replicas())
-                                                    .config(TopicConfig.RETENTION_MS_CONFIG, String.valueOf(topic.dlqRetention().toMillis()))
-                                                    .build());
+        return new KafkaAdmin.NewTopics(TopicBuilder.name(DLQ_TOPIC)
+                .partitions(topic.partitions())
+                .replicas(topic.replicas())
+                .config(
+                        TopicConfig.RETENTION_MS_CONFIG,
+                        String.valueOf(topic.dlqRetention().toMillis()))
+                .build());
     }
 
     @Bean(CONTAINER_FACTORY)
     ConcurrentKafkaListenerContainerFactory<Object, Object> piiContainerFactory(
-            ConcurrentKafkaListenerContainerFactoryConfigurer configurer, ConsumerFactory<Object, Object> consumerFactory,
-            KafkaTemplate<Object, Object> kafkaTemplate, DocumentAiProperty documentAiProperty, PiiProperty property) {
+            ConcurrentKafkaListenerContainerFactoryConfigurer configurer,
+            ConsumerFactory<Object, Object> consumerFactory,
+            KafkaTemplate<Object, Object> kafkaTemplate,
+            DocumentAiProperty documentAiProperty,
+            PiiProperty property) {
         var topic = documentAiProperty.topic();
         var backOff = new ExponentialBackOffWithMaxRetries(topic.retryAttempts());
         backOff.setInitialInterval(topic.retryInitialInterval().toMillis());
         backOff.setMultiplier(2.0);
         backOff.setMaxInterval(topic.retryMaxInterval().toMillis());
-        var recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate, (record, e) -> new TopicPartition(DLQ_TOPIC, -1));
+        var recoverer =
+                new DeadLetterPublishingRecoverer(kafkaTemplate, (record, e) -> new TopicPartition(DLQ_TOPIC, -1));
 
         var factory = new ConcurrentKafkaListenerContainerFactory<Object, Object>();
         configurer.configure(factory, consumerFactory);

@@ -2,7 +2,6 @@ package com.thinkfree.drive.api.v1.admin.pii.response;
 
 import com.thinkfree.drive.pii.policy.PiiSharePolicy;
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.util.Map;
 
 /**
@@ -14,9 +13,13 @@ public record PiiStatusResponse(
         boolean available,
         boolean scanEnabled,
         PiiSharePolicy sharePolicy,
-        @Schema(description = "A file counts as LOW when it holds at least this many phone numbers and email addresses together. Server setting.")
+
+        @Schema(
+                description =
+                        "A file counts as LOW when it holds at least this many phone numbers and email addresses together. Server setting.")
         int lowThreshold,
-        @Schema(description = "File counts by the level of their current content: NONE, LOW, HIGH, UNSCANNED. Files in the trash are not counted.")
-        Map<String, Long> files
-) {
-}
+
+        @Schema(
+                description =
+                        "File counts by the level of their current content: NONE, LOW, HIGH, UNSCANNED. Files in the trash are not counted.")
+        Map<String, Long> files) {}

@@ -12,6 +12,4 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties("drive.pii")
 public record PiiProperty(
         @DefaultValue("20") int lowThreshold,
-        @DefaultValue("2") int concurrency
-) {
-}
+        @DefaultValue("2") int concurrency) {}

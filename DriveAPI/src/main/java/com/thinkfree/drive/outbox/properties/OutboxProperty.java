@@ -1,9 +1,8 @@
 package com.thinkfree.drive.outbox.properties;
 
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
-
-import java.time.Duration;
 
 /**
  * outbox 설정(drive.outbox.*). 켜짐 여부는 이벤트를 쓰는 기능에 따른다({@link com.thinkfree.drive.outbox.OutboxActivation}).
@@ -20,6 +19,4 @@ public record OutboxProperty(
         @DefaultValue("500") int relayBatchSize,
         @DefaultValue("10s") Duration relayTimeBudget,
         @DefaultValue("30s") Duration publishTimeout,
-        @DefaultValue("3d") Duration retention
-) {
-}
+        @DefaultValue("3d") Duration retention) {}
