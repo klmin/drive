@@ -2777,7 +2777,7 @@ export interface paths {
         };
         /**
          * Download a file version by token
-         * @description Streams the version identified by the signed token in the dt query parameter.
+         * @description Streams the version identified by the signed token in the dt query parameter. To resume an interrupted download, send a single-range Range header with the received ETag in If-Range; the response is 206.
          */
         get: operations["downloadByToken"];
         put?: never;
@@ -3097,7 +3097,7 @@ export interface paths {
         };
         /**
          * Download a file by token
-         * @description Streams the file associated with the signed download token in the dt query parameter.
+         * @description Streams the file associated with the signed download token in the dt query parameter. To resume an interrupted download, send a single-range Range header with the received ETag in If-Range; the response is 206.
          */
         get: operations["downloadByToken_3"];
         put?: never;

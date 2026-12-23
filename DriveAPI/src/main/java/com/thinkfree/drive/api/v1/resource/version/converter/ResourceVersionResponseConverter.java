@@ -6,6 +6,7 @@ import com.thinkfree.drive.api.v1.resource.version.response.ResourceVersionListR
 import com.thinkfree.drive.application.file.info.FileStreamInfo;
 import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.thinkfree.drive.application.version.info.VersionListInfo;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;
 import org.mapstruct.Mapper;
@@ -24,9 +25,9 @@ public interface ResourceVersionResponseConverter {
         return DownloadLinkResponse.Version(resourceSeq, info.downloadToken());
     }
 
-    /** 파일 이름만 정한 200 응답 — 본문 스레드가 파일을 열어 타입·길이를 채우고 보낸다(StreamingDownloads) */
-    default ResponseEntity<StreamingResponseBody> toStreamingResponse(
-            FileStreamInfo info, HttpServletResponse response) {
-        return StreamingDownloads.of(info.fileName(), info.opener(), response);
+    /** 이어받기(Range)까지 지원하는 응답 — 다운로드 링크(토큰)용 */
+    default ResponseEntity<StreamingResponseBody> toResumableResponse(
+            FileStreamInfo info, HttpServletRequest request, HttpServletResponse response) {
+        return StreamingDownloads.resumable(info.fileName(), info.opener(), request, response);
     }
 }

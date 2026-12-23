@@ -39,6 +39,38 @@ for (const [mode, account, prefix] of [
             expect(await readFile(await file.path(), 'utf8')).toBe('안녕하세요 e2e');
         });
 
+        test('다운로드 이어받기 — 같은 링크로 남은 부분만, 내용이 다르면 처음부터', async ({
+            page,
+        }) => {
+            const name = `${unique('resume')}.txt`;
+            await upload(page, textFile(name, '0123456789'));
+            const download = page.waitForEvent('download');
+            await rowMenu(page, name, '다운로드');
+            const url = (await download).url();
+
+            const full = await page.request.get(url);
+            expect(full.status()).toBe(200);
+            expect(full.headers()['accept-ranges']).toBe('bytes');
+            const etag = full.headers()['etag']!;
+
+            const rest = await page.request.get(url, {
+                headers: { Range: 'bytes=6-', 'If-Range': etag },
+            });
+            expect(rest.status()).toBe(206);
+            expect(rest.headers()['content-range']).toBe('bytes 6-9/10');
+            expect(await rest.text()).toBe('6789');
+
+            const changed = await page.request.get(url, {
+                headers: { Range: 'bytes=6-', 'If-Range': '"other"' },
+            });
+            expect(changed.status()).toBe(200);
+            expect(await changed.text()).toBe('0123456789');
+
+            const outside = await page.request.get(url, { headers: { Range: 'bytes=10-' } });
+            expect(outside.status()).toBe(416);
+            expect(outside.headers()['content-range']).toBe('bytes */10');
+        });
+
         test('이름 변경·중요 표시·휴지통·복원', async ({ page }) => {
             const base = unique('note');
             await upload(page, textFile(`${base}.txt`, 'x'));

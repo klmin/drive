@@ -16,7 +16,7 @@
 | Redis | 의존성만 있고 코드에서 안 씀(`management.health.redis.enabled=false`) | |
 | 요청 수 제한 | **없음** | |
 | 업로드 동시 상한 | **없음** — 비정상 클라이언트가 Tomcat 스레드 198/200 점유(k6) | 다운로드는 `drive.download.stream.max-threads=100` |
-| 파일 바이트 경로 | 업로드·다운로드 모두 WAS 경유. 복사는 S3 서버측(`CopyObject`·`UploadPartCopy`) | presigned·Range 없음 |
+| 파일 바이트 경로 | 업로드·다운로드 모두 WAS 경유. 복사는 S3 서버측(`CopyObject`·`UploadPartCopy`) | presigned 없음. Range 는 파일·버전 다운로드 링크만 |
 
 요청 하나가 인증 단계에서 DB 를 여러 번 조회한다: JWT 블랙리스트(`existsByTokenHash`), 사용자(`loadUserByUserSeq`), IP 정책(`findAccessRestrictionStatusConfig` + CIDR·국가 목록). API Key 요청은 키 조회 SELECT 2번에 매번 `last_used_date` UPDATE 까지 한다. 코드 전체에 `@Cacheable` 이 없다.
 
@@ -181,7 +181,7 @@ CacheInvalidator.invalidate("ip-policy", "3")
 | 항목 | 왜 | 판단 |
 |---|---|---|
 | **DB 커넥션 수** | Hikari 최대 50 × WAS 대수가 PostgreSQL `max_connections` 를 금방 넘는다 | WAS 3대 이상이면 PgBouncer(transaction 모드) 검토. 읽기 복제본은 그다음 |
-| **파일 바이트가 모두 WAS 경유** | 트래픽 확장의 가장 큰 지렛대 | presigned 직접 업로드·다운로드, 다운로드 Range(upload-session todo C) |
+| **파일 바이트가 모두 WAS 경유** | 트래픽 확장의 가장 큰 지렛대 | presigned 직접 업로드·다운로드(upload-session todo C) |
 | **인증 단계 DB 조회** | k6 300명부터 Hikari 대기 — 원인이 인증 조회라는 것은 **추정**(측정으로 확인 안 됨) | 3-1 캐시 + API Key `last_used_date` 1분에 한 번(PR #99). 반영 뒤 같은 시나리오로 확인 |
 | **한 사용자 공간에 쓰기 몰림** | 사용자 행 잠금으로 초당 약 170건 상한(k6 결과 4) | 용량이 안 바뀌는 작업에서 사용자 행 잠금 제외 검토 — 잠금 순서 규칙과 같이 |
 | **쓰기 API 재시도 중복** | 앞단·클라이언트가 타임아웃 뒤 재시도하면 복사·폴더 생성이 두 번 된다 | 이름 충돌 처리로 대부분 막히지만, 비동기 복사 도입 때 `Idempotency-Key` 검토 |

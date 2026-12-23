@@ -1,22 +1,22 @@
 package com.thinkfree.drive.download.service;
 
-import tools.jackson.databind.ObjectMapper;
 import com.thinkfree.drive.download.token.DownloadPayload;
 import com.thinkfree.drive.download.token.MultiDownloadPayload;
 import com.thinkfree.drive.download.token.VersionDownloadPayload;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.resource.exception.ResourceErrorCode;
+import com.thinkfree.drive.util.SecurityUtil;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.LinkedHashSet;
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.ObjectMapper;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +27,10 @@ public class DownloadTokenService {
 
     @Value("${download.expire}")
     private Duration expire;
+
+    /** 이어받기를 지원하는 파일·버전 링크의 수명 — 끊긴 뒤 같은 링크로 다시 요청하므로 다운로드가 끝날 만큼 길어야 한다 */
+    @Value("${download.resumable-expire}")
+    private Duration resumableExpire;
 
     private final ObjectMapper objectMapper;
 
@@ -42,60 +46,57 @@ public class DownloadTokenService {
         }
     }
 
-    /** 단기 다운로드용 signed URL token 생성 */
+    /** 파일 링크 — 이어받기 동안 살아 있다 */
     public String createSignedUrl(Long resourceSeq, Integer userSeq, Integer sharedByUserSeq, int requestUserSeq) {
-        long now = System.currentTimeMillis();
-        long exp = now + (expire.toMillis());
-
-        DownloadPayload payload = new DownloadPayload(
-                resourceSeq,
-                userSeq,
-                sharedByUserSeq,
-                requestUserSeq,
-                exp
-        );
-
-        return createToken(payload);
+        return createToken(new DownloadPayload(
+                resourceSeq, userSeq, sharedByUserSeq, requestUserSeq, expiresAfter(resumableExpire), isIpExempt()));
     }
 
-    public String createSignedUrlForMulti(LinkedHashSet<MultiDownloadPayload.DownloadItem> items,
-                                          int requestUserSeq) {
-
-        long now = System.currentTimeMillis();
-        long exp = now + (expire.toMillis());
-
-        MultiDownloadPayload payload = new MultiDownloadPayload(items, requestUserSeq, exp);
-
-        return createToken(payload);
+    /** 폴더 zip 링크 */
+    public String createSignedUrlForFolder(
+            Long resourceSeq, Integer userSeq, Integer sharedByUserSeq, int requestUserSeq) {
+        return createToken(new DownloadPayload(
+                resourceSeq, userSeq, sharedByUserSeq, requestUserSeq, expiresAfter(expire), isIpExempt()));
     }
 
-    public String createSignedUrlForVersion(Long resourceSeq, Long resourceVersionSeq, Integer sharedByUserSeq, int requestUserSeq) {
-        long now = System.currentTimeMillis();
-        long exp = now + (expire.toMillis());
+    /** 여러 항목 zip 링크 */
+    public String createSignedUrlForMulti(LinkedHashSet<MultiDownloadPayload.DownloadItem> items, int requestUserSeq) {
+        return createToken(new MultiDownloadPayload(items, requestUserSeq, expiresAfter(expire)));
+    }
 
-        VersionDownloadPayload payload = new VersionDownloadPayload(
+    /** 파일 버전 링크 — 이어받기 동안 살아 있다 */
+    public String createSignedUrlForVersion(
+            Long resourceSeq, Long resourceVersionSeq, Integer sharedByUserSeq, int requestUserSeq) {
+        return createToken(new VersionDownloadPayload(
                 resourceSeq,
                 resourceVersionSeq,
                 sharedByUserSeq,
                 requestUserSeq,
-                exp
-        );
+                expiresAfter(resumableExpire),
+                isIpExempt()));
+    }
 
-        return createToken(payload);
+    /** 발급 요청이 IP 정책 대상이 아니면({@code IpAccessFilter}: API Key) 그 링크를 쓸 때도 검사하지 않는다 */
+    private static boolean isIpExempt() {
+        var issuer = SecurityUtil.getUserDetails();
+        return issuer != null && issuer.isExternalApi();
+    }
+
+    private static long expiresAfter(Duration ttl) {
+        return System.currentTimeMillis() + ttl.toMillis();
     }
 
     private String createToken(Object payload) {
         try {
             String json = objectMapper.writeValueAsString(payload);
-            String payloadBase64 = Base64.getUrlEncoder().withoutPadding()
-                    .encodeToString(json.getBytes(StandardCharsets.UTF_8));
+            String payloadBase64 =
+                    Base64.getUrlEncoder().withoutPadding().encodeToString(json.getBytes(StandardCharsets.UTF_8));
             String signature = sign(payloadBase64);
             return payloadBase64 + "." + signature;
         } catch (Exception e) {
             throw new IllegalStateException("Failed to create download token", e);
         }
     }
-
 
     /**
      * token 검증 + payload 반환. 형식·서명·내용·만료 중 하나라도 맞지 않으면
@@ -150,10 +151,7 @@ public class DownloadTokenService {
         }
 
         try {
-            return new String(
-                    Base64.getUrlDecoder().decode(payloadBase64),
-                    StandardCharsets.UTF_8
-            );
+            return new String(Base64.getUrlDecoder().decode(payloadBase64), StandardCharsets.UTF_8);
         } catch (Exception e) {
             throw invalidToken("payload");
         }
@@ -161,7 +159,8 @@ public class DownloadTokenService {
 
     /** 실패 사유는 로그 context 에만 남긴다(응답은 같은 코드 — 어느 단계에서 틀렸는지 알려 주지 않는다) */
     private static ApiRuntimeException invalidToken(String reason) {
-        return ApiRuntimeException.type(ResourceErrorCode.INVALID_DOWNLOAD_TOKEN).with("reason", reason);
+        return ApiRuntimeException.type(ResourceErrorCode.INVALID_DOWNLOAD_TOKEN)
+                .with("reason", reason);
     }
 
     /** HMAC 서명 */
@@ -182,5 +181,4 @@ public class DownloadTokenService {
         for (int i = 0; i < a.length(); i++) diff |= a.charAt(i) ^ b.charAt(i);
         return diff == 0;
     }
-
 }

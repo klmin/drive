@@ -392,7 +392,7 @@ public class DefaultUserService implements UserService {
 
         String fileName = storageKey.substring(storageKey.lastIndexOf("/") + 1);
 
-        return new ProfileImageResult(fileName, () -> storageService.getFileData(storageKey));
+        return new ProfileImageResult(fileName, range -> storageService.getFileData(storageKey, range));
     }
 
     public ProfileImageResult downloadAnonymousProfileImage(int animal, int color) {
@@ -417,7 +417,7 @@ public class DefaultUserService implements UserService {
 
             return new ProfileImageResult(
                     animal + ".svg",
-                    () -> new FileData("image/svg+xml", new ByteArrayInputStream(finalBytes), finalBytes.length));
+                    range -> new FileData("image/svg+xml", new ByteArrayInputStream(finalBytes), finalBytes.length));
         } catch (IOException e) {
             log.error("[downloadAnonymousProfileImage] failed to read classpath: {}", classpath, e);
             return ProfileImageResult.empty();

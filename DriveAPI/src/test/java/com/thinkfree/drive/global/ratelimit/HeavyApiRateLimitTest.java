@@ -1,5 +1,15 @@
 package com.thinkfree.drive.global.ratelimit;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
 import com.thinkfree.drive.api.v1.resource.controller.ResourceController;
 import com.thinkfree.drive.api.v1.resource.converter.ResourceRequestConverter;
 import com.thinkfree.drive.api.v1.resource.converter.ResourceResponseConverter;
@@ -10,6 +20,7 @@ import com.thinkfree.drive.application.resource.ResourceDownloadUseCase;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
 import com.thinkfree.drive.application.resource.converter.ResourceToZipEntryConverter;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
+import com.thinkfree.drive.download.service.DownloadTokenAccessGuard;
 import com.thinkfree.drive.download.service.DownloadTokenService;
 import com.thinkfree.drive.download.token.DownloadPayload;
 import com.thinkfree.drive.global.enums.AuthSource;
@@ -27,16 +38,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-
 @DisplayName("무거운 API 요청 수 제한 — 전체 검색·zip 다운로드·테넌트 합계")
 class HeavyApiRateLimitTest {
 
@@ -52,7 +53,8 @@ class HeavyApiRateLimitTest {
     }
 
     private HeavyApiRateLimitGuard guard(boolean enabled, long searchPerUser, long zipPerUser, long perTenant) {
-        RateLimitProperty property = new RateLimitProperty(enabled, 10, 100, 30, 5, 3, 20, 600, 60, searchPerUser, zipPerUser, perTenant);
+        RateLimitProperty property =
+                new RateLimitProperty(enabled, 10, 100, 30, 5, 3, 20, 600, 60, searchPerUser, zipPerUser, perTenant);
         return new HeavyApiRateLimitGuard(new LocalRateLimiter(), property, meters);
     }
 
@@ -63,8 +65,8 @@ class HeavyApiRateLimitTest {
     }
 
     private static CustomUserDetails user(int userSeq, RoleType role) {
-        return new CustomUserDetails(new UserDetailDto(userSeq, "u" + userSeq, "u" + userSeq,
-                role.getAuthority(), AuthSource.INTERNAL, 1, null));
+        return new CustomUserDetails(new UserDetailDto(
+                userSeq, "u" + userSeq, "u" + userSeq, role.getAuthority(), AuthSource.INTERNAL, 1, null));
     }
 
     @Test
@@ -77,9 +79,12 @@ class HeavyApiRateLimitTest {
         guard.checkSearch(7, from("10.0.0.2"));
         assertThatThrownBy(() -> guard.checkSearch(7, from("10.0.0.3")))
                 .isInstanceOf(RateLimitExceededException.class)
-                .extracting("rule").isEqualTo("search-user");
+                .extracting("rule")
+                .isEqualTo("search-user");
         assertThatNoException().isThrownBy(() -> guard.checkSearch(8, from("10.0.0.1")));
-        assertThat(meters.counter("drive.rate.limit.rejected", "rule", "search-user").count()).isEqualTo(1.0);
+        assertThat(meters.counter("drive.rate.limit.rejected", "rule", "search-user")
+                        .count())
+                .isEqualTo(1.0);
     }
 
     @Test
@@ -92,7 +97,8 @@ class HeavyApiRateLimitTest {
         guard.checkSearch(null, from("10.0.0.1"));
         assertThatThrownBy(() -> guard.checkSearch(null, from("10.0.0.1")))
                 .isInstanceOf(RateLimitExceededException.class)
-                .extracting("rule").isEqualTo("search-ip");
+                .extracting("rule")
+                .isEqualTo("search-ip");
         assertThatNoException().isThrownBy(() -> guard.checkSearch(null, from("10.0.0.2")));
         TenantContext.set(2);
         assertThatNoException().isThrownBy(() -> guard.checkSearch(null, from("10.0.0.1")));
@@ -102,7 +108,8 @@ class HeavyApiRateLimitTest {
         guard.checkZipDownloadLink(null, from("10.0.0.5"));
         assertThatThrownBy(() -> guard.checkZipDownloadLink(null, from("10.0.0.5")))
                 .isInstanceOf(RateLimitExceededException.class)
-                .extracting("rule").isEqualTo("zip-download-ip");
+                .extracting("rule")
+                .isEqualTo("zip-download-ip");
     }
 
     @Test
@@ -116,7 +123,8 @@ class HeavyApiRateLimitTest {
         guard.checkZipDownloadLink(7, from("10.0.0.1"));
         assertThatThrownBy(() -> guard.checkZipDownloadLink(7, from("10.0.0.1")))
                 .isInstanceOf(RateLimitExceededException.class)
-                .extracting("rule").isEqualTo("zip-download-user");
+                .extracting("rule")
+                .isEqualTo("zip-download-user");
     }
 
     @Test
@@ -130,7 +138,8 @@ class HeavyApiRateLimitTest {
         guard.checkSearch(3, from("10.0.0.3"));
         assertThatThrownBy(() -> guard.checkSearch(4, from("10.0.0.4")))
                 .isInstanceOf(RateLimitExceededException.class)
-                .extracting("rule").isEqualTo("heavy-tenant");
+                .extracting("rule")
+                .isEqualTo("heavy-tenant");
 
         TenantContext.set(2);
         assertThatNoException().isThrownBy(() -> guard.checkSearch(5, from("10.0.0.5")));
@@ -142,12 +151,13 @@ class HeavyApiRateLimitTest {
         TenantContext.set(1);
         HeavyApiRateLimitGuard guard = guard(1, 100, 2);
 
-        guard.checkSearch(7, from("10.0.0.1"));            // 테넌트 1/2
+        guard.checkSearch(7, from("10.0.0.1")); // 테넌트 1/2
         for (int i = 0; i < 5; i++) {
             assertThatThrownBy(() -> guard.checkSearch(7, from("10.0.0.1")))
-                    .extracting("rule").isEqualTo("search-user");
+                    .extracting("rule")
+                    .isEqualTo("search-user");
         }
-        assertThatNoException().isThrownBy(() -> guard.checkSearch(8, from("10.0.0.2")));   // 테넌트 2/2
+        assertThatNoException().isThrownBy(() -> guard.checkSearch(8, from("10.0.0.2"))); // 테넌트 2/2
     }
 
     @Test
@@ -160,7 +170,8 @@ class HeavyApiRateLimitTest {
         }
         assertThatThrownBy(() -> guard.checkZipDownloadToken("token-a"))
                 .isInstanceOf(RateLimitExceededException.class)
-                .extracting("rule").isEqualTo("zip-download-token");
+                .extracting("rule")
+                .isEqualTo("zip-download-token");
         assertThatNoException().isThrownBy(() -> guard.checkZipDownloadToken("token-b"));
         assertThat(HeavyApiRateLimitGuard.sha256Prefix("token-a")).hasSize(32).doesNotContain("token");
     }
@@ -182,17 +193,24 @@ class HeavyApiRateLimitTest {
         TenantContext.set(1);
         ResourceUseCase useCase = mock(ResourceUseCase.class);
         given(useCase.search(any(), anyInt())).willThrow(new IllegalStateException("reached"));
-        ResourceController controller = new ResourceController(useCase, mock(ResourceDownloadUseCase.class),
-                mock(ResourceRequestConverter.class), mock(ResourceResponseConverter.class), guard(1, 10, 100));
+        ResourceController controller = new ResourceController(
+                useCase,
+                mock(ResourceDownloadUseCase.class),
+                mock(ResourceRequestConverter.class),
+                mock(ResourceResponseConverter.class),
+                guard(1, 10, 100));
         CustomUserDetails details = user(7, RoleType.USER);
 
         for (int i = 0; i < 3; i++) {
-            assertThatThrownBy(() -> controller.findAllPaginated(list(ResourceSearchType.MY), null, details, from("10.0.0.1")))
+            assertThatThrownBy(() ->
+                            controller.findAllPaginated(list(ResourceSearchType.MY), null, details, from("10.0.0.1")))
                     .hasMessage("reached");
         }
-        assertThatThrownBy(() -> controller.findAllPaginated(list(ResourceSearchType.ALL), null, details, from("10.0.0.1")))
+        assertThatThrownBy(() ->
+                        controller.findAllPaginated(list(ResourceSearchType.ALL), null, details, from("10.0.0.1")))
                 .hasMessage("reached");
-        assertThatThrownBy(() -> controller.findAllPaginated(list(ResourceSearchType.ALL), null, details, from("10.0.0.1")))
+        assertThatThrownBy(() ->
+                        controller.findAllPaginated(list(ResourceSearchType.ALL), null, details, from("10.0.0.1")))
                 .isInstanceOf(RateLimitExceededException.class);
         verify(useCase, times(4)).search(any(), anyInt());
     }
@@ -201,17 +219,26 @@ class HeavyApiRateLimitTest {
     @DisplayName("폴더 zip 토큰 다운로드 — 같은 토큰 4번째는 폴더 조회 전에 거절")
     void folderZipTokenReuse() {
         DownloadTokenService tokenService = mock(DownloadTokenService.class);
-        given(tokenService.validateAndParse("dt")).willReturn(new DownloadPayload(10L, 7, null, 7, Long.MAX_VALUE));
+        given(tokenService.validateAndParse("dt"))
+                .willReturn(new DownloadPayload(10L, 7, null, 7, Long.MAX_VALUE, null));
         ResourceFindService findService = mock(ResourceFindService.class);
         given(findService.findResourceHierarchy(any())).willThrow(new IllegalStateException("reached"));
-        FolderDownloadUseCase useCase = new FolderDownloadUseCase(mock(FolderCommandConverter.class), mock(ResourceToZipEntryConverter.class),
-                findService, mock(StorageService.class), tokenService, mock(ResourceAuditService.class), guard(100, 100, 100),
+        FolderDownloadUseCase useCase = new FolderDownloadUseCase(
+                mock(FolderCommandConverter.class),
+                mock(ResourceToZipEntryConverter.class),
+                findService,
+                mock(StorageService.class),
+                tokenService,
+                mock(DownloadTokenAccessGuard.class),
+                mock(ResourceAuditService.class),
+                guard(100, 100, 100),
                 mock(MalwareGuard.class));
 
         for (int i = 0; i < HeavyApiRateLimitGuard.ZIP_TOKEN_USES; i++) {
-            assertThatThrownBy(() -> useCase.downloadByToken("dt")).hasMessage("reached");
+            assertThatThrownBy(() -> useCase.downloadByToken("dt", "10.0.0.1")).hasMessage("reached");
         }
-        assertThatThrownBy(() -> useCase.downloadByToken("dt")).isInstanceOf(RateLimitExceededException.class);
+        assertThatThrownBy(() -> useCase.downloadByToken("dt", "10.0.0.1"))
+                .isInstanceOf(RateLimitExceededException.class);
         verify(findService, times(3)).findResourceHierarchy(any());
     }
 

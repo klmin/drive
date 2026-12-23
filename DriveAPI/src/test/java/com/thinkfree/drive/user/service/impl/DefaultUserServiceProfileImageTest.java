@@ -200,7 +200,7 @@ class DefaultUserServiceProfileImageTest {
         givenDbProfileKey(null);
 
         assertThat(userService.downloadProfileImage(USER_SEQ).isEmpty()).isTrue();
-        verify(storageService, never()).getFileData(anyString());
+        verify(storageService, never()).getFileData(anyString(), any());
     }
 
     @Test
@@ -210,15 +210,15 @@ class DefaultUserServiceProfileImageTest {
 
         var result = userService.downloadProfileImage(USER_SEQ);
 
-        verify(storageService, never()).getFileData(anyString());
-        result.opener().open();
-        verify(storageService).getFileData(OWN_KEY);
+        verify(storageService, never()).getFileData(anyString(), any());
+        result.opener().open(null);
+        verify(storageService).getFileData(OWN_KEY, null);
     }
 
     @Test
     @DisplayName("익명 프로필 이미지 — 색을 입힌 SVG 를 타입·길이와 함께 연다")
     void anonymousProfileImageOpensColoredSvg() throws Exception {
-        var file = userService.downloadAnonymousProfileImage(1, 1).opener().open();
+        var file = userService.downloadAnonymousProfileImage(1, 1).opener().open(null);
 
         byte[] body = file.content().readAllBytes();
         assertThat(file.contentType()).isEqualTo("image/svg+xml");

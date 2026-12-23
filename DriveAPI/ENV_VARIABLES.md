@@ -195,7 +195,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 - 서버가 스스로 서명·검증(대칭)하므로 외부와 맞출 필요 없다. 같은 DB 를 쓰는 WAS 끼리만 같은 값이면 된다.
 - 기존 서버(운영·dev)는 지금까지 jar 내장값으로 돌았다 — SMTP AES 는 그 값을 계속 쓴다(`generate_secret_keys.sh --existing-db` 가 넣는 값, `LEGACY` 상수, 로컬 `.env.example` 과 같은 값).
 
-## 5. 선택 — 안 넣으면 기본값 (72개)
+## 5. 선택 — 안 넣으면 기본값 (73개)
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
@@ -233,6 +233,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_RATE_LIMIT_SHARE_LINK_ACCESS` | `60` | 공유 링크 열기 — 같은 IP(테넌트별) 분당 횟수, 로그인한 사용자는 사용자 기준. 링크 토큰 추측·대량 조회 방지. 익명 로그인 한도(`ANONYMOUS_LOGIN_PER_IP`)와 따로 센다 |
 | `DRIVE_RATE_LIMIT_SEARCH_PER_USER` | `60` | 전체 검색(목록 `st=ALL`) — 같은 사용자 분당 횟수. 결과를 스크롤해 다음 페이지를 받는 요청도 한 번씩 센다. 익명(공유 링크) 세션은 IP(테넌트별) 기준. 내 드라이브·폴더 목록(`st=MY`)은 세지 않는다 |
 | `DRIVE_RATE_LIMIT_ZIP_DOWNLOAD_PER_USER` | `10` | zip 다운로드 링크 발급(폴더 하나·여러 항목) — 같은 사용자 분당 횟수, 익명 세션은 IP 기준. 발급받은 링크(토큰) 하나는 분당 3번까지만 받을 수 있다(고정). 파일 하나 다운로드는 세지 않는다 |
+| `DRIVE_DOWNLOAD_RESUMABLE_EXPIRE` | `6h` | 파일·버전 다운로드 링크의 수명. 끊긴 다운로드를 같은 링크로 이어받을 수 있는 시간이다. 링크를 쓸 때마다 공유 권한·계정 상태를 다시 확인한다. zip(폴더·여러 항목) 링크는 이어받기가 없어 1분 고정 |
 | `DRIVE_RATE_LIMIT_HEAVY_API_PER_TENANT` | `3000` | 테넌트 하나의 전체 검색 + zip 다운로드 링크 발급 합계 분당 — 한 테넌트가 서버를 독점하지 못하게. 사용자가 많은 테넌트에서 정상 사용이 걸리면(`drive_rate_limit_rejected_total{rule="heavy-tenant"}`) 올린다 |
 | `DRIVE_REST_CLIENT_TRACE_ENABLED` | `false` | 외부 호출 요청·응답 본문까지 로그(본문 버퍼링). 운영은 `false`, dev·로컬은 `true` |
 | `DRIVE_SUPER_ADMIN_ALLOWED_IPS` | (빈 값 → 제한 없음) | 슈퍼어드민 접근 허용 IP·CIDR(쉼표 구분) |

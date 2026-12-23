@@ -13,6 +13,8 @@ import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
 import com.thinkfree.drive.common.AuditMockTest;
 import com.thinkfree.drive.common.file.model.FileData;
+import com.thinkfree.drive.common.file.model.FileRange;
+import com.thinkfree.drive.download.service.DownloadTokenAccessGuard;
 import com.thinkfree.drive.download.service.DownloadTokenService;
 import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.data.ResourceDetailData;
@@ -45,6 +47,9 @@ class FileDownloadUseCaseAuditTest extends AuditMockTest {
 
     @Mock
     private DownloadTokenService downloadTokenService;
+
+    @Mock
+    private DownloadTokenAccessGuard downloadTokenAccessGuard;
 
     @Mock
     private ResourceAuditService resourceAuditService;
@@ -94,13 +99,14 @@ class FileDownloadUseCaseAuditTest extends AuditMockTest {
         ResourceDetailData resource = resourceMock(104L, "큰파일.bin");
         given(resourceFindService.findDetail(any())).willReturn(resource);
         FileData stored = new FileData("application/octet-stream", new ByteArrayInputStream(new byte[] {1}), 1L);
-        given(storageService.getFileData("savekey")).willReturn(stored);
+        FileRange range = FileRange.of("bytes=0-");
+        given(storageService.getFileData("savekey", range)).willReturn(stored);
 
         var info = fileDownloadUseCase.download(new FileDownloadCommand(104L, null), USER);
 
         verifyNoInteractions(storageService);
         assertThat(info.fileName()).isEqualTo("큰파일.bin");
-        assertThat(info.opener().open()).isSameAs(stored);
+        assertThat(info.opener().open(range)).isSameAs(stored);
     }
 
     @Test

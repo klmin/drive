@@ -2,40 +2,57 @@ package com.thinkfree.drive.storage.service;
 
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.common.file.model.FileMetadata;
+import com.thinkfree.drive.common.file.model.FileRange;
 import com.thinkfree.drive.storage.result.StorageDeleteObjectsResult;
 import com.thinkfree.drive.storage.result.StorageDetailResult;
 import com.thinkfree.drive.storage.result.StoragePart;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.InputStream;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Supplier;
+import org.springframework.web.multipart.MultipartFile;
 
 public interface StorageService {
     long userTotalSize(String userSeqString);
+
     void upload(MultipartFile file, String key);
+
     void upload(FileData fileData, String key);
+
     FileMetadata ensureExistsAndGetMetadata(String key, Supplier<FileData> fileData);
+
     FileData getFileData(String key);
+    /**
+     * 객체의 일부를 연다(다운로드 이어받기). range 가 null 이면 전체.
+     * 구간이 객체 밖이면 {@code RangeNotSatisfiableException}, ETag 가 다르면 {@code range.onMismatch()} 대로 전체를 열거나 CONTENT_CHANGED.
+     */
+    FileData getFileData(String key, FileRange range);
+
     FileMetadata getFileMetadata(String key);
     /** 객체의 마지막 수정 시각(스토리지 서버 시각) — 객체가 없으면 empty. */
     Optional<Instant> findLastModified(String key);
+
     void delete(String key);
+
     CompletableFuture<Void> deleteAsync(String key);
+
     void deleteObjects(List<String> keys);
+
     CompletableFuture<Void> deleteObjectsAsync(List<String> keys);
     /**
      * 키별로 지우고 실패한 키만 돌려준다(삭제 대기열 스케줄러용) — 예외를 던지지 않는다.
      * 묶음 호출 자체가 실패하면(네트워크·HTTP 오류) 그 묶음의 키를 전부 실패로 담는다. 원래 없던 키는 성공으로 본다.
      */
     StorageDeleteObjectsResult deleteObjectsReportingFailures(List<String> keys);
+
     void copy(String key, String newKey);
+
     StorageDetailResult getStorageInfo();
 
-    // ------------------------------------------------------------------ 멀티파트(업로드 세션 — docs/design/upload-session-redesign.md §6.5)
+    // ------------------------------------------------------------------ 멀티파트(업로드 세션 —
+    // docs/design/upload-session-redesign.md §6.5)
     // 모두 DB 트랜잭션 밖에서 부른다. 정리(abort·delete)는 호출자가 직접 하지 않고 세션 상태를 끝내는 쪽이 삭제 대기열에 등록한다.
 
     /** 멀티파트 업로드를 시작하고 uploadId 를 돌려준다. */
@@ -83,7 +100,8 @@ public interface StorageService {
      * @return 파트 ETag
      * @throws com.thinkfree.drive.storage.exception.StorageException 업로드가 없으면 NO_SUCH_UPLOAD
      */
-    String uploadPartCopy(String sourceKey, String targetKey, String uploadId, int partNumber, long start, long endInclusive);
+    String uploadPartCopy(
+            String sourceKey, String targetKey, String uploadId, int partNumber, long start, long endInclusive);
 
     /**
      * 서버측 복사 — 5GiB 이하는 CopyObject, 넘으면 멀티파트 UploadPartCopy. Content-Type 은 원본 것을 그대로.

@@ -531,7 +531,10 @@ governance:
 download:
   secret:
     key: ${DRIVE_DOWNLOAD_SECRET_KEY}
-  expire: 1m # 1분
+  # zip(폴더·여러 항목) 링크 — 이어받기가 없어 시작할 때 한 번만 쓴다
+  expire: 1m
+  # 파일·버전 링크 — 끊긴 다운로드를 같은 링크로 이어받는 동안 유효해야 한다. 쓸 때마다 권한을 다시 확인한다(DownloadTokenAccessGuard)
+  resumable-expire: ${DRIVE_DOWNLOAD_RESUMABLE_EXPIRE:6h}
 
 sso:
   frontend-callback-path: ${DRIVE_SSO_CALLBACK_PATH:/sso/callback}

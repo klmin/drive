@@ -197,7 +197,7 @@ client_body_timeout 60s;          # 본문 수신이 멈춘 연결 정리. 읽�
   - nginx 가 최전단이면 `$remote_addr` 로 덮어쓴다.
   - 앞단 LB 가 있으면 nginx `set_real_ip_from <LB 대역>; real_ip_header X-Forwarded-For;` 로 먼저 정리한 뒤 `$remote_addr` 를 넘긴다.
   - 백엔드 `internal-proxies` 는 좁히지 않는다. nginx 가 XFF 를 값 하나(`$remote_addr`)로 덮어쓰면, RemoteIpValve 는 그 값이 사설 IP 여도 더 왼쪽 값이 없으니 그 값을 클라이언트 IP 로 쓴다. 그리고 백엔드 포트는 호스트에 열지 않는다. 2단계 E2E 에서 위조 XFF(203.0.113.66)로 로그인해도 로그인 기록 IP 가 실제 접속 IP 인 것을 확인했다.
-- **이어받기**: `Range`·`If-Range` 요청과 `206`·`Content-Range` 응답은 nginx 가 바꾸지 않고 넘긴다(`test/run.sh` 로 확인). `proxy_buffering off` 라서 nginx 가 응답을 다시 만들지도 않는다. 다만 백엔드 다운로드(`/api/v1/files/{seq}/download`)는 지금 Range 를 처리하지 않고 항상 전체를 200 으로 준다 — 백엔드 직접 호출도 같다(2단계 E2E). 이어받기는 별도 과제다.
+- **이어받기**: `Range`·`If-Range` 요청과 `206`·`Content-Range` 응답은 nginx 가 바꾸지 않고 넘긴다(`test/run.sh` 로 확인). `proxy_buffering off` 라서 nginx 가 응답을 다시 만들지도 않는다. 백엔드는 파일·버전 다운로드 링크(`/api/v1/files/download?dt=`·`/api/v1/resources/{seq}/versions/download?dt=`)에서 206 을 준다. 그 밖의 다운로드(`/api/v1/files/{seq}/download` 등)는 항상 전체를 200 으로 준다.
 - **우회 경로**: TFD compose 는 `drive` 의 `8080:8080` 을 호스트에 공개한다. 이 길로 들어오면 위 경로 목록·XFF 정리가 적용되지 않는다. 2단계에서 공개를 없애고 compose 네트워크 안에서만 연다.
 
 ## 4. 동작이 바뀌는 곳
@@ -276,7 +276,7 @@ client_body_timeout 60s;          # 본문 수신이 멈춘 연결 정리. 읽�
 | `drive` 재생성 | 통과 — drive 없이 nginx 기동(API 502, 화면 200), drive 를 다시 만들어 IP 가 바뀐 뒤 재시작 없이 API 401(정상 응답) |
 | 응답 헤더 주입 | 통과 — `/t/x%0d%0aX-Injected:%201` 는 404, 헤더 없음 |
 | 브랜딩 이미지 경로 | `/branding/images/…` 가 백엔드로 감(백엔드 400 응답). 실제 로고 표시는 확인하지 않음 |
-| 이어받기(Range) | nginx 는 그대로 넘김(`test/run.sh`). 백엔드가 Range 를 처리하지 않아 실제 206 은 없음(§3-3) |
+| 이어받기(Range) | nginx 는 그대로 넘김(`test/run.sh`). 백엔드는 파일·버전 다운로드 링크에서 206(§3-3) |
 | 우회 경로 | compose 에서 `drive` 포트 공개를 없앴다(`expose` 만). TFD compose 를 통째로 띄워 확인하지는 않았다 |
 | 하지 않음 | PATH·SUBDOMAIN 모드 실제 테넌트(로컬은 dev fallback), SSO, 없는 테넌트 진입(§4), IP 제한 정책 허용·차단, 일시정지·재개·complete 300초, 성능 비교(k6). 설치처 배포 때 확인한다 |
 

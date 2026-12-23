@@ -9,5 +9,6 @@ package com.thinkfree.drive.common.file.model;
 @FunctionalInterface
 public interface FileOpener {
 
-    FileData open();
+    /** @param range 읽을 구간. null 이면 전체 — 구간을 지원하지 않는 출처는 무시하고 전체를 열어도 된다({@link FileData#isPartial()}) */
+    FileData open(FileRange range);
 }

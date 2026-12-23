@@ -2,9 +2,12 @@ package com.thinkfree.drive.api.response;
 
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.common.file.model.FileOpener;
+import com.thinkfree.drive.common.file.model.FileRange;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.storage.exception.RangeNotSatisfiableException;
 import com.thinkfree.drive.util.ResourceUtil;
 import com.thinkfree.drive.util.exception.ResourceUtilErrorCode;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
@@ -18,6 +21,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.InvalidMediaTypeException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -56,19 +60,41 @@ public final class StreamingDownloads {
     /** 파일 이름만 정해 둔 200 응답. 본문 스레드가 파일을 열어 타입·길이를 채우고 보낸다 */
     public static ResponseEntity<StreamingResponseBody> of(
             String fileName, FileOpener opener, HttpServletResponse response) {
+        return attachment(fileName).body(out -> send(opener, null, response, out));
+    }
+
+    /**
+     * 이어받기(Range)를 지원하는 응답 — ETag 를 내려 주고, 구간 요청이면 206 으로 그 구간만 보낸다.
+     * 상태도 본문 스레드에서 정한다: 구간을 보낼지 전체를 보낼지는 스토리지가 ETag 를 비교한 뒤에야 안다.
+     */
+    public static ResponseEntity<StreamingResponseBody> resumable(
+            String fileName, FileOpener opener, HttpServletRequest request, HttpServletResponse response) {
+        FileRange range = DownloadRange.from(request);
+        return attachment(fileName)
+                .header(HttpHeaders.ACCEPT_RANGES, "bytes")
+                .body(out -> send(opener, range, response, out));
+    }
+
+    private static ResponseEntity.BodyBuilder attachment(String fileName) {
         return ResponseEntity.ok()
                 .header(
                         HttpHeaders.CONTENT_DISPOSITION,
-                        ResourceUtil.createContentDisposition(fileName).toString())
-                .body(out -> send(opener, response, out));
+                        ResourceUtil.createContentDisposition(fileName).toString());
     }
 
-    static void send(FileOpener opener, HttpServletResponse response, OutputStream out) {
-        FileData file = open(opener, response);
+    static void send(FileOpener opener, FileRange range, HttpServletResponse response, OutputStream out) {
+        FileData file = open(opener, range, response);
         InputStream in = file.content();
         try {
             response.setContentType(mediaType(file.contentType()));
             response.setContentLengthLong(file.contentLength());
+            if (file.etag() != null) {
+                response.setHeader(HttpHeaders.ETAG, file.etag());
+            }
+            if (file.isPartial()) {
+                response.setStatus(HttpStatus.PARTIAL_CONTENT.value());
+                response.setHeader(HttpHeaders.CONTENT_RANGE, file.contentRange());
+            }
             in.transferTo(out);
         } catch (IOException | RuntimeException e) {
             abort(in);
@@ -98,9 +124,13 @@ public final class StreamingDownloads {
         kept.forEach((name, values) -> values.forEach(value -> response.addHeader(name, value)));
     }
 
-    private static FileData open(FileOpener opener, HttpServletResponse response) {
+    private static FileData open(FileOpener opener, FileRange range, HttpServletResponse response) {
         try {
-            return opener.open();
+            return opener.open(range);
+        } catch (RangeNotSatisfiableException e) {
+            clearEntityHeaders(response);
+            response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes */" + e.getSize());
+            throw e;
         } catch (RuntimeException e) {
             clearEntityHeaders(response); // 첫 바이트 전 — 예외 처리기가 오류 JSON 을 쓸 수 있게
             throw e;

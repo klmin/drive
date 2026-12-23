@@ -61,6 +61,53 @@ test('조직 링크는 로그인한 구성원만 열고, 비로그인은 로그�
     await expect(guest.getByText('조직 문서')).toBeVisible();
 });
 
+test('공유를 해제하면 받아 둔 다운로드 링크도 막힌다', async ({ page, openAs }) => {
+    const headers = { 'X-Drive-Role': 'USER' };
+    const name = `${unique('revoke')}.txt`;
+    const workspace = await openWorkspace(page);
+    await upload(page, textFile(name, '0123456789'));
+    const listed = await page.request.get('/api/v1/resources', {
+        headers,
+        params: {
+            st: 'MY',
+            ps: 20,
+            pfs: new URL(workspace, 'http://e2e').searchParams.get('pfs')!,
+        },
+    });
+    const file = (await listed.json()).data[0];
+    const share = await page.request.post('/api/v1/shares', {
+        headers,
+        data: {
+            rs: file.resourceSeq,
+            st: 'ORG_LINK',
+            cv: true,
+            ce: false,
+            cd: true,
+            cu: false,
+            cs: false,
+        },
+    });
+    expect(share.status(), await share.text()).toBe(201);
+
+    const bob = await openAs('bob');
+    const issued = await bob.request.get(`/api/v1/files/${file.resourceSeq}/download-token`, {
+        headers,
+        params: { ss: file.userSeq },
+    });
+    const link = `/api/v1${(await issued.json()).data.linkUrl}`;
+    expect((await bob.request.get(link)).status()).toBe(200);
+
+    const { shareSeq } = (await share.json()).data;
+    const revoked = await page.request.delete(`/api/v1/shares/${shareSeq}`, { headers });
+    expect(revoked.status(), await revoked.text()).toBe(200);
+
+    const resumed = await bob.request.get(link, { headers: { Range: 'bytes=5-' } });
+    expect(resumed.status()).toBe(403);
+    // 파일 토큰은 폴더 zip 주소에서도 읽힌다
+    const zipped = await bob.request.get(link.replace('/files/', '/folders/'));
+    expect(zipped.status()).toBe(403);
+});
+
 test('전체 공개 링크는 로그인 없이 파일을 본다', async ({ page, openAs }) => {
     const name = `${unique('public')}.txt`;
     await openWorkspace(page);
