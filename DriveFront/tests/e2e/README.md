@@ -15,6 +15,15 @@ bash tests/e2e/stack.sh web dist  # 화면만 다른 폴더로 바꿔 다시 띄
 bash tests/e2e/stack.sh down
 ```
 
+테넌트를 호스트로 가리는 모드(`tenant.resolution-mode=SUBDOMAIN`)는 백엔드 설정이 달라 따로 띄워 `subdomain.spec.ts` 만 돌린다(그냥 돌리면 건너뛴다).
+
+```bash
+export E2E_TENANT_MODE=SUBDOMAIN
+bash tests/e2e/stack.sh up
+npm run e2e -- --no-deps subdomain.spec.ts
+```
+
+- CI 의 `e2e` job 이 웹오피스를 뺀 모든 테스트를 돌린다. 실패하면 `e2e-results` 에 화면 캡처와 백엔드 로그가 남는다
 - PATH 의 `java` 가 25 가 아니면 `E2E_JAVA` 로 지정한다. 브라우저가 없으면 `npx playwright install chromium`
 - 계정·비밀번호는 `support/accounts.ts`(로컬 E2E DB 전용). `setup.ts` 가 테넌트 `acme`(PATH `/t/acme`)와 사용자를 만들고 화면으로 로그인해 쿠키를 저장한다
 - 운영 빌드는 `console.*` 를 지운다(`vite.config.mts` 의 `dropConsole`) — 콘솔 오류까지 보려면 그 설정을 잠시 끄고 빌드한다
@@ -25,4 +34,4 @@ bash tests/e2e/stack.sh down
 - Docker Hub 요청 제한에 걸리면 이미지를 바꾼다: `E2E_OFFICE_IMAGE=mirror.gcr.io/thinkfree/office-single-node-trial:latest`(메일은 `E2E_MAIL_IMAGE`)
 - 업로드한 파일은 `openWorkspace` 로 만든 폴더에 둔다 — 목록이 가상 스크롤이라 파일이 많으면 행이 그려지지 않는다
 
-확인하지 않는 것: 고객사 IdP·JWT 포털 고유의 동작(취소·오류 같은 흐름은 `support/idp.ts` 의 가짜 IdP, 실제 IdP 는 키클록으로 확인), 웹오피스 동시 편집·미리보기·PDF, 인텔릭트 편집, developers iframe(API Key), 메일 서버의 TLS·OAuth 와 CSV 일괄 등록 메일, 라이선스 등록, AI·악성코드·감사 로그 연동, SUBDOMAIN 테넌트 모드, 요청 수 제한(스택에서 끔).
+확인하지 않는 것: 고객사 IdP·JWT 포털 고유의 동작(취소·오류 같은 흐름은 `support/idp.ts` 의 가짜 IdP, 실제 IdP 는 키클록으로 확인), 웹오피스 동시 편집·미리보기·PDF, 인텔릭트 편집, 메일 서버의 TLS·OAuth 와 CSV 일괄 등록 메일, 라이선스 등록과 화이트 라벨 라이선스가 필요한 브랜딩 저장, AI·악성코드·감사 로그 연동, 요청 수 제한(스택에서 끔).

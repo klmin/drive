@@ -141,6 +141,7 @@ for (const [mode, account, prefix] of [
 test.describe('큰 파일', () => {
     test.use({ storageState: stateOf('alice') });
     test('청크 업로드', async ({ page }) => {
+        test.slow();
         await openWorkspace(page);
         const name = `${unique('big')}.bin`;
         const parts: string[] = [];

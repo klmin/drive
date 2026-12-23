@@ -144,15 +144,15 @@ export default function Login() {
                     return; // 로그인 불가
                 }
 
-                const dlp = loginData.defaultLandingPage;
-                setDefaultRoute(dlp === 'my-drive' ? ROUTES.DRIVE : `/${dlp}`);
+                // 상태는 다음 렌더부터 바뀐다 — 바로 아래 이동에는 이 값을 직접 쓴다
+                const landing =
+                    loginData.defaultLandingPage === 'my-drive' ? ROUTES.DRIVE : ROUTES.HOME;
+                setDefaultRoute(landing);
 
                 // 쿠키 저장
                 saveAuth('USER', loginData);
 
-                const target =
-                    redirect ||
-                    (defaultRoute && typeof defaultRoute === 'string' ? defaultRoute : ROUTES.HOME);
+                const target = redirect || landing;
 
                 if (router.asPath !== target) {
                     window.location.replace(tenantHref(target));
