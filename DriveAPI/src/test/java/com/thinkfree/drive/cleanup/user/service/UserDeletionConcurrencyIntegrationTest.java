@@ -51,7 +51,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -156,13 +155,7 @@ class UserDeletionConcurrencyIntegrationTest {
     void cleanUp() {
         pool.shutdownNow();
         for (String table : new String[] {
-            "tb_resource",
-            "tb_trash",
-            "tb_pinned_folder",
-            "tb_password_reset_token",
-            "tb_user_log",
-            "tb_user_role",
-            "tb_user"
+            "tb_resource", "tb_trash", "tb_pinned_folder", "tb_password_reset_token", "tb_user_role", "tb_user"
         }) {
             jdbc.update("DELETE FROM " + table + " WHERE user_seq = ?", user);
         }
@@ -233,7 +226,7 @@ class UserDeletionConcurrencyIntegrationTest {
 
         TenantContext.set(tenant);
         try {
-            users.resetPasswordByToken(token, "Changed-1234!", new MockHttpServletRequest());
+            users.resetPasswordByToken(token, "Changed-1234!");
         } finally {
             TenantContext.clear();
         }
@@ -334,7 +327,7 @@ class UserDeletionConcurrencyIntegrationTest {
         }
     }
 
-    /** 로그아웃은 토큰 행 삭제 → tb_user_log 추가(FK 로 사용자 행 KEY SHARE) 순서다 — 삭제가 사용자 행을 FOR UPDATE 로 잡으면 교착이 된다 */
+    /** 토큰 행을 고친 뒤 사용자를 참조하는 행을 추가하는(FK 로 사용자 행 KEY SHARE) 트랜잭션이 있다 — 삭제가 사용자 행을 FOR UPDATE 로 잡으면 교착이 된다 */
     @Test
     @DisplayName("삭제가 쥔 사용자 행 잠금은 그 사용자를 참조하는 기록 추가를 막지 않는다")
     void userLockAllowsReferencingInserts() throws Exception {

@@ -66,6 +66,9 @@ public class User extends BaseAuditEntity {
     /** 마지막 로그인 실패(시도) 시각 — 잠금 해제 판단(LoginLockPolicy). 쓰기는 DefaultUserRepository#countLoginFailure */
     private Instant loginFailedAt;
 
+    private Instant lastLoginDate;
+    private Instant passwordChangeDate;
+
     @Deprecated
     private String isDelete;
 
@@ -194,6 +197,7 @@ public class User extends BaseAuditEntity {
     /** 비밀번호 변경 + 로그인 실패 횟수 초기화(ACTIVE 일 때만 — 구 resetLoginFailureCount(userId, ACTIVE) 와 같은 조건) */
     public void changePassword(Password encPwd) {
         this.encPwd = encPwd;
+        this.passwordChangeDate = Instant.now();
         if (status == UserStatus.ACTIVE) {
             this.loginFailureCount = 0;
         }

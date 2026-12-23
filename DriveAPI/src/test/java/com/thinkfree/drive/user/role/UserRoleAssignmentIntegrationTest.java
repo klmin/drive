@@ -1,5 +1,8 @@
 package com.thinkfree.drive.user.role;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
 import com.thinkfree.drive.common.RepositoryTest;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.license.service.LicenseService.SeatPolicy;
@@ -15,18 +18,13 @@ import com.thinkfree.drive.user.exception.UserErrorCode;
 import com.thinkfree.drive.user.role.repository.UserRoleQueryRepository;
 import com.thinkfree.drive.user.service.UserService;
 import jakarta.persistence.EntityManager;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
-import java.util.List;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 /**
  * 계정을 만드는 저장 지점 3곳(단건 {@code UserService.registerUser} — 단건 등록·테넌트 생성, 일괄 {@code AdminUserService.registerAll/upsertAll} — CSV·bulk,
@@ -46,14 +44,19 @@ class UserRoleAssignmentIntegrationTest extends RepositoryTest {
 
     @Autowired
     private UserService userService;
+
     @Autowired
     private AdminUserService adminUserService;
+
     @Autowired
     private OidcSignupService oidcSignupService;
+
     @Autowired
     private UserRoleQueryRepository userRoleQueryRepository;
+
     @Autowired
     private EntityManager entityManager;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -67,14 +70,19 @@ class UserRoleAssignmentIntegrationTest extends RepositoryTest {
 
     private Integer roleRegisterUserSeq(int userSeq) {
         entityManager.flush();
-        return jdbc.queryForObject("SELECT register_user_seq FROM tb_user_role WHERE user_seq = ?", Integer.class, userSeq);
+        return jdbc.queryForObject(
+                "SELECT register_user_seq FROM tb_user_role WHERE user_seq = ?", Integer.class, userSeq);
     }
 
     @Test
     @DisplayName("단건 등록(UserService.registerUser) — USER·ADMIN 각 1개, 부여자 = tb_user 등록자")
     void registerUser() {
-        int user = userService.registerUser(saveDto("ura-user@test.com", RoleType.USER, GB), null).userSeq();
-        int admin = userService.registerUser(saveDto("ura-admin@test.com", RoleType.ADMIN, 0L), null).userSeq();
+        int user = userService
+                .registerUser(saveDto("ura-user@test.com", RoleType.USER, GB), null)
+                .userSeq();
+        int admin = userService
+                .registerUser(saveDto("ura-admin@test.com", RoleType.ADMIN, 0L), null)
+                .userSeq();
 
         assertThat(userRoleQueryRepository.findRoles(user)).containsExactly(RoleType.USER);
         assertThat(userRoleQueryRepository.findRoles(admin)).containsExactly(RoleType.ADMIN);
@@ -85,24 +93,41 @@ class UserRoleAssignmentIntegrationTest extends RepositoryTest {
     @DisplayName("일괄(registerAll — CSV, upsertAll — bulk) — 계정마다 요청 역할 1개, 수정만 있으면 부여 없음")
     void registerAllAndUpsertAll() {
         List<AdminUserInsertResult> csv = adminUserService.registerAll(
-                List.of(saveDto("ura-csv1@test.com", RoleType.USER, GB), saveDto("ura-csv2@test.com", RoleType.USER, GB)), new SeatPolicy(false, 0));
-        assertThat(csv).allSatisfy(r -> assertThat(userRoleQueryRepository.findRoles(r.getUserSeq())).containsExactly(RoleType.USER));
+                List.of(
+                        saveDto("ura-csv1@test.com", RoleType.USER, GB),
+                        saveDto("ura-csv2@test.com", RoleType.USER, GB)),
+                new SeatPolicy(false, 0));
+        assertThat(csv)
+                .allSatisfy(r -> assertThat(userRoleQueryRepository.findRoles(r.getUserSeq()))
+                        .containsExactly(RoleType.USER));
 
         List<AdminUserInsertResult> bulk = adminUserService.upsertAll(
-                List.of(saveDto("ura-bulk-u@test.com", RoleType.USER, GB), saveDto("ura-bulk-a@test.com", RoleType.ADMIN, 0L)), List.of(), new SeatPolicy(false, 0));
-        assertThat(userRoleQueryRepository.findRoles(seqOf("ura-bulk-u@test.com"))).containsExactly(RoleType.USER);
-        assertThat(userRoleQueryRepository.findRoles(seqOf("ura-bulk-a@test.com"))).containsExactly(RoleType.ADMIN);
+                List.of(
+                        saveDto("ura-bulk-u@test.com", RoleType.USER, GB),
+                        saveDto("ura-bulk-a@test.com", RoleType.ADMIN, 0L)),
+                List.of(),
+                new SeatPolicy(false, 0));
+        assertThat(userRoleQueryRepository.findRoles(seqOf("ura-bulk-u@test.com")))
+                .containsExactly(RoleType.USER);
+        assertThat(userRoleQueryRepository.findRoles(seqOf("ura-bulk-a@test.com")))
+                .containsExactly(RoleType.ADMIN);
         assertThat(bulk).hasSize(2);
 
         int target = csv.get(0).getUserSeq();
-        adminUserService.upsertAll(List.of(), List.of(new AdminUserBulkUpdateDto(target, "renamed", GB, null, null)), new SeatPolicy(false, 0));
-        assertThat(userRoleQueryRepository.findRoles(target)).as("수정은 역할을 건드리지 않음").containsExactly(RoleType.USER);
+        adminUserService.upsertAll(
+                List.of(),
+                List.of(new AdminUserBulkUpdateDto(target, "renamed", GB, null, null)),
+                new SeatPolicy(false, 0));
+        assertThat(userRoleQueryRepository.findRoles(target))
+                .as("수정은 역할을 건드리지 않음")
+                .containsExactly(RoleType.USER);
     }
 
     @Test
     @DisplayName("OIDC 가입(OidcSignupService.signup) — USER 1개")
     void oidcSignup() {
-        var result = oidcSignupService.signup(new OidcSignupDto("ura-oidc@test.com", "oidc", TENANT, 1, "ura-sub-1", "ura-oidc@test.com", "oidc"), new MockHttpServletRequest());
+        var result = oidcSignupService.signup(
+                new OidcSignupDto("ura-oidc@test.com", "oidc", TENANT, 1, "ura-sub-1", "ura-oidc@test.com", "oidc"));
 
         assertThat(result.accessToken()).isNotBlank();
         assertThat(userRoleQueryRepository.findRoles(result.userSeq())).containsExactly(RoleType.USER);
@@ -111,7 +136,8 @@ class UserRoleAssignmentIntegrationTest extends RepositoryTest {
     @Test
     @DisplayName("부여 불가 역할(SUPER_ADMIN)로 들어온 계정 — 공통 메서드가 USER_013 으로 거부(호출부 검사를 지나친 경우의 마지막 방어)")
     void exclusiveRoleRejected() {
-        var e = catchThrowableOfType(ApiRuntimeException.class,
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class,
                 () -> userService.registerUser(saveDto("ura-sa@test.com", RoleType.SUPER_ADMIN, 0L), null));
         assertThat(e.getCode()).isEqualTo(UserErrorCode.INSERT_FAIL);
     }

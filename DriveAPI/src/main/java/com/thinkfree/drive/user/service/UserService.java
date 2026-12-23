@@ -2,21 +2,18 @@ package com.thinkfree.drive.user.service;
 
 import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
 import com.thinkfree.drive.user.admin.dto.AdminUserUpdateDto;
+import com.thinkfree.drive.user.data.LoginAttempt;
+import com.thinkfree.drive.user.data.UserAuthData;
+import com.thinkfree.drive.user.data.UserDetailWithRolesData;
 import com.thinkfree.drive.user.dto.ProfileImageResult;
 import com.thinkfree.drive.user.dto.UserSaveResult;
 import com.thinkfree.drive.user.dto.UserUpdateDto;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.data.UserAuthData;
 import com.thinkfree.drive.user.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
-
+import org.springframework.web.multipart.MultipartFile;
 
 public interface UserService {
 
@@ -57,9 +54,9 @@ public interface UserService {
 
     ProfileImageResult downloadAnonymousProfileImage(int animal, int color);
 
-    void updatePassword(Integer userSeq, String userId, String encPwd, String newPwd, HttpServletRequest httpRequest);
+    void updatePassword(Integer userSeq, String userId, String encPwd, String newPwd);
 
-    UserAuthData updatePasswordByAdmin(Integer userSeq, String encPwd, HttpServletRequest httpRequest);
+    UserAuthData updatePasswordByAdmin(Integer userSeq, String encPwd);
 
     /** 틀린 비밀번호를 원자적으로 센다 — 새 트랜잭션(로그인이 실패로 롤백돼도 남는다) */
     LoginAttempt countLoginFailure(Integer userSeq);
@@ -69,14 +66,16 @@ public interface UserService {
 
     void resetLoginFailureCount(Integer userSeq);
 
+    void recordLogin(Integer userSeq);
+
     void activateUser(Integer loginUserSeq, Integer userSeq, int tenantSeq, boolean isSeat, int constrainValue);
 
     void deactivateUser(Integer loginUserSeq, Integer userSeq);
 
     void withdraw(int userSeq, Instant pendingDeleteDate, Instant deleteScheduleTime);
-    
+
     void setupMfaTotp(int userSeq, String mfaSecretKey);
-    
+
     void confirmMfaTotp(int userSeq, Instant mfaConfirmData, Instant cutoffAt);
 
     int clearPendingMfaTotp(Instant cutoffAt, int updateUserSeq);
@@ -91,6 +90,5 @@ public interface UserService {
 
     void verifyPasswordResetToken(String token);
 
-    void resetPasswordByToken(String token, String newPwd, HttpServletRequest httpRequest);
-
+    void resetPasswordByToken(String token, String newPwd);
 }

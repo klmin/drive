@@ -35,6 +35,7 @@ class AuditLogRecordMapper {
         JsonNode event = toEvent(payload);
         var row = new TbAuditLogRecord();
         row.setTenantSeq(payload.getTenantSeq());
+        row.setAccountSeq(accountOf(payload));
         row.setTenantName(text(event, "/scope/name"));
         row.setOccurredDate(payload.getEventRegisterDate());
         row.setEventType(text(event, "/eventType"));
@@ -54,6 +55,19 @@ class AuditLogRecordMapper {
         row.setChange(json(event, "/change"));
         row.setTargets(json(event, "/targets"));
         return row;
+    }
+
+    /** 접속 기록이면 그 계정 — 로그인·로그아웃은 행위자, 비밀번호 변경은 대상. 아니면 null */
+    static Integer accountOf(AuditLogPayload payload) {
+        if (!"SUCCESS".equals(payload.getOutcomeStatus())) {
+            return null;
+        }
+        return switch (payload.getEventName()) {
+            case LOGIN_SUCCESS, LOGOUT -> payload.getUserSeq();
+            case USER_PASSWORD_CHANGE, ADMIN_PASSWORD_CHANGE ->
+                payload.getObjectSeq() == null ? null : Math.toIntExact(payload.getObjectSeq());
+            default -> null;
+        };
     }
 
     private JsonNode toEvent(AuditLogPayload payload) {

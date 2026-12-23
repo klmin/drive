@@ -94,15 +94,9 @@ public class UserController {
             description = "Validates the current password before saving the requested new password.")
     @PatchMapping("/password")
     public ResponseEntity<ApiResponse<Void>> updatePassword(
-            @AuthenticationPrincipal CustomUserDetails userDetails,
-            @Valid @RequestBody PasswordUpdateRequest request,
-            HttpServletRequest httpRequest) {
+            @AuthenticationPrincipal CustomUserDetails userDetails, @Valid @RequestBody PasswordUpdateRequest request) {
         userService.updatePassword(
-                userDetails.getUserSeq(),
-                userDetails.getUserId(),
-                request.getCurrentPwd(),
-                request.getNewPwd(),
-                httpRequest);
+                userDetails.getUserSeq(), userDetails.getUserId(), request.getCurrentPwd(), request.getNewPwd());
         return ApiResponse.success();
     }
 
@@ -210,9 +204,8 @@ public class UserController {
             summary = "Reset a password by token",
             description = "Validates the supplied reset token and saves the new password for the associated account.")
     @PostMapping("/password/reset-link/confirm")
-    public ResponseEntity<ApiResponse<Void>> resetPassword(
-            @RequestBody @Valid PasswordResetConfirmRequest request, HttpServletRequest httpRequest) {
-        userService.resetPasswordByToken(request.getToken(), request.getNewPwd(), httpRequest);
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@RequestBody @Valid PasswordResetConfirmRequest request) {
+        userService.resetPasswordByToken(request.getToken(), request.getNewPwd());
         return ApiResponse.success();
     }
 

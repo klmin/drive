@@ -1,6 +1,16 @@
 package com.thinkfree.drive.api.v1.auth.controller;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.thinkfree.drive.api.v1.auth.request.EntryKeyVerifyRequest;
 import com.thinkfree.drive.api.v1.auth.request.LoginRequest;
 import com.thinkfree.drive.api.v1.auth.response.AnonymousLoginResponse;
@@ -23,6 +33,8 @@ import com.thinkfree.drive.global.security.UserDetailDto;
 import com.thinkfree.drive.user.enums.RoleType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -31,20 +43,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import java.time.Duration;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 로그인·재발급 응답의 Set-Cookie — 로그인 API 별 쿠키 이름과 테넌트 Path. 토큰은 응답 body 에 담지 않는다.
@@ -52,9 +51,9 @@ import static org.mockito.Mockito.when;
 @DisplayName("로그인·재발급 Set-Cookie, 로그아웃 쿠키 삭제")
 class AuthCookieIssueTest {
 
-    private final AuthCookieManager authCookieManager =
-            new AuthCookieManager(new AuthCookieProperty(true, "Lax"),
-                    new JwtProperty(new JwtProperty.Secret("test-secret"), Duration.ofHours(1), Duration.ofDays(7)));
+    private final AuthCookieManager authCookieManager = new AuthCookieManager(
+            new AuthCookieProperty(true, "Lax"),
+            new JwtProperty(new JwtProperty.Secret("test-secret"), Duration.ofHours(1), Duration.ofDays(7)));
 
     private AuthUseCase authUseCase;
     private AuthController authController;
@@ -64,8 +63,10 @@ class AuthCookieIssueTest {
     @BeforeEach
     void setUp() {
         authUseCase = mock(AuthUseCase.class);
-        authController = new AuthController(authUseCase, authCookieManager, mock(com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard.class));
-        request = new TenantPathRequestWrapper(new MockHttpServletRequest("POST", "/t/acme/api/v1/auth/login"), "/t/acme");
+        authController = new AuthController(
+                authUseCase, authCookieManager, mock(com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard.class));
+        request = new TenantPathRequestWrapper(
+                new MockHttpServletRequest("POST", "/t/acme/api/v1/auth/login"), "/t/acme");
         response = new MockHttpServletResponse();
     }
 
@@ -82,7 +83,10 @@ class AuthCookieIssueTest {
     void noTokenInBody() throws Exception {
         ObjectMapper objectMapper = new ObjectMapper();
         String login = objectMapper.writeValueAsString(loginResponse());
-        String anonymous = objectMapper.writeValueAsString(AnonymousLoginResponse.builder().accessToken("at").refreshToken("rt").build());
+        String anonymous = objectMapper.writeValueAsString(AnonymousLoginResponse.builder()
+                .accessToken("at")
+                .refreshToken("rt")
+                .build());
         String ssoSession = objectMapper.writeValueAsString(
                 new SsoSessionResponse.Login(1, "u", "n", null, null, null, null, null, "at", "rt"));
         String ssoJwt = objectMapper.writeValueAsString(
@@ -99,13 +103,15 @@ class AuthCookieIssueTest {
         @Test
         @DisplayName("사용자 로그인 — DRIVE_AT/RT_USER, 테넌트 Path")
         void userLogin() {
-            when(authUseCase.login(any(), any())).thenReturn(loginResponse());
+            when(authUseCase.login(any())).thenReturn(loginResponse());
 
             authController.login(new LoginRequest("user@thinkfree.com", "pw"), request, response);
 
             assertThat(setCookies()).hasSize(2);
             assertThat(setCookies().get(0)).startsWith("DRIVE_AT_USER=at;").contains("Path=/t/acme/;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_USER=rt;").contains("Path=/t/acme/api/v1/token/reissue;");
+            assertThat(setCookies().get(1))
+                    .startsWith("DRIVE_RT_USER=rt;")
+                    .contains("Path=/t/acme/api/v1/token/reissue;");
         }
 
         @Test
@@ -113,7 +119,7 @@ class AuthCookieIssueTest {
         void userLoginMfaChallenge() {
             AuthLoginResponse challenge = mock(AuthLoginResponse.class);
             when(challenge.httpStatus()).thenReturn(HttpStatus.PRECONDITION_REQUIRED);
-            when(authUseCase.login(any(), any())).thenReturn(challenge);
+            when(authUseCase.login(any())).thenReturn(challenge);
 
             authController.login(new LoginRequest("user@thinkfree.com", "pw"), request, response);
 
@@ -123,7 +129,7 @@ class AuthCookieIssueTest {
         @Test
         @DisplayName("관리자 로그인 — DRIVE_AT/RT_ADMIN")
         void adminLogin() {
-            when(authUseCase.adminLogin(any(), any())).thenReturn(loginResponse());
+            when(authUseCase.adminLogin(any())).thenReturn(loginResponse());
 
             authController.adminLogin(new LoginRequest("admin@thinkfree.com", "pw"), request, response);
 
@@ -134,7 +140,7 @@ class AuthCookieIssueTest {
         @Test
         @DisplayName("슈퍼관리자 로그인 — DRIVE_AT/RT_SUPER, Path 는 테넌트 접두 없음")
         void superAdminLogin() {
-            when(authUseCase.superAdminLogin(any(), any())).thenReturn(loginResponse());
+            when(authUseCase.superAdminLogin(any())).thenReturn(loginResponse());
 
             authController.superAdminLogin(new LoginRequest("super@thinkfree.com", "pw"), request, response);
 
@@ -145,7 +151,7 @@ class AuthCookieIssueTest {
         @Test
         @DisplayName("슈퍼관리자의 테넌트 관리자 진입 — 그 테넌트 경로의 DRIVE_AT/RT_ADMIN")
         void entryKey() {
-            when(authUseCase.loginWithEntryKey(anyString(), any())).thenReturn(loginResponse());
+            when(authUseCase.loginWithEntryKey(anyString())).thenReturn(loginResponse());
             authController.verifyAdminEntryKey(new EntryKeyVerifyRequest("entry-key"), request, response);
 
             assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ADMIN=at;").contains("Path=/t/acme/;");
@@ -212,7 +218,8 @@ class AuthCookieIssueTest {
         }
 
         private CustomUserDetails user(RoleType role) {
-            return new CustomUserDetails(new UserDetailDto(1, "u@thinkfree.com", "u", role.getAuthority(), AuthSource.INTERNAL, 1));
+            return new CustomUserDetails(
+                    new UserDetailDto(1, "u@thinkfree.com", "u", role.getAuthority(), AuthSource.INTERNAL, 1));
         }
 
         @Test

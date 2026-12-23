@@ -14,7 +14,6 @@ import com.thinkfree.drive.mcp.util.McpToolParams;
 import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
 import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.RoleType;
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashSet;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -22,8 +21,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
  * 관리자(ADMIN) 전용 MCP 툴 — 웹 AdminController(/api/v1/admins)와 1:1 대응, application.admin.user 의 AdminUserUseCase·AdminUserQueryUseCase를
@@ -314,7 +311,7 @@ public class AdminTools {
             McpToolParams.requireText(newPassword, "newPassword");
 
             // 비밀번호 정책 위반(USER_001)·미존재 사용자는 웹과 동일하게 usecase/도메인이 검증한다(인밴드 변환).
-            adminUserUseCase.updatePasswordByAdmin(userSeq, newPassword, currentHttpRequest());
+            adminUserUseCase.updatePasswordByAdmin(userSeq, newPassword);
             return null; // 웹 응답(ApiResponse.success(), 본문 없음) 동형
         });
     }
@@ -347,17 +344,5 @@ public class AdminTools {
             adminUserUseCase.withdraw(details.getUserSeq(), userSeq);
             return null; // 웹 응답(ApiResponse.success(), 본문 없음) 동형
         });
-    }
-
-    /**
-     * CHANGE_PASSWORD 사용자 로그(IP·지역 기록)가 요구하는 HttpServletRequest —
-     * MCP 툴은 Streamable HTTP 요청 스레드에서 동기 실행되므로 요청 컨텍스트가 항상 존재한다
-     * (McpToolLocaleAspect의 Accept-Language 조회와 동일 전제).
-     */
-    private static HttpServletRequest currentHttpRequest() {
-        if (RequestContextHolder.getRequestAttributes() instanceof ServletRequestAttributes attributes) {
-            return attributes.getRequest();
-        }
-        throw new IllegalStateException("HTTP 요청 컨텍스트가 없습니다 — MCP 툴은 요청 스레드에서 실행되어야 합니다");
     }
 }

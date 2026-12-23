@@ -162,6 +162,12 @@ public class TbAuditLog extends TableImpl<TbAuditLogRecord> {
      */
     public final TableField<TbAuditLogRecord, JSONB> TARGETS = createField(DSL.name("targets"), SQLDataType.JSONB, this, "공유 대상 목록");
 
+    /**
+     * The column <code>tb_audit_log.account_seq</code>. 접속 기록의 주인 user_seq —
+     * 로그인 성공·로그아웃·비밀번호 변경에만 있다. 그 계정의 접속 기록 화면이 읽는다
+     */
+    public final TableField<TbAuditLogRecord, Integer> ACCOUNT_SEQ = createField(DSL.name("account_seq"), SQLDataType.INTEGER, this, "접속 기록의 주인 user_seq — 로그인 성공·로그아웃·비밀번호 변경에만 있다. 그 계정의 접속 기록 화면이 읽는다");
+
     private TbAuditLog(Name alias, Table<TbAuditLogRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }
@@ -198,7 +204,7 @@ public class TbAuditLog extends TableImpl<TbAuditLogRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_AUDIT_LOG_OCCURRED, Indexes.IDX_AUDIT_LOG_TENANT_OCCURRED);
+        return Arrays.asList(Indexes.IDX_AUDIT_LOG_ACCOUNT, Indexes.IDX_AUDIT_LOG_OCCURRED, Indexes.IDX_AUDIT_LOG_TENANT_OCCURRED);
     }
 
     @Override

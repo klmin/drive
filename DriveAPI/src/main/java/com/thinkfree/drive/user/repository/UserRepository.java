@@ -40,6 +40,9 @@ public interface UserRepository {
     /** 실패 횟수 0 — 이미 0 이면 쓰지 않는다(같은 계정 동시 로그인이 같은 행 UPDATE 로 줄 서지 않게) */
     void resetLoginFailureCount(Integer userSeq);
 
+    /** 1분 안에 이미 기록했으면 쓰지 않는다 — 같은 계정의 동시 로그인이 같은 행 UPDATE 로 줄 서지 않게 */
+    void updateLastLoginDate(Integer userSeq, Instant loginDate);
+
     int markUsersAsDeleted(UserDeleteMarkQuery query);
     /** 관리자 일괄 수정 배치 UPDATE(행마다 값이 다름) — 처리 건수 = 항목 수, 실패 시 UPDATE_FAIL */
     int updateAll(List<AdminUserBulkUpdateQuery> queries);

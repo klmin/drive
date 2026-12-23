@@ -1,7 +1,6 @@
 package com.thinkfree.drive.auditlog.aspect.annotation;
 
 import com.thinkfree.drive.auditlog.enums.EventName;
-
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -31,7 +30,7 @@ import java.lang.annotation.Target;
  * <p>
  * 예:
  * <ul>
- *   <li>{@code AuthService.issueLoginTokensAndLog} → {@code eventName = LOGIN_SUCCESS}</li>
+ *   <li>{@code LoginTokenIssuer.issue} → ThreadLocal 에 담은 LOGIN_SUCCESS</li>
  *   <li>{@code AuthUseCase.login} → {@code exceptionEventName = LOGIN_FAILED}</li>
  * </ul>
  *

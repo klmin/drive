@@ -3,31 +3,48 @@ package com.thinkfree.drive.userlog.service;
 import com.thinkfree.drive.api.page.CursorApiPage;
 import com.thinkfree.drive.api.page.request.CursorPagingRequest;
 import com.thinkfree.drive.api.page.response.CursorPaginationResponse;
+import com.thinkfree.drive.auditlog.store.AuditLogRepository;
+import com.thinkfree.drive.jooq.tables.records.TbAuditLogRecord;
 import com.thinkfree.drive.userlog.data.UserLogData;
-import com.thinkfree.drive.userlog.repository.UserLogQueryRepository;
+import com.thinkfree.drive.userlog.enums.ActivityType;
+import com.thinkfree.drive.userlog.enums.ActorType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-/** tb_user_log 조회 — 쓰기·로그인 판정은 {@link UserLogService} */
+/** 계정별 접속 기록(로그인·로그아웃·비밀번호 변경) — 감사 로그에서 그 계정이 주인인 것만 읽는다 */
 @Service
-@Transactional(readOnly = true)
 @RequiredArgsConstructor
 public class UserLogFindService {
 
-    private final UserLogQueryRepository userLogQueryRepository;
+    private static final int MAX_PAGE_SIZE = 200;
 
-    /**
-     * userSeq 기준 로그 조회. 호출자(controller)가 권한/테넌트 검증 책임.
-     * - 본인 조회: 인증 토큰의 userSeq 사용
-     * - 관리자 조회: admin path 라우팅이 어드민 권한을 보장 (Spring Security)
-     */
+    private final AuditLogRepository auditLogRepository;
+    private final IpLocationService ipLocationService;
+
+    /** 최신순. 이 계정을 볼 수 있는지는 호출자가 확인한다(본인의 userSeq, 관리자는 {@code @TenantUser}) */
     public CursorPaginationResponse<UserLogData> findMyLogs(Integer userSeq, CursorPagingRequest pagingRequest) {
+        int size = Math.min(pagingRequest.ps(), MAX_PAGE_SIZE);
+        List<UserLogData> logs = auditLogRepository.findByAccount(userSeq, pagingRequest.ci(), size).stream()
+                .map(this::toData)
+                .toList();
+        return CursorPaginationResponse.of(logs, CursorApiPage.of(logs, size, null, UserLogData::getUserLogSeq, null));
+    }
 
-        var logs = userLogQueryRepository.findAll(userSeq, pagingRequest);
-
-        var page = CursorApiPage.of(logs, pagingRequest.ps(), null, UserLogData::getUserLogSeq, null);
-
-        return CursorPaginationResponse.of(logs, page);
+    private UserLogData toData(TbAuditLogRecord row) {
+        ActivityType activityType = switch (row.getEventType()) {
+            case "LOGIN" -> ActivityType.LOGIN;
+            case "LOGOUT" -> ActivityType.LOGOUT;
+            default -> ActivityType.CHANGE_PASSWORD;
+        };
+        boolean self = String.valueOf(row.getAccountSeq()).equals(row.getActorId());
+        return new UserLogData(
+                row.getAuditLogSeq(),
+                row.getAccountSeq(),
+                ipLocationService.getCountryFromIp(row.getClientIp()),
+                row.getClientIp(),
+                activityType,
+                self ? ActorType.USER : ActorType.ADMIN,
+                row.getOccurredDate());
     }
 }

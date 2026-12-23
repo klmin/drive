@@ -311,6 +311,22 @@ public class TbAuditLogRecord extends UpdatableRecordImpl<TbAuditLogRecord> {
         return (JSONB) get(19);
     }
 
+    /**
+     * Setter for <code>tb_audit_log.account_seq</code>. 접속 기록의 주인 user_seq —
+     * 로그인 성공·로그아웃·비밀번호 변경에만 있다. 그 계정의 접속 기록 화면이 읽는다
+     */
+    public void setAccountSeq(Integer value) {
+        set(20, value);
+    }
+
+    /**
+     * Getter for <code>tb_audit_log.account_seq</code>. 접속 기록의 주인 user_seq —
+     * 로그인 성공·로그아웃·비밀번호 변경에만 있다. 그 계정의 접속 기록 화면이 읽는다
+     */
+    public Integer getAccountSeq() {
+        return (Integer) get(20);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -334,7 +350,7 @@ public class TbAuditLogRecord extends UpdatableRecordImpl<TbAuditLogRecord> {
     /**
      * Create a detached, initialised TbAuditLogRecord
      */
-    public TbAuditLogRecord(Long auditLogSeq, Integer tenantSeq, String tenantName, Instant occurredDate, String eventType, String eventCategory, String actorType, String actorId, String actorName, String actorEmail, String objectType, String objectId, String objectName, String objectEmail, String objectPath, String outcomeStatus, String channel, String clientIp, JSONB change, JSONB targets) {
+    public TbAuditLogRecord(Long auditLogSeq, Integer tenantSeq, String tenantName, Instant occurredDate, String eventType, String eventCategory, String actorType, String actorId, String actorName, String actorEmail, String objectType, String objectId, String objectName, String objectEmail, String objectPath, String outcomeStatus, String channel, String clientIp, JSONB change, JSONB targets, Integer accountSeq) {
         super(TbAuditLog.TB_AUDIT_LOG);
 
         setAuditLogSeq(auditLogSeq);
@@ -357,6 +373,7 @@ public class TbAuditLogRecord extends UpdatableRecordImpl<TbAuditLogRecord> {
         setClientIp(clientIp);
         setChange(change);
         setTargets(targets);
+        setAccountSeq(accountSeq);
         resetTouchedOnNotNull();
     }
 }

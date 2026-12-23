@@ -1,10 +1,12 @@
 package com.thinkfree.drive.user.repository;
 
+import static com.thinkfree.drive.jooq.Tables.TB_USER;
+
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.jdbc.JdbcAudit;
 import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.jooq.tables.records.TbUserRecord;
 import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
+import com.thinkfree.drive.jooq.tables.records.TbUserRecord;
 import com.thinkfree.drive.user.data.LoginAttempt;
 import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.MfaMethod;
@@ -13,6 +15,10 @@ import com.thinkfree.drive.user.enums.UserStatus;
 import com.thinkfree.drive.user.exception.UserErrorCode;
 import com.thinkfree.drive.user.query.*;
 import com.thinkfree.drive.user.util.LoginLockPolicy;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.Condition;
@@ -24,12 +30,6 @@ import org.jooq.impl.DSL;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Objects;
-
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
 
 /**
  * tb_user 쓰기. 읽기는 {@link DefaultUserQueryRepository}.
@@ -77,7 +77,8 @@ public class DefaultUserRepository implements UserRepository {
         Field<Integer> activeCount = t.field("active_count", Integer.class);
         Record1<Integer> inserted;
         try {
-            inserted = insertSelect(user, t, isSeat ? Objects.requireNonNull(activeCount).lt(constrainValue) : DSL.noCondition());
+            inserted = insertSelect(
+                    user, t, isSeat ? Objects.requireNonNull(activeCount).lt(constrainValue) : DSL.noCondition());
         } catch (DuplicateKeyException e) {
             // 중복 검사와 INSERT 사이에 같은 테넌트에 같은 userId 가 먼저 들어간 경우(uniq_active_user_id) — 500 대신 중복 오류
             throw ApiRuntimeException.type(UserErrorCode.DUPLICATE_EMAIL);
@@ -90,14 +91,28 @@ public class DefaultUserRepository implements UserRepository {
     }
 
     private Record1<Integer> insertSelect(User user, Table<?> t, Condition seatCondition) {
-        return dsl.insertInto(TB_USER,
-                        TB_USER.USER_ID, TB_USER.TENANT_SEQ, TB_USER.ENC_PWD, TB_USER.SIGNUP_TYPE, TB_USER.USER_NAME, TB_USER.STATUS,
-                        TB_USER.TOTAL_QUOTA_BYTE, TB_USER.REGISTER_USER_SEQ, TB_USER.PROFILE_IMAGE_KEY, TB_USER.COUNTRY_CODE, TB_USER.PHONE_NUMBER,
+        return dsl.insertInto(
+                        TB_USER,
+                        TB_USER.USER_ID,
+                        TB_USER.TENANT_SEQ,
+                        TB_USER.ENC_PWD,
+                        TB_USER.SIGNUP_TYPE,
+                        TB_USER.USER_NAME,
+                        TB_USER.STATUS,
+                        TB_USER.TOTAL_QUOTA_BYTE,
+                        TB_USER.REGISTER_USER_SEQ,
+                        TB_USER.PROFILE_IMAGE_KEY,
+                        TB_USER.COUNTRY_CODE,
+                        TB_USER.PHONE_NUMBER,
                         TB_USER.IS_PROTECTED)
                 .select(DSL.select(
                                 DSL.val(user.getUserId(), TB_USER.USER_ID),
                                 DSL.val(user.getTenantSeq(), TB_USER.TENANT_SEQ),
-                                DSL.val(user.getEncPwd() == null ? null : user.getEncPwd().getValue(), TB_USER.ENC_PWD),
+                                DSL.val(
+                                        user.getEncPwd() == null
+                                                ? null
+                                                : user.getEncPwd().getValue(),
+                                        TB_USER.ENC_PWD),
                                 DSL.val(user.getSignupType(), TB_USER.SIGNUP_TYPE),
                                 DSL.val(user.getUserName(), TB_USER.USER_NAME),
                                 DSL.val(user.getStatus(), TB_USER.STATUS),
@@ -171,26 +186,37 @@ public class DefaultUserRepository implements UserRepository {
      */
     @Override
     public LoginAttempt countLoginFailure(Integer userSeq, Instant now) {
-        Condition expired = TB_USER.LOGIN_FAILED_AT.isNull().or(TB_USER.LOGIN_FAILED_AT.lt(LoginLockPolicy.windowStart(now)));
+        Condition expired =
+                TB_USER.LOGIN_FAILED_AT.isNull().or(TB_USER.LOGIN_FAILED_AT.lt(LoginLockPolicy.windowStart(now)));
         Integer count = dsl.update(TB_USER)
-                .set(TB_USER.LOGIN_FAILURE_COUNT, DSL.when(expired, DSL.inline(1)).otherwise(TB_USER.LOGIN_FAILURE_COUNT.plus(1)))
+                .set(
+                        TB_USER.LOGIN_FAILURE_COUNT,
+                        DSL.when(expired, DSL.inline(1)).otherwise(TB_USER.LOGIN_FAILURE_COUNT.plus(1)))
                 .set(TB_USER.LOGIN_FAILED_AT, now)
                 .where(TB_USER.USER_SEQ.eq(userSeq))
                 .and(TB_USER.STATUS.eq(UserStatus.ACTIVE))
-                .and(TB_USER.LOGIN_FAILURE_COUNT.lt(LoginLockPolicy.MAX_FAILURES).or(expired))
+                .and(TB_USER.LOGIN_FAILURE_COUNT
+                        .lt(LoginLockPolicy.MAX_FAILURES)
+                        .or(expired))
                 .returningResult(TB_USER.LOGIN_FAILURE_COUNT)
                 .fetchOptional(Record1::value1)
                 .orElse(null);
         if (count != null) {
             return LoginAttempt.counted(count);
         }
-        boolean exists = dsl.fetchExists(TB_USER, TB_USER.USER_SEQ.eq(userSeq).and(TB_USER.STATUS.eq(UserStatus.ACTIVE)));
+        boolean exists =
+                dsl.fetchExists(TB_USER, TB_USER.USER_SEQ.eq(userSeq).and(TB_USER.STATUS.eq(UserStatus.ACTIVE)));
         return exists ? LoginAttempt.locked() : LoginAttempt.notFound();
     }
 
     @Override
     public void resetLoginFailureCount(Integer userSeq) {
         jpaRepository.resetLoginFailureCount(userSeq, UserStatus.ACTIVE);
+    }
+
+    @Override
+    public void updateLastLoginDate(Integer userSeq, Instant loginDate) {
+        jpaRepository.updateLastLoginDate(userSeq, loginDate, loginDate.minus(1, ChronoUnit.MINUTES));
     }
 
     /** 조건부 다건 — requirePendingDelete 면 PENDING_DELETE 만, 아니면 DELETED 가 아닌 전부. 빈 목록은 0(IN () 오류 방지). */
@@ -201,8 +227,8 @@ public class DefaultUserRepository implements UserRepository {
         }
         UpdateStamp stamp = UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate());
         if (q.isRequirePendingDelete()) {
-            return jpaRepository.markDeletedFromPendingDelete(q.getUserSeqList(), UserStatus.DELETED, UserStatus.PENDING_DELETE,
-                    q.getDeleteDate(), stamp);
+            return jpaRepository.markDeletedFromPendingDelete(
+                    q.getUserSeqList(), UserStatus.DELETED, UserStatus.PENDING_DELETE, q.getDeleteDate(), stamp);
         }
         return jpaRepository.markDeleted(q.getUserSeqList(), UserStatus.DELETED, q.getDeleteDate(), stamp);
     }
@@ -251,19 +277,33 @@ public class DefaultUserRepository implements UserRepository {
 
     @Override
     public int setupMfaTotp(UserMfaQuery q) {
-        return jpaRepository.setupMfa(q.getUserSeq(), MfaStatus.PENDING, MfaMethod.TOTP, List.of(MfaStatus.DISABLED, MfaStatus.PENDING),
-                q.getMfaSecretKey(), q.getMfaSetupDate(), UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate()));
+        return jpaRepository.setupMfa(
+                q.getUserSeq(),
+                MfaStatus.PENDING,
+                MfaMethod.TOTP,
+                List.of(MfaStatus.DISABLED, MfaStatus.PENDING),
+                q.getMfaSecretKey(),
+                q.getMfaSetupDate(),
+                UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate()));
     }
 
     @Override
     public int confirmMfaTotp(UserMfaQuery q) {
-        return jpaRepository.confirmMfa(q.getUserSeq(), MfaStatus.ENABLED, MfaStatus.PENDING, q.getCutoffAt(), q.getMfaConfirmDate(),
+        return jpaRepository.confirmMfa(
+                q.getUserSeq(),
+                MfaStatus.ENABLED,
+                MfaStatus.PENDING,
+                q.getCutoffAt(),
+                q.getMfaConfirmDate(),
                 UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate()));
     }
 
     @Override
     public int clearPendingMfaTotp(UserMfaQuery q) {
-        return jpaRepository.clearPendingMfa(MfaStatus.DISABLED, MfaStatus.PENDING, q.getCutoffAt(),
+        return jpaRepository.clearPendingMfa(
+                MfaStatus.DISABLED,
+                MfaStatus.PENDING,
+                q.getCutoffAt(),
                 UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate()));
     }
 }

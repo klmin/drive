@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 /**
  * 업로드 세션·커밋 tx 의 행 잠금(docs/design/upload-session-redesign.md 규칙 8·9, §8).
  * 모두 {@code FOR NO KEY UPDATE} — 같은 행을 고치는 쪽끼리만 직렬화하고, FK 참조 INSERT(KEY SHARE)는 막지 않는다
- * (tb_user 는 tb_user_log·tb_system_config 가 참조). 엔티티를 영속성 컨텍스트에 올리지 않는다(스칼라 조회).
+ * (tb_user 는 tb_system_config 등이 참조). 엔티티를 영속성 컨텍스트에 올리지 않는다(스칼라 조회).
  */
 @Repository
 @RequiredArgsConstructor

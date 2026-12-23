@@ -1,47 +1,4 @@
 package com.thinkfree.drive.application.admin;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.common.AuditMockTest;
-
-import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
-import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
-import com.thinkfree.drive.application.admin.converter.AdminCommandConverter;
-import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
-import com.thinkfree.drive.application.admin.converter.AdminInfoConverter;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.common.file.provider.FileProvider;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.license.service.SeatLicenseService;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
-import com.thinkfree.drive.user.dto.UserSaveResult;
-import com.thinkfree.drive.csv.service.CsvParsingService;
-import com.thinkfree.drive.user.admin.service.AdminUserService;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserIdentity;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.springframework.context.ApplicationEventPublisher;
-
-import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -53,6 +10,47 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
+import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
+import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
+import com.thinkfree.drive.application.admin.converter.AdminCommandConverter;
+import com.thinkfree.drive.application.admin.converter.AdminInfoConverter;
+import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
+import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
+import com.thinkfree.drive.auditlog.enums.EventName;
+import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
+import com.thinkfree.drive.auditlog.service.LoginAuditService;
+import com.thinkfree.drive.auditlog.service.UserAuditService;
+import com.thinkfree.drive.branding.service.BrandingMetaService;
+import com.thinkfree.drive.common.AuditMockTest;
+import com.thinkfree.drive.common.file.provider.FileProvider;
+import com.thinkfree.drive.csv.service.CsvParsingService;
+import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.global.security.TenantContext;
+import com.thinkfree.drive.license.service.LicenseService;
+import com.thinkfree.drive.license.service.SeatLicenseService;
+import com.thinkfree.drive.quota.service.QuotaService;
+import com.thinkfree.drive.tenant.policy.TenantPolicy;
+import com.thinkfree.drive.user.admin.service.AdminUserService;
+import com.thinkfree.drive.user.data.UserAuthData;
+import com.thinkfree.drive.user.data.UserDetailData;
+import com.thinkfree.drive.user.data.UserIdentity;
+import com.thinkfree.drive.user.dto.UserSaveResult;
+import com.thinkfree.drive.user.entity.User;
+import com.thinkfree.drive.user.enums.RoleType;
+import com.thinkfree.drive.user.enums.UserStatus;
+import com.thinkfree.drive.user.exception.UserErrorCode;
+import com.thinkfree.drive.user.role.service.UserRoleFindService;
+import com.thinkfree.drive.user.role.service.UserRoleService;
+import com.thinkfree.drive.user.service.UserFindService;
+import com.thinkfree.drive.user.service.UserService;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.springframework.context.ApplicationEventPublisher;
+
 /**
  * AdminUseCase가 <b>UserAuditService/LoginAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
  * 각 이벤트가 채우는 context 내용(diff JSON 등)은 {@code DefaultUserAuditServiceTest}에서 검증한다.
@@ -63,24 +61,59 @@ class AdminUseCaseAuditTest extends AuditMockTest {
     private static final int TENANT = 1;
     private static final int LOGIN_USER = 9;
 
-    @Mock private AdminCommandConverter adminCommandConverter;
-    @Mock private AdminInfoConverter adminInfoConverter;
-    @Mock private UserService userService;
-    @Mock private AdminUserService adminUserService;
-    @Mock private FileProvider fileProvider;
-    @Mock private CsvParsingService csvParsingService;
-    @Mock private LicenseService licenseService;
-    @Mock private SeatLicenseService seatLicenseService;
-    @Mock private UserFindService userFindService;
-    @Mock private ApplicationEventPublisher applicationEventPublisher;
-    @Mock private QuotaService quotaService;
-    @Mock private TenantUserQuotaGuard tenantUserQuotaGuard;
-    @Mock private BrandingMetaService brandingMetaService;
-    @Mock private UserAuditLookupService userAuditLookupService;
-    @Mock private UserAuditService userAuditService;
-    @Mock private LoginAuditService loginAuditService;
-    @Mock private UserRoleService userRoleService;
-    @Mock private UserRoleFindService userRoleFindService;
+    @Mock
+    private AdminCommandConverter adminCommandConverter;
+
+    @Mock
+    private AdminInfoConverter adminInfoConverter;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private AdminUserService adminUserService;
+
+    @Mock
+    private FileProvider fileProvider;
+
+    @Mock
+    private CsvParsingService csvParsingService;
+
+    @Mock
+    private LicenseService licenseService;
+
+    @Mock
+    private SeatLicenseService seatLicenseService;
+
+    @Mock
+    private UserFindService userFindService;
+
+    @Mock
+    private ApplicationEventPublisher applicationEventPublisher;
+
+    @Mock
+    private QuotaService quotaService;
+
+    @Mock
+    private TenantUserQuotaGuard tenantUserQuotaGuard;
+
+    @Mock
+    private BrandingMetaService brandingMetaService;
+
+    @Mock
+    private UserAuditLookupService userAuditLookupService;
+
+    @Mock
+    private UserAuditService userAuditService;
+
+    @Mock
+    private LoginAuditService loginAuditService;
+
+    @Mock
+    private UserRoleService userRoleService;
+
+    @Mock
+    private UserRoleFindService userRoleFindService;
 
     @Mock
     private TenantPolicy tenantPolicy;
@@ -114,12 +147,14 @@ class AdminUseCaseAuditTest extends AuditMockTest {
         given(seatLicenseService.isSeatAvailable(anyInt(), anyInt())).willReturn(true);
         given(userService.registerUser(any(), any())).willReturn(new UserSaveResult(100));
 
-        var command = new AdminRegisterUserCommand("new@thinkfree.com", "encpw", "새사용자", 100L, Set.of(RoleType.USER), null, null, null);
+        var command = new AdminRegisterUserCommand(
+                "new@thinkfree.com", "encpw", "새사용자", 100L, Set.of(RoleType.USER), null, null, null);
         adminUserUseCase.registerUser(command, LOGIN_USER);
 
         verify(userAuditService).record(EventName.USER_CREATE, 100L, "new@thinkfree.com", "새사용자");
 
-        var adminCommand = new AdminRegisterUserCommand("admin@thinkfree.com", "encpw", "새관리자", 0L, Set.of(RoleType.ADMIN), null, null, null);
+        var adminCommand = new AdminRegisterUserCommand(
+                "admin@thinkfree.com", "encpw", "새관리자", 0L, Set.of(RoleType.ADMIN), null, null, null);
         adminUserUseCase.registerUser(adminCommand, LOGIN_USER);
 
         verify(userAuditService).record(EventName.ADMIN_CREATE, 100L, "admin@thinkfree.com", "새관리자");
@@ -149,16 +184,17 @@ class AdminUseCaseAuditTest extends AuditMockTest {
         verify(userAuditService).recordInfoUpdate(before, "새사용자20", 100L, null, null);
     }
 
-    // EventName: ACCOUNT_LOCKED_STATUS_CHANGE(LoginAuditService), USER_PASSWORD_CHANGE/ADMIN_PASSWORD_CHANGE(UserAuditService)
+    // EventName: ACCOUNT_LOCKED_STATUS_CHANGE(LoginAuditService),
+    // USER_PASSWORD_CHANGE/ADMIN_PASSWORD_CHANGE(UserAuditService)
     @Test
     @DisplayName("updatePasswordByAdmin - 잠긴 계정(15분 안에 실패 5회)이면 잠금 해제도 함께 기록한다")
     void updatePasswordByAdmin_lockedAccount_recordsUnlockAndPasswordChange() {
         UserAuthData user = authMock(20, RoleType.USER);
         given(user.getLoginFailureCount()).willReturn(5);
         given(user.getLoginFailedAt()).willReturn(java.time.Instant.now().minusSeconds(60));
-        given(userService.updatePasswordByAdmin(anyInt(), any(), any())).willReturn(user);
+        given(userService.updatePasswordByAdmin(anyInt(), any())).willReturn(user);
 
-        adminUserUseCase.updatePasswordByAdmin(20, "newpw", Mockito.mock(HttpServletRequest.class));
+        adminUserUseCase.updatePasswordByAdmin(20, "newpw");
 
         verify(loginAuditService).recordAccountUnlocked(user);
         verify(userAuditService).record(EventName.USER_PASSWORD_CHANGE, user);
@@ -170,9 +206,9 @@ class AdminUseCaseAuditTest extends AuditMockTest {
         UserAuthData user = authMock(20, RoleType.USER);
         given(user.getLoginFailureCount()).willReturn(5);
         given(user.getLoginFailedAt()).willReturn(java.time.Instant.now().minus(java.time.Duration.ofMinutes(16)));
-        given(userService.updatePasswordByAdmin(anyInt(), any(), any())).willReturn(user);
+        given(userService.updatePasswordByAdmin(anyInt(), any())).willReturn(user);
 
-        adminUserUseCase.updatePasswordByAdmin(20, "newpw", Mockito.mock(HttpServletRequest.class));
+        adminUserUseCase.updatePasswordByAdmin(20, "newpw");
 
         verify(loginAuditService, Mockito.never()).recordAccountUnlocked(any());
         verify(userAuditService).record(EventName.USER_PASSWORD_CHANGE, user);
@@ -184,9 +220,9 @@ class AdminUseCaseAuditTest extends AuditMockTest {
     void updatePasswordByAdmin_unlockedAccount_recordsPasswordChangeOnly() {
         UserAuthData user = authMock(20, RoleType.USER);
         given(user.getLoginFailureCount()).willReturn(0);
-        given(userService.updatePasswordByAdmin(anyInt(), any(), any())).willReturn(user);
+        given(userService.updatePasswordByAdmin(anyInt(), any())).willReturn(user);
 
-        adminUserUseCase.updatePasswordByAdmin(20, "newpw", Mockito.mock(HttpServletRequest.class));
+        adminUserUseCase.updatePasswordByAdmin(20, "newpw");
 
         verify(loginAuditService, Mockito.never()).recordAccountUnlocked(any());
         verify(userAuditService).record(EventName.USER_PASSWORD_CHANGE, user);
@@ -233,9 +269,11 @@ class AdminUseCaseAuditTest extends AuditMockTest {
 
         given(seatLicenseService.isSeatAvailable(TENANT, 1)).willReturn(false);
         assertThatThrownBy(() -> adminUserUseCase.activateUser(LOGIN_USER, 20))
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(UserErrorCode.INSERT_FAIL));
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(UserErrorCode.INSERT_FAIL));
         verify(userService, Mockito.never()).activateUser(any(), any(), anyInt(), anyBoolean(), anyInt());
-        verify(userAuditService, Mockito.never()).record(any(EventName.class), any(UserIdentity.class), anyString(), anyString());
+        verify(userAuditService, Mockito.never())
+                .record(any(EventName.class), any(UserIdentity.class), anyString(), anyString());
 
         given(seatLicenseService.isSeatAvailable(TENANT, 1)).willReturn(true);
         given(licenseService.getSeatPolicy(TENANT)).willReturn(new LicenseService.SeatPolicy(true, 10));

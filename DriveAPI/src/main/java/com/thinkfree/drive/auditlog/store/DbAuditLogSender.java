@@ -22,15 +22,12 @@ public class DbAuditLogSender implements AuditLogSender, DisposableBean {
 
     private static final int QUEUE_CAPACITY = 1_000;
 
-    private final AuditLogRepository repository;
-    private final AuditLogRecordMapper recordMapper;
+    private final AuditLogStore auditLogStore;
     private final TransactionTemplate tx;
     private final ThreadPoolTaskExecutor executor;
 
-    public DbAuditLogSender(
-            AuditLogRepository repository, AuditLogRecordMapper recordMapper, PlatformTransactionManager txManager) {
-        this.repository = repository;
-        this.recordMapper = recordMapper;
+    public DbAuditLogSender(AuditLogStore auditLogStore, PlatformTransactionManager txManager) {
+        this.auditLogStore = auditLogStore;
         this.tx = new TransactionTemplate(txManager);
         this.executor = new ThreadPoolTaskExecutor();
         executor.setCorePoolSize(2);
@@ -61,7 +58,7 @@ public class DbAuditLogSender implements AuditLogSender, DisposableBean {
 
     private void store(List<AuditLogPayload> payloads) {
         try {
-            tx.executeWithoutResult(s -> insert(payloads));
+            tx.executeWithoutResult(s -> auditLogStore.save(payloads));
         } catch (RuntimeException e) {
             throw notStored(payloads, e);
         }
@@ -83,11 +80,7 @@ public class DbAuditLogSender implements AuditLogSender, DisposableBean {
                 || TransactionSynchronizationManager.isCurrentTransactionReadOnly()) {
             return false;
         }
-        insert(payloads);
+        auditLogStore.save(payloads);
         return true;
-    }
-
-    private void insert(List<AuditLogPayload> payloads) {
-        repository.insertAll(payloads.stream().map(recordMapper::toRecord).toList());
     }
 }

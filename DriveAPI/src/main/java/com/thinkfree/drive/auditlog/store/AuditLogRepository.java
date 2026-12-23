@@ -13,7 +13,7 @@ import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
-/** tb_audit_log. 조회는 언제나 테넌트를 받는다 */
+/** tb_audit_log. 조회는 언제나 테넌트나 계정을 받는다 */
 @Repository
 @RequiredArgsConstructor
 public class AuditLogRepository {
@@ -48,6 +48,16 @@ public class AuditLogRepository {
                 : DSL.row(TB_AUDIT_LOG.OCCURRED_DATE, TB_AUDIT_LOG.AUDIT_LOG_SEQ)
                         .lt(last.getOccurredDate(), last.getAuditLogSeq());
         return findPage(tenantSeq, filter.and(afterLast), 0, limit);
+    }
+
+    /** 계정의 접속 기록, 최신순으로 {@code beforeSeq} 다음부터. 처음이면 null */
+    public List<TbAuditLogRecord> findByAccount(int accountSeq, Long beforeSeq, int limit) {
+        return dsl.selectFrom(TB_AUDIT_LOG)
+                .where(TB_AUDIT_LOG.ACCOUNT_SEQ.eq(accountSeq))
+                .and(beforeSeq == null ? DSL.noCondition() : TB_AUDIT_LOG.AUDIT_LOG_SEQ.lt(beforeSeq))
+                .orderBy(TB_AUDIT_LOG.AUDIT_LOG_SEQ.desc())
+                .limit(limit)
+                .fetch();
     }
 
     public int deleteOccurredBefore(Instant threshold, int limit) {
