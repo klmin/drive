@@ -214,7 +214,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_AUTH_COOKIE_SECURE` | `false` | 로그인 쿠키 Secure. HTTPS 로 서비스하면 `true` |
 | `DRIVE_AUTH_COOKIE_SAME_SITE` | `Lax` | FE·BE 가 다른 사이트면 `None`(+Secure) |
 | `DRIVE_TENANT_DEV_FALLBACK_ENABLED` | `false` | 테넌트 판별 실패 시 기본 테넌트로 대체. 운영은 반드시 `false` |
-| `DRIVE_SCHEDULER_BATCH_ENABLED` | `true` | 공유 DB 배치 스케줄러. k8s 에서 배치 담당이 아닌 파드는 `false` |
+| `DRIVE_SCHEDULER_BATCH_ENABLED` | `true` | 공유 DB 배치 스케줄러(이벤트 발행 포함 — 켠 WAS 가 하나도 없으면 메일·용량 경고·본문 색인(삭제 반영 포함)·민감정보 탐지·악성코드 검사가 멈춘다). k8s 에서 배치 담당이 아닌 파드는 `false` |
 | `DRIVE_REDIS_HOST` | `localhost` | Redis 주소. Redis 는 필수 구성요소다(끄는 스위치 없음) — 캐시 무효화·로그아웃 토큰·요청 수 제한·SSO 세션 토큰 1회 사용에 쓴다. Redis 장애가 서비스 중단이 되지는 않는다(기능마다 DB 조회·메모리 대체·TTL 반영). 상태는 지표 `drive_redis_up`, health 에는 넣지 않는다 |
 | `DRIVE_REDIS_PORT` | `6379` | Redis 포트 |
 | `DRIVE_REDIS_PASSWORD` | (빈 값 → 인증 없음) | Redis 비밀번호(`requirepass`). ACL 사용자가 필요하면 `SPRING_DATA_REDIS_USERNAME` |
