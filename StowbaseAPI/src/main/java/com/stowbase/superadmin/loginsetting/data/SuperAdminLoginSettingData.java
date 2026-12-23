@@ -1,6 +1,6 @@
 package com.stowbase.superadmin.loginsetting.data;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.enums.LoginType;
 import java.time.Instant;
 
 /**

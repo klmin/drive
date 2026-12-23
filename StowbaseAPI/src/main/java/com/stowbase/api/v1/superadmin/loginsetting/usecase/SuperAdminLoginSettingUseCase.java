@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.superadmin.loginsetting.usecase;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.api.v1.superadmin.loginsetting.converter.SuperAdminLoginSettingRequestConverter;
 import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingRequest;
 import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
@@ -16,6 +15,7 @@ import com.stowbase.sso.provider.service.SsoProviderService;
 import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingService;
+import com.stowbase.tenant.enums.LoginType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

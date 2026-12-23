@@ -1,6 +1,5 @@
 package com.stowbase.tenant.service;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
@@ -9,6 +8,7 @@ import com.stowbase.tenant.converter.TenantConverter;
 import com.stowbase.tenant.dto.TenantSaveDto;
 import com.stowbase.tenant.dto.TenantUpdateDto;
 import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.repository.TenantRepository;

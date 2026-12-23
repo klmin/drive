@@ -1,6 +1,6 @@
 package com.stowbase.auditlog.service;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.enums.LoginType;
 import java.util.List;
 
 /**

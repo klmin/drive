@@ -1,8 +1,8 @@
 package com.stowbase.tenant.service;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.tenant.dto.TenantSaveDto;
 import com.stowbase.tenant.dto.TenantUpdateDto;
+import com.stowbase.tenant.enums.LoginType;
 
 public interface TenantService {
 

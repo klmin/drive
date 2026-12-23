@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.superadmin.loginsetting.request;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.api.v1.common.loginsetting.request.ProviderItemRequest;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.tenant.enums.LoginType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;

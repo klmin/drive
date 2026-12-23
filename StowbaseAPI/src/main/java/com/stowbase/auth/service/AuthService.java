@@ -2,7 +2,6 @@ package com.stowbase.auth.service;
 
 import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.service.LoginAuditService;
 import com.stowbase.auth.dto.LoginDto;
@@ -34,6 +33,7 @@ import com.stowbase.share.service.ShareFindService;
 import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
 import com.stowbase.superadmin.token.service.TenantAccessTokenService;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.data.LoginAttempt;
 import com.stowbase.user.data.UserAuthData;

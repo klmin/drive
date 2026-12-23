@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.auth.response;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.enums.LoginType;
 
 public record LoginConfigResponse(
         LoginType loginType,

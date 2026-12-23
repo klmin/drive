@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.service.LoginConfigService;
 import com.stowbase.common.exception.ApiRuntimeException;
@@ -17,6 +16,7 @@ import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
+import com.stowbase.tenant.enums.LoginType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -4,7 +4,6 @@ import com.stowbase.api.v1.admin.loginsetting.converter.AdminLoginSettingConvert
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
 import com.stowbase.api.v1.admin.loginsetting.response.LoginSettingResponse;
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
 import com.stowbase.auditlog.service.SettingAuditService;
@@ -18,6 +17,7 @@ import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.sso.provider.service.SsoProviderService;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.tenant.policy.TenantPolicy;

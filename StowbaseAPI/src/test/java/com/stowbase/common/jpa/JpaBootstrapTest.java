@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.apikey.entity.ApiKey;
 import com.stowbase.apikey.enums.ApiKeyStatus;
 import com.stowbase.apikey.repository.ApiKeyQueryRepository;
@@ -12,6 +11,7 @@ import com.stowbase.common.RepositoryTest;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.enums.TenantStatus;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;

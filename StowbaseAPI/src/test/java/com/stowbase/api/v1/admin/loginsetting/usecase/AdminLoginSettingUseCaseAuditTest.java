@@ -6,7 +6,6 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
 import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.common.AuditMockTest;
@@ -15,6 +14,7 @@ import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.sso.provider.service.SsoProviderService;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.tenant.service.TenantService;
 import org.junit.jupiter.api.DisplayName;

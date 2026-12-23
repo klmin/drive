@@ -5,7 +5,6 @@ import static org.mockito.BDDMockito.given;
 
 import com.stowbase.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
 import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.common.security.TenantContext;
@@ -15,6 +14,7 @@ import com.stowbase.sso.provider.service.SsoProviderService;
 import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
 import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.tenant.service.TenantFindService;

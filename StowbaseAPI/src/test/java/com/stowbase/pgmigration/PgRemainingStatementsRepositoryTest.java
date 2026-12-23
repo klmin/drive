@@ -3,7 +3,6 @@ package com.stowbase.pgmigration;
 import static com.stowbase.fixture.UserFixture.TEST_USER_01;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.branding.entity.Branding;
 import com.stowbase.branding.repository.BrandingQueryRepository;
 import com.stowbase.branding.repository.BrandingRepository;
@@ -38,6 +37,7 @@ import com.stowbase.sso.provider.repository.SsoProviderRepository;
 import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
 import com.stowbase.superadmin.loginsetting.repository.SuperAdminLoginSettingQueryRepository;
 import com.stowbase.superadmin.loginsetting.repository.SuperAdminLoginSettingRepository;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.trash.entity.Trash;
 import com.stowbase.trash.repository.TrashRepository;
 import com.stowbase.user.entity.User;

@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.auth.sso.usecase;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.api.v1.auth.sso.converter.SsoRequestConverter;
 import com.stowbase.api.v1.auth.sso.converter.SsoResponseConverter;
 import com.stowbase.api.v1.auth.sso.request.SsoOidcCallbackRequest;
@@ -32,6 +31,7 @@ import com.stowbase.sso.service.SsoJwtLoginService;
 import com.stowbase.sso.service.SsoOidcLoginGuard;
 import com.stowbase.sso.service.SsoService;
 import com.stowbase.sso.session.SsoSessionTokenUseGuard;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.user.enums.SignupType;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

@@ -118,7 +118,7 @@
                     <includeExpression>(?i:(.*\.)?tb_sso_provider\.status)</includeExpression>
                 </forcedType>
                 <forcedType>
-                    <userType>com.stowbase.api.v1.auth.enums.LoginType</userType>
+                    <userType>com.stowbase.tenant.enums.LoginType</userType>
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?(tb_tenant|tb_super_admin_login_setting)\.login_type)</includeExpression>
                 </forcedType>

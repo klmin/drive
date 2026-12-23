@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.admin.loginsetting.converter;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.api.v1.common.loginsetting.request.JwtConfigRequest;
 import com.stowbase.api.v1.common.loginsetting.request.OidcConfigRequest;
 import com.stowbase.api.v1.common.loginsetting.request.ProviderItemRequest;
@@ -19,6 +18,7 @@ import com.stowbase.sso.provider.data.SsoProviderDetailData;
 import com.stowbase.sso.provider.dto.SsoProviderUpsertDto;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.tenant.enums.LoginType;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

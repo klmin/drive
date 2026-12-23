@@ -1,4 +1,4 @@
-package com.stowbase.api.v1.auth.enums;
+package com.stowbase.tenant.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;

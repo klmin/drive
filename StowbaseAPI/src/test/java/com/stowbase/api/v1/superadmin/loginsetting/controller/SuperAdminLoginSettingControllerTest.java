@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.api.v1.common.loginsetting.request.JwtConfigRequest;
 import com.stowbase.api.v1.common.loginsetting.request.OidcConfigRequest;
 import com.stowbase.api.v1.common.loginsetting.request.ProviderItemRequest;
@@ -19,6 +18,7 @@ import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.tenant.enums.LoginType;
 import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;

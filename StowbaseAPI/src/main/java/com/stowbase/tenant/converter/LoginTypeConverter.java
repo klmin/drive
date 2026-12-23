@@ -1,6 +1,6 @@
 package com.stowbase.tenant.converter;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.enums.LoginType;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 

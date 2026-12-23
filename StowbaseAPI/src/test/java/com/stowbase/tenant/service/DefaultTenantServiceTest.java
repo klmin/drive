@@ -7,7 +7,6 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.cache.HostTenantCache;
@@ -15,6 +14,7 @@ import com.stowbase.tenant.converter.TenantConverter;
 import com.stowbase.tenant.dto.TenantSaveDto;
 import com.stowbase.tenant.dto.TenantUpdateDto;
 import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.repository.TenantRepository;

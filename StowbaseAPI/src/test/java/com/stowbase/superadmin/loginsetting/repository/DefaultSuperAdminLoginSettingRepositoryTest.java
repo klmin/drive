@@ -4,11 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
 import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
+import com.stowbase.tenant.enums.LoginType;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;

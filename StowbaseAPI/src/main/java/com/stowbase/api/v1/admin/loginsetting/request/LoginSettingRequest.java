@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.loginsetting.request;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.enums.LoginType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record LoginSettingRequest(

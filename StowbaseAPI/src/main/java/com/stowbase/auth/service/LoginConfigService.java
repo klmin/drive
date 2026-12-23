@@ -1,6 +1,5 @@
 package com.stowbase.auth.service;
 
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.result.LoginConfigResult;
 import com.stowbase.common.exception.ApiRuntimeException;
@@ -10,6 +9,7 @@ import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
 import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.LoginType;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.tenant.service.TenantFindService;
