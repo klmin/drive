@@ -5,8 +5,8 @@ package com.stowbase.jooq.tables.records;
 
 
 import com.stowbase.jooq.tables.TbSmtpConfig;
-import com.stowbase.smtpconfig.enums.AuthType;
-import com.stowbase.smtpconfig.enums.EncryptionType;
+import com.stowbase.notification.smtpconfig.enums.AuthType;
+import com.stowbase.notification.smtpconfig.enums.EncryptionType;
 
 import java.time.Instant;
 

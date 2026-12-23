@@ -4,10 +4,10 @@
 package com.stowbase.jooq.tables;
 
 
-import com.stowbase.email.template.enums.EmailTemplateKey;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbEmailTemplateRecord;
+import com.stowbase.notification.email.template.enums.EmailTemplateKey;
 
 import java.time.Instant;
 import java.util.Arrays;
