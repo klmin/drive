@@ -180,7 +180,8 @@ export default function UpdateTenantDialog({
         !!errorTotalQuota ||
         !formData.tenantName.trim() ||
         !formData.subdomain.trim() ||
-        !formData.totalQuota;
+        !formData.totalQuota ||
+        baseDomainSeq === null; // 저장에 필수 — 조회가 끝나기 전에는 막는다
 
     // 조회한 값·단위 그대로(MB 로 나누어떨어지지 않는 값 포함)면 저장 때 원래 byte 를 보내므로 검증하지 않는다
     // 형식 → 할당량 합·스토리지 가용량 순으로 판정

@@ -1,5 +1,6 @@
 package com.thinkfree.drive.branding.service;
 
+import com.thinkfree.drive.branding.enums.BrandingImageFormat;
 import com.thinkfree.drive.branding.enums.BrandingImageSource;
 import com.thinkfree.drive.branding.enums.BrandingImageType;
 import com.thinkfree.drive.branding.exception.BrandingErrorCode;
@@ -9,10 +10,9 @@ import com.thinkfree.drive.common.file.domain.FileKey;
 import com.thinkfree.drive.common.file.provider.FileProvider;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.license.service.LicenseService;
+import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor
@@ -25,9 +25,9 @@ public class DefaultBrandingMetaService implements BrandingMetaService {
 
     @Override
     public BrandingImageResult getImage(Integer tenantSeq, BrandingImageType type, BrandingImageSource source) {
-        if(licenseService.isPaidWhiteLabel(tenantSeq)){
+        if (licenseService.isPaidWhiteLabel(tenantSeq)) {
             return switch (source) {
-                case CUSTOM  -> fromDb(tenantSeq, type);
+                case CUSTOM -> fromDb(tenantSeq, type);
                 case DEFAULT -> fromClasspath(type);
             };
         }
@@ -45,17 +45,16 @@ public class DefaultBrandingMetaService implements BrandingMetaService {
         var meta = brandingFindService.findMeta(tenantSeq);
         var defaultServiceName = brandingProperty.defaults().serviceName();
 
-        if(meta == null){
+        if (meta == null) {
             return defaultServiceName;
         }
 
         return licenseService.isPaidWhiteLabel(tenantSeq) ? meta.getServiceName() : defaultServiceName;
-
     }
 
     private BrandingImageResult fromDb(Integer tenantSeq, BrandingImageType type) {
         var data = brandingFindService.findBrandingImage(tenantSeq, type);
-        return new BrandingImageResult(data.getImageData(), data.getContentType());
+        return new BrandingImageResult(data.getImageData(), BrandingImageFormat.contentTypeOf(data.getImageData()));
     }
 
     private BrandingImageResult fromClasspath(BrandingImageType type) {

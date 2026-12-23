@@ -75,7 +75,7 @@
 
 - 판단: 로컬 RustFS 에서는 조립이 1초 미만이라 COMPLETING 30분·세션 TTL 1시간과 차이가 크다. 다만 로컬 디스크 숫자라 Ceph·AWS 에서는 더 걸릴 수 있어 숫자 변경 근거로는 쓰지 않는다(§3-1).
 - **브라우저(웹 화면) 1GB 이어 올리기**도 확인했다. 업로드 다이얼로그로 1GB 를 올리다 파트 8개 시점에 새로고침 → `localStorage`(`drive.chunkUploads`)에 세션이 남고 서버 세션 PENDING → 같은 파일(이름·크기·수정 시각 동일)을 다시 고르면 **새 세션 없이** `GET /uploads/{id}` → 빠진 파트(11~64)만 PUT → complete. 저장소 객체 SHA-256·사용량 일치, 진행 중 세션 0. (파일은 OS 선택 창 대신 페이지 안에서 만든 `File` 을 파일 입력에 넣었다. 로컬은 전송이 빨라 600MB 는 새로고침 전에 끝나므로 "파트 N개 완료 시 새로고침"을 스크립트로 걸었다.)
-- 로컬에 라이선스 파일이 없으면 웹 로그인이 "라이선스 미등록"으로 막힌다 → `.env` 에 `DRIVE_LICENSE_ENFORCEMENT_ENABLED=false`(이번에 추가한 로컬 전용 스위치, `DriveAPI/ENV_VARIABLES.md`).
+- 라이선스 검사는 기본 꺼짐이라 로컬에 라이선스 파일이 없어도 웹 로그인이 된다(`DRIVE_LICENSE_ENFORCEMENT_ENABLED`, `DriveAPI/ENV_VARIABLES.md`).
 - 로컬에서 재현할 때: 테넌트 총 용량(10GB)이 테스트 사용자 할당량으로 차면 사용자 생성이 `QUOTA_007` 이다. 로컬 DB 에서 테스트 사용자 `total_quota_byte` 를 사용량만큼으로 줄이고 다시 한다.
 
 ### 2-1. 2026-11-20 이 세션에서 한 것

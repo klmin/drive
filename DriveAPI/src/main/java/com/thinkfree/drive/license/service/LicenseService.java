@@ -19,15 +19,10 @@ import com.thinkfree.drive.license.auth.service.LicenseAuthService;
 import com.thinkfree.drive.license.data.LicenseAuthStateData;
 import com.thinkfree.drive.license.data.LicenseVersion;
 import com.thinkfree.drive.license.exception.ResultCode;
+import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
 import com.thinkfree.drive.license.repository.LicenseQueryRepository;
 import com.thinkfree.drive.license.repository.LicenseRepository;
 import com.thinkfree.drive.license.result.LicensePlanResult;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.stereotype.Service;
-
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -37,17 +32,23 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class LicenseService {
-    
+
     private static final DateTimeFormatter AUTH_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     private final LicenseRepository licenseRepository;
     private final LicenseQueryRepository licenseQueryRepository;
     private final LicenseAuthService licenseAuthService;
+    private final LicenseEnforcementProperty enforcement;
 
     /**
      * 테넌트별 라이선스 캐시 (license + lastRegDate + version 을 원자적으로 묶음).
@@ -66,7 +67,10 @@ public class LicenseService {
             fetchAndSetLicense(tenantSeq, licenseQueryRepository.findLicenseVersion(tenantSeq));
             log.info("[ LicenseService.init ] License initialized successfully. tenantSeq : {}", tenantSeq);
         } catch (LicenseValidatorException e) {
-            log.error("[ LicenseService.init ] License is not registered or invalid. tenantSeq : {} [{}]", tenantSeq, e.getResultCode());
+            log.error(
+                    "[ LicenseService.init ] License is not registered or invalid. tenantSeq : {} [{}]",
+                    tenantSeq,
+                    e.getResultCode());
         }
     }
 
@@ -141,7 +145,8 @@ public class LicenseService {
         cacheByTenant.put(tenantSeq, new CacheEntry(updated, formatDate(nowMs), entry.version()));
     }
 
-    private Map<String, Object> fetchAndSetLicense(int tenantSeq, LicenseVersion version) throws LicenseValidatorException {
+    private Map<String, Object> fetchAndSetLicense(int tenantSeq, LicenseVersion version)
+            throws LicenseValidatorException {
         Map<String, Object> licenseData = licenseQueryRepository.findLicense(tenantSeq);
 
         if (licenseData == null) {
@@ -151,7 +156,8 @@ public class LicenseService {
         return setLicense(tenantSeq, licenseData, version);
     }
 
-    public Map<String, Object> setLicense(int tenantSeq, Map<String, Object> licenseData, LicenseVersion version) throws LicenseValidatorException {
+    public Map<String, Object> setLicense(int tenantSeq, Map<String, Object> licenseData, LicenseVersion version)
+            throws LicenseValidatorException {
         byte[] licenseBlob = (byte[]) licenseData.get(Constants.DB.FIELD.DATA);
 
         LicenseManager licenseManager = buildLicenseManager(licenseBlob);
@@ -180,20 +186,24 @@ public class LicenseService {
         licenseValue.put(LicenseInfos.LICENSE_TYPE, licenseType);
         licenseValue.put(LicenseInfos.LICENSE_ID, licenseId);
         licenseValue.put(LicenseInfos.CLIENT_NAME, licenseWrapper.getParams().getValue(LicenseInfos.CLIENT_NAME));
-        licenseValue.put(Constants.LICENSE.PAID_WHITE_LABEL, licenseWrapper.getParams().containsKey(LicenseInfos.ADD_FLAG_KEY.PAID_WHITE_LABEL));
+        licenseValue.put(
+                Constants.LICENSE.PAID_WHITE_LABEL,
+                licenseWrapper.getParams().containsKey(LicenseInfos.ADD_FLAG_KEY.PAID_WHITE_LABEL));
         licenseValue.put(LicenseInfos.SUB_CATEGORY, licenseWrapper.getParams().getValue(LicenseInfos.SUB_CATEGORY));
-        
+
         // todo. Trial License 라이선스 분기추가 (system config 추가 예정)
 
         if (Constants.LICENSE.LICENSE_TYPE_SEAT.equals(licenseType)) {
-            licenseValue.put(LicenseInfos.CONSTRAIN_VALUE, licenseWrapper.getParams().getValue(LicenseInfos.CONSTRAIN_VALUE));
+            licenseValue.put(
+                    LicenseInfos.CONSTRAIN_VALUE, licenseWrapper.getParams().getValue(LicenseInfos.CONSTRAIN_VALUE));
         }
 
         applyAuthResult(tenantSeq, licenseWrapper, licenseValue);
 
         // nowMs 1회 측정 → populate/cache.put 동일 시점 기준으로 전파 (DB 쿼리 2회→1회).
         long nowMs = getCurrentTimeMS();
-        populateLicenseStateFields(licenseValue,
+        populateLicenseStateFields(
+                licenseValue,
                 (Timestamp) licenseValue.get(LicenseInfos.DATE_ISSUED),
                 (Timestamp) licenseValue.get(LicenseInfos.DATE_EXPIRED),
                 nowMs);
@@ -223,9 +233,13 @@ public class LicenseService {
         }
 
         licenseValue.put(Constants.LICENSE.AUTH_STATUS, authState.authStatus());
-        licenseValue.put(Constants.LICENSE.AUTH_FAIL_COUNT, authState.authFailCount() == null ? 0 : authState.authFailCount());
-        licenseValue.put(Constants.LICENSE.LAST_AUTH_AT,
-                authState.authSuccessAt() == null ? null : DriveTime.toLocal(authState.authSuccessAt()).format(AUTH_TIME_FORMAT));
+        licenseValue.put(
+                Constants.LICENSE.AUTH_FAIL_COUNT, authState.authFailCount() == null ? 0 : authState.authFailCount());
+        licenseValue.put(
+                Constants.LICENSE.LAST_AUTH_AT,
+                authState.authSuccessAt() == null
+                        ? null
+                        : DriveTime.toLocal(authState.authSuccessAt()).format(AUTH_TIME_FORMAT));
 
         SignedLicenseInfo signed = parseSignedData(authState.authSignedData());
         if (signed == null || !String.valueOf(signed.licenseId()).equals(licenseValue.get(LicenseInfos.LICENSE_ID))) {
@@ -242,7 +256,9 @@ public class LicenseService {
             licenseValue.put(Constants.LICENSE.EXPIRES_ON, dateFormat.format(new Date(expiredTime.getTime())));
         }
 
-        String licenseType = signed.licenseType() != null ? signed.licenseType() : (String) licenseValue.get(LicenseInfos.LICENSE_TYPE);
+        String licenseType = signed.licenseType() != null
+                ? signed.licenseType()
+                : (String) licenseValue.get(LicenseInfos.LICENSE_TYPE);
         licenseValue.put(LicenseInfos.LICENSE_TYPE, licenseType);
 
         try {
@@ -261,7 +277,8 @@ public class LicenseService {
             return null;
         }
         try {
-            return SignedLicenseInfo.parse(SignedJWT.parse(signedData).getJWTClaimsSet().getSubject());
+            return SignedLicenseInfo.parse(
+                    SignedJWT.parse(signedData).getJWTClaimsSet().getSubject());
         } catch (Exception e) {
             log.warn("[ LicenseService.parseSignedData ] 저장된 인증 결과를 읽지 못했다: {}", e.getMessage());
             return null;
@@ -270,7 +287,8 @@ public class LicenseService {
 
     /** 온라인 인증의 만료·시작 전·무효화·인증 실패 누적은 만료일 기준 유예 없이 바로 막는다. */
     private static void applyAuthBlock(Map<String, Object> licenseValue) {
-        LicenseAuthStatus authStatus = LicenseAuthStatus.fromName((String) licenseValue.get(Constants.LICENSE.AUTH_STATUS));
+        LicenseAuthStatus authStatus =
+                LicenseAuthStatus.fromName((String) licenseValue.get(Constants.LICENSE.AUTH_STATUS));
         if (authStatus != null && authStatus.isBlocked()) {
             licenseValue.put(Constants.LICENSE.STATE, false);
         }
@@ -281,7 +299,8 @@ public class LicenseService {
      * 계산해 입력 맵에 채워 넣는다. (in-place mutation)
      * Why: 캐시 갱신과 상태 계산을 분리해 set/replace 가 명시적이도록 하기 위함.
      */
-    private void populateLicenseStateFields(Map<String, Object> licenseValue, Timestamp issuedTime, Timestamp expiredTime, long nowMs) {
+    private void populateLicenseStateFields(
+            Map<String, Object> licenseValue, Timestamp issuedTime, Timestamp expiredTime, long nowMs) {
         long aDay = (1000 * 60 * 60 * 24);
 
         // 발급일로부터 경과일수 (발급 당일은 1일차로 보정)
@@ -385,15 +404,17 @@ public class LicenseService {
         if (!isDriveLicense(licenseManager)) {
             throw new ApiRuntimeException(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT)
                     .with("reason", "product mismatch")
-                    .with("productName", licenseManager.getLicenseWrapper().getParams().getValue(LicenseInfos.PRODUCT_NAME));
+                    .with(
+                            "productName",
+                            licenseManager.getLicenseWrapper().getParams().getValue(LicenseInfos.PRODUCT_NAME));
         }
 
         LicenseWrapper licenseWrapper = licenseManager.getLicenseWrapper();
         LicenseAuthStateData previous = findSameLicenseAuthState(tenantSeq, licenseWrapper);
         LicenseAuthResult authResult = authenticateForRegistration(tenantSeq, licenseBlob, licenseWrapper, previous);
 
-        int result = licenseRepository.replaceLicense(tenantSeq, licenseBlob,
-                authResult == null ? null : authResult.toData(tenantSeq), previous != null);
+        int result = licenseRepository.replaceLicense(
+                tenantSeq, licenseBlob, authResult == null ? null : authResult.toData(tenantSeq), previous != null);
 
         if (result == 1) {
             log.info("[ LicenseService.registerLicense ] 새로운 라이선스 등록. tenantSeq : {}", tenantSeq);
@@ -410,7 +431,10 @@ public class LicenseService {
         } catch (LicenseValidatorException e) {
             // 이전 라이선스가 남지 않도록 비운다 — 다음 getLicense 에서 재시도
             cacheByTenant.remove(tenantSeq);
-            log.warn("[ LicenseService.registerLicense ] 등록 후 캐시 적재 실패. tenantSeq : {} [{}]", tenantSeq, e.getResultCode());
+            log.warn(
+                    "[ LicenseService.registerLicense ] 등록 후 캐시 적재 실패. tenantSeq : {} [{}]",
+                    tenantSeq,
+                    e.getResultCode());
         } catch (RuntimeException e) {
             // DB 조회 오류 등 — 이전 라이선스가 남지 않도록 비운다
             cacheByTenant.remove(tenantSeq);
@@ -434,10 +458,16 @@ public class LicenseService {
 
         String licenseId = licenseWrapper.getParams().getValue(LicenseInfos.LICENSE_ID);
         try {
-            String savedLicenseId = loadLicenseManager(state.data()).getLicenseWrapper().getParams().getValue(LicenseInfos.LICENSE_ID);
+            String savedLicenseId = loadLicenseManager(state.data())
+                    .getLicenseWrapper()
+                    .getParams()
+                    .getValue(LicenseInfos.LICENSE_ID);
             return licenseId != null && licenseId.equals(savedLicenseId) ? state : null;
         } catch (Exception e) {
-            log.warn("[ LicenseService.findSameLicenseAuthState ] 저장된 라이선스를 읽지 못해 새 라이선스로 등록한다. tenantSeq : {}", tenantSeq, e);
+            log.warn(
+                    "[ LicenseService.findSameLicenseAuthState ] 저장된 라이선스를 읽지 못해 새 라이선스로 등록한다. tenantSeq : {}",
+                    tenantSeq,
+                    e);
             return null;
         }
     }
@@ -447,18 +477,21 @@ public class LicenseService {
      * 인증 결과가 차단(만료·시작 전·무효화·인증 만료)이면 등록하지 않는다. 연결 실패는 등록하고 유예 기간으로 기록한다.
      * 같은 라이선스를 다시 등록하면 이전 상태에서 이어 판정한다. 차단된 라이선스는 인증에 성공해야 풀린다.
      */
-    private LicenseAuthResult authenticateForRegistration(int tenantSeq, byte[] licenseBlob, LicenseWrapper licenseWrapper,
-                                                          LicenseAuthStateData previous) {
+    private LicenseAuthResult authenticateForRegistration(
+            int tenantSeq, byte[] licenseBlob, LicenseWrapper licenseWrapper, LicenseAuthStateData previous) {
         if (!LicenseAuthService.isOnline(licenseWrapper)) {
             return null;
         }
         if (LicenseAuthService.authBaseUrl(licenseWrapper) == null) {
-            throw new ApiRuntimeException(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT).with("reason", "online license without auth url");
+            throw new ApiRuntimeException(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT)
+                    .with("reason", "online license without auth url");
         }
 
-        LicenseAuthResult authResult = licenseAuthService.authenticateForRegistration(tenantSeq, licenseBlob, licenseWrapper, previous);
+        LicenseAuthResult authResult =
+                licenseAuthService.authenticateForRegistration(tenantSeq, licenseBlob, licenseWrapper, previous);
         if (authResult.status().isBlocked()) {
-            throw new ApiRuntimeException(authResult.status().getResultCode()).with("authErrorCode", authResult.errorCode());
+            throw new ApiRuntimeException(authResult.status().getResultCode())
+                    .with("authErrorCode", authResult.errorCode());
         }
         return authResult;
     }
@@ -536,38 +569,39 @@ public class LicenseService {
         if (entry == null) {
             return null;
         }
-        LicenseAuthStatus authStatus = LicenseAuthStatus.fromName((String) entry.license().get(Constants.LICENSE.AUTH_STATUS));
+        LicenseAuthStatus authStatus =
+                LicenseAuthStatus.fromName((String) entry.license().get(Constants.LICENSE.AUTH_STATUS));
         return authStatus != null && authStatus.isBlocked() ? authStatus.getResultCode() : null;
     }
 
     public int getConstrainValue(int tenantSeq) {
         CacheEntry entry = cacheByTenant.get(tenantSeq);
-        String constrainValueStr = (entry == null) ? "0" : (String) entry.license().getOrDefault(LicenseInfos.CONSTRAIN_VALUE, "0");
+        String constrainValueStr =
+                (entry == null) ? "0" : (String) entry.license().getOrDefault(LicenseInfos.CONSTRAIN_VALUE, "0");
         return Integer.parseInt(constrainValueStr);
     }
 
     public boolean isSeatLicense(int tenantSeq) {
         CacheEntry entry = cacheByTenant.get(tenantSeq);
-        if (entry == null){
+        if (entry == null) {
             return false;
         }
         return Constants.LICENSE.LICENSE_TYPE_SEAT.equals(entry.license().get(LicenseInfos.LICENSE_TYPE));
     }
-    
+
     /**
      * 플랜 속성 스냅샷 (category + subCategory).
      * Why: SeatPolicy 와 같은 이유 — 두 값을 개별 getter 로 읽으면 그 사이 갱신으로 어긋날 수 있어
      *      단일 cache read 로 묶는다. 미등록 테넌트는 EMPTY.
      */
     public LicensePlanResult getLicensePlan(int tenantSeq) {
-        CacheEntry entry = cacheByTenant.get(tenantSeq);
+        CacheEntry entry = enforced(tenantSeq);
         if (entry == null) {
             return LicensePlanResult.EMPTY;
         }
         Map<String, Object> license = entry.license();
-        return new LicensePlanResult(
-                (String) license.getOrDefault(LicenseInfos.CATEGORY, ""),
-                (String) license.getOrDefault(LicenseInfos.SUB_CATEGORY, ""));
+        return new LicensePlanResult((String) license.getOrDefault(LicenseInfos.CATEGORY, ""), (String)
+                license.getOrDefault(LicenseInfos.SUB_CATEGORY, ""));
     }
 
     /**
@@ -579,21 +613,23 @@ public class LicenseService {
     public record SeatPolicy(boolean isSeat, int constrainValue) {}
 
     public SeatPolicy getSeatPolicy(int tenantSeq) {
-        CacheEntry entry = cacheByTenant.get(tenantSeq);
-        if (entry == null){
+        CacheEntry entry = enforced(tenantSeq);
+        if (entry == null) {
             return new SeatPolicy(false, 0);
         }
         Map<String, Object> license = entry.license();
         boolean isSeat = Constants.LICENSE.LICENSE_TYPE_SEAT.equals(license.get(LicenseInfos.LICENSE_TYPE));
-      
-        int constrain = isSeat
-                ? Integer.parseInt((String) license.getOrDefault(LicenseInfos.CONSTRAIN_VALUE, "0"))
-                : 0;
-        
+
+        int constrain = isSeat ? Integer.parseInt((String) license.getOrDefault(LicenseInfos.CONSTRAIN_VALUE, "0")) : 0;
+
         return new SeatPolicy(isSeat, constrain);
     }
 
+    /** 검사를 끈 서버면 라이선스와 상관없이 쓸 수 있다 */
     public boolean isPaidWhiteLabel(int tenantSeq) {
+        if (!enforcement.enforcementEnabled()) {
+            return true;
+        }
         CacheEntry entry = cacheByTenant.get(tenantSeq);
         if (entry == null) {
             return false;
@@ -602,12 +638,20 @@ public class LicenseService {
         return Boolean.TRUE.equals(value);
     }
 
+    /** 제한(시트 수)·표시(워터마크)를 정할 라이선스 — 검사를 끈 서버면 등록돼 있어도 적용하지 않는다 */
+    private CacheEntry enforced(int tenantSeq) {
+        return enforcement.enforcementEnabled() ? cacheByTenant.get(tenantSeq) : null;
+    }
+
     /**
      * 일부 라이선스 정보를 화면 표시용으로 변환.
      * 입력 Map 은 캐시 인스턴스일 수 있으므로 방어 복사 후 변경 — 캐시 mutate race 회피.
      */
     public Map<String, Object> convertLicenseForDisplay(Map<String, Object> licenseMap, int currentActiveUserNum) {
         Map<String, Object> result = new HashMap<>(licenseMap);
+        if (!enforcement.enforcementEnabled()) {
+            result.remove(Constants.LICENSE.AUTH_STATUS); // 화면이 인증 실패로 안내하지 않게
+        }
         // 캐시 비교용 Instant 를 응답에는 설정 시간대 벽시계로 — 기존 LocalDateTime 시절 JSON 형식(yyyy-MM-ddTHH:mm:ss) 유지
         if (result.get(Constants.LICENSE.UPDATED_AT) instanceof Instant updatedAt) {
             result.put(Constants.LICENSE.UPDATED_AT, DriveTime.toLocal(updatedAt));
@@ -624,7 +668,6 @@ public class LicenseService {
 
         return result;
     }
-    
 
     /**
      * 진입점에서 1회 측정한 nowMs 기준으로 targetDate 와 비교한다.

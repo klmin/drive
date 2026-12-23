@@ -1,5 +1,16 @@
 package com.thinkfree.drive.license.auth.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+
 import com.hancom.weboffice.common.license.model.LicenseInfos;
 import com.hancom.weboffice.common.license.model.LicenseWrapper;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
@@ -17,10 +28,18 @@ import com.thinkfree.drive.license.auth.support.AuthResponseVerifier;
 import com.thinkfree.drive.license.auth.support.DeviceInfoProvider;
 import com.thinkfree.drive.license.data.LicenseAuthStateData;
 import com.thinkfree.drive.license.exception.ResultCode;
+import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
 import com.thinkfree.drive.license.repository.LicenseQueryRepository;
 import com.thinkfree.drive.license.repository.LicenseRepository;
 import com.thinkfree.drive.license.repository.SeatLicenseRepository;
 import com.thinkfree.drive.restclient.exception.ExternalApiException;
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -29,28 +48,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-
-import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.then;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("LicenseAuthService 판정")
@@ -65,15 +65,32 @@ class LicenseAuthServiceTest {
     /** 인증을 시작할 때 읽은 파일 저장 시각 */
     private static final Instant UPDATED_AT = NOW.minus(10, ChronoUnit.DAYS);
 
-    @Mock LicenseRepository licenseRepository;
-    @Mock LicenseQueryRepository licenseQueryRepository;
-    @Mock SeatLicenseRepository seatLicenseRepository;
-    @Mock LicenseAuthClientProvider clientProvider;
-    @Mock AuthResponseVerifier responseVerifier;
-    @Mock DeviceInfoProvider deviceInfoProvider;
-    @Mock LicenseAuthClient client;
+    @Mock
+    LicenseRepository licenseRepository;
 
-    @InjectMocks LicenseAuthService licenseAuthService;
+    @Mock
+    LicenseQueryRepository licenseQueryRepository;
+
+    @Mock
+    SeatLicenseRepository seatLicenseRepository;
+
+    @Mock
+    LicenseAuthClientProvider clientProvider;
+
+    @Mock
+    AuthResponseVerifier responseVerifier;
+
+    @Mock
+    DeviceInfoProvider deviceInfoProvider;
+
+    @Mock
+    LicenseAuthClient client;
+
+    @Spy
+    private LicenseEnforcementProperty enforcement = new LicenseEnforcementProperty(true);
+
+    @InjectMocks
+    LicenseAuthService licenseAuthService;
 
     @BeforeEach
     void setUp() {
@@ -102,7 +119,8 @@ class LicenseAuthServiceTest {
     }
 
     private static LicenseAuthStateData previous(LicenseAuthStatus status, int failCount, Instant checkedAt) {
-        return new LicenseAuthStateData(BLOB, status.name(), failCount, checkedAt, NOW.minus(30, ChronoUnit.DAYS), null, null, UPDATED_AT);
+        return new LicenseAuthStateData(
+                BLOB, status.name(), failCount, checkedAt, NOW.minus(30, ChronoUnit.DAYS), null, null, UPDATED_AT);
     }
 
     private static LicenseAuthResponse successResponse(String signedData) {
@@ -139,7 +157,8 @@ class LicenseAuthServiceTest {
         @Test
         @DisplayName("주소 끝의 / 는 뗀다")
         void trailingSlash_trimmed() throws Exception {
-            assertThat(LicenseAuthService.authBaseUrl(wrapper("auth::" + BASE_URL + "/"))).isEqualTo(BASE_URL);
+            assertThat(LicenseAuthService.authBaseUrl(wrapper("auth::" + BASE_URL + "/")))
+                    .isEqualTo(BASE_URL);
         }
     }
 
@@ -168,11 +187,13 @@ class LicenseAuthServiceTest {
         @Test
         @DisplayName("수동 인증을 오프라인 라이선스로 부르면 6899")
         void manual_offline_throws() {
-            given(licenseQueryRepository.findAuthState(TENANT)).willReturn(new LicenseAuthStateData(BLOB, null, 0, null, null, null, null, UPDATED_AT));
+            given(licenseQueryRepository.findAuthState(TENANT))
+                    .willReturn(new LicenseAuthStateData(BLOB, null, 0, null, null, null, null, UPDATED_AT));
 
             assertThatThrownBy(() -> licenseAuthService.authenticateManually(TENANT))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .extracting("code").isEqualTo(ResultCode.AUTH);
+                    .extracting("code")
+                    .isEqualTo(ResultCode.AUTH);
         }
 
         @Test
@@ -180,7 +201,8 @@ class LicenseAuthServiceTest {
         void autoAll_continuesAfterError() {
             given(licenseQueryRepository.findOnlineLicensedTenantSeqs()).willReturn(List.of(1, 2));
             given(licenseQueryRepository.findAuthState(1)).willThrow(new RuntimeException("db"));
-            given(licenseQueryRepository.findAuthState(2)).willReturn(new LicenseAuthStateData(BLOB, null, 0, null, null, null, null, UPDATED_AT));
+            given(licenseQueryRepository.findAuthState(2))
+                    .willReturn(new LicenseAuthStateData(BLOB, null, 0, null, null, null, null, UPDATED_AT));
 
             licenseAuthService.autoAll();
 
@@ -188,11 +210,24 @@ class LicenseAuthServiceTest {
         }
 
         @Test
+        @DisplayName("라이선스 검사를 끈 서버는 스스로 인증하지 않는다")
+        void autoAll_skippedWhenEnforcementDisabled() {
+            given(enforcement.enforcementEnabled()).willReturn(false);
+
+            licenseAuthService.autoAll();
+            licenseAuthService.restartAll();
+
+            then(licenseQueryRepository).shouldHaveNoInteractions();
+        }
+
+        @Test
         @DisplayName("오프라인 라이선스는 인증 서버를 부르지 않는다")
         void offline_notCalled() {
-            given(licenseQueryRepository.findAuthState(TENANT)).willReturn(new LicenseAuthStateData(BLOB, null, 0, null, null, null, null, UPDATED_AT));
+            given(licenseQueryRepository.findAuthState(TENANT))
+                    .willReturn(new LicenseAuthStateData(BLOB, null, 0, null, null, null, null, UPDATED_AT));
 
-            assertThat(licenseAuthService.authenticate(TENANT, LicenseAuthType.AUTO)).isNull();
+            assertThat(licenseAuthService.authenticate(TENANT, LicenseAuthType.AUTO))
+                    .isNull();
 
             then(clientProvider).should(never()).get(anyString());
             then(licenseRepository).should(never()).updateAuthResultIfUnchanged(any(), any());
@@ -201,8 +236,10 @@ class LicenseAuthServiceTest {
         @Test
         @DisplayName("결과는 인증을 시작할 때 읽은 파일 저장 시각을 조건으로 기록한다")
         void save_conditionalOnUpdatedAt() {
-            LicenseAuthResult authResult = new LicenseAuthResult(LicenseAuthStatus.SUCCESS, 0, NOW, NOW, null, null, null);
-            given(licenseRepository.updateAuthResultIfUnchanged(authResult.toData(TENANT), UPDATED_AT)).willReturn(1);
+            LicenseAuthResult authResult =
+                    new LicenseAuthResult(LicenseAuthStatus.SUCCESS, 0, NOW, NOW, null, null, null);
+            given(licenseRepository.updateAuthResultIfUnchanged(authResult.toData(TENANT), UPDATED_AT))
+                    .willReturn(1);
 
             licenseAuthService.save(TENANT, authResult, UPDATED_AT);
 
@@ -212,8 +249,10 @@ class LicenseAuthServiceTest {
         @Test
         @DisplayName("인증하는 동안 라이선스가 바뀌었으면 결과를 버리고 6899")
         void save_licenseChanged_discarded() {
-            LicenseAuthResult authResult = new LicenseAuthResult(LicenseAuthStatus.INACTIVE, 0, NOW, null, null, null, "6985");
-            given(licenseRepository.updateAuthResultIfUnchanged(any(), eq(UPDATED_AT))).willReturn(0);
+            LicenseAuthResult authResult =
+                    new LicenseAuthResult(LicenseAuthStatus.INACTIVE, 0, NOW, null, null, null, "6985");
+            given(licenseRepository.updateAuthResultIfUnchanged(any(), eq(UPDATED_AT)))
+                    .willReturn(0);
 
             assertThatThrownBy(() -> licenseAuthService.save(TENANT, authResult, UPDATED_AT))
                     .isInstanceOfSatisfying(ApiRuntimeException.class, e -> {
@@ -234,7 +273,8 @@ class LicenseAuthServiceTest {
             given(responseVerifier.verify(BASE_URL, "signed", "k1"))
                     .willReturn(new SignedLicenseInfo(100L, "20261001", "20271001", "seat::100", "SEAT"));
 
-            LicenseAuthResult authResult = request(previous(LicenseAuthStatus.GRACE_PERIOD, 3, NOW.minus(1, ChronoUnit.DAYS)));
+            LicenseAuthResult authResult =
+                    request(previous(LicenseAuthStatus.GRACE_PERIOD, 3, NOW.minus(1, ChronoUnit.DAYS)));
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.SUCCESS);
             assertThat(authResult.failCount()).isZero();
@@ -271,7 +311,8 @@ class LicenseAuthServiceTest {
         void inactive() throws Exception {
             given(client.auth(anyString(), any())).willReturn(failResponse("6985"));
 
-            LicenseAuthResult authResult = request(previous(LicenseAuthStatus.GRACE_PERIOD, 2, NOW.minus(1, ChronoUnit.DAYS)));
+            LicenseAuthResult authResult =
+                    request(previous(LicenseAuthStatus.GRACE_PERIOD, 2, NOW.minus(1, ChronoUnit.DAYS)));
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.INACTIVE);
             assertThat(authResult.failCount()).isEqualTo(2);
@@ -294,7 +335,8 @@ class LicenseAuthServiceTest {
         void fileExpired_sameAsDateInvalid() throws Exception {
             given(client.auth(anyString(), any())).willReturn(failResponse("6995"));
 
-            LicenseAuthResult authResult = request(previous(LicenseAuthStatus.GRACE_PERIOD, 2, NOW.minus(1, ChronoUnit.DAYS)));
+            LicenseAuthResult authResult =
+                    request(previous(LicenseAuthStatus.GRACE_PERIOD, 2, NOW.minus(1, ChronoUnit.DAYS)));
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.EXPIRED);
             assertThat(authResult.failCount()).isEqualTo(2);
@@ -313,7 +355,8 @@ class LicenseAuthServiceTest {
         void networkFailure_nextDay_increments() throws Exception {
             given(client.auth(anyString(), any())).willThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
 
-            LicenseAuthResult authResult = request(previous(LicenseAuthStatus.GRACE_PERIOD, 2, NOW.minus(1, ChronoUnit.DAYS)));
+            LicenseAuthResult authResult =
+                    request(previous(LicenseAuthStatus.GRACE_PERIOD, 2, NOW.minus(1, ChronoUnit.DAYS)));
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.GRACE_PERIOD);
             assertThat(authResult.failCount()).isEqualTo(3);
@@ -324,7 +367,8 @@ class LicenseAuthServiceTest {
         void networkFailure_sameDay_notIncremented() throws Exception {
             given(client.auth(anyString(), any())).willThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
 
-            LicenseAuthResult authResult = request(previous(LicenseAuthStatus.GRACE_PERIOD, 2, NOW.minus(1, ChronoUnit.HOURS)));
+            LicenseAuthResult authResult =
+                    request(previous(LicenseAuthStatus.GRACE_PERIOD, 2, NOW.minus(1, ChronoUnit.HOURS)));
 
             assertThat(authResult.failCount()).isEqualTo(2);
         }
@@ -334,7 +378,8 @@ class LicenseAuthServiceTest {
         void failureAfterSuccessSameDay_countsOne() throws Exception {
             given(client.auth(anyString(), any())).willThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
 
-            LicenseAuthResult authResult = request(previous(LicenseAuthStatus.SUCCESS, 0, NOW.minus(1, ChronoUnit.HOURS)));
+            LicenseAuthResult authResult =
+                    request(previous(LicenseAuthStatus.SUCCESS, 0, NOW.minus(1, ChronoUnit.HOURS)));
 
             assertThat(authResult.failCount()).isEqualTo(1);
         }
@@ -344,8 +389,10 @@ class LicenseAuthServiceTest {
         void failureBeyondLimit_authExpired() throws Exception {
             given(client.auth(anyString(), any())).willThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
 
-            LicenseAuthResult authResult = request(previous(LicenseAuthStatus.GRACE_PERIOD,
-                    Constants.LICENSE.AUTH_MAX_FAIL_DAYS, NOW.minus(1, ChronoUnit.DAYS)));
+            LicenseAuthResult authResult = request(previous(
+                    LicenseAuthStatus.GRACE_PERIOD,
+                    Constants.LICENSE.AUTH_MAX_FAIL_DAYS,
+                    NOW.minus(1, ChronoUnit.DAYS)));
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.AUTH_EXPIRED);
             assertThat(authResult.status().isBlocked()).isTrue();
@@ -356,7 +403,8 @@ class LicenseAuthServiceTest {
         void inactiveStaysOnNetworkFailure() throws Exception {
             given(client.auth(anyString(), any())).willThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
 
-            LicenseAuthResult authResult = request(previous(LicenseAuthStatus.INACTIVE, 0, NOW.minus(1, ChronoUnit.DAYS)));
+            LicenseAuthResult authResult =
+                    request(previous(LicenseAuthStatus.INACTIVE, 0, NOW.minus(1, ChronoUnit.DAYS)));
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.INACTIVE);
         }
@@ -366,7 +414,10 @@ class LicenseAuthServiceTest {
         void registration_inactiveStaysOnNetworkFailure() throws Exception {
             given(client.auth(anyString(), any())).willThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
 
-            LicenseAuthResult authResult = licenseAuthService.authenticateForRegistration(TENANT, BLOB, onlineWrapper(),
+            LicenseAuthResult authResult = licenseAuthService.authenticateForRegistration(
+                    TENANT,
+                    BLOB,
+                    onlineWrapper(),
                     previous(LicenseAuthStatus.INACTIVE, 0, NOW.minus(1, ChronoUnit.DAYS)));
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.INACTIVE);
@@ -377,8 +428,14 @@ class LicenseAuthServiceTest {
         void registration_authExpiredContinuesCount() throws Exception {
             given(client.auth(anyString(), any())).willThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));
 
-            LicenseAuthResult authResult = licenseAuthService.authenticateForRegistration(TENANT, BLOB, onlineWrapper(),
-                    previous(LicenseAuthStatus.AUTH_EXPIRED, Constants.LICENSE.AUTH_MAX_FAIL_DAYS + 1, NOW.minus(1, ChronoUnit.DAYS)));
+            LicenseAuthResult authResult = licenseAuthService.authenticateForRegistration(
+                    TENANT,
+                    BLOB,
+                    onlineWrapper(),
+                    previous(
+                            LicenseAuthStatus.AUTH_EXPIRED,
+                            Constants.LICENSE.AUTH_MAX_FAIL_DAYS + 1,
+                            NOW.minus(1, ChronoUnit.DAYS)));
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.AUTH_EXPIRED);
             assertThat(authResult.failCount()).isEqualTo(Constants.LICENSE.AUTH_MAX_FAIL_DAYS + 2);
@@ -387,8 +444,8 @@ class LicenseAuthServiceTest {
         @Test
         @DisplayName("주소 없는 온라인 라이선스 → 호출 없이 실패로 친다")
         void noBaseUrl_failureWithoutCall() throws Exception {
-            LicenseAuthResult authResult = licenseAuthService.request(TENANT, BLOB, wrapper("seat::100,auth"),
-                    LicenseAuthType.AUTO, null);
+            LicenseAuthResult authResult =
+                    licenseAuthService.request(TENANT, BLOB, wrapper("seat::100,auth"), LicenseAuthType.AUTO, null);
 
             assertThat(authResult.status()).isEqualTo(LicenseAuthStatus.GRACE_PERIOD);
             then(clientProvider).should(never()).get(anyString());

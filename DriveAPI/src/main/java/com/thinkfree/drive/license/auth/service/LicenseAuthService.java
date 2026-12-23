@@ -18,15 +18,15 @@ import com.thinkfree.drive.license.auth.support.AuthResponseVerifier;
 import com.thinkfree.drive.license.auth.support.DeviceInfoProvider;
 import com.thinkfree.drive.license.data.LicenseAuthStateData;
 import com.thinkfree.drive.license.exception.ResultCode;
+import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
 import com.thinkfree.drive.license.repository.LicenseQueryRepository;
 import com.thinkfree.drive.license.repository.LicenseRepository;
 import com.thinkfree.drive.license.repository.SeatLicenseRepository;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-
-import java.time.Instant;
 
 /**
  * 라이선스 온라인 인증.
@@ -50,6 +50,7 @@ public class LicenseAuthService {
     private final LicenseAuthClientProvider clientProvider;
     private final AuthResponseVerifier responseVerifier;
     private final DeviceInfoProvider deviceInfoProvider;
+    private final LicenseEnforcementProperty enforcement;
 
     /** 온라인 인증 라이선스인지. ADD_FLAG 에 auth 토큰이 있으면 온라인이다. */
     public static boolean isOnline(LicenseWrapper licenseWrapper) {
@@ -71,8 +72,8 @@ public class LicenseAuthService {
      * 등록하려는 라이선스로 INIT 을 보낸다. 아직 저장 전이므로 결과를 기록하지 않는다.
      * 같은 라이선스를 다시 등록하면 previous 에 저장된 상태를 넘긴다. 처음이면 null.
      */
-    public LicenseAuthResult authenticateForRegistration(int tenantSeq, byte[] licenseBlob, LicenseWrapper licenseWrapper,
-                                                         LicenseAuthStateData previous) {
+    public LicenseAuthResult authenticateForRegistration(
+            int tenantSeq, byte[] licenseBlob, LicenseWrapper licenseWrapper, LicenseAuthStateData previous) {
         return request(tenantSeq, licenseBlob, licenseWrapper, LicenseAuthType.INIT, previous);
     }
 
@@ -114,7 +115,12 @@ public class LicenseAuthService {
         authenticateAll(LicenseAuthType.AUTO);
     }
 
+    /** 서버가 스스로 하는 인증 — 라이선스 검사를 끈 서버는 하지 않는다(관리자가 등록·수동으로 하는 인증은 그대로) */
     private void authenticateAll(LicenseAuthType type) {
+        if (!enforcement.enforcementEnabled()) {
+            log.info("[ License ] {} skipped — enforcement disabled (DRIVE_LICENSE_ENFORCEMENT_ENABLED=false)", type);
+            return;
+        }
         for (Integer tenantSeq : licenseQueryRepository.findOnlineLicensedTenantSeqs()) {
             try {
                 authenticate(tenantSeq, type);
@@ -147,31 +153,44 @@ public class LicenseAuthService {
             return null;
         }
 
-        LicenseAuthType resolved = (type != LicenseAuthType.MANUAL && state.authInitAt() == null) ? LicenseAuthType.INIT : type;
+        LicenseAuthType resolved =
+                (type != LicenseAuthType.MANUAL && state.authInitAt() == null) ? LicenseAuthType.INIT : type;
         LicenseAuthResult authResult = request(tenantSeq, state.data(), licenseWrapper, resolved, state);
         save(tenantSeq, authResult, state.updatedAt());
         return authResult;
     }
 
-    LicenseAuthResult request(int tenantSeq, byte[] licenseBlob, LicenseWrapper licenseWrapper,
-                               LicenseAuthType type, LicenseAuthStateData previous) {
+    LicenseAuthResult request(
+            int tenantSeq,
+            byte[] licenseBlob,
+            LicenseWrapper licenseWrapper,
+            LicenseAuthType type,
+            LicenseAuthStateData previous) {
         long nowMs = currentTimeMs();
         Instant now = Instant.ofEpochMilli(nowMs);
         Long licenseId = Long.valueOf(licenseWrapper.getParams().getValue(LicenseInfos.LICENSE_ID));
 
         String baseUrl = authBaseUrl(licenseWrapper);
         if (baseUrl == null) {
-            log.error("[ LicenseAuthService.request ] 인증 주소가 없는 온라인 라이선스. tenantSeq : {}, licenseId : {}", tenantSeq, licenseId);
+            log.error(
+                    "[ LicenseAuthService.request ] 인증 주소가 없는 온라인 라이선스. tenantSeq : {}, licenseId : {}",
+                    tenantSeq,
+                    licenseId);
             return failure(previous, now, null);
         }
 
         LicenseAuthResponse response;
         try {
-            response = clientProvider.get(baseUrl).auth(type.getPath(),
-                    buildRequest(tenantSeq, licenseBlob, licenseWrapper, licenseId, nowMs));
+            response = clientProvider
+                    .get(baseUrl)
+                    .auth(type.getPath(), buildRequest(tenantSeq, licenseBlob, licenseWrapper, licenseId, nowMs));
         } catch (Exception e) {
-            log.warn("[ LicenseAuthService.request ] {} 인증 요청 실패. tenantSeq : {}, licenseId : {}, cause : {}",
-                    type, tenantSeq, licenseId, e.getMessage());
+            log.warn(
+                    "[ LicenseAuthService.request ] {} 인증 요청 실패. tenantSeq : {}, licenseId : {}, cause : {}",
+                    type,
+                    tenantSeq,
+                    licenseId,
+                    e.getMessage());
             return failure(previous, now, null);
         }
 
@@ -182,28 +201,48 @@ public class LicenseAuthService {
                 // 서명이 확인되지 않은 성공은 위조된 응답일 수 있어 성공으로 치지 않는다
                 return failure(previous, now, response.errorCode());
             }
-            log.info("[ LicenseAuthService.request ] {} 인증 성공. tenantSeq : {}, licenseId : {}", type, tenantSeq, licenseId);
-            return new LicenseAuthResult(LicenseAuthStatus.SUCCESS, 0, now,
-                    toInstant(response.lastAuthTime()), toInstant(parseMillis(response.initTime())),
-                    signedData, null);
+            log.info(
+                    "[ LicenseAuthService.request ] {} 인증 성공. tenantSeq : {}, licenseId : {}",
+                    type,
+                    tenantSeq,
+                    licenseId);
+            return new LicenseAuthResult(
+                    LicenseAuthStatus.SUCCESS,
+                    0,
+                    now,
+                    toInstant(response.lastAuthTime()),
+                    toInstant(parseMillis(response.initTime())),
+                    signedData,
+                    null);
         }
 
         LicenseAuthStatus rejected = LicenseAuthStatus.fromRejectedCode(response.errorCode());
         if (rejected != null) {
-            log.warn("[ LicenseAuthService.request ] {} 인증 서버가 거절. tenantSeq : {}, licenseId : {}, errorCode : {}",
-                    type, tenantSeq, licenseId, response.errorCode());
-            return new LicenseAuthResult(rejected, previousFailCount(previous), now, null, null, signedData, response.errorCode());
+            log.warn(
+                    "[ LicenseAuthService.request ] {} 인증 서버가 거절. tenantSeq : {}, licenseId : {}, errorCode : {}",
+                    type,
+                    tenantSeq,
+                    licenseId,
+                    response.errorCode());
+            return new LicenseAuthResult(
+                    rejected, previousFailCount(previous), now, null, null, signedData, response.errorCode());
         }
 
-        log.warn("[ LicenseAuthService.request ] {} 인증 실패. tenantSeq : {}, licenseId : {}, errorCode : {}, message : {}",
-                type, tenantSeq, licenseId, response.errorCode(), response.message());
+        log.warn(
+                "[ LicenseAuthService.request ] {} 인증 실패. tenantSeq : {}, licenseId : {}, errorCode : {}, message : {}",
+                type,
+                tenantSeq,
+                licenseId,
+                response.errorCode(),
+                response.message());
         return failure(previous, now, response.errorCode());
     }
 
-    private LicenseAuthRequest buildRequest(int tenantSeq, byte[] licenseBlob, LicenseWrapper licenseWrapper,
-                                            Long licenseId, long nowMs) {
+    private LicenseAuthRequest buildRequest(
+            int tenantSeq, byte[] licenseBlob, LicenseWrapper licenseWrapper, Long licenseId, long nowMs) {
         String clientId = licenseWrapper.getParams().getValue(LicenseInfos.CLIENT_ID);
-        boolean isSeat = Constants.LICENSE.LICENSE_TYPE_SEAT.equals(licenseWrapper.getParams().getValue(LicenseInfos.LICENSE_TYPE));
+        boolean isSeat = Constants.LICENSE.LICENSE_TYPE_SEAT.equals(
+                licenseWrapper.getParams().getValue(LicenseInfos.LICENSE_TYPE));
 
         return new LicenseAuthRequest(
                 licenseId,

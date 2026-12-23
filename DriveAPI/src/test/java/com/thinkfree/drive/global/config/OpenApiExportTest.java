@@ -76,7 +76,8 @@ import tools.jackson.databind.json.JsonMapper;
 // ExternalTestController 는 테스트 소스의 고정 경로(/api/public/v1/test/**) 컨트롤러라 문서에서 뺀다
 // show-actuator 는 운영 yml 값과 무관하게 끈다 — 계약 문서에 actuator 경로는 넣지 않고, @WebMvcTest 에는 관리 포트 컨텍스트가 없어 켜면 springdoc 이 NPE(500)
 @WebMvcTest(
-        properties = "springdoc.show-actuator=false",
+        // 감사 로그 조회 API 는 켠 서버에만 있다 — 문서에는 넣는다
+        properties = {"springdoc.show-actuator=false", "governance.audit.enabled=true"},
         excludeFilters =
                 @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = ExternalTestController.class))
 @AutoConfigureMockMvc(addFilters = false)

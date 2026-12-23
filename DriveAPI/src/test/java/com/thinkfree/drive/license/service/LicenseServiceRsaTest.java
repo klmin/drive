@@ -1,5 +1,16 @@
 package com.thinkfree.drive.license.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.never;
+
 import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
 import com.hancom.weboffice.common.license.model.LicenseInfos;
 import com.hancom.weboffice.common.license.v2.LicenseClaims;
@@ -19,22 +30,9 @@ import com.thinkfree.drive.license.auth.service.LicenseAuthService;
 import com.thinkfree.drive.license.data.LicenseAuthStateData;
 import com.thinkfree.drive.license.data.LicenseVersion;
 import com.thinkfree.drive.license.exception.ResultCode;
+import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
 import com.thinkfree.drive.license.repository.LicenseQueryRepository;
 import com.thinkfree.drive.license.repository.LicenseRepository;
-import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.QueryTimeoutException;
-import org.springframework.test.util.ReflectionTestUtils;
-
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,17 +47,20 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentMap;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.then;
-import static org.mockito.Mockito.never;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Spy;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.QueryTimeoutException;
+import org.springframework.test.util.ReflectionTestUtils;
 
 /**
  * RSA 서명 라이선스("TR")의 등록·로드 검증.
@@ -87,6 +88,9 @@ class LicenseServiceRsaTest {
     @Mock
     private LicenseAuthService licenseAuthService;
 
+    @Spy
+    private LicenseEnforcementProperty enforcement = new LicenseEnforcementProperty(true);
+
     @InjectMocks
     private LicenseService licenseService;
 
@@ -99,7 +103,9 @@ class LicenseServiceRsaTest {
         untrustedKey = (RSAPrivateKey) generator.generateKeyPair().getPrivate();
 
         Path publicKeyFile = tempDir.resolve("thinkfree.public.key");
-        Files.writeString(publicKeyFile, Base64.getEncoder().encodeToString(trusted.getPublic().getEncoded()));
+        Files.writeString(
+                publicKeyFile,
+                Base64.getEncoder().encodeToString(trusted.getPublic().getEncoded()));
         System.setProperty(SitePublicKeyProvider.PATH_PROPERTY, publicKeyFile.toString());
         SitePublicKeyProvider.reset();
     }
@@ -119,7 +125,11 @@ class LicenseServiceRsaTest {
     }
 
     private static byte[] signOnline(long licenseId) throws Exception {
-        return sign(Constants.LICENSE.PRODUCT_VALIDATOR_KEY, trustedKey, "seat::100,auth::" + AUTH_URL + ",stats", licenseId);
+        return sign(
+                Constants.LICENSE.PRODUCT_VALIDATOR_KEY,
+                trustedKey,
+                "seat::100,auth::" + AUTH_URL + ",stats",
+                licenseId);
     }
 
     private static byte[] sign(String productName, RSAPrivateKey key, String addFlag) throws Exception {
@@ -144,19 +154,28 @@ class LicenseServiceRsaTest {
 
     /** 인증 서버가 서명해 준 원장 정보. 저장된 값은 서명을 이미 확인했다는 전제라 아무 키로 서명한다. */
     private static String signedLedger(String subject) throws Exception {
-        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), new JWTClaimsSet.Builder().subject(subject).build());
+        SignedJWT jwt = new SignedJWT(
+                new JWSHeader(JWSAlgorithm.RS256),
+                new JWTClaimsSet.Builder().subject(subject).build());
         jwt.sign(new RSASSASigner(untrustedKey));
         return jwt.serialize();
     }
 
     private static LicenseAuthResult authResult(LicenseAuthStatus status, String errorCode) {
-        return new LicenseAuthResult(status, status == LicenseAuthStatus.GRACE_PERIOD ? 1 : 0,
-                Instant.now(), null, null, null, errorCode);
+        return new LicenseAuthResult(
+                status, status == LicenseAuthStatus.GRACE_PERIOD ? 1 : 0, Instant.now(), null, null, null, errorCode);
     }
 
     private static LicenseAuthStateData authState(LicenseAuthStatus status, String signedData) {
-        return new LicenseAuthStateData(null, status.name(), 0, Instant.now(), null,
-                DriveTime.toInstant(LocalDateTime.of(2026, 10, 13, 3, 10, 0)), signedData, Instant.now());
+        return new LicenseAuthStateData(
+                null,
+                status.name(),
+                0,
+                Instant.now(),
+                null,
+                DriveTime.toInstant(LocalDateTime.of(2026, 10, 13, 3, 10, 0)),
+                signedData,
+                Instant.now());
     }
 
     /** 이미 등록돼 있는 온라인 라이선스의 저장 상태 */
@@ -166,11 +185,10 @@ class LicenseServiceRsaTest {
 
     /** 화면에는 모두 6997 로 나가므로 원인은 예외에 담긴 reason 으로 구분한다. */
     private static void assertRejected(ThrowingCallable call, String reason) {
-        assertThatThrownBy(call)
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> {
-                    assertThat(e.getCode()).isEqualTo(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT);
-                    assertThat(e.getContext()).containsEntry("reason", reason);
-                });
+        assertThatThrownBy(call).isInstanceOfSatisfying(ApiRuntimeException.class, e -> {
+            assertThat(e.getCode()).isEqualTo(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT);
+            assertThat(e.getContext()).containsEntry("reason", reason);
+        });
     }
 
     private static byte[] legacyAesBlob() {
@@ -179,7 +197,8 @@ class LicenseServiceRsaTest {
 
     @SuppressWarnings("unchecked")
     private ConcurrentMap<Integer, LicenseService.CacheEntry> cache() {
-        return (ConcurrentMap<Integer, LicenseService.CacheEntry>) ReflectionTestUtils.getField(licenseService, "cacheByTenant");
+        return (ConcurrentMap<Integer, LicenseService.CacheEntry>)
+                ReflectionTestUtils.getField(licenseService, "cacheByTenant");
     }
 
     private static Map<String, Object> dbRow(byte[] blob, Instant updatedAt) {
@@ -254,7 +273,8 @@ class LicenseServiceRsaTest {
             byte[] blob = sign(Constants.LICENSE.PRODUCT_VALIDATOR_KEY, trustedKey);
             given(licenseRepository.replaceLicense(TENANT, blob, null, false)).willReturn(1);
             // findLicense 미스텁 → null → LICENSE_FILE_NOT_EXIST
-            given(licenseQueryRepository.findLicenseVersion(TENANT)).willReturn(new LicenseVersion(Instant.now(), null));
+            given(licenseQueryRepository.findLicenseVersion(TENANT))
+                    .willReturn(new LicenseVersion(Instant.now(), null));
             ConcurrentMap<Integer, LicenseService.CacheEntry> cache = cache();
             cache.put(TENANT, new LicenseService.CacheEntry(Map.of(), "2026-01-01", null));
 
@@ -283,7 +303,8 @@ class LicenseServiceRsaTest {
         void licenseQueryFails_clearsPreviousCache() throws Exception {
             byte[] blob = sign(Constants.LICENSE.PRODUCT_VALIDATOR_KEY, trustedKey);
             given(licenseRepository.replaceLicense(TENANT, blob, null, false)).willReturn(1);
-            given(licenseQueryRepository.findLicenseVersion(TENANT)).willReturn(new LicenseVersion(Instant.now(), null));
+            given(licenseQueryRepository.findLicenseVersion(TENANT))
+                    .willReturn(new LicenseVersion(Instant.now(), null));
             given(licenseQueryRepository.findLicense(TENANT)).willThrow(new QueryTimeoutException("timeout"));
             ConcurrentMap<Integer, LicenseService.CacheEntry> cache = cache();
             cache.put(TENANT, new LicenseService.CacheEntry(Map.of(), "2026-01-01", null));
@@ -325,7 +346,8 @@ class LicenseServiceRsaTest {
 
             assertThatThrownBy(() -> licenseService.getLicense(TENANT))
                     .isInstanceOf(LicenseValidatorException.class)
-                    .extracting("resultCode").isEqualTo(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT.getCode());
+                    .extracting("resultCode")
+                    .isEqualTo(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT.getCode());
         }
 
         @Test
@@ -333,11 +355,13 @@ class LicenseServiceRsaTest {
         void otherProductRow_rejected() throws Exception {
             Instant updatedAt = Instant.now();
             given(licenseQueryRepository.findLicenseVersion(TENANT)).willReturn(new LicenseVersion(updatedAt, null));
-            given(licenseQueryRepository.findLicense(TENANT)).willReturn(dbRow(sign("webOffice", trustedKey), updatedAt));
+            given(licenseQueryRepository.findLicense(TENANT))
+                    .willReturn(dbRow(sign("webOffice", trustedKey), updatedAt));
 
             assertThatThrownBy(() -> licenseService.getLicense(TENANT))
                     .isInstanceOf(LicenseValidatorException.class)
-                    .extracting("resultCode").isEqualTo(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT.getCode());
+                    .extracting("resultCode")
+                    .isEqualTo(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT.getCode());
         }
     }
 
@@ -365,7 +389,8 @@ class LicenseServiceRsaTest {
 
             assertThatThrownBy(() -> licenseService.registerLicense(TENANT, blob))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .extracting("code").isEqualTo(ResultCode.LICENSE_INACTIVE);
+                    .extracting("code")
+                    .isEqualTo(ResultCode.LICENSE_INACTIVE);
 
             then(licenseRepository).should(never()).replaceLicense(anyInt(), any(), any(), anyBoolean());
         }
@@ -379,7 +404,8 @@ class LicenseServiceRsaTest {
 
             assertThatThrownBy(() -> licenseService.registerLicense(TENANT, blob))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .extracting("code").isEqualTo(ResultCode.LICENSE_DATE_INVALID);
+                    .extracting("code")
+                    .isEqualTo(ResultCode.LICENSE_DATE_INVALID);
 
             then(licenseRepository).should(never()).replaceLicense(anyInt(), any(), any(), anyBoolean());
         }
@@ -389,7 +415,8 @@ class LicenseServiceRsaTest {
         void networkFailure_savedWithGrace() throws Exception {
             byte[] blob = signOnline();
             LicenseAuthResult grace = authResult(LicenseAuthStatus.GRACE_PERIOD, null);
-            given(licenseAuthService.authenticateForRegistration(eq(TENANT), eq(blob), any(), isNull())).willReturn(grace);
+            given(licenseAuthService.authenticateForRegistration(eq(TENANT), eq(blob), any(), isNull()))
+                    .willReturn(grace);
 
             licenseService.registerLicense(TENANT, blob);
 
@@ -407,7 +434,8 @@ class LicenseServiceRsaTest {
 
             assertThatThrownBy(() -> licenseService.registerLicense(TENANT, blob))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .extracting("code").isEqualTo(ResultCode.LICENSE_INACTIVE);
+                    .extracting("code")
+                    .isEqualTo(ResultCode.LICENSE_INACTIVE);
 
             then(licenseRepository).should(never()).replaceLicense(anyInt(), any(), any(), anyBoolean());
         }
@@ -419,11 +447,13 @@ class LicenseServiceRsaTest {
             LicenseAuthStateData saved = savedAuthState(signOnline(), LicenseAuthStatus.AUTH_EXPIRED, 31);
             given(licenseQueryRepository.findAuthState(TENANT)).willReturn(saved);
             given(licenseAuthService.authenticateForRegistration(eq(TENANT), eq(blob), any(), eq(saved)))
-                    .willReturn(new LicenseAuthResult(LicenseAuthStatus.AUTH_EXPIRED, 32, Instant.now(), null, null, null, null));
+                    .willReturn(new LicenseAuthResult(
+                            LicenseAuthStatus.AUTH_EXPIRED, 32, Instant.now(), null, null, null, null));
 
             assertThatThrownBy(() -> licenseService.registerLicense(TENANT, blob))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .extracting("code").isEqualTo(ResultCode.AUTH_SERVER_FAILURE);
+                    .extracting("code")
+                    .isEqualTo(ResultCode.AUTH_SERVER_FAILURE);
 
             then(licenseRepository).should(never()).replaceLicense(anyInt(), any(), any(), anyBoolean());
         }
@@ -435,7 +465,8 @@ class LicenseServiceRsaTest {
             LicenseAuthStateData saved = savedAuthState(signOnline(), LicenseAuthStatus.INACTIVE, 0);
             LicenseAuthResult success = authResult(LicenseAuthStatus.SUCCESS, null);
             given(licenseQueryRepository.findAuthState(TENANT)).willReturn(saved);
-            given(licenseAuthService.authenticateForRegistration(eq(TENANT), eq(blob), any(), eq(saved))).willReturn(success);
+            given(licenseAuthService.authenticateForRegistration(eq(TENANT), eq(blob), any(), eq(saved)))
+                    .willReturn(success);
 
             licenseService.registerLicense(TENANT, blob);
 
@@ -449,7 +480,8 @@ class LicenseServiceRsaTest {
             LicenseAuthResult grace = authResult(LicenseAuthStatus.GRACE_PERIOD, null);
             given(licenseQueryRepository.findAuthState(TENANT))
                     .willReturn(savedAuthState(signOnline(200L), LicenseAuthStatus.INACTIVE, 0));
-            given(licenseAuthService.authenticateForRegistration(eq(TENANT), eq(blob), any(), isNull())).willReturn(grace);
+            given(licenseAuthService.authenticateForRegistration(eq(TENANT), eq(blob), any(), isNull()))
+                    .willReturn(grace);
 
             licenseService.registerLicense(TENANT, blob);
 
@@ -473,7 +505,8 @@ class LicenseServiceRsaTest {
 
         private Map<String, Object> load(LicenseAuthStateData authState) throws Exception {
             Instant updatedAt = Instant.now();
-            given(licenseQueryRepository.findLicenseVersion(TENANT)).willReturn(new LicenseVersion(updatedAt, Instant.now()));
+            given(licenseQueryRepository.findLicenseVersion(TENANT))
+                    .willReturn(new LicenseVersion(updatedAt, Instant.now()));
             given(licenseQueryRepository.findLicense(TENANT)).willReturn(dbRow(signOnline(), updatedAt));
             given(licenseQueryRepository.getServerTimeMS()).willReturn(System.currentTimeMillis());
             given(licenseQueryRepository.findAuthState(TENANT)).willReturn(authState);
@@ -502,7 +535,8 @@ class LicenseServiceRsaTest {
         @Test
         @DisplayName("다른 라이선스의 원장 값은 쓰지 않는다")
         void ledgerForOtherLicense_ignored() throws Exception {
-            String ledger = signedLedger("licenseId:999|startDate:20200101|endDate:20200102|addFlag:seat::1|licenseType:SEAT");
+            String ledger =
+                    signedLedger("licenseId:999|startDate:20200101|endDate:20200102|addFlag:seat::1|licenseType:SEAT");
 
             Map<String, Object> license = load(authState(LicenseAuthStatus.SUCCESS, ledger));
 
@@ -516,7 +550,8 @@ class LicenseServiceRsaTest {
             Map<String, Object> license = load(authState(LicenseAuthStatus.INACTIVE, null));
 
             assertThat(license.get(Constants.LICENSE.STATE)).isEqualTo(false);
-            assertThat(licenseService.getLicenseStateMap(TENANT).get("code")).isEqualTo(ResultCode.LICENSE_INACTIVE.getCode());
+            assertThat(licenseService.getLicenseStateMap(TENANT).get("code"))
+                    .isEqualTo(ResultCode.LICENSE_INACTIVE.getCode());
         }
 
         @Test
@@ -525,7 +560,8 @@ class LicenseServiceRsaTest {
             Map<String, Object> license = load(authState(LicenseAuthStatus.EXPIRED, null));
 
             assertThat(license.get(Constants.LICENSE.STATE)).isEqualTo(false);
-            assertThat(licenseService.getLicenseStateMap(TENANT).get("code")).isEqualTo(ResultCode.LICENSE_DATE_INVALID.getCode());
+            assertThat(licenseService.getLicenseStateMap(TENANT).get("code"))
+                    .isEqualTo(ResultCode.LICENSE_DATE_INVALID.getCode());
         }
 
         @Test
@@ -534,7 +570,8 @@ class LicenseServiceRsaTest {
             Map<String, Object> license = load(authState(LicenseAuthStatus.AUTH_EXPIRED, null));
 
             assertThat(license.get(Constants.LICENSE.STATE)).isEqualTo(false);
-            assertThat(licenseService.getLicenseStateMap(TENANT).get("code")).isEqualTo(ResultCode.AUTH_SERVER_FAILURE.getCode());
+            assertThat(licenseService.getLicenseStateMap(TENANT).get("code"))
+                    .isEqualTo(ResultCode.AUTH_SERVER_FAILURE.getCode());
         }
 
         @Test

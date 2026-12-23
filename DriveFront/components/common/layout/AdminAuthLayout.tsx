@@ -38,7 +38,7 @@ import useBrandingConfig from '@/hooks/useBrandingConfig';
 import { isPoweredByPlan } from '@/utils/license';
 import { isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
-import type { LicenseBanner } from '@/provider/LicenseProvider';
+import type { LicenseBanner } from '@/utils/license';
 
 const SIDEBAR_WIDTH = 260;
 // 캔버스 바깥 여백·사이드바와 본문 카드 사이 간격

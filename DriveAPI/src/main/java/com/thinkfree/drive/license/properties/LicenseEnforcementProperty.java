@@ -4,18 +4,14 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * 라이선스 검사 스위치 — 라이선스 파일 없이 로컬에서 개발할 때만 끈다.
+ * 라이선스 검사 스위치 — 라이선스를 파는 설치처만 켠다.
  *
- * <p>끄면 {@code GET /api/v1/config/license-status} 가 등록 여부와 상관없이 "사용 가능"을 돌려준다. 사용자 로그인 차단은
- * 프론트가 이 응답만 보고 하므로(백엔드는 라이선스로 로그인·요청을 막지 않음) 로그인이 풀린다. 관리자 화면의 미등록 배너,
- * 좌석 검사(미등록이면 원래 통과), 화이트라벨(미등록이면 꺼짐)은 그대로다.
+ * <p>끄면 라이선스로 막거나 표시하는 것이 모두 없다: 로그인 차단, 시트 수 제한, 워터마크, 관리자 배너, 서버가 스스로 하는 온라인 인증(기동·매일).
+ * 화이트라벨은 누구나 쓴다. 등록된 라이선스는 지우지 않으므로 다시 켜면 그대로 적용된다.
+ * 로그인 차단은 프론트가 {@code GET /api/v1/config/license-status} 응답만 보고 한다(백엔드는 로그인·요청을 막지 않는다).
  *
- * @param enforcementEnabled 라이선스 검사. 기본 true, <b>운영은 반드시 true</b>. false 면 기동 시 WARN 로그를 남긴다
+ * @param enforcementEnabled 라이선스 검사. 기본 false
  */
 @ConfigurationProperties("drive.license")
-public record LicenseEnforcementProperty
-(
-        @DefaultValue("true") boolean enforcementEnabled
-)
-{
-}
+public record LicenseEnforcementProperty(
+        @DefaultValue("false") boolean enforcementEnabled) {}
