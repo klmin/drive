@@ -17,12 +17,8 @@ import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import com.thinkfree.drive.tenant.service.TenantFindService;
 import java.util.Map;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
-import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ConfigUseCase {
@@ -36,16 +32,9 @@ public class ConfigUseCase {
     private final LicenseEnforcementProperty licenseEnforcementProperty;
     private final DocumentAiProperty documentAiProperty;
 
-    /** 라이선스 검사를 끈 개발 환경의 상태 응답 — 프론트 차단 판정(state)만 통과시킨다. 화이트라벨은 끈 채로 둔다 */
+    /** 라이선스 검사를 끈 서버의 상태 응답 — 프론트가 로그인을 막지 않고 배너도 띄우지 않는다 */
     static final Map<String, Object> LICENSE_ENFORCEMENT_DISABLED_STATUS =
-            Map.of("state", true, "paidWhiteLabel", false, "enforcementDisabled", true);
-
-    @EventListener(ApplicationReadyEvent.class)
-    void warnIfLicenseEnforcementDisabled() {
-        if (!licenseEnforcementProperty.enforcementEnabled()) {
-            log.warn("[ License ] drive.license.enforcement-enabled=false — 라이선스 검사 꺼짐(로컬 개발 전용). 운영에서는 반드시 true");
-        }
-    }
+            Map.of("state", true, "paidWhiteLabel", true, "enforcementDisabled", true);
 
     public FileSizeLimitResponse getFileSizeLimit() {
         var dto = systemConfigFindService.findFileSizeLimitConfig(TenantContext.getOrThrow());

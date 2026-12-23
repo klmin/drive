@@ -1,13 +1,27 @@
 package com.thinkfree.drive.license.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.never;
+
 import com.hancom.weboffice.common.license.model.LicenseInfos;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.license.Constants;
 import com.thinkfree.drive.license.auth.service.LicenseAuthService;
 import com.thinkfree.drive.license.data.LicenseVersion;
 import com.thinkfree.drive.license.exception.ResultCode;
-import com.thinkfree.drive.license.repository.LicenseRepository;
+import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
 import com.thinkfree.drive.license.repository.LicenseQueryRepository;
+import com.thinkfree.drive.license.repository.LicenseRepository;
+import com.thinkfree.drive.license.result.LicensePlanResult;
+import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.util.Date;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.ConcurrentMap;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,21 +29,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
-
-import java.text.SimpleDateFormat;
-import java.time.Instant;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.ConcurrentMap;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.then;
-import static org.mockito.Mockito.never;
 
 /**
  * LicenseService 단위 테스트.
@@ -53,6 +55,9 @@ class LicenseServiceTest {
     @Mock
     private LicenseAuthService licenseAuthService;
 
+    @Spy
+    private LicenseEnforcementProperty enforcement = new LicenseEnforcementProperty(true);
+
     @InjectMocks
     private LicenseService licenseService;
 
@@ -61,7 +66,28 @@ class LicenseServiceTest {
     @BeforeEach
     @SuppressWarnings("unchecked")
     void setUp() {
-        cache = (ConcurrentMap<Integer, LicenseService.CacheEntry>) ReflectionTestUtils.getField(licenseService, "cacheByTenant");
+        cache = (ConcurrentMap<Integer, LicenseService.CacheEntry>)
+                ReflectionTestUtils.getField(licenseService, "cacheByTenant");
+    }
+
+    @Test
+    @DisplayName("검사를 끄면 등록된 라이선스의 시트 제한·플랜을 적용하지 않고 화이트라벨을 연다")
+    @SuppressWarnings("unchecked")
+    void enforcementDisabled() {
+        var disabled = new LicenseService(
+                licenseRepository, licenseQueryRepository, licenseAuthService, new LicenseEnforcementProperty(false));
+        var value = fakeLicenseValue(Instant.now());
+        value.put(LicenseInfos.CONSTRAIN_VALUE, "1");
+        value.put(LicenseInfos.SUB_CATEGORY, "TRIAL");
+        ((ConcurrentMap<Integer, LicenseService.CacheEntry>) ReflectionTestUtils.getField(disabled, "cacheByTenant"))
+                .put(TENANT_A, new LicenseService.CacheEntry(value, null, null));
+
+        assertThat(disabled.getSeatPolicy(TENANT_A).isSeat()).isFalse();
+        assertThat(disabled.getLicensePlan(TENANT_A)).isEqualTo(LicensePlanResult.EMPTY);
+        assertThat(disabled.isPaidWhiteLabel(TENANT_A)).isTrue();
+        assertThat(disabled.isPaidWhiteLabel(TENANT_B)).isTrue();
+        value.put(Constants.LICENSE.AUTH_STATUS, "GRACE_PERIOD");
+        assertThat(disabled.convertLicenseForDisplay(value, 1)).doesNotContainKey(Constants.LICENSE.AUTH_STATUS);
     }
 
     private Map<String, Object> fakeLicenseValue(Instant updatedAt) {
@@ -401,7 +427,7 @@ class LicenseServiceTest {
         void nonSeatCache_constrainIsZero() {
             Map<String, Object> v = fakeLicenseValue(Instant.now());
             v.put(LicenseInfos.LICENSE_TYPE, "SITE");
-            v.remove(LicenseInfos.CONSTRAIN_VALUE);  // SITE 라이선스는 constrain 키 자체가 없을 수 있음
+            v.remove(LicenseInfos.CONSTRAIN_VALUE); // SITE 라이선스는 constrain 키 자체가 없을 수 있음
             cache.put(TENANT_A, entryOf(v, "2026-05-20"));
 
             var policy = licenseService.getSeatPolicy(TENANT_A);
@@ -433,16 +459,20 @@ class LicenseServiceTest {
         @Test
         @DisplayName("유효하지 않은 blob → 형식 오류(6997), mapper 호출 없음")
         void invalidBlob_throwsInvalidFormat_doesNotCallRepository() {
-            byte[] invalidBlob = new byte[]{1, 2, 3};
+            byte[] invalidBlob = new byte[] {1, 2, 3};
 
             assertThatThrownBy(() -> licenseService.registerLicense(TENANT_A, invalidBlob))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .extracting("code").isEqualTo(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT);
+                    .extracting("code")
+                    .isEqualTo(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT);
 
-            then(licenseRepository).should(never()).replaceLicense(org.mockito.ArgumentMatchers.anyInt(),
-                                                               org.mockito.ArgumentMatchers.any(),
-                                                               org.mockito.ArgumentMatchers.any(),
-                                                               org.mockito.ArgumentMatchers.anyBoolean());
+            then(licenseRepository)
+                    .should(never())
+                    .replaceLicense(
+                            org.mockito.ArgumentMatchers.anyInt(),
+                            org.mockito.ArgumentMatchers.any(),
+                            org.mockito.ArgumentMatchers.any(),
+                            org.mockito.ArgumentMatchers.anyBoolean());
             // 빌드 실패 → 캐시도 그대로 (제거되지 않음)
             assertThat(cache).doesNotContainKey(TENANT_A);
         }

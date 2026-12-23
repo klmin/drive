@@ -22,7 +22,13 @@ export type LicenseStatus = 'NOT_ISSUED' | 'SEAT_EXCEEDED' | 'EXPIRING_SOON' | '
 export type LicenseStatusResponse =
     | {
           code?: number;
-          data?: { availableSeatNum?: number; code?: number; state?: boolean } | null;
+          data?: {
+              availableSeatNum?: number;
+              code?: number;
+              state?: boolean;
+              /** 서버가 라이선스를 검사하지 않는다 */
+              enforcementDisabled?: boolean;
+          } | null;
       }
     | null
     | undefined;
@@ -37,6 +43,21 @@ export type License =
       }
     | null
     | undefined;
+
+/** admins/license 응답 — OpenAPI 에 형태가 없다(`type: object`) */
+export type AdminLicense = NonNullable<License> & {
+    paidWhiteLabel?: boolean;
+    availableSeatNum?: number;
+    currentSeatNum?: number;
+    constrainValue?: number;
+};
+
+/** 라이선스 배너 — status 는 BANNER_CONFIG 의 키 */
+export type LicenseBanner =
+    | { status: 'NOT_ISSUED' | 'AUTH_FAILED'; params?: undefined }
+    | { status: 'SEAT_EXCEEDED'; params: { usedSeats?: number; totalSeats?: number } }
+    | { status: 'EXPIRED'; params: { expireDate?: string } }
+    | { status: 'EXPIRING'; params: { expireDate?: string; dDay: number } };
 
 /** 사이드바 Powered by 노출 여부 (FREE_COMMERCIAL 만) */
 export function isPoweredByPlan(plan: string | null | undefined): boolean {
@@ -93,4 +114,34 @@ export function getLicenseStatus(license: License): LicenseStatus {
     if (license.state && getDaysLeft(license.expiresOn) <= 30) return 'EXPIRING_SOON';
     if (license.state) return 'VALID';
     return 'EXPIRED';
+}
+
+/** 등록된 라이선스의 배너. 정상이면 null */
+export function toLicenseBanner(
+    license: AdminLicense | undefined,
+    statusRes: LicenseStatusResponse
+): LicenseBanner | null {
+    const usable = license?.state && (license?.availableSeatNum ?? 0) >= 0;
+    const blockStatus = usable ? null : getLicenseBlockStatus(statusRes);
+
+    if (blockStatus === 'SEAT_EXCEEDED') {
+        return {
+            status: 'SEAT_EXCEEDED',
+            params: { usedSeats: license?.currentSeatNum, totalSeats: license?.constrainValue },
+        };
+    }
+    if (blockStatus === 'EXPIRED') {
+        return { status: 'EXPIRED', params: { expireDate: license?.expiresOn } };
+    }
+    // 인증 실패 — 30일 유예 중(사용 가능)이어도 즉시 안내
+    if (blockStatus === 'AUTH_FAILED' || isAuthGracePeriod(license)) {
+        return { status: 'AUTH_FAILED' };
+    }
+    if (blockStatus) return null;
+
+    // 만료 예정 — 잔여 일수: 만료일 - 오늘
+    const dDay = getDaysLeft(license?.expiresOn);
+    return dDay >= 0 && dDay <= 30
+        ? { status: 'EXPIRING', params: { expireDate: license?.expiresOn, dDay } }
+        : null;
 }

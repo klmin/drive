@@ -26,6 +26,8 @@ export DRIVE_FLYWAY_BASELINE_ON_MIGRATE="false"
 # 대상 테넌트 = 활성 자체관리 테넌트가 하나뿐일 때 그 테넌트(첫 설치면 1).
 # 라이선스: docker-compose 가 template/license 를 /root/weboffice/license 로 마운트한다(thinkfree.public.key 도 같은 폴더).
 #   파일이 없으면 건너뛰고 관리자 화면에서 업로드.
+#   등록만으로는 좌석·만료가 적용되지 않는다 — 라이선스를 쓰는 설치처는 아래를 "true" 로(기본 꺼짐)
+export DRIVE_LICENSE_ENFORCEMENT_ENABLED="false"
 export DRIVE_INITIAL_LICENSE_FILE="/root/weboffice/license/license.tfl"
 # office(TFO) 연결: TFO 에 HTTP Storage 어댑터를 만든 뒤 그 값을 넣는다. 주소가 비어 있으면 건너뛴다.
 #   관리자 화면과 같은 검증(주소·인증 방식·서명키 32바이트 이상·ticket 이면 토큰)을 통과해야 저장한다 — 하나라도 빠지면 저장 안 함.
@@ -65,8 +67,8 @@ export DRIVE_JWT_SECRET_KEY=''
 export DRIVE_SMTP_AES_SECRET_KEY=''
 export DRIVE_DOWNLOAD_SECRET_KEY=''
 
-# 감사 로그 Governance 전송 (application.yml 기본 ON). 설치 시 SDK 4개를 반드시 채운다 — 비어 있으면 기동 실패.
-# 끄려면 GOVERNANCE_AUDIT_ENABLED="false" (그때는 SDK 값 불필요).
+# 감사 로그 Governance 전송 (기본 꺼짐 — 기록은 앱 로그에만 남는다). 켜려면 "true" 로 바꾸고 SDK 4개를 모두 채운다 — 비어 있으면 기동 실패.
+export GOVERNANCE_AUDIT_ENABLED="false"
 export GOVERNANCE_SDK_ENDPOINT=""
 export GOVERNANCE_SDK_TENANT_ID=""
 export GOVERNANCE_SDK_KEY_ID=""

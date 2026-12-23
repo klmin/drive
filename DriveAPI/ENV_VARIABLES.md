@@ -31,7 +31,7 @@
    export DRIVE_STORAGE_ACCESS_KEY='…'
    export DRIVE_STORAGE_SECRET_KEY='…'
    export DRIVE_STORAGE_BUCKET_NAME='…'
-   export GOVERNANCE_SDK_ENDPOINT='http://…/v1'  # 감사 로그 SDK 4개(끄려면 GOVERNANCE_AUDIT_ENABLED='false')
+   export GOVERNANCE_SDK_ENDPOINT='http://…/v1'  # 감사 로그를 켤 때만(GOVERNANCE_AUDIT_ENABLED='true') SDK 4개
    export GOVERNANCE_SDK_TENANT_ID='…'
    export GOVERNANCE_SDK_KEY_ID='…'
    export GOVERNANCE_SDK_BASE64_SECRET='…'
@@ -91,7 +91,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 |---|---|
 | `Could not resolve placeholder 'DRIVE_…'` | 그 필수 값이 주입되지 않음 — 설정 파일을 `source` 했는지, 키 이름 오타 확인 |
 | `jwt.secret.key 가 필요합니다 — 환경변수 DRIVE_JWT_SECRET_KEY 를 주입하세요` | 키 3개가 없음 — 1-3 으로 만들고 다시 `source` |
-| `tenantId must not be blank` | 감사 로그 SDK 4개가 비어 있음 — 채우거나 `GOVERNANCE_AUDIT_ENABLED=false` |
+| `tenantId must not be blank` | 감사 로그를 켰는데 SDK 4개가 비어 있음 — 채우거나 `GOVERNANCE_AUDIT_ENABLED` 를 뺀다 |
 | `Access key ID cannot be blank` | 스토리지 access key 가 비어 있음 |
 | `The connection attempt failed` · `password authentication failed` | DB 주소·포트 또는 계정·비밀번호 확인(`$` 가 든 비밀번호는 작은따옴표) |
 | 기동은 되는데 메일 발송 실패 | SMTP AES 키가 기존 값과 다름 — 기존 DB 면 `--existing-db` 값으로(또는 관리자가 SMTP 비밀번호를 다시 입력) |
@@ -101,7 +101,8 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 
 설치본의 설정 파일은 `DriveInstaller/thinkfree/TFD/template/drive/data/bin/env.sh` 하나다(1-1 의 설정 파일 역할). 이미지 빌드 때 `/root/bin/env.sh` 로 들어가고, 기동 때 `docker-entrypoint.sh`·`drive.sh` 가 `source` 한 뒤 `java -jar` 한다. DB·감사 로그 항목은 템플릿에 이미 들어 있고, 스토리지는 `setup.sh`(S3)·`configure_ceph.sh`(Ceph) 가, 키 3개는 `setup.sh` 가 써 넣는다.
 
-- **설치 시 직접 채울 것은 `GOVERNANCE_SDK_*` 4개뿐**(감사 로그를 안 쓰면 `GOVERNANCE_AUDIT_ENABLED="false"`).
+- **설치 시 직접 채울 것은 외부 서비스 주소뿐**(Kafka·OpenSearch·ClamAV). 감사 로그를 Governance 로 보내는 설치처만 `GOVERNANCE_AUDIT_ENABLED="true"` 와 `GOVERNANCE_SDK_*` 4개를 채운다.
+- **예전 버전에서 올리는 설치처:** 감사 로그와 라이선스 검사의 기본값이 켜짐에서 꺼짐으로 바뀌었다. 계속 쓰려면 올리기 전에 `GOVERNANCE_AUDIT_ENABLED="true"`, `DRIVE_LICENSE_ENFORCEMENT_ENABLED="true"` 를 직접 넣는다. 넣지 않으면 SDK 값이 있어도 전송이 멈춘다.
 - **키 3개는 `setup.sh` 가 자동으로 만든다**(`[[ Secret Keys ]]` 단계에서 `generate_secret_keys.sh` 실행, 값은 로그에 남기지 않음). 템플릿 `env.sh` 의 세 줄은 빈 값이다.
 
   | 상황 | JWT·다운로드 | SMTP AES |
@@ -181,7 +182,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `GOVERNANCE_SDK_KEY_ID` | Governance 키 ID |
 | `GOVERNANCE_SDK_BASE64_SECRET` | Governance HMAC 시크릿(base64) |
 
-> - `GOVERNANCE_SDK_*` 4개는 감사 로그가 켜져 있을 때(기본) 필수. `GOVERNANCE_AUDIT_ENABLED=false` 로 끄면 넣지 않아도 된다.
+> - `GOVERNANCE_SDK_*` 4개는 감사 로그를 켰을 때(`GOVERNANCE_AUDIT_ENABLED=true`, 기본 꺼짐)만 필수.
 
 ### 서명·암호화 키 (만드는 법은 1-3)
 
@@ -199,7 +200,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
-| `GOVERNANCE_AUDIT_ENABLED` | `true` | 감사 로그 Governance 전송 |
+| `GOVERNANCE_AUDIT_ENABLED` | `false` | 감사 로그 Governance 전송. 끄면 기록은 앱 로그(`[AuditLog]`)에만 남고 관리자 화면의 감사 로그는 조회되지 않는다 |
 | `GOVERNANCE_ORIGIN_INSTANCE_ID` | `tfd` | 감사 로그에 찍히는 설치 인스턴스 이름(origin.instanceId). **서버마다 설치처 이름을 넣기 권장**(안 넣으면 모든 서버가 `tfd` 로 찍힘). 로컬 `.env` 는 `tfd-local` |
 | `DRIVE_DATABASE_OPTIONS` | (빈 값) | JDBC URL 뒤에 붙일 옵션 (예: `?sslmode=require`) |
 | `DRIVE_DATABASE_PLAN_CACHE_MODE` | `force_generic_plan` | 쿼리 실행 계획 재사용 방식(PostgreSQL `plan_cache_mode`). 특정 쿼리가 느려지거나 DB 메모리가 모자라면(연결마다 계획을 들고 있는다) `auto` 로 되돌린다. 재사용은 드라이버의 준비된 쿼리(`prepareThreshold=1`, yml 고정)에만 적용된다. PgBouncer transaction 모드를 앞에 두면 연결별 `SET` 이 유지되지 않으므로 `ALTER ROLE … SET plan_cache_mode` 로 넣고, PgBouncer 는 `max_prepared_statements` 를 켠다 |
@@ -259,7 +260,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_FLYWAY_ENABLED` | `true` | 기동 시 Flyway 로 테이블·기초 데이터 마이그레이션(빈 DB 면 V1 실행, 이력 있는 DB 면 남은 V 만 실행). DB·계정은 미리 만들어 둬야 한다 |
 | `DRIVE_FLYWAY_BASELINE_ON_MIGRATE` | `false` | 테이블은 있는데 Flyway 이력이 없는 DB(예전 `initialize.sql` 로 만든 DB)를 만났을 때: `false` = 기동 실패, `true` = V1 을 실행하지 않고 "V1 적용됨"(baseline)만 기록한 뒤 V2 부터 적용. 스키마가 V1 과 같은지는 검사하지 않는다. 로컬 `.env.example` 은 `true`(공용 dev DB), 설치기·서버는 `false`(예전 설치 업그레이드 첫 기동만 `true`) |
 | `DRIVE_INITIAL_LICENSE_FILE` | (빈 값 → 건너뜀) | 첫 기동 때 등록할 라이선스 파일 경로(설치기 `/root/weboffice/license/license.tfl`). 대상 테넌트(활성 자체관리 테넌트가 하나뿐일 때 그 테넌트, 첫 설치면 1 — 0개·여러 개면 라이선스·office 둘 다 건너뜀)에 라이선스가 없을 때만 업로드와 같은 검증으로 등록. 파일이 없거나 실패하면 건너뛰고 관리자 화면에서 업로드 |
-| `DRIVE_LICENSE_ENFORCEMENT_ENABLED` | `true` | 라이선스 검사. **운영은 반드시 `true`.** `false` 면 `GET /api/v1/config/license-status` 가 등록 여부와 상관없이 사용 가능(`state:true`)을 돌려줘 사용자 로그인 차단(프론트)이 풀린다 — 라이선스 파일 없는 로컬 개발 전용, 기동 시 WARN. 관리자 미등록 배너·좌석 검사·화이트라벨은 그대로 |
+| `DRIVE_LICENSE_ENFORCEMENT_ENABLED` | `false` | 라이선스 검사. `true` 면 등록·유효한 라이선스가 없을 때 사용자 로그인을 막고(프론트), 시트 수 제한·워터마크·관리자 배너·온라인 인증이 동작하며, 화이트라벨은 유료 라이선스만 쓴다. `false` 면 막거나 표시하는 것이 없고 화이트라벨은 누구나 쓴다. 등록된 라이선스는 지우지 않는다 |
 | `DRIVE_INITIAL_OFFICE_DOMAIN` | (빈 값 → 건너뜀) | 첫 기동 때 저장할 office(TFO) 주소(http/https). **이 값이 있어야 office 초기 설정을 시도한다.** 대상 테넌트에 office 설정이 없을 때만(주소가 비어 있고, 연결 방식을 저장한 적 없고, 서비스 관리 테넌트가 아닐 때) 관리자 화면 저장과 같은 검증을 통과하면 아래 값과 함께 통째로 저장. 하나라도 검증에 걸리면 아무것도 저장하지 않고 경고 로그 — 관리자 화면에서 설정 |
 | `DRIVE_INITIAL_OFFICE_ADAPTER_NAME` | (빈 값 → 테넌트 번호) | TFO HTTP Storage 어댑터 이름(영숫자·`_`·`-`, 128자 이내). 비우면 관리자 화면과 같이 테넌트 번호(예: `1`)로 저장 — TFO 에 만든 이름과 다르면 화면에서 고친다 |
 | `DRIVE_INITIAL_OFFICE_AUTH_MODE` | `ticket` | office 인증 방식 `ticket` \| `legacy`(관리자 화면 기본값과 같음). 빈 값 `""` 으로 선언하면 기본값이 적용되지 않아 검증에 걸린다 |

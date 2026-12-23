@@ -92,6 +92,8 @@ tenant:
 # 외부 호출 본문 로그·버퍼링 켬(프로필 제거 전 테스트 동작 유지 — 서버 기본은 false)
 drive:
   # Kafka 워커 끔·relay 는 사실상 멈춤 — 컨텍스트마다 컨슈머가 뜨지 않게. 파이프라인은 DocumentAiPipelineIntegrationTest·MalwareScanIntegrationTest 가 컨테이너를 띄워 켠다
+  license: # 공통은 꺼져 있다 — 검사하는 서버의 동작을 본다(끈 동작은 단위 테스트)
+    enforcement-enabled: true
   document:
     worker:
       enabled: false
@@ -120,7 +122,7 @@ download:
   secret:
     key: "N2Y5ZGNmMTAtNTU5Yi00N2IwLWE3MzAtYjA3Y2I1NzYyZWQ5LThmYzJhNzcxMQ=="
 
-# 감사 로그 — 공통과 같이 켠다. SDK 는 테스트용 가짜 값(닿지 않는 주소 — 전송은 비동기·실패 시 버림이라 테스트에 영향 없음)
+# 감사 로그 — 공통은 꺼져 있지만 전송 빈까지 뜨는지 보려고 켠다. SDK 는 테스트용 가짜 값(닿지 않는 주소 — 전송은 비동기·실패 시 버림이라 테스트에 영향 없음)
 governance:
   audit:
     enabled: true
