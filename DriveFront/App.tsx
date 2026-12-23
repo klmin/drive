@@ -27,6 +27,7 @@ import { ClipboardProvider } from '@/provider/ClipboardProvider';
 import { isLoggedIn, getLanguage } from '@/utils/authTokens';
 import type { Role } from '@/utils/authTokens';
 import { BrandingConfigProvider } from '@/provider/BrandingConfigProvider';
+import RouteAnnouncer from '@/components/common/RouteAnnouncer';
 import LoginSuccessToast from '@/components/common/LoginSuccessToast';
 import api from '@/utils/api';
 import { LoginConfigProvider } from '@/provider/LoginConfigProvider';
@@ -134,6 +135,7 @@ export default function App() {
                                     <link rel="icon" href={api.getFaviconImage()} />
                                     <DraggableImageBlocker />
                                     <CssBaseline />
+                                    <RouteAnnouncer />
                                     <SnackbarProvider>
                                         <ClipboardProvider>
                                             <DialogProvider>
