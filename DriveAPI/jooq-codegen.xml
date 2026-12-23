@@ -214,6 +214,11 @@
                     <enumConverter>true</enumConverter>
                     <includeExpression>(?i:(.*\.)?tb_mail\.status)</includeExpression>
                 </forcedType>
+                <forcedType>
+                    <userType>com.thinkfree.drive.thumbnail.model.ThumbnailStatus</userType>
+                    <enumConverter>true</enumConverter>
+                    <includeExpression>(?i:(.*\.)?tb_thumbnail\.status)</includeExpression>
+                </forcedType>
             </forcedTypes>
         </database>
         <generate>

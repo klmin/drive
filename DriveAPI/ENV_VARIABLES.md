@@ -371,3 +371,15 @@ clamd 는 필수 구성요소다(끄는 스위치 없음, 메모리 최대 약 2
 | `DRIVE_MAIL_SEND_TIMEOUT` | `3m` | 한 건을 보내는 데 쓰는 전체 시간 상한. 응답 한 번은 2분까지 기다린다(고정) |
 | `DRIVE_MAIL_LANE_CONCURRENCY` | `2` | 테넌트·메일 종류마다 동시에 보내는 수(WAS 당). 한 통마다 SMTP 에 새로 접속하므로, 접속 횟수를 제한하는 메일 서버면 `1` |
 | `DRIVE_MAIL_RETENTION` | `30d` | 끝난 발송 기록 보관 기간 |
+
+### 5-4. 썸네일 (`docs/design/thumbnail.md`)
+
+이미지와 PDF 첫 쪽의 썸네일을 Kafka 워커가 만든다. 내용 변경 토픽과 파티션 설정(`DRIVE_DOCUMENT_TOPIC_*`)을 문서 AI 와 함께 쓴다.
+
+| 키 | 기본값 | 설명 |
+|---|---|---|
+| `DRIVE_THUMBNAIL_WORKER_ENABLED` | `true` | 이 WAS 에서 썸네일 워커를 돌릴지. API 전용 WAS 는 `false` |
+| `DRIVE_THUMBNAIL_CONCURRENCY` | `1` | 토픽마다 동시에 만드는 수(WAS 당) — 하나마다 프로세스를 띄운다. 보통 300MB 안쪽이고 악성 파일이면 힙 상한 + 1.25GB 까지 쓴다. 토픽이 둘이라 기본값이면 최대 두 개 |
+| `DRIVE_THUMBNAIL_MAX_FILE_SIZE` | `50MB` | 이보다 큰 원본은 만들지 않는다 |
+| `DRIVE_THUMBNAIL_MAX_PIXELS` | `50000000` | 이보다 픽셀이 많은 이미지는 만들지 않는다(메모리 보호) |
+| `DRIVE_THUMBNAIL_MAX_HEAP` | `512MB` | 파일마다 따로 띄우는 프로세스의 힙 상한 — WAS 힙과 별도다. 넘으면 그 파일만 만들지 못한다 |

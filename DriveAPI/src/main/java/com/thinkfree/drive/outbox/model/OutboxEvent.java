@@ -79,6 +79,10 @@ public record OutboxEvent(
         return new OutboxEvent(AggregateType.MAIL, mailSeq, 0, OutboxEventType.MAIL_REQUESTED, Map.of());
     }
 
+    public static OutboxEvent thumbnailRequested(int userSeq, long resourceSeq) {
+        return resource(userSeq, resourceSeq, OutboxEventType.THUMBNAIL_REQUESTED, Map.of());
+    }
+
     private static OutboxEvent resource(
             int userSeq, long resourceSeq, OutboxEventType type, Map<String, Object> payload) {
         return new OutboxEvent(AggregateType.RESOURCE, resourceSeq, userSeq, type, payload);

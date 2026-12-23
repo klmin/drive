@@ -85,9 +85,9 @@ public class TbOutboxEvent extends TableImpl<TbOutboxEventRecord> {
     /**
      * The column <code>tb_outbox_event.event_type</code>. 이벤트(CONTENT_CHANGED,
      * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED,
-     * MAIL_REQUESTED)
+     * MAIL_REQUESTED, THUMBNAIL_REQUESTED)
      */
-    public final TableField<TbOutboxEventRecord, OutboxEventType> EVENT_TYPE = createField(DSL.name("event_type"), SQLDataType.VARCHAR(30).nullable(false), this, "이벤트(CONTENT_CHANGED, RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED, MAIL_REQUESTED)", new EnumConverter<String, OutboxEventType>(String.class, OutboxEventType.class));
+    public final TableField<TbOutboxEventRecord, OutboxEventType> EVENT_TYPE = createField(DSL.name("event_type"), SQLDataType.VARCHAR(30).nullable(false), this, "이벤트(CONTENT_CHANGED, RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED, MAIL_REQUESTED, THUMBNAIL_REQUESTED)", new EnumConverter<String, OutboxEventType>(String.class, OutboxEventType.class));
 
     /**
      * The column <code>tb_outbox_event.payload</code>. 부가 값(JSON) — ID 등 최소한만

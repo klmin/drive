@@ -8974,6 +8974,65 @@
         }
       }
     },
+    "/api/v1/files/{resourceSeq}/thumbnail": {
+      "get": {
+        "tags": [
+          "Files"
+        ],
+        "summary": "Get a file thumbnail",
+        "description": "Returns a JPEG thumbnail of an image or the first page of a PDF. 202 means it is being generated, so retry shortly; 204 means the file has no thumbnail.",
+        "operationId": "thumbnail",
+        "parameters": [
+          {
+            "name": "resourceSeq",
+            "in": "path",
+            "description": "Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list.",
+            "required": true,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int64",
+              "description": "Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list.",
+              "title": "Resource ID"
+            }
+          },
+          {
+            "name": "ss",
+            "in": "query",
+            "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+            "required": false,
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "format": "int32",
+              "description": "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.",
+              "title": "Shared-by user ID"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string",
+                  "format": "byte"
+                }
+              }
+            }
+          }
+        },
+        "x-drive": {
+          "external": false,
+          "anonymous": true
+        }
+      }
+    },
     "/api/v1/files/{resourceSeq}/download": {
       "get": {
         "tags": [

@@ -122,6 +122,10 @@ dependencies {
     implementation(libs.tika.parsers.standard)
     implementation(libs.icu4j)
 
+    // 썸네일 — ImageIO 가 못 읽는 CMYK JPEG·WebP. PDF(pdfbox)·EXIF(metadata-extractor)는 Tika 가 들여온 것을 쓴다
+    implementation(libs.twelvemonkeys.imageio.jpeg)
+    implementation(libs.twelvemonkeys.imageio.webp)
+
     // 유틸
     implementation(libs.mapstruct.core)
     implementation(libs.geoip2) // GeoLite2-Country

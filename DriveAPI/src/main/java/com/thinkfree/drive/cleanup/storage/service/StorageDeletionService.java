@@ -4,17 +4,18 @@ import com.thinkfree.drive.cleanup.storage.data.StorageDeletionData;
 import com.thinkfree.drive.cleanup.storage.query.StorageDeletionFailQuery;
 import com.thinkfree.drive.cleanup.storage.repository.StorageDeletionRepository;
 import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.StringUtils;
-
+import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository;
+import com.thinkfree.drive.thumbnail.service.ThumbnailStorage;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 /**
  * 스토리지 객체 정리 대기열(아웃박스) — 등록은 DB 상태를 바꾸는 트랜잭션 안에서, 처리는 {@link StorageDeletionProcessor} 가 한다.
@@ -29,6 +30,7 @@ import java.util.Set;
 public class StorageDeletionService {
 
     private final StorageDeletionRepository storageDeletionRepository;
+    private final ThumbnailRepository thumbnailRepository;
 
     /**
      * 지울 키를 대기열에 넣는다 — 호출한 트랜잭션에 합류하므로 그 트랜잭션이 롤백되면 등록도 없다(없으면 자체 트랜잭션).
@@ -53,8 +55,20 @@ public class StorageDeletionService {
         if (keys.isEmpty()) {
             return;
         }
-        int inserted = storageDeletionRepository.insertDeferred(keys, JdbcAudit.now().plus(delay));
+        int inserted =
+                storageDeletionRepository.insertDeferred(keys, JdbcAudit.now().plus(delay));
         logInserted("registerDeferred", keys.size(), inserted);
+    }
+
+    /** 지운 원본의 썸네일도 지우도록 넣는다 — 썸네일이 없던 key 는 넘어간다 */
+    @Transactional
+    public void registerThumbnails(Collection<String> sourceKeys) {
+        if (sourceKeys.isEmpty()) {
+            return;
+        }
+        register(thumbnailRepository.deleteAll(sourceKeys).stream()
+                .map(ThumbnailStorage::keyOf)
+                .toList());
     }
 
     /** 미완성 멀티파트 업로드 중단을 등록한다 — 트랜잭션 합류는 {@link #register} 와 같다. 중복 등록돼도 abort 는 멱등. */
@@ -88,7 +102,10 @@ public class StorageDeletionService {
         int deleted = storageDeletionRepository.deleteBySeqList(succeededSeqList);
         if (deleted != succeededSeqList.size()) {
             // 처리 중에 행이 다른 곳에서 지워진 경우(수동 정리 등) — 스토리지 삭제는 이미 끝났으므로 결과에는 영향 없음
-            log.warn("[StorageDeletionService applyResult] succeeded: {}, deleted rows: {}", succeededSeqList.size(), deleted);
+            log.warn(
+                    "[StorageDeletionService applyResult] succeeded: {}, deleted rows: {}",
+                    succeededSeqList.size(),
+                    deleted);
         }
         storageDeletionRepository.markFailed(failQueries);
     }

@@ -49,6 +49,7 @@ import com.thinkfree.drive.jooq.tables.TbSuperAdminLoginSetting;
 import com.thinkfree.drive.jooq.tables.TbSystemConfig;
 import com.thinkfree.drive.jooq.tables.TbTenant;
 import com.thinkfree.drive.jooq.tables.TbTenantAccessToken;
+import com.thinkfree.drive.jooq.tables.TbThumbnail;
 import com.thinkfree.drive.jooq.tables.TbTrash;
 import com.thinkfree.drive.jooq.tables.TbUploadSession;
 import com.thinkfree.drive.jooq.tables.TbUser;
@@ -304,6 +305,11 @@ public class DefaultSchema extends SchemaImpl {
     public final TbTenantAccessToken TB_TENANT_ACCESS_TOKEN = TbTenantAccessToken.TB_TENANT_ACCESS_TOKEN;
 
     /**
+     * 썸네일 상태 — 내용(스토리지 key) 단위
+     */
+    public final TbThumbnail TB_THUMBNAIL = TbThumbnail.TB_THUMBNAIL;
+
+    /**
      * 휴지통 테이블
      */
     public final TbTrash TB_TRASH = TbTrash.TB_TRASH;
@@ -394,6 +400,7 @@ public class DefaultSchema extends SchemaImpl {
             TbSystemConfig.TB_SYSTEM_CONFIG,
             TbTenant.TB_TENANT,
             TbTenantAccessToken.TB_TENANT_ACCESS_TOKEN,
+            TbThumbnail.TB_THUMBNAIL,
             TbTrash.TB_TRASH,
             TbUploadSession.TB_UPLOAD_SESSION,
             TbUser.TB_USER,

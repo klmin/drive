@@ -6,8 +6,11 @@ import dayjs from 'dayjs';
 import { useTranslations } from 'use-intl';
 import api from '@/utils/api';
 import { useRouter } from '@/hooks/useRouter';
+import Image from '@/components/common/Image';
 import ProfileImage from '@/components/common/input/ProfileImage';
 import useClientConfig from '@/hooks/useClientConfig';
+import useThumbnail from '@/hooks/useThumbnail';
+import palette from '@/theme/palette';
 import { useUser } from '@/context/UserContext';
 import { getResourceDetail } from '@/apis/resourceApi';
 import { piiCountsText, piiFindingNote } from '@/utils/pii';
@@ -31,6 +34,11 @@ export default function Details({ selectedDrive }: DetailsProps) {
     const ss = selectedDrive?.sharedByUserSeq
         ? selectedDrive?.sharedByUserSeq
         : selectedDrive?.userSeq;
+    const thumbnailUrl = useThumbnail(
+        isFile ? selectedDrive?.resourceSeq : null,
+        ss,
+        selectedDrive?.resourceUpdateDate
+    );
     const [sharedUsers, setShareUsers] = useState<Schemas['ShareUserListResponse'][]>([]);
     // 민감정보 상세(유형별 건수) — 목록에는 등급만 있어 등급이 있는 파일만 상세를 묻는다
     const [pii, setPii] = useState<Schemas['Pii'] | null>(null);
@@ -76,6 +84,20 @@ export default function Details({ selectedDrive }: DetailsProps) {
 
     return (
         <Box display={'flex'} flexDirection="column" gap={6}>
+            {thumbnailUrl && (
+                <Box
+                    component={Image}
+                    src={thumbnailUrl}
+                    alt={t('dataDetail.thumbnail')}
+                    sx={{
+                        width: '100%',
+                        maxHeight: 240,
+                        objectFit: 'contain',
+                        borderRadius: 1,
+                        backgroundColor: palette.bg_subtle,
+                    }}
+                />
+            )}
             <Stack direction="column" gap={1}>
                 <Typography variant="subtitle3" color={'text_80'}>
                     {t('dataDetail.path')} :

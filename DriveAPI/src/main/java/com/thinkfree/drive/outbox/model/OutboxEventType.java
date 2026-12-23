@@ -21,7 +21,9 @@ public enum OutboxEventType {
     /** 업로드로 사용량이 바뀜 — 용량 경고 대상. payload.actorUserSeq = 올린 사람 */
     QUOTA_USED(OutboxTopics.USER_QUOTA),
     /** 보낼 메일이 있음 — 내용은 싣지 않는다(tb_mail 에 암호문으로) */
-    MAIL_REQUESTED(OutboxTopics.MAIL);
+    MAIL_REQUESTED(OutboxTopics.MAIL),
+    /** 썸네일이 없는 파일을 봄 — 만들기 대상 */
+    THUMBNAIL_REQUESTED(OutboxTopics.THUMBNAIL);
 
     private final String topic;
 }
