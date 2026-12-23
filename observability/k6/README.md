@@ -1,14 +1,14 @@
 # k6 부하 테스트 (읽기 위주)
 
-k6 가 HTTP 로 Drive(WAS)를 두드리고, 관측성 스택으로 WAS·DB·호스트를 같이 본다.
+k6 가 HTTP 로 Stowbase(WAS)를 두드리고, 관측성 스택으로 WAS·DB·호스트를 같이 본다.
 DB 부하는 WAS 를 거쳐 걸린다(사용자 경로 그대로) — DB 만 따로 두드리는 건 pgbench 몫.
 
 공용 dev DB·스토리지에 부하를 주지 않도록 **이 PC 의 테스트 전용 PG·RustFS** 를 쓴다(compose profile `loadtest`).
 
 ```
-k6 컨테이너 ──HTTP──▶ Drive (IntelliJ "DriveAPI (loadtest)", :8082) ──▶ loadtest-db(PG 18.6) · loadtest-storage(RustFS)
+k6 컨테이너 ──HTTP──▶ Stowbase (IntelliJ "StowbaseAPI (loadtest)", :8082) ──▶ loadtest-db(PG 18.6) · loadtest-storage(RustFS)
     │                      └─ 메트릭(:8091)·트레이스·로그 ─▶ Alloy ─▶ Prometheus·Tempo·Loki
-    └─ k6 결과(remote write) ─▶ Prometheus ─▶ Grafana "Drive › k6 부하 테스트"
+    └─ k6 결과(remote write) ─▶ Prometheus ─▶ Grafana "Stowbase › k6 부하 테스트"
 ```
 
 ## 파일
@@ -19,7 +19,7 @@ k6 컨테이너 ──HTTP──▶ Drive (IntelliJ "DriveAPI (loadtest)", :8082
 | 파일 | 내용 |
 |---|---|
 | `minspec.js` | 최소사양 측정 시나리오(동작 11가지를 실사용 비율로 섞음, 사용자 1,000명, SLO 임계값). `run-minspec.ps1`·`run-sweep.ps1` 이 쓴다. 데이터는 `minspec-seed.sql` |
-| `lib/drive.js` | 로그인(쿠키 + `X-Drive-Role` 헤더)·VU 별 사용자 로그인·요청+체크(`request`)·응답 꺼내기·multipart |
+| `lib/stowbase.js` | 로그인(쿠키 + `X-Stowbase-Role` 헤더)·VU 별 사용자 로그인·요청+체크(`request`)·응답 꺼내기·multipart |
 | `flows/browse.js` | 흐름: 둘러보기 — 내 드라이브 목록 → 폴더 열기 → 파일 상세 → 검색 → 최근·즐겨찾기·트리·용량 |
 | `flows/upload.js` | 흐름: 올리기 — 작은 파일(기존 업로드 API) / 큰 파일(청크 업로드 API, 일부는 중간 취소), 올린 뒤 영구 삭제 |
 | `seed.js` | 데이터 만들기 — 사용자 18명 × (루트 파일 10 + 폴더 10 × 파일 20) = 파일 3,780·폴더 180, 10개마다 즐겨찾기 |
@@ -41,12 +41,12 @@ docker compose up -d                                   # 관측성 스택
 docker compose --profile loadtest up -d loadtest-db loadtest-storage
 ```
 
-1. IntelliJ 에서 실행 구성 **DriveAPI (loadtest)** 실행 — 서비스 8082, 관리 8091.
-   빈 DB 라 Flyway 가 스키마를 만든다. 감사 로그 전송(Governance)·배치 스케줄러·p6spy 는 꺼져 있고, 로그는 `C:/log/drive/backend` 파일로도 남는다.
-   **평소 DriveAPI(8080)는 끈다** — 관리 포트 8091 이 겹치고, 같은 PC 에서 CPU 를 나눠 쓴다.
+1. IntelliJ 에서 실행 구성 **StowbaseAPI (loadtest)** 실행 — 서비스 8082, 관리 8091.
+   빈 DB 라 Flyway 가 스키마를 만든다. 감사 로그 전송(Governance)·배치 스케줄러·p6spy 는 꺼져 있고, 로그는 `C:/log/stowbase/backend` 파일로도 남는다.
+   **평소 StowbaseAPI(8080)는 끈다** — 관리 포트 8091 이 겹치고, 같은 PC 에서 CPU 를 나눠 쓴다.
 2. admin 비밀번호 맞추기
    ```bash
-   docker compose exec -T loadtest-db psql -U drive_load -d drive_load < k6/seed-admin.sql
+   docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load < k6/seed-admin.sql
    ```
 3. 데이터 만들기 (1분 남짓)
    ```bash
@@ -84,7 +84,7 @@ docker compose --profile loadtest run --rm k6 run -e CHUNK_MB=100 -e SMALL_KB=20
 
 - 올린 파일은 바로 `DELETE /api/v1/files/{id}`(영구 삭제)로 지운다 — 사용자 용량(100MB)이 차지 않게. 다만 complete 전까지는 진행 중 용량으로 잡히므로
   **사용자 하나를 쓰는 VU 수 × `CHUNK_MB` 가 100MB 를 넘으면 세션 생성이 용량 초과로 실패한다.** VU 는 사용자 18명을 번호 순서대로 나눠 쓴다(두 시나리오 합산, 기본·stress 는 겹치지 않음).
-- 부하 테스트 실행 구성은 배치 스케줄러가 꺼져 있어(`DRIVE_SCHEDULER_BATCH_ENABLED=false`) 지운 객체·취소한 멀티파트가 스토리지에서 실제로 정리되지 않고
+- 부하 테스트 실행 구성은 배치 스케줄러가 꺼져 있어(`STOWBASE_SCHEDULER_BATCH_ENABLED=false`) 지운 객체·취소한 멀티파트가 스토리지에서 실제로 정리되지 않고
   `tb_storage_deletion` 에 쌓인다(대시보드 "정리 대기열"). 스토리지 볼륨이 커지면 "다시 처음부터".
 - 기준: HTTP 실패 1% 미만, 체크 99% 이상, 작은 파일 p95 2초, complete p95 5초.
 
@@ -100,7 +100,7 @@ docker compose --profile loadtest run --rm k6 run -e HOT_USER=1 -e THINK=0 /scri
 - 복사는 사용자 행을 잠그고(용량) 스토리지 서버측 복사를 한다. `HOT_USER=1` 이면 그 행 하나를 VU 전부가 기다린다 — "DB 잠금·느린 쿼리" 행에서 잠금 대기와 `tb_user … for no key update` 가 위로 올라온다.
 - 상위 쿼리 패널은 누적값이라, 실행 전에 비우면 그 실행만 보인다:
   ```bash
-  docker compose exec -T loadtest-db psql -U drive_load -d drive_load -c "SELECT pg_stat_statements_reset()"
+  docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -c "SELECT pg_stat_statements_reset()"
   ```
 - 기준: HTTP 실패 1% 미만, 체크 99% 이상, 이동 p95 1초, 복사 p95 2초.
 
@@ -112,7 +112,7 @@ docker compose --profile loadtest run --rm k6 run -e PROFILE=smoke /scripts/down
 docker compose --profile loadtest run --rm k6 run -e LARGE_MB=80 /scripts/download.js    # 큰 파일 크기(32MB 이상)
 ```
 
-- 프론트(`DriveFront/hooks/useDriveDownload.ts`)와 같은 순서 — 다운로드 토큰 발급 → 받은 `linkUrl` 로 GET. `linkUrl` 은 API 기준 상대경로(`/files/download?dt=…`)라 `/api/v1` 뒤에 붙인다.
+- 프론트(`StowbaseFront/hooks/useDriveDownload.ts`)와 같은 순서 — 다운로드 토큰 발급 → 받은 `linkUrl` 로 GET. `linkUrl` 은 API 기준 상대경로(`/files/download?dt=…`)라 `/api/v1` 뒤에 붙인다.
 - 작은 파일은 seed 파일, zip 은 seed 폴더(파일 20개). 큰 파일은 VU 마다 처음 한 번 `k6-download-large-<MB>mb.txt` 를 청크 업로드로 올려 두고 재사용한다(크기를 바꾸면 이전 것은 지운다 — 사용자 용량 100MB).
 - 본문은 k6 메모리에 담지 않고(`responseType: none`) `Content-Length` 로 크기만 확인한다. 받은 양은 `data_received`.
 - 리다이렉트는 따라가지 않는다 — 잘못된 경로·만료 토큰은 302 → 에러 페이지(200)라 따라가면 실패가 성공으로 보인다.
@@ -121,7 +121,7 @@ docker compose --profile loadtest run --rm k6 run -e LARGE_MB=80 /scripts/downlo
 
 ## 보는 곳
 
-Grafana http://localhost:3300 › Drive › **k6 부하 테스트**
+Grafana http://localhost:3300 › Stowbase › **k6 부하 테스트**
 
 - 위: k6 가 본 결과 — VU 수, API 별 초당 요청·p95, 실패율, 상태 코드
 - 아래: 같은 시간대 서버 — WAS p95(점 → 트레이스), Hikari 커넥션 사용·대기, 부하 테스트 DB 세션·트랜잭션(`job="postgres-loadtest"`), CPU, 힙·GC, WARN·ERROR 로그
@@ -130,7 +130,7 @@ Grafana http://localhost:3300 › Drive › **k6 부하 테스트**
 - 업로드 행: 파일 하나 올리는 시간(k6) · 세션 시작·종료(앱) · 진행 중 세션(DB) · S3 호출 p95·오류(앱) · 정리 대기열(DB).
   업로드가 느려질 때 S3 p95 가 같이 오르면 스토리지, 그대로면 WAS·DB(complete 의 커밋 tx). 시작보다 completed 가 적고 진행 중 PENDING 이 계속 늘면 클라이언트가 끝내지 못하는 세션이 쌓이는 것.
 - 다운로드 행: 다운로드 시간·받은 양(k6) · `/download` 경로별 서버 처리 시간(본문을 다 보낼 때까지) · 스레드.
-  다운로드 본문은 Tomcat 요청 스레드가 아니라 다운로드 스트림 풀(`DriveStream-N`, `executor_*{name="driveStreamExecutor"}`)이 흘려보내므로, 동시 다운로드는 "스트림 사용 중" 으로 본다. "스트림 최대" 에 닿으면 새 다운로드는 503 으로 거절된다("스트림 거절/초").
+  다운로드 본문은 Tomcat 요청 스레드가 아니라 다운로드 스트림 풀(`StowbaseStream-N`, `executor_*{name="stowbaseStreamExecutor"}`)이 흘려보내므로, 동시 다운로드는 "스트림 사용 중" 으로 본다. "스트림 최대" 에 닿으면 새 다운로드는 503 으로 거절된다("스트림 거절/초").
 - DB 잠금·느린 쿼리 행: 잠금 대기 세션·교착 · DB 시간을 가장 많이 쓰는 쿼리 · 1회 평균 시간 · 초당 호출 수(부하 테스트 DB 의 `pg_stat_statements`).
   잠금 대기 시간도 실행 시간에 들어간다 — 평균은 짧은데 DB 시간 상위면 잠금을 기다리는 쿼리. 초당 호출 수가 k6 초당 요청과 비슷하면 "요청마다 한 번" 쿼리(캐시 후보), 몇 배면 N+1.
 
@@ -141,9 +141,9 @@ Grafana http://localhost:3300 › Drive › **k6 부하 테스트**
 | `k6_*` (예: `k6_upload_file_duration_p95`) | k6 — 내장 지표 + `flows/upload.js` 의 `Trend` | k6 → Prometheus(remote write) |
 | `http_server_requests_*`, `hikaricp_*`, `jvm_*` | Spring Boot Actuator 자동 | Alloy 가 `/actuator/prometheus` 를 가져감 → Prometheus |
 | `aws_s3_client_seconds_*` | 앱 `S3ObservationInterceptor`(Observation) | Prometheus(지표) + Tempo(구간) 둘 다 |
-| `drive_upload_session_*` | 앱 `UploadSessionMetrics`(Counter·DistributionSummary) | Prometheus 만 |
-| `drive_upload_active_*`, `drive_storage_deletion_*`, `drive_pg_lock_wait_*` | Alloy postgres exporter 커스텀 쿼리(`../alloy/pg-queries.yaml`) | Prometheus — "지금 DB 상태" 라 앱이 아니라 exporter 가 센다 |
-| `drive_pg_statements_*{query}` | 부하 테스트 DB 전용 exporter 의 커스텀 쿼리(`../alloy/pg-statements.yaml`, `pg_stat_statements` 상위 20) | Prometheus |
+| `stowbase_upload_session_*` | 앱 `UploadSessionMetrics`(Counter·DistributionSummary) | Prometheus 만 |
+| `stowbase_upload_active_*`, `stowbase_storage_deletion_*`, `stowbase_pg_lock_wait_*` | Alloy postgres exporter 커스텀 쿼리(`../alloy/pg-queries.yaml`) | Prometheus — "지금 DB 상태" 라 앱이 아니라 exporter 가 센다 |
+| `stowbase_pg_statements_*{query}` | 부하 테스트 DB 전용 exporter 의 커스텀 쿼리(`../alloy/pg-statements.yaml`, `pg_stat_statements` 상위 20) | Prometheus |
 
 ## 장애 주입 — 부하 중에 DB 멈추기
 
@@ -151,7 +151,7 @@ Grafana http://localhost:3300 › Drive › **k6 부하 테스트**
 
 ### 순서
 
-1. "처음 한 번" 이 끝난 상태에서 **DriveAPI (loadtest)** 를 띄운다(트레이스 전송 켜짐, 샘플링 1.0).
+1. "처음 한 번" 이 끝난 상태에서 **StowbaseAPI (loadtest)** 를 띄운다(트레이스 전송 켜짐, 샘플링 1.0).
 2. 터미널 1 — 부하(약 4분). 실행 이름을 붙여 Grafana 에서 고를 수 있게 한다.
    ```powershell
    docker compose --profile loadtest run --rm -e TESTID=db-outage k6 run /scripts/read.js
@@ -172,8 +172,8 @@ Grafana http://localhost:3300 › Drive › **k6 부하 테스트**
 
 | 보는 것 | 쿼리 |
 |---|---|
-| 결과별 요청 수 | `sum by (outcome) (increase(http_server_requests_seconds_count{job="drive-api"}[6m]))` |
-| 1초 이하 요청 수 | `sum(increase(http_server_requests_seconds_bucket{job="drive-api",le="1.0"}[6m]))` — 전체에서 빼면 1초 초과 |
+| 결과별 요청 수 | `sum by (outcome) (increase(http_server_requests_seconds_count{job="stowbase-api"}[6m]))` |
+| 1초 이하 요청 수 | `sum(increase(http_server_requests_seconds_bucket{job="stowbase-api",le="1.0"}[6m]))` — 전체에서 빼면 1초 초과 |
 
 - `le="1.0"` 구간은 SLO 경계(`management.metrics.distribution.slo`)로 만든다. 그 설정 전 앱이면 가장 가까운 `le="0.984263336"` 을 쓴다.
 - `increase()` 는 새로 생긴 시계열의 첫 값을 세지 못한다. 실행 중 처음 생긴 5xx 는 조금 적게 나올 수 있으니, 앱을 새로 띄운 경우 `http_server_requests_seconds_count{outcome="SERVER_ERROR"}` 의 끝값(누적)을 그대로 본다.
@@ -228,8 +228,8 @@ seed 데이터(사용자당 파일 210개)로는 보이지 않는 병목을 찾�
 
 ```bash
 # seed.js 다음에 한 번
-docker compose exec -T loadtest-db psql -U drive_load -d drive_load < k6/volume/seed-volume.sql
-docker compose exec -T loadtest-db psql -U drive_load -d drive_load -At < k6/volume/ids.sql > k6/volume/ids.json
+docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load < k6/volume/seed-volume.sql
+docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -At < k6/volume/ids.sql > k6/volume/ids.json
 
 docker compose --profile loadtest run --rm k6 run /scripts/volume/volume.js
 docker compose --profile loadtest run --rm k6 run -e LEVELS=20,60,100,150 -e DUR=60 /scripts/volume/steps.js
@@ -242,10 +242,10 @@ docker compose --profile loadtest run --rm k6 run /scripts/volume/mixed.js      
 
 - 삭제 테스트는 데이터를 실제로 지운다. 다시 하려면 "다시 처음부터" 로 DB 를 새로 만든다.
 - `mixed.js` 전에 업로드 한도를 올린다 — seed 사용자 한도(100MiB)를 `seed-volume.sql` 이 약 60MB 채워서 40MB 업로드가 용량 검사에 걸린다:
-  `docker compose exec -T loadtest-db psql -U drive_load -d drive_load -c "update tb_user set total_quota_byte = 10737418240 where user_id like 'lt-user-%'"`
+  `docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -c "update tb_user set total_quota_byte = 10737418240 where user_id like 'lt-user-%'"`
 - 실행 이름은 `-e TESTID=…` 로 바꾼다(기본: 스크립트 이름) — Grafana "k6 부하 테스트" 에서 실행별로 고른다. `shared-folder.js` 는 `MODE` 마다 다른 `TESTID` 를 준다.
-- 휴지통 비우기는 삭제 대기열(`tb_storage_deletion`)에 쌓기만 한다. 대기열 처리까지 보려면 배치 스케줄러를 켠다(`DRIVE_SCHEDULER_BATCH_ENABLED=true`).
-- 잠금 대기는 테스트 중에 1초마다 본다: `select count(*) filter (where wait_event_type='Lock'), max(now()-query_start) filter (where wait_event_type='Lock') from pg_stat_activity where datname='drive_load'`
+- 휴지통 비우기는 삭제 대기열(`tb_storage_deletion`)에 쌓기만 한다. 대기열 처리까지 보려면 배치 스케줄러를 켠다(`STOWBASE_SCHEDULER_BATCH_ENABLED=true`).
+- 잠금 대기는 테스트 중에 1초마다 본다: `select count(*) filter (where wait_event_type='Lock'), max(now()-query_start) filter (where wait_event_type='Lock') from pg_stat_activity where datname='stowbase_load'`
 
 ### 측정 환경과 읽는 법
 
@@ -397,13 +397,13 @@ k6 는 코어 7~9, WAS·PG 는 코어 0~6 에 고정했다(WAS 힙 4GB, Tomcat �
 | S3 동기 클라이언트 풀 `storage.http.max-connections` | 50(SDK 기본) | **200** = 다운로드 100 + 업로드 파트 50 + 제어용 20 에 여유 |
 | 풀 대기 `storage.http.connection-acquisition-timeout` | 10초 × 재시도 3회 | **2초, 재시도 없이 503**(`STORAGE_009`) — 다른 오류 재시도(STANDARD 3회)는 그대로 |
 | 연결·소켓 시간 제한 | SDK 기본 | 2초·30초(SDK 기본과 같은 값을 명시) |
-| 다운로드 스트림 상한 `drive.download.stream.max-threads` | 200 | **100**(환경변수 `DRIVE_DOWNLOAD_STREAM_MAX_THREADS`) |
-| 지표 | 없음 | `drive_s3_http_acquire_seconds`(빌리는 시간)·`_acquire_timeout_total`(503 수)·`_leased`·`_pending`·`_max_connections` |
-| Grafana | — | "k6 부하 테스트"·"Drive 개요" 에 S3 커넥션 풀·다운로드 스트림 패널, 알림 "S3 커넥션 대기 발생"(5분 지속) |
+| 다운로드 스트림 상한 `stowbase.download.stream.max-threads` | 200 | **100**(환경변수 `STOWBASE_DOWNLOAD_STREAM_MAX_THREADS`) |
+| 지표 | 없음 | `stowbase_s3_http_acquire_seconds`(빌리는 시간)·`_acquire_timeout_total`(503 수)·`_leased`·`_pending`·`_max_connections` |
+| Grafana | — | "k6 부하 테스트"·"Stowbase 개요" 에 S3 커넥션 풀·다운로드 스트림 패널, 알림 "S3 커넥션 대기 발생"(5분 지속) |
 
 **남은 일**
 1. ~~수정 후 jar 로 다운로드 재측정~~ → 2026-12-10 아래 "전후 재측정". 업로드 비정상 클라이언트는 "결과 8" 에서 쟀고, 정상 업로드 stress 전후는 2026-12-11 에 쟀다(결과 8).
-2. ~~업로드 파트 동시 상한~~ → 2026-11-27 `UploadConcurrencyLimitFilter`(`drive.upload.max-concurrent-bodies`, 기본 50)로 넣고 전후를 쟀다 — 아래 "결과 8".
+2. ~~업로드 파트 동시 상한~~ → 2026-11-27 `UploadConcurrencyLimitFilter`(`stowbase.upload.max-concurrent-bodies`, 기본 50)로 넣고 전후를 쟀다 — 아래 "결과 8".
 3. 다운로드 상한을 설치처 회선·스토리지 사양으로 정한다 — 이 PC 는 내부 전송(약 960MB/s)이라 회선 병목이 재현되지 않는다. 운영과 같은 구성(WAS·스토리지 분리)에서 1인당 속도를 확인한다.
 4. 범위 밖으로 둔 것: 전송용·제어용(complete·abort·삭제) S3 클라이언트 분리, `S3AsyncClient` 풀, WAS 여러 대일 때 스토리지 동시 연결(풀 × WAS 대수) 한도 확인.
 
@@ -420,7 +420,7 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-upload upload.j
 bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-parts.js
 ```
 
-볼 것: 다운로드 100명까지 실패 0·S3 풀 대기 없음, 100명 초과분은 즉시 503(`drive_download_stream_rejected_total`), Tomcat 바쁜 스레드가 낮게 유지되는지, 업로드 실패 0.
+볼 것: 다운로드 100명까지 실패 0·S3 풀 대기 없음, 100명 초과분은 즉시 503(`stowbase_download_stream_rejected_total`), Tomcat 바쁜 스레드가 낮게 유지되는지, 업로드 실패 0.
 
 #### 전후 재측정 (2026-12-10)
 
@@ -442,7 +442,7 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-par
 | | 후 | 608 | 0 | 613 | 749MB/s | 5.4MB/s | 30.9s | 143 | 0 |
 
 - **수정 전 실패는 모두 S3 풀 대기 초과**(`Timeout waiting for connection from pool`, SDK 재시도 3회까지) — 결과 7 과 같은 현상이 이 머신에서도 재현됐다.
-- **수정 후는 모든 단계에서 실패 0**. 100명까지는 거절도 없고, 넘치는 요청은 실패 대신 즉시 503(`drive_download_stream_rejected_total`)으로 돌려보낸다. S3 풀 대기 초과 0.
+- **수정 후는 모든 단계에서 실패 0**. 100명까지는 거절도 없고, 넘치는 요청은 실패 대신 즉시 503(`stowbase_download_stream_rejected_total`)으로 돌려보낸다. S3 풀 대기 초과 0.
 - **Tomcat 바쁜 스레드는 낮아지지 않았다**(150·200명에서 140대). 거절되는 요청도 요청 스레드에서 S3 GetObject 를 먼저 열고(응답 헤더까지) 스트림 풀에 넘기다 거절된 뒤
   `PendingDownloadStreams` 가 끊는다. 그래서 S3 풀 사용 중 연결도 순간적으로 스트림 상한(100)을 넘어 199 까지 올랐다(새는 것은 아니다 — 끝난 뒤 0).
   스트림 상한 + 업로드 50 + 제어 20 으로 잡은 풀 200 은 거절되는 다운로드가 잠깐 쓰는 연결까지는 셈하지 않았다 — 다운로드 시도가 200 을 훨씬 넘으면
@@ -461,7 +461,7 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-par
 
 > 2026-12-15 구조 변경: 자리(`DownloadStreamSlots`)를 없애고 GetObject 를 스트림 풀 스레드 안에서 연다(`docs/design/download-stream.md`). 아래는 그 전 측정이다 — 같은 조건 재측정 필요.
 
-`DownloadStreamSlots`(자리 수 = `drive.download.stream.max-threads`, 100): 단일 파일·버전·프로필 이미지 다운로드가 S3 GetObject 를 열기 **전에** 자리를 잡고,
+`DownloadStreamSlots`(자리 수 = `stowbase.download.stream.max-threads`, 100): 단일 파일·버전·프로필 이미지 다운로드가 S3 GetObject 를 열기 **전에** 자리를 잡고,
 자리가 없으면 스토리지를 부르지 않고 바로 503. 같은 클라우드 컨테이너(4 vCPU·15GB, k6·WAS·PG 18.6·RustFS 1.0 함께), 방법은 위와 같다(128MB, 생각 시간 0, 단계마다 90초, 사용자 18명, DB 풀 기본 50).
 - 수정 전: 지금 브랜치에서 이 커밋만 되돌린 jar — 로그인 수정(같은 계정 동시 잠금)은 양쪽 다 들어 있어 다운로드 순서 차이만 본다 / 수정 후: 지금 브랜치(#138)
 - 처음 돈 쪽(수정 전)은 예열이 덜 돼 50명 처리량이 낮게 나왔다(463MB/s). 수정 후를 잰 뒤 수정 전을 50·200명만 다시 쟀다(`before2`) — 아래 표의 50·200명 "전"은 다시 잰 값, 100·150명은 첫 회.
@@ -501,7 +501,7 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-par
 - **설정하지 않으면**: `AsyncConfig` 의 @Primary 실행기 때문에 Boot 의 `applicationTaskExecutor` 가 없어 `SimpleAsyncTaskExecutor` — 요청마다 새 스레드, 상한·거절·지표가 없다.
   다운로드가 몰려도 거절하지 못하고 모두 동시에 전송하며 느려진다. 지금은 S3 풀(200)이 사실상 막지만, 그때는 2초 대기 뒤 `STORAGE_009` 503 이고 **업로드·삭제까지 연결을 못 받아 같이 실패**한다.
   상한(100)·대기열 0·즉시 503 을 두는 이유: 시간 제한(`request-timeout: -1`)을 푼 대신 오래 걸리는 전송을 묶고, 대역폭은 정해져 있어 더 받아도 모두 느려질 뿐이며, 다운로드가 S3 연결을 다 쓰지 못하게 해 업로드를 지킨다.
-- **지표**: 실행기가 빈(`driveStreamExecutor`)이라 Boot 가 `executor_active_threads{name="driveStreamExecutor"}`·`executor_pool_max_threads` 등을 자동으로 낸다. 거절은 직접 등록한 `drive.download.stream.rejected` 카운터.
+- **지표**: 실행기가 빈(`stowbaseStreamExecutor`)이라 Boot 가 `executor_active_threads{name="stowbaseStreamExecutor"}`·`executor_pool_max_threads` 등을 자동으로 낸다. 거절은 직접 등록한 `stowbase.download.stream.rejected` 카운터.
   실행기 단위 지표라 **다운로드가 아닌 비동기 API 가 생기면 숫자가 섞인다**(Spring 의 `http_server_requests_active` 는 진행 중 요청의 경로가 `UNKNOWN` 이라 종류를 못 나눈다).
 - **나중에 다운로드를 전용으로 나눌 때** — 지금은 필요 없다. 다운로드가 아닌 비동기 API 를 추가할 때 고른다.
   - A(가장 간단): 새 비동기 API 가 자기 실행기를 지정한다 — `new WebAsyncTask<>(timeout, 자기 실행기, callable)`, `CompletableFuture.supplyAsync(..., 자기 실행기)`.
@@ -515,12 +515,12 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-par
 
 - 대상은 본문을 받는 두 경로 — 청크 파트 `PUT .../parts/{n}`(octet-stream)과 단일 업로드 `POST /api/v1/files`(multipart). multipart 는 DispatcherServlet 이 컨트롤러·인터셉터보다 먼저 본문을 다 읽으므로 서블릿 필터(테넌트 필터 다음, 시큐리티 앞)에 둔다.
 - 거절 응답에는 `Connection: close` 를 붙인다 — 읽지 않은 본문이 같은 연결의 다음 요청으로 읽히지 않게. 단일 업로드도 프론트(`UploadDialog`)가 503·429 를 1·2·4초 간격(지터 포함)으로 재시도한다(응답 없이 끊긴 경우는 본문을 다 보내기 전일 때만 — 다 보낸 뒤면 이미 저장됐을 수 있다).
-- 지표 이름은 `drive_upload_body_active`·`drive_upload_body_max`·`drive_upload_body_rejected_total`.
+- 지표 이름은 `stowbase_upload_body_active`·`stowbase_upload_body_max`·`stowbase_upload_body_rejected_total`.
 - 업로드 파트(`PUT /api/v1/uploads/{sessionId}/parts/{n}`)는 동기 요청이라 Tomcat 요청 스레드가 파트 전송(16MB) 동안 S3 연결과 함께 점유한다. 별도 스레드 풀을 만들지 않고 **개수만 센다**.
 - WAS 인스턴스 단위 `java.util.concurrent.Semaphore`(JVM 안의 카운터, OS 세마포어 아님) 50 안팎:
   `tryAcquire()`(기다리지 않음) 실패 → 본문을 읽기 전에 503 + `Retry-After: 1`, 성공하면 처리 후 `finally` 에서 반납. 업로드가 없을 때는 Tomcat 200 을 다른 API 가 다 쓴다 — 미리 떼어 두는 게 아니라 최대치만 묶는다.
 - 세션 단위·Redis 로 세지 않는 이유: 한 세션의 파트가 여러 WAS 로 흩어지고, Redis 카운터는 WAS 가 죽으면 반납되지 않는다. 지키려는 것은 그 WAS 의 Tomcat 스레드와 S3 풀이다. WAS 가 여러 대면 전체 상한 = 50 × 대수.
-- 프론트(`DriveFront/utils/chunkUpload.ts`)는 파트 5xx·네트워크 오류를 1·2·4초 간격으로 3번, 서버가 바쁘다는 503·429 는 1·2·4·8·15·15·15초 간격으로 7번(약 1분) 재시도한다.
+- 프론트(`StowbaseFront/utils/chunkUpload.ts`)는 파트 5xx·네트워크 오류를 1·2·4초 간격으로 3번, 서버가 바쁘다는 503·429 는 1·2·4·8·15·15·15초 간격으로 7번(약 1분) 재시도한다.
   간격에는 지터(50~100%)를 섞고 `Retry-After` 보다 짧게 기다리지 않는다 — 같은 순간 거절된 파트들이 같은 순간 다시 몰리지 않게.
   본문을 다 읽지 않고 거절하면 Tomcat 이 연결을 끊어 네트워크 오류로 보일 수 있는데 이것도 재시도 대상이다. 그래도 실패하면 올린 파트는 남아 이어 올릴 수 있다.
 - WebOffice 저장(`PUT /api/v1/tfo-http-storage/**`)은 대상에서 뺐다 — 서명된 서버 간 요청이고 503 을 받았을 때 WebOffice 가 다시 보내는지 확인되지 않았다.
@@ -573,7 +573,7 @@ bash observability/k6/results/2026-11-22-s3-pool/run-k6.sh after-abuse abuse-par
 
 ```bash
 docker compose --profile loadtest rm -sf loadtest-db loadtest-storage
-docker volume rm drive-observability_loadtest-db-data drive-observability_loadtest-storage-data
+docker volume rm stowbase-observability_loadtest-db-data stowbase-observability_loadtest-storage-data
 ```
 그 뒤 "처음 한 번" 부터.
 

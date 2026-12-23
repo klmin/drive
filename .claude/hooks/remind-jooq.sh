@@ -8,9 +8,9 @@ set -u
 file=$(tool_input file_path) || exit 0
 
 case "$file" in
-  */DriveAPI/src/main/resources/db/migration/V*.sql) ;;
+  */StowbaseAPI/src/main/resources/db/migration/V*.sql) ;;
   *) exit 0 ;;
 esac
 
-echo "마이그레이션(${file##*/})을 썼습니다. 스키마가 바뀌었다면 'cd DriveAPI && ./gradlew jooqCodegen'(Docker 필요)으로 src/main/jooq 를 다시 만들어 같은 커밋에 넣으세요. 이미 했다면 무시하세요." >&2
+echo "마이그레이션(${file##*/})을 썼습니다. 스키마가 바뀌었다면 'cd StowbaseAPI && ./gradlew jooqCodegen'(Docker 필요)으로 src/main/jooq 를 다시 만들어 같은 커밋에 넣으세요. 이미 했다면 무시하세요." >&2
 exit 2

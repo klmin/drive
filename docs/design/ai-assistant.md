@@ -162,8 +162,8 @@ api.v1.assistant  AssistantConversationController · 요청·응답 · Assistant
 cleanup.user      DefaultUserCleanUpService — 사용자 영구 삭제 때 대화 삭제
 ```
 - 설정
-  - `drive.document.qa.*`: `history-turns`(3), `history-answer-chars`(600), `condense-max-output-tokens`(200)
-  - `drive.document.assistant.*`: `max-scope-resources`(20), `max-turns`(50), `retention`(90d)
+  - `stowbase.document.qa.*`: `history-turns`(3), `history-answer-chars`(600), `condense-max-output-tokens`(200)
+  - `stowbase.document.assistant.*`: `max-scope-resources`(20), `max-turns`(50), `retention`(90d)
 - 재작성은 같은 `ChatModel`, 온도 0. 지표 `llmCalled("qa-condense")`·`llmFailed("qa-condense")`.
 
 ## 5. 화면 (B)

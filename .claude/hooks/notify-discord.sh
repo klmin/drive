@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Notification / Stop: 디스코드로 알린다.
-#   approval → Claude 가 권한 승인이나 입력을 기다릴 때 (DRIVE_DISCORD_WEBHOOK_APPROVAL)
-#   done     → Claude 가 응답을 끝냈을 때               (DRIVE_DISCORD_WEBHOOK_DONE)
+#   approval → Claude 가 권한 승인이나 입력을 기다릴 때 (STOWBASE_DISCORD_WEBHOOK_APPROVAL)
+#   done     → Claude 가 응답을 끝냈을 때               (STOWBASE_DISCORD_WEBHOOK_DONE)
 # 웹훅 URL 은 비밀값이라 커밋하지 않는다. .claude/settings.local.json 의 "env" 나 셸 환경 변수로 넣는다.
 # URL 이 없으면 아무것도 하지 않는다(팀원 환경에 영향 없음). 전송 실패로 작업을 막지 않는다.
 set -u
@@ -10,8 +10,8 @@ kind=${1:-done}
 input=$(cat)
 
 case "$kind" in
-  approval) url=${DRIVE_DISCORD_WEBHOOK_APPROVAL:-}; title="🔔 Claude 승인 필요" ;;
-  *)        url=${DRIVE_DISCORD_WEBHOOK_DONE:-};     title="✅ Claude 완료" ;;
+  approval) url=${STOWBASE_DISCORD_WEBHOOK_APPROVAL:-}; title="🔔 Claude 승인 필요" ;;
+  *)        url=${STOWBASE_DISCORD_WEBHOOK_DONE:-};     title="✅ Claude 완료" ;;
 esac
 [ -n "$url" ] || exit 0
 
@@ -50,7 +50,7 @@ else:
     body = last_assistant_text(data.get("transcript_path")) or "작업이 끝났습니다."
 
 body = body if len(body) <= 1500 else body[:1500] + "…"
-where = f"drive · {branch}" if branch else "drive"
+where = f"stowbase · {branch}" if branch else "stowbase"
 print(json.dumps({"content": f"**{title}** ({where})\n{body}", "allowed_mentions": {"parse": []}}))
 PY
 ) || exit 0

@@ -5,7 +5,7 @@
 // 용량: seed 사용자 한도(100MiB)는 seed-volume.sql 이 이미 약 60MB 를 채워서 40MB 업로드가 걸린다 — 실행 전에 README 의 한도 올리기 SQL 을 먼저 실행한다.
 import http from 'k6/http';
 import { check, sleep } from 'k6';
-import { BASE_URL, loginAsVuUser, request, data, userId } from '../lib/drive.js';
+import { BASE_URL, loginAsVuUser, request, data, userId } from '../lib/stowbase.js';
 import { browse } from '../flows/browse.js';
 import { smallUpload, chunkUpload, uploadKeptFile } from '../flows/upload.js';
 

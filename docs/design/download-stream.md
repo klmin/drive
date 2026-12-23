@@ -10,7 +10,7 @@
 | 항목 | 결정 | 이유 |
 |---|---|---|
 | S3 를 여는 곳 | 다운로드 스트림 풀 스레드(`StreamingDownloads`) | 풀이 차서 거절된 요청은 S3 를 열기 전이라 정리할 것이 없다. 동시 GetObject 수 ≤ 풀 최대 스레드 수 |
-| 동시 수 제한 | 풀 크기 하나로 한다(`drive.download.stream.max-threads`, 대기열 0). 세마포어(`DownloadStreamSlots`)·미리 연 스트림 기록(`PendingDownloadStreams`)은 없앤다 | 자리를 얻고 돌려주는 곳이 요청 스레드와 풀 스레드로 흩어져 있어 누수 구간이 생겼다(§1 A) |
+| 동시 수 제한 | 풀 크기 하나로 한다(`stowbase.download.stream.max-threads`, 대기열 0). 세마포어(`DownloadStreamSlots`)·미리 연 스트림 기록(`PendingDownloadStreams`)은 없앤다 | 자리를 얻고 돌려주는 곳이 요청 스레드와 풀 스레드로 흩어져 있어 누수 구간이 생겼다(§1 A) |
 | Content-Type·Content-Length | 풀 스레드가 연 GetObject 응답 헤더로, 첫 바이트를 쓰기 전에 정한다 | S3 호출 1번. 실제로 보낼 그 객체의 값이다. HEAD 를 따로 부르지 않고, DB 값(nullable, 쓰는 경로 여러 곳)에 기대지 않는다 |
 | 첫 바이트 전 실패(객체 없음·악성코드 안전망 등) | 다운로드 헤더를 지우고 예외 → 예외 처리기가 평소처럼 오류 JSON | 응답은 첫 바이트를 쓰기 전까지 커밋되지 않는다 |
 | 전송 중 실패(클라이언트 끊김 등) | **abort 한 뒤 close** | Apache 클라이언트의 close 는 연결을 재사용하려고 남은 본문을 끝까지 읽는다(§1 B, 실측) |
@@ -89,7 +89,7 @@ DefaultUserService.downloadProfileImage
 
 ## 6. 다음 (PR 2 — 관측 정리, 동작 변화 없음)
 
-- `S3ObservationInterceptor`·`S3ClientConfig`·`RestClientFactory`·`OfficeTicketClient` 주석을 실제 역할(트레이스·traceparent 는 OTel agent, Micrometer 는 메트릭)에 맞춘다. 설정 키 `drive.observability.s3-tracing.enabled` 는 이름 유지.
+- `S3ObservationInterceptor`·`S3ClientConfig`·`RestClientFactory`·`OfficeTicketClient` 주석을 실제 역할(트레이스·traceparent 는 OTel agent, Micrometer 는 메트릭)에 맞춘다. 설정 키 `stowbase.observability.s3-tracing.enabled` 는 이름 유지.
 - `ContextPropagatingTaskDecorator` 4곳은 유지하고 "trace·MDC 를 넘긴다" 주석만 지금 사실(trace·로그 traceId 는 agent 가 넘기고, 데코레이터는 Micrometer 현재 관측만 넘긴다 — 브리지가 없어 메트릭 부모로만 쓰인다)로 고친다.
 - `AuditLogQueryUseCase#exportSlots`: 옮기지 않는다. 내보내기는 요청 스레드에서 동기로 쓰므로 acquire 와 `writeTo` 사이에 새는 구간이 거의 없다. 람다 안으로 옮기면 응답 헤더(Content-Disposition·text/csv)를 단 뒤에 429 를 던지게 되어 더 나쁘다.
 - 사람 확인: 배포 뒤 Tempo 에서 풀 스레드의 S3 GET 이 요청 trace 에 붙는지, 운영 매니페스트에 `OTEL_METRICS_EXPORTER=none`·`OTEL_LOGS_EXPORTER=none`·trace id 로그 키 설정이 있는지.

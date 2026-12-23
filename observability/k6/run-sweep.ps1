@@ -7,8 +7,8 @@
 # 하는 일
 #   1. 8082 에 다른 앱이 떠 있으면 멈춘다(직접 끄라고 알려 준다). 이 스크립트가 띄운 앱이면 끈다
 #   2. loadtest DB·스토리지 컨테이너를 켜고 CPU·메모리 상한을 건다(docker update)
-#   3. drive_load DB 를 기준 스냅숏(drive_load_base)으로 되돌린다. 스냅숏이 없으면 지금 drive_load 로 만든다
-#   4. DriveAPI jar 를 "DriveAPI (loadtest)" 와 같은 설정으로 띄운다. JVM 은 -XX:ActiveProcessorCount 로 vCPU 수를 알고,
+#   3. stowbase_load DB 를 기준 스냅숏(stowbase_load_base)으로 되돌린다. 스냅숏이 없으면 지금 stowbase_load 로 만든다
+#   4. StowbaseAPI jar 를 "StowbaseAPI (loadtest)" 와 같은 설정으로 띄운다. JVM 은 -XX:ActiveProcessorCount 로 vCPU 수를 알고,
 #      프로세스 CPU affinity 로 논리 CPU 0..(Cpus-1) 만 쓴다. 포트는 8082/8091 이라 Alloy·Grafana 가 그대로 본다
 #   5. 워밍업 뒤 단계별로 k6(minspec.js, 고정 도착률)를 돌린다. k6 는 E코어(논리 16-27)에 고정해 앱과 코어가 겹치지 않게 한다.
 #      SLO FAIL 이 나오면 직전 PASS 와의 중간값을 한 번 더 재고 끝낸다
@@ -25,13 +25,13 @@ param(
     [string]$Step = '3m',
     [int]$WarmRate = 40,
     [string]$WarmDuration = '2m',
-    [string]$Jar = '',                 # 비우면 DriveAPI/target 의 가장 최근 jar
+    [string]$Jar = '',                 # 비우면 StowbaseAPI/target 의 가장 최근 jar
     [double]$DbCpus = 4,               # loadtest-db 상한. 0 이면 손대지 않는다
     [int]$DbMemGb = 4,
     [double]$StorageCpus = 2,          # loadtest-storage 상한. 0 이면 손대지 않는다
     [int]$StorageMemGb = 2,
     [switch]$NoReset,                  # DB 를 되돌리지 않고 이어서 잰다
-    [switch]$ResetBase,                # 기준 스냅숏을 지금 drive_load 로 다시 만든다(다시 시딩한 뒤)
+    [switch]$ResetBase,                # 기준 스냅숏을 지금 stowbase_load 로 다시 만든다(다시 시딩한 뒤)
     [switch]$KeepApp,                  # 끝난 뒤 앱을 끄지 않는다
     [string]$Script = (Join-Path $PSScriptRoot 'minspec.js'),
     [string]$Grafana = 'http://localhost:3300',
@@ -44,14 +44,14 @@ if ($SweepId -notmatch '^[A-Za-z0-9_.-]+$') { throw "SweepId 는 영문·숫자�
 if ($Cpus -lt 1 -or $Cpus -gt 16) { throw "Cpus 는 1~16 (논리 CPU 0-15 = P코어): $Cpus" }
 
 $repo = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
-$apiDir = Join-Path $repo 'DriveAPI'
+$apiDir = Join-Path $repo 'StowbaseAPI'
 $outDir = Join-Path $PSScriptRoot ("results\{0}-sweep-{1}" -f (Get-Date -Format 'yyyy-MM-dd'), $SweepId)
 if (Test-Path $outDir) { throw "이미 있는 결과 폴더: $outDir (SweepId 를 바꾼다)" }
 New-Item -ItemType Directory -Force $outDir | Out-Null
 
-$DbContainer = 'drive-observability-loadtest-db-1'
-$StorageContainer = 'drive-observability-loadtest-storage-1'
-$Marker = '-Ddrive-sweep-api'
+$DbContainer = 'stowbase-observability-loadtest-db-1'
+$StorageContainer = 'stowbase-observability-loadtest-storage-1'
+$Marker = '-Dstowbase-sweep-api'
 $K6Affinity = 0x0FFF0000          # 논리 CPU 16-27 (E코어)
 $utf8 = New-Object Text.UTF8Encoding $false
 
@@ -59,7 +59,7 @@ function Write-Step([string]$msg) { Write-Host ("[{0}] {1}" -f (Get-Date -Format
 function ConvertTo-EpochMs([DateTime]$t) { [long](([DateTimeOffset]$t).ToUnixTimeMilliseconds()) }
 
 function Invoke-Psql([string[]]$Sql, [switch]$Scalar) {
-    $a = @('exec', $DbContainer, 'psql', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'drive_load', '-d', 'postgres')
+    $a = @('exec', $DbContainer, 'psql', '-q', '-v', 'ON_ERROR_STOP=1', '-U', 'stowbase_load', '-d', 'postgres')
     if ($Scalar) { $a += '-At' }
     foreach ($s in $Sql) { $a += @('-c', $s) }
     $out = & docker @a 2>&1
@@ -107,40 +107,40 @@ if ($LASTEXITCODE -ne 0) { throw 'loadtest DB 가 준비되지 않았다' }
 
 # ── 3. DB 되돌리기 ──
 function New-BaseSnapshot {
-    # drive_load 에 붙은 연결(Alloy postgres exporter 등)을 끊고 바로 복사한다 — exporter 가 다시 붙으면 재시도
+    # stowbase_load 에 붙은 연결(Alloy postgres exporter 등)을 끊고 바로 복사한다 — exporter 가 다시 붙으면 재시도
     for ($i = 1; $i -le 5; $i++) {
         try {
             Invoke-Psql @(
-                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='drive_load' AND pid<>pg_backend_pid()",
-                'CREATE DATABASE drive_load_base TEMPLATE drive_load') | Out-Null
+                "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='stowbase_load' AND pid<>pg_backend_pid()",
+                'CREATE DATABASE stowbase_load_base TEMPLATE stowbase_load') | Out-Null
             return
         } catch { if ($i -eq 5) { throw }; Start-Sleep 1 }
     }
 }
 if (-not $NoReset) {
-    $hasBase = (Invoke-Psql "SELECT 1 FROM pg_database WHERE datname='drive_load_base'" -Scalar) -eq '1'
+    $hasBase = (Invoke-Psql "SELECT 1 FROM pg_database WHERE datname='stowbase_load_base'" -Scalar) -eq '1'
     if ($ResetBase -and $hasBase) {
-        Write-Step '기준 스냅숏 다시 만들기 (drive_load → drive_load_base)'
-        Invoke-Psql 'DROP DATABASE drive_load_base WITH (FORCE)' | Out-Null
+        Write-Step '기준 스냅숏 다시 만들기 (stowbase_load → stowbase_load_base)'
+        Invoke-Psql 'DROP DATABASE stowbase_load_base WITH (FORCE)' | Out-Null
         $hasBase = $false
     }
     if (-not $hasBase) {
-        Write-Step '기준 스냅숏이 없어 지금 drive_load 로 만든다 (drive_load_base)'
+        Write-Step '기준 스냅숏이 없어 지금 stowbase_load 로 만든다 (stowbase_load_base)'
         New-BaseSnapshot
     }
-    Write-Step 'drive_load 를 기준 스냅숏으로 되돌리기'
-    Invoke-Psql @('DROP DATABASE IF EXISTS drive_load WITH (FORCE)', 'CREATE DATABASE drive_load TEMPLATE drive_load_base') | Out-Null
+    Write-Step 'stowbase_load 를 기준 스냅숏으로 되돌리기'
+    Invoke-Psql @('DROP DATABASE IF EXISTS stowbase_load WITH (FORCE)', 'CREATE DATABASE stowbase_load TEMPLATE stowbase_load_base') | Out-Null
 }
 
 # ── 4. 앱 기동 ──
 if (-not $Jar) {
-    $Jar = (Get-ChildItem (Join-Path $apiDir 'build\libs\Thinkfree-Drive-*.jar') -ErrorAction SilentlyContinue |
+    $Jar = (Get-ChildItem (Join-Path $apiDir 'build\libs\Stowbase-*.jar') -ErrorAction SilentlyContinue |
         Sort-Object LastWriteTime -Descending | Select-Object -First 1).FullName
 }
-if (-not $Jar -or -not (Test-Path $Jar)) { throw "jar 가 없다 — DriveAPI 에서 .\gradlew.bat bootJar" }
+if (-not $Jar -or -not (Test-Path $Jar)) { throw "jar 가 없다 — StowbaseAPI 에서 .\gradlew.bat bootJar" }
 # 트레이스는 OpenTelemetry Java agent 가 만든다(observability/AGENT.md). 빌드 때 Gradle 이 build/otel 로 받아 둔다
 $otelAgent = Join-Path $apiDir 'build\otel\opentelemetry-javaagent.jar'
-if (-not (Test-Path $otelAgent)) { throw "OpenTelemetry agent 가 없다 — DriveAPI 에서 .\gradlew.bat bootJar" }
+if (-not (Test-Path $otelAgent)) { throw "OpenTelemetry agent 가 없다 — StowbaseAPI 에서 .\gradlew.bat bootJar" }
 $java = if ($env:JAVA_HOME -and (Test-Path "$env:JAVA_HOME\bin\java.exe")) { "$env:JAVA_HOME\bin\java.exe" } else { 'java' }
 $commit = (& git -C $repo rev-parse --short HEAD 2>$null)
 $jvmArgs = @(
@@ -150,8 +150,8 @@ $jvmArgs = @(
     "`"-javaagent:$otelAgent`"",
     '-Dspring.config.import=optional:file:.env[.properties]'
 )
-# agent 설정 — 앱 프로세스가 이 셸의 환경변수를 물려받는다. "DriveAPI (loadtest)" 실행 구성과 같은 값
-$env:OTEL_SERVICE_NAME = 'drive-api'
+# agent 설정 — 앱 프로세스가 이 셸의 환경변수를 물려받는다. "StowbaseAPI (loadtest)" 실행 구성과 같은 값
+$env:OTEL_SERVICE_NAME = 'stowbase-api'
 $env:OTEL_RESOURCE_ATTRIBUTES = "deployment.environment=$Env"   # 트레이스 환경 — Alloy 지표·Grafana 링크의 env 와 맞춘다
 $env:OTEL_EXPORTER_OTLP_ENDPOINT = 'http://localhost:4318'
 $env:OTEL_EXPORTER_OTLP_PROTOCOL = 'http/protobuf'
@@ -161,17 +161,17 @@ $env:OTEL_LOGS_EXPORTER = 'none'
 $env:OTEL_INSTRUMENTATION_COMMON_LOGGING_TRACE_ID = 'traceId'
 $env:OTEL_INSTRUMENTATION_COMMON_LOGGING_SPAN_ID = 'spanId'
 $env:OTEL_RESOURCE_DISABLED_KEYS = 'process.command_line,process.executable.path'   # 필수: 명령줄 인자를 트레이스에 싣지 않는다
-# "DriveAPI (loadtest)" 실행 구성과 같은 인자. 스케줄러 배치는 끈다 — 물리 삭제가 돌면 DB 를 되돌린 뒤 객체가 없는 파일이 생긴다
+# "StowbaseAPI (loadtest)" 실행 구성과 같은 인자. 스케줄러 배치는 끈다 — 물리 삭제가 돌면 DB 를 되돌린 뒤 객체가 없는 파일이 생긴다
 $appArgs = @(
-    '--server.port=8082', '--DRIVE_MANAGEMENT_PORT=8091',
-    '--DRIVE_DATABASE_HOST=localhost', '--DRIVE_DATABASE_PORT=15440', '--DRIVE_DATABASE_NAME=drive_load',
-    '--DRIVE_DATABASE_USERNAME=drive_load', '--DRIVE_DATABASE_PASSWORD=drive_load_pw', '--DRIVE_DATABASE_OPTIONS=',
-    '--DRIVE_FLYWAY_BASELINE_ON_MIGRATE=false',
-    '--DRIVE_STORAGE_TYPE=rustfs', '--DRIVE_STORAGE_ENDPOINT=http://localhost:19010', '--DRIVE_STORAGE_REGION=us-east-1',
-    '--DRIVE_STORAGE_ACCESS_KEY=drive_load', '--DRIVE_STORAGE_SECRET_KEY=drive_load_secret', '--DRIVE_STORAGE_BUCKET_NAME=drive-load',
-    '--DRIVE_STORAGE_ADMIN_URL=',
-    '--GOVERNANCE_AUDIT_ENABLED=false', '--DRIVE_SCHEDULER_BATCH_ENABLED=false', '--DRIVE_RATE_LIMIT_ENABLED=false',
-    '--DRIVE_REST_CLIENT_TRACE_ENABLED=false', '--DRIVE_WEB_LOG_ENABLED=false', '--decorator.datasource.enabled=false',
+    '--server.port=8082', '--STOWBASE_MANAGEMENT_PORT=8091',
+    '--STOWBASE_DATABASE_HOST=localhost', '--STOWBASE_DATABASE_PORT=15440', '--STOWBASE_DATABASE_NAME=stowbase_load',
+    '--STOWBASE_DATABASE_USERNAME=stowbase_load', '--STOWBASE_DATABASE_PASSWORD=stowbase_load_pw', '--STOWBASE_DATABASE_OPTIONS=',
+    '--STOWBASE_FLYWAY_BASELINE_ON_MIGRATE=false',
+    '--STOWBASE_STORAGE_TYPE=rustfs', '--STOWBASE_STORAGE_ENDPOINT=http://localhost:19010', '--STOWBASE_STORAGE_REGION=us-east-1',
+    '--STOWBASE_STORAGE_ACCESS_KEY=stowbase_load', '--STOWBASE_STORAGE_SECRET_KEY=stowbase_load_secret', '--STOWBASE_STORAGE_BUCKET_NAME=stowbase-load',
+    '--STOWBASE_STORAGE_ADMIN_URL=',
+    '--GOVERNANCE_AUDIT_ENABLED=false', '--STOWBASE_SCHEDULER_BATCH_ENABLED=false', '--STOWBASE_RATE_LIMIT_ENABLED=false',
+    '--STOWBASE_REST_CLIENT_TRACE_ENABLED=false', '--STOWBASE_WEB_LOG_ENABLED=false', '--decorator.datasource.enabled=false',
     '--logging.config=classpath:log/log4j2-server.yml'
 )
 $appLog = Join-Path $outDir 'app.log'
@@ -258,7 +258,7 @@ function Invoke-Step([string]$TestId, [int]$Rate, [string]$Duration) {
         PgCpu    = if ([double]::IsNaN($pgAvg)) { '-' } else { '{0:N0}%' -f $pgAvg }
         Pass     = $pass
         Slo      = if ($sloLine) { $sloLine.Trim() } else { "SLO: (요약 없음, k6 종료 코드 $($p.ExitCode))" }
-        Link     = "$Grafana/d/drive-min-spec/?from=$from&to=$to&var-testid=$TestId&var-env=$Env&var-db=drive_load"
+        Link     = "$Grafana/d/stowbase-min-spec/?from=$from&to=$to&var-testid=$TestId&var-env=$Env&var-db=stowbase_load"
         Measured = $measured
         Ended    = $ended
     }
@@ -298,7 +298,7 @@ $verdict = if ($maxPass) { "SLO 를 지킨 최대 도착률: **$($maxPass.Rate) 
 if ($firstFail) { $verdict += " / 처음 무너진 단계: $($firstFail.Rate) TPS" }
 $dbSpec = if ($DbCpus -gt 0) { "$DbCpus vCPU / ${DbMemGb}GB" } else { '제한 없음' }
 $stSpec = if ($StorageCpus -gt 0) { "$StorageCpus vCPU / ${StorageMemGb}GB" } else { '제한 없음' }
-$sweepLink = "$Grafana/d/drive-min-spec/?from=$((ConvertTo-EpochMs $sweepStart) - 30000)&to=$((ConvertTo-EpochMs $sweepEnd) + 30000)&var-env=$Env&var-db=drive_load"
+$sweepLink = "$Grafana/d/stowbase-min-spec/?from=$((ConvertTo-EpochMs $sweepStart) - 30000)&to=$((ConvertTo-EpochMs $sweepEnd) + 30000)&var-env=$Env&var-db=stowbase_load"
 
 $md = New-Object Text.StringBuilder
 [void]$md.AppendLine("# 최소사양 스윕 $SweepId")
@@ -316,7 +316,7 @@ $md = New-Object Text.StringBuilder
 [void]$md.AppendLine("| 부하 | k6 고정 도착률(think time 없음), 단계당 $Step, 워밍업 $WarmRate TPS $WarmDuration |")
 [void]$md.AppendLine("| 시나리오 | ``$Script`` (실사용 비율로 섞은 조회·검색·업로드·다운로드 등) |")
 [void]$md.AppendLine('| SLO | 가벼운 조회 p95 < 1s, 검색·트리 p95 < 2s, 전체 p99 < 3s, 서버 에러율 < 1% |')
-[void]$md.AppendLine("| DB 초기 상태 | $(if ($NoReset) { '되돌리지 않음' } else { '기준 스냅숏 drive_load_base 에서 복원' }) |")
+[void]$md.AppendLine("| DB 초기 상태 | $(if ($NoReset) { '되돌리지 않음' } else { '기준 스냅숏 stowbase_load_base 에서 복원' }) |")
 [void]$md.AppendLine("| 실행 | $($sweepStart.ToString('yyyy-MM-dd HH:mm')) ~ $($sweepEnd.ToString('HH:mm')) |")
 [void]$md.AppendLine("| 측정 환경 | 한 PC(i7-14700)에서 코어를 나눠 사양을 흉내 낸 측정. 앱·k6 는 Windows 네이티브, DB·스토리지는 Docker Desktop |")
 if ($Note) { [void]$md.AppendLine("| 메모 | $Note |") }
@@ -332,7 +332,7 @@ foreach ($r in $rows) {
 [void]$md.AppendLine()
 [void]$md.AppendLine("- 워밍업 ``$($warm.TestId)``: $($warm.Slo) (판정에 넣지 않음)")
 [void]$md.AppendLine("- 스윕 전체 구간: $sweepLink")
-[void]$md.AppendLine('- Grafana 링크는 Prometheus 15일·Tempo/Loki 14일 동안 유효하다. KPI 사진은 통과한 최대 단계와 처음 무너진 단계의 "Drive 최소사양 측정" 화면을 찍는다')
+[void]$md.AppendLine('- Grafana 링크는 Prometheus 15일·Tempo/Loki 14일 동안 유효하다. KPI 사진은 통과한 최대 단계와 처음 무너진 단계의 "Stowbase 최소사양 측정" 화면을 찍는다')
 [void]$md.AppendLine()
 [void]$md.AppendLine('## SLO 판정 원문')
 [void]$md.AppendLine()

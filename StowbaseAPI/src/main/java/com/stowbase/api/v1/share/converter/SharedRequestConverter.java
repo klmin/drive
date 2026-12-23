@@ -1,0 +1,28 @@
+package com.stowbase.api.v1.share.converter;
+
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.v1.share.request.SharedListRequest;
+import com.stowbase.application.share.command.SharedListCommand;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+/**
+ * 웹 요청(축약 필드) → application Command 변환 전담.
+ * 도메인 query 생성은 application의 SharedCommandConverter가 담당한다.
+ */
+@Mapper(componentModel = "spring")
+public interface SharedRequestConverter {
+
+    @Mapping(target = "resourceType", source = "request.rt")
+    @Mapping(target = "ownerId", source = "request.oi")
+    @Mapping(target = "startDate", source = "request.sd")
+    @Mapping(target = "endDate", source = "request.ed")
+    @Mapping(target = "fileType", source = "request.ft")
+    @Mapping(target = "sortBy", source = "request.sb")
+    @Mapping(target = "sortOrder", source = "request.so")
+    @Mapping(target = "cursorValue", source = "pagingRequest.cv")
+    @Mapping(target = "cursorId", source = "pagingRequest.ci")
+    @Mapping(target = "cursorType", source = "pagingRequest.ct")
+    @Mapping(target = "pageSize", source = "pagingRequest.ps")
+    SharedListCommand toListCommand(SharedListRequest request, CursorPagingRequest pagingRequest);
+}

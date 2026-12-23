@@ -6,9 +6,9 @@
 
 - 4 vCPU / 15 GB 장비 한 대, JDK 25, 단일 스레드.
 - 측정 도구:
-  - 측정 본체: [`PiiDetectionMeasurement`](../../DriveAPI/src/test/java/com/thinkfree/drive/pii/measure/PiiDetectionMeasurement.java)
-  - 말뭉치 생성기: [`PiiCorpus`](../../DriveAPI/src/test/java/com/thinkfree/drive/pii/measure/PiiCorpus.java)
-- 결과는 `DriveAPI/build/reports/pii-measure.md`에 쓴다.
+  - 측정 본체: [`PiiDetectionMeasurement`](../../StowbaseAPI/src/test/java/com/stowbase/pii/measure/PiiDetectionMeasurement.java)
+  - 말뭉치 생성기: [`PiiCorpus`](../../StowbaseAPI/src/test/java/com/stowbase/pii/measure/PiiCorpus.java)
+- 결과는 `StowbaseAPI/build/reports/pii-measure.md`에 쓴다.
 - **합성 말뭉치다.**
   - 시나리오마다 5,000문장을 시드 고정으로 만든다.
   - 번호는 체크섬만 맞춘 임의 값이다. 실제 개인정보는 하나도 없다.
@@ -19,11 +19,11 @@
 재현 방법:
 
 ```bash
-cd DriveAPI
+cd StowbaseAPI
 PII_MEASURE=1 ./gradlew test --tests '*PiiDetectionMeasurement'
 ```
 
-평소 테스트에서는 작은 표본(시나리오마다 500문장)으로 [`PiiCorpusRegressionTest`](../../DriveAPI/src/test/java/com/thinkfree/drive/pii/measure/PiiCorpusRegressionTest.java)가 돈다. 다음 중 하나라도 어기면 실패한다.
+평소 테스트에서는 작은 표본(시나리오마다 500문장)으로 [`PiiCorpusRegressionTest`](../../StowbaseAPI/src/test/java/com/stowbase/pii/measure/PiiCorpusRegressionTest.java)가 돈다. 다음 중 하나라도 어기면 실패한다.
 - 잡아야 하는 시나리오의 재현율 99% 이상
 - 이름표가 붙은 함정의 오탐 1% 이하
 - 이름표 없는 함정의 오탐 6% 이하
@@ -108,7 +108,7 @@ LOW = HIGH 유형이 없고, LOW 유형(휴대전화·이메일)이 기준 이�
 
 - **판 1은 같은 값이 나올 때마다 셌다.** 그래서 답장이 쌓인 메일 스레드가 연락처 명단처럼 LOW가 됐다(기준 20에서 71%). 기준을 50으로 올려도 22%가 남는다. 기준값으로는 풀리지 않는 문제였다.
 - **판 2는 서로 다른 값의 수를 센다.** 하이픈·공백·대소문자·+82 표기를 맞춘 뒤 센다. 화면에 나오는 '주민등록번호 3건'도 서로 다른 번호 3개라는 뜻이 된다. 값은 세는 동안 메모리에만 있고 저장하지 않는다.
-- **기준은 20으로 유지한다.** 서로 다른 값으로 세면 서명·스레드는 기준 10에서도 걸리지 않는다. 20은 '연락처 20개 이상인 명단'이라는 뜻으로 설명하기 쉽고, 참석자 20명 이상인 목록을 LOW로 보는 것도 의도에 맞는다. 실제 문서 분포를 모르므로 운영 지표 `drive.pii.scan{level}`를 보고 다시 판단한다.
+- **기준은 20으로 유지한다.** 서로 다른 값으로 세면 서명·스레드는 기준 10에서도 걸리지 않는다. 20은 '연락처 20개 이상인 명단'이라는 뜻으로 설명하기 쉽고, 참석자 20명 이상인 목록을 LOW로 보는 것도 의도에 맞는다. 실제 문서 분포를 모르므로 운영 지표 `stowbase.pii.scan{level}`를 보고 다시 판단한다.
 
 ## 3. 처리 속도
 
@@ -132,7 +132,7 @@ LOW = HIGH 유형이 없고, LOW 유형(휴대전화·이메일)이 기준 이�
   - [문서 AI 측정](document-ai-measurement.md#s3--백필-처리량)에서 추출(Tika 포함)은 약 104건/s, 색인은 약 116건/s였다.
   - 탐지 단계는 Tika도 임베딩도 없으니 그보다 느릴 이유가 없다.
 - 본문 양으로 계산하면:
-  - 컨슈머 동시성 2(`drive.pii.concurrency`)에서 CPU만 따지면 본문 1GB당 약 70~220초다(2.3~7.0 MB/s × 2).
+  - 컨슈머 동시성 2(`stowbase.pii.concurrency`)에서 CPU만 따지면 본문 1GB당 약 70~220초다(2.3~7.0 MB/s × 2).
   - 예를 들어 추출 본문이 합계 10GB인 테넌트라면 탐지에만 약 12~37분이 걸린다.
 - 검사 결과는 내용(content_key) 단위로 남는다. 그래서 탐지기 판을 올리면 관리자 '기존 파일 검사' 한 번으로 모든 파일을 다시 검사한다. Tika는 다시 돌지 않는다.
 

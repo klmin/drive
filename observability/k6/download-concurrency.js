@@ -1,5 +1,5 @@
 // 동시 다운로드 수 측정 — 큰 파일을 VU 수만큼 "끊임없이" 받아 동시 전송 수를 VU 수로 고정한다.
-//   S3 커넥션 풀(storage.http.max-connections)·다운로드 스트림 상한(drive.download.stream.max-threads, 기본 200)이
+//   S3 커넥션 풀(storage.http.max-connections)·다운로드 스트림 상한(stowbase.download.stream.max-threads, 기본 200)이
 //   설계대로 동작하는지(상한까지 받고 넘치면 503), 동시 수를 올릴 때 1인당 속도·전체 처리량이 어떻게 변하는지 본다.
 //
 //   k6 run -e BASE_URL=http://localhost:8082 -e VUS=100 -e DUR=90s download-concurrency.js
@@ -13,7 +13,7 @@
 import http from 'k6/http';
 import { check } from 'k6';
 import { Counter, Trend } from 'k6/metrics';
-import { BASE_URL, USER_COUNT, data, login, loginAsVuUser, request, userId } from './lib/drive.js';
+import { BASE_URL, USER_COUNT, data, login, loginAsVuUser, request, userId } from './lib/stowbase.js';
 import { uploadKeptFile } from './flows/upload.js';
 
 const MB = 1024 * 1024;

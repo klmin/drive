@@ -1,0 +1,14 @@
+package com.stowbase.sso.provider.query;
+
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import lombok.Builder;
+import lombok.Getter;
+
+@Builder
+@Getter
+public class SsoProviderListQuery {
+    private CursorPaginationQuery page;
+    private Integer tenantSeq;
+    private SsoProviderProtocolType protocolType;
+}

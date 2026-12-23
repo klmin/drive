@@ -1,0 +1,138 @@
+spring:
+  # JPA(Hibernate). DDL 은 StowbaseInstaller 정본(자동 생성 금지), OSIV 끔, SQL 로그는 log4j2 로.
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+        timezone:
+          default_storage: NORMALIZE_UTC
+  datasource:
+    # Testcontainers JDBC URL: 첫 접속 때 postgres:18 컨테이너를 띄우고(Docker 필요) 같은 URL 은 JVM 안에서 컨테이너를 공유한다.
+    # 빈 컨테이너에 앱과 같은 Flyway 마이그레이션(classpath:db/migration, application.yml spring.flyway)이 스키마·시드를 만든다.
+    url: jdbc:tc:postgresql:18:///t_stowbase?TC_DAEMON=true
+    driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
+    username: test
+    password: test
+    hikari:
+      # 테스트 컨텍스트마다 풀이 따로 생기고 Spring 이 컨텍스트를 캐시해 둔다 — 공통 minimum-idle(10)을 그대로 두면
+      # 컨텍스트 10개 남짓에서 공유 컨테이너의 max_connections(100)를 넘어 "too many clients" 로 컨텍스트 로딩이 실패한다.
+      # 쉬는 풀은 비운다(minimum-idle 0, idle-timeout 최소값 10초). 최대치는 동시성 테스트(스레드 6개+)를 위해 10 유지.
+      # 연결이 0개가 돼도 컨테이너가 내려가지 않도록 url 에 TC_DAEMON=true(없으면 빈 컨테이너가 새로 떠 스키마가 사라진다).
+      maximum-pool-size: 10
+      minimum-idle: 0
+      idle-timeout: 10000
+  kafka:
+    admin:
+      auto-create: false   # 브로커가 없는 컨텍스트가 기동 때 토픽을 만들려다 기다리지 않게
+  sql:
+    init:
+      mode: never
+
+# 스토리지 — 사내망 Ceph 대신 테스트용 RustFS 컨테이너(Docker 필요)를 쓴다.
+# stowbase.test.s3-container.enabled 가 켜져 있으면 TestS3ContainerEnvironmentPostProcessor 가 JVM 당 컨테이너 하나를 띄우고
+# 아래 endpoint·access-key·secret-key 를 그 컨테이너 값으로 덮어쓴다(여기 값은 자리표시). 버킷은 기동 때 S3BucketInitializer 가 만든다.
+stowbase.test.s3-container.enabled: true
+# Redis(필수) — TestRedisContainer 가 JVM 당 컨테이너 하나를 띄우고 spring.data.redis.host·port 를 덮어쓴다(개발자 PC 의 Redis 는 건드리지 않는다)
+stowbase.test.redis-container.enabled: true
+storage:
+  type: ceph
+  connection:
+    endpoint: http://localhost:9000
+    access-key: stowbase-test-access
+    secret-key: stowbase-test-secret-key
+    bucket-name: t-stowbase-test
+
+S3_BUCKET_NAME : t-stowbase-demo
+S3_REGION_STATIC : ap-northeast-2
+# 아래 S3_* 는 코드에서 읽지 않는 옛 설정이다(테스트 스토리지는 위 storage.connection.* 를 RustFS 컨테이너가 덮어쓴다).
+# 실제 키를 넣지 않는다 — 예전에 들어 있던 AWS 키는 git 이력에 남아 있어 교체 대상이다(docs/todo/next-session.md §3-5).
+S3_ACCESS_KEY : test-access-key-placeholder
+S3_SECRET_KEY : test-secret-key-placeholder
+
+# jwt
+jwt:
+  secret:
+    key: c2lsdmVybmluZS10ZWNoLXNwcmluZy1ib290LWp3dC10dXRvcmlhbC1zZWNyZXQtclh
+  accessExp: 3600000 # 1시간
+  refreshExp: 604800000 # 7일
+
+
+# aes
+smtp:
+  aes:
+    secret:
+      key: F4r1cG8tL7pXq9zYvB2eW6hK3uJnMdPs
+
+# 공통(application.yml)은 서버 기준값이라 테스트에 맞게 되돌린다 — 통합 전(common + test)과 같은 동작 유지
+logging:
+  config: classpath:log/log4j2-local.yml   # 서버용은 /log/stowbase 에 파일을 쓴다
+
+app:
+  front:
+    base-url: ""            # 테스트는 미설정(요청 host 사용)과 같게 빈 값
+
+share:
+  context-path: ""
+
+server:
+  tomcat:
+    accesslog:
+      enabled: false
+
+tenant:
+  cache-ttl-seconds: 0      # 테넌트 캐시 끔(통합 전 미설정 = 0)
+  cache-max-size: 0
+
+# 외부 호출 본문 로그·버퍼링 켬(프로필 제거 전 테스트 동작 유지 — 서버 기본은 false)
+stowbase:
+  # Kafka 워커 끔·relay 는 사실상 멈춤 — 컨텍스트마다 컨슈머가 뜨지 않게. 파이프라인은 DocumentAiPipelineIntegrationTest·MalwareScanIntegrationTest 가 컨테이너를 띄워 켠다
+  license: # 공통은 꺼져 있다 — 검사하는 서버의 동작을 본다(끈 동작은 단위 테스트)
+    enforcement-enabled: true
+  document:
+    worker:
+      enabled: false
+    ocr: # tesseract 유무에 따라 결과가 갈리지 않게 — OCR 테스트가 따로 켠다
+      enabled: false
+  malware:
+    worker:
+      enabled: false
+  thumbnail:
+    worker:
+      enabled: false
+  notification:
+    worker:
+      enabled: false
+  outbox:
+    relay-interval: 24h
+  # 요청 수 제한 끔 — 컨텍스트를 공유하는 테스트들이 같은 계정으로 여러 번 로그인해 버킷이 바닥나지 않게. 제한 자체는 ratelimit 패키지 테스트가 켜서 본다
+  rate-limit:
+    enabled: false
+  rest-client:
+    trace-enabled: true
+  # 삭제 대기열 스케줄 끔("-") — 테스트가 tb_storage_deletion 행을 직접 확인하고, 처리는 StorageDeletionProcessor 를 직접 부른다
+  scheduler:
+    storage-deletion:
+      cron: "-"
+    upload-session-cleanup:
+      cron: "-"
+
+# 다운로드 링크 토큰 키 — 공통은 환경변수 필수라 테스트 고정값
+download:
+  secret:
+    key: "N2Y5ZGNmMTAtNTU5Yi00N2IwLWE3MzAtYjA3Y2I1NzYyZWQ5LThmYzJhNzcxMQ=="
+
+# 감사 로그 — 공통은 꺼져 있지만 전송 빈까지 뜨는지 보려고 켠다. SDK 는 테스트용 가짜 값(닿지 않는 주소 — 전송은 비동기·실패 시 버림이라 테스트에 영향 없음)
+governance:
+  audit:
+    enabled: true
+  sdk:
+    endpoint: http://127.0.0.1:9/v1
+    tenant-id: 00000000-0000-0000-0000-000000000001
+    key-id: 00000000-0000-0000-0000-000000000002
+    base64-secret: dGVzdC1vbmx5LWdvdmVybmFuY2UtaG1hYy1rZXktMzI=

@@ -1,7 +1,7 @@
 // 데이터량 테스트 — API 12종을 API 별 태그로 고정 VU 동안 반복해 API 마다 p95 를 잰다(seed-volume.sql 데이터 기준).
 // ids.json: { "<userId>": { folder, big, deep, file } } — 없으면(null) 그 API 는 건너뛴다
 // 목록은 커서 페이징이다(cv·ci·ct). 50페이지는 VU 마다 처음 한 번 49페이지를 따라가 커서를 구해 두고 그 커서로 잰다(cursor_walk 태그는 준비용).
-import { loginAsVuUser, request, userId } from '../lib/drive.js';
+import { loginAsVuUser, request, userId } from '../lib/stowbase.js';
 const IDS = JSON.parse(open(__ENV.IDS || './ids.json'));
 const VUS = parseInt(__ENV.VUS || '10'); const DUR = __ENV.DUR || '60s';
 const APIS = ['list_root','list_folder','list_big','list_big_p50','list_deep','tree','search_common','search_rare','recent','starred','quota','detail'];

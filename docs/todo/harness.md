@@ -38,14 +38,14 @@
 - [x] (#169) **A2. OpenAPI 재내보내기 알림 훅(`remind-openapi.sh`)**
   - 왜: 컨트롤러·DTO 를 바꾸고 `openapiExport` 를 잊으면 `OpenApiExportTest` 가 실패한다. jOOQ 처럼 고칠 때 바로 알려 주면 테스트 왕복이 준다.
   - 어디: `.claude/hooks/remind-openapi.sh`, `.claude/settings.json` PostToolUse **`Edit|Write`**(remind-jooq 는 새 파일이라 `Write` 만 — 이건 기존 파일 수정이 대부분), `test-hooks.sh`
-  - 대상 경로: `DriveAPI/src/main/java/com/thinkfree/drive/api/v1/**/{controller,request,response}/**`, `api/page/{request,response}/**`, 응답에 쓰이는 도메인 `*/dto/**`
+  - 대상 경로: `StowbaseAPI/src/main/java/com/stowbase/api/v1/**/{controller,request,response}/**`, `api/page/{request,response}/**`, 응답에 쓰이는 도메인 `*/dto/**`
   - 알림 정책: remind-jooq 처럼 **상태 없이 매번** 알린다(머리 주석: 이미 알렸는지로 판단하면 두 번째 변경을 놓친다). 다만 메시지는 한 줄로 짧게.
-  - 끝: 위 경로 편집 시 "`cd DriveAPI && ./gradlew openapiExport`" 안내, 다른 경로는 조용. 훅 테스트 통과.
+  - 끝: 위 경로 편집 시 "`cd StowbaseAPI && ./gradlew openapiExport`" 안내, 다른 경로는 조용. 훅 테스트 통과.
   - 명령:
     ```
     remind-jooq.sh 를 참고해 remind-openapi.sh 를 만들어줘. PostToolUse matcher 는 Edit|Write.
-    대상: DriveAPI/src/main/java/com/thinkfree/drive/api/v1/**/{controller,request,response}/**, api/page/{request,response}/**, 응답에 쓰이는 도메인 */dto/**
-    (실제 패키지를 먼저 확인). 편집하면 "cd DriveAPI && ./gradlew openapiExport" 한 줄 안내, 상태 없이 매번(remind-jooq 머리 주석의 이유).
+    대상: StowbaseAPI/src/main/java/com/stowbase/api/v1/**/{controller,request,response}/**, api/page/{request,response}/**, 응답에 쓰이는 도메인 */dto/**
+    (실제 패키지를 먼저 확인). 편집하면 "cd StowbaseAPI && ./gradlew openapiExport" 한 줄 안내, 상태 없이 매번(remind-jooq 머리 주석의 이유).
     settings.json 등록, test-hooks.sh 에 알림·무알림 사례 추가.
     ```
 
@@ -60,13 +60,13 @@
     그 밖의 우회는 흔히 쓰는 형태만 P2 로, 한 리뷰에 모아서. 오탐(일상 명령이 막힘)은 P1.
     ```
 
-- [x] (#170) **A4. 하위 폴더 지침(`DriveFront/AGENTS.md`)**
+- [x] (#170) **A4. 하위 폴더 지침(`StowbaseFront/AGENTS.md`)**
   - 왜: 프론트 규칙(테넌트 경로: `next/router`·`next/link`·`window.location` 금지, MSW, 메시지 3개 언어, TS 전환 규칙)이 루트 지침에 섞이거나 빠져 있다. 하위 폴더 `CLAUDE.md` 는 그 폴더 파일을 다룰 때만 읽혀 컨텍스트를 아낀다.
-  - 어디: `DriveFront/AGENTS.md` + `DriveFront/CLAUDE.md`(`@AGENTS.md`), 루트 `AGENTS.md` 에서 프론트 세부를 옮김. Codex 도 하위 `AGENTS.md` 를 읽는다.
+  - 어디: `StowbaseFront/AGENTS.md` + `StowbaseFront/CLAUDE.md`(`@AGENTS.md`), 루트 `AGENTS.md` 에서 프론트 세부를 옮김. Codex 도 하위 `AGENTS.md` 를 읽는다.
   - 끝: 프론트 작업 세션이 테넌트 경로 규칙을 따른다. 루트 보안 체크리스트는 그대로.
   - 명령:
     ```
-    DriveFront/AGENTS.md 와 DriveFront/CLAUDE.md(@AGENTS.md)를 만들어줘. eslint.config.mjs·utils/tenantPrefix·hooks/useRouter·tests/scripts·msw 설정을 읽고
+    StowbaseFront/AGENTS.md 와 StowbaseFront/CLAUDE.md(@AGENTS.md)를 만들어줘. eslint.config.mjs·utils/tenantPrefix·hooks/useRouter·tests/scripts·msw 설정을 읽고
     프론트 전용 규칙(테넌트 경로 이동, API 호출은 apis/* 경유, 메시지 ko/en/es, 테스트 실행법, 빌드 확인법)을 정리. 루트 AGENTS.md 에는 링크를 남기되,
     보안 체크리스트의 "프론트엔드" 항목은 루트에 그대로 둬(reviewer 서브에이전트·Codex 가 루트 체크리스트를 기준으로 본다).
     docs/design/typescript-migration.md 의 전환 규칙은 "전환 중" 절로.
@@ -80,7 +80,7 @@
 
 - [-] **A6. 클라우드 세션 환경 설정 스크립트** — 안 함(2026-12-20)
   - 설정 스크립트로 줄어드는 시간은 세션당 30초 남짓이다. 반면 저장소 전용 환경을 따로 두면 네트워크 제한·비밀값 재등록이 따라와 이득이 작다. Docker 데몬은 설정 스크립트로 띄울 수 없다.
-  - 참고로 만들어 둔 개인 환경 "drive"(Gradle `compileTestJava`·`npm ci` 스크립트)는 그대로 둔다. 쓰지 않으면 설정 → 환경에서 지워도 된다.
+  - 참고로 만들어 둔 개인 환경 "stowbase"(Gradle `compileTestJava`·`npm ci` 스크립트)는 그대로 둔다. 쓰지 않으면 설정 → 환경에서 지워도 된다.
 
 ### B
 
@@ -101,11 +101,11 @@
   - 끝: 최근 실패한 CI run 하나로 스킬대로 원인·재현 명령까지 뽑아 PR 설명에 첨부.
   - 명령: `CI 실패를 조사하는 스킬 .claude/skills/debug-ci/SKILL.md 를 만들어줘. gh api REST 만 써서(check-runs, jobs logs) 실패 단계·테스트를 뽑고, 로컬 재현 명령, base 브랜치 비교, flaky 판정 규칙(재실행 1회)까지.`
 
-- [ ] **B3. 앱 실행·화면 확인 스킬(`run-drive`)**
+- [ ] **B3. 앱 실행·화면 확인 스킬(`run-stowbase`)**
   - 왜: 프론트 변경을 빌드만 보고 넘긴다. MSW 모드나 백엔드+프론트를 띄워 Playwright 스크린샷으로 확인하면 TS 전환·화면 PR 의 회귀를 잡는다.
-  - 어디: `.claude/skills/run-drive/SKILL.md` — MSW 모드(`npm run dev` + mock), 전체 모드(docker compose + bootRun + dev), Playwright 로 로그인·파일 목록 스크린샷.
+  - 어디: `.claude/skills/run-stowbase/SKILL.md` — MSW 모드(`npm run dev` + mock), 전체 모드(docker compose + bootRun + dev), Playwright 로 로그인·파일 목록 스크린샷.
   - 끝: 새 세션이 스킬만 보고 MSW 모드 스크린샷 3장을 만든다(PR 에 첨부). 전체 모드는 Docker 가 있는 환경에서만이라고 명시.
-  - 명령: `DriveFront 를 MSW 모드로 띄워 Playwright 로 주요 화면(로그인, 파일 목록, 업로드 대화상자) 스크린샷을 찍는 절차를 확인하고 .claude/skills/run-drive/SKILL.md 로 정리해줘. 실제로 한 번 돌려서 스크린샷을 PR 에 붙여.`
+  - 명령: `StowbaseFront 를 MSW 모드로 띄워 Playwright 로 주요 화면(로그인, 파일 목록, 업로드 대화상자) 스크린샷을 찍는 절차를 확인하고 .claude/skills/run-stowbase/SKILL.md 로 정리해줘. 실제로 한 번 돌려서 스크린샷을 PR 에 붙여.`
 
 - [ ] **B4. 사람이 부르는 오토픽스(`@claude` 멘션)**
   - 왜: 세션 밖에서 급한 수정. **완전 자동은 하지 않는다**(Codex ↔ 수정 봇 루프, 오탐 수정, 보안 지적 누락 — 2026-12-15 논의).

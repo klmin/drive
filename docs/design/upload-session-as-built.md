@@ -165,11 +165,11 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 - 실패는 2^n 분 백오프(상한 60분), 10회면 그대로 남김.
 
 ### 5.3 버킷 lifecycle — `S3BucketInitializer`
-기동 시 `AbortIncompleteMultipartUpload` 1일 규칙을 기존 규칙에 병합 PUT. 운영자가 버킷 전체에 같거나 더 짧은 abort 규칙을 두었으면 더하지 않고, 예전 형식(규칙 바로 아래 Prefix) 규칙은 같은 뜻의 Filter 로 바꿔 다시 쓰며, 객체 만료(Expiration Days·Date) 규칙이 있으면 경고만 남긴다. 수동 설정 안내는 `DriveInstaller/docs/storage-bucket-lifecycle.md`. **MinIO 는 미지원**(400, 경고만 남기고 기동 계속 — MinIO 는 자체 24h 정리). 끄려면 `drive.upload.manage-bucket-lifecycle=false`.
+기동 시 `AbortIncompleteMultipartUpload` 1일 규칙을 기존 규칙에 병합 PUT. 운영자가 버킷 전체에 같거나 더 짧은 abort 규칙을 두었으면 더하지 않고, 예전 형식(규칙 바로 아래 Prefix) 규칙은 같은 뜻의 Filter 로 바꿔 다시 쓰며, 객체 만료(Expiration Days·Date) 규칙이 있으면 경고만 남긴다. 수동 설정 안내는 `StowbaseInstaller/docs/storage-bucket-lifecycle.md`. **MinIO 는 미지원**(400, 경고만 남기고 기동 계속 — MinIO 는 자체 24h 정리). 끄려면 `stowbase.upload.manage-bucket-lifecycle=false`.
 
 ---
 
-## 6. 설정 (`drive.upload.*`, `UploadSessionProperty`)
+## 6. 설정 (`stowbase.upload.*`, `UploadSessionProperty`)
 | 키 | 기본 |
 |---|---|
 | `session-ttl` | 1h |
@@ -185,7 +185,7 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 | `manage-bucket-lifecycle` | true |
 | `abort-incomplete-multipart-days` | 1 |
 | `block-executable-content` | true — 실행 파일(PE·ELF·Mach-O) 내용 업로드 차단. 설치 파일을 공유해야 하면 false(그래도 다른 확장자로 위장한 실행 파일은 막힌다). `UploadContentInspector` 의 `@Value` |
-스케줄 끄기(테스트): `drive.scheduler.upload-session-cleanup.cron: "-"`.
+스케줄 끄기(테스트): `stowbase.scheduler.upload-session-cleanup.cron: "-"`.
 
 ---
 
@@ -196,7 +196,7 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 | 쓰기 흐름 | `upload/session/service/UploadSessionWriter`(`open`·`finishClaimed` 는 청크 API 와 공유) |
 | 매직바이트 검사 | `upload/session/service/UploadContentInspector` |
 | 청크 업로드 API | `api/v1/upload/controller/UploadSessionController`, `application/upload/UploadSessionUseCase`, `upload/session/service/UploadChunkService` |
-| 청크 업로드 프론트 | `DriveFront/utils/chunkUpload.ts`(업로더), `components/common/dialog/UploadDialog.js`(32MB 이상만 청크), `PendingUploadsDialog.js`(IS_FULL 때 진행 중 업로드 목록·취소) |
+| 청크 업로드 프론트 | `StowbaseFront/utils/chunkUpload.ts`(업로더), `components/common/dialog/UploadDialog.js`(32MB 이상만 청크), `PendingUploadsDialog.js`(IS_FULL 때 진행 중 업로드 목록·취소) |
 | 사용량 `uploadingByte` | `api/v1/user/usecase/UserUseCase.getCurrentQuota` → `UploadSessionTxService.sumUploadingByte` |
 | 세션 상태 tx | `upload/session/service/UploadSessionTxService` |
 | 커밋 tx | `upload/session/service/UploadCommitService` |
@@ -218,12 +218,12 @@ FileWriteOrchestrator.write          테넌트 파일 크기 정책 확인 후 �
 - `ResourceNamingLockConcurrencyIntegrationTest` — 동시 같은 이름 생성·이름 변경·이동, 교착 회귀(부모·자식 이름 변경, 루트 폴더 이름 변경 + 자식 루트 이동, 복원 + 영구 삭제, 이름 변경 + 직접 영구 삭제). 각 교착 테스트는 해당 선행 잠금을 끄면 `deadlock detected` 로 실패하는 것을 확인함
 - `DefaultUploadSessionRepositoryTest` — 상태 전이·정리 배치(PG), `StorageDeletionProcessorTest`
 - `S3StorageServiceMultipartContractTest` — MinIO 계약, `S3BucketInitializerTest`
-- `DriveFront/tests/scripts/chunk-upload.test.mjs` — 업로더: 분할·이어 올리기·재시도·409 중단·취소·complete 대기(가짜 서버, `node --test`)
+- `StowbaseFront/tests/scripts/chunk-upload.test.mjs` — 업로더: 분할·이어 올리기·재시도·409 중단·취소·complete 대기(가짜 서버, `node --test`)
 
 ---
 
 ## 8. 알려진 한계 (자세한 내용은 todo)
-- 앞단 프록시: 설정 안내는 `DriveInstaller/thinkfree/TFD/template/httpd/README.md`(본문 상한 1GiB·응답 대기 300초). TFD 번들 앞단은 nginx 로 바뀌었고 같은 값을 넣었다(`template/nginx/README.md`, 2026-12-20). 번들 외 프록시(nginx 기본 1MB 등)는 설치처가 맞춰야 하고, 안 맞추면 파트 PUT 이 413 으로 막힌다. Developers 저장소 `cloud-drive` 는 AWS ALB 라 본문 상한이 없다(2026-11-22 확인). 로컬 RustFS + 실제 백엔드로 API 이어 올리기(1GB·3GB, 전송 중 끊김, 서버 재시작)는 2026-11-22 확인(`docs/todo/next-session.md` §2-0). 브라우저에서 새로고침 후 같은 파일 다시 선택으로 이어 올리기(1GB)도 같은 날 확인. 운영형 스토리지(Ceph·AWS) 조립 시간은 첫 설치처 배포 때 확인.
+- 앞단 프록시: 설정 안내는 `StowbaseInstaller/compose/stowbase/template/httpd/README.md`(본문 상한 1GiB·응답 대기 300초). Stowbase 번들 앞단은 nginx 로 바뀌었고 같은 값을 넣었다(`template/nginx/README.md`, 2026-12-20). 번들 외 프록시(nginx 기본 1MB 등)는 설치처가 맞춰야 하고, 안 맞추면 파트 PUT 이 413 으로 막힌다. Developers 저장소 `cloud-stowbase` 는 AWS ALB 라 본문 상한이 없다(2026-11-22 확인). 로컬 RustFS + 실제 백엔드로 API 이어 올리기(1GB·3GB, 전송 중 끊김, 서버 재시작)는 2026-11-22 확인(`docs/todo/next-session.md` §2-0). 브라우저에서 새로고침 후 같은 파일 다시 선택으로 이어 올리기(1GB)도 같은 날 확인. 운영형 스토리지(Ceph·AWS) 조립 시간은 첫 설치처 배포 때 확인.
 - 커밋 tx 권한 재확인은 청크 업로드만(서버 내부 쓰기는 호출부 검사만 — 업로드가 짧고 세션에 익명·공유 링크 맥락이 없다), 매직바이트는 형식 계열만(텍스트·HTML·SVG 등은 내용으로 판별 불가 — 통과, 다운로드는 `attachment`·`nosniff` 로 막는다), 감사 로그 발행 시점은 호출부 그대로.
 - 청크 API 는 외부 API(`/api/public`, API Key)로 내보내지 않았다(내부 웹 API 만).
 - 호출부 없는 코드(`revertOverwrite`, `uploadPartsFromStream`, `copyObjectAnySize`, `QuotaService.reserveQuota*`·`decreaseUseQuotaByte`)는 제거했다. 옛 흐름 호환 코드(`cleanVersionIfExists`·저장 마커·PENDING 만료 판정·`VERSION_PROCESSING`)는 PR #63 에서 제거했다 — 버전 작업 커밋 tx 안에서 스토리지를 부르지 않는다.

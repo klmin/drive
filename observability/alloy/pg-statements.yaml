@@ -3,12 +3,12 @@
 # SQL 문은 pg_stat_statements 가 바인딩 값을 $1 로 바꿔 두므로 값(개인정보)은 남지 않는다. 라벨 길이를 줄이려 앞 120자만 —
 #   앞부분이 같고 WHERE·FOR UPDATE 만 다른 쿼리는 query 라벨이 같아지므로, 집계·범례는 항상 queryid 와 같이 쓴다.
 # 상위 20개만 — 순위가 바뀌면 시계열이 생겼다 없어진다(그래서 counter 지만 rate 는 짧은 구간에서만 의미 있다).
-#   drive_pg_statements_calls{queryid, query}          누적 호출 수(counter)
-#   drive_pg_statements_seconds{queryid, query}        누적 실행 시간(counter, 초)
-#   drive_pg_statements_mean_seconds{queryid, query}   1회 평균 실행 시간
-#   drive_pg_statements_rows{queryid, query}           누적 반환·변경 행 수(counter)
+#   stowbase_pg_statements_calls{queryid, query}          누적 호출 수(counter)
+#   stowbase_pg_statements_seconds{queryid, query}        누적 실행 시간(counter, 초)
+#   stowbase_pg_statements_mean_seconds{queryid, query}   1회 평균 실행 시간
+#   stowbase_pg_statements_rows{queryid, query}           누적 반환·변경 행 수(counter)
 # 테스트 사이에 비우려면: SELECT pg_stat_statements_reset();
-drive_pg_statements:
+stowbase_pg_statements:
   query: |
     SELECT /* exporter */ s.queryid::text                                   AS queryid,
            left(regexp_replace(s.query, '\s+', ' ', 'g'), 120) AS query,

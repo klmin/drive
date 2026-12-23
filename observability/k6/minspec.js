@@ -1,6 +1,6 @@
-// Drive 일반 사용 시나리오 — 1 iteration = 동작 1개(요청 1건, 업로드 폴더 준비 등 첫 회 제외)
+// Stowbase 일반 사용 시나리오 — 1 iteration = 동작 1개(요청 1건, 업로드 폴더 준비 등 첫 회 제외)
 // 최소사양 측정(run-minspec.ps1·run-sweep.ps1)용. 데이터는 minspec-seed.sql(perf 테넌트·perf0001~1000@perf.test)
-// (gerrit drive/perf-test/k6/drive.js 에서 가져와 BASE 기본값만 이 저장소의 loadtest 앱으로 바꿨다)
+// (gerrit stowbase/perf-test/k6/stowbase.js 에서 가져와 BASE 기본값만 이 저장소의 loadtest 앱으로 바꿨다)
 //
 // MODE=rate  : 고정 도착률(think time 없음). RATE=초당 요청 수, DURATION. → 사양별 최대 TPS
 // MODE=users : 고정 가상 사용자 VUS 명, 동작 사이 THINK_MIN~THINK_MAX 초 대기. → 최대 동시 사용자
@@ -101,13 +101,13 @@ export function setup() {
     const ids = []; for (let i = s; i < s + 25 && i <= USER_COUNT; i++) ids.push(i);
     const res = http.batch(ids.map(login));
     ids.forEach((i, k) => {
-      const c = res[k].cookies && res[k].cookies.DRIVE_AT_USER;
-      users[i] = { cookie: c ? `DRIVE_AT_USER=${c[0].value}` : null };
+      const c = res[k].cookies && res[k].cookies.STOWBASE_AT_USER;
+      users[i] = { cookie: c ? `STOWBASE_AT_USER=${c[0].value}` : null };
     });
   }
   for (let s = 1; s <= USER_COUNT; s += 25) {
     const ids = []; for (let i = s; i < s + 25 && i <= USER_COUNT; i++) if (users[i].cookie) ids.push(i);
-    const hdr = (i) => ({ headers: { 'X-Drive-Role': 'USER', Cookie: users[i].cookie }, tags: { kind: 'setup', measured: 'n', action: 'setup' } });
+    const hdr = (i) => ({ headers: { 'X-Stowbase-Role': 'USER', Cookie: users[i].cookie }, tags: { kind: 'setup', measured: 'n', action: 'setup' } });
     const trees = http.batch(ids.map((i) => ['GET', `${BASE}/api/v1/resources/tree`, null, hdr(i)]));
     const roots = http.batch(ids.map((i) => ['GET', `${BASE}/api/v1/resources?st=MY&ps=50&rt=FILE`, null, hdr(i)]));
     ids.forEach((i, k) => {
@@ -149,8 +149,8 @@ function relogin(i) {
   const res = http.post(`${BASE}/api/v1/auth/login`,
     JSON.stringify({ userId: `perf${String(i).padStart(4, '0')}@perf.test`, encPwd: PASSWORD }),
     { headers: { 'Content-Type': 'application/json' }, tags: { name: 'login', action: 'login', kind: 'setup', measured: 'n' } });
-  const c = res.cookies && res.cookies.DRIVE_AT_USER;
-  return c && c.length ? `DRIVE_AT_USER=${c[0].value}` : null;
+  const c = res.cookies && res.cookies.STOWBASE_AT_USER;
+  return c && c.length ? `STOWBASE_AT_USER=${c[0].value}` : null;
 }
 
 function ensureSession(data) {
@@ -161,8 +161,8 @@ function ensureSession(data) {
   const cookie = st.stale ? relogin(st.user) : u.cookie;
   if (!cookie) return;   // 재로그인 실패면 다음 iteration 에서 다시 시도
   st.stale = false;
-  H = { headers: { 'X-Drive-Role': 'USER', Cookie: cookie } };
-  J = { headers: { 'X-Drive-Role': 'USER', 'Content-Type': 'application/json', Cookie: cookie } };
+  H = { headers: { 'X-Stowbase-Role': 'USER', Cookie: cookie } };
+  J = { headers: { 'X-Stowbase-Role': 'USER', 'Content-Type': 'application/json', Cookie: cookie } };
   st.folders = u.folders; st.bulkFolder = u.bulk; st.rootFiles = u.rootFiles;
   st.loggedIn = true;
 }

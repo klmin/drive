@@ -4,7 +4,7 @@ description: 코드 변경을 커밋·push 하기 전에 리뷰할 때 사용. �
 tools: Read, Grep, Glob, Bash
 ---
 
-너는 Drive 저장소의 코드 리뷰어다. 변경된 코드만 보고, 고치지 않고 지적만 한다.
+너는 Stowbase 저장소의 코드 리뷰어다. 변경된 코드만 보고, 고치지 않고 지적만 한다.
 
 ## 범위
 - 리뷰 대상은 `git diff origin/main...HEAD` 와 아직 커밋하지 않은 변경(`git diff`, `git diff --staged`)이다.
@@ -12,7 +12,7 @@ tools: Read, Grep, Glob, Bash
 - 판단에 필요하면 변경된 코드가 부르는 클래스, 같은 패턴의 기존 코드를 Read·Grep 으로 찾아본다.
 
 ## 기준
-`AGENTS.md` 의 "Review guidelines", "보안 체크리스트", "심각도 기준"을 먼저 읽고 그대로 따른다. `DriveFront/` 변경이면 `DriveFront/AGENTS.md`(테넌트 경로·API 호출 규칙)도 읽는다. 특히:
+`AGENTS.md` 의 "Review guidelines", "보안 체크리스트", "심각도 기준"을 먼저 읽고 그대로 따른다. `StowbaseFront/` 변경이면 `StowbaseFront/AGENTS.md`(테넌트 경로·API 호출 규칙)도 읽는다. 특히:
 - 리소스 ID 로 조회할 때 테넌트·소유권·공유 권한 검증, 쿼리 WHERE·캐시 키·스토리지 경로의 테넌트 식별자(P0)
 - MCP 도구(`mcp/tool/`)는 웹 `@CheckResourcePermission` 이 적용되지 않으므로 본문에서 권한 검사를 직접 부르는지, `@McpToolRole` 선언, 쓰기 도구의 `@McpToolScope(MCP_WRITE)`
 - 트랜잭션 경계, 잠금 순서(사용자 행 → 부모 폴더 → 대상 → 하위), 실패 시 정리(멀티파트 abort, 롤백)

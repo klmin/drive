@@ -1,0 +1,19 @@
+package com.stowbase.resource.version.query;
+
+import com.stowbase.api.page.query.PaginationQuery;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
+
+@Builder
+@Getter
+public class ResourceVersionListQuery {
+
+    private Integer userSeq;
+    private Long resourceSeq;
+    private Boolean isDelete;
+    private ResourceVersionStatus resourceVersionStatus;
+    private PaginationQuery page;
+    private List<Long> resourceSeqList;
+}

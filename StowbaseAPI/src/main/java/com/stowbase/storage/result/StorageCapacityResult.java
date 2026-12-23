@@ -1,0 +1,15 @@
+package com.stowbase.storage.result;
+
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.storage.enums.CapacityMode;
+
+public record StorageCapacityResult(
+        CapacityMode capacityMode, long totalAvailBytes, long totalBytes, long totalUsedBytes) {
+    public static StorageCapacityResult unlimited() {
+        return new StorageCapacityResult(
+                CapacityMode.UNLIMITED,
+                StowbaseConstants.UNLIMITED_QUOTA,
+                StowbaseConstants.UNLIMITED_QUOTA,
+                StowbaseConstants.UNLIMITED_QUOTA);
+    }
+}

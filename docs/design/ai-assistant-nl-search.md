@@ -64,7 +64,7 @@ record AskDocumentsArgs(
 ```
 - 인자는 필드마다 따로 읽는다(`SearchFilesArgs.from(JsonNode)`). 모르는 enum·형식이 틀린 값 하나는 그 필드만 버리고 나머지는 쓴다.
 
-- 상대 기간은 **LLM 이 날짜를 계산하지 않고** `period` 로만 고른다. 날짜 계산은 서버가 `DriveTime.zone()`(기본 Asia/Seoul) 기준으로 한다. 같은 말 → 같은 날짜, 테스트 가능. 절대 기간("3월", "작년 10월")만 `RANGE` 로 날짜를 받는다(연도가 없으면 "오늘 기준 가장 최근 과거" 로 쓰라고 지시).
+- 상대 기간은 **LLM 이 날짜를 계산하지 않고** `period` 로만 고른다. 날짜 계산은 서버가 `StowbaseTime.zone()`(기본 Asia/Seoul) 기준으로 한다. 같은 말 → 같은 날짜, 테스트 가능. 절대 기간("3월", "작년 10월")만 `RANGE` 로 날짜를 받는다(연도가 없으면 "오늘 기준 가장 최근 과거" 로 쓰라고 지시).
 - 기존 필터와 맞춘다. 형식은 하나(`FileType`), 기간은 **수정일**(`update_date`, 기존 검색과 같음). "올린(등록일)" 과 "수정한" 은 구분하지 않는다. 기존 검색에 등록일 필터가 없어서다. 칩에는 "수정일" 로 표시해 오해하지 않게 한다.
 
 ## 2. 조건 해석 (서버, 결정적)
@@ -186,15 +186,15 @@ ALTER TABLE tb_ai_turn
 }
 ```
 
-- 토글: LLM 제공자(서버) + 문서 AI 설정(테넌트) + **`drive.document.assistant.search.enabled`(기본 false, `DRIVE_ASSISTANT_SEARCH_ENABLED`)**. 꺼져 있으면 라우터를 쓰지 않고 A 동작 그대로(모든 질문 = 묻기), 칩 재검색은 503. 단계적으로 켠다.
-- `drive.document.assistant.search.*`: `router-model`(비우면 Q&A 모델, `DRIVE_ASSISTANT_ROUTER_MODEL`), `router-max-output-tokens`(300), `results`(20), `max-owners`(5). 조건 추출은 작은 모델로 충분한지 §8 에서 잰다.
+- 토글: LLM 제공자(서버) + 문서 AI 설정(테넌트) + **`stowbase.document.assistant.search.enabled`(기본 false, `STOWBASE_ASSISTANT_SEARCH_ENABLED`)**. 꺼져 있으면 라우터를 쓰지 않고 A 동작 그대로(모든 질문 = 묻기), 칩 재검색은 503. 단계적으로 켠다.
+- `stowbase.document.assistant.search.*`: `router-model`(비우면 Q&A 모델, `STOWBASE_ASSISTANT_ROUTER_MODEL`), `router-max-output-tokens`(300), `results`(20), `max-owners`(5). 조건 추출은 작은 모델로 충분한지 §8 에서 잰다.
 - 임베딩 제공자가 `hash`(외부 호출 없음)면 라우터는 늘 묻기를 고른다(`AssistantRouter.NONE`). 칩 재검색은 LLM 이 없어 그대로 동작한다.
 
 ### 실패와 폴백
 
 | 상황 | 동작 |
 |---|---|
-| 라우터 LLM 실패·시간 초과·도구 미선택 | A 경로로(원래 질문, 재작성은 Q&A 가). `llmFailed("assistant-route")` · `drive.docai.assistant.route{route=none}` |
+| 라우터 LLM 실패·시간 초과·도구 미선택 | A 경로로(원래 질문, 재작성은 Q&A 가). `llmFailed("assistant-route")` · `stowbase.docai.assistant.route{route=none}` |
 | 검색 인자가 전부 무효(빈 조건) | 검색하지 않고 묻기로 넘긴다. 전체 목록을 "결과" 로 보여 주지 않는다 |
 | 검색 0건 | `status=FILES`, `files=[]`. 화면이 "조건을 줄여 보세요" + 칩 |
 | 색인(OpenSearch) 장애 | 기존 검색과 같다(본문 매치 없이 이름 검색) |
@@ -213,7 +213,7 @@ ALTER TABLE tb_ai_turn
 
 ### 측정 (켜기 전에)
 
-- **평가 세트** `DriveAPI/src/test/resources/assistant/route-eval.jsonl`: 90문항. 찾기 50, 묻기 20, 이어 묻기 10(찾기 5·묻기 5), C3 10(이어 찾기 5·새 검색 1·직전 결과에 묻기 3·새 질문 1)이고, 영어 4문항이 섞여 있다. 기준일은 2026-12-16(수)로 고정한다.
+- **평가 세트** `StowbaseAPI/src/test/resources/assistant/route-eval.jsonl`: 90문항. 찾기 50, 묻기 20, 이어 묻기 10(찾기 5·묻기 5), C3 10(이어 찾기 5·새 검색 1·직전 결과에 묻기 3·새 질문 1)이고, 영어 4문항이 섞여 있다. 기준일은 2026-12-16(수)로 고정한다.
   - 직전 찾기가 있는 문항은 `previous`(직전 인자)를 둔다. 모델이 `refinePrevious` 를 고르면 서버처럼 그 위에 덮어쓴 뒤 채점한다 — 이어 찾기를 놓쳐도(조건 빠짐), 새 검색에 직전 조건을 끌고 와도 틀린다.
   - 묻기의 `onPreviousResults` 는 기대값이 있는 문항만 본다.
   - 기대값이 없는 필드는 비어 있어야 한다(지어내지 않기). 배열은 허용값 목록이고(null 포함 가능), `"*"`는 채점하지 않는다.
@@ -255,7 +255,7 @@ ALTER TABLE tb_ai_turn
   - "마케팅팀 폴더" → 소유자 "마케팅팀". "일치하는 사용자 없음" 칩이 뜨고 0건이 되며, 칩을 지우면 된다.
 - `gpt-4.1-nano` 는 OpenAI 지원이 끝나 404가 났다.
 - `gpt-5.x` 는 처음에 `max_tokens` 를 거부해(400) 평가하지 못했다. 이후 `ChatCallOptions` 가 모든 문서 AI 호출(요약·Q&A·라우터)을 `max_completion_tokens` 로 보내게 고쳐 평가했다(90문항, 2026-12-15).
-  - 추론 모델(gpt-5.5 기본)은 `temperature` 를 거부하므로 `DRIVE_DOCUMENT_CHAT_REASONING_EFFORT=none` 으로 둔다.
+  - 추론 모델(gpt-5.5 기본)은 `temperature` 를 거부하므로 `STOWBASE_DOCUMENT_CHAT_REASONING_EFFORT=none` 으로 둔다.
 
   | 모델 | 도구 | 기간 | 그 밖 필드 | 실패 | p50 / p95 |
   |---|---|---|---|---|---|
@@ -263,11 +263,11 @@ ALTER TABLE tb_ai_turn
   | gpt-5.5 (`reasoning_effort=none`) | 100% | 100% | 100% | 0 | 1.21 / 1.8 s |
   | gpt-5.4-nano | 98.9% | 94.9% ❌ | 96.7~100% | 9 | 0.89 / 1.3 s |
 
-  - 라우터만 보면 gpt-5.4-mini 가 gpt-4.1-mini 보다 정확하고 빠르다. 다만 모델 설정(`DRIVE_DOCUMENT_CHAT_MODEL`)은 요약·Q&A 와 같이 쓰므로, 바꿀지는 그쪽 품질을 재고 정한다(docs/design/document-ai-measurement.md).
+  - 라우터만 보면 gpt-5.4-mini 가 gpt-4.1-mini 보다 정확하고 빠르다. 다만 모델 설정(`STOWBASE_DOCUMENT_CHAT_MODEL`)은 요약·Q&A 와 같이 쓰므로, 바꿀지는 그쪽 품질을 재고 정한다(docs/design/document-ai-measurement.md).
 - **C3 추가 후(90문항, 2026-12-14, `gpt-4.1-mini` 2회)**: 도구 97.8% / 96.7%, keyword 98.4%, fileType 100% / 98.4%, resourceType 100%, owner 96.7%, 기간 100%, 정렬 100%, `onPreviousResults` 100%, 재작성 100%, p50 0.85 s, 입력 ~1,055 토큰. C3 10문항은 두 번 모두 맞았고, 남은 실패는 위 기준선과 같은 문항이다.
   - 처음에는 C3 안내를 시스템 프롬프트에, 표시 인자를 늘 스키마에 뒀더니 도구 93~95%로 떨어졌다("회의록에서 결정된 사항 정리해줘", "지난달 회의에서 무슨 얘기 나왔어?" → 찾기, "올해 가장 큰 프레젠테이션" 기간 누락). 프롬프트 문구를 바꿀 때마다 다른 경계 문항이 뒤집혀, 직전 찾기가 있을 때만 주는 구조로 바꿨다(§4).
 - 비용: 찾기 한 번 = 라우터 1회 ≈ 입력 1,000 + 출력 26 토큰. 묻기는 A 대비 같은 만큼 늘지만, 이어 묻기는 재작성 호출을 대신하므로 늘지 않는다.
-- 운영 지표: `drive.docai.assistant.route{route}`(searchFiles·askDocuments·none), `drive.docai.llm.*{type=assistant-route}`, 칩 재검색률(= 오해석 대리 지표, 턴 저장값으로 집계), FILES 0건 비율.
+- 운영 지표: `stowbase.docai.assistant.route{route}`(searchFiles·askDocuments·none), `stowbase.docai.llm.*{type=assistant-route}`, 칩 재검색률(= 오해석 대리 지표, 턴 저장값으로 집계), FILES 0건 비율.
 - C4(의미 검색) 판단 기준: FILES 0건이면서 이어서 같은 뜻을 다른 말로 다시 묻는 비율. 높으면 `topic` 인자 + 청크 kNN(`nearestChunks`) 후보를 `resource_seq IN` 에 더하는 방식으로 넣는다(본문 매치와 같은 자리, 권한은 PG 가 다시 확인).
 
 ## 9. 보안 정리
@@ -329,5 +329,5 @@ application.resource    ResourceFileSearchAdapter · ResourceSearchCommand/Resou
 
 ### 측정
 - [x] 평가 세트 80문항(C3 후 90문항) + `llm-eval` 테스트(`./gradlew assistantRouteEval`) — `gpt-4.1-mini` 목표 통과(위 측정 결과)
-- [ ] 토글 켜기(`DRIVE_ASSISTANT_SEARCH_ENABLED=true`) — 운영 판단
+- [ ] 토글 켜기(`STOWBASE_ASSISTANT_SEARCH_ENABLED=true`) — 운영 판단
 - [ ] 운영 지표 2주 → C4(의미 검색) 여부 결정

@@ -18,12 +18,12 @@ docker compose ps
 
   | 어디 | 무엇에 붙나 | 값 넣는 곳 |
   |---|---|---|
-  | `observability/.env` 의 `DRIVE_ENV` | 지표·로그(Alloy 가 수집하면서 붙임) | 바꾼 뒤 Alloy 만 다시 띄운다: `docker compose up -d --no-deps alloy` |
-  | 앱의 `OTEL_RESOURCE_ATTRIBUTES` | 트레이스(`deployment.environment`, agent 가 Alloy 로 보냄) | "DriveAPI (loadtest)" 실행 구성 환경변수의 `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=perf_1`(기본) — 바꾸면 앱을 다시 띄운다 |
+  | `observability/.env` 의 `STOWBASE_ENV` | 지표·로그(Alloy 가 수집하면서 붙임) | 바꾼 뒤 Alloy 만 다시 띄운다: `docker compose up -d --no-deps alloy` |
+  | 앱의 `OTEL_RESOURCE_ATTRIBUTES` | 트레이스(`deployment.environment`, agent 가 Alloy 로 보냄) | "StowbaseAPI (loadtest)" 실행 구성 환경변수의 `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=perf_1`(기본) — 바꾸면 앱을 다시 띄운다 |
 
   - 기본은 둘 다 `perf_1` 이다(`.env` 는 손으로 맞춘다). 회차를 나눠 보려면 두 곳을 같이 바꾼다(예: `perf_2`).
-  - 이전 셸에 `DRIVE_ENV` 가 남아 있으면 `.env` 보다 우선한다. compose 는 **새 터미널에서** 실행한다.
-- 부하 테스트 DB 는 `localhost:15440`(DB·계정 `drive_load`), 스토리지는 RustFS `localhost:19010`(버킷 `drive-load`)이다.
+  - 이전 셸에 `STOWBASE_ENV` 가 남아 있으면 `.env` 보다 우선한다. compose 는 **새 터미널에서** 실행한다.
+- 부하 테스트 DB 는 `localhost:15440`(DB·계정 `stowbase_load`), 스토리지는 RustFS `localhost:19010`(버킷 `stowbase-load`)이다.
 
 ### 1-2. 데이터
 
@@ -32,38 +32,38 @@ docker compose ps
 
 ```powershell
 cd C:\intelliJProject\klmin-drive\observability
-docker compose exec -T loadtest-db psql -U drive_load -d postgres -c "DROP DATABASE drive_load" -c "CREATE DATABASE drive_load"
-docker compose exec -T loadtest-db psql -U drive_load -d drive_load -c "CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS pg_stat_statements;"
+docker compose exec -T loadtest-db psql -U stowbase_load -d postgres -c "DROP DATABASE stowbase_load" -c "CREATE DATABASE stowbase_load"
+docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -c "CREATE EXTENSION IF NOT EXISTS pgcrypto; CREATE EXTENSION IF NOT EXISTS pg_stat_statements;"
 ```
 여기서 앱(1-3)을 한 번 띄웠다가 내린다. 그다음:
 ```powershell
-docker compose exec -T loadtest-db psql -U drive_load -d drive_load -c "UPDATE tb_tenant SET subdomain='perf' WHERE tenant_seq=1" -c "UPDATE tb_user SET enc_pwd='{bcrypt}'||crypt('PerfAdmin!2345', gen_salt('bf',10)) WHERE user_seq=2"
-cmd /c "docker compose exec -T loadtest-db psql -U drive_load -d drive_load -v ON_ERROR_STOP=1 -v phase=users < k6\minspec-seed.sql"
-cmd /c "docker compose exec -T loadtest-db psql -U drive_load -d drive_load -v ON_ERROR_STOP=1 < k6\minspec-resources.sql"
-cmd /c "docker compose exec -T loadtest-db psql -U drive_load -d drive_load -v ON_ERROR_STOP=1 -v phase=social < k6\minspec-seed.sql"
+docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -c "UPDATE tb_tenant SET subdomain='perf' WHERE tenant_seq=1" -c "UPDATE tb_user SET enc_pwd='{bcrypt}'||crypt('PerfAdmin!2345', gen_salt('bf',10)) WHERE user_seq=2"
+cmd /c "docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -v ON_ERROR_STOP=1 -v phase=users < k6\minspec-seed.sql"
+cmd /c "docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -v ON_ERROR_STOP=1 < k6\minspec-resources.sql"
+cmd /c "docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -v ON_ERROR_STOP=1 -v phase=social < k6\minspec-seed.sql"
 ```
 (SQL 파일은 `cmd /c ... <` 로 넘긴다. PowerShell 5.1 의 `Get-Content | docker` 파이프는 한글을 `?` 로 바꿔 '대용량폴더' 같은 이름이 깨진다)
 
 - 계정: 관리자 `admin` / `PerfAdmin!2345`, 사용자 `perf0001@perf.test` ~ `perf1000@perf.test` / `PerfUser!2345`(부하 테스트 DB 전용 값)
 - 다운로드 대상 루트 파일은 스토리지에 객체가 있어야 한다. 키 목록은 `SELECT resource_save_name FROM tb_resource WHERE resource_type='FILE' AND parent_folder_seq IS NULL`,
-  올리기는 `amazon/aws-cli` 컨테이너(네트워크 `drive-observability_default`, 엔드포인트 `http://loadtest-storage:9000`)로 한다.
+  올리기는 `amazon/aws-cli` 컨테이너(네트워크 `stowbase-observability_default`, 엔드포인트 `http://loadtest-storage:9000`)로 한다.
 
 ### 1-3. 앱
 
-IntelliJ 실행 구성 **"DriveAPI (loadtest)"** 로 띄운다(서비스 8082, 관리 8091). 평소 DriveAPI(8080)는 관리 포트 8091 이 겹쳐서 끈다.
+IntelliJ 실행 구성 **"StowbaseAPI (loadtest)"** 로 띄운다(서비스 8082, 관리 8091). 평소 StowbaseAPI(8080)는 관리 포트 8091 이 겹쳐서 끈다.
 
-- 실행 구성에 들어 있는 것: 부하 테스트 DB·스토리지 주소, 로그인 제한 끄기(`--DRIVE_RATE_LIMIT_ENABLED=false` — 기본값은 IP 당 분당 100회라
+- 실행 구성에 들어 있는 것: 부하 테스트 DB·스토리지 주소, 로그인 제한 끄기(`--STOWBASE_RATE_LIMIT_ENABLED=false` — 기본값은 IP 당 분당 100회라
   k6 가 한 IP 로 1,000명을 로그인시키면 막힌다), 트레이스용 OpenTelemetry agent(VM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` + `OTEL_*` 환경변수,
-  트레이스 환경 이름 `deployment.environment=perf_1`, 1-1). agent jar 는 Gradle 빌드(`classes` 이상) 때 `DriveAPI/build/otel/` 에 받아지고 `gradlew clean` 하면 지워진다 — [AGENT.md](../AGENT.md)
+  트레이스 환경 이름 `deployment.environment=perf_1`, 1-1). agent jar 는 Gradle 빌드(`classes` 이상) 때 `StowbaseAPI/build/otel/` 에 받아지고 `gradlew clean` 하면 지워진다 — [AGENT.md](../AGENT.md)
 - IntelliJ 없이 띄울 때는 jar 로 같은 인자를 준다.
   ```powershell
-  cd C:\intelliJProject\klmin-drive\DriveAPI
+  cd C:\intelliJProject\klmin-drive\StowbaseAPI
   .\gradlew.bat bootJar
   ```
-  그다음 실행 구성의 `OTEL_*` 환경변수를 셸에 넣고 `java <실행 구성의 VM 옵션> -jar build\libs\Thinkfree-Drive-*.jar <실행 구성의 프로그램 인자>` (`.run/DriveAPI (loadtest).run.xml` 에서 복사)
+  그다음 실행 구성의 `OTEL_*` 환경변수를 셸에 넣고 `java <실행 구성의 VM 옵션> -jar build\libs\Stowbase-*.jar <실행 구성의 프로그램 인자>` (`.run/StowbaseAPI (loadtest).run.xml` 에서 복사)
 - IntelliJ·jar 로 띄운 앱은 CPU 제한이 없다. TPS 숫자는 사양 비교용이 아니라 흐름·회귀 확인용이다(vCPU·힙을 묶은 사양 측정은 5장 `run-sweep.ps1`).
 
-확인: http://localhost:9090/targets 에서 `drive-api` 가 UP, Grafana "Drive APM 개요" 에 `env` 값이 보인다.
+확인: http://localhost:9090/targets 에서 `stowbase-api` 가 UP, Grafana "Stowbase APM 개요" 에 `env` 값이 보인다.
 
 ## 2. 실행 — `run-minspec.ps1`
 
@@ -80,7 +80,7 @@ cd C:\intelliJProject\klmin-drive\observability\k6
 | `-TestId` | 회차 이름. k6 지표의 `testid` 라벨이자 결과 폴더 이름. **매번 새로** | (필수) |
 | `-Mode` | `rate` = 고정 도착률(초당 `-Rate` 요청, think time 없음) / `users` = 고정 동시 사용자 `-Vus` 명 | `rate` |
 | `-Duration` | 측정 시간(setup 로그인 시간 제외) | `3m` |
-| `-Env` | Grafana 링크에 넣을 `env` 값(1-1 의 `DRIVE_ENV`·`deployment.environment`) | `perf_1` |
+| `-Env` | Grafana 링크에 넣을 `env` 값(1-1 의 `STOWBASE_ENV`·`deployment.environment`) | `perf_1` |
 | `-Script` | 시나리오 파일 | 이 폴더의 `minspec.js` |
 | `-Note` | 기록에 남길 메모(바꾼 설정 등) | |
 
@@ -110,8 +110,8 @@ cd C:\intelliJProject\klmin-drive\observability\k6
 | Tempo(트레이스) | 14일 | `tempo/config.yaml` `block_retention` |
 | Loki(로그) | 14일 | `loki/config.yaml` `retention_period` |
 
-- "Drive 최소사양 측정" 은 `var-testid` 로 그 회차만 거른다. 회차 목록 드롭다운에서 다른 회차를 골라 비교할 수 있다.
-- "Drive APM 개요" 는 `testid` 가 없다(앱 지표에는 k6 라벨이 없다). 시간으로만 나눈다. 그래서 **회차를 겹쳐 돌리지 않는다.**
+- "Stowbase 최소사양 측정" 은 `var-testid` 로 그 회차만 거른다. 회차 목록 드롭다운에서 다른 회차를 골라 비교할 수 있다.
+- "Stowbase APM 개요" 는 `testid` 가 없다(앱 지표에는 k6 라벨이 없다). 시간으로만 나눈다. 그래서 **회차를 겹쳐 돌리지 않는다.**
 - Grafana 화면에서 직접 고정하려면 시간 선택기에서 구간을 고른 뒤 Share → Link → "Lock time range"(상대 시간 `now-30m` 을 절대 시각으로 바꿈).
 
 ### 3-2. Grafana 스냅샷 — 손으로, 지울 때까지
@@ -146,10 +146,10 @@ $env:GRAFANA_TOKEN = "<Administration → Service accounts 에서 만든 토큰>
 | 어디서 | 무엇을 |
 |---|---|
 | `run.md` k6 요약 | `server_err`, `dropped`, 동작별 p95. `SLO: PASS/FAIL` |
-| Drive 최소사양 측정 | TPS·VU·에러율·동작별 p95 시간 흐름, 같은 화면의 서버 CPU·힙·Hikari·PG |
-| Drive APM 개요 | 5xx 비율·에러 요청 XLog(빨간 점) → 점 클릭 → "트레이스 상세" 행 펼치기 → 어느 span 에서 실패했는지 |
-| Drive APM 개요 · 동시성·병목 | Tomcat 바쁜 스레드·Hikari 대기·S3 커넥션 대기·다운로드 스트림 거절 — 어디서 줄이 섰는지 |
-| 앱 로그 | `C:/log/drive/backend/drive-server.log` 또는 대시보드 "WARN · ERROR 로그" |
+| Stowbase 최소사양 측정 | TPS·VU·에러율·동작별 p95 시간 흐름, 같은 화면의 서버 CPU·힙·Hikari·PG |
+| Stowbase APM 개요 | 5xx 비율·에러 요청 XLog(빨간 점) → 점 클릭 → "트레이스 상세" 행 펼치기 → 어느 span 에서 실패했는지 |
+| Stowbase APM 개요 · 동시성·병목 | Tomcat 바쁜 스레드·Hikari 대기·S3 커넥션 대기·다운로드 스트림 거절 — 어디서 줄이 섰는지 |
+| 앱 로그 | `C:/log/stowbase/backend/stowbase-server.log` 또는 대시보드 "WARN · ERROR 로그" |
 
 자주 보는 것:
 - 업로드 503 + 로그 `Upload body rejected — all 50 upload permits busy` — 업로드 동시 처리 상한(`UploadConcurrencyLimitFilter`). 측정 시작 직후 VU 가 몰릴 때 몇 건 나온다
@@ -165,8 +165,8 @@ $env:GRAFANA_TOKEN = "<Administration → Service accounts 에서 만든 토큰>
 준비는 1-1(관측 스택)과 1-2(데이터)만 있으면 된다. 앱은 스크립트가 띄우므로 IntelliJ 앱은 끈다(8082 가 비어 있어야 한다).
 
 ```powershell
-cd C:\intelliJProject\klmin-drive\DriveAPI
-.\gradlew.bat bootJar                # 측정할 코드로 jar 를 만든다(DriveAPI/build/libs 의 최신 jar 를 쓴다)
+cd C:\intelliJProject\klmin-drive\StowbaseAPI
+.\gradlew.bat bootJar                # 측정할 코드로 jar 를 만든다(StowbaseAPI/build/libs 의 최신 jar 를 쓴다)
 cd ..\observability\k6
 .\run-sweep.ps1 -SweepId 2c-1203                           # 2 vCPU · 힙 2GB · 85,120,145,170 TPS 각 3분 (약 20분)
 ```
@@ -181,35 +181,35 @@ cd ..\observability\k6
 | `-WarmRate`, `-WarmDuration` | 40, 2m | 워밍업(JIT·커넥션 풀·캐시). 판정에 넣지 않는다 |
 | `-DbCpus`, `-DbMemGb` | 4, 4 | loadtest-db 컨테이너 상한(`docker update`). 0 이면 손대지 않는다 |
 | `-StorageCpus`, `-StorageMemGb` | 2, 2 | loadtest-storage 컨테이너 상한 |
-| `-Jar` | DriveAPI/target 최신 | 다른 jar 로 잴 때 |
+| `-Jar` | StowbaseAPI/target 최신 | 다른 jar 로 잴 때 |
 | `-NoReset` | 끔 | DB 를 되돌리지 않고 이어서 잰다 |
-| `-ResetBase` | 끔 | 기준 스냅숏을 지금 `drive_load` 로 다시 만든다(다시 시딩한 뒤) |
+| `-ResetBase` | 끔 | 기준 스냅숏을 지금 `stowbase_load` 로 다시 만든다(다시 시딩한 뒤) |
 | `-KeepApp` | 끔 | 끝나고 앱을 띄워 둔다 |
 
-순서: 컨테이너 켜기·상한 → `drive_load` 를 `drive_load_base` 로 되돌리기 → 앱 기동(8082/8091) → 워밍업 → 단계별 k6.
+순서: 컨테이너 켜기·상한 → `stowbase_load` 를 `stowbase_load_base` 로 되돌리기 → 앱 기동(8082/8091) → 워밍업 → 단계별 k6.
 판정은 SLO(지연·서버 에러) 통과에 더해 목표 도착률을 실제로 처리했는지(dropped 0, 실제 TPS ≥ 목표의 98%)까지 본다.
 어떤 단계가 FAIL 이면 직전 PASS 와의 중간값을 한 번 더 재고 멈춘다(120 PASS, 145 FAIL → 132).
 
-- **기준 스냅숏**: 처음 실행할 때 `drive_load_base` 가 없으면 그때의 `drive_load` 를 복사해 만든다. 깨끗한 상태로 재려면 1-2 로 다시 시딩한 뒤 `-ResetBase` 로 한 번 돌린다.
+- **기준 스냅숏**: 처음 실행할 때 `stowbase_load_base` 가 없으면 그때의 `stowbase_load` 를 복사해 만든다. 깨끗한 상태로 재려면 1-2 로 다시 시딩한 뒤 `-ResetBase` 로 한 번 돌린다.
 - 스케줄러 배치는 끈다 — 물리 삭제가 돌면 DB 를 되돌린 뒤 스토리지 객체가 없는 파일이 생긴다.
 - k6 는 E코어(논리 16-27)에 고정해 앱 코어와 겹치지 않게 한다. DB·스토리지 컨테이너는 Docker Desktop VM 안이라 코어를 고정하지 못한다.
 - 측정 중에는 IntelliJ 빌드·색인 같은 무거운 작업을 하지 않는다(같은 PC CPU 를 나눠 쓴다).
-- 앱 포트가 8082/8091 이라 Alloy 수집은 평소 loadtest 와 같다. 앱은 OpenTelemetry agent 를 붙여 띄우고 `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=<-Env>` 로 트레이스 환경을 지표·Grafana 링크와 맞춘다(1-1). agent jar(`DriveAPI/build/otel/`)가 있어야 한다. Grafana 는 따로 설정할 것이 없다.
+- 앱 포트가 8082/8091 이라 Alloy 수집은 평소 loadtest 와 같다. 앱은 OpenTelemetry agent 를 붙여 띄우고 `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=<-Env>` 로 트레이스 환경을 지표·Grafana 링크와 맞춘다(1-1). agent jar(`StowbaseAPI/build/otel/`)가 있어야 한다. Grafana 는 따로 설정할 것이 없다.
 
 ### 5-2. 결과와 Grafana
 
 `results/<날짜>-sweep-<SweepId>/summary.md` 에 조건 표, 단계별 표(실제 TPS·조회/검색 p95·p99·전체 p99·서버 에러·dropped·API CPU·PG CPU·판정), 결론("SLO 를 지킨 최대 도착률")과 단계별 Grafana 고정 링크가 남는다.
 단계별 k6 원문은 `<testid>.log`, 앱 콘솔은 `app.log`, GC 로그는 `gc.log`.
 
-Grafana: summary.md 의 단계별 "보기" 링크를 연다 — "Drive 최소사양 측정" 이 그 단계 testid·구간으로 열린다. 대시보드에서 직접 고를 때는 상단 "회차"(testid)에서 `<SweepId>-r120` 처럼 고른다.
+Grafana: summary.md 의 단계별 "보기" 링크를 연다 — "Stowbase 최소사양 측정" 이 그 단계 testid·구간으로 열린다. 대시보드에서 직접 고를 때는 상단 "회차"(testid)에서 `<SweepId>-r120` 처럼 고른다.
 
 KPI 자료:
 - 결론 한 줄 + summary.md 의 조건 표와 단계별 표
-- 사진: 통과한 최대 단계의 "Drive 최소사양 측정" 화면 1장(목표 TPS 를 꾸준히 처리, 에러 0, 자원 여유), 처음 무너진 단계 1장(어디서 한계가 오는지 — PG CPU·Hikari 대기·p95)
+- 사진: 통과한 최대 단계의 "Stowbase 최소사양 측정" 화면 1장(목표 TPS 를 꾸준히 처리, 에러 0, 자원 여유), 처음 무너진 단계 1장(어디서 한계가 오는지 — PG CPU·Hikari 대기·p95)
 - 한 PC 에서 코어를 나눠 흉내 낸 측정이라는 점을 함께 적는다
 
 ## 6. 끝나고
 
-- 앱을 내리고 평소 DriveAPI 로 돌아간다.
-- `observability/.env` 의 `DRIVE_ENV` 를 원래 값(`local`)으로 돌리고 Alloy 만 다시 띄운다(새 터미널).
+- 앱을 내리고 평소 StowbaseAPI 로 돌아간다.
+- `observability/.env` 의 `STOWBASE_ENV` 를 원래 값(`local`)으로 돌리고 Alloy 만 다시 띄운다(새 터미널).
 - `results/<날짜>-<TestId>/` 를 남길 회차만 커밋한다. 시험 삼아 돌린 회차는 지운다.

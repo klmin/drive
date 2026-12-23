@@ -41,7 +41,7 @@ def git_top(path):
 
 # 훅 cwd 가 저장소 밖이어도 'cd 저장소 && ...' 를 볼 수 있게 훅 스크립트 위치로 대신 정한다
 TOP = git_top(cwd) or git_top(os.environ.get("HOOK_DIR") or ".")
-ALLOW_MIGRATION_EDIT = os.environ.get("DRIVE_ALLOW_MIGRATION_EDIT") == "1"
+ALLOW_MIGRATION_EDIT = os.environ.get("STOWBASE_ALLOW_MIGRATION_EDIT") == "1"
 
 SEPARATORS = {"&&", "||", ";", "|", "&", "|&", ";;", "\n", "(", ")"}
 REDIRECTS = {"<", "<<<", ">", ">>", ">|", "&>", "&>>", "<>", ">&", "<&"}
@@ -68,11 +68,11 @@ WRAPPERS = {
     "command": ("", set(), 0), "nohup": ("", set(), 0), "setsid": ("", set(), 0),
 }
 # 디렉터리째 지우거나 옮기면 안의 보호 파일도 사라진다(저장소 기준 경로 → 종류)
-PROTECTED_TREES = {"DriveAPI/src/main/jooq": "jooq", "docs/openapi": "openapi", "DriveFront/types": "apitypes",
-                   "DriveAPI/src/main/resources/db/migration": "migration"}
+PROTECTED_TREES = {"StowbaseAPI/src/main/jooq": "jooq", "docs/openapi": "openapi", "StowbaseFront/types": "apitypes",
+                   "StowbaseAPI/src/main/resources/db/migration": "migration"}
 GLOB_CHARS = re.compile(r"[*?\[]")
 COPY_RECURSIVE = re.compile(r"^-[a-zA-Z]*[rRa]")
-PROTECTED_SAMPLES = ("drive-api.json", "Tables.java", "api.gen.ts", "V1__init.sql")  # find -name 패턴이 보호 파일에 닿는지 볼 대표 이름
+PROTECTED_SAMPLES = ("stowbase-api.json", "Tables.java", "api.gen.ts", "V1__init.sql")  # find -name 패턴이 보호 파일에 닿는지 볼 대표 이름
 
 
 def quoted_at(line, index):
@@ -306,7 +306,7 @@ _main_migrations = None
 
 
 def main_migrations():
-    """main 에 있는 마이그레이션 파일 이름. main 을 찾지 못하면 None(판단 불가 → 보호)"""
+    """main 에 있는 마이그레이션 파일 이름(백엔드 폴더 이름이 바뀌어도 찾는다). main 을 찾지 못하면 None(판단 불가 → 보호)"""
     global _main_migrations
     if _main_migrations is None:
         _main_migrations = False
@@ -315,10 +315,10 @@ def main_migrations():
             refs = ["origin/main"] + subprocess.run(["git", "-C", top, "for-each-ref", "--format=%(refname:short)", "refs/remotes/*/main"],
                                                     capture_output=True, text=True).stdout.split()
             for ref in refs:
-                r = subprocess.run(["git", "-C", top, "ls-tree", "-r", "--name-only", ref, "DriveAPI/src/main/resources/db/migration/"],
+                r = subprocess.run(["git", "-C", top, "ls-tree", "-r", "--name-only", ref],
                                    capture_output=True, text=True)
                 if r.returncode == 0:
-                    _main_migrations = {n.rsplit("/", 1)[-1] for n in r.stdout.split()}
+                    _main_migrations = {n.rsplit("/", 1)[-1] for n in r.stdout.splitlines() if "/src/main/resources/db/migration/" in n}
                     break
         except (subprocess.CalledProcessError, OSError):
             pass
@@ -326,7 +326,7 @@ def main_migrations():
 
 
 def protected(path):
-    """원래 문자열과 저장소 기준 경로(cwd·cd 반영) 둘 다 본다 — 'cd docs/openapi && echo x > drive-api.json'"""
+    """원래 문자열과 저장소 기준 경로(cwd·cd 반영) 둘 다 본다 — 'cd docs/openapi && echo x > stowbase-api.json'"""
     return protected_kind(path) or next((k for r in resolve(path) for k in [protected_kind(r)] if k), None)
 
 
@@ -336,7 +336,7 @@ def protected_kind(path):
         return "jooq"
     if re.search(r"(^|/)docs/openapi/[^/]*\.json$", p):
         return "openapi"
-    if re.search(r"(^|/)DriveFront/types/[^/]*\.gen\.ts$", p):
+    if re.search(r"(^|/)StowbaseFront/types/[^/]*\.gen\.ts$", p):
         return "apitypes"
     # 경로는 cd 를 거쳐 상대 경로일 수 있으므로 파일 이름으로 본다(guard-files.sh 와 같은 대상, 같은 예외 변수)
     if re.search(r"(^|/)V[^/]*\.sql$", p) and ("db/migration" in p or "/" not in p) and not ALLOW_MIGRATION_EDIT:
@@ -493,13 +493,13 @@ case "$verdict" in
     echo ".env 류는 비밀값이 있을 수 있어 읽지 않습니다. 필요한 키는 .env.example 로 확인하고, 비밀값은 사람에게 요청하세요." >&2
     exit 2 ;;
   protected:jooq)
-    echo "jOOQ 생성 코드는 직접 고치지 않습니다. 마이그레이션을 고친 뒤 'cd DriveAPI && ./gradlew jooqCodegen' 으로 다시 만드세요." >&2
+    echo "jOOQ 생성 코드는 직접 고치지 않습니다. 마이그레이션을 고친 뒤 'cd StowbaseAPI && ./gradlew jooqCodegen' 으로 다시 만드세요." >&2
     exit 2 ;;
   protected:openapi)
-    echo "OpenAPI 문서는 직접 고치지 않습니다. 컨트롤러를 고친 뒤 'cd DriveAPI && ./gradlew openapiExport' 로 다시 만드세요." >&2
+    echo "OpenAPI 문서는 직접 고치지 않습니다. 컨트롤러를 고친 뒤 'cd StowbaseAPI && ./gradlew openapiExport' 로 다시 만드세요." >&2
     exit 2 ;;
   protected:apitypes)
-    echo "프론트 API 생성 타입(DriveFront/types/*.gen.ts)은 직접 고치지 않습니다. docs/openapi 를 다시 내보낸 뒤 'cd DriveFront && npm run api:types' 로 다시 만드세요." >&2
+    echo "프론트 API 생성 타입(StowbaseFront/types/*.gen.ts)은 직접 고치지 않습니다. docs/openapi 를 다시 내보낸 뒤 'cd StowbaseFront && npm run api:types' 로 다시 만드세요." >&2
     exit 2 ;;
   protected:migration)
     echo "main 에 이미 있는 마이그레이션은 고치지 않습니다. 새 V 파일을 만드세요(.claude/skills/add-migration)." >&2

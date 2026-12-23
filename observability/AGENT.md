@@ -14,20 +14,20 @@ agent 는 메트릭·로그는 보내지 않게 끈다(`OTEL_METRICS_EXPORTER=no
 
 ## agent jar
 
-설치할 필요 없다. 빌드할 때 Gradle 이 받아 `DriveAPI/build/otel/opentelemetry-javaagent.jar` 에 둔다
+설치할 필요 없다. 빌드할 때 Gradle 이 받아 `StowbaseAPI/build/otel/opentelemetry-javaagent.jar` 에 둔다
 (`build.gradle.kts` 의 `copyOtelAgent`, 버전은 `gradle/libs.versions.toml` 의 `otel-agent`). 앱 jar 안에는 들어가지 않는다.
 서버에 배포할 때는 이 jar 를 앱 jar 옆에 같이 둔다.
 
 ## 실행
 
 ```
-java -javaagent:build/otel/opentelemetry-javaagent.jar -jar build/libs/Thinkfree-Drive-*.jar
+java -javaagent:build/otel/opentelemetry-javaagent.jar -jar build/libs/Stowbase-*.jar
 ```
 
 환경변수:
 
 ```
-OTEL_SERVICE_NAME=drive-api
+OTEL_SERVICE_NAME=stowbase-api
 OTEL_RESOURCE_ATTRIBUTES=deployment.environment=local
 OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf
@@ -47,7 +47,7 @@ SQL 바인드 값은 agent 기본값대로 `?` 로 가려진다(`db.statement`).
 ## 코드에서 하는 것 (`opentelemetry-api` 만 의존, agent 없으면 아무 일도 안 한다)
 
 - `TenantFilter` — 요청 span 에 `tenant.seq`
-- `TraceIdRequestAttributeFilter` — 액세스 로그용 traceId, 요청 span 에 쿼리(토큰 마스킹)·`x-drive-role`·클라이언트 IP·요청 크기를 **요청 시작 때** 붙인다.
+- `TraceIdRequestAttributeFilter` — 액세스 로그용 traceId, 요청 span 에 쿼리(토큰 마스킹)·`x-stowbase-role`·클라이언트 IP·요청 크기를 **요청 시작 때** 붙인다.
   agent 가 넣은 원본 `url.query` 를 마스킹 값으로 덮어쓴다. 끝날 때 붙이면 비동기 요청(다운로드 스트리밍)은 다른 스레드라 놓친다.
 - `HttpRequestDetailObservationFilter` — 응답 크기(동기 요청만)
 - `OtelAgentSpanContext` — exemplar 에 agent 의 traceId
@@ -67,9 +67,9 @@ Grafana 대시보드의 TraceQL 은 두 이름을 다 본다(`span.uri="$uri" ||
 
 ## 로컬에서 띄우기
 
-- **"DriveAPI (loadtest)"** 실행 구성: `-javaagent` 와 위 환경변수(`deployment.environment=perf_1`)가 들어 있다.
-  agent jar 는 Gradle 빌드(IntelliJ 빌드 포함) 때 받으므로 따로 할 일이 없다. 없으면 `DriveAPI` 에서 `./gradlew classes` 를 돌린다.
-- **"DriveAPI"**(평소 개발) 실행 구성: agent 가 없다 — 트레이스 없이 뜬다. 트레이스를 보려면 VM 옵션에
+- **"StowbaseAPI (loadtest)"** 실행 구성: `-javaagent` 와 위 환경변수(`deployment.environment=perf_1`)가 들어 있다.
+  agent jar 는 Gradle 빌드(IntelliJ 빌드 포함) 때 받으므로 따로 할 일이 없다. 없으면 `StowbaseAPI` 에서 `./gradlew classes` 를 돌린다.
+- **"StowbaseAPI"**(평소 개발) 실행 구성: agent 가 없다 — 트레이스 없이 뜬다. 트레이스를 보려면 VM 옵션에
   `-javaagent:build/otel/opentelemetry-javaagent.jar` 를, 환경변수에 위 값(`deployment.environment=local`)을 넣는다.
 - 최소사양 스윕(`k6/run-sweep.ps1`)은 스크립트가 agent 를 붙여 띄운다(`-Env` → `deployment.environment`).
 
@@ -84,5 +84,5 @@ Grafana 대시보드의 TraceQL 은 두 이름을 다 본다(`span.uri="$uri" ||
 | 비용 | — | Non-Heap +32MiB, 기동 +3초 |
 
 알려진 차이: 비동기 다운로드 요청 span 에는 `http.response.body.size` 가 없다(span 이 먼저 닫힘).
-Redis span `db.statement` 에 키 이름(`drive:bl:<토큰 해시>`)이 보인다(값은 안 실림).
+Redis span `db.statement` 에 키 이름(`stowbase:bl:<토큰 해시>`)이 보인다(값은 안 실림).
 요청 밖 DB 작업(스케줄러·기동)도 루트 트레이스가 되어 tail 샘플링 10% 로 일부 남는다.

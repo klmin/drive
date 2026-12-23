@@ -33,7 +33,7 @@ $summary = Join-Path $outDir 'summary.json'
 
 # 앱이 떠 있는지 먼저 확인(관리 포트)
 try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 5 'http://localhost:8091/actuator/health' | Out-Null }
-catch { throw '앱(관리 포트 8091)이 응답하지 않는다 — "DriveAPI (loadtest)" 를 먼저 띄운다' }
+catch { throw '앱(관리 포트 8091)이 응답하지 않는다 — "StowbaseAPI (loadtest)" 를 먼저 띄운다' }
 
 $env:BASE = $Base; $env:MODE = $Mode; $env:DURATION = $Duration; $env:LABEL = $TestId; $env:OUT = $summary
 if ($Mode -eq 'rate') { $env:RATE = "$Rate" } else { $env:VUS = "$Vus"; $env:RAMP = $Ramp }
@@ -57,8 +57,8 @@ $pad = 30000   # 앞뒤 30초 여유(그래프 가장자리·rate 창)
 $fromMs = (ConvertTo-EpochMs $startedAt) - $pad
 $measureMs = ConvertTo-EpochMs $measureFrom
 $toMs = (ConvertTo-EpochMs $endedAt) + $pad
-$minSpecUrl = "$Grafana/d/drive-min-spec/?from=$fromMs&to=$toMs&var-testid=$TestId&var-env=$Env&var-db=drive_load"
-$apmUrl = "$Grafana/d/drive-apm-overview/?from=$measureMs&to=$toMs&var-env=$Env&refresh="
+$minSpecUrl = "$Grafana/d/stowbase-min-spec/?from=$fromMs&to=$toMs&var-testid=$TestId&var-env=$Env&var-db=stowbase_load"
+$apmUrl = "$Grafana/d/stowbase-apm-overview/?from=$measureMs&to=$toMs&var-env=$Env&refresh="
 
 # Grafana 주석 — 토큰이 있을 때만(익명 Viewer 는 주석을 못 만든다)
 $annotation = '토큰 없음 — 건너뜀'
@@ -88,8 +88,8 @@ $load = if ($Mode -eq 'rate') { "rate $Rate/s" } else { "users $Vus (ramp $Ramp)
 | 메모 | $Note |
 
 ## 이 구간 고정 링크 (Prometheus 15일·Tempo/Loki 14일 동안 유효)
-- Drive 최소사양 측정: $minSpecUrl
-- Drive APM 개요(측정 구간): $apmUrl
+- Stowbase 최소사양 측정: $minSpecUrl
+- Stowbase APM 개요(측정 구간): $apmUrl
 
 ## k6 요약
 ``````

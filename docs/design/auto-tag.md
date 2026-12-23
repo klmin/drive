@@ -5,15 +5,15 @@
 ## 1. 흐름
 
 ```
-outbox → drive.resource.content → 추출 → tb_document_chunk
-                                    └→ drive.document.extracted ┬ drive-docai-index  (색인)
-                                                                ├ drive-pii-scan     (민감정보)
-                                                                └ drive-docai-label  (분류) → tb_document_index
+outbox → stowbase.resource.content → 추출 → tb_document_chunk
+                                    └→ stowbase.document.extracted ┬ stowbase-docai-index  (색인)
+                                                                ├ stowbase-pii-scan     (민감정보)
+                                                                └ stowbase-docai-label  (분류) → tb_document_index
 ```
 
-- 새 토픽·큐는 없다. 있던 `drive.document.extracted` 를 컨슈머 그룹 하나가 더 읽는다. LLM 이 느리거나 죽어도 색인·탐지는 막히지 않는다
-- 컨테이너는 색인과 따로 두고 WAS 당 1개만 돌린다. 백필이 사용자의 요약·Q&A 와 LLM 요청 한도를 다투지 않게 하려는 것이다(`DRIVE_DOCUMENT_LABEL_CONCURRENCY`)
-- 재시도와 DLQ(`drive.document.extracted.dlq`)는 색인기와 같은 규칙이다. 출력 상한에 걸려 잘린 응답은 다시 불러도 같으므로 재시도하지 않고 원인을 로그에 남긴 뒤 DLQ 로 보낸다(`DRIVE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS`)
+- 새 토픽·큐는 없다. 있던 `stowbase.document.extracted` 를 컨슈머 그룹 하나가 더 읽는다. LLM 이 느리거나 죽어도 색인·탐지는 막히지 않는다
+- 컨테이너는 색인과 따로 두고 WAS 당 1개만 돌린다. 백필이 사용자의 요약·Q&A 와 LLM 요청 한도를 다투지 않게 하려는 것이다(`STOWBASE_DOCUMENT_LABEL_CONCURRENCY`)
+- 재시도와 DLQ(`stowbase.document.extracted.dlq`)는 색인기와 같은 규칙이다. 출력 상한에 걸려 잘린 응답은 다시 불러도 같으므로 재시도하지 않고 원인을 로그에 남긴 뒤 DLQ 로 보낸다(`STOWBASE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS`)
 - 색인은 끝났지만 분류가 없는 파일의 소유자가 바뀌면 새 소유자로 다시 쌓는다. 색인기는 이미 색인한 파일을 건너뛴다
 - 재시도를 다 쓴 파일과 기존 파일은 문서 AI 백필이 다시 분류한다. 이미 분류한 내용은 건너뛰므로 백필이 겹쳐도 LLM 을 다시 부르지 않는다
 - 켜기·끄기는 문서 AI 설정을 그대로 따른다. 제공자가 없으면 컨슈머 빈이 생기지 않고, `hash`(개발용)면 LLM 을 부르지 않고 빈 분류를 다른 판(`none`)으로 남긴다. `openai` 로 바꾸고 백필하면 다시 분류된다
@@ -27,7 +27,7 @@ outbox → drive.resource.content → 추출 → tb_document_chunk
 | `tb_document_index` 에 열 4개(`document_type`, `tags`, `label_content_key`, `label_version`) | 이 행이 이미 소유자 이동·영구 삭제를 따라간다. 표를 따로 두면 그 처리를 다시 만들어야 한다 |
 | 필터를 OpenSearch 가 아니라 DB 조건으로 | 전체 검색의 이름·소유자·기간 조건과 권한 판정이 DB 에 있다. 인덱스 매핑 변경과 재색인도 필요 없다 |
 
-목록은 `DocumentType`(14개)·`DocumentTag`(18개) enum 이고 화면 이름은 `DriveFront/messages` 의 `documentLabel.*` 다. 목록이나 프롬프트를 바꾸면 `ChatModelClassifier.VERSION` 을 올리고 백필한다. 화면 목록·메시지가 서버 enum 과 다르면 `document-label.test.mjs` 가 실패한다.
+목록은 `DocumentType`(14개)·`DocumentTag`(18개) enum 이고 화면 이름은 `StowbaseFront/messages` 의 `documentLabel.*` 다. 목록이나 프롬프트를 바꾸면 `ChatModelClassifier.VERSION` 을 올리고 백필한다. 화면 목록·메시지가 서버 enum 과 다르면 `document-label.test.mjs` 가 실패한다.
 
 ## 3. 안전
 

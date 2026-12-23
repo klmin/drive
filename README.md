@@ -1,4 +1,4 @@
-# Drive
+# Stowbase
 
 멀티 테넌트 클라우드 드라이브 서비스. 파일·폴더 관리, 공유, 버전, 휴지통, 웹오피스 연동, 관리자/슈퍼관리자 콘솔, MCP 서버(외부 AI 클라이언트 연동)를 제공합니다.
 
@@ -18,9 +18,9 @@
 ## 디렉터리 구조
 
 ```
-DriveAPI/        Spring Boot 백엔드 (API 만 담은 jar. 화면은 nginx 이미지가 서빙)
-DriveFront/      React(Vite) 프론트엔드
-DriveInstaller/  설치 스크립트 · Docker Compose · Kubernetes 매니페스트
+StowbaseAPI/        Spring Boot 백엔드 (API 만 담은 jar. 화면은 nginx 이미지가 서빙)
+StowbaseFront/      React(Vite) 프론트엔드
+StowbaseInstaller/  설치 스크립트 · Docker Compose · Kubernetes 매니페스트
 observability/   관측성 스택(Alloy/Prometheus/Loki/Tempo/Grafana) + k6 부하 테스트
 docs/openapi/    OpenAPI 스펙(JSON)
 ```
@@ -30,14 +30,14 @@ docs/openapi/    OpenAPI 스펙(JSON)
 ### 1. 인프라 (PostgreSQL + Redis + RustFS)
 
 ```bash
-cd DriveAPI
+cd StowbaseAPI
 docker compose -f docker-compose.local.yml up -d
 ```
 
 ### 2. 백엔드
 
 ```bash
-cd DriveAPI
+cd StowbaseAPI
 cp .env.example .env          # DB·Redis·스토리지·JWT 키 등 설정
 ./gradlew bootRun              # Windows: gradlew.bat bootRun
 ```
@@ -49,12 +49,12 @@ cp .env.example .env          # DB·Redis·스토리지·JWT 키 등 설정
 ### 3. 프론트엔드
 
 ```bash
-cd DriveFront
+cd StowbaseFront
 npm install
 npm run dev                   # http://localhost:3000
 ```
 
-백엔드(8080)는 화면을 내보내지 않습니다. OAuth2 로그인·동의 화면(MCP 연결)처럼 화면과 API 가 같은 주소여야 하는 기능은 nginx 를 거쳐 확인합니다 — `DriveFront/tests/e2e/stack.sh`([사용법](DriveFront/tests/e2e/README.md)).
+백엔드(8080)는 화면을 내보내지 않습니다. OAuth2 로그인·동의 화면(MCP 연결)처럼 화면과 API 가 같은 주소여야 하는 기능은 nginx 를 거쳐 확인합니다 — `StowbaseFront/tests/e2e/stack.sh`([사용법](StowbaseFront/tests/e2e/README.md)).
 
 ### 4. 관측성 스택 (선택)
 
@@ -64,16 +64,16 @@ cp .env.example .env
 docker compose up -d          # Grafana http://localhost:3300 (admin / .env 의 GRAFANA_ADMIN_PASSWORD)
 ```
 
-스택만 띄우면 메트릭만 보입니다. 로그(Loki)까지 보려면 백엔드 `DriveAPI/.env` 에 아래를 넣고 앱을 다시 띄웁니다.
+스택만 띄우면 메트릭만 보입니다. 로그(Loki)까지 보려면 백엔드 `StowbaseAPI/.env` 에 아래를 넣고 앱을 다시 띄웁니다.
 
 ```properties
-# 콘솔 + C:/log/drive/backend/drive-server.log (Alloy 가 읽어 Loki 로). 기존 logging.config 줄을 이 값으로 바꾼다
+# 콘솔 + C:/log/stowbase/backend/stowbase-server.log (Alloy 가 읽어 Loki 로). 기존 logging.config 줄을 이 값으로 바꾼다
 logging.config=classpath:log/log4j2-server.yml
 ```
 
-트레이스(Tempo)는 OpenTelemetry Java agent 가 만듭니다. 실행 구성에 VM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` 와 `OTEL_*` 환경변수(`deployment.environment=local`)를 넣습니다. jar 는 Gradle 빌드(`classes` 이상, IntelliJ 빌드 포함) 때 `DriveAPI/build/otel/` 에 받아지고 `./gradlew clean` 하면 지워집니다. 환경변수 목록은 [observability/AGENT.md](observability/AGENT.md)를 참고하세요. agent 없이 띄우면 앱은 정상이고 트레이스만 없습니다.
+트레이스(Tempo)는 OpenTelemetry Java agent 가 만듭니다. 실행 구성에 VM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` 와 `OTEL_*` 환경변수(`deployment.environment=local`)를 넣습니다. jar 는 Gradle 빌드(`classes` 이상, IntelliJ 빌드 포함) 때 `StowbaseAPI/build/otel/` 에 받아지고 `./gradlew clean` 하면 지워집니다. 환경변수 목록은 [observability/AGENT.md](observability/AGENT.md)를 참고하세요. agent 없이 띄우면 앱은 정상이고 트레이스만 없습니다.
 
-- 로그 폴더는 `observability/.env` 의 `DRIVE_LOG_DIR`(기본 `C:/log/drive`)과 맞춥니다.
+- 로그 폴더는 `observability/.env` 의 `STOWBASE_LOG_DIR`(기본 `C:/log/stowbase`)과 맞춥니다.
 - 정상 요청의 트레이스는 tail 샘플링으로 10%만 남고 30초쯤 뒤에 보입니다. 에러·1초 이상 요청은 항상 남습니다.
 
 각 의존성·설정의 의미와 데이터 흐름은 [observability/HOW-IT-WORKS.md](observability/HOW-IT-WORKS.md), 스택 운영·알림은 [observability/README.md](observability/README.md), 부하 테스트는 [observability/k6/README.md](observability/k6/README.md)를 참고하세요.

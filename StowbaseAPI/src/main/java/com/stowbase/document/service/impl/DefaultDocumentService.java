@@ -1,0 +1,58 @@
+package com.stowbase.document.service.impl;
+
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.file.domain.FileKey;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.file.provider.FileProvider;
+import com.stowbase.document.converter.DocumentConverter;
+import com.stowbase.document.converter.DocumentToResourceConverter;
+import com.stowbase.document.dto.DocumentCreateDto;
+import com.stowbase.document.dto.DocumentCreateResult;
+import com.stowbase.document.enums.DocumentTemplateType;
+import com.stowbase.document.service.DocumentService;
+import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
+import com.stowbase.messagesource.service.MessageSourceService;
+import com.stowbase.resource.dto.file.FileContentSource;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class DefaultDocumentService implements DocumentService {
+
+    private final MessageSourceService messageSourceService;
+    private final DocumentToResourceConverter documentToResourceConverter;
+    private final DocumentConverter documentConverter;
+    private final FileWriteOrchestrator fileWriteOrchestrator;
+    private final FileProvider staticResourceProvider;
+    private final ResourceAuditService resourceAuditService;
+
+    public DocumentCreateResult create(DocumentCreateDto dto) {
+
+        DocumentTemplateType templateType = dto.getTemplateType();
+        var staticResourceKey = new FileKey(templateType.getClasspath(LocaleContextHolder.getLocale()));
+        FileData fileMetadata = staticResourceProvider.getFileData(staticResourceKey);
+        Integer userSeq = dto.getUserSeq();
+        var ownerSeq = dto.getOwnerSeq();
+        String fileName = messageSourceService.getMessage(templateType.getMessageKey());
+        String contentType = fileMetadata.contentType();
+        long contentLength = fileMetadata.contentLength();
+
+        // DUPLICATE 쓰기(FileWriteOrchestrator), 새 내용 = 템플릿 스트림(5차 패스) — 사용량 예약·메타 저장 한 트랜잭션, 스토리지 실패만 롤백,
+        // 사용량 알림은 비동기 이벤트. 행위자(사용량 예약·알림) = ownerSeq(구 흐름과 같음)
+        var fileUploadDto =
+                documentToResourceConverter.toFileUploadDto(dto, fileName, contentType, contentLength).toBuilder()
+                        .contentSource(new FileContentSource.Stream(fileMetadata))
+                        .build();
+
+        Long resourceSeq = fileWriteOrchestrator.write(fileUploadDto, ownerSeq).resourceSeq();
+
+        resourceAuditService.record(EventName.FILE_CREATE, resourceSeq, userSeq);
+
+        return documentConverter.toCreateResult(resourceSeq, userSeq);
+    }
+}

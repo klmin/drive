@@ -8,7 +8,7 @@
 import http from 'k6/http';
 import { check } from 'k6';
 import exec from 'k6/execution';
-import { BASE_URL, USER_COUNT, PASSWORD, ADMIN_ID, userId, login, roleHeaders, data, multipart } from './lib/drive.js';
+import { BASE_URL, USER_COUNT, PASSWORD, ADMIN_ID, userId, login, roleHeaders, data, multipart } from './lib/stowbase.js';
 
 const FOLDERS = parseInt(__ENV.FOLDERS || '10', 10);
 const FILES = parseInt(__ENV.FILES || '20', 10);
@@ -40,7 +40,7 @@ export function setup() {
 }
 
 function upload(parentSeq, name) {
-  const text = `${name}\n` + 'drive load test content. '.repeat(40 + Math.floor(Math.random() * 120));
+  const text = `${name}\n` + 'stowbase load test content. '.repeat(40 + Math.floor(Math.random() * 120));
   const body = { file: http.file(text, name, 'text/plain') };
   if (parentSeq) body.pfs = String(parentSeq);
   const res = http.post(`${BASE_URL}/api/v1/files`, body, { headers: roleHeaders('USER'), tags: { api: 'upload' } });

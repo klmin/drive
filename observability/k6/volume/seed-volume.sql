@@ -1,5 +1,5 @@
--- 데이터량 테스트용 대량 데이터 — 부하 테스트 DB(drive_load) 전용. seed.js 를 먼저 실행한 뒤 한 번만 실행한다(약 110만 건, 수 분).
---   docker compose exec -T loadtest-db psql -U drive_load -d drive_load < k6/volume/seed-volume.sql
+-- 데이터량 테스트용 대량 데이터 — 부하 테스트 DB(stowbase_load) 전용. seed.js 를 먼저 실행한 뒤 한 번만 실행한다(약 110만 건, 수 분).
+--   docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load < k6/volume/seed-volume.sql
 -- 사용자(lt-user-*)마다: 루트 폴더 500개 × 파일 100개, big-folder(파일 10,000개), deep-01 ~ deep-30(깊이 30, 단계마다 파일 10개)
 -- 행만 만든다(스토리지 객체 없음) — 목록·검색·트리·삭제처럼 DB 만 보는 API 용. 이 파일들은 내려받을 수 없다.
 -- 저장 키(resource_save_name)는 사용자·폴더마다 달라야 한다 — 같으면 삭제 대기열이 "아직 참조 중"으로 건너뛴다.

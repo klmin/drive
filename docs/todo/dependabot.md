@@ -2,7 +2,7 @@
 
 > 기준: 2026-11-19. 새 세션에서 이 파일만 보고 처리할 수 있게 정리. 끝내면 항목을 `[x]` + PR 번호로 바꾸고, 모두 끝나면 이 파일을 지운다.
 >
-> 2026-12: 백엔드 빌드가 Maven 에서 Gradle 로 바뀌었다. 아래의 `pom.xml`·`mvn` 은 당시 기록이고, 지금 버전은 `DriveAPI/gradle/libs.versions.toml`(버전 카탈로그), 테스트는 `./gradlew test --tests '<패턴>'` 이다.
+> 2026-12: 백엔드 빌드가 Maven 에서 Gradle 로 바뀌었다. 아래의 `pom.xml`·`mvn` 은 당시 기록이고, 지금 버전은 `StowbaseAPI/gradle/libs.versions.toml`(버전 카탈로그), 테스트는 `./gradlew test --tests '<패턴>'` 이다.
 
 ## 0. 설정 상태
 - 저장소 Settings → Code security 에서 **Dependabot alerts·security updates 가 켜져 있다**. 취약 버전을 쓰면 경고가 뜨고, 고친 버전이 있으면 Dependabot 이 버전 올림 PR 을 자동으로 만든다.
@@ -26,7 +26,7 @@
 | #1 | `org.springframework.retry:spring-retry` | 2.0.11 → **2.0.13** | medium — GHSA-2827-2mxx-j8pv(상태 저장 재시도의 캐시 고갈 → DoS) | **#29** |
 | #2 | `org.apache.httpcomponents.client5:httpclient5` | 5.5 → **5.6.3** | medium — GHSA-hjcp-jmpx-g3qm(Content-Encoding 디코딩 시 연결 누수) | **#28** |
 
-두 PR 모두 `DriveAPI/pom.xml` 의 버전 한 줄만 바꾼다(`spring-retry` 266행 근처, `httpclient5` 312행 근처 — 둘 다 Boot 관리 버전이 아니라 pom 에 직접 박혀 있다).
+두 PR 모두 `StowbaseAPI/pom.xml` 의 버전 한 줄만 바꾼다(`spring-retry` 266행 근처, `httpclient5` 312행 근처 — 둘 다 Boot 관리 버전이 아니라 pom 에 직접 박혀 있다).
 프론트 경고(`next`·`axios`·`sharp`·`postcss` 등 50여 건)는 2026-11-19 에 모두 fixed — 남은 것 없음.
 
 ### 어디서 쓰나 (테스트 범위 정할 때)

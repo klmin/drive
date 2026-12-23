@@ -1,4 +1,4 @@
-// Drive 수집 파이프라인 — "입구(가져오기·받기·읽기) → 가공 → 출구(저장소별 전송)" 선을 직접 잇는다.
+// Stowbase 수집 파이프라인 — "입구(가져오기·받기·읽기) → 가공 → 출구(저장소별 전송)" 선을 직접 잇는다.
 // 화면에서 확인: http://localhost:12345 (컴포넌트별 상태·연결 그래프)
 
 logging {
@@ -35,12 +35,12 @@ otelcol.exporter.otlp "tempo" {
 
 // ───────────────────────────── ① 메트릭: Actuator 를 가져감(pull) ─────────────────────────────
 
-prometheus.scrape "drive" {
+prometheus.scrape "stowbase" {
   targets = [{
-    "__address__" = sys.env("DRIVE_METRICS_TARGETS"),
-    "env"         = sys.env("DRIVE_ENV"),
+    "__address__" = sys.env("STOWBASE_METRICS_TARGETS"),
+    "env"         = sys.env("STOWBASE_ENV"),
   }]
-  job_name        = "drive-api"
+  job_name        = "stowbase-api"
   metrics_path    = "/actuator/prometheus"
   scrape_interval = "15s"
   forward_to      = [prometheus.remote_write.default.receiver]
@@ -66,10 +66,10 @@ prometheus.scrape "host" {
   forward_to      = [prometheus.remote_write.default.receiver]
 }
 
-// DB 지표 — 별도 exporter 컨테이너 없이 Alloy 내장 exporter 로. (Drive 는 Redis 를 쓰지 않아 Redis 수집은 없다)
+// DB 지표 — 별도 exporter 컨테이너 없이 Alloy 내장 exporter 로. (Stowbase 는 Redis 를 쓰지 않아 Redis 수집은 없다)
 // PostgreSQL: 연결 수·트랜잭션·캐시 적중률·잠금·DB 크기 (pg_stat_* 읽기만 한다)
-prometheus.exporter.postgres "drive" {
-  data_source_names = [sys.env("DRIVE_PG_DSN")]
+prometheus.exporter.postgres "stowbase" {
+  data_source_names = [sys.env("STOWBASE_PG_DSN")]
   // wal 수집기는 pg_ls_waldir 권한(pg_monitor)이 필요하다 — 앱 계정으로 붙으면 30초마다 권한 오류. 일반 계정으로 되는 것만 켠다
   //   pg_monitor 역할을 준 전용 계정이면 "wal" 을 더해도 된다
   enabled_collectors = ["database", "locks", "replication", "replication_slot", "stat_bgwriter", "stat_database", "stat_user_tables", "statio_user_tables"]
@@ -78,7 +78,7 @@ prometheus.exporter.postgres "drive" {
 }
 
 discovery.relabel "postgres" {
-  targets = prometheus.exporter.postgres.drive.targets
+  targets = prometheus.exporter.postgres.stowbase.targets
   rule {
     target_label = "job"
     replacement  = "postgres"
@@ -95,14 +95,14 @@ prometheus.scrape "postgres" {
 // 부하 테스트 DB(profile loadtest 의 loadtest-db) — 같은 compose 네트워크라 서비스 이름으로 붙는다.
 // loadtest-db 가 꺼져 있으면 30초마다 접속 오류 로그가 남는다(무해). job 이 달라 "PostgreSQL 접속 불가" 알림과 무관
 prometheus.exporter.postgres "loadtest" {
-  data_source_names  = ["postgresql://drive_load:drive_load_pw@loadtest-db:5432/drive_load?sslmode=disable"]
+  data_source_names  = ["postgresql://stowbase_load:stowbase_load_pw@loadtest-db:5432/stowbase_load?sslmode=disable"]
   enabled_collectors = ["database", "locks", "stat_bgwriter", "stat_database", "stat_user_tables", "statio_user_tables"]
   custom_queries_config_path = "/etc/alloy/pg-queries.yaml"
 }
 
 // 부하 테스트 DB 의 쿼리별 누적 시간(pg_stat_statements 상위) — 확장이 있는 이 DB 에만. 기본 지표는 위 exporter 가 내므로 끈다
 prometheus.exporter.postgres "loadtest_statements" {
-  data_source_names          = ["postgresql://drive_load:drive_load_pw@loadtest-db:5432/drive_load?sslmode=disable"]
+  data_source_names          = ["postgresql://stowbase_load:stowbase_load_pw@loadtest-db:5432/stowbase_load?sslmode=disable"]
   disable_default_metrics    = true
   disable_settings_metrics   = true
   enabled_collectors         = []
@@ -140,7 +140,7 @@ prometheus.scrape "postgres_loadtest" {
 }
 
 // ───────────────────────────── ② OTLP 수신: 앱이 보냄(push) ─────────────────────────────
-// 지금 Drive 는 트레이스만 OTLP 로 보낸다. 메트릭·로그도 OTLP 로 받을 수 있게 출구를 이어 둔다.
+// 지금 Stowbase 는 트레이스만 OTLP 로 보낸다. 메트릭·로그도 OTLP 로 받을 수 있게 출구를 이어 둔다.
 
 otelcol.receiver.otlp "default" {
   grpc {
@@ -270,24 +270,24 @@ otelcol.exporter.loki "default" {
 }
 
 // ───────────────────────────── ③ 로그: 파일을 따라 읽음(tail) ─────────────────────────────
-// 현재 파일(drive-server.log)만 읽는다. log4j2 가 굴린(rotate) 파일은 새 이름이라 같이 읽으면 중복된다.
-// drive-error.log 는 drive-server.log 의 ERROR 부분집합이라 읽지 않는다.
+// 현재 파일(stowbase-server.log)만 읽는다. log4j2 가 굴린(rotate) 파일은 새 이름이라 같이 읽으면 중복된다.
+// stowbase-error.log 는 stowbase-server.log 의 ERROR 부분집합이라 읽지 않는다.
 
-local.file_match "drive" {
+local.file_match "stowbase" {
   path_targets = [{
-    "__path__"     = "/var/log/drive/**/drive-server.log",
-    "service_name" = "drive-api",
-    "env"          = sys.env("DRIVE_ENV"),
+    "__path__"     = "/var/log/stowbase/**/stowbase-server.log",
+    "service_name" = "stowbase-api",
+    "env"          = sys.env("STOWBASE_ENV"),
   }]
   sync_period = "10s"
 }
 
-loki.source.file "drive" {
-  targets    = local.file_match.drive.targets
-  forward_to = [loki.process.drive.receiver]
+loki.source.file "stowbase" {
+  targets    = local.file_match.stowbase.targets
+  forward_to = [loki.process.stowbase.receiver]
 }
 
-loki.process "drive" {
+loki.process "stowbase" {
   // 스택 트레이스 여러 줄을 한 건으로 — 날짜로 시작하는 줄이 새 로그
   stage.multiline {
     firstline     = `^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}`
@@ -316,27 +316,27 @@ loki.process "drive" {
   forward_to = [loki.write.default.receiver]
 }
 
-// ───────────────────────────── ③-2 액세스 로그: Tomcat drive_access.log ─────────────────────────────
+// ───────────────────────────── ③-2 액세스 로그: Tomcat stowbase_access.log ─────────────────────────────
 // 요청마다 한 줄(쿼리스트링·상태·응답 크기·시간·User-Agent·요청 크기·traceId). 트레이스는 정상 요청을 10%만 남기므로
 // "누가 언제 무슨 파라미터로 불렀나"는 이 로그로 본다. 앱 로그와 섞이지 않게 service_name 을 따로 둔다.
-// 현재 파일만 읽는다(rename-on-rotate 라 굴린 파일은 drive_access.<날짜>.log 로 이름이 바뀐다).
-// 앱 기본 경로 /log/drive/web 은 DRIVE_LOG_DIR(/log/drive) 마운트 안에 있다.
+// 현재 파일만 읽는다(rename-on-rotate 라 굴린 파일은 stowbase_access.<날짜>.log 로 이름이 바뀐다).
+// 앱 기본 경로 /log/stowbase/web 은 STOWBASE_LOG_DIR(/log/stowbase) 마운트 안에 있다.
 
-local.file_match "drive_access" {
+local.file_match "stowbase_access" {
   path_targets = [{
-    "__path__"     = "/var/log/drive/**/drive_access.log",
-    "service_name" = "drive-api-access",
-    "env"          = sys.env("DRIVE_ENV"),
+    "__path__"     = "/var/log/stowbase/**/stowbase_access.log",
+    "service_name" = "stowbase-api-access",
+    "env"          = sys.env("STOWBASE_ENV"),
   }]
   sync_period = "10s"
 }
 
-loki.source.file "drive_access" {
-  targets    = local.file_match.drive_access.targets
-  forward_to = [loki.process.drive_access.receiver]
+loki.source.file "stowbase_access" {
+  targets    = local.file_match.stowbase_access.targets
+  forward_to = [loki.process.stowbase_access.receiver]
 }
 
-loki.process "drive_access" {
+loki.process "stowbase_access" {
   // 쿼리(요청줄·Referer)의 민감 값 → *** — 공유 링크 t, 다운로드 토큰 dt, 슈퍼관리자 진입 key, OIDC code·state, WebOffice ticket,
   // presigned X-Amz-*, 이름에 token·secret·password·signature·credential·apikey 가 들어간 파라미터.
   // 앱(SensitiveParameterMasker)이 디스크 파일에 쓸 때 이미 가린다 — 여기는 가리기 전에 쌓인 줄을 위한 두 번째 방어다. 목록은 함께 고친다

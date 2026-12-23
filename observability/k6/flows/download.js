@@ -1,4 +1,4 @@
-// 흐름: 내려받기 — 프론트(DriveFront hooks/useDriveDownload.ts)와 같은 순서: 다운로드 토큰 발급 → 받은 링크(linkUrl)로 GET
+// 흐름: 내려받기 — 프론트(StowbaseFront hooks/useDriveDownload.ts)와 같은 순서: 다운로드 토큰 발급 → 받은 링크(linkUrl)로 GET
 //   작은 파일: seed 파일(수 KB) — GET /api/v1/files/{id}/download-token → /api/v1/files/download?dt=…
 //   큰 파일:  VU 마다 처음 한 번 청크 API 로 올려 두고(k6-download-large-*) 계속 재사용 — 지우지 않는다
 //   폴더 zip: seed 폴더(파일 20개) — GET /api/v1/folders/{id}/download-token → /api/v1/folders/download?dt=… (서버가 zip 으로 묶어 스트리밍)
@@ -7,7 +7,7 @@ import http from 'k6/http';
 import { check } from 'k6';
 import exec from 'k6/execution';
 import { Trend } from 'k6/metrics';
-import { BASE_URL, loginAsVuUser, request, data, userId } from '../lib/drive.js';
+import { BASE_URL, loginAsVuUser, request, data, userId } from '../lib/stowbase.js';
 import { uploadKeptFile } from './upload.js';
 
 const MB = 1024 * 1024;
@@ -67,7 +67,7 @@ function downloadVia(tokenPath, kind, expectSize) {
   const started = Date.now();
   const link = data(request('GET', tokenPath, `download_token_${kind === 'zip' ? 'folder' : 'file'}`));
   if (!link || !link.linkUrl) return;
-  // linkUrl 은 API 기준 상대경로(/files/download?dt=…) — 프론트처럼 /api/v1 뒤에 붙인다(DriveFront getBaseURL() = …/api/v1).
+  // linkUrl 은 API 기준 상대경로(/files/download?dt=…) — 프론트처럼 /api/v1 뒤에 붙인다(StowbaseFront getBaseURL() = …/api/v1).
   // 링크는 서명 토큰(dt)으로 인증한다 — 프론트도 쿠키·헤더 없이 window.location 으로 연다.
   // 리다이렉트는 따라가지 않는다 — 잘못된 경로·만료 토큰은 302 → 에러 페이지(200)라, 따라가면 실패가 성공으로 보인다
   const res = http.get(`${BASE_URL}/api/v1${link.linkUrl}`, {

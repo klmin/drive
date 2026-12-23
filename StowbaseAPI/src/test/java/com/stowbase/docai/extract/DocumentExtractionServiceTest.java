@@ -1,0 +1,322 @@
+package com.stowbase.docai.extract;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.extract.DocumentExtractionService.Outcome;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.docai.ocr.OcrClaim;
+import com.stowbase.docai.ocr.OcrTextExtractor;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.malware.exception.MalwareBlockedException;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.render.RenderProcessException;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.storage.exception.StorageErrorCode;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.service.StorageService;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.io.ByteArrayInputStream;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionCallback;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.util.unit.DataSize;
+
+class DocumentExtractionServiceTest {
+
+    private final DocumentSourceReader sourceReader = mock(DocumentSourceReader.class);
+    private final DocumentRepository documentRepository = mock(DocumentRepository.class);
+    private final DocumentAiTenantPolicy tenantPolicy = mock(DocumentAiTenantPolicy.class);
+    private final StorageService storage = mock(StorageService.class);
+    private final TextExtractor textExtractor = mock(TextExtractor.class);
+    private final OcrTextExtractor ocr = mock(OcrTextExtractor.class);
+    private final OutboxAppender outbox = mock(OutboxAppender.class);
+    private final TransactionTemplate tx = mock(TransactionTemplate.class);
+    private final DocumentExtractionService service = new DocumentExtractionService(
+            sourceReader,
+            documentRepository,
+            tenantPolicy,
+            storage,
+            textExtractor,
+            ocr,
+            mock(Chunker.class),
+            outbox,
+            tx,
+            new DocumentAiProperty.Extract(DataSize.ofMegabytes(1), 1000, Duration.ofSeconds(1), Set.of("pdf")),
+            new DocumentAiMetrics(new SimpleMeterRegistry()));
+
+    private static final Instant AT = Instant.parse("2026-01-01T00:00:00Z");
+
+    @BeforeEach
+    @SuppressWarnings("unchecked")
+    void setUp() {
+        when(tenantPolicy.needsText(1)).thenReturn(true);
+        when(tx.execute(any()))
+                .thenAnswer(inv -> ((TransactionCallback<Object>) inv.getArgument(0)).doInTransaction(null));
+        when(storage.getFileData("key")).thenAnswer(inv -> content());
+    }
+
+    @Test
+    void 악성코드_안전망에_막힌_파일은_파서에_넣지_않고_FAILED_MALWARE_로_남긴다() {
+        file("pdf", null);
+        when(storage.getFileData("key")).thenThrow(MalwareBlockedException.detected(List.of("key")));
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.UNAVAILABLE);
+        verifyUnavailable(DocumentIndexStatus.FAILED, DocumentExtractionService.MALWARE);
+        verifyNoInteractions(textExtractor);
+    }
+
+    @Test
+    void 이미지는_내려받지_않고_OCR_대기열에_넣는다() {
+        file("png", null);
+        when(ocr.supports("png")).thenReturn(true);
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+        verifySaved(DocumentIndexStatus.PENDING, null, 0);
+        verify(storage, never()).getFileData(any());
+        verifyNoInteractions(outbox);
+    }
+
+    @Test
+    void 글자가_없는_PDF_는_대기열에_넣고_엔진이_없으면_실패로_남긴다() throws Exception {
+        file("pdf", null);
+        when(textExtractor.extract(any(), eq("pdf"))).thenReturn(ExtractedText.plain(" ", false));
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.UNAVAILABLE);
+        verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.EMPTY_TEXT);
+
+        when(ocr.supports("pdf")).thenReturn(true);
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+    }
+
+    @Test
+    void 다_읽지_못한_파일만_다시_OCR_한다() {
+        when(ocr.supports("png")).thenReturn(true);
+
+        file("png", state(DocumentIndexStatus.UNSUPPORTED, null));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+        file("png", state(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_CRASHED));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+        file("png", state(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_GAVE_UP));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.OCR_REQUESTED);
+
+        file("png", state(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_EMPTY));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.SKIPPED);
+        file("png", state(DocumentIndexStatus.PENDING, null));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.SKIPPED);
+        file("png", state(DocumentIndexStatus.INDEXED, null));
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+    }
+
+    @Test
+    void 늦게_끝난_중복_추출은_그_사이_저장된_OCR_결과를_덮지_않는다() throws Exception {
+        file("pdf", null);
+        when(ocr.supports("pdf")).thenReturn(true);
+        when(textExtractor.extract(any(), eq("pdf"))).thenAnswer(inv -> {
+            when(documentRepository.lockIndex(1, 2))
+                    .thenReturn(Optional.of(state(DocumentIndexStatus.EXTRACTED, null)));
+            return ExtractedText.plain("", false);
+        });
+
+        assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.SKIPPED);
+        verifyNothingSaved();
+    }
+
+    @Test
+    void 본문이_있는_파일은_사유가_남아_있어도_대기열에_넣느라_지우지_않는다() {
+        when(ocr.supports("png")).thenReturn(true);
+        for (var status : DocumentIndexStatus.HAS_CHUNKS) {
+            file("png", state(status, DocumentIndexState.OCR_CRASHED));
+            assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.REQUEUED);
+
+            file("png", null); // 처음 봤을 때는 없었는데 반영하려는 사이 다른 워커가 끝냈다
+            when(documentRepository.lockIndex(1, 2)).thenReturn(Optional.of(state(status, null)));
+            assertThat(service.extract(1, 2, AT)).isEqualTo(Outcome.SKIPPED);
+        }
+        verifyNothingSaved();
+    }
+
+    @Test
+    void 스토리지에_원본이_없으면_끝내고_다른_장애는_다시_읽게_던진다() {
+        pendingImage();
+        when(storage.getFileData("key")).thenThrow(StorageException.type(StorageErrorCode.DOWNLOAD_FAILED));
+        assertThatThrownBy(() -> service.recognize(claim(1))).isInstanceOf(StorageException.class);
+        verifyNothingSaved();
+
+        doThrow(StorageException.type(StorageErrorCode.NO_SUCH_KEY))
+                .when(storage)
+                .getFileData("key");
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.UNAVAILABLE);
+        verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.OBJECT_MISSING);
+    }
+
+    @Test
+    void 포기한_파일은_백필로_다시_읽을_수_있는_사유로_남긴다() {
+        pendingImage();
+        assertThat(service.giveUp(claim(1))).isEqualTo(Outcome.UNAVAILABLE);
+        verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_GAVE_UP);
+        assertThat(state(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_GAVE_UP)
+                        .worthOcr())
+                .isTrue();
+    }
+
+    @Test
+    void OCR_로_읽은_본문은_일반_문서와_같이_색인을_요청한다() throws Exception {
+        pendingImage();
+        var text = ExtractedText.plain("글자", false);
+        when(ocr.extract(any(), eq("png"))).thenReturn(text);
+
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.EXTRACTED);
+        verify(documentRepository).saveExtracted(any(), any(), eq(text), eq(1));
+        verify(outbox).append(OutboxEvent.extracted(1, 2, AT, false));
+    }
+
+    @Test
+    void 읽는_동안_새_버전이_올라오거나_휴지통에_가면_버린다() throws Exception {
+        pendingImage();
+        when(ocr.extract(any(), eq("png"))).thenAnswer(inv -> {
+            when(sourceReader.find(1, 2)).thenReturn(Optional.of(source("png", "new-key", false)));
+            return ExtractedText.plain("옛 내용", false);
+        });
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.SKIPPED);
+
+        pendingImage();
+        when(ocr.extract(any(), eq("png"))).thenAnswer(inv -> {
+            when(sourceReader.find(1, 2)).thenReturn(Optional.of(source("png", "key", true)));
+            return ExtractedText.plain("지운 내용", false);
+        });
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.SKIPPED);
+        verifyNothingSaved();
+    }
+
+    @Test
+    void 차례가_왔을_때_읽을_필요가_없어졌으면_내려받지_않는다() {
+        when(ocr.supports("png")).thenReturn(true);
+        when(sourceReader.find(1, 2)).thenReturn(Optional.of(source("png", "new-key", false)));
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.SKIPPED);
+
+        pendingImage();
+        when(tenantPolicy.needsText(1)).thenReturn(false);
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.SKIPPED);
+        verifyNoInteractions(storage);
+    }
+
+    @Test
+    void 다른_워커가_먼저_끝낸_파일은_덮지_않는다() throws Exception {
+        file("png", state(DocumentIndexStatus.INDEXED, null));
+        when(ocr.supports("png")).thenReturn(true);
+        when(ocr.extract(any(), eq("png"))).thenReturn(ExtractedText.plain("글자", false));
+
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.SKIPPED);
+        verifyNothingSaved();
+    }
+
+    @Test
+    void OCR_에도_글자가_없거나_프로세스가_죽으면_대기로_남기지_않는다() throws Exception {
+        pendingImage();
+        when(ocr.extract(any(), eq("png"))).thenReturn(ExtractedText.plain("", false));
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.UNAVAILABLE);
+        verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_EMPTY);
+
+        when(ocr.extract(any(), eq("png"))).thenThrow(new RenderProcessException(137));
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.UNAVAILABLE);
+        verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_CRASHED);
+    }
+
+    @Test
+    void 읽다_WAS_가_죽기를_되풀이한_파일은_다시_읽지_않고_포기한다() {
+        pendingImage();
+
+        int attempt = DocumentExtractionService.MAX_OCR_ATTEMPTS + 1;
+        assertThat(service.recognize(claim(attempt))).isEqualTo(Outcome.UNAVAILABLE);
+        verifySaved(DocumentIndexStatus.FAILED, DocumentIndexState.OCR_CRASHED, attempt);
+        verifyNoInteractions(storage);
+    }
+
+    @Test
+    void 기다리는_동안_OCR_을_끄면_OCR_이_없던_때와_같은_상태로_끝낸다() {
+        file("png", state(DocumentIndexStatus.PENDING, null));
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.UNAVAILABLE);
+        verifyUnavailable(DocumentIndexStatus.UNSUPPORTED, null);
+
+        file("pdf", state(DocumentIndexStatus.PENDING, null));
+        assertThat(service.recognize(claim(1))).isEqualTo(Outcome.UNAVAILABLE);
+        verifyUnavailable(DocumentIndexStatus.FAILED, DocumentIndexState.EMPTY_TEXT);
+    }
+
+    private void pendingImage() {
+        file("png", state(DocumentIndexStatus.PENDING, null));
+        when(ocr.supports("png")).thenReturn(true);
+    }
+
+    private static OcrClaim claim(int attempt) {
+        return new OcrClaim(1, 2, "key", attempt, AT, false);
+    }
+
+    private void verifyUnavailable(DocumentIndexStatus status, String reason) {
+        verifySaved(status, reason, 1);
+    }
+
+    private void verifySaved(DocumentIndexStatus status, String reason, int attempt) {
+        verify(documentRepository).saveUnavailable(any(), eq(status), eq(reason), eq(attempt));
+    }
+
+    private void verifyNothingSaved() {
+        verify(documentRepository, never()).saveExtracted(any(), any(), any(), anyInt());
+        verify(documentRepository, never()).saveUnavailable(any(), any(), any(), anyInt());
+    }
+
+    private void file(String ext, DocumentIndexState state) {
+        when(sourceReader.find(1, 2)).thenReturn(Optional.of(source(ext, "key", false)));
+        when(documentRepository.findIndex(1, 2)).thenReturn(Optional.ofNullable(state));
+        when(documentRepository.lockIndex(1, 2)).thenReturn(Optional.ofNullable(state));
+    }
+
+    private static DocumentSource source(String ext, String key, boolean deleted) {
+        return new DocumentSource(
+                1,
+                2,
+                1,
+                ResourceType.FILE,
+                "a." + ext,
+                ext,
+                "application/octet-stream",
+                10,
+                key,
+                1,
+                deleted,
+                List.of(),
+                Instant.now());
+    }
+
+    private static DocumentIndexState state(DocumentIndexStatus status, String failReason) {
+        return new DocumentIndexState(1, 2, 1, "key", status, 0, 0, false, null, failReason, 1);
+    }
+
+    private static FileData content() {
+        return new FileData("application/octet-stream", new ByteArrayInputStream(new byte[] {1}), 1);
+    }
+}
