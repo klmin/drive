@@ -4,6 +4,7 @@ import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
 import com.thinkfree.drive.application.resource.command.ResourceExistsCommand;
 import com.thinkfree.drive.application.resource.command.ResourceRenameCommand;
 import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
+import com.thinkfree.drive.global.time.DriveTime;
 import com.thinkfree.drive.resource.dto.ResourceMoveDto;
 import com.thinkfree.drive.resource.dto.ResourceRenameDto;
 import com.thinkfree.drive.resource.enums.NameConflictPolicy;
@@ -15,16 +16,19 @@ import com.thinkfree.drive.resource.query.ResourceListQuery;
 import com.thinkfree.drive.util.ResourceUtil;
 import com.thinkfree.drive.util.SqlUtil;
 import com.thinkfree.drive.util.file.FileExtractResult;
-import com.thinkfree.drive.global.time.DriveTime;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.util.List;
-
-@Mapper(componentModel = "spring", imports = {DriveTime.class, CursorPaginationQuery.class, SqlUtil.class, ResourceType.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {DriveTime.class, CursorPaginationQuery.class, SqlUtil.class, ResourceType.class})
 public interface ResourceCommandConverter {
 
-    @Mapping(target = "page", expression = "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
+    @Mapping(
+            target = "page",
+            expression =
+                    "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
     @Mapping(target = "searchKeyword", expression = "java(SqlUtil.escape(command.searchKeyword()))")
     @Mapping(target = "userId", source = "command.ownerId")
     @Mapping(target = "userIds", source = "command.ownerIds")
@@ -55,23 +59,26 @@ public interface ResourceCommandConverter {
     @Mapping(target = "resourceType", expression = "java(ResourceType.FOLDER)")
     ResourceMoveDto toFolderMoveDto(Long resourceSeq, Long parentFolderSeq, int userSeq, int targetUserSeq);
 
-    // 이름변경 usecase가 File/FolderUseCase → ResourceUseCase로 이사하면서 toRenameDto 매핑도 함께 인계 (구 File/FolderCommandConverter 소유)
+    // 이름변경 usecase가 File/FolderUseCase → ResourceUseCase로 이사하면서 toRenameDto 매핑도 함께 인계 (구 File/FolderCommandConverter
+    // 소유)
     @Mapping(target = "resourceType", expression = "java(ResourceType.FILE)")
     @Mapping(target = "resourceName", source = "extracted.originalFileName")
     @Mapping(target = "nameConflictPolicy", source = "command.nameConflictPolicy")
     @Mapping(target = "originalFileName", source = "extracted.baseFileName")
     @Mapping(target = "isDelete", constant = "false")
-    ResourceRenameDto toFileRenameDtoForNone(Long resourceSeq, ResourceRenameCommand command, FileExtractResult extracted, int userSeq);
+    ResourceRenameDto toFileRenameDtoForNone(
+            Long resourceSeq, ResourceRenameCommand command, FileExtractResult extracted, int userSeq);
 
     @Mapping(target = "resourceType", expression = "java(ResourceType.FILE)")
     @Mapping(target = "resourceName", source = "command.newResourceName")
     @Mapping(target = "nameConflictPolicy", source = "command.nameConflictPolicy")
     @Mapping(target = "isDelete", constant = "false")
-    ResourceRenameDto toFileRenameDtoForAuto(Long resourceSeq, ResourceRenameCommand command, FileExtractResult extracted, int userSeq);
+    ResourceRenameDto toFileRenameDtoForAuto(
+            Long resourceSeq, ResourceRenameCommand command, FileExtractResult extracted, int userSeq);
 
     default ResourceRenameDto toFileRenameDto(Long resourceSeq, ResourceRenameCommand command, int userSeq) {
         FileExtractResult extracted = ResourceUtil.extract(command.newResourceName());
-        if(NameConflictPolicy.AUTO == command.nameConflictPolicy()){
+        if (NameConflictPolicy.AUTO == command.nameConflictPolicy()) {
             return toFileRenameDtoForAuto(resourceSeq, command, extracted, userSeq);
         }
         return toFileRenameDtoForNone(resourceSeq, command, extracted, userSeq);
@@ -87,5 +94,4 @@ public interface ResourceCommandConverter {
         FileExtractResult extracted = ResourceUtil.extract(command.newResourceName());
         return toFolderRenameDto(resourceSeq, extracted, userSeq);
     }
-
 }

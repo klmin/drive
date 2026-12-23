@@ -6,14 +6,11 @@ import com.thinkfree.drive.pii.detect.PiiLevel;
 import com.thinkfree.drive.pii.detect.PiiType;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.user.enums.UserStatus;
-
 import io.swagger.v3.oas.annotations.media.Schema;
-
 import java.time.Instant;
 import java.util.Map;
 
-public record ResourceDetailResponse
-(
+public record ResourceDetailResponse(
         Long resourceSeq,
         ResourceType resourceType,
         Long parentFolderSeq,
@@ -40,20 +37,23 @@ public record ResourceDetailResponse
         String resourceRegisterUserId,
         String resourceRegisterUserName,
         UserStatus resourceRegisterUserStatus,
-        @DriveDateTimeFormat
-        Instant resourceRegisterDate,
+        @DriveDateTimeFormat Instant resourceRegisterDate,
         String resourceUpdateUserId,
         String resourceUpdateUserName,
         UserStatus resourceUpdateUserStatus,
-        @DriveDateTimeFormat
-        Instant resourceUpdateDate,
-        @Schema(title = "Malware scan status", description = "Scan result of the file's current content: CLEAN, INFECTED, SKIPPED or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server.")
-        MalwareScanStatus malwareStatus,
-        @Schema(title = "Personal data", description = "Personal data detection result of the file's current content: level (NONE, LOW, HIGH), counts by type, the first page where it was found and whether only the beginning was scanned. Values themselves are never stored. Null for folders, files not scanned, or when detection is off for your organization.")
-        Pii pii
-)
-{
+        @DriveDateTimeFormat Instant resourceUpdateDate,
 
-    public record Pii(PiiLevel level, Map<PiiType, Integer> counts, Integer firstPage, boolean truncated) {
-    }
+        @Schema(
+                title = "Malware scan status",
+                description =
+                        "Scan result of the file's current content: CLEAN, INFECTED, SKIPPED or FAILED. Null for folders, files not scanned yet, or when scanning is off on this server.")
+        MalwareScanStatus malwareStatus,
+
+        @Schema(
+                title = "Personal data",
+                description =
+                        "Personal data detection result of the file's current content: level (NONE, LOW, HIGH), counts by type, the first page where it was found and whether only the beginning was scanned. Values themselves are never stored. Null for folders, files not scanned, or when detection is off for your organization.")
+        Pii pii) {
+
+    public record Pii(PiiLevel level, Map<PiiType, Integer> counts, Integer firstPage, boolean truncated) {}
 }
