@@ -1,6 +1,6 @@
 package com.thinkfree.drive.event.config;
 
-import com.thinkfree.drive.email.queue.MailDeliveryService;
+import com.thinkfree.drive.email.queue.MailWorker;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.model.OutboxMessage;
 import com.thinkfree.drive.outbox.model.OutboxTopics;
@@ -18,25 +18,17 @@ import tools.jackson.databind.json.JsonMapper;
 public class NotificationEventListener {
 
     private final JsonMapper jsonMapper;
-    private final MailDeliveryService mailDeliveryService;
+    private final MailWorker mailWorker;
     private final PostProcessingOrchestrator postProcessingOrchestrator;
 
+    /** 깨우기만 한다 — 발송은 컨슈머 스레드 밖에서(MailWorker) */
     @KafkaListener(
             id = "mail",
             groupId = "drive-mail",
             topics = OutboxTopics.MAIL,
             containerFactory = NotificationKafkaConfig.CONTAINER_FACTORY)
     public void onMail(String value) {
-        handle(value, m -> mailDeliveryService.deliver(m.aggregateSeq()));
-    }
-
-    @KafkaListener(
-            id = "mail-bulk",
-            groupId = "drive-mail-bulk",
-            topics = OutboxTopics.MAIL_BULK,
-            containerFactory = NotificationKafkaConfig.CONTAINER_FACTORY)
-    public void onBulkMail(String value) {
-        handle(value, m -> mailDeliveryService.deliver(m.aggregateSeq()));
+        handle(value, m -> mailWorker.wake(m.aggregateSeq()));
     }
 
     /** 지금 사용량으로 경고 단계를 판정하므로 중복·역순으로 와도 알림은 단계가 오를 때 한 번이다 */

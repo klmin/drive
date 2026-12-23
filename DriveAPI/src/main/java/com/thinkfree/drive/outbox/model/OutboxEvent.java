@@ -74,9 +74,9 @@ public record OutboxEvent(
                 AggregateType.USER, userSeq, userSeq, OutboxEventType.QUOTA_USED, Map.of(ACTOR_USER_SEQ, actorUserSeq));
     }
 
-    /** @param type 메일 종류가 정하는 이벤트(일반·일괄) */
-    public static OutboxEvent mailRequested(long mailSeq, OutboxEventType type) {
-        return new OutboxEvent(AggregateType.MAIL, mailSeq, 0, type, Map.of());
+    /** 보낼 메일이 있다는 신호 — 같은 테넌트·종류에서 하나만 보내면 된다 */
+    public static OutboxEvent mailRequested(long mailSeq) {
+        return new OutboxEvent(AggregateType.MAIL, mailSeq, 0, OutboxEventType.MAIL_REQUESTED, Map.of());
     }
 
     private static OutboxEvent resource(

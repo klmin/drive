@@ -47,8 +47,8 @@ public class SchedulerConstant {
     public static final String CRON_AI_CONVERSATION_RETENTION = "0 20 4 * * ?";
     public static final String LOCK_AI_CONVERSATION_RETENTION = "ai_conversation_retention";
 
-    // 메일 대기열 — 재시도 시각이 된 메일을 다시 넣고(drive.mail.requeue-interval), 만료·보관 기간이 지난 행을 10분마다 정리한다. 프로퍼티는 테스트 전용 스위치
-    public static final String LOCK_MAIL_REQUEUE = "mail_requeue";
+    // 메일 대기열 — 시각이 됐는데 남아 있는 메일이 있으면 일꾼을 깨우고(drive.mail.wake-interval), 만료·보관 기간이 지난 행을 10분마다 정리한다. 프로퍼티는 테스트 전용 스위치
+    public static final String LOCK_MAIL_WAKE = "mail_wake";
     public static final String CRON_MAIL_CLEANUP = "${drive.scheduler.mail-cleanup.cron:0 5/10 * * * *}";
     public static final String LOCK_MAIL_CLEANUP = "mail_cleanup";
 }

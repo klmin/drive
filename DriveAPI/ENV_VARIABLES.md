@@ -189,7 +189,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 |---|---|---|---|
 | `DRIVE_JWT_SECRET_KEY` | 로그인 토큰 HS256 서명 | 32글자 이상 | 로그인 세션이 모두 끊김(다시 로그인) |
 | `DRIVE_SMTP_AES_SECRET_KEY` | 관리자가 입력한 SMTP 비밀번호(구글 앱 비밀번호 등)를 DB 에 AES 로 암호화해 저장 — 구글 값이 아니라 우리가 정하는 값 | 정확히 16·24·32글자 | **DB 에 저장된 SMTP 비밀번호를 못 풀어 메일 발송 실패**(관리자가 SMTP 비밀번호를 다시 입력해야 복구) |
-| `DRIVE_DOWNLOAD_SECRET_KEY` | 다운로드 링크 토큰 HMAC-SHA256 서명 | 32글자 이상 권장 | 이미 발급된 다운로드 링크가 무효 |
+| `DRIVE_DOWNLOAD_SECRET_KEY` | 다운로드 링크 토큰 HMAC-SHA256 서명, 발송 대기 메일 암호화 | 32글자 이상 권장 | 이미 발급된 다운로드 링크가 무효, 대기 중이던 메일은 실패 |
 
 - 새 값은 세 키 모두 `openssl rand -base64 24`(무작위 24바이트 → 32글자) 하나로 만든다 — 세 조건을 다 만족한다. 키마다 다른 값으로.
 - 서버가 스스로 서명·검증(대칭)하므로 외부와 맞출 필요 없다. 같은 DB 를 쓰는 WAS 끼리만 같은 값이면 된다.
@@ -355,15 +355,17 @@ clamd 는 필수 구성요소다(끄는 스위치 없음, 메모리 최대 약 2
 
 ### 5-3. 메일·용량 경고 (`docs/design/mail-queue.md`)
 
-메일과 업로드 뒤 용량 경고는 Kafka 를 거친다. 메일 내용(초기 비밀번호·재설정 토큰 포함)은 `DRIVE_SMTP_AES_SECRET_KEY` 에서 뽑은 키로 암호화해 `tb_mail` 에만 두고, 보내거나 포기하면 지운다. 이 키를 바꾸면 대기 중이던 메일은 실패로 끝난다.
+메일과 업로드 뒤 용량 경고는 Kafka 를 거친다. 메일 내용(초기 비밀번호·재설정 토큰 포함)은 `DRIVE_DOWNLOAD_SECRET_KEY` 에서 뽑은 키로 암호화해 `tb_mail` 에만 두고, 보내거나 포기하면 지운다. 이 키를 바꾸면 대기 중이던 메일은 실패로 끝난다.
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
 | `DRIVE_NOTIFICATION_WORKER_ENABLED` | `true` | 이 WAS 에서 메일·용량 경고 워커를 돌릴지. **모든 WAS 가 `false` 면 메일이 나가지 않는다** |
-| `DRIVE_NOTIFICATION_CONCURRENCY` | `3` | 토픽마다 동시 처리 수(WAS 당) |
+| `DRIVE_NOTIFICATION_CONCURRENCY` | `3` | 토픽마다 이벤트 동시 처리 수(WAS 당). 메일 동시 발송 수는 `DRIVE_MAIL_LANE_CONCURRENCY` |
 | `DRIVE_NOTIFICATION_TOPIC_PARTITIONS` | `6` | 토픽 파티션 수(없을 때 만들면서) |
 | `DRIVE_NOTIFICATION_TOPIC_REPLICAS` | `DRIVE_DOCUMENT_TOPIC_REPLICAS` 와 같음 | 토픽 복제 수 |
 | `DRIVE_MAIL_EXPIRY` | `24h` | 이 시간 안에 못 보내면 포기한다. 재설정 메일은 링크 유효 시간(1시간)까지 |
-| `DRIVE_MAIL_MAX_ATTEMPTS` | `6` | 발송 시도 상한 |
-| `DRIVE_MAIL_RETRY_INTERVAL` | `1m` | 첫 재시도 간격. 실패할 때마다 두 배 |
+| `DRIVE_MAIL_MAX_ATTEMPTS` | `10` | 발송 시도 상한 — 기본값이면 첫 실패부터 약 9~13시간에 걸쳐 시도 |
+| `DRIVE_MAIL_RETRY_INTERVAL` | `1m` | 첫 재시도 간격. 실패할 때마다 두 배(+최대 50% 흩뜨림) |
+| `DRIVE_MAIL_SEND_TIMEOUT` | `60s` | 한 건을 보내는 데 쓰는 전체 시간 상한 |
+| `DRIVE_MAIL_LANE_CONCURRENCY` | `2` | 테넌트·메일 종류마다 동시에 보내는 수(WAS 당). 한 통마다 SMTP 에 새로 접속하므로, 접속 횟수를 제한하는 메일 서버면 `1` |
 | `DRIVE_MAIL_RETENTION` | `30d` | 끝난 발송 기록 보관 기간 |

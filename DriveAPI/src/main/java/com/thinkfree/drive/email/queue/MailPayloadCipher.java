@@ -17,7 +17,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 대기열에 두는 메일 내용의 암호화(AES-256-GCM, 메일마다 새 nonce).
- * 키는 SMTP 비밀번호 키에서 용도를 달리해 뽑는다 — 환경변수를 늘리지 않으면서 같은 키를 두 용도로 쓰지 않는다.
+ * 키는 다운로드 토큰 서명 키에서 용도를 달리해 뽑는다. SMTP 비밀번호 키는 쓰지 않는다 — 기존 설치처는 예전 jar 에 공개된 내장값을 이어 쓴다.
  * 테넌트·종류를 인증 데이터로 묶어, 암호문을 다른 테넌트·종류의 행으로 옮기면 풀리지 않는다.
  */
 @Component
@@ -32,7 +32,7 @@ public class MailPayloadCipher {
     private final JsonMapper jsonMapper;
     private final SecretKey key;
 
-    public MailPayloadCipher(JsonMapper jsonMapper, @Value("${smtp.aes.secret.key}") String masterKey) {
+    public MailPayloadCipher(JsonMapper jsonMapper, @Value("${download.secret.key}") String masterKey) {
         this.jsonMapper = jsonMapper;
         this.key = deriveKey(masterKey);
     }
@@ -40,11 +40,8 @@ public class MailPayloadCipher {
     public String encrypt(MailMessage message) {
         byte[] nonce = new byte[NONCE_BYTES];
         random.nextBytes(nonce);
-        byte[] encrypted = run(
-                Cipher.ENCRYPT_MODE,
-                nonce,
-                aad(message.tenantSeq(), MailType.of(message)),
-                jsonMapper.writeValueAsBytes(message));
+        byte[] encrypted =
+                run(Cipher.ENCRYPT_MODE, nonce, aad(MailLane.of(message)), jsonMapper.writeValueAsBytes(message));
         return Base64.getEncoder()
                 .encodeToString(ByteBuffer.allocate(nonce.length + encrypted.length)
                         .put(nonce)
@@ -52,14 +49,14 @@ public class MailPayloadCipher {
                         .array());
     }
 
-    public MailMessage decrypt(int tenantSeq, MailType type, String payload) {
+    public MailMessage decrypt(MailLane lane, String payload) {
         byte[] bytes = Base64.getDecoder().decode(payload);
         byte[] json = run(
                 Cipher.DECRYPT_MODE,
                 Arrays.copyOf(bytes, NONCE_BYTES),
-                aad(tenantSeq, type),
+                aad(lane),
                 Arrays.copyOfRange(bytes, NONCE_BYTES, bytes.length));
-        return jsonMapper.readValue(json, type.getMessageType());
+        return jsonMapper.readValue(json, lane.type().getMessageType());
     }
 
     private byte[] run(int mode, byte[] nonce, byte[] aad, byte[] input) {
@@ -73,8 +70,8 @@ public class MailPayloadCipher {
         }
     }
 
-    private static byte[] aad(int tenantSeq, MailType type) {
-        return (tenantSeq + ":" + type).getBytes(StandardCharsets.UTF_8);
+    private static byte[] aad(MailLane lane) {
+        return (lane.tenantSeq() + ":" + lane.type()).getBytes(StandardCharsets.UTF_8);
     }
 
     private static SecretKey deriveKey(String masterKey) {

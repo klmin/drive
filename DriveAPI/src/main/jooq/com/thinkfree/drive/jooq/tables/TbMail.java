@@ -93,10 +93,10 @@ public class TbMail extends TableImpl<TbMailRecord> {
     public final TableField<TbMailRecord, Integer> ATTEMPT = createField(DSL.name("attempt"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "발송 시도 횟수");
 
     /**
-     * The column <code>tb_mail.retry_date</code>. 다시 대기열에 넣을 시각(NULL = 재시도 대기
-     * 아님)
+     * The column <code>tb_mail.next_attempt_date</code>. 이 시각부터 꺼낼 수 있다 — 꺼내면
+     * 임대 시간만큼, 실패하면 재시도 간격만큼 미룬다
      */
-    public final TableField<TbMailRecord, Instant> RETRY_DATE = createField(DSL.name("retry_date"), SQLDataType.INSTANT, this, "다시 대기열에 넣을 시각(NULL = 재시도 대기 아님)");
+    public final TableField<TbMailRecord, Instant> NEXT_ATTEMPT_DATE = createField(DSL.name("next_attempt_date"), SQLDataType.INSTANT.nullable(false), this, "이 시각부터 꺼낼 수 있다 — 꺼내면 임대 시간만큼, 실패하면 재시도 간격만큼 미룬다");
 
     /**
      * The column <code>tb_mail.expire_date</code>. 이 시각이 지나면 보내지 않는다
@@ -104,10 +104,10 @@ public class TbMail extends TableImpl<TbMailRecord> {
     public final TableField<TbMailRecord, Instant> EXPIRE_DATE = createField(DSL.name("expire_date"), SQLDataType.INSTANT.nullable(false), this, "이 시각이 지나면 보내지 않는다");
 
     /**
-     * The column <code>tb_mail.fail_reason</code>. 마지막 실패 사유(예외 종류 — 수신자·본문은
-     * 남기지 않는다)
+     * The column <code>tb_mail.fail_reason</code>. 마지막 실패 사유(예외 종류·SMTP 코드 —
+     * 수신자·본문은 남기지 않는다)
      */
-    public final TableField<TbMailRecord, String> FAIL_REASON = createField(DSL.name("fail_reason"), SQLDataType.VARCHAR(500).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "마지막 실패 사유(예외 종류 — 수신자·본문은 남기지 않는다)");
+    public final TableField<TbMailRecord, String> FAIL_REASON = createField(DSL.name("fail_reason"), SQLDataType.VARCHAR(500).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "마지막 실패 사유(예외 종류·SMTP 코드 — 수신자·본문은 남기지 않는다)");
 
     /**
      * The column <code>tb_mail.register_date</code>. 등록 시각
@@ -155,7 +155,7 @@ public class TbMail extends TableImpl<TbMailRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_MAIL_REGISTER_DATE, Indexes.IDX_MAIL_RETRY_DATE);
+        return Arrays.asList(Indexes.IDX_MAIL_PENDING, Indexes.IDX_MAIL_REGISTER_DATE);
     }
 
     @Override

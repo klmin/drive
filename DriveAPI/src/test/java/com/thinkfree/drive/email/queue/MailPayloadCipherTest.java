@@ -12,23 +12,24 @@ class MailPayloadCipherTest {
     private static final MailMessage RESET =
             new MailMessage.PasswordReset(1, Locale.KOREAN, "a@example.com", "사용자", "Drive", "reset-token");
 
-    private final MailPayloadCipher cipher = cipher("F4r1cG8tL7pXq9zYvB2eW6hK3uJnMdPs");
+    private final MailPayloadCipher cipher = cipher("test-download-secret-key-0123456789");
 
     @Test
     void 암호화한_내용을_그대로_되돌리고_같은_내용도_매번_다른_암호문이_된다() {
         String first = cipher.encrypt(RESET);
 
         assertThat(cipher.encrypt(RESET)).isNotEqualTo(first);
-        assertThat(cipher.decrypt(1, MailType.PASSWORD_RESET, first)).isEqualTo(RESET);
+        assertThat(cipher.decrypt(new MailLane(1, MailType.PASSWORD_RESET), first))
+                .isEqualTo(RESET);
     }
 
     @Test
     void 다른_테넌트나_다른_종류의_행으로_옮긴_암호문은_풀리지_않는다() {
         String payload = cipher.encrypt(RESET);
 
-        assertThatThrownBy(() -> cipher.decrypt(2, MailType.PASSWORD_RESET, payload))
+        assertThatThrownBy(() -> cipher.decrypt(new MailLane(2, MailType.PASSWORD_RESET), payload))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> cipher.decrypt(1, MailType.USER_REGISTERED, payload))
+        assertThatThrownBy(() -> cipher.decrypt(new MailLane(1, MailType.USER_REGISTERED), payload))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
@@ -36,7 +37,7 @@ class MailPayloadCipherTest {
     void 키가_다르면_풀리지_않는다() {
         String payload = cipher("0000000000000000000000000000000").encrypt(RESET);
 
-        assertThatThrownBy(() -> cipher.decrypt(1, MailType.PASSWORD_RESET, payload))
+        assertThatThrownBy(() -> cipher.decrypt(new MailLane(1, MailType.PASSWORD_RESET), payload))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

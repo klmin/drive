@@ -20,9 +20,8 @@ public enum OutboxEventType {
     EXTRACTED(OutboxTopics.DOCUMENT_EXTRACTED),
     /** 업로드로 사용량이 바뀜 — 용량 경고 대상. payload.actorUserSeq = 올린 사람 */
     QUOTA_USED(OutboxTopics.USER_QUOTA),
-    /** 보낼 메일 — 내용은 싣지 않는다(tb_mail 에 암호문으로) */
-    MAIL_REQUESTED(OutboxTopics.MAIL),
-    BULK_MAIL_REQUESTED(OutboxTopics.MAIL_BULK);
+    /** 보낼 메일이 있음 — 내용은 싣지 않는다(tb_mail 에 암호문으로) */
+    MAIL_REQUESTED(OutboxTopics.MAIL);
 
     private final String topic;
 }

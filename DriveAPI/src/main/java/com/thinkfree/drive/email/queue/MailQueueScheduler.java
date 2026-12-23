@@ -14,10 +14,10 @@ public class MailQueueScheduler {
 
     private final MailDeliveryService deliveryService;
 
-    @Scheduled(fixedDelayString = "${drive.mail.requeue-interval:10s}")
-    @SchedulerLock(name = SchedulerConstant.LOCK_MAIL_REQUEUE, lockAtLeastFor = "PT0S")
-    public void requeueDue() {
-        deliveryService.requeueDue();
+    @Scheduled(fixedDelayString = "${drive.mail.wake-interval:10s}")
+    @SchedulerLock(name = SchedulerConstant.LOCK_MAIL_WAKE, lockAtLeastFor = "PT0S")
+    public void wakeWaiting() {
+        deliveryService.wakeWaiting();
     }
 
     @Scheduled(cron = SchedulerConstant.CRON_MAIL_CLEANUP)

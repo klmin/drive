@@ -111,18 +111,18 @@ public class TbMailRecord extends UpdatableRecordImpl<TbMailRecord> {
     }
 
     /**
-     * Setter for <code>tb_mail.retry_date</code>. 다시 대기열에 넣을 시각(NULL = 재시도 대기
-     * 아님)
+     * Setter for <code>tb_mail.next_attempt_date</code>. 이 시각부터 꺼낼 수 있다 — 꺼내면
+     * 임대 시간만큼, 실패하면 재시도 간격만큼 미룬다
      */
-    public void setRetryDate(Instant value) {
+    public void setNextAttemptDate(Instant value) {
         set(6, value);
     }
 
     /**
-     * Getter for <code>tb_mail.retry_date</code>. 다시 대기열에 넣을 시각(NULL = 재시도 대기
-     * 아님)
+     * Getter for <code>tb_mail.next_attempt_date</code>. 이 시각부터 꺼낼 수 있다 — 꺼내면
+     * 임대 시간만큼, 실패하면 재시도 간격만큼 미룬다
      */
-    public Instant getRetryDate() {
+    public Instant getNextAttemptDate() {
         return (Instant) get(6);
     }
 
@@ -141,16 +141,16 @@ public class TbMailRecord extends UpdatableRecordImpl<TbMailRecord> {
     }
 
     /**
-     * Setter for <code>tb_mail.fail_reason</code>. 마지막 실패 사유(예외 종류 — 수신자·본문은
-     * 남기지 않는다)
+     * Setter for <code>tb_mail.fail_reason</code>. 마지막 실패 사유(예외 종류·SMTP 코드 —
+     * 수신자·본문은 남기지 않는다)
      */
     public void setFailReason(String value) {
         set(8, value);
     }
 
     /**
-     * Getter for <code>tb_mail.fail_reason</code>. 마지막 실패 사유(예외 종류 — 수신자·본문은
-     * 남기지 않는다)
+     * Getter for <code>tb_mail.fail_reason</code>. 마지막 실패 사유(예외 종류·SMTP 코드 —
+     * 수신자·본문은 남기지 않는다)
      */
     public String getFailReason() {
         return (String) get(8);
@@ -207,7 +207,7 @@ public class TbMailRecord extends UpdatableRecordImpl<TbMailRecord> {
     /**
      * Create a detached, initialised TbMailRecord
      */
-    public TbMailRecord(Long mailSeq, Integer tenantSeq, MailType mailType, String payload, MailStatus status, Integer attempt, Instant retryDate, Instant expireDate, String failReason, Instant registerDate, Instant updateDate) {
+    public TbMailRecord(Long mailSeq, Integer tenantSeq, MailType mailType, String payload, MailStatus status, Integer attempt, Instant nextAttemptDate, Instant expireDate, String failReason, Instant registerDate, Instant updateDate) {
         super(TbMail.TB_MAIL);
 
         setMailSeq(mailSeq);
@@ -216,7 +216,7 @@ public class TbMailRecord extends UpdatableRecordImpl<TbMailRecord> {
         setPayload(payload);
         setStatus(status);
         setAttempt(attempt);
-        setRetryDate(retryDate);
+        setNextAttemptDate(nextAttemptDate);
         setExpireDate(expireDate);
         setFailReason(failReason);
         setRegisterDate(registerDate);

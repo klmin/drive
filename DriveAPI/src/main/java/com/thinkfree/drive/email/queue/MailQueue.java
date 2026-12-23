@@ -5,9 +5,9 @@ import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.stream.IntStream;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -15,7 +15,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 메일을 부른 변경과 같은 트랜잭션에 보낼 메일을 넣는다 — 커밋되면 반드시 발송을 시도하고, 롤백되면 메일도 없다.
+ * 메일을 부른 변경과 같은 트랜잭션에 보낼 메일을 넣는다 — 커밋되면 만료 전까지 발송을 시도하고, 롤백되면 메일도 없다.
  * 내용은 암호화해 tb_mail 에만 두고 outbox·Kafka 에는 mail_seq 만 싣는다.
  */
 @Component
@@ -36,15 +36,17 @@ public class MailQueue {
             return;
         }
         Instant now = Instant.now();
-        List<NewMail> mails = new ArrayList<>(messages.size());
-        for (MailMessage m : messages) {
-            mails.add(new NewMail(m.tenantSeq(), MailType.of(m), cipher.encrypt(m), now.plus(expiryOf(m))));
-        }
+        List<NewMail> mails = messages.stream()
+                .map(m -> new NewMail(MailLane.of(m), cipher.encrypt(m), now.plus(expiryOf(m))))
+                .toList();
         List<Long> seqs = mailRepository.insertAll(mails, now);
-        outboxAppender.appendAll(IntStream.range(0, mails.size())
-                .mapToObj(i -> OutboxEvent.mailRequested(
-                        seqs.get(i), mails.get(i).type().getEventType()))
-                .toList());
+        // 이벤트는 갈래를 깨우는 신호라 갈래마다 하나면 된다
+        Map<MailLane, Long> wakeUps = new LinkedHashMap<>();
+        for (int i = 0; i < mails.size(); i++) {
+            wakeUps.putIfAbsent(mails.get(i).lane(), seqs.get(i));
+        }
+        outboxAppender.appendAll(
+                wakeUps.values().stream().map(OutboxEvent::mailRequested).toList());
     }
 
     /** 링크가 만료된 뒤의 재설정 메일은 보내지 않는다 */

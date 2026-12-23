@@ -1,11 +1,13 @@
 package com.thinkfree.drive.email.queue;
 
 import com.thinkfree.drive.app.properties.AppFrontProperty;
+import com.thinkfree.drive.auth.utils.TokenHasher;
 import com.thinkfree.drive.email.dto.ShareTargetAddedEmailDto;
 import com.thinkfree.drive.email.dto.UserCsvRegisteredEmailDto;
 import com.thinkfree.drive.email.dto.UserPasswordResetEmailDto;
 import com.thinkfree.drive.email.service.EmailService;
 import com.thinkfree.drive.global.service.ClientDomainService;
+import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
 import com.thinkfree.drive.util.StringUtil;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,13 @@ public class MailDispatcher {
     private final EmailService emailService;
     private final ClientDomainService clientDomainService;
     private final AppFrontProperty appFrontProperty;
+    private final PasswordResetTokenRepository passwordResetTokenRepository;
+
+    /** 보내도 쓸 수 없는 메일 — 재설정을 다시 요청했거나 이미 바꿔서 토큰이 사라졌다. 늦게 도착한 죽은 링크가 새 메일을 가리지 않게 한다 */
+    public boolean isStale(MailMessage message) {
+        return message instanceof MailMessage.PasswordReset reset
+                && passwordResetTokenRepository.findByTokenHash(TokenHasher.hash(reset.token())) == null;
+    }
 
     public void dispatch(MailMessage message) {
         switch (message) {

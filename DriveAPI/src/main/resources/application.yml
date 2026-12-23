@@ -524,8 +524,11 @@ drive:
   # 메일 대기열(tb_mail). 못 보내면 간격을 두 배씩 늘려 다시 보낸다
   mail:
     expiry: ${DRIVE_MAIL_EXPIRY:24h}
-    max-attempts: ${DRIVE_MAIL_MAX_ATTEMPTS:6}
+    max-attempts: ${DRIVE_MAIL_MAX_ATTEMPTS:10}
     retry-interval: ${DRIVE_MAIL_RETRY_INTERVAL:1m}
+    # 한 건 전체 시간 상한 / 테넌트·메일 종류마다 동시 발송 수(WAS 당)
+    send-timeout: ${DRIVE_MAIL_SEND_TIMEOUT:60s}
+    lane-concurrency: ${DRIVE_MAIL_LANE_CONCURRENCY:2}
     retention: ${DRIVE_MAIL_RETENTION:30d}
   # 민감정보 탐지 — docs/design/pii-detection.md. 문서 추출 파이프라인에 붙는다. 켜는 단위는 테넌트 설정(pii_scan_status, 기본 꺼짐)
   pii:

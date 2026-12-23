@@ -1,21 +1,23 @@
 package com.thinkfree.drive.email.queue;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.after;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.thinkfree.drive.auth.utils.TokenHasher;
 import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.email.exception.EmailSendException;
+import com.thinkfree.drive.email.queue.MailRepository.PendingMail;
 import com.thinkfree.drive.email.service.EmailService;
 import com.thinkfree.drive.event.share.target.ShareTargetReplacedEvent;
 import com.thinkfree.drive.event.user.UserCsvRegisteredEvent;
@@ -27,10 +29,15 @@ import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.smtpconfig.exception.SmtpConfigErrorCode;
 import com.thinkfree.drive.user.enums.RoleType;
+import com.thinkfree.drive.user.token.entity.PasswordResetToken;
+import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Optional;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -40,6 +47,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.transaction.IllegalTransactionStateException;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.kafka.KafkaContainer;
 
@@ -49,6 +57,8 @@ class MailQueueIntegrationTest {
 
     private static final Duration WAIT = Duration.ofSeconds(30);
     private static final int TENANT = DriveFixtures.DEFAULT_TENANT;
+    private static final Duration LEASE = Duration.ofMinutes(3);
+    private static final String TOKEN = "secret-token";
 
     static final KafkaContainer KAFKA =
             new KafkaContainer(System.getProperty("drive.test.kafka.image", "apache/kafka:4.1.1"));
@@ -62,7 +72,7 @@ class MailQueueIntegrationTest {
         registry.add("drive.notification.topic.partitions", () -> "1");
         registry.add("drive.mail.max-attempts", () -> "3");
         registry.add("drive.mail.retry-interval", () -> "50ms");
-        registry.add("drive.mail.requeue-interval", () -> "200ms");
+        registry.add("drive.mail.wake-interval", () -> "200ms");
         registry.add("drive.outbox.relay-interval", () -> "200ms");
     }
 
@@ -84,6 +94,15 @@ class MailQueueIntegrationTest {
     @Autowired
     MailDeliveryService deliveryService;
 
+    @Autowired
+    MailQueue mailQueue;
+
+    @Autowired
+    MailPayloadCipher cipher;
+
+    @Autowired
+    PasswordResetTokenRepository resetTokens;
+
     @MockitoBean
     EmailService emailService;
 
@@ -93,12 +112,14 @@ class MailQueueIntegrationTest {
     @BeforeEach
     void setUp() {
         when(clientDomainService.getDomain(TENANT)).thenReturn("https://drive.example.com");
+        issueResetToken();
     }
 
     @AfterEach
     void cleanUp() {
         jdbc.update("DELETE FROM tb_mail");
         jdbc.update("DELETE FROM tb_outbox_event");
+        resetTokens.deleteByTokenHash(TokenHasher.hash(TOKEN));
     }
 
     @Test
@@ -108,7 +129,7 @@ class MailQueueIntegrationTest {
         publishInTransaction(resetEvent());
         assertThat(jdbc.queryForObject("SELECT payload FROM tb_mail", String.class))
                 .isNotBlank()
-                .doesNotContain("secret-token", "to@example.com");
+                .doesNotContain(TOKEN, "to@example.com");
 
         awaitStatus(MailStatus.SENT);
         verify(emailService, times(2))
@@ -116,7 +137,7 @@ class MailQueueIntegrationTest {
                         && dto.getResetLink().equals("https://drive.example.com/reset-password?t=secret-token")));
         assertThat(mail()).containsEntry("payload", null).containsEntry("attempt", 2);
         assertThat(jdbc.queryForList("SELECT payload::text FROM tb_outbox_event", String.class))
-                .hasSize(2)
+                .isNotEmpty()
                 .containsOnly("{}");
     }
 
@@ -177,31 +198,88 @@ class MailQueueIntegrationTest {
 
         awaitStatus(MailStatus.FAILED);
         assertThat(mail()).containsEntry("attempt", 1).containsEntry("payload", null);
-        assertThat(jdbc.queryForObject("SELECT event_type FROM tb_outbox_event", String.class))
-                .isEqualTo("BULK_MAIL_REQUESTED");
     }
 
     @Test
-    void 만료된_메일은_보내지_않고_내용을_지운다() {
-        tx.executeWithoutResult(s -> publisher.publishEvent(resetEvent()));
-        jdbc.update("UPDATE tb_mail SET expire_date = now() - interval '1 minute'");
+    void 다시_요청해_토큰이_사라진_재설정_메일은_보내지_않는다() {
+        resetTokens.deleteByTokenHash(TokenHasher.hash(TOKEN));
+
+        publishInTransaction(resetEvent());
+
+        awaitStatus(MailStatus.FAILED);
+        assertThat(mail()).containsEntry("payload", null).containsEntry("fail_reason", MailDeliveryService.SUPERSEDED);
+        verify(emailService, never()).sendPasswordResetEmail(any());
+    }
+
+    @Test
+    void 이벤트를_잃어도_스케줄러가_남은_메일을_보낸다() {
+        insert(resetMessage(), Instant.now(), Instant.now().plusSeconds(3600));
+
+        awaitStatus(MailStatus.SENT);
+    }
+
+    @Test
+    void 꺼낸_메일은_임대가_끝날_때까지_다시_꺼내지_않는다() {
+        MailLane lane = MailLane.of(resetMessage());
+        Instant later = Instant.now().plus(Duration.ofHours(2)); // 도는 중인 워커가 집지 않게 미래 시각으로
+        insert(resetMessage(), later, later.plusSeconds(3600));
+
+        assertThat(claim(lane, later.minusSeconds(1))).isEmpty();
+        assertThat(claim(lane, later)).get().returns(1, PendingMail::attempt);
+        assertThat(claim(lane, later.plus(LEASE).minusSeconds(1))).isEmpty();
+        assertThat(claim(lane, later.plus(LEASE))).get().returns(2, PendingMail::attempt);
+    }
+
+    @Test
+    void 만료된_메일은_워커가_꺼내도_보내지_않고_내용을_지운다() {
+        insert(resetMessage(), Instant.now(), Instant.now().minusSeconds(1));
+
+        awaitStatus(MailStatus.FAILED);
+        assertThat(mail()).containsEntry("payload", null).containsEntry("fail_reason", MailDeliveryService.EXPIRED);
+        verify(emailService, never()).sendPasswordResetEmail(any());
+    }
+
+    @Test
+    void 아무도_꺼내지_않은_만료_메일은_정리가_닫는다() {
+        insert(resetMessage(), Instant.now().plusSeconds(3600), Instant.now().minusSeconds(1));
 
         deliveryService.cleanUp();
-        awaitStatus(MailStatus.FAILED);
 
-        assertThat(mail()).containsEntry("payload", null).containsEntry("fail_reason", MailDeliveryService.EXPIRED);
+        assertThat(mail())
+                .containsEntry("status", "FAILED")
+                .containsEntry("payload", null)
+                .containsEntry("fail_reason", MailDeliveryService.EXPIRED);
     }
 
     @Test
     void 이미_보낸_메일의_이벤트가_다시_와도_또_보내지_않는다() {
-        doNothing().when(emailService).sendPasswordResetEmail(any());
         publishInTransaction(resetEvent());
         awaitStatus(MailStatus.SENT);
 
-        deliveryService.deliver(jdbc.queryForObject("SELECT mail_seq FROM tb_mail", Long.class));
+        long mailSeq = jdbc.queryForObject("SELECT mail_seq FROM tb_mail", Long.class);
+        tx.executeWithoutResult(s -> outboxAppender.append(OutboxEvent.mailRequested(mailSeq)));
 
-        verify(emailService, after(500).times(1)).sendPasswordResetEmail(any());
-        verify(emailService, never()).sendShareTargetAddedEmail(any());
+        verify(emailService, after(1000).times(1)).sendPasswordResetEmail(any());
+    }
+
+    @Test
+    void 한_번에_많이_넣어도_이벤트는_하나고_모두_한_번씩_나간다() {
+        var users = IntStream.range(0, 1_100)
+                .mapToObj(i -> new UserCsvRegisteredEvent.RegisteredUser("u" + i + "@example.com", "pw"))
+                .toList();
+
+        publishInTransaction(new UserCsvRegisteredEvent(Locale.KOREAN, users, "Drive", TENANT));
+
+        await().atMost(WAIT)
+                .untilAsserted(
+                        () -> assertThat(count("tb_mail WHERE status = 'SENT'")).isEqualTo(1_100));
+        verify(emailService, times(1_100)).sendUserCsvRegisteredEmail(anyInt(), any(), any());
+    }
+
+    @Test
+    void 트랜잭션_밖에서는_넣지_못한다() {
+        assertThatThrownBy(() -> mailQueue.enqueue(List.of(resetMessage())))
+                .isInstanceOf(IllegalTransactionStateException.class);
     }
 
     @Test
@@ -239,8 +317,27 @@ class MailQueueIntegrationTest {
     }
 
     private static UserPasswordResetRequestedEvent resetEvent() {
-        return new UserPasswordResetRequestedEvent(
-                "to@example.com", "사용자", "Drive", "secret-token", Locale.KOREAN, TENANT);
+        return new UserPasswordResetRequestedEvent("to@example.com", "사용자", "Drive", TOKEN, Locale.KOREAN, TENANT);
+    }
+
+    private static MailMessage resetMessage() {
+        return new MailMessage.PasswordReset(TENANT, Locale.KOREAN, "to@example.com", "사용자", "Drive", TOKEN);
+    }
+
+    private void issueResetToken() {
+        Instant now = Instant.now();
+        resetTokens.save(
+                PasswordResetToken.of(DriveFixtures.ADMIN, TokenHasher.hash(TOKEN), now, now.plusSeconds(3600)));
+    }
+
+    /** 깨우는 이벤트 없이 행만 */
+    private void insert(MailMessage message, Instant availableAt, Instant expireAt) {
+        var mail = new MailRepository.NewMail(MailLane.of(message), cipher.encrypt(message), expireAt);
+        tx.executeWithoutResult(s -> mailRepository.insertAll(List.of(mail), availableAt));
+    }
+
+    private Optional<PendingMail> claim(MailLane lane, Instant now) {
+        return tx.execute(s -> mailRepository.claimNext(lane, now.plus(LEASE), now));
     }
 
     private void publishInTransaction(Object event) {

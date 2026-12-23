@@ -1,6 +1,6 @@
 package com.thinkfree.drive.event.config;
 
-import com.thinkfree.drive.email.queue.MailDeliveryService;
+import com.thinkfree.drive.email.queue.MailWorker;
 import com.thinkfree.drive.outbox.model.OutboxTopics;
 import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestrator;
 import java.util.stream.Stream;
@@ -29,7 +29,7 @@ public class NotificationKafkaConfig {
 
     @Bean
     KafkaAdmin.NewTopics notificationTopics(NotificationWorkerProperty property) {
-        return new KafkaAdmin.NewTopics(Stream.of(OutboxTopics.MAIL, OutboxTopics.MAIL_BULK, OutboxTopics.USER_QUOTA)
+        return new KafkaAdmin.NewTopics(Stream.of(OutboxTopics.MAIL, OutboxTopics.USER_QUOTA)
                 .flatMap(name -> Stream.of(topic(name, property).build(), dlq(name, property)))
                 .toArray(NewTopic[]::new));
     }
@@ -72,9 +72,7 @@ public class NotificationKafkaConfig {
     @Bean
     @ConditionalOnProperty(name = "drive.notification.worker.enabled", havingValue = "true", matchIfMissing = true)
     NotificationEventListener notificationEventListener(
-            JsonMapper jsonMapper,
-            MailDeliveryService mailDeliveryService,
-            PostProcessingOrchestrator postProcessingOrchestrator) {
-        return new NotificationEventListener(jsonMapper, mailDeliveryService, postProcessingOrchestrator);
+            JsonMapper jsonMapper, MailWorker mailWorker, PostProcessingOrchestrator postProcessingOrchestrator) {
+        return new NotificationEventListener(jsonMapper, mailWorker, postProcessingOrchestrator);
     }
 }

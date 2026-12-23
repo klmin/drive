@@ -86,7 +86,7 @@ public class TbOutboxEventRecord extends UpdatableRecordImpl<TbOutboxEventRecord
     /**
      * Setter for <code>tb_outbox_event.event_type</code>. 이벤트(CONTENT_CHANGED,
      * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED,
-     * MAIL_REQUESTED, BULK_MAIL_REQUESTED)
+     * MAIL_REQUESTED)
      */
     public void setEventType(OutboxEventType value) {
         set(4, value);
@@ -95,7 +95,7 @@ public class TbOutboxEventRecord extends UpdatableRecordImpl<TbOutboxEventRecord
     /**
      * Getter for <code>tb_outbox_event.event_type</code>. 이벤트(CONTENT_CHANGED,
      * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED,
-     * MAIL_REQUESTED, BULK_MAIL_REQUESTED)
+     * MAIL_REQUESTED)
      */
     public OutboxEventType getEventType() {
         return (OutboxEventType) get(4);

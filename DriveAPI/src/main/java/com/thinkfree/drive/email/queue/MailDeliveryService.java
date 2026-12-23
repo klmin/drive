@@ -1,21 +1,22 @@
 package com.thinkfree.drive.email.queue;
 
 import com.thinkfree.drive.email.queue.MailRepository.PendingMail;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.retry.support.RetryTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 메일 한 건 발송. SMTP 와 통신하는 동안 DB 트랜잭션을 잡지 않는다.
+ * 메일 한 건의 상태 변화. SMTP 와 통신하는 동안 DB 트랜잭션을 잡지 않는다.
  * <p>
- * 발송 실패는 예외로 던지지 않고 재시도 시각을 적어 둔다 — 컨슈머가 그 자리에서 기다리면 SMTP 가 죽은 테넌트 하나가
- * 같은 파티션의 다른 테넌트 메일까지 막는다. 보낸 직후 기록 전에 죽으면 한 번 더 갈 수 있다(at-least-once).
+ * 꺼낼 때 다음 시도 시각을 임대 시간만큼 미뤄 두므로, 보내다 죽으면 그 시각에 다시 나간다(at-least-once).
  */
 @Slf4j
 @Service
@@ -23,9 +24,19 @@ import org.springframework.transaction.support.TransactionTemplate;
 public class MailDeliveryService {
 
     static final String EXPIRED = "EXPIRED";
+    static final String ATTEMPTS_EXHAUSTED = "ATTEMPTS_EXHAUSTED";
+    static final String SUPERSEDED = "SUPERSEDED";
 
-    private static final int RETRY_BATCH_SIZE = 500;
+    /** 발송 상한에 더해, 결과를 기록할 때까지의 여유 */
+    private static final Duration LEASE_MARGIN = Duration.ofMinutes(2);
+
     private static final int PURGE_BATCH_SIZE = 5_000;
+
+    /** 보낸 결과의 기록만 다시 한다 — 기록을 못 하면 이미 보낸 메일이 또 나간다 */
+    private static final RetryTemplate RECORD_RETRY = RetryTemplate.builder()
+            .maxAttempts(5)
+            .exponentialBackoff(1_000, 2, 10_000)
+            .build();
 
     private final MailRepository mailRepository;
     private final MailPayloadCipher cipher;
@@ -35,35 +46,45 @@ public class MailDeliveryService {
     private final TransactionTemplate tx;
     private final MeterRegistry meterRegistry;
 
-    public void deliver(long mailSeq) {
-        PendingMail mail = tx.execute(
-                s -> mailRepository.startAttempt(mailSeq, Instant.now()).orElse(null));
-        if (mail == null) {
-            return;
-        }
+    Optional<MailLane> findLane(long mailSeq) {
+        return mailRepository.findLane(mailSeq);
+    }
+
+    /** 지금 보낼 메일 하나를 꺼낸다 — 임대가 끝나기 전에는 다른 일꾼이 꺼내지 못한다 */
+    Optional<PendingMail> claimNext(MailLane lane) {
+        Instant now = Instant.now();
+        Instant leaseUntil = now.plus(property.sendTimeout()).plus(LEASE_MARGIN);
+        return tx.execute(s -> mailRepository.claimNext(lane, leaseUntil, now));
+    }
+
+    void deliver(PendingMail mail) {
         if (!mail.expireAt().isAfter(Instant.now())) {
             finish(mail, MailStatus.FAILED, EXPIRED);
             return;
         }
+        if (mail.attempt() > property.maxAttempts()) { // 보내다 죽기를 되풀이한 메일
+            finish(mail, MailStatus.FAILED, ATTEMPTS_EXHAUSTED);
+            return;
+        }
         try {
-            dispatcher.dispatch(cipher.decrypt(mail.tenantSeq(), mail.type(), mail.payload()));
+            MailMessage message = cipher.decrypt(mail.lane(), mail.payload());
+            if (dispatcher.isStale(message)) {
+                finish(mail, MailStatus.FAILED, SUPERSEDED);
+                return;
+            }
+            SendTimeLimit.run(property.sendTimeout(), () -> dispatcher.dispatch(message));
         } catch (RuntimeException e) {
-            onFailure(mail, e);
+            onFailure(mail, MailFailure.of(e));
             return;
         }
         finish(mail, MailStatus.SENT, null);
     }
 
-    /** 재시도 시각이 된 메일을 다시 대기열에 넣는다 */
-    public int requeueDue() {
-        Integer requeued = tx.execute(s -> {
-            var due = mailRepository.takeDue(Instant.now(), RETRY_BATCH_SIZE);
-            outboxAppender.appendAll(due.stream()
-                    .map(m -> OutboxEvent.mailRequested(m.mailSeq(), m.type().getEventType()))
-                    .toList());
-            return due.size();
-        });
-        return requeued == null ? 0 : requeued;
+    /** 시각이 됐는데 아무도 꺼내지 않은 갈래(재시도·일꾼 중단·이벤트 유실)를 다시 깨운다 */
+    public void wakeWaiting() {
+        tx.executeWithoutResult(s -> outboxAppender.appendAll(mailRepository.findWaiting(Instant.now()).stream()
+                .map(OutboxEvent::mailRequested)
+                .toList()));
     }
 
     /** 만료된 메일은 실패로 닫고(내용 삭제), 보관 기간이 지난 행은 지운다 */
@@ -80,58 +101,40 @@ public class MailDeliveryService {
         } while (deleted != null && deleted == PURGE_BATCH_SIZE);
     }
 
-    private void onFailure(PendingMail mail, RuntimeException e) {
-        String reason = reasonOf(e);
-        Instant now = Instant.now();
-        Instant retryAt = now.plus(property.retryDelay(mail.attempt()));
-        if (isPermanent(e) || mail.attempt() >= property.maxAttempts() || !retryAt.isBefore(mail.expireAt())) {
-            log.error(
-                    "[Mail] giving up: mailSeq={}, tenant={}, type={}, attempt={}",
-                    mail.mailSeq(),
-                    mail.tenantSeq(),
-                    mail.type(),
-                    mail.attempt(),
-                    e);
-            finish(mail, MailStatus.FAILED, reason);
+    private void onFailure(PendingMail mail, MailFailure failure) {
+        Instant retryAt = Instant.now().plus(property.retryDelay(mail.attempt()));
+        boolean giveUp =
+                failure.permanent() || mail.attempt() >= property.maxAttempts() || !retryAt.isBefore(mail.expireAt());
+        log.warn(
+                "[Mail] {}: mailSeq={}, lane={}, attempt={}, reason={}",
+                giveUp ? "giving up" : "failed, retry at " + retryAt,
+                mail.mailSeq(),
+                mail.lane(),
+                mail.attempt(),
+                failure.reason());
+        if (giveUp) {
+            finish(mail, MailStatus.FAILED, failure.reason());
             return;
         }
-        log.warn(
-                "[Mail] failed, retry at {}: mailSeq={}, tenant={}, type={}, attempt={}",
-                retryAt,
-                mail.mailSeq(),
-                mail.tenantSeq(),
-                mail.type(),
-                mail.attempt(),
-                e);
-        tx.executeWithoutResult(s -> mailRepository.scheduleRetry(mail.mailSeq(), reason, retryAt, now));
-        count(mail.type(), "retry");
+        record(() -> mailRepository.scheduleRetry(mail, failure.reason(), retryAt, Instant.now()));
+        count(mail, "retry");
     }
 
     private void finish(PendingMail mail, MailStatus status, String reason) {
-        tx.executeWithoutResult(s -> mailRepository.finish(mail.mailSeq(), status, reason, Instant.now()));
-        count(mail.type(), status.name().toLowerCase());
+        record(() -> mailRepository.finish(mail.mailSeq(), status, reason, Instant.now()));
+        count(mail, status.name().toLowerCase());
     }
 
-    private void count(MailType type, String result) {
+    private void record(Runnable write) {
+        RECORD_RETRY.execute(context -> {
+            tx.executeWithoutResult(s -> write.run());
+            return null;
+        });
+    }
+
+    private void count(PendingMail mail, String result) {
         meterRegistry
-                .counter("drive.mail.delivery", "type", type.name(), "result", result)
+                .counter("drive.mail.delivery", "type", mail.lane().type().name(), "result", result)
                 .increment();
-    }
-
-    /** SMTP 미설정·풀 수 없는 내용처럼 다시 해도 같은 결과인 실패 */
-    private static boolean isPermanent(RuntimeException e) {
-        return e instanceof ApiRuntimeException || e instanceof IllegalArgumentException;
-    }
-
-    /** SMTP 오류 문구에는 수신자 주소가 섞일 수 있어 예외 종류만 남긴다 */
-    private static String reasonOf(Throwable e) {
-        if (e instanceof ApiRuntimeException api) {
-            return api.getCode().getErrorCode();
-        }
-        Throwable root = e;
-        while (root.getCause() != null) {
-            root = root.getCause();
-        }
-        return root.getClass().getSimpleName();
     }
 }
