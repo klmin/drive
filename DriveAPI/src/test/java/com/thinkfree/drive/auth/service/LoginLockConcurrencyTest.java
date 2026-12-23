@@ -1,5 +1,9 @@
 package com.thinkfree.drive.auth.service;
 
+import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.thinkfree.drive.auth.dto.LoginDto;
 import com.thinkfree.drive.auth.exception.AuthErrorCode;
 import com.thinkfree.drive.auth.result.AuthLoginResult;
@@ -14,6 +18,14 @@ import com.thinkfree.drive.user.repository.UserRepository;
 import com.thinkfree.drive.user.role.entity.UserRole;
 import com.thinkfree.drive.user.role.repository.UserRoleRepository;
 import com.thinkfree.drive.user.util.LoginLockPolicy;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,19 +36,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
-import java.util.stream.IntStream;
-
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 같은 계정의 동시 로그인과 실패 잠금.
@@ -55,16 +54,21 @@ class LoginLockConcurrencyTest {
     private static final String USER_ID = "login-lock-race@example.com";
     private static final String PW = "LoginLock!race1";
     /** 로그인마다 자기 스레드 — 공용 풀은 워커가 적어 동시에 들어가지 않는다 */
-    private static final Executor THREAD_PER_TASK = Executors.newThreadPerTaskExecutor(Thread.ofPlatform().daemon().factory());
+    private static final Executor THREAD_PER_TASK =
+            Executors.newThreadPerTaskExecutor(Thread.ofPlatform().daemon().factory());
 
     @Autowired
     private AuthService authService;
+
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private UserRoleRepository userRoleRepository;
+
     @Autowired
     private TransactionTemplate transactionTemplate;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -72,8 +76,18 @@ class LoginLockConcurrencyTest {
     void setUp() {
         cleanUp();
         transactionTemplate.executeWithoutResult(s -> {
-            User user = User.createUser(USER_ID, TENANT, Password.encrypt(PW, ENCODER), SignupType.LOCAL, "로그인 잠금 동시성",
-                    UserStatus.ACTIVE, 1024L, 1, null, null, null);
+            User user = User.createUser(
+                    USER_ID,
+                    TENANT,
+                    Password.encrypt(PW, ENCODER),
+                    SignupType.LOCAL,
+                    "로그인 잠금 동시성",
+                    UserStatus.ACTIVE,
+                    1024L,
+                    1,
+                    null,
+                    null,
+                    null);
             userRepository.insertUserWithSeatCheck(user, false, 0);
             userRoleRepository.grant(UserRole.grant(user.getUserSeq(), RoleType.USER, 1));
         });
@@ -91,7 +105,8 @@ class LoginLockConcurrencyTest {
     @Test
     @DisplayName("맞는 비밀번호 20건을 한꺼번에 — 모두 성공하고 실패 횟수는 0")
     void concurrentCorrectLoginsAllSucceed() throws Exception {
-        List<CompletableFuture<AuthLoginResult>> results = concurrently(() -> authService.login(new LoginDto(USER_ID, PW), TENANT, request()));
+        List<CompletableFuture<AuthLoginResult>> results =
+                concurrently(() -> authService.login(new LoginDto(USER_ID, PW), TENANT, request()));
 
         for (CompletableFuture<AuthLoginResult> result : results) {
             assertThat(result.get(30, TimeUnit.SECONDS)).isInstanceOf(LoginResult.class);
@@ -103,13 +118,20 @@ class LoginLockConcurrencyTest {
     @DisplayName("틀린 비밀번호 5회면 잠기고, 잠긴 뒤에는 맞는 비밀번호도 ACCOUNT_LOCKED")
     void fiveWrongPasswordsLock() {
         for (int i = 1; i < LoginLockPolicy.MAX_FAILURES; i++) {
-            assertThatThrownBy(this::wrongLogin).isInstanceOf(ApiRuntimeException.class)
-                    .hasMessage((i == LoginLockPolicy.MAX_FAILURES - 1 ? AuthErrorCode.LOGIN_FAILURE_WARNING : AuthErrorCode.LOGIN_FAILED).getMessage());
+            assertThatThrownBy(this::wrongLogin)
+                    .isInstanceOf(ApiRuntimeException.class)
+                    .hasMessage((i == LoginLockPolicy.MAX_FAILURES - 1
+                                    ? AuthErrorCode.LOGIN_FAILURE_WARNING
+                                    : AuthErrorCode.LOGIN_FAILED)
+                            .getMessage());
         }
-        assertThatThrownBy(this::wrongLogin).isInstanceOf(ApiRuntimeException.class).hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
+        assertThatThrownBy(this::wrongLogin)
+                .isInstanceOf(ApiRuntimeException.class)
+                .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
 
         assertThatThrownBy(() -> authService.login(new LoginDto(USER_ID, PW), TENANT, request()))
-                .isInstanceOf(ApiRuntimeException.class).hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
+                .isInstanceOf(ApiRuntimeException.class)
+                .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
         assertThat(failureCount()).isEqualTo(LoginLockPolicy.MAX_FAILURES);
     }
 
@@ -123,7 +145,8 @@ class LoginLockConcurrencyTest {
         }
         assertThat(failureCount()).isEqualTo(LoginLockPolicy.MAX_FAILURES);
         assertThatThrownBy(() -> authService.login(new LoginDto(USER_ID, PW), TENANT, request()))
-                .isInstanceOf(ApiRuntimeException.class).hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
+                .isInstanceOf(ApiRuntimeException.class)
+                .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
     }
 
     private AuthLoginResult wrongLogin() {
@@ -133,10 +156,12 @@ class LoginLockConcurrencyTest {
     private static List<CompletableFuture<AuthLoginResult>> concurrently(Supplier<AuthLoginResult> login) {
         CountDownLatch start = new CountDownLatch(1);
         List<CompletableFuture<AuthLoginResult>> results = IntStream.range(0, CONCURRENCY)
-                .mapToObj(i -> CompletableFuture.supplyAsync(() -> {
-                    awaitQuietly(start);
-                    return login.get();
-                }, THREAD_PER_TASK))
+                .mapToObj(i -> CompletableFuture.supplyAsync(
+                        () -> {
+                            awaitQuietly(start);
+                            return login.get();
+                        },
+                        THREAD_PER_TASK))
                 .toList();
         start.countDown();
         return results;

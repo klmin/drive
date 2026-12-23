@@ -6,10 +6,9 @@ import com.thinkfree.drive.user.enums.MfaMethod;
 import com.thinkfree.drive.user.enums.MfaStatus;
 import com.thinkfree.drive.user.enums.UserLanguage;
 import com.thinkfree.drive.user.enums.UserStatus;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.time.Instant;
 
 /**
  * 인증용 계정 값 = {@link UserDetailData} 전 필드 + 비밀값(비밀번호 해시·MFA 비밀키)·로그인 실패 수·MFA 방식.
@@ -41,6 +40,7 @@ public class UserAuthData implements UserIdentity {
     private Integer loginFailureCount;
     /** 마지막 로그인 실패(시도) 시각 — 잠금 해제 판단(LoginLockPolicy). 쓰기는 DefaultUserRepository#countLoginFailure */
     private Instant loginFailedAt;
+
     private MfaMethod mfaMethod;
     private String mfaSecretKey;
 }

@@ -1,15 +1,19 @@
 package com.thinkfree.drive.auth.service;
 
+import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.common.ServiceTest;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.ratelimit.RateLimitExceededException;
+import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.user.entity.Password;
 import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.SignupType;
 import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.global.security.TenantContext;
+import java.time.Duration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,11 +21,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.context.TestPropertySource;
-
-import java.time.Duration;
-
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * MFA 코드 확인 요청 수 제한 — 실제 AuthService·JwtProvider·DB. 서명 검증한 챌린지 토큰의 사용자 기준으로,
@@ -35,6 +34,7 @@ class MfaRateLimitIntegrationTest extends ServiceTest {
 
     @Autowired
     private AuthService authService;
+
     @Autowired
     private JwtProvider jwtProvider;
 
@@ -49,8 +49,20 @@ class MfaRateLimitIntegrationTest extends ServiceTest {
     }
 
     private User insert(String userId) {
-        return insertUserWithRole(User.createUser(userId, TENANT, Password.encrypt("Mfa!rate1", ENCODER), SignupType.LOCAL, userId,
-                UserStatus.ACTIVE, 1024L, 1, null, null, null), RoleType.USER);
+        return insertUserWithRole(
+                User.createUser(
+                        userId,
+                        TENANT,
+                        Password.encrypt("Mfa!rate1", ENCODER),
+                        SignupType.LOCAL,
+                        userId,
+                        UserStatus.ACTIVE,
+                        1024L,
+                        1,
+                        null,
+                        null,
+                        null),
+                RoleType.USER);
     }
 
     private static MockHttpServletRequest request() {

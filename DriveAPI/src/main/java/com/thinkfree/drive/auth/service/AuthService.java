@@ -1,19 +1,17 @@
 package com.thinkfree.drive.auth.service;
 
+import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+
 import com.thinkfree.drive.api.v1.auth.enums.LoginType;
+import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
+import com.thinkfree.drive.auditlog.service.LoginAuditService;
+import com.thinkfree.drive.auth.dto.LoginDto;
+import com.thinkfree.drive.auth.enums.JwtType;
+import com.thinkfree.drive.auth.exception.AuthErrorCode;
 import com.thinkfree.drive.auth.result.AnonymousLoginResult;
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.service.ShareFindService;
 import com.thinkfree.drive.auth.result.AuthLoginResult;
 import com.thinkfree.drive.auth.result.LoginMfaSetupResult;
 import com.thinkfree.drive.auth.result.LoginResult;
-import com.thinkfree.drive.auth.dto.LoginDto;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auth.enums.JwtType;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
 import com.thinkfree.drive.auth.result.LoginTokenResult;
 import com.thinkfree.drive.auth.token.blacklist.query.BlacklistFindQuery;
 import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenFindService;
@@ -21,22 +19,25 @@ import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenService;
 import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.auth.utils.TokenHasher;
+import com.thinkfree.drive.auth.utils.UuidV7Generator;
+import com.thinkfree.drive.basedomain.data.BaseDomainData;
 import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard;
-import com.thinkfree.drive.valid.DriveAssert;
 import com.thinkfree.drive.global.security.TenantGuard;
 import com.thinkfree.drive.mfa.result.MfaLoginSetupResult;
 import com.thinkfree.drive.mfa.result.MfaSetupChallengeResult;
 import com.thinkfree.drive.mfa.service.MfaService;
+import com.thinkfree.drive.resource.service.ResourceFindService;
+import com.thinkfree.drive.share.enums.ShareType;
+import com.thinkfree.drive.share.service.ShareFindService;
 import com.thinkfree.drive.superadmin.token.result.TenantAccessTokenConsumeResult;
 import com.thinkfree.drive.superadmin.token.service.TenantAccessTokenService;
 import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.data.LoginAttempt;
 import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.util.LoginLockPolicy;
+import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.data.UserIdentity;
 import com.thinkfree.drive.user.enums.MfaMethod;
 import com.thinkfree.drive.user.enums.MfaStatus;
@@ -44,22 +45,20 @@ import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.role.service.UserRoleFindService;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.auth.utils.UuidV7Generator;
+import com.thinkfree.drive.user.util.LoginLockPolicy;
 import com.thinkfree.drive.userlog.service.UserLogService;
+import com.thinkfree.drive.valid.DriveAssert;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionOperations;
-
-import java.time.Instant;
-import java.util.List;
-
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
 
 @Slf4j
 @Service
@@ -96,12 +95,14 @@ public class AuthService {
     public AuthLoginResult login(LoginDto loginDto, int tenantSeq, HttpServletRequest httpRequest) {
         log.info("{ AuthService } : 로그인");
         loginConfigService.validateLoginType(tenantSeq, LoginType.LOCAL);
-        UserAuthData findUser = findUserOrThrowLoginFailed(() -> userFindService.findActiveAuthInTenant(loginDto.userId(), tenantSeq));
+        UserAuthData findUser =
+                findUserOrThrowLoginFailed(() -> userFindService.findActiveAuthInTenant(loginDto.userId(), tenantSeq));
         verifyPassword(loginDto.encPwd(), findUser, RoleType.USER);
         log.info("{ AuthService } : 비밀번호 일치");
 
         return transactionOperations.execute(status -> {
-            boolean tenantMfaEnabled = systemConfigFindService.findMfaStatusConfig(tenantSeq).isEnabled();
+            boolean tenantMfaEnabled =
+                    systemConfigFindService.findMfaStatusConfig(tenantSeq).isEnabled();
 
             if (tenantMfaEnabled) {
                 return decideMfaResult(findUser);
@@ -114,7 +115,8 @@ public class AuthService {
 
     public LoginResult adminLogin(LoginDto loginDto, int tenantSeq, HttpServletRequest httpRequest) {
         log.info("{ AuthService } : 관리자 로그인");
-        UserAuthData findAdmin = findUserOrThrowLoginFailed(() -> userFindService.findActiveAdminAuthInTenant(loginDto.userId(), tenantSeq));
+        UserAuthData findAdmin = findUserOrThrowLoginFailed(
+                () -> userFindService.findActiveAdminAuthInTenant(loginDto.userId(), tenantSeq));
 
         verifyPassword(loginDto.encPwd(), findAdmin, RoleType.ADMIN);
         log.info("{ AuthService } : 비밀번호 일치");
@@ -130,7 +132,8 @@ public class AuthService {
 
     public LoginResult superAdminLogin(LoginDto loginDto, HttpServletRequest httpRequest) {
         log.info("{ AuthService } : 슈퍼 관리자 로그인");
-        UserAuthData findSuperAdmin = findUserOrThrowLoginFailed(() -> userFindService.findSuperAdminAuthByUserId(loginDto.userId()));
+        UserAuthData findSuperAdmin =
+                findUserOrThrowLoginFailed(() -> userFindService.findSuperAdminAuthByUserId(loginDto.userId()));
 
         verifyPassword(loginDto.encPwd(), findSuperAdmin, RoleType.SUPER_ADMIN);
         log.info("{ AuthService } : 비밀번호 일치");
@@ -148,8 +151,10 @@ public class AuthService {
         var data = resourceFindService.findResourceByShareToken(linkToken, false);
         DriveAssert.throwIfNull(data, AuthErrorCode.INVALID_TOKEN);
 
-        var shareData = shareFindService.findNearestSelfOrShareByResource(data.getResourceSeq(), data.getUserSeq(), false);
-        DriveAssert.throwIfFalse(shareData != null && shareData.getShareType() == ShareType.PUBLIC_LINK, AuthErrorCode.INVALID_TOKEN);
+        var shareData =
+                shareFindService.findNearestSelfOrShareByResource(data.getResourceSeq(), data.getUserSeq(), false);
+        DriveAssert.throwIfFalse(
+                shareData != null && shareData.getShareType() == ShareType.PUBLIC_LINK, AuthErrorCode.INVALID_TOKEN);
 
         TenantGuard.verifyOwnership(data.getTenantSeq(), AuthErrorCode.INVALID_TOKEN);
 
@@ -275,7 +280,8 @@ public class AuthService {
             case LOCKED -> throw accountLocked(findUser);
             // 새 트랜잭션에서 행이 보이지 않음 = 조회 직후 비활성·삭제됐거나, 이 트랜잭션이 아직 커밋하지 않은 계정(통합 테스트).
             // 이때만 읽어 둔 값으로 센다(원자적이지 않고 쓰지도 않음).
-            case NOT_FOUND -> LoginLockPolicy.nextCount(findUser.getLoginFailureCount(), findUser.getLoginFailedAt(), Instant.now());
+            case NOT_FOUND ->
+                LoginLockPolicy.nextCount(findUser.getLoginFailureCount(), findUser.getLoginFailedAt(), Instant.now());
         };
     }
 
@@ -314,7 +320,7 @@ public class AuthService {
     @Transactional
     public LoginMfaSetupResult setupMfaForLogin(String setupToken, MfaMethod method) {
         log.info("[setupMfaForLogin - start]");
-        
+
         int userSeq = parseUserSeqAndValidate(setupToken, JwtType.MFA_SETUP_CHALLENGE);
         UserDetailData user = userFindService.findDetailByUserSeq(userSeq);
         TenantGuard.verifyOwnership(user.getTenantSeq(), AuthErrorCode.INVALID_TOKEN_TYPE);
@@ -325,9 +331,10 @@ public class AuthService {
     }
 
     @Transactional
-    public LoginResult confirmMfaForLogin(String confirmToken, String code, MfaMethod method, HttpServletRequest httpRequest) {
+    public LoginResult confirmMfaForLogin(
+            String confirmToken, String code, MfaMethod method, HttpServletRequest httpRequest) {
         log.info("[confirmMfaForLogin - start]");
-        
+
         int userSeq = parseUserSeqAndValidate(confirmToken, JwtType.MFA_CONFIRM_CHALLENGE);
         loginRateLimitGuard.checkMfa(userSeq);
         UserAuthData user = userFindService.findAuthByUserSeq(userSeq);
@@ -348,20 +355,32 @@ public class AuthService {
     }
 
     @Transactional
-    public LoginResult completeLoginSuccess(UserAuthData user, RoleType loginRole, HttpServletRequest httpRequest, Boolean hasChangedPassword) {
+    public LoginResult completeLoginSuccess(
+            UserAuthData user, RoleType loginRole, HttpServletRequest httpRequest, Boolean hasChangedPassword) {
         return completeLoginSuccess(user, loginRole, httpRequest, hasChangedPassword, null);
     }
 
     /** 토큰 발급(로그인 역할 보유 확인 포함) + 실패 횟수 초기화(어느 화면이든 성공하면 0) — 응답의 roles 는 보유 역할 전부 */
     @Transactional
-    public LoginResult completeLoginSuccess(UserAuthData user, RoleType loginRole, HttpServletRequest httpRequest, Boolean hasChangedPassword, Boolean isFirstLogin) {
+    public LoginResult completeLoginSuccess(
+            UserAuthData user,
+            RoleType loginRole,
+            HttpServletRequest httpRequest,
+            Boolean hasChangedPassword,
+            Boolean isFirstLogin) {
         LoginTokenResult result = issueLoginTokensAndLog(user, loginRole, httpRequest);
         userService.resetLoginFailureCount(user.getUserSeq());
 
         BaseDomainData baseDomain = baseDomainFindService.findCurrent();
         String domain = (baseDomain != null) ? baseDomain.getBaseDomain() : null;
-        return LoginResult.of(user, heldRoles(user.getUserSeq()), result.accessToken(), result.refreshToken(),
-                passwordChangeNotPrompted(user, hasChangedPassword), domain, isFirstLogin);
+        return LoginResult.of(
+                user,
+                heldRoles(user.getUserSeq()),
+                result.accessToken(),
+                result.refreshToken(),
+                passwordChangeNotPrompted(user, hasChangedPassword),
+                domain,
+                isFirstLogin);
     }
 
     /**
@@ -383,8 +402,8 @@ public class AuthService {
     /** access·refresh 발급 — 두 토큰 모두 role 클레임 = 로그인 역할(필터·재발급이 이 역할 보유를 다시 확인한다) */
     @Transactional
     public LoginTokenResult issueTokens(Integer userSeq, RoleType role) {
-        String sessionId    = UuidV7Generator.generate();
-        String accessToken  = jwtProvider.createAccessToken(userSeq, sessionId, role);
+        String sessionId = UuidV7Generator.generate();
+        String accessToken = jwtProvider.createAccessToken(userSeq, sessionId, role);
         String refreshToken = jwtProvider.createRefreshToken(userSeq, sessionId, role);
         refreshTokenService.saveRefreshToken(userSeq, sessionId, refreshToken);
         return new LoginTokenResult(accessToken, refreshToken);
@@ -404,7 +423,8 @@ public class AuthService {
      */
     @AuditLog
     @Transactional
-    public LoginTokenResult issueLoginTokensAndLog(UserIdentity user, RoleType loginRole, HttpServletRequest httpRequest) {
+    public LoginTokenResult issueLoginTokensAndLog(
+            UserIdentity user, RoleType loginRole, HttpServletRequest httpRequest) {
         DriveAssert.throwIfFalse(userRoleFindService.holds(user.getUserSeq(), loginRole), AuthErrorCode.LOGIN_FAILED);
         var result = issueTokens(user.getUserSeq(), loginRole);
         userLogService.registerLoginLog(user.getUserSeq(), httpRequest);
@@ -412,7 +432,7 @@ public class AuthService {
         loginAuditService.recordLoginSuccess(user);
         return result;
     }
-    
+
     private int parseUserSeqAndValidate(String token, JwtType expectedType) {
         try {
             return jwtProvider.parseUserSeqAndValidate(token, expectedType);

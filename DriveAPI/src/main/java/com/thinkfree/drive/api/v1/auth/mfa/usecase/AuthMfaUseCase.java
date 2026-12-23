@@ -26,7 +26,7 @@ public class AuthMfaUseCase {
     }
 
     @AuditLog
-    public LoginResponse verify(String challengeToken, String code, HttpServletRequest httpRequest){
+    public LoginResponse verify(String challengeToken, String code, HttpServletRequest httpRequest) {
         return LoginResponse.from(authService.verifyMfaLogin(challengeToken, code, httpRequest));
     }
 }

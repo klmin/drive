@@ -7,5 +7,6 @@ import jakarta.servlet.http.HttpServletRequest;
 
 public interface SignupService {
     SignupType supports();
+
     SignupResult signup(SignupDto dto, HttpServletRequest httpServletRequest);
 }

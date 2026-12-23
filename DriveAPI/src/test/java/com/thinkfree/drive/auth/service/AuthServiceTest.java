@@ -1,10 +1,17 @@
 package com.thinkfree.drive.auth.service;
 
+import static com.thinkfree.drive.fixture.UserFixture.TEST_ADMIN_01;
+import static com.thinkfree.drive.fixture.UserFixture.TEST_SUPER_ADMIN_01;
+import static com.thinkfree.drive.fixture.UserFixture.TEST_USER_01;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
 import com.thinkfree.drive.auth.dto.LoginDto;
+import com.thinkfree.drive.auth.exception.AuthErrorCode;
 import com.thinkfree.drive.auth.result.AuthLoginResult;
 import com.thinkfree.drive.auth.result.LoginResult;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
 import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.auth.utils.TokenHasher;
 import com.thinkfree.drive.common.ServiceTest;
@@ -15,21 +22,13 @@ import com.thinkfree.drive.superadmin.token.repository.TenantAccessTokenReposito
 import com.thinkfree.drive.superadmin.token.service.TenantAccessTokenService;
 import com.thinkfree.drive.user.data.UserAuthData;
 import com.thinkfree.drive.user.enums.RoleType;
+import java.time.Instant;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockHttpServletRequest;
-
-import java.time.Instant;
-
-import static com.thinkfree.drive.fixture.UserFixture.TEST_ADMIN_01;
-import static com.thinkfree.drive.fixture.UserFixture.TEST_SUPER_ADMIN_01;
-import static com.thinkfree.drive.fixture.UserFixture.TEST_USER_01;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("Auth [Service Layer] -> AuthService 테스트")
 public class AuthServiceTest extends ServiceTest {
@@ -46,13 +45,14 @@ public class AuthServiceTest extends ServiceTest {
     private TenantAccessTokenRepository tenantAccessTokenRepository;
 
     private UserAuthData testUser1;
-    
+
     private static final int TENANT = 1;
 
     @BeforeEach
     void setup() {
         insertUserWithRole(TEST_USER_01.toUser(), RoleType.USER);
-        testUser1 = userQueryRepository.findActiveAuthByUserId(TEST_USER_01.getTenantSeq(), TEST_USER_01.getUserId(), RoleType.USER);
+        testUser1 = userQueryRepository.findActiveAuthByUserId(
+                TEST_USER_01.getTenantSeq(), TEST_USER_01.getUserId(), RoleType.USER);
     }
 
     @AfterEach
@@ -72,7 +72,8 @@ public class AuthServiceTest extends ServiceTest {
             mockRequest.setRemoteAddr("121.157.114.75");
 
             // when - then
-            assertThatThrownBy(() -> authService.login(new LoginDto("notexist@test.com", "password"), TENANT, mockRequest))
+            assertThatThrownBy(
+                            () -> authService.login(new LoginDto("notexist@test.com", "password"), TENANT, mockRequest))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.LOGIN_FAILED.getMessage());
         }
@@ -160,7 +161,8 @@ public class AuthServiceTest extends ServiceTest {
             authService.login(createLoginRequest(), TENANT, mockRequest);
 
             // then
-            UserAuthData updatedUser = userQueryRepository.findActiveAuthByUserId(TEST_USER_01.getTenantSeq(), TEST_USER_01.getUserId(), RoleType.USER);
+            UserAuthData updatedUser = userQueryRepository.findActiveAuthByUserId(
+                    TEST_USER_01.getTenantSeq(), TEST_USER_01.getUserId(), RoleType.USER);
             assertThat(updatedUser.getLoginFailureCount()).isEqualTo(0);
         }
 
@@ -185,14 +187,16 @@ public class AuthServiceTest extends ServiceTest {
                         () -> assertThat(response.getTotalQuotaByte()).isEqualTo(testUser1.getTotalQuotaByte()),
                         () -> assertThat(response.getUseQuotaByte()).isEqualTo(testUser1.getUseQuotaByte()),
                         () -> assertThat(response.getRoles()).contains(RoleType.USER),
-                        () -> assertThat(jwtProvider.getId(response.getAccessToken())).isEqualTo(testUser1.getUserSeq()),
-                        () -> assertThat(jwtProvider.getId(response.getRefreshToken())).isEqualTo(testUser1.getUserSeq()),
+                        () -> assertThat(jwtProvider.getId(response.getAccessToken()))
+                                .isEqualTo(testUser1.getUserSeq()),
+                        () -> assertThat(jwtProvider.getId(response.getRefreshToken()))
+                                .isEqualTo(testUser1.getUserSeq()),
                         () -> {
                             String sessionId = jwtProvider.getSessionId(response.getRefreshToken());
-                            assertThat(refreshTokenValidInDb(sessionId, response.getRefreshToken())).isTrue();
+                            assertThat(refreshTokenValidInDb(sessionId, response.getRefreshToken()))
+                                    .isTrue();
                         },
-                        () -> assertThat(response.getHasChangedPassword()).isFalse()
-                );
+                        () -> assertThat(response.getHasChangedPassword()).isFalse());
             }
         }
     }
@@ -214,7 +218,8 @@ public class AuthServiceTest extends ServiceTest {
 
             // then
             String sessionId = jwtProvider.getSessionId(loginResponse.getAccessToken());
-            assertThat(refreshTokenValidInDb(sessionId, loginResponse.getRefreshToken())).isFalse();
+            assertThat(refreshTokenValidInDb(sessionId, loginResponse.getRefreshToken()))
+                    .isFalse();
         }
 
         @Test
@@ -226,7 +231,8 @@ public class AuthServiceTest extends ServiceTest {
 
             authService.logout(loginResponse.getAccessToken(), mockRequest);
 
-            assertThatCode(() -> authService.logout(loginResponse.getAccessToken(), mockRequest)).doesNotThrowAnyException();
+            assertThatCode(() -> authService.logout(loginResponse.getAccessToken(), mockRequest))
+                    .doesNotThrowAnyException();
         }
 
         @ParameterizedTest
@@ -234,7 +240,8 @@ public class AuthServiceTest extends ServiceTest {
         @ValueSource(strings = {"not-a-jwt"})
         @DisplayName("토큰이 없거나 유효하지 않으면 아무것도 기록하지 않고 끝난다(쿠키 삭제는 컨트롤러)")
         void invalidToken(String accessToken) {
-            assertThatCode(() -> authService.logout(accessToken, new MockHttpServletRequest())).doesNotThrowAnyException();
+            assertThatCode(() -> authService.logout(accessToken, new MockHttpServletRequest()))
+                    .doesNotThrowAnyException();
         }
     }
 
@@ -255,7 +262,12 @@ public class AuthServiceTest extends ServiceTest {
             mockRequest.setRemoteAddr("121.157.114.75");
 
             for (int i = 0; i < 5; i++) {
-                userRepository.countLoginFailure(userQueryRepository.findActiveAuthByUserId(TEST_ADMIN_01.getTenantSeq(), TEST_ADMIN_01.getUserId(), RoleType.ADMIN).getUserSeq(), Instant.now());
+                userRepository.countLoginFailure(
+                        userQueryRepository
+                                .findActiveAuthByUserId(
+                                        TEST_ADMIN_01.getTenantSeq(), TEST_ADMIN_01.getUserId(), RoleType.ADMIN)
+                                .getUserSeq(),
+                        Instant.now());
             }
 
             // when - then: 실패 횟수와 무관하게 계정 잠김이 아닌 로그인 실패
@@ -276,7 +288,8 @@ public class AuthServiceTest extends ServiceTest {
                     .isInstanceOf(ApiRuntimeException.class);
 
             // then
-            UserAuthData updatedAdmin = userQueryRepository.findActiveAuthByUserId(TEST_ADMIN_01.getTenantSeq(), TEST_ADMIN_01.getUserId(), RoleType.ADMIN);
+            UserAuthData updatedAdmin = userQueryRepository.findActiveAuthByUserId(
+                    TEST_ADMIN_01.getTenantSeq(), TEST_ADMIN_01.getUserId(), RoleType.ADMIN);
             assertThat(updatedAdmin.getLoginFailureCount()).isEqualTo(0);
         }
 
@@ -286,7 +299,8 @@ public class AuthServiceTest extends ServiceTest {
             // given
             MockHttpServletRequest mockRequest = new MockHttpServletRequest();
             mockRequest.setRemoteAddr("121.157.114.75");
-            UserAuthData admin = userQueryRepository.findActiveAuthByUserId(TEST_ADMIN_01.getTenantSeq(), TEST_ADMIN_01.getUserId(), RoleType.ADMIN);
+            UserAuthData admin = userQueryRepository.findActiveAuthByUserId(
+                    TEST_ADMIN_01.getTenantSeq(), TEST_ADMIN_01.getUserId(), RoleType.ADMIN);
 
             // when
             LoginResult response = authService.adminLogin(createAdminLoginRequest(), TENANT, mockRequest);
@@ -296,10 +310,10 @@ public class AuthServiceTest extends ServiceTest {
                     () -> assertThat(response.getUserSeq()).isEqualTo(admin.getUserSeq()),
                     () -> assertThat(response.getUserId()).isEqualTo(admin.getUserId()),
                     () -> assertThat(response.getRoles()).contains(RoleType.ADMIN),
-                    () -> assertThat(jwtProvider.getId(response.getAccessToken())).isEqualTo(admin.getUserSeq()),
+                    () -> assertThat(jwtProvider.getId(response.getAccessToken()))
+                            .isEqualTo(admin.getUserSeq()),
                     () -> assertThat(response.getHasChangedPassword()).isFalse(),
-                    () -> assertThat(response.getIsFirstLogin()).isTrue()
-            );
+                    () -> assertThat(response.getIsFirstLogin()).isTrue());
         }
 
         @Test
@@ -334,7 +348,8 @@ public class AuthServiceTest extends ServiceTest {
             // given
             MockHttpServletRequest mockRequest = new MockHttpServletRequest();
             mockRequest.setRemoteAddr("121.157.114.75");
-            UserAuthData superAdmin = userQueryRepository.findActiveSuperAdminAuthByUserId(TEST_SUPER_ADMIN_01.getUserId());
+            UserAuthData superAdmin =
+                    userQueryRepository.findActiveSuperAdminAuthByUserId(TEST_SUPER_ADMIN_01.getUserId());
 
             // when
             LoginResult response = authService.superAdminLogin(createSuperAdminLoginRequest(), mockRequest);
@@ -344,9 +359,9 @@ public class AuthServiceTest extends ServiceTest {
                     () -> assertThat(response.getUserSeq()).isEqualTo(superAdmin.getUserSeq()),
                     () -> assertThat(response.getUserId()).isEqualTo(superAdmin.getUserId()),
                     () -> assertThat(response.getRoles()).contains(RoleType.SUPER_ADMIN),
-                    () -> assertThat(jwtProvider.getId(response.getAccessToken())).isEqualTo(superAdmin.getUserSeq()),
-                    () -> assertThat(response.getHasChangedPassword()).isFalse()
-            );
+                    () -> assertThat(jwtProvider.getId(response.getAccessToken()))
+                            .isEqualTo(superAdmin.getUserSeq()),
+                    () -> assertThat(response.getHasChangedPassword()).isFalse());
         }
 
         @Test
@@ -358,7 +373,8 @@ public class AuthServiceTest extends ServiceTest {
 
             // when - then
             assertThatThrownBy(() -> authService.superAdminLogin(
-                    new LoginDto(TEST_SUPER_ADMIN_01.getUserId(), "wrong" + TEST_SUPER_ADMIN_01.getEncPwd()), mockRequest))
+                            new LoginDto(TEST_SUPER_ADMIN_01.getUserId(), "wrong" + TEST_SUPER_ADMIN_01.getEncPwd()),
+                            mockRequest))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasMessage(AuthErrorCode.LOGIN_FAILED.getMessage());
         }
@@ -425,8 +441,7 @@ public class AuthServiceTest extends ServiceTest {
             String rawToken = "expiredtempkey123456789012345";
             Instant past = Instant.now().minusSeconds(10);
             tenantAccessTokenRepository.save(
-                    TenantAccessToken.of(superAdmin.getUserSeq(), TENANT, TokenHasher.hash(rawToken), past, past)
-            );
+                    TenantAccessToken.of(superAdmin.getUserSeq(), TENANT, TokenHasher.hash(rawToken), past, past));
 
             // when - then
             assertThatThrownBy(() -> authService.loginWithEntryKey(rawToken, mockRequest))

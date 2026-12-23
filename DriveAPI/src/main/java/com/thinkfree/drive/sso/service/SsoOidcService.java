@@ -1,7 +1,6 @@
 package com.thinkfree.drive.sso.service;
 
 import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.util.LogSafe;
 import com.thinkfree.drive.auditlog.service.LoginAuditService;
 import com.thinkfree.drive.auth.enums.JwtType;
 import com.thinkfree.drive.auth.model.SsoStateClaims;
@@ -19,7 +18,6 @@ import com.thinkfree.drive.sso.converter.SsoConverter;
 import com.thinkfree.drive.sso.exception.SsoErrorCode;
 import com.thinkfree.drive.sso.handler.SsoAuthHandler;
 import com.thinkfree.drive.sso.handler.oidc.OidcBrowserBinding;
-import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
 import com.thinkfree.drive.sso.handler.params.OidcCallbackParams;
 import com.thinkfree.drive.sso.handler.params.SsoCallbackParams;
 import com.thinkfree.drive.sso.identity.data.UserSsoIdentityData;
@@ -36,31 +34,32 @@ import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
 import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
 import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
 import com.thinkfree.drive.sso.registry.SsoHandlerRegistry;
+import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
 import com.thinkfree.drive.sso.result.SsoCallbackResult;
 import com.thinkfree.drive.sso.result.SsoSessionTokenResult;
 import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import com.thinkfree.drive.user.data.UserAuthData;
 import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.enums.MfaStatus;
+import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserStatus;
 import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.thinkfree.drive.util.LogSafe;
 import com.thinkfree.drive.util.StringUtil;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.micrometer.common.util.StringUtils;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.time.Instant;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class SsoOidcService implements SsoService {
-    
+
     private final SsoConverter ssoConverter;
     private final SsoProviderFindService ssoProviderFindService;
     private final UserSsoIdentityFindService userSsoIdentityFindService;
@@ -81,7 +80,7 @@ public class SsoOidcService implements SsoService {
     public SsoProviderProtocolType supports() {
         return SsoProviderProtocolType.OIDC;
     }
-    
+
     @Override
     public SsoAuthorizationStart buildAuthorizationUrl(SsoProviderDetailData detail) {
 
@@ -102,7 +101,10 @@ public class SsoOidcService implements SsoService {
         OidcBrowserBinding binding = OidcBrowserBinding.create();
         String state = jwtProvider.createSsoStateToken(ssoProviderSeq, tenantSeqForState, binding.bindingHash());
 
-        log.info("[SSO] buildAuthorizationUrl. providerSeq : {}, callbackUrl : {}", ssoProviderSeq, LogSafe.of(callbackUrl));
+        log.info(
+                "[SSO] buildAuthorizationUrl. providerSeq : {}, callbackUrl : {}",
+                ssoProviderSeq,
+                LogSafe.of(callbackUrl));
         String authorizationUrl = handler.buildAuthorizationUrl(ssoProtocolData, state, callbackUrl, binding);
         return new SsoAuthorizationStart(authorizationUrl, binding.secret());
     }
@@ -120,8 +122,10 @@ public class SsoOidcService implements SsoService {
 
         if (!OidcBrowserBinding.matches(browserSecret, stateClaims.browserBindingHash())) {
             // 쿠키가 없거나(다른 브라우저·만료) state 와 짝이 아니다 — 남이 시작한 로그인 응답을 이 브라우저에 넣은 경우
-            log.warn("[SSO] state 와 브라우저 바인딩 불일치. providerSeq : {}, cookie : {}",
-                    ssoProviderSeq, browserSecret == null ? "없음" : "존재");
+            log.warn(
+                    "[SSO] state 와 브라우저 바인딩 불일치. providerSeq : {}, cookie : {}",
+                    ssoProviderSeq,
+                    browserSecret == null ? "없음" : "존재");
             throw ApiRuntimeException.type(SsoErrorCode.INVALID_STATE);
         }
         OidcBrowserBinding binding = new OidcBrowserBinding(browserSecret);
@@ -140,13 +144,14 @@ public class SsoOidcService implements SsoService {
         // email·이름은 개인정보라 남기지 않는다
         log.info("[SSO] callback 수신. providerSeq : {}, tenantSeq : {}", ssoProviderSeq, provider.getTenantSeq());
 
-        UserSsoIdentityData userSsoIdentityData = userSsoIdentityFindService.findWithUser(ssoProviderSeq, tenantSeq, userInfo.subject());
+        UserSsoIdentityData userSsoIdentityData =
+                userSsoIdentityFindService.findWithUser(ssoProviderSeq, tenantSeq, userInfo.subject());
 
         if (userSsoIdentityData != null) {
             var token = buildTokenForExistingUser(userSsoIdentityData, tenantSeq);
             return new SsoCallbackResult(token);
         }
-        
+
         var userId = userInfo.email();
 
         if (StringUtils.isBlank(userId)) {
@@ -156,15 +161,17 @@ public class SsoOidcService implements SsoService {
         // 처음 연결은 email 로 기존 계정을 찾는다 — IdP 가 확인하지 않았다고 밝힌 email 로는 남의 계정에 붙이지 않는다.
         // 클레임이 아예 없는 IdP(예: 일부 기업용 IdP)는 테넌트 관리자가 등록한 IdP 를 믿고 허용한다
         if (Boolean.FALSE.equals(userInfo.emailVerified())) {
-            log.warn("[SSO] email_verified=false 라 email 로 계정 연결하지 않음. providerSeq : {}, tenantSeq : {}", ssoProviderSeq, tenantSeq);
+            log.warn(
+                    "[SSO] email_verified=false 라 email 로 계정 연결하지 않음. providerSeq : {}, tenantSeq : {}",
+                    ssoProviderSeq,
+                    tenantSeq);
             throw ApiRuntimeException.type(SsoErrorCode.OIDC_USER_NOT_FOUND);
         }
 
         var user = userFindService.findActiveAuthInTenant(userId, tenantSeq);
-        
+
         var token = buildTokenForExistingUser(user, userInfo, ssoProviderSeq, tenantSeq);
         return new SsoCallbackResult(token);
-        
     }
 
     private String buildTokenForExistingUser(UserSsoIdentityData data, int tenantSeq) {
@@ -181,15 +188,20 @@ public class SsoOidcService implements SsoService {
             recordLoginFailed(userSeq);
             throw ApiRuntimeException.type(SsoErrorCode.ACCOUNT_PENDING_DELETE);
         }
-        if(tenantSeq != data.getTenantSeq()){
-            log.error("[SSO] 테넌트 불일치. ssoIdentitySeq : {}, userSeq : {}, tenantSeq : {}, identityTenantSeq : {}",
-                    ssoIdentitySeq, userSeq, tenantSeq, data.getTenantSeq());
+        if (tenantSeq != data.getTenantSeq()) {
+            log.error(
+                    "[SSO] 테넌트 불일치. ssoIdentitySeq : {}, userSeq : {}, tenantSeq : {}, identityTenantSeq : {}",
+                    ssoIdentitySeq,
+                    userSeq,
+                    tenantSeq,
+                    data.getTenantSeq());
             recordLoginFailed(userSeq);
             throw ApiRuntimeException.type(SsoErrorCode.OIDC_USER_NOT_FOUND);
         }
-        
+
         userSsoIdentityService.updateLastCallbackAt(ssoIdentitySeq, Instant.now());
-        boolean tenantMfaEnabled = systemConfigFindService.findMfaStatusConfig(tenantSeq).isEnabled();
+        boolean tenantMfaEnabled =
+                systemConfigFindService.findMfaStatusConfig(tenantSeq).isEnabled();
         if (tenantMfaEnabled) {
             if (MfaStatus.ENABLED == data.getMfaStatus()) {
                 log.info("[SSO] MFA 필요. ssoIdentitySeq : {}, userSeq : {}", ssoIdentitySeq, userSeq);
@@ -203,7 +215,8 @@ public class SsoOidcService implements SsoService {
         return jwtProvider.createSsoLoginToken(userSeq, tenantSeq, SsoProviderProtocolType.OIDC);
     }
 
-    private String buildTokenForExistingUser(UserAuthData user, SsoUserInfo userInfo, int ssoProviderSeq, int tenantSeq) {
+    private String buildTokenForExistingUser(
+            UserAuthData user, SsoUserInfo userInfo, int ssoProviderSeq, int tenantSeq) {
         var userSeq = user.getUserSeq();
 
         // subject 로 못 찾았는데 이 Provider 연결이 이미 있다 = IdP 쪽 계정이 바뀌었다(지웠다 다시 만듦, email 재배정 등).
@@ -225,7 +238,8 @@ public class SsoOidcService implements SsoService {
         userSsoIdentityService.save(saveDto);
         log.info("[SSO] 최초 SSO 연결 완료. userSeq : {}, ssoProviderSeq : {}", userSeq, ssoProviderSeq);
 
-        boolean tenantMfaEnabled = systemConfigFindService.findMfaStatusConfig(tenantSeq).isEnabled();
+        boolean tenantMfaEnabled =
+                systemConfigFindService.findMfaStatusConfig(tenantSeq).isEnabled();
         if (tenantMfaEnabled) {
             if (MfaStatus.ENABLED == user.getMfaStatus()) {
                 log.info("[SSO] MFA 필요. userSeq : {}", userSeq);
@@ -238,38 +252,46 @@ public class SsoOidcService implements SsoService {
         log.info("[SSO] 기존 일반 유저 SSO 연결 후 로그인. userSeq : {}", userSeq);
         return jwtProvider.createSsoLoginToken(userSeq, tenantSeq, SsoProviderProtocolType.OIDC);
     }
-    
+
     @Override
     public SsoSessionTokenResult resolveSessionToken(Claims claims, HttpServletRequest httpRequest) {
-        
+
         String type;
-        
+
         try {
             type = claims.get(JwtProvider.CLAIMS_TYPE, String.class);
-        }catch(JwtException e){
+        } catch (JwtException e) {
             throw ApiRuntimeException.type(SsoErrorCode.INVALID_SSO_SESSION_TOKEN);
         }
-        
+
         JwtType jwtType = JwtType.findByName(type);
-        
-        return switch (jwtType){
+
+        return switch (jwtType) {
             case SSO_LOGIN -> {
                 var ssoSessionContext = resolveVerifiedContext(claims);
                 UserAuthData user;
                 try {
-                    user = userFindService.findActiveAuthInTenant(ssoSessionContext.userSeq, ssoSessionContext.tenantSeq);
+                    user = userFindService.findActiveAuthInTenant(
+                            ssoSessionContext.userSeq, ssoSessionContext.tenantSeq);
                 } catch (RuntimeException e) {
                     recordLoginFailed(ssoSessionContext.userSeq);
                     throw e;
                 }
-                LoginTokenResult loginTokenResult = authService.issueLoginTokensAndLog(user, RoleType.USER, httpRequest);
-                yield ssoConverter.toSessionTokenLoginResult(user, authService.heldRoles(user.getUserSeq()), loginTokenResult.accessToken(), loginTokenResult.refreshToken());
+                LoginTokenResult loginTokenResult =
+                        authService.issueLoginTokensAndLog(user, RoleType.USER, httpRequest);
+                yield ssoConverter.toSessionTokenLoginResult(
+                        user,
+                        authService.heldRoles(user.getUserSeq()),
+                        loginTokenResult.accessToken(),
+                        loginTokenResult.refreshToken());
             }
             case SSO_MFA_VERIFY -> {
                 var ssoSessionContext = resolveVerifiedContext(claims);
-                UserAuthData user = userFindService.findActiveAuthInTenant(ssoSessionContext.userSeq, ssoSessionContext.tenantSeq);
+                UserAuthData user =
+                        userFindService.findActiveAuthInTenant(ssoSessionContext.userSeq, ssoSessionContext.tenantSeq);
                 MfaChallengeResult result = mfaService.issueMfaChallenge(user.getUserSeq(), user.getMfaMethod());
-                yield ssoConverter.toSessionTokenMfaResult(result.challengeToken(), result.expiresIn(), result.challengeType());
+                yield ssoConverter.toSessionTokenMfaResult(
+                        result.challengeToken(), result.expiresIn(), result.challengeType());
             }
             case SSO_MFA_SETUP -> {
                 var ssoSessionContext = resolveVerifiedContext(claims);
@@ -284,7 +306,7 @@ public class SsoOidcService implements SsoService {
             default -> throw ApiRuntimeException.type(SsoErrorCode.INVALID_SSO_SESSION_TOKEN);
         };
     }
-    
+
     private record SsoSessionContext(int userSeq, int tenantSeq) {}
 
     private SsoSessionContext resolveVerifiedContext(Claims claims) {
@@ -309,8 +331,7 @@ public class SsoOidcService implements SsoService {
             log.warn("[SSO] LOGIN_FAILED 기록용 유저 조회 실패. userSeq : {}", userSeq, e);
         }
     }
-    
-    
+
     private SsoStateClaims validateState(String state) {
         try {
             return jwtProvider.validateSsoState(state);
@@ -323,10 +344,10 @@ public class SsoOidcService implements SsoService {
     private String buildCallBackUrl(String callbackPath) {
         return clientDomainService.getDomainBackEnd(TenantContext.getOrThrow()) + callbackPath;
     }
-    
+
     @Override
     public String redirectUrl() {
-        return StringUtil.buildUrl(clientDomainService.getDomain(TenantContext.getOrThrow()), ssoProperties.frontendCallbackPath());
+        return StringUtil.buildUrl(
+                clientDomainService.getDomain(TenantContext.getOrThrow()), ssoProperties.frontendCallbackPath());
     }
-    
 }

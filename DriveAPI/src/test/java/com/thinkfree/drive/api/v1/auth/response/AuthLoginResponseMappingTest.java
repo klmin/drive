@@ -1,8 +1,7 @@
 package com.thinkfree.drive.api.v1.auth.response;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.json.JsonMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.thinkfree.drive.api.v1.auth.mfa.response.MfaChallengeResponse;
 import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupChallengeResponse;
 import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupResponse;
@@ -19,16 +18,16 @@ import com.thinkfree.drive.user.enums.MfaStatus;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserLanguage;
 import com.thinkfree.drive.user.enums.UserStatus;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.TimeZone;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpStatus;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * AuthService 결과(*Result) → 웹 응답 변환이 기존 응답(서비스가 직접 만들던 LoginResponse.of 등)과 같은 JSON 을 만드는지.
@@ -39,18 +38,39 @@ class AuthLoginResponseMappingTest {
 
     /** 앱처럼 시간대를 지정(spring.jackson.time-zone) — @DriveDateTimeFormat 패턴이 Instant 를 벽시계로 출력 */
     private final ObjectMapper objectMapper = JsonMapper.builder()
-                                                                .defaultTimeZone(TimeZone.getTimeZone("Asia/Seoul"))
-                                                                .build();
+            .defaultTimeZone(TimeZone.getTimeZone("Asia/Seoul"))
+            .build();
 
     private static UserAuthData authUser() {
         Instant t = Instant.parse("2026-10-14T01:02:03Z");
-        return new UserAuthData(7, "user7@thinkfree.com", "사용자7", UserStatus.ACTIVE, 1000L, 10L,
-                1, t, 2, t, UserLanguage.KO, "KR", "010-0000-0000", DefaultLandingPage.HOME, "profile/key", 3,
-                MfaStatus.ENABLED, null, 0, null, MfaMethod.TOTP, "secret");
+        return new UserAuthData(
+                7,
+                "user7@thinkfree.com",
+                "사용자7",
+                UserStatus.ACTIVE,
+                1000L,
+                10L,
+                1,
+                t,
+                2,
+                t,
+                UserLanguage.KO,
+                "KR",
+                "010-0000-0000",
+                DefaultLandingPage.HOME,
+                "profile/key",
+                3,
+                MfaStatus.ENABLED,
+                null,
+                0,
+                null,
+                MfaMethod.TOTP,
+                "secret");
     }
 
     /** 기존 LoginResponse.of(UserAuthData, …) 와 같은 채움 */
-    private static LoginResponse legacyLoginResponse(UserAuthData u, String at, String rt, Boolean hasChangedPassword, String baseDomain, Boolean isFirstLogin) {
+    private static LoginResponse legacyLoginResponse(
+            UserAuthData u, String at, String rt, Boolean hasChangedPassword, String baseDomain, Boolean isFirstLogin) {
         return LoginResponse.builder()
                 .userSeq(u.getUserSeq())
                 .userId(u.getUserId())
@@ -82,17 +102,20 @@ class AuthLoginResponseMappingTest {
     @DisplayName("관리자 로그인(isFirstLogin 포함) — 토큰 제외 11개 필드 전부 같은 값, 200")
     void adminLogin_allFieldsIdentical() throws Exception {
         UserAuthData u = authUser();
-        AuthLoginResult result = LoginResult.of(u, List.of(RoleType.ADMIN), "access", "refresh", true, "drive.example.com", false);
+        AuthLoginResult result =
+                LoginResult.of(u, List.of(RoleType.ADMIN), "access", "refresh", true, "drive.example.com", false);
 
         AuthLoginResponse response = AuthLoginResponse.from(result);
 
         assertThat(response).isInstanceOf(LoginResponse.class);
         assertThat(response.httpStatus()).isEqualTo(HttpStatus.OK);
         JsonNode actual = json(response);
-        assertThat(actual).isEqualTo(json(legacyLoginResponse(u, "access", "refresh", true, "drive.example.com", false)));
+        assertThat(actual)
+                .isEqualTo(json(legacyLoginResponse(u, "access", "refresh", true, "drive.example.com", false)));
         assertThat(fieldNames(actual)).hasSize(11);
         assertThat(fieldNames(actual)).contains("roles").doesNotContain("roleType", "accessToken", "refreshToken");
-        actual.properties().forEach(e -> assertThat(e.getValue().isNull()).as(e.getKey()).isFalse());
+        actual.properties()
+                .forEach(e -> assertThat(e.getValue().isNull()).as(e.getKey()).isFalse());
     }
 
     @Test
@@ -116,7 +139,9 @@ class AuthLoginResponseMappingTest {
 
         assertThat(response).isInstanceOf(MfaChallengeResponse.class);
         assertThat(response.httpStatus()).isEqualTo(HttpStatus.PRECONDITION_REQUIRED);
-        assertThat(json(response)).isEqualTo(json(new MfaChallengeResponse(MfaChallengeType.VERIFY, "challenge-token", 300, result.expiresAt(), "totp")));
+        assertThat(json(response))
+                .isEqualTo(json(new MfaChallengeResponse(
+                        MfaChallengeType.VERIFY, "challenge-token", 300, result.expiresAt(), "totp")));
     }
 
     @Test
@@ -128,7 +153,9 @@ class AuthLoginResponseMappingTest {
 
         assertThat(response).isInstanceOf(MfaSetupChallengeResponse.class);
         assertThat(response.httpStatus()).isEqualTo(HttpStatus.PRECONDITION_REQUIRED);
-        assertThat(json(response)).isEqualTo(json(new MfaSetupChallengeResponse(MfaChallengeType.SETUP, "setup-token", 600, result.expiresAt())));
+        assertThat(json(response))
+                .isEqualTo(json(
+                        new MfaSetupChallengeResponse(MfaChallengeType.SETUP, "setup-token", 600, result.expiresAt())));
     }
 
     @Test
@@ -138,7 +165,8 @@ class AuthLoginResponseMappingTest {
 
         MfaSetupResponse response = MfaSetupResponse.from(result);
 
-        assertThat(json(response)).isEqualTo(json(new MfaSetupResponse("otpauth://totp/x", "confirm-token", 180, result.expiresAt())));
+        assertThat(json(response))
+                .isEqualTo(json(new MfaSetupResponse("otpauth://totp/x", "confirm-token", 180, result.expiresAt())));
         assertThat(result.expiresAt()).isNotNull();
     }
 
@@ -146,10 +174,27 @@ class AuthLoginResponseMappingTest {
     @DisplayName("익명 로그인 — 토큰 제외 6개 필드 그대로(기존 AnonymousLoginResponse.of 와 같음)")
     void anonymousLogin() throws Exception {
         UserAuthData a = authUser();
-        UserDetailData u = new UserDetailData(a.getUserSeq(), a.getUserId(), a.getUserName(), UserStatus.ACTIVE, 0L, 0L,
-                null, null, null, null, UserLanguage.EN, null, null, null, null, 3, MfaStatus.DISABLED);
+        UserDetailData u = new UserDetailData(
+                a.getUserSeq(),
+                a.getUserId(),
+                a.getUserName(),
+                UserStatus.ACTIVE,
+                0L,
+                0L,
+                null,
+                null,
+                null,
+                null,
+                UserLanguage.EN,
+                null,
+                null,
+                null,
+                null,
+                3,
+                MfaStatus.DISABLED);
 
-        AnonymousLoginResponse response = AnonymousLoginResponse.from(AnonymousLoginResult.of(u, "access", "refresh", "drive.example.com"));
+        AnonymousLoginResponse response =
+                AnonymousLoginResponse.from(AnonymousLoginResult.of(u, "access", "refresh", "drive.example.com"));
 
         AnonymousLoginResponse legacy = AnonymousLoginResponse.builder()
                 .userSeq(u.getUserSeq())
@@ -165,6 +210,7 @@ class AuthLoginResponseMappingTest {
         assertThat(actual).isEqualTo(json(legacy));
         assertThat(fieldNames(actual)).hasSize(6);
         assertThat(fieldNames(actual)).contains("roles").doesNotContain("roleType", "accessToken", "refreshToken");
-        actual.properties().forEach(e -> assertThat(e.getValue().isNull()).as(e.getKey()).isFalse());
+        actual.properties()
+                .forEach(e -> assertThat(e.getValue().isNull()).as(e.getKey()).isFalse());
     }
 }

@@ -1,5 +1,16 @@
 package com.thinkfree.drive.api.v1.auth.sso.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.thinkfree.drive.api.v1.auth.sso.converter.SsoResponseConverter;
 import com.thinkfree.drive.auth.utils.JwtProvider;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
@@ -29,17 +40,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 /** 로그인 시작 실패도 프론트로 돌려보내고, 세션 토큰은 한 번만 바꿔 준다 */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -49,15 +49,29 @@ class SsoUseCaseLoginStartTest {
     private static final int TENANT = 10;
     private static final String FRONT = "https://drive.test/sso/callback";
 
-    @Mock SsoServiceRegistry ssoServiceRegistry;
-    @Mock SsoProviderFindService ssoProviderFindService;
-    @Mock SsoOidcLoginGuard ssoOidcLoginGuard;
-    @Mock JwtProvider jwtProvider;
-    @Mock SsoService ssoService;
-    @Mock SsoSessionTokenUseGuard ssoSessionTokenUseGuard;
-    @Mock SsoResponseConverter ssoResponseConverter;
+    @Mock
+    SsoServiceRegistry ssoServiceRegistry;
 
-    @InjectMocks SsoUseCase useCase;
+    @Mock
+    SsoProviderFindService ssoProviderFindService;
+
+    @Mock
+    SsoOidcLoginGuard ssoOidcLoginGuard;
+
+    @Mock
+    JwtProvider jwtProvider;
+
+    @Mock
+    SsoService ssoService;
+
+    @Mock
+    SsoSessionTokenUseGuard ssoSessionTokenUseGuard;
+
+    @Mock
+    SsoResponseConverter ssoResponseConverter;
+
+    @InjectMocks
+    SsoUseCase useCase;
 
     private SsoProviderDetailData detail;
 
@@ -66,9 +80,13 @@ class SsoUseCaseLoginStartTest {
         TenantContext.set(TENANT);
         when(ssoServiceRegistry.get(SsoProviderProtocolType.OIDC)).thenReturn(ssoService);
         when(ssoService.redirectUrl()).thenReturn(FRONT);
-        when(jwtProvider.createSsoErrorToken(anyString(), anyInt(), any())).thenAnswer(inv -> "error:" + inv.getArgument(0));
+        when(jwtProvider.createSsoErrorToken(anyString(), anyInt(), any()))
+                .thenAnswer(inv -> "error:" + inv.getArgument(0));
         SsoProviderData provider = SsoProviderData.builder()
-                .ssoProviderSeq(1).tenantSeq(TENANT).protocolType(SsoProviderProtocolType.OIDC).build();
+                .ssoProviderSeq(1)
+                .tenantSeq(TENANT)
+                .protocolType(SsoProviderProtocolType.OIDC)
+                .build();
         detail = SsoProviderDetailData.builder().ssoProviderData(provider).build();
         when(ssoProviderFindService.findDetailById(1)).thenReturn(detail);
     }
@@ -81,7 +99,8 @@ class SsoUseCaseLoginStartTest {
     @Test
     @DisplayName("정상이면 IdP 주소와 바인딩 비밀값, 오류 토큰은 없다")
     void startGoesToIdp() {
-        when(ssoService.buildAuthorizationUrl(detail)).thenReturn(new SsoAuthorizationStart("https://idp/authorize", "secret"));
+        when(ssoService.buildAuthorizationUrl(detail))
+                .thenReturn(new SsoAuthorizationStart("https://idp/authorize", "secret"));
 
         var start = useCase.startLogin(1);
 
@@ -94,7 +113,8 @@ class SsoUseCaseLoginStartTest {
     @DisplayName("provider 가 꺼져 있으면 JSON 오류 대신 오류 토큰을 들고 프론트로")
     void disabledProviderRedirectsToFront() {
         doThrow(ApiRuntimeException.type(SsoErrorCode.PROVIDER_DISABLED))
-                .when(ssoOidcLoginGuard).verify(eq(TENANT), any());
+                .when(ssoOidcLoginGuard)
+                .verify(eq(TENANT), any());
 
         var start = useCase.startLogin(1);
 
@@ -113,7 +133,8 @@ class SsoUseCaseLoginStartTest {
         var start = useCase.startLogin(99);
 
         assertThat(start.redirectUrl()).isEqualTo(FRONT);
-        assertThat(start.sessionToken()).isEqualTo("error:" + SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND.getErrorCode());
+        assertThat(start.sessionToken())
+                .isEqualTo("error:" + SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND.getErrorCode());
     }
 
     @Test
@@ -130,12 +151,17 @@ class SsoUseCaseLoginStartTest {
     @Test
     @DisplayName("이미 쓴 세션 토큰은 INVALID_SSO_SESSION_TOKEN — 로그인 토큰을 다시 만들지 않는다")
     void reusedSessionTokenRejected() {
-        Claims claims = Jwts.claims().id("jti-1").add(JwtProvider.CLAIMS_PROTOCOL, "oidc").build();
+        Claims claims = Jwts.claims()
+                .id("jti-1")
+                .add(JwtProvider.CLAIMS_PROTOCOL, "oidc")
+                .build();
         when(jwtProvider.getClaims("token")).thenReturn(claims);
-        when(ssoSessionTokenUseGuard.markUsed(TENANT, "jti-1", JwtProvider.SSO_SESSION_TOKEN_TTL)).thenReturn(false);
+        when(ssoSessionTokenUseGuard.markUsed(TENANT, "jti-1", JwtProvider.SSO_SESSION_TOKEN_TTL))
+                .thenReturn(false);
 
         assertThatThrownBy(() -> useCase.resolveSession("token", null))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.INVALID_SSO_SESSION_TOKEN));
         verify(ssoService, never()).resolveSessionToken(any(), any());
     }
@@ -147,7 +173,8 @@ class SsoUseCaseLoginStartTest {
         when(jwtProvider.getClaims("token")).thenReturn(claims);
 
         assertThatThrownBy(() -> useCase.resolveSession("token", null))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.INVALID_SSO_SESSION_TOKEN));
         verify(ssoSessionTokenUseGuard, never()).markUsed(anyInt(), any(), any());
     }
@@ -155,9 +182,13 @@ class SsoUseCaseLoginStartTest {
     @Test
     @DisplayName("처음 쓰는 세션 토큰은 그대로 교환")
     void firstUseExchanged() {
-        Claims claims = Jwts.claims().id("jti-1").add(JwtProvider.CLAIMS_PROTOCOL, "oidc").build();
+        Claims claims = Jwts.claims()
+                .id("jti-1")
+                .add(JwtProvider.CLAIMS_PROTOCOL, "oidc")
+                .build();
         when(jwtProvider.getClaims("token")).thenReturn(claims);
-        when(ssoSessionTokenUseGuard.markUsed(TENANT, "jti-1", JwtProvider.SSO_SESSION_TOKEN_TTL)).thenReturn(true);
+        when(ssoSessionTokenUseGuard.markUsed(TENANT, "jti-1", JwtProvider.SSO_SESSION_TOKEN_TTL))
+                .thenReturn(true);
         when(ssoService.resolveSessionToken(claims, null)).thenReturn(new SsoSessionTokenResult.Error("SSO_001", 401));
 
         useCase.resolveSession("token", null);

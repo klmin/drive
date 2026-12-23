@@ -1,10 +1,18 @@
 package com.thinkfree.drive.application;
 
-import com.thinkfree.drive.application.admin.user.AdminUserImportUseCase;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowable;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+
 import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
+import com.thinkfree.drive.application.admin.user.AdminUserImportUseCase;
 import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
 import com.thinkfree.drive.application.admin.user.command.AdminUserBulkUpsertCommand;
 import com.thinkfree.drive.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
+import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
 import com.thinkfree.drive.application.resource.command.ResourceMoveCommand;
 import com.thinkfree.drive.application.resource.command.ResourceRenameCommand;
@@ -20,7 +28,6 @@ import com.thinkfree.drive.license.service.LicenseService;
 import com.thinkfree.drive.license.service.SeatLicenseService;
 import com.thinkfree.drive.notification.service.NotificationRetryService;
 import com.thinkfree.drive.postprocess.orchestrator.exception.PostProcessingErrorCode;
-import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
 import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
 import com.thinkfree.drive.resource.service.ResourceRetryService;
 import com.thinkfree.drive.share.enums.ShareType;
@@ -30,6 +37,8 @@ import com.thinkfree.drive.storage.service.StorageAdminService;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.exception.UserErrorCode;
+import java.util.List;
+import java.util.Map;
 import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,18 +54,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowable;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * 트랜잭션 도중 DB 오류가 나면 앞서 쓴 행까지 전부 롤백되는지(MyBatis/MySQL → JPA/JdbcClient·PostgreSQL 전환 뒤 확인).
@@ -85,33 +82,46 @@ class RollbackDbFailureIntegrationTest {
     private static final String PROBE = "rb_test_probe";
 
     /** 스냅샷 컬럼 — 경로·부모·이름·삭제 상태·소유자·감사 컬럼 */
-    private static final String RESOURCE_COLUMNS = "resource_seq, user_seq, parent_folder_seq, delete_parent_folder_seq, resource_name, original_file_name, "
-            + "copy_number, full_path, full_path_seq, is_delete, size_byte, current_version_number, update_user_seq, update_date";
+    private static final String RESOURCE_COLUMNS =
+            "resource_seq, user_seq, parent_folder_seq, delete_parent_folder_seq, resource_name, original_file_name, "
+                    + "copy_number, full_path, full_path_seq, is_delete, size_byte, current_version_number, update_user_seq, update_date";
 
     @Autowired
     private ResourceUseCase resourceUseCase;
+
     @Autowired
     private TrashUseCase trashUseCase;
+
     @Autowired
     private ShareUseCase shareUseCase;
+
     @Autowired
     private AdminUserUseCase adminUserUseCase;
+
     @Autowired
     private AdminUserImportUseCase adminUserImportUseCase;
+
     @Autowired
     private ResourceRetryService resourceRetryService;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @MockitoBean
     private StorageService storageService;
+
     @MockitoBean
     private NotificationRetryService notificationRetryService;
+
     @MockitoBean
     private SeatLicenseService seatLicenseService;
+
     @MockitoBean
     private LicenseService licenseService;
+
     @MockitoBean // 테넌트 총 용량 판정은 이 테스트 대상(DB 실패 롤백) 밖 — 통과시킨다
     private TenantUserQuotaGuard tenantUserQuotaGuard;
+
     @MockitoBean // 스토리지(Ceph·RustFS) 가용량 판정도 대상 밖 — 실제 관리 API 를 부르면 그 서버 상태에 따라 트리거 전에 실패한다
     private StorageAdminService storageAdminService;
 
@@ -122,8 +132,12 @@ class RollbackDbFailureIntegrationTest {
     void setUp() {
         dropFailTrigger();
         maxSeqBefore = jdbc.queryForObject("SELECT COALESCE(MAX(resource_seq), 0) FROM tb_resource", Long.class);
-        quotasBefore = jdbc.queryForList("SELECT user_seq, use_quota_byte, total_quota_byte FROM tb_user WHERE user_seq IN (?, ?)", SUPER_ADMIN, ADMIN);
-        jdbc.update("UPDATE tb_user SET use_quota_byte = 1000, total_quota_byte = 1073741824 WHERE user_seq = ?", ADMIN);
+        quotasBefore = jdbc.queryForList(
+                "SELECT user_seq, use_quota_byte, total_quota_byte FROM tb_user WHERE user_seq IN (?, ?)",
+                SUPER_ADMIN,
+                ADMIN);
+        jdbc.update(
+                "UPDATE tb_user SET use_quota_byte = 1000, total_quota_byte = 1073741824 WHERE user_seq = ?", ADMIN);
         given(seatLicenseService.isSeatAvailable(anyInt(), anyInt())).willReturn(true);
         given(licenseService.getSeatPolicy(anyInt())).willReturn(new LicenseService.SeatPolicy(false, 0));
         given(storageAdminService.getStorageCapacity()).willReturn(StorageCapacityResult.unlimited());
@@ -144,14 +158,26 @@ class RollbackDbFailureIntegrationTest {
         jdbc.update("DELETE FROM tb_resource WHERE resource_seq > ?", maxSeqBefore);
         jdbc.update("DELETE FROM tb_storage_deletion WHERE storage_key LIKE 'rb-test/%'");
         // 공유 알림(후처리)은 DB 에 남는다 — 이 테스트 리소스·사용자 것만 지운다
-        jdbc.update("DELETE FROM tb_notification WHERE notification_event_seq IN (SELECT notification_event_seq FROM tb_notification_event WHERE resource_seq > ?)", maxSeqBefore);
-        jdbc.update("DELETE FROM tb_notification WHERE user_seq IN (SELECT user_seq FROM tb_user WHERE user_id LIKE ?)", TEST_USER_PREFIX + "%");
+        jdbc.update(
+                "DELETE FROM tb_notification WHERE notification_event_seq IN (SELECT notification_event_seq FROM tb_notification_event WHERE resource_seq > ?)",
+                maxSeqBefore);
+        jdbc.update(
+                "DELETE FROM tb_notification WHERE user_seq IN (SELECT user_seq FROM tb_user WHERE user_id LIKE ?)",
+                TEST_USER_PREFIX + "%");
         jdbc.update("DELETE FROM tb_notification_event WHERE resource_seq > ?", maxSeqBefore);
-        jdbc.update("DELETE FROM tb_user_quota_alert_state WHERE user_seq IN (SELECT user_seq FROM tb_user WHERE user_id LIKE ?)", TEST_USER_PREFIX + "%");
-        jdbc.update("DELETE FROM tb_user_log WHERE user_seq IN (SELECT user_seq FROM tb_user WHERE user_id LIKE ?)", TEST_USER_PREFIX + "%");
+        jdbc.update(
+                "DELETE FROM tb_user_quota_alert_state WHERE user_seq IN (SELECT user_seq FROM tb_user WHERE user_id LIKE ?)",
+                TEST_USER_PREFIX + "%");
+        jdbc.update(
+                "DELETE FROM tb_user_log WHERE user_seq IN (SELECT user_seq FROM tb_user WHERE user_id LIKE ?)",
+                TEST_USER_PREFIX + "%");
         jdbc.update("DELETE FROM tb_user WHERE user_id LIKE ?", TEST_USER_PREFIX + "%");
         for (var q : quotasBefore) {
-            jdbc.update("UPDATE tb_user SET use_quota_byte = ?, total_quota_byte = ? WHERE user_seq = ?", q.get("use_quota_byte"), q.get("total_quota_byte"), q.get("user_seq"));
+            jdbc.update(
+                    "UPDATE tb_user SET use_quota_byte = ?, total_quota_byte = ? WHERE user_seq = ?",
+                    q.get("use_quota_byte"),
+                    q.get("total_quota_byte"),
+                    q.get("user_seq"));
         }
     }
 
@@ -160,13 +186,21 @@ class RollbackDbFailureIntegrationTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
         TenantContext.set(TENANT);
     }
 
     private long folder(int userSeq, String name, Long parentFolderSeq) {
-        return resourceRetryService.saveFolderWithCopyCheck(FolderUploadDto.builder().userSeq(userSeq).ownerSeq(userSeq)
-                .parentFolderSeq(parentFolderSeq).baseFolderName(name).originalFolderName(name).build()).resourceSeq();
+        return resourceRetryService
+                .saveFolderWithCopyCheck(FolderUploadDto.builder()
+                        .userSeq(userSeq)
+                        .ownerSeq(userSeq)
+                        .parentFolderSeq(parentFolderSeq)
+                        .baseFolderName(name)
+                        .originalFolderName(name)
+                        .build())
+                .resourceSeq();
     }
 
     private long folder(String name, Long parentFolderSeq) {
@@ -175,66 +209,104 @@ class RollbackDbFailureIntegrationTest {
 
     /** 파일(경로 NULL — 업로드와 같음), 크기 10 */
     private long file(String name, Long parentFolderSeq) {
-        return jdbc.queryForObject("INSERT INTO tb_resource (user_seq, owner_seq, latest_owner_seq, resource_type, parent_folder_seq, resource_name, original_file_name, "
-                + "resource_save_name, ext, content_type, size_byte, register_user_seq) VALUES (?, ?, ?, 'FILE', ?, ?, ?, ?, 'txt', 'text/plain', 10, ?) RETURNING resource_seq",
-                Long.class, ADMIN, ADMIN, ADMIN, parentFolderSeq, name, name, "rb-test/" + name + "/" + System.nanoTime(), ADMIN);
+        return jdbc.queryForObject(
+                "INSERT INTO tb_resource (user_seq, owner_seq, latest_owner_seq, resource_type, parent_folder_seq, resource_name, original_file_name, "
+                        + "resource_save_name, ext, content_type, size_byte, register_user_seq) VALUES (?, ?, ?, 'FILE', ?, ?, ?, ?, 'txt', 'text/plain', 10, ?) RETURNING resource_seq",
+                Long.class,
+                ADMIN,
+                ADMIN,
+                ADMIN,
+                parentFolderSeq,
+                name,
+                name,
+                "rb-test/" + name + "/" + System.nanoTime(),
+                ADMIN);
     }
 
     /** 이전 버전 1개(크기 5) — 파일의 현재 버전 번호는 2 로 */
     private void addVersion(long resourceSeq) {
         jdbc.update("UPDATE tb_resource SET current_version_number = 2 WHERE resource_seq = ?", resourceSeq);
-        jdbc.update("INSERT INTO tb_resource_version (user_seq, resource_seq, owner_seq, resource_save_name, version_number, size_byte, status, version_register_date, "
-                + "register_user_seq, register_date) VALUES (?, ?, ?, ?, 1, 5, 'SUCCESS', now() - interval '1 day', ?, now() - interval '1 day')",
-                ADMIN, resourceSeq, ADMIN, "rb-test/version/" + resourceSeq + "/1", ADMIN);
+        jdbc.update(
+                "INSERT INTO tb_resource_version (user_seq, resource_seq, owner_seq, resource_save_name, version_number, size_byte, status, version_register_date, "
+                        + "register_user_seq, register_date) VALUES (?, ?, ?, ?, 1, 5, 'SUCCESS', now() - interval '1 day', ?, now() - interval '1 day')",
+                ADMIN,
+                resourceSeq,
+                ADMIN,
+                "rb-test/version/" + resourceSeq + "/1",
+                ADMIN);
     }
 
     /** 공유 대상용 일반 사용자(테넌트 1, USER, 사용량 0) */
     private int user(String suffix) {
-        return jdbc.queryForObject("WITH u AS (INSERT INTO tb_user (tenant_seq, user_id, user_name, status, total_quota_byte, use_quota_byte, register_user_seq) "
-                + "VALUES (?, ?, ?, 'ACTIVE', 0, 0, 1) RETURNING user_seq), "
-                + "r AS (INSERT INTO tb_user_role (user_seq, role_type, register_user_seq) SELECT user_seq, 'USER', 1 FROM u) SELECT user_seq FROM u", Integer.class, TENANT, TEST_USER_PREFIX + suffix + "@test.com", "rb-" + suffix);
+        return jdbc.queryForObject(
+                "WITH u AS (INSERT INTO tb_user (tenant_seq, user_id, user_name, status, total_quota_byte, use_quota_byte, register_user_seq) "
+                        + "VALUES (?, ?, ?, 'ACTIVE', 0, 0, 1) RETURNING user_seq), "
+                        + "r AS (INSERT INTO tb_user_role (user_seq, role_type, register_user_seq) SELECT user_seq, 'USER', 1 FROM u) SELECT user_seq FROM u",
+                Integer.class,
+                TENANT,
+                TEST_USER_PREFIX + suffix + "@test.com",
+                "rb-" + suffix);
     }
 
     private List<Map<String, Object>> resources(Long... resourceSeqs) {
         String in = String.join(",", java.util.Collections.nCopies(resourceSeqs.length, "?"));
-        return jdbc.queryForList("SELECT " + RESOURCE_COLUMNS + " FROM tb_resource WHERE resource_seq IN (" + in + ") ORDER BY resource_seq", (Object[]) resourceSeqs);
+        return jdbc.queryForList(
+                "SELECT " + RESOURCE_COLUMNS + " FROM tb_resource WHERE resource_seq IN (" + in
+                        + ") ORDER BY resource_seq",
+                (Object[]) resourceSeqs);
     }
 
     /** 리소스·버전 행의 저장 키(resource_save_name) — 삭제 전에 읽어 둔다 */
     private List<String> saveNames(long resourceSeq) {
-        return jdbc.queryForList("SELECT resource_save_name FROM tb_resource WHERE resource_seq = ? UNION ALL SELECT resource_save_name FROM tb_resource_version WHERE resource_seq = ?",
-                String.class, resourceSeq, resourceSeq);
+        return jdbc.queryForList(
+                "SELECT resource_save_name FROM tb_resource WHERE resource_seq = ? UNION ALL SELECT resource_save_name FROM tb_resource_version WHERE resource_seq = ?",
+                String.class,
+                resourceSeq,
+                resourceSeq);
     }
 
     /** 주어진 키 중 삭제 대기열에 들어간 키 */
     private List<String> storageDeletionKeys(List<String> storageKeys) {
         String in = String.join(",", java.util.Collections.nCopies(storageKeys.size(), "?"));
-        return jdbc.queryForList("SELECT storage_key FROM tb_storage_deletion WHERE storage_key IN (" + in + ")", String.class, storageKeys.toArray());
+        return jdbc.queryForList(
+                "SELECT storage_key FROM tb_storage_deletion WHERE storage_key IN (" + in + ")",
+                String.class,
+                storageKeys.toArray());
     }
 
     private List<Map<String, Object>> trashRows(long resourceSeq) {
-        return jdbc.queryForList("SELECT user_seq, resource_seq, trash_seq, register_date FROM tb_trash WHERE resource_seq = ?", resourceSeq);
+        return jdbc.queryForList(
+                "SELECT user_seq, resource_seq, trash_seq, register_date FROM tb_trash WHERE resource_seq = ?",
+                resourceSeq);
     }
 
     private List<Map<String, Object>> versionRows(long resourceSeq) {
-        return jdbc.queryForList("SELECT resource_version_seq, user_seq, version_number, size_byte, resource_save_name, status FROM tb_resource_version "
-                + "WHERE resource_seq = ? ORDER BY resource_version_seq", resourceSeq);
+        return jdbc.queryForList(
+                "SELECT resource_version_seq, user_seq, version_number, size_byte, resource_save_name, status FROM tb_resource_version "
+                        + "WHERE resource_seq = ? ORDER BY resource_version_seq",
+                resourceSeq);
     }
 
     private List<Map<String, Object>> shareRows(long resourceSeq) {
-        return jdbc.queryForList("SELECT share_seq, user_seq, share_type, can_view, can_edit, can_download, can_upload, can_share, update_date FROM tb_share "
-                + "WHERE resource_seq = ? ORDER BY share_seq", resourceSeq);
+        return jdbc.queryForList(
+                "SELECT share_seq, user_seq, share_type, can_view, can_edit, can_download, can_upload, can_share, update_date FROM tb_share "
+                        + "WHERE resource_seq = ? ORDER BY share_seq",
+                resourceSeq);
     }
 
     private List<Map<String, Object>> shareTargetRows(long resourceSeq) {
-        return jdbc.queryForList("SELECT share_target_seq, user_seq, share_seq, shared_by_user_seq, can_view, can_edit, can_download, can_upload, can_share, update_date "
-                + "FROM tb_share_target WHERE resource_seq = ? ORDER BY user_seq", resourceSeq);
+        return jdbc.queryForList(
+                "SELECT share_target_seq, user_seq, share_seq, shared_by_user_seq, can_view, can_edit, can_download, can_upload, can_share, update_date "
+                        + "FROM tb_share_target WHERE resource_seq = ? ORDER BY user_seq",
+                resourceSeq);
     }
 
     private List<Map<String, Object>> userRows(Integer... userSeqs) {
         String in = String.join(",", java.util.Collections.nCopies(userSeqs.length, "?"));
-        return jdbc.queryForList("SELECT user_seq, user_id, user_name, total_quota_byte, use_quota_byte, country_code, phone_number, profile_image_key, status, "
-                + "update_user_seq, update_date FROM tb_user WHERE user_seq IN (" + in + ") ORDER BY user_seq", (Object[]) userSeqs);
+        return jdbc.queryForList(
+                "SELECT user_seq, user_id, user_name, total_quota_byte, use_quota_byte, country_code, phone_number, profile_image_key, status, "
+                        + "update_user_seq, update_date FROM tb_user WHERE user_seq IN (" + in + ") ORDER BY user_seq",
+                (Object[]) userSeqs);
     }
 
     private long quota(int userSeq) {
@@ -248,12 +320,14 @@ class RollbackDbFailureIntegrationTest {
      * 시퀀스에 {@code setval} 로 남긴다. setval 은 트랜잭션과 무관하게 남으므로 롤백 뒤에도 읽을 수 있다 → "실패 시점에 앞선 쓰기가 이미 DB 에 나가 있었다"
      * (= 롤백이 그 쓰기를 되돌렸다)를 확인한다. 값이 -1 이면 트리거가 아예 안 걸린 것(다른 이유로 실패).
      */
-    private Throwable failWithTrigger(String table, String event, String condition, String probeSql, long expectedProbe, ThrowingCallable call) {
+    private Throwable failWithTrigger(
+            String table, String event, String condition, String probeSql, long expectedProbe, ThrowingCallable call) {
         jdbc.execute("CREATE SEQUENCE " + PROBE + " MINVALUE -1 START -1");
         jdbc.execute("CREATE OR REPLACE FUNCTION " + TRIGGER + "() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN "
                 + "PERFORM setval('" + PROBE + "', (" + probeSql + ")::bigint, true); "
                 + "RAISE EXCEPTION 'injected' USING ERRCODE = 'check_violation'; END $$");
-        jdbc.execute("CREATE TRIGGER " + TRIGGER + " BEFORE " + event + " ON " + table + " FOR EACH ROW WHEN (" + condition + ") EXECUTE FUNCTION " + TRIGGER + "()");
+        jdbc.execute("CREATE TRIGGER " + TRIGGER + " BEFORE " + event + " ON " + table + " FOR EACH ROW WHEN ("
+                + condition + ") EXECUTE FUNCTION " + TRIGGER + "()");
         Throwable thrown;
         long probe;
         try {
@@ -264,14 +338,18 @@ class RollbackDbFailureIntegrationTest {
         }
         System.out.println("[ROLLBACK-TEST] " + table + " " + event + " -> " + describe(thrown) + " / probe=" + probe);
         assertThat(thrown).as("주입한 DB 오류로 실패해야 한다").isNotNull();
-        assertThat(probe).as("트리거가 걸렸고(≠ -1), 그 시점에 같은 트랜잭션의 앞선 쓰기가 이미 반영돼 있었다(probe: %s)", probeSql).isEqualTo(expectedProbe);
-        assertThat(causeChainMentionsInjected(thrown)).as("원인 사슬에 주입 오류(injected)가 있거나, 앱이 원인을 감싼 오류 코드로 바꿨어야 한다 — %s", describe(thrown))
+        assertThat(probe)
+                .as("트리거가 걸렸고(≠ -1), 그 시점에 같은 트랜잭션의 앞선 쓰기가 이미 반영돼 있었다(probe: %s)", probeSql)
+                .isEqualTo(expectedProbe);
+        assertThat(causeChainMentionsInjected(thrown))
+                .as("원인 사슬에 주입 오류(injected)가 있거나, 앱이 원인을 감싼 오류 코드로 바꿨어야 한다 — %s", describe(thrown))
                 .isTrue();
         return thrown;
     }
 
     private void dropFailTrigger() {
-        for (String table : List.of("tb_resource", "tb_trash", "tb_share", "tb_share_target", "tb_resource_version", "tb_user")) {
+        for (String table :
+                List.of("tb_resource", "tb_trash", "tb_share", "tb_share_target", "tb_resource_version", "tb_user")) {
             jdbc.execute("DROP TRIGGER IF EXISTS " + TRIGGER + " ON " + table);
         }
         jdbc.execute("DROP FUNCTION IF EXISTS " + TRIGGER + "()");
@@ -304,7 +382,9 @@ class RollbackDbFailureIntegrationTest {
     }
 
     private static void assertCode(Throwable thrown, Object expectedCode) {
-        assertThat(thrown).isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(expectedCode));
+        assertThat(thrown)
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(expectedCode));
     }
 
     // ------------------------------------------------------------------ 1·2 폴더 이동·이름 변경(하위 경로 치환)
@@ -319,21 +399,30 @@ class RollbackDbFailureIntegrationTest {
         var before = resources(a, c, f, d);
 
         // 자기 행(a) 경로는 JPQL 벌크 전 자동 flush 로 먼저 나가고, 하위 치환(c)에서 실패
-        Throwable thrown = failWithTrigger("tb_resource", "UPDATE", "OLD.resource_seq = " + c,
-                "SELECT count(*) FROM tb_resource WHERE resource_seq = " + a + " AND parent_folder_seq = " + d + " AND full_path = 'rb-mv-d/rb-mv-a/'", 1,
+        Throwable thrown = failWithTrigger(
+                "tb_resource",
+                "UPDATE",
+                "OLD.resource_seq = " + c,
+                "SELECT count(*) FROM tb_resource WHERE resource_seq = " + a + " AND parent_folder_seq = " + d
+                        + " AND full_path = 'rb-mv-d/rb-mv-a/'",
+                1,
                 () -> resourceUseCase.moveFolder(a, new ResourceMoveCommand(null, null, d), ADMIN, "admin"));
 
         assertThat(thrown).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
         assertThat(resources(a, c, f, d)).as("폴더·하위·목적지 행 전부 실패 전과 같음").isEqualTo(before);
 
         resourceUseCase.moveFolder(a, new ResourceMoveCommand(null, null, d), ADMIN, "admin");
-        var after = jdbc.queryForMap("SELECT parent_folder_seq, full_path, full_path_seq FROM tb_resource WHERE resource_seq = ?", a);
+        var after = jdbc.queryForMap(
+                "SELECT parent_folder_seq, full_path, full_path_seq FROM tb_resource WHERE resource_seq = ?", a);
         assertThat(after.get("parent_folder_seq")).isEqualTo(d);
         assertThat(after.get("full_path")).isEqualTo("rb-mv-d/rb-mv-a/");
-        assertThat(jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE resource_seq = ?", String.class, c)).isEqualTo("rb-mv-d/rb-mv-a/rb-mv-c/");
+        assertThat(jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE resource_seq = ?", String.class, c))
+                .isEqualTo("rb-mv-d/rb-mv-a/rb-mv-c/");
         assertThat(jdbc.queryForObject("SELECT full_path_seq FROM tb_resource WHERE resource_seq = ?", String.class, c))
                 .isEqualTo(after.get("full_path_seq") + String.valueOf(c) + "/");
-        assertThat(jdbc.queryForObject("SELECT parent_folder_seq FROM tb_resource WHERE resource_seq = ?", Long.class, f)).isEqualTo(a);
+        assertThat(jdbc.queryForObject(
+                        "SELECT parent_folder_seq FROM tb_resource WHERE resource_seq = ?", Long.class, f))
+                .isEqualTo(a);
     }
 
     @Test
@@ -344,17 +433,25 @@ class RollbackDbFailureIntegrationTest {
         long f = file("rb-rn-f.txt", a);
         var before = resources(a, c, f);
 
-        Throwable thrown = failWithTrigger("tb_resource", "UPDATE", "OLD.resource_seq = " + c,
-                "SELECT count(*) FROM tb_resource WHERE resource_seq = " + a + " AND resource_name = 'rb-rn-a2' AND full_path = 'rb-rn-a2/'", 1,
+        Throwable thrown = failWithTrigger(
+                "tb_resource",
+                "UPDATE",
+                "OLD.resource_seq = " + c,
+                "SELECT count(*) FROM tb_resource WHERE resource_seq = " + a
+                        + " AND resource_name = 'rb-rn-a2' AND full_path = 'rb-rn-a2/'",
+                1,
                 () -> resourceUseCase.renameFolder(a, new ResourceRenameCommand(null, "rb-rn-a2", null), ADMIN));
 
         assertThat(thrown).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
         assertThat(resources(a, c, f)).as("이름·경로 전부 실패 전과 같음").isEqualTo(before);
 
         resourceUseCase.renameFolder(a, new ResourceRenameCommand(null, "rb-rn-a2", null), ADMIN);
-        assertThat(jdbc.queryForObject("SELECT resource_name FROM tb_resource WHERE resource_seq = ?", String.class, a)).isEqualTo("rb-rn-a2");
-        assertThat(jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE resource_seq = ?", String.class, a)).isEqualTo("rb-rn-a2/");
-        assertThat(jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE resource_seq = ?", String.class, c)).isEqualTo("rb-rn-a2/rb-rn-c/");
+        assertThat(jdbc.queryForObject("SELECT resource_name FROM tb_resource WHERE resource_seq = ?", String.class, a))
+                .isEqualTo("rb-rn-a2");
+        assertThat(jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE resource_seq = ?", String.class, a))
+                .isEqualTo("rb-rn-a2/");
+        assertThat(jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE resource_seq = ?", String.class, c))
+                .isEqualTo("rb-rn-a2/rb-rn-c/");
     }
 
     // ------------------------------------------------------------------ 3 파일 이동(소유자 변경 — 이동 행 flush 뒤 사용량 이전)
@@ -369,9 +466,15 @@ class RollbackDbFailureIntegrationTest {
         var beforeUsers = userRows(SUPER_ADMIN, ADMIN);
 
         // 순서: 파일 행 UPDATE(소유자·부모, flush) → 대상(1) 사용량 증가 → 원 소유자(2) 사용량 감소 ← 여기서 실패
-        Throwable thrown = failWithTrigger("tb_user", "UPDATE", "OLD.user_seq = " + ADMIN + " AND NEW.use_quota_byte < OLD.use_quota_byte",
-                "SELECT (SELECT count(*) FROM tb_resource WHERE resource_seq = " + f + " AND user_seq = " + SUPER_ADMIN + " AND parent_folder_seq = " + target + ") "
-                        + "+ (SELECT count(*) FROM tb_user WHERE user_seq = " + SUPER_ADMIN + " AND use_quota_byte = " + (quota(SUPER_ADMIN) + 10) + ")", 2,
+        Throwable thrown = failWithTrigger(
+                "tb_user",
+                "UPDATE",
+                "OLD.user_seq = " + ADMIN + " AND NEW.use_quota_byte < OLD.use_quota_byte",
+                "SELECT (SELECT count(*) FROM tb_resource WHERE resource_seq = " + f + " AND user_seq = " + SUPER_ADMIN
+                        + " AND parent_folder_seq = " + target + ") "
+                        + "+ (SELECT count(*) FROM tb_user WHERE user_seq = " + SUPER_ADMIN + " AND use_quota_byte = "
+                        + (quota(SUPER_ADMIN) + 10) + ")",
+                2,
                 () -> resourceUseCase.moveFile(f, new ResourceMoveCommand(null, SUPER_ADMIN, target), ADMIN, "admin"));
 
         assertCode(thrown, PostProcessingErrorCode.MOVE_NOTIFY_CREATE_FAILED);
@@ -398,8 +501,13 @@ class RollbackDbFailureIntegrationTest {
         long f = file("rb-tr-f.txt", a);
         var before = resources(a, c, f);
 
-        Throwable thrown = failWithTrigger("tb_trash", "INSERT", "NEW.resource_seq = " + a,
-                "SELECT count(*) FROM tb_resource WHERE resource_seq IN (" + a + "," + c + "," + f + ") AND is_delete = 'Y'", 3,
+        Throwable thrown = failWithTrigger(
+                "tb_trash",
+                "INSERT",
+                "NEW.resource_seq = " + a,
+                "SELECT count(*) FROM tb_resource WHERE resource_seq IN (" + a + "," + c + "," + f
+                        + ") AND is_delete = 'Y'",
+                3,
                 () -> trashUseCase.moveFolderToTrash(a, ADMIN));
 
         assertThat(thrown).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
@@ -407,7 +515,9 @@ class RollbackDbFailureIntegrationTest {
         assertThat(trashRows(a)).isEmpty();
 
         trashUseCase.moveFolderToTrash(a, ADMIN);
-        assertThat(jdbc.queryForList("SELECT is_delete FROM tb_resource WHERE resource_seq IN (?, ?, ?)", String.class, a, c, f)).containsOnly("Y");
+        assertThat(jdbc.queryForList(
+                        "SELECT is_delete FROM tb_resource WHERE resource_seq IN (?, ?, ?)", String.class, a, c, f))
+                .containsOnly("Y");
         assertThat(trashRows(a)).hasSize(1);
     }
 
@@ -422,8 +532,13 @@ class RollbackDbFailureIntegrationTest {
         var beforeTrash = trashRows(a);
         assertThat(beforeTrash).hasSize(1);
 
-        Throwable thrown = failWithTrigger("tb_trash", "DELETE", "OLD.resource_seq = " + a,
-                "SELECT count(*) FROM tb_resource WHERE resource_seq IN (" + a + "," + c + "," + f + ") AND is_delete = 'N' AND delete_parent_folder_seq IS NULL", 3,
+        Throwable thrown = failWithTrigger(
+                "tb_trash",
+                "DELETE",
+                "OLD.resource_seq = " + a,
+                "SELECT count(*) FROM tb_resource WHERE resource_seq IN (" + a + "," + c + "," + f
+                        + ") AND is_delete = 'N' AND delete_parent_folder_seq IS NULL",
+                3,
                 () -> trashUseCase.restoreFolder(a, false, ADMIN));
 
         assertThat(thrown).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
@@ -431,7 +546,9 @@ class RollbackDbFailureIntegrationTest {
         assertThat(trashRows(a)).isEqualTo(beforeTrash);
 
         trashUseCase.restoreFolder(a, false, ADMIN);
-        assertThat(jdbc.queryForList("SELECT is_delete FROM tb_resource WHERE resource_seq IN (?, ?, ?)", String.class, a, c, f)).containsOnly("N");
+        assertThat(jdbc.queryForList(
+                        "SELECT is_delete FROM tb_resource WHERE resource_seq IN (?, ?, ?)", String.class, a, c, f))
+                .containsOnly("N");
         assertThat(trashRows(a)).isEmpty();
     }
 
@@ -449,9 +566,15 @@ class RollbackDbFailureIntegrationTest {
         assertThat(beforeVersions).hasSize(1);
         assertThat(beforeTrash).hasSize(1);
 
-        Throwable thrown = failWithTrigger("tb_trash", "DELETE", "OLD.resource_seq = " + f,
-                "SELECT (SELECT count(*) = 0 FROM tb_resource WHERE resource_seq = " + f + ")::int + (SELECT count(*) = 0 FROM tb_resource_version WHERE resource_seq = " + f + ")::int "
-                        + "+ (SELECT count(*) FROM tb_user WHERE user_seq = " + ADMIN + " AND use_quota_byte = " + (quotaBefore - 15) + ")", 3,
+        Throwable thrown = failWithTrigger(
+                "tb_trash",
+                "DELETE",
+                "OLD.resource_seq = " + f,
+                "SELECT (SELECT count(*) = 0 FROM tb_resource WHERE resource_seq = " + f
+                        + ")::int + (SELECT count(*) = 0 FROM tb_resource_version WHERE resource_seq = " + f + ")::int "
+                        + "+ (SELECT count(*) FROM tb_user WHERE user_seq = " + ADMIN + " AND use_quota_byte = "
+                        + (quotaBefore - 15) + ")",
+                3,
                 () -> trashUseCase.deleteFile(f, ADMIN, "admin"));
 
         assertThat(thrown).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
@@ -466,7 +589,10 @@ class RollbackDbFailureIntegrationTest {
         assertThat(versionRows(f)).isEmpty();
         assertThat(trashRows(f)).isEmpty();
         assertThat(quota(ADMIN)).as("파일 10 + 버전 5").isEqualTo(quotaBefore - 15);
-        assertThat(storageDeletionKeys(storageKeys)).as("리소스 키 + 버전 키가 삭제 대기열에 등록").hasSize(2).containsExactlyInAnyOrderElementsOf(storageKeys);
+        assertThat(storageDeletionKeys(storageKeys))
+                .as("리소스 키 + 버전 키가 삭제 대기열에 등록")
+                .hasSize(2)
+                .containsExactlyInAnyOrderElementsOf(storageKeys);
     }
 
     // ------------------------------------------------------------------ 7·8 공유
@@ -476,8 +602,11 @@ class RollbackDbFailureIntegrationTest {
     }
 
     private ShareSaveCommand specificShare(long resourceSeq, int... targetUserSeqs) {
-        var targets = java.util.Arrays.stream(targetUserSeqs).mapToObj(RollbackDbFailureIntegrationTest::viewTarget).toList();
-        return new ShareSaveCommand(resourceSeq, ShareType.SPECIFIC_USERS, true, false, false, false, false, targets, null);
+        var targets = java.util.Arrays.stream(targetUserSeqs)
+                .mapToObj(RollbackDbFailureIntegrationTest::viewTarget)
+                .toList();
+        return new ShareSaveCommand(
+                resourceSeq, ShareType.SPECIFIC_USERS, true, false, false, false, false, targets, null);
     }
 
     @Test
@@ -486,8 +615,12 @@ class RollbackDbFailureIntegrationTest {
         long f = file("rb-sh.txt", null);
         int u1 = user("sh-u1");
 
-        Throwable thrown = failWithTrigger("tb_share_target", "INSERT", "NEW.resource_seq = " + f,
-                "SELECT count(*) FROM tb_share WHERE resource_seq = " + f, 1,
+        Throwable thrown = failWithTrigger(
+                "tb_share_target",
+                "INSERT",
+                "NEW.resource_seq = " + f,
+                "SELECT count(*) FROM tb_share WHERE resource_seq = " + f,
+                1,
                 () -> shareUseCase.save(specificShare(f, u1), ADMIN, "admin", "admin"));
 
         assertCode(thrown, ShareTargetErrorCode.INSERT_FAIL);
@@ -512,10 +645,21 @@ class RollbackDbFailureIntegrationTest {
         assertThat(beforeTargets).hasSize(2);
 
         // u2 제거 + u1 권한 VIEW → VIEW+DOWNLOAD. 순서: u2 대상 DELETE → u1 upsert(ON CONFLICT DO UPDATE) ← 여기서 실패
-        var update = new ShareUpdateCommand(ShareType.SPECIFIC_USERS, true, false, false, false, false,
-                List.of(new ShareTargetItemCommand(u1, true, false, true, false, false, false)), null);
-        Throwable thrown = failWithTrigger("tb_share_target", "UPDATE", "OLD.user_seq = " + u1 + " AND OLD.resource_seq = " + f,
-                "SELECT (count(*) = 0)::int FROM tb_share_target WHERE resource_seq = " + f + " AND user_seq = " + u2, 1,
+        var update = new ShareUpdateCommand(
+                ShareType.SPECIFIC_USERS,
+                true,
+                false,
+                false,
+                false,
+                false,
+                List.of(new ShareTargetItemCommand(u1, true, false, true, false, false, false)),
+                null);
+        Throwable thrown = failWithTrigger(
+                "tb_share_target",
+                "UPDATE",
+                "OLD.user_seq = " + u1 + " AND OLD.resource_seq = " + f,
+                "SELECT (count(*) = 0)::int FROM tb_share_target WHERE resource_seq = " + f + " AND user_seq = " + u2,
+                1,
                 () -> shareUseCase.update(shareSeq, update, ADMIN, "admin", "admin"));
 
         assertCode(thrown, ShareTargetErrorCode.INSERT_FAIL);
@@ -540,15 +684,23 @@ class RollbackDbFailureIntegrationTest {
                 new UserItemCommand(u1, null, null, "rb-bu-u1-new", 1L, null, null, null),
                 new UserItemCommand(u2, null, null, "rb-bu-u2-new", 1L, null, null, null)));
 
-        Throwable thrown = failWithTrigger("tb_user", "UPDATE", "OLD.user_seq = " + u2 + " AND NEW.user_name IS DISTINCT FROM OLD.user_name",
-                "SELECT count(*) FROM tb_user WHERE user_seq = " + u1 + " AND user_name = 'rb-bu-u1-new'", 1,
+        Throwable thrown = failWithTrigger(
+                "tb_user",
+                "UPDATE",
+                "OLD.user_seq = " + u2 + " AND NEW.user_name IS DISTINCT FROM OLD.user_name",
+                "SELECT count(*) FROM tb_user WHERE user_seq = " + u1 + " AND user_name = 'rb-bu-u1-new'",
+                1,
                 () -> adminUserImportUseCase.bulkUpsert(command, ADMIN));
 
         assertCode(thrown, UserErrorCode.UPDATE_FAIL);
         assertThat(userRows(u1, u2)).as("첫 번째 사용자 UPDATE 도 롤백").isEqualTo(before);
 
         adminUserImportUseCase.bulkUpsert(command, ADMIN);
-        assertThat(jdbc.queryForList("SELECT user_name FROM tb_user WHERE user_seq IN (?, ?) ORDER BY user_seq", String.class, u1, u2))
+        assertThat(jdbc.queryForList(
+                        "SELECT user_name FROM tb_user WHERE user_seq IN (?, ?) ORDER BY user_seq",
+                        String.class,
+                        u1,
+                        u2))
                 .containsExactly("rb-bu-u1-new", "rb-bu-u2-new");
     }
 
@@ -557,23 +709,41 @@ class RollbackDbFailureIntegrationTest {
     void adminRegister_profileKeyUpdateFails_noUserRow() {
         String userId = TEST_USER_PREFIX + "reg@test.com";
         // PNG 시그니처 — 업로드 형식 검사(ProfileImageValidator)를 통과하는 최소 내용
-        var image = new MockMultipartFile("profileImageFile", "p.png", "image/png",
-                new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'});
-        var command = AdminRegisterUserCommand.builder().userId(userId).encPwd("Passw0rd!x").userName("rb-reg")
-                .totalQuotaByte(1L).roles(java.util.Set.of(RoleType.USER)).profileImageFile(image).build();
+        var image = new MockMultipartFile(
+                "profileImageFile", "p.png", "image/png", new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'
+                });
+        var command = AdminRegisterUserCommand.builder()
+                .userId(userId)
+                .encPwd("Passw0rd!x")
+                .userName("rb-reg")
+                .totalQuotaByte(1L)
+                .roles(java.util.Set.of(RoleType.USER))
+                .profileImageFile(image)
+                .build();
 
-        Throwable thrown = failWithTrigger("tb_user", "UPDATE", "NEW.user_id = '" + userId + "' AND NEW.profile_image_key IS NOT NULL",
-                "SELECT count(*) FROM tb_user WHERE user_id = '" + userId + "' AND profile_image_key IS NULL", 1,
+        Throwable thrown = failWithTrigger(
+                "tb_user",
+                "UPDATE",
+                "NEW.user_id = '" + userId + "' AND NEW.profile_image_key IS NOT NULL",
+                "SELECT count(*) FROM tb_user WHERE user_id = '" + userId + "' AND profile_image_key IS NULL",
+                1,
                 () -> adminUserUseCase.registerUser(command, ADMIN));
 
         assertThat(thrown).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_user WHERE user_id = ?", Integer.class, userId)).as("INSERT 도 롤백").isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_user WHERE user_id = ?", Integer.class, userId))
+                .as("INSERT 도 롤백")
+                .isZero();
         verify(storageService).delete(anyString());
 
         int userSeq = adminUserUseCase.registerUser(command, ADMIN);
         var saved = jdbc.queryForMap("SELECT user_id, profile_image_key FROM tb_user WHERE user_seq = ?", userSeq);
         assertThat(saved.get("user_id")).isEqualTo(userId);
         assertThat(saved.get("profile_image_key")).isNotNull();
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_storage_deletion WHERE storage_key = ?", Integer.class, saved.get("profile_image_key"))).as("저장된 프로필 이미지는 삭제 대기열에 없음").isZero();
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM tb_storage_deletion WHERE storage_key = ?",
+                        Integer.class,
+                        saved.get("profile_image_key")))
+                .as("저장된 프로필 이미지는 삭제 대기열에 없음")
+                .isZero();
     }
 }

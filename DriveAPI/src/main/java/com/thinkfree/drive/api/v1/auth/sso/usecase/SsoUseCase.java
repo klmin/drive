@@ -80,7 +80,9 @@ public class SsoUseCase {
             return startFailed(errorCode.getErrorCode(), errorCode.getStatus().value());
         } catch (RuntimeException e) {
             log.error("[SSO] login 시작 중 예상하지 못한 오류. ssoProviderSeq : {}", ssoProviderSeq, e);
-            return startFailed(SsoErrorCode.INTERNAL_ERROR.getErrorCode(), SsoErrorCode.INTERNAL_ERROR.getStatus().value());
+            return startFailed(
+                    SsoErrorCode.INTERNAL_ERROR.getErrorCode(),
+                    SsoErrorCode.INTERNAL_ERROR.getStatus().value());
         }
     }
 
@@ -91,7 +93,7 @@ public class SsoUseCase {
 
     @AuditLog
     public SsoCallbackResponse handleOidcCallback(SsoOidcCallbackRequest request, String browserSecret) {
-        log.info("[SSO] OIDC callback 수신");   // code·state 는 인가 코드·서명 값이라 남기지 않는다
+        log.info("[SSO] OIDC callback 수신"); // code·state 는 인가 코드·서명 값이라 남기지 않는다
         var ssoService = ssoServiceRegistry.get(SsoProviderProtocolType.OIDC);
         // 어떤 실패든 오류 토큰을 담아 프론트로 돌려보낸다 — 여기서 예외가 나가면 사용자는 콜백 주소의 JSON 화면에 멈춘다
         try {
@@ -108,10 +110,14 @@ public class SsoUseCase {
         } catch (ApiRuntimeException e) {
             var errorCode = e.getCode();
             log.error("[SSO] callback 오류. code : {}", errorCode.getErrorCode());
-            return errorResponse(ssoService, errorCode.getErrorCode(), errorCode.getStatus().value());
+            return errorResponse(
+                    ssoService, errorCode.getErrorCode(), errorCode.getStatus().value());
         } catch (RuntimeException e) {
             log.error("[SSO] callback 처리 중 예상하지 못한 오류.", e);
-            return errorResponse(ssoService, SsoErrorCode.INTERNAL_ERROR.getErrorCode(), SsoErrorCode.INTERNAL_ERROR.getStatus().value());
+            return errorResponse(
+                    ssoService,
+                    SsoErrorCode.INTERNAL_ERROR.getErrorCode(),
+                    SsoErrorCode.INTERNAL_ERROR.getStatus().value());
         }
     }
 
@@ -123,7 +129,7 @@ public class SsoUseCase {
     @AuditLog
     public SsoSessionResponse resolveSession(String ssoSessionToken, HttpServletRequest httpRequest) {
 
-        if(!StringUtils.hasText(ssoSessionToken)){
+        if (!StringUtils.hasText(ssoSessionToken)) {
             log.info("## Required Sso Session Token ##");
             throw ApiRuntimeException.type(SsoErrorCode.REQUIRED_SSO_SESSION_TOKEN);
         }
@@ -135,13 +141,14 @@ public class SsoUseCase {
             SsoProviderProtocolType protocolType = SsoProviderProtocolType.from(protocol);
             SsoService ssoService = ssoServiceRegistry.get(protocolType);
             var result = ssoService.resolveSessionToken(claims, httpRequest);
-            log.info("[SSO] session 교환 결과 : {}", result.getClass().getSimpleName());   // 결과에 Drive access·refresh 토큰이 있어 타입만
+            log.info(
+                    "[SSO] session 교환 결과 : {}",
+                    result.getClass().getSimpleName()); // 결과에 Drive access·refresh 토큰이 있어 타입만
             return ssoResponseConverter.toSsoSessionResponse(result);
-        }catch(JwtException e){
+        } catch (JwtException e) {
             log.error("[SSO] 유효하지 않은 ssoSessionToken", e);
             throw ApiRuntimeException.type(SsoErrorCode.INVALID_SSO_SESSION_TOKEN);
         }
-
     }
 
     /**
@@ -162,7 +169,7 @@ public class SsoUseCase {
 
     @Deprecated
     @Transactional // 테넌트 총 용량 판정의 테넌트 행 잠금을 가입(사용자 INSERT) 커밋까지 유지
-    public SsoSignupResponse signup(SsoSignupRequest request, HttpServletRequest httpServletRequest){
+    public SsoSignupResponse signup(SsoSignupRequest request, HttpServletRequest httpServletRequest) {
 
         SsoSignupClaims ssoSignupClaims;
 
@@ -182,8 +189,8 @@ public class SsoUseCase {
     }
 
     @Deprecated
-    private SignupType getSignupType(SsoProviderProtocolType protocolType){
-        return switch (protocolType){
+    private SignupType getSignupType(SsoProviderProtocolType protocolType) {
+        return switch (protocolType) {
             case OIDC -> SignupType.SSO_OIDC;
             case SAML -> SignupType.SSO_SAML;
             default -> throw ApiRuntimeException.type(SsoErrorCode.UNSUPPORTED_PROTOCOL);
@@ -197,5 +204,4 @@ public class SsoUseCase {
         var result = ssoJwtLoginService.login(externalToken, driveAccessToken, tenantSeq, httpRequest);
         return ssoResponseConverter.toSsoJwtLoginResponse(result);
     }
-
 }

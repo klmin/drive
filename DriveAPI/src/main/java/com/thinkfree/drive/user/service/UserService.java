@@ -2,21 +2,18 @@ package com.thinkfree.drive.user.service;
 
 import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
 import com.thinkfree.drive.user.admin.dto.AdminUserUpdateDto;
+import com.thinkfree.drive.user.data.LoginAttempt;
+import com.thinkfree.drive.user.data.UserAuthData;
+import com.thinkfree.drive.user.data.UserDetailWithRolesData;
 import com.thinkfree.drive.user.dto.ProfileImageResult;
 import com.thinkfree.drive.user.dto.UserSaveResult;
 import com.thinkfree.drive.user.dto.UserUpdateDto;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.data.UserAuthData;
 import com.thinkfree.drive.user.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
-
+import org.springframework.web.multipart.MultipartFile;
 
 public interface UserService {
 
@@ -74,9 +71,9 @@ public interface UserService {
     void deactivateUser(Integer loginUserSeq, Integer userSeq);
 
     void withdraw(int userSeq, Instant pendingDeleteDate, Instant deleteScheduleTime);
-    
+
     void setupMfaTotp(int userSeq, String mfaSecretKey);
-    
+
     void confirmMfaTotp(int userSeq, Instant mfaConfirmData, Instant cutoffAt);
 
     int clearPendingMfaTotp(Instant cutoffAt, int updateUserSeq);
@@ -92,5 +89,4 @@ public interface UserService {
     void verifyPasswordResetToken(String token);
 
     void resetPasswordByToken(String token, String newPwd, HttpServletRequest httpRequest);
-
 }

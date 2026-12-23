@@ -1,5 +1,11 @@
 package com.thinkfree.drive.user.repository;
 
+import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
+import static com.thinkfree.drive.jooq.Tables.TB_TENANT;
+import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.thinkfree.drive.jooq.Tables.TB_USER_LOG;
+import static com.thinkfree.drive.jooq.Tables.TB_USER_ROLE;
+
 import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
 import com.thinkfree.drive.global.jooq.JooqConditions;
 import com.thinkfree.drive.global.jooq.JooqCursors;
@@ -17,6 +23,11 @@ import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.enums.UserStatus;
 import com.thinkfree.drive.user.query.*;
 import com.thinkfree.drive.userlog.enums.ActivityType;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -26,18 +37,6 @@ import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
-import static com.thinkfree.drive.jooq.Tables.TB_TENANT;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
-import static com.thinkfree.drive.jooq.Tables.TB_USER_LOG;
-import static com.thinkfree.drive.jooq.Tables.TB_USER_ROLE;
 
 /**
  * tb_user 읽기 — 구 UserMapper.xml 의 조회 24 statement. 쓰기는 {@link DefaultUserRepository}.
@@ -79,30 +78,58 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
 
     @Override
     public UserDetailData findActiveDetailHoldingRole(Integer userSeq, RoleType roleType) {
-        return userJpaRepository.findDetailHoldingRole(userSeq, UserStatus.ACTIVE, roleType).orElse(null);
+        return userJpaRepository
+                .findDetailHoldingRole(userSeq, UserStatus.ACTIVE, roleType)
+                .orElse(null);
     }
 
     /** SELECT_DETAIL(JPQL 생성자 식)과 같은 계정 값 + 보유 역할 — JPQL 은 한 행에 역할 목록을 담을 수 없어 jOOQ 로 */
     @Override
     public UserDetailWithRolesData findDetailWithRoles(Integer userSeq) {
         Field<List<RoleType>> roles = rolesOf(TB_USER.USER_SEQ);
-        return dsl.select(TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.USER_NAME, TB_USER.STATUS,
-                        TB_USER.TOTAL_QUOTA_BYTE, TB_USER.USE_QUOTA_BYTE, TB_USER.REGISTER_USER_SEQ, TB_USER.REGISTER_DATE,
-                        TB_USER.UPDATE_USER_SEQ, TB_USER.UPDATE_DATE, TB_USER.USER_LANGUAGE, TB_USER.COUNTRY_CODE, TB_USER.PHONE_NUMBER,
-                        TB_USER.DEFAULT_LANDING_PAGE, TB_USER.PROFILE_IMAGE_KEY, TB_USER.TENANT_SEQ, TB_USER.MFA_STATUS, roles, TB_USER.IS_PROTECTED)
+        return dsl.select(
+                        TB_USER.USER_SEQ,
+                        TB_USER.USER_ID,
+                        TB_USER.USER_NAME,
+                        TB_USER.STATUS,
+                        TB_USER.TOTAL_QUOTA_BYTE,
+                        TB_USER.USE_QUOTA_BYTE,
+                        TB_USER.REGISTER_USER_SEQ,
+                        TB_USER.REGISTER_DATE,
+                        TB_USER.UPDATE_USER_SEQ,
+                        TB_USER.UPDATE_DATE,
+                        TB_USER.USER_LANGUAGE,
+                        TB_USER.COUNTRY_CODE,
+                        TB_USER.PHONE_NUMBER,
+                        TB_USER.DEFAULT_LANDING_PAGE,
+                        TB_USER.PROFILE_IMAGE_KEY,
+                        TB_USER.TENANT_SEQ,
+                        TB_USER.MFA_STATUS,
+                        roles,
+                        TB_USER.IS_PROTECTED)
                 .from(TB_USER)
                 .where(TB_USER.USER_SEQ.eq(userSeq))
                 .fetchOne(r -> new UserDetailWithRolesData(
-                        r.get(TB_USER.USER_SEQ), r.get(TB_USER.USER_ID), r.get(TB_USER.USER_NAME),
-                        r.get(TB_USER.STATUS), r.get(TB_USER.TOTAL_QUOTA_BYTE), r.get(TB_USER.USE_QUOTA_BYTE),
-                        r.get(TB_USER.REGISTER_USER_SEQ), r.get(TB_USER.REGISTER_DATE),
-                        r.get(TB_USER.UPDATE_USER_SEQ), r.get(TB_USER.UPDATE_DATE),
+                        r.get(TB_USER.USER_SEQ),
+                        r.get(TB_USER.USER_ID),
+                        r.get(TB_USER.USER_NAME),
+                        r.get(TB_USER.STATUS),
+                        r.get(TB_USER.TOTAL_QUOTA_BYTE),
+                        r.get(TB_USER.USE_QUOTA_BYTE),
+                        r.get(TB_USER.REGISTER_USER_SEQ),
+                        r.get(TB_USER.REGISTER_DATE),
+                        r.get(TB_USER.UPDATE_USER_SEQ),
+                        r.get(TB_USER.UPDATE_DATE),
                         // user_language·default_landing_page 는 코드 문자열(JPA 컨버터와 같은 매핑)
                         r.get(TB_USER.USER_LANGUAGE),
-                        r.get(TB_USER.COUNTRY_CODE), r.get(TB_USER.PHONE_NUMBER),
+                        r.get(TB_USER.COUNTRY_CODE),
+                        r.get(TB_USER.PHONE_NUMBER),
                         r.get(TB_USER.DEFAULT_LANDING_PAGE),
-                        r.get(TB_USER.PROFILE_IMAGE_KEY), r.get(TB_USER.TENANT_SEQ), r.get(TB_USER.MFA_STATUS),
-                        r.get(roles), r.get(TB_USER.IS_PROTECTED)));
+                        r.get(TB_USER.PROFILE_IMAGE_KEY),
+                        r.get(TB_USER.TENANT_SEQ),
+                        r.get(TB_USER.MFA_STATUS),
+                        r.get(roles),
+                        r.get(TB_USER.IS_PROTECTED)));
     }
 
     @Override
@@ -112,27 +139,41 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
 
     @Override
     public UserDetailData findActiveDetailByUserId(int tenantSeq, String userId) {
-        return userJpaRepository.findDetailInTenant(tenantSeq, userId, UserStatus.ACTIVE, RoleType.USER).orElse(null);
+        return userJpaRepository
+                .findDetailInTenant(tenantSeq, userId, UserStatus.ACTIVE, RoleType.USER)
+                .orElse(null);
     }
 
     @Override
     public UserAuthData findActiveAuthByUserId(int tenantSeq, String userId, RoleType roleType) {
-        return userJpaRepository.findAuthInTenant(tenantSeq, userId, UserStatus.ACTIVE, roleType).orElse(null);
+        return userJpaRepository
+                .findAuthInTenant(tenantSeq, userId, UserStatus.ACTIVE, roleType)
+                .orElse(null);
     }
 
     @Override
     public UserAuthData findActiveSuperAdminAuthByUserId(String userId) {
-        return userJpaRepository.findTenantlessAuth(userId, UserStatus.ACTIVE, RoleType.SUPER_ADMIN).orElse(null);
+        return userJpaRepository
+                .findTenantlessAuth(userId, UserStatus.ACTIVE, RoleType.SUPER_ADMIN)
+                .orElse(null);
     }
 
     @Override
     public UserDetailData findEarliestActiveSuperAdmin() {
-        return userJpaRepository.findOldestDetailsByRoleAndStatus(RoleType.SUPER_ADMIN, UserStatus.ACTIVE, Limit.of(1)).stream().findFirst().orElse(null);
+        return userJpaRepository
+                .findOldestDetailsByRoleAndStatus(RoleType.SUPER_ADMIN, UserStatus.ACTIVE, Limit.of(1))
+                .stream()
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
     public UserDetailData findAnonymousUser() {
-        return userJpaRepository.findDetailsByRoleTypeAndStatus(RoleType.ANONYMOUS, UserStatus.ACTIVE, Limit.of(1)).stream().findFirst().orElse(null);
+        return userJpaRepository
+                .findDetailsByRoleTypeAndStatus(RoleType.ANONYMOUS, UserStatus.ACTIVE, Limit.of(1))
+                .stream()
+                .findFirst()
+                .orElse(null);
     }
 
     // ------------------------------------------------------------------ 스칼라
@@ -144,7 +185,9 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
 
     @Override
     public Integer findTenantSeqIfProtected(int userSeq) {
-        return userJpaRepository.findTenantSeqByUserSeqAndIsProtected(userSeq, Boolean.TRUE).orElse(null);
+        return userJpaRepository
+                .findTenantSeqByUserSeqAndIsProtected(userSeq, Boolean.TRUE)
+                .orElse(null);
     }
 
     @Override
@@ -177,13 +220,16 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
      * tenantSeq null(슈퍼관리자·익명)은 0 으로 맞춰 테넌트 없는 계정끼리 비교한다.
      */
     private static Condition userIdScope(Integer tenantSeq) {
-        return DSL.coalesce(TB_USER.TENANT_SEQ, 0).eq(tenantSeq == null ? 0 : tenantSeq)
+        return DSL.coalesce(TB_USER.TENANT_SEQ, 0)
+                .eq(tenantSeq == null ? 0 : tenantSeq)
                 .and(TB_USER.STATUS.ne(UserStatus.DELETED));
     }
 
     @Override
     public UserQuotaData findUserQuotaByUserSeq(Integer userSeq) {
-        return userJpaRepository.findQuotaByUserSeqAndStatus(userSeq, UserStatus.ACTIVE).orElse(null);
+        return userJpaRepository
+                .findQuotaByUserSeqAndStatus(userSeq, UserStatus.ACTIVE)
+                .orElse(null);
     }
 
     @Override
@@ -210,15 +256,19 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
     private static Condition listCondition(UserListQuery query) {
         Condition condition = holdsAnyRole(query.getRoles())
                 .and(TB_USER.TENANT_SEQ.eq(query.getTenantSeq()))
-                .and(query.getStatus() != null
-                        ? TB_USER.STATUS.eq(query.getStatus())
-                        : TB_USER.STATUS.in(VISIBLE_STATUS_LIST));
+                .and(
+                        query.getStatus() != null
+                                ? TB_USER.STATUS.eq(query.getStatus())
+                                : TB_USER.STATUS.in(VISIBLE_STATUS_LIST));
         Long cursorId = query.getPage().getCursorId();
         if (cursorId != null) {
             // user_seq 는 integer, 커서는 Long — int 범위 밖 커서도 구 SQL(bigint 비교)과 같은 결과가 되게 끝을 막는다
-            condition = condition.and(cursorId > Integer.MAX_VALUE ? DSL.falseCondition()
-                    : cursorId < Integer.MIN_VALUE ? DSL.noCondition()
-                    : TB_USER.USER_SEQ.gt(cursorId.intValue()));
+            condition = condition.and(
+                    cursorId > Integer.MAX_VALUE
+                            ? DSL.falseCondition()
+                            : cursorId < Integer.MIN_VALUE
+                                    ? DSL.noCondition()
+                                    : TB_USER.USER_SEQ.gt(cursorId.intValue()));
         }
         return condition;
     }
@@ -235,14 +285,28 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
         Field<Instant> lastLoginDate = lastLogin.field(maxLoginDate);
         Field<List<RoleType>> roles = rolesOf(TB_USER.USER_SEQ);
 
-        var select = dsl.select(TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.STATUS, TB_USER.USER_NAME,
-                        TB_USER.TOTAL_QUOTA_BYTE, TB_USER.USE_QUOTA_BYTE,
-                        TB_USER.REGISTER_USER_SEQ, TB_USER.REGISTER_DATE, TB_USER.UPDATE_USER_SEQ, TB_USER.UPDATE_DATE, lastLoginDate, roles, TB_USER.IS_PROTECTED)
+        var select = dsl.select(
+                        TB_USER.USER_SEQ,
+                        TB_USER.USER_ID,
+                        TB_USER.STATUS,
+                        TB_USER.USER_NAME,
+                        TB_USER.TOTAL_QUOTA_BYTE,
+                        TB_USER.USE_QUOTA_BYTE,
+                        TB_USER.REGISTER_USER_SEQ,
+                        TB_USER.REGISTER_DATE,
+                        TB_USER.UPDATE_USER_SEQ,
+                        TB_USER.UPDATE_DATE,
+                        lastLoginDate,
+                        roles,
+                        TB_USER.IS_PROTECTED)
                 .from(TB_USER)
-                .leftJoin(lastLogin).on(lastLoginUserSeq.eq(TB_USER.USER_SEQ))
+                .leftJoin(lastLogin)
+                .on(lastLoginUserSeq.eq(TB_USER.USER_SEQ))
                 .where(condition)
                 .orderBy(TB_USER.USER_SEQ.asc());
-        var rows = page.getPageSize() == null ? select.fetch() : select.limit(page.getPageSize()).fetch();
+        var rows = page.getPageSize() == null
+                ? select.fetch()
+                : select.limit(page.getPageSize()).fetch();
 
         return rows.map(r -> UserListData.builder()
                 .userSeq(r.get(TB_USER.USER_SEQ))
@@ -264,17 +328,21 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
     /** 보유 역할 — ARRAY 상관 서브쿼리라 계정당 1행(역할 수만큼 행이 늘지 않음), 역할 행이 없으면 빈 배열 */
     private static Field<List<RoleType>> rolesOf(Field<Integer> userSeq) {
         return DSL.array(DSL.select(TB_USER_ROLE.ROLE_TYPE).from(TB_USER_ROLE).where(TB_USER_ROLE.USER_SEQ.eq(userSeq)))
-                .convertFrom(roles -> roles == null ? List.<RoleType>of() : Arrays.stream(roles).sorted().toList())
+                .convertFrom(roles -> roles == null
+                        ? List.<RoleType>of()
+                        : Arrays.stream(roles).sorted().toList())
                 .as("roles");
     }
 
     private static Condition holdsAnyRole(List<RoleType> roles) {
-        return DSL.exists(DSL.selectOne().from(TB_USER_ROLE)
+        return DSL.exists(DSL.selectOne()
+                .from(TB_USER_ROLE)
                 .where(TB_USER_ROLE.USER_SEQ.eq(TB_USER.USER_SEQ).and(TB_USER_ROLE.ROLE_TYPE.in(roles))));
     }
 
     private static Condition holdsRole(RoleType role) {
-        return DSL.exists(DSL.selectOne().from(TB_USER_ROLE)
+        return DSL.exists(DSL.selectOne()
+                .from(TB_USER_ROLE)
                 .where(TB_USER_ROLE.USER_SEQ.eq(TB_USER.USER_SEQ).and(TB_USER_ROLE.ROLE_TYPE.eq(role))));
     }
 
@@ -286,9 +354,16 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
 
     /** 공유 대상·소유주 후보 공통 — 소속 테넌트 INNER JOIN(테넌트 없는 계정 제외), 이름순 */
     private List<UserData> candidates(Condition condition) {
-        return dsl.select(TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.USER_NAME, TB_USER.STATUS, TB_USER.TENANT_SEQ, TB_TENANT.TENANT_NAME)
+        return dsl.select(
+                        TB_USER.USER_SEQ,
+                        TB_USER.USER_ID,
+                        TB_USER.USER_NAME,
+                        TB_USER.STATUS,
+                        TB_USER.TENANT_SEQ,
+                        TB_TENANT.TENANT_NAME)
                 .from(TB_USER)
-                .join(TB_TENANT).on(TB_TENANT.TENANT_SEQ.eq(TB_USER.TENANT_SEQ))
+                .join(TB_TENANT)
+                .on(TB_TENANT.TENANT_SEQ.eq(TB_USER.TENANT_SEQ))
                 .where(condition)
                 .orderBy(TB_USER.USER_NAME)
                 .fetch(r -> UserData.builder()
@@ -307,9 +382,11 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
         if (seqs == null || seqs.isEmpty()) {
             return List.of();
         }
-        return dsl.select(TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.USER_NAME, TB_USER.TENANT_SEQ, TB_TENANT.TENANT_NAME)
+        return dsl.select(
+                        TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.USER_NAME, TB_USER.TENANT_SEQ, TB_TENANT.TENANT_NAME)
                 .from(TB_USER)
-                .leftJoin(TB_TENANT).on(TB_TENANT.TENANT_SEQ.eq(TB_USER.TENANT_SEQ))
+                .leftJoin(TB_TENANT)
+                .on(TB_TENANT.TENANT_SEQ.eq(TB_USER.TENANT_SEQ))
                 .where(TB_USER.USER_SEQ.in(seqs))
                 .and(TB_USER.STATUS.ne(UserStatus.DELETED))
                 .fetch(r -> UserData.builder()
@@ -343,7 +420,14 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
             return List.of();
         }
         Field<List<RoleType>> roles = rolesOf(TB_USER.USER_SEQ);
-        return dsl.select(TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.USER_NAME, TB_USER.STATUS, TB_USER.TENANT_SEQ, TB_USER.IS_PROTECTED, roles)
+        return dsl.select(
+                        TB_USER.USER_SEQ,
+                        TB_USER.USER_ID,
+                        TB_USER.USER_NAME,
+                        TB_USER.STATUS,
+                        TB_USER.TENANT_SEQ,
+                        TB_USER.IS_PROTECTED,
+                        roles)
                 .from(TB_USER)
                 .where(TB_USER.TENANT_SEQ.eq(query.getTenantSeq()))
                 .and(TB_USER.STATUS.in(query.getUserStatuses()))
@@ -367,7 +451,8 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
         if (isEmpty(query.getUserStatuses())) {
             return List.of();
         }
-        Condition condition = TB_USER.STATUS.in(query.getUserStatuses())
+        Condition condition = TB_USER.STATUS
+                .in(query.getUserStatuses())
                 .and(holdsRole(query.getRoleType()))
                 .and(query.getTenantSeq() != null ? TB_USER.TENANT_SEQ.eq(query.getTenantSeq()) : DSL.noCondition())
                 .and(idOrNameLike(query.getSearchKeyword()));
@@ -379,12 +464,18 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
     public List<UserData> findOwnerCandidates(UserSearchQuery query) {
         Integer me = query.getRequestUserSeq();
         if (isEmpty(query.getUserStatuses()) || me == null) {
-            return List.of();   // 구 SQL 도 요청자가 null 이면 세 조건 모두 거짓 — 0건
+            return List.of(); // 구 SQL 도 요청자가 null 이면 세 조건 모두 거짓 — 0건
         }
-        Condition related = TB_USER.USER_SEQ.eq(me)
-                .or(TB_USER.USER_SEQ.in(DSL.select(TB_SHARE_TARGET.SHARED_BY_USER_SEQ).from(TB_SHARE_TARGET).where(TB_SHARE_TARGET.USER_SEQ.eq(me))))
-                .or(TB_USER.USER_SEQ.in(DSL.select(TB_SHARE_TARGET.USER_SEQ).from(TB_SHARE_TARGET).where(TB_SHARE_TARGET.SHARED_BY_USER_SEQ.eq(me))));
-        Condition condition = TB_USER.STATUS.in(query.getUserStatuses())
+        Condition related = TB_USER.USER_SEQ
+                .eq(me)
+                .or(TB_USER.USER_SEQ.in(DSL.select(TB_SHARE_TARGET.SHARED_BY_USER_SEQ)
+                        .from(TB_SHARE_TARGET)
+                        .where(TB_SHARE_TARGET.USER_SEQ.eq(me))))
+                .or(TB_USER.USER_SEQ.in(DSL.select(TB_SHARE_TARGET.USER_SEQ)
+                        .from(TB_SHARE_TARGET)
+                        .where(TB_SHARE_TARGET.SHARED_BY_USER_SEQ.eq(me))));
+        Condition condition = TB_USER.STATUS
+                .in(query.getUserStatuses())
                 .and(holdsRole(query.getRoleType()))
                 .and(related)
                 .and(idOrNameLike(query.getSearchKeyword()));
@@ -398,36 +489,54 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
     @Override
     public List<UserPendingDeleteData> findPendingDeleteUsers(UserPendingDeleteListQuery query) {
         if (query.getTenantSeq() == null) {
-            return List.of();   // 구 SQL 도 tenant_seq = NULL 비교라 0건
+            return List.of(); // 구 SQL 도 tenant_seq = NULL 비교라 0건
         }
         var page = query.getPage();
         TbUser deleter = TB_USER.as("b");
-        Condition condition = TB_USER.STATUS.eq(UserStatus.PENDING_DELETE)
-                .and(TB_USER.TENANT_SEQ.eq(query.getTenantSeq()));
+        Condition condition =
+                TB_USER.STATUS.eq(UserStatus.PENDING_DELETE).and(TB_USER.TENANT_SEQ.eq(query.getTenantSeq()));
         if (query.getPendingDeleteStartDate() != null && query.getPendingDeleteEndDate() != null) {
-            condition = condition.and(TB_USER.PENDING_DELETE_DATE.ge(query.getPendingDeleteStartDate()))
+            condition = condition
+                    .and(TB_USER.PENDING_DELETE_DATE.ge(query.getPendingDeleteStartDate()))
                     .and(TB_USER.PENDING_DELETE_DATE.lt(query.getPendingDeleteEndDate()));
         }
         if (query.getDeleteScheduleStartDate() != null && query.getDeleteScheduleEndDate() != null) {
-            condition = condition.and(TB_USER.DELETE_SCHEDULE_TIME.ge(query.getDeleteScheduleStartDate()))
+            condition = condition
+                    .and(TB_USER.DELETE_SCHEDULE_TIME.ge(query.getDeleteScheduleStartDate()))
                     .and(TB_USER.DELETE_SCHEDULE_TIME.lt(query.getDeleteScheduleEndDate()));
         }
         if (JooqConditions.present(page.getCursorId()) && JooqConditions.present(page.getCursorValue())) {
             // 커서 문자열 해석은 구 SQL 과 같이 DB CAST — 해석 못 하는 값이면 DB 오류(구 동작 그대로)
-            Field<Instant> cursorValue = DSL.field("CAST({0} AS TIMESTAMPTZ)", SQLDataType.INSTANT, DSL.val(JooqCursors.timestamp(page.getCursorValue())));
-            condition = condition.and(TB_USER.PENDING_DELETE_DATE.lt(cursorValue)
-                    .or(TB_USER.PENDING_DELETE_DATE.eq(cursorValue).and(TB_USER.USER_SEQ.coerce(Long.class).lt(page.getCursorId()))));
+            Field<Instant> cursorValue = DSL.field(
+                    "CAST({0} AS TIMESTAMPTZ)",
+                    SQLDataType.INSTANT, DSL.val(JooqCursors.timestamp(page.getCursorValue())));
+            condition = condition.and(TB_USER.PENDING_DELETE_DATE
+                    .lt(cursorValue)
+                    .or(TB_USER.PENDING_DELETE_DATE
+                            .eq(cursorValue)
+                            .and(TB_USER.USER_SEQ.coerce(Long.class).lt(page.getCursorId()))));
         }
         Field<List<RoleType>> roles = rolesOf(TB_USER.USER_SEQ);
 
-        var select = dsl.select(TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.USER_NAME, TB_USER.STATUS,
-                        TB_USER.PENDING_DELETE_DATE, TB_USER.DELETE_SCHEDULE_TIME, TB_USER.UPDATE_USER_SEQ,
-                        deleter.USER_ID, deleter.STATUS, roles)
+        var select = dsl.select(
+                        TB_USER.USER_SEQ,
+                        TB_USER.USER_ID,
+                        TB_USER.USER_NAME,
+                        TB_USER.STATUS,
+                        TB_USER.PENDING_DELETE_DATE,
+                        TB_USER.DELETE_SCHEDULE_TIME,
+                        TB_USER.UPDATE_USER_SEQ,
+                        deleter.USER_ID,
+                        deleter.STATUS,
+                        roles)
                 .from(TB_USER)
-                .join(deleter).on(deleter.USER_SEQ.eq(TB_USER.UPDATE_USER_SEQ))
+                .join(deleter)
+                .on(deleter.USER_SEQ.eq(TB_USER.UPDATE_USER_SEQ))
                 .where(condition)
                 .orderBy(TB_USER.PENDING_DELETE_DATE.desc(), TB_USER.USER_SEQ.desc());
-        var rows = page.getPageSize() == null ? select.fetch() : select.limit(page.getPageSize()).fetch();
+        var rows = page.getPageSize() == null
+                ? select.fetch()
+                : select.limit(page.getPageSize()).fetch();
 
         return rows.map(r -> UserPendingDeleteData.builder()
                 .userSeq(r.get(TB_USER.USER_SEQ))
@@ -457,7 +566,13 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
             condition = condition.and(TB_USER.DELETE_SCHEDULE_TIME.lt(query.getDeleteDueAt()));
         }
         Field<Boolean> holdsAdmin = DSL.field(holdsRole(RoleType.ADMIN)).as("holds_admin");
-        return dsl.select(TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.USER_NAME, TB_USER.TENANT_SEQ, TB_USER.PROFILE_IMAGE_KEY, holdsAdmin)
+        return dsl.select(
+                        TB_USER.USER_SEQ,
+                        TB_USER.USER_ID,
+                        TB_USER.USER_NAME,
+                        TB_USER.TENANT_SEQ,
+                        TB_USER.PROFILE_IMAGE_KEY,
+                        holdsAdmin)
                 .from(TB_USER)
                 .where(condition)
                 .fetch(r -> UserPendingDeleteData.builder()
@@ -474,7 +589,7 @@ public class DefaultUserQueryRepository implements UserQueryRepository {
     @Override
     public List<UserBulkStatusData> findUserStatusByUserIds(UserBulkStatusQuery query) {
         if (isEmpty(query.getUserIds()) || query.getTenantSeq() == null) {
-            return List.of();   // 구 JPQL 도 tenantSeq null 이면 = null 비교라 0건
+            return List.of(); // 구 JPQL 도 tenantSeq null 이면 = null 비교라 0건
         }
         return dsl.select(TB_USER.USER_SEQ, TB_USER.USER_ID, TB_USER.STATUS)
                 .from(TB_USER)
