@@ -1,13 +1,13 @@
 package com.stowbase.basedomain.repository;
 
+import static com.stowbase.jooq.Tables.TB_BASE_DOMAIN;
+import static org.jooq.impl.DSL.excluded;
+
 import com.stowbase.basedomain.entity.BaseDomain;
 import com.stowbase.global.jdbc.JdbcAudit;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import static com.stowbase.jooq.Tables.TB_BASE_DOMAIN;
-import static org.jooq.impl.DSL.excluded;
 
 /**
  * tb_base_domain 쓰기 — upsert 는 jOOQ(구 BaseDomainMapper.xml 의 upsert — ON CONFLICT 는 JPQL 에 없는 문장이라 변경 감지 대상 아님). 조회는 {@link DefaultBaseDomainQueryRepository}(JPQL 생성자 식).
@@ -28,11 +28,21 @@ public class DefaultBaseDomainRepository implements BaseDomainRepository {
     /** seq 는 엔티티 값과 무관하게 1 고정(XML 과 동일). */
     @Override
     public void upsert(BaseDomain baseDomain) {
-        dsl.insertInto(TB_BASE_DOMAIN,
-                        TB_BASE_DOMAIN.BASE_DOMAIN_SEQ, TB_BASE_DOMAIN.BASE_DOMAIN, TB_BASE_DOMAIN.SCHEME, TB_BASE_DOMAIN.PORT,
-                        TB_BASE_DOMAIN.REGISTER_USER_SEQ, TB_BASE_DOMAIN.REGISTER_DATE)
-                .values(SINGLE_BASE_DOMAIN_SEQ, baseDomain.getBaseDomain(), baseDomain.getScheme(), baseDomain.getPort(),
-                        JdbcAudit.userSeqOr(baseDomain.getRegisterUserSeq()), JdbcAudit.nowOr(baseDomain.getRegisterDate()))
+        dsl.insertInto(
+                        TB_BASE_DOMAIN,
+                        TB_BASE_DOMAIN.BASE_DOMAIN_SEQ,
+                        TB_BASE_DOMAIN.BASE_DOMAIN,
+                        TB_BASE_DOMAIN.SCHEME,
+                        TB_BASE_DOMAIN.PORT,
+                        TB_BASE_DOMAIN.REGISTER_USER_SEQ,
+                        TB_BASE_DOMAIN.REGISTER_DATE)
+                .values(
+                        SINGLE_BASE_DOMAIN_SEQ,
+                        baseDomain.getBaseDomain(),
+                        baseDomain.getScheme(),
+                        baseDomain.getPort(),
+                        JdbcAudit.userSeqOr(baseDomain.getRegisterUserSeq()),
+                        JdbcAudit.nowOr(baseDomain.getRegisterDate()))
                 .onConflict(TB_BASE_DOMAIN.BASE_DOMAIN_SEQ)
                 .doUpdate()
                 .set(TB_BASE_DOMAIN.BASE_DOMAIN, excluded(TB_BASE_DOMAIN.BASE_DOMAIN))

@@ -1,9 +1,16 @@
 package com.stowbase.storage.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.storage.exception.StorageErrorCode;
 import com.stowbase.storage.exception.StorageException;
 import com.stowbase.storage.properties.S3ConnectionProperty;
 import com.stowbase.storage.properties.StorageProperty;
+import java.time.Instant;
+import java.util.function.Consumer;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -13,21 +20,16 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 import software.amazon.awssdk.services.s3.model.S3Exception;
 
-import java.time.Instant;
-import java.util.function.Consumer;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-
 /** findLastModified — 버전 만료 정리의 버전 키 사본 존재 확인용. 객체 없음(404)은 예외가 아니라 empty. */
 @DisplayName("S3StorageService.findLastModified")
 class S3StorageServiceLastModifiedTest {
 
     private final S3Client s3Client = Mockito.mock(S3Client.class);
-    private final S3StorageService service = new S3StorageService(s3Client, Mockito.mock(S3AsyncClient.class),
-            new S3ConnectionProperty("http://localhost:9000", "us-east-1", "ak", "sk", "bucket"), Mockito.mock(StorageProperty.class));
+    private final S3StorageService service = new S3StorageService(
+            s3Client,
+            Mockito.mock(S3AsyncClient.class),
+            new S3ConnectionProperty("http://localhost:9000", "us-east-1", "ak", "sk", "bucket"),
+            Mockito.mock(StorageProperty.class));
 
     @SuppressWarnings("unchecked")
     private void givenHead(Object resultOrException) {
@@ -64,6 +66,7 @@ class S3StorageServiceLastModifiedTest {
         givenHead(S3Exception.builder().statusCode(500).message("boom").build());
 
         assertThatThrownBy(() -> service.findLastModified("k"))
-                .isInstanceOfSatisfying(StorageException.class, e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.GET_FAILED));
+                .isInstanceOfSatisfying(
+                        StorageException.class, e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.GET_FAILED));
     }
 }

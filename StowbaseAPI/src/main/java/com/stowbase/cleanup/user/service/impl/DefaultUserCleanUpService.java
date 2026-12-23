@@ -16,19 +16,18 @@ import com.stowbase.trash.service.TrashService;
 import com.stowbase.user.quota.alert.state.service.UserQuotaAlertStateService;
 import com.stowbase.user.role.service.UserRoleService;
 import com.stowbase.user.token.service.PasswordResetTokenService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Slf4j
 @RequiredArgsConstructor
 @Transactional
 public class DefaultUserCleanUpService implements UserCleanUpService {
-    
+
     private final NotificationService notificationService;
     private final PinnedFolderService pinnedFolderService;
     private final ResourceService resourceService;
@@ -52,7 +51,8 @@ public class DefaultUserCleanUpService implements UserCleanUpService {
         passwordResetTokenService.deleteByUsers(userList);
         // MCP OAuth 연결·SAS 인가·동의 — 인증은 DELETED 상태로 이미 막히지만 행이 남지 않게
         oAuth2ClientConnectionService.deleteByUsers(userList);
-        // API Key 행 삭제 — 인증은 사용자 상태(DELETED) 검사로 이미 401이지만 관리자 키 목록에 ACTIVE로 남던 갭(09-09 실측). INACTIVE 전환은 키 메뉴에서 재활성화될 수 있어 행 삭제로 확정
+        // API Key 행 삭제 — 인증은 사용자 상태(DELETED) 검사로 이미 401이지만 관리자 키 목록에 ACTIVE로 남던 갭(09-09 실측). INACTIVE 전환은 키 메뉴에서 재활성화될
+        // 수 있어 행 삭제로 확정
         apiKeyService.deleteByUsers(userList);
         // AI 어시스턴트 대화 — 답변에 문서 내용이 담겨 있다(턴은 FK CASCADE)
         assistantConversationRepository.deleteByUsers(userList);

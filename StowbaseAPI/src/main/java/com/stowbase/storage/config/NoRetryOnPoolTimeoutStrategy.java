@@ -36,7 +36,8 @@ final class NoRetryOnPoolTimeoutStrategy implements RetryStrategy {
     @Override
     public RefreshRetryTokenResponse refreshRetryToken(RefreshRetryTokenRequest request) {
         if (S3ConnectionPoolTimeout.isCause(request.failure())) {
-            throw new TokenAcquisitionFailedException("S3 connection pool timeout is not retried", request.token(), request.failure());
+            throw new TokenAcquisitionFailedException(
+                    "S3 connection pool timeout is not retried", request.token(), request.failure());
         }
         return delegate.refreshRetryToken(request);
     }

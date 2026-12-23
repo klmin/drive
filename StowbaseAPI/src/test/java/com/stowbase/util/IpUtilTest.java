@@ -1,16 +1,15 @@
 package com.stowbase.util;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import jakarta.servlet.ServletRequest;
+import java.util.concurrent.atomic.AtomicReference;
 import org.apache.catalina.filters.RemoteIpFilter;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockFilterConfig;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import java.util.concurrent.atomic.AtomicReference;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("IpUtil — 클라이언트가 보낸 IP 헤더를 믿지 않는다")
 class IpUtilTest {
@@ -68,7 +67,9 @@ class IpUtilTest {
         RemoteIpFilter remoteIp = new RemoteIpFilter();
         remoteIp.init(new MockFilterConfig());
         AtomicReference<String> seen = new AtomicReference<>();
-        remoteIp.doFilter(request, new MockHttpServletResponse(),
+        remoteIp.doFilter(
+                request,
+                new MockHttpServletResponse(),
                 (ServletRequest req, jakarta.servlet.ServletResponse res) ->
                         seen.set(IpUtil.extractClientIp((jakarta.servlet.http.HttpServletRequest) req)));
         return seen.get();

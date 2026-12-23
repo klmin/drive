@@ -1,15 +1,14 @@
 package com.stowbase.httpclient.guard;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.security.web.util.matcher.IpAddressMatcher;
-import org.springframework.stereotype.Component;
-
 import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Arrays;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.web.util.matcher.IpAddressMatcher;
+import org.springframework.stereotype.Component;
 
 /**
  * 외부 요청 대상 IP 판정 — 문자열이 아니라 DNS 로 얻은 실제 IP 로 판단한다({@code 0x7f000001}, 내부 IP 를 가리키는 도메인 등 우회 방지).
@@ -40,18 +39,20 @@ public class OutboundAddressGuard {
     private static final IpAddressMatcher IPV4_BENCHMARK = new IpAddressMatcher("198.18.0.0/15");
     /** 예약 대역 — 255.255.255.255(브로드캐스트)도 여기 들어간다 */
     private static final IpAddressMatcher IPV4_RESERVED = new IpAddressMatcher("240.0.0.0/4");
+
     private static final IpAddressMatcher IPV6_NAT64_LOCAL = new IpAddressMatcher("64:ff9b:1::/48");
     /** 링크로컬이 아닌 클라우드 메타데이터 주소 — ULA·CGNAT 대역이라 가드 꺼짐이면 통과하므로 따로 막는다 */
     private static final List<InetAddress> CLOUD_METADATA = List.of(
-            literal("fd00:ec2::254"),       // AWS IMDS (IPv6)
-            literal("100.100.100.200"));    // Alibaba Cloud ECS 메타데이터
+            literal("fd00:ec2::254"), // AWS IMDS (IPv6)
+            literal("100.100.100.200")); // Alibaba Cloud ECS 메타데이터
 
     private final boolean enabled;
     private final List<IpAddressMatcher> allowed;
 
     public OutboundAddressGuard(OutboundGuardProperties properties) {
         this.enabled = properties.enabled();
-        this.allowed = properties.allowedCidrs().stream().map(IpAddressMatcher::new).toList();
+        this.allowed =
+                properties.allowedCidrs().stream().map(IpAddressMatcher::new).toList();
     }
 
     /**
@@ -60,9 +61,12 @@ public class OutboundAddressGuard {
      */
     public InetAddress[] resolveAllowed(String host) throws UnknownHostException {
         InetAddress[] addresses = InetAddress.getAllByName(host);
-        InetAddress[] allowedAddresses = Arrays.stream(addresses).filter(this::isAllowed).toArray(InetAddress[]::new);
+        InetAddress[] allowedAddresses =
+                Arrays.stream(addresses).filter(this::isAllowed).toArray(InetAddress[]::new);
         if (allowedAddresses.length == 0) {
-            log.warn("[OutboundGuard] 내부 주소로의 요청 차단. host : {}, addresses : {}", host,
+            log.warn(
+                    "[OutboundGuard] 내부 주소로의 요청 차단. host : {}, addresses : {}",
+                    host,
                     Arrays.stream(addresses).map(InetAddress::getHostAddress).toList());
             throw new BlockedAddressException(host);
         }
@@ -101,14 +105,19 @@ public class OutboundAddressGuard {
     }
 
     private static boolean isInternal(InetAddress address) {
-        if (address.isLoopbackAddress() || address.isAnyLocalAddress() || address.isSiteLocalAddress()
+        if (address.isLoopbackAddress()
+                || address.isAnyLocalAddress()
+                || address.isSiteLocalAddress()
                 || address.isMulticastAddress()) {
             return true;
         }
         String ip = address.getHostAddress();
         if (address instanceof Inet4Address) {
-            return CGNAT.matches(ip) || IPV4_THIS_NETWORK.matches(ip) || IPV4_IETF.matches(ip)
-                    || IPV4_BENCHMARK.matches(ip) || IPV4_RESERVED.matches(ip);
+            return CGNAT.matches(ip)
+                    || IPV4_THIS_NETWORK.matches(ip)
+                    || IPV4_IETF.matches(ip)
+                    || IPV4_BENCHMARK.matches(ip)
+                    || IPV4_RESERVED.matches(ip);
         }
         return address instanceof Inet6Address && (IPV6_ULA.matches(ip) || IPV6_NAT64_LOCAL.matches(ip));
     }

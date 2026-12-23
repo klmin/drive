@@ -7,7 +7,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum WebOfficeType {
-    
     WRITE_EDITOR("한워드 편집기", WebOfficeDocumentType.WRITE, WebOfficeMode.EDITOR),
     WRITE_VIEWER("한워드 뷰어모드", WebOfficeDocumentType.WRITE, WebOfficeMode.VIEWER),
     CALC_EDITOR("한셀 편집기", WebOfficeDocumentType.CALC, WebOfficeMode.EDITOR),
@@ -19,11 +18,12 @@ public enum WebOfficeType {
     PDF_EDITOR("PDF 편집기", WebOfficeDocumentType.PDF, WebOfficeMode.EDITOR),
     PDF_VIEWER("PDF 뷰어모드", WebOfficeDocumentType.PDF, WebOfficeMode.VIEWER),
     ;
-    
+
     private final String name;
     private final WebOfficeDocumentType documentType;
     private final WebOfficeMode mode;
 
-    public boolean isEditer() { return this.mode == WebOfficeMode.EDITOR; }
-
+    public boolean isEditer() {
+        return this.mode == WebOfficeMode.EDITOR;
+    }
 }

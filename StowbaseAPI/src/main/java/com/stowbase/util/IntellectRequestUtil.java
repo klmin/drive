@@ -1,12 +1,11 @@
 package com.stowbase.util;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
+import java.net.URISyntaxException;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.http.HttpHeaders;
-
-import java.net.URI;
-import java.net.URISyntaxException;
 
 /**
  * 인텔릭트 화면(/intellect)에서 온 요청인지 Referer 경로로 판별한다.

@@ -1,11 +1,10 @@
 package com.stowbase.apikey.service;
 
+import com.stowbase.common.StowbaseIntegrationTest;
 import com.stowbase.config.security.WithMockUserCustom;
 import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.stowbase.common.StowbaseIntegrationTest;
 import org.springframework.transaction.annotation.Transactional;
 
 @StowbaseIntegrationTest
@@ -13,7 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 @WithMockUserCustom
 @Transactional
 class DefaultApiKeyServiceTest {
-    
+
     @Autowired
     private ApiKeyService apiKeyService;
 

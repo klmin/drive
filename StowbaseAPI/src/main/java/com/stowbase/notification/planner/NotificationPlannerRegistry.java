@@ -1,16 +1,15 @@
 package com.stowbase.notification.planner;
 
 import com.stowbase.notification.event.enums.ActionType;
-import org.springframework.stereotype.Component;
-
 import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Component;
 
 @Component
 public class NotificationPlannerRegistry {
-    
+
     private final Map<ActionType, NotificationPlanner> map;
 
     public NotificationPlannerRegistry(List<NotificationPlanner> planner) {

@@ -1,10 +1,9 @@
 package com.stowbase.user.query;
 
 import com.stowbase.api.page.query.CursorPaginationQuery;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.time.Instant;
 
 @Builder
 @Getter

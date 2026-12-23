@@ -1,16 +1,15 @@
 package com.stowbase.oauth2.connection.repository;
 
-import java.util.List;
+import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
+import static org.jooq.impl.DSL.excluded;
+
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-
-import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
-import static org.jooq.impl.DSL.excluded;
 
 /**
  * tb_oauth2_client_connection 쓰기 — JPA 위임 + jOOQ upsert(§1 v2 "JPA 우선", 구 OAuth2ClientConnectionMapper.xml). 목록 조회는 {@link DefaultOAuth2ClientConnectionQueryRepository}.
@@ -30,14 +29,20 @@ public class DefaultOAuth2ClientConnectionRepository implements OAuth2ClientConn
     @Override
     public void upsert(int userSeq, String clientId, String scopes) {
         Instant now = JdbcAudit.now();
-        dsl.insertInto(TB_OAUTH2_CLIENT_CONNECTION,
-                        TB_OAUTH2_CLIENT_CONNECTION.USER_SEQ, TB_OAUTH2_CLIENT_CONNECTION.CLIENT_ID, TB_OAUTH2_CLIENT_CONNECTION.SCOPES,
-                        TB_OAUTH2_CLIENT_CONNECTION.REGISTER_DATE, TB_OAUTH2_CLIENT_CONNECTION.TOKEN_ISSUED_DATE)
+        dsl.insertInto(
+                        TB_OAUTH2_CLIENT_CONNECTION,
+                        TB_OAUTH2_CLIENT_CONNECTION.USER_SEQ,
+                        TB_OAUTH2_CLIENT_CONNECTION.CLIENT_ID,
+                        TB_OAUTH2_CLIENT_CONNECTION.SCOPES,
+                        TB_OAUTH2_CLIENT_CONNECTION.REGISTER_DATE,
+                        TB_OAUTH2_CLIENT_CONNECTION.TOKEN_ISSUED_DATE)
                 .values(userSeq, clientId, scopes, now, now)
                 .onConflict(TB_OAUTH2_CLIENT_CONNECTION.USER_SEQ, TB_OAUTH2_CLIENT_CONNECTION.CLIENT_ID)
                 .doUpdate()
                 .set(TB_OAUTH2_CLIENT_CONNECTION.SCOPES, excluded(TB_OAUTH2_CLIENT_CONNECTION.SCOPES))
-                .set(TB_OAUTH2_CLIENT_CONNECTION.TOKEN_ISSUED_DATE, excluded(TB_OAUTH2_CLIENT_CONNECTION.TOKEN_ISSUED_DATE))
+                .set(
+                        TB_OAUTH2_CLIENT_CONNECTION.TOKEN_ISSUED_DATE,
+                        excluded(TB_OAUTH2_CLIENT_CONNECTION.TOKEN_ISSUED_DATE))
                 .execute();
     }
 

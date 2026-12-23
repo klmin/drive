@@ -8,6 +8,4 @@ public record ResourceLockUnlockQuery(
         Boolean isLocked,
         Instant lockedDate,
         Integer loginUserSeq,
-        Instant updateDate
-) {
-}
+        Instant updateDate) {}

@@ -1,5 +1,15 @@
 package com.stowbase.application.admin;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.never;
+
 import com.stowbase.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.application.admin.command.AdminUpdateUserCommand;
 import com.stowbase.application.admin.converter.AdminCommandConverter;
@@ -12,18 +22,19 @@ import com.stowbase.global.security.TenantContext;
 import com.stowbase.license.service.SeatLicenseService;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.service.QuotaService;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.dto.UserSaveResult;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;
-import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.role.dto.UserRoleChangeDto;
 import com.stowbase.user.role.service.UserRoleFindService;
 import com.stowbase.user.role.service.UserRoleService;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.user.service.UserService;
-import com.stowbase.tenant.exception.TenantErrorCode;
-import com.stowbase.tenant.policy.TenantPolicy;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,18 +47,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.then;
-import static org.mockito.Mockito.never;
 
 /**
  * 단건 등록·관리자 수정의 보유 역할별 할당량·역할 교체 규칙 — USER 보유면 용량 필수·0 보다 큼, ADMIN 만이면 0(생략 시 0).
@@ -65,17 +64,38 @@ class AdminUseCaseQuotaRuleTest {
     private static final Set<RoleType> ADMIN_ONLY = Set.of(RoleType.ADMIN);
     private static final Set<RoleType> USER_ADMIN = Set.of(RoleType.USER, RoleType.ADMIN);
 
-    @Mock private AdminCommandConverter adminCommandConverter;
-    @Mock private UserService userService;
-    @Mock private TenantPolicy tenantPolicy;
-    @Mock private UserFindService userFindService;
-    @Mock private SeatLicenseService seatLicenseService;
-    @Mock private QuotaService quotaService;
-    @Mock private TenantUserQuotaGuard tenantUserQuotaGuard;
-    @Mock private UserAuditLookupService userAuditLookupService;
-    @Mock private UserAuditService userAuditService;
-    @Mock private UserRoleService userRoleService;
-    @Mock private UserRoleFindService userRoleFindService;
+    @Mock
+    private AdminCommandConverter adminCommandConverter;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private TenantPolicy tenantPolicy;
+
+    @Mock
+    private UserFindService userFindService;
+
+    @Mock
+    private SeatLicenseService seatLicenseService;
+
+    @Mock
+    private QuotaService quotaService;
+
+    @Mock
+    private TenantUserQuotaGuard tenantUserQuotaGuard;
+
+    @Mock
+    private UserAuditLookupService userAuditLookupService;
+
+    @Mock
+    private UserAuditService userAuditService;
+
+    @Mock
+    private UserRoleService userRoleService;
+
+    @Mock
+    private UserRoleFindService userRoleFindService;
 
     @InjectMocks
     private AdminUserUseCase adminUserUseCase;
@@ -101,7 +121,11 @@ class AdminUseCaseQuotaRuleTest {
     }
 
     private static AdminUpdateUserCommand update(Long tq, Set<RoleType> roles) {
-        return AdminUpdateUserCommand.builder().userName("name").totalQuotaByte(tq).roles(roles).build();
+        return AdminUpdateUserCommand.builder()
+                .userName("name")
+                .totalQuotaByte(tq)
+                .roles(roles)
+                .build();
     }
 
     private User lockedUser(Set<RoleType> roles, long totalQuotaByte) {
@@ -144,16 +168,16 @@ class AdminUseCaseQuotaRuleTest {
     @Test
     @DisplayName("ADMIN 등록에 양수 용량이면 QUOTA_009, USER 등록에 용량 누락이면 REQUIRED_FIELD·0 이면 QUOTA_008 — 저장 없음")
     void register_quotaByRole_rejected() {
-        var admin = catchThrowableOfType(ApiRuntimeException.class,
-                () -> adminUserUseCase.registerUser(register(ADMIN_ONLY, 1L), LOGIN_USER));
+        var admin = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.registerUser(register(ADMIN_ONLY, 1L), LOGIN_USER));
         assertThat(admin.getCode()).isEqualTo(QuotaErrorCode.ADMIN_QUOTA_NOT_ALLOWED);
 
-        var user = catchThrowableOfType(ApiRuntimeException.class,
-                () -> adminUserUseCase.registerUser(register(USER_ONLY, null), LOGIN_USER));
+        var user = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.registerUser(register(USER_ONLY, null), LOGIN_USER));
         assertThat(user.getCode()).isEqualTo(UserErrorCode.REQUIRED_FIELD);
 
-        var zero = catchThrowableOfType(ApiRuntimeException.class,
-                () -> adminUserUseCase.registerUser(register(USER_ONLY, 0L), LOGIN_USER));
+        var zero = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.registerUser(register(USER_ONLY, 0L), LOGIN_USER));
         assertThat(zero.getCode()).isEqualTo(QuotaErrorCode.INVALID_USER_QUOTA);
 
         then(userService).should(never()).registerUser(any(), any());
@@ -170,8 +194,8 @@ class AdminUseCaseQuotaRuleTest {
     @Test
     @DisplayName("USER·ADMIN 동시 등록 — USER 규칙(용량 필수), 대표 역할은 ADMIN")
     void register_userAndAdmin() {
-        var missing = catchThrowableOfType(ApiRuntimeException.class,
-                () -> adminUserUseCase.registerUser(register(USER_ADMIN, null), LOGIN_USER));
+        var missing = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.registerUser(register(USER_ADMIN, null), LOGIN_USER));
         assertThat(missing.getCode()).isEqualTo(UserErrorCode.REQUIRED_FIELD);
 
         adminUserUseCase.registerUser(register(USER_ADMIN, 5L), LOGIN_USER);
@@ -185,9 +209,14 @@ class AdminUseCaseQuotaRuleTest {
     @Test
     @DisplayName("등록 — 역할 없음·빈 목록·SUPER_ADMIN·ANONYMOUS 포함은 USER_028, 저장 없음")
     void register_invalidRoles_rejected() {
-        for (Set<RoleType> roles : java.util.Arrays.asList(null, Set.<RoleType>of(), Set.of(RoleType.SUPER_ADMIN),
-                Set.of(RoleType.ANONYMOUS), Set.of(RoleType.USER, RoleType.SUPER_ADMIN))) {
-            var e = catchThrowableOfType(ApiRuntimeException.class, () -> adminUserUseCase.registerUser(register(roles, 1L), LOGIN_USER));
+        for (Set<RoleType> roles : java.util.Arrays.asList(
+                null,
+                Set.<RoleType>of(),
+                Set.of(RoleType.SUPER_ADMIN),
+                Set.of(RoleType.ANONYMOUS),
+                Set.of(RoleType.USER, RoleType.SUPER_ADMIN))) {
+            var e = catchThrowableOfType(
+                    ApiRuntimeException.class, () -> adminUserUseCase.registerUser(register(roles, 1L), LOGIN_USER));
             assertThat(e.getCode()).isEqualTo(UserErrorCode.INVALID_ROLE_PARAM);
         }
         then(userService).should(never()).registerUser(any(), any());
@@ -201,7 +230,8 @@ class AdminUseCaseQuotaRuleTest {
         adminUserUseCase.updateUserByAdmin(LOGIN_USER, 10, update(null));
         assertThat(savedUpdate().totalQuotaByte()).isZero();
 
-        var e = catchThrowableOfType(ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 10, update(1L)));
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 10, update(1L)));
         assertThat(e.getCode()).isEqualTo(QuotaErrorCode.ADMIN_QUOTA_NOT_ALLOWED);
     }
 
@@ -219,9 +249,11 @@ class AdminUseCaseQuotaRuleTest {
     @Test
     @DisplayName("관리자 수정 — 대상이 SUPER_ADMIN·ANONYMOUS(설치 시 계정)·역할 없음이면 USER_NOT_FOUND, 저장 없음")
     void update_unregistrableTarget_rejected() {
-        for (Set<RoleType> roles : java.util.List.of(Set.of(RoleType.SUPER_ADMIN), Set.of(RoleType.ANONYMOUS), Set.<RoleType>of())) {
+        for (Set<RoleType> roles :
+                java.util.List.of(Set.of(RoleType.SUPER_ADMIN), Set.of(RoleType.ANONYMOUS), Set.<RoleType>of())) {
             lockedUser(roles, 0L);
-            var e = catchThrowableOfType(ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 30, update(0L)));
+            var e = catchThrowableOfType(
+                    ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 30, update(0L)));
             assertThat(e.getCode()).isEqualTo(UserErrorCode.USER_NOT_FOUND);
         }
         then(userService).should(never()).updateUserByAdmin(anyInt(), anyInt(), any());
@@ -255,7 +287,8 @@ class AdminUseCaseQuotaRuleTest {
     void update_grantUser() {
         lockedUser(ADMIN_ONLY, 0L);
 
-        var e = catchThrowableOfType(ApiRuntimeException.class,
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class,
                 () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(null, USER_ADMIN)));
         assertThat(e.getCode()).isEqualTo(UserErrorCode.REQUIRED_FIELD);
 
@@ -281,9 +314,11 @@ class AdminUseCaseQuotaRuleTest {
     void update_replaceRejected_beforeQuota() {
         lockedUser(USER_ADMIN, 10L, 5L);
         Mockito.doThrow(ApiRuntimeException.type(UserErrorCode.ROLE_REVOKE_USER_IN_USE))
-               .when(userRoleService).replaceRoles(any());
+                .when(userRoleService)
+                .replaceRoles(any());
 
-        var e = catchThrowableOfType(ApiRuntimeException.class,
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class,
                 () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(null, ADMIN_ONLY)));
         assertThat(e.getCode()).isEqualTo(UserErrorCode.ROLE_REVOKE_USER_IN_USE);
         then(tenantUserQuotaGuard).should(never()).ensureAssignableLocked(anyInt(), anyLong());
@@ -294,8 +329,11 @@ class AdminUseCaseQuotaRuleTest {
     @DisplayName("관리자 수정 — roles 가 빈 목록·SUPER_ADMIN 포함이면 USER_028, 조회·잠금 전에 거부")
     void update_invalidRoles_rejected() {
         lockedUser(USER_ONLY, 10L);
-        for (Set<RoleType> roles : java.util.List.of(Set.<RoleType>of(), Set.of(RoleType.SUPER_ADMIN), Set.of(RoleType.USER, RoleType.ANONYMOUS))) {
-            var e = catchThrowableOfType(ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(10L, roles)));
+        for (Set<RoleType> roles : java.util.List.of(
+                Set.<RoleType>of(), Set.of(RoleType.SUPER_ADMIN), Set.of(RoleType.USER, RoleType.ANONYMOUS))) {
+            var e = catchThrowableOfType(
+                    ApiRuntimeException.class,
+                    () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(10L, roles)));
             assertThat(e.getCode()).isEqualTo(UserErrorCode.INVALID_ROLE_PARAM);
         }
         then(userService).should(never()).lockUserBySeq(anyInt());
@@ -321,7 +359,8 @@ class AdminUseCaseQuotaRuleTest {
     void update_userTarget() {
         lockedUser(USER_ONLY, 10L);
 
-        var e = catchThrowableOfType(ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(null)));
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(null)));
         assertThat(e.getCode()).isEqualTo(UserErrorCode.REQUIRED_FIELD);
 
         adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(15L));
@@ -333,7 +372,8 @@ class AdminUseCaseQuotaRuleTest {
     void update_userTarget_changeToZero_rejected() {
         lockedUser(USER_ONLY, 10L);
 
-        var e = catchThrowableOfType(ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(0L)));
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(0L)));
         assertThat(e.getCode()).isEqualTo(QuotaErrorCode.INVALID_USER_QUOTA);
         then(userService).should(never()).updateUserByAdmin(anyInt(), anyInt(), any());
     }
@@ -343,7 +383,8 @@ class AdminUseCaseQuotaRuleTest {
     void update_userTarget_keepZero_rejected() {
         lockedUser(USER_ONLY, 0L);
 
-        var e = catchThrowableOfType(ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(0L)));
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(0L)));
         assertThat(e.getCode()).isEqualTo(QuotaErrorCode.INVALID_USER_QUOTA);
         then(userService).should(never()).updateUserByAdmin(anyInt(), anyInt(), any());
     }
@@ -351,9 +392,12 @@ class AdminUseCaseQuotaRuleTest {
     @Test
     @DisplayName("관리자 수정 — SYSTEM_MANAGED 보호 계정이면 TENANT_011, 조회·스토리지 확인·잠금 전에 거부")
     void update_systemManagedProtected_rejectedFirst() {
-        Mockito.doThrow(ApiRuntimeException.type(TenantErrorCode.SYSTEM_MANAGED_RESTRICTED)).when(tenantPolicy).requireUpdatableUser(20);
+        Mockito.doThrow(ApiRuntimeException.type(TenantErrorCode.SYSTEM_MANAGED_RESTRICTED))
+                .when(tenantPolicy)
+                .requireUpdatableUser(20);
 
-        var e = catchThrowableOfType(ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(15L)));
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class, () -> adminUserUseCase.updateUserByAdmin(LOGIN_USER, 20, update(15L)));
         assertThat(e.getCode()).isEqualTo(TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
         then(userFindService).should(never()).findDetailByUserSeq(anyInt());
         then(quotaService).should(never()).ensureCanUpdateQuota(anyLong(), anyLong(), anyLong());

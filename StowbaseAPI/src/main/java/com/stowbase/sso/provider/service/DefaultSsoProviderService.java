@@ -1,6 +1,5 @@
 package com.stowbase.sso.provider.service;
 
-import java.util.stream.Stream;
 import com.stowbase.sso.protocol.registry.SsoProtocolRegistry;
 import com.stowbase.sso.provider.converter.SsoProviderConverter;
 import com.stowbase.sso.provider.data.SsoProviderData;
@@ -10,19 +9,19 @@ import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
 import com.stowbase.sso.provider.repository.SsoProviderRepository;
 import com.stowbase.valid.StowbaseAssert;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class DefaultSsoProviderService implements SsoProviderService{
+public class DefaultSsoProviderService implements SsoProviderService {
 
     private final SsoProviderConverter ssoProviderConverter;
     private final SsoProviderRepository ssoProviderRepository;
@@ -39,8 +38,8 @@ public class DefaultSsoProviderService implements SsoProviderService{
 
         var listQuery = ssoProviderConverter.toSsoProviderListQuery(tenantSeq, SsoProviderProtocolType.OIDC);
         Set<Integer> existingSeqList = ssoProviderFindService.findAll(listQuery).stream()
-                                                             .map(SsoProviderData::getSsoProviderSeq)
-                                                             .collect(Collectors.toSet());
+                .map(SsoProviderData::getSsoProviderSeq)
+                .collect(Collectors.toSet());
 
         syncProvidersAndDeleteRemoved(existingSeqList, dtoList);
     }
@@ -53,9 +52,10 @@ public class DefaultSsoProviderService implements SsoProviderService{
     @Override
     public void syncGlobalOidcList(List<SsoProviderUpsertDto> dtoList) {
 
-        Set<Integer> existingSeqList = ssoProviderFindService.findAllGlobalDetailsByProtocol(SsoProviderProtocolType.OIDC).stream()
-                                                             .map(detail -> detail.getSsoProviderData().getSsoProviderSeq())
-                                                             .collect(Collectors.toSet());
+        Set<Integer> existingSeqList =
+                ssoProviderFindService.findAllGlobalDetailsByProtocol(SsoProviderProtocolType.OIDC).stream()
+                        .map(detail -> detail.getSsoProviderData().getSsoProviderSeq())
+                        .collect(Collectors.toSet());
 
         syncProvidersAndDeleteRemoved(existingSeqList, dtoList);
     }
@@ -63,13 +63,13 @@ public class DefaultSsoProviderService implements SsoProviderService{
     private void syncProvidersAndDeleteRemoved(Set<Integer> existingSeqList, List<SsoProviderUpsertDto> dtoList) {
 
         Set<Integer> incomingSeqList = dtoList.stream()
-                                              .map(SsoProviderUpsertDto::getSsoProviderSeq)
-                                              .filter(Objects::nonNull)
-                                              .collect(Collectors.toSet());
+                .map(SsoProviderUpsertDto::getSsoProviderSeq)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
 
         List<Integer> seqListToDelete = existingSeqList.stream()
-                                                       .filter(seq -> !incomingSeqList.contains(seq))
-                                                       .toList();
+                .filter(seq -> !incomingSeqList.contains(seq))
+                .toList();
         if (!seqListToDelete.isEmpty()) {
             deleteBySeqList(seqListToDelete);
         }
@@ -89,7 +89,8 @@ public class DefaultSsoProviderService implements SsoProviderService{
             boolean isActiveProtocol = isActiveSingleType(dto.getScope(), dto.getTenantSeq(), dto.getProtocolType());
             StowbaseAssert.throwIfTrue(isActiveProtocol, SsoProviderErrorCode.ACTIVE_SSO_PROVIDER_ALREADY_EXISTS);
         }
-        validateDisplayNameUniqueness(dto.getScope(), dto.getTenantSeq(), dto.getDisplayName(), dto.getSsoProviderSeq());
+        validateDisplayNameUniqueness(
+                dto.getScope(), dto.getTenantSeq(), dto.getDisplayName(), dto.getSsoProviderSeq());
 
         var entity = ssoProviderConverter.toUpsertSsoProvider(dto);
         Integer ssoProviderSeq = ssoProviderRepository.upsert(entity);
@@ -104,12 +105,15 @@ public class DefaultSsoProviderService implements SsoProviderService{
      * 신규 등록이 기존 공급자를 덮어썼고, PG 는 ON CONFLICT (sso_provider_seq) 만 잡으므로 유니크 위반 예외가 났다 → 양쪽 모두 사전 차단.
      * excludeSsoProviderSeq = 수정 대상 자신(신규는 null).
      */
-    private void validateDisplayNameUniqueness(SsoProviderScope scope, Integer tenantSeq, String displayName, Integer excludeSsoProviderSeq) {
-        boolean duplicated = ssoProviderFindService.existsDisplayName(scope, tenantSeq, displayName, excludeSsoProviderSeq);
+    private void validateDisplayNameUniqueness(
+            SsoProviderScope scope, Integer tenantSeq, String displayName, Integer excludeSsoProviderSeq) {
+        boolean duplicated =
+                ssoProviderFindService.existsDisplayName(scope, tenantSeq, displayName, excludeSsoProviderSeq);
         StowbaseAssert.throwIfTrue(duplicated, SsoProviderErrorCode.DUPLICATE_SSO_PROVIDER_DISPLAY_NAME);
     }
 
-    private boolean isActiveSingleType(SsoProviderScope scope, Integer tenantSeq, SsoProviderProtocolType protocolType) {
+    private boolean isActiveSingleType(
+            SsoProviderScope scope, Integer tenantSeq, SsoProviderProtocolType protocolType) {
         if (scope == SsoProviderScope.GLOBAL) {
             return ssoProviderFindService.existsActiveSingleTypeByGlobal(protocolType);
         }
@@ -124,7 +128,9 @@ public class DefaultSsoProviderService implements SsoProviderService{
         SsoProviderData provider = ssoProviderFindService.findById(ssoProviderSeq);
         boolean owned = scope == SsoProviderScope.GLOBAL
                 ? provider.getScope() == SsoProviderScope.GLOBAL
-                : provider.getScope() == SsoProviderScope.TENANT && tenantSeq != null && tenantSeq.equals(provider.getTenantSeq());
+                : provider.getScope() == SsoProviderScope.TENANT
+                        && tenantSeq != null
+                        && tenantSeq.equals(provider.getTenantSeq());
         StowbaseAssert.throwIfFalse(owned, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
     }
 
@@ -137,7 +143,8 @@ public class DefaultSsoProviderService implements SsoProviderService{
     @Override
     public void deleteByTenant(Integer tenantSeq) {
         List<Integer> seqList = Stream.of(SsoProviderProtocolType.OIDC, SsoProviderProtocolType.JWT)
-                .flatMap(protocol -> ssoProviderFindService.findAllDetailsByTenantAndProtocol(tenantSeq, protocol).stream())
+                .flatMap(protocol ->
+                        ssoProviderFindService.findAllDetailsByTenantAndProtocol(tenantSeq, protocol).stream())
                 .map(detail -> detail.getSsoProviderData().getSsoProviderSeq())
                 .toList();
         if (seqList.isEmpty()) {

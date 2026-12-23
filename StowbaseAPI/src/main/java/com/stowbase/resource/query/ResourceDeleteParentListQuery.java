@@ -5,9 +5,8 @@ import lombok.Getter;
 
 @Builder
 @Getter
-public class ResourceDeleteParentListQuery  {
-    
+public class ResourceDeleteParentListQuery {
+
     private Long resourceSeq;
     private Integer userSeq;
-    
 }

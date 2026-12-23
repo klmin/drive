@@ -1,12 +1,12 @@
 package com.stowbase.cleanup.share.global.policy;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.cleanup.share.global.plan.ShareAccessScope;
 import com.stowbase.cleanup.share.global.plan.ShareCleanupPlan;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 공유 설정 변경(old → now) → {@link ShareCleanupPlan} 산출 룰셋 검증.
@@ -167,8 +167,7 @@ class ShareReconcilePolicyTest {
 
         var plan = policy.plan(old, now);
 
-        assertThat(plan.deleteScopes())
-                .containsExactlyInAnyOrder(ShareAccessScope.ORG_LINK, ShareAccessScope.PUBLIC);
+        assertThat(plan.deleteScopes()).containsExactlyInAnyOrder(ShareAccessScope.ORG_LINK, ShareAccessScope.PUBLIC);
         assertThat(plan.stripAllTargets()).isFalse();
         assertThat(plan.stripOtherTenantTargets()).isFalse();
         // 제한됨/외부 변화 없음 → 다른 테넌트 메타 손 안 댐

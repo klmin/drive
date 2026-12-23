@@ -1,7 +1,5 @@
 package com.stowbase.application.admin.user.pendingdelete;
 
-import com.stowbase.tenant.policy.TenantFeatureRequired;
-import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.application.admin.user.pendingdelete.command.AdminPendingDeletePermanentCommand;
 import com.stowbase.application.admin.user.pendingdelete.command.AdminPendingDeleteUserListCommand;
 import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserCommandConverter;
@@ -16,6 +14,8 @@ import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
 import com.stowbase.cleanup.user.service.dto.UserCleanUpDto;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.global.security.tenant.TenantValidator;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.user.admin.service.AdminUserFindService;
 import com.stowbase.user.admin.service.AdminUserService;
 import com.stowbase.user.data.UserPendingDeleteData;
@@ -53,12 +53,18 @@ public class AdminPendingDeleteUserUseCase {
      * 삭제 대기 사용자 목록 — 커서는 pendingDeleteDate DESC(값) + userSeq DESC(tie-breaker).
      * 커서 값은 구 CursorApiPage 계약대로 LocalDateTime으로 내보낸다(CursorPageInfo 가 Instant 를 설정 시간대 벽시계로 바꾼다).
      */
-    public CursorPageInfo<AdminPendingDeleteUserListInfo> findAllCursorPaginated(AdminPendingDeleteUserListCommand command) {
+    public CursorPageInfo<AdminPendingDeleteUserListInfo> findAllCursorPaginated(
+            AdminPendingDeleteUserListCommand command) {
         Integer tenantSeq = TenantContext.getOrThrow();
         var query = adminPendingDeleteUserCommandConverter.toListQuery(command, tenantSeq);
         var list = adminUserFindService.findPendingDeleteUsers(query);
-        return CursorPageInfo.of(adminPendingDeleteUserInfoConverter.toListInfos(list), list, command.pageSize(),
-                UserPendingDeleteData::getPendingDeleteDate, UserPendingDeleteData::getUserSeq, null);
+        return CursorPageInfo.of(
+                adminPendingDeleteUserInfoConverter.toListInfos(list),
+                list,
+                command.pageSize(),
+                UserPendingDeleteData::getPendingDeleteDate,
+                UserPendingDeleteData::getUserSeq,
+                null);
     }
 
     /**
@@ -72,7 +78,9 @@ public class AdminPendingDeleteUserUseCase {
 
         adminUserService.restoreUser(userSeq);
 
-        EventName eventName = userRoleFindService.holds(user.getUserSeq(), RoleType.ADMIN) ? EventName.ADMIN_RESTORE : EventName.USER_RESTORE;
+        EventName eventName = userRoleFindService.holds(user.getUserSeq(), RoleType.ADMIN)
+                ? EventName.ADMIN_RESTORE
+                : EventName.USER_RESTORE;
         userAuditService.record(eventName, user);
     }
 
@@ -83,5 +91,4 @@ public class AdminPendingDeleteUserUseCase {
         var userCleanUpDto = new UserCleanUpDto(command.userSeqList(), null, loginUserSeq);
         userPermanentDeletionService.deletePermanentlyFromPending(userCleanUpDto);
     }
-
 }

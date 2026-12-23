@@ -11,30 +11,30 @@ import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
 import com.stowbase.pinnedfolder.service.PinnedFolderService;
 import com.stowbase.recent.service.RecentService;
 import com.stowbase.starred.service.StarredService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class DefaultShareCleanUpService implements ShareCleanUpService {
-    
+
     private final StarredService starredService;
     private final RecentService recentService;
     private final PinnedFolderService pinnedFolderService;
-    
+
     /**
      * 링크 방식 단건(파일) 정리. 삭제 유저는 SQL 조건으로 결정:
      * USER_SEQ != 소유주 AND USER_SEQ NOT IN preserveUserSeqSet(잔존 target).
      * 파일은 핀 불가라 최근/중요만.
      */
     private void deleteLinkShareCascade(long resourceSeq, int sharedByUserSeq, Set<Integer> preserveUserSeqSet) {
-        starredService.deleteByResourceExcludingOwner(resourceSeq, sharedByUserSeq, sharedByUserSeq, preserveUserSeqSet);
+        starredService.deleteByResourceExcludingOwner(
+                resourceSeq, sharedByUserSeq, sharedByUserSeq, preserveUserSeqSet);
         recentService.deleteByResourceExcludingOwner(resourceSeq, sharedByUserSeq, sharedByUserSeq, preserveUserSeqSet);
     }
 
@@ -42,11 +42,16 @@ public class DefaultShareCleanUpService implements ShareCleanUpService {
      * 링크 방식 범위(폴더 + 접근 상실 하위 목록) 정리. 삭제 조건은 단건과 동일(소유주·잔존 target 제외 전원).
      * 폴더 범위라 핀폴더도 함께 정리.
      */
-    private void deleteLinkSharesCascade(Collection<Long> resourceSeqList, int sharedByUserSeq, Set<Integer> preserveUserSeqSet) {
-        starredService.deleteByResourcesExcludingOwner(resourceSeqList, sharedByUserSeq, sharedByUserSeq, preserveUserSeqSet);
-        recentService.deleteByResourcesExcludingOwner(resourceSeqList, sharedByUserSeq, sharedByUserSeq, preserveUserSeqSet);
-        var excludeUserSeqList = preserveUserSeqSet == null || preserveUserSeqSet.isEmpty() ? null : List.copyOf(preserveUserSeqSet);
-        var pinnedFolderDeleteResourcesQuery = new PinnedFolderDeleteResourcesQuery(sharedByUserSeq, sharedByUserSeq, List.copyOf(resourceSeqList), excludeUserSeqList, null);
+    private void deleteLinkSharesCascade(
+            Collection<Long> resourceSeqList, int sharedByUserSeq, Set<Integer> preserveUserSeqSet) {
+        starredService.deleteByResourcesExcludingOwner(
+                resourceSeqList, sharedByUserSeq, sharedByUserSeq, preserveUserSeqSet);
+        recentService.deleteByResourcesExcludingOwner(
+                resourceSeqList, sharedByUserSeq, sharedByUserSeq, preserveUserSeqSet);
+        var excludeUserSeqList =
+                preserveUserSeqSet == null || preserveUserSeqSet.isEmpty() ? null : List.copyOf(preserveUserSeqSet);
+        var pinnedFolderDeleteResourcesQuery = new PinnedFolderDeleteResourcesQuery(
+                sharedByUserSeq, sharedByUserSeq, List.copyOf(resourceSeqList), excludeUserSeqList, null);
         pinnedFolderService.unpinFolderByResourcesExcludingOwner(pinnedFolderDeleteResourcesQuery);
     }
 
@@ -57,7 +62,6 @@ public class DefaultShareCleanUpService implements ShareCleanUpService {
     private void deleteShareTargetsCascade(Collection<PartitionKey> partitionKeys, int sharedByUserSeq) {
         starredService.deleteByShareTargets(sharedByUserSeq, partitionKeys);
         recentService.deleteByShareTargets(sharedByUserSeq, partitionKeys);
-
     }
 
     /**
@@ -65,17 +69,16 @@ public class DefaultShareCleanUpService implements ShareCleanUpService {
      * 유저별 (USER_SEQ = 유저 AND RESOURCE_SEQ IN 목록) 삭제. 핀폴더 포함.
      */
     public void deleteTargetShareCascade(Collection<UserResourceGroup> userResourceGroups, int sharedByUserSeq) {
-        
-        if(userResourceGroups == null || userResourceGroups.isEmpty()){
+
+        if (userResourceGroups == null || userResourceGroups.isEmpty()) {
             return;
         }
-        
+
         starredService.deleteByUserResources(userResourceGroups, sharedByUserSeq);
         recentService.deleteByUserResources(userResourceGroups, sharedByUserSeq);
         pinnedFolderService.unpinFolderByUserResources(userResourceGroups, sharedByUserSeq);
-        
     }
-    
+
     /**
      * 공유 해제/수정으로 발생한 메타(최근/중요/핀) 정리분 삭제.
      * <p>
@@ -101,42 +104,41 @@ public class DefaultShareCleanUpService implements ShareCleanUpService {
 
         var sharedByUserSeq = dto.sharedByUserSeq();
 
-        switch (dto.shareType()){
-
+        switch (dto.shareType()) {
             case ORG_LINK, PUBLIC_LINK -> {
 
                 // 폴더: partitionKeys 에서 리소스 목록만 뽑아 범위 삭제 (소유주·잔존 target 제외 전원)
-                if(dto.deleteDescendants()){
-                    var resourceSeqList = dto.partitionKeys().stream().map(PartitionKey::resourceSeq).toList();
+                if (dto.deleteDescendants()) {
+                    var resourceSeqList = dto.partitionKeys().stream()
+                            .map(PartitionKey::resourceSeq)
+                            .toList();
                     deleteLinkSharesCascade(resourceSeqList, sharedByUserSeq, dto.preserveUserSeqSet());
                     return;
                 }
 
                 // 파일: 리소스 1건 (linkFile 컨텍스트는 항상 단건)
-                if(!dto.partitionKeys().isEmpty()){
-                    deleteLinkShareCascade(dto.partitionKeys().get(0).resourceSeq(), sharedByUserSeq, dto.preserveUserSeqSet());
+                if (!dto.partitionKeys().isEmpty()) {
+                    deleteLinkShareCascade(
+                            dto.partitionKeys().get(0).resourceSeq(), sharedByUserSeq, dto.preserveUserSeqSet());
                 }
             }
 
             case SPECIFIC_USERS -> {
 
                 // 폴더: 빠진 유저별 접근 상실 하위 목록으로 삭제
-                if(dto.deleteDescendants()){
+                if (dto.deleteDescendants()) {
                     deleteTargetShareCascade(dto.userResourceGroups(), dto.sharedByUserSeq());
                     return;
                 }
 
                 // 파일: (빠진 유저, 리소스) 쌍 정밀 삭제
-                if(!dto.partitionKeys().isEmpty()){
+                if (!dto.partitionKeys().isEmpty()) {
                     deleteShareTargetsCascade(dto.partitionKeys(), sharedByUserSeq);
                 }
-
             }
 
             default -> throw ApiRuntimeException.type(CleanUpShareErrorCode.CLEAN_UP_SHARE_INVALID_SHARE_TYPE);
         }
-
-
     }
 
     /**
@@ -150,22 +152,27 @@ public class DefaultShareCleanUpService implements ShareCleanUpService {
     @Override
     public void deleteOtherTenantShareCascade(ShareExternalCleanUpDto dto) {
 
-        if(dto.partitionKeys() == null || dto.partitionKeys().isEmpty()){
+        if (dto.partitionKeys() == null || dto.partitionKeys().isEmpty()) {
             return;
         }
 
         var sharedByUserSeq = dto.sharedByUserSeq();
         var ownerTenantSeq = dto.ownerTenantSeq();
         var preserveUserSeqSet = dto.preserveUserSeqSet();
-        var resourceSeqList = dto.partitionKeys().stream().map(PartitionKey::resourceSeq).toList();
+        var resourceSeqList =
+                dto.partitionKeys().stream().map(PartitionKey::resourceSeq).toList();
 
-        starredService.deleteOtherTenantByResources(resourceSeqList, sharedByUserSeq, ownerTenantSeq, preserveUserSeqSet);
-        recentService.deleteOtherTenantByResources(resourceSeqList, sharedByUserSeq, ownerTenantSeq, preserveUserSeqSet);
+        starredService.deleteOtherTenantByResources(
+                resourceSeqList, sharedByUserSeq, ownerTenantSeq, preserveUserSeqSet);
+        recentService.deleteOtherTenantByResources(
+                resourceSeqList, sharedByUserSeq, ownerTenantSeq, preserveUserSeqSet);
 
         // 핀폴더는 폴더 공유(하위 포함 정리)일 때만 존재
-        if(dto.deleteDescendants()){
-            var excludeUserSeqList = preserveUserSeqSet == null || preserveUserSeqSet.isEmpty() ? null : List.copyOf(preserveUserSeqSet);
-            var query = new PinnedFolderDeleteResourcesQuery(null, sharedByUserSeq, resourceSeqList, excludeUserSeqList, ownerTenantSeq);
+        if (dto.deleteDescendants()) {
+            var excludeUserSeqList =
+                    preserveUserSeqSet == null || preserveUserSeqSet.isEmpty() ? null : List.copyOf(preserveUserSeqSet);
+            var query = new PinnedFolderDeleteResourcesQuery(
+                    null, sharedByUserSeq, resourceSeqList, excludeUserSeqList, ownerTenantSeq);
             pinnedFolderService.unpinOtherTenantByResources(query);
         }
     }

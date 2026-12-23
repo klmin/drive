@@ -1,7 +1,5 @@
 package com.stowbase.common;
 
-import tools.jackson.core.JacksonException;
-import tools.jackson.databind.ObjectMapper;
 import com.stowbase.api.v1.token.controller.TokenReissueController;
 import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import com.stowbase.auth.utils.JwtProvider;
@@ -11,11 +9,11 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 @ImportAutoConfiguration(SecurityConfig.class)
-@WebMvcTest({
-        TokenReissueController.class
-})
+@WebMvcTest({TokenReissueController.class})
 public abstract class ControllerTest {
     @Autowired
     protected MockMvc mockMvc;

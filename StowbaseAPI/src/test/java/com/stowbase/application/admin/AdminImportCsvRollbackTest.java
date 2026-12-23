@@ -1,16 +1,27 @@
 package com.stowbase.application.admin;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.application.admin.command.AdminImportCsvCommand;
-import com.stowbase.application.admin.user.AdminUserImportUseCase;
 import com.stowbase.application.admin.info.AdminImportCsvInfo;
+import com.stowbase.application.admin.user.AdminUserImportUseCase;
+import com.stowbase.application.quota.TenantUserQuotaGuard;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.license.service.LicenseService;
 import com.stowbase.license.service.SeatLicenseService;
 import com.stowbase.quota.service.QuotaService;
-import com.stowbase.application.quota.TenantUserQuotaGuard;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.repository.UserRepository;
+import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -22,18 +33,6 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-
-import java.nio.charset.StandardCharsets;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 /**
  * CSV 일괄 등록 중 사용자 INSERT 실패(좌석 한도 경합 등 — insertAll 의 INSERT_FAIL) 시 실패 CSV 를 돌려줘야 한다.
@@ -53,16 +52,22 @@ class AdminImportCsvRollbackTest {
 
     @Autowired
     private AdminUserImportUseCase adminUserImportUseCase;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @MockitoSpyBean
     private UserRepository userRepository;
+
     @MockitoBean
     private SeatLicenseService seatLicenseService;
+
     @MockitoBean
     private QuotaService quotaService;
+
     @MockitoBean
     private LicenseService licenseService;
+
     @MockitoBean // 테넌트 총 용량 판정은 이 테스트 대상(INSERT 실패 롤백) 밖 — 통과시킨다
     private TenantUserQuotaGuard tenantUserQuotaGuard;
 
@@ -73,7 +78,9 @@ class AdminImportCsvRollbackTest {
         given(quotaService.canIncrease(anyLong())).willReturn(true);
         given(tenantUserQuotaGuard.isAssignable(anyInt(), anyLong())).willReturn(true);
         given(licenseService.getSeatPolicy(anyInt())).willReturn(new LicenseService.SeatPolicy(true, 1));
-        doThrow(ApiRuntimeException.type(UserErrorCode.INSERT_FAIL)).when(userRepository).insertAll(anyList(), anyBoolean(), anyInt());
+        doThrow(ApiRuntimeException.type(UserErrorCode.INSERT_FAIL))
+                .when(userRepository)
+                .insertAll(anyList(), anyBoolean(), anyInt());
     }
 
     @AfterEach
@@ -85,20 +92,22 @@ class AdminImportCsvRollbackTest {
     @Test
     @DisplayName("insertAll INSERT_FAIL → AdminImportCsvInfo.Fail 반환(UnexpectedRollbackException 없음), 사용자 행 없음")
     void insertFailureReturnsFailCsv() {
-        String csv = "﻿UserID,Password,Name,StorageLimit(GB),CountryCode,PhoneNumber\n" + USER_ID + ",Passw0rd!x,csvprobe,1,,\n";
+        String csv = "﻿UserID,Password,Name,StorageLimit(GB),CountryCode,PhoneNumber\n" + USER_ID
+                + ",Passw0rd!x,csvprobe,1,,\n";
         var file = new MockMultipartFile("file", "users.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8));
 
         AdminImportCsvInfo result = adminUserImportUseCase.importCsv(new AdminImportCsvCommand(file, false), ADMIN);
 
         assertThat(result).isInstanceOf(AdminImportCsvInfo.Fail.class);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_user WHERE user_id = ?", Integer.class, USER_ID)).isZero();
+        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_user WHERE user_id = ?", Integer.class, USER_ID))
+                .isZero();
     }
 
     @Test
     @DisplayName("파일 안에 같은 UserID 가 두 번 — DB 에 없어도 INSERT 전에 실패 CSV(유니크 위반 500 아님)")
     void duplicateInFileReturnsFailCsv() {
-        String csv = "﻿UserID,Password,Name,StorageLimit(GB),CountryCode,PhoneNumber\n"
-                + USER_ID + ",Passw0rd!x,csvprobe,1,,\n" + USER_ID + ",Passw0rd!x,csvprobe2,1,,\n";
+        String csv = "﻿UserID,Password,Name,StorageLimit(GB),CountryCode,PhoneNumber\n" + USER_ID
+                + ",Passw0rd!x,csvprobe,1,,\n" + USER_ID + ",Passw0rd!x,csvprobe2,1,,\n";
         var file = new MockMultipartFile("file", "users.csv", "text/csv", csv.getBytes(StandardCharsets.UTF_8));
 
         AdminImportCsvInfo result = adminUserImportUseCase.importCsv(new AdminImportCsvCommand(file, false), ADMIN);

@@ -59,7 +59,8 @@ public class TenantUserQuotaGuard {
     }
 
     private boolean judge(int tenantSeq, long allocationDeltaByte) {
-        long tenantTotalQuotaByte = systemConfigFindService.findTenantTotalQuotaByteOrThrow(tenantSeq); // 키 없으면 데이터 오류 — 기본값으로 대신하지 않음
+        long tenantTotalQuotaByte =
+                systemConfigFindService.findTenantTotalQuotaByteOrThrow(tenantSeq); // 키 없으면 데이터 오류 — 기본값으로 대신하지 않음
         long allocatedQuotaByte = userFindService.sumTotalQuotaByteByTenantSeq(tenantSeq);
         return TenantQuotaPolicy.isAssignable(tenantTotalQuotaByte, allocatedQuotaByte, allocationDeltaByte);
     }

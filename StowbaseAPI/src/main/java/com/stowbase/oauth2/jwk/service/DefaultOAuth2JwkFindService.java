@@ -2,11 +2,10 @@ package com.stowbase.oauth2.jwk.service;
 
 import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
 import com.stowbase.oauth2.jwk.repository.OAuth2JwkQueryRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor

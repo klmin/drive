@@ -6,16 +6,15 @@ import com.stowbase.oauth2.response.OAuth2ClientRegistrationResponse;
 import com.stowbase.oauth2.service.OAuth2ClientRegistrationResult;
 import com.stowbase.oauth2.service.OAuth2ClientRegistrationService;
 import com.stowbase.util.LogSafe;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
 
 /**
  * DCR 등록 유스케이스 — 요청 검증 → 등록 서비스 호출 → RFC 7591 응답 조립.
@@ -44,7 +43,8 @@ public class OAuth2ClientRegistrationUseCase {
         // RFC 7591 §3.2.1 — 서버는 요청 값을 바꿔 등록할 수 있고 응답이 실제 값을 알린다.
         // public(none)으로 등록하면 SAS 가 refresh token 을 주지 않아 1시간마다 재로그인이 되므로 secret 방식으로 등록한다
         if ("none".equals(request.tokenEndpointAuthMethod())) {
-            log.info("[OAuth2 DCR] token_endpoint_auth_method none requested, registering as client_secret_basic/post. client_name : {}",
+            log.info(
+                    "[OAuth2 DCR] token_endpoint_auth_method none requested, registering as client_secret_basic/post. client_name : {}",
                     LogSafe.of(request.clientName()));
         }
 
@@ -57,13 +57,13 @@ public class OAuth2ClientRegistrationUseCase {
     private List<String> validRedirectUris(OAuth2ClientRegistrationRequest request) {
         List<String> redirectUris = request.redirectUris() == null ? List.of() : request.redirectUris();
         if (redirectUris.isEmpty() || redirectUris.stream().anyMatch(uri -> !isAllowedRedirectUri(uri))) {
-            throw new InvalidClientRegistrationException("invalid_redirect_uri",
+            throw new InvalidClientRegistrationException(
+                    "invalid_redirect_uri",
                     "redirect_uris is required and each must be https, http on a loopback host, or a private-use scheme, without fragment");
         }
         if (redirectUris.size() > MAX_REDIRECT_URIS
                 || String.join(",", redirectUris).length() > MAX_REDIRECT_URIS_TOTAL_LENGTH) {
-            throw new InvalidClientRegistrationException("invalid_redirect_uri",
-                    "too many or too long redirect_uris");
+            throw new InvalidClientRegistrationException("invalid_redirect_uri", "too many or too long redirect_uris");
         }
         return redirectUris;
     }
@@ -103,7 +103,9 @@ public class OAuth2ClientRegistrationUseCase {
         scheme = scheme.toLowerCase(Locale.ROOT);
         return switch (scheme) {
             case "https" -> StringUtils.hasText(parsed.getHost());
-            case "http" -> parsed.getHost() != null && LOOPBACK_HOSTS.contains(parsed.getHost().toLowerCase(Locale.ROOT));
+            case "http" ->
+                parsed.getHost() != null
+                        && LOOPBACK_HOSTS.contains(parsed.getHost().toLowerCase(Locale.ROOT));
             default -> !FORBIDDEN_SCHEMES.contains(scheme);
         };
     }

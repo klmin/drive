@@ -20,8 +20,10 @@ public class BrandingController {
     private final BrandingUseCase brandingUseCase;
 
     @ExternalApi
-    @Operation(summary = "Get Stowbase branding",
-            description = "Returns branding metadata for the current tenant and supplies defaults when custom branding is absent.")
+    @Operation(
+            summary = "Get Stowbase branding",
+            description =
+                    "Returns branding metadata for the current tenant and supplies defaults when custom branding is absent.")
     @GetMapping
     public ResponseEntity<BrandingMetaResponse> getConfig() {
         var response = brandingUseCase.getMeta();

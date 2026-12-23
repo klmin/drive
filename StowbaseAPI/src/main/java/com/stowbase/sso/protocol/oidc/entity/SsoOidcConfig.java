@@ -27,10 +27,12 @@ public class SsoOidcConfig extends BaseAuditEntity {
 
     @Id
     private Integer ssoProviderSeq;
+
     private String issuerUrl;
     private String clientId;
     private String clientSecret;
     private String scopes;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean allowIdpInitiated;
 }

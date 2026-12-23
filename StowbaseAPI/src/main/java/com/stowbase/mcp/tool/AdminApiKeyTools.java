@@ -19,13 +19,12 @@ import com.stowbase.mcp.tool.response.ApiKeyReissueToolResponse;
 import com.stowbase.mcp.util.McpToolParams;
 import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.user.enums.RoleType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * 관리자(ADMIN) 전용 API Key MCP 툴 — application.apikey의 공용 usecase를
@@ -46,12 +45,13 @@ public class AdminApiKeyTools {
     /** 키 변경 툴 4개(재발급·활성화·비활성화·만료일 변경) 공통 거부 조건 — 판정은 ApiKeyUseCase(웹·외부 API 와 같음) */
     private static final String PROTECTED_KEY_RESTRICTION =
             "보호 키(stowbase_admin_list_api_keys 의 isProtected=true — 슈퍼관리자가 보호 키로 지정한 키(발급 pt=true 또는 보호 설정 API))는 이 툴로 바꿀 수 없다(API_KEY_017). "
-            + "시스템 관리형 단일 사용자 테넌트(SYSTEM_MANAGED + SINGLE)에서는 보호 여부와 관계없이 모든 키가 거부된다(TENANT_011 — 키 관리는 슈퍼관리자 전용). ";
+                    + "시스템 관리형 단일 사용자 테넌트(SYSTEM_MANAGED + SINGLE)에서는 보호 여부와 관계없이 모든 키가 거부된다(TENANT_011 — 키 관리는 슈퍼관리자 전용). ";
 
     private final ApiKeyUseCase apiKeyUseCase;
     private final AdminApiKeyToolConverter adminApiKeyToolConverter;
 
-    @Tool(name = "stowbase_admin_list_api_keys",
+    @Tool(
+            name = "stowbase_admin_list_api_keys",
             description = "관리자 전용 — 조직(테넌트)에 발급된 API Key 목록을 조회한다 (웹 관리자 화면의 API Key 목록과 동일 데이터). "
                     + "'발급된 API 키 보여줘', '만료된 키 있어?', '이 사용자 키 뭐 있어?'처럼 키 발급 현황이 필요할 때 사용한다. "
                     + "자기 테넌트의 관리자·사용자 대상 키가 모두 나오며, 항목에는 apiKeySeq·keyName·keyPurpose·"
@@ -63,12 +63,12 @@ public class AdminApiKeyTools {
                     + "이 툴은 조회 전용이며 키 발급/활성화/만료일 변경은 하지 않는다.")
     public McpToolResult<AdminApiKeyListToolResponse> listApiKeys(
             @ToolParam(description = "페이지 크기 (1~100). 기본값 20", required = false) Integer pageSize,
-            @ToolParam(description = "다음 페이지 커서 — 직전 응답의 nextCursor (마지막 항목의 apiKeySeq). 첫 페이지면 생략", required = false) Long cursorId) {
+            @ToolParam(description = "다음 페이지 커서 — 직전 응답의 nextCursor (마지막 항목의 apiKeySeq). 첫 페이지면 생략", required = false)
+                    Long cursorId) {
 
         log.info("[MCP] stowbase_admin_list_api_keys called. pageSize : {}, cursorId : {}", pageSize, cursorId);
 
         return McpToolResult.executeAuthed(details -> {
-
             var command = ApiKeyListCommand.builder()
                     .cursorId(cursorId)
                     .pageSize(McpToolParams.normalizePageSize(pageSize))
@@ -80,7 +80,8 @@ public class AdminApiKeyTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_admin_create_api_key",
+    @Tool(
+            name = "stowbase_admin_create_api_key",
             description = "관리자 전용 — 새 API Key를 발급한다 (웹 관리자 화면의 API Key 발급과 동일 동작). "
                     + "'API 키 발급해줘', '이 사용자한테 읽기 전용 키 만들어줘'처럼 새 키가 필요할 때, "
                     + "사용자가 발급을 명시적으로 요청한 경우에만 사용한다. "
@@ -101,11 +102,23 @@ public class AdminApiKeyTools {
             @ToolParam(description = "키 이름") String keyName,
             @ToolParam(description = "키 용도 설명") String keyPurpose,
             @ToolParam(description = "만료일 — yyyy-MM-dd(그 날 23:59:59에 만료). 오늘 이후 날짜만 허용") String expireDate,
-            @ToolParam(description = "부여할 scope 배열 — [\"api:read\",\"mcp:read\"](읽기 전용) 또는 [\"api:read\",\"api:write\",\"mcp:read\",\"mcp:write\"](읽기+쓰기)만 허용") List<String> scopes,
-            @ToolParam(description = "대상 계정 userSeq — 생략하면 로그인 관리자 본인. 지정 시 자기 테넌트에서 사용자(USER) 역할을 가진 계정만 가능(그 계정의 USER 키)", required = false) Integer userSeq) {
+            @ToolParam(
+                            description =
+                                    "부여할 scope 배열 — [\"api:read\",\"mcp:read\"](읽기 전용) 또는 [\"api:read\",\"api:write\",\"mcp:read\",\"mcp:write\"](읽기+쓰기)만 허용")
+                    List<String> scopes,
+            @ToolParam(
+                            description =
+                                    "대상 계정 userSeq — 생략하면 로그인 관리자 본인. 지정 시 자기 테넌트에서 사용자(USER) 역할을 가진 계정만 가능(그 계정의 USER 키)",
+                            required = false)
+                    Integer userSeq) {
 
-        log.info("[MCP] stowbase_admin_create_api_key called. keyName : {}, keyPurpose : {}, expireDate : {}, scopes : {}, userSeq : {}",
-                keyName, keyPurpose, expireDate, scopes, userSeq);
+        log.info(
+                "[MCP] stowbase_admin_create_api_key called. keyName : {}, keyPurpose : {}, expireDate : {}, scopes : {}, userSeq : {}",
+                keyName,
+                keyPurpose,
+                expireDate,
+                scopes,
+                userSeq);
 
         return McpToolResult.executeAuthed(details -> {
             McpToolParams.requireText(keyName, "keyName");
@@ -129,7 +142,8 @@ public class AdminApiKeyTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_admin_reissue_api_key",
+    @Tool(
+            name = "stowbase_admin_reissue_api_key",
             description = "관리자 전용 — 기존 API Key의 키 문자열을 새로 발급한다 (웹 관리자 화면의 API Key 재발급 버튼과 동일 동작). "
                     + "'이 키 재발급해줘', '키가 유출된 것 같으니 갈아줘'처럼 키 원문만 교체하고 이름·용도·scope·대상 계정은 "
                     + "그대로 유지할 때, 사용자가 재발급을 명시적으로 요청한 경우에만 사용한다. "
@@ -145,7 +159,9 @@ public class AdminApiKeyTools {
                     + "다른 테넌트에 속하거나 존재하지 않는 apiKeySeq면 'API Key를 찾을 수 없음' 에러를 반환한다. "
                     + PROTECTED_KEY_RESTRICTION)
     public McpToolResult<ApiKeyReissueToolResponse> reissueApiKey(
-            @McpToolTenantApiKey @ToolParam(description = "재발급할 API Key 식별자(apiKeySeq). stowbase_admin_list_api_keys 응답의 apiKeySeq") Integer apiKeySeq) {
+            @McpToolTenantApiKey
+                    @ToolParam(description = "재발급할 API Key 식별자(apiKeySeq). stowbase_admin_list_api_keys 응답의 apiKeySeq")
+                    Integer apiKeySeq) {
 
         log.info("[MCP] stowbase_admin_reissue_api_key called. apiKeySeq : {}", apiKeySeq);
 
@@ -159,7 +175,8 @@ public class AdminApiKeyTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_admin_activate_api_key",
+    @Tool(
+            name = "stowbase_admin_activate_api_key",
             description = "관리자 전용 — 비활성(INACTIVE) 상태의 API Key를 활성(ACTIVE)으로 전환한다 (웹 관리자 화면의 API Key 활성화 버튼과 동일 동작). "
                     + "'이 API 키 다시 켜줘', '정지시킨 키 활성화해줘'처럼 사용 중지된 키를 되살릴 때 사용한다. "
                     + "대상 apiKeySeq는 stowbase_admin_list_api_keys로 먼저 조회해 얻는다. "
@@ -172,7 +189,9 @@ public class AdminApiKeyTools {
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음). "
                     + "비활성화는 stowbase_admin_deactivate_api_key를 사용한다.")
     public McpToolResult<Void> activateApiKey(
-            @McpToolTenantApiKey @ToolParam(description = "활성화할 API Key 식별자(apiKeySeq). stowbase_admin_list_api_keys 응답의 apiKeySeq") Integer apiKeySeq) {
+            @McpToolTenantApiKey
+                    @ToolParam(description = "활성화할 API Key 식별자(apiKeySeq). stowbase_admin_list_api_keys 응답의 apiKeySeq")
+                    Integer apiKeySeq) {
 
         log.info("[MCP] stowbase_admin_activate_api_key called. apiKeySeq : {}", apiKeySeq);
 
@@ -183,7 +202,8 @@ public class AdminApiKeyTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_admin_deactivate_api_key",
+    @Tool(
+            name = "stowbase_admin_deactivate_api_key",
             description = "관리자 전용 — 활성(ACTIVE) 상태의 API Key를 비활성(INACTIVE)으로 전환한다 (웹 관리자 화면의 API Key 비활성화 버튼과 동일 동작). "
                     + "'이 API 키 사용 중지해줘', '이 키 잠가줘'처럼 키 사용을 즉시 막을 때 사용한다. "
                     + "대상 apiKeySeq는 stowbase_admin_list_api_keys로 먼저 조회해 얻는다. "
@@ -197,7 +217,9 @@ public class AdminApiKeyTools {
                     + "되살리려면 stowbase_admin_activate_api_key를 사용한다"
                     + "(단 만료된 키는 활성화해도 인증 불가 — 만료일 연장은 stowbase_admin_update_api_key_expire_date).")
     public McpToolResult<Void> deactivateApiKey(
-            @McpToolTenantApiKey @ToolParam(description = "비활성화할 API Key 식별자(apiKeySeq). stowbase_admin_list_api_keys 응답의 apiKeySeq") Integer apiKeySeq) {
+            @McpToolTenantApiKey
+                    @ToolParam(description = "비활성화할 API Key 식별자(apiKeySeq). stowbase_admin_list_api_keys 응답의 apiKeySeq")
+                    Integer apiKeySeq) {
 
         log.info("[MCP] stowbase_admin_deactivate_api_key called. apiKeySeq : {}", apiKeySeq);
 
@@ -209,7 +231,8 @@ public class AdminApiKeyTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_admin_update_api_key_expire_date",
+    @Tool(
+            name = "stowbase_admin_update_api_key_expire_date",
             description = "관리자 전용 — API Key의 만료일을 변경한다 (웹 관리자 화면의 만료일 수정과 동일 동작). "
                     + "'이 키 만료일 연장해줘', '만료된 키 다시 쓸 수 있게 해줘'처럼 키의 사용 기한을 바꿀 때 사용한다. "
                     + "대상 apiKeySeq는 stowbase_admin_list_api_keys로 먼저 조회해 얻는다. "
@@ -221,10 +244,16 @@ public class AdminApiKeyTools {
                     + PROTECTED_KEY_RESTRICTION
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음 — 변경 결과는 stowbase_admin_list_api_keys로 재조회).")
     public McpToolResult<Void> updateApiKeyExpireDate(
-            @McpToolTenantApiKey @ToolParam(description = "만료일을 변경할 API Key 식별자(apiKeySeq). stowbase_admin_list_api_keys 응답의 apiKeySeq") Integer apiKeySeq,
+            @McpToolTenantApiKey
+                    @ToolParam(
+                            description = "만료일을 변경할 API Key 식별자(apiKeySeq). stowbase_admin_list_api_keys 응답의 apiKeySeq")
+                    Integer apiKeySeq,
             @ToolParam(description = "새 만료일 — yyyy-MM-dd(그 날 23:59:59에 만료). 오늘 이후 날짜만 허용") String expireDate) {
 
-        log.info("[MCP] stowbase_admin_update_api_key_expire_date called. apiKeySeq : {}, expireDate : {}", apiKeySeq, expireDate);
+        log.info(
+                "[MCP] stowbase_admin_update_api_key_expire_date called. apiKeySeq : {}, expireDate : {}",
+                apiKeySeq,
+                expireDate);
 
         return McpToolResult.executeAuthed(details -> {
             McpToolParams.requireText(expireDate, "expireDate");
@@ -240,5 +269,4 @@ public class AdminApiKeyTools {
             return null; // 웹 응답(ApiResponse.success(), 본문 없음) 동형
         });
     }
-
 }

@@ -7,7 +7,7 @@ import lombok.Getter;
 @Getter
 @Builder
 public class SsoOidcConfigDto {
-    
+
     @Getter
     @Builder
     public static class Upsert implements SsoProtocolUpsertDto {
@@ -17,6 +17,4 @@ public class SsoOidcConfigDto {
         private String scopes;
         private String allowIdpInitiated;
     }
-
-
 }

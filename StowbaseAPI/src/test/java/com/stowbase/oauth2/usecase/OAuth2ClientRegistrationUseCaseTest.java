@@ -1,13 +1,21 @@
 package com.stowbase.oauth2.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.oauth2.exception.InvalidClientRegistrationException;
 import com.stowbase.oauth2.request.OAuth2ClientRegistrationRequest;
 import com.stowbase.oauth2.service.OAuth2ClientRegistrationResult;
 import com.stowbase.oauth2.service.OAuth2ClientRegistrationService;
-import org.springframework.security.oauth2.core.AuthorizationGrantType;
-import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
-import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -16,18 +24,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.Collections;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
+import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
+import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 
 /**
  * DCR redirect_uri 허용 정책 — https, 루프백 http, private-use 스킴만 허용하고 개수·총길이 상한을 둔다.
@@ -47,15 +46,16 @@ class OAuth2ClientRegistrationUseCaseTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "https://claude.ai/api/mcp/auth_callback",
-            "http://localhost:33418/callback",
-            "http://127.0.0.1:6274/oauth/callback",
-            "http://[::1]:8080/cb",
-            "HTTP://LOCALHOST/cb",
-            "cursor://anysphere.cursor-retrieval/oauth/callback",
-            "com.example.app:/oauth2redirect"
-    })
+    @ValueSource(
+            strings = {
+                "https://claude.ai/api/mcp/auth_callback",
+                "http://localhost:33418/callback",
+                "http://127.0.0.1:6274/oauth/callback",
+                "http://[::1]:8080/cb",
+                "HTTP://LOCALHOST/cb",
+                "cursor://anysphere.cursor-retrieval/oauth/callback",
+                "com.example.app:/oauth2redirect"
+            })
     @DisplayName("허용 — https · 루프백 http · private-use 스킴")
     void allowed(String uri) {
         RegisteredClient client = RegisteredClient.withId("id")
@@ -75,20 +75,21 @@ class OAuth2ClientRegistrationUseCaseTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {
-            "http://evil.example.com/cb",
-            "http://localhost.evil.com/cb",
-            "javascript:alert(1)",
-            "JavaScript://x/%0aalert(1)",
-            "data:text/html,<script>alert(1)</script>",
-            "vbscript:msgbox(1)",
-            "file:///etc/passwd",
-            "https://claude.ai/cb#frag",
-            "https:///no-host",
-            "/relative/callback",
-            "not a uri",
-            ""
-    })
+    @ValueSource(
+            strings = {
+                "http://evil.example.com/cb",
+                "http://localhost.evil.com/cb",
+                "javascript:alert(1)",
+                "JavaScript://x/%0aalert(1)",
+                "data:text/html,<script>alert(1)</script>",
+                "vbscript:msgbox(1)",
+                "file:///etc/passwd",
+                "https://claude.ai/cb#frag",
+                "https:///no-host",
+                "/relative/callback",
+                "not a uri",
+                ""
+            })
     @DisplayName("거부 — 비루프백 http · 위험 스킴 · fragment · 상대경로 · 형식 오류")
     void rejected(String uri) {
         assertThatThrownBy(() -> useCase.register(request(List.of(uri))))

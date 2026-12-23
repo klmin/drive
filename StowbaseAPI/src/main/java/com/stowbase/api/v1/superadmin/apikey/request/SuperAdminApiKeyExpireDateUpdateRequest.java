@@ -2,7 +2,6 @@ package com.stowbase.api.v1.superadmin.apikey.request;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
-
 import java.time.LocalDate;
 
 /**
@@ -11,8 +10,4 @@ import java.time.LocalDate;
  */
 public record SuperAdminApiKeyExpireDateUpdateRequest(
         /* 무기한 불허. 날짜만 받아 그 날 23:59:59 에 만료 — 오늘 날짜까지 허용 */
-        @NotNull
-        @FutureOrPresent
-        LocalDate expireDate
-) {
-}
+        @NotNull @FutureOrPresent LocalDate expireDate) {}

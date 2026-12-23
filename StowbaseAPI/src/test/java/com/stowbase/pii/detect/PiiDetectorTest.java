@@ -1,13 +1,12 @@
 package com.stowbase.pii.detect;
 
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class PiiDetectorTest {
 
@@ -38,7 +37,7 @@ class PiiDetectorTest {
     @Test
     void residentNumber_afterOct2020_withoutChecksum_needsHyphenAndContext() {
         String rrn = residentNumber("211015", "312345");
-        String broken = rrn.substring(0, 13) + ((rrn.charAt(13) - '0' + 1) % 10);   // 체크섬이 맞지 않는 뒷자리
+        String broken = rrn.substring(0, 13) + ((rrn.charAt(13) - '0' + 1) % 10); // 체크섬이 맞지 않는 뒷자리
         assertThat(counts("주민등록번호: " + broken)).containsEntry(PiiType.RRN, 1);
         assertThat(counts("문서번호: " + broken)).isEmpty();
         assertThat(counts("주민등록번호: " + broken.replace("-", ""))).isEmpty();
@@ -59,8 +58,8 @@ class PiiDetectorTest {
     void cardNumber_groupedNeedsLuhn() {
         assertThat(counts("4111 1111 1111 1111")).containsExactly(Map.entry(PiiType.CARD, 1));
         assertThat(counts("5555-5555-5555-4444")).containsEntry(PiiType.CARD, 1);
-        assertThat(counts("3782 822463 10005")).containsEntry(PiiType.CARD, 1);   // Amex 4-6-5
-        assertThat(counts("4111 1111 1111 1112")).isEmpty();                    // Luhn 실패
+        assertThat(counts("3782 822463 10005")).containsEntry(PiiType.CARD, 1); // Amex 4-6-5
+        assertThat(counts("4111 1111 1111 1112")).isEmpty(); // Luhn 실패
     }
 
     @Test
@@ -98,12 +97,14 @@ class PiiDetectorTest {
     @Test
     void phoneAndEmail() {
         assertThat(counts("010-1234-5678, +82 10 9876 5432, hong@example.co.kr"))
-                .containsEntry(PiiType.PHONE, 2).containsEntry(PiiType.EMAIL, 1);
+                .containsEntry(PiiType.PHONE, 2)
+                .containsEntry(PiiType.EMAIL, 1);
     }
 
     @Test
     void ordinaryNumbers_areNotDetected() {
-        assertThat(counts("2026-12-12 회의, 매출 1,234,567,890원, 사업자 123-45-67890, 전화 02-123-4567, 버전 1.4.7/28203")).isEmpty();
+        assertThat(counts("2026-12-12 회의, 매출 1,234,567,890원, 사업자 123-45-67890, 전화 02-123-4567, 버전 1.4.7/28203"))
+                .isEmpty();
     }
 
     @Test
@@ -112,8 +113,7 @@ class PiiDetectorTest {
         String text = "앞부분 " + rrn + " 뒷부분";
         int split = text.indexOf(rrn) + rrn.length() + 2;
         var report = detector.detect(List.of(
-                new TextSegment(0, text.substring(0, split), 1),
-                new TextSegment(4, text.substring(4), 2)));   // 겹치는 청크
+                new TextSegment(0, text.substring(0, split), 1), new TextSegment(4, text.substring(4), 2))); // 겹치는 청크
         assertThat(report.counts()).containsExactly(Map.entry(PiiType.RRN, 1));
     }
 
@@ -121,17 +121,15 @@ class PiiDetectorTest {
     void valueCutAtChunkBoundary_isCountedFromTheWholeOne() {
         String text = "연락처 010-1234-5678 끝";
         int cut = text.indexOf("5678") + 2;
-        var report = detector.detect(List.of(
-                new TextSegment(0, text.substring(0, cut), 1),
-                new TextSegment(0, text, 1)));
+        var report =
+                detector.detect(List.of(new TextSegment(0, text.substring(0, cut), 1), new TextSegment(0, text, 1)));
         assertThat(report.counts()).containsExactly(Map.entry(PiiType.PHONE, 1));
     }
 
     @Test
     void firstPage_prefersHighType() {
-        var report = detector.detect(List.of(
-                new TextSegment(0, "문의 010-1234-5678", 1),
-                new TextSegment(100, "카드 4111 1111 1111 1111", 3)));
+        var report = detector.detect(
+                List.of(new TextSegment(0, "문의 010-1234-5678", 1), new TextSegment(100, "카드 4111 1111 1111 1111", 3)));
         assertThat(report.firstPage()).isEqualTo(3);
     }
 
@@ -161,7 +159,7 @@ class PiiDetectorTest {
 
     @Test
     void koreanBarcode_needsContextToBeResidentNumber() {
-        String barcode = "8801231000065";   // 880 + EAN-13 검증 통과, 주민번호(1988-01-23)로도 체크섬이 맞는 값
+        String barcode = "8801231000065"; // 880 + EAN-13 검증 통과, 주민번호(1988-01-23)로도 체크섬이 맞는 값
         assertThat(counts("주민 " + barcode)).containsExactly(Map.entry(PiiType.RRN, 1));
         assertThat(counts("상품 " + barcode)).isEmpty();
         assertThat(counts("홍길동 " + barcode)).isEmpty();
@@ -184,7 +182,9 @@ class PiiDetectorTest {
     void level() {
         assertThat(PiiReport.EMPTY.level(20)).isEqualTo(PiiLevel.NONE);
         assertThat(new PiiReport(Map.of(PiiType.EMAIL, 1), 1).level(20)).isEqualTo(PiiLevel.NONE);
-        assertThat(new PiiReport(Map.of(PiiType.EMAIL, 5, PiiType.PHONE, 15), 1).level(20)).isEqualTo(PiiLevel.LOW);
-        assertThat(new PiiReport(Map.of(PiiType.PHONE, 1, PiiType.RRN, 1), 1).level(20)).isEqualTo(PiiLevel.HIGH);
+        assertThat(new PiiReport(Map.of(PiiType.EMAIL, 5, PiiType.PHONE, 15), 1).level(20))
+                .isEqualTo(PiiLevel.LOW);
+        assertThat(new PiiReport(Map.of(PiiType.PHONE, 1, PiiType.RRN, 1), 1).level(20))
+                .isEqualTo(PiiLevel.HIGH);
     }
 }

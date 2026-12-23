@@ -1,5 +1,13 @@
 package com.stowbase.api.v1.auth.sso.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.api.v1.auth.sso.request.SsoOidcCallbackRequest;
 import com.stowbase.auth.utils.JwtProvider;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
@@ -15,14 +23,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 /** OIDC 콜백 — 어떤 실패든 오류 토큰을 담아 프론트로 돌려보낸다(콜백 주소에서 JSON 으로 멈추지 않는다) */
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
@@ -33,10 +33,13 @@ class SsoUseCaseOidcCallbackTest {
 
     @Mock
     private SsoServiceRegistry ssoServiceRegistry;
+
     @Mock
     private JwtProvider jwtProvider;
+
     @Mock
     private SsoService ssoService;
+
     @InjectMocks
     private SsoUseCase useCase;
 
@@ -44,7 +47,8 @@ class SsoUseCaseOidcCallbackTest {
     void setUp() {
         when(ssoServiceRegistry.get(SsoProviderProtocolType.OIDC)).thenReturn(ssoService);
         when(ssoService.redirectUrl()).thenReturn(FRONT);
-        when(jwtProvider.createSsoErrorToken(anyString(), anyInt(), any())).thenAnswer(inv -> "error:" + inv.getArgument(0));
+        when(jwtProvider.createSsoErrorToken(anyString(), anyInt(), any()))
+                .thenAnswer(inv -> "error:" + inv.getArgument(0));
     }
 
     @Test

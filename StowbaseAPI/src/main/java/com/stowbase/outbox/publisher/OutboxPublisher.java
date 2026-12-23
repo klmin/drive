@@ -1,7 +1,6 @@
 package com.stowbase.outbox.publisher;
 
 import com.stowbase.outbox.model.OutboxMessage;
-
 import java.util.List;
 
 /**

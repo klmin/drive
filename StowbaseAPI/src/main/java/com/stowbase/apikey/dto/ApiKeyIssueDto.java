@@ -1,11 +1,10 @@
 package com.stowbase.apikey.dto;
 
 import com.stowbase.user.enums.RoleType;
-import lombok.Builder;
-import lombok.Getter;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
 
 /**
  * 발급 요청 원본 — role 별 컨트롤러가 공통으로 넘기는 형태.

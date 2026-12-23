@@ -14,18 +14,17 @@ import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
 import com.stowbase.sso.provider.query.SsoProviderListQuery;
 import com.stowbase.sso.provider.repository.SsoProviderQueryRepository;
 import com.stowbase.valid.StowbaseAssert;
+import java.util.List;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.function.Function;
-import java.util.stream.Collectors;
-
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
-public class DefaultSsoProviderFindService implements SsoProviderFindService{
+public class DefaultSsoProviderFindService implements SsoProviderFindService {
 
     private final SsoProviderConverter ssoProviderConverter;
     private final SsoProviderQueryRepository ssoProviderQueryRepository;
@@ -49,13 +48,15 @@ public class DefaultSsoProviderFindService implements SsoProviderFindService{
     public SsoProviderDetailData findDetailById(int ssoProviderSeq) {
         var ssoProviderData = this.findById(ssoProviderSeq);
         var protocolFindService = ssoProtocolRegistry.getFind(ssoProviderData.getProtocolType());
-        var protocolFindQuery = ssoProtocolQueryFactory.createFindQuery(ssoProviderData.getSsoProviderSeq(), ssoProviderData.getProtocolType());
+        var protocolFindQuery = ssoProtocolQueryFactory.createFindQuery(
+                ssoProviderData.getSsoProviderSeq(), ssoProviderData.getProtocolType());
         var protocolData = protocolFindService.findById(protocolFindQuery);
         return ssoProviderConverter.toSsoProviderDetailData(ssoProviderData, protocolData);
     }
 
     @Override
-    public List<SsoProviderDetailData> findAllDetailsByTenantAndProtocol(int tenantSeq, SsoProviderProtocolType protocolType) {
+    public List<SsoProviderDetailData> findAllDetailsByTenantAndProtocol(
+            int tenantSeq, SsoProviderProtocolType protocolType) {
 
         var listQuery = ssoProviderConverter.toSsoProviderListQuery(tenantSeq, protocolType);
         var providers = ssoProviderQueryRepository.findAll(listQuery);
@@ -85,13 +86,16 @@ public class DefaultSsoProviderFindService implements SsoProviderFindService{
     }
 
     @Override
-    public boolean existsDisplayName(SsoProviderScope scope, Integer tenantSeq, String displayName, Integer excludeSsoProviderSeq) {
-        var query = ssoProviderConverter.toSsoProviderDisplayNameCheckQuery(scope, tenantSeq, displayName, excludeSsoProviderSeq);
+    public boolean existsDisplayName(
+            SsoProviderScope scope, Integer tenantSeq, String displayName, Integer excludeSsoProviderSeq) {
+        var query = ssoProviderConverter.toSsoProviderDisplayNameCheckQuery(
+                scope, tenantSeq, displayName, excludeSsoProviderSeq);
         return ssoProviderQueryRepository.existsDisplayName(query);
     }
 
     @Override
-    public SsoLoginConfigData findActiveByTenantAndProtocolOrThrow(int tenantSeq, SsoProviderProtocolType protocolType) {
+    public SsoLoginConfigData findActiveByTenantAndProtocolOrThrow(
+            int tenantSeq, SsoProviderProtocolType protocolType) {
         var provider = findActiveByTenantAndProtocolOrNull(tenantSeq, protocolType);
         StowbaseAssert.throwIfNull(provider, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
         return loadLoginConfig(provider.getSsoProviderSeq(), protocolType);
@@ -123,7 +127,8 @@ public class DefaultSsoProviderFindService implements SsoProviderFindService{
     }
 
     private SsoProviderData findActiveByTenantAndProtocolOrNull(int tenantSeq, SsoProviderProtocolType protocolType) {
-        var query = ssoProviderConverter.toSsoProviderByProtocolQuery(tenantSeq, protocolType, SsoProviderStatus.ACTIVE);
+        var query =
+                ssoProviderConverter.toSsoProviderByProtocolQuery(tenantSeq, protocolType, SsoProviderStatus.ACTIVE);
         return ssoProviderQueryRepository.findActiveByTenantAndProtocol(query);
     }
 
@@ -132,19 +137,23 @@ public class DefaultSsoProviderFindService implements SsoProviderFindService{
         return ssoProviderQueryRepository.findActiveByGlobalAndProtocol(query);
     }
 
-    private List<SsoProviderDetailData> toDetails(List<SsoProviderData> providers, SsoProviderProtocolType protocolType) {
+    private List<SsoProviderDetailData> toDetails(
+            List<SsoProviderData> providers, SsoProviderProtocolType protocolType) {
         if (providers.isEmpty()) {
             return List.of();
         }
 
-        var ssoProviderSeqList = providers.stream().map(SsoProviderData::getSsoProviderSeq).toList();
+        var ssoProviderSeqList =
+                providers.stream().map(SsoProviderData::getSsoProviderSeq).toList();
         var configQuery = ssoProviderConverter.toSsoProtocolBySeqListQuery(ssoProviderSeqList);
         var protocolFindService = ssoProtocolRegistry.getFind(protocolType);
-        var configMap = protocolFindService.findAllByProviderSeqList(configQuery).stream().collect(Collectors.toMap(SsoProtocolData::getSsoProviderSeq, Function.identity()));
+        var configMap = protocolFindService.findAllByProviderSeqList(configQuery).stream()
+                .collect(Collectors.toMap(SsoProtocolData::getSsoProviderSeq, Function.identity()));
 
         return providers.stream()
-                        .map(provider -> ssoProviderConverter.toSsoProviderDetailData(provider, configMap.get(provider.getSsoProviderSeq())))
-                        .toList();
+                .map(provider -> ssoProviderConverter.toSsoProviderDetailData(
+                        provider, configMap.get(provider.getSsoProviderSeq())))
+                .toList();
     }
 
     private SsoLoginConfigData loadLoginConfig(int ssoProviderSeq, SsoProviderProtocolType protocolType) {
@@ -152,5 +161,4 @@ public class DefaultSsoProviderFindService implements SsoProviderFindService{
         var findQuery = ssoProtocolQueryFactory.createFindQuery(ssoProviderSeq, protocolType);
         return protocolFindService.findLoginConfig(findQuery);
     }
-
 }

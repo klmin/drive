@@ -3,17 +3,16 @@ package com.stowbase.global.security;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.constants.StowbaseConstants;
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * 애플리케이션 시작 시 {@link RequiredApiScope} 가 붙은 핸들러 메서드를 스캔하여
@@ -43,7 +42,10 @@ public class ApiScopeRegistry implements SmartInitializingSingleton {
         rules = requestMappingHandlerMapping.getHandlerMethods().entrySet().stream()
                 .filter(entry -> entry.getValue().getMethod().isAnnotationPresent(RequiredApiScope.class))
                 .flatMap(entry -> {
-                    ApiKeyScope required = entry.getValue().getMethod().getAnnotation(RequiredApiScope.class).value();
+                    ApiKeyScope required = entry.getValue()
+                            .getMethod()
+                            .getAnnotation(RequiredApiScope.class)
+                            .value();
                     List<String> patterns = entry.getKey().getPatternValues().stream()
                             .filter(pattern -> pattern.startsWith(StowbaseConstants.API_PUBLIC_V1_PREFIX))
                             .toList();
@@ -52,8 +54,10 @@ public class ApiScopeRegistry implements SmartInitializingSingleton {
                         return patterns.stream()
                                 .map(p -> new ScopeRule(ANY_METHOD + " " + p, pathMatcher.matcher(p), required));
                     }
-                    return patterns.stream().flatMap(p -> methods.stream()
-                            .map(m -> new ScopeRule(m.name() + " " + p, pathMatcher.matcher(m.asHttpMethod(), p), required)));
+                    return patterns.stream()
+                            .flatMap(p -> methods.stream()
+                                    .map(m -> new ScopeRule(
+                                            m.name() + " " + p, pathMatcher.matcher(m.asHttpMethod(), p), required)));
                 })
                 .toList();
 
@@ -86,10 +90,9 @@ public class ApiScopeRegistry implements SmartInitializingSingleton {
                 .map(entry -> entry.getValue().getMethod())
                 .distinct()
                 .flatMap(method -> Stream.of(method.getDeclaringClass().getSimpleName() + "#" + method.getName()))
-                .forEach(name -> log.warn(
-                        "[ApiScopeRegistry] @RequiredApiScope 선언이 외부 경로에 없다 — @ExternalApi 누락 : {}", name));
+                .forEach(name ->
+                        log.warn("[ApiScopeRegistry] @RequiredApiScope 선언이 외부 경로에 없다 — @ExternalApi 누락 : {}", name));
     }
 
-    private record ScopeRule(String key, RequestMatcher matcher, ApiKeyScope scope) {
-    }
+    private record ScopeRule(String key, RequestMatcher matcher, ApiKeyScope scope) {}
 }

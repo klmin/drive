@@ -165,7 +165,7 @@ export interface paths {
         };
         /**
          * Get Office integration settings
-         * @description Returns the tenant's Office integration configuration. Drive masks managed connection values for system-managed single-account tenants.
+         * @description Returns the tenant's Office integration configuration. Stowbase masks managed connection values for system-managed single-account tenants.
          */
         get: operations["getOfficeConfig"];
         /**
@@ -595,7 +595,7 @@ export interface paths {
         put?: never;
         /**
          * Refresh tokens
-         * @description Reissues tokens using the refresh cookie for the role selected by the X-Drive-Role header.
+         * @description Reissues tokens using the refresh cookie for the role selected by the X-Stowbase-Role header.
          */
         post: operations["reissueTokens"];
         delete?: never;
@@ -1155,7 +1155,7 @@ export interface paths {
         put?: never;
         /**
          * Sign out
-         * @description Clears the sign-in cookies for the role selected by the X-Drive-Role header.
+         * @description Clears the sign-in cookies for the role selected by the X-Stowbase-Role header.
          */
         post: operations["logout"];
         delete?: never;
@@ -1683,7 +1683,7 @@ export interface paths {
         head?: never;
         /**
          * Restore a trashed folder
-         * @description Restores the selected folder from Trash using Drive's restore rules.
+         * @description Restores the selected folder from Trash using Stowbase's restore rules.
          */
         patch: operations["restoreFolder"];
         trace?: never;
@@ -1703,7 +1703,7 @@ export interface paths {
         head?: never;
         /**
          * Restore a trashed file
-         * @description Restores the selected file from Trash using Drive's restore rules.
+         * @description Restores the selected file from Trash using Stowbase's restore rules.
          */
         patch: operations["restoreFile"];
         trace?: never;
@@ -3077,7 +3077,7 @@ export interface paths {
         };
         /**
          * Download a file
-         * @description Streams the selected file with its content type, length, and download headers. Drive checks access to the resource.
+         * @description Streams the selected file with its content type, length, and download headers. Stowbase checks access to the resource.
          */
         get: operations["download"];
         put?: never;
@@ -3136,8 +3136,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Drive client settings
-         * @description Returns the current tenant settings used to initialize the Drive client.
+         * Get Stowbase client settings
+         * @description Returns the current tenant settings used to initialize the Stowbase client.
          */
         get: operations["getClientConfig"];
         put?: never;
@@ -3177,7 +3177,7 @@ export interface paths {
         };
         /**
          * Get Office client settings
-         * @description Returns the Office connection type and authentication mode used by Drive clients.
+         * @description Returns the Office connection type and authentication mode used by Stowbase clients.
          */
         get: operations["getOfficeConfig_1"];
         put?: never;
@@ -3217,7 +3217,7 @@ export interface paths {
         };
         /**
          * Get the file upload limit
-         * @description Returns the maximum individual file size reported to Drive clients for this tenant.
+         * @description Returns the maximum individual file size reported to Stowbase clients for this tenant.
          */
         get: operations["getFileSizeLimit_1"];
         put?: never;
@@ -3236,7 +3236,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Check Drive availability
+         * Check Stowbase availability
          * @description Returns the plain text value OK when the API responds.
          */
         get: operations["getPing"];
@@ -3257,7 +3257,7 @@ export interface paths {
         };
         /**
          * Get detailed build information
-         * @description Returns metadata for the running Drive build, including its version and build time.
+         * @description Returns metadata for the running Stowbase build, including its version and build time.
          */
         get: operations["info"];
         put?: never;
@@ -3277,7 +3277,7 @@ export interface paths {
         };
         /**
          * Get the build summary
-         * @description Returns a compact version and build time summary for the running Drive server.
+         * @description Returns a compact version and build time summary for the running Stowbase server.
          */
         get: operations["summary"];
         put?: never;
@@ -3296,7 +3296,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Get Drive branding
+         * Get Stowbase branding
          * @description Returns branding metadata for the current tenant and supplies defaults when custom branding is absent.
          */
         get: operations["getConfig"];
@@ -3357,7 +3357,7 @@ export interface paths {
         };
         /**
          * Handle the OIDC callback
-         * @description Processes the identity provider's response, stores a short-lived session cookie, and redirects back to Drive.
+         * @description Processes the identity provider's response, stores a short-lived session cookie, and redirects back to Stowbase.
          */
         get: operations["callback"];
         put?: never;
@@ -3518,7 +3518,7 @@ export interface paths {
         };
         /**
          * Get storage configuration
-         * @description Returns information about the storage configured for this Drive installation.
+         * @description Returns information about the storage configured for this Stowbase installation.
          */
         get: operations["getStorageInfo"];
         put?: never;
@@ -3884,7 +3884,7 @@ export interface components {
             officeAuthMode?: string | null;
             /**
              * Ticket service token
-             * @description Token that Drive sends to TFO when requesting a document-opening ticket.
+             * @description Token that Stowbase sends to TFO when requesting a document-opening ticket.
              */
             officeTicketServiceToken?: string | null;
             /**
@@ -3953,7 +3953,7 @@ export interface components {
             emailClaimName?: string | null;
             /**
              * Sign-in error URL
-             * @description Absolute http or https URL used when the external sign-in flow fails. Leave empty to use Drive's error page.
+             * @description Absolute http or https URL used when the external sign-in flow fails. Leave empty to use Stowbase's error page.
              */
             errorRedirectUrl?: string | null;
         });
@@ -3973,12 +3973,12 @@ export interface components {
             issuerUrl: string;
             /**
              * OIDC client ID
-             * @description Client identifier assigned by the identity provider to this Drive integration.
+             * @description Client identifier assigned by the identity provider to this Stowbase integration.
              */
             clientId: string;
             /**
              * OIDC client secret
-             * @description Client secret assigned by the identity provider to this Drive integration.
+             * @description Client secret assigned by the identity provider to this Stowbase integration.
              */
             clientSecret: string;
         });
@@ -4022,7 +4022,7 @@ export interface components {
             /**
              * User ID
              * Format: int32
-             * @description Numeric Drive userSeq of the target account, returned by the user list.
+             * @description Numeric Stowbase userSeq of the target account, returned by the user list.
              */
             us: number;
             /**
@@ -4090,8 +4090,8 @@ export interface components {
         };
         GeneralUpdateRequest: {
             /**
-             * Drive web address
-             * @description Public web address users use to access this Drive installation.
+             * Stowbase web address
+             * @description Public web address users use to access this Stowbase installation.
              */
             clientDomain?: string | null;
         };
@@ -4141,17 +4141,17 @@ export interface components {
         BrandingUpsertRequest: {
             /**
              * Browser tab title
-             * @description Text displayed in the Drive browser tab.
+             * @description Text displayed in the Stowbase browser tab.
              */
             tabTitle: string;
             /**
              * Service name
-             * @description Service name displayed in Drive's branding.
+             * @description Service name displayed in Stowbase's branding.
              */
             serviceName: string;
             /**
              * Use default branding
-             * @description Set true for Thinkfree's default branding. Custom branding (false) requires all four image files.
+             * @description Set true for Stowbase's default branding. Custom branding (false) requires all four image files.
              */
             useDefault: boolean;
             /**
@@ -4175,7 +4175,7 @@ export interface components {
             /**
              * Email logo file
              * Format: binary
-             * @description Choose the logo used in Drive email messages.
+             * @description Choose the logo used in Stowbase email messages.
              */
             emailLogo?: string | null;
         };
@@ -4197,7 +4197,7 @@ export interface components {
             /**
              * Account email
              * Format: email
-             * @description Sign-in account ID (email address) of the Drive user.
+             * @description Sign-in account ID (email address) of the Stowbase user.
              */
             userId: string;
         };
@@ -4216,7 +4216,7 @@ export interface components {
         UserApiKeyCreateRequest: {
             /**
              * API Key name
-             * @description Name used to identify this API Key in Drive.
+             * @description Name used to identify this API Key in Stowbase.
              */
             keyName: string;
             /**
@@ -4948,7 +4948,7 @@ export interface components {
         DocumentQuestionRequest: {
             /**
              * Question
-             * @description Natural-language question about files the user can view (max length: drive.document.qa.max-question-length).
+             * @description Natural-language question about files the user can view (max length: stowbase.document.qa.max-question-length).
              * @example 3분기 매출이 얼마나 늘었어?
              */
             question?: string | null;
@@ -5005,7 +5005,7 @@ export interface components {
             /**
              * Shared by user seq (ss)
              * Format: int32
-             * @description Owner of the drive the file is in. Pass as ss when opening the file.
+             * @description Owner of the stowbase the file is in. Pass as ss when opening the file.
              */
             ss: number;
             /** File name */
@@ -5258,7 +5258,7 @@ export interface components {
         ConversationStartRequest: {
             /**
              * Question
-             * @description First question or request, e.g. to find files (max length: drive.document.qa.max-question-length). Optional with criteria.
+             * @description First question or request, e.g. to find files (max length: stowbase.document.qa.max-question-length). Optional with criteria.
              * @example 이번 분기 영업 목표가 뭐야?
              */
             question?: string | null;
@@ -5269,7 +5269,7 @@ export interface components {
             scope?: components["schemas"]["Scope"][] | null;
             /**
              * Criteria
-             * @description Search directly with these conditions instead of a question (editing a previous turn's chips). Needs drive.document.assistant.search.enabled.
+             * @description Search directly with these conditions instead of a question (editing a previous turn's chips). Needs stowbase.document.assistant.search.enabled.
              */
             criteria?: components["schemas"]["SearchCriteriaRequest"] | null;
         };
@@ -5277,7 +5277,7 @@ export interface components {
             /**
              * Shared by user seq (ss)
              * Format: int32
-             * @description Owner of the drive the resource is in, as in the file list.
+             * @description Owner of the stowbase the resource is in, as in the file list.
              */
             ss: number;
             /**
@@ -5536,7 +5536,7 @@ export interface components {
         UserRegisterRequest: {
             /**
              * Account email
-             * @description Sign-in email address for the Drive account.
+             * @description Sign-in email address for the Stowbase account.
              */
             ui: string;
             /**
@@ -5546,7 +5546,7 @@ export interface components {
             encPwd: string;
             /**
              * Display name
-             * @description Name that Drive displays for this user.
+             * @description Name that Stowbase displays for this user.
              */
             un: string;
             /**
@@ -5638,7 +5638,7 @@ export interface components {
             encPwd?: string | null;
             /**
              * Display name
-             * @description Name that Drive displays for this user.
+             * @description Name that Stowbase displays for this user.
              */
             un: string;
             /**
@@ -5739,7 +5739,7 @@ export interface components {
             clientName: string;
             /**
              * SMTP host
-             * @description Hostname of the mail server that sends Drive emails.
+             * @description Hostname of the mail server that sends Stowbase emails.
              */
             host: string;
             /**
@@ -5777,7 +5777,7 @@ export interface components {
             oauthInfo?: string;
             /**
              * Sender email
-             * @description Email address shown as the sender of Drive messages.
+             * @description Email address shown as the sender of Stowbase messages.
              */
             fromAddress: string;
             /**
@@ -5821,12 +5821,12 @@ export interface components {
             /**
              * User ID
              * Format: int32
-             * @description Numeric Drive userSeq returned by the user list. This is not the user's email address.
+             * @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address.
              */
             userSeq?: number | null;
             /**
              * API Key name
-             * @description Name used to identify this API Key in Drive.
+             * @description Name used to identify this API Key in Stowbase.
              */
             keyName: string;
             /**
@@ -5854,7 +5854,7 @@ export interface components {
             pn?: string;
             /**
              * Interface language
-             * @description Language used by Drive. auto follows the browser's language.
+             * @description Language used by Stowbase. auto follows the browser's language.
              * @enum {string}
              */
             ul: "ko" | "en" | "es" | "auto";
@@ -5884,7 +5884,7 @@ export interface components {
         PasswordUpdateRequest: {
             /**
              * Current password
-             * @description Current password for the signed-in Drive account.
+             * @description Current password for the signed-in Stowbase account.
              */
             currentPwd?: string;
             /**
@@ -6026,7 +6026,7 @@ export interface components {
             ss?: number | null;
             /**
              * New file name
-             * @description New file name without a parent-folder path. Drive returns the applied name without the extension. The name cannot start or end with a space or a period, exceed 255 characters including the extension, or contain \ / : * ? " < > |. The part before the extension cannot be empty, end with a space, or be a Windows reserved name (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9).
+             * @description New file name without a parent-folder path. Stowbase returns the applied name without the extension. The name cannot start or end with a space or a period, exceed 255 characters including the extension, or contain \ / : * ? " < > |. The part before the extension cannot be empty, end with a space, or be a Windows reserved name (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9).
              */
             rn: string;
             /**
@@ -6060,7 +6060,7 @@ export interface components {
         AdminUserUpdateRequest: {
             /**
              * Display name
-             * @description Name that Drive displays for this user.
+             * @description Name that Stowbase displays for this user.
              */
             un: string;
             /**
@@ -7401,7 +7401,7 @@ export interface components {
              */
             resourceSeq: number;
             /**
-             * Drive user ID
+             * Stowbase user ID
              * Format: int32
              * @description User ID of the Drive that holds the file. Pass it as ss to open the file.
              */
@@ -10133,7 +10133,7 @@ export interface operations {
                 rt?: "FILE" | "FOLDER" | null;
                 /** @description Filter by the owner's sign-in account ID (email address). */
                 oi?: string | null;
-                /** @description Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Drive web records an item when you open it; API callers record it with Record a recent item. Send ed as well. */
+                /** @description Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Stowbase web records an item when you open it; API callers record it with Record a recent item. Send ed as well. */
                 sd?: string | null;
                 /** @description End of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Send sd as well. */
                 ed?: string | null;
@@ -11043,7 +11043,7 @@ export interface operations {
                     /**
                      * License file
                      * Format: binary
-                     * @description Choose the Drive license file to upload.
+                     * @description Choose the Stowbase license file to upload.
                      */
                     licenseFile: string;
                 };
@@ -11841,7 +11841,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -11864,7 +11864,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -11887,7 +11887,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -11914,7 +11914,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -11937,7 +11937,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -11964,7 +11964,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -11987,7 +11987,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -12010,7 +12010,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -12033,7 +12033,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -12244,7 +12244,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -12380,7 +12380,7 @@ export interface operations {
     isExistsUser: {
         parameters: {
             query: {
-                /** @description Sign-in account ID (email address) of the Drive user. */
+                /** @description Sign-in account ID (email address) of the Stowbase user. */
                 userId: string;
             };
             header?: never;
@@ -12763,7 +12763,7 @@ export interface operations {
                 pfs?: number | null;
                 /** @description Choose FILE or FOLDER to filter the list. Leave unset to include both. */
                 rt?: "FILE" | "FOLDER" | null;
-                /** @description MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root. */
+                /** @description MY lists one user's Stowbase; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root. */
                 st: "MY" | "ALL";
                 /** @description Filter by the owner's sign-in account ID (email address). */
                 oi?: string | null;
@@ -13674,7 +13674,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;
@@ -13706,7 +13706,7 @@ export interface operations {
             };
             header?: never;
             path: {
-                /** @description Numeric Drive userSeq returned by the user list. This is not the user's email address. */
+                /** @description Numeric Stowbase userSeq returned by the user list. This is not the user's email address. */
                 userSeq: number;
             };
             cookie?: never;

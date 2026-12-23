@@ -1,5 +1,14 @@
 package com.stowbase.mcp.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -10,6 +19,8 @@ import com.stowbase.apikey.enums.ApiKeyStatus;
 import com.stowbase.apikey.service.ApiKeyFindService;
 import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.global.ratelimit.RateLimitExceededException;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.CustomUserDetailsService;
 import com.stowbase.global.security.TenantContext;
@@ -19,9 +30,16 @@ import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
 import com.stowbase.oauth2.constants.OAuth2Constants;
 import com.stowbase.oauth2.jwk.OAuth2KeyManager;
 import com.stowbase.user.enums.RoleType;
-import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
-import com.stowbase.global.ratelimit.RateLimitExceededException;
 import jakarta.servlet.FilterChain;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,25 +58,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.interfaces.RSAPrivateKey;
-import java.security.interfaces.RSAPublicKey;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-
 /**
  * /mcp 필터의 역할 — API Key 는 키 역할, OAuth 는 토큰 role 클레임(없으면 USER) 1개로 로드(보유 확인, 회수 시 인증 없음).
  * 계정 활성·연결 상태 확인은 통과로 고정한다.
@@ -73,19 +72,33 @@ class McpBearerTokenAuthenticationFilterRoleTest {
     private static final String CLIENT_ID = "client-1";
     /** MockHttpServletRequest 기본값(http://localhost:80) 기준 리소스 URI */
     private static final String ISSUER = "http://localhost";
+
     private static final String RESOURCE = ISSUER + "/mcp";
     private static final int TENANT = 1;
     private static final int USER_SEQ = 10;
 
     private static KeyPair keyPair;
 
-    @Mock private CustomUserDetailsService customUserDetailsService;
-    @Mock private OAuth2KeyManager oauth2KeyManager;
-    @Mock private OAuth2ClientConnectionService oauth2ClientConnectionService;
-    @Mock private ApiKeyFindService apiKeyFindService;
-    @Mock private ApiKeyService apiKeyService;
-    @Mock private ApiClientRateLimitGuard rateLimitGuard;
-    @Mock private FilterChain chain;
+    @Mock
+    private CustomUserDetailsService customUserDetailsService;
+
+    @Mock
+    private OAuth2KeyManager oauth2KeyManager;
+
+    @Mock
+    private OAuth2ClientConnectionService oauth2ClientConnectionService;
+
+    @Mock
+    private ApiKeyFindService apiKeyFindService;
+
+    @Mock
+    private ApiKeyService apiKeyService;
+
+    @Mock
+    private ApiClientRateLimitGuard rateLimitGuard;
+
+    @Mock
+    private FilterChain chain;
 
     @InjectMocks
     private McpBearerTokenAuthenticationFilter filter;
@@ -111,12 +124,27 @@ class McpBearerTokenAuthenticationFilterRoleTest {
     }
 
     private static CustomUserDetails details(RoleType acting) {
-        return new CustomUserDetails(new UserDetailDto(USER_SEQ, "u@test.com", "u", acting.getAuthority(), AuthSource.EXTERNAL, TENANT, null, Set.of(acting)));
+        return new CustomUserDetails(new UserDetailDto(
+                USER_SEQ, "u@test.com", "u", acting.getAuthority(), AuthSource.EXTERNAL, TENANT, null, Set.of(acting)));
     }
 
     private void apiKey(RoleType role) {
-        given(apiKeyFindService.findActiveByApiKey(KEY, TENANT)).willReturn(new ApiKeyData(1, TENANT, USER_SEQ, "k", null, KEY,
-                role, "mcp:read", ApiKeyStatus.ACTIVE, Instant.now().plusSeconds(600), null, 1, Instant.now(), false));
+        given(apiKeyFindService.findActiveByApiKey(KEY, TENANT))
+                .willReturn(new ApiKeyData(
+                        1,
+                        TENANT,
+                        USER_SEQ,
+                        "k",
+                        null,
+                        KEY,
+                        role,
+                        "mcp:read",
+                        ApiKeyStatus.ACTIVE,
+                        Instant.now().plusSeconds(600),
+                        null,
+                        1,
+                        Instant.now(),
+                        false));
     }
 
     /** @param role role 클레임 값 — null 이면 클레임 없음(role 클레임 도입 이전 발급분) */
@@ -131,7 +159,8 @@ class McpBearerTokenAuthenticationFilterRoleTest {
         if (role != null) {
             builder.claim(OAuth2Constants.CLAIMS_ROLE, role);
         }
-        SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(KID).build(), builder.build());
+        SignedJWT jwt = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(KID).build(), builder.build());
         jwt.sign(new RSASSASigner((RSAPrivateKey) keyPair.getPrivate()));
         return jwt.serialize();
     }
@@ -162,7 +191,9 @@ class McpBearerTokenAuthenticationFilterRoleTest {
         Authentication auth = run(request(KEY));
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactlyInAnyOrder("ROLE_USER", "SCOPE_mcp:read");
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactlyInAnyOrder("ROLE_USER", "SCOPE_mcp:read");
     }
 
     @Test
@@ -186,7 +217,9 @@ class McpBearerTokenAuthenticationFilterRoleTest {
         Authentication auth = run(request(oauthToken()));
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactlyInAnyOrder("ROLE_USER", "SCOPE_mcp:read");
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactlyInAnyOrder("ROLE_USER", "SCOPE_mcp:read");
     }
 
     @Test
@@ -243,7 +276,8 @@ class McpBearerTokenAuthenticationFilterRoleTest {
         if (clientIdClaim != null) {
             builder.claim(OAuth2Constants.CLAIMS_CLIENT_ID, clientIdClaim);
         }
-        SignedJWT jwt = new SignedJWT(new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(KID).build(), builder.build());
+        SignedJWT jwt = new SignedJWT(
+                new JWSHeader.Builder(JWSAlgorithm.RS256).keyID(KID).build(), builder.build());
         jwt.sign(new RSASSASigner((RSAPrivateKey) keyPair.getPrivate()));
         return jwt.serialize();
     }
@@ -251,23 +285,28 @@ class McpBearerTokenAuthenticationFilterRoleTest {
     @Test
     @DisplayName("OAuth — iss 가 이 Host 의 issuer 가 아니거나 없으면 aud 가 맞아도 인증 없음")
     void oauthIssuerMismatch() throws Exception {
-        assertThat(run(request(oauthToken("https://b.stowbase.example.com", List.of(CLIENT_ID, RESOURCE), CLIENT_ID)))).isNull();
-        assertThat(run(request(oauthToken(null, List.of(CLIENT_ID, RESOURCE), CLIENT_ID)))).isNull();
+        assertThat(run(request(oauthToken("https://b.stowbase.example.com", List.of(CLIENT_ID, RESOURCE), CLIENT_ID))))
+                .isNull();
+        assertThat(run(request(oauthToken(null, List.of(CLIENT_ID, RESOURCE), CLIENT_ID))))
+                .isNull();
         verify(customUserDetailsService, never()).loadUserByUserSeq(any(), any(RoleType.class), any());
     }
 
     @Test
     @DisplayName("OAuth — aud 에 이 리소스(/mcp)가 없는 토큰(도입 이전 발급분 포함)은 로드 없이 인증 없음")
     void oauthAudienceWithoutResource() throws Exception {
-        assertThat(run(request(oauthTokenWithAudience(List.of(CLIENT_ID), CLIENT_ID)))).isNull();
-        assertThat(run(request(oauthTokenWithAudience(List.of(CLIENT_ID), null)))).isNull();
+        assertThat(run(request(oauthTokenWithAudience(List.of(CLIENT_ID), CLIENT_ID))))
+                .isNull();
+        assertThat(run(request(oauthTokenWithAudience(List.of(CLIENT_ID), null))))
+                .isNull();
         verify(customUserDetailsService, never()).loadUserByUserSeq(any(), any(RoleType.class), any());
     }
 
     @Test
     @DisplayName("OAuth — 다른 테넌트 Host 의 리소스로 발급된 토큰은 인증 없음")
     void oauthAudienceOtherTenantResource() throws Exception {
-        String otherTenant = oauthTokenWithAudience(List.of(CLIENT_ID, "https://b.stowbase.example.com/mcp"), CLIENT_ID);
+        String otherTenant =
+                oauthTokenWithAudience(List.of(CLIENT_ID, "https://b.stowbase.example.com/mcp"), CLIENT_ID);
 
         assertThat(run(request(otherTenant))).isNull();
         verify(customUserDetailsService, never()).loadUserByUserSeq(any(), any(RoleType.class), any());
@@ -278,8 +317,8 @@ class McpBearerTokenAuthenticationFilterRoleTest {
     void oauthAudienceForwardedHost() throws Exception {
         given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.USER, AuthSource.EXTERNAL))
                 .willReturn(details(RoleType.USER));
-        MockHttpServletRequest request = request(oauthToken("https://a.stowbase.example.com",
-                List.of(CLIENT_ID, "https://a.stowbase.example.com/mcp"), CLIENT_ID));
+        MockHttpServletRequest request = request(oauthToken(
+                "https://a.stowbase.example.com", List.of(CLIENT_ID, "https://a.stowbase.example.com/mcp"), CLIENT_ID));
         request.addHeader("X-Forwarded-Host", "a.stowbase.example.com");
         request.addHeader("X-Forwarded-Proto", "https");
 
@@ -289,7 +328,8 @@ class McpBearerTokenAuthenticationFilterRoleTest {
     @Test
     @DisplayName("OAuth — aud 에 리소스가 있어도 client_id 클레임이 없으면 인증 없음")
     void oauthWithoutClientIdClaim() throws Exception {
-        assertThat(run(request(oauthTokenWithAudience(List.of(CLIENT_ID, RESOURCE), null)))).isNull();
+        assertThat(run(request(oauthTokenWithAudience(List.of(CLIENT_ID, RESOURCE), null))))
+                .isNull();
     }
 
     @Test
@@ -298,7 +338,8 @@ class McpBearerTokenAuthenticationFilterRoleTest {
         given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.USER, AuthSource.EXTERNAL))
                 .willReturn(details(RoleType.USER));
 
-        assertThat(run(request(oauthTokenWithAudience(List.of(RESOURCE, "something-else"), CLIENT_ID)))).isNotNull();
+        assertThat(run(request(oauthTokenWithAudience(List.of(RESOURCE, "something-else"), CLIENT_ID))))
+                .isNotNull();
         verify(oauth2ClientConnectionService).verifyAndTouch(USER_SEQ, CLIENT_ID);
     }
 
@@ -311,6 +352,7 @@ class McpBearerTokenAuthenticationFilterRoleTest {
 
         assertThat(run(request(oauthToken()))).isNull();
     }
+
     @Test
     @DisplayName("OAuth — 요청 수 초과면 계정·연결 조회 없이 체인을 멈춘다(429 는 가드가 씀)")
     void oauthRateLimited() throws Exception {

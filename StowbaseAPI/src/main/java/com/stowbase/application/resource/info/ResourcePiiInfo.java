@@ -2,7 +2,6 @@ package com.stowbase.application.resource.info;
 
 import com.stowbase.pii.detect.PiiLevel;
 import com.stowbase.pii.detect.PiiType;
-
 import java.util.Map;
 
 /**
@@ -11,5 +10,4 @@ import java.util.Map;
  * @param firstPage 처음 찾은 쪽(고위험이 있으면 그 쪽). 쪽 개념이 없는 형식이면 null
  * @param truncated 본문이 길어 앞부분만 검사했다
  */
-public record ResourcePiiInfo(PiiLevel level, Map<PiiType, Integer> counts, Integer firstPage, boolean truncated) {
-}
+public record ResourcePiiInfo(PiiLevel level, Map<PiiType, Integer> counts, Integer firstPage, boolean truncated) {}

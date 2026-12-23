@@ -1,9 +1,3 @@
 package com.stowbase.application.folder.command;
 
-public record FolderDownloadCommand
-(
-    Long resourceSeq,
-    Integer sharedByUserSeq
-)
-{
-}
+public record FolderDownloadCommand(Long resourceSeq, Integer sharedByUserSeq) {}

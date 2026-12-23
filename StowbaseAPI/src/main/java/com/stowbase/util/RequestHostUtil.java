@@ -1,12 +1,11 @@
 package com.stowbase.util;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.util.StringUtils;
-
-import java.util.Locale;
 
 /**
  * 요청 host 추출 유틸. 프록시 뒤 배포를 고려해 {@code X-Forwarded-Host} 를 {@code Host} 보다 우선한다.

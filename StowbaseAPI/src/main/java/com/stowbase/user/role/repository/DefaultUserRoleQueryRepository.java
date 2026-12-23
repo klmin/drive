@@ -1,14 +1,13 @@
 package com.stowbase.user.role.repository;
 
 import com.stowbase.user.enums.RoleType;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-
 import java.util.Collection;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_user_role 읽기 — JPQL 스칼라·튜플(§1 v2 "JPA 우선"). 엔티티를 영속 컨텍스트에 올리지 않으므로 detach 가 필요 없다. 쓰기는 {@link DefaultUserRoleRepository}.
@@ -39,7 +38,9 @@ public class DefaultUserRoleQueryRepository implements UserRoleQueryRepository {
         }
         Map<Integer, Set<RoleType>> rolesByUser = new HashMap<>();
         for (Object[] row : jpaRepository.findRoleRowsByUserSeqs(userSeqs)) {
-            rolesByUser.computeIfAbsent((Integer) row[0], k -> EnumSet.noneOf(RoleType.class)).add((RoleType) row[1]);
+            rolesByUser
+                    .computeIfAbsent((Integer) row[0], k -> EnumSet.noneOf(RoleType.class))
+                    .add((RoleType) row[1]);
         }
         return rolesByUser;
     }

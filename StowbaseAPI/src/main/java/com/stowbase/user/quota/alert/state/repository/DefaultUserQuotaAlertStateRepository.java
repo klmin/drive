@@ -1,15 +1,14 @@
 package com.stowbase.user.quota.alert.state.repository;
 
+import static com.stowbase.jooq.Tables.TB_USER_QUOTA_ALERT_STATE;
+
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_USER_QUOTA_ALERT_STATE;
 
 /**
  * tb_user_quota_alert_state 쓰기 + 쓰기 흐름 안의 잠금 조회 — 구 UserQuotaAlertStateMapper.xml 의 3 statement(§1 v2 "JPA 우선"). FindService 가 없고 소비자는 {@code DefaultUserQuotaAlertStateService}(@Transactional) 하나라 리포도 하나.
@@ -34,9 +33,14 @@ public class DefaultUserQuotaAlertStateRepository implements UserQuotaAlertState
         Instant registerDate = JdbcAudit.nowOr(e.getRegisterDate());
         Integer updateUserSeq = JdbcAudit.userSeqOr(e.getUpdateUserSeq());
         Instant updateDate = JdbcAudit.nowOr(e.getUpdateDate());
-        Short lastThresholdPercent = e.getLastThresholdPercent() == null ? null : e.getLastThresholdPercent().shortValue();
-        return dsl.insertInto(TB_USER_QUOTA_ALERT_STATE,
-                        TB_USER_QUOTA_ALERT_STATE.USER_SEQ, TB_USER_QUOTA_ALERT_STATE.LAST_THRESHOLD_PERCENT, TB_USER_QUOTA_ALERT_STATE.REGISTER_DATE)
+        Short lastThresholdPercent = e.getLastThresholdPercent() == null
+                ? null
+                : e.getLastThresholdPercent().shortValue();
+        return dsl.insertInto(
+                        TB_USER_QUOTA_ALERT_STATE,
+                        TB_USER_QUOTA_ALERT_STATE.USER_SEQ,
+                        TB_USER_QUOTA_ALERT_STATE.LAST_THRESHOLD_PERCENT,
+                        TB_USER_QUOTA_ALERT_STATE.REGISTER_DATE)
                 .values(e.getUserSeq(), lastThresholdPercent, registerDate)
                 .onConflict(TB_USER_QUOTA_ALERT_STATE.USER_SEQ)
                 .doUpdate()

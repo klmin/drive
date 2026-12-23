@@ -32,15 +32,21 @@ public class ShareSetting extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer shareSettingSeq;
+
     private Integer tenantSeq;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isEnforced;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isExternalShareAllowed;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isSpecificUsersAllowed;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isOrgLinkAllowed;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isPublicAllowed;
 }

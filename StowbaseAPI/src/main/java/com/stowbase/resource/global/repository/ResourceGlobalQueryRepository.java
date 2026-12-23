@@ -2,7 +2,6 @@ package com.stowbase.resource.global.repository;
 
 import com.stowbase.resource.global.data.ResourceGlobalData;
 import com.stowbase.resource.query.ResourceListQuery;
-
 import java.util.List;
 
 /**

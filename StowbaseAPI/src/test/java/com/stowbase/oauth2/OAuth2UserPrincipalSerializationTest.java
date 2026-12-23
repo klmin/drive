@@ -1,24 +1,23 @@
 package com.stowbase.oauth2;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+
 import com.stowbase.oauth2.config.OAuth2AuthorizationServerConfig;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.RoleType;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.GrantedAuthority;
-
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.lang.reflect.Field;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.GrantedAuthority;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * OAuth2UserPrincipal 의 roles(동작 역할 1개) — 인가 저장소(Jackson, OAuth2AuthorizationServerConfig 의 매퍼)와
@@ -43,15 +42,19 @@ class OAuth2UserPrincipalSerializationTest {
     @Test
     @DisplayName("from — 브리지가 정한 동작 역할 1개, actingRole 로 다시 꺼냄")
     void fromActingRole() {
-        assertThat(principal().getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_USER");
+        assertThat(principal().getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_USER");
         assertThat(principal().actingRole()).isEqualTo(RoleType.USER);
     }
 
     @Test
     @DisplayName("actingRole — USER 고정 이전 행(역할 여러 개)·다중 role 이전 행(비어 있음)은 null")
     void actingRoleOfLegacyRows() {
-        assertThat(new OAuth2UserPrincipal(10, 1, "u@test.com", "u", List.of("ROLE_ADMIN", "ROLE_USER")).actingRole()).isNull();
-        assertThat(new OAuth2UserPrincipal(10, 1, "u@test.com", "u", null).actingRole()).isNull();
+        assertThat(new OAuth2UserPrincipal(10, 1, "u@test.com", "u", List.of("ROLE_ADMIN", "ROLE_USER")).actingRole())
+                .isNull();
+        assertThat(new OAuth2UserPrincipal(10, 1, "u@test.com", "u", null).actingRole())
+                .isNull();
     }
 
     @Test
@@ -63,12 +66,15 @@ class OAuth2UserPrincipalSerializationTest {
                 UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
 
         String json = mapper.writeValueAsString(authentication);
-        UsernamePasswordAuthenticationToken restored = mapper.readValue(json, UsernamePasswordAuthenticationToken.class);
+        UsernamePasswordAuthenticationToken restored =
+                mapper.readValue(json, UsernamePasswordAuthenticationToken.class);
 
         OAuth2UserPrincipal restoredPrincipal = (OAuth2UserPrincipal) restored.getPrincipal();
         assertThat(restoredPrincipal.getUserSeq()).isEqualTo(10);
         assertThat(restoredPrincipal.getRoles()).containsExactly("ROLE_USER");
-        assertThat(restoredPrincipal.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_USER");
+        assertThat(restoredPrincipal.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_USER");
     }
 
     @Test
@@ -97,7 +103,9 @@ class OAuth2UserPrincipalSerializationTest {
         }
 
         assertThat(restored.getRoles()).isEqualTo(List.of("ROLE_USER"));
-        assertThat(restored.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_USER");
+        assertThat(restored.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_USER");
     }
 
     @Test

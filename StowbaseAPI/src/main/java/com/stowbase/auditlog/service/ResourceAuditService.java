@@ -1,11 +1,10 @@
 package com.stowbase.auditlog.service;
 
 import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.data.ResourceIdentity;
 import com.stowbase.user.data.UserIdentity;
-
 import java.util.List;
 import java.util.function.Function;
 
@@ -56,8 +55,10 @@ public interface ResourceAuditService {
      * 항목별 이벤트는 {@code eventNameResolver}가 결정한다.
      * <p>FILE_DOWNLOAD, FOLDER_DOWNLOAD (멀티 다운로드)
      */
-    void recordAll(List<ResourceHierarchyData> items, Integer ownerSeq,
-                   Function<ResourceHierarchyData, EventName> eventNameResolver);
+    void recordAll(
+            List<ResourceHierarchyData> items,
+            Integer ownerSeq,
+            Function<ResourceHierarchyData, EventName> eventNameResolver);
 
     /**
      * 이름 변경 감사 로그를 기록한다. 변경 후 이름은 {@code resource}에서 가져온다.
@@ -76,8 +77,7 @@ public interface ResourceAuditService {
             Long parentFolderSeq,
             String objectName,
             Integer ownerSeq,
-            String beforeName
-    );
+            String beforeName);
 
     /**
      * 파일 이동 감사 로그를 기록한다. before/after는 부모 폴더 경로 + 파일명으로 조립한다.
@@ -95,8 +95,7 @@ public interface ResourceAuditService {
             String oldResourceName,
             Long newParentFolderSeq,
             Integer sourceOwnerSeq,
-            Integer targetOwnerSeq
-    );
+            Integer targetOwnerSeq);
 
     /**
      * 영구 삭제 감사 로그를 기록한다. 리소스가 이미 삭제돼 경로가 없으므로 조회 없이 seq/이름만 남긴다.
@@ -111,7 +110,8 @@ public interface ResourceAuditService {
      * 영구 삭제 감사 로그를 기록한다(스케줄러 SYSTEM 자동정리 전용).
      * 요청/인증 컨텍스트가 없어 actor(슈퍼어드민)와 tenantSeq(대상 소유 테넌트)를 명시로 넘긴다.
      */
-    void recordPermanentDelete(EventName eventName, Long resourceSeq, String resourceName, Integer tenantSeq, UserIdentity actor);
+    void recordPermanentDelete(
+            EventName eventName, Long resourceSeq, String resourceName, Integer tenantSeq, UserIdentity actor);
 
     /**
      * 행위자 기준 리소스 경로를 조회한다.

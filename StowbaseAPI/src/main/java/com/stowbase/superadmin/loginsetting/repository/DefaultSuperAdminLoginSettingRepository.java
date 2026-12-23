@@ -1,13 +1,13 @@
 package com.stowbase.superadmin.loginsetting.repository;
 
+import static com.stowbase.jooq.Tables.TB_SUPER_ADMIN_LOGIN_SETTING;
+import static org.jooq.impl.DSL.excluded;
+
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import static com.stowbase.jooq.Tables.TB_SUPER_ADMIN_LOGIN_SETTING;
-import static org.jooq.impl.DSL.excluded;
 
 /**
  * tb_super_admin_login_setting 쓰기 — jOOQ 구현(구 SuperAdminLoginSettingMapper.xml 의 upsert·upsertEnforce). 읽기는 {@link DefaultSuperAdminLoginSettingQueryRepository}.
@@ -30,31 +30,49 @@ public class DefaultSuperAdminLoginSettingRepository implements SuperAdminLoginS
 
     @Override
     public int upsert(SuperAdminLoginSetting e) {
-        return dsl.insertInto(TB_SUPER_ADMIN_LOGIN_SETTING,
-                        TB_SUPER_ADMIN_LOGIN_SETTING.SUPER_ADMIN_LOGIN_SETTING_SEQ, TB_SUPER_ADMIN_LOGIN_SETTING.LOGIN_TYPE, TB_SUPER_ADMIN_LOGIN_SETTING.IS_ENFORCED,
-                        TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_USER_SEQ, TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_DATE)
-                .values(SuperAdminLoginSetting.SINGLETON_SEQ, e.getLoginType(), e.getIsEnforced(),
-                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()), JdbcAudit.nowOr(e.getRegisterDate()))
+        return dsl.insertInto(
+                        TB_SUPER_ADMIN_LOGIN_SETTING,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.SUPER_ADMIN_LOGIN_SETTING_SEQ,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.LOGIN_TYPE,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.IS_ENFORCED,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_USER_SEQ,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_DATE)
+                .values(
+                        SuperAdminLoginSetting.SINGLETON_SEQ,
+                        e.getLoginType(),
+                        e.getIsEnforced(),
+                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()),
+                        JdbcAudit.nowOr(e.getRegisterDate()))
                 .onConflict(TB_SUPER_ADMIN_LOGIN_SETTING.SUPER_ADMIN_LOGIN_SETTING_SEQ)
                 .doUpdate()
                 .set(TB_SUPER_ADMIN_LOGIN_SETTING.LOGIN_TYPE, excluded(TB_SUPER_ADMIN_LOGIN_SETTING.LOGIN_TYPE))
                 .set(TB_SUPER_ADMIN_LOGIN_SETTING.IS_ENFORCED, excluded(TB_SUPER_ADMIN_LOGIN_SETTING.IS_ENFORCED))
-                .set(TB_SUPER_ADMIN_LOGIN_SETTING.UPDATE_USER_SEQ, excluded(TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_USER_SEQ))
+                .set(
+                        TB_SUPER_ADMIN_LOGIN_SETTING.UPDATE_USER_SEQ,
+                        excluded(TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_USER_SEQ))
                 .set(TB_SUPER_ADMIN_LOGIN_SETTING.UPDATE_DATE, excluded(TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_DATE))
                 .execute();
     }
 
     @Override
     public int upsertEnforce(SuperAdminLoginSetting e) {
-        return dsl.insertInto(TB_SUPER_ADMIN_LOGIN_SETTING,
-                        TB_SUPER_ADMIN_LOGIN_SETTING.SUPER_ADMIN_LOGIN_SETTING_SEQ, TB_SUPER_ADMIN_LOGIN_SETTING.IS_ENFORCED,
-                        TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_USER_SEQ, TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_DATE)
-                .values(SuperAdminLoginSetting.SINGLETON_SEQ, e.getIsEnforced(),
-                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()), JdbcAudit.nowOr(e.getRegisterDate()))
+        return dsl.insertInto(
+                        TB_SUPER_ADMIN_LOGIN_SETTING,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.SUPER_ADMIN_LOGIN_SETTING_SEQ,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.IS_ENFORCED,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_USER_SEQ,
+                        TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_DATE)
+                .values(
+                        SuperAdminLoginSetting.SINGLETON_SEQ,
+                        e.getIsEnforced(),
+                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()),
+                        JdbcAudit.nowOr(e.getRegisterDate()))
                 .onConflict(TB_SUPER_ADMIN_LOGIN_SETTING.SUPER_ADMIN_LOGIN_SETTING_SEQ)
                 .doUpdate()
                 .set(TB_SUPER_ADMIN_LOGIN_SETTING.IS_ENFORCED, excluded(TB_SUPER_ADMIN_LOGIN_SETTING.IS_ENFORCED))
-                .set(TB_SUPER_ADMIN_LOGIN_SETTING.UPDATE_USER_SEQ, excluded(TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_USER_SEQ))
+                .set(
+                        TB_SUPER_ADMIN_LOGIN_SETTING.UPDATE_USER_SEQ,
+                        excluded(TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_USER_SEQ))
                 .set(TB_SUPER_ADMIN_LOGIN_SETTING.UPDATE_DATE, excluded(TB_SUPER_ADMIN_LOGIN_SETTING.REGISTER_DATE))
                 .execute();
     }

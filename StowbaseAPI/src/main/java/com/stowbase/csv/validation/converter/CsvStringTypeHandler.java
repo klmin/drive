@@ -9,12 +9,12 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CsvStringTypeHandler implements CsvTypeHandler<String> {
-    
+
     @Override
     public String convert(String value) {
         return value;
     }
-    
+
     @Override
     public void validate(String value, CsvFieldMeta meta) {
         var min = meta.csvField().min();

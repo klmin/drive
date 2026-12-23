@@ -1,14 +1,13 @@
 package com.stowbase.systemconfig.enums;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-import org.springframework.util.StringUtils;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.util.StringUtils;
 
 @RequiredArgsConstructor
 @Getter
@@ -38,12 +37,12 @@ public enum SystemConfigKey {
     // 민감정보 탐지 — 켜면 모든 파일을 추출(Tika)하는 비용이 생겨 행이 없으면 꺼짐. 임베딩(외부 API)과는 무관
     PII_SCAN_STATUS("pii_scan_status"),
     // 고위험 민감정보 파일을 회사 밖으로 공유할 때 — OFF / WARN(기본, 행이 없을 때) / BLOCK
-    PII_SHARE_POLICY("pii_share_policy")
-    ;
+    PII_SHARE_POLICY("pii_share_policy");
 
     public final String dbKey;
 
-    private static final Map<String, SystemConfigKey> DB_KEY_MAP = Arrays.stream(values()).collect(Collectors.toMap(SystemConfigKey::getDbKey, Function.identity()));
+    private static final Map<String, SystemConfigKey> DB_KEY_MAP =
+            Arrays.stream(values()).collect(Collectors.toMap(SystemConfigKey::getDbKey, Function.identity()));
 
     public static SystemConfigKey fromDbKey(String dbKey) {
         return StringUtils.hasText(dbKey) ? DB_KEY_MAP.get(dbKey) : null;
@@ -57,8 +56,6 @@ public enum SystemConfigKey {
     }
 
     public static List<SystemConfigKey> getUserVisibleKeys() {
-        return Arrays.stream(values())
-                     .filter(SystemConfigKey::isUserVisible)
-                     .toList();
+        return Arrays.stream(values()).filter(SystemConfigKey::isUserVisible).toList();
     }
 }

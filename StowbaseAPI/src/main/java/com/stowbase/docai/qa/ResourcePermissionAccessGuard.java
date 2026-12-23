@@ -3,13 +3,12 @@ package com.stowbase.docai.qa;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionFindService;
-import lombok.RequiredArgsConstructor;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
 
 /**
  * 리소스 화면과 같은 규칙(@CheckResourcePermission VIEW)으로 다시 본다 — 소유자면 통과, 아니면 가장 가까운 공유의 보기 권한.
@@ -25,10 +24,13 @@ public class ResourcePermissionAccessGuard implements DocumentAccessGuard {
         if (keys.isEmpty()) {
             return Set.of();
         }
-        return permissionFindService.findResourcesPermissionMap(requestUserSeq, List.copyOf(keys), false)
-                                    .entrySet().stream()
-                                    .filter(e -> Boolean.TRUE.equals(e.getValue().getIsOwner()) || SharePermissionType.VIEW.has(e.getValue().getPermissions()))
-                                    .map(Map.Entry::getKey)
-                                    .collect(Collectors.toUnmodifiableSet());
+        return permissionFindService
+                .findResourcesPermissionMap(requestUserSeq, List.copyOf(keys), false)
+                .entrySet()
+                .stream()
+                .filter(e -> Boolean.TRUE.equals(e.getValue().getIsOwner())
+                        || SharePermissionType.VIEW.has(e.getValue().getPermissions()))
+                .map(Map.Entry::getKey)
+                .collect(Collectors.toUnmodifiableSet());
     }
 }

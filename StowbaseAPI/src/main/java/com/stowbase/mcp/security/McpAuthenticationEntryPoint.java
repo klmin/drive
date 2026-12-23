@@ -1,22 +1,21 @@
 package com.stowbase.mcp.security;
 
-import tools.jackson.databind.ObjectMapper;
-import com.stowbase.util.LogSafe;
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.global.FilterResponseWriter;
 import com.stowbase.mcp.constants.McpConstants;
 import com.stowbase.mcp.util.McpUrls;
+import com.stowbase.util.LogSafe;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
-
-import java.io.IOException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * /mcp 체인 401 응답 처리 — 실패한 자격의 종류에 따라 응답을 가른다.
@@ -47,14 +46,16 @@ public class McpAuthenticationEntryPoint implements AuthenticationEntryPoint {
     private final ObjectMapper objectMapper;
 
     @Override
-    public void commence(HttpServletRequest request,
-                         HttpServletResponse response,
-                         AuthenticationException authException) throws IOException {
-        
+    public void commence(
+            HttpServletRequest request, HttpServletResponse response, AuthenticationException authException)
+            throws IOException {
+
         if (Boolean.TRUE.equals(request.getAttribute(McpConstants.AUTH_FAILURE_API_KEY_ATTR))) {
-            log.info("{ McpAuthenticationEntryPoint } : Unauthorized MCP access (API Key) : {}",
+            log.info(
+                    "{ McpAuthenticationEntryPoint } : Unauthorized MCP access (API Key) : {}",
                     authException.getMessage());
-            response.setHeader(HttpHeaders.WWW_AUTHENTICATE,
+            response.setHeader(
+                    HttpHeaders.WWW_AUTHENTICATE,
                     "Bearer error=\"invalid_token\", error_description=\"invalid or expired API key\"");
             FilterResponseWriter.write(response, ApiKeyErrorCode.API_KEY_INVALID, objectMapper);
             response.getWriter().flush();
@@ -62,11 +63,12 @@ public class McpAuthenticationEntryPoint implements AuthenticationEntryPoint {
         }
 
         String resourceMetadataUrl = McpUrls.protectedResourceMetadataUrl(request);
-        log.info("{ McpAuthenticationEntryPoint } : Unauthorized MCP access : {} (resource_metadata : {})",
-                LogSafe.of(authException.getMessage()), LogSafe.of(resourceMetadataUrl));
+        log.info(
+                "{ McpAuthenticationEntryPoint } : Unauthorized MCP access : {} (resource_metadata : {})",
+                LogSafe.of(authException.getMessage()),
+                LogSafe.of(resourceMetadataUrl));
 
-        response.setHeader(HttpHeaders.WWW_AUTHENTICATE,
-                "Bearer resource_metadata=\"" + resourceMetadataUrl + "\"");
+        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer resource_metadata=\"" + resourceMetadataUrl + "\"");
         FilterResponseWriter.write(response, AuthErrorCode.AUTH_INVALID_TOKEN, objectMapper);
         // McpRequestLoggingFilter의 tee 래퍼가 만든 PrintWriter는 write()만으로는
         // flush되지 않아 바디가 유실된다 — 명시적으로 흘려보낸다

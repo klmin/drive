@@ -5,10 +5,9 @@ import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.query.ShareDeleteQuery;
 import com.stowbase.share.query.ShareDeleteResourceQuery;
 import com.stowbase.share.query.ShareDeleteResourcesQuery;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_share 쓰기 — 전부 JPA 위임(구 ShareMapper.xml 의 insert 1·update 1·delete 6). 읽기는 {@link DefaultShareQueryRepository}.
@@ -73,6 +72,7 @@ public class DefaultShareRepository implements ShareRepository {
         if (shareTypes == null || shareTypes.isEmpty()) {
             return 0;
         }
-        return shareJpaRepository.deleteByTenantAndShareTypes(tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
+        return shareJpaRepository.deleteByTenantAndShareTypes(
+                tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
     }
 }

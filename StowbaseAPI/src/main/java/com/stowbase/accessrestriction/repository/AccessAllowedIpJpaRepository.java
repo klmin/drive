@@ -3,13 +3,12 @@ package com.stowbase.accessrestriction.repository;
 import com.stowbase.accessrestriction.data.AccessAllowedIpData;
 import com.stowbase.accessrestriction.entity.AccessAllowedIp;
 import com.stowbase.user.enums.RoleType;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * tb_access_allowed_ip Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultAccessAllowedIpQueryRepository}(읽기)·{@link DefaultAccessAllowedIpRepository}(쓰기) 만 주입받아 위임한다.
@@ -17,9 +16,11 @@ import java.util.List;
  */
 interface AccessAllowedIpJpaRepository extends JpaRepository<AccessAllowedIp, Integer> {
 
-    @Query("select new com.stowbase.accessrestriction.data.AccessAllowedIpData(i.ipAddress, i.cidrPrefix) from AccessAllowedIp i "
-            + "where i.tenantSeq = :tenantSeq and i.roleType = :roleType order by i.ipAddress asc, i.cidrPrefix asc")
-    List<AccessAllowedIpData> findAllByTenantSeqAndRoleType(@Param("tenantSeq") Integer tenantSeq, @Param("roleType") RoleType roleType);
+    @Query(
+            "select new com.stowbase.accessrestriction.data.AccessAllowedIpData(i.ipAddress, i.cidrPrefix) from AccessAllowedIp i "
+                    + "where i.tenantSeq = :tenantSeq and i.roleType = :roleType order by i.ipAddress asc, i.cidrPrefix asc")
+    List<AccessAllowedIpData> findAllByTenantSeqAndRoleType(
+            @Param("tenantSeq") Integer tenantSeq, @Param("roleType") RoleType roleType);
 
     @Transactional
     @Modifying

@@ -1,5 +1,10 @@
 package com.stowbase.application.trash;
-import com.stowbase.common.AuditMockTest;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.trash.converter.TrashCommandConverter;
 import com.stowbase.application.trash.converter.TrashInfoConverter;
@@ -7,6 +12,7 @@ import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.cleanup.resource.service.ResourceCleanUpService;
 import com.stowbase.cleanup.trash.service.TrashCleanUpService;
+import com.stowbase.common.AuditMockTest;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.resource.contract.ResourceBrief;
@@ -20,21 +26,13 @@ import com.stowbase.trash.converter.ResourceToTrashConverter;
 import com.stowbase.trash.service.TrashFindService;
 import com.stowbase.trash.service.TrashService;
 import com.stowbase.user.service.UserService;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.context.ApplicationEventPublisher;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * FILE_FOLDER 카테고리 중 TrashUseCase가 기록하는 삭제 이벤트의 감사 로그 기록 테스트.
@@ -52,21 +50,50 @@ class TrashUseCaseAuditTest extends AuditMockTest {
     private static final int USER = 5;
     private static final int TENANT = 1;
 
-    @Mock private TrashCommandConverter trashCommandConverter;
-    @Mock private TrashInfoConverter trashInfoConverter;
-    @Mock private TrashToResourceConverter trashToResourceConverter;
-    @Mock private ResourceToTrashConverter resourceToTrashConverter;
-    @Mock private ResourceAuditService resourceAuditService;
-    @Mock private TrashFindService trashFindService;
-    @Mock private TrashService trashService;
-    @Mock private ResourceService resourceService;
-    @Mock private ResourceFindService resourceFindService;
-    @Mock private ResourceConverter resourceConverter;
-    @Mock private UserService userService;
-    @Mock private ResourceCleanUpService resourceCleanupService;
-    @Mock private TrashCleanUpService trashCleanUpService;
-    @Mock private ApplicationEventPublisher publisher;
-    @Mock private PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
+    @Mock
+    private TrashCommandConverter trashCommandConverter;
+
+    @Mock
+    private TrashInfoConverter trashInfoConverter;
+
+    @Mock
+    private TrashToResourceConverter trashToResourceConverter;
+
+    @Mock
+    private ResourceToTrashConverter resourceToTrashConverter;
+
+    @Mock
+    private ResourceAuditService resourceAuditService;
+
+    @Mock
+    private TrashFindService trashFindService;
+
+    @Mock
+    private TrashService trashService;
+
+    @Mock
+    private ResourceService resourceService;
+
+    @Mock
+    private ResourceFindService resourceFindService;
+
+    @Mock
+    private ResourceConverter resourceConverter;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private ResourceCleanUpService resourceCleanupService;
+
+    @Mock
+    private TrashCleanUpService trashCleanUpService;
+
+    @Mock
+    private ApplicationEventPublisher publisher;
+
+    @Mock
+    private PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
 
     @InjectMocks
     private TrashUseCase trashUseCase;
@@ -111,7 +138,10 @@ class TrashUseCaseAuditTest extends AuditMockTest {
         TenantContext.set(TENANT);
 
         var result = new ResourceDeleteResult(
-                List.of(), List.of(), 100L, null,
+                List.of(),
+                List.of(),
+                100L,
+                null,
                 List.of(new ResourceBrief(600L, "영구삭제1.txt"), new ResourceBrief(601L, "영구삭제2.txt")));
         given(resourceService.deleteResourceAndVersions(anyLong(), anyInt())).willReturn(result);
 

@@ -1,20 +1,5 @@
 package com.stowbase.upload.session.service;
 
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.storage.service.StorageService;
-import com.stowbase.upload.session.exception.UploadSessionErrorCode;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
-import org.mockito.Mockito;
-
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
-
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -22,6 +7,20 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.upload.session.exception.UploadSessionErrorCode;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.Mockito;
 
 @DisplayName("UploadContentInspector — 매직바이트로 확장자 위장·실행 파일 차단")
 class UploadContentInspectorTest {
@@ -33,11 +32,11 @@ class UploadContentInspectorTest {
     // ------------------------------------------------------------------ 샘플(앞부분만)
 
     private static byte[] png() {
-        return pad(new byte[]{(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 'I', 'H', 'D', 'R'});
+        return pad(new byte[] {(byte) 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 0x0D, 'I', 'H', 'D', 'R'});
     }
 
     private static byte[] jpeg() {
-        return pad(new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F', 0});
+        return pad(new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F', 0});
     }
 
     private static byte[] pdf() {
@@ -48,7 +47,9 @@ class UploadContentInspectorTest {
         var out = new ByteArrayOutputStream();
         try (var zip = new ZipOutputStream(out)) {
             zip.putNextEntry(new ZipEntry("[Content_Types].xml"));
-            zip.write("<?xml version=\"1.0\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>".getBytes(StandardCharsets.UTF_8));
+            zip.write(
+                    "<?xml version=\"1.0\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>"
+                            .getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
             zip.putNextEntry(new ZipEntry("word/document.xml"));
             zip.write("<w:document/>".getBytes(StandardCharsets.UTF_8));
@@ -58,7 +59,8 @@ class UploadContentInspectorTest {
     }
 
     private static byte[] ole2() {
-        return pad(new byte[]{(byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0, (byte) 0xA1, (byte) 0xB1, 0x1A, (byte) 0xE1});
+        return pad(
+                new byte[] {(byte) 0xD0, (byte) 0xCF, 0x11, (byte) 0xE0, (byte) 0xA1, (byte) 0xB1, 0x1A, (byte) 0xE1});
     }
 
     /** Windows PE — "MZ" 헤더, 0x3C 에 PE 헤더 위치, 거기에 "PE\0\0" */
@@ -73,11 +75,13 @@ class UploadContentInspectorTest {
     }
 
     private static byte[] elf() {
-        return pad(new byte[]{0x7F, 'E', 'L', 'F', 2, 1, 1, 0});
+        return pad(new byte[] {0x7F, 'E', 'L', 'F', 2, 1, 1, 0});
     }
 
     private static byte[] mp4() {
-        return pad(new byte[]{0, 0, 0, 0x20, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 2, 0, 'i', 's', 'o', 'm', 'i', 's', 'o', '2'});
+        return pad(new byte[] {
+            0, 0, 0, 0x20, 'f', 't', 'y', 'p', 'i', 's', 'o', 'm', 0, 0, 2, 0, 'i', 's', 'o', 'm', 'i', 's', 'o', '2'
+        });
     }
 
     private static byte[] text() {
@@ -91,13 +95,18 @@ class UploadContentInspectorTest {
     }
 
     private void passes(UploadContentInspector inspector, byte[] content, String fileName) {
-        assertThatCode(() -> inspector.verify(content, fileName, "k")).as(fileName).doesNotThrowAnyException();
+        assertThatCode(() -> inspector.verify(content, fileName, "k"))
+                .as(fileName)
+                .doesNotThrowAnyException();
     }
 
     private void rejects(UploadContentInspector inspector, byte[] content, String fileName) {
-        assertThatThrownBy(() -> inspector.verify(content, fileName, "k")).as(fileName)
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
-                        e -> org.assertj.core.api.Assertions.assertThat(e.getCode()).isEqualTo(UploadSessionErrorCode.UPLOAD_CONTENT_MISMATCH));
+        assertThatThrownBy(() -> inspector.verify(content, fileName, "k"))
+                .as(fileName)
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> org.assertj.core.api.Assertions.assertThat(e.getCode())
+                                .isEqualTo(UploadSessionErrorCode.UPLOAD_CONTENT_MISMATCH));
     }
 
     // ------------------------------------------------------------------ 맞는 내용은 통과
@@ -107,10 +116,10 @@ class UploadContentInspectorTest {
     void matchingFamiliesPass() throws IOException {
         passes(blocking, png(), "a.png");
         passes(blocking, jpeg(), "photo.JPG");
-        passes(blocking, png(), "a.jpg");          // 이미지끼리
+        passes(blocking, png(), "a.jpg"); // 이미지끼리
         passes(blocking, pdf(), "report.pdf");
         passes(blocking, docx(), "a.docx");
-        passes(blocking, docx(), "a.xlsx");        // OOXML 끼리
+        passes(blocking, docx(), "a.xlsx"); // OOXML 끼리
         passes(blocking, docx(), "a.zip");
         passes(blocking, ole2(), "old.doc");
         passes(blocking, ole2(), "old.xls");
@@ -123,9 +132,9 @@ class UploadContentInspectorTest {
     void unknownPasses() {
         passes(blocking, text(), "a.txt");
         passes(blocking, text(), "a.csv");
-        passes(blocking, text(), "a.png");          // 이미지라고 했지만 텍스트 — 형식을 단정할 수 없다
+        passes(blocking, text(), "a.png"); // 이미지라고 했지만 텍스트 — 형식을 단정할 수 없다
         passes(blocking, "<html><body>x</body></html>".getBytes(StandardCharsets.UTF_8), "a.html");
-        passes(blocking, png(), "noext");           // 확장자 없음
+        passes(blocking, png(), "noext"); // 확장자 없음
         passes(blocking, png(), null);
     }
 
@@ -133,11 +142,11 @@ class UploadContentInspectorTest {
 
     @ParameterizedTest(name = "{0} 내용을 {1} 로")
     @CsvSource({
-            "pdf, a.jpg",
-            "png, a.pdf",
-            "docx, a.png",
-            "pdf, a.docx",
-            "mp4, a.pdf",
+        "pdf, a.jpg",
+        "png, a.pdf",
+        "docx, a.png",
+        "pdf, a.docx",
+        "mp4, a.pdf",
     })
     @DisplayName("확장자와 다른 계열 — 거절")
     void mismatchRejected(String kind, String fileName) throws IOException {
@@ -158,7 +167,7 @@ class UploadContentInspectorTest {
         rejects(blocking, pe(), "photo.jpg");
         rejects(blocking, elf(), "report.docx");
         rejects(allowingExe, pe(), "invoice.pdf");
-        rejects(allowingExe, elf(), "notes.txt");   // 텍스트라고 한 실행 파일도
+        rejects(allowingExe, elf(), "notes.txt"); // 텍스트라고 한 실행 파일도
     }
 
     @Test
@@ -167,7 +176,7 @@ class UploadContentInspectorTest {
         rejects(blocking, pe(), "setup.exe");
         rejects(blocking, elf(), "ls");
         passes(allowingExe, pe(), "setup.exe");
-        passes(allowingExe, elf(), "ls");          // 리눅스 실행 파일은 보통 확장자가 없다
+        passes(allowingExe, elf(), "ls"); // 리눅스 실행 파일은 보통 확장자가 없다
         passes(allowingExe, elf(), "firmware.bin"); // 형식을 단정하지 않는 이름
     }
 

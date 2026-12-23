@@ -15,7 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
 public class CommonController {
 
     @ExternalApi
-    @Operation(summary = "Check Stowbase availability",
+    @Operation(
+            summary = "Check Stowbase availability",
             description = "Returns the plain text value OK when the API responds.")
     @GetMapping("/ping")
     public String getPing() {

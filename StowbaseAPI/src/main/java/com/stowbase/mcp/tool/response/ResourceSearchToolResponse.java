@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.util.List;
 
 /**
@@ -14,16 +13,13 @@ import java.util.List;
  * 적용되지 않으므로(LocalDateTime이면 배열로 나감), 컨버터가 웹과 같은 포맷으로 확정해 넣는다.
  * webViewUrl만 MCP 전용 추가 필드 — 파일은 프런트 미리보기(/preview), 폴더는 폴더 열람(/drive|/shared) 딥링크.
  */
-public record ResourceSearchToolResponse
-(
-    List<ResourceItem> resources,
-    int pageSize,
-    Number nextCursor,
-    Object nextCursorValue,
-    ResourceType nextCursorType,
-    boolean hasNext
-)
-{
+public record ResourceSearchToolResponse(
+        List<ResourceItem> resources,
+        int pageSize,
+        Number nextCursor,
+        Object nextCursorValue,
+        ResourceType nextCursorType,
+        boolean hasNext) {
     public record ResourceItem(
             Long resourceSeq,
             ResourceType resourceType,
@@ -64,8 +60,5 @@ public record ResourceSearchToolResponse
             String resourceUpdateDate,
             String recentUpdateDate,
             ResourceLocation resourceLocation,
-            @JsonInclude(JsonInclude.Include.NON_NULL) String webViewUrl
-    )
-    {
-    }
+            @JsonInclude(JsonInclude.Include.NON_NULL) String webViewUrl) {}
 }

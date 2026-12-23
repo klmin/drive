@@ -17,12 +17,11 @@ import com.stowbase.user.query.UserListQuery;
 import com.stowbase.user.repository.UserQueryRepository;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.valid.StowbaseAssert;
+import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Set;
 
 @Service
 @Transactional(readOnly = true)
@@ -150,7 +149,7 @@ public class DefaultUserFindService implements UserFindService {
     public List<UserListData> findDisplayableUsers(UserListQuery query) {
         return userQueryRepository.findDisplayableUsers(query);
     }
-    
+
     @Override
     public List<UserData> findVisibleUsers(List<Integer> userSeqList) {
         var query = userConverter.toUserVisibleQuery(userSeqList);
@@ -163,17 +162,19 @@ public class DefaultUserFindService implements UserFindService {
     }
 
     @Override
-    public List<UserData> findOwnerCandidates(String searchKeyword, RoleType roleType, List<UserStatus> userStatuses, int requestUserSeq) {
+    public List<UserData> findOwnerCandidates(
+            String searchKeyword, RoleType roleType, List<UserStatus> userStatuses, int requestUserSeq) {
         var query = userConverter.toOwnerSearchQuery(searchKeyword, roleType, userStatuses, requestUserSeq);
         return userQueryRepository.findOwnerCandidates(query);
     }
 
     @Override
-    public List<UserData> findShareTargetCandidates(String searchKeyword, RoleType roleType, List<UserStatus> userStatuses, Integer tenantSeq) {
+    public List<UserData> findShareTargetCandidates(
+            String searchKeyword, RoleType roleType, List<UserStatus> userStatuses, Integer tenantSeq) {
         var query = userConverter.toUserSearchQuery(searchKeyword, roleType, userStatuses, tenantSeq);
         return userQueryRepository.findShareCandidates(query);
     }
-    
+
     @Override
     public Set<String> findExistingUserIds(int tenantSeq, List<String> userIds) {
         return userQueryRepository.findExistingUserIds(tenantSeq, userIds);
@@ -190,9 +191,9 @@ public class DefaultUserFindService implements UserFindService {
     }
 
     @Override
-    public List<UserSearchData> searchTenantUsers(String searchKeyword, Integer tenantSeq, List<RoleType> roleTypes, List<UserStatus> userStatuses) {
+    public List<UserSearchData> searchTenantUsers(
+            String searchKeyword, Integer tenantSeq, List<RoleType> roleTypes, List<UserStatus> userStatuses) {
         var query = userConverter.toUserTenantSearchQuery(searchKeyword, tenantSeq, roleTypes, userStatuses);
         return userQueryRepository.searchTenantUsers(query);
     }
-
 }

@@ -2,7 +2,6 @@ package com.stowbase.api.v1.admin.user.response;
 
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.util.List;
 
 public record AdminUserSearchResponse(
@@ -11,6 +10,4 @@ public record AdminUserSearchResponse(
         String userName,
         UserStatus status,
         List<RoleType> roles,
-        Boolean isProtected
-) {
-}
+        Boolean isProtected) {}

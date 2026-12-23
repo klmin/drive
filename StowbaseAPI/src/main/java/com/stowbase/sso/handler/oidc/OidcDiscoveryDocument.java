@@ -1,9 +1,8 @@
 package com.stowbase.sso.handler.oidc;
 
+import java.util.List;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.annotation.JsonNaming;
-
-import java.util.List;
 
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
 public record OidcDiscoveryDocument(
@@ -12,7 +11,4 @@ public record OidcDiscoveryDocument(
         String tokenEndpoint,
         String userinfoEndpoint,
         String jwksUri,
-        List<String> idTokenSigningAlgValuesSupported
-)
-{
-}
+        List<String> idTokenSigningAlgValuesSupported) {}

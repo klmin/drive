@@ -15,7 +15,8 @@ import lombok.NoArgsConstructor;
 public final class ResourceAuditSupport {
 
     // RESOURCE shape(objectSeq/objectName/resourcePath, before/after 없음) - Resource 엔티티를 이미 갖고 있는 경우.
-    // resourcePath는 resource.getFullPath()가 아니라 호출부가 ResourceAuditLookupService.findResourcePath(parentFolderSeq, userSeq)로
+    // resourcePath는 resource.getFullPath()가 아니라 호출부가 ResourceAuditLookupService.findResourcePath(parentFolderSeq,
+    // userSeq)로
     // 별도 조회해서 넘겨야 함 (FILE은 자기 fullPath가 항상 null, FOLDER는 자기 이름까지 포함돼 있어 둘 다 그대로 못 씀)
     public static void record(EventName eventName, ResourceIdentity resource, String resourcePath) {
         AuditLogContextHolder.add(AuditLogContext.builder()
@@ -63,7 +64,8 @@ public final class ResourceAuditSupport {
     // RESOURCE_DELETE shape + actor/tenantSeq override - 스케줄러 휴지통 자동정리(SYSTEM) 전용.
     // 요청/인증 컨텍스트가 없어 actor(슈퍼어드민)와 tenantSeq(대상 소유 테넌트, row별)를 명시로 넘긴다.
     // accessMethod는 override 안 함 → Aspect가 요청 없음으로 자동 SYSTEM 판정.
-    public static void recordDelete(EventName eventName, Long objectSeq, String objectName, Integer tenantSeq, UserIdentity actor) {
+    public static void recordDelete(
+            EventName eventName, Long objectSeq, String objectName, Integer tenantSeq, UserIdentity actor) {
         AuditLogContextHolder.add(AuditLogContext.builder()
                 .eventName(eventName)
                 .objectSeq(objectSeq)
@@ -77,7 +79,12 @@ public final class ResourceAuditSupport {
 
     // RESOURCE_CHANGE shape(objectSeq/objectName/resourcePath/beforeValue/afterValue) - RENAME/MOVE.
     // resourcePath는 record(EventName, Resource, String)와 동일하게 호출부가 별도 조회해서 넘겨야 함.
-    public static void recordChange(EventName eventName, ResourceIdentity resource, String resourcePath, String beforeValue, String afterValue) {
+    public static void recordChange(
+            EventName eventName,
+            ResourceIdentity resource,
+            String resourcePath,
+            String beforeValue,
+            String afterValue) {
         AuditLogContextHolder.add(AuditLogContext.builder()
                 .eventName(eventName)
                 .objectSeq(resource.getResourceSeq())
@@ -90,7 +97,13 @@ public final class ResourceAuditSupport {
 
     // RESOURCE_CHANGE shape, Resource 엔티티 하나로 objectName/resourcePath를 동시에 표현할 수 없을 때
     // (예: FILE_RENAME은 rename 후 최종 이름은 transient entity에, resourcePath는 rename 전 조회한 엔티티에 각각 있음)
-    public static void recordChange(EventName eventName, Long objectSeq, String objectName, String resourcePath, String beforeValue, String afterValue) {
+    public static void recordChange(
+            EventName eventName,
+            Long objectSeq,
+            String objectName,
+            String resourcePath,
+            String beforeValue,
+            String afterValue) {
         AuditLogContextHolder.add(AuditLogContext.builder()
                 .eventName(eventName)
                 .objectSeq(objectSeq)

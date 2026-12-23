@@ -4,13 +4,11 @@ import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.tenant.enums.TenantStatus;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;
-import lombok.AccessLevel;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 @Getter
 @Builder
@@ -36,8 +34,16 @@ public class TenantData {
     private Instant updateDate;
 
     /** BASIC 9컬럼(감사 필드 null) — JPQL 생성자 식용(TenantJpaRepository#SELECT_BASIC) */
-    public TenantData(Integer tenantSeq, String tenantName, String domain, String subdomain, Integer baseDomainSeq,
-                      TenantType tenantType, TenantUserMode userMode, TenantStatus status, LoginType loginType) {
+    public TenantData(
+            Integer tenantSeq,
+            String tenantName,
+            String domain,
+            String subdomain,
+            Integer baseDomainSeq,
+            TenantType tenantType,
+            TenantUserMode userMode,
+            TenantStatus status,
+            LoginType loginType) {
         this.tenantSeq = tenantSeq;
         this.tenantName = tenantName;
         this.domain = domain;

@@ -1,11 +1,14 @@
 package com.stowbase.api.v1.superadmin.sharesetting.usecase;
-import com.stowbase.common.AuditMockTest;
+
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.api.v1.superadmin.sharesetting.converter.SuperAdminShareSettingRequestConverter;
 import com.stowbase.api.v1.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
 import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
 import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
+import com.stowbase.common.AuditMockTest;
 import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.service.ShareSettingFindService;
 import com.stowbase.share.setting.service.ShareSettingService;
@@ -17,9 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
-
 /**
  * SuperAdminShareSettingUseCase가 <b>SettingAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
  * SETTING_UPDATE의 테넌트별 fan-out 내용은 {@code DefaultSettingAuditServiceTest}에서 검증한다.
@@ -27,16 +27,35 @@ import static org.mockito.Mockito.verify;
 @DisplayName("SuperAdminShareSettingUseCase 감사 로그 기록 흐름 테스트")
 class SuperAdminShareSettingUseCaseAuditTest extends AuditMockTest {
 
-    @Mock private ShareSettingFindService shareSettingFindService;
-    @Mock private ShareSettingService shareSettingService;
-    @Mock private ShareSettingFacade shareSettingFacade;
-    @Mock private SystemConfigFindService systemConfigFindService;
-    @Mock private SystemConfigService systemConfigService;
-    @Mock private TenantFindService tenantFindService;
-    @Mock private GlobalShareReconcileService globalShareReconcileService;
-    @Mock private SuperAdminShareSettingRequestConverter requestConverter;
-    @Mock private SettingAuditLookupService settingAuditLookupService;
-    @Mock private SettingAuditService settingAuditService;
+    @Mock
+    private ShareSettingFindService shareSettingFindService;
+
+    @Mock
+    private ShareSettingService shareSettingService;
+
+    @Mock
+    private ShareSettingFacade shareSettingFacade;
+
+    @Mock
+    private SystemConfigFindService systemConfigFindService;
+
+    @Mock
+    private SystemConfigService systemConfigService;
+
+    @Mock
+    private TenantFindService tenantFindService;
+
+    @Mock
+    private GlobalShareReconcileService globalShareReconcileService;
+
+    @Mock
+    private SuperAdminShareSettingRequestConverter requestConverter;
+
+    @Mock
+    private SettingAuditLookupService settingAuditLookupService;
+
+    @Mock
+    private SettingAuditService settingAuditService;
 
     @InjectMocks
     private SuperAdminShareSettingUseCase superAdminShareSettingUseCase;

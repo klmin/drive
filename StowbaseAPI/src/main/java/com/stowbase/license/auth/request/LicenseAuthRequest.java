@@ -12,15 +12,11 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * @param deviceHash  서버 MAC 주소의 SHA-256(Base64). 구하지 못하면 생략한다
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record LicenseAuthRequest
-(
-    Long licenseId,
-    Long clientId,
-    String requestedAt,
-    Long cur,
-    String licenseFile,
-    String deviceId,
-    String deviceHash
-)
-{
-}
+public record LicenseAuthRequest(
+        Long licenseId,
+        Long clientId,
+        String requestedAt,
+        Long cur,
+        String licenseFile,
+        String deviceId,
+        String deviceHash) {}

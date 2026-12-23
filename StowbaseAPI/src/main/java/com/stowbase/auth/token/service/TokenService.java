@@ -4,13 +4,12 @@ import com.stowbase.auth.token.blacklist.service.BlacklistTokenService;
 import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import com.stowbase.superadmin.token.repository.TenantAccessTokenRepository;
 import com.stowbase.user.token.repository.PasswordResetTokenRepository;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -23,26 +22,26 @@ public class TokenService {
     private final PasswordResetTokenRepository passwordResetTokenRepository;
     private final TenantAccessTokenRepository tenantAccessTokenRepository;
 
-    public void deleteExpiredTokens(Instant expirationThreshold){
+    public void deleteExpiredTokens(Instant expirationThreshold) {
         var blacklistDeleteCnt = blacklistTokenService.deleteExpiredTokens(expirationThreshold);
-        if(blacklistDeleteCnt > 0) {
+        if (blacklistDeleteCnt > 0) {
             log.info("[blacklist token delete : {} 건]", blacklistDeleteCnt);
         }
         var refreshTokenDeleteCnt = refreshTokenService.deleteExpiredTokens(expirationThreshold);
-        if(refreshTokenDeleteCnt > 0) {
+        if (refreshTokenDeleteCnt > 0) {
             log.info("[refresh token delete : {} 건]", refreshTokenDeleteCnt);
         }
         var passwordResetTokenDeleteCnt = passwordResetTokenRepository.deleteExpiredTokens(expirationThreshold);
-        if(passwordResetTokenDeleteCnt > 0) {
+        if (passwordResetTokenDeleteCnt > 0) {
             log.info("[password reset token delete : {} 건]", passwordResetTokenDeleteCnt);
         }
         var tenantAccessTokenDeleteCnt = tenantAccessTokenRepository.deleteExpiredTokens(expirationThreshold);
-        if(tenantAccessTokenDeleteCnt > 0) {
+        if (tenantAccessTokenDeleteCnt > 0) {
             log.info("[tenant access token delete : {} 건]", tenantAccessTokenDeleteCnt);
         }
     }
-    
-    public void deleteByUsers(List<Integer> userSeqList){
+
+    public void deleteByUsers(List<Integer> userSeqList) {
         refreshTokenService.deleteRefreshTokenByUserSeqList(userSeqList);
         blacklistTokenService.deleteByUsers(userSeqList);
     }

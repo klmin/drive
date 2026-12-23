@@ -3,11 +3,10 @@ package com.stowbase.resource.version.repository;
 import com.stowbase.resource.data.ResourceStorageKeyData;
 import com.stowbase.resource.data.ResourceUsageSummaryData;
 import com.stowbase.resource.version.data.ResourceVersionData;
-import com.stowbase.resource.version.data.ResourceVersionWithResourceData;
 import com.stowbase.resource.version.data.ResourceVersionKeyData;
+import com.stowbase.resource.version.data.ResourceVersionWithResourceData;
 import com.stowbase.resource.version.query.ResourceVersionFindQuery;
 import com.stowbase.resource.version.query.ResourceVersionListQuery;
-
 import java.util.List;
 
 /**
@@ -18,11 +17,18 @@ public interface ResourceVersionQueryRepository {
 
     /** 버전 목록 — 이력(tb_resource_version, 상태 필터) UNION ALL 현재(tb_resource) + 드라이브 소유자·버전 등록자 조인, 소유 계정 노출 가능 상태, version_number DESC 페이지 */
     List<ResourceVersionData> findAll(ResourceVersionListQuery query);
+
     Long countAll(ResourceVersionListQuery query);
+
     List<ResourceVersionKeyData> findAllByResource(ResourceVersionListQuery query);
+
     List<ResourceVersionKeyData> findAllByResourceList(ResourceVersionListQuery query);
+
     ResourceVersionWithResourceData findResourceVersionWithResource(ResourceVersionFindQuery query);
+
     ResourceVersionKeyData findResourceVersion(ResourceVersionFindQuery query);
+
     List<ResourceStorageKeyData> findStorageKeysByUserSeqList(List<Integer> userSeqList);
+
     ResourceUsageSummaryData findUsageSummaryByUserSeq(int userSeq);
 }

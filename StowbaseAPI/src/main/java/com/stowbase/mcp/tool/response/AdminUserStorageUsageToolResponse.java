@@ -5,13 +5,5 @@ package com.stowbase.mcp.tool.response;
  * application Info(AdminUserStorageUsageInfo)와 이름·타입 전부 동일하다. 봉투({data, error})만 MCP 규약.
  * 값은 모두 byte 단위.
  */
-public record AdminUserStorageUsageToolResponse
-(
-    Long totalQuotaBytes,
-    Long totalUsedBytes,
-    Long liveUsedBytes,
-    Long versionUsedBytes,
-    Long trashUsedBytes
-)
-{
-}
+public record AdminUserStorageUsageToolResponse(
+        Long totalQuotaBytes, Long totalUsedBytes, Long liveUsedBytes, Long versionUsedBytes, Long trashUsedBytes) {}

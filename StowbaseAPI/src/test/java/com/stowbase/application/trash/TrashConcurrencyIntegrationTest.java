@@ -1,5 +1,9 @@
 package com.stowbase.application.trash;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
 import com.stowbase.api.v1.file.controller.FileController;
 import com.stowbase.api.v1.folder.controller.FolderController;
 import com.stowbase.auditlog.enums.EventName;
@@ -14,11 +18,12 @@ import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
 import com.stowbase.resource.data.ResourceIdentity;
 import com.stowbase.resource.dto.folder.FolderUploadDto;
-import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.resource.service.ResourceRetryService;
 import com.stowbase.storage.result.StorageDeleteObjectsResult;
 import com.stowbase.storage.service.StorageService;
+import java.util.*;
+import java.util.concurrent.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,13 +40,6 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.*;
-import java.util.concurrent.*;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.*;
-import static org.mockito.Mockito.*;
-
 /**
  * 휴지통 보내기(웹 파일·폴더, MCP)와 영구 삭제 API 의 동시성 — 진입점을 실제 빈(컨트롤러·MCP 툴, 애스펙트 포함)으로 호출하고,
  * 잠김 확인과 변경 "사이"(감사 기록 시점)에 다른 커넥션이 같은 행을 잠그려(is_locked=Y) 하거나 같은 대상을 동시에 지운다.
@@ -55,18 +53,41 @@ class TrashConcurrencyIntegrationTest {
     static final int USER = 2;
     static final String KEY_PREFIX = "trash-concurrency-test/";
 
-    @Autowired JdbcTemplate jdbc;
-    @Autowired PlatformTransactionManager txManager;
-    @Autowired ResourceRetryService resources;
-    @Autowired FileController files;
-    @Autowired FolderController folders;
-    @Autowired StowbaseTrashTools mcp;
-    @Autowired TrashUseCase trash;
-    @Autowired com.stowbase.cleanup.trash.service.TrashCleanUpService cleanUp;
-    @MockitoBean ResourceAuditService audit;
-    @MockitoBean StorageService storage;
-    @MockitoBean com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
-    @MockitoBean PostProcessingOrchestratorRetry postprocessing;
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Autowired
+    PlatformTransactionManager txManager;
+
+    @Autowired
+    ResourceRetryService resources;
+
+    @Autowired
+    FileController files;
+
+    @Autowired
+    FolderController folders;
+
+    @Autowired
+    StowbaseTrashTools mcp;
+
+    @Autowired
+    TrashUseCase trash;
+
+    @Autowired
+    com.stowbase.cleanup.trash.service.TrashCleanUpService cleanUp;
+
+    @MockitoBean
+    ResourceAuditService audit;
+
+    @MockitoBean
+    StorageService storage;
+
+    @MockitoBean
+    com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
+
+    @MockitoBean
+    PostProcessingOrchestratorRetry postprocessing;
 
     final ExecutorService pool = Executors.newFixedThreadPool(4);
     final List<Long> created = new ArrayList<>();
@@ -84,10 +105,12 @@ class TrashConcurrencyIntegrationTest {
         quotaBefore = quota();
         when(storage.deleteObjectsReportingFailures(anyList())).thenReturn(new StorageDeleteObjectsResult(Map.of()));
         doAnswer(call -> {
-            Runnable hook = hooks.get(call.<EventName>getArgument(0));
-            if (hook != null) hook.run();
-            return null;
-        }).when(audit).record(any(EventName.class), any(ResourceIdentity.class), any());
+                    Runnable hook = hooks.get(call.<EventName>getArgument(0));
+                    if (hook != null) hook.run();
+                    return null;
+                })
+                .when(audit)
+                .record(any(EventName.class), any(ResourceIdentity.class), any());
     }
 
     @AfterEach
@@ -108,8 +131,13 @@ class TrashConcurrencyIntegrationTest {
 
     void signIn() {
         TenantContext.set(1);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user, null,
-                List.of(new SimpleGrantedAuthority("ROLE_USER"), new SimpleGrantedAuthority(OAuth2Scope.MCP_WRITE.authority()))));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(
+                        user,
+                        null,
+                        List.of(
+                                new SimpleGrantedAuthority("ROLE_USER"),
+                                new SimpleGrantedAuthority(OAuth2Scope.MCP_WRITE.authority()))));
     }
 
     long quota() {
@@ -118,32 +146,63 @@ class TrashConcurrencyIntegrationTest {
 
     long file(Long parent) {
         String key = KEY_PREFIX + UUID.randomUUID();
-        String path = parent == null ? "/" : jdbc.queryForObject("SELECT full_path_seq FROM tb_resource WHERE resource_seq=? AND user_seq=?", String.class, parent, USER);
-        long id = jdbc.queryForObject("""
+        String path = parent == null
+                ? "/"
+                : jdbc.queryForObject(
+                        "SELECT full_path_seq FROM tb_resource WHERE resource_seq=? AND user_seq=?",
+                        String.class,
+                        parent,
+                        USER);
+        long id = jdbc.queryForObject(
+                """
                 INSERT INTO tb_resource(user_seq,owner_seq,latest_owner_seq,resource_type,resource_name,original_file_name,resource_save_name,ext,content_type,
                                         size_byte,register_user_seq,parent_folder_seq,full_path_seq)
                 VALUES(?,?,?,'FILE',?,'test.txt',?,'txt','text/plain',10,?,?,?) RETURNING resource_seq""",
-                Long.class, USER, USER, USER, key.substring(KEY_PREFIX.length()) + ".txt", key, USER, parent, path);
+                Long.class,
+                USER,
+                USER,
+                USER,
+                key.substring(KEY_PREFIX.length()) + ".txt",
+                key,
+                USER,
+                parent,
+                path);
         created.add(id);
-        jdbc.update("INSERT INTO tb_resource_version(user_seq,resource_seq,owner_seq,resource_save_name,size_byte,status,register_user_seq) VALUES(?,?,?,?,5,'SUCCESS',?)",
-                USER, id, USER, key + "-version", USER);
+        jdbc.update(
+                "INSERT INTO tb_resource_version(user_seq,resource_seq,owner_seq,resource_save_name,size_byte,status,register_user_seq) VALUES(?,?,?,?,5,'SUCCESS',?)",
+                USER,
+                id,
+                USER,
+                key + "-version",
+                USER);
         jdbc.update("UPDATE tb_user SET use_quota_byte=use_quota_byte+15 WHERE user_seq=?", USER);
         return id;
     }
 
     long folder() {
-        long id = resources.saveFolderWithCopyCheck(FolderUploadDto.builder().userSeq(USER).ownerSeq(USER)
-                .baseFolderName("trash-concurrency-" + UUID.randomUUID()).originalFolderName("trash-concurrency").build()).resourceSeq();
+        long id = resources
+                .saveFolderWithCopyCheck(FolderUploadDto.builder()
+                        .userSeq(USER)
+                        .ownerSeq(USER)
+                        .baseFolderName("trash-concurrency-" + UUID.randomUUID())
+                        .originalFolderName("trash-concurrency")
+                        .build())
+                .resourceSeq();
         created.add(id);
         return id;
     }
 
     String flags(long id) {
-        return jdbc.queryForObject("SELECT is_delete || '/' || is_locked FROM tb_resource WHERE user_seq=? AND resource_seq=?", String.class, USER, id);
+        return jdbc.queryForObject(
+                "SELECT is_delete || '/' || is_locked FROM tb_resource WHERE user_seq=? AND resource_seq=?",
+                String.class,
+                USER,
+                id);
     }
 
     int count(String table, long id) {
-        return jdbc.queryForObject("SELECT count(*) FROM " + table + " WHERE user_seq=? AND resource_seq=?", Integer.class, USER, id);
+        return jdbc.queryForObject(
+                "SELECT count(*) FROM " + table + " WHERE user_seq=? AND resource_seq=?", Integer.class, USER, id);
     }
 
     /**
@@ -153,15 +212,20 @@ class TrashConcurrencyIntegrationTest {
     boolean lockFromOtherConnection(long id) {
         try {
             return pool.submit(() -> {
-                try {
-                    return Boolean.TRUE.equals(new TransactionTemplate(txManager).execute(s -> {
-                        jdbc.execute("SET LOCAL lock_timeout = '1500ms'");
-                        return jdbc.update("UPDATE tb_resource SET is_locked='Y' WHERE user_seq=? AND resource_seq=?", USER, id) == 1;
-                    }));
-                } catch (DataAccessException blocked) {
-                    return false;
-                }
-            }).get(10, TimeUnit.SECONDS);
+                        try {
+                            return Boolean.TRUE.equals(new TransactionTemplate(txManager).execute(s -> {
+                                jdbc.execute("SET LOCAL lock_timeout = '1500ms'");
+                                return jdbc.update(
+                                                "UPDATE tb_resource SET is_locked='Y' WHERE user_seq=? AND resource_seq=?",
+                                                USER,
+                                                id)
+                                        == 1;
+                            }));
+                        } catch (DataAccessException blocked) {
+                            return false;
+                        }
+                    })
+                    .get(10, TimeUnit.SECONDS);
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }
@@ -265,18 +329,27 @@ class TrashConcurrencyIntegrationTest {
 
         var first = async(() -> files.delete(id, user));
         var second = async(() -> files.delete(id, user));
-        List<Throwable> outcomes = new ArrayList<>(List.of(Optional.ofNullable(first.get(30, TimeUnit.SECONDS)).orElse(new Success()),
+        List<Throwable> outcomes = new ArrayList<>(List.of(
+                Optional.ofNullable(first.get(30, TimeUnit.SECONDS)).orElse(new Success()),
                 Optional.ofNullable(second.get(30, TimeUnit.SECONDS)).orElse(new Success())));
 
-        assertThat(outcomes).as("결과(성공=Success)").filteredOn(t -> t instanceof Success).hasSize(1);
-        Throwable failure = outcomes.stream().filter(t -> !(t instanceof Success)).findFirst().orElseThrow();
+        assertThat(outcomes)
+                .as("결과(성공=Success)")
+                .filteredOn(t -> t instanceof Success)
+                .hasSize(1);
+        Throwable failure = outcomes.stream()
+                .filter(t -> !(t instanceof Success))
+                .findFirst()
+                .orElseThrow();
         assertThat(code(failure)).as("늦은 쪽 실패 원인: " + failure).isEqualTo(ResourceErrorCode.NOT_FOUND);
         assertThat(count("tb_trash", id)).isOne();
         assertThat(flags(id)).isEqualTo("Y/N");
     }
 
     static final class Success extends Throwable {
-        Success() { super("success", null, false, false); }
+        Success() {
+            super("success", null, false, false);
+        }
     }
 
     // ------------------------------------------------------------------ 기능 — 잠김·종류·없는 대상
@@ -316,12 +389,18 @@ class TrashConcurrencyIntegrationTest {
         long id = file(null);
         long folder = folder();
 
-        assertThat(code(catchAll(() -> folders.delete(id, user)))).as("파일을 폴더 API 로").isEqualTo(ResourceErrorCode.NOT_FOUND);
-        assertThat(code(catchAll(() -> files.delete(folder, user)))).as("폴더를 파일 API 로").isEqualTo(ResourceErrorCode.NOT_FOUND);
+        assertThat(code(catchAll(() -> folders.delete(id, user))))
+                .as("파일을 폴더 API 로")
+                .isEqualTo(ResourceErrorCode.NOT_FOUND);
+        assertThat(code(catchAll(() -> files.delete(folder, user))))
+                .as("폴더를 파일 API 로")
+                .isEqualTo(ResourceErrorCode.NOT_FOUND);
         assertThat(code(catchAll(() -> files.delete(-1L, user)))).as("없는 대상").isEqualTo(ResourceErrorCode.NOT_FOUND);
         files.delete(id, user);
         assertThat(code(catchAll(() -> files.delete(id, user)))).as("이미 휴지통").isEqualTo(ResourceErrorCode.NOT_FOUND);
-        assertThat(mcp.deleteResource(id).errorCode()).as("MCP 이미 휴지통").isEqualTo(ResourceErrorCode.NOT_FOUND.getErrorCode());
+        assertThat(mcp.deleteResource(id).errorCode())
+                .as("MCP 이미 휴지통")
+                .isEqualTo(ResourceErrorCode.NOT_FOUND.getErrorCode());
     }
 
     @Test
@@ -351,7 +430,8 @@ class TrashConcurrencyIntegrationTest {
     void emptyTrashBatch_waitsForRestore_andKeepsRestoredFile() throws Exception {
         long id = file(null);
         files.delete(id, user);
-        long trashSeq = jdbc.queryForObject("SELECT trash_seq FROM tb_trash WHERE user_seq=? AND resource_seq=?", Long.class, USER, id);
+        long trashSeq = jdbc.queryForObject(
+                "SELECT trash_seq FROM tb_trash WHERE user_seq=? AND resource_seq=?", Long.class, USER, id);
         long quotaInTrash = quota();
 
         // 복원 트랜잭션이 사용자 행을 잡고 아직 커밋하지 않은 시점(복원 감사 기록)에 그 trash_seq 묶음 비우기를 시작한다.
@@ -360,7 +440,7 @@ class TrashConcurrencyIntegrationTest {
         hooks.put(EventName.FILE_RESTORE, () -> {
             emptying[0] = pool.submit(() -> cleanUp.cleanUpResourcesByUser(USER, List.of(trashSeq)));
             try {
-                Thread.sleep(1500);   // 비우기 쪽이 사용자 행 잠금에서 기다리게 될 때까지
+                Thread.sleep(1500); // 비우기 쪽이 사용자 행 잠금에서 기다리게 될 때까지
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -376,8 +456,12 @@ class TrashConcurrencyIntegrationTest {
         assertThat(count("tb_trash", id)).isZero();
         assertThat(count("tb_resource_version", id)).isOne();
         assertThat(quota()).as("사용량은 복원 전과 같음(빠지지 않음)").isEqualTo(quotaInTrash);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_storage_deletion WHERE storage_key LIKE ?", Integer.class, KEY_PREFIX + "%"))
-                .as("복원된 파일의 스토리지 삭제 등록 없음").isZero();
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM tb_storage_deletion WHERE storage_key LIKE ?",
+                        Integer.class,
+                        KEY_PREFIX + "%"))
+                .as("복원된 파일의 스토리지 삭제 등록 없음")
+                .isZero();
     }
 
     static Throwable catchAll(Runnable r) {

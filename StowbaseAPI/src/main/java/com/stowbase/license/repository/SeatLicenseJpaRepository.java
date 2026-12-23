@@ -3,8 +3,8 @@ package com.stowbase.license.repository;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.UserStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 /**
  * SEAT 좌석 집계용 tb_user Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultSeatLicenseRepository} 만 주입받아 위임한다.

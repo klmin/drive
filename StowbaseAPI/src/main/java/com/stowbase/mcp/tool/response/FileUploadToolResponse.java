@@ -8,13 +8,5 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * editUrl은 웹오피스 편집 가능 확장자이고 요청자에게 EDIT 권한이 있을 때만 실린다(read 동형 — 필드 유무가 시그널).
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record FileUploadToolResponse
-(
-    Long resourceSeq,
-    String resourceName,
-    Long sizeByte,
-    String webViewUrl,
-    String editUrl
-)
-{
-}
+public record FileUploadToolResponse(
+        Long resourceSeq, String resourceName, Long sizeByte, String webViewUrl, String editUrl) {}

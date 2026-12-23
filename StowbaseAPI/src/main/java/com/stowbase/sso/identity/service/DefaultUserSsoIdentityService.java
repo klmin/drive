@@ -3,18 +3,17 @@ package com.stowbase.sso.identity.service;
 import com.stowbase.sso.identity.converter.UserSsoIdentityConverter;
 import com.stowbase.sso.identity.dto.UserSsoIdentitySaveDto;
 import com.stowbase.sso.identity.repository.UserSsoIdentityRepository;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.time.Instant;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class DefaultUserSsoIdentityService implements UserSsoIdentityService {
-    
+
     private final UserSsoIdentityConverter userSsoIdentityConverter;
     private final UserSsoIdentityRepository userSsoIdentityRepository;
 
@@ -28,7 +27,7 @@ public class DefaultUserSsoIdentityService implements UserSsoIdentityService {
     public void updateLastCallbackAt(long ssoUserIdentitySeq, Instant lastCallbackAt) {
         userSsoIdentityRepository.updateLastCallbackAt(ssoUserIdentitySeq, lastCallbackAt);
     }
-    
+
     @Override
     public void deleteByUsers(List<Integer> userSeqList) {
         var result = userSsoIdentityRepository.deleteByUserSeqList(userSeqList);

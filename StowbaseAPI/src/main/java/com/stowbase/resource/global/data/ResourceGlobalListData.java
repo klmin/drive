@@ -6,16 +6,15 @@ import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.user.enums.UserStatus;
-import lombok.*;
-
 import java.time.Instant;
+import lombok.*;
 
 @Builder
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ResourceGlobalListData implements SortFieldHolder, PartitionKeyProvider {
-    
+
     private Long resourceSeq;
     private Integer userSeq;
     private Integer ownerSeq;
@@ -66,7 +65,7 @@ public class ResourceGlobalListData implements SortFieldHolder, PartitionKeyProv
     public Instant getShareDate() {
         return null;
     }
-    
+
     @Override
     public Integer getSharedByUserSeq() {
         return userSeq;

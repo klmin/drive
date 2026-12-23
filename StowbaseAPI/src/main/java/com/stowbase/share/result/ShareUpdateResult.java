@@ -15,13 +15,9 @@ import java.util.Set;
  * @param externalShrinkResult 링크 축소(전체공개->조직링크 전환) 정리분 — 해당 전환이 아니면 null.
  *                             외부 테넌트 유저(잔존 target 제외)의 메타 삭제. 전용 cascade 로 dispatch.
  */
-public record ShareUpdateResult
-(
-    Integer sharedByUserSeq,
-    Set<Integer> addedUserSeqSet,
-    ShareDeleteResult deleteResult,
-    ShareDeleteResult linkDeleteResult,
-    ShareExternalShrinkResult externalShrinkResult
-)
-{
-}
+public record ShareUpdateResult(
+        Integer sharedByUserSeq,
+        Set<Integer> addedUserSeqSet,
+        ShareDeleteResult deleteResult,
+        ShareDeleteResult linkDeleteResult,
+        ShareExternalShrinkResult externalShrinkResult) {}

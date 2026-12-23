@@ -16,7 +16,7 @@ class S3ConnectionPropertyTest {
     public StorageAdminProperty storageAdminProperty;
 
     @Test
-    void test(){
+    void test() {
         log.info("s3ConnectionProperty : {}", s3ConnectionProperty);
         log.info("storageAdminProperty : {}", storageAdminProperty);
     }

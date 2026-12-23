@@ -16,12 +16,13 @@ import java.util.regex.Matcher;
  */
 final class AccountNumberPattern extends RegexPiiPattern {
 
-    private static final List<String> CONTEXT = List.of("계좌", "입금", "송금", "예금주", "은행", "뱅크", "농협", "신한", "새마을", "우체국",
-            "신협", "account", "bank");
-    private static final List<String> BANK_NAMES = List.of("국민", "우리", "하나", "기업", "수협", "씨티", "산업", "부산", "대구", "광주",
-            "경남", "전북", "제주", "kb", "nh", "sc");
-    private static final List<String> NOT_THIS = List.of("송장", "주문", "사업자", "등록번호", "관리번호", "회원번호", "고객번호", "거래번호",
-            "승인", "고객센터", "대표", "전화", "문의", "연락처", "tel", "fax", "팩스", "카드");
+    private static final List<String> CONTEXT =
+            List.of("계좌", "입금", "송금", "예금주", "은행", "뱅크", "농협", "신한", "새마을", "우체국", "신협", "account", "bank");
+    private static final List<String> BANK_NAMES =
+            List.of("국민", "우리", "하나", "기업", "수협", "씨티", "산업", "부산", "대구", "광주", "경남", "전북", "제주", "kb", "nh", "sc");
+    private static final List<String> NOT_THIS = List.of(
+            "송장", "주문", "사업자", "등록번호", "관리번호", "회원번호", "고객번호", "거래번호", "승인", "고객센터", "대표", "전화", "문의", "연락처", "tel",
+            "fax", "팩스", "카드");
 
     AccountNumberPattern() {
         super(PiiType.ACCOUNT, "(?<![\\d-])\\d{2,6}(?:-\\d{2,7}){1,3}(?![\\d-])|(?<![\\d-])\\d{10,14}(?![\\d-])");
@@ -31,8 +32,11 @@ final class AccountNumberPattern extends RegexPiiPattern {
     boolean accept(Matcher m, CharSequence text) {
         String value = m.group();
         String number = digits(value);
-        if (number.length() < 10 || number.length() > 14 || number.matches("01[016789]\\d{7,8}")
-                || value.matches("0(?:2|[3-6][1-5]|[5-8]0\\d?)-\\d{3,4}-\\d{4}") || (value.equals(number) && startsWithDate(number))) {
+        if (number.length() < 10
+                || number.length() > 14
+                || number.matches("01[016789]\\d{7,8}")
+                || value.matches("0(?:2|[3-6][1-5]|[5-8]0\\d?)-\\d{3,4}-\\d{4}")
+                || (value.equals(number) && startsWithDate(number))) {
             return false;
         }
         return switch (context(m, text, CONTEXT, NOT_THIS)) {

@@ -1,9 +1,8 @@
 package com.stowbase.oauth2.jwk.data;
 
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.time.Instant;
 
 /** 유효한 JWK 한 건 — 읽기 전용 값(OAuth2KeyManager 캐시 reload 용). expiration_date NULL = 현역 서명 키. */
 @Getter

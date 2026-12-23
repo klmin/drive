@@ -5,12 +5,11 @@ import com.stowbase.objectmapper.util.ObjectMapperUtil;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.role.service.UserRoleFindService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * USER_INFO_UPDATE / ADMIN_INFO_UPDATE 감사 로그 기록 헬퍼.
@@ -36,7 +35,8 @@ public class UserInfoUpdateAuditSupport {
         record(before, before.getUserName(), before.getTotalQuotaByte(), newCountryCode, newPhone);
     }
 
-    public void record(UserDetailData before, String newName, Long newStorageQuota, String newCountryCode, String newPhone) {
+    public void record(
+            UserDetailData before, String newName, Long newStorageQuota, String newCountryCode, String newPhone) {
         Map<String, Object> beforeMap = new LinkedHashMap<>();
         Map<String, Object> afterMap = new LinkedHashMap<>();
 
@@ -49,16 +49,23 @@ public class UserInfoUpdateAuditSupport {
             return;
         }
 
-        EventName eventName = userRoleFindService.holds(before.getUserSeq(), RoleType.ADMIN) ? EventName.ADMIN_INFO_UPDATE : EventName.USER_INFO_UPDATE;
+        EventName eventName = userRoleFindService.holds(before.getUserSeq(), RoleType.ADMIN)
+                ? EventName.ADMIN_INFO_UPDATE
+                : EventName.USER_INFO_UPDATE;
         // Resource 표시용 objectName은 "변경 후" 이름으로 남긴다(이름 미변경 시엔 newName == 기존 이름).
         // userId(이메일)는 정보 수정으로 바뀌지 않으므로 before의 값을 그대로 사용.
         String objectName = newName != null ? newName : before.getUserName();
-        UserAuditSupport.record(eventName, before.getUserSeq().longValue(), before.getUserId(), objectName,
+        UserAuditSupport.record(
+                eventName,
+                before.getUserSeq().longValue(),
+                before.getUserId(),
+                objectName,
                 objectMapperUtil.writeValueAsString(beforeMap),
                 objectMapperUtil.writeValueAsString(afterMap));
     }
 
-    private void putIfChanged(Map<String, Object> before, Map<String, Object> after, String key, Object oldValue, Object newValue) {
+    private void putIfChanged(
+            Map<String, Object> before, Map<String, Object> after, String key, Object oldValue, Object newValue) {
         if (!Objects.equals(oldValue, newValue)) {
             before.put(key, oldValue);
             after.put(key, newValue);

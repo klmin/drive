@@ -36,16 +36,21 @@ public class DocumentController {
     private final DocumentResponseConverter documentResponseConverter;
 
     @ExternalApi
-    @Operation(summary = "Create a document",
-            description = "Creates a document using the requested document type and destination, then returns information about the new item.")
+    @Operation(
+            summary = "Create a document",
+            description =
+                    "Creates a document using the requested document type and destination, then returns information about the new item.")
     @RequiredApiScope(ApiKeyScope.WRITE)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @CheckResourcePermission(value = SharePermissionType.UPLOAD, resourceSeq = "#request.pfs", sharedByUserSeq = "#request.ss")
-    public ResponseEntity<ApiResponse<DocumentCreateResponse>> create(@RequestBody @Valid DocumentCreateRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+    @CheckResourcePermission(
+            value = SharePermissionType.UPLOAD,
+            resourceSeq = "#request.pfs",
+            sharedByUserSeq = "#request.ss")
+    public ResponseEntity<ApiResponse<DocumentCreateResponse>> create(
+            @RequestBody @Valid DocumentCreateRequest request, @AuthenticationPrincipal CustomUserDetails details) {
         var command = documentRequestConverter.toCreateCommand(request);
         var info = documentCreateUseCase.create(command, details.getUserSeq());
         return ApiResponse.created(documentResponseConverter.toCreateResponse(info));
     }
-
 }

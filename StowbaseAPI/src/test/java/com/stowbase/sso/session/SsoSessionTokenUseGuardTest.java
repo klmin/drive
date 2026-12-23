@@ -1,20 +1,19 @@
 package com.stowbase.sso.session;
 
-import com.stowbase.global.redis.StowbaseRedisProperty;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.data.redis.RedisConnectionFailureException;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
-
-import java.time.Duration;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+
+import com.stowbase.global.redis.StowbaseRedisProperty;
+import java.time.Duration;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 
 @DisplayName("SSO 세션 토큰 한 번만 쓰기")
 class SsoSessionTokenUseGuardTest {
@@ -40,7 +39,8 @@ class SsoSessionTokenUseGuardTest {
         ValueOperations<String, String> ops = mock(ValueOperations.class);
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.setIfAbsent(eq("stowbase:sso-st:10:jti-1"), eq("1"), eq(TTL))).thenReturn(true, false);
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new StowbaseRedisProperty("stowbase:"), new LocalSsoSessionTokenUseGuard());
+        var guard = new RedisSsoSessionTokenUseGuard(
+                redis, new StowbaseRedisProperty("stowbase:"), new LocalSsoSessionTokenUseGuard());
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
@@ -55,7 +55,8 @@ class SsoSessionTokenUseGuardTest {
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .thenThrow(new RedisConnectionFailureException("down"));
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new StowbaseRedisProperty("stowbase:"), new LocalSsoSessionTokenUseGuard());
+        var guard = new RedisSsoSessionTokenUseGuard(
+                redis, new StowbaseRedisProperty("stowbase:"), new LocalSsoSessionTokenUseGuard());
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
@@ -71,7 +72,8 @@ class SsoSessionTokenUseGuardTest {
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .thenReturn(true)
                 .thenThrow(new RedisConnectionFailureException("down"));
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new StowbaseRedisProperty("stowbase:"), new LocalSsoSessionTokenUseGuard());
+        var guard = new RedisSsoSessionTokenUseGuard(
+                redis, new StowbaseRedisProperty("stowbase:"), new LocalSsoSessionTokenUseGuard());
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
@@ -86,11 +88,12 @@ class SsoSessionTokenUseGuardTest {
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class))).thenReturn(true);
         var local = new LocalSsoSessionTokenUseGuard();
-        local.markUsed(10, "jti-1", TTL);   // 같은 서버의 다른 요청이 먼저 표시했다
+        local.markUsed(10, "jti-1", TTL); // 같은 서버의 다른 요청이 먼저 표시했다
         var guard = new RedisSsoSessionTokenUseGuard(redis, new StowbaseRedisProperty("stowbase:"), local);
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();
-        org.mockito.Mockito.verify(ops, org.mockito.Mockito.never()).setIfAbsent(anyString(), anyString(), any(Duration.class));
+        org.mockito.Mockito.verify(ops, org.mockito.Mockito.never())
+                .setIfAbsent(anyString(), anyString(), any(Duration.class));
     }
 
     @Test
@@ -102,8 +105,9 @@ class SsoSessionTokenUseGuardTest {
         when(redis.opsForValue()).thenReturn(ops);
         when(ops.setIfAbsent(anyString(), anyString(), any(Duration.class)))
                 .thenThrow(new RedisConnectionFailureException("down"))
-                .thenReturn(true);   // 복구 뒤 Redis 에는 표시가 없다
-        var guard = new RedisSsoSessionTokenUseGuard(redis, new StowbaseRedisProperty("stowbase:"), new LocalSsoSessionTokenUseGuard());
+                .thenReturn(true); // 복구 뒤 Redis 에는 표시가 없다
+        var guard = new RedisSsoSessionTokenUseGuard(
+                redis, new StowbaseRedisProperty("stowbase:"), new LocalSsoSessionTokenUseGuard());
 
         assertThat(guard.markUsed(10, "jti-1", TTL)).isTrue();
         assertThat(guard.markUsed(10, "jti-1", TTL)).isFalse();

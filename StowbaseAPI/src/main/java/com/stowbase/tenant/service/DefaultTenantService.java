@@ -13,6 +13,7 @@ import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.repository.TenantRepository;
 import com.stowbase.valid.StowbaseAssert;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -20,8 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.util.StringUtils;
-
-import java.util.List;
 
 /**
  * 테넌트 쓰기 — 고칠 행은 {@link TenantRepository} 에서 관리 엔티티로 한 번 로드해 {@link Tenant} 변경 메서드로 고친다(커밋 때 변경 감지, 수정 감사는 Auditing — W6).
@@ -86,7 +85,8 @@ public class DefaultTenantService implements TenantService {
                 ? tenantRepository.findByTenantTypeAndDomainIsNotNull(TenantType.SELF_MANAGED)
                 : tenantRepository.findByBaseDomainSeq(baseDomainSeq);
         for (Tenant tenant : tenants) {
-            String subdomain = firstBinding ? DomainComposer.extractLeadingSubdomain(tenant.getDomain()) : tenant.getSubdomain();
+            String subdomain =
+                    firstBinding ? DomainComposer.extractLeadingSubdomain(tenant.getDomain()) : tenant.getSubdomain();
             String domain = DomainComposer.compose(subdomain, baseDomain);
             requireAcceptableDomain(domain);
             tenant.changeDomainBinding(domain, subdomain, baseDomainSeq);
@@ -124,7 +124,6 @@ public class DefaultTenantService implements TenantService {
             throw ApiRuntimeException.type(TenantErrorCode.INVALID_TENANT_DOMAIN);
         }
     }
-
 
     @Override
     public void delete(int tenantSeq) {

@@ -1,12 +1,11 @@
 package com.stowbase.oauth2.connection.dto;
 
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 /**
  * 연결 목록 조회 결과 — tb_oauth2_client_connection LEFT JOIN oauth2_registered_client.

@@ -1,11 +1,10 @@
 package com.stowbase.upload.session.service;
 
 import com.stowbase.upload.session.properties.UploadSessionProperty;
+import java.util.function.IntSupplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.function.IntSupplier;
 
 /**
  * 세션 정리 스케줄러 본체(docs/design/upload-session-redesign.md §9.3) — 트랜잭션 없이 묶음 단위 트랜잭션({@link UploadSessionCleanupService})을 반복한다.
@@ -38,7 +37,8 @@ public class UploadSessionCleanupProcessor {
         int staleCompleting = repeat(uploadSessionCleanupService::failStaleCompletingBatch);
         if (staleCompleting > 0) {
             // 정상이면 생기지 않는다 — complete 처리 중 서버 다운·커밋 결과 불명확·조립이 시간 제한보다 오래 걸림.
-            // 알림은 stowbase_upload_session_ended_total{reason="completing_timeout"} 로 건다(observability 알림 규칙 stowbase-upload-completing-timeout)
+            // 알림은 stowbase_upload_session_ended_total{reason="completing_timeout"} 로 건다(observability 알림 규칙
+            // stowbase-upload-completing-timeout)
             log.warn("[UploadSessionCleanupProcessor] COMPLETING timed out sessions: {}", staleCompleting);
         }
         int purged = repeat(uploadSessionCleanupService::purgeFinishedBatch);

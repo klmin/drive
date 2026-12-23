@@ -1,9 +1,17 @@
 package com.stowbase.user.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.SignupType;
 import com.stowbase.user.enums.UserStatus;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -13,16 +21,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-import java.util.function.Supplier;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * SEAT 좌석 동시성 — 코드 리뷰 P2 재현. 남은 좌석 1개에서 서로 다른 행을 고치는 두 요청(활성화·등록)이 겹치면 뒤 요청은 앞 요청이 커밋한 좌석까지 세야 한다.
@@ -45,12 +43,15 @@ class SeatConcurrencyTest {
      * 두 트랜잭션을 각자의 스레드에서 돌린다. 공용 풀은 2 vCPU(병렬도 1)에서 워커가 하나뿐이라, JDK 25 부터는 잠금을 쥐고 기다리는 A 가
      * 그 워커를 차지해 B 가 시작조차 못 한다(JDK 21 까지는 병렬도 1 이면 작업마다 스레드를 만들었다).
      */
-    private static final Executor THREAD_PER_TASK = Executors.newThreadPerTaskExecutor(Thread.ofPlatform().daemon().factory());
+    private static final Executor THREAD_PER_TASK =
+            Executors.newThreadPerTaskExecutor(Thread.ofPlatform().daemon().factory());
 
     @Autowired
     private UserRepository repository;
+
     @Autowired
     private TransactionTemplate transactionTemplate;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -73,8 +74,18 @@ class SeatConcurrencyTest {
     }
 
     private static User newUser(String suffix, UserStatus status) {
-        return User.createUser(ID_PREFIX + suffix + "@example.com", TENANT, null, SignupType.LOCAL, "좌석" + suffix, status,
-                0L, SUPER_ADMIN, null, null, null);
+        return User.createUser(
+                ID_PREFIX + suffix + "@example.com",
+                TENANT,
+                null,
+                SignupType.LOCAL,
+                "좌석" + suffix,
+                status,
+                0L,
+                SUPER_ADMIN,
+                null,
+                null,
+                null);
     }
 
     private int insertCommitted(String suffix, UserStatus status) {
@@ -84,7 +95,8 @@ class SeatConcurrencyTest {
     }
 
     private int activeCount() {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM tb_user WHERE status = 'ACTIVE' AND tenant_seq = ?", Integer.class, TENANT);
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tb_user WHERE status = 'ACTIVE' AND tenant_seq = ?", Integer.class, TENANT);
     }
 
     private boolean activate(int userSeq) {
@@ -126,15 +138,18 @@ class SeatConcurrencyTest {
         CountDownLatch aConsumed = new CountDownLatch(1);
         CountDownLatch bWaiting = new CountDownLatch(1);
 
-        CompletableFuture<Boolean> a = CompletableFuture.supplyAsync(() -> transactionTemplate.execute(s -> {
-            boolean ok = first.get();
-            aConsumed.countDown();
-            await(bWaiting);
-            return ok;
-        }), THREAD_PER_TASK);
+        CompletableFuture<Boolean> a = CompletableFuture.supplyAsync(
+                () -> transactionTemplate.execute(s -> {
+                    boolean ok = first.get();
+                    aConsumed.countDown();
+                    await(bWaiting);
+                    return ok;
+                }),
+                THREAD_PER_TASK);
         await(aConsumed);
 
-        CompletableFuture<Boolean> b = CompletableFuture.supplyAsync(() -> transactionTemplate.execute(s -> second.get()), THREAD_PER_TASK);
+        CompletableFuture<Boolean> b =
+                CompletableFuture.supplyAsync(() -> transactionTemplate.execute(s -> second.get()), THREAD_PER_TASK);
         waitUntilBlockedOnLock();
         bWaiting.countDown();
 
@@ -148,7 +163,8 @@ class SeatConcurrencyTest {
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
             Integer waiting = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'", Integer.class);
+                    "SELECT COUNT(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'",
+                    Integer.class);
             if (waiting != null && waiting > 0) {
                 return;
             }

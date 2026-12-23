@@ -2,10 +2,9 @@ package com.stowbase.api.v1.admin.response;
 
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.List;
 
 /**
  * 사용자 단건 조회 응답 — application AdminUserDetailInfo에서 AdminResponseConverter가 조립한다

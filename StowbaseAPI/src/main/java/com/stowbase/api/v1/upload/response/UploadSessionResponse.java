@@ -12,23 +12,19 @@ import java.util.List;
  * @param resourceSeq   COMPLETED 결과 파일
  * @param resourceName  COMPLETED 확정 이름(같은 이름이 있으면 넘버링된 이름)
  */
-public record UploadSessionResponse
-(
-    String sessionId,
-    String status,
-    String failReason,
-    String saveType,
-    String fileName,
-    long size,
-    Long parentFolderSeq,
-    Long targetResourceSeq,
-    Long partSize,
-    Integer partCount,
-    List<Integer> uploadedParts,
-    Long resourceSeq,
-    String resourceName,
-    Instant lastActivity,
-    Instant createDate
-)
-{
-}
+public record UploadSessionResponse(
+        String sessionId,
+        String status,
+        String failReason,
+        String saveType,
+        String fileName,
+        long size,
+        Long parentFolderSeq,
+        Long targetResourceSeq,
+        Long partSize,
+        Integer partCount,
+        List<Integer> uploadedParts,
+        Long resourceSeq,
+        String resourceName,
+        Instant lastActivity,
+        Instant createDate) {}

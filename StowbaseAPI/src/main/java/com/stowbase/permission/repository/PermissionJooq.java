@@ -1,10 +1,19 @@
 package com.stowbase.permission.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.ne;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_SHARE;
+import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
+import static com.stowbase.jooq.Tables.TB_USER;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbShare;
 import com.stowbase.jooq.tables.TbShareTarget;
 import com.stowbase.jooq.tables.TbUser;
 import com.stowbase.share.enums.ShareType;
+import java.util.List;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
 import org.jooq.DataType;
@@ -17,16 +26,6 @@ import org.jooq.SelectOnConditionStep;
 import org.jooq.Table;
 import org.jooq.impl.SQLDataType;
 
-import java.util.List;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.global.jooq.JooqConditions.ne;
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_SHARE;
-import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
-import static com.stowbase.jooq.Tables.TB_USER;
-import static org.jooq.impl.DSL.*;
-
 /**
  * 리소스 권한 조회 공용 jOOQ 조각 — 구 ResourcePermission.xml 과 SharePermission.xml 이 각자 들고 있던 같은 꼴의 CTE 3개와 SELECT 절(10-30 작업 B P1-② 에서 PermissionSql 문자열 → jOOQ).
  * <p>
@@ -36,8 +35,7 @@ import static org.jooq.impl.DSL.*;
  */
 final class PermissionJooq {
 
-    private PermissionJooq() {
-    }
+    private PermissionJooq() {}
 
     static final Name RESOURCE_RECURSIVE = name("resource_recursive");
     private static final Name NEAREST_LINK = name("nearest_link_share_resource");
@@ -52,14 +50,27 @@ final class PermissionJooq {
     static CommonTableExpression<?> resourceRecursive(String seed, Condition isDeleteStep) {
         TbResource a = TB_RESOURCE.as("a");
         Table<Record> b = table(RESOURCE_RECURSIVE).as("b");
-        return RESOURCE_RECURSIVE.as(
-                select(col(null, "resource_seq", SQLDataType.BIGINT), col(null, "resource_seq", SQLDataType.BIGINT).as("ancestor_resource_seq"),
-                        col(null, "parent_folder_seq", SQLDataType.BIGINT).as("parent_folder_seq"), col(null, "user_seq", SQLDataType.INTEGER), inline(0).as("depth"))
-                        .from(table(name(seed)))
-                        .unionAll(select(col("b", "resource_seq", SQLDataType.BIGINT), a.RESOURCE_SEQ.as("ancestor_resource_seq"), a.PARENT_FOLDER_SEQ, a.USER_SEQ.as("user_seq"),
-                                col("b", "depth", SQLDataType.INTEGER).plus(inline(1)).as("depth"))
-                                .from(a)
-                                .join(b).on(a.USER_SEQ.eq(col("b", "user_seq", SQLDataType.INTEGER)).and(a.RESOURCE_SEQ.eq(col("b", "parent_folder_seq", SQLDataType.BIGINT))).and(isDeleteStep))));
+        return RESOURCE_RECURSIVE.as(select(
+                        col(null, "resource_seq", SQLDataType.BIGINT),
+                        col(null, "resource_seq", SQLDataType.BIGINT).as("ancestor_resource_seq"),
+                        col(null, "parent_folder_seq", SQLDataType.BIGINT).as("parent_folder_seq"),
+                        col(null, "user_seq", SQLDataType.INTEGER),
+                        inline(0).as("depth"))
+                .from(table(name(seed)))
+                .unionAll(select(
+                                col("b", "resource_seq", SQLDataType.BIGINT),
+                                a.RESOURCE_SEQ.as("ancestor_resource_seq"),
+                                a.PARENT_FOLDER_SEQ,
+                                a.USER_SEQ.as("user_seq"),
+                                col("b", "depth", SQLDataType.INTEGER)
+                                        .plus(inline(1))
+                                        .as("depth"))
+                        .from(a)
+                        .join(b)
+                        .on(a.USER_SEQ
+                                .eq(col("b", "user_seq", SQLDataType.INTEGER))
+                                .and(a.RESOURCE_SEQ.eq(col("b", "parent_folder_seq", SQLDataType.BIGINT)))
+                                .and(isDeleteStep))));
     }
 
     /**
@@ -73,17 +84,39 @@ final class PermissionJooq {
         TbUser ru = TB_USER.as("ru");
         TbShare s = TB_SHARE.as("s");
         Field<Integer> rUser = col("r", "user_seq", SQLDataType.INTEGER);
-        Condition open = s.SHARE_TYPE.eq(inline(ShareType.PUBLIC_LINK, s.SHARE_TYPE))
+        Condition open = s.SHARE_TYPE
+                .eq(inline(ShareType.PUBLIC_LINK, s.SHARE_TYPE))
                 .or(s.SHARE_TYPE.eq(inline(ShareType.ORG_LINK, s.SHARE_TYPE)).and(ou.TENANT_SEQ.eq(ru.TENANT_SEQ)));
-        Condition link = ownerOrOpen ? eq(rUser, requester).or(ne(rUser, requester).and(open)) : open;
-        Table<?> ranked = select(col("r", "resource_seq", SQLDataType.BIGINT), rUser, s.RESOURCE_SEQ.as("share_resource_seq"), s.SHARE_SEQ, s.SHARE_TYPE,
-                        s.CAN_VIEW, s.CAN_EDIT, s.CAN_DOWNLOAD, s.CAN_UPLOAD, s.CAN_DELETE, s.CAN_SHARE, col("r", "depth", SQLDataType.INTEGER), rank())
+        Condition link =
+                ownerOrOpen ? eq(rUser, requester).or(ne(rUser, requester).and(open)) : open;
+        Table<?> ranked = select(
+                        col("r", "resource_seq", SQLDataType.BIGINT),
+                        rUser,
+                        s.RESOURCE_SEQ.as("share_resource_seq"),
+                        s.SHARE_SEQ,
+                        s.SHARE_TYPE,
+                        s.CAN_VIEW,
+                        s.CAN_EDIT,
+                        s.CAN_DOWNLOAD,
+                        s.CAN_UPLOAD,
+                        s.CAN_DELETE,
+                        s.CAN_SHARE,
+                        col("r", "depth", SQLDataType.INTEGER),
+                        rank())
                 .from(r)
-                .leftJoin(ou).on(ou.USER_SEQ.eq(rUser))
-                .leftJoin(ru).on(eq(ru.USER_SEQ, requester))
-                .join(s).on(s.USER_SEQ.eq(rUser).and(s.RESOURCE_SEQ.eq(col("r", "ancestor_resource_seq", SQLDataType.BIGINT))).and(link))
+                .leftJoin(ou)
+                .on(ou.USER_SEQ.eq(rUser))
+                .leftJoin(ru)
+                .on(eq(ru.USER_SEQ, requester))
+                .join(s)
+                .on(s.USER_SEQ
+                        .eq(rUser)
+                        .and(s.RESOURCE_SEQ.eq(col("r", "ancestor_resource_seq", SQLDataType.BIGINT)))
+                        .and(link))
                 .asTable("a");
-        return NEAREST_LINK.as(select(asterisk()).from(ranked).where(col(null, "rn", SQLDataType.INTEGER).eq(inline(1))));
+        return NEAREST_LINK.as(select(asterisk())
+                .from(ranked)
+                .where(col(null, "rn", SQLDataType.INTEGER).eq(inline(1))));
     }
 
     /** 가장 가까운 조상의 요청자 대상 공유(t). */
@@ -92,22 +125,46 @@ final class PermissionJooq {
         TbShare s = TB_SHARE.as("s");
         TbShareTarget t = TB_SHARE_TARGET.as("t");
         Field<Integer> rUser = col("r", "user_seq", SQLDataType.INTEGER);
-        Table<?> ranked = select(col("r", "resource_seq", SQLDataType.BIGINT), rUser, s.RESOURCE_SEQ.as("share_resource_seq"), s.SHARE_SEQ, t.SHARE_TARGET_SEQ, s.SHARE_TYPE,
-                        t.CAN_VIEW, t.CAN_EDIT, t.CAN_DOWNLOAD, t.CAN_UPLOAD, t.CAN_DELETE, t.CAN_SHARE, col("r", "depth", SQLDataType.INTEGER), rank())
+        Table<?> ranked = select(
+                        col("r", "resource_seq", SQLDataType.BIGINT),
+                        rUser,
+                        s.RESOURCE_SEQ.as("share_resource_seq"),
+                        s.SHARE_SEQ,
+                        t.SHARE_TARGET_SEQ,
+                        s.SHARE_TYPE,
+                        t.CAN_VIEW,
+                        t.CAN_EDIT,
+                        t.CAN_DOWNLOAD,
+                        t.CAN_UPLOAD,
+                        t.CAN_DELETE,
+                        t.CAN_SHARE,
+                        col("r", "depth", SQLDataType.INTEGER),
+                        rank())
                 .from(r)
-                .join(s).on(s.USER_SEQ.eq(rUser).and(s.RESOURCE_SEQ.eq(col("r", "ancestor_resource_seq", SQLDataType.BIGINT))))
-                .join(t).on(eq(t.USER_SEQ, requester).and(t.RESOURCE_SEQ.eq(s.RESOURCE_SEQ)).and(t.SHARED_BY_USER_SEQ.eq(s.USER_SEQ)).and(t.SHARE_SEQ.eq(s.SHARE_SEQ)))
+                .join(s)
+                .on(s.USER_SEQ.eq(rUser).and(s.RESOURCE_SEQ.eq(col("r", "ancestor_resource_seq", SQLDataType.BIGINT))))
+                .join(t)
+                .on(eq(t.USER_SEQ, requester)
+                        .and(t.RESOURCE_SEQ.eq(s.RESOURCE_SEQ))
+                        .and(t.SHARED_BY_USER_SEQ.eq(s.USER_SEQ))
+                        .and(t.SHARE_SEQ.eq(s.SHARE_SEQ)))
                 .asTable("a");
-        return NEAREST_TARGET.as(select(asterisk()).from(ranked).where(col(null, "rn", SQLDataType.INTEGER).eq(inline(1))));
+        return NEAREST_TARGET.as(select(asterisk())
+                .from(ranked)
+                .where(col(null, "rn", SQLDataType.INTEGER).eq(inline(1))));
     }
 
     private static Field<Integer> rank() {
-        return rowNumber().over(partitionBy(col("r", "resource_seq", SQLDataType.BIGINT)).orderBy(col("r", "depth", SQLDataType.INTEGER))).as("rn");
+        return rowNumber()
+                .over(partitionBy(col("r", "resource_seq", SQLDataType.BIGINT))
+                        .orderBy(col("r", "depth", SQLDataType.INTEGER)))
+                .as("rn");
     }
 
     // ------------------------------------------------------------------ 24컬럼 SELECT
 
-    private static final List<String> FLAG_COLUMNS = List.of("can_view", "can_edit", "can_download", "can_upload", "can_delete", "can_share");
+    private static final List<String> FLAG_COLUMNS =
+            List.of("can_view", "can_edit", "can_download", "can_upload", "can_delete", "can_share");
 
     private static final Field<Integer> USER_SEQ = col("r", "user_seq", SQLDataType.INTEGER);
     private static final Field<Long> RESOURCE_SEQ = col("r", "resource_seq", SQLDataType.BIGINT);
@@ -129,7 +186,8 @@ final class PermissionJooq {
 
     /** 24컬럼(구 permission SELECT 의 별칭 그대로). */
     static List<SelectField<?>> columns() {
-        List<SelectField<?>> columns = new java.util.ArrayList<>(List.of(USER_SEQ, RESOURCE_SEQ, L_SHARE_SEQ, L_SHARE_RESOURCE_SEQ, L_SHARE_TYPE));
+        List<SelectField<?>> columns = new java.util.ArrayList<>(
+                List.of(USER_SEQ, RESOURCE_SEQ, L_SHARE_SEQ, L_SHARE_RESOURCE_SEQ, L_SHARE_TYPE));
         for (int i = 0; i < FLAG_COLUMNS.size(); i++) {
             columns.add(L_FLAGS.get(i).as("share_" + FLAG_COLUMNS.get(i)));
         }
@@ -147,31 +205,66 @@ final class PermissionJooq {
 
     /** 시작 CTE 의 각 리소스에 t·l 을 LEFT JOIN — 호출부가 {@code with…} 의 select 에 이어 붙인다. */
     static <R extends Record> SelectOnConditionStep<R> permissionFrom(SelectJoinStep<R> from) {
-        return from
-                .leftJoin(table(NEAREST_TARGET).as("t")).on(col("t", "user_seq", SQLDataType.INTEGER).eq(USER_SEQ).and(col("t", "resource_seq", SQLDataType.BIGINT).eq(RESOURCE_SEQ)))
-                .leftJoin(table(NEAREST_LINK).as("l")).on(col("l", "user_seq", SQLDataType.INTEGER).eq(USER_SEQ).and(col("l", "resource_seq", SQLDataType.BIGINT).eq(RESOURCE_SEQ)));
+        return from.leftJoin(table(NEAREST_TARGET).as("t"))
+                .on(col("t", "user_seq", SQLDataType.INTEGER)
+                        .eq(USER_SEQ)
+                        .and(col("t", "resource_seq", SQLDataType.BIGINT).eq(RESOURCE_SEQ)))
+                .leftJoin(table(NEAREST_LINK).as("l"))
+                .on(col("l", "user_seq", SQLDataType.INTEGER)
+                        .eq(USER_SEQ)
+                        .and(col("l", "resource_seq", SQLDataType.BIGINT).eq(RESOURCE_SEQ)));
     }
 
     /** {@link #columns} 결과 행 — ResourcePermissionData·SharePermissionData 가 같은 컬럼이라 공용으로 읽는다. 권한 Y/N 은 NULL 도 false(구 BooleanTypeHandler 와 동일). */
-    record Row(Integer userSeq, Long resourceSeq,
-               Long shareSeq, Long shareResourceSeq, ShareType shareType,
-               Boolean shareCanView, Boolean shareCanEdit, Boolean shareCanDownload, Boolean shareCanUpload, Boolean shareCanDelete, Boolean shareCanShare, Integer shareDepth,
-               Long shareTargetShareSeq, Long shareTargetSeq, Long shareTargetShareResourceSeq, ShareType shareTargetShareType,
-               Boolean shareTargetCanView, Boolean shareTargetCanEdit, Boolean shareTargetCanDownload, Boolean shareTargetCanUpload, Boolean shareTargetCanDelete, Boolean shareTargetCanShare,
-               Integer shareTargetDepth) {
-    }
+    record Row(
+            Integer userSeq,
+            Long resourceSeq,
+            Long shareSeq,
+            Long shareResourceSeq,
+            ShareType shareType,
+            Boolean shareCanView,
+            Boolean shareCanEdit,
+            Boolean shareCanDownload,
+            Boolean shareCanUpload,
+            Boolean shareCanDelete,
+            Boolean shareCanShare,
+            Integer shareDepth,
+            Long shareTargetShareSeq,
+            Long shareTargetSeq,
+            Long shareTargetShareResourceSeq,
+            ShareType shareTargetShareType,
+            Boolean shareTargetCanView,
+            Boolean shareTargetCanEdit,
+            Boolean shareTargetCanDownload,
+            Boolean shareTargetCanUpload,
+            Boolean shareTargetCanDelete,
+            Boolean shareTargetCanShare,
+            Integer shareTargetDepth) {}
 
     static Row read(Record rec) {
         return new Row(
-                rec.get(USER_SEQ), rec.get(RESOURCE_SEQ),
-                rec.get(L_SHARE_SEQ), rec.get(L_SHARE_RESOURCE_SEQ), rec.get(L_SHARE_TYPE),
-                yes(rec, "share_can_view"), yes(rec, "share_can_edit"), yes(rec, "share_can_download"),
-                yes(rec, "share_can_upload"), yes(rec, "share_can_delete"), yes(rec, "share_can_share"),
+                rec.get(USER_SEQ),
+                rec.get(RESOURCE_SEQ),
+                rec.get(L_SHARE_SEQ),
+                rec.get(L_SHARE_RESOURCE_SEQ),
+                rec.get(L_SHARE_TYPE),
+                yes(rec, "share_can_view"),
+                yes(rec, "share_can_edit"),
+                yes(rec, "share_can_download"),
+                yes(rec, "share_can_upload"),
+                yes(rec, "share_can_delete"),
+                yes(rec, "share_can_share"),
                 rec.get("share_depth", Integer.class),
-                rec.get("share_target_share_seq", Long.class), rec.get(T_SHARE_TARGET_SEQ), rec.get("share_target_share_resource_seq", Long.class),
+                rec.get("share_target_share_seq", Long.class),
+                rec.get(T_SHARE_TARGET_SEQ),
+                rec.get("share_target_share_resource_seq", Long.class),
                 rec.get("share_target_share_type", ShareType.class),
-                yes(rec, "share_target_can_view"), yes(rec, "share_target_can_edit"), yes(rec, "share_target_can_download"),
-                yes(rec, "share_target_can_upload"), yes(rec, "share_target_can_delete"), yes(rec, "share_target_can_share"),
+                yes(rec, "share_target_can_view"),
+                yes(rec, "share_target_can_edit"),
+                yes(rec, "share_target_can_download"),
+                yes(rec, "share_target_can_upload"),
+                yes(rec, "share_target_can_delete"),
+                yes(rec, "share_target_can_share"),
                 rec.get("share_target_depth", Integer.class));
     }
 

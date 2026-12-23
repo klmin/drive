@@ -10,9 +10,9 @@ public enum MfaStatus {
     DISABLED("미사용"),
     PENDING("등록중"),
     ENABLED("사용");
-    
+
     private final String name;
-    
+
     public boolean isPending() {
         return this == PENDING;
     }

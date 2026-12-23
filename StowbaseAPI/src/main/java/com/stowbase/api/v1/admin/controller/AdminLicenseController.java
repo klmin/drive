@@ -1,12 +1,10 @@
 package com.stowbase.api.v1.admin.controller;
 
-import com.stowbase.global.annotation.ParameterDoc;
 import com.hancom.weboffice.common.license.exception.LicenseException;
 import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.response.LicenseAuthResultResponse;
+import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.global.config.externalapi.ExternalApi;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.TenantContext;
@@ -17,8 +15,13 @@ import com.stowbase.license.dto.LicenseErrorResponse;
 import com.stowbase.license.exception.ResultCode;
 import com.stowbase.license.service.LicenseService;
 import com.stowbase.license.service.SeatLicenseService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.io.IOException;
+import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -29,10 +32,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.time.format.DateTimeFormatter;
-import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -46,11 +45,15 @@ public class AdminLicenseController {
     private final LicenseAuthService licenseAuthService;
 
     @ExternalApi
-    @Operation(summary = "Register a tenant license",
+    @Operation(
+            summary = "Register a tenant license",
             description = "Uploads the license file for the current tenant. The tenant must allow license management.")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @TenantFeatureRequired(TenantFeature.LICENSE_MANAGE)
-    public ResponseEntity<ApiResponse<Void>> registerLicense(@ParameterDoc(title = "License file", description = "Choose the Stowbase license file to upload.") @RequestParam(value = "licenseFile") MultipartFile licenseFile) {
+    public ResponseEntity<ApiResponse<Void>> registerLicense(
+            @ParameterDoc(title = "License file", description = "Choose the Stowbase license file to upload.")
+                    @RequestParam(value = "licenseFile")
+                    MultipartFile licenseFile) {
         byte[] licenseBlob;
         try {
             licenseBlob = licenseFile.getBytes();
@@ -63,21 +66,27 @@ public class AdminLicenseController {
     }
 
     @ExternalApi
-    @Operation(summary = "Verify the tenant license online",
-            description = "Requests online authentication for the current license and returns its status, last successful authentication time, and error code when available.")
+    @Operation(
+            summary = "Verify the tenant license online",
+            description =
+                    "Requests online authentication for the current license and returns its status, last successful authentication time, and error code when available.")
     @PostMapping("/auth")
     @TenantFeatureRequired(TenantFeature.LICENSE_MANAGE)
     public ResponseEntity<ApiResponse<LicenseAuthResultResponse>> authenticateLicense() {
         LicenseAuthResult authResult = licenseAuthService.authenticateManually(TenantContext.getOrThrow());
         return ApiResponse.success(new LicenseAuthResultResponse(
                 authResult.status().name(),
-                authResult.successAt() == null ? null : StowbaseTime.toLocal(authResult.successAt()).format(AUTH_TIME_FORMAT),
+                authResult.successAt() == null
+                        ? null
+                        : StowbaseTime.toLocal(authResult.successAt()).format(AUTH_TIME_FORMAT),
                 authResult.errorCode()));
     }
 
     @ExternalApi
-    @Operation(summary = "Get the tenant license",
-            description = "Returns the registered license and current active seat usage. Returns 404 if the tenant has no registered license.")
+    @Operation(
+            summary = "Get the tenant license",
+            description =
+                    "Returns the registered license and current active seat usage. Returns 404 if the tenant has no registered license.")
     @GetMapping
     public ResponseEntity<?> getLicense() {
         int tenantSeq = TenantContext.getOrThrow();
@@ -87,8 +96,7 @@ public class AdminLicenseController {
             if (licenseMap == null) {
                 ResultCode resultCode = ResultCode.LICENSE_FILE_NOT_EXIST;
 
-                return ResponseEntity
-                        .status(HttpStatus.NOT_FOUND)
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(new LicenseErrorResponse(resultCode.getCode(), resultCode.name()));
             }
             // 화면 표시용 라이선스 데이터 변환 및 추가
@@ -100,14 +108,11 @@ public class AdminLicenseController {
         } catch (LicenseValidatorException e) {
             ResultCode resultCode = ResultCode.fromCode(e.getResultCode());
 
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new LicenseErrorResponse(resultCode.getCode(), resultCode.name()));
         } catch (LicenseException e) {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new LicenseErrorResponse(ResultCode.LICENSE));
         }
     }
-
 }

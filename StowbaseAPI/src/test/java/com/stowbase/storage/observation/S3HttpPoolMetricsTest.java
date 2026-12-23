@@ -1,15 +1,14 @@
 package com.stowbase.storage.observation;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import software.amazon.awssdk.http.HttpMetric;
 import software.amazon.awssdk.metrics.MetricCollector;
-
-import java.time.Duration;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("S3HttpPoolMetrics — SDK 지표 묶음에서 풀 지표 기록")
 class S3HttpPoolMetricsTest {
@@ -26,10 +25,12 @@ class S3HttpPoolMetricsTest {
         metrics.publish(apiCall.collect());
 
         assertThat(registry.timer(S3HttpPoolMetrics.ACQUIRE).count()).isEqualTo(2);
-        assertThat(registry.timer(S3HttpPoolMetrics.ACQUIRE).max(TimeUnit.MILLISECONDS)).isEqualTo(300.0);
+        assertThat(registry.timer(S3HttpPoolMetrics.ACQUIRE).max(TimeUnit.MILLISECONDS))
+                .isEqualTo(300.0);
         assertThat(registry.summary(S3HttpPoolMetrics.LEASED).max()).isEqualTo(250.0);
         assertThat(registry.summary(S3HttpPoolMetrics.PENDING).max()).isEqualTo(7.0);
-        assertThat(registry.get(S3HttpPoolMetrics.MAX_CONNECTIONS).gauge().value()).isEqualTo(250.0);
+        assertThat(registry.get(S3HttpPoolMetrics.MAX_CONNECTIONS).gauge().value())
+                .isEqualTo(250.0);
     }
 
     @Test

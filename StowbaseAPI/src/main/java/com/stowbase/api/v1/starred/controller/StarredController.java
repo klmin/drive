@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.starred.controller;
 
-import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.starred.converter.StarredRequestConverter;
@@ -11,6 +10,7 @@ import com.stowbase.api.v1.starred.response.StarredListResponse;
 import com.stowbase.api.v1.starred.response.StarredSaveResponse;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.application.starred.StarredUseCase;
+import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.global.config.externalapi.ExternalApi;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.RequiredApiScope;
@@ -19,13 +19,12 @@ import com.stowbase.permission.enums.SharePermissionType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/starred")
@@ -38,37 +37,50 @@ public class StarredController {
     private final StarredResponseConverter responseConverter;
 
     @ExternalApi
-    @Operation(summary = "List starred items",
+    @Operation(
+            summary = "List starred items",
             description = "Returns a page of files and folders starred by the signed-in user.")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<StarredListResponse>>> findAllPaginated(@ModelAttribute @Valid StarredListRequest request,
-                                                                                   @ModelAttribute @Valid CursorPagingRequest pagingRequest,
-                                                                                   @AuthenticationPrincipal CustomUserDetails details){
+    public ResponseEntity<ApiResponse<List<StarredListResponse>>> findAllPaginated(
+            @ModelAttribute @Valid StarredListRequest request,
+            @ModelAttribute @Valid CursorPagingRequest pagingRequest,
+            @AuthenticationPrincipal CustomUserDetails details) {
         var command = requestConverter.toListCommand(request, pagingRequest);
         var pageInfo = starredUseCase.findAllPaginated(command, details.getUserSeq());
-        return ApiResponse.successWithCursor(responseConverter.toListResponse(pageInfo.list()), responseConverter.toCursorApiPage(pageInfo));
+        return ApiResponse.successWithCursor(
+                responseConverter.toListResponse(pageInfo.list()), responseConverter.toCursorApiPage(pageInfo));
     }
 
     @ExternalApi
-    @Operation(summary = "Star an item",
-            description = "Adds the selected resource to the signed-in user's starred items and returns its star identifier.")
+    @Operation(
+            summary = "Star an item",
+            description =
+                    "Adds the selected resource to the signed-in user's starred items and returns its star identifier.")
     @RequiredApiScope(ApiKeyScope.WRITE)
     @CheckResourcePermission(SharePermissionType.VIEW)
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<ApiResponse<StarredSaveResponse>> save(@RequestBody @Valid StarredSaveRequest request, @AuthenticationPrincipal CustomUserDetails details){
+    public ResponseEntity<ApiResponse<StarredSaveResponse>> save(
+            @RequestBody @Valid StarredSaveRequest request, @AuthenticationPrincipal CustomUserDetails details) {
         var starredSeq = starredUseCase.save(requestConverter.toSaveCommand(request), details.getUserSeq());
         return ApiResponse.created(new StarredSaveResponse(starredSeq));
     }
 
     @ExternalApi
-    @Operation(summary = "Remove a star",
-            description = "Removes the selected star from the signed-in user's list while leaving the resource in place.")
+    @Operation(
+            summary = "Remove a star",
+            description =
+                    "Removes the selected star from the signed-in user's list while leaving the resource in place.")
     @RequiredApiScope(ApiKeyScope.WRITE)
     @DeleteMapping("/{starredSeq}")
-    public ResponseEntity<ApiResponse<Void>> delete(@ParameterDoc(title = "Starred entry ID", description = "Numeric starredSeq returned by the starred list, not the resource ID.") @PathVariable Long starredSeq, @AuthenticationPrincipal CustomUserDetails details){
+    public ResponseEntity<ApiResponse<Void>> delete(
+            @ParameterDoc(
+                            title = "Starred entry ID",
+                            description = "Numeric starredSeq returned by the starred list, not the resource ID.")
+                    @PathVariable
+                    Long starredSeq,
+            @AuthenticationPrincipal CustomUserDetails details) {
         starredUseCase.delete(starredSeq, details.getUserSeq());
         return ApiResponse.success();
     }
-
 }

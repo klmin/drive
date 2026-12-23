@@ -3,10 +3,9 @@ package com.stowbase.smtpconfig.data;
 import com.stowbase.smtpconfig.enums.AuthType;
 import com.stowbase.smtpconfig.enums.EncryptionType;
 import com.stowbase.smtpconfig.enums.SmtpPassword;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.time.Instant;
 
 /** SMTP 설정 전 컬럼 — 읽기 전용 값(관리자 응답·메일 발송). getter 이름은 엔티티 {@code SmtpConfig} 와 같다. */
 @Getter
@@ -21,7 +20,7 @@ public class SmtpConfigData {
     private EncryptionType encryptionType;
     private AuthType authType;
     private String username;
-    private SmtpPassword encPwd;         // 암호화 값(SmtpPasswordConverter 적용 후)
+    private SmtpPassword encPwd; // 암호화 값(SmtpPasswordConverter 적용 후)
     private String oauthInfo;
     private String fromAddress;
     private String testReceiverEmail;

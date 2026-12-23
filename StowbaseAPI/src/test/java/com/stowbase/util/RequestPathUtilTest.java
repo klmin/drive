@@ -1,5 +1,7 @@
 package com.stowbase.util;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -8,33 +10,26 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.mock.web.MockHttpServletRequest;
 
-import static org.assertj.core.api.Assertions.assertThat;
-
 @DisplayName("RequestPathUtil — 세그먼트 추출·pathWithinApplication")
 class RequestPathUtilTest {
 
     @ParameterizedTest
     @CsvSource({
-            "/t/acme/api/v1, 0, t",
-            "/t/acme/api/v1, 1, acme",
-            "/t/acme/api/v1, 2, api",
-            "/t/acme/api/v1, 3, v1",
-            "/acme,          0, acme",
-            "acme/x,         0, acme",
-            "acme/x,         1, x"})
+        "/t/acme/api/v1, 0, t",
+        "/t/acme/api/v1, 1, acme",
+        "/t/acme/api/v1, 2, api",
+        "/t/acme/api/v1, 3, v1",
+        "/acme,          0, acme",
+        "acme/x,         0, acme",
+        "acme/x,         1, x"
+    })
     @DisplayName("segment(path, index): 0 기준 인덱스, 선행 슬래시 유무 무관")
     void segment(String path, int index, String expected) {
         assertThat(RequestPathUtil.segment(path, index)).isEqualTo(expected);
     }
 
     @ParameterizedTest
-    @CsvSource({
-            "/t/acme,  2",
-            "/t/acme/, 2",
-            "/t,       1",
-            "/t/,      1",
-            "/,        0",
-            "/t/acme,  -1"})
+    @CsvSource({"/t/acme,  2", "/t/acme/, 2", "/t,       1", "/t/,      1", "/,        0", "/t/acme,  -1"})
     @DisplayName("segment: 범위 밖·음수 인덱스는 빈 문자열")
     void segmentOutOfRange(String path, int index) {
         assertThat(RequestPathUtil.segment(path, index)).isEmpty();

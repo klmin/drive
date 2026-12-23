@@ -94,7 +94,10 @@ public class S3ClientConfig {
      * 끄기: {@code stowbase.observability.s3-tracing.enabled=false} — 예전 이름을 그대로 쓴다(운영 설정 호환)
      */
     @Bean
-    @ConditionalOnProperty(name = "stowbase.observability.s3-tracing.enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(
+            name = "stowbase.observability.s3-tracing.enabled",
+            havingValue = "true",
+            matchIfMissing = true)
     public S3ObservationInterceptor s3ObservationInterceptor(ObjectProvider<ObservationRegistry> observationRegistry) {
         return new S3ObservationInterceptor(() -> observationRegistry.getIfAvailable(() -> ObservationRegistry.NOOP));
     }

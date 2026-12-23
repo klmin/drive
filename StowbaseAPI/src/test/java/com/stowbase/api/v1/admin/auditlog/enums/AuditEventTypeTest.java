@@ -1,12 +1,11 @@
 package com.stowbase.api.v1.admin.auditlog.enums;
 
-import com.stowbase.auditlog.enums.EventName;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import com.stowbase.auditlog.enums.EventName;
 import java.util.Arrays;
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 /**
  * 조회 필터 eventType이 감사 기록 쪽 EventName과 어긋나지 않는지 지킨다
@@ -30,7 +29,9 @@ class AuditEventTypeTest {
 
         Arrays.stream(AuditEventType.values())
                 .filter(type -> type != AuditEventType.LOGIN)
-                .forEach(type -> assertThat(type.getSources()).extracting(EventName::name).containsExactly(type.name()));
+                .forEach(type -> assertThat(type.getSources())
+                        .extracting(EventName::name)
+                        .containsExactly(type.name()));
     }
 
     @Test

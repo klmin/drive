@@ -1,5 +1,11 @@
 package com.stowbase.api.v1.user.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.api.v1.user.converter.DefaultLandingPageConverter;
 import com.stowbase.api.v1.user.converter.UserLanguageConverter;
 import com.stowbase.api.v1.user.usecase.UserUseCase;
@@ -8,6 +14,7 @@ import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.UserDetailDto;
 import com.stowbase.user.dto.UserUpdateDto;
 import com.stowbase.user.service.UserService;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,14 +30,6 @@ import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequ
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurationSupport;
-
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 본인 정보 수정 {@code PATCH /api/v1/users} 의 {@code dpi} 바인딩 — 명세상 선택 필드라 생략하면 false(이미지 유지).
@@ -49,15 +48,18 @@ class UserControllerUpdateDpiTest {
         FormattingConversionService conversion = new WebMvcConfigurationSupport().mvcConversionService();
         conversion.addConverter(new UserLanguageConverter());
         conversion.addConverter(new DefaultLandingPageConverter());
-        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(mock(UserUseCase.class), userService, mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class)))
+        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(
+                        mock(UserUseCase.class),
+                        userService,
+                        mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class)))
                 .setConversionService(conversion)
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
 
-        var details = new CustomUserDetails(new UserDetailDto(USER_SEQ, "user@example.com", "사용자", "ROLE_USER",
-                AuthSource.INTERNAL, 1, Set.of()));
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));
+        var details = new CustomUserDetails(
+                new UserDetailDto(USER_SEQ, "user@example.com", "사용자", "ROLE_USER", AuthSource.INTERNAL, 1, Set.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));
     }
 
     @AfterEach

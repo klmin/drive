@@ -9,11 +9,10 @@ import com.stowbase.sso.protocol.jwt.exception.SsoProtocolJwtErrorCode;
 import com.stowbase.sso.protocol.jwt.repository.SsoJwtConfigRepository;
 import com.stowbase.sso.protocol.service.SsoProtocolService;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor

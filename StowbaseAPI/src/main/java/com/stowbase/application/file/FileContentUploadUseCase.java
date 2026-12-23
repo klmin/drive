@@ -1,5 +1,9 @@
 package com.stowbase.application.file;
 
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_CONTENT_REQUIRED;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_INVALID_BASE64;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_SIZE_EXCEEDED;
+
 import com.stowbase.application.file.command.FileContentUploadCommand;
 import com.stowbase.application.file.converter.FileCommandConverter;
 import com.stowbase.application.file.info.FileContentUploadInfo;
@@ -11,6 +15,11 @@ import com.stowbase.common.file.multipart.CustomMultipartFile;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
 import com.stowbase.messagesource.service.MessageSourceService;
 import com.stowbase.util.MapStructUtil;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.Tika;
@@ -18,16 +27,6 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
-import java.util.Base64;
-
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_CONTENT_REQUIRED;
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_INVALID_BASE64;
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_SIZE_EXCEEDED;
 
 /**
  * 진입점 공용 파일 내용 업로드 usecase — LLM이 넘긴 내용(평문 또는 base64)을 새 파일로 저장한다(stowbase_upload_file).
@@ -69,21 +68,23 @@ public class FileContentUploadUseCase {
                 ? command.textContent().getBytes(StandardCharsets.UTF_8)
                 : decodeBase64Bounded(command.base64Content(), maxBytes);
         if (bytes == null || bytes.length > maxBytes) {
-            throw new IllegalArgumentException(messageSourceService.getMessage(FILE_WRITE_SIZE_EXCEEDED,
-                    new Object[]{ fileContentProperty.writeMaxSize().toKilobytes() + "KB" }));
+            throw new IllegalArgumentException(messageSourceService.getMessage(
+                    FILE_WRITE_SIZE_EXCEEDED,
+                    new Object[] {fileContentProperty.writeMaxSize().toKilobytes() + "KB"}));
         }
 
         String contentType = detectContentType(command.fileName(), hasText);
         MultipartFile file = new CustomMultipartFile(bytes, command.fileName(), command.fileName(), contentType);
-        var dto = fileCommandConverter.toContentUploadDto(command.parentFolderSeq(), userSeq, requestUserSeq,
-                command.fileName(), contentType, file);
+        var dto = fileCommandConverter.toContentUploadDto(
+                command.parentFolderSeq(), userSeq, requestUserSeq, command.fileName(), contentType, file);
 
         var result = fileWriteOrchestrator.write(dto, requestUserSeq);
 
         resourceAuditService.record(EventName.FILE_UPLOAD, result.resourceSeq(), userSeq);
 
         // 확장자 = 저장한 ext(번호가 붙은 최종 이름이 아니라)
-        return new FileContentUploadInfo(result.resourceSeq(), result.resourceName(), (long) bytes.length, userSeq, dto.getExt());
+        return new FileContentUploadInfo(
+                result.resourceSeq(), result.resourceName(), (long) bytes.length, userSeq, dto.getExt());
     }
 
     /**
@@ -92,8 +93,8 @@ public class FileContentUploadUseCase {
      * 잘못된 base64(모델 출력이 max_tokens에서 잘린 경우가 실전 주 경로)는 검증 실패로 접는다.
      */
     private byte[] decodeBase64Bounded(String base64, long maxBytes) {
-        InputStream in = Base64.getMimeDecoder()
-                .wrap(new ByteArrayInputStream(base64.getBytes(StandardCharsets.US_ASCII)));
+        InputStream in =
+                Base64.getMimeDecoder().wrap(new ByteArrayInputStream(base64.getBytes(StandardCharsets.US_ASCII)));
         try (in) {
             byte[] bytes = in.readNBytes((int) maxBytes + 1);
             return bytes.length > maxBytes ? null : bytes; // null = 초과 신호 (호출부에서 크기 초과로 판정)
@@ -110,5 +111,4 @@ public class FileContentUploadUseCase {
         }
         return detected;
     }
-
 }

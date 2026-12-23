@@ -1,13 +1,12 @@
 package com.stowbase.docai.extract;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.Test;
 
 class ChunkerTest {
 
@@ -25,23 +24,25 @@ class ChunkerTest {
 
     @Test
     void 빈_본문은_청크_없음() {
-        assertThat(new Chunker(10, 2).split(ExtractedText.plain(" \n\n ", false))).isEmpty();
+        assertThat(new Chunker(10, 2).split(ExtractedText.plain(" \n\n ", false)))
+                .isEmpty();
     }
 
     @Test
     void 예산_안에서_문단_경계로_자르고_뒤_청크가_앞_청크_끝을_겹친다() {
-        String paragraph = IntStream.range(0, 30).mapToObj(i -> "word" + i).collect(Collectors.joining(" "));   // 약 45 토큰
+        String paragraph = IntStream.range(0, 30).mapToObj(i -> "word" + i).collect(Collectors.joining(" ")); // 약 45 토큰
         String text = paragraph + "\n\n" + paragraph + "\n\n" + paragraph;
 
         List<DocumentChunk> chunks = new Chunker(60, 10).split(ExtractedText.plain(text, false));
 
         assertThat(chunks).hasSizeGreaterThan(1);
         assertThat(chunks).allSatisfy(c -> assertThat(c.tokenCount()).isLessThanOrEqualTo(60));
-        assertThat(chunks.getFirst().content()).isEqualTo(paragraph);               // 문단 경계에서 끊긴다
+        assertThat(chunks.getFirst().content()).isEqualTo(paragraph); // 문단 경계에서 끊긴다
         for (int i = 1; i < chunks.size(); i++) {
             assertThat(chunks.get(i).chunkNo()).isEqualTo(i);
-            assertThat(chunks.get(i).charStart()).isLessThan(chunks.get(i - 1).charEnd());   // 겹침
-            assertThat(chunks.get(i).charStart()).isGreaterThan(chunks.get(i - 1).charStart()); // 진행
+            assertThat(chunks.get(i).charStart()).isLessThan(chunks.get(i - 1).charEnd()); // 겹침
+            assertThat(chunks.get(i).charStart())
+                    .isGreaterThan(chunks.get(i - 1).charStart()); // 진행
         }
         assertThat(chunks.getLast().charEnd()).isEqualTo(text.length());
     }
@@ -54,7 +55,7 @@ class ChunkerTest {
 
         assertThat(chunks).allSatisfy(c -> assertThat(c.tokenCount()).isLessThanOrEqualTo(100));
         assertThat(chunks.getLast().charEnd()).isEqualTo(1000);
-        assertThat(chunks.size()).isBetween(12, 13);   // 1000 / (100 - 20)
+        assertThat(chunks.size()).isBetween(12, 13); // 1000 / (100 - 20)
     }
 
     @Test

@@ -2,11 +2,10 @@ package com.stowbase.tenant.repository;
 
 import com.stowbase.tenant.entity.Tenant;
 import com.stowbase.tenant.enums.TenantType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * tb_tenant 쓰기 — 전부 JPA(JdbcClient 0). 읽기는 {@link DefaultTenantQueryRepository}.

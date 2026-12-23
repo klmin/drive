@@ -5,10 +5,9 @@ import com.stowbase.global.jpa.audit.UpdateStamp;
 import com.stowbase.resource.version.data.ResourceVersionRowData;
 import com.stowbase.resource.version.entity.ResourceVersion;
 import com.stowbase.resource.version.query.*;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_resource_version 쓰기 + 쓰기 흐름 안의 읽기(FOR UPDATE 잠금·고칠 행 로드) — 전부 JPA({@link ResourceVersionJpaRepository}, JdbcClient 0). 읽기는 {@link DefaultResourceVersionQueryRepository}.
@@ -37,7 +36,9 @@ public class DefaultResourceVersionRepository implements ResourceVersionReposito
 
     @Override
     public ResourceVersion findByUserSeqAndResourceVersionSeq(int userSeq, long resourceVersionSeq) {
-        return jpaRepository.findByUserSeqAndResourceVersionSeq(userSeq, resourceVersionSeq).orElse(null);
+        return jpaRepository
+                .findByUserSeqAndResourceVersionSeq(userSeq, resourceVersionSeq)
+                .orElse(null);
     }
 
     @Override
@@ -66,7 +67,12 @@ public class DefaultResourceVersionRepository implements ResourceVersionReposito
     }
 
     private int shiftVersionNumbers(ResourceVersionNumberQuery q, int delta) {
-        return jpaRepository.shiftVersionNumbers(q.getUserSeq(), q.getResourceSeq(), q.getStatus(), q.getVersionNumber(), delta,
+        return jpaRepository.shiftVersionNumbers(
+                q.getUserSeq(),
+                q.getResourceSeq(),
+                q.getStatus(),
+                q.getVersionNumber(),
+                delta,
                 UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate()));
     }
 
@@ -75,7 +81,10 @@ public class DefaultResourceVersionRepository implements ResourceVersionReposito
         if (q.getResourceSeq() == null) {
             return 0;
         }
-        return jpaRepository.updateUserSeqForResources(q.getUserSeq(), List.of(q.getResourceSeq()), q.getChangeUserSeq(),
+        return jpaRepository.updateUserSeqForResources(
+                q.getUserSeq(),
+                List.of(q.getResourceSeq()),
+                q.getChangeUserSeq(),
                 UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate()));
     }
 
@@ -84,7 +93,10 @@ public class DefaultResourceVersionRepository implements ResourceVersionReposito
         if (q.getResourceSeqList() == null || q.getResourceSeqList().isEmpty()) {
             return 0;
         }
-        return jpaRepository.updateUserSeqForResources(q.getUserSeq(), q.getResourceSeqList(), q.getChangeUserSeq(),
+        return jpaRepository.updateUserSeqForResources(
+                q.getUserSeq(),
+                q.getResourceSeqList(),
+                q.getChangeUserSeq(),
                 UpdateStamp.of(q.getUpdateUserSeq(), q.getUpdateDate()));
     }
 

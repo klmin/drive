@@ -1,5 +1,9 @@
 package com.stowbase.api.v1.branding.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.api.v1.branding.response.BrandingMetaResponse;
 import com.stowbase.branding.exception.BrandingErrorCode;
 import com.stowbase.branding.properties.BrandingProperty;
@@ -16,10 +20,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
 /**
  * 테넌트가 특정되지 않은 요청(슈퍼어드민 포털, {@code SecurityPaths.TENANT_OPTIONAL})에서 TenantContext 가 비어 있을 때
  * 기본 브랜딩을 돌려주는지. 테넌트가 있을 때의 동작(라이선스 플랜·화이트라벨)은 종전과 같다.
@@ -32,6 +32,7 @@ class BrandingUseCaseTest {
 
     @Mock
     private BrandingFindService brandingFindService;
+
     @Mock
     private LicenseService licenseService;
 
@@ -65,7 +66,8 @@ class BrandingUseCaseTest {
     void usesTenantPlanWhenTenantPresent() {
         TenantContext.set(TENANT);
         when(licenseService.getLicensePlan(TENANT)).thenReturn(new LicensePlanResult("PAID", "ENTERPRISE"));
-        when(brandingFindService.findMetaOrThrow(TENANT)).thenThrow(ApiRuntimeException.type(BrandingErrorCode.BRANDING_NOT_FOUND));
+        when(brandingFindService.findMetaOrThrow(TENANT))
+                .thenThrow(ApiRuntimeException.type(BrandingErrorCode.BRANDING_NOT_FOUND));
 
         BrandingMetaResponse response = useCase.getMeta();
 

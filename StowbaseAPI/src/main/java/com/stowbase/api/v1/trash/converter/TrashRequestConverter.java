@@ -15,15 +15,14 @@ public interface TrashRequestConverter {
 
     @Mapping(target = "resourceType", source = "request.rt")
     @Mapping(target = "deleteUserId", source = "request.di")
-    @Mapping(target = "startDate",    source = "request.sd")
-    @Mapping(target = "endDate",      source = "request.ed")
-    @Mapping(target = "fileType",     source = "request.ft")
-    @Mapping(target = "sortBy",       source = "request.sb")
-    @Mapping(target = "sortOrder",    source = "request.so")
-    @Mapping(target = "cursorValue",  source = "pagingRequest.cv")
-    @Mapping(target = "cursorId",     source = "pagingRequest.ci")
-    @Mapping(target = "cursorType",   source = "pagingRequest.ct")
-    @Mapping(target = "pageSize",     source = "pagingRequest.ps")
+    @Mapping(target = "startDate", source = "request.sd")
+    @Mapping(target = "endDate", source = "request.ed")
+    @Mapping(target = "fileType", source = "request.ft")
+    @Mapping(target = "sortBy", source = "request.sb")
+    @Mapping(target = "sortOrder", source = "request.so")
+    @Mapping(target = "cursorValue", source = "pagingRequest.cv")
+    @Mapping(target = "cursorId", source = "pagingRequest.ci")
+    @Mapping(target = "cursorType", source = "pagingRequest.ct")
+    @Mapping(target = "pageSize", source = "pagingRequest.ps")
     TrashListCommand toListCommand(TrashListRequest request, CursorPagingRequest pagingRequest);
-
 }

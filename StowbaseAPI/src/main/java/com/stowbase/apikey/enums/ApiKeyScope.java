@@ -1,8 +1,5 @@
 package com.stowbase.apikey.enums;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.EnumSet;
@@ -10,6 +7,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 /**
  * API Key 에 부여되는 scope 의 단일 출처 — 발급 검증, DB 저장, 인증 필터의 권한 매핑이 모두 이 값을 쓴다.
@@ -22,7 +21,6 @@ import java.util.stream.Collectors;
 @Getter
 @RequiredArgsConstructor
 public enum ApiKeyScope {
-
     READ("api:read"),
     WRITE("api:write"),
     /** MCP(/mcp) 접근용 — 값은 OAuth2Scope와 동일해야 한다. MCP 체인 게이트·McpScopeGuard가 이 authority를 본다 */
@@ -43,10 +41,8 @@ public enum ApiKeyScope {
      * 화면의 선택지가 그대로 계약이며, 백엔드는 값을 만들지 않고 이 표에 맞는지만 본다.
      * scope 가 늘어나면 이 상수만 고치면 된다.
      */
-    private static final List<Set<ApiKeyScope>> ALLOWED_COMBINATIONS = List.of(
-            EnumSet.of(READ, MCP_READ),
-            EnumSet.of(READ, WRITE, MCP_READ, MCP_WRITE)
-    );
+    private static final List<Set<ApiKeyScope>> ALLOWED_COMBINATIONS =
+            List.of(EnumSet.of(READ, MCP_READ), EnumSet.of(READ, WRITE, MCP_READ, MCP_WRITE));
 
     private final String value;
 
@@ -85,9 +81,7 @@ public enum ApiKeyScope {
         if (scopes == null || scopes.isEmpty()) {
             return null;
         }
-        return EnumSet.copyOf(scopes).stream()
-                .map(ApiKeyScope::getValue)
-                .collect(Collectors.joining(DELIMITER));
+        return EnumSet.copyOf(scopes).stream().map(ApiKeyScope::getValue).collect(Collectors.joining(DELIMITER));
     }
 
     /** DB 문자열 → scope 집합. 인증 경로에서 쓰이므로 알 수 없는 값은 인증을 깨뜨리지 않도록 무시한다 */

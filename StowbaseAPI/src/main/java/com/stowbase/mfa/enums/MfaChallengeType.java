@@ -7,9 +7,8 @@ import lombok.AllArgsConstructor;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum MfaChallengeType {
     SETUP("setup"),
-    VERIFY("verify")
-    ;
-    
+    VERIFY("verify");
+
     @JsonValue
     private final String value;
 }

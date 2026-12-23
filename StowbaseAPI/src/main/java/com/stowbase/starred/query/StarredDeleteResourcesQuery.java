@@ -1,9 +1,8 @@
 package com.stowbase.starred.query;
 
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.List;
 
 @Builder
 @Getter

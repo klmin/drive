@@ -7,18 +7,12 @@ import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
-import org.apache.commons.lang3.ObjectUtils;
-
 import java.util.List;
 import java.util.Objects;
+import org.apache.commons.lang3.ObjectUtils;
 
 public record SuperAdminLoginSettingSaveRequest(
-        LoginType l,
-        @NotNull
-        Boolean ie,
-        @Valid
-        List<ProviderItemRequest> ps
-) {
+        LoginType l, @NotNull Boolean ie, @Valid List<ProviderItemRequest> ps) {
 
     private boolean isEnforcedTrue() {
         return Boolean.TRUE.equals(ie);
@@ -37,7 +31,7 @@ public record SuperAdminLoginSettingSaveRequest(
         if (!isEnforcedTrue()) {
             return true;
         }
-        if (l == LoginType.LOCAL){
+        if (l == LoginType.LOCAL) {
             return true;
         }
         return !ObjectUtils.isEmpty(ps);
@@ -48,14 +42,14 @@ public record SuperAdminLoginSettingSaveRequest(
         if (!isEnforcedTrue()) {
             return true;
         }
-        if (l == LoginType.LOCAL){
+        if (l == LoginType.LOCAL) {
             return true;
         }
-        if (ObjectUtils.isEmpty(ps)){
+        if (ObjectUtils.isEmpty(ps)) {
             return true;
         }
         var protocolType = switch (l) {
-            case JWT  -> SsoProviderProtocolType.JWT;
+            case JWT -> SsoProviderProtocolType.JWT;
             case OIDC -> SsoProviderProtocolType.OIDC;
             default -> null;
         };
@@ -67,10 +61,10 @@ public record SuperAdminLoginSettingSaveRequest(
         if (!isEnforcedTrue()) {
             return true;
         }
-        if (l != LoginType.JWT){
+        if (l != LoginType.JWT) {
             return true;
         }
-        if (ObjectUtils.isEmpty(ps)){
+        if (ObjectUtils.isEmpty(ps)) {
             return true;
         }
         return ps.size() == 1;
@@ -81,15 +75,13 @@ public record SuperAdminLoginSettingSaveRequest(
         if (!isEnforcedTrue()) {
             return true;
         }
-        if (l != LoginType.OIDC){
+        if (l != LoginType.OIDC) {
             return true;
         }
-        if (ObjectUtils.isEmpty(ps)){
+        if (ObjectUtils.isEmpty(ps)) {
             return true;
         }
-        return ps.stream()
-                        .filter(p -> p.status() == SsoProviderStatus.ACTIVE)
-                        .count() == 1;
+        return ps.stream().filter(p -> p.status() == SsoProviderStatus.ACTIVE).count() == 1;
     }
 
     @AssertTrue(message = "displayName 이 중복됩니다")
@@ -97,16 +89,15 @@ public record SuperAdminLoginSettingSaveRequest(
         if (!isEnforcedTrue()) {
             return true;
         }
-        if (ObjectUtils.isEmpty(ps)){
+        if (ObjectUtils.isEmpty(ps)) {
             return true;
         }
         long distinctCount = ps.stream()
-                               .map(ProviderItemRequest::displayName)
-                               .filter(Objects::nonNull)
-                               .map(String::trim)
-                               .distinct()
-                               .count();
+                .map(ProviderItemRequest::displayName)
+                .filter(Objects::nonNull)
+                .map(String::trim)
+                .distinct()
+                .count();
         return distinctCount == ps.size();
     }
-
 }

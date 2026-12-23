@@ -30,5 +30,4 @@ public class DocumentCreateUseCase {
         var result = documentService.create(dto);
         return new DocumentCreateInfo(result.getResourceSeq(), result.getUserSeq());
     }
-
 }

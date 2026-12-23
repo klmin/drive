@@ -24,11 +24,14 @@ public class SuperAdminOfficeController {
 
     /** Service-owned Office credentials are never returned by tenant admin APIs. */
     @ExternalApi
-    @Operation(summary = "Save Office settings for a tenant",
+    @Operation(
+            summary = "Save Office settings for a tenant",
             description = "Validates and updates the Office integration settings for the selected tenant.")
     @PutMapping
-    public ResponseEntity<ApiResponse<Void>> update(@PathVariable Integer tenantSeq,
-            @AuthenticationPrincipal CustomUserDetails actor, @Valid @RequestBody OfficeUpdateRequest request) {
+    public ResponseEntity<ApiResponse<Void>> update(
+            @PathVariable Integer tenantSeq,
+            @AuthenticationPrincipal CustomUserDetails actor,
+            @Valid @RequestBody OfficeUpdateRequest request) {
         tenants.findByTenantSeq(tenantSeq);
         configs.upsertManagedOffice(tenantSeq, actor.getUserSeq(), request);
         return ApiResponse.success();

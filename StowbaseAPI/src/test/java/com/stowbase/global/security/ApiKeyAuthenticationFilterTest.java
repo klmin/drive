@@ -1,5 +1,9 @@
 package com.stowbase.global.security;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
@@ -7,6 +11,7 @@ import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.user.enums.RoleType;
+import java.util.EnumSet;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,12 +22,6 @@ import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.EnumSet;
-
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 유효한 키는 테스트마다 기본 테넌트에 일반 사용자(USER 역할)를 만들고 그 명의로 새로 만든다.
@@ -42,7 +41,8 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
     void issueValidApiKey() {
         var fixtures = StowbaseFixtures.of(jdbc);
         int user = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "키 사용자");
-        validApiKey = fixtures.apiKey(StowbaseFixtures.DEFAULT_TENANT, user, RoleType.USER, EnumSet.of(ApiKeyScope.READ));
+        validApiKey =
+                fixtures.apiKey(StowbaseFixtures.DEFAULT_TENANT, user, RoleType.USER, EnumSet.of(ApiKeyScope.READ));
     }
 
     @Nested
@@ -54,8 +54,7 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
         @Test
         @DisplayName("Authorization 헤더 없음 → 401 + API_KEY_INVALID")
         void noAuthHeader_returns401() throws Exception {
-            mockMvc.perform(withHost(MockMvcRequestBuilders.get(EXTERNAL_URL))
-                            .contentType(MediaType.APPLICATION_JSON))
+            mockMvc.perform(withHost(MockMvcRequestBuilders.get(EXTERNAL_URL)).contentType(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isUnauthorized())
                     .andExpect(jsonPath("$.errorCode").value(ApiKeyErrorCode.API_KEY_INVALID.getErrorCode()))
@@ -96,7 +95,7 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
                     .andExpect(jsonPath("$.message").value(ApiKeyErrorCode.API_KEY_INVALID.getMessage()));
         }
     }
-    
+
     @Nested
     @DisplayName("External API - 인증 성공")
     class SuccessTest {
@@ -115,7 +114,7 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
                     .andExpect(status().isOk());
         }
     }
-    
+
     @Nested
     @DisplayName("Internal API - JWT 체인 분리 확인")
     class InternalApiFilterChain {
@@ -215,8 +214,11 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
         @DisplayName("다른 테넌트 주소 + 유효한 ApiKey → 401 + API_KEY_INVALID")
         void protectedPath_validApiKeyOnOtherTenant_returns401() throws Exception {
             String slug = "apikey-other-" + System.nanoTime();
-            jdbc.update("INSERT INTO tb_tenant (tenant_name, domain, subdomain, register_user_seq) VALUES (?, ?, ?, 1)",
-                    slug, slug + ".stowbase.example.com", slug);
+            jdbc.update(
+                    "INSERT INTO tb_tenant (tenant_name, domain, subdomain, register_user_seq) VALUES (?, ?, ?, 1)",
+                    slug,
+                    slug + ".stowbase.example.com",
+                    slug);
 
             setTestTenant(slug);
             try {
@@ -242,5 +244,4 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
                     .andExpect(jsonPath("$.errorCode").value(ApiKeyErrorCode.API_KEY_INVALID.getErrorCode()));
         }
     }
-    
 }

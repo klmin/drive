@@ -1,19 +1,17 @@
 package com.stowbase.locale.enums;
 
+import java.util.HashMap;
+import java.util.Map;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.util.StringUtils;
 
-import java.util.HashMap;
-import java.util.Map;
-
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum SupportedLocale {
     KOREAN("ko"),
-    ENGLISH("en")
-    ;
+    ENGLISH("en");
 
     private final String language;
 
@@ -27,12 +25,10 @@ public enum SupportedLocale {
     }
 
     public static SupportedLocale findByLanguage(String language) {
-        if(!StringUtils.hasText(language)){
+        if (!StringUtils.hasText(language)) {
             return KOREAN;
         }
         SupportedLocale locale = LANGUAGE_MAP.get(language.toLowerCase());
         return locale != null ? locale : KOREAN;
     }
-
-
 }

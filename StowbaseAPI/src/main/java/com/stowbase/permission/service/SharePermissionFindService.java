@@ -13,15 +13,14 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class SharePermissionFindService {
-    
+
     private final SharePermissionConverter sharePermissionConverter;
     private final SharePermissionQueryRepository sharePermissionQueryRepository;
-    
-    public ResourcePermission findResourcePermission(Long shareSeq, int userSeq, int requestUserSeq, Boolean isDelete){
+
+    public ResourcePermission findResourcePermission(Long shareSeq, int userSeq, int requestUserSeq, Boolean isDelete) {
         var query = sharePermissionConverter.toSharePermissionQuery(shareSeq, userSeq, requestUserSeq, isDelete);
         var data = sharePermissionQueryRepository.findSharePermission(query);
         StowbaseAssert.throwIfNull(data, PermissionErrorCode.RESOURCE_NOT_SHARED);
         return ResourcePermission.from(data, requestUserSeq);
     }
-    
 }

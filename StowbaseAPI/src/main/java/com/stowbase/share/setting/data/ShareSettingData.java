@@ -11,25 +11,41 @@ import java.time.Instant;
 public record ShareSettingData(
         Integer shareSettingSeq,
         Integer tenantSeq,
-        String isEnforced,               // Y/N (글로벌 행 전용: Y=전체적용)
-        String isExternalShareAllowed,   // Y/N
-        String isSpecificUsersAllowed,   // Y/N
-        String isOrgLinkAllowed,         // Y/N
-        String isPublicAllowed,          // Y/N
+        String isEnforced, // Y/N (글로벌 행 전용: Y=전체적용)
+        String isExternalShareAllowed, // Y/N
+        String isSpecificUsersAllowed, // Y/N
+        String isOrgLinkAllowed, // Y/N
+        String isPublicAllowed, // Y/N
         Integer registerUserSeq,
         Instant registerDate,
         Integer updateUserSeq,
-        Instant updateDate
-) {
+        Instant updateDate) {
 
     /** JPQL 생성자 식용 — 엔티티의 Boolean(YesNoConverter) 플래그를 Y/N 원문으로 바꿔 담는다(null 은 null). */
-    public ShareSettingData(Integer shareSettingSeq, Integer tenantSeq,
-                            Boolean isEnforced, Boolean isExternalShareAllowed, Boolean isSpecificUsersAllowed, Boolean isOrgLinkAllowed, Boolean isPublicAllowed,
-                            Integer registerUserSeq, Instant registerDate, Integer updateUserSeq, Instant updateDate) {
-        this(shareSettingSeq, tenantSeq,
-                yn(isEnforced), yn(isExternalShareAllowed), yn(isSpecificUsersAllowed),
-                yn(isOrgLinkAllowed), yn(isPublicAllowed),
-                registerUserSeq, registerDate, updateUserSeq, updateDate);
+    public ShareSettingData(
+            Integer shareSettingSeq,
+            Integer tenantSeq,
+            Boolean isEnforced,
+            Boolean isExternalShareAllowed,
+            Boolean isSpecificUsersAllowed,
+            Boolean isOrgLinkAllowed,
+            Boolean isPublicAllowed,
+            Integer registerUserSeq,
+            Instant registerDate,
+            Integer updateUserSeq,
+            Instant updateDate) {
+        this(
+                shareSettingSeq,
+                tenantSeq,
+                yn(isEnforced),
+                yn(isExternalShareAllowed),
+                yn(isSpecificUsersAllowed),
+                yn(isOrgLinkAllowed),
+                yn(isPublicAllowed),
+                registerUserSeq,
+                registerDate,
+                updateUserSeq,
+                updateDate);
     }
 
     public boolean isGlobal() {

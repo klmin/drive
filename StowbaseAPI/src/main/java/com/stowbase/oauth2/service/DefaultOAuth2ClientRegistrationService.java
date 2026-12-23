@@ -3,6 +3,11 @@ package com.stowbase.oauth2.service;
 import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.oauth2.exception.InvalidClientRegistrationException;
 import com.stowbase.oauth2.properties.OAuth2TokenProperty;
+import java.security.SecureRandom;
+import java.time.Instant;
+import java.util.Base64;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,12 +20,6 @@ import org.springframework.security.oauth2.server.authorization.settings.TokenSe
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
-
-import java.security.SecureRandom;
-import java.time.Instant;
-import java.util.Base64;
-import java.util.List;
-import java.util.UUID;
 
 /**
  * DCR 등록 정책의 소유자 — 어떤 클라이언트로 만들어 저장할지는 전부 여기서 결정한다.
@@ -58,7 +57,8 @@ public class DefaultOAuth2ClientRegistrationService implements OAuth2ClientRegis
         String clientSecret = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
         String resolvedClientName = StringUtils.hasText(clientName) ? clientName : clientId;
 
-        RegisteredClient.Builder builder = RegisteredClient.withId(UUID.randomUUID().toString())
+        RegisteredClient.Builder builder = RegisteredClient.withId(
+                        UUID.randomUUID().toString())
                 .clientId(clientId)
                 .clientIdIssuedAt(Instant.now())
                 .clientName(resolvedClientName)
@@ -68,7 +68,7 @@ public class DefaultOAuth2ClientRegistrationService implements OAuth2ClientRegis
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .authorizationGrantType(AuthorizationGrantType.REFRESH_TOKEN)
                 .clientSettings(ClientSettings.builder()
-                        .requireProofKey(true)              // PKCE 필수
+                        .requireProofKey(true) // PKCE 필수
                         // 익명 DCR + 무화면 브리지 조합에서 동의 화면이 유일한 사용자 확인 지점 —
                         // 끄면 로그인된 피해자가 공격자 클라이언트의 authorize 링크를 열기만 해도
                         // 클릭 0회로 코드가 공격자 redirect_uri로 발급된다.
@@ -78,7 +78,7 @@ public class DefaultOAuth2ClientRegistrationService implements OAuth2ClientRegis
                 .tokenSettings(TokenSettings.builder()
                         .accessTokenTimeToLive(oauth2TokenProperty.accessTokenTtl())
                         .refreshTokenTimeToLive(oauth2TokenProperty.refreshTokenTtl())
-                        .reuseRefreshTokens(false)           // refresh rotation
+                        .reuseRefreshTokens(false) // refresh rotation
                         .build());
         redirectUris.forEach(builder::redirectUri);
         // SAS 동의는 scope 단위 — scope 없는 클라이언트는 동의 화면이 정상 동작하지 않을 수
@@ -88,8 +88,11 @@ public class DefaultOAuth2ClientRegistrationService implements OAuth2ClientRegis
 
         RegisteredClient registeredClient = builder.build();
         registeredClientRepository.save(registeredClient);
-        log.info("[OAuth2 DCR] client registered. client_id : {} name : {} redirect_uris : {}",
-                clientId, resolvedClientName, redirectUris);
+        log.info(
+                "[OAuth2 DCR] client registered. client_id : {} name : {} redirect_uris : {}",
+                clientId,
+                resolvedClientName,
+                redirectUris);
 
         return new OAuth2ClientRegistrationResult(registeredClient, clientSecret);
     }
@@ -100,7 +103,8 @@ public class DefaultOAuth2ClientRegistrationService implements OAuth2ClientRegis
      */
     private static void validateScopes(List<String> scopes) {
         if (!scopes.stream().allMatch(OAuth2Scope::isSupported)) {
-            throw new InvalidClientRegistrationException("invalid_client_metadata",
+            throw new InvalidClientRegistrationException(
+                    "invalid_client_metadata",
                     "unsupported scope. supported scopes: " + String.join(" ", OAuth2Scope.supportedValues()));
         }
     }

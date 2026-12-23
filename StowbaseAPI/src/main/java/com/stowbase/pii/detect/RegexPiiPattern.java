@@ -41,7 +41,11 @@ abstract class RegexPiiPattern implements PiiPattern {
     abstract boolean accept(Matcher m, CharSequence text);
 
     /** 앞뒤 창 안의 문맥 판정 */
-    enum Context { POSITIVE, NEGATIVE, NONE }
+    enum Context {
+        POSITIVE,
+        NEGATIVE,
+        NONE
+    }
 
     /**
      * 앞뒤 {@value #CONTEXT_WINDOW}자 안의 문맥어로 판정한다.

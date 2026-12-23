@@ -22,5 +22,4 @@ public interface ResourceVersionRequestConverter {
 
     @Mapping(target = "sharedByUserSeq", source = "ss")
     VersionDownloadCommand toDownloadCommand(ResourceVersionDownloadRequest request);
-
 }

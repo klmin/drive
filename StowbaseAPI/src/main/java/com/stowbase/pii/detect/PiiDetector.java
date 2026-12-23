@@ -24,9 +24,10 @@ import java.util.TreeMap;
 public final class PiiDetector {
 
     /** 탐지 규칙 판 — 규칙을 바꾸면 올린다. 판이 낮은 결과는 백필로 다시 검사한다 */
-    public static final int VERSION = 2;   // 2: 부정 문맥어·은행 약칭·바코드 규칙, 서로 다른 값으로 세기
+    public static final int VERSION = 2; // 2: 부정 문맥어·은행 약칭·바코드 규칙, 서로 다른 값으로 세기
 
-    private static final Comparator<Located> PRIORITY = Comparator.<Located>comparingInt(l -> l.match().type().ordinal())
+    private static final Comparator<Located> PRIORITY = Comparator.<Located>comparingInt(
+                    l -> l.match().type().ordinal())
             .thenComparing(l -> l.match().end() - l.match().start(), Comparator.reverseOrder())
             .thenComparingInt(l -> l.match().start());
 
@@ -37,8 +38,15 @@ public final class PiiDetector {
     }
 
     public static PiiDetector standard() {
-        return new PiiDetector(List.of(ResidentNumberPattern.resident(), ResidentNumberPattern.foreigner(), new DriverLicensePattern(),
-                new PassportPattern(), new CardNumberPattern(), new AccountNumberPattern(), new PhonePattern(), new EmailPattern()));
+        return new PiiDetector(List.of(
+                ResidentNumberPattern.resident(),
+                ResidentNumberPattern.foreigner(),
+                new DriverLicensePattern(),
+                new PassportPattern(),
+                new CardNumberPattern(),
+                new AccountNumberPattern(),
+                new PhonePattern(),
+                new EmailPattern()));
     }
 
     public PiiReport detect(List<TextSegment> segments) {
@@ -73,7 +81,7 @@ public final class PiiDetector {
         Map<PiiType, Set<String>> values = new EnumMap<>(PiiType.class);
         Integer firstHighPage = null;
         Integer firstPage = null;
-        for (Located l : kept) {   // 위치 순
+        for (Located l : kept) { // 위치 순
             values.computeIfAbsent(l.match().type(), t -> new HashSet<>()).add(l.value());
             if (firstPage == null) {
                 firstPage = l.pageNo();
@@ -102,6 +110,5 @@ public final class PiiDetector {
         };
     }
 
-    private record Located(PiiMatch match, String value, Integer pageNo) {
-    }
+    private record Located(PiiMatch match, String value, Integer pageNo) {}
 }

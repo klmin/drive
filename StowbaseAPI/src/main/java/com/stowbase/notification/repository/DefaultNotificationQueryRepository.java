@@ -6,11 +6,10 @@ import com.stowbase.notification.data.NotificationReadStateData;
 import com.stowbase.notification.query.NotificationListQuery;
 import com.stowbase.notification.query.NotificationReadStateFindQuery;
 import com.stowbase.user.enums.UserStatus;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_notification 읽기 — 전부 JPA(findAll = 이벤트·리소스·사용자 엔티티 조인 JPQL 생성자 식(5차 패스 C), findReadStateData = count). 쓰기는 {@link DefaultNotificationRepository}.
@@ -30,7 +29,8 @@ public class DefaultNotificationQueryRepository implements NotificationQueryRepo
     public List<NotificationData> findAll(NotificationListQuery q) {
         CursorPaginationQuery page = q.getPage();
         Limit limit = page.getPageSize() == null ? Limit.unlimited() : Limit.of(page.getPageSize());
-        return jpaRepository.findList(q.getUserSeq(), q.getIsRead(), page.getCursorId(), VISIBLE_SHARER_STATUSES, limit);
+        return jpaRepository.findList(
+                q.getUserSeq(), q.getIsRead(), page.getCursorId(), VISIBLE_SHARER_STATUSES, limit);
     }
 
     @Override

@@ -1,7 +1,7 @@
 package com.stowbase.share.query;
 
-import lombok.experimental.SuperBuilder;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 
 @SuperBuilder
 @Getter

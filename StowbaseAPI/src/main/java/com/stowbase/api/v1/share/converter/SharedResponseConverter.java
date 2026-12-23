@@ -4,9 +4,8 @@ import com.stowbase.api.page.CursorApiPage;
 import com.stowbase.api.v1.share.response.SharedListResponse;
 import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.share.info.SharedListInfo;
-import org.mapstruct.Mapper;
-
 import java.util.List;
+import org.mapstruct.Mapper;
 
 /**
  * application Info → 웹 응답 변환 전담. 도메인 data → Info 조립은 SharedInfoConverter가 담당한다.
@@ -17,7 +16,7 @@ public interface SharedResponseConverter {
     List<SharedListResponse> toListResponse(List<SharedListInfo> infos);
 
     default CursorApiPage<?> toCursorApiPage(CursorPageInfo<?> info) {
-        return CursorApiPage.of(info.pageSize(), info.nextCursorValue(), info.nextCursor(), info.nextCursorType(), info.hasNext());
+        return CursorApiPage.of(
+                info.pageSize(), info.nextCursorValue(), info.nextCursor(), info.nextCursorType(), info.hasNext());
     }
-
 }

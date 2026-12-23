@@ -16,20 +16,19 @@ import org.mapstruct.Mapping;
 public interface StarredRequestConverter {
 
     @Mapping(target = "resourceType", source = "request.rt")
-    @Mapping(target = "ownerId",      source = "request.oi")
-    @Mapping(target = "startDate",    source = "request.sd")
-    @Mapping(target = "endDate",      source = "request.ed")
-    @Mapping(target = "fileType",     source = "request.ft")
-    @Mapping(target = "sortBy",       source = "request.sb")
-    @Mapping(target = "sortOrder",    source = "request.so")
-    @Mapping(target = "cursorValue",  source = "pagingRequest.cv")
-    @Mapping(target = "cursorId",     source = "pagingRequest.ci")
-    @Mapping(target = "cursorType",   source = "pagingRequest.ct")
-    @Mapping(target = "pageSize",     source = "pagingRequest.ps")
+    @Mapping(target = "ownerId", source = "request.oi")
+    @Mapping(target = "startDate", source = "request.sd")
+    @Mapping(target = "endDate", source = "request.ed")
+    @Mapping(target = "fileType", source = "request.ft")
+    @Mapping(target = "sortBy", source = "request.sb")
+    @Mapping(target = "sortOrder", source = "request.so")
+    @Mapping(target = "cursorValue", source = "pagingRequest.cv")
+    @Mapping(target = "cursorId", source = "pagingRequest.ci")
+    @Mapping(target = "cursorType", source = "pagingRequest.ct")
+    @Mapping(target = "pageSize", source = "pagingRequest.ps")
     StarredListCommand toListCommand(StarredListRequest request, CursorPagingRequest pagingRequest);
 
-    @Mapping(target = "resourceSeq",     source = "rs")
+    @Mapping(target = "resourceSeq", source = "rs")
     @Mapping(target = "sharedByUserSeq", source = "ss")
     StarredSaveCommand toSaveCommand(StarredSaveRequest request);
-
 }

@@ -1,9 +1,6 @@
 package com.stowbase.mcp.security;
 
-import tools.jackson.core.JsonParser;
-import tools.jackson.core.JsonToken;
 import com.stowbase.util.LogSafe;
-import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.AsyncEvent;
 import jakarta.servlet.AsyncListener;
 import jakarta.servlet.FilterChain;
@@ -16,11 +13,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.HttpHeaders;
-import org.springframework.web.filter.OncePerRequestFilter;
-
 import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -29,6 +21,13 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
+import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.core.JsonParser;
+import tools.jackson.core.JsonToken;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * /mcp 요청 관측용 필터 (인증 없음, 로깅만).
@@ -57,25 +56,32 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
     private final ObjectMapper objectMapper;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
+            throws ServletException, IOException {
 
         String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
 
         if (!"POST".equalsIgnoreCase(request.getMethod())) {
-            log.info("Request [MCP] {} {} | Accept={} | Mcp-Session-Id={} | Authorization={}",
+            log.info(
+                    "Request [MCP] {} {} | Accept={} | Mcp-Session-Id={} | Authorization={}",
                     request.getMethod(),
                     LogSafe.of(request.getRequestURI()),
                     LogSafe.of(request.getHeader(HttpHeaders.ACCEPT)),
                     LogSafe.of(request.getHeader("Mcp-Session-Id")),
                     authorization == null ? "(none)" : LogSafe.of(maskCredential(authorization)));
             chain.doFilter(request, response);
-            log.info("Response [MCP] {} {} -> status={}", request.getMethod(), LogSafe.of(request.getRequestURI()), response.getStatus());
+            log.info(
+                    "Response [MCP] {} {} -> status={}",
+                    request.getMethod(),
+                    LogSafe.of(request.getRequestURI()),
+                    response.getStatus());
             return;
         }
 
         CapturingRequestWrapper wrappedRequest = new CapturingRequestWrapper(request, MAX_REQUEST_CAPTURE_BYTES);
 
-        log.info("Request [MCP] POST {} | Accept={} | Mcp-Session-Id={} | Authorization={} | Content-Length={}",
+        log.info(
+                "Request [MCP] POST {} | Accept={} | Mcp-Session-Id={} | Authorization={} | Content-Length={}",
                 LogSafe.of(request.getRequestURI()),
                 LogSafe.of(request.getHeader(HttpHeaders.ACCEPT)),
                 LogSafe.of(request.getHeader("Mcp-Session-Id")),
@@ -96,20 +102,25 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
 
                 @Override
                 public void onTimeout(AsyncEvent event) {
-                    log.info("Response [MCP] POST {} | {} -> async timeout", LogSafe.of(wrappedRequest.getRequestURI()),
+                    log.info(
+                            "Response [MCP] POST {} | {} -> async timeout",
+                            LogSafe.of(wrappedRequest.getRequestURI()),
                             LogSafe.of(summarize(wrappedRequest)));
                 }
 
                 @Override
                 public void onError(AsyncEvent event) {
-                    log.info("Response [MCP] POST {} | {} -> async error: {}", LogSafe.of(wrappedRequest.getRequestURI()),
+                    log.info(
+                            "Response [MCP] POST {} | {} -> async error: {}",
+                            LogSafe.of(wrappedRequest.getRequestURI()),
                             LogSafe.of(summarize(wrappedRequest)),
-                            event.getThrowable() == null ? "(unknown)" : event.getThrowable().toString());
+                            event.getThrowable() == null
+                                    ? "(unknown)"
+                                    : event.getThrowable().toString());
                 }
 
                 @Override
-                public void onStartAsync(AsyncEvent event) {
-                }
+                public void onStartAsync(AsyncEvent event) {}
             });
             return;
         }
@@ -125,7 +136,8 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
         }
         String responseBody = response.getCapturedBody();
         String requestBody = log.isDebugEnabled() ? request.capturedBodyForLog() : null;
-        log.info("Response [MCP] POST {} | {} -> status={} session={} | Content-Type={}{}{}",
+        log.info(
+                "Response [MCP] POST {} | {} -> status={} session={} | Content-Type={}{}{}",
                 LogSafe.of(request.getRequestURI()),
                 LogSafe.of(summarize(request)),
                 response.getStatus(),
@@ -162,7 +174,10 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
                 JsonToken value = parser.nextToken();
                 switch (field) {
                     case "method" -> method = value.isScalarValue() ? parser.getValueAsString() : skip(parser);
-                    case "id" -> id = value.isScalarValue() && value != JsonToken.VALUE_NULL ? parser.getValueAsString() : skip(parser);
+                    case "id" ->
+                        id = value.isScalarValue() && value != JsonToken.VALUE_NULL
+                                ? parser.getValueAsString()
+                                : skip(parser);
                     case "params" -> {
                         if (value == JsonToken.START_OBJECT) {
                             findToolName(parser, tool);
@@ -273,7 +288,8 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
         @Override
         public BufferedReader getReader() throws IOException {
             if (reader == null) {
-                String encoding = getCharacterEncoding() != null ? getCharacterEncoding() : StandardCharsets.UTF_8.name();
+                String encoding =
+                        getCharacterEncoding() != null ? getCharacterEncoding() : StandardCharsets.UTF_8.name();
                 reader = new BufferedReader(new InputStreamReader(getInputStream(), Charset.forName(encoding)));
             }
             return reader;
@@ -379,7 +395,8 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
         @Override
         public PrintWriter getWriter() throws IOException {
             if (writer == null) {
-                String encoding = getCharacterEncoding() != null ? getCharacterEncoding() : StandardCharsets.UTF_8.name();
+                String encoding =
+                        getCharacterEncoding() != null ? getCharacterEncoding() : StandardCharsets.UTF_8.name();
                 writer = new PrintWriter(new OutputStreamWriter(getOutputStream(), encoding), true);
             }
             return writer;
@@ -390,7 +407,8 @@ public class McpRequestLoggingFilter extends OncePerRequestFilter {
             if (capture.size() == 0) {
                 return null;
             }
-            String body = capture.toString(StandardCharsets.UTF_8).replace("\r", "").replace("\n", "\\n");
+            String body =
+                    capture.toString(StandardCharsets.UTF_8).replace("\r", "").replace("\n", "\\n");
             if (body.length() > MAX_RESPONSE_LOG_LENGTH) {
                 return body.substring(0, MAX_RESPONSE_LOG_LENGTH) + "...(truncated)";
             }

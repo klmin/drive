@@ -1,5 +1,7 @@
 package com.stowbase.resource.version.entity;
 
+import static com.stowbase.constants.StowbaseConstants.PATH_SEPARATOR;
+
 import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.resource.version.enums.ResourceVersionStatus;
 import com.stowbase.valid.StowbaseAssert;
@@ -11,6 +13,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,10 +21,6 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.PartitionKey;
-
-import java.time.Instant;
-
-import static com.stowbase.constants.StowbaseConstants.PATH_SEPARATOR;
 
 /**
  * tb_resource_version — 리소스 버전(HASH(user_seq) 파티션, PK (user_seq, resource_version_seq)). resource_version_seq 는 identity 라 단독 {@code @Id}(tb_share 와 같은 매핑).
@@ -42,17 +41,23 @@ public class ResourceVersion extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long resourceVersionSeq;
+
     @PartitionKey
     private Integer userSeq;
+
     private Integer ownerSeq;
     private Long resourceSeq;
+
     @Column(insertable = false)
     private String resourceSaveName;
+
     private Integer versionNumber;
     private Long sizeByte;
+
     @Enumerated(EnumType.STRING)
     @Column(insertable = false)
     private ResourceVersionStatus status;
+
     private Instant versionRegisterDate;
 
     /** 저장 이름 확정(원본 키 + "/" + PK) — save 직후 관리 엔티티에 호출, 커밋 때 변경 감지 UPDATE(W8) */

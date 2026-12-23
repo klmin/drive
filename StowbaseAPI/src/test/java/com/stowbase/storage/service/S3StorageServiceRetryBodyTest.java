@@ -1,21 +1,13 @@
 package com.stowbase.storage.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.storage.config.S3ClientConfig;
 import com.stowbase.storage.enums.StorageType;
 import com.stowbase.storage.properties.S3ConnectionProperty;
 import com.stowbase.storage.properties.S3HttpClientProperty;
 import com.stowbase.storage.properties.StorageProperty;
 import com.stowbase.storage.util.ReopenableInputStream;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.mockito.Mockito;
-import org.springframework.beans.factory.ObjectProvider;
-import software.amazon.awssdk.services.s3.S3AsyncClient;
-import software.amazon.awssdk.services.s3.S3Client;
-
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -34,8 +26,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.Mockito;
+import org.springframework.beans.factory.ObjectProvider;
+import software.amazon.awssdk.services.s3.S3AsyncClient;
+import software.amazon.awssdk.services.s3.S3Client;
 
 /**
  * 스토리지가 첫 시도에 응답하지 않을 때(소켓 타임아웃) SDK 재시도가 본문을 처음부터 다시 보내는지 본다.
@@ -67,11 +66,14 @@ class S3StorageServiceRetryBodyTest {
         acceptor.setDaemon(true);
         acceptor.start();
 
-        S3ConnectionProperty connection = new S3ConnectionProperty("http://127.0.0.1:" + server.getLocalPort(), null, "access", "secret", BUCKET);
-        S3HttpClientProperty http = new S3HttpClientProperty(4, Duration.ofSeconds(2), Duration.ofSeconds(2), Duration.ofMillis(800), true);
+        S3ConnectionProperty connection =
+                new S3ConnectionProperty("http://127.0.0.1:" + server.getLocalPort(), null, "access", "secret", BUCKET);
+        S3HttpClientProperty http =
+                new S3HttpClientProperty(4, Duration.ofSeconds(2), Duration.ofSeconds(2), Duration.ofMillis(800), true);
         S3ClientConfig config = new S3ClientConfig(new StorageProperty(StorageType.RUSTFS), connection, http);
         s3Client = config.s3Client(config.s3CredentialsProvider(), provider(), provider());
-        storage = new S3StorageService(s3Client, Mockito.mock(S3AsyncClient.class), connection, new StorageProperty(StorageType.RUSTFS));
+        storage = new S3StorageService(
+                s3Client, Mockito.mock(S3AsyncClient.class), connection, new StorageProperty(StorageType.RUSTFS));
 
         content = new byte[SIZE];
         new Random(42).nextBytes(content);
@@ -131,7 +133,7 @@ class S3StorageServiceRetryBodyTest {
         Files.write(file, data);
 
         try (InputStream in = new ReopenableInputStream(() -> Files.newInputStream(file))) {
-            storage.uploadPart("1/obj", "upload-1", 1, in, part);   // 첫 PUT 은 타임아웃 → 재시도
+            storage.uploadPart("1/obj", "upload-1", 1, in, part); // 첫 PUT 은 타임아웃 → 재시도
             storage.uploadPart("1/obj", "upload-1", 2, in, part);
         }
 
@@ -193,7 +195,8 @@ class S3StorageServiceRetryBodyTest {
                 }
                 byte[] body = in.readNBytes((int) contentLength);
                 received.add(awsChunked ? decodeAwsChunked(body) : body);
-                out.write("HTTP/1.1 200 OK\r\nETag: \"etag-ok\"\r\nContent-Length: 0\r\n\r\n".getBytes(StandardCharsets.ISO_8859_1));
+                out.write("HTTP/1.1 200 OK\r\nETag: \"etag-ok\"\r\nContent-Length: 0\r\n\r\n"
+                        .getBytes(StandardCharsets.ISO_8859_1));
                 out.flush();
             }
         } catch (IOException | InterruptedException ignored) {

@@ -12,7 +12,6 @@ import com.stowbase.user.data.UserSearchData;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import com.stowbase.user.query.*;
-
 import java.util.List;
 import java.util.Set;
 
@@ -23,7 +22,8 @@ import java.util.Set;
 public interface UserQueryRepository {
 
     // --- DTO 단건(JPQL 생성자 식 — 엔티티를 반환하지 않는다, 10-12). 없으면 null.
-    //     PK 조회는 상태 조건 없음(ACTIVE 판정은 아래 default 메서드·FindService, 테넌트 판정은 FindService), userId 조회는 상태·role 이 달라 여러 행일 수 있어 WHERE 로 고른다.
+    //     PK 조회는 상태 조건 없음(ACTIVE 판정은 아래 default 메서드·FindService, 테넌트 판정은 FindService), userId 조회는 상태·role 이 달라 여러 행일 수
+    // 있어 WHERE 로 고른다.
     /** 계정 값(비밀값 제외) — 상태 무관 */
     UserDetailData findDetailByUserSeq(Integer userSeq);
     /** 여러 userSeq 의 계정 값(비밀값 제외) — 상태 무관, 없는 seq 는 결과에서 빠진다 */
@@ -54,17 +54,20 @@ public interface UserQueryRepository {
     UserAuthData findActiveSuperAdminAuthByUserId(String userId);
     /** ACTIVE SUPER_ADMIN 중 등록일이 가장 빠른 1명 — 고정 API Key 인증의 actor 매핑용 */
     UserDetailData findEarliestActiveSuperAdmin();
+
     UserDetailData findAnonymousUser();
 
     // --- 스칼라
     Integer findTenantSeqByUserSeq(Integer userSeq);
     /** 보호 계정(is_protected='Y')이면 그 테넌트, 아니면(또는 테넌트 없는 보호 계정) null */
     Integer findTenantSeqIfProtected(int userSeq);
+
     int countByUserSeqsAndTenant(List<Integer> userSeqList, Integer tenantSeq);
     /** 저장 전 중복 검사 — 같은 테넌트(null 이면 테넌트 없는 계정)에 userId 를 쓰는 삭제되지 않은 계정이 있는지 */
     boolean existsUserId(Integer tenantSeq, String userId);
     /** 일괄 등록 중복 검사 — 같은 테넌트(null 이면 테넌트 없는 계정)의 삭제되지 않은 계정이 이미 쓰는 userId */
     Set<String> findExistingUserIds(Integer tenantSeq, List<String> userIds);
+
     UserQuotaData findUserQuotaByUserSeq(Integer userSeq);
     /** 테넌트 사용자 할당량(total_quota_byte) 합 */
     long sumTotalQuotaByteByTenantSeq(Integer tenantSeq);
@@ -72,12 +75,20 @@ public interface UserQueryRepository {
     // --- DTO
     /** 계정 목록 — 역할(tb_user_role 보유) 필터, 최근 로그인 포함, user_seq ASC 커서 */
     List<UserListData> findDisplayableUsers(UserListQuery query);
+
     List<UserData> findVisibleUsers(UserVisibleQuery query);
+
     List<UserData> findUserTenantsByUserIds(List<String> userIds);
+
     List<UserData> findShareCandidates(UserSearchQuery query);
+
     List<UserData> findOwnerCandidates(UserSearchQuery query);
+
     List<UserSearchData> searchTenantUsers(UserTenantSearchQuery query);
+
     List<UserPendingDeleteData> findPendingDeleteUsers(UserPendingDeleteListQuery query);
+
     List<UserPendingDeleteData> findPendingDeleteTargets(UserPendingDeleteTargetQuery query);
+
     List<UserBulkStatusData> findUserStatusByUserIds(UserBulkStatusQuery query);
 }

@@ -2,10 +2,9 @@ package com.stowbase.systemconfig.repository;
 
 import com.stowbase.systemconfig.data.SystemConfigValueData;
 import com.stowbase.systemconfig.enums.SystemConfigKey;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_system_config 읽기 — JPQL 생성자 식({@link SystemConfigJpaRepository})으로 {@link SystemConfigValueData} 를 바로 받는다.

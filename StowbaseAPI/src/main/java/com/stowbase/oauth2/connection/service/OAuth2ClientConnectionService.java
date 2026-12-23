@@ -1,7 +1,6 @@
 package com.stowbase.oauth2.connection.service;
 
 import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
-
 import java.util.List;
 import java.util.Set;
 

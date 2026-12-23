@@ -8,21 +8,25 @@ import com.stowbase.share.result.ShareMoveImpactResult;
 import com.stowbase.share.result.ShareSaveResult;
 import com.stowbase.share.result.ShareUnshareResult;
 import com.stowbase.share.result.ShareUpdateResult;
-
 import java.util.Collection;
 import java.util.List;
 
-
 public interface ShareService {
-    
+
     int deleteByResource(long resourceSeq, int userSeq);
+
     int deleteByResources(Collection<Long> resourceSeqList, int userSeq);
+
     ShareSaveResult saveShareWithTargets(ShareSaveDto dto);
+
     ShareUpdateResult updateShareWithTargets(ShareUpdateDto dto);
     /** 판단용 DTO(호출부가 같은 트랜잭션에서 조회)를 받아 대상·공유 행 삭제 + 정리 컨텍스트 계산 */
     ShareUnshareResult deleteShare(SharedResourceData sharedResource);
+
     ShareMoveImpactResult evaluateMoveShareImpact(ShareMoveImpactDto dto);
+
     void deleteByUsers(List<Integer> userSeqList);
+
     void deleteByTenant(Integer tenantSeq);
 
     /**

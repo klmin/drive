@@ -7,9 +7,9 @@ import org.springframework.http.HttpStatus;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DocIdParser {
-    
+
     private static final String SPLIT_SEPARATOR = "-";
-    
+
     public static DocIdParserResult parseDocId(String docId) {
         try {
             String[] parts = docId.split(SPLIT_SEPARATOR);

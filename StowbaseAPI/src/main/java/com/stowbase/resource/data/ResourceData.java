@@ -4,13 +4,12 @@ import com.stowbase.common.search.support.SortFieldHolder;
 import com.stowbase.partition.PartitionKeyProvider;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 @Getter
 @Builder
@@ -31,6 +30,7 @@ public class ResourceData implements SortFieldHolder, PartitionKeyProvider {
     private String resourceName;
     /** 확장자(생성 시 결정, 점 제외) */
     private String ext;
+
     private String fullPathSeq;
     private String fullPath;
     private Long sizeByte;
@@ -66,7 +66,7 @@ public class ResourceData implements SortFieldHolder, PartitionKeyProvider {
     public Instant getShareDate() {
         return null;
     }
-    
+
     @Override
     public Integer getSharedByUserSeq() {
         return userSeq;

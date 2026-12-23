@@ -1,12 +1,11 @@
 package com.stowbase.sso.session;
 
 import com.stowbase.global.redis.StowbaseRedisProperty;
+import java.time.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
-
-import java.time.Duration;
 
 /**
  * 서버 여러 대가 같이 보는 사용 표시 — 키 {@code <prefix>sso-st:<tenantSeq>:<jti>} 를 {@code SET NX PX} 로 둔다.
@@ -25,7 +24,8 @@ public class RedisSsoSessionTokenUseGuard implements SsoSessionTokenUseGuard {
         this(redis, property, new LocalSsoSessionTokenUseGuard());
     }
 
-    RedisSsoSessionTokenUseGuard(StringRedisTemplate redis, StowbaseRedisProperty property, SsoSessionTokenUseGuard fallback) {
+    RedisSsoSessionTokenUseGuard(
+            StringRedisTemplate redis, StowbaseRedisProperty property, SsoSessionTokenUseGuard fallback) {
         this.redis = redis;
         this.property = property;
         this.fallback = fallback;
@@ -55,6 +55,6 @@ public class RedisSsoSessionTokenUseGuard implements SsoSessionTokenUseGuard {
         } catch (RuntimeException e) {
             log.warn("[SSO] 세션 토큰 사용 표시를 Redis 에 남기지 못해 서버 안 표시로 판정함", e);
         }
-        return true;   // 서버 안에서는 처음
+        return true; // 서버 안에서는 처음
     }
 }

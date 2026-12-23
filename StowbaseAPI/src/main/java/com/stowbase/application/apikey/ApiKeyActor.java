@@ -15,8 +15,7 @@ public record ApiKeyActor(int userSeq, RoleType roleType, Integer tenantSeq) {
 
     /** 내부 API·외부 API·MCP 모두 CustomUserDetails 를 principal 로 쓰므로 진입점과 무관하게 재사용된다 */
     public static ApiKeyActor of(CustomUserDetails loginUser) {
-        return new ApiKeyActor(loginUser.getUserSeq(),
-                RoleType.fromAuthority(loginUser.getRoleType()),
-                loginUser.getTenantSeq());
+        return new ApiKeyActor(
+                loginUser.getUserSeq(), RoleType.fromAuthority(loginUser.getRoleType()), loginUser.getTenantSeq());
     }
 }

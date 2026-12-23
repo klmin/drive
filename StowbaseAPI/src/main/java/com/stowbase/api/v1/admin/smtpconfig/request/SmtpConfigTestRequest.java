@@ -12,4 +12,3 @@ public class SmtpConfigTestRequest {
     @Schema(title = "SMTP configuration ID", description = "ID of the saved SMTP configuration to use.")
     private Integer smtpConfigSeq;
 }
-

@@ -1,16 +1,23 @@
 package com.stowbase.application.file;
-import com.stowbase.common.AuditMockTest;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.file.command.FileCopyCommand;
 import com.stowbase.application.file.command.FileUploadCommand;
 import com.stowbase.application.file.converter.FileCommandConverter;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.AuditMockTest;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
 import com.stowbase.messagesource.service.MessageSourceService;
 import com.stowbase.permission.service.ResourcePermissionService;
-import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.enums.ResourceSaveType;
 import com.stowbase.resource.result.ResourceSaveResult;
 import com.stowbase.resource.service.ResourceFindService;
@@ -21,13 +28,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * FILE_FOLDER 카테고리 중 FileUseCase가 기록하는 FILE 이벤트의 감사 로그 기록 호출 테스트.
@@ -40,14 +40,29 @@ class FileUseCaseAuditTest extends AuditMockTest {
 
     private static final int USER = 5;
 
-    @Mock private FileCommandConverter fileCommandConverter;
-    @Mock private ResourceFindService resourceFindService;
-    @Mock private ResourceService resourceService;
-    @Mock private MessageSourceService messageSourceService;
-    @Mock private ShareService shareService;
-    @Mock private ResourcePermissionService resourcePermissionService;
-    @Mock private FileWriteOrchestrator fileWriteOrchestrator;
-    @Mock private ResourceAuditService resourceAuditService;
+    @Mock
+    private FileCommandConverter fileCommandConverter;
+
+    @Mock
+    private ResourceFindService resourceFindService;
+
+    @Mock
+    private ResourceService resourceService;
+
+    @Mock
+    private MessageSourceService messageSourceService;
+
+    @Mock
+    private ShareService shareService;
+
+    @Mock
+    private ResourcePermissionService resourcePermissionService;
+
+    @Mock
+    private FileWriteOrchestrator fileWriteOrchestrator;
+
+    @Mock
+    private ResourceAuditService resourceAuditService;
 
     @InjectMocks
     private FileUseCase fileUseCase;
@@ -62,8 +77,26 @@ class FileUseCaseAuditTest extends AuditMockTest {
     }
 
     private ResourceSaveResult saveResult(Long resourceSeq, Integer userSeq) {
-        return new ResourceSaveResult(resourceSeq, userSeq, null, null, null, null, null, null, null,
-                null, null, null, null, null, null, null, null, null, null);
+        return new ResourceSaveResult(
+                resourceSeq,
+                userSeq,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     // EventName: FILE_EDIT
@@ -74,7 +107,8 @@ class FileUseCaseAuditTest extends AuditMockTest {
         given(dto.getUserSeq()).willReturn(USER);
         given(dto.getResourceSaveType()).willReturn(ResourceSaveType.OVERWRITE);
         given(dto.getResourceSeq()).willReturn(100L);
-        given(fileCommandConverter.toUploadDto(any(FileUploadCommand.class), anyInt())).willReturn(dto);
+        given(fileCommandConverter.toUploadDto(any(FileUploadCommand.class), anyInt()))
+                .willReturn(dto);
 
         given(fileWriteOrchestrator.write(any(), anyInt())).willReturn(saveResult(100L, USER));
 
@@ -90,7 +124,8 @@ class FileUseCaseAuditTest extends AuditMockTest {
         FileUploadDto dto = Mockito.mock(FileUploadDto.class);
         given(dto.getUserSeq()).willReturn(USER);
         given(dto.getResourceSaveType()).willReturn(ResourceSaveType.DUPLICATE);
-        given(fileCommandConverter.toUploadDto(any(FileUploadCommand.class), anyInt())).willReturn(dto);
+        given(fileCommandConverter.toUploadDto(any(FileUploadCommand.class), anyInt()))
+                .willReturn(dto);
 
         given(fileWriteOrchestrator.write(any(), anyInt())).willReturn(saveResult(101L, USER));
 
@@ -124,7 +159,8 @@ class FileUseCaseAuditTest extends AuditMockTest {
         given(dto.getUserSeq()).willReturn(USER);
         given(dto.getResourceSaveType()).willReturn(ResourceSaveType.VERSION);
         given(dto.getResourceSeq()).willReturn(resourceSeq);
-        given(fileCommandConverter.toUploadDto(any(FileUploadCommand.class), anyInt())).willReturn(dto);
+        given(fileCommandConverter.toUploadDto(any(FileUploadCommand.class), anyInt()))
+                .willReturn(dto);
         // 5차 패스 D1 — VERSION 도 FileWriteOrchestrator(VersionFileWriteService) 경로
         given(fileWriteOrchestrator.write(dto, 1)).willReturn(saveResult(resourceSeq, USER));
     }
@@ -140,7 +176,8 @@ class FileUseCaseAuditTest extends AuditMockTest {
 
         given(messageSourceService.getMessage(anyString(), any(Object[].class))).willReturn("원본 (사본).txt");
         // 5차 패스 — 복사도 FileWriteOrchestrator(DUPLICATE, 출처 = 원본 스토리지 객체)
-        given(fileCommandConverter.toCopyUploadDto(any(), any(), anyInt(), anyString(), any(), anyString(), anyLong())).willReturn(FileUploadDto.builder().build());
+        given(fileCommandConverter.toCopyUploadDto(any(), any(), anyInt(), anyString(), any(), anyString(), anyLong()))
+                .willReturn(FileUploadDto.builder().build());
         given(fileWriteOrchestrator.write(any(), anyInt())).willReturn(saveResult(200L, USER));
 
         fileUseCase.copy(104L, new FileCopyCommand(null, null, 10L), USER);

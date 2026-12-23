@@ -1,5 +1,10 @@
 package com.stowbase.permission.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_SHARE;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbShare;
 import com.stowbase.permission.data.SharePermissionData;
@@ -10,11 +15,6 @@ import org.jooq.CommonTableExpression;
 import org.jooq.DSLContext;
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.stereotype.Repository;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_SHARE;
-import static org.jooq.impl.DSL.*;
 
 /**
  * 공유 기준 권한 읽기 — jOOQ(구 SharePermission.xml 1 statement, 10-30 작업 B P1-② 에서 JdbcClient → jOOQ).
@@ -35,29 +35,50 @@ public class DefaultSharePermissionQueryRepository implements SharePermissionQue
     public SharePermissionData findSharePermission(SharePermissionQuery q) {
         TbShare a = TB_SHARE.as("a");
         TbResource b = TB_RESOURCE.as("b");
-        CommonTableExpression<?> seed = name(SHARE_RESOURCE_DATA).as(
-                select(a.RESOURCE_SEQ, a.USER_SEQ, b.PARENT_FOLDER_SEQ)
+        CommonTableExpression<?> seed = name(SHARE_RESOURCE_DATA)
+                .as(select(a.RESOURCE_SEQ, a.USER_SEQ, b.PARENT_FOLDER_SEQ)
                         .from(a)
-                        .join(b).on(a.USER_SEQ.eq(b.USER_SEQ).and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)).and(eq(b.IS_DELETE, q.getIsDelete())))
+                        .join(b)
+                        .on(a.USER_SEQ
+                                .eq(b.USER_SEQ)
+                                .and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ))
+                                .and(eq(b.IS_DELETE, q.getIsDelete())))
                         .where(eq(a.USER_SEQ, q.getUserSeq()))
                         .and(eq(a.SHARE_SEQ, q.getShareSeq()))
                         .and(ResourceJooq.visibleByActiveUser(a.USER_SEQ)));
-        return DataAccessUtils.singleResult(PermissionJooq.permissionFrom(dsl.withRecursive(seed,
-                                PermissionJooq.resourceRecursive(SHARE_RESOURCE_DATA, eq(TB_RESOURCE.as("a").IS_DELETE, q.getIsDelete())),
-                                PermissionJooq.nearestLink(q.getRequestUserSeq(), false), PermissionJooq.nearestTarget(q.getRequestUserSeq()))
+        return DataAccessUtils.singleResult(PermissionJooq.permissionFrom(dsl.withRecursive(
+                                seed,
+                                PermissionJooq.resourceRecursive(
+                                        SHARE_RESOURCE_DATA, eq(TB_RESOURCE.as("a").IS_DELETE, q.getIsDelete())),
+                                PermissionJooq.nearestLink(q.getRequestUserSeq(), false),
+                                PermissionJooq.nearestTarget(q.getRequestUserSeq()))
                         .select(PermissionJooq.columns())
                         .from(table(name(SHARE_RESOURCE_DATA)).as("r")))
                 .fetch(rec -> {
                     PermissionJooq.Row r = PermissionJooq.read(rec);
                     return SharePermissionData.builder()
-                            .userSeq(r.userSeq()).resourceSeq(r.resourceSeq())
-                            .shareSeq(r.shareSeq()).shareResourceSeq(r.shareResourceSeq()).shareType(r.shareType())
-                            .shareCanView(r.shareCanView()).shareCanEdit(r.shareCanEdit()).shareCanDownload(r.shareCanDownload())
-                            .shareCanUpload(r.shareCanUpload()).shareCanDelete(r.shareCanDelete()).shareCanShare(r.shareCanShare()).shareDepth(r.shareDepth())
-                            .shareTargetShareSeq(r.shareTargetShareSeq()).shareTargetSeq(r.shareTargetSeq()).shareTargetShareResourceSeq(r.shareTargetShareResourceSeq())
+                            .userSeq(r.userSeq())
+                            .resourceSeq(r.resourceSeq())
+                            .shareSeq(r.shareSeq())
+                            .shareResourceSeq(r.shareResourceSeq())
+                            .shareType(r.shareType())
+                            .shareCanView(r.shareCanView())
+                            .shareCanEdit(r.shareCanEdit())
+                            .shareCanDownload(r.shareCanDownload())
+                            .shareCanUpload(r.shareCanUpload())
+                            .shareCanDelete(r.shareCanDelete())
+                            .shareCanShare(r.shareCanShare())
+                            .shareDepth(r.shareDepth())
+                            .shareTargetShareSeq(r.shareTargetShareSeq())
+                            .shareTargetSeq(r.shareTargetSeq())
+                            .shareTargetShareResourceSeq(r.shareTargetShareResourceSeq())
                             .shareTargetShareType(r.shareTargetShareType())
-                            .shareTargetCanView(r.shareTargetCanView()).shareTargetCanEdit(r.shareTargetCanEdit()).shareTargetCanDownload(r.shareTargetCanDownload())
-                            .shareTargetCanUpload(r.shareTargetCanUpload()).shareTargetCanDelete(r.shareTargetCanDelete()).shareTargetCanShare(r.shareTargetCanShare())
+                            .shareTargetCanView(r.shareTargetCanView())
+                            .shareTargetCanEdit(r.shareTargetCanEdit())
+                            .shareTargetCanDownload(r.shareTargetCanDownload())
+                            .shareTargetCanUpload(r.shareTargetCanUpload())
+                            .shareTargetCanDelete(r.shareTargetCanDelete())
+                            .shareTargetCanShare(r.shareTargetCanShare())
                             .shareTargetDepth(r.shareTargetDepth())
                             .build();
                 }));

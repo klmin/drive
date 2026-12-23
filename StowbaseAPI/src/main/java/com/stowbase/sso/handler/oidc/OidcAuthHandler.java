@@ -8,36 +8,16 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.restclient.config.RestClientFactory;
 import com.stowbase.restclient.exception.ExternalApiException;
 import com.stowbase.sso.constants.SsoConstants;
-import com.stowbase.sso.model.SsoUserInfo;
 import com.stowbase.sso.exception.SsoErrorCode;
 import com.stowbase.sso.handler.SsoAuthHandler;
 import com.stowbase.sso.handler.params.OidcCallbackParams;
 import com.stowbase.sso.handler.params.SsoCallbackParams;
+import com.stowbase.sso.model.SsoUserInfo;
 import com.stowbase.sso.protocol.data.SsoProtocolData;
 import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
 import com.stowbase.sso.provider.data.SsoProviderData;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import io.micrometer.common.util.StringUtils;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2Error;
-import org.springframework.security.oauth2.core.OAuth2TokenValidator;
-import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.jwt.JwtValidators;
-import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
-import org.springframework.stereotype.Component;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
-import org.springframework.web.client.RestClientException;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.util.UriComponentsBuilder;
-
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -46,6 +26,25 @@ import java.util.Base64;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2Error;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.core.OAuth2TokenValidatorResult;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.stereotype.Component;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.util.UriComponentsBuilder;
 
 /**
  * OIDC 로그인 — 디스커버리 문서·RestClient·JwtDecoder 를 캐시한다.
@@ -78,9 +77,21 @@ public class OidcAuthHandler implements SsoAuthHandler {
 
     OidcAuthHandler(RestClientFactory restClientFactory, Ticker ticker) {
         this.restClientFactory = restClientFactory;
-        this.clientCache = Caffeine.newBuilder().ticker(ticker).expireAfterAccess(IDLE_TTL).maximumSize(MAX_ENTRIES).build();
-        this.discoveryCache = Caffeine.newBuilder().ticker(ticker).expireAfterWrite(DISCOVERY_TTL).maximumSize(MAX_ENTRIES).build();
-        this.decoderCache = Caffeine.newBuilder().ticker(ticker).expireAfterAccess(IDLE_TTL).maximumSize(MAX_ENTRIES).build();
+        this.clientCache = Caffeine.newBuilder()
+                .ticker(ticker)
+                .expireAfterAccess(IDLE_TTL)
+                .maximumSize(MAX_ENTRIES)
+                .build();
+        this.discoveryCache = Caffeine.newBuilder()
+                .ticker(ticker)
+                .expireAfterWrite(DISCOVERY_TTL)
+                .maximumSize(MAX_ENTRIES)
+                .build();
+        this.decoderCache = Caffeine.newBuilder()
+                .ticker(ticker)
+                .expireAfterAccess(IDLE_TTL)
+                .maximumSize(MAX_ENTRIES)
+                .build();
     }
 
     @Override
@@ -94,7 +105,8 @@ public class OidcAuthHandler implements SsoAuthHandler {
     }
 
     @Override
-    public String buildAuthorizationUrl(SsoProtocolData ssoProtocolData, String state, String redirectUri, OidcBrowserBinding binding) {
+    public String buildAuthorizationUrl(
+            SsoProtocolData ssoProtocolData, String state, String redirectUri, OidcBrowserBinding binding) {
         SsoOidcConfigData oidcConfig = (SsoOidcConfigData) ssoProtocolData;
         OidcDiscoveryDocument discovery = fetchDiscovery(oidcConfig.getIssuerUrl());
         // PKCE 를 지원하지 않는 IdP 는 모르는 파라미터를 무시한다(RFC 7636 §5) — 항상 보낸다
@@ -112,7 +124,7 @@ public class OidcAuthHandler implements SsoAuthHandler {
                 .toUriString();
     }
 
-    private String resolveScopes(String scopes){
+    private String resolveScopes(String scopes) {
         return StringUtils.isBlank(scopes) ? SsoConstants.Oidc.DEFAULT_SCOPES : scopes;
     }
 
@@ -124,12 +136,13 @@ public class OidcAuthHandler implements SsoAuthHandler {
         // 실패(예외)는 캐시에 남지 않는다 — 다음 요청이 다시 받는다
         return discoveryCache.get(issuerUrl, url -> {
             try {
-                OidcDiscoveryDocument doc = clientFor(url).get()
+                OidcDiscoveryDocument doc = clientFor(url)
+                        .get()
                         .uri(SsoConstants.Oidc.DISCOVERY_PATH)
                         .retrieve()
                         .body(OidcDiscoveryDocument.class);
 
-                if (doc == null){
+                if (doc == null) {
                     throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
                 }
                 // OIDC Discovery §4.3 — 문서의 issuer 는 조회에 쓴 issuer 와 같아야 한다.
@@ -139,7 +152,9 @@ public class OidcAuthHandler implements SsoAuthHandler {
                     throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
                 }
                 // 빠지면 로그인 시작·토큰 교환·검증에서 null 로 500 이 난다 — 받은 자리에서 디스커버리 실패로 거른다
-                if (StringUtils.isBlank(doc.authorizationEndpoint()) || StringUtils.isBlank(doc.tokenEndpoint()) || StringUtils.isBlank(doc.jwksUri())) {
+                if (StringUtils.isBlank(doc.authorizationEndpoint())
+                        || StringUtils.isBlank(doc.tokenEndpoint())
+                        || StringUtils.isBlank(doc.jwksUri())) {
                     log.error("[OIDC] Discovery 필수 항목 누락. issuerUrl : {}", url);
                     throw ApiRuntimeException.type(SsoErrorCode.OIDC_DISCOVERY_FAILED);
                 }
@@ -173,7 +188,11 @@ public class OidcAuthHandler implements SsoAuthHandler {
 
         Jwt idToken;
         try {
-            OidcTokenResponse tokenResponse = exchangeCode(oidcConfig, discovery, oidcParams.code(), oidcParams.redirectUri(),
+            OidcTokenResponse tokenResponse = exchangeCode(
+                    oidcConfig,
+                    discovery,
+                    oidcParams.code(),
+                    oidcParams.redirectUri(),
                     oidcParams.binding().codeVerifier());
             log.info("[OIDC] token exchange 완료. providerSeq : {}", oidcConfig.getSsoProviderSeq());
             idToken = validateIdToken(tokenResponse.idToken(), discovery, oidcConfig.getClientId());
@@ -188,20 +207,25 @@ public class OidcAuthHandler implements SsoAuthHandler {
         verifyNonce(idToken, oidcParams.binding().nonce());
 
         String subject = idToken.getSubject();
-        String email   = idToken.getClaimAsString(StowbaseConstants.EMAIL);
-        String name    = idToken.getClaimAsString(StowbaseConstants.NAME);
+        String email = idToken.getClaimAsString(StowbaseConstants.EMAIL);
+        String name = idToken.getClaimAsString(StowbaseConstants.NAME);
         Boolean emailVerified = readEmailVerified(idToken);
 
-        log.info("[OIDC] claims 추출 완료. providerSeq : {}, email : {}, emailVerified : {}",
-                oidcConfig.getSsoProviderSeq(), StringUtils.isBlank(email) ? "없음" : "존재", emailVerified);
+        log.info(
+                "[OIDC] claims 추출 완료. providerSeq : {}, email : {}, emailVerified : {}",
+                oidcConfig.getSsoProviderSeq(),
+                StringUtils.isBlank(email) ? "없음" : "존재",
+                emailVerified);
 
         return new SsoUserInfo(subject, email, name, emailVerified);
     }
 
     static void verifyNonce(Jwt idToken, String expectedNonce) {
         String actual = idToken.getClaimAsString(SsoConstants.Oidc.CLAIM_NONCE);
-        if (actual == null || !MessageDigest.isEqual(
-                actual.getBytes(StandardCharsets.US_ASCII), expectedNonce.getBytes(StandardCharsets.US_ASCII))) {
+        if (actual == null
+                || !MessageDigest.isEqual(
+                        actual.getBytes(StandardCharsets.US_ASCII),
+                        expectedNonce.getBytes(StandardCharsets.US_ASCII))) {
             log.error("[OIDC] ID Token nonce 불일치 또는 없음");
             throw ApiRuntimeException.type(SsoErrorCode.OIDC_INVALID_ID_TOKEN);
         }
@@ -220,8 +244,12 @@ public class OidcAuthHandler implements SsoAuthHandler {
         return null;
     }
 
-    private OidcTokenResponse exchangeCode(SsoOidcConfigData config, OidcDiscoveryDocument discovery, String code, String redirectUri,
-                                           String codeVerifier) {
+    private OidcTokenResponse exchangeCode(
+            SsoOidcConfigData config,
+            OidcDiscoveryDocument discovery,
+            String code,
+            String redirectUri,
+            String codeVerifier) {
 
         String basicAuth = buildBasicAuthHeader(config.getClientId(), config.getClientSecret());
 
@@ -257,13 +285,16 @@ public class OidcAuthHandler implements SsoAuthHandler {
      * Spring Security 의 OAuth2 클라이언트도 기본으로 이렇게 보낸다.
      */
     static String buildBasicAuthHeader(String clientId, String clientSecret) {
-        String credentials = URLEncoder.encode(clientId, StandardCharsets.UTF_8) + ":" + URLEncoder.encode(clientSecret, StandardCharsets.UTF_8);
-        return StowbaseConstants.BASIC_AUTH_PREFIX + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
+        String credentials = URLEncoder.encode(clientId, StandardCharsets.UTF_8) + ":"
+                + URLEncoder.encode(clientSecret, StandardCharsets.UTF_8);
+        return StowbaseConstants.BASIC_AUTH_PREFIX
+                + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
     }
 
     /** 검증기가 issuer·aud·허용 알고리즘을 품으므로 모두 키에 — 이전엔 issuer 가 빠져 issuer 만 바뀌면 옛 issuer 로 검증했다 */
     static String decoderKey(String issuerUrl, String jwksUri, String clientId, Set<SignatureAlgorithm> algorithms) {
-        return issuerUrl + "|" + jwksUri + "|" + clientId + "|" + algorithms.stream().map(SignatureAlgorithm::getName).sorted().toList();
+        return issuerUrl + "|" + jwksUri + "|" + clientId + "|"
+                + algorithms.stream().map(SignatureAlgorithm::getName).sorted().toList();
     }
 
     /**
@@ -300,7 +331,8 @@ public class OidcAuthHandler implements SsoAuthHandler {
         }
     }
 
-    private JwtDecoder decoderFor(String issuerUrl, String jwksUri, String clientId, Set<SignatureAlgorithm> algorithms) {
+    private JwtDecoder decoderFor(
+            String issuerUrl, String jwksUri, String clientId, Set<SignatureAlgorithm> algorithms) {
         return decoderCache.get(decoderKey(issuerUrl, jwksUri, clientId, algorithms), k -> {
             NimbusJwtDecoder nimbusDecoder = NimbusJwtDecoder.withJwkSetUri(jwksUri)
                     .jwsAlgorithms(set -> set.addAll(algorithms))
@@ -316,10 +348,10 @@ public class OidcAuthHandler implements SsoAuthHandler {
                         new OAuth2Error("invalid_token", "ID Token aud에 client_id가 없음: " + clientId, null));
             };
 
-            OAuth2TokenValidator<Jwt> combined = new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(issuerUrl), audienceValidator);
+            OAuth2TokenValidator<Jwt> combined = new DelegatingOAuth2TokenValidator<>(
+                    JwtValidators.createDefaultWithIssuer(issuerUrl), audienceValidator);
             nimbusDecoder.setJwtValidator(combined);
             return nimbusDecoder;
         });
     }
-
 }

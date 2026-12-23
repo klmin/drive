@@ -8,14 +8,13 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
 import jakarta.persistence.IdClass;
 import jakarta.persistence.Table;
+import java.io.Serializable;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.io.Serializable;
-import java.time.Instant;
 
 /**
  * tb_user_role — 사용자 보유 역할(사용자당 여러 행, PK (user_seq, role_type), FK 없음 — 계정 완전 삭제 cascade({@code DefaultUserCleanUpService})가 지운다).

@@ -1,9 +1,8 @@
 package com.stowbase.accessrestriction.repository;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_access_allowed_country 읽기 — 구 AccessAllowedCountryMapper.xml 의 findAllByTenant 를 JPA(JPQL)로(§1 v2 "JPA 우선"). 쓰기는 {@link DefaultAccessAllowedCountryRepository}.

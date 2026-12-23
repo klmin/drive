@@ -1,18 +1,19 @@
 package com.stowbase.share.target.dto;
 
 import com.stowbase.permission.support.PermissionHolder;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.Instant;
 
 @Builder
 @Getter
 public class ShareTargetSaveDto implements PermissionHolder {
     private Integer userSeq;
+
     @Setter
     private Long shareSeq;
+
     private Long resourceSeq;
     private Integer sharedByUserSeq;
     private Instant shareDate;

@@ -3,13 +3,12 @@ package com.stowbase.tenant.addressing;
 import com.stowbase.app.properties.AppFrontProperty;
 import com.stowbase.util.RequestHostUtil;
 import jakarta.servlet.http.HttpServletRequest;
+import java.net.URI;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.net.URI;
 
 /**
  * 아웃바운드 origin 의 host 를 DB(테넌트 도메인/베이스 도메인)에서 못 구할 때의 공용 폴백 —

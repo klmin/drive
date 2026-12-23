@@ -35,5 +35,4 @@ public interface FolderRequestConverter {
 
     @Mapping(target = "sharedByUserSeq", source = "ss")
     FolderDownloadCommand toDownloadCommand(FolderDownloadRequest request);
-
 }

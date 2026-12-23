@@ -1,5 +1,11 @@
 package com.stowbase.license.auth.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.times;
+
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
@@ -10,6 +16,9 @@ import com.nimbusds.jwt.SignedJWT;
 import com.stowbase.license.auth.client.LicenseAuthClient;
 import com.stowbase.license.auth.client.LicenseAuthClientProvider;
 import com.stowbase.license.auth.result.SignedLicenseInfo;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.interfaces.RSAPublicKey;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,28 +27,22 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.interfaces.RSAPublicKey;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.then;
-import static org.mockito.Mockito.times;
-
 @ExtendWith(MockitoExtension.class)
 @DisplayName("인증 서버 응답 서명 검증")
 class AuthResponseVerifierTest {
 
     private static final String BASE_URL = "https://auth.example/api/public/v1";
-    private static final String SUBJECT = "licenseId:100|startDate:20261001|endDate:20271001|addFlag:seat::200,auth::" + BASE_URL + "|licenseType:SEAT";
+    private static final String SUBJECT = "licenseId:100|startDate:20261001|endDate:20271001|addFlag:seat::200,auth::"
+            + BASE_URL + "|licenseType:SEAT";
 
     private static KeyPair serverKey;
     private static KeyPair otherKey;
 
-    @Mock LicenseAuthClientProvider clientProvider;
-    @Mock LicenseAuthClient client;
+    @Mock
+    LicenseAuthClientProvider clientProvider;
+
+    @Mock
+    LicenseAuthClient client;
 
     private AuthResponseVerifier verifier;
 
@@ -58,11 +61,16 @@ class AuthResponseVerifierTest {
     }
 
     private static String jwks(String kid, KeyPair keyPair) {
-        return new JWKSet(new RSAKey.Builder((RSAPublicKey) keyPair.getPublic()).keyID(kid).build()).toString();
+        return new JWKSet(new RSAKey.Builder((RSAPublicKey) keyPair.getPublic())
+                        .keyID(kid)
+                        .build())
+                .toString();
     }
 
     private static String sign(KeyPair keyPair, String subject) throws Exception {
-        SignedJWT jwt = new SignedJWT(new JWSHeader(JWSAlgorithm.RS256), new JWTClaimsSet.Builder().subject(subject).build());
+        SignedJWT jwt = new SignedJWT(
+                new JWSHeader(JWSAlgorithm.RS256),
+                new JWTClaimsSet.Builder().subject(subject).build());
         jwt.sign(new RSASSASigner(keyPair.getPrivate()));
         return jwt.serialize();
     }

@@ -3,7 +3,6 @@ package com.stowbase.cleanup.trash.repository;
 import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
 import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
 import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
-
 import java.time.Instant;
 import java.util.List;
 

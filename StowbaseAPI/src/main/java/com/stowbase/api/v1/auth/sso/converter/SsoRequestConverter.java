@@ -8,7 +8,7 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface SsoRequestConverter {
-    
+
     @Mapping(target = "requestEmail", source = "request.e")
     @Mapping(target = "requestName", source = "request.n")
     OidcSignupDto toOidcSignupDto(SsoSignupClaims claims, SsoSignupRequest request);

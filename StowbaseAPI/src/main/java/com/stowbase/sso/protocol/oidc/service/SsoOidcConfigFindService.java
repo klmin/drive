@@ -10,17 +10,16 @@ import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
 import com.stowbase.sso.protocol.service.SsoProtocolFindService;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.valid.StowbaseAssert;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class SsoOidcConfigFindService implements SsoProtocolFindService {
-    
+
     private final OidcConfigConverter oidcConfigConverter;
     private final SsoOidcConfigQueryRepository ssoOidcConfigQueryRepository;
 
@@ -38,12 +37,11 @@ public class SsoOidcConfigFindService implements SsoProtocolFindService {
 
     @Override
     public List<SsoProtocolData> findAllByProviderSeqList(SsoProtocolBySeqListQuery query) {
-        return ssoOidcConfigQueryRepository.findAllByProviderSeqList(query)
-                .stream()
+        return ssoOidcConfigQueryRepository.findAllByProviderSeqList(query).stream()
                 .map(SsoProtocolData.class::cast)
                 .toList();
     }
-    
+
     @Override
     public SsoLoginConfigData findLoginConfig(SsoProtocolFindQuery query) {
         var data = ssoOidcConfigQueryRepository.findById(query);

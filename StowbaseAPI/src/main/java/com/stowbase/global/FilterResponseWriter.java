@@ -1,20 +1,20 @@
 package com.stowbase.global;
 
-import tools.jackson.databind.ObjectMapper;
 import com.stowbase.global.exception.ApiExceptionResponse;
 import com.stowbase.global.exception.ErrorCode;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.http.MediaType;
-
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
+import tools.jackson.databind.ObjectMapper;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class FilterResponseWriter {
-    
-    public static void write(HttpServletResponse response, ErrorCode errorCode, ObjectMapper objectMapper) throws IOException {
+
+    public static void write(HttpServletResponse response, ErrorCode errorCode, ObjectMapper objectMapper)
+            throws IOException {
         ApiExceptionResponse body = ApiExceptionResponse.of(errorCode);
         response.setStatus(errorCode.getStatus().value());
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);

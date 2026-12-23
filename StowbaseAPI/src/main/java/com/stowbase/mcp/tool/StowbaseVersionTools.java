@@ -2,6 +2,8 @@ package com.stowbase.mcp.tool;
 
 import com.stowbase.application.version.VersionUseCase;
 import com.stowbase.application.version.command.VersionListCommand;
+import com.stowbase.mcp.security.McpToolRole;
+import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.mcp.tool.converter.VersionToolConverter;
 import com.stowbase.mcp.tool.response.VersionListToolResponse;
@@ -10,10 +12,8 @@ import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
-import com.stowbase.util.MapStructUtil;
-import com.stowbase.mcp.security.McpToolRole;
-import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.user.enums.RoleType;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
@@ -41,7 +41,8 @@ public class StowbaseVersionTools {
     private final ResourcePermissionService resourcePermissionService;
     private final VersionToolConverter versionToolConverter;
 
-    @Tool(name = "stowbase_list_resource_versions",
+    @Tool(
+            name = "stowbase_list_resource_versions",
             description = "파일의 버전 이력을 조회한다 — 저장/복원으로 쌓인 이전 버전들의 목록(버전 식별자 resourceVersionSeq, "
                     + "버전 번호, 크기, 그 버전을 만든 사용자(ownerSeq·ownerName·ownerStatus·ownerTenantSeq·ownerTenantName), 생성 일시). "
                     + "항목의 userSeq·userName·tenantSeq·tenantName은 만든 사용자가 아니라 그 파일이 들어 있는 드라이브의 소유자다. 대상 파일의 resourceSeq가 필요하다 — 모르면 먼저 "
@@ -51,13 +52,21 @@ public class StowbaseVersionTools {
                     + "결과는 오프셋 페이지네이션이며 totalCount가 전체 버전 수다 — 더 보려면 pageIndex를 1씩 올려 호출한다.")
     public McpToolResult<VersionListToolResponse> listResourceVersions(
             @ToolParam(description = "버전 이력을 조회할 파일의 resourceSeq") Long resourceSeq,
-            @ToolParam(description = "다른 사용자가 공유해 준 파일일 때 소유자의 userSeq (항목의 sharedByUserSeq가 있으면 그 값, 없으면 userSeq — ownerSeq 아님). "
-                    + "내 파일이면 생략", required = false) Integer sharedByUserSeq,
+            @ToolParam(
+                            description =
+                                    "다른 사용자가 공유해 준 파일일 때 소유자의 userSeq (항목의 sharedByUserSeq가 있으면 그 값, 없으면 userSeq — ownerSeq 아님). "
+                                            + "내 파일이면 생략",
+                            required = false)
+                    Integer sharedByUserSeq,
             @ToolParam(description = "페이지 번호 (1부터). 기본값 1", required = false) Integer pageIndex,
             @ToolParam(description = "페이지 크기 (1~100). 기본값 20", required = false) Integer pageSize) {
 
-        log.info("[MCP] stowbase_list_resource_versions called. resourceSeq : {}, sharedByUserSeq : {}, pageIndex : {}, pageSize : {}",
-                resourceSeq, sharedByUserSeq, pageIndex, pageSize);
+        log.info(
+                "[MCP] stowbase_list_resource_versions called. resourceSeq : {}, sharedByUserSeq : {}, pageIndex : {}, pageSize : {}",
+                resourceSeq,
+                sharedByUserSeq,
+                pageIndex,
+                pageSize);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();
@@ -66,8 +75,12 @@ public class StowbaseVersionTools {
 
             // 웹 버전 목록 API의 @CheckResourcePermission(VIEW)와 동일한 검사
             RequestActor actor = RequestActor.of(requestUserSeq, details.isAnonymous());
-            resourcePermissionService.checkPermission(SharePermissionType.VIEW, resourceSeq,
-                    MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq), actor, false);
+            resourcePermissionService.checkPermission(
+                    SharePermissionType.VIEW,
+                    resourceSeq,
+                    MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq),
+                    actor,
+                    false);
 
             var command = VersionListCommand.builder()
                     .resourceSeq(resourceSeq)
@@ -80,7 +93,8 @@ public class StowbaseVersionTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_restore_resource_version",
+    @Tool(
+            name = "stowbase_restore_resource_version",
             description = "파일을 이전 버전으로 되돌린다(복원). 되돌릴 버전의 resourceVersionSeq가 필요하다 — "
                     + "먼저 stowbase_list_resource_versions로 버전 이력을 조회해 HISTORY 항목에서 고른다 "
                     + "(CURRENT 항목은 현재 본문이라 resourceVersionSeq가 null이며 복원 대상이 아니다). "
@@ -92,13 +106,22 @@ public class StowbaseVersionTools {
                     + "복원만 하며 버전 삭제는 stowbase_delete_resource_version을 사용한다.")
     public McpToolResult<Void> restoreResourceVersion(
             @ToolParam(description = "복원할 파일의 resourceSeq") Long resourceSeq,
-            @ToolParam(description = "되돌릴 버전의 resourceVersionSeq (stowbase_list_resource_versions 결과 HISTORY 항목의 "
-                    + "resourceVersionSeq)") Long resourceVersionSeq,
-            @ToolParam(description = "다른 사용자가 공유해 준 파일일 때 소유자의 userSeq (항목의 sharedByUserSeq가 있으면 그 값, 없으면 userSeq — ownerSeq 아님). "
-                    + "내 파일이면 생략", required = false) Integer sharedByUserSeq) {
+            @ToolParam(
+                            description = "되돌릴 버전의 resourceVersionSeq (stowbase_list_resource_versions 결과 HISTORY 항목의 "
+                                    + "resourceVersionSeq)")
+                    Long resourceVersionSeq,
+            @ToolParam(
+                            description =
+                                    "다른 사용자가 공유해 준 파일일 때 소유자의 userSeq (항목의 sharedByUserSeq가 있으면 그 값, 없으면 userSeq — ownerSeq 아님). "
+                                            + "내 파일이면 생략",
+                            required = false)
+                    Integer sharedByUserSeq) {
 
-        log.info("[MCP] stowbase_restore_resource_version called. resourceSeq : {}, resourceVersionSeq : {}, sharedByUserSeq : {}",
-                resourceSeq, resourceVersionSeq, sharedByUserSeq);
+        log.info(
+                "[MCP] stowbase_restore_resource_version called. resourceSeq : {}, resourceVersionSeq : {}, sharedByUserSeq : {}",
+                resourceSeq,
+                resourceVersionSeq,
+                sharedByUserSeq);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();
@@ -108,8 +131,12 @@ public class StowbaseVersionTools {
 
             // 웹 버전 복원 API의 @CheckResourcePermission(EDIT)과 동일한 검사(잠김 검사는 도메인이 행 잠금 뒤에)
             RequestActor actor = RequestActor.of(requestUserSeq, details.isAnonymous());
-            resourcePermissionService.checkPermission(SharePermissionType.EDIT, resourceSeq,
-                    MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq), actor, false);
+            resourcePermissionService.checkPermission(
+                    SharePermissionType.EDIT,
+                    resourceSeq,
+                    MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq),
+                    actor,
+                    false);
 
             versionUseCase.restoreVersion(resourceSeq, resourceVersionSeq, sharedByUserSeq, requestUserSeq);
             return null; // 웹 응답(ApiResponse.created(), 본문 없음) 동형
@@ -117,7 +144,8 @@ public class StowbaseVersionTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_delete_resource_version",
+    @Tool(
+            name = "stowbase_delete_resource_version",
             description = "파일의 특정 버전을 영구 삭제한다 — 되돌릴 수 없으므로 사용자가 삭제할 버전을 명시적으로 지정했을 때만 "
                     + "사용한다. 삭제할 버전의 resourceVersionSeq가 필요하다 — 먼저 stowbase_list_resource_versions로 버전 이력을 "
                     + "조회해 HISTORY 항목에서 고른다 (CURRENT 항목은 현재 본문이라 삭제 대상이 아니다). "
@@ -126,11 +154,15 @@ public class StowbaseVersionTools {
                     + "(성공 시 본문 없음).")
     public McpToolResult<Void> deleteResourceVersion(
             @ToolParam(description = "버전을 삭제할 파일의 resourceSeq") Long resourceSeq,
-            @ToolParam(description = "삭제할 버전의 resourceVersionSeq (stowbase_list_resource_versions 결과 HISTORY 항목의 "
-                    + "resourceVersionSeq)") Long resourceVersionSeq) {
+            @ToolParam(
+                            description = "삭제할 버전의 resourceVersionSeq (stowbase_list_resource_versions 결과 HISTORY 항목의 "
+                                    + "resourceVersionSeq)")
+                    Long resourceVersionSeq) {
 
-        log.info("[MCP] stowbase_delete_resource_version called. resourceSeq : {}, resourceVersionSeq : {}",
-                resourceSeq, resourceVersionSeq);
+        log.info(
+                "[MCP] stowbase_delete_resource_version called. resourceSeq : {}, resourceVersionSeq : {}",
+                resourceSeq,
+                resourceVersionSeq);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();
@@ -143,5 +175,4 @@ public class StowbaseVersionTools {
             return null; // 웹 응답(ApiResponse.success(), 본문 없음) 동형
         });
     }
-
 }

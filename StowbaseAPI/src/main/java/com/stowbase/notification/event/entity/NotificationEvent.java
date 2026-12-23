@@ -3,12 +3,11 @@ package com.stowbase.notification.event.entity;
 import com.stowbase.global.jpa.audit.BaseRegisterEntity;
 import com.stowbase.notification.event.enums.ActionType;
 import jakarta.persistence.*;
+import java.time.Instant;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
-
-import java.time.Instant;
 
 /**
  * tb_notification_event — 알림 이벤트(알림 N건이 참조). JPA 매핑(§1 v2): INSERT 는 {@code save}(IDENTITY 라 저장 순간 INSERT)(identity 키·리스너 register_*), 삭제는 JPQL.
@@ -26,12 +25,16 @@ public class NotificationEvent extends BaseRegisterEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long notificationEventSeq;
+
     private Long resourceSeq;
     private Integer sharedByUserSeq;
+
     @Enumerated(EnumType.STRING)
     private ActionType actionType;
+
     @JdbcTypeCode(SqlTypes.JSON)
     private String description;
+
     private Integer actorUserSeq;
     private Instant occurredDatetime;
 }

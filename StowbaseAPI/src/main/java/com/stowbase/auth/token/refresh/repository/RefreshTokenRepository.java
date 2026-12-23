@@ -1,7 +1,6 @@
 package com.stowbase.auth.token.refresh.repository;
 
 import com.stowbase.auth.token.refresh.entity.RefreshToken;
-
 import java.time.Instant;
 import java.util.List;
 

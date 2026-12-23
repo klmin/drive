@@ -9,5 +9,4 @@ public class StowbaseApplication {
     public static void main(String[] args) {
         SpringApplication.run(StowbaseApplication.class, args);
     }
-
 }

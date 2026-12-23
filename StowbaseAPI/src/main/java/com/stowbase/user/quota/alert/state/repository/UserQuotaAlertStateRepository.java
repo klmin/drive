@@ -1,7 +1,6 @@
 package com.stowbase.user.quota.alert.state.repository;
 
 import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
-
 import java.util.List;
 
 /**

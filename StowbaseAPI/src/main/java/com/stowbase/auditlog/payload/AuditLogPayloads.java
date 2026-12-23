@@ -9,12 +9,11 @@ import com.stowbase.global.security.TenantContext;
 import com.stowbase.util.IpUtil;
 import com.stowbase.util.SecurityUtil;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.time.Instant;
 
 /**
  * 공통 필드(테넌트·행위자·접근 경로·IP)를 지금 스레드의 요청/인증 컨텍스트에서 판정해 {@link AuditLogContext}와 합친다.
@@ -25,7 +24,8 @@ import java.time.Instant;
 public final class AuditLogPayloads {
 
     public static AuditLogPayload of(EventName eventName, AuditLogContext context, boolean success) {
-        Integer tenantSeq = (context != null && context.getTenantSeq() != null) ? context.getTenantSeq() : TenantContext.get();
+        Integer tenantSeq =
+                (context != null && context.getTenantSeq() != null) ? context.getTenantSeq() : TenantContext.get();
         Actor actor = resolveActor(context);
         AccessMethod accessMethod = AccessMethodResolver.resolve(context != null ? context.getAccessMethod() : null);
 
@@ -51,9 +51,10 @@ public final class AuditLogPayloads {
                 .accessMethod(accessMethod)
                 .ipAddress(resolveIpAddress())
                 // context에 outcome override가 있으면 그대로 사용(상태 변화 이벤트 등), 없으면 메서드 종료 결과로 판정.
-                .outcomeStatus(context != null && context.getOutcomeStatus() != null
-                        ? context.getOutcomeStatus()
-                        : (success ? "SUCCESS" : "FAILURE"))
+                .outcomeStatus(
+                        context != null && context.getOutcomeStatus() != null
+                                ? context.getOutcomeStatus()
+                                : (success ? "SUCCESS" : "FAILURE"))
                 .build();
     }
 
@@ -87,6 +88,5 @@ public final class AuditLogPayloads {
         return (attrs instanceof ServletRequestAttributes s) ? s.getRequest() : null;
     }
 
-    private record Actor(Integer userSeq, String userId, String userName) {
-    }
+    private record Actor(Integer userSeq, String userId, String userName) {}
 }

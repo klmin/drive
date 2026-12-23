@@ -1,6 +1,10 @@
 package com.stowbase.global.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.global.annotation.AnonymousAccessible;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -14,11 +18,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.method.HandlerMethod;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AnonymousPathRegistry 단위 테스트")
@@ -57,8 +56,8 @@ class AnonymousPathRegistryTest {
     }
 
     private void setupMapping(String path, String methodName) throws NoSuchMethodException {
-        HandlerMethod handlerMethod = new HandlerMethod(new TestController(),
-                TestController.class.getMethod(methodName));
+        HandlerMethod handlerMethod =
+                new HandlerMethod(new TestController(), TestController.class.getMethod(methodName));
         RequestMappingInfo mappingInfo = RequestMappingInfo.paths(path).build();
         given(handlerMapping.getHandlerMethods()).willReturn(Map.of(mappingInfo, handlerMethod));
 
@@ -88,14 +87,16 @@ class AnonymousPathRegistryTest {
         @DisplayName("GET 다운로드 경로에 @AnonymousAccessible → 허용")
         void download_allowed() throws Exception {
             setupMapping("/api/v1/files/{resourceSeq}/download", "downloadFile");
-            assertThat(registry.isAllowed(request("/api/v1/files/123/download"))).isTrue();
+            assertThat(registry.isAllowed(request("/api/v1/files/123/download")))
+                    .isTrue();
         }
 
         @Test
         @DisplayName("POST 경로에 @AnonymousAccessible → 허용")
         void post_allowed() throws Exception {
             setupMapping("/api/v1/resources/download-token", "generateDownloadToken");
-            assertThat(registry.isAllowed(request("/api/v1/resources/download-token"))).isTrue();
+            assertThat(registry.isAllowed(request("/api/v1/resources/download-token")))
+                    .isTrue();
         }
 
         @Test
@@ -114,7 +115,8 @@ class AnonymousPathRegistryTest {
         @DisplayName("어노테이션 없는 GET 경로 → 차단")
         void noAnnotation_blocked() throws Exception {
             setupMapping("/api/v1/resources/no-annotation", "noAnnotation");
-            assertThat(registry.isAllowed(request("/api/v1/resources/no-annotation"))).isFalse();
+            assertThat(registry.isAllowed(request("/api/v1/resources/no-annotation")))
+                    .isFalse();
         }
 
         @Test

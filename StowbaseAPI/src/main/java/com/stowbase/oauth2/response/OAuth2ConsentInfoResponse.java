@@ -9,8 +9,4 @@ import java.util.List;
  * @param redirectHosts 등록된 redirect_uri 의 목적지(호스트, 루프백, 앱 스킴) — 인가 코드가 실제로 전달될 곳.
  *                      사용자가 표시명과 목적지를 비교해 사칭을 알아챌 수 있도록 함께 보여준다
  */
-public record OAuth2ConsentInfoResponse(
-        String clientName,
-        List<String> redirectHosts
-) {
-}
+public record OAuth2ConsentInfoResponse(String clientName, List<String> redirectHosts) {}

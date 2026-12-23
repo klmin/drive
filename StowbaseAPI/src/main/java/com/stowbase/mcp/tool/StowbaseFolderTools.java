@@ -2,6 +2,8 @@ package com.stowbase.mcp.tool;
 
 import com.stowbase.application.folder.FolderUseCase;
 import com.stowbase.application.folder.command.FolderCreateCommand;
+import com.stowbase.mcp.security.McpToolRole;
+import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.mcp.tool.converter.FolderToolConverter;
 import com.stowbase.mcp.tool.response.FolderCreateToolResponse;
@@ -10,10 +12,8 @@ import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
-import com.stowbase.util.MapStructUtil;
-import com.stowbase.mcp.security.McpToolRole;
-import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.user.enums.RoleType;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
@@ -41,7 +41,8 @@ public class StowbaseFolderTools {
     private final FolderToolConverter folderToolConverter;
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_create_folder",
+    @Tool(
+            name = "stowbase_create_folder",
             description = "드라이브에 새 폴더를 하나 생성한다. 위치 지정 레시피: ① 내 드라이브 최상위에 만들 때는 "
                     + "folderName만 지정 ② 특정 폴더 안에 만들 때는 부모 폴더의 resourceSeq를 parentFolderSeq로 지정 — "
                     + "부모 폴더를 이름으로만 알면 먼저 stowbase_search_resources(searchType=ALL, keyword=폴더명, resourceType=FOLDER)로 찾고, 동명 폴더가 "
@@ -50,14 +51,24 @@ public class StowbaseFolderTools {
                     + "같은 위치에 같은 이름의 폴더가 이미 있으면 실패하지 않고 서버가 번호를 붙인 이름으로 생성하며, "
                     + "실제 생성된 이름이 응답 resourceName으로 온다. 폴더 생성 외의 변경(이름변경·이동·삭제)은 이 툴이 하지 않는다.")
     public McpToolResult<FolderCreateToolResponse> createFolder(
-            @ToolParam(description = "생성할 폴더 이름. 앞뒤 공백·마침표로 시작·끝, 255자 초과, \\ / : * ? \" < > | 문자, Windows 예약어(CON·PRN·AUX·NUL·COM1~9·LPT1~9) 불가") String folderName,
-            @ToolParam(description = "폴더를 만들 부모 폴더의 resourceSeq. 내 드라이브 최상위에 만들면 생략",
-                    required = false) Long parentFolderSeq,
-            @ToolParam(description = "공유받은 폴더 안에 만들 때 그 폴더 소유자의 userSeq (항목의 sharedByUserSeq가 있으면 그 값, 없으면 userSeq — ownerSeq 아님). "
-                    + "내 드라이브면 생략", required = false) Integer sharedByUserSeq) {
+            @ToolParam(
+                            description =
+                                    "생성할 폴더 이름. 앞뒤 공백·마침표로 시작·끝, 255자 초과, \\ / : * ? \" < > | 문자, Windows 예약어(CON·PRN·AUX·NUL·COM1~9·LPT1~9) 불가")
+                    String folderName,
+            @ToolParam(description = "폴더를 만들 부모 폴더의 resourceSeq. 내 드라이브 최상위에 만들면 생략", required = false)
+                    Long parentFolderSeq,
+            @ToolParam(
+                            description =
+                                    "공유받은 폴더 안에 만들 때 그 폴더 소유자의 userSeq (항목의 sharedByUserSeq가 있으면 그 값, 없으면 userSeq — ownerSeq 아님). "
+                                            + "내 드라이브면 생략",
+                            required = false)
+                    Integer sharedByUserSeq) {
 
-        log.info("[MCP] stowbase_create_folder called. folderName : {}, parentFolderSeq : {}, sharedByUserSeq : {}",
-                folderName, parentFolderSeq, sharedByUserSeq);
+        log.info(
+                "[MCP] stowbase_create_folder called. folderName : {}, parentFolderSeq : {}, sharedByUserSeq : {}",
+                folderName,
+                parentFolderSeq,
+                sharedByUserSeq);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();
@@ -66,9 +77,12 @@ public class StowbaseFolderTools {
 
             // 웹 폴더 업로드 API의 @CheckResourcePermission(UPLOAD)과 동일한 검사 — 검사 대상은 부모 폴더(pfs).
             // 내 드라이브(소유자=요청자)는 즉시 통과라 parentFolderSeq=null(최상위)도 웹과 동일하게 허용된다
-            resourcePermissionService.checkPermission(SharePermissionType.UPLOAD, parentFolderSeq,
+            resourcePermissionService.checkPermission(
+                    SharePermissionType.UPLOAD,
+                    parentFolderSeq,
                     MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq),
-                    RequestActor.of(requestUserSeq, details.isAnonymous()), false);
+                    RequestActor.of(requestUserSeq, details.isAnonymous()),
+                    false);
 
             var command = FolderCreateCommand.builder()
                     .folderName(folderName)
@@ -78,5 +92,4 @@ public class StowbaseFolderTools {
             return folderToolConverter.toCreateResponse(folderUseCase.create(command, requestUserSeq));
         });
     }
-
 }

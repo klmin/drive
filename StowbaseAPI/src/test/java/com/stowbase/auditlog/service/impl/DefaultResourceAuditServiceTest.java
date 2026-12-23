@@ -1,6 +1,14 @@
 package com.stowbase.auditlog.service.impl;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.auditlog.context.AuditLogContextHolder;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.common.AuditMockTest;
@@ -10,11 +18,13 @@ import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.model.ResourceShareFarthest;
 import com.stowbase.permission.service.ResourcePermissionFindService;
 import com.stowbase.resource.converter.ResourceConverter;
-import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.query.ResourceFindQuery;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.user.data.UserDetailData;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,18 +33,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 감사 경로 조회 분기와 기록 내용 테스트.
@@ -51,16 +50,24 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
     private static final String OWNER_PATH = "영업팀/2026/제안서/";
     private static final String ACTOR_PATH = "2026/제안서/";
 
-    @Mock private ResourceFindService resourceFindService;
-    @Mock private ResourceConverter resourceConverter;
-    @Mock private ResourcePermissionFindService resourcePermissionFindService;
+    @Mock
+    private ResourceFindService resourceFindService;
+
+    @Mock
+    private ResourceConverter resourceConverter;
+
+    @Mock
+    private ResourcePermissionFindService resourcePermissionFindService;
 
     private DefaultResourceAuditService resourceAuditService;
 
     @BeforeEach
     void setUp() {
-        resourceAuditService = new DefaultResourceAuditService(resourceFindService, resourceConverter,
-                resourcePermissionFindService, new ObjectMapperUtil(new ObjectMapper()));
+        resourceAuditService = new DefaultResourceAuditService(
+                resourceFindService,
+                resourceConverter,
+                resourcePermissionFindService,
+                new ObjectMapperUtil(new ObjectMapper()));
     }
 
     @AfterEach
@@ -72,7 +79,7 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
         SecurityContextHolder.getContext()
-                             .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     /** 웹오피스처럼 시큐리티 컨텍스트가 없는 경로에서 호출부가 넘기는 행위자 */
@@ -96,7 +103,8 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
     private void givenOwnerPath(String fullPath) {
         ResourceDetailData parentFolder = Mockito.mock(ResourceDetailData.class);
         given(parentFolder.getFullPath()).willReturn(fullPath);
-        given(resourceConverter.toFindQuery(any(), any(), any(), any())).willReturn(Mockito.mock(ResourceFindQuery.class));
+        given(resourceConverter.toFindQuery(any(), any(), any(), any()))
+                .willReturn(Mockito.mock(ResourceFindQuery.class));
         given(resourceFindService.findDetailOrNull(any())).willReturn(parentFolder);
     }
 
@@ -211,7 +219,8 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
     @DisplayName("부모 폴더가 조회되지 않으면 예외 없이 null")
     void findResourcePath_parentFolderNotFound_returnsNull() {
         loginAs(OWNER);
-        given(resourceConverter.toFindQuery(any(), any(), any(), any())).willReturn(Mockito.mock(ResourceFindQuery.class));
+        given(resourceConverter.toFindQuery(any(), any(), any(), any()))
+                .willReturn(Mockito.mock(ResourceFindQuery.class));
         given(resourceFindService.findDetailOrNull(any())).willReturn(null);
 
         var path = resourceAuditService.findResourcePath(FILE_SEQ, PARENT_SEQ, OWNER);
@@ -224,7 +233,8 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
     void findResourcePath_lookupFails_swallowsException() {
         loginAs(ACTOR);
         willThrow(new IllegalStateException("boom"))
-                .given(resourcePermissionFindService).findResourceShareFarthestOrNull(anyInt(), any(), any());
+                .given(resourcePermissionFindService)
+                .findResourceShareFarthestOrNull(anyInt(), any(), any());
 
         var path = resourceAuditService.findResourcePath(FILE_SEQ, PARENT_SEQ, OWNER);
 
@@ -235,9 +245,9 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
     @DisplayName("소유자 분기 조회가 실패해도 예외를 던지지 않고 null")
     void findResourcePath_ownerLookupFails_swallowsException() {
         loginAs(OWNER);
-        given(resourceConverter.toFindQuery(any(), any(), any(), any())).willReturn(Mockito.mock(ResourceFindQuery.class));
-        willThrow(new IllegalStateException("boom"))
-                .given(resourceFindService).findDetailOrNull(any());
+        given(resourceConverter.toFindQuery(any(), any(), any(), any()))
+                .willReturn(Mockito.mock(ResourceFindQuery.class));
+        willThrow(new IllegalStateException("boom")).given(resourceFindService).findDetailOrNull(any());
 
         var path = resourceAuditService.findResourcePath(FILE_SEQ, PARENT_SEQ, OWNER);
 
@@ -302,7 +312,8 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
     @DisplayName("record(seq) - 리소스를 못 찾아도 objectSeq만으로 기록하고 예외를 던지지 않는다")
     void record_bySeq_resourceNotFound_recordsSeqOnly() {
         loginAs(OWNER);
-        given(resourceConverter.toFindQuery(any(), any(), any(), any())).willReturn(Mockito.mock(ResourceFindQuery.class));
+        given(resourceConverter.toFindQuery(any(), any(), any(), any()))
+                .willReturn(Mockito.mock(ResourceFindQuery.class));
         given(resourceFindService.findDetailOrNull(any())).willReturn(null);
 
         resourceAuditService.record(EventName.FILE_UPLOAD, FILE_SEQ, OWNER);
@@ -397,8 +408,8 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
         given(file.getIsFolder()).willReturn(false);
         givenActorPathBatch(FILE_SEQ, ACTOR_PATH);
 
-        resourceAuditService.recordAll(List.of(file), OWNER,
-                item -> item.getIsFolder() ? EventName.FOLDER_DOWNLOAD : EventName.FILE_DOWNLOAD);
+        resourceAuditService.recordAll(
+                List.of(file), OWNER, item -> item.getIsFolder() ? EventName.FOLDER_DOWNLOAD : EventName.FILE_DOWNLOAD);
 
         var context = AuditLogContextHolder.getAll().get(0);
         assertThat(context.getEventName()).isEqualTo(EventName.FILE_DOWNLOAD);

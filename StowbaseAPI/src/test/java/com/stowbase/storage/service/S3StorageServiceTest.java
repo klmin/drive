@@ -1,59 +1,48 @@
 package com.stowbase.storage.service;
 
 import com.stowbase.common.StowbaseIntegrationTest;
+import java.io.IOException;
+import java.nio.file.Files;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mock.web.MockMultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-
 @StowbaseIntegrationTest
 class S3StorageServiceTest {
-    
+
     @Autowired
     public S3StorageService s3StorageService;
-    
+
     @Test
-    void userTotalSize() {
-    }
-    
+    void userTotalSize() {}
+
     @Test
     void upload() throws IOException {
-        
+
         var resource = new ClassPathResource("test/test.txt");
         var file = resource.getFile();
         var fileBytes = Files.readAllBytes(file.toPath());
-        
-        var multipartFile = new MockMultipartFile(
-                "file",
-                file.getName(),
-                "text/plain",
-                fileBytes
-        );
-        
+
+        var multipartFile = new MockMultipartFile("file", file.getName(), "text/plain", fileBytes);
+
         var userSeq = 1;
         var fileSeq = 2L;
-        
+
         var key = userSeq + "/" + fileSeq;
-        
+
         s3StorageService.upload(multipartFile, key);
     }
-    
+
     @Test
-    void download() {
-    }
-    
+    void download() {}
+
     @Test
-    void delete() {
-    }
-    
+    void delete() {}
+
     @Test
-    void generateKey() {
-    }
-    
+    void generateKey() {}
+
     @Test
-    void createBucketIfNotExists() {
-    }
+    void createBucketIfNotExists() {}
 }

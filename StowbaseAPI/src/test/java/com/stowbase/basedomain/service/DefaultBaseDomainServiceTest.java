@@ -1,5 +1,15 @@
 package com.stowbase.basedomain.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.*;
+
 import com.stowbase.basedomain.converter.BaseDomainConverter;
 import com.stowbase.basedomain.entity.BaseDomain;
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
@@ -10,16 +20,6 @@ import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.*;
 
 /**
  * 입력값 모양({@code [scheme://]host[:port]})은 {@code BaseDomainAddress} 가, 호스트 종류는 주소 전략이 정한다 —
@@ -42,8 +42,11 @@ class DefaultBaseDomainServiceTest {
         service = new DefaultBaseDomainService(converter, repository, strategy);
         when(converter.toUpsertBaseDomain(anyString(), any(), any(), anyInt()))
                 .thenAnswer(inv -> BaseDomain.builder()
-                        .baseDomain(inv.getArgument(0)).scheme(inv.getArgument(1)).port(inv.getArgument(2))
-                        .baseDomainSeq(inv.getArgument(3)).build());
+                        .baseDomain(inv.getArgument(0))
+                        .scheme(inv.getArgument(1))
+                        .port(inv.getArgument(2))
+                        .baseDomainSeq(inv.getArgument(3))
+                        .build());
     }
 
     @Test
@@ -55,8 +58,11 @@ class DefaultBaseDomainServiceTest {
 
         assertThat(saved.baseDomain()).isEqualTo("192.168.0.10");
         assertThat(saved.baseDomainSeq()).isEqualTo(DefaultBaseDomainService.SINGLE_BASE_DOMAIN_SEQ);
-        verify(repository).upsert(argThat((BaseDomain e) -> e.getBaseDomainSeq().equals(saved.baseDomainSeq())
-                && e.getBaseDomain().equals(saved.baseDomain()) && e.getScheme() == null && e.getPort() == null));
+        verify(repository)
+                .upsert(argThat((BaseDomain e) -> e.getBaseDomainSeq().equals(saved.baseDomainSeq())
+                        && e.getBaseDomain().equals(saved.baseDomain())
+                        && e.getScheme() == null
+                        && e.getPort() == null));
     }
 
     @Test
@@ -67,7 +73,9 @@ class DefaultBaseDomainServiceTest {
         BaseDomainUpsertResult saved = service.upsert("HTTP://192.168.0.10:8080/");
 
         assertThat(saved.baseDomain()).isEqualTo("192.168.0.10");
-        verify(converter).toUpsertBaseDomain(eq("192.168.0.10"), eq("http"), eq(8080), eq(DefaultBaseDomainService.SINGLE_BASE_DOMAIN_SEQ));
+        verify(converter)
+                .toUpsertBaseDomain(
+                        eq("192.168.0.10"), eq("http"), eq(8080), eq(DefaultBaseDomainService.SINGLE_BASE_DOMAIN_SEQ));
         verify(strategy).isAcceptableBaseDomain("192.168.0.10");
     }
 
@@ -88,7 +96,8 @@ class DefaultBaseDomainServiceTest {
 
         assertThatThrownBy(() -> service.upsert("192.168.0.10:8080"))
                 .isInstanceOf(ApiRuntimeException.class)
-                .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
+                .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                        .isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
         verify(repository, never()).upsert(any());
         verify(converter, never()).toUpsertBaseDomain(anyString(), any(), any(), anyInt());
     }
@@ -98,7 +107,8 @@ class DefaultBaseDomainServiceTest {
     void rejectsMalformedBeforeStrategy() {
         assertThatThrownBy(() -> service.upsert("https://stowbase.example.com/app"))
                 .isInstanceOf(ApiRuntimeException.class)
-                .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
+                .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                        .isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
         verify(strategy, never()).isAcceptableBaseDomain(anyString());
         verify(repository, never()).upsert(any());
     }

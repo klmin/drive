@@ -5,11 +5,10 @@ import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class SqlUtil {
-     public static String escape(String s) {
-        if (s == null){
+    public static String escape(String s) {
+        if (s == null) {
             return null;
         }
-        return s.replace("%", "\\%")
-                .replace("_", "\\_");
+        return s.replace("%", "\\%").replace("_", "\\_");
     }
 }

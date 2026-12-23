@@ -3,52 +3,49 @@ package com.stowbase.cleanup.trash.service.impl;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
 import com.stowbase.auditlog.service.ResourceAuditService;
-import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
-import com.stowbase.user.data.UserDetailData;
 import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
 import com.stowbase.cleanup.trash.entity.TrashCleanUpEntity;
-import com.stowbase.cleanup.trash.exception.TrashCleanUpErrorCode;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
 import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
 import com.stowbase.cleanup.trash.repository.TrashCleanUpQueryRepository;
 import com.stowbase.cleanup.trash.service.TrashCleanUpService;
 import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.event.resource.ResourceDeletedEvent;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
 import com.stowbase.partition.UserResourceGroup;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.postprocess.orchestrator.dto.PostProcessTrashDto;
-import com.stowbase.recent.repository.RecentRepository;
 import com.stowbase.recent.query.RecentDeleteResourcesQuery;
+import com.stowbase.recent.repository.RecentRepository;
 import com.stowbase.resource.contract.ResourceBrief;
 import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceDeleteSeqListQuery;
 import com.stowbase.resource.repository.ResourceNamingLockRepository;
 import com.stowbase.resource.repository.ResourceRepository;
-import com.stowbase.resource.query.ResourceDeleteSeqListQuery;
-import com.stowbase.resource.version.repository.ResourceVersionRepository;
 import com.stowbase.resource.version.query.ResourceVersionDeleteSeqListQuery;
-import com.stowbase.share.repository.ShareRepository;
+import com.stowbase.resource.version.repository.ResourceVersionRepository;
 import com.stowbase.share.query.ShareDeleteResourcesQuery;
-import com.stowbase.share.target.repository.ShareTargetRepository;
+import com.stowbase.share.repository.ShareRepository;
 import com.stowbase.share.target.query.ShareTargetDeleteResourcesQuery;
-import com.stowbase.starred.repository.StarredRepository;
+import com.stowbase.share.target.repository.ShareTargetRepository;
 import com.stowbase.starred.query.StarredDeleteResourcesQuery;
+import com.stowbase.starred.repository.StarredRepository;
 import com.stowbase.trash.query.TrashDeleteResourcesQuery;
 import com.stowbase.trash.repository.TrashRepository;
+import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.service.UserService;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.service.OutboxAppender;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
@@ -69,7 +66,6 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
     private final ResourceNamingLockRepository userRowLock;
 
     private final PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
-
 
     private final ApplicationEventPublisher publisher;
     private final OutboxAppender outboxAppender;
@@ -111,7 +107,8 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
                 EventName eventName = resource.getResourceType().isFile()
                         ? EventName.FILE_PERMANENT_DELETE
                         : EventName.FOLDER_PERMANENT_DELETE;
-                resourceAuditService.recordPermanentDelete(eventName, resource.getResourceSeq(), resource.getResourceName(), data.getTenantSeq(), actor);
+                resourceAuditService.recordPermanentDelete(
+                        eventName, resource.getResourceSeq(), resource.getResourceName(), data.getTenantSeq(), actor);
             }
         }
     }
@@ -164,7 +161,9 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
         recordPermanentDeleteAudit(targets);
 
         cleanUpResources(targets);
-        return targets == null ? 0 : targets.stream().mapToInt(t -> t.getResourceTargets().size()).sum();
+        return targets == null
+                ? 0
+                : targets.stream().mapToInt(t -> t.getResourceTargets().size()).sum();
     }
 
     private void recordPermanentDeleteAudit(List<TrashCleanUpTargetsData> targets) {
@@ -176,7 +175,8 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
                 EventName eventName = resource.getResourceType().isFile()
                         ? EventName.FILE_PERMANENT_DELETE
                         : EventName.FOLDER_PERMANENT_DELETE;
-                resourceAuditService.recordPermanentDelete(eventName, resource.getResourceSeq(), resource.getResourceName());
+                resourceAuditService.recordPermanentDelete(
+                        eventName, resource.getResourceSeq(), resource.getResourceName());
             }
         }
     }
@@ -189,43 +189,74 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
         TrashCleanUpEntity entity = toTrashCleanUpEntity(targets);
 
         Map<Integer, Long> userTotalSizeMap = entity.userTotalSizeMap();
-        log.info("[DefaultTrashCleanUpService][cleanUpResources] TrashCleanUpEntity userTotalSizeMap size(): {}", userTotalSizeMap.size());
+        log.info(
+                "[DefaultTrashCleanUpService][cleanUpResources] TrashCleanUpEntity userTotalSizeMap size(): {}",
+                userTotalSizeMap.size());
         for (var entry : userTotalSizeMap.entrySet()) {
             userService.decreaseUseQuotaByte(entry.getValue(), entry.getKey());
         }
 
         List<PostProcessTrashDto> postProcessTrashDtoList = entity.postProcessTrashDtoList();
-        log.info("[DefaultTrashCleanUpService][cleanUpResources] TrashCleanUpEntity postProcessTrashDtoList size(): {}", postProcessTrashDtoList.size());
+        log.info(
+                "[DefaultTrashCleanUpService][cleanUpResources] TrashCleanUpEntity postProcessTrashDtoList size(): {}",
+                postProcessTrashDtoList.size());
         for (PostProcessTrashDto postProcessTrashDto : postProcessTrashDtoList) {
             postProcessingOrchestratorRetry.processTrashAndNotify(postProcessTrashDto);
         }
 
         int processedCount = executeBatch(entity.userResourceGroupList());
-        log.info("[DefaultTrashCleanUpService][cleanUpResources] TrashCleanUpEntity executeBatch processedCount: {}", processedCount);
+        log.info(
+                "[DefaultTrashCleanUpService][cleanUpResources] TrashCleanUpEntity executeBatch processedCount: {}",
+                processedCount);
 
         List<String> deleteKeyList = entity.deleteKeyList();
-        log.info("[DefaultTrashCleanUpService][cleanUpResources] TrashCleanUpEntity deleteKeyList size(): {}", deleteKeyList.size());
+        log.info(
+                "[DefaultTrashCleanUpService][cleanUpResources] TrashCleanUpEntity deleteKeyList size(): {}",
+                deleteKeyList.size());
         publisher.publishEvent(new ResourceDeletedEvent(deleteKeyList));
     }
 
     private int executeBatch(List<UserResourceGroup> resourceGroups) {
-        // tb_resource·tb_resource_version·tb_share·tb_share_target·tb_starred·tb_recent 는 JdbcClient 리포로 이관됨 — 그룹(사용자)별 IN 삭제(각 1건 집계). Trash 도 JPA 리포(JPQL IN 삭제)로 이관되어 MyBatis 배치 사용처 0
+        // tb_resource·tb_resource_version·tb_share·tb_share_target·tb_starred·tb_recent 는 JdbcClient 리포로 이관됨 — 그룹(사용자)별
+        // IN 삭제(각 1건 집계). Trash 도 JPA 리포(JPQL IN 삭제)로 이관되어 MyBatis 배치 사용처 0
         int resourceGroupsDeleted = 0;
         for (UserResourceGroup urg : resourceGroups) {
-            resourceRepository.deleteByResourceSeqList(ResourceDeleteSeqListQuery.builder().userSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
+            resourceRepository.deleteByResourceSeqList(ResourceDeleteSeqListQuery.builder()
+                    .userSeq(urg.userSeq())
+                    .resourceSeqList(urg.resourceSeqList())
+                    .build());
             if (!urg.resourceSeqList().isEmpty()) {
-                outboxAppender.append(OutboxEvent.purged(urg.userSeq(), urg.resourceSeqList().getFirst(), urg.resourceSeqList()));
+                outboxAppender.append(
+                        OutboxEvent.purged(urg.userSeq(), urg.resourceSeqList().getFirst(), urg.resourceSeqList()));
             }
-            resourceVersionRepository.deleteByResourceSeqList(ResourceVersionDeleteSeqListQuery.builder().userSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
-            shareRepository.deleteByResources(ShareDeleteResourcesQuery.builder().userSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
-            shareTargetRepository.deleteByResources(ShareTargetDeleteResourcesQuery.builder().sharedByUserSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
-            starredRepository.deleteByResources(StarredDeleteResourcesQuery.builder().sharedByUserSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
-            recentRepository.deleteByResources(RecentDeleteResourcesQuery.builder().sharedByUserSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
+            resourceVersionRepository.deleteByResourceSeqList(ResourceVersionDeleteSeqListQuery.builder()
+                    .userSeq(urg.userSeq())
+                    .resourceSeqList(urg.resourceSeqList())
+                    .build());
+            shareRepository.deleteByResources(ShareDeleteResourcesQuery.builder()
+                    .userSeq(urg.userSeq())
+                    .resourceSeqList(urg.resourceSeqList())
+                    .build());
+            shareTargetRepository.deleteByResources(ShareTargetDeleteResourcesQuery.builder()
+                    .sharedByUserSeq(urg.userSeq())
+                    .resourceSeqList(urg.resourceSeqList())
+                    .build());
+            starredRepository.deleteByResources(StarredDeleteResourcesQuery.builder()
+                    .sharedByUserSeq(urg.userSeq())
+                    .resourceSeqList(urg.resourceSeqList())
+                    .build());
+            recentRepository.deleteByResources(RecentDeleteResourcesQuery.builder()
+                    .sharedByUserSeq(urg.userSeq())
+                    .resourceSeqList(urg.resourceSeqList())
+                    .build());
             resourceGroupsDeleted += 6;
         }
 
         for (UserResourceGroup urg : resourceGroups) {
-            trashRepository.deleteByResources(TrashDeleteResourcesQuery.builder().userSeq(urg.userSeq()).resourceSeqList(urg.resourceSeqList()).build());
+            trashRepository.deleteByResources(TrashDeleteResourcesQuery.builder()
+                    .userSeq(urg.userSeq())
+                    .resourceSeqList(urg.resourceSeqList())
+                    .build());
             resourceGroupsDeleted += 1;
         }
 
@@ -268,13 +299,11 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
                     ResourceType.FOLDER,
                     userSeq,
                     currentTime,
-                    data.getTenantSeq())
-            );
+                    data.getTenantSeq()));
             resourceGroupList.add(data.getUserResourceGroup());
             userTotalSizeMap.put(userSeq, sizeByte);
         }
 
         return new TrashCleanUpEntity(userTotalSizeMap, postProcessTrashDtoList, resourceGroupList, deleteKeyList);
     }
-
 }

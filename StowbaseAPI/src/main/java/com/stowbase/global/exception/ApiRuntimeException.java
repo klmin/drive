@@ -1,12 +1,11 @@
 package com.stowbase.global.exception;
 
-import lombok.Getter;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
+import lombok.Getter;
 
 @Getter
-public class ApiRuntimeException extends RuntimeException{
+public class ApiRuntimeException extends RuntimeException {
     private final ErrorCode code;
     /** 로그에만 남는 값 */
     private final Map<String, Object> context = new LinkedHashMap<>();
@@ -17,6 +16,7 @@ public class ApiRuntimeException extends RuntimeException{
         super(code.getMessage());
         this.code = code;
     }
+
     public ApiRuntimeException with(String key, Object value) {
         this.context.put(key, value);
         return this;

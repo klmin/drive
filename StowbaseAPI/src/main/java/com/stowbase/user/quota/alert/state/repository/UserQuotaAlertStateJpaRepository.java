@@ -2,15 +2,14 @@ package com.stowbase.user.quota.alert.state.repository;
 
 import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
 import jakarta.persistence.LockModeType;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * tb_user_quota_alert_state Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultUserQuotaAlertStateRepository} 만 주입받아 위임한다.

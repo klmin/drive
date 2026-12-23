@@ -1,10 +1,9 @@
 package com.stowbase.oauth2.enums;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import java.util.Arrays;
 import java.util.List;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 /**
  * AS가 인정하는 OAuth2 scope 전체 — DCR 검증·기본 부여, RS 메타데이터
@@ -26,7 +25,6 @@ import java.util.List;
 @Getter
 @RequiredArgsConstructor
 public enum OAuth2Scope {
-
     MCP_READ("mcp:read"),
     MCP_WRITE("mcp:write");
 

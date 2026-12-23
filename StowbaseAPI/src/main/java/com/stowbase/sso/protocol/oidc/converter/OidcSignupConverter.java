@@ -6,6 +6,6 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface OidcSignupConverter {
-    
+
     UserSsoIdentitySaveDto toUserSsoIdentitySaveDto(OidcSignupDto dto, int userSeq);
 }

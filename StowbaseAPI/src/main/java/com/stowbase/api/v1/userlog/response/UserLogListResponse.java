@@ -2,11 +2,10 @@ package com.stowbase.api.v1.userlog.response;
 
 import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import com.stowbase.userlog.data.UserLogData;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 @Getter
 @NoArgsConstructor
@@ -31,7 +30,6 @@ public class UserLogListResponse {
                 data.getIpAddress(),
                 data.getActivityType(),
                 data.getActorType(),
-                data.getRegisterDate()
-        );
+                data.getRegisterDate());
     }
 }

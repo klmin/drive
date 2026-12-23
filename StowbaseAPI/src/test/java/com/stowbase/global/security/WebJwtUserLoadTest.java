@@ -1,5 +1,8 @@
 package com.stowbase.global.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.common.ServiceTest;
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.user.entity.User;
@@ -14,9 +17,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 /**
  * 웹 JWT 필터의 요청당 1회 조회({@code CustomUserDetailsService.loadUserByUserSeq(seq, role)} → JPQL 상태·역할 보유·계정 값)
  * — 구 3문장(활성 count·보유 count·PK 조회)과 같은 판정인지, 예외 케이스(없음·비활성·삭제 대기·삭제·역할 회수)는 전부 UsernameNotFoundException.
@@ -29,11 +29,26 @@ class WebJwtUserLoadTest extends ServiceTest {
 
     @Autowired
     private CustomUserDetailsService customUserDetailsService;
+
     @Autowired
     private JdbcTemplate jdbc;
 
     private int insert(String userId, RoleType role) {
-        return insertUserWithRole(User.createUser(userId, TENANT, null, SignupType.LOCAL, userId, UserStatus.ACTIVE, 0L, 1, null, null, null), role).getUserSeq();
+        return insertUserWithRole(
+                        User.createUser(
+                                userId,
+                                TENANT,
+                                null,
+                                SignupType.LOCAL,
+                                userId,
+                                UserStatus.ACTIVE,
+                                0L,
+                                1,
+                                null,
+                                null,
+                                null),
+                        role)
+                .getUserSeq();
     }
 
     private void status(int userSeq, UserStatus status) {
@@ -58,9 +73,14 @@ class WebJwtUserLoadTest extends ServiceTest {
         assertThat(asAdmin.getTenantSeq()).isEqualTo(TENANT);
         assertThat(asAdmin.getAuthSource()).isEqualTo(AuthSource.INTERNAL);
         assertThat(asAdmin.getRoleType()).isEqualTo("ROLE_ADMIN");
-        assertThat(asAdmin.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_ADMIN");
+        assertThat(asAdmin.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_ADMIN");
         assertThat(asAdmin.getRoles()).containsExactly(RoleType.ADMIN);
-        assertThat(asUser.getAuthorities()).extracting(GrantedAuthority::getAuthority).as("같은 계정도 토큰 역할만").containsExactly("ROLE_USER");
+        assertThat(asUser.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .as("같은 계정도 토큰 역할만")
+                .containsExactly("ROLE_USER");
     }
 
     @Test
@@ -70,12 +90,16 @@ class WebJwtUserLoadTest extends ServiceTest {
 
         assertThatThrownBy(() -> load(user, RoleType.ADMIN)).as("미보유").isInstanceOf(UsernameNotFoundException.class);
         assertThatThrownBy(() -> load(999999, RoleType.USER)).as("없는 계정").isInstanceOf(UsernameNotFoundException.class);
-        for (UserStatus s : new UserStatus[]{UserStatus.INACTIVE, UserStatus.PENDING_DELETE, UserStatus.DELETED}) {
+        for (UserStatus s : new UserStatus[] {UserStatus.INACTIVE, UserStatus.PENDING_DELETE, UserStatus.DELETED}) {
             status(user, s);
-            assertThatThrownBy(() -> load(user, RoleType.USER)).as(s.name()).isInstanceOf(UsernameNotFoundException.class);
+            assertThatThrownBy(() -> load(user, RoleType.USER))
+                    .as(s.name())
+                    .isInstanceOf(UsernameNotFoundException.class);
         }
         status(user, UserStatus.ACTIVE);
-        assertThat(load(user, RoleType.USER).getUserSeq()).as("ACTIVE 로 돌리면 다시 로드").isEqualTo(user);
+        assertThat(load(user, RoleType.USER).getUserSeq())
+                .as("ACTIVE 로 돌리면 다시 로드")
+                .isEqualTo(user);
     }
 
     @Test
@@ -100,6 +124,8 @@ class WebJwtUserLoadTest extends ServiceTest {
         assertThat(load(2, RoleType.ADMIN).getRoleType()).isEqualTo("ROLE_ADMIN");
         assertThat(load(3, RoleType.ANONYMOUS).isAnonymous()).isTrue();
         assertThatThrownBy(() -> load(2, RoleType.USER)).isInstanceOf(UsernameNotFoundException.class);
-        assertThatThrownBy(() -> load(1, RoleType.ADMIN)).as("SA 는 ADMIN 행이 없음(하이어라키는 시큐리티 몫)").isInstanceOf(UsernameNotFoundException.class);
+        assertThatThrownBy(() -> load(1, RoleType.ADMIN))
+                .as("SA 는 ADMIN 행이 없음(하이어라키는 시큐리티 몫)")
+                .isInstanceOf(UsernameNotFoundException.class);
     }
 }

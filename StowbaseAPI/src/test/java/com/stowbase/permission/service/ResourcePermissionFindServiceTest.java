@@ -1,24 +1,18 @@
 package com.stowbase.permission.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.partition.PartitionKey;
 import com.stowbase.user.enums.RoleType;
+import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
-import com.stowbase.partition.PartitionKey;
-import com.stowbase.permission.data.ResourceShareChainData;
-import com.stowbase.permission.data.ResourceShareChainItem;
-import com.stowbase.permission.model.ResourceShareFarthest;
-import com.stowbase.share.enums.ShareType;
-import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Disabled;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @StowbaseIntegrationTest
 @Slf4j
@@ -29,8 +23,9 @@ class ResourcePermissionFindServiceTest {
 
     @Autowired
     private JdbcTemplate jdbc;
-    
-    @Disabled("dev DB 데이터 의존 — AbstractMvcTest·@SpringBootTest 가 local 프로필(공유 dev PG)에 붙음. user 21 에게 공유된 리소스 (1, 592) 없음(리소스가 공유되지 않았습니다)")
+
+    @Disabled(
+            "dev DB 데이터 의존 — AbstractMvcTest·@SpringBootTest 가 local 프로필(공유 dev PG)에 붙음. user 21 에게 공유된 리소스 (1, 592) 없음(리소스가 공유되지 않았습니다)")
     @Test
     void findResourcePermission() {
         int userSeq = 21;
@@ -44,15 +39,13 @@ class ResourcePermissionFindServiceTest {
     void findResourcesPermissionMap() {
 
         int userSeq = 21;
-        var partitionKeys = List.of(
-                    new PartitionKey(1, 592)
-                );
+        var partitionKeys = List.of(new PartitionKey(1, 592));
         var isDelete = false;
         var map = resourcePermissionFindService.findResourcesPermissionMap(userSeq, partitionKeys, isDelete);
 
         log.info("map : {}", map);
     }
-    
+
     /**
      * 소유자의 사적 폴더 private/ 아래 shared/ 를 viewer 에게 보기 권한으로 공유하고, 그 안의 doc.txt 를 viewer 가 본다.
      * 가장 바깥 공유 조상은 shared/ — 그 위(private/)는 viewer 에게 보이면 안 된다.
@@ -72,10 +65,11 @@ class ResourcePermissionFindServiceTest {
 
     @Test
     @Transactional
-    void findResourceShareFarthest(){
+    void findResourceShareFarthest() {
         var tree = sharedTree();
 
-        var data = resourcePermissionFindService.findResourceShareFarthest(tree.viewer(), new PartitionKey(tree.owner(), tree.doc()), false);
+        var data = resourcePermissionFindService.findResourceShareFarthest(
+                tree.viewer(), new PartitionKey(tree.owner(), tree.doc()), false);
 
         assertThat(data.getResourceSeq()).isEqualTo(tree.doc());
         assertThat(data.getParentFolderSeq()).isEqualTo(tree.sharedFolder());
@@ -83,29 +77,28 @@ class ResourcePermissionFindServiceTest {
         assertThat(data.getFullPathSeq()).isEqualTo(tree.sharedFolder() + "/");
         assertThat(data.getFullPath()).isEqualTo("shared/");
     }
-    
+
     @Test
-    void findResourcesShareFarthestMap(){
-        
+    void findResourcesShareFarthestMap() {
+
         int userSeq = 21;
         var partitionKeys = List.of(
-                    new PartitionKey(1, 3689),
-                    new PartitionKey(1, 3687),
-                    new PartitionKey(1, 3690),
-                    new PartitionKey(21, 3161)
-                );
+                new PartitionKey(1, 3689),
+                new PartitionKey(1, 3687),
+                new PartitionKey(1, 3690),
+                new PartitionKey(21, 3161));
         var isDelete = false;
         var map = resourcePermissionFindService.findResourcesShareFarthestMap(userSeq, partitionKeys, isDelete);
-        System.out.println("map : "+map);
-        
+        System.out.println("map : " + map);
     }
-    
+
     @Test
     @Transactional
-    void findResourcePermissionWithFarthest(){
+    void findResourcePermissionWithFarthest() {
         var tree = sharedTree();
 
-        var data = resourcePermissionFindService.findResourcePermissionWithFarthest(tree.viewer(), new PartitionKey(tree.owner(), tree.doc()), false);
+        var data = resourcePermissionFindService.findResourcePermissionWithFarthest(
+                tree.viewer(), new PartitionKey(tree.owner(), tree.doc()), false);
 
         assertThat(data.getResourceSeq()).isEqualTo(tree.doc());
         assertThat(data.getSharedByUserSeq()).isEqualTo(tree.owner());
@@ -115,25 +108,24 @@ class ResourcePermissionFindServiceTest {
         assertThat(data.getResourcePermission().getPermissions().getCanView()).isTrue();
         assertThat(data.getResourcePermission().getPermissions().getCanEdit()).isNotEqualTo(Boolean.TRUE);
     }
-    
-     @Test
-    void findResourcesWithFarthestMap(){
+
+    @Test
+    void findResourcesWithFarthestMap() {
         int userSeq = 21;
-        //var partitionKey = new PartitionKey(21, 3161);
+        // var partitionKey = new PartitionKey(21, 3161);
         var partitionKeys = List.of(
-                    new PartitionKey(1, 3689),
-                    new PartitionKey(1, 3687),
-                    new PartitionKey(1, 3690),
-                    new PartitionKey(1, 3688),
-                    new PartitionKey(21, 3161),
-                    new PartitionKey(21, 4168)
-                );
+                new PartitionKey(1, 3689),
+                new PartitionKey(1, 3687),
+                new PartitionKey(1, 3690),
+                new PartitionKey(1, 3688),
+                new PartitionKey(21, 3161),
+                new PartitionKey(21, 4168));
         var isDelete = false;
-        var dataMap = resourcePermissionFindService.findResourcesPermissionWithFarthestMap(userSeq, partitionKeys, isDelete);
-        
-         dataMap.forEach((key, value) -> {
-             System.out.println("key : "+key+" value : "+value);
-         });
+        var dataMap =
+                resourcePermissionFindService.findResourcesPermissionWithFarthestMap(userSeq, partitionKeys, isDelete);
+
+        dataMap.forEach((key, value) -> {
+            System.out.println("key : " + key + " value : " + value);
+        });
     }
-    
 }

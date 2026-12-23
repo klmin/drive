@@ -1,12 +1,12 @@
 package com.stowbase.oauth2.connection.repository;
 
+import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION;
+import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION_CONSENT;
+
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION;
-import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION_CONSENT;
 
 /** SAS 소유 테이블(oauth2_authorization·consent)의 연결 해제 삭제 — SAS 서비스에 (principal, client) 벌크 삭제 API 가 없어 jOOQ 로 직접 DELETE. */
 @Repository
@@ -36,7 +36,11 @@ public class DefaultOAuth2AuthorizationRevokeRepository implements OAuth2Authori
         if (principalNames == null || principalNames.isEmpty()) {
             return 0;
         }
-        return dsl.deleteFrom(OAUTH2_AUTHORIZATION).where(OAUTH2_AUTHORIZATION.PRINCIPAL_NAME.in(principalNames)).execute()
-                + dsl.deleteFrom(OAUTH2_AUTHORIZATION_CONSENT).where(OAUTH2_AUTHORIZATION_CONSENT.PRINCIPAL_NAME.in(principalNames)).execute();
+        return dsl.deleteFrom(OAUTH2_AUTHORIZATION)
+                        .where(OAUTH2_AUTHORIZATION.PRINCIPAL_NAME.in(principalNames))
+                        .execute()
+                + dsl.deleteFrom(OAUTH2_AUTHORIZATION_CONSENT)
+                        .where(OAUTH2_AUTHORIZATION_CONSENT.PRINCIPAL_NAME.in(principalNames))
+                        .execute();
     }
 }

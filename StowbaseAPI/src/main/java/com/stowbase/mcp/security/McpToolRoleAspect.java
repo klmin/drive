@@ -2,6 +2,12 @@ package com.stowbase.mcp.security;
 
 import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.user.enums.RoleType;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -13,13 +19,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Component;
-
-import java.lang.reflect.Method;
-import java.util.Arrays;
-import java.util.EnumSet;
-import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * MCP 툴 role 검증 어스펙트 — 각 툴이 {@link McpToolRole}로 선언한 사용 가능 role과
@@ -61,8 +60,11 @@ public class McpToolRoleAspect {
             return joinPoint.proceed();
         }
 
-        log.info("{ McpToolRoleAspect } : role 거부 - tool : {}, required : {}, current : {}",
-                toolName, Arrays.toString(declared.value()), current);
+        log.info(
+                "{ McpToolRoleAspect } : role 거부 - tool : {}, required : {}, current : {}",
+                toolName,
+                Arrays.toString(declared.value()),
+                current);
         return McpToolResult.error(deniedMessage(declared.value(), current));
     }
 
@@ -91,13 +93,11 @@ public class McpToolRoleAspect {
 
     /** 툴 error 필드에 실을 표준 거부 메시지 — LLM이 원인(계정 role)을 사용자에게 전달할 수 있게 요구/현재 role을 명시 */
     private String deniedMessage(RoleType[] required, Set<RoleType> current) {
-        String requiredTitles = Arrays.stream(required)
-                .map(RoleType::getTitle)
-                .collect(Collectors.joining(", "));
-        String currentTitle = current.isEmpty() ? "알 수 없음" : current.stream()
-                .map(RoleType::getTitle)
-                .collect(Collectors.joining(", "));
-        return "이 MCP 도구는 '" + requiredTitles + "' 계정 전용입니다. 현재 연결된 계정의 역할은 '"
-                + currentTitle + "'이므로 사용할 수 없습니다. 해당 계정으로 다시 연결해 주세요.";
+        String requiredTitles = Arrays.stream(required).map(RoleType::getTitle).collect(Collectors.joining(", "));
+        String currentTitle = current.isEmpty()
+                ? "알 수 없음"
+                : current.stream().map(RoleType::getTitle).collect(Collectors.joining(", "));
+        return "이 MCP 도구는 '" + requiredTitles + "' 계정 전용입니다. 현재 연결된 계정의 역할은 '" + currentTitle
+                + "'이므로 사용할 수 없습니다. 해당 계정으로 다시 연결해 주세요.";
     }
 }

@@ -26,8 +26,7 @@ public final class StowbaseTime {
 
     private static volatile ZoneId zone = ZoneId.of(DEFAULT_ZONE_ID);
 
-    private StowbaseTime() {
-    }
+    private StowbaseTime() {}
 
     static void configure(ZoneId configured) {
         zone = Objects.requireNonNull(configured, "stowbase.time-zone");
@@ -57,7 +56,9 @@ public final class StowbaseTime {
 
     /** 달력 하루의 마지막 초(23:59:59) — 만료일처럼 "그 날까지" 를 저장할 때. 범위 검색은 {@link #endExclusive}. */
     public static Instant endOfDay(LocalDate date) {
-        return date == null ? null : date.atTime(LocalTime.of(23, 59, 59)).atZone(zone).toInstant();
+        return date == null
+                ? null
+                : date.atTime(LocalTime.of(23, 59, 59)).atZone(zone).toInstant();
     }
 
     /** 그 시각이 속한 달력 날짜. */

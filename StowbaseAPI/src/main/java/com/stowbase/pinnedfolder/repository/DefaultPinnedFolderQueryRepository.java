@@ -3,10 +3,9 @@ package com.stowbase.pinnedfolder.repository;
 import com.stowbase.pinnedfolder.data.PinnedFolderData;
 import com.stowbase.pinnedfolder.query.PinnedFolderExistsQuery;
 import com.stowbase.pinnedfolder.query.PinnedFolderListQuery;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_pinned_folder 읽기 — 전부 JPQL(목록 = 리소스 엔티티 조인 생성자 식(5차 패스 C), 존재 확인). 쓰기는 {@link DefaultPinnedFolderRepository}.

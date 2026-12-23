@@ -3,11 +3,9 @@ package com.stowbase.api.v1.resource.version.response;
 import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import com.stowbase.resource.version.enums.ResourceVersionType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.time.Instant;
 
-public record ResourceVersionListResponse
-(
+public record ResourceVersionListResponse(
         Long resourceVersionSeq,
         Integer userSeq,
         String userName,
@@ -22,8 +20,4 @@ public record ResourceVersionListResponse
         UserStatus ownerStatus,
         Integer ownerTenantSeq,
         String ownerTenantName,
-        @StowbaseDateTimeFormat
-        Instant versionRegisterDate
-)
-{
-}
+        @StowbaseDateTimeFormat Instant versionRegisterDate) {}

@@ -2,9 +2,8 @@ package com.stowbase.resource.version.data;
 
 import com.stowbase.resource.version.enums.ResourceVersionType;
 import com.stowbase.user.enums.UserStatus;
-import lombok.*;
-
 import java.time.Instant;
+import lombok.*;
 
 @Getter
 @Builder

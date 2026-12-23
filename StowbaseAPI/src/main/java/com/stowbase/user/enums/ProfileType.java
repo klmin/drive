@@ -1,11 +1,10 @@
 package com.stowbase.user.enums;
 
 import com.stowbase.constants.StowbaseConstants;
+import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.Locale;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter

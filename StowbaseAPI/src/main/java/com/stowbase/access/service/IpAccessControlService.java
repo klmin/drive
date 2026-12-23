@@ -1,7 +1,6 @@
-
 package com.stowbase.access.service;
+
 import com.maxmind.geoip2.record.Country;
-import com.stowbase.util.LogSafe;
 import com.stowbase.access.dto.IpAccessCheckCommand;
 import com.stowbase.access.exception.AccessErrorCode;
 import com.stowbase.accessrestriction.cache.AccessPolicyCache;
@@ -11,12 +10,14 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.userlog.service.IpLocationService;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import com.stowbase.util.LogSafe;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -29,11 +30,11 @@ public class IpAccessControlService {
     private final AccessPolicyCache accessPolicyCache;
 
     public void checkAllowed(IpAccessCheckCommand command) {
-        
+
         Integer tenantSeq = command.tenantSeq();
         String clientIp = command.clientIp();
         RoleType role = command.roleType();
-        
+
         // 정책은 (테넌트, 역할) 단위로 30초 캐시 — 요청마다 DB 3번 조회하지 않게(AccessPolicyCache)
         AccessPolicyCache.Policy policy = accessPolicyCache.get(tenantSeq, role, () -> loadPolicy(tenantSeq, role));
 
@@ -67,12 +68,16 @@ public class IpAccessControlService {
                 throw ApiRuntimeException.type(AccessErrorCode.BLOCKED_IP);
             }
         }
-        
+
         // 국가 체크: IP 목록이 없거나 IP 목록 불일치 후 넘어온 경우
         // 사설 IP(국가 없음) + 국가 목록만 있는 경우 → hasCountryCode=false → 스킵 → 통과
         if (!allowedCountryCodes.isEmpty() && hasCountryCode) {
             String countryCode = country.getIsoCode();
-            log.info("[IpAccessControlService] ip : {}, countryName : {}, countryCode : {}", LogSafe.of(clientIp), country.getName(), countryCode);
+            log.info(
+                    "[IpAccessControlService] ip : {}, countryName : {}, countryCode : {}",
+                    LogSafe.of(clientIp),
+                    country.getName(),
+                    countryCode);
             if (!allowedCountryCodes.contains(countryCode)) {
                 throw ApiRuntimeException.type(AccessErrorCode.BLOCKED_COUNTRY);
             }
@@ -81,13 +86,17 @@ public class IpAccessControlService {
 
     private AccessPolicyCache.Policy loadPolicy(Integer tenantSeq, RoleType role) {
         if (role == RoleType.ADMIN) {
-            return new AccessPolicyCache.Policy(true, accessAllowedIpService.findAllIpCidrs(tenantSeq, RoleType.ADMIN), List.of());
+            return new AccessPolicyCache.Policy(
+                    true, accessAllowedIpService.findAllIpCidrs(tenantSeq, RoleType.ADMIN), List.of());
         }
-        boolean enabled = systemConfigFindService.findAccessRestrictionStatusConfig(tenantSeq).isEnabled();
+        boolean enabled = systemConfigFindService
+                .findAccessRestrictionStatusConfig(tenantSeq)
+                .isEnabled();
         if (!enabled) {
             return new AccessPolicyCache.Policy(false, List.of(), List.of());
         }
-        return new AccessPolicyCache.Policy(true,
+        return new AccessPolicyCache.Policy(
+                true,
                 accessAllowedIpService.findAllIpCidrs(tenantSeq, RoleType.USER),
                 accessAllowedCountryService.findAllCountryCodes(tenantSeq));
     }
@@ -135,8 +144,8 @@ public class IpAccessControlService {
             return false;
         }
     }
+
     private int ipToInt(byte[] bytes) {
         return (bytes[0] & 0xFF) << 24 | (bytes[1] & 0xFF) << 16 | (bytes[2] & 0xFF) << 8 | (bytes[3] & 0xFF);
     }
-
 }

@@ -1,6 +1,5 @@
 package com.stowbase.resource.query;
 
-
 import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 import lombok.Getter;
@@ -8,7 +7,7 @@ import lombok.Getter;
 @Builder
 @Getter
 public class ResourceExistsQuery {
-    
+
     private Integer userSeq;
     private Long parentFolderSeq;
     private String originalFileName;
@@ -17,5 +16,4 @@ public class ResourceExistsQuery {
     private Boolean isDelete;
     /** 결과에서 뺄 리소스(이름 변경 대상 자신). null 이면 제외 없음 */
     private Long excludeResourceSeq;
-
 }

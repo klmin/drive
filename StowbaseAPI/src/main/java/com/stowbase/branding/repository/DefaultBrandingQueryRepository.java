@@ -4,10 +4,9 @@ import com.stowbase.branding.data.BrandingImageData;
 import com.stowbase.branding.data.BrandingMetaData;
 import com.stowbase.branding.enums.BrandingImageType;
 import com.stowbase.branding.query.BrandingImageFindQuery;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.Optional;
 
 /**
  * tb_branding 읽기 — 구 BrandingMapper.xml 의 findMeta·findBrandingImage 를 JPA JPQL 생성자 식으로(§1 v2, 이미지는 10-08 JdbcClient → JPQL). 쓰기는 {@link DefaultBrandingRepository}.

@@ -2,16 +2,15 @@ package com.stowbase.application.file;
 
 import com.ibm.icu.text.CharsetDetector;
 import com.ibm.icu.text.CharsetMatch;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import java.io.UnsupportedEncodingException;
 import java.nio.ByteBuffer;
 import java.nio.charset.CharacterCodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 평문 파일(TEXT_EXTENSIONS) 디코딩 3단 — 다국어 텍스트 대응.
@@ -31,7 +30,8 @@ public final class PlainTextDecoder {
 
     public static String decode(byte[] bytes, int confidenceThreshold) {
         try {
-            var decoded = StandardCharsets.UTF_8.newDecoder()
+            var decoded = StandardCharsets.UTF_8
+                    .newDecoder()
                     .onMalformedInput(CodingErrorAction.REPORT)
                     .onUnmappableCharacter(CodingErrorAction.REPORT)
                     .decode(ByteBuffer.wrap(bytes))

@@ -1,15 +1,14 @@
 package com.stowbase.auth.utils;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class TokenHasher {
-    
+
     private static final String HASH_ALGORITHM = "SHA-256";
 
     public static String hash(String token) {
@@ -29,5 +28,4 @@ public class TokenHasher {
         }
         return sb.toString();
     }
-    
 }

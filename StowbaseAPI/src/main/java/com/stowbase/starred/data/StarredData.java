@@ -1,18 +1,17 @@
 package com.stowbase.starred.data;
 
-import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.partition.PartitionKeyProvider;
+import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-import lombok.*;
-
 import java.time.Instant;
+import lombok.*;
 
 @Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class StarredData implements PartitionKeyProvider {
-    
+
     private Long starredSeq;
     private Integer userSeq;
     private Long resourceSeq;
@@ -41,5 +40,4 @@ public class StarredData implements PartitionKeyProvider {
     private UserStatus resourceUpdateUserStatus;
     private Instant resourceUpdateDate;
     private Instant starredRegisterDate;
-        
 }

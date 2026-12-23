@@ -1,13 +1,14 @@
 package com.stowbase.oauth2.connection.controller;
 
-import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.api.response.ApiResponse;
+import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.global.config.externalapi.ExternalApi;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.oauth2.connection.response.OAuth2ConnectionResponse;
 import com.stowbase.oauth2.connection.usecase.OAuth2ConnectionUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -16,8 +17,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * 연동 앱 관리 API — 로그인 사용자가 자신의 OAuth 연결(MCP 클라이언트 등)을 조회·해제한다.
@@ -34,19 +33,27 @@ public class OAuth2ConnectionController {
     private final OAuth2ConnectionUseCase oauth2ConnectionUseCase;
 
     @ExternalApi
-    @Operation(summary = "List your OAuth connections",
+    @Operation(
+            summary = "List your OAuth connections",
             description = "Returns the external OAuth connections linked to the signed-in user's account.")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<OAuth2ConnectionResponse>>> findConnections(@AuthenticationPrincipal CustomUserDetails details) {
+    public ResponseEntity<ApiResponse<List<OAuth2ConnectionResponse>>> findConnections(
+            @AuthenticationPrincipal CustomUserDetails details) {
         return ApiResponse.success(oauth2ConnectionUseCase.findConnections(details.getUserSeq()));
     }
 
     @ExternalApi
-    @Operation(summary = "Disconnect an OAuth connection",
+    @Operation(
+            summary = "Disconnect an OAuth connection",
             description = "Removes the selected external OAuth connection from the signed-in user's account.")
     @DeleteMapping("/{connectionSeq}")
-    public ResponseEntity<ApiResponse<Void>> disconnect(@ParameterDoc(title = "OAuth connection ID", description = "Numeric connectionSeq returned by the OAuth connection list.") @PathVariable Long connectionSeq,
-                                                        @AuthenticationPrincipal CustomUserDetails details) {
+    public ResponseEntity<ApiResponse<Void>> disconnect(
+            @ParameterDoc(
+                            title = "OAuth connection ID",
+                            description = "Numeric connectionSeq returned by the OAuth connection list.")
+                    @PathVariable
+                    Long connectionSeq,
+            @AuthenticationPrincipal CustomUserDetails details) {
         oauth2ConnectionUseCase.disconnect(connectionSeq, details.getUserSeq());
         return ApiResponse.success();
     }

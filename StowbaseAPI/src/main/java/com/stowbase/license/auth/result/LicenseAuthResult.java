@@ -2,7 +2,6 @@ package com.stowbase.license.auth.result;
 
 import com.stowbase.license.auth.enums.LicenseAuthStatus;
 import com.stowbase.license.data.LicenseAuthResultData;
-
 import java.time.Instant;
 
 /**
@@ -13,17 +12,14 @@ import java.time.Instant;
  * @param signedData 서명이 확인된 원장 정보. 없으면 null (저장 시 기존 값 유지)
  * @param errorCode  인증 서버의 실패 코드. 연결 실패처럼 응답이 없으면 null
  */
-public record LicenseAuthResult
-(
-    LicenseAuthStatus status,
-    int failCount,
-    Instant checkedAt,
-    Instant successAt,
-    Instant initAt,
-    String signedData,
-    String errorCode
-)
-{
+public record LicenseAuthResult(
+        LicenseAuthStatus status,
+        int failCount,
+        Instant checkedAt,
+        Instant successAt,
+        Instant initAt,
+        String signedData,
+        String errorCode) {
     public LicenseAuthResultData toData(int tenantSeq) {
         return new LicenseAuthResultData(tenantSeq, status.name(), failCount, checkedAt, successAt, initAt, signedData);
     }

@@ -1,7 +1,7 @@
 package com.stowbase.api.v1.superadmin.sharesetting.controller;
 
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.systemconfig.response.ShareExistsResponse;
@@ -10,10 +10,9 @@ import com.stowbase.api.v1.superadmin.sharesetting.response.SuperAdminShareSetti
 import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom(roles = "ROLE_SUPER_ADMIN")
 @Transactional
@@ -26,18 +25,19 @@ class SuperAdminShareSettingControllerTest extends AbstractMvcTest {
 
     @Test
     void find() {
-        
-        ApiResponse<SuperAdminShareSettingResponse> response = getForObject(null, null, new TypeReference<>() {}, status().isOk());
-      
+
+        ApiResponse<SuperAdminShareSettingResponse> response =
+                getForObject(null, null, new TypeReference<>() {}, status().isOk());
+
         Assertions.assertNotNull(response.getData());
         Assertions.assertEquals(OK.value(), response.getCode());
-       
     }
 
     @Test
     void getShareExists() {
 
-        ApiResponse<ShareExistsResponse> response = getForObject("shares/exists", null, new TypeReference<>() {}, status().isOk());
+        ApiResponse<ShareExistsResponse> response =
+                getForObject("shares/exists", null, new TypeReference<>() {}, status().isOk());
 
         Assertions.assertNotNull(response.getData());
         Assertions.assertEquals(OK.value(), response.getCode());
@@ -45,7 +45,7 @@ class SuperAdminShareSettingControllerTest extends AbstractMvcTest {
 
     @Test
     void saveEnforceFalse() {
-        
+
         var request = new SuperAdminShareSettingSaveRequest(false, true, true, true, true, true);
 
         ApiResponse<Void> response = putForObject(null, request, new TypeReference<>() {}, status().isOk());
@@ -56,7 +56,7 @@ class SuperAdminShareSettingControllerTest extends AbstractMvcTest {
 
     @Test
     void saveEnforceTrue() {
-        
+
         var request = new SuperAdminShareSettingSaveRequest(true, true, false, true, false, false);
 
         ApiResponse<Void> response = putForObject(null, request, new TypeReference<>() {}, status().isOk());
@@ -74,7 +74,7 @@ class SuperAdminShareSettingControllerTest extends AbstractMvcTest {
 
         Assertions.assertEquals(OK.value(), response.getCode());
     }
-    
+
     /** 적용범위(e) 는 항상 필수. e=null 이면 거부. */
     @Test
     void saveFailWhenEnforceNull() {

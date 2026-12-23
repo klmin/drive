@@ -14,7 +14,7 @@ import lombok.ToString;
 @NoArgsConstructor
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class ResourceShareChainItem {
-    
+
     private Integer userSeq;
     private Long resourceSeq;
     private Long ancestorResourceSeq;
@@ -25,10 +25,10 @@ public class ResourceShareChainItem {
     private String fullPath;
     private Long farthestShareResourceSeq;
     private String farthestResourceName;
-    
+
     private Long shareSeq;
     private ShareType shareType;
     private Long shareTargetSeq;
-    
+
     private Integer depth;
 }

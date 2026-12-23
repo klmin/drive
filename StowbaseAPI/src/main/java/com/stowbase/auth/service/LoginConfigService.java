@@ -1,7 +1,5 @@
 package com.stowbase.auth.service;
 
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.result.LoginConfigResult;
@@ -12,6 +10,8 @@ import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
 import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.tenant.service.TenantFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -36,11 +36,11 @@ public class LoginConfigService {
                 : tenantFindService.findByTenantSeq(tenantSeq).getLoginType();
 
         if (loginType == LoginType.LOCAL) {
-            SsoLoginConfigData ssoLoginConfigData = enforced ?
-                    ssoProviderFindService.findLoginConfigByGlobalAndProtocolOrNull(SsoProviderProtocolType.JWT) :
-                    ssoProviderFindService.findLoginConfigByProtocolOrNull(tenantSeq, SsoProviderProtocolType.JWT);
-            
-            if(ssoLoginConfigData == null){
+            SsoLoginConfigData ssoLoginConfigData = enforced
+                    ? ssoProviderFindService.findLoginConfigByGlobalAndProtocolOrNull(SsoProviderProtocolType.JWT)
+                    : ssoProviderFindService.findLoginConfigByProtocolOrNull(tenantSeq, SsoProviderProtocolType.JWT);
+
+            if (ssoLoginConfigData == null) {
                 return new LoginConfigResult(LoginType.LOCAL, null, null);
             }
             return new LoginConfigResult(LoginType.LOCAL, null, ssoLoginConfigData.getErrorRedirectUrl());
@@ -77,14 +77,16 @@ public class LoginConfigService {
     }
 
     private boolean isEnforcedFor(SuperAdminLoginSettingData superSetting, int tenantSeq) {
-        return superSetting != null && superSetting.isEnforced() && tenantPolicy.allows(tenantSeq, TenantFeature.LOGIN_SETTING);
+        return superSetting != null
+                && superSetting.isEnforced()
+                && tenantPolicy.allows(tenantSeq, TenantFeature.LOGIN_SETTING);
     }
 
     private SsoProviderProtocolType toProtocolType(LoginType loginType) {
         return switch (loginType) {
             case OIDC -> SsoProviderProtocolType.OIDC;
-            case JWT  -> SsoProviderProtocolType.JWT;
-            default   -> throw ApiRuntimeException.type(AuthErrorCode.LOGIN_TYPE_MISMATCH);
+            case JWT -> SsoProviderProtocolType.JWT;
+            default -> throw ApiRuntimeException.type(AuthErrorCode.LOGIN_TYPE_MISMATCH);
         };
     }
 }

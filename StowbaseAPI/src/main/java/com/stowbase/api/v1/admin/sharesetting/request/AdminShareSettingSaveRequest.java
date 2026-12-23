@@ -22,18 +22,29 @@ import jakarta.validation.constraints.NotNull;
  * @param pa  접근범위 - 전체 공개
  */
 public record AdminShareSettingSaveRequest(
-        @Schema(title = "Enable sharing", description = "Enable or disable sharing for the tenant. When true, set all four permission options and allow at least one access scope.")
+        @Schema(
+                title = "Enable sharing",
+                description =
+                        "Enable or disable sharing for the tenant. When true, set all four permission options and allow at least one access scope.")
         @NotNull
         Boolean se,
-        @Schema(title = "Allow external sharing", description = "Allow sharing with people outside the tenant. Public sharing also requires this setting.")
+
+        @Schema(
+                title = "Allow external sharing",
+                description =
+                        "Allow sharing with people outside the tenant. Public sharing also requires this setting.")
         Boolean esa,
+
         @Schema(title = "Allow selected-user sharing", description = "Allow shares addressed to specific users.")
         Boolean sua,
+
         @Schema(title = "Allow organization links", description = "Allow links restricted to members of the tenant.")
         Boolean ola,
-        @Schema(title = "Allow public links", description = "Allow publicly accessible sharing links. External sharing must also be enabled.")
-        Boolean pa
-) {
+
+        @Schema(
+                title = "Allow public links",
+                description = "Allow publicly accessible sharing links. External sharing must also be enabled.")
+        Boolean pa) {
 
     /** 공유 on 이면 접근범위 4개는 모두 필수. */
     @AssertTrue(message = "공유 사용 시 접근범위 4개는 필수입니다")

@@ -4,10 +4,9 @@ import com.stowbase.user.enums.DefaultLandingPage;
 import com.stowbase.user.enums.MfaStatus;
 import com.stowbase.user.enums.UserLanguage;
 import com.stowbase.user.enums.UserStatus;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.time.Instant;
 
 /**
  * 계정 값(비밀값 제외) — 읽기 전용. 신원(시큐리티 principal·API Key actor·감사 대상/행위자)과 상세(내 정보·관리자 상세·프로필 키·용량)를 함께 쓴다(10-12 — PK 한 행이라 용도별로 나누지 않음).

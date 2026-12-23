@@ -8,24 +8,23 @@ import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.model.ResourceShareFarthest;
 import com.stowbase.permission.service.ResourcePermissionFindService;
 import com.stowbase.resource.converter.ResourceConverter;
-import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.data.ResourceIdentity;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.user.data.UserIdentity;
 import com.stowbase.util.SecurityUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Function;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 @Slf4j
 @Service
@@ -48,13 +47,17 @@ public class DefaultResourceAuditService implements ResourceAuditService {
 
     @Override
     public void record(EventName eventName, ResourceIdentity resource, Integer ownerSeq) {
-        ResourceAuditSupport.record(eventName, resource,
+        ResourceAuditSupport.record(
+                eventName,
+                resource,
                 findDisplayPath(resource.getResourceSeq(), resource.getParentFolderSeq(), ownerSeq));
     }
 
     @Override
     public void record(EventName eventName, ResourceIdentity resource, Integer ownerSeq, UserIdentity actor) {
-        ResourceAuditSupport.record(eventName, resource,
+        ResourceAuditSupport.record(
+                eventName,
+                resource,
                 findDisplayPath(resource.getResourceSeq(), resource.getParentFolderSeq(), ownerSeq, actor.getUserSeq()),
                 actor);
     }
@@ -66,7 +69,8 @@ public class DefaultResourceAuditService implements ResourceAuditService {
         // 리소스를 못 찾아도 이벤트가 일어난 사실은 남긴다.(이벤트 성공 + 감사로그 기록 실패한 경우)
         // 경로를 못 구했으므로 위치도 붙이지 않는다(경로 null).
         if (resource == null) {
-            log.warn("[AuditLog] 감사 대상 리소스 조회 실패 - objectSeq만 기록한다. resourceSeq={}, ownerSeq={}", resourceSeq, ownerSeq);
+            log.warn(
+                    "[AuditLog] 감사 대상 리소스 조회 실패 - objectSeq만 기록한다. resourceSeq={}, ownerSeq={}", resourceSeq, ownerSeq);
             ResourceAuditSupport.record(eventName, resourceSeq, null, null);
             return;
         }
@@ -76,13 +80,15 @@ public class DefaultResourceAuditService implements ResourceAuditService {
 
     @Override
     public void record(EventName eventName, ResourceHierarchyData item, Integer ownerSeq) {
-        ResourceAuditSupport.record(eventName, item,
-                findDisplayPath(item.getResourceSeq(), item.getParentFolderSeq(), ownerSeq));
+        ResourceAuditSupport.record(
+                eventName, item, findDisplayPath(item.getResourceSeq(), item.getParentFolderSeq(), ownerSeq));
     }
 
     @Override
-    public void recordAll(List<ResourceHierarchyData> items, Integer ownerSeq,
-                          Function<ResourceHierarchyData, EventName> eventNameResolver) {
+    public void recordAll(
+            List<ResourceHierarchyData> items,
+            Integer ownerSeq,
+            Function<ResourceHierarchyData, EventName> eventNameResolver) {
 
         if (items.isEmpty()) {
             return;
@@ -90,27 +96,46 @@ public class DefaultResourceAuditService implements ResourceAuditService {
 
         var paths = findResourcePaths(items, ownerSeq);
         var location = resolveLocation(ownerSeq);
-        items.forEach(item -> ResourceAuditSupport.record(eventNameResolver.apply(item), item,
-                composePath(location, paths.get(item.getResourceSeq()))));
+        items.forEach(item -> ResourceAuditSupport.record(
+                eventNameResolver.apply(item), item, composePath(location, paths.get(item.getResourceSeq()))));
     }
 
     @Override
     public void recordRename(EventName eventName, ResourceIdentity resource, Integer ownerSeq, String beforeName) {
-        recordRename(eventName, resource.getResourceSeq(), resource.getParentFolderSeq(),
-                resource.getResourceName(), ownerSeq, beforeName);
+        recordRename(
+                eventName,
+                resource.getResourceSeq(),
+                resource.getParentFolderSeq(),
+                resource.getResourceName(),
+                ownerSeq,
+                beforeName);
     }
 
     @Override
-    public void recordRename(EventName eventName, Long resourceSeq, Long parentFolderSeq, String objectName,
-                             Integer ownerSeq, String beforeName) {
-        ResourceAuditSupport.recordChange(eventName, resourceSeq, objectName,
+    public void recordRename(
+            EventName eventName,
+            Long resourceSeq,
+            Long parentFolderSeq,
+            String objectName,
+            Integer ownerSeq,
+            String beforeName) {
+        ResourceAuditSupport.recordChange(
+                eventName,
+                resourceSeq,
+                objectName,
                 findDisplayPath(resourceSeq, parentFolderSeq, ownerSeq),
-                toJson(RESOURCE_NAME, beforeName), toJson(RESOURCE_NAME, objectName));
+                toJson(RESOURCE_NAME, beforeName),
+                toJson(RESOURCE_NAME, objectName));
     }
 
     @Override
-    public void recordMove(ResourceIdentity resource, String oldParentPath, String oldResourceName, Long newParentFolderSeq,
-                           Integer sourceOwnerSeq, Integer targetOwnerSeq) {
+    public void recordMove(
+            ResourceIdentity resource,
+            String oldParentPath,
+            String oldResourceName,
+            Long newParentFolderSeq,
+            Integer sourceOwnerSeq,
+            Integer targetOwnerSeq) {
 
         var newParentOwnerSeq = targetOwnerSeq == null ? sourceOwnerSeq : targetOwnerSeq;
         var newParentPath = findResourcePath(resource.getResourceSeq(), newParentFolderSeq, newParentOwnerSeq);
@@ -123,8 +148,12 @@ public class DefaultResourceAuditService implements ResourceAuditService {
         var oldFilePath = composeFilePath(oldLocation, oldParentPath, oldResourceName);
         var newFilePath = composeFilePath(newLocation, newParentPath, resource.getResourceName());
 
-        ResourceAuditSupport.recordChange(EventName.FILE_MOVE, resource, composePath(newLocation, newParentPath),
-                toJson(PATH, oldFilePath), toJson(PATH, newFilePath));
+        ResourceAuditSupport.recordChange(
+                EventName.FILE_MOVE,
+                resource,
+                composePath(newLocation, newParentPath),
+                toJson(PATH, oldFilePath),
+                toJson(PATH, newFilePath));
     }
 
     // 영구 삭제는 경로가 없어(리소스 이미 삭제) 조회 없이 Support로 위임한다. 호출부가 Support를 직접 부르지 않도록 서비스가 감싼다.
@@ -134,7 +163,8 @@ public class DefaultResourceAuditService implements ResourceAuditService {
     }
 
     @Override
-    public void recordPermanentDelete(EventName eventName, Long resourceSeq, String resourceName, Integer tenantSeq, UserIdentity actor) {
+    public void recordPermanentDelete(
+            EventName eventName, Long resourceSeq, String resourceName, Integer tenantSeq, UserIdentity actor) {
         ResourceAuditSupport.recordDelete(eventName, resourceSeq, resourceName, tenantSeq, actor);
     }
 
@@ -157,7 +187,8 @@ public class DefaultResourceAuditService implements ResourceAuditService {
 
     /** 행위자를 명시로 받는다 - 시큐리티 컨텍스트가 없는 웹오피스 경로용. */
     private String findDisplayPath(Long resourceSeq, Long parentFolderSeq, Integer ownerSeq, Integer actorUserSeq) {
-        return composePath(resolveLocation(ownerSeq, actorUserSeq),
+        return composePath(
+                resolveLocation(ownerSeq, actorUserSeq),
                 findResourcePath(resourceSeq, parentFolderSeq, ownerSeq, actorUserSeq));
     }
 
@@ -179,8 +210,11 @@ public class DefaultResourceAuditService implements ResourceAuditService {
                     ? findOwnerPath(parentFolderSeq, ownerSeq)
                     : findActorPath(resourceSeq, ownerSeq, actorUserSeq);
         } catch (RuntimeException e) {
-            log.warn("[AuditLog] resourcePath 조회 실패 - 경로 없이 기록한다. resourceSeq={}, ownerSeq={}",
-                    resourceSeq, ownerSeq, e);
+            log.warn(
+                    "[AuditLog] resourcePath 조회 실패 - 경로 없이 기록한다. resourceSeq={}, ownerSeq={}",
+                    resourceSeq,
+                    ownerSeq,
+                    e);
             return null;
         }
     }
@@ -202,12 +236,15 @@ public class DefaultResourceAuditService implements ResourceAuditService {
         Integer actorUserSeq = SecurityUtil.getUserSeq();
 
         if (ownerSeq == null || isOwnerScope(actorUserSeq, ownerSeq)) {
-            items.forEach(item -> paths.put(item.getResourceSeq(),
+            items.forEach(item -> paths.put(
+                    item.getResourceSeq(),
                     findResourcePath(item.getResourceSeq(), item.getParentFolderSeq(), ownerSeq)));
             return paths;
         }
 
-        var farthestMap = findActorFarthestMap(actorUserSeq, ownerSeq,
+        var farthestMap = findActorFarthestMap(
+                actorUserSeq,
+                ownerSeq,
                 items.stream().map(ResourceHierarchyData::getResourceSeq).toList());
 
         items.forEach(item -> {
@@ -300,15 +337,20 @@ public class DefaultResourceAuditService implements ResourceAuditService {
     }
 
     /** 다중 다운로드 fan-out용 일괄 조회. 실패해도 경로 없이 기록한다. */
-    private Map<PartitionKey, ResourceShareFarthest> findActorFarthestMap(Integer actorUserSeq, Integer ownerSeq,
-                                                                         List<Long> resourceSeqList) {
-        var keys = resourceSeqList.stream().map(seq -> new PartitionKey(ownerSeq, seq)).toList();
+    private Map<PartitionKey, ResourceShareFarthest> findActorFarthestMap(
+            Integer actorUserSeq, Integer ownerSeq, List<Long> resourceSeqList) {
+        var keys = resourceSeqList.stream()
+                .map(seq -> new PartitionKey(ownerSeq, seq))
+                .toList();
 
         try {
             return resourcePermissionFindService.findResourcesShareFarthestMap(actorUserSeq, keys, null);
         } catch (RuntimeException e) {
-            log.warn("[AuditLog] resourcePath 일괄 조회 실패 - 경로 없이 기록한다. actorUserSeq={}, ownerSeq={}",
-                    actorUserSeq, ownerSeq, e);
+            log.warn(
+                    "[AuditLog] resourcePath 일괄 조회 실패 - 경로 없이 기록한다. actorUserSeq={}, ownerSeq={}",
+                    actorUserSeq,
+                    ownerSeq,
+                    e);
             return Map.of();
         }
     }

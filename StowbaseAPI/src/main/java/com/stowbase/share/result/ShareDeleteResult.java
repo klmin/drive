@@ -4,7 +4,6 @@ import com.stowbase.partition.PartitionKey;
 import com.stowbase.partition.UserResourceGroup;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.share.enums.ShareType;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -32,19 +31,15 @@ import java.util.Set;
  *                                     메타 유지 여부(keepsLinkAccess)와 무관하게 빠진 유저는 모두 담긴다. 링크 방식 결과에선 빈 집합.
  * @param preserveUserSeqSet           링크 방식 정리에서 메타를 보존할 유저 = 교체 후 남는 target (target 으로 접근 유지)
  */
-public record ShareDeleteResult
-(
-    Integer sharedByUserSeq,
-    ShareType shareType,
-    ResourceType resourceType,
-    List<PartitionKey> cleanUpPartitionKeys,
-    List<UserResourceGroup> cleanUpUserResourceGroups,
-    boolean deleteDescendants,
-    long resourceSeq,
-    String fileName,
-    Instant occurredDatetime,
-    Set<Integer> deleteShareTargetUserSeqList,
-    Set<Integer> preserveUserSeqSet
-)
-{
-}
+public record ShareDeleteResult(
+        Integer sharedByUserSeq,
+        ShareType shareType,
+        ResourceType resourceType,
+        List<PartitionKey> cleanUpPartitionKeys,
+        List<UserResourceGroup> cleanUpUserResourceGroups,
+        boolean deleteDescendants,
+        long resourceSeq,
+        String fileName,
+        Instant occurredDatetime,
+        Set<Integer> deleteShareTargetUserSeqList,
+        Set<Integer> preserveUserSeqSet) {}

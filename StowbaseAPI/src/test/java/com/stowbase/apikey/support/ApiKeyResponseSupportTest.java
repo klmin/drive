@@ -1,10 +1,10 @@
 package com.stowbase.apikey.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.util.MaskingUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("ApiKeyResponseSupport.maskApiKey — 목록 키 값 마스킹")
 class ApiKeyResponseSupportTest {
@@ -13,7 +13,8 @@ class ApiKeyResponseSupportTest {
     @DisplayName("기본 — 키 길이와 무관한 고정 길이 '*'")
     void masksFixedLength() {
         assertThat(ApiKeyResponseSupport.maskApiKey("tfd_abcd1234", false)).isEqualTo("*".repeat(20));
-        assertThat(ApiKeyResponseSupport.maskApiKey("tfd_" + "a".repeat(60), false)).isEqualTo("*".repeat(20));
+        assertThat(ApiKeyResponseSupport.maskApiKey("tfd_" + "a".repeat(60), false))
+                .isEqualTo("*".repeat(20));
     }
 
     @Test

@@ -10,5 +10,6 @@ import com.stowbase.share.data.ShareWithTargetsData;
  */
 public interface ShareAuditLookupService {
     String findResourcePath(Long resourceSeq, Integer userSeq);
+
     ShareWithTargetsData findCurrentShareState(Long shareSeq, Integer userSeq);
 }

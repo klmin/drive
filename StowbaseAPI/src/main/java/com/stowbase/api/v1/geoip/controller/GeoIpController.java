@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.geoip.controller;
 
-import com.stowbase.global.annotation.ParameterDoc;
 import com.maxmind.geoip2.record.Country;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.geoip.response.GeoIpResponse;
+import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.global.config.externalapi.ExternalApi;
 import com.stowbase.userlog.service.IpLocationService;
 import com.stowbase.util.IpUtil;
@@ -26,12 +26,16 @@ public class GeoIpController {
     private final IpLocationService ipLocationService;
 
     @ExternalApi
-    @Operation(summary = "Look up a country code",
-            description = "Uses the requested IP address, or the caller's address when none is provided, to look up a country code.")
+    @Operation(
+            summary = "Look up a country code",
+            description =
+                    "Uses the requested IP address, or the caller's address when none is provided, to look up a country code.")
     @GetMapping("/country-code")
     public ResponseEntity<ApiResponse<GeoIpResponse>> getCountryCode(
             HttpServletRequest request,
-            @ParameterDoc(title = "IP address", description = "IP address whose country code you want to look up.") @RequestParam(required = false) String ip) {
+            @ParameterDoc(title = "IP address", description = "IP address whose country code you want to look up.")
+                    @RequestParam(required = false)
+                    String ip) {
         String clientIp = (ip != null && !ip.isBlank()) ? ip : IpUtil.extractClientIp(request);
         Country country = ipLocationService.getCountry(clientIp);
 

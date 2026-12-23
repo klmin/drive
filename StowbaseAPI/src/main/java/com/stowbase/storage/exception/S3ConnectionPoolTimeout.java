@@ -12,8 +12,7 @@ public final class S3ConnectionPoolTimeout {
     /** 원인 사슬이 비정상적으로 길거나 순환할 때를 대비한 상한 */
     private static final int MAX_DEPTH = 10;
 
-    private S3ConnectionPoolTimeout() {
-    }
+    private S3ConnectionPoolTimeout() {}
 
     public static boolean isCause(Throwable t) {
         Throwable current = t;

@@ -1,5 +1,15 @@
 package com.stowbase.share.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.share.converter.ShareConverter;
@@ -17,6 +27,8 @@ import com.stowbase.share.target.result.ShareTargetDeletionResult;
 import com.stowbase.share.target.result.ShareTargetReplaceResult;
 import com.stowbase.share.target.service.ShareTargetService;
 import com.stowbase.share.validation.SharePermissionValidator;
+import java.time.Instant;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,19 +37,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
-
-import java.time.Instant;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 /**
  * W9 — 공유 수정은 쓰기 리포 {@code findByUserSeqAndShareSeq} 관리 엔티티 + {@link Share#changeShare}(커밋 때 변경 감지), 정리 이벤트 시각은 서비스가 정한 현재 시각(D1),
@@ -52,31 +51,68 @@ class DefaultShareServiceWriteTest {
     private static final long SHARE_SEQ = 10L;
     private static final long RESOURCE_SEQ = 100L;
 
-    @Mock private ShareConverter shareConverter;
-    @Mock private ShareResultConverter shareResultConverter;
-    @Mock private ShareRepository shareRepository;
-    @Mock private ShareTargetService shareTargetService;
-    @Mock private SharePermissionValidator sharePermissionValidator;
-    @Mock private ShareTargetConverter shareTargetConverter;
-    @Mock private ShareFindService shareFindService;
+    @Mock
+    private ShareConverter shareConverter;
+
+    @Mock
+    private ShareResultConverter shareResultConverter;
+
+    @Mock
+    private ShareRepository shareRepository;
+
+    @Mock
+    private ShareTargetService shareTargetService;
+
+    @Mock
+    private SharePermissionValidator sharePermissionValidator;
+
+    @Mock
+    private ShareTargetConverter shareTargetConverter;
+
+    @Mock
+    private ShareFindService shareFindService;
 
     @InjectMocks
     private DefaultShareService shareService;
 
     private static Share stored(ShareType type) {
-        return Share.builder().shareSeq(SHARE_SEQ).userSeq(OWNER).resourceSeq(RESOURCE_SEQ).shareType(type)
-                .canView(true).canEdit(false).canDownload(false).canUpload(false).canDelete(false).canShare(false).build();
+        return Share.builder()
+                .shareSeq(SHARE_SEQ)
+                .userSeq(OWNER)
+                .resourceSeq(RESOURCE_SEQ)
+                .shareType(type)
+                .canView(true)
+                .canEdit(false)
+                .canDownload(false)
+                .canUpload(false)
+                .canDelete(false)
+                .canShare(false)
+                .build();
     }
 
     private static ShareUpdateDto updateDto(ShareType previous, ShareType next, boolean canEdit) {
-        return ShareUpdateDto.builder().shareSeq(SHARE_SEQ).userSeq(OWNER).ownerTenantSeq(1).previousShareType(previous).shareType(next)
-                .canView(true).canEdit(canEdit).canDownload(true).canUpload(false).canDelete(false).canShare(false)
-                .resourceType(ResourceType.FILE).resourceSeq(RESOURCE_SEQ).resourceName("a.txt").build();
+        return ShareUpdateDto.builder()
+                .shareSeq(SHARE_SEQ)
+                .userSeq(OWNER)
+                .ownerTenantSeq(1)
+                .previousShareType(previous)
+                .shareType(next)
+                .canView(true)
+                .canEdit(canEdit)
+                .canDownload(true)
+                .canUpload(false)
+                .canDelete(false)
+                .canShare(false)
+                .resourceType(ResourceType.FILE)
+                .resourceSeq(RESOURCE_SEQ)
+                .resourceName("a.txt")
+                .build();
     }
 
     private void replaceReturnsEmpty() {
         given(shareTargetService.replaceShareTargets(any()))
-                .willReturn(new ShareTargetReplaceResult(OWNER, Set.of(), ShareTargetDeletionResult.empty(), Instant.now()));
+                .willReturn(new ShareTargetReplaceResult(
+                        OWNER, Set.of(), ShareTargetDeletionResult.empty(), Instant.now()));
     }
 
     @Test
@@ -107,7 +143,8 @@ class DefaultShareServiceWriteTest {
         assertThat(managed.getCanEdit()).as("SPECIFIC_USERS 는 권한 컬럼 불변").isFalse();
 
         given(shareRepository.findByUserSeqAndShareSeq(OWNER, SHARE_SEQ)).willReturn(null);
-        assertThatThrownBy(() -> shareService.updateShareWithTargets(updateDto(ShareType.SPECIFIC_USERS, ShareType.SPECIFIC_USERS, false)))
+        assertThatThrownBy(() -> shareService.updateShareWithTargets(
+                        updateDto(ShareType.SPECIFIC_USERS, ShareType.SPECIFIC_USERS, false)))
                 .isInstanceOf(ApiRuntimeException.class)
                 .extracting(e -> ((ApiRuntimeException) e).getCode())
                 .isEqualTo(ShareErrorCode.UPDATE_FAIL);
@@ -116,10 +153,13 @@ class DefaultShareServiceWriteTest {
     @Test
     @DisplayName("삭제 — 받은 판단용 DTO 값으로 대상 계산·삭제, 같은 공유 조회를 다시 하지 않는다(D4)")
     void deleteShare_usesGivenDto() {
-        var dto = new SharedResourceData(SHARE_SEQ, RESOURCE_SEQ, OWNER, 1, ShareType.SPECIFIC_USERS, ResourceType.FILE, "a.txt");
-        given(shareTargetService.calculateTargetsDeleteResult(SHARE_SEQ, OWNER, ShareType.SPECIFIC_USERS, ResourceType.FILE, RESOURCE_SEQ))
+        var dto = new SharedResourceData(
+                SHARE_SEQ, RESOURCE_SEQ, OWNER, 1, ShareType.SPECIFIC_USERS, ResourceType.FILE, "a.txt");
+        given(shareTargetService.calculateTargetsDeleteResult(
+                        SHARE_SEQ, OWNER, ShareType.SPECIFIC_USERS, ResourceType.FILE, RESOURCE_SEQ))
                 .willReturn(ShareTargetDeletionResult.empty());
-        var deleteQuery = ShareDeleteQuery.builder().shareSeq(SHARE_SEQ).userSeq(OWNER).build();
+        var deleteQuery =
+                ShareDeleteQuery.builder().shareSeq(SHARE_SEQ).userSeq(OWNER).build();
         given(shareConverter.toShareDeleteQuery(SHARE_SEQ, OWNER)).willReturn(deleteQuery);
         given(shareRepository.delete(deleteQuery)).willReturn(1);
 

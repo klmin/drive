@@ -2,12 +2,10 @@ package com.stowbase.common.validation;
 
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.exception.ErrorCode;
-import com.stowbase.tenant.exception.TenantErrorCode;
+import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
-
-import java.util.regex.Pattern;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class DomainValidator {
@@ -18,8 +16,7 @@ public class DomainValidator {
      * - 라벨 2개 이상 (TLD 필수), TLD 는 영문 2~63자
      * 예: stowbase.com, www.stowbase.com, add.example.com, tenanta.company.co.kr
      */
-    private static final String DOMAIN_PATTERN =
-            "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$";
+    private static final String DOMAIN_PATTERN = "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$";
 
     private static final Pattern DOMAIN_MATCHER = Pattern.compile(DOMAIN_PATTERN);
 
@@ -29,6 +26,7 @@ public class DomainValidator {
      * DNS 조회를 피하기 위해 {@code InetAddress} 대신 정규식으로 판별한다. IPv6 는 범위 밖.
      */
     private static final String IPV4_OCTET = "(25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)";
+
     private static final Pattern IPV4_MATCHER = Pattern.compile("^(" + IPV4_OCTET + "\\.){3}" + IPV4_OCTET + "$");
 
     public static void validateOrThrow(String domain, ErrorCode errorCode) {
@@ -42,8 +40,8 @@ public class DomainValidator {
     }
 
     /** 서브도메인 라벨(들) + IPv4 베이스 — PATH 모드에서 IPv4 베이스 도메인 위에 등록된 테넌트의 합성 domain({@code acme.192.168.0.10}). */
-    private static final Pattern LABELS_ON_IPV4_MATCHER = Pattern.compile(
-            "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+(" + IPV4_OCTET + "\\.){3}" + IPV4_OCTET + "$");
+    private static final Pattern LABELS_ON_IPV4_MATCHER =
+            Pattern.compile("^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+(" + IPV4_OCTET + "\\.){3}" + IPV4_OCTET + "$");
 
     public static boolean isValidIpv4(String host) {
         return StringUtils.hasText(host) && IPV4_MATCHER.matcher(host).matches();

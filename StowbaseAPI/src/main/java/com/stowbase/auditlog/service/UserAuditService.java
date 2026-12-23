@@ -2,9 +2,9 @@ package com.stowbase.auditlog.service;
 
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.support.UserAuditSupport;
-import com.stowbase.user.data.UserPendingDeleteData;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.data.UserIdentity;
+import com.stowbase.user.data.UserPendingDeleteData;
 
 /**
  * USER_MANAGEMENT 카테고리 감사 로그 기록의 단일 진입점. 호출부는 {@link UserAuditSupport}와
@@ -51,7 +51,8 @@ public interface UserAuditService {
      * 관리자에 의한 정보 수정을 기록한다. 바뀐 필드만 before/after JSON에 담고, 변경이 없으면 기록하지 않는다.
      * <p>USER_INFO_UPDATE/ADMIN_INFO_UPDATE(관리자 단건/일괄 수정)
      */
-    void recordInfoUpdate(UserDetailData before, String newName, Long newStorageQuota, String newCountryCode, String newPhone);
+    void recordInfoUpdate(
+            UserDetailData before, String newName, Long newStorageQuota, String newCountryCode, String newPhone);
 
     /**
      * 본인에 의한 정보 수정을 기록한다. 이름/저장용량은 본인이 바꿀 수 없어 국가코드/전화번호만 비교한다.

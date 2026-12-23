@@ -1,12 +1,12 @@
 package com.stowbase.global.filter;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.util.RequestPathUtil;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.server.RequestPath;
 import org.springframework.mock.web.MockHttpServletRequest;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("TenantPathRequestWrapper — contextPath 에뮬레이션")
 class TenantPathRequestWrapperTest {
@@ -84,7 +84,9 @@ class TenantPathRequestWrapperTest {
         assertThat(wrapper.getContextPath()).isEmpty();
         assertThat(wrapper.getServletPath()).isEqualTo("/api/v1/files/1/download");
         assertThat(RequestPath.parse(wrapper.getRequestURI(), wrapper.getContextPath())
-                .pathWithinApplication().value()).isEqualTo("/api/v1/files/1/download");
+                        .pathWithinApplication()
+                        .value())
+                .isEqualTo("/api/v1/files/1/download");
     }
 
     @Test

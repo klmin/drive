@@ -8,9 +8,9 @@ import com.stowbase.api.v1.file.request.FileUploadRequest;
 import com.stowbase.api.v1.file.request.FileViewRequest;
 import com.stowbase.application.file.command.FileCopyCommand;
 import com.stowbase.application.file.command.FileDownloadCommand;
+import com.stowbase.application.file.command.FileUploadCommand;
 import com.stowbase.application.resource.command.ResourceMoveCommand;
 import com.stowbase.application.resource.command.ResourceRenameCommand;
-import com.stowbase.application.file.command.FileUploadCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -46,5 +46,4 @@ public interface FileRequestConverter {
 
     @Mapping(target = "sharedByUserSeq", source = "ss")
     FileDownloadCommand toDownloadCommand(FileViewRequest request);
-
 }

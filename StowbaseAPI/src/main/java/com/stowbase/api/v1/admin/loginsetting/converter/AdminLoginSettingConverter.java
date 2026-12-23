@@ -19,21 +19,27 @@ import com.stowbase.sso.provider.data.SsoProviderDetailData;
 import com.stowbase.sso.provider.dto.SsoProviderUpsertDto;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.springframework.util.StringUtils;
 
-import java.util.List;
-
-@Mapper(componentModel = "spring", imports = {ApiRuntimeException.class, SsoProtocolErrorCode.class, SsoProviderProtocolType.class, SsoProviderScope.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {
+            ApiRuntimeException.class,
+            SsoProtocolErrorCode.class,
+            SsoProviderProtocolType.class,
+            SsoProviderScope.class
+        })
 public interface AdminLoginSettingConverter {
 
     default SsoProviderProtocolType toProtocolType(LoginType loginType) {
         return switch (loginType) {
             case OIDC -> SsoProviderProtocolType.OIDC;
-            case JWT  -> SsoProviderProtocolType.JWT;
-            default   -> throw ApiRuntimeException.type(SsoProtocolErrorCode.UNSUPPORTED_PROTOCOL);
+            case JWT -> SsoProviderProtocolType.JWT;
+            default -> throw ApiRuntimeException.type(SsoProtocolErrorCode.UNSUPPORTED_PROTOCOL);
         };
     }
 
@@ -43,7 +49,7 @@ public interface AdminLoginSettingConverter {
         var providerData = detail.getSsoProviderData();
         return switch (providerData.getProtocolType()) {
             case OIDC -> toOidcConfigResponse(providerData, (SsoOidcConfigData) detail.getSsoProtocolData());
-            case JWT  -> toJwtConfigResponse(providerData, (SsoJwtConfigData) detail.getSsoProtocolData());
+            case JWT -> toJwtConfigResponse(providerData, (SsoJwtConfigData) detail.getSsoProtocolData());
             case SAML -> throw ApiRuntimeException.type(SsoProtocolErrorCode.PROTOCOL_CONFIG_MISMATCH);
         };
     }
@@ -54,17 +60,18 @@ public interface AdminLoginSettingConverter {
     @Mapping(target = "ssoProviderSeq", source = "providerData.ssoProviderSeq")
     JwtConfigResponse toJwtConfigResponse(SsoProviderData providerData, SsoJwtConfigData jwtData);
 
-
-    default List<SsoProviderUpsertDto> toSsoProviderUpsertDtoList(List<ProviderItemRequest> items, SsoProviderProtocolType protocolType, int tenantSeq) {
+    default List<SsoProviderUpsertDto> toSsoProviderUpsertDtoList(
+            List<ProviderItemRequest> items, SsoProviderProtocolType protocolType, int tenantSeq) {
         return items.stream()
-                    .map(item -> toUpsertDto(item, protocolType, tenantSeq))
-                    .toList();
+                .map(item -> toUpsertDto(item, protocolType, tenantSeq))
+                .toList();
     }
 
-    default SsoProviderUpsertDto toUpsertDto(ProviderItemRequest item, SsoProviderProtocolType protocolType, int tenantSeq) {
+    default SsoProviderUpsertDto toUpsertDto(
+            ProviderItemRequest item, SsoProviderProtocolType protocolType, int tenantSeq) {
         var protocolUpsertDto = switch (protocolType) {
             case OIDC -> toOidcUpsertDto((OidcConfigRequest) item.config());
-            case JWT  -> toJwtUpsertDto((JwtConfigRequest) item.config());
+            case JWT -> toJwtUpsertDto((JwtConfigRequest) item.config());
             case SAML -> throw ApiRuntimeException.type(SsoProtocolErrorCode.UNSUPPORTED_PROTOCOL);
         };
         return toSsoProviderUpsertDto(item, protocolType, tenantSeq, protocolUpsertDto);
@@ -77,16 +84,22 @@ public interface AdminLoginSettingConverter {
     SsoJwtConfigDto.Upsert toJwtUpsertDto(JwtConfigRequest req);
 
     @Mapping(target = "scope", expression = "java(SsoProviderScope.TENANT)")
-    @Mapping(target = "status", expression = "java(protocolType == SsoProviderProtocolType.JWT ? SsoProviderStatus.ACTIVE : item.status())")
-    SsoProviderUpsertDto toSsoProviderUpsertDto(ProviderItemRequest item, SsoProviderProtocolType protocolType, int tenantSeq, SsoProtocolUpsertDto protocolUpsertDto);
+    @Mapping(
+            target = "status",
+            expression = "java(protocolType == SsoProviderProtocolType.JWT ? SsoProviderStatus.ACTIVE : item.status())")
+    SsoProviderUpsertDto toSsoProviderUpsertDto(
+            ProviderItemRequest item,
+            SsoProviderProtocolType protocolType,
+            int tenantSeq,
+            SsoProtocolUpsertDto protocolUpsertDto);
 
     @Named("stripPemHeaders")
     default String stripPemHeaders(String pem) {
-        if (!StringUtils.hasText(pem)){
+        if (!StringUtils.hasText(pem)) {
             return null;
         }
         return pem.replace("-----BEGIN PUBLIC KEY-----", "")
-                  .replace("-----END PUBLIC KEY-----", "")
-                  .replaceAll("\\s", "");
+                .replace("-----END PUBLIC KEY-----", "")
+                .replaceAll("\\s", "");
     }
 }

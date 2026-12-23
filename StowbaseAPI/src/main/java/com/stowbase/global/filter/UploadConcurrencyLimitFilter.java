@@ -1,6 +1,5 @@
 package com.stowbase.global.filter;
 
-import tools.jackson.databind.ObjectMapper;
 import com.stowbase.global.FilterResponseWriter;
 import com.stowbase.global.exception.GlobalErrorCode;
 import com.stowbase.util.RequestPathUtil;
@@ -11,12 +10,12 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.filter.OncePerRequestFilter;
-
 import java.io.IOException;
 import java.util.concurrent.Semaphore;
 import java.util.regex.Pattern;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.web.filter.OncePerRequestFilter;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 업로드 본문을 받는 요청의 WAS(JVM) 단위 동시 상한 — docs/design/scaling-strategy.md §3-3.

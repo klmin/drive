@@ -2,12 +2,11 @@ package com.stowbase.common.validation;
 
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.tenant.exception.TenantErrorCode;
+import java.util.Locale;
+import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
-
-import java.util.Locale;
-import java.util.regex.Pattern;
 
 /**
  * 서브도메인 정규화 및 풀 도메인(subdomain + base) 조합/분해 유틸.
@@ -25,7 +24,8 @@ public class DomainComposer {
 
     /** 서브도메인(슬러그) 형식 검사(소문자 라벨). blank·형식 오류면 false. 예외 없이 판별만 필요할 때(경로 판별 등). */
     public static boolean isValidSubdomain(String subdomain) {
-        return StringUtils.hasText(subdomain) && SUBDOMAIN_PATTERN.matcher(subdomain).matches();
+        return StringUtils.hasText(subdomain)
+                && SUBDOMAIN_PATTERN.matcher(subdomain).matches();
     }
 
     /** 서브도메인 형식 검증(소문자 라벨). blank/형식오류 시 예외. */

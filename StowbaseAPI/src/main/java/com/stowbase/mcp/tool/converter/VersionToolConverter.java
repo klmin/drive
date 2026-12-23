@@ -3,9 +3,8 @@ package com.stowbase.mcp.tool.converter;
 import com.stowbase.application.page.OffsetPageInfo;
 import com.stowbase.application.version.info.VersionListInfo;
 import com.stowbase.mcp.tool.response.VersionListToolResponse;
-import org.mapstruct.Mapper;
-
 import java.util.List;
+import org.mapstruct.Mapper;
 
 /**
  * application Info → MCP 툴 응답 변환 전담 — 웹 어댑터의 ResponseConverter 등가물.
@@ -20,8 +19,7 @@ public interface VersionToolConverter extends ToolDateTimeSupport {
     List<VersionListToolResponse.VersionItem> toListItems(List<VersionListInfo> infos);
 
     default VersionListToolResponse toListResponse(OffsetPageInfo<VersionListInfo> pageInfo) {
-        return new VersionListToolResponse(toListItems(pageInfo.list()),
-                pageInfo.totalCount(), pageInfo.pageIndex(), pageInfo.pageSize());
+        return new VersionListToolResponse(
+                toListItems(pageInfo.list()), pageInfo.totalCount(), pageInfo.pageIndex(), pageInfo.pageSize());
     }
-
 }

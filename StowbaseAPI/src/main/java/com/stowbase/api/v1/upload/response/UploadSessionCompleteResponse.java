@@ -6,10 +6,4 @@ package com.stowbase.api.v1.upload.response;
  * @param resourceSeq  저장된 파일
  * @param resourceName 확정 이름(같은 이름이 있으면 넘버링된 이름)
  */
-public record UploadSessionCompleteResponse
-(
-    Long resourceSeq,
-    String resourceName
-)
-{
-}
+public record UploadSessionCompleteResponse(Long resourceSeq, String resourceName) {}

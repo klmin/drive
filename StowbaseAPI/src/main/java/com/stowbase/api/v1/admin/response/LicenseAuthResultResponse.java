@@ -7,11 +7,4 @@ package com.stowbase.api.v1.admin.response;
  * @param lastAuthAt 이번 인증이 성공했을 때 그 시각 (yyyy-MM-dd HH:mm:ss). 실패면 null
  * @param errorCode  인증 서버의 실패 코드. 성공이거나 연결 실패면 null
  */
-public record LicenseAuthResultResponse
-(
-    String authStatus,
-    String lastAuthAt,
-    String errorCode
-)
-{
-}
+public record LicenseAuthResultResponse(String authStatus, String lastAuthAt, String errorCode) {}

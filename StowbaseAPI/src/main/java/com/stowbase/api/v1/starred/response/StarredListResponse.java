@@ -4,11 +4,9 @@ import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.time.Instant;
 
-public record StarredListResponse
-(
+public record StarredListResponse(
         Long starredSeq,
         Integer userSeq,
         Long resourceSeq,
@@ -42,16 +40,10 @@ public record StarredListResponse
         String resourceRegisterUserId,
         String resourceRegisterUserName,
         UserStatus resourceRegisterUserStatus,
-        @StowbaseDateTimeFormat
-        Instant resourceRegisterDate,
+        @StowbaseDateTimeFormat Instant resourceRegisterDate,
         String resourceUpdateUserId,
         String resourceUpdateUserName,
         UserStatus resourceUpdateUserStatus,
-        @StowbaseDateTimeFormat
-        Instant resourceUpdateDate,
-        @StowbaseDateTimeFormat
-        Instant starredRegisterDate,
-        ResourceLocation resourceLocation
-)
-{
-}
+        @StowbaseDateTimeFormat Instant resourceUpdateDate,
+        @StowbaseDateTimeFormat Instant starredRegisterDate,
+        ResourceLocation resourceLocation) {}

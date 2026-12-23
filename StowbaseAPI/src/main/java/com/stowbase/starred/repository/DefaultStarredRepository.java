@@ -1,5 +1,8 @@
 package com.stowbase.starred.repository;
 
+import static com.stowbase.jooq.Tables.TB_STARRED;
+import static org.jooq.impl.DSL.row;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.jooq.JooqBatches;
 import com.stowbase.partition.PartitionKey;
@@ -7,17 +10,13 @@ import com.stowbase.share.enums.ShareType;
 import com.stowbase.starred.entity.Starred;
 import com.stowbase.starred.exception.StarredErrorCode;
 import com.stowbase.starred.query.*;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
 import org.jooq.Row2;
 import org.jooq.Row3;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_STARRED;
-import static org.jooq.impl.DSL.row;
 
 /**
  * tb_starred 쓰기 — JPA 위임 + JdbcClient 혼합(구 StarredMapper.xml 의 save 1·delete 13). 읽기는 {@link DefaultStarredQueryRepository}.
@@ -57,16 +56,19 @@ public class DefaultStarredRepository implements StarredRepository {
         if (q.getResourceSeqList() == null || q.getResourceSeqList().isEmpty()) {
             return 0;
         }
-        return starredJpaRepository.deleteBySharedByUserSeqAndResourceSeqIn(q.getSharedByUserSeq(), q.getResourceSeqList());
+        return starredJpaRepository.deleteBySharedByUserSeqAndResourceSeqIn(
+                q.getSharedByUserSeq(), q.getResourceSeqList());
     }
 
     /** 소유자(userSeq) 제외 + 선택적으로 excludeUserSeqList 제외. */
     @Override
     public int deleteByResourceExcludingOwner(StarredDeleteResourceQuery q) {
         if (isEmpty(q.getExcludeUserSeqList())) {
-            return starredJpaRepository.deleteByResourceExcludingOwner(q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeq());
+            return starredJpaRepository.deleteByResourceExcludingOwner(
+                    q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeq());
         }
-        return starredJpaRepository.deleteByResourceExcludingOwnerAndUsers(q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeq(), q.getExcludeUserSeqList());
+        return starredJpaRepository.deleteByResourceExcludingOwnerAndUsers(
+                q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeq(), q.getExcludeUserSeqList());
     }
 
     @Override
@@ -75,9 +77,11 @@ public class DefaultStarredRepository implements StarredRepository {
             return 0;
         }
         if (isEmpty(q.getExcludeUserSeqList())) {
-            return starredJpaRepository.deleteByResourcesExcludingOwner(q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeqList());
+            return starredJpaRepository.deleteByResourcesExcludingOwner(
+                    q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeqList());
         }
-        return starredJpaRepository.deleteByResourcesExcludingOwnerAndUsers(q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeqList(), q.getExcludeUserSeqList());
+        return starredJpaRepository.deleteByResourcesExcludingOwnerAndUsers(
+                q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeqList(), q.getExcludeUserSeqList());
     }
 
     /** 공유자의 리소스 목록에서 테넌트 외부 접근자 + 선택적으로 excludeUserSeqList 제외. */
@@ -87,9 +91,11 @@ public class DefaultStarredRepository implements StarredRepository {
             return 0;
         }
         if (isEmpty(q.getExcludeUserSeqList())) {
-            return starredJpaRepository.deleteOtherTenantByResources(q.getSharedByUserSeq(), q.getResourceSeqList(), q.getTenantSeq());
+            return starredJpaRepository.deleteOtherTenantByResources(
+                    q.getSharedByUserSeq(), q.getResourceSeqList(), q.getTenantSeq());
         }
-        return starredJpaRepository.deleteOtherTenantByResourcesExcludingUsers(q.getSharedByUserSeq(), q.getResourceSeqList(), q.getTenantSeq(), q.getExcludeUserSeqList());
+        return starredJpaRepository.deleteOtherTenantByResourcesExcludingUsers(
+                q.getSharedByUserSeq(), q.getResourceSeqList(), q.getTenantSeq(), q.getExcludeUserSeqList());
     }
 
     /** (user_seq, resource_seq) 파티션 키 행값 IN — 키의 (sharedByUserSeq, resourceSeq) 를 그 순서로 (user_seq, resource_seq) 에 맞춘다(구 SQL 과 같음), 1만 행씩 끊어 실행. */
@@ -98,11 +104,15 @@ public class DefaultStarredRepository implements StarredRepository {
         if (q.getKeys() == null || q.getKeys().isEmpty()) {
             return 0;
         }
-        List<Row2<Integer, Long>> keys = q.getKeys().stream().map((PartitionKey k) -> row(k.sharedByUserSeq(), k.resourceSeq())).toList();
-        return JooqBatches.executeInRowChunks(keys, chunk -> dsl.deleteFrom(TB_STARRED)
-                .where(TB_STARRED.SHARED_BY_USER_SEQ.eq(q.getSharedByUserSeq()))
-                .and(row(TB_STARRED.USER_SEQ, TB_STARRED.RESOURCE_SEQ).in(chunk))
-                .execute());
+        List<Row2<Integer, Long>> keys = q.getKeys().stream()
+                .map((PartitionKey k) -> row(k.sharedByUserSeq(), k.resourceSeq()))
+                .toList();
+        return JooqBatches.executeInRowChunks(
+                keys,
+                chunk -> dsl.deleteFrom(TB_STARRED)
+                        .where(TB_STARRED.SHARED_BY_USER_SEQ.eq(q.getSharedByUserSeq()))
+                        .and(row(TB_STARRED.USER_SEQ, TB_STARRED.RESOURCE_SEQ).in(chunk))
+                        .execute());
     }
 
     /**
@@ -116,12 +126,17 @@ public class DefaultStarredRepository implements StarredRepository {
         }
         try {
             List<Row3<Integer, Integer, Long>> rows = queries.stream()
-                    .filter(q -> q.getResourceSeqList() != null && !q.getResourceSeqList().isEmpty())
-                    .flatMap(q -> q.getResourceSeqList().stream().map(resourceSeq -> row(q.getUserSeq(), q.getSharedByUserSeq(), resourceSeq)))
+                    .filter(q -> q.getResourceSeqList() != null
+                            && !q.getResourceSeqList().isEmpty())
+                    .flatMap(q -> q.getResourceSeqList().stream()
+                            .map(resourceSeq -> row(q.getUserSeq(), q.getSharedByUserSeq(), resourceSeq)))
                     .toList();
-            JooqBatches.executeInRowChunks(rows, chunk -> dsl.deleteFrom(TB_STARRED)
-                    .where(row(TB_STARRED.USER_SEQ, TB_STARRED.SHARED_BY_USER_SEQ, TB_STARRED.RESOURCE_SEQ).in(chunk))
-                    .execute());
+            JooqBatches.executeInRowChunks(
+                    rows,
+                    chunk -> dsl.deleteFrom(TB_STARRED)
+                            .where(row(TB_STARRED.USER_SEQ, TB_STARRED.SHARED_BY_USER_SEQ, TB_STARRED.RESOURCE_SEQ)
+                                    .in(chunk))
+                            .execute());
         } catch (RuntimeException e) {
             log.error("[별표 사용자별 리소스 삭제 실패]", e);
             throw ApiRuntimeException.type(StarredErrorCode.DELETE_FAIL);
@@ -155,7 +170,8 @@ public class DefaultStarredRepository implements StarredRepository {
         if (isEmpty(shareTypes)) {
             return 0;
         }
-        return starredJpaRepository.deleteSharedByTenantAndShareTypes(tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
+        return starredJpaRepository.deleteSharedByTenantAndShareTypes(
+                tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
     }
 
     @Override

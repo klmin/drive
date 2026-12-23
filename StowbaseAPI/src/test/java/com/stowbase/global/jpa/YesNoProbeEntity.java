@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,8 +17,6 @@ import org.hibernate.type.YesNoConverter;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import java.time.Instant;
 
 /**
  * 테스트 전용 엔티티 — Y/N Boolean 컨버터({@link YesNoConverter}) 의 DB 왕복 확인용({@link JpaBootstrapTest}).
@@ -36,19 +35,27 @@ public class YesNoProbeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer shareSettingSeq;
+
     private Integer tenantSeq;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isEnforced;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isExternalShareAllowed;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isSpecificUsersAllowed;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isOrgLinkAllowed;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isPublicAllowed;
+
     @CreatedBy
     private Integer registerUserSeq;
+
     @CreatedDate
     private Instant registerDate;
 }

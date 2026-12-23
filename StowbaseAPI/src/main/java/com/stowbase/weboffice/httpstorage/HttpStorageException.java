@@ -10,8 +10,19 @@ public class HttpStorageException extends RuntimeException {
         this.status = status;
     }
 
-    public HttpStatus status() { return status; }
-    public static HttpStorageException unauthorized() { return new HttpStorageException(HttpStatus.UNAUTHORIZED); }
-    public static HttpStorageException forbidden() { return new HttpStorageException(HttpStatus.FORBIDDEN); }
-    public static HttpStorageException badRequest() { return new HttpStorageException(HttpStatus.BAD_REQUEST); }
+    public HttpStatus status() {
+        return status;
+    }
+
+    public static HttpStorageException unauthorized() {
+        return new HttpStorageException(HttpStatus.UNAUTHORIZED);
+    }
+
+    public static HttpStorageException forbidden() {
+        return new HttpStorageException(HttpStatus.FORBIDDEN);
+    }
+
+    public static HttpStorageException badRequest() {
+        return new HttpStorageException(HttpStatus.BAD_REQUEST);
+    }
 }

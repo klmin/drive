@@ -8,8 +8,7 @@ import org.springframework.http.HttpStatus;
 @Getter
 @RequiredArgsConstructor
 public enum ShareTargetErrorCode implements ErrorCode {
-    INSERT_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "SHARE_TARGET_001","등록에 실패 했습니다.")
-    ;
+    INSERT_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "SHARE_TARGET_001", "등록에 실패 했습니다.");
 
     private final HttpStatus status;
     private final String errorCode;

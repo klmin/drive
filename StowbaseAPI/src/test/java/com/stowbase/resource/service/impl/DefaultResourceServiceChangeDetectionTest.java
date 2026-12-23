@@ -1,5 +1,10 @@
 package com.stowbase.resource.service.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
@@ -19,6 +24,9 @@ import com.stowbase.resource.service.ResourceService;
 import com.stowbase.resource.share.service.ResourceShareLinkService;
 import com.stowbase.share.service.ShareDomainService;
 import jakarta.persistence.EntityManager;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -29,15 +37,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
 
 /**
  * W10b — DefaultResourceService 의 단건 변경이 관리 엔티티 + 변경 감지로 바뀐 뒤의 DB 값·감사·flush 시점(PostgreSQL Testcontainers, 트랜잭션 롤백).
@@ -55,14 +54,19 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
 
     @Autowired
     private ResourceService resourceService;
+
     @Autowired
     private ResourceLockUnlockService resourceLockUnlockService;
+
     @Autowired
     private ResourceShareLinkService resourceShareLinkService;
+
     @Autowired
     private ResourceRepository resourceRepository;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private EntityManager entityManager;
     /** 링크 기본 URL 은 테넌트 베이스 도메인 설정이 필요해(테스트 DB 없음) 목 — 이 테스트는 토큰 저장만 본다 */
@@ -83,14 +87,23 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     private Resource folder(int userSeq, String name, Resource parent) {
-        Resource r = Resource.builder().userSeq(userSeq).ownerSeq(userSeq).resourceType(ResourceType.FOLDER)
-                .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
-                .fullPathSeq(parent == null ? "" : parent.getFullPathSeq()).fullPath(parent == null ? "" : parent.getFullPath())
-                .copyNumber(0).registerUserSeq(userSeq).build();
+        Resource r = Resource.builder()
+                .userSeq(userSeq)
+                .ownerSeq(userSeq)
+                .resourceType(ResourceType.FOLDER)
+                .parentFolderSeq(parent == null ? null : parent.getResourceSeq())
+                .resourceName(name)
+                .originalFileName(name)
+                .fullPathSeq(parent == null ? "" : parent.getFullPathSeq())
+                .fullPath(parent == null ? "" : parent.getFullPath())
+                .copyNumber(0)
+                .registerUserSeq(userSeq)
+                .build();
         resourceRepository.save(r);
         r.initFolderPath();
         resourceRepository.flush();
@@ -98,10 +111,21 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
     }
 
     private Resource file(int userSeq, String name, Resource parent) {
-        Resource r = Resource.builder().userSeq(userSeq).ownerSeq(userSeq).latestOwnerSeq(userSeq).resourceType(ResourceType.FILE)
-                .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
-                .copyNumber(0).ext("txt").contentType("text/plain").sizeByte(3L)
-                .versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
+        Resource r = Resource.builder()
+                .userSeq(userSeq)
+                .ownerSeq(userSeq)
+                .latestOwnerSeq(userSeq)
+                .resourceType(ResourceType.FILE)
+                .parentFolderSeq(parent == null ? null : parent.getResourceSeq())
+                .resourceName(name)
+                .originalFileName(name)
+                .copyNumber(0)
+                .ext("txt")
+                .contentType("text/plain")
+                .sizeByte(3L)
+                .versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0)))
+                .registerUserSeq(userSeq)
+                .build();
         resourceRepository.save(r);
         r.initResourceSaveName();
         resourceRepository.flush();
@@ -112,7 +136,10 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
     private void newRequest() {
         entityManager.flush();
         entityManager.clear();
-        jdbc.update("UPDATE tb_resource SET update_user_seq = NULL, update_date = NULL WHERE user_seq IN (?, ?)", ADMIN, SUPER_ADMIN);
+        jdbc.update(
+                "UPDATE tb_resource SET update_user_seq = NULL, update_date = NULL WHERE user_seq IN (?, ?)",
+                ADMIN,
+                SUPER_ADMIN);
     }
 
     /** JdbcTemplate — 자동 flush 없음(JdbcClient 와 같음) */
@@ -121,7 +148,9 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
     }
 
     private static void assertCode(Runnable r, ResourceErrorCode code) {
-        assertThatThrownBy(r::run).isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(code));
+        assertThatThrownBy(r::run)
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(code));
     }
 
     // ------------------------------------------------------------------ flush 를 남긴 경로(R3)
@@ -134,8 +163,14 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
         Resource f = file(ADMIN, "m.txt", a);
         newRequest();
 
-        var result = resourceService.fileMove(ResourceMoveDto.builder().resourceSeq(f.getResourceSeq()).userSeq(ADMIN).targetUserSeq(ADMIN)
-                .parentFolderSeq(b.getResourceSeq()).resourceType(ResourceType.FILE).isDelete(false).build());
+        var result = resourceService.fileMove(ResourceMoveDto.builder()
+                .resourceSeq(f.getResourceSeq())
+                .userSeq(ADMIN)
+                .targetUserSeq(ADMIN)
+                .parentFolderSeq(b.getResourceSeq())
+                .resourceType(ResourceType.FILE)
+                .isDelete(false)
+                .build());
 
         assertThat(col(f.getResourceSeq(), "parent_folder_seq", Long.class)).isEqualTo(b.getResourceSeq());
         assertThat(col(f.getResourceSeq(), "update_user_seq", Integer.class)).isEqualTo(ADMIN);
@@ -150,12 +185,25 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
         Resource target = folder(SUPER_ADMIN, "dest", null);
         newRequest();
 
-        var result = resourceService.fileMove(ResourceMoveDto.builder().resourceSeq(f.getResourceSeq()).userSeq(ADMIN).targetUserSeq(SUPER_ADMIN)
-                .parentFolderSeq(target.getResourceSeq()).resourceType(ResourceType.FILE).isDelete(false).build());
+        var result = resourceService.fileMove(ResourceMoveDto.builder()
+                .resourceSeq(f.getResourceSeq())
+                .userSeq(ADMIN)
+                .targetUserSeq(SUPER_ADMIN)
+                .parentFolderSeq(target.getResourceSeq())
+                .resourceType(ResourceType.FILE)
+                .isDelete(false)
+                .build());
 
         assertThat(result.userChanged()).isTrue();
-        assertThat(jdbc.queryForObject("SELECT user_seq FROM tb_resource WHERE resource_seq = ?", Integer.class, f.getResourceSeq())).isEqualTo(SUPER_ADMIN);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_resource WHERE user_seq = ? AND resource_seq = ?", Integer.class, SUPER_ADMIN, f.getResourceSeq())).isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+                        "SELECT user_seq FROM tb_resource WHERE resource_seq = ?", Integer.class, f.getResourceSeq()))
+                .isEqualTo(SUPER_ADMIN);
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM tb_resource WHERE user_seq = ? AND resource_seq = ?",
+                        Integer.class,
+                        SUPER_ADMIN,
+                        f.getResourceSeq()))
+                .isEqualTo(1);
         assertThat(col(f.getResourceSeq(), "parent_folder_seq", Long.class)).isEqualTo(target.getResourceSeq());
     }
 
@@ -168,8 +216,14 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
         Resource target = folder(SUPER_ADMIN, "dest", null);
         newRequest();
 
-        var result = resourceService.folderMove(ResourceMoveDto.builder().resourceSeq(top.getResourceSeq()).userSeq(ADMIN).targetUserSeq(SUPER_ADMIN)
-                .parentFolderSeq(target.getResourceSeq()).resourceType(ResourceType.FOLDER).isDelete(false).build());
+        var result = resourceService.folderMove(ResourceMoveDto.builder()
+                .resourceSeq(top.getResourceSeq())
+                .userSeq(ADMIN)
+                .targetUserSeq(SUPER_ADMIN)
+                .parentFolderSeq(target.getResourceSeq())
+                .resourceType(ResourceType.FOLDER)
+                .isDelete(false)
+                .build());
 
         assertThat(result.userChanged()).isTrue();
         assertThat(col(top.getResourceSeq(), "user_seq", Integer.class)).isEqualTo(SUPER_ADMIN);
@@ -186,8 +240,15 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
         Resource child = folder(ADMIN, "c", top);
         newRequest();
 
-        resourceService.folderRenameWithChildFolders(ResourceRenameDto.builder().resourceSeq(top.getResourceSeq()).userSeq(ADMIN)
-                .resourceType(ResourceType.FOLDER).isDelete(false).resourceName("new").originalFileName("new").copyNumber(0).build());
+        resourceService.folderRenameWithChildFolders(ResourceRenameDto.builder()
+                .resourceSeq(top.getResourceSeq())
+                .userSeq(ADMIN)
+                .resourceType(ResourceType.FOLDER)
+                .isDelete(false)
+                .resourceName("new")
+                .originalFileName("new")
+                .copyNumber(0)
+                .build());
 
         assertThat(col(top.getResourceSeq(), "resource_name", String.class)).isEqualTo("new");
         assertThat(col(top.getResourceSeq(), "full_path", String.class)).isEqualTo("new/");
@@ -201,18 +262,44 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
         file(ADMIN, "taken.txt", null);
         newRequest();
 
-        var none = resourceService.resolveName(ResourceRenameDto.builder().resourceSeq(f.getResourceSeq()).userSeq(ADMIN).resourceType(ResourceType.FILE)
-                .isDelete(false).resourceName("r2.txt").originalFileName("r2.txt").nameConflictPolicy(NameConflictPolicy.NONE).build());
+        var none = resourceService.resolveName(ResourceRenameDto.builder()
+                .resourceSeq(f.getResourceSeq())
+                .userSeq(ADMIN)
+                .resourceType(ResourceType.FILE)
+                .isDelete(false)
+                .resourceName("r2.txt")
+                .originalFileName("r2.txt")
+                .nameConflictPolicy(NameConflictPolicy.NONE)
+                .build());
         assertThat(none.name()).isEqualTo("r2");
         assertThat(col(f.getResourceSeq(), "resource_name", String.class)).isEqualTo("r2.txt");
 
-        var auto = resourceService.resolveName(ResourceRenameDto.builder().resourceSeq(f.getResourceSeq()).userSeq(ADMIN).resourceType(ResourceType.FILE)
-                .isDelete(false).resourceName("taken.txt").originalFileName("taken.txt").baseFileName("taken.txt").originalFileNameWithoutExt("taken").ext("txt").copyNumber(0)
-                .nameConflictPolicy(NameConflictPolicy.AUTO).build());
-        assertThat(col(f.getResourceSeq(), "resource_name", String.class)).isEqualTo(auto.fullName()).isNotEqualTo("taken.txt");
+        var auto = resourceService.resolveName(ResourceRenameDto.builder()
+                .resourceSeq(f.getResourceSeq())
+                .userSeq(ADMIN)
+                .resourceType(ResourceType.FILE)
+                .isDelete(false)
+                .resourceName("taken.txt")
+                .originalFileName("taken.txt")
+                .baseFileName("taken.txt")
+                .originalFileNameWithoutExt("taken")
+                .ext("txt")
+                .copyNumber(0)
+                .nameConflictPolicy(NameConflictPolicy.AUTO)
+                .build());
+        assertThat(col(f.getResourceSeq(), "resource_name", String.class))
+                .isEqualTo(auto.fullName())
+                .isNotEqualTo("taken.txt");
 
-        assertCode(() -> resourceService.resolveName(ResourceRenameDto.builder().resourceSeq(999999L).userSeq(ADMIN).resourceName("z.txt")
-                .originalFileName("z.txt").nameConflictPolicy(NameConflictPolicy.NONE).build()), ResourceErrorCode.NOT_FOUND);
+        assertCode(
+                () -> resourceService.resolveName(ResourceRenameDto.builder()
+                        .resourceSeq(999999L)
+                        .userSeq(ADMIN)
+                        .resourceName("z.txt")
+                        .originalFileName("z.txt")
+                        .nameConflictPolicy(NameConflictPolicy.NONE)
+                        .build()),
+                ResourceErrorCode.NOT_FOUND);
     }
 
     @Test
@@ -220,16 +307,29 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
     void restoreFile() {
         Resource a = folder(ADMIN, "ra", null);
         Resource f = file(ADMIN, "rf.txt", a);
-        jdbc.update("UPDATE tb_resource SET is_delete = 'Y', delete_parent_folder_seq = NULL WHERE resource_seq = ?", f.getResourceSeq());
+        jdbc.update(
+                "UPDATE tb_resource SET is_delete = 'Y', delete_parent_folder_seq = NULL WHERE resource_seq = ?",
+                f.getResourceSeq());
         newRequest();
 
-        resourceService.restoreFile(ResourceRestoreDto.builder().resourceSeq(f.getResourceSeq()).userSeq(ADMIN).resourceType(ResourceType.FILE).parentExists(true).build());
+        resourceService.restoreFile(ResourceRestoreDto.builder()
+                .resourceSeq(f.getResourceSeq())
+                .userSeq(ADMIN)
+                .resourceType(ResourceType.FILE)
+                .parentExists(true)
+                .build());
 
         assertThat(col(f.getResourceSeq(), "is_delete", String.class)).isEqualTo("N");
         assertThat(col(f.getResourceSeq(), "parent_folder_seq", Long.class)).isEqualTo(a.getResourceSeq());
         assertThat(col(f.getResourceSeq(), "update_user_seq", Integer.class)).isEqualTo(ADMIN);
-        assertCode(() -> resourceService.restoreFile(ResourceRestoreDto.builder().resourceSeq(f.getResourceSeq()).userSeq(ADMIN)
-                .resourceType(ResourceType.FILE).parentExists(true).build()), ResourceErrorCode.NOT_FOUND);
+        assertCode(
+                () -> resourceService.restoreFile(ResourceRestoreDto.builder()
+                        .resourceSeq(f.getResourceSeq())
+                        .userSeq(ADMIN)
+                        .resourceType(ResourceType.FILE)
+                        .parentExists(true)
+                        .build()),
+                ResourceErrorCode.NOT_FOUND);
     }
 
     @Test
@@ -237,23 +337,34 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
     void restoreFolder() {
         Resource top = folder(ADMIN, "rt", null);
         Resource child = folder(ADMIN, "rc", top);
-        resourceService.updateIsDeleteByFullPathSeq(ResourceDeleteStateQuery.builder().resourceSeq(top.getResourceSeq()).userSeq(ADMIN)
-                .isDelete(true).fullPathSeq(top.getFullPathSeq()).build());
+        resourceService.updateIsDeleteByFullPathSeq(ResourceDeleteStateQuery.builder()
+                .resourceSeq(top.getResourceSeq())
+                .userSeq(ADMIN)
+                .isDelete(true)
+                .fullPathSeq(top.getFullPathSeq())
+                .build());
         newRequest();
 
-        resourceService.restoreFolder(ResourceRestoreDto.builder().resourceSeq(top.getResourceSeq()).userSeq(ADMIN).resourceType(ResourceType.FOLDER).parentExists(false).build());
+        resourceService.restoreFolder(ResourceRestoreDto.builder()
+                .resourceSeq(top.getResourceSeq())
+                .userSeq(ADMIN)
+                .resourceType(ResourceType.FOLDER)
+                .parentExists(false)
+                .build());
 
         assertThat(col(top.getResourceSeq(), "is_delete", String.class)).isEqualTo("N");
         assertThat(col(top.getResourceSeq(), "parent_folder_seq", Long.class)).isNull();
         assertThat(col(child.getResourceSeq(), "is_delete", String.class)).isEqualTo("N");
-        assertThat(col(child.getResourceSeq(), "delete_parent_folder_seq", Long.class)).isNull();
+        assertThat(col(child.getResourceSeq(), "delete_parent_folder_seq", Long.class))
+                .isNull();
         assertThat(col(child.getResourceSeq(), "full_path", String.class)).isEqualTo("rt/rc/");
     }
 
     // ------------------------------------------------------------------ flush 를 뺀 경로 — 커밋(flush) 때 UPDATE
 
     @Test
-    @DisplayName("updateIsDeleteByFile·잠금/해제 — 반환 직후엔 DB 옛 값(UPDATE 는 커밋 때), flush 뒤 새 값(공유 토큰은 단건 JPQL 이라 즉시). 없는 행은 각 오류 코드")
+    @DisplayName(
+            "updateIsDeleteByFile·잠금/해제 — 반환 직후엔 DB 옛 값(UPDATE 는 커밋 때), flush 뒤 새 값(공유 토큰은 단건 JPQL 이라 즉시). 없는 행은 각 오류 코드")
     void noFlushPaths_writtenAtCommit() {
         Resource f = file(ADMIN, "t.txt", null);
         Resource g = file(ADMIN, "lk.txt", null);
@@ -263,12 +374,16 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
 
         // 각 호출 직후 확인 — 다음 호출의 JPQL 로드가 같은 테이블의 미반영 변경을 자동 flush 하므로(Hibernate AUTO, 정상)
         resourceService.updateIsDeleteByFile(f.getResourceSeq(), ADMIN);
-        assertThat(col(f.getResourceSeq(), "is_delete", String.class)).as("커밋 전(flush 전)").isEqualTo("N");
+        assertThat(col(f.getResourceSeq(), "is_delete", String.class))
+                .as("커밋 전(flush 전)")
+                .isEqualTo("N");
         entityManager.flush();
         assertThat(col(f.getResourceSeq(), "is_delete", String.class)).isEqualTo("Y");
 
         resourceLockUnlockService.lockResource(g.getResourceSeq(), ADMIN, ADMIN, Instant.now());
-        assertThat(col(g.getResourceSeq(), "is_locked", String.class)).as("커밋 전").isEqualTo("N");
+        assertThat(col(g.getResourceSeq(), "is_locked", String.class))
+                .as("커밋 전")
+                .isEqualTo("N");
         entityManager.flush();
         assertThat(col(g.getResourceSeq(), "is_locked", String.class)).isEqualTo("Y");
         assertThat(col(g.getResourceSeq(), "update_user_seq", Integer.class)).isEqualTo(ADMIN);
@@ -284,26 +399,39 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
         assertThat(col(g.getResourceSeq(), "is_locked", String.class)).isEqualTo("N");
 
         assertCode(() -> resourceService.updateIsDeleteByFile(999999L, ADMIN), ResourceErrorCode.DELETE_FAIL);
-        assertCode(() -> resourceLockUnlockService.lockResource(999999L, ADMIN, ADMIN, Instant.now()), ResourceErrorCode.LOCK_FAIL);
-        assertCode(() -> resourceLockUnlockService.unlockResource(999999L, ADMIN, ADMIN, Instant.now()), ResourceErrorCode.UNLOCK_FAIL);
+        assertCode(
+                () -> resourceLockUnlockService.lockResource(999999L, ADMIN, ADMIN, Instant.now()),
+                ResourceErrorCode.LOCK_FAIL);
+        assertCode(
+                () -> resourceLockUnlockService.unlockResource(999999L, ADMIN, ADMIN, Instant.now()),
+                ResourceErrorCode.UNLOCK_FAIL);
     }
 
     @Test
-    @DisplayName("공유 링크 발급(토큰 없을 때) — share_token 만 바뀌고 수정자·수정일은 그대로(구 updateShareToken = SHARE_TOKEN 만 UPDATE), 다른 사용자가 발급해도")
+    @DisplayName(
+            "공유 링크 발급(토큰 없을 때) — share_token 만 바뀌고 수정자·수정일은 그대로(구 updateShareToken = SHARE_TOKEN 만 UPDATE), 다른 사용자가 발급해도")
     void shareToken_doesNotTouchUpdateAudit() {
         Resource h = file(ADMIN, "tok2.txt", null);
         jdbc.update("UPDATE tb_resource SET share_token = NULL WHERE resource_seq = ?", h.getResourceSeq());
         newRequest();
-        jdbc.update("UPDATE tb_resource SET update_user_seq = ?, update_date = ? WHERE resource_seq = ?",
-                ADMIN, java.sql.Timestamp.from(Instant.parse("2026-01-02T03:04:05Z")), h.getResourceSeq());
+        jdbc.update(
+                "UPDATE tb_resource SET update_user_seq = ?, update_date = ? WHERE resource_seq = ?",
+                ADMIN,
+                java.sql.Timestamp.from(Instant.parse("2026-01-02T03:04:05Z")),
+                h.getResourceSeq());
         loginAs(SUPER_ADMIN);
 
         resourceShareLinkService.getOrCreateLinkUrl(ADMIN, h.getResourceSeq());
         entityManager.flush();
 
         assertThat(col(h.getResourceSeq(), "share_token", String.class)).isNotBlank();
-        assertThat(col(h.getResourceSeq(), "update_user_seq", Integer.class)).as("수정자 그대로").isEqualTo(ADMIN);
-        assertThat(col(h.getResourceSeq(), "update_date", java.sql.Timestamp.class).toInstant()).as("수정일 그대로").isEqualTo(Instant.parse("2026-01-02T03:04:05Z"));
+        assertThat(col(h.getResourceSeq(), "update_user_seq", Integer.class))
+                .as("수정자 그대로")
+                .isEqualTo(ADMIN);
+        assertThat(col(h.getResourceSeq(), "update_date", java.sql.Timestamp.class)
+                        .toInstant())
+                .as("수정일 그대로")
+                .isEqualTo(Instant.parse("2026-01-02T03:04:05Z"));
     }
 
     @Test
@@ -321,23 +449,40 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
     }
 
     @Test
-    @DisplayName("saveFolderWithCopyCheck — 저장(즉시 INSERT) 뒤 경로는 변경 감지 + 메서드 안 flush(W10d D1 — 경로 저장 오류를 재시도·INSERT_FAIL 변환 안에서): 반환 직후 DB 에 부모 경로 + 이름")
+    @DisplayName(
+            "saveFolderWithCopyCheck — 저장(즉시 INSERT) 뒤 경로는 변경 감지 + 메서드 안 flush(W10d D1 — 경로 저장 오류를 재시도·INSERT_FAIL 변환 안에서): 반환 직후 DB 에 부모 경로 + 이름")
     void saveFolder_pathByDirtyChecking() {
         newRequest();
-        var parent = resourceService.saveFolderWithCopyCheck(FolderUploadDto.builder().userSeq(ADMIN).ownerSeq(ADMIN)
-                .baseFolderName("p").originalFolderName("p").build());
-        assertThat(col(parent.getResourceSeq(), "full_path", String.class)).as("메서드 안에서 flush — 커밋 전에도 반영").isEqualTo("p/");
-        assertThat(parent.fullPath()).as("반환 Result(감사 FOLDER_CREATE 인자) = 최종 경로").isEqualTo("p/");
+        var parent = resourceService.saveFolderWithCopyCheck(FolderUploadDto.builder()
+                .userSeq(ADMIN)
+                .ownerSeq(ADMIN)
+                .baseFolderName("p")
+                .originalFolderName("p")
+                .build());
+        assertThat(col(parent.getResourceSeq(), "full_path", String.class))
+                .as("메서드 안에서 flush — 커밋 전에도 반영")
+                .isEqualTo("p/");
+        assertThat(parent.fullPath())
+                .as("반환 Result(감사 FOLDER_CREATE 인자) = 최종 경로")
+                .isEqualTo("p/");
         assertThat(parent.resourceName()).isEqualTo("p");
 
-        var child = resourceService.saveFolderWithCopyCheck(FolderUploadDto.builder().userSeq(ADMIN).ownerSeq(ADMIN).parentFolderSeq(parent.getResourceSeq())
-                .baseFolderName("q").originalFolderName("q").build());
+        var child = resourceService.saveFolderWithCopyCheck(FolderUploadDto.builder()
+                .userSeq(ADMIN)
+                .ownerSeq(ADMIN)
+                .parentFolderSeq(parent.getResourceSeq())
+                .baseFolderName("q")
+                .originalFolderName("q")
+                .build());
         entityManager.flush();
 
         assertThat(col(parent.getResourceSeq(), "full_path", String.class)).isEqualTo("p/");
-        assertThat(col(child.getResourceSeq(), "full_path", String.class)).as("부모 경로를 DTO 로 읽어 이어 붙임").isEqualTo("p/q/");
+        assertThat(col(child.getResourceSeq(), "full_path", String.class))
+                .as("부모 경로를 DTO 로 읽어 이어 붙임")
+                .isEqualTo("p/q/");
         assertThat(child.fullPath()).isEqualTo("p/q/");
         assertThat(child.parentFolderSeq()).isEqualTo(parent.resourceSeq());
-        assertThat(col(child.getResourceSeq(), "full_path_seq", String.class)).isEqualTo(parent.getResourceSeq() + "/" + child.getResourceSeq() + "/");
+        assertThat(col(child.getResourceSeq(), "full_path_seq", String.class))
+                .isEqualTo(parent.getResourceSeq() + "/" + child.getResourceSeq() + "/");
     }
 }

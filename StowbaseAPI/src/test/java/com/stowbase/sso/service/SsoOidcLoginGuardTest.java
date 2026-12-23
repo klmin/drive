@@ -1,5 +1,11 @@
 package com.stowbase.sso.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.service.LoginConfigService;
@@ -20,12 +26,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.when;
-
 /** 로그인 시작과 콜백이 같이 쓰는 검사 — 콜백에서 다시 보므로, 시작 뒤에 provider 를 끄면 state 수명 안이라도 로그인이 끝나지 않는다. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("SsoOidcLoginGuard — provider 사용 가능 여부")
@@ -34,9 +34,11 @@ class SsoOidcLoginGuardTest {
     private static final int TENANT = 10;
     private static final int OTHER_TENANT = 20;
 
-    @Mock LoginConfigService loginConfigService;
+    @Mock
+    LoginConfigService loginConfigService;
 
-    @InjectMocks SsoOidcLoginGuard guard;
+    @InjectMocks
+    SsoOidcLoginGuard guard;
 
     @BeforeEach
     void setUp() {
@@ -50,8 +52,12 @@ class SsoOidcLoginGuardTest {
 
     private static SsoProviderData provider(SsoProviderScope scope, int tenantSeq, SsoProviderStatus status) {
         return SsoProviderData.builder()
-                .ssoProviderSeq(1).tenantSeq(tenantSeq).scope(scope).status(status)
-                .protocolType(SsoProviderProtocolType.OIDC).build();
+                .ssoProviderSeq(1)
+                .tenantSeq(tenantSeq)
+                .scope(scope)
+                .status(status)
+                .protocolType(SsoProviderProtocolType.OIDC)
+                .build();
     }
 
     @Test
@@ -68,8 +74,10 @@ class SsoOidcLoginGuardTest {
     void inactiveProviderRejected() {
         when(loginConfigService.isSuperAdminEnforced(TENANT)).thenReturn(false);
 
-        assertThatThrownBy(() -> guard.verify(TENANT, provider(SsoProviderScope.TENANT, TENANT, SsoProviderStatus.INACTIVE)))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+        assertThatThrownBy(() ->
+                        guard.verify(TENANT, provider(SsoProviderScope.TENANT, TENANT, SsoProviderStatus.INACTIVE)))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.PROVIDER_DISABLED));
     }
 
@@ -78,8 +86,10 @@ class SsoOidcLoginGuardTest {
     void otherTenantProviderNotFound() {
         when(loginConfigService.isSuperAdminEnforced(TENANT)).thenReturn(false);
 
-        assertThatThrownBy(() -> guard.verify(TENANT, provider(SsoProviderScope.TENANT, OTHER_TENANT, SsoProviderStatus.ACTIVE)))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+        assertThatThrownBy(() ->
+                        guard.verify(TENANT, provider(SsoProviderScope.TENANT, OTHER_TENANT, SsoProviderStatus.ACTIVE)))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND));
     }
 
@@ -88,8 +98,10 @@ class SsoOidcLoginGuardTest {
     void tenantProviderUnderEnforcementNotFound() {
         when(loginConfigService.isSuperAdminEnforced(TENANT)).thenReturn(true);
 
-        assertThatThrownBy(() -> guard.verify(TENANT, provider(SsoProviderScope.TENANT, TENANT, SsoProviderStatus.ACTIVE)))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+        assertThatThrownBy(
+                        () -> guard.verify(TENANT, provider(SsoProviderScope.TENANT, TENANT, SsoProviderStatus.ACTIVE)))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND));
     }
 
@@ -99,7 +111,8 @@ class SsoOidcLoginGuardTest {
         ApiRuntimeException mismatch = ApiRuntimeException.type(AuthErrorCode.LOGIN_TYPE_MISMATCH);
         doThrow(mismatch).when(loginConfigService).validateLoginType(TENANT, LoginType.OIDC);
 
-        assertThatThrownBy(() -> guard.verify(TENANT, provider(SsoProviderScope.TENANT, TENANT, SsoProviderStatus.ACTIVE)))
+        assertThatThrownBy(
+                        () -> guard.verify(TENANT, provider(SsoProviderScope.TENANT, TENANT, SsoProviderStatus.ACTIVE)))
                 .isSameAs(mismatch);
     }
 }

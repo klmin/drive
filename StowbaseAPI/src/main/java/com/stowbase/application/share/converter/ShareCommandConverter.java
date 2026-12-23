@@ -8,10 +8,9 @@ import com.stowbase.share.dto.ShareUpdateDto;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.target.dto.ShareTargetSaveDto;
 import com.stowbase.share.target.dto.ShareTargetsReplaceDto;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-
-import java.util.List;
 
 /**
  * 공유 등록/수정 Command → 도메인 Dto 변환 전담 — 구 api.v1 ShareRequestConverter의
@@ -32,7 +31,8 @@ public interface ShareCommandConverter {
     @Mapping(target = "canUpload", source = "command.canUpload")
     @Mapping(target = "canDelete", constant = "false")
     @Mapping(target = "canShare", source = "command.canShare")
-    ShareSaveDto toShareSaveDto(ShareSaveCommand command, int userSeq, ResourceType resourceType, List<ShareTargetSaveDto> targets);
+    ShareSaveDto toShareSaveDto(
+            ShareSaveCommand command, int userSeq, ResourceType resourceType, List<ShareTargetSaveDto> targets);
 
     @Mapping(target = "shareType", source = "command.shareType")
     @Mapping(target = "canView", source = "command.canView")
@@ -44,6 +44,14 @@ public interface ShareCommandConverter {
     @Mapping(target = "shareSeq", source = "shareSeq")
     @Mapping(target = "resourceType", source = "resourceType")
     @Mapping(target = "resourceSeq", source = "resourceSeq")
-    ShareUpdateDto toShareUpdateDto(ShareUpdateCommand command, ShareType previousShareType, Long shareSeq, int userSeq, Integer ownerTenantSeq, ResourceType resourceType, Long resourceSeq, String resourceName, ShareTargetsReplaceDto targetsReplaceDto);
-
+    ShareUpdateDto toShareUpdateDto(
+            ShareUpdateCommand command,
+            ShareType previousShareType,
+            Long shareSeq,
+            int userSeq,
+            Integer ownerTenantSeq,
+            ResourceType resourceType,
+            Long resourceSeq,
+            String resourceName,
+            ShareTargetsReplaceDto targetsReplaceDto);
 }

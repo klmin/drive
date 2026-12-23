@@ -1,5 +1,9 @@
 package com.stowbase.common.validation;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import org.junit.jupiter.api.DisplayName;
@@ -9,10 +13,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-
 class DomainValidatorTest {
 
     @Nested
@@ -20,46 +20,48 @@ class DomainValidatorTest {
     class IsValid {
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "stowbase.com",
-                "example.com",
-                "aaaa.example.com",
-                "aaaa.bbbbb.example.com",
-                "www.stowbase.com",
-                "add.stowbase.com",
-                "add.example.com",
-                "tenanta.company.co.kr",
-                "a-b.c-d.com",
-                "a1.b2.com",
-                "sub1.sub2.sub3.example.org",
-                "x.io",                                    // TLD 2자
-                "very-long-subdomain-name-that-is-still-valid.example.com"
-        })
+        @ValueSource(
+                strings = {
+                    "stowbase.com",
+                    "example.com",
+                    "aaaa.example.com",
+                    "aaaa.bbbbb.example.com",
+                    "www.stowbase.com",
+                    "add.stowbase.com",
+                    "add.example.com",
+                    "tenanta.company.co.kr",
+                    "a-b.c-d.com",
+                    "a1.b2.com",
+                    "sub1.sub2.sub3.example.org",
+                    "x.io", // TLD 2자
+                    "very-long-subdomain-name-that-is-still-valid.example.com"
+                })
         @DisplayName("정상 도메인은 true 를 반환한다")
         void returnsTrueForValidDomains(String domain) {
             assertThat(DomainValidator.isValid(domain)).isTrue();
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "stowbase",                  // TLD 없음
-                "stowbase.c",                // TLD 1자
-                ".stowbase.com",             // 앞에 점
-                "stowbase.com.",             // 뒤에 점
-                "stowbase..com",             // 연속 점
-                "-stowbase.com",             // 라벨이 하이픈으로 시작
-                "stowbase-.com",             // 라벨이 하이픈으로 끝
-                "stowbase.-com",             // TLD 가 하이픈으로 시작
-                "Stowbase.com",              // 대문자
-                "STOWBASE.COM",              // 전부 대문자
-                "stowbase_a.com",            // 언더스코어
-                "stowbase!.com",             // 특수문자
-                "stowbase .com",             // 공백
-                "stowbase.com/path",         // 경로 포함
-                "http://stowbase.com",       // 프로토콜 포함
-                "stowbase.com:8080",         // 포트 포함
-                "한글.com"                  // 비ASCII
-        })
+        @ValueSource(
+                strings = {
+                    "stowbase", // TLD 없음
+                    "stowbase.c", // TLD 1자
+                    ".stowbase.com", // 앞에 점
+                    "stowbase.com.", // 뒤에 점
+                    "stowbase..com", // 연속 점
+                    "-stowbase.com", // 라벨이 하이픈으로 시작
+                    "stowbase-.com", // 라벨이 하이픈으로 끝
+                    "stowbase.-com", // TLD 가 하이픈으로 시작
+                    "Stowbase.com", // 대문자
+                    "STOWBASE.COM", // 전부 대문자
+                    "stowbase_a.com", // 언더스코어
+                    "stowbase!.com", // 특수문자
+                    "stowbase .com", // 공백
+                    "stowbase.com/path", // 경로 포함
+                    "http://stowbase.com", // 프로토콜 포함
+                    "stowbase.com:8080", // 포트 포함
+                    "한글.com" // 비ASCII
+                })
         @DisplayName("형식 잘못된 도메인은 false 를 반환한다")
         void returnsFalseForInvalidDomains(String domain) {
             assertThat(DomainValidator.isValid(domain)).isFalse();
@@ -74,11 +76,12 @@ class DomainValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "192.168.0.1",        // IPv4
-                "127.0.0.1",          // localhost IP
-                "10.0.0.1"
-        })
+        @ValueSource(
+                strings = {
+                    "192.168.0.1", // IPv4
+                    "127.0.0.1", // localhost IP
+                    "10.0.0.1"
+                })
         @DisplayName("IPv4 주소 형태는 거부된다 — TLD 가 영문 2자 이상이어야 함")
         void rejectsIpv4Pattern(String ip) {
             // 마지막 라벨이 숫자 1자라 [a-z]{2,63} TLD 패턴에 매칭 실패
@@ -100,9 +103,22 @@ class DomainValidatorTest {
 
         @ParameterizedTest
         @NullAndEmptySource
-        @ValueSource(strings = {
-                "256.1.1.1", "1.2.3", "1.2.3.4.5", "01.2.3.4", "1.2.3.04", "1.2.3.4:8080", "1.2.3.4/", " 1.2.3.4",
-                "999.1.1.1", "a.b.c.d", "::1", "[::1]", "localhost"})
+        @ValueSource(
+                strings = {
+                    "256.1.1.1",
+                    "1.2.3",
+                    "1.2.3.4.5",
+                    "01.2.3.4",
+                    "1.2.3.04",
+                    "1.2.3.4:8080",
+                    "1.2.3.4/",
+                    " 1.2.3.4",
+                    "999.1.1.1",
+                    "a.b.c.d",
+                    "::1",
+                    "[::1]",
+                    "localhost"
+                })
         @DisplayName("범위 밖·선행 0·옥텟 수 불일치·포트·IPv6·호스트명은 IPv4 가 아니다")
         void rejectsNonIpv4(String value) {
             assertThat(DomainValidator.isValidIpv4(value)).isFalse();
@@ -138,8 +154,16 @@ class DomainValidatorTest {
 
         @ParameterizedTest
         @NullAndEmptySource
-        @ValueSource(strings = {"192.168.0.10", "acme.256.1.1.1", "Acme.192.168.0.10", "-acme.192.168.0.10", "acme..192.168.0.10",
-                "acme.192.168.0", "acme.stowbase.example.com"})
+        @ValueSource(
+                strings = {
+                    "192.168.0.10",
+                    "acme.256.1.1.1",
+                    "Acme.192.168.0.10",
+                    "-acme.192.168.0.10",
+                    "acme..192.168.0.10",
+                    "acme.192.168.0",
+                    "acme.stowbase.example.com"
+                })
         @DisplayName("isValidLabelsOnIpv4: 순수 IPv4·잘못된 옥텟·라벨 규칙 위반·도메인 TLD 는 아니다")
         void rejectsNonLabelsOnIpv4(String host) {
             assertThat(DomainValidator.isValidLabelsOnIpv4(host)).isFalse();
@@ -163,17 +187,12 @@ class DomainValidatorTest {
         @Test
         @DisplayName("정상 도메인은 예외를 던지지 않는다")
         void doesNotThrowForValid() {
-            assertDoesNotThrow(() -> DomainValidator.validateOrThrow("tenanta.example.com", TenantErrorCode.INVALID_TENANT_DOMAIN));
+            assertDoesNotThrow(() ->
+                    DomainValidator.validateOrThrow("tenanta.example.com", TenantErrorCode.INVALID_TENANT_DOMAIN));
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {
-                "stowbase",
-                "Stowbase.com",
-                "stowbase_a.com",
-                "stowbase..com",
-                "-stowbase.com"
-        })
+        @ValueSource(strings = {"stowbase", "Stowbase.com", "stowbase_a.com", "stowbase..com", "-stowbase.com"})
         @DisplayName("형식 잘못된 도메인은 INVALID_TENANT_DOMAIN 예외를 던진다")
         void throwsForInvalid(String domain) {
             assertThatThrownBy(() -> DomainValidator.validateOrThrow(domain, TenantErrorCode.INVALID_TENANT_DOMAIN))

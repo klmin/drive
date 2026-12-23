@@ -1,6 +1,5 @@
 package com.stowbase.weboffice.httpstorage;
 
-import tools.jackson.databind.ObjectMapper;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.global.annotation.AnonymousAccessible;
 import com.stowbase.global.exception.ApiRuntimeException;
@@ -15,16 +14,16 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.*;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
-
 import java.net.URI;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.*;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import tools.jackson.databind.ObjectMapper;
 
 /** This endpoint uses normal Stowbase authentication; it is deliberately outside web-office's callback whitelist. */
 @RestController
@@ -41,31 +40,43 @@ public class HttpStorageSessionController {
 
     /** Mirrors TFO DOCUMENT_OPEN_AUTH_MODE / EnvVar.AuthMode values. */
     public enum AuthMode {
-        TICKET, LEGACY;
+        TICKET,
+        LEGACY;
+
         @com.fasterxml.jackson.annotation.JsonCreator
         public static AuthMode parse(String value) {
             return value == null ? TICKET : valueOf(value.toUpperCase(java.util.Locale.ROOT));
         }
+
         @com.fasterxml.jackson.annotation.JsonValue
-        public String value() { return name().toLowerCase(java.util.Locale.ROOT); }
+        public String value() {
+            return name().toLowerCase(java.util.Locale.ROOT);
+        }
     }
 
-    public record OpenRequest(@Positive Integer ownerUserSeq, @NotNull @Positive Long resourceSeq,
-                              @NotNull WebOfficeType app, @Size(max = 20) String lang, AuthMode authMode) {
+    public record OpenRequest(
+            @Positive Integer ownerUserSeq,
+            @NotNull @Positive Long resourceSeq,
+            @NotNull WebOfficeType app,
+            @Size(max = 20) String lang,
+            AuthMode authMode) {
         public OpenRequest(Integer ownerUserSeq, Long resourceSeq, WebOfficeType app, String lang) {
             this(ownerUserSeq, resourceSeq, app, lang, null);
         }
     }
+
     public record OpenResponse(String url, Long expiresAt) {}
+
     @com.stowbase.global.config.externalapi.ExternalApi
     @com.stowbase.global.security.RequiredApiScope(com.stowbase.apikey.enums.ApiKeyScope.WRITE)
     @PostMapping("/api/v1/office/client-sessions")
     @AnonymousAccessible
-    public ResponseEntity<ApiResponse<OpenResponse>> open(@RequestBody @Valid OpenRequest request,
-                                                          @AuthenticationPrincipal CustomUserDetails user) throws Exception {
+    public ResponseEntity<ApiResponse<OpenResponse>> open(
+            @RequestBody @Valid OpenRequest request, @AuthenticationPrincipal CustomUserDetails user) throws Exception {
         if (user == null) throw HttpStorageException.unauthorized();
         int tenant = TenantContext.getOrThrow();
-        if (!user.isAnonymous() && !Integer.valueOf(tenant).equals(user.getTenantSeq())) throw HttpStorageException.forbidden();
+        if (!user.isAnonymous() && !Integer.valueOf(tenant).equals(user.getTenantSeq()))
+            throw HttpStorageException.forbidden();
         var office = configuration.findOfficeConfig(tenant);
         if (!office.isOfficeEnabled()) throw HttpStorageException.forbidden();
         String signingKey = office.getOfficeHttpStorageRequestJwtSecret();
@@ -74,22 +85,46 @@ public class HttpStorageSessionController {
             throw new HttpStorageException(HttpStatus.SERVICE_UNAVAILABLE);
         if (adapter == null || adapter.isBlank()) throw new HttpStorageException(HttpStatus.SERVICE_UNAVAILABLE);
         long expires = expiresAt();
-        var provisional = new HttpStorageSession(tenant, user.getUserSeq(), (request.ownerUserSeq() == null ? user.getUserSeq() : request.ownerUserSeq()), request.resourceSeq(),
-                adapter, "", request.app(), expires);
+        var provisional = new HttpStorageSession(
+                tenant,
+                user.getUserSeq(),
+                (request.ownerUserSeq() == null ? user.getUserSeq() : request.ownerUserSeq()),
+                request.resourceSeq(),
+                adapter,
+                "",
+                request.app(),
+                expires);
         service.requirePermission(provisional, request.app().isEditer());
         var resource = service.resource(provisional);
         String name = resource.getResourceName();
-        if (name == null || name.isBlank() || name.length() > 255 || name.equals(".") || name.equals("..")
-                || name.contains("/") || name.contains("\\") || name.chars().anyMatch(Character::isISOControl)) {
+        if (name == null
+                || name.isBlank()
+                || name.length() > 255
+                || name.equals(".")
+                || name.equals("..")
+                || name.contains("/")
+                || name.contains("\\")
+                || name.chars().anyMatch(Character::isISOControl)) {
             throw HttpStorageException.badRequest();
         }
         String path = "documents/" + provisional.docId() + "/" + name;
-        var session = new HttpStorageSession(tenant, user.getUserSeq(), (request.ownerUserSeq() == null ? user.getUserSeq() : request.ownerUserSeq()), request.resourceSeq(),
-                adapter, path, request.app(), expires);
+        var session = new HttpStorageSession(
+                tenant,
+                user.getUserSeq(),
+                (request.ownerUserSeq() == null ? user.getUserSeq() : request.ownerUserSeq()),
+                request.resourceSeq(),
+                adapter,
+                path,
+                request.app(),
+                expires);
         boolean download = true;
         try {
-            permissions.checkPermission(SharePermissionType.DOWNLOAD, request.resourceSeq(), provisional.ownerUserSeq(),
-                    RequestActor.of(user.getUserSeq(), user.isAnonymous()), false);
+            permissions.checkPermission(
+                    SharePermissionType.DOWNLOAD,
+                    request.resourceSeq(),
+                    provisional.ownerUserSeq(),
+                    RequestActor.of(user.getUserSeq(), user.isAnonymous()),
+                    false);
         } catch (ApiRuntimeException exception) {
             if (exception.getCode().getStatus() != HttpStatus.FORBIDDEN) throw exception;
             download = false;
@@ -97,8 +132,11 @@ public class HttpStorageSessionController {
         if (office.getOfficeDomain() == null || office.getOfficeDomain().isBlank())
             throw new HttpStorageException(HttpStatus.SERVICE_UNAVAILABLE);
         URI domain = URI.create(office.getOfficeDomain());
-        if (!("https".equals(domain.getScheme()) || "http".equals(domain.getScheme())) || domain.getHost() == null
-                || domain.getRawQuery() != null || domain.getRawFragment() != null || domain.getUserInfo() != null) {
+        if (!("https".equals(domain.getScheme()) || "http".equals(domain.getScheme()))
+                || domain.getHost() == null
+                || domain.getRawQuery() != null
+                || domain.getRawFragment() != null
+                || domain.getUserInfo() != null) {
             throw new HttpStorageException(HttpStatus.SERVICE_UNAVAILABLE);
         }
         String id = nextId();
@@ -112,7 +150,8 @@ public class HttpStorageSessionController {
         Map<String, Object> identity = new java.util.LinkedHashMap<>();
         identity.put("tenantId", "stowbase:" + tenant);
         identity.put("userId", String.valueOf(user.getUserSeq()));
-        if (user.getUsername() != null && !user.getUsername().isBlank()) identity.put("displayName", user.getUsername());
+        if (user.getUsername() != null && !user.getUsername().isBlank())
+            identity.put("displayName", user.getUsername());
         String publicBase = office.getOfficeDomain().replaceAll("/+$", "");
         if (!publicBase.endsWith("/cloud-office")) publicBase += "/cloud-office";
         OpenResponse result;
@@ -120,16 +159,23 @@ public class HttpStorageSessionController {
         if (mode == AuthMode.LEGACY) {
             // Legacy is explicit, never a fallback after ticket issuance fails.
             var url = org.springframework.web.util.UriComponentsBuilder.fromUriString(publicBase)
-                    .path("/api").pathSegment(adapter).pathSegment(documentPath.split("/")).path("/open");
+                    .path("/api")
+                    .pathSegment(adapter)
+                    .pathSegment(documentPath.split("/"))
+                    .path("/open");
             params.forEach(url::queryParam);
-            url.queryParam("user_id", user.getUsername() == null ? String.valueOf(user.getUserSeq()) : user.getUsername());
+            url.queryParam(
+                    "user_id", user.getUsername() == null ? String.valueOf(user.getUserSeq()) : user.getUsername());
             result = new OpenResponse(url.build().encode().toUriString(), expires);
         } else {
-            var ticket = tickets.issue(publicBase, adapter, documentPath, params, identity, id, office.getOfficeTicketServiceToken());
+            var ticket = tickets.issue(
+                    publicBase, adapter, documentPath, params, identity, id, office.getOfficeTicketServiceToken());
             result = new OpenResponse(ticket.url(), ticket.expiresAt());
         }
         var response = ApiResponse.success(result);
-        return ResponseEntity.status(response.getStatusCode()).cacheControl(CacheControl.noStore()).body(response.getBody());
+        return ResponseEntity.status(response.getStatusCode())
+                .cacheControl(CacheControl.noStore())
+                .body(response.getBody());
     }
 
     private long expiresAt() {
@@ -139,10 +185,13 @@ public class HttpStorageSessionController {
     }
 
     private static String nextId() {
-        byte[] random = new byte[32]; RANDOM.nextBytes(random);
+        byte[] random = new byte[32];
+        RANDOM.nextBytes(random);
         return Base64.getUrlEncoder().withoutPadding().encodeToString(random);
     }
 
     @ExceptionHandler(HttpStorageException.class)
-    public ResponseEntity<?> error(HttpStorageException exception) { return ResponseEntity.status(exception.status()).build(); }
+    public ResponseEntity<?> error(HttpStorageException exception) {
+        return ResponseEntity.status(exception.status()).build();
+    }
 }

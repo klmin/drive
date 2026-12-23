@@ -1,5 +1,14 @@
 package com.stowbase.share.target.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.ne;
+import static com.stowbase.global.jooq.JooqConditions.present;
+import static com.stowbase.jooq.Tables.*;
+import static com.stowbase.resource.repository.ResourceCursorJooq.direction;
+import static com.stowbase.share.repository.ShareTreeJooq.RESOURCE_RECURSIVE;
+import static com.stowbase.share.repository.ShareTreeJooq.col;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.jooq.tables.TbRecent;
@@ -17,6 +26,11 @@ import com.stowbase.share.target.data.*;
 import com.stowbase.share.target.enums.ShareTargetSortField;
 import com.stowbase.share.target.query.*;
 import com.stowbase.user.enums.UserStatus;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
@@ -28,21 +42,6 @@ import org.jooq.SortField;
 import org.jooq.Table;
 import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.global.jooq.JooqConditions.ne;
-import static com.stowbase.global.jooq.JooqConditions.present;
-import static com.stowbase.jooq.Tables.*;
-import static com.stowbase.resource.repository.ResourceCursorJooq.direction;
-import static com.stowbase.share.repository.ShareTreeJooq.RESOURCE_RECURSIVE;
-import static com.stowbase.share.repository.ShareTreeJooq.col;
-import static org.jooq.impl.DSL.*;
 
 /**
  * tb_share_target 읽기 — jOOQ 중심(구 ShareTargetMapper.xml 의 조회 10 statement, 10-30 작업 B P1 에서 JdbcClient → jOOQ). 고정 조건 파티션 키·대상 사용자 조회는 JPQL 생성자 식({@link ShareTargetJpaRepository}). 쓰기는 {@link DefaultShareTargetRepository}.
@@ -69,7 +68,9 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
     private static final TbStarred I = TB_STARRED.as("i");
     private static final TbRecent J = TB_RECENT.as("j");
 
-    private static final Field<Boolean> IS_STARRED = when(I.STARRED_SEQ.isNotNull(), inline(true)).otherwise(inline(false)).as("is_starred");
+    private static final Field<Boolean> IS_STARRED = when(I.STARRED_SEQ.isNotNull(), inline(true))
+            .otherwise(inline(false))
+            .as("is_starred");
 
     // nearest·해제 범위 CTE 이름(root_data·resource_recursive 는 ShareTreeJooq)
     private static final String TARGETS = "targets";
@@ -95,33 +96,84 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
         if (q.getFrom() != null && q.getTo() != null) {
             where = where.and(B.UPDATE_DATE.ge(q.getFrom()).and(B.UPDATE_DATE.lt(q.getTo())));
         }
-        if (q.getFileType() != null && q.getFileType().getExtensions() != null && !q.getFileType().getExtensions().isEmpty()) {
+        if (q.getFileType() != null
+                && q.getFileType().getExtensions() != null
+                && !q.getFileType().getExtensions().isEmpty()) {
             where = where.and(B.EXT.in(q.getFileType().getExtensions()));
         }
         if (present(q.getUserId())) {
-            where = where.and(D.USER_ID.eq(q.getUserId())).and(D.STATUS.in(inline(UserStatus.ACTIVE, D.STATUS), inline(UserStatus.INACTIVE, D.STATUS)));
+            where = where.and(D.USER_ID.eq(q.getUserId()))
+                    .and(D.STATUS.in(inline(UserStatus.ACTIVE, D.STATUS), inline(UserStatus.INACTIVE, D.STATUS)));
         }
         where = where.and(ResourceJooq.visibleByActiveUser(A.SHARED_BY_USER_SEQ));
 
-        return dsl.select(A.SHARE_TARGET_SEQ, A.USER_SEQ, A.SHARE_SEQ, A.RESOURCE_SEQ, A.SHARED_BY_USER_SEQ, B.RESOURCE_TYPE, B.RESOURCE_NAME, B.EXT, B.OWNER_SEQ,
-                        D.USER_ID.as("owner_id"), D.USER_NAME.as("owner_name"), D.STATUS.as("owner_status"), D.TENANT_SEQ.as("owner_tenant_seq"), OT.TENANT_NAME.as("owner_tenant_name"),
-                        B.SIZE_BYTE, B.IS_LOCKED, IS_STARRED, I.STARRED_SEQ.as("starred_seq"), A.SHARE_DATE,
-                        E.USER_ID.as("register_user_id"), E.USER_NAME.as("register_user_name"), E.STATUS.as("register_user_status"), A.REGISTER_DATE,
-                        G.USER_ID.as("update_user_id"), G.USER_NAME.as("update_user_name"), G.STATUS.as("update_user_status"), A.UPDATE_DATE,
-                        F.USER_ID.as("resource_register_user_id"), F.USER_NAME.as("resource_register_user_name"), F.STATUS.as("resource_register_user_status"), B.REGISTER_DATE.as("resource_register_date"),
-                        H.USER_ID.as("resource_update_user_id"), H.USER_NAME.as("resource_update_user_name"), H.STATUS.as("resource_update_user_status"), B.UPDATE_DATE.as("resource_update_date"),
+        return dsl.select(
+                        A.SHARE_TARGET_SEQ,
+                        A.USER_SEQ,
+                        A.SHARE_SEQ,
+                        A.RESOURCE_SEQ,
+                        A.SHARED_BY_USER_SEQ,
+                        B.RESOURCE_TYPE,
+                        B.RESOURCE_NAME,
+                        B.EXT,
+                        B.OWNER_SEQ,
+                        D.USER_ID.as("owner_id"),
+                        D.USER_NAME.as("owner_name"),
+                        D.STATUS.as("owner_status"),
+                        D.TENANT_SEQ.as("owner_tenant_seq"),
+                        OT.TENANT_NAME.as("owner_tenant_name"),
+                        B.SIZE_BYTE,
+                        B.IS_LOCKED,
+                        IS_STARRED,
+                        I.STARRED_SEQ.as("starred_seq"),
+                        A.SHARE_DATE,
+                        E.USER_ID.as("register_user_id"),
+                        E.USER_NAME.as("register_user_name"),
+                        E.STATUS.as("register_user_status"),
+                        A.REGISTER_DATE,
+                        G.USER_ID.as("update_user_id"),
+                        G.USER_NAME.as("update_user_name"),
+                        G.STATUS.as("update_user_status"),
+                        A.UPDATE_DATE,
+                        F.USER_ID.as("resource_register_user_id"),
+                        F.USER_NAME.as("resource_register_user_name"),
+                        F.STATUS.as("resource_register_user_status"),
+                        B.REGISTER_DATE.as("resource_register_date"),
+                        H.USER_ID.as("resource_update_user_id"),
+                        H.USER_NAME.as("resource_update_user_name"),
+                        H.STATUS.as("resource_update_user_status"),
+                        B.UPDATE_DATE.as("resource_update_date"),
                         J.UPDATE_DATE.as("recent_update_date"))
                 .from(A)
-                .join(B).on(A.SHARED_BY_USER_SEQ.eq(B.USER_SEQ).and(A.RESOURCE_SEQ.eq(B.RESOURCE_SEQ)))
-                .join(C).on(A.SHARED_BY_USER_SEQ.eq(C.USER_SEQ).and(A.RESOURCE_SEQ.eq(C.RESOURCE_SEQ)).and(A.SHARE_SEQ.eq(C.SHARE_SEQ)))
-                .join(D).on(B.OWNER_SEQ.eq(D.USER_SEQ))
-                .join(OT).on(D.TENANT_SEQ.eq(OT.TENANT_SEQ))
-                .join(E).on(A.REGISTER_USER_SEQ.eq(E.USER_SEQ))
-                .join(F).on(B.REGISTER_USER_SEQ.eq(F.USER_SEQ))
-                .leftJoin(G).on(A.UPDATE_USER_SEQ.eq(G.USER_SEQ))
-                .leftJoin(H).on(B.UPDATE_USER_SEQ.eq(H.USER_SEQ))
-                .leftJoin(I).on(A.RESOURCE_SEQ.eq(I.RESOURCE_SEQ).and(A.USER_SEQ.eq(I.USER_SEQ)).and(A.SHARED_BY_USER_SEQ.eq(I.SHARED_BY_USER_SEQ)))
-                .leftJoin(J).on(A.RESOURCE_SEQ.eq(J.RESOURCE_SEQ).and(A.USER_SEQ.eq(J.USER_SEQ)).and(A.SHARED_BY_USER_SEQ.eq(J.SHARED_BY_USER_SEQ)))
+                .join(B)
+                .on(A.SHARED_BY_USER_SEQ.eq(B.USER_SEQ).and(A.RESOURCE_SEQ.eq(B.RESOURCE_SEQ)))
+                .join(C)
+                .on(A.SHARED_BY_USER_SEQ
+                        .eq(C.USER_SEQ)
+                        .and(A.RESOURCE_SEQ.eq(C.RESOURCE_SEQ))
+                        .and(A.SHARE_SEQ.eq(C.SHARE_SEQ)))
+                .join(D)
+                .on(B.OWNER_SEQ.eq(D.USER_SEQ))
+                .join(OT)
+                .on(D.TENANT_SEQ.eq(OT.TENANT_SEQ))
+                .join(E)
+                .on(A.REGISTER_USER_SEQ.eq(E.USER_SEQ))
+                .join(F)
+                .on(B.REGISTER_USER_SEQ.eq(F.USER_SEQ))
+                .leftJoin(G)
+                .on(A.UPDATE_USER_SEQ.eq(G.USER_SEQ))
+                .leftJoin(H)
+                .on(B.UPDATE_USER_SEQ.eq(H.USER_SEQ))
+                .leftJoin(I)
+                .on(A.RESOURCE_SEQ
+                        .eq(I.RESOURCE_SEQ)
+                        .and(A.USER_SEQ.eq(I.USER_SEQ))
+                        .and(A.SHARED_BY_USER_SEQ.eq(I.SHARED_BY_USER_SEQ)))
+                .leftJoin(J)
+                .on(A.RESOURCE_SEQ
+                        .eq(J.RESOURCE_SEQ)
+                        .and(A.USER_SEQ.eq(J.USER_SEQ))
+                        .and(A.SHARED_BY_USER_SEQ.eq(J.SHARED_BY_USER_SEQ)))
                 .where(where)
                 .orderBy(orderBy(q.getSortBy(), q.getSortOrder()))
                 .limit(val(page == null ? null : page.getPageSize(), SQLDataType.INTEGER))
@@ -173,13 +225,19 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
         ShareTargetSortField sortBy = q.getSortBy();
         SortOrder sortOrder = q.getSortOrder();
         if (sortBy == null) {
-            // 기본 정렬 = a.share_date DESC + a.resource_seq {sortOrder} — orderBy 와 같은 키(10-30, 전엔 resource_seq 도 DESC 로 비교해 공유일 동률 행이 빠지거나 반복)
-            return ResourceCursorJooq.of(B, page, SQLDataType.TIMESTAMPWITHTIMEZONE, true, sortOrder == SortOrder.DESC).generic(A.SHARE_DATE);
+            // 기본 정렬 = a.share_date DESC + a.resource_seq {sortOrder} — orderBy 와 같은 키(10-30, 전엔 resource_seq 도 DESC 로
+            // 비교해 공유일 동률 행이 빠지거나 반복)
+            return ResourceCursorJooq.of(B, page, SQLDataType.TIMESTAMPWITHTIMEZONE, true, sortOrder == SortOrder.DESC)
+                    .generic(A.SHARE_DATE);
         }
         boolean explicit = sortBy != null && sortOrder != null;
-        Field<?> sortColumn = !explicit ? A.SHARE_DATE : sortBy == ShareTargetSortField.SHARE ? A.SHARE_DATE : B.field(sortBy.getColumn());
-        DataType<?> cursorType = explicit ? ResourceCursorJooq.cursorType(sortBy.getColumn()) : SQLDataType.TIMESTAMPWITHTIMEZONE;
-        ResourceCursorJooq cursor = ResourceCursorJooq.of(B, page, cursorType, !explicit || sortOrder == SortOrder.DESC);
+        Field<?> sortColumn = !explicit
+                ? A.SHARE_DATE
+                : sortBy == ShareTargetSortField.SHARE ? A.SHARE_DATE : B.field(sortBy.getColumn());
+        DataType<?> cursorType =
+                explicit ? ResourceCursorJooq.cursorType(sortBy.getColumn()) : SQLDataType.TIMESTAMPWITHTIMEZONE;
+        ResourceCursorJooq cursor =
+                ResourceCursorJooq.of(B, page, cursorType, !explicit || sortOrder == SortOrder.DESC);
         if (sortBy == ShareTargetSortField.NAME) {
             return cursor.name();
         }
@@ -187,7 +245,8 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
             return cursor.size(sortColumn);
         }
         if (sortBy == ShareTargetSortField.OPEN) {
-            return cursor.open(J.UPDATE_DATE, cursor.recentRank(cursorId -> recentCursorRank(q.getUserSeq(), cursorId)));
+            return cursor.open(
+                    J.UPDATE_DATE, cursor.recentRank(cursorId -> recentCursorRank(q.getUserSeq(), cursorId)));
         }
         return cursor.generic(sortColumn);
     }
@@ -196,11 +255,19 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
     private static Field<Integer> recentCursorRank(Integer userSeq, Field<Long> cursorId) {
         TbShareTarget cs = TB_SHARE_TARGET.as("cs");
         TbRecent r = TB_RECENT.as("r");
-        return when(exists(selectOne().from(cs)
-                .join(r).on(r.USER_SEQ.eq(cs.USER_SEQ).and(r.RESOURCE_SEQ.eq(cs.RESOURCE_SEQ)).and(r.SHARED_BY_USER_SEQ.eq(cs.SHARED_BY_USER_SEQ)))
-                .where(eq(cs.USER_SEQ, userSeq))
-                .and(cs.RESOURCE_SEQ.eq(cursorId))
-                .and(r.UPDATE_DATE.isNotNull())), inline(0)).otherwise(inline(1));
+        return when(
+                        exists(selectOne()
+                                .from(cs)
+                                .join(r)
+                                .on(r.USER_SEQ
+                                        .eq(cs.USER_SEQ)
+                                        .and(r.RESOURCE_SEQ.eq(cs.RESOURCE_SEQ))
+                                        .and(r.SHARED_BY_USER_SEQ.eq(cs.SHARED_BY_USER_SEQ)))
+                                .where(eq(cs.USER_SEQ, userSeq))
+                                .and(cs.RESOURCE_SEQ.eq(cursorId))
+                                .and(r.UPDATE_DATE.isNotNull())),
+                        inline(0))
+                .otherwise(inline(1));
     }
 
     /** share-target-order: 폴더 먼저, 정렬 필드(둘 다 있을 때 — NAME 자연정렬 3키·OPEN 열람일 fallback·SHARE 는 a.), 기본 a.share_date DESC, a.resource_seq tie-break(sortOrder 방향, 없으면 ASC). */
@@ -238,7 +305,8 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
 
     @Override
     public List<ShareTargetUserData> findShareTargetUsersByResource(ShareTargetUsersQuery q) {
-        return jpaRepository.findUsersByResource(q.getSharedByUserSeq(), q.getTargetUserSeq(), q.getResourceSeq(), q.getIsDelete());
+        return jpaRepository.findUsersByResource(
+                q.getSharedByUserSeq(), q.getTargetUserSeq(), q.getResourceSeq(), q.getIsDelete());
     }
 
     @Override
@@ -257,8 +325,15 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
         TbResource c = TB_RESOURCE.as("c");
         return resourceUsers(dsl.select(a.USER_SEQ, a.RESOURCE_SEQ, c.RESOURCE_NAME)
                 .from(a)
-                .join(b).on(a.SHARED_BY_USER_SEQ.eq(b.USER_SEQ).and(a.SHARE_SEQ.eq(b.SHARE_SEQ)).and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)))
-                .join(c).on(eq(c.USER_SEQ, q.getTargetUserSeq()).and(c.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)).and(eq(c.IS_DELETE, q.getIsDelete())))
+                .join(b)
+                .on(a.SHARED_BY_USER_SEQ
+                        .eq(b.USER_SEQ)
+                        .and(a.SHARE_SEQ.eq(b.SHARE_SEQ))
+                        .and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)))
+                .join(c)
+                .on(eq(c.USER_SEQ, q.getTargetUserSeq())
+                        .and(c.RESOURCE_SEQ.eq(b.RESOURCE_SEQ))
+                        .and(eq(c.IS_DELETE, q.getIsDelete())))
                 .where(eq(a.SHARED_BY_USER_SEQ, q.getSharedByUserSeq()))
                 .and(a.RESOURCE_SEQ.in(q.getResourceSeqList()))
                 .fetch(r -> new ResourceUserRow(r.value2(), r.value3(), r.value1())));
@@ -266,29 +341,40 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
 
     /** 삭제된 리소스의 대상 사용자 목록 — 리소스 조인 없음(이름 NULL). */
     @Override
-    public List<ShareTargetResourceUsersData> findShareTargetResourceUsersByDeletedResources(ShareTargetResourceUsersQuery q) {
+    public List<ShareTargetResourceUsersData> findShareTargetResourceUsersByDeletedResources(
+            ShareTargetResourceUsersQuery q) {
         if (q.getResourceSeqList() == null || q.getResourceSeqList().isEmpty()) {
             return List.of();
         }
         TbShareTarget a = TB_SHARE_TARGET.as("a");
         TbShare b = TB_SHARE.as("b");
-        return resourceUsers(dsl.select(a.USER_SEQ, a.RESOURCE_SEQ, castNull(SQLDataType.VARCHAR).as("resource_name"))
+        return resourceUsers(dsl.select(
+                        a.USER_SEQ,
+                        a.RESOURCE_SEQ,
+                        castNull(SQLDataType.VARCHAR).as("resource_name"))
                 .from(a)
-                .join(b).on(a.SHARED_BY_USER_SEQ.eq(b.USER_SEQ).and(a.SHARE_SEQ.eq(b.SHARE_SEQ)).and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)))
+                .join(b)
+                .on(a.SHARED_BY_USER_SEQ
+                        .eq(b.USER_SEQ)
+                        .and(a.SHARE_SEQ.eq(b.SHARE_SEQ))
+                        .and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)))
                 .where(eq(a.SHARED_BY_USER_SEQ, q.getSharedByUserSeq()))
                 .and(a.RESOURCE_SEQ.in(q.getResourceSeqList()))
                 .fetch(r -> new ResourceUserRow(r.value2(), r.value3(), r.value1())));
     }
 
-    private record ResourceUserRow(Long resourceSeq, String resourceName, Integer userSeq) {
-    }
+    private record ResourceUserRow(Long resourceSeq, String resourceName, Integer userSeq) {}
 
     /** resultMap shareTargetResourceUsersMap — resource_seq 로 묶고 targetUsers 는 {@code <id>} 라 중복 제거. */
     private static List<ShareTargetResourceUsersData> resourceUsers(List<ResourceUserRow> rows) {
         Map<Long, ShareTargetResourceUsersData.ShareTargetResourceUsersDataBuilder> builders = new LinkedHashMap<>();
         Map<Long, List<Integer>> users = new LinkedHashMap<>();
         for (ResourceUserRow row : rows) {
-            builders.computeIfAbsent(row.resourceSeq(), k -> ShareTargetResourceUsersData.builder().resourceSeq(row.resourceSeq()).resourceName(row.resourceName()));
+            builders.computeIfAbsent(
+                    row.resourceSeq(),
+                    k -> ShareTargetResourceUsersData.builder()
+                            .resourceSeq(row.resourceSeq())
+                            .resourceName(row.resourceName()));
             List<Integer> list = users.computeIfAbsent(row.resourceSeq(), k -> new ArrayList<>());
             if (row.userSeq() != null && !list.contains(row.userSeq())) {
                 list.add(row.userSeq());
@@ -324,12 +410,23 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
         TbShare b = TB_SHARE.as("b");
         TbUser u = TB_USER.as("u");
         TbUser ou = TB_USER.as("ou");
-        CommonTableExpression<?> targets = name(TARGETS).as(
-                select(a.SHARE_TARGET_SEQ, a.SHARED_BY_USER_SEQ, a.USER_SEQ, u.TENANT_SEQ, ou.TENANT_SEQ.as("owner_tenant_seq"))
+        CommonTableExpression<?> targets = name(TARGETS)
+                .as(select(
+                                a.SHARE_TARGET_SEQ,
+                                a.SHARED_BY_USER_SEQ,
+                                a.USER_SEQ,
+                                u.TENANT_SEQ,
+                                ou.TENANT_SEQ.as("owner_tenant_seq"))
                         .from(a)
-                        .join(b).on(a.SHARED_BY_USER_SEQ.eq(b.USER_SEQ).and(a.SHARE_SEQ.eq(b.SHARE_SEQ)).and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)))
-                        .join(u).on(a.USER_SEQ.eq(u.USER_SEQ))
-                        .join(ou).on(b.USER_SEQ.eq(ou.USER_SEQ))
+                        .join(b)
+                        .on(a.SHARED_BY_USER_SEQ
+                                .eq(b.USER_SEQ)
+                                .and(a.SHARE_SEQ.eq(b.SHARE_SEQ))
+                                .and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)))
+                        .join(u)
+                        .on(a.USER_SEQ.eq(u.USER_SEQ))
+                        .join(ou)
+                        .on(b.USER_SEQ.eq(ou.USER_SEQ))
                         .where(targetUserFilter)
                         .and(eq(b.USER_SEQ, q.getUserSeq()))
                         .and(eq(a.SHARE_SEQ, q.getShareSeq())));
@@ -338,25 +435,51 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
         Table<Record> r = table(name(RESOURCE_RECURSIVE)).as("r");
         TbShare s = TB_SHARE.as("s");
         TbShareTarget t = TB_SHARE_TARGET.as("t");
-        CommonTableExpression<?> shareAncestors = name("share_ancestors").as(
-                select(t.USER_SEQ.as("share_target_user_seq"), s.RESOURCE_SEQ, s.SHARE_SEQ, s.USER_SEQ, t.SHARE_TARGET_SEQ.as("ancestor_share_target_seq"), col("r", "depth", SQLDataType.INTEGER))
+        CommonTableExpression<?> shareAncestors = name("share_ancestors")
+                .as(select(
+                                t.USER_SEQ.as("share_target_user_seq"),
+                                s.RESOURCE_SEQ,
+                                s.SHARE_SEQ,
+                                s.USER_SEQ,
+                                t.SHARE_TARGET_SEQ.as("ancestor_share_target_seq"),
+                                col("r", "depth", SQLDataType.INTEGER))
                         .from(r)
-                        .join(s).on(s.USER_SEQ.eq(col("r", "user_seq", SQLDataType.INTEGER)).and(s.RESOURCE_SEQ.eq(col("r", "node_seq", SQLDataType.BIGINT))))
-                        .join(t).on(s.SHARE_SEQ.eq(t.SHARE_SEQ).and(s.USER_SEQ.eq(t.SHARED_BY_USER_SEQ)).and(s.RESOURCE_SEQ.eq(t.RESOURCE_SEQ)))
+                        .join(s)
+                        .on(s.USER_SEQ
+                                .eq(col("r", "user_seq", SQLDataType.INTEGER))
+                                .and(s.RESOURCE_SEQ.eq(col("r", "node_seq", SQLDataType.BIGINT))))
+                        .join(t)
+                        .on(s.SHARE_SEQ
+                                .eq(t.SHARE_SEQ)
+                                .and(s.USER_SEQ.eq(t.SHARED_BY_USER_SEQ))
+                                .and(s.RESOURCE_SEQ.eq(t.RESOURCE_SEQ)))
                         .where(ne(s.SHARE_SEQ, q.getShareSeq())));
 
         // nearest_share_target: 대상 사용자별 깊이 최소 1건(조상 공유가 없으면 ancestor NULL)
         Table<Record> tt = table(name(TARGETS)).as("t");
         Table<Record> sa = table(name("share_ancestors")).as("s");
-        Table<?> x = select(col("t", "user_seq", SQLDataType.INTEGER), col("t", "shared_by_user_seq", SQLDataType.INTEGER), col("t", "share_target_seq", SQLDataType.BIGINT),
-                        col("t", "tenant_seq", SQLDataType.INTEGER), col("t", "owner_tenant_seq", SQLDataType.INTEGER), col("s", "ancestor_share_target_seq", SQLDataType.BIGINT),
-                        rowNumber().over(partitionBy(col("t", "user_seq", SQLDataType.INTEGER)).orderBy(col("s", "depth", SQLDataType.INTEGER))).as("rn"))
+        Table<?> x = select(
+                        col("t", "user_seq", SQLDataType.INTEGER),
+                        col("t", "shared_by_user_seq", SQLDataType.INTEGER),
+                        col("t", "share_target_seq", SQLDataType.BIGINT),
+                        col("t", "tenant_seq", SQLDataType.INTEGER),
+                        col("t", "owner_tenant_seq", SQLDataType.INTEGER),
+                        col("s", "ancestor_share_target_seq", SQLDataType.BIGINT),
+                        rowNumber()
+                                .over(partitionBy(col("t", "user_seq", SQLDataType.INTEGER))
+                                        .orderBy(col("s", "depth", SQLDataType.INTEGER)))
+                                .as("rn"))
                 .from(tt)
-                .leftJoin(sa).on(col("t", "shared_by_user_seq", SQLDataType.INTEGER).eq(col("s", "user_seq", SQLDataType.INTEGER))
-                        .and(col("t", "user_seq", SQLDataType.INTEGER).eq(col("s", "share_target_user_seq", SQLDataType.INTEGER))))
+                .leftJoin(sa)
+                .on(col("t", "shared_by_user_seq", SQLDataType.INTEGER)
+                        .eq(col("s", "user_seq", SQLDataType.INTEGER))
+                        .and(col("t", "user_seq", SQLDataType.INTEGER)
+                                .eq(col("s", "share_target_user_seq", SQLDataType.INTEGER))))
                 .asTable("x");
-        CommonTableExpression<?> nearestShareTarget = name("nearest_share_target").as(
-                select(asterisk()).from(x).where(col(null, "rn", SQLDataType.INTEGER).eq(inline(1))));
+        CommonTableExpression<?> nearestShareTarget = name("nearest_share_target")
+                .as(select(asterisk())
+                        .from(x)
+                        .where(col(null, "rn", SQLDataType.INTEGER).eq(inline(1))));
 
         Field<Integer> userSeq = col(null, "user_seq", SQLDataType.INTEGER);
         Field<Integer> sharedByUserSeq = col(null, "shared_by_user_seq", SQLDataType.INTEGER);
@@ -364,7 +487,12 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
         Field<Integer> tenantSeq = col(null, "tenant_seq", SQLDataType.INTEGER);
         Field<Integer> ownerTenantSeq = col(null, "owner_tenant_seq", SQLDataType.INTEGER);
         Field<Long> ancestorShareTargetSeq = col(null, "ancestor_share_target_seq", SQLDataType.BIGINT);
-        return dsl.withRecursive(ShareTreeJooq.rootByShare(q.getUserSeq(), q.getShareSeq(), q.getIsDelete()), targets, ShareTreeJooq.resourceRecursive(false, q.getIsDelete()), shareAncestors, nearestShareTarget)
+        return dsl.withRecursive(
+                        ShareTreeJooq.rootByShare(q.getUserSeq(), q.getShareSeq(), q.getIsDelete()),
+                        targets,
+                        ShareTreeJooq.resourceRecursive(false, q.getIsDelete()),
+                        shareAncestors,
+                        nearestShareTarget)
                 .select(userSeq, sharedByUserSeq, shareTargetSeq, tenantSeq, ownerTenantSeq, ancestorShareTargetSeq)
                 .from(table(name("nearest_share_target")))
                 .fetch(rec -> ShareTargetNearestData.builder()
@@ -387,10 +515,14 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
         }
         TbShareTarget a = TB_SHARE_TARGET.as("a");
         TbShare b = TB_SHARE.as("b");
-        CommonTableExpression<?> targets = name(TARGETS).as(
-                select(a.USER_SEQ)
+        CommonTableExpression<?> targets = name(TARGETS)
+                .as(select(a.USER_SEQ)
                         .from(a)
-                        .join(b).on(a.SHARED_BY_USER_SEQ.eq(b.USER_SEQ).and(a.SHARE_SEQ.eq(b.SHARE_SEQ)).and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)))
+                        .join(b)
+                        .on(a.SHARED_BY_USER_SEQ
+                                .eq(b.USER_SEQ)
+                                .and(a.SHARE_SEQ.eq(b.SHARE_SEQ))
+                                .and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)))
                         .where(a.USER_SEQ.in(q.getTargetUserSeqList()))
                         .and(eq(b.USER_SEQ, q.getUserSeq()))
                         .and(eq(a.SHARE_SEQ, q.getShareSeq())));
@@ -402,26 +534,45 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
         Table<Record> t = table(name(TARGETS)).as("t");
         Table<Record> rr = table(name(RESOURCE_RECURSIVE)).as("r");
         Table<Record> sd = table(name("exclude_share_resources")).as("sd");
-        CommonTableExpression<?> exclude = name("exclude_share_resources").as(
-                select(col("a", "node_seq", SQLDataType.BIGINT), col("a", "user_seq", SQLDataType.INTEGER), col("t", "user_seq", SQLDataType.INTEGER).as("share_target_user_seq"))
+        CommonTableExpression<?> exclude = name("exclude_share_resources")
+                .as(select(
+                                col("a", "node_seq", SQLDataType.BIGINT),
+                                col("a", "user_seq", SQLDataType.INTEGER),
+                                col("t", "user_seq", SQLDataType.INTEGER).as("share_target_user_seq"))
                         .from(ra)
-                        .join(sb).on(col("a", "user_seq", SQLDataType.INTEGER).eq(sb.USER_SEQ).and(col("a", "node_seq", SQLDataType.BIGINT).eq(sb.RESOURCE_SEQ)))
-                        .leftJoin(sc).on(sb.USER_SEQ.eq(sc.SHARED_BY_USER_SEQ).and(sb.RESOURCE_SEQ.eq(sc.RESOURCE_SEQ)))
-                        .join(t).on(col("t", "user_seq", SQLDataType.INTEGER).eq(sc.USER_SEQ))
+                        .join(sb)
+                        .on(col("a", "user_seq", SQLDataType.INTEGER)
+                                .eq(sb.USER_SEQ)
+                                .and(col("a", "node_seq", SQLDataType.BIGINT).eq(sb.RESOURCE_SEQ)))
+                        .leftJoin(sc)
+                        .on(sb.USER_SEQ.eq(sc.SHARED_BY_USER_SEQ).and(sb.RESOURCE_SEQ.eq(sc.RESOURCE_SEQ)))
+                        .join(t)
+                        .on(col("t", "user_seq", SQLDataType.INTEGER).eq(sc.USER_SEQ))
                         .where(ne(sb.SHARE_SEQ, q.getShareSeq()))
-                        .unionAll(select(col("r", "node_seq", SQLDataType.BIGINT), col("r", "user_seq", SQLDataType.INTEGER), col("sd", "share_target_user_seq", SQLDataType.INTEGER))
+                        .unionAll(select(
+                                        col("r", "node_seq", SQLDataType.BIGINT),
+                                        col("r", "user_seq", SQLDataType.INTEGER),
+                                        col("sd", "share_target_user_seq", SQLDataType.INTEGER))
                                 .from(rr)
-                                .join(sd).on(col("r", "parent_folder_seq", SQLDataType.BIGINT).eq(col("sd", "node_seq", SQLDataType.BIGINT)))));
+                                .join(sd)
+                                .on(col("r", "parent_folder_seq", SQLDataType.BIGINT)
+                                        .eq(col("sd", "node_seq", SQLDataType.BIGINT)))));
 
         Field<Integer> userSeq = col("t", "user_seq", SQLDataType.INTEGER);
         Field<Long> resourceSeq = col("r", "node_seq", SQLDataType.BIGINT).as("resource_seq");
         Table<Record> e = table(name("exclude_share_resources")).as("e");
-        var rows = dsl.withRecursive(ShareTreeJooq.rootByShare(q.getUserSeq(), q.getShareSeq(), q.getIsDelete()), ShareTreeJooq.resourceRecursive(true, q.getIsDelete()), targets, exclude)
+        var rows = dsl.withRecursive(
+                        ShareTreeJooq.rootByShare(q.getUserSeq(), q.getShareSeq(), q.getIsDelete()),
+                        ShareTreeJooq.resourceRecursive(true, q.getIsDelete()),
+                        targets,
+                        exclude)
                 .select(userSeq, resourceSeq)
                 .from(rr)
                 .crossJoin(t)
-                .whereNotExists(selectOne().from(e)
-                        .where(col("e", "share_target_user_seq", SQLDataType.INTEGER).eq(userSeq))
+                .whereNotExists(selectOne()
+                        .from(e)
+                        .where(col("e", "share_target_user_seq", SQLDataType.INTEGER)
+                                .eq(userSeq))
                         .and(col("e", "node_seq", SQLDataType.BIGINT).eq(col("r", "node_seq", SQLDataType.BIGINT))))
                 .fetch();
         Map<Integer, List<Long>> grouped = new LinkedHashMap<>();
@@ -429,7 +580,10 @@ public class DefaultShareTargetQueryRepository implements ShareTargetQueryReposi
             grouped.computeIfAbsent(row.get(userSeq), k -> new ArrayList<>()).add(row.get(resourceSeq));
         }
         List<UnsharedTargetsData> result = new ArrayList<>(grouped.size());
-        grouped.forEach((user, seqs) -> result.add(UnsharedTargetsData.builder().userSeq(user).resourceSeqList(seqs).build()));
+        grouped.forEach((user, seqs) -> result.add(UnsharedTargetsData.builder()
+                .userSeq(user)
+                .resourceSeqList(seqs)
+                .build()));
         return result;
     }
 }

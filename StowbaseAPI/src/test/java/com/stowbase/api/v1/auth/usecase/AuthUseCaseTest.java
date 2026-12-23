@@ -1,5 +1,8 @@
 package com.stowbase.api.v1.auth.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.api.v1.auth.response.LoginConfigResponse;
 import com.stowbase.auth.result.LoginConfigResult;
@@ -17,9 +20,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AuthUseCase 단위 테스트")
@@ -56,7 +56,8 @@ class AuthUseCaseTest {
         @Test
         @DisplayName("메일 허용(SELF_MANAGED) → passwordResetEnabled=true, 로그인 방식 그대로")
         void mailAllowed_true() {
-            given(loginConfigService.getLoginConfig(TENANT)).willReturn(new LoginConfigResult(LoginType.OIDC, 3, "/error"));
+            given(loginConfigService.getLoginConfig(TENANT))
+                    .willReturn(new LoginConfigResult(LoginType.OIDC, 3, "/error"));
             given(tenantPolicy.allows(TENANT, TenantFeature.MAIL)).willReturn(true);
 
             LoginConfigResponse response = authUseCase.loginConfig();
@@ -70,7 +71,8 @@ class AuthUseCaseTest {
         @Test
         @DisplayName("메일 차단(SYSTEM_MANAGED) → passwordResetEnabled=false")
         void mailBlocked_false() {
-            given(loginConfigService.getLoginConfig(TENANT)).willReturn(new LoginConfigResult(LoginType.LOCAL, null, null));
+            given(loginConfigService.getLoginConfig(TENANT))
+                    .willReturn(new LoginConfigResult(LoginType.LOCAL, null, null));
             given(tenantPolicy.allows(TENANT, TenantFeature.MAIL)).willReturn(false);
 
             assertThat(authUseCase.loginConfig().passwordResetEnabled()).isFalse();

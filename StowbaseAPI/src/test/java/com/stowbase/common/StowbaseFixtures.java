@@ -4,10 +4,6 @@ import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.tenant.cache.HostTenantCache;
 import com.stowbase.user.enums.RoleType;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.SecureRandom;
@@ -15,6 +11,9 @@ import java.util.Base64;
 import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * 통합 테스트 데이터 만들기 — 테스트 컨테이너 DB 는 V1 시드(테넌트 1, superadmin·admin·anonymous)만 있다.
@@ -39,9 +38,11 @@ public final class StowbaseFixtures {
 
     /** {@link #tenantAddresses()} 가 기본 테넌트에 주는 주소 — AbstractMvcTest.DEFAULT_TEST_HOST 와 같다 */
     public static final String DEFAULT_SLUG = "default";
+
     public static final String DEFAULT_DOMAIN = "default.stowbase.example.com";
     /** {@link #tenantAddresses()} 가 만드는 두 번째 테넌트 — AbstractMvcTest.DEFAULT_ADD_TEST_HOST 와 같다 */
     public static final String DEFAULT_ADD_SLUG = "default-add";
+
     public static final String DEFAULT_ADD_DOMAIN = "default-add.stowbase.example.com";
 
     private static final SecureRandom RANDOM = new SecureRandom();
@@ -80,11 +81,18 @@ public final class StowbaseFixtures {
         if (hostTenantCache == null) {
             throw new IllegalStateException("tenantAddresses 는 StowbaseFixtures.of(jdbc, hostTenantCache) 로 만든다");
         }
-        jdbc.update("UPDATE tb_tenant SET subdomain = ?, domain = ? WHERE tenant_seq = ?", DEFAULT_SLUG, DEFAULT_DOMAIN, DEFAULT_TENANT);
+        jdbc.update(
+                "UPDATE tb_tenant SET subdomain = ?, domain = ? WHERE tenant_seq = ?",
+                DEFAULT_SLUG,
+                DEFAULT_DOMAIN,
+                DEFAULT_TENANT);
         Integer tenantSeq = jdbc.queryForObject(
                 "INSERT INTO tb_tenant (tenant_name, tenant_type, user_mode, status, login_type, domain, subdomain, register_user_seq) "
                         + "VALUES ('테스트 추가 테넌트', 'SYSTEM_MANAGED', 'MULTI', 'ACTIVE', 'LOCAL', ?, ?, ?) RETURNING tenant_seq",
-                Integer.class, DEFAULT_ADD_DOMAIN, DEFAULT_ADD_SLUG, SUPER_ADMIN);
+                Integer.class,
+                DEFAULT_ADD_DOMAIN,
+                DEFAULT_ADD_SLUG,
+                SUPER_ADMIN);
         hostTenantCache.invalidateAll();
         return tenantSeq;
     }
@@ -98,9 +106,15 @@ public final class StowbaseFixtures {
                 "INSERT INTO tb_user (tenant_seq, user_id, user_name, status, register_user_seq) "
                         + "VALUES (?, 'fixture-' || gen_random_uuid() || '@stowbase.test', ?, 'ACTIVE', ?) "
                         + "RETURNING user_seq",
-                Integer.class, tenantSeq, name, SUPER_ADMIN);
-        jdbc.update("INSERT INTO tb_user_role (user_seq, role_type, register_user_seq) VALUES (?, ?, ?)",
-                userSeq, role.name(), SUPER_ADMIN);
+                Integer.class,
+                tenantSeq,
+                name,
+                SUPER_ADMIN);
+        jdbc.update(
+                "INSERT INTO tb_user_role (user_seq, role_type, register_user_seq) VALUES (?, ?, ?)",
+                userSeq,
+                role.name(),
+                SUPER_ADMIN);
         return userSeq;
     }
 
@@ -112,9 +126,15 @@ public final class StowbaseFixtures {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         String key = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
-        jdbc.update("INSERT INTO tb_api_key (tenant_seq, key_name, key_purpose, api_key, status, user_seq, role_type, scope, expire_date, register_user_seq) "
+        jdbc.update(
+                "INSERT INTO tb_api_key (tenant_seq, key_name, key_purpose, api_key, status, user_seq, role_type, scope, expire_date, register_user_seq) "
                         + "VALUES (?, 'fixture', 'test', ?, 'ACTIVE', ?, ?, ?, CURRENT_TIMESTAMP + interval '1 year', ?)",
-                tenantSeq, key, userSeq, role.name(), ApiKeyScope.join(EnumSet.copyOf(scopes)), userSeq);
+                tenantSeq,
+                key,
+                userSeq,
+                role.name(),
+                ApiKeyScope.join(EnumSet.copyOf(scopes)),
+                userSeq);
         return key;
     }
 
@@ -125,8 +145,12 @@ public final class StowbaseFixtures {
         requireTransaction();
         long seq = insertResource(ownerSeq, "FOLDER", parentSeq, name);
         Map<String, Object> parent = parentPath(ownerSeq, parentSeq);
-        jdbc.update("UPDATE tb_resource SET full_path_seq = ?, full_path = ? WHERE user_seq = ? AND resource_seq = ?",
-                parent.get("full_path_seq") + String.valueOf(seq) + "/", parent.get("full_path") + name + "/", ownerSeq, seq);
+        jdbc.update(
+                "UPDATE tb_resource SET full_path_seq = ?, full_path = ? WHERE user_seq = ? AND resource_seq = ?",
+                parent.get("full_path_seq") + String.valueOf(seq) + "/",
+                parent.get("full_path") + name + "/",
+                ownerSeq,
+                seq);
         return seq;
     }
 
@@ -139,8 +163,10 @@ public final class StowbaseFixtures {
     /** 잠긴 상태로 바꾼다(is_locked='Y', locked_date=now) */
     public void lock(int ownerSeq, long resourceSeq) {
         requireTransaction();
-        int updated = jdbc.update("UPDATE tb_resource SET is_locked = 'Y', locked_date = CURRENT_TIMESTAMP WHERE user_seq = ? AND resource_seq = ?",
-                ownerSeq, resourceSeq);
+        int updated = jdbc.update(
+                "UPDATE tb_resource SET is_locked = 'Y', locked_date = CURRENT_TIMESTAMP WHERE user_seq = ? AND resource_seq = ?",
+                ownerSeq,
+                resourceSeq);
         if (updated != 1) {
             throw new IllegalStateException("잠글 리소스가 없음: (" + ownerSeq + ", " + resourceSeq + ")");
         }
@@ -152,16 +178,28 @@ public final class StowbaseFixtures {
         return jdbc.queryForObject(
                 "INSERT INTO tb_resource (user_seq, owner_seq, latest_owner_seq, resource_type, parent_folder_seq, resource_name, original_file_name, "
                         + "ext, size_byte, register_user_seq) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING resource_seq",
-                Long.class, ownerSeq, ownerSeq, ownerSeq, type, parentSeq, name, name,
-                ext, "FILE".equals(type) ? 10L : null, ownerSeq);
+                Long.class,
+                ownerSeq,
+                ownerSeq,
+                ownerSeq,
+                type,
+                parentSeq,
+                name,
+                name,
+                ext,
+                "FILE".equals(type) ? 10L : null,
+                ownerSeq);
     }
 
     private Map<String, Object> parentPath(int ownerSeq, Long parentSeq) {
         if (parentSeq == null) {
             return Map.of("full_path_seq", "", "full_path", "");
         }
-        return jdbc.queryForMap("SELECT COALESCE(full_path_seq, '') AS full_path_seq, COALESCE(full_path, '') AS full_path "
-                + "FROM tb_resource WHERE user_seq = ? AND resource_seq = ?", ownerSeq, parentSeq);
+        return jdbc.queryForMap(
+                "SELECT COALESCE(full_path_seq, '') AS full_path_seq, COALESCE(full_path, '') AS full_path "
+                        + "FROM tb_resource WHERE user_seq = ? AND resource_seq = ?",
+                ownerSeq,
+                parentSeq);
     }
 
     // ---------------------------------------------------------------- 공유
@@ -178,8 +216,17 @@ public final class StowbaseFixtures {
         return jdbc.queryForObject(
                 "INSERT INTO tb_share (user_seq, resource_seq, share_type, can_view, can_edit, can_download, can_upload, can_delete, can_share, register_user_seq) "
                         + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING share_seq",
-                Long.class, ownerSeq, resourceSeq, type.name(),
-                yn(perm.view()), yn(perm.edit()), yn(perm.download()), yn(perm.upload()), yn(perm.delete()), yn(perm.share()), ownerSeq);
+                Long.class,
+                ownerSeq,
+                resourceSeq,
+                type.name(),
+                yn(perm.view()),
+                yn(perm.edit()),
+                yn(perm.download()),
+                yn(perm.upload()),
+                yn(perm.delete()),
+                yn(perm.share()),
+                ownerSeq);
     }
 
     /** 공유 대상 행(받는 사람 파티션). shareTargetSeq 를 돌려준다 */
@@ -189,8 +236,18 @@ public final class StowbaseFixtures {
                 "INSERT INTO tb_share_target (user_seq, share_seq, resource_seq, shared_by_user_seq, share_date, "
                         + "can_view, can_edit, can_download, can_upload, can_delete, can_share, register_user_seq) "
                         + "VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP, ?, ?, ?, ?, ?, ?, ?) RETURNING share_target_seq",
-                Long.class, receiverSeq, shareSeq, resourceSeq, ownerSeq,
-                yn(perm.view()), yn(perm.edit()), yn(perm.download()), yn(perm.upload()), yn(perm.delete()), yn(perm.share()), ownerSeq);
+                Long.class,
+                receiverSeq,
+                shareSeq,
+                resourceSeq,
+                ownerSeq,
+                yn(perm.view()),
+                yn(perm.edit()),
+                yn(perm.download()),
+                yn(perm.upload()),
+                yn(perm.delete()),
+                yn(perm.share()),
+                ownerSeq);
     }
 
     /** 특정 사용자 공유 한 번에: 공유 + 대상 행. shareSeq 를 돌려준다 */
@@ -215,8 +272,11 @@ public final class StowbaseFixtures {
         } catch (IOException e) {
             throw new UncheckedIOException(classpathFile, e);
         }
-        jdbc.update("INSERT INTO tb_license (tenant_seq, data, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) "
-                + "ON CONFLICT (tenant_seq) DO UPDATE SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at", tenantSeq, data);
+        jdbc.update(
+                "INSERT INTO tb_license (tenant_seq, data, updated_at) VALUES (?, ?, CURRENT_TIMESTAMP) "
+                        + "ON CONFLICT (tenant_seq) DO UPDATE SET data = EXCLUDED.data, updated_at = EXCLUDED.updated_at",
+                tenantSeq,
+                data);
     }
 
     // ----------------------------------------------------------------
@@ -228,7 +288,8 @@ public final class StowbaseFixtures {
     /** 공유 컨테이너에 테스트 데이터가 커밋돼 남지 않도록 트랜잭션 밖 호출을 막는다 */
     private static void requireTransaction() {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
-            throw new IllegalStateException("StowbaseFixtures 는 테스트 트랜잭션(@Transactional) 안에서만 쓴다 — 롤백되지 않으면 공유 DB 에 남는다");
+            throw new IllegalStateException(
+                    "StowbaseFixtures 는 테스트 트랜잭션(@Transactional) 안에서만 쓴다 — 롤백되지 않으면 공유 DB 에 남는다");
         }
     }
 }

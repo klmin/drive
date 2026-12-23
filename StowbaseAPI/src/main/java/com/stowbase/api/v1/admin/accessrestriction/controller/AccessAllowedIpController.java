@@ -5,7 +5,6 @@ import com.stowbase.api.v1.admin.accessrestriction.request.AllowedIpsUpdateReque
 import com.stowbase.api.v1.admin.accessrestriction.usecase.AccessAllowedIpUseCase;
 import com.stowbase.global.config.externalapi.ExternalApi;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
@@ -29,10 +28,13 @@ public class AccessAllowedIpController {
 
     @ExternalApi
     @TenantRestriction(TenantFeature.ACCESS_RESTRICTION)
-    @Operation(summary = "Set allowed IP addresses",
+    @Operation(
+            summary = "Set allowed IP addresses",
             description = "Updates the IP allowlist used by the tenant when IP-based access restrictions are enabled.")
     @PutMapping("/ips")
-    public ResponseEntity<ApiResponse<Void>> putAllowedIps(@AuthenticationPrincipal CustomUserDetails userDetails, @Valid @RequestBody AllowedIpsUpdateRequest request) {
+    public ResponseEntity<ApiResponse<Void>> putAllowedIps(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody AllowedIpsUpdateRequest request) {
         accessAllowedIpUseCase.putAllowedIps(request, userDetails.getUserSeq());
         return ApiResponse.success();
     }

@@ -1,14 +1,5 @@
 package com.stowbase.api.v1.user.controller;
 
-import com.stowbase.api.v1.user.usecase.UserUseCase;
-import com.stowbase.user.service.UserService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -17,6 +8,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.stowbase.api.v1.user.usecase.UserUseCase;
+import com.stowbase.user.service.UserService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 /**
  * 비밀번호 재설정 링크 {@code POST /api/v1/users/password/reset-link} 의 userId 검증({@code @NotBlank}·{@code @Email}).
@@ -30,7 +30,11 @@ class UserControllerPasswordResetValidationTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(mock(UserUseCase.class), userService, mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class))).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(
+                        mock(UserUseCase.class),
+                        userService,
+                        mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class)))
+                .build();
     }
 
     private org.springframework.test.web.servlet.ResultActions send(String json) throws Exception {

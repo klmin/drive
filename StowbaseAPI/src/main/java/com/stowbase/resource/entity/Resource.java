@@ -1,5 +1,8 @@
 package com.stowbase.resource.entity;
 
+import static com.stowbase.constants.StowbaseConstants.DEFAULT_VERSION_NUMBER;
+import static com.stowbase.constants.StowbaseConstants.PATH_SEPARATOR;
+
 import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.util.StringUtil;
@@ -14,6 +17,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -23,11 +27,6 @@ import org.hibernate.annotations.DynamicInsert;
 import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.PartitionKey;
 import org.hibernate.type.YesNoConverter;
-
-import java.time.Instant;
-
-import static com.stowbase.constants.StowbaseConstants.DEFAULT_VERSION_NUMBER;
-import static com.stowbase.constants.StowbaseConstants.PATH_SEPARATOR;
 
 /**
  * tb_resource — 파일·폴더(HASH(user_seq) 파티션, PK (user_seq, resource_seq)). resource_seq 는 identity 라 단독 {@code @Id}(tb_share 와 같은 매핑).
@@ -54,33 +53,47 @@ public class Resource extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long resourceSeq;
+
     @PartitionKey
     private Integer userSeq;
+
     private Integer ownerSeq;
     private Integer latestOwnerSeq;
+
     @Enumerated(EnumType.STRING)
     private ResourceType resourceType;
+
     private Long parentFolderSeq;
+
     @Column(name = "delete_parent_folder_seq", insertable = false)
     private Long deleteFolderSeq;
+
     private String resourceName;
     private String originalFileName;
+
     @Column(insertable = false)
     private String resourceSaveName;
+
     private String fullPathSeq;
     private String fullPath;
+
     @Column(insertable = false)
     private Integer currentVersionNumber;
+
     private Instant versionRegisterDate;
     private int copyNumber;
+
     @Convert(converter = YesNoConverter.class)
     @Column(insertable = false)
     private Boolean isDelete;
+
     @Convert(converter = YesNoConverter.class)
     @Column(insertable = false)
     private Boolean isLocked;
+
     @Column(insertable = false)
     private Instant lockedDate;
+
     private String ext;
     private String contentType;
     private Long sizeByte;
@@ -112,45 +125,57 @@ public class Resource extends BaseAuditEntity {
         StowbaseAssert.throwIfAnyNull("storageKey is null", storageKey);
         this.resourceSaveName = storageKey;
     }
+
     public void changeCopyResource(String baseFilename, String originalFileName, int copyNumber) {
         StowbaseAssert.throwIfAnyNoText("baseFilename or originalFileName is empty", baseFilename, originalFileName);
         this.resourceName = baseFilename;
         this.originalFileName = originalFileName;
         this.copyNumber = copyNumber;
     }
-    public void initFolderPath(){
+
+    public void initFolderPath() {
         StowbaseAssert.throwIfNoText(resourceName, "resourceName is empty");
         StowbaseAssert.throwIfNull(resourceSeq, "resourceSeq is null");
         this.fullPathSeq = StringUtil.toEmptyIfBlank(fullPathSeq) + resourceSeq + PATH_SEPARATOR;
         this.fullPath = StringUtil.toEmptyIfBlank(fullPath) + resourceName + PATH_SEPARATOR;
     }
+
     public void replaceFullPath(String fullPath) {
         StowbaseAssert.throwIfNoText(fullPath, "fullPath is empty");
         int lastSlashIndex = fullPath.lastIndexOf("/");
         int secondLastSlashIndex = fullPath.lastIndexOf("/", lastSlashIndex - 1);
         this.fullPath = fullPath.substring(0, secondLastSlashIndex + 1) + resourceName + "/";
     }
+
     public void moveToParentFolder(Long parentFolderSeq) {
         this.parentFolderSeq = parentFolderSeq;
     }
+
     public void changeFolderPath(String fullPath, String fullPathSeq) {
         StowbaseAssert.throwIfAnyNoText("fullPath or fullPathSeq is empty", fullPath, fullPathSeq);
         this.fullPath = fullPath;
         this.fullPathSeq = fullPathSeq;
     }
+
     public void applyShareToken(String shareToken) {
         StowbaseAssert.throwIfNoText(shareToken, "shareToken is empty");
         this.shareToken = shareToken;
     }
 
-    // ------------------------------------------------------------------ 관리 엔티티 변경(W10 — Service 가 쓰기 리포에서 받은 엔티티를 고치고 커밋 때 변경 감지)
+    // ------------------------------------------------------------------ 관리 엔티티 변경(W10 — Service 가 쓰기 리포에서 받은 엔티티를 고치고
+    // 커밋 때 변경 감지)
 
     /**
      * 버전 갱신 — 현재 버전(한도 초과면 그대로)·버전 등록일·크기·최종 소유자.
      * 감사 컬럼을 건드리는 유일한 예외: 버전 등록자가 있으면 수정자로 둔다 — 웹오피스 저장처럼 시큐리티 사용자가 없는 경로에서 Auditing 이 수정자를 모르기 때문
      * (시큐리티 사용자가 있으면 flush 때 Auditing 이 덮어씀). 버전 등록일이 매번 새 값이라 업무 컬럼이 항상 dirty 여서 감사 컬럼만 바뀌는 UPDATE 는 생기지 않는다.
      */
-    public void applyVersionUpdate(Boolean isLimitExceeded, Integer versionRegisterUserSeq, Long newSizeByte, Integer newLatestOwnerSeq, Instant versionRegisterDate) {
+    public void applyVersionUpdate(
+            Boolean isLimitExceeded,
+            Integer versionRegisterUserSeq,
+            Long newSizeByte,
+            Integer newLatestOwnerSeq,
+            Instant versionRegisterDate) {
         if (!isLimitExceeded) {
             this.currentVersionNumber++;
         }

@@ -6,8 +6,7 @@ package com.stowbase.docai.extract;
  */
 public final class TokenEstimator {
 
-    private TokenEstimator() {
-    }
+    private TokenEstimator() {}
 
     /** 글자 하나의 추정 토큰(4분의 1 단위) */
     static int quarterTokens(char c) {

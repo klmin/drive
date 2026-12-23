@@ -9,11 +9,4 @@ import java.util.UUID;
  * @param storageKey      스토리지 key(준비 전이면 null)
  * @param uploadId        멀티파트 업로드 ID(단일 요청·준비 전이면 null)
  */
-public record UploadSessionCleanupTarget
-(
-    UUID uploadSessionId,
-    String storageKey,
-    String uploadId
-)
-{
-}
+public record UploadSessionCleanupTarget(UUID uploadSessionId, String storageKey, String uploadId) {}

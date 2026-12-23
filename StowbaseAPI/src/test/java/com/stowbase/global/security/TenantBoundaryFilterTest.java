@@ -1,11 +1,15 @@
 package com.stowbase.global.security;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.global.exception.GlobalErrorCode;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.FilterChain;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,13 +25,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
+import tools.jackson.databind.ObjectMapper;
 
 @DisplayName("TenantBoundaryFilter 단위 테스트")
 class TenantBoundaryFilterTest {
@@ -71,16 +69,14 @@ class TenantBoundaryFilterTest {
     }
 
     private CustomUserDetails userDetails(Integer tenantSeq, String roleType) {
-        return new CustomUserDetails(new UserDetailDto(
-                USER_SEQ, "user@example.com", "tester", roleType, AuthSource.INTERNAL, tenantSeq
-        ));
+        return new CustomUserDetails(
+                new UserDetailDto(USER_SEQ, "user@example.com", "tester", roleType, AuthSource.INTERNAL, tenantSeq));
     }
 
     private void setAuthenticatedUser(Integer tenantSeq, String roleType) {
         CustomUserDetails details = userDetails(tenantSeq, roleType);
-        Authentication auth = new UsernamePasswordAuthenticationToken(
-                details, "", List.of(new SimpleGrantedAuthority(roleType))
-        );
+        Authentication auth =
+                new UsernamePasswordAuthenticationToken(details, "", List.of(new SimpleGrantedAuthority(roleType)));
         SecurityContextHolder.getContext().setAuthentication(auth);
     }
 
@@ -89,14 +85,15 @@ class TenantBoundaryFilterTest {
     class SkipPaths {
 
         @ParameterizedTest(name = "{0}")
-        @ValueSource(strings = {
-                "/api/v1/auth/login",
-                "/api/v1/auth/admin/login",
-                "/api/v1/auth/super-admin/login",
-                "/api/v1/branding",
-                "/api/v1/auth/login-config",
-                "/api/v1/files/download"
-        })
+        @ValueSource(
+                strings = {
+                    "/api/v1/auth/login",
+                    "/api/v1/auth/admin/login",
+                    "/api/v1/auth/super-admin/login",
+                    "/api/v1/branding",
+                    "/api/v1/auth/login-config",
+                    "/api/v1/files/download"
+                })
         @DisplayName("AUTH_WHITELIST 경로는 tenant mismatch 상황에서도 통과 (진짜 skip 검증)")
         void skips_for_auth_whitelist(String path) throws Exception {
             // 일부러 mismatch — skip 동작이 진짜라면 mismatch 무시하고 통과해야 함
@@ -159,9 +156,7 @@ class TenantBoundaryFilterTest {
         @DisplayName("Anonymous 인증이면 principal이 CustomUserDetails 아님 → 통과")
         void passes_when_anonymous_principal() throws Exception {
             Authentication anon = new AnonymousAuthenticationToken(
-                    "key", "anonymousUser",
-                    List.of(new SimpleGrantedAuthority("ROLE_ANONYMOUS"))
-            );
+                    "key", "anonymousUser", List.of(new SimpleGrantedAuthority("ROLE_ANONYMOUS")));
             SecurityContextHolder.getContext().setAuthentication(anon);
 
             filter.doFilter(request, response, chain);
@@ -178,7 +173,7 @@ class TenantBoundaryFilterTest {
         @DisplayName("SUPER_ADMIN은 tenant 불일치여도 통과한다")
         void super_admin_passes_regardless_of_tenant() throws Exception {
             setAuthenticatedUser(TENANT_A, RoleType.SUPER_ADMIN.getAuthority());
-            TenantContext.set(TENANT_B);  // 일부러 mismatch
+            TenantContext.set(TENANT_B); // 일부러 mismatch
 
             filter.doFilter(request, response, chain);
 
@@ -276,7 +271,6 @@ class TenantBoundaryFilterTest {
             assertThat(response.getStatus()).isEqualTo(HttpStatus.FORBIDDEN.value());
             verifyNoInteractions(chain);
         }
-        
     }
 
     @Nested

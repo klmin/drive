@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class DefaultUserSsoIdentityFindService implements UserSsoIdentityFindService {
-    
+
     private final UserSsoIdentityConverter userSsoIdentityConverter;
     private final UserSsoIdentityQueryRepository userSsoIdentityQueryRepository;
 

@@ -5,11 +5,10 @@ import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.query.TenantListQuery;
 import com.stowbase.tenant.repository.TenantQueryRepository;
 import com.stowbase.valid.StowbaseAssert;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor

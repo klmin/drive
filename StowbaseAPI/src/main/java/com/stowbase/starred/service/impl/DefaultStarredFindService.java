@@ -6,11 +6,10 @@ import com.stowbase.starred.data.StarredResourceShareData;
 import com.stowbase.starred.query.StarredListQuery;
 import com.stowbase.starred.repository.StarredQueryRepository;
 import com.stowbase.starred.service.StarredFindService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @Transactional(readOnly = true)
@@ -20,12 +19,12 @@ public class DefaultStarredFindService implements StarredFindService {
     private final StarredQueryRepository starredQueryRepository;
     private final StarredConverter starredConverter;
     private final PermissionAggregationService permissionAggregationService;
-    
+
     @Override
     public List<StarredResourceShareData> findAll(StarredListQuery query) {
         var starredList = starredQueryRepository.findAll(query);
         var userSeq = query.getUserSeq();
-        return permissionAggregationService.mergeResourcesPermissionWithFarthest(userSeq, starredList, starredConverter::toStarredResourceShareData);
-        
+        return permissionAggregationService.mergeResourcesPermissionWithFarthest(
+                userSeq, starredList, starredConverter::toStarredResourceShareData);
     }
 }

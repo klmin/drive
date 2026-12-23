@@ -1,5 +1,8 @@
 package com.stowbase.api.v1.admin.loginsetting.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
 import com.stowbase.api.v1.auth.enums.LoginType;
@@ -24,9 +27,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
-
 /** 관리자 로그인 설정 조회 — 슈퍼관리자 전체 적용 여부는 로그인 판정(LoginConfigService)과 같은 기준(SYSTEM_MANAGED 는 무시) */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AdminLoginSettingUseCase.get — 슈퍼관리자 전체 적용 판정")
@@ -34,16 +34,35 @@ class AdminLoginSettingUseCaseEnforceTest {
 
     private static final int TENANT = 7;
 
-    @Mock private AdminLoginSettingConverter adminLoginSettingConverter;
-    @Mock private TenantFindService tenantFindService;
-    @Mock private TenantService tenantService;
-    @Mock private SsoProviderFindService ssoProviderFindService;
-    @Mock private ClientDomainService clientDomainService;
-    @Mock private SsoProviderService ssoProviderService;
-    @Mock private SuperAdminLoginSettingFindService superAdminLoginSettingFindService;
-    @Mock private SettingAuditLookupService settingAuditLookupService;
-    @Mock private SettingAuditService settingAuditService;
-    @Mock private TenantPolicy tenantPolicy;
+    @Mock
+    private AdminLoginSettingConverter adminLoginSettingConverter;
+
+    @Mock
+    private TenantFindService tenantFindService;
+
+    @Mock
+    private TenantService tenantService;
+
+    @Mock
+    private SsoProviderFindService ssoProviderFindService;
+
+    @Mock
+    private ClientDomainService clientDomainService;
+
+    @Mock
+    private SsoProviderService ssoProviderService;
+
+    @Mock
+    private SuperAdminLoginSettingFindService superAdminLoginSettingFindService;
+
+    @Mock
+    private SettingAuditLookupService settingAuditLookupService;
+
+    @Mock
+    private SettingAuditService settingAuditService;
+
+    @Mock
+    private TenantPolicy tenantPolicy;
 
     @InjectMocks
     private AdminLoginSettingUseCase adminLoginSettingUseCase;
@@ -77,7 +96,11 @@ class AdminLoginSettingUseCaseEnforceTest {
         TenantContext.set(TENANT);
         given(superAdminLoginSettingFindService.find()).willReturn(enforced(LoginType.OIDC));
         given(tenantPolicy.allows(TENANT, TenantFeature.LOGIN_SETTING)).willReturn(false);
-        given(tenantFindService.findByTenantSeq(TENANT)).willReturn(TenantData.builder().tenantSeq(TENANT).loginType(LoginType.LOCAL).build());
+        given(tenantFindService.findByTenantSeq(TENANT))
+                .willReturn(TenantData.builder()
+                        .tenantSeq(TENANT)
+                        .loginType(LoginType.LOCAL)
+                        .build());
 
         var response = adminLoginSettingUseCase.get(new LoginSettingRequest(null));
 
@@ -91,7 +114,11 @@ class AdminLoginSettingUseCaseEnforceTest {
     @DisplayName("OIDC 테넌트 — 관리자 화면에 보여 줄 redirectUri = 테넌트 백엔드 주소 + OIDC 콜백 경로")
     void oidcTenantReturnsCallbackUrl() {
         TenantContext.set(TENANT);
-        given(tenantFindService.findByTenantSeq(TENANT)).willReturn(TenantData.builder().tenantSeq(TENANT).loginType(LoginType.OIDC).build());
+        given(tenantFindService.findByTenantSeq(TENANT))
+                .willReturn(TenantData.builder()
+                        .tenantSeq(TENANT)
+                        .loginType(LoginType.OIDC)
+                        .build());
         given(clientDomainService.getDomainBackEnd(TENANT)).willReturn("https://acme.example.com");
 
         var response = adminLoginSettingUseCase.get(new LoginSettingRequest(null));

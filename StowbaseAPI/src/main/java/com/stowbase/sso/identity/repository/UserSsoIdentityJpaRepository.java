@@ -2,15 +2,14 @@ package com.stowbase.sso.identity.repository;
 
 import com.stowbase.sso.identity.data.UserSsoIdentityData;
 import com.stowbase.sso.identity.entity.UserSsoIdentity;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * tb_user_sso_identity Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultUserSsoIdentityQueryRepository}(읽기)·{@link DefaultUserSsoIdentityRepository}(쓰기) 만 주입받아 위임한다.
@@ -21,10 +20,14 @@ import java.util.Optional;
  */
 interface UserSsoIdentityJpaRepository extends JpaRepository<UserSsoIdentity, Long> {
 
-    @Query("select new com.stowbase.sso.identity.data.UserSsoIdentityData(i.ssoIdentitySeq, i.userSeq, u.tenantSeq, u.status, u.mfaStatus, u.signupType) "
-            + "from UserSsoIdentity i join User u on u.userSeq = i.userSeq "
-            + "where i.ssoProviderSeq = :ssoProviderSeq and i.tenantSeq = :tenantSeq and i.subject = :subject")
-    Optional<UserSsoIdentityData> findWithUser(@Param("ssoProviderSeq") Integer ssoProviderSeq, @Param("tenantSeq") Integer tenantSeq, @Param("subject") String subject);
+    @Query(
+            "select new com.stowbase.sso.identity.data.UserSsoIdentityData(i.ssoIdentitySeq, i.userSeq, u.tenantSeq, u.status, u.mfaStatus, u.signupType) "
+                    + "from UserSsoIdentity i join User u on u.userSeq = i.userSeq "
+                    + "where i.ssoProviderSeq = :ssoProviderSeq and i.tenantSeq = :tenantSeq and i.subject = :subject")
+    Optional<UserSsoIdentityData> findWithUser(
+            @Param("ssoProviderSeq") Integer ssoProviderSeq,
+            @Param("tenantSeq") Integer tenantSeq,
+            @Param("subject") String subject);
 
     /** UNIQUE (user_seq, sso_provider_seq) — 사용자는 Provider 마다 연결 하나 */
     boolean existsByUserSeqAndSsoProviderSeq(Integer userSeq, Integer ssoProviderSeq);
@@ -33,7 +36,8 @@ interface UserSsoIdentityJpaRepository extends JpaRepository<UserSsoIdentity, Lo
     @Transactional
     @Modifying
     @Query("update UserSsoIdentity i set i.lastCallbackAt = :lastCallbackAt where i.ssoIdentitySeq = :ssoIdentitySeq")
-    int updateLastCallbackAt(@Param("ssoIdentitySeq") Long ssoIdentitySeq, @Param("lastCallbackAt") Instant lastCallbackAt);
+    int updateLastCallbackAt(
+            @Param("ssoIdentitySeq") Long ssoIdentitySeq, @Param("lastCallbackAt") Instant lastCallbackAt);
 
     /** 사용자 삭제·탈퇴 시 identity 정리(조건부 다건 삭제라 JPQL {@code @Modifying}) — 빈 목록 가드는 호출부(Default 리포) */
     @Transactional

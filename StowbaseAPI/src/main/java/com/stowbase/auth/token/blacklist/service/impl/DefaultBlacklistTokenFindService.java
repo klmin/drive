@@ -10,10 +10,10 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 public class DefaultBlacklistTokenFindService implements BlacklistTokenFindService {
-    
+
     private final BlacklistTokenQueryRepository blacklistQueryRepository;
     private final BlacklistStore blacklistStore;
-    
+
     @Override
     public boolean existsByTokenHash(BlacklistFindQuery query) {
         // Redis 사본이 확실히 답하면 그것으로, 아니면(Redis 장애·미적재) DB 원본으로
@@ -23,5 +23,4 @@ public class DefaultBlacklistTokenFindService implements BlacklistTokenFindServi
         }
         return blacklistQueryRepository.existsByTokenHash(query);
     }
-    
 }

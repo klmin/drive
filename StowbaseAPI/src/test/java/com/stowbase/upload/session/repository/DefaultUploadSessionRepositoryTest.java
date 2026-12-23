@@ -1,5 +1,7 @@
 package com.stowbase.upload.session.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.cleanup.storage.repository.StorageDeletionRepository;
 import com.stowbase.cleanup.storage.service.StorageDeletionService;
 import com.stowbase.common.RepositoryTest;
@@ -9,19 +11,16 @@ import com.stowbase.upload.session.enums.UploadSessionFailReason;
 import com.stowbase.upload.session.enums.UploadSessionStatus;
 import com.stowbase.upload.session.query.UploadSessionCreateQuery;
 import com.stowbase.upload.session.service.UploadSessionCleanupService;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 업로드 세션 테이블·정리 스케줄러·정리 대기열 action 분리(PostgreSQL Testcontainers, 테스트마다 롤백).
@@ -36,12 +35,16 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
 
     @Autowired
     private UploadSessionRepository repository;
+
     @Autowired
     private UploadSessionCleanupService cleanupService;
+
     @Autowired
     private StorageDeletionRepository storageDeletionRepository;
+
     @Autowired
     private StorageDeletionService storageDeletionService;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -53,17 +56,34 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
     }
 
     private UUID insert(int owner, long size) {
-        return repository.insert(new UploadSessionCreateQuery(1, owner, REQUESTER, UploadSaveType.DUPLICATE, 10L, null, null, null,
-                                                              "a.pdf", "application/pdf", size, 16L * 1024 * 1024, 1, size));
+        return repository.insert(new UploadSessionCreateQuery(
+                1,
+                owner,
+                REQUESTER,
+                UploadSaveType.DUPLICATE,
+                10L,
+                null,
+                null,
+                null,
+                "a.pdf",
+                "application/pdf",
+                size,
+                16L * 1024 * 1024,
+                1,
+                size));
     }
 
     private void age(UUID id, String column, Duration age) {
-        jdbc.update("UPDATE tb_upload_session SET " + column + " = now() - make_interval(secs => ?) WHERE upload_session_id = ?",
-                    (double) age.toSeconds(), id);
+        jdbc.update(
+                "UPDATE tb_upload_session SET " + column
+                        + " = now() - make_interval(secs => ?) WHERE upload_session_id = ?",
+                (double) age.toSeconds(),
+                id);
     }
 
     private String status(UUID id) {
-        return jdbc.queryForObject("SELECT status FROM tb_upload_session WHERE upload_session_id = ?", String.class, id);
+        return jdbc.queryForObject(
+                "SELECT status FROM tb_upload_session WHERE upload_session_id = ?", String.class, id);
     }
 
     @Test
@@ -93,7 +113,8 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
     void attachStorageOnlyPending() {
         UUID id = insert(OWNER, 100);
         assertThat(repository.attachStorage(id, "1/" + id, "up-1")).isEqualTo(1);
-        assertThat(repository.findByIdAndRequester(id, REQUESTER).orElseThrow().isMultipart()).isTrue();
+        assertThat(repository.findByIdAndRequester(id, REQUESTER).orElseThrow().isMultipart())
+                .isTrue();
 
         repository.markFailed(id, UploadSessionStatus.PENDING, UploadSessionFailReason.CANCELED, null);
         assertThat(repository.attachStorage(id, "1/" + id, "up-2")).isZero();
@@ -119,11 +140,26 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
     @Test
     @DisplayName("진행 중 합계는 reserve_byte 기준 — 덮어쓰기 증가분만, 값 없는 옛 행(V7 이전)은 신고 크기 전체")
     void sumActiveUsesReserveByte() {
-        repository.insert(new UploadSessionCreateQuery(1, OWNER, REQUESTER, UploadSaveType.OVERWRITE, null, 5L, null, "1/base",
-                                                       "a.pdf", "application/pdf", 1000, null, null, 30));
+        repository.insert(new UploadSessionCreateQuery(
+                1,
+                OWNER,
+                REQUESTER,
+                UploadSaveType.OVERWRITE,
+                null,
+                5L,
+                null,
+                "1/base",
+                "a.pdf",
+                "application/pdf",
+                1000,
+                null,
+                null,
+                30));
         insert(OWNER, 100);
-        jdbc.update("INSERT INTO tb_upload_session (user_seq, request_user_seq, save_type, file_name, content_type, size_byte) VALUES (?, ?, 'DUPLICATE', 'old', 'text/plain', 7)",
-                    OWNER, REQUESTER);
+        jdbc.update(
+                "INSERT INTO tb_upload_session (user_seq, request_user_seq, save_type, file_name, content_type, size_byte) VALUES (?, ?, 'DUPLICATE', 'old', 'text/plain', 7)",
+                OWNER,
+                REQUESTER);
 
         assertThat(repository.sumActive(OWNER).sizeByte()).isEqualTo(30 + 100 + 7);
     }
@@ -134,17 +170,24 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
         UUID id = insert(OWNER, 100);
         repository.attachStorage(id, "1/" + id, "up-1");
 
-        assertThat(repository.markCompleted(id, 1L, "a.pdf")).as("PENDING 에서 바로 COMPLETED 불가").isZero();
+        assertThat(repository.markCompleted(id, 1L, "a.pdf"))
+                .as("PENDING 에서 바로 COMPLETED 불가")
+                .isZero();
         assertThat(repository.markCompleting(id, REQUESTER)).isEqualTo(1);
         assertThat(repository.markCompleting(id, REQUESTER)).as("중복 complete").isZero();
-        assertThat(repository.touch(id)).as("COMPLETING 이면 활동 갱신 안 됨(파트 PUT 409)").isZero();
+        assertThat(repository.touch(id))
+                .as("COMPLETING 이면 활동 갱신 안 됨(파트 PUT 409)")
+                .isZero();
 
-        var target = repository.markFailed(id, UploadSessionStatus.COMPLETING, UploadSessionFailReason.COMMIT_ERROR, "x".repeat(2000));
+        var target = repository.markFailed(
+                id, UploadSessionStatus.COMPLETING, UploadSessionFailReason.COMMIT_ERROR, "x".repeat(2000));
         assertThat(target).hasValueSatisfying(t -> {
             assertThat(t.storageKey()).isEqualTo("1/" + id);
             assertThat(t.uploadId()).isEqualTo("up-1");
         });
-        assertThat(repository.markFailed(id, UploadSessionStatus.COMPLETING, UploadSessionFailReason.COMMIT_ERROR, null)).isEmpty();
+        assertThat(repository.markFailed(
+                        id, UploadSessionStatus.COMPLETING, UploadSessionFailReason.COMMIT_ERROR, null))
+                .isEmpty();
         assertThat(repository.markCompleted(id, 1L, "a.pdf")).isZero();
 
         UploadSessionData data = repository.findByIdAndRequester(id, REQUESTER).orElseThrow();
@@ -163,7 +206,8 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
         assertThat(data.status()).isEqualTo(UploadSessionStatus.COMPLETED);
         assertThat(data.resultResourceSeq()).isEqualTo(77L);
         assertThat(data.resultName()).isEqualTo("a (1).pdf");
-        assertThat(repository.findByRequesterAndStatus(REQUESTER, UploadSessionStatus.COMPLETED, 10)).hasSize(1);
+        assertThat(repository.findByRequesterAndStatus(REQUESTER, UploadSessionStatus.COMPLETED, 10))
+                .hasSize(1);
     }
 
     @Test
@@ -184,12 +228,16 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
 
         assertThat(status(multipart)).isEqualTo("FAILED");
         assertThat(status(fresh)).isEqualTo("PENDING");
-        assertThat(jdbc.queryForObject("SELECT fail_reason FROM tb_upload_session WHERE upload_session_id = ?", String.class, single)).isEqualTo("EXPIRED");
+        assertThat(jdbc.queryForObject(
+                        "SELECT fail_reason FROM tb_upload_session WHERE upload_session_id = ?", String.class, single))
+                .isEqualTo("EXPIRED");
 
-        var queue = jdbc.queryForList("SELECT storage_key, action, upload_id FROM tb_storage_deletion ORDER BY storage_deletion_seq");
-        assertThat(queue).containsExactlyInAnyOrder(
-                Map.of("storage_key", "1/" + multipart, "action", "ABORT_MULTIPART", "upload_id", "up-mp"),
-                row("1/" + single, "DELETE", null));
+        var queue = jdbc.queryForList(
+                "SELECT storage_key, action, upload_id FROM tb_storage_deletion ORDER BY storage_deletion_seq");
+        assertThat(queue)
+                .containsExactlyInAnyOrder(
+                        Map.of("storage_key", "1/" + multipart, "action", "ABORT_MULTIPART", "upload_id", "up-mp"),
+                        row("1/" + single, "DELETE", null));
     }
 
     @Test
@@ -205,12 +253,15 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
         assertThat(cleanupService.failStaleCompletingBatch()).isEqualTo(1);
 
         assertThat(status(stale)).isEqualTo("FAILED");
-        assertThat(jdbc.queryForObject("SELECT fail_reason FROM tb_upload_session WHERE upload_session_id = ?", String.class, stale)).isEqualTo(UploadSessionFailReason.COMPLETING_TIMEOUT.name());
+        assertThat(jdbc.queryForObject(
+                        "SELECT fail_reason FROM tb_upload_session WHERE upload_session_id = ?", String.class, stale))
+                .isEqualTo(UploadSessionFailReason.COMPLETING_TIMEOUT.name());
         assertThat(status(running)).isEqualTo("COMPLETING");
         var queue = jdbc.queryForList("SELECT storage_key, action, upload_id FROM tb_storage_deletion");
-        assertThat(queue).containsExactlyInAnyOrder(
-                Map.of("storage_key", "1/" + stale, "action", "ABORT_MULTIPART", "upload_id", "up-stale"),
-                row("1/" + stale, "DELETE", null));
+        assertThat(queue)
+                .containsExactlyInAnyOrder(
+                        Map.of("storage_key", "1/" + stale, "action", "ABORT_MULTIPART", "upload_id", "up-stale"),
+                        row("1/" + stale, "DELETE", null));
     }
 
     @Test
@@ -230,7 +281,8 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
 
         assertThat(cleanupService.purgeFinishedBatch()).isEqualTo(2);
 
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_upload_session", Integer.class)).isEqualTo(2);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_upload_session", Integer.class))
+                .isEqualTo(2);
     }
 
     @Test
@@ -241,19 +293,30 @@ class DefaultUploadSessionRepositoryTest extends RepositoryTest {
         storageDeletionService.registerAbort("1/now", "up-x");
 
         Instant now = Instant.now().plusSeconds(1);
-        assertThat(storageDeletionRepository.findDue(now, 10, 100)).singleElement()
+        assertThat(storageDeletionRepository.findDue(now, 10, 100))
+                .singleElement()
                 .satisfies(d -> assertThat(d.getStorageKey()).isEqualTo("1/now"));
-        assertThat(storageDeletionRepository.findDueAborts(now, 10, 100)).singleElement().satisfies(d -> {
-            assertThat(d.getStorageKey()).isEqualTo("1/now");
-            assertThat(d.getUploadId()).isEqualTo("up-x");
-        });
-        assertThat(storageDeletionRepository.findDue(now.plus(Duration.ofHours(25)), 10, 100)).hasSize(2);
+        assertThat(storageDeletionRepository.findDueAborts(now, 10, 100))
+                .singleElement()
+                .satisfies(d -> {
+                    assertThat(d.getStorageKey()).isEqualTo("1/now");
+                    assertThat(d.getUploadId()).isEqualTo("up-x");
+                });
+        assertThat(storageDeletionRepository.findDue(now.plus(Duration.ofHours(25)), 10, 100))
+                .hasSize(2);
 
-        jdbc.update("INSERT INTO tb_resource (user_seq, resource_type, resource_name, resource_save_name, register_user_seq) VALUES (?, 'FILE', 'x', ?, ?)",
-                    OWNER, "1/live-resource", OWNER);
-        jdbc.update("INSERT INTO tb_resource_version (user_seq, resource_seq, resource_save_name, size_byte, register_user_seq) VALUES (?, 1, ?, 1, ?)",
-                    OWNER, "1/live-version", OWNER);
-        assertThat(storageDeletionRepository.findReferencedKeys(List.of("1/live-resource", "1/live-version", "1/orphan")))
+        jdbc.update(
+                "INSERT INTO tb_resource (user_seq, resource_type, resource_name, resource_save_name, register_user_seq) VALUES (?, 'FILE', 'x', ?, ?)",
+                OWNER,
+                "1/live-resource",
+                OWNER);
+        jdbc.update(
+                "INSERT INTO tb_resource_version (user_seq, resource_seq, resource_save_name, size_byte, register_user_seq) VALUES (?, 1, ?, 1, ?)",
+                OWNER,
+                "1/live-version",
+                OWNER);
+        assertThat(storageDeletionRepository.findReferencedKeys(
+                        List.of("1/live-resource", "1/live-version", "1/orphan")))
                 .containsExactlyInAnyOrder("1/live-resource", "1/live-version");
     }
 

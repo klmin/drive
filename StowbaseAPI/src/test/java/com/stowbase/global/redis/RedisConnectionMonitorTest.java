@@ -1,7 +1,13 @@
 package com.stowbase.global.redis;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.util.Properties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,13 +20,6 @@ import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.RedisServerCommands;
-
-import java.util.Properties;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
 
 @DisplayName("Redis 연결 모니터·키 접두어")
 class RedisConnectionMonitorTest {
@@ -59,10 +58,12 @@ class RedisConnectionMonitorTest {
         runner.run(ctx -> {
             assertThat(ctx).hasSingleBean(RedisConnectionMonitor.class);
             MeterRegistry registry = ctx.getBean(MeterRegistry.class);
-            assertThat(registry.get(RedisConnectionMonitor.UP_METRIC).gauge().value()).isEqualTo(1.0);
+            assertThat(registry.get(RedisConnectionMonitor.UP_METRIC).gauge().value())
+                    .isEqualTo(1.0);
 
             given(connection.ping()).willThrow(new RedisConnectionFailureException("down"));
-            assertThat(registry.get(RedisConnectionMonitor.UP_METRIC).gauge().value()).isEqualTo(0.0);
+            assertThat(registry.get(RedisConnectionMonitor.UP_METRIC).gauge().value())
+                    .isEqualTo(0.0);
         });
     }
 
@@ -100,6 +101,7 @@ class RedisConnectionMonitorTest {
         assertThat(new StowbaseRedisProperty("site-a:").key("cache-invalidate")).isEqualTo("site-a:cache-invalidate");
         assertThat(new StowbaseRedisProperty(" ").keyPrefix()).isEqualTo("stowbase:");
         runner.withPropertyValues("stowbase.redis.key-prefix=site-b:")
-                .run(ctx -> assertThat(ctx.getBean(StowbaseRedisProperty.class).key("x")).isEqualTo("site-b:x"));
+                .run(ctx -> assertThat(ctx.getBean(StowbaseRedisProperty.class).key("x"))
+                        .isEqualTo("site-b:x"));
     }
 }

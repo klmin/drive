@@ -9,9 +9,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class PasswordConstraint implements CsvConstraint {
     @Override
-    public void validate(String value) throws CsvException{
+    public void validate(String value) throws CsvException {
         var result = Password.isNotValidPattern(value);
-        if(result){
+        if (result) {
             throw CsvException.error(CsvErrorCode.INVALID_VALUE, value);
         }
     }

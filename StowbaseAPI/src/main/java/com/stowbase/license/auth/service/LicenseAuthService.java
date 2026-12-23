@@ -118,7 +118,8 @@ public class LicenseAuthService {
     /** 서버가 스스로 하는 인증 — 라이선스 검사를 끈 서버는 하지 않는다(관리자가 등록·수동으로 하는 인증은 그대로) */
     private void authenticateAll(LicenseAuthType type) {
         if (!enforcement.enforcementEnabled()) {
-            log.info("[ License ] {} skipped — enforcement disabled (STOWBASE_LICENSE_ENFORCEMENT_ENABLED=false)", type);
+            log.info(
+                    "[ License ] {} skipped — enforcement disabled (STOWBASE_LICENSE_ENFORCEMENT_ENABLED=false)", type);
             return;
         }
         for (Integer tenantSeq : licenseQueryRepository.findOnlineLicensedTenantSeqs()) {

@@ -21,8 +21,7 @@ public record EffectiveShareSetting(
         boolean externalShareAllowed,
         boolean specificUsersAllowed,
         boolean orgLinkAllowed,
-        boolean publicAllowed
-) {
+        boolean publicAllowed) {
 
     public static EffectiveShareSetting from(ShareSettingData data, boolean shareEnabled) {
         return new EffectiveShareSetting(
@@ -30,8 +29,7 @@ public record EffectiveShareSetting(
                 data.externalShareAllowed(),
                 data.specificUsersAllowed(),
                 data.orgLinkAllowed(),
-                data.publicAllowed()
-        );
+                data.publicAllowed());
     }
 
     /** 공유 기능 off — 모든 토글 false(SYSTEM_MANAGED 테넌트) */

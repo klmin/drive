@@ -14,6 +14,7 @@ import com.stowbase.license.dto.LicenseErrorResponse;
 import com.stowbase.license.exception.ResultCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -21,8 +22,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
 
 @RequiredArgsConstructor
 @RestController
@@ -34,15 +33,17 @@ public class ConfigController {
     private final ConfigUseCase configUseCase;
 
     @ExternalApi
-    @Operation(summary = "Get the file upload limit",
+    @Operation(
+            summary = "Get the file upload limit",
             description = "Returns the maximum individual file size reported to Stowbase clients for this tenant.")
     @GetMapping("/file-size-limit")
     public ResponseEntity<ApiResponse<FileSizeLimitResponse>> getFileSizeLimit() {
         return ApiResponse.success(configUseCase.getFileSizeLimit());
     }
-    
+
     @ExternalApi
-    @Operation(summary = "Get Office client settings",
+    @Operation(
+            summary = "Get Office client settings",
             description = "Returns the Office connection type and authentication mode used by Stowbase clients.")
     @AnonymousAccessible
     @GetMapping("/office")
@@ -52,7 +53,8 @@ public class ConfigController {
     }
 
     @ExternalApi
-    @Operation(summary = "Get Stowbase client settings",
+    @Operation(
+            summary = "Get Stowbase client settings",
             description = "Returns the current tenant settings used to initialize the Stowbase client.")
     @AnonymousAccessible
     @GetMapping
@@ -62,7 +64,8 @@ public class ConfigController {
     }
 
     /** 화면 전용(외부 API 아님) — 외부 API 호출자(프로비저닝 서버)는 생성 시점에 유형·모드를 이미 안다 */
-    @Operation(summary = "Get tenant type and user mode",
+    @Operation(
+            summary = "Get tenant type and user mode",
             description = "Returns the requesting tenant's tenantType and userMode. Both are fixed after creation.")
     @AnonymousAccessible
     @GetMapping("/tenant")
@@ -72,8 +75,7 @@ public class ConfigController {
 
     /** USER·ADMIN 공용 — 응답은 ApiResponse 로 감싸지 않는다(프론트 차단 판단이 이 형태를 읽음) */
     @ExternalApi
-    @Operation(summary = "Get the license status",
-            description = "Returns the license state for the current tenant.")
+    @Operation(summary = "Get the license status", description = "Returns the license state for the current tenant.")
     @GetMapping("/license-status")
     public ResponseEntity<?> getLicenseStatus() {
         try {
@@ -81,8 +83,7 @@ public class ConfigController {
             if (licenseStateMap == null) {
                 ResultCode resultCode = ResultCode.LICENSE_FILE_NOT_EXIST;
 
-                return ResponseEntity
-                        .status(HttpStatus.NOT_FOUND)
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
                         .body(new LicenseErrorResponse(resultCode.getCode(), resultCode.name()));
             }
 
@@ -91,14 +92,11 @@ public class ConfigController {
         } catch (LicenseValidatorException e) {
             ResultCode resultCode = ResultCode.fromCode(e.getResultCode());
 
-            return ResponseEntity
-                    .status(HttpStatus.BAD_REQUEST)
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new LicenseErrorResponse(resultCode.getCode(), resultCode.name()));
         } catch (LicenseException e) {
-            return ResponseEntity
-                    .status(HttpStatus.INTERNAL_SERVER_ERROR)
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(new LicenseErrorResponse(ResultCode.LICENSE));
         }
     }
-
 }

@@ -1,10 +1,9 @@
 package com.stowbase.email.template.query;
 
 import com.stowbase.email.template.enums.EmailTemplateKey;
+import java.util.Locale;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.Locale;
 
 @Getter
 @Builder

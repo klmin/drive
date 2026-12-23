@@ -16,18 +16,17 @@ import org.mapstruct.Mapping;
 public interface RecentRequestConverter {
 
     @Mapping(target = "resourceType", source = "request.rt")
-    @Mapping(target = "ownerId",      source = "request.oi")
-    @Mapping(target = "startDate",    source = "request.sd")
-    @Mapping(target = "endDate",      source = "request.ed")
-    @Mapping(target = "fileType",     source = "request.ft")
-    @Mapping(target = "cursorValue",  source = "pagingRequest.cv")
-    @Mapping(target = "cursorId",     source = "pagingRequest.ci")
-    @Mapping(target = "cursorType",   source = "pagingRequest.ct")
-    @Mapping(target = "pageSize",     source = "pagingRequest.ps")
+    @Mapping(target = "ownerId", source = "request.oi")
+    @Mapping(target = "startDate", source = "request.sd")
+    @Mapping(target = "endDate", source = "request.ed")
+    @Mapping(target = "fileType", source = "request.ft")
+    @Mapping(target = "cursorValue", source = "pagingRequest.cv")
+    @Mapping(target = "cursorId", source = "pagingRequest.ci")
+    @Mapping(target = "cursorType", source = "pagingRequest.ct")
+    @Mapping(target = "pageSize", source = "pagingRequest.ps")
     RecentListCommand toListCommand(RecentListRequest request, CursorPagingRequest pagingRequest);
 
-    @Mapping(target = "resourceSeq",     source = "rs")
+    @Mapping(target = "resourceSeq", source = "rs")
     @Mapping(target = "sharedByUserSeq", source = "ss")
     RecentSaveCommand toSaveCommand(RecentSaveRequest request);
-
 }

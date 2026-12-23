@@ -12,14 +12,6 @@ import com.stowbase.csv.support.CsvReaders;
 import com.stowbase.csv.support.CsvValidator;
 import com.stowbase.util.ObjectUtil;
 import com.stowbase.util.StringUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.csv.CSVParser;
-import org.apache.commons.csv.CSVRecord;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -29,88 +21,110 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.csv.CSVParser;
+import org.apache.commons.csv.CSVRecord;
+import org.springframework.stereotype.Service;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class CsvParsingService {
-    
+
     private final CsvValidator csvValidator;
     private final CsvComponentRegistry csvComponentRegistry;
-    
+
     public <T> CsvParseResult<T> csvParse(MultipartFile file, Class<T> clazz) {
-        
+
         try {
-            
+
             csvValidator.validateExtension(file.getOriginalFilename());
             csvValidator.validateSize(file);
-            
+
             try (InputStream is = file.getInputStream();
-                 Reader reader = CsvReaders.openUtf8Reader(is);
-                 CSVParser parser = CsvFormats.readerForUserImport().parse(reader)
-            ) {
+                    Reader reader = CsvReaders.openUtf8Reader(is);
+                    CSVParser parser = CsvFormats.readerForUserImport().parse(reader)) {
                 csvValidator.validateHeader(clazz, parser);
                 return parseToObjects(clazz, parser);
             }
-            
-        }catch (MalformedInputException e){
+
+        } catch (MalformedInputException e) {
             log.error("[csvParse MalformedInputException]", e);
             return CsvParseResult.globalFail(CsvErrorCode.UNSUPPORTED_ENCODING);
-        }catch (IOException e){
+        } catch (IOException e) {
             log.error("[csvParse IOException]", e);
             return CsvParseResult.globalFail(CsvErrorCode.INVALID_FORMAT);
         } catch (CsvException e) {
             log.error("[csvParse CsvException]", e);
             return CsvParseResult.globalFail(e.getCode());
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("[csvParse Exception]", e);
             return CsvParseResult.globalFail(CsvErrorCode.UNKNOWN_ERROR);
         }
     }
-    
-    private <T> CsvParseResult<T> parseToObjects(Class<T> clazz, CSVParser csvParser){
-        
+
+    private <T> CsvParseResult<T> parseToObjects(Class<T> clazz, CSVParser csvParser) {
+
         var meta = csvComponentRegistry.metaOf(clazz);
         List<CsvParseData<T>> csvParseDataList = new ArrayList<>();
         List<String> headers = new ArrayList<>(csvParser.getHeaderNames());
-        
-        for(CSVRecord csvRecord : csvParser){
-            
+
+        for (CSVRecord csvRecord : csvParser) {
+
             T obj = createObject(clazz);
             String failReason = null;
-            
+
             for (var f : meta.fields()) {
-                
+
                 String key = f.key();
                 String fieldName = f.field().getName();
                 Object parsedValue = null;
                 String rawValue = null;
                 boolean required = f.csvField().required();
-                
+
                 try {
                     rawValue = csvRecord.get(key);
                     parsedValue = parseField(rawValue, f);
                 } catch (IllegalArgumentException | IllegalStateException e) {
                     if (required) {
-                        log.error("[csv] record not found. class: {}, rawValue : {}, field: {}, key : {}", clazz.getName(), rawValue, fieldName, key, e);
+                        log.error(
+                                "[csv] record not found. class: {}, rawValue : {}, field: {}, key : {}",
+                                clazz.getName(),
+                                rawValue,
+                                fieldName,
+                                key,
+                                e);
                         failReason = StringUtil.nvl(failReason, CsvErrorCode.MISSING_REQUIRED_FIELD.toString());
                     }
                 } catch (CsvException e) {
-                    log.error("[csv] field invalid. class: {}, rawValue : {}, field: {}, key : {}", clazz.getName(), rawValue, fieldName, key, e);
+                    log.error(
+                            "[csv] field invalid. class: {}, rawValue : {}, field: {}, key : {}",
+                            clazz.getName(),
+                            rawValue,
+                            fieldName,
+                            key,
+                            e);
                     failReason = StringUtil.nvl(failReason, e.getMessage());
-                    
                 }
-                
+
                 try {
                     Field field = f.field();
                     field.set(obj, parsedValue);
                 } catch (IllegalAccessException | IllegalArgumentException e) {
-                    log.error("[csv] field set fail. class: {}, parsedValue : {}, field: {}, key : {}", clazz.getName(), parsedValue, fieldName, key, e);
+                    log.error(
+                            "[csv] field set fail. class: {}, parsedValue : {}, field: {}, key : {}",
+                            clazz.getName(),
+                            parsedValue,
+                            fieldName,
+                            key,
+                            e);
                     failReason = StringUtil.nvl(failReason, CsvErrorCode.INVALID_VALUE.getMessage());
                 }
-                
             }
-            
+
             if (failReason == null) {
                 try {
                     csvValidator.validateRow(obj, meta);
@@ -118,93 +132,90 @@ public class CsvParsingService {
                     failReason = e.getMessage();
                 }
             }
-            
+
             if (csvParser.getHeaderMap().size() < csvRecord.values().length) {
                 failReason = StringUtil.nvl(failReason, CsvErrorCode.UNSUPPORTED_COLUMN.getMessage());
             }
-            
+
             csvParseDataList.add(new CsvParseData<>(obj, csvRecord.toMap(), failReason));
         }
-        
+
         applyDatasetValidators(meta, csvParseDataList);
-        
+
         return CsvParseResult.success(headers, csvParseDataList);
     }
-    
+
     private Object parseField(String rawValue, CsvFieldMeta csvFieldMeta) throws CsvException {
-        
+
         boolean required = csvFieldMeta.csvField().required();
-         
-        if(!StringUtils.hasText(rawValue)){
-            if(required){
+
+        if (!StringUtils.hasText(rawValue)) {
+            if (required) {
                 throw CsvException.error(CsvErrorCode.MISSING_REQUIRED_FIELD, null);
             }
             return null;
         }
-        
+
         String trimValue = rawValue.trim();
-        
+
         var normalized = csvValidator.normalize(trimValue, csvFieldMeta);
-        
+
         if (!StringUtils.hasText(normalized)) {
-            if(required){
+            if (required) {
                 throw CsvException.error(CsvErrorCode.MISSING_REQUIRED_FIELD, null);
             }
             return null;
         }
-        
+
         csvValidator.validateValue(normalized, csvFieldMeta);
-        
+
         return csvComponentRegistry.typeHandler(csvFieldMeta.type()).convertAndValidate(normalized, csvFieldMeta);
-        
     }
-    
+
     private <T> void applyDatasetValidators(CsvClassMeta meta, List<CsvParseData<T>> rows) {
-        
-        List<CsvFieldMeta> uniqueFields = meta.fields()
-                                              .stream()
-                                              .filter(f -> f.csvField().unique())
-                                              .toList();
-        
-        if (uniqueFields.isEmpty()){
+
+        List<CsvFieldMeta> uniqueFields =
+                meta.fields().stream().filter(f -> f.csvField().unique()).toList();
+
+        if (uniqueFields.isEmpty()) {
             return;
         }
-        
+
         Map<CsvFieldMeta, Map<String, Integer>> seenByField = new LinkedHashMap<>();
-        
+
         for (CsvFieldMeta f : uniqueFields) {
             seenByField.put(f, new LinkedHashMap<>());
         }
-        
+
         for (int i = 0; i < rows.size(); i++) {
-            
+
             var row = rows.get(i);
-    
+
             for (CsvFieldMeta f : uniqueFields) {
-                
+
                 String val = extractStringValue(row.data(), f);
-                
+
                 if (!StringUtils.hasText(val)) {
                     continue;
                 }
-    
+
                 Map<String, Integer> seen = seenByField.get(f);
                 Integer firstIdx = seen.get(val);
-    
+
                 if (firstIdx != null) {
-                   
+
                     if (!StringUtils.hasText(row.failureReason())) {
                         var updated = row.withFailureReason(CsvErrorCode.DUPLICATE_ROW.getMessage());
                         rows.set(i, updated);
                     }
                     continue;
                 }
-                
+
                 seen.put(val, i);
             }
         }
     }
-    
+
     private <T> T createObject(Class<T> clazz) throws CsvException {
         try {
             return clazz.getDeclaredConstructor().newInstance();
@@ -213,7 +224,7 @@ public class CsvParsingService {
             throw CsvException.of(CsvErrorCode.UNKNOWN_ERROR);
         }
     }
-    
+
     private <T> String extractStringValue(T obj, CsvFieldMeta f) {
         try {
             Field field = f.field();
@@ -224,6 +235,4 @@ public class CsvParsingService {
             return null;
         }
     }
-    
-    
 }

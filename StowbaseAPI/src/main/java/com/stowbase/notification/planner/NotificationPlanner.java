@@ -6,5 +6,6 @@ import com.stowbase.notification.planner.result.NotificationPlannerResult;
 
 public interface NotificationPlanner {
     ActionType supports();
+
     NotificationPlannerResult plan(NotificationPlannerDto command);
 }

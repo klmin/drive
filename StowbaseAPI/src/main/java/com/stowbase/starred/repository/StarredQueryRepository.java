@@ -2,7 +2,6 @@ package com.stowbase.starred.repository;
 
 import com.stowbase.starred.data.StarredData;
 import com.stowbase.starred.query.StarredListQuery;
-
 import java.util.List;
 
 /**

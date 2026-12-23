@@ -13,7 +13,7 @@ public enum AppProfile {
     DEV(ProfileConstants.DEV),
     STAGE(ProfileConstants.STAGE),
     PROD(ProfileConstants.PROD);
-    
+
     @JsonValue
     private final String value;
 }

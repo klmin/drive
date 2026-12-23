@@ -13,10 +13,4 @@ package com.stowbase.share.result;
  * </ul>
  * 두 채널의 겹침(상위 없는 링크 해제 시 외부 target 이 양쪽에서 지워짐)은 멱등이라 허용한다.
  */
-public record ShareUnshareResult
-(
-    ShareDeleteResult targetDeleteResult,
-    ShareDeleteResult linkDeleteResult
-)
-{
-}
+public record ShareUnshareResult(ShareDeleteResult targetDeleteResult, ShareDeleteResult linkDeleteResult) {}

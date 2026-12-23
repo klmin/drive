@@ -7,6 +7,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -14,8 +15,6 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.PartitionKey;
 import org.hibernate.type.YesNoConverter;
-
-import java.time.Instant;
 
 /**
  * tb_share_target — 공유 대상(HASH(user_seq) 파티션, PK (user_seq, share_target_seq)). share_target_seq 는 identity 라 단독 {@code @Id}(tb_share 와 같은 매핑).
@@ -33,22 +32,30 @@ public class ShareTarget extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long shareTargetSeq;
+
     @PartitionKey
     private Integer userSeq;
+
     private Long shareSeq;
     private Long resourceSeq;
     private Integer sharedByUserSeq;
     private Instant shareDate;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canView;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canEdit;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canDownload;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canUpload;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canDelete;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canShare;
 }

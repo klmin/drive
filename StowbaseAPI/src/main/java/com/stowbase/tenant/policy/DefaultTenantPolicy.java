@@ -8,12 +8,11 @@ import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.valid.StowbaseAssert;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 규칙 표 — 유형·모드가 추가·변경되면 이 표만 고친다(호출부는 {@link TenantFeature} 만 안다).
@@ -34,9 +33,14 @@ import java.util.Set;
 public class DefaultTenantPolicy implements TenantPolicy {
 
     /** SYSTEM_MANAGED 이면 모드와 무관하게 막는 기능 */
-    private static final Set<TenantFeature> SYSTEM_MANAGED_BLOCKED =
-            EnumSet.of(TenantFeature.LICENSE_MANAGE, TenantFeature.SYSTEM_CONFIG, TenantFeature.LOGIN_SETTING, TenantFeature.SHARE,
-                       TenantFeature.MAIL, TenantFeature.ACCESS_RESTRICTION, TenantFeature.MFA_SETTING);
+    private static final Set<TenantFeature> SYSTEM_MANAGED_BLOCKED = EnumSet.of(
+            TenantFeature.LICENSE_MANAGE,
+            TenantFeature.SYSTEM_CONFIG,
+            TenantFeature.LOGIN_SETTING,
+            TenantFeature.SHARE,
+            TenantFeature.MAIL,
+            TenantFeature.ACCESS_RESTRICTION,
+            TenantFeature.MFA_SETTING);
     /** SYSTEM_MANAGED 이면 조회 응답의 값을 마스킹하는 기능 — allows 는 false, 마스킹은 호출부가 처리 */
     private static final Set<TenantFeature> SYSTEM_MANAGED_MASKED =
             EnumSet.of(TenantFeature.STORAGE_INFO_VIEW, TenantFeature.SYSTEM_INFO_VIEW, TenantFeature.SMTP_INFO_VIEW);
@@ -44,7 +48,8 @@ public class DefaultTenantPolicy implements TenantPolicy {
     private static final Set<TenantFeature> SYSTEM_MANAGED_SINGLE_BLOCKED =
             EnumSet.of(TenantFeature.USER_REGISTER, TenantFeature.API_KEY_MANAGE, TenantFeature.SUB_ACCOUNT_MANAGE);
     /** SYSTEM_MANAGED + SINGLE 에서 조회 응답의 값을 마스킹하는 기능 — allows 는 false, 마스킹은 호출부가 처리 */
-    private static final Set<TenantFeature> SYSTEM_MANAGED_SINGLE_MASKED = EnumSet.of(TenantFeature.API_KEY_INFO_VIEW, TenantFeature.OFFICE_INFO_VIEW);
+    private static final Set<TenantFeature> SYSTEM_MANAGED_SINGLE_MASKED =
+            EnumSet.of(TenantFeature.API_KEY_INFO_VIEW, TenantFeature.OFFICE_INFO_VIEW);
 
     private final TenantFindService tenantFindService;
     private final UserFindService userFindService;
@@ -75,7 +80,8 @@ public class DefaultTenantPolicy implements TenantPolicy {
     public static List<TenantRestrictionCondition> restrictedWhen(ProtectedAccountRule rule) {
         return switch (rule) {
             case MANAGE -> List.of(new TenantRestrictionCondition(null, null, true));
-            case UPDATE, SELF_PASSWORD -> List.of(new TenantRestrictionCondition(TenantType.SYSTEM_MANAGED, null, true));
+            case UPDATE, SELF_PASSWORD ->
+                List.of(new TenantRestrictionCondition(TenantType.SYSTEM_MANAGED, null, true));
         };
     }
 
@@ -102,7 +108,8 @@ public class DefaultTenantPolicy implements TenantPolicy {
 
     @Override
     public void requireManageableUser(int userSeq) {
-        StowbaseAssert.throwIfTrue(userFindService.findTenantSeqIfProtected(userSeq) != null, UserErrorCode.PROTECTED_USER);
+        StowbaseAssert.throwIfTrue(
+                userFindService.findTenantSeqIfProtected(userSeq) != null, UserErrorCode.PROTECTED_USER);
     }
 
     @Override

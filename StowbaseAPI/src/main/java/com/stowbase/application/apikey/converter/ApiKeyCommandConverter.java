@@ -1,11 +1,11 @@
 package com.stowbase.application.apikey.converter;
 
 import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.apikey.dto.ApiKeyIssueDto;
+import com.stowbase.apikey.query.ApiKeyListQuery;
 import com.stowbase.application.apikey.ApiKeyActor;
 import com.stowbase.application.apikey.command.ApiKeyIssueCommand;
 import com.stowbase.application.apikey.command.ApiKeyListCommand;
-import com.stowbase.apikey.dto.ApiKeyIssueDto;
-import com.stowbase.apikey.query.ApiKeyListQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -13,7 +13,9 @@ import org.mapstruct.Mapping;
  * Command + Actor → 도메인 dto 변환 전담.
  * 어댑터의 request → Command 변환은 각 진입점의 컨버터가 담당한다.
  */
-@Mapper(componentModel = "spring", imports = {CursorPaginationQuery.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {CursorPaginationQuery.class})
 public interface ApiKeyCommandConverter {
 
     /** tenantSeq 는 Command·Actor 양쪽에 있어 출처를 명시한다 — 키가 속할 테넌트는 요청값이다 */
@@ -31,6 +33,9 @@ public interface ApiKeyCommandConverter {
      */
     @Mapping(target = "tenantSeq", source = "tenantSeq")
     @Mapping(target = "registerUserSeq", source = "registerUserSeq")
-    @Mapping(target = "page", expression = "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
+    @Mapping(
+            target = "page",
+            expression =
+                    "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
     ApiKeyListQuery toListQuery(ApiKeyListCommand command, Integer tenantSeq, Integer registerUserSeq);
 }

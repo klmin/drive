@@ -1,7 +1,6 @@
 package com.stowbase.global.jooq;
 
 import com.stowbase.global.time.StowbaseTime;
-
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -12,8 +11,7 @@ import java.time.format.DateTimeParseException;
 /** 커서 목록 조회 보조 — 클라이언트가 되돌려 보낸 커서 값 해석(구 {@code global/jdbc/JdbcTimes.cursorTimestamp}, 10-30 작업 B P4 에서 옮김). */
 public final class JooqCursors {
 
-    private JooqCursors() {
-    }
+    private JooqCursors() {}
 
     /**
      * 날짜 정렬 커서 값 바인딩용 — SQL 은 {@code CAST(:cursorValue AS TIMESTAMPTZ)} 그대로 두고 값에 오프셋을 붙인다.
@@ -25,7 +23,8 @@ public final class JooqCursors {
         String raw = String.valueOf(cursorValue);
         try {
             LocalDateTime local = LocalDateTime.parse(raw, LOCAL_CURSOR);
-            return OffsetDateTime.ofInstant(StowbaseTime.toInstant(local), ZoneOffset.UTC).toString();
+            return OffsetDateTime.ofInstant(StowbaseTime.toInstant(local), ZoneOffset.UTC)
+                    .toString();
         } catch (DateTimeParseException e) {
             return raw;
         }

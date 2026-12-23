@@ -2,14 +2,13 @@ package com.stowbase.user.data;
 
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
+import java.time.Instant;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
-import java.util.List;
 
 @Getter
 @Builder
@@ -25,6 +24,7 @@ public class UserPendingDeleteData {
     private RoleType roleType;
     /** 삭제 대기 목록(findPendingDeleteUsers) 전용 — 보유 역할(enum 순서) */
     private List<RoleType> roles;
+
     private Instant pendingDeleteDate;
     private String profileImageKey;
     private Instant deleteScheduleTime;

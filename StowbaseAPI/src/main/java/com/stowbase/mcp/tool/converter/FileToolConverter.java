@@ -37,6 +37,4 @@ public interface FileToolConverter {
     @Mapping(target = "webViewUrl", source = "webViewUrl")
     @Mapping(target = "editUrl", source = "editUrl")
     FileUploadToolResponse toUploadResponse(FileContentUploadInfo info, String webViewUrl, String editUrl);
-
-
 }

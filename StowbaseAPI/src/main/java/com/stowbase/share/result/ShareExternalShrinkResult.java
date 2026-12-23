@@ -1,7 +1,6 @@
 package com.stowbase.share.result;
 
 import com.stowbase.partition.PartitionKey;
-
 import java.util.List;
 import java.util.Set;
 
@@ -10,13 +9,9 @@ import java.util.Set;
  *
  * @param preserveUserSeqSet 교체 후 target 으로 남아 접근이 유지되는 유저 — 정리에서 제외
  */
-public record ShareExternalShrinkResult
-(
-    Integer sharedByUserSeq,
-    Integer ownerTenantSeq,
-    List<PartitionKey> cleanUpPartitionKeys,
-    boolean deleteDescendants,
-    Set<Integer> preserveUserSeqSet
-)
-{
-}
+public record ShareExternalShrinkResult(
+        Integer sharedByUserSeq,
+        Integer ownerTenantSeq,
+        List<PartitionKey> cleanUpPartitionKeys,
+        boolean deleteDescendants,
+        Set<Integer> preserveUserSeqSet) {}

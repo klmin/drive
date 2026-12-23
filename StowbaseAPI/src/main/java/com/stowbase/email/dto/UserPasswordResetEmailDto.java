@@ -1,9 +1,8 @@
 package com.stowbase.email.dto;
 
+import java.util.Locale;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.Locale;
 
 @Builder
 @Getter

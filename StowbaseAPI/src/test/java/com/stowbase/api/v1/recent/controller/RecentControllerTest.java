@@ -1,7 +1,8 @@
 package com.stowbase.api.v1.recent.controller;
 
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
@@ -11,16 +12,14 @@ import com.stowbase.api.v1.starred.response.StarredListResponse;
 import com.stowbase.common.search.enums.FileType;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.resource.enums.ResourceType;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom
 @Transactional
@@ -34,7 +33,7 @@ class RecentControllerTest extends AbstractMvcTest {
     @Test
     @WithMockUserCustom(userSeq = 859)
     @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
-    void listWithCursor(){
+    void listWithCursor() {
 
         Integer pi = 1;
         Integer ps = 5;
@@ -52,21 +51,21 @@ class RecentControllerTest extends AbstractMvcTest {
 
         var params = multiValueMap(request, cursorPagingRequest);
 
-        ApiResponse<List<StarredListResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<StarredListResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         Assertions.assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());
         assertEquals(ps, response.getPageSize());
         Assertions.assertNotNull(response.getHasNext());
-
     }
 
     @Test
     @WithMockUserCustom(userSeq = 669)
     @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void save() {
-        
+
         performRecentSave(25149L, 668);
         performRecentSave(25167L, 668);
         performRecentSave(25162L, 668);
@@ -82,12 +81,11 @@ class RecentControllerTest extends AbstractMvcTest {
         assertTrue(response.isResult());
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());*/
-        
 
     }
-    
-    private void performRecentSave(Long rs, Integer ss){
+
+    private void performRecentSave(Long rs, Integer ss) {
         RecentSaveRequest request = new RecentSaveRequest(rs, ss);
-        postForObject(request, new TypeReference<>(){}, status().isOk());
+        postForObject(request, new TypeReference<>() {}, status().isOk());
     }
 }

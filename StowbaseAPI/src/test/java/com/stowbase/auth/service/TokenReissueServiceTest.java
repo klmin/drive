@@ -1,23 +1,23 @@
 package com.stowbase.auth.service;
 
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.auth.token.refresh.entity.RefreshToken;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertAll;
+
 import com.stowbase.auth.exception.AuthErrorCode;
+import com.stowbase.auth.token.refresh.entity.RefreshToken;
 import com.stowbase.auth.token.refresh.result.RefreshTokenReissueResult;
 import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import com.stowbase.auth.utils.JwtProvider;
 import com.stowbase.auth.utils.UuidV7Generator;
 import com.stowbase.common.ServiceTest;
 import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertAll;
 
 @DisplayName("Auth [Service Layer] -> TokenReissueService 테스트")
 public class TokenReissueServiceTest extends ServiceTest {
@@ -71,8 +71,7 @@ public class TokenReissueServiceTest extends ServiceTest {
             assertAll(
                     () -> assertThat(result).isNotNull(),
                     () -> assertThat(result.accessToken()).isNotBlank(),
-                    () -> assertThat(result.refreshToken()).isNotBlank()
-            );
+                    () -> assertThat(result.refreshToken()).isNotBlank());
         }
     }
 }

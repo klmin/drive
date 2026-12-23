@@ -1,10 +1,9 @@
 package com.stowbase.cleanup.storage.constants;
 
 import com.stowbase.storage.constants.StorageConstants;
+import java.time.Duration;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-
-import java.time.Duration;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class StorageDeletionConstants {
@@ -28,5 +27,6 @@ public class StorageDeletionConstants {
     public static final Duration RUN_TIME_BUDGET = Duration.ofMinutes(4);
 
     /** 삭제 직전 방어 — 아직 tb_resource·tb_resource_version 이 참조하는 key 는 지우지 않고 이 사유로 실패 처리(시도 상한에 닿으면 수동 확인) */
-    public static final String REFERENCED_ERROR = "REFERENCED: key is still referenced by tb_resource or tb_resource_version";
+    public static final String REFERENCED_ERROR =
+            "REFERENCED: key is still referenced by tb_resource or tb_resource_version";
 }

@@ -1,5 +1,9 @@
 package com.stowbase.auditlog.aspect;
-import com.stowbase.common.AuditMockTest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.context.AuditLogContext;
@@ -9,6 +13,8 @@ import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.payload.AuditLogPayload;
 import com.stowbase.auditlog.sender.AuditLogSender;
 import com.stowbase.auditlog.validator.AuditLogPayloadValidator;
+import com.stowbase.common.AuditMockTest;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,13 +22,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
 import org.springframework.aop.aspectj.annotation.AspectJProxyFactory;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.verify;
 
 /**
  * AuditLogAspect 단위 테스트. 트랜잭션 컨텍스트가 없으므로 정상 종료 시 즉시 전송된다.
@@ -32,10 +31,14 @@ import static org.mockito.Mockito.verify;
 @DisplayName("AuditLogAspect 단위 테스트(선언형 이벤트 방출 포함)")
 class AuditLogAspectTest extends AuditMockTest {
 
-    @Mock private AuditLogPayloadValidator validator;
-    @Mock private AuditLogSender sender;
+    @Mock
+    private AuditLogPayloadValidator validator;
 
-    @Captor private ArgumentCaptor<List<AuditLogPayload>> payloadsCaptor;
+    @Mock
+    private AuditLogSender sender;
+
+    @Captor
+    private ArgumentCaptor<List<AuditLogPayload>> payloadsCaptor;
 
     /** 홀더는 ThreadLocal — 앞선 테스트가 남긴 컨텍스트가 섞이지 않게 */
     @BeforeEach
@@ -86,8 +89,7 @@ class AuditLogAspectTest extends AuditMockTest {
     @Test
     @DisplayName("예외 발생 시 exceptionEventName을 FAILURE로 방출하고 원본 예외를 다시 던진다")
     void exceptionPath_emitsExceptionEventAndRethrows() {
-        assertThatThrownBy(() -> proxy().boom())
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> proxy().boom()).isInstanceOf(IllegalStateException.class);
 
         verify(sender).send(payloadsCaptor.capture());
         List<AuditLogPayload> sent = payloadsCaptor.getValue();
@@ -100,7 +102,9 @@ class AuditLogAspectTest extends AuditMockTest {
     // --- 프록시 대상(테스트 전용) ---
     interface Sample {
         void logout();
+
         void withContext();
+
         void boom();
     }
 
@@ -118,7 +122,7 @@ class AuditLogAspectTest extends AuditMockTest {
                     .eventName(EventName.FILE_DELETE)
                     .objectSeq(1L)
                     .objectName("파일.txt")
-                    .resourcePath("영업팀/2026/")   // payload 단계에서 trailing slash 제거되는지 검증용
+                    .resourcePath("영업팀/2026/") // payload 단계에서 trailing slash 제거되는지 검증용
                     .build());
         }
 

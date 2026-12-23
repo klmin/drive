@@ -1,15 +1,14 @@
 package com.stowbase.oauth2.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+
 import com.stowbase.global.ratelimit.LocalRateLimiter;
 import com.stowbase.global.ratelimit.RateLimiter;
 import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import org.jooq.Condition;
-import org.jooq.DSLContext;
-import org.jooq.Table;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,11 +17,11 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
+import org.jooq.Condition;
+import org.jooq.DSLContext;
+import org.jooq.Table;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /** 익명 DCR 등록 횟수 제한 — IP 별은 공용 RateLimiter 토큰 버킷, 전역은 DB 기준. */
 @DisplayName("OAuth2ClientRegistrationRateLimiter — IP 별·전역 등록 제한")
@@ -36,8 +35,11 @@ class OAuth2ClientRegistrationRateLimiterTest {
     }
 
     private OAuth2ClientRegistrationRateLimiter limiter(int perIp, int global, RateLimiter rateLimiter) {
-        return new OAuth2ClientRegistrationRateLimiter(dsl,
-                new OAuth2RegistrationProperty(perIp, global, Duration.ofHours(1), Duration.ofDays(7)), rateLimiter, meters);
+        return new OAuth2ClientRegistrationRateLimiter(
+                dsl,
+                new OAuth2RegistrationProperty(perIp, global, Duration.ofHours(1), Duration.ofDays(7)),
+                rateLimiter,
+                meters);
     }
 
     private void recentRegistrations(int count) {
@@ -56,7 +58,9 @@ class OAuth2ClientRegistrationRateLimiterTest {
         Duration wait = limiter.tryAcquire("10.0.0.1");
         assertThat(wait).as("1시간에 3개 → 토큰 하나 약 20분").isBetween(Duration.ofMinutes(19), Duration.ofMinutes(21));
         assertThat(limiter.tryAcquire("10.0.0.2")).isZero();
-        assertThat(meters.counter("stowbase.rate.limit.rejected", "rule", "dcr-ip").count()).isEqualTo(1);
+        assertThat(meters.counter("stowbase.rate.limit.rejected", "rule", "dcr-ip")
+                        .count())
+                .isEqualTo(1);
     }
 
     @Test

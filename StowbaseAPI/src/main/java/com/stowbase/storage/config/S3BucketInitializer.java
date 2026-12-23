@@ -6,6 +6,8 @@ import com.stowbase.storage.properties.S3ConnectionProperty;
 import com.stowbase.storage.properties.StorageProperty;
 import com.stowbase.upload.session.properties.UploadSessionProperty;
 import jakarta.annotation.PostConstruct;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -18,9 +20,6 @@ import software.amazon.awssdk.services.s3.model.LifecycleRule;
 import software.amazon.awssdk.services.s3.model.LifecycleRuleFilter;
 import software.amazon.awssdk.services.s3.model.NoSuchBucketException;
 import software.amazon.awssdk.services.s3.model.S3Exception;
-
-import java.util.ArrayList;
-import java.util.List;
 
 /**
  * 기동 시 버킷 존재와 미완성 멀티파트 정리 lifecycle 규칙을 보장한다.
@@ -61,8 +60,12 @@ public class S3BucketInitializer {
     /** @return 버킷이 있다고 확인됐거나 만들었으면 true */
     boolean ensureBucket() {
         String bucket = connection.bucketName();
-        log.info("[Storage init] type: {}, bucket: {}, endpoint: {}, region: {}",
-                 storageProperty.type(), bucket, connection.endpoint(), connection.region());
+        log.info(
+                "[Storage init] type: {}, bucket: {}, endpoint: {}, region: {}",
+                storageProperty.type(),
+                bucket,
+                connection.endpoint(),
+                connection.region());
 
         try {
             s3Client.headBucket(req -> req.bucket(bucket));
@@ -72,7 +75,11 @@ public class S3BucketInitializer {
         } catch (S3Exception e) {
             if (e.statusCode() != 404) {
                 // 권한 부족(403) 등은 생성 시도로 해결되지 않으므로 기동은 계속하고 첫 요청에서 드러나게 둔다.
-                log.warn("[Storage init] headBucket failed, skip create. bucket: {}, status: {}", bucket, e.statusCode(), e);
+                log.warn(
+                        "[Storage init] headBucket failed, skip create. bucket: {}, status: {}",
+                        bucket,
+                        e.statusCode(),
+                        e);
                 return false;
             }
         }
@@ -92,23 +99,30 @@ public class S3BucketInitializer {
             List<LifecycleRule> current = currentRules(bucket);
             warnObjectExpiration(bucket, current);
 
-            boolean present = current.stream().anyMatch(r -> ABORT_RULE_ID.equals(r.id())
-                    && r.abortIncompleteMultipartUpload() != null
-                    && Integer.valueOf(days).equals(r.abortIncompleteMultipartUpload().daysAfterInitiation())
-                    && r.status() == ExpirationStatus.ENABLED);
+            boolean present = current.stream()
+                    .anyMatch(r -> ABORT_RULE_ID.equals(r.id())
+                            && r.abortIncompleteMultipartUpload() != null
+                            && Integer.valueOf(days)
+                                    .equals(r.abortIncompleteMultipartUpload().daysAfterInitiation())
+                            && r.status() == ExpirationStatus.ENABLED);
             if (present) {
                 return;
             }
             // 운영자가 이미 버킷 전체에 같거나 더 짧은 미완성 멀티파트 정리 규칙을 두었으면 그 정책을 따른다(겹치는 규칙을 더하지 않음)
             var covering = current.stream()
-                                  .filter(r -> !ABORT_RULE_ID.equals(r.id()) && r.status() == ExpirationStatus.ENABLED && coversWholeBucket(r))
-                                  .filter(r -> r.abortIncompleteMultipartUpload() != null
-                                          && r.abortIncompleteMultipartUpload().daysAfterInitiation() != null
-                                          && r.abortIncompleteMultipartUpload().daysAfterInitiation() <= days)
-                                  .findFirst();
+                    .filter(r -> !ABORT_RULE_ID.equals(r.id())
+                            && r.status() == ExpirationStatus.ENABLED
+                            && coversWholeBucket(r))
+                    .filter(r -> r.abortIncompleteMultipartUpload() != null
+                            && r.abortIncompleteMultipartUpload().daysAfterInitiation() != null
+                            && r.abortIncompleteMultipartUpload().daysAfterInitiation() <= days)
+                    .findFirst();
             if (covering.isPresent()) {
-                log.info("[Storage init] lifecycle: existing rule already aborts incomplete multipart uploads, keep it. bucket: {}, rule: {}, days: {}",
-                         bucket, covering.get().id(), covering.get().abortIncompleteMultipartUpload().daysAfterInitiation());
+                log.info(
+                        "[Storage init] lifecycle: existing rule already aborts incomplete multipart uploads, keep it. bucket: {}, rule: {}, days: {}",
+                        bucket,
+                        covering.get().id(),
+                        covering.get().abortIncompleteMultipartUpload().daysAfterInitiation());
                 return;
             }
 
@@ -119,17 +133,22 @@ public class S3BucketInitializer {
                 }
             }
             rules.add(LifecycleRule.builder()
-                                   .id(ABORT_RULE_ID)
-                                   .status(ExpirationStatus.ENABLED)
-                                   .filter(LifecycleRuleFilter.builder().prefix("").build())
-                                   .abortIncompleteMultipartUpload(AbortIncompleteMultipartUpload.builder().daysAfterInitiation(days).build())
-                                   .build());
-            s3Client.putBucketLifecycleConfiguration(req -> req.bucket(bucket).lifecycleConfiguration(c -> c.rules(rules)));
+                    .id(ABORT_RULE_ID)
+                    .status(ExpirationStatus.ENABLED)
+                    .filter(LifecycleRuleFilter.builder().prefix("").build())
+                    .abortIncompleteMultipartUpload(AbortIncompleteMultipartUpload.builder()
+                            .daysAfterInitiation(days)
+                            .build())
+                    .build());
+            s3Client.putBucketLifecycleConfiguration(
+                    req -> req.bucket(bucket).lifecycleConfiguration(c -> c.rules(rules)));
             log.info("[Storage init] lifecycle rule set. bucket: {}, rule: {}, days: {}", bucket, ABORT_RULE_ID, days);
         } catch (RuntimeException e) {
             // 스토리지가 lifecycle 을 지원하지 않거나 권한이 없음 — 세션 정리 스케줄러·삭제 워커가 1차 정리를 하므로 기동은 계속
-            log.warn("[Storage init] lifecycle rule not set (configure AbortIncompleteMultipartUpload manually). bucket: {}, reason: {}",
-                     bucket, e.getMessage());
+            log.warn(
+                    "[Storage init] lifecycle rule not set (configure AbortIncompleteMultipartUpload manually). bucket: {}, reason: {}",
+                    bucket,
+                    e.getMessage());
         }
     }
 
@@ -139,11 +158,17 @@ public class S3BucketInitializer {
      */
     private void warnObjectExpiration(String bucket, List<LifecycleRule> rules) {
         for (LifecycleRule r : rules) {
-            if (r.status() == ExpirationStatus.ENABLED && r.expiration() != null
+            if (r.status() == ExpirationStatus.ENABLED
+                    && r.expiration() != null
                     && (r.expiration().days() != null || r.expiration().date() != null)) {
-                log.warn("[Storage init] lifecycle rule expires objects — if it matches Stowbase object keys, user files will be deleted. "
-                                 + "bucket: {}, rule: {}, scope: {}, days: {}, date: {}",
-                         bucket, r.id(), coversWholeBucket(r) ? "whole bucket" : describeFilter(r), r.expiration().days(), r.expiration().date());
+                log.warn(
+                        "[Storage init] lifecycle rule expires objects — if it matches Stowbase object keys, user files will be deleted. "
+                                + "bucket: {}, rule: {}, scope: {}, days: {}, date: {}",
+                        bucket,
+                        r.id(),
+                        coversWholeBucket(r) ? "whole bucket" : describeFilter(r),
+                        r.expiration().days(),
+                        r.expiration().date());
             }
         }
     }
@@ -155,8 +180,11 @@ public class S3BucketInitializer {
         if (f == null) {
             return rule.prefix() == null || rule.prefix().isEmpty();
         }
-        return (f.prefix() == null || f.prefix().isEmpty()) && f.tag() == null && f.and() == null
-                && f.objectSizeGreaterThan() == null && f.objectSizeLessThan() == null;
+        return (f.prefix() == null || f.prefix().isEmpty())
+                && f.tag() == null
+                && f.and() == null
+                && f.objectSizeGreaterThan() == null
+                && f.objectSizeLessThan() == null;
     }
 
     /**
@@ -168,7 +196,10 @@ public class S3BucketInitializer {
         if (rule.filter() != null || rule.prefix() == null) {
             return rule;
         }
-        return rule.toBuilder().prefix(null).filter(LifecycleRuleFilter.builder().prefix(rule.prefix()).build()).build();
+        return rule.toBuilder()
+                .prefix(null)
+                .filter(LifecycleRuleFilter.builder().prefix(rule.prefix()).build())
+                .build();
     }
 
     @SuppressWarnings("deprecation")
@@ -178,7 +209,8 @@ public class S3BucketInitializer {
 
     private List<LifecycleRule> currentRules(String bucket) {
         try {
-            return s3Client.getBucketLifecycleConfiguration(req -> req.bucket(bucket)).rules();
+            return s3Client.getBucketLifecycleConfiguration(req -> req.bucket(bucket))
+                    .rules();
         } catch (S3Exception e) {
             if (e.statusCode() == 404) {
                 // NoSuchLifecycleConfiguration — 규칙 없음

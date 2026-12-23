@@ -1,13 +1,12 @@
 package com.stowbase.common;
 
-import org.springframework.boot.SpringApplication;
+import java.util.Map;
 import org.springframework.boot.EnvironmentPostProcessor;
+import org.springframework.boot.SpringApplication;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.containers.GenericContainer;
-
-import java.util.Map;
 
 /**
  * {@code stowbase.test.s3-container.enabled=true}(application-test.yml) 이면 공용 RustFS 컨테이너({@link TestS3Container#shared()})를 띄우고
@@ -29,11 +28,14 @@ public class TestS3ContainerEnvironmentPostProcessor implements EnvironmentPostP
             return;
         }
         GenericContainer<?> container = TestS3Container.shared();
-        environment.getPropertySources().addFirst(new MapPropertySource(SOURCE_NAME, Map.of(
-                "storage.connection.endpoint", TestS3Container.endpoint(container),
-                "storage.connection.access-key", TestS3Container.ACCESS_KEY,
-                "storage.connection.secret-key", TestS3Container.SECRET_KEY
-        )));
+        environment
+                .getPropertySources()
+                .addFirst(new MapPropertySource(
+                        SOURCE_NAME,
+                        Map.of(
+                                "storage.connection.endpoint", TestS3Container.endpoint(container),
+                                "storage.connection.access-key", TestS3Container.ACCESS_KEY,
+                                "storage.connection.secret-key", TestS3Container.SECRET_KEY)));
     }
 
     @Override

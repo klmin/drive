@@ -30,6 +30,4 @@ public record SuperAdminShareSettingResponse(
         Boolean externalShareAllowed,
         Boolean allowSpecificUsers,
         Boolean allowOrgLink,
-        Boolean allowPublic
-) {
-}
+        Boolean allowPublic) {}

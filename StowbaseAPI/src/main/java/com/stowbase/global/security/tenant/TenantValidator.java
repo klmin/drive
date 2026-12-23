@@ -4,10 +4,9 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.repository.UserQueryRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * 다건 userSeq의 테넌트 경계를 검증하는 유틸리티. usecase/service에서 명시적으로 호출한다.

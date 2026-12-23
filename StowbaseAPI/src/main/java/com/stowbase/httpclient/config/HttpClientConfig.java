@@ -1,6 +1,5 @@
 package com.stowbase.httpclient.config;
 
-
 import com.stowbase.httpclient.HttpClientProperties;
 import com.stowbase.httpclient.guard.GuardedDnsResolver;
 import com.stowbase.httpclient.guard.GuardedHttpClient;
@@ -21,40 +20,40 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class HttpClientConfig {
-    
+
     @Bean
     public HttpClientProperties httpClientProperties() {
         return HttpClientProperties.defaults();
     }
-    
+
     @Bean
-    public HttpClient httpClient(HttpClientProperties httpClientProperties){
-        
+    public HttpClient httpClient(HttpClientProperties httpClientProperties) {
+
         ConnectionConfig connectionConfig = ConnectionConfig.custom()
-                                                            .setConnectTimeout(Timeout.ofMilliseconds(httpClientProperties.connectionTimeout()))
-                                                            .setSocketTimeout(Timeout.ofMilliseconds(httpClientProperties.socketTimeout()))
-                                                            .setValidateAfterInactivity(Timeout.ofMilliseconds(httpClientProperties.validateAfterInactivity()))
-                                                            .build();
-        
+                .setConnectTimeout(Timeout.ofMilliseconds(httpClientProperties.connectionTimeout()))
+                .setSocketTimeout(Timeout.ofMilliseconds(httpClientProperties.socketTimeout()))
+                .setValidateAfterInactivity(Timeout.ofMilliseconds(httpClientProperties.validateAfterInactivity()))
+                .build();
+
         PoolingHttpClientConnectionManager connManager = new PoolingHttpClientConnectionManager();
         connManager.setMaxTotal(httpClientProperties.maxPool());
         connManager.setDefaultMaxPerRoute(httpClientProperties.maxPerRoute());
         connManager.setDefaultSocketConfig(SocketConfig.DEFAULT);
         connManager.setDefaultConnectionConfig(connectionConfig);
 
-        
         RequestConfig requestConfig = RequestConfig.custom()
-                                                   .setConnectionRequestTimeout(Timeout.ofMilliseconds(httpClientProperties.requestTimeout()))
-                                                   .setResponseTimeout(Timeout.ofMilliseconds(httpClientProperties.responseTimeout()))
-                                                   .build();
+                .setConnectionRequestTimeout(Timeout.ofMilliseconds(httpClientProperties.requestTimeout()))
+                .setResponseTimeout(Timeout.ofMilliseconds(httpClientProperties.responseTimeout()))
+                .build();
         return HttpClients.custom()
-                          .setConnectionManager(connManager)
-                          .setDefaultRequestConfig(requestConfig)
-                          .setConnectionBackoffStrategy(new DefaultBackoffStrategy())
-                          .setKeepAliveStrategy(new DefaultConnectionKeepAliveStrategy())
-                          .setRetryStrategy(new DefaultHttpRequestRetryStrategy(httpClientProperties.retryCount(), Timeout.ofMilliseconds(httpClientProperties.backoff())))
-                          .evictIdleConnections(Timeout.ofMilliseconds(httpClientProperties.idleConnectionTimeout()))
-                          .build();
+                .setConnectionManager(connManager)
+                .setDefaultRequestConfig(requestConfig)
+                .setConnectionBackoffStrategy(new DefaultBackoffStrategy())
+                .setKeepAliveStrategy(new DefaultConnectionKeepAliveStrategy())
+                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(
+                        httpClientProperties.retryCount(), Timeout.ofMilliseconds(httpClientProperties.backoff())))
+                .evictIdleConnections(Timeout.ofMilliseconds(httpClientProperties.idleConnectionTimeout()))
+                .build();
     }
 
     /**
@@ -62,29 +61,31 @@ public class HttpClientConfig {
      * (외부 주소가 302 로 내부 주소로 넘기는 우회 차단). 타임아웃·재시도는 기본 클라이언트와 같다.
      */
     @Bean
-    public GuardedHttpClient guardedHttpClient(HttpClientProperties httpClientProperties, OutboundAddressGuard outboundAddressGuard) {
+    public GuardedHttpClient guardedHttpClient(
+            HttpClientProperties httpClientProperties, OutboundAddressGuard outboundAddressGuard) {
         ConnectionConfig connectionConfig = ConnectionConfig.custom()
-                                                            .setConnectTimeout(Timeout.ofMilliseconds(httpClientProperties.connectionTimeout()))
-                                                            .setSocketTimeout(Timeout.ofMilliseconds(httpClientProperties.socketTimeout()))
-                                                            .setValidateAfterInactivity(Timeout.ofMilliseconds(httpClientProperties.validateAfterInactivity()))
-                                                            .build();
+                .setConnectTimeout(Timeout.ofMilliseconds(httpClientProperties.connectionTimeout()))
+                .setSocketTimeout(Timeout.ofMilliseconds(httpClientProperties.socketTimeout()))
+                .setValidateAfterInactivity(Timeout.ofMilliseconds(httpClientProperties.validateAfterInactivity()))
+                .build();
         PoolingHttpClientConnectionManager connManager = PoolingHttpClientConnectionManagerBuilder.create()
-                                                                                                 .setDnsResolver(new GuardedDnsResolver(outboundAddressGuard))
-                                                                                                 .setMaxConnTotal(httpClientProperties.maxPool())
-                                                                                                 .setMaxConnPerRoute(httpClientProperties.maxPerRoute())
-                                                                                                 .setDefaultSocketConfig(SocketConfig.DEFAULT)
-                                                                                                 .setDefaultConnectionConfig(connectionConfig)
-                                                                                                 .build();
+                .setDnsResolver(new GuardedDnsResolver(outboundAddressGuard))
+                .setMaxConnTotal(httpClientProperties.maxPool())
+                .setMaxConnPerRoute(httpClientProperties.maxPerRoute())
+                .setDefaultSocketConfig(SocketConfig.DEFAULT)
+                .setDefaultConnectionConfig(connectionConfig)
+                .build();
         RequestConfig requestConfig = RequestConfig.custom()
-                                                   .setConnectionRequestTimeout(Timeout.ofMilliseconds(httpClientProperties.requestTimeout()))
-                                                   .setResponseTimeout(Timeout.ofMilliseconds(httpClientProperties.responseTimeout()))
-                                                   .build();
+                .setConnectionRequestTimeout(Timeout.ofMilliseconds(httpClientProperties.requestTimeout()))
+                .setResponseTimeout(Timeout.ofMilliseconds(httpClientProperties.responseTimeout()))
+                .build();
         return new GuardedHttpClient(HttpClients.custom()
-                                                .setConnectionManager(connManager)
-                                                .setDefaultRequestConfig(requestConfig)
-                                                .disableRedirectHandling()
-                                                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(httpClientProperties.retryCount(), Timeout.ofMilliseconds(httpClientProperties.backoff())))
-                                                .evictIdleConnections(Timeout.ofMilliseconds(httpClientProperties.idleConnectionTimeout()))
-                                                .build());
+                .setConnectionManager(connManager)
+                .setDefaultRequestConfig(requestConfig)
+                .disableRedirectHandling()
+                .setRetryStrategy(new DefaultHttpRequestRetryStrategy(
+                        httpClientProperties.retryCount(), Timeout.ofMilliseconds(httpClientProperties.backoff())))
+                .evictIdleConnections(Timeout.ofMilliseconds(httpClientProperties.idleConnectionTimeout()))
+                .build());
     }
 }

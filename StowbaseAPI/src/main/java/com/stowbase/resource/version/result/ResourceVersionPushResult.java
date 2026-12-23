@@ -9,13 +9,9 @@ package com.stowbase.resource.version.result;
  * @param prunedSizeByte     밀려난 버전 크기(없으면 0) — 같은 tx 에서 사용량 차감
  * @param prunedResourceSaveName 밀려난 버전 key(없으면 null) — 같은 tx 에서 삭제 등록(유예)
  */
-public record ResourceVersionPushResult
-(
-    Long resourceVersionSeq,
-    String versionResourceSaveName,
-    boolean isLimitExceeded,
-    long prunedSizeByte,
-    String prunedResourceSaveName
-)
-{
-}
+public record ResourceVersionPushResult(
+        Long resourceVersionSeq,
+        String versionResourceSaveName,
+        boolean isLimitExceeded,
+        long prunedSizeByte,
+        String prunedResourceSaveName) {}

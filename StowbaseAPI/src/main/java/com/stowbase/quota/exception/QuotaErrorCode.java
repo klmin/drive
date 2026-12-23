@@ -20,8 +20,7 @@ public enum QuotaErrorCode implements ErrorCode {
     // 사용자 할당량 0 이하(-1 무제한 포함) — 0 으로 저장된 기존 사용자도 수정 시 거부
     INVALID_USER_QUOTA(HttpStatus.BAD_REQUEST, "QUOTA_008", "할당 용량은 0보다 커야 합니다."),
     // 관리자 계정은 할당 용량 없음 — 0 또는 생략(null → 0)만 허용
-    ADMIN_QUOTA_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "QUOTA_009", "관리자 계정에는 할당 용량을 지정할 수 없습니다.")
-    ;
+    ADMIN_QUOTA_NOT_ALLOWED(HttpStatus.BAD_REQUEST, "QUOTA_009", "관리자 계정에는 할당 용량을 지정할 수 없습니다.");
 
     private final HttpStatus status;
     private final String errorCode;

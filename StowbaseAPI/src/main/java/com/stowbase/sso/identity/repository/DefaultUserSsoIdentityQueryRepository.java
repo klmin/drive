@@ -17,7 +17,9 @@ public class DefaultUserSsoIdentityQueryRepository implements UserSsoIdentityQue
 
     @Override
     public UserSsoIdentityData findWithUser(UserSsoIdentityFindQuery query) {
-        return jpaRepository.findWithUser(query.getSsoProviderSeq(), query.getTenantSeq(), query.getSubject()).orElse(null);
+        return jpaRepository
+                .findWithUser(query.getSsoProviderSeq(), query.getTenantSeq(), query.getSubject())
+                .orElse(null);
     }
 
     @Override

@@ -1,14 +1,13 @@
 package com.stowbase.oauth2.connection.repository;
 
-import java.util.Collection;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.data.repository.query.Param;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.jpa.repository.Modifying;
 import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
-import org.springframework.data.jpa.repository.JpaRepository;
-
+import java.util.Collection;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * tb_oauth2_client_connection Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultOAuth2ClientConnectionRepository} 만 주입받아 위임한다.

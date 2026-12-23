@@ -16,27 +16,26 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface AdminRequestConverter {
 
-    @Mapping(target = "userId",           source = "ui")
-    @Mapping(target = "encPwd",           source = "encPwd")
-    @Mapping(target = "userName",         source = "un")
-    @Mapping(target = "totalQuotaByte",   source = "tq")
-    @Mapping(target = "roles",            source = "roles")
+    @Mapping(target = "userId", source = "ui")
+    @Mapping(target = "encPwd", source = "encPwd")
+    @Mapping(target = "userName", source = "un")
+    @Mapping(target = "totalQuotaByte", source = "tq")
+    @Mapping(target = "roles", source = "roles")
     @Mapping(target = "profileImageFile", source = "pif")
-    @Mapping(target = "countryCode",      source = "ct")
-    @Mapping(target = "phoneNumber",      source = "pn")
+    @Mapping(target = "countryCode", source = "ct")
+    @Mapping(target = "phoneNumber", source = "pn")
     AdminRegisterUserCommand toRegisterCommand(UserRegisterRequest request);
 
-    @Mapping(target = "userName",           source = "un")
-    @Mapping(target = "totalQuotaByte",     source = "tq")
-    @Mapping(target = "countryCode",        source = "ct")
-    @Mapping(target = "phoneNumber",        source = "pn")
-    @Mapping(target = "profileImageFile",   source = "pif")
+    @Mapping(target = "userName", source = "un")
+    @Mapping(target = "totalQuotaByte", source = "tq")
+    @Mapping(target = "countryCode", source = "ct")
+    @Mapping(target = "phoneNumber", source = "pn")
+    @Mapping(target = "profileImageFile", source = "pif")
     @Mapping(target = "deleteProfileImage", source = "dpi")
-    @Mapping(target = "roles",              source = "roles")
+    @Mapping(target = "roles", source = "roles")
     AdminUpdateUserCommand toUpdateCommand(AdminUserUpdateRequest request);
 
-    @Mapping(target = "file",      source = "file")
+    @Mapping(target = "file", source = "file")
     @Mapping(target = "sendEmail", source = "se")
     AdminImportCsvCommand toImportCsvCommand(AdminImportCsvRequest request);
-
 }

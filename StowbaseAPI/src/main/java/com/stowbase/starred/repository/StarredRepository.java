@@ -2,7 +2,6 @@ package com.stowbase.starred.repository;
 
 import com.stowbase.starred.entity.Starred;
 import com.stowbase.starred.query.*;
-
 import java.util.List;
 
 /**
@@ -12,19 +11,30 @@ import java.util.List;
 public interface StarredRepository {
 
     void save(Starred entity);
+
     int delete(StarredDeleteQuery query);
+
     int deleteByResource(StarredDeleteResourceQuery query);
+
     int deleteByResources(StarredDeleteResourcesQuery query);
+
     int deleteByResourceExcludingOwner(StarredDeleteResourceQuery query);
+
     int deleteByResourcesExcludingOwner(StarredDeleteResourcesQuery query);
+
     int deleteOtherTenantByResources(StarredDeleteResourcesQuery query);
     /** (user_seq, resource_seq) 파티션 키 튜플 IN 삭제 */
     int deleteByShareTargets(StarredDeleteShareTargetsQuery query);
     /** 항목별 호출(구 MyBatis 배치 task), 실패는 DELETE_FAIL */
     void deleteByUserResources(List<StarredDeleteUserResourcesQuery> queries);
+
     int deleteByUserSeqList(List<Integer> userSeqList);
+
     int deleteBySharedByUserSeqList(List<Integer> sharedByUserSeqList);
+
     int deleteAllSharedByTenant(Integer tenantSeq);
+
     int deleteSharedByTenantAndShareTypes(Integer tenantSeq, List<String> shareTypes);
+
     int deleteOtherTenantSharedByTenant(Integer tenantSeq);
 }

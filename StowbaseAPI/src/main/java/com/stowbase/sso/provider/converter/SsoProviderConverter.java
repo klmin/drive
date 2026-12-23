@@ -10,12 +10,13 @@ import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import com.stowbase.sso.provider.query.*;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.util.List;
-
-@Mapper(componentModel = "spring", imports = {SsoProviderStatus.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {SsoProviderStatus.class})
 public interface SsoProviderConverter {
 
     @Mapping(target = "sortOrder", expression = "java(dto.getSortOrder() == null ? 0 : dto.getSortOrder())")
@@ -24,20 +25,27 @@ public interface SsoProviderConverter {
     SsoProviderFindQuery toSsoProviderFindQuery(Integer ssoProviderSeq);
 
     SsoProviderDetailData toSsoProviderDetailData(SsoProviderData ssoProviderData, SsoProtocolData ssoProtocolData);
+
     SsoProviderActiveCheckQuery toSsoProviderActiveCheckQuery(Integer tenantSeq, SsoProviderProtocolType protocolType);
+
     SsoProviderGlobalActiveCheckQuery toSsoProviderGlobalActiveCheckQuery(SsoProviderProtocolType protocolType);
-    SsoProviderDisplayNameCheckQuery toSsoProviderDisplayNameCheckQuery(SsoProviderScope scope, Integer tenantSeq, String displayName, Integer excludeSsoProviderSeq);
+
+    SsoProviderDisplayNameCheckQuery toSsoProviderDisplayNameCheckQuery(
+            SsoProviderScope scope, Integer tenantSeq, String displayName, Integer excludeSsoProviderSeq);
 
     SsoProviderListQuery toSsoProviderListQuery(Integer tenantSeq, SsoProviderProtocolType protocolType);
+
     SsoProviderGlobalListQuery toSsoProviderGlobalListQuery(SsoProviderProtocolType protocolType);
 
-    default SsoProtocolBySeqListQuery toSsoProtocolBySeqListQuery(List<Integer> ssoProviderSeqList){
+    default SsoProtocolBySeqListQuery toSsoProtocolBySeqListQuery(List<Integer> ssoProviderSeqList) {
         return SsoProtocolBySeqListQuery.builder()
-                                        .ssoProviderSeqList(ssoProviderSeqList)
-                                        .build();
+                .ssoProviderSeqList(ssoProviderSeqList)
+                .build();
     }
 
-    SsoProviderByProtocolQuery toSsoProviderByProtocolQuery(Integer tenantSeq, SsoProviderProtocolType protocolType, SsoProviderStatus status);
-    SsoProviderGlobalByProtocolQuery toSsoProviderGlobalByProtocolQuery(SsoProviderProtocolType protocolType, SsoProviderStatus status);
+    SsoProviderByProtocolQuery toSsoProviderByProtocolQuery(
+            Integer tenantSeq, SsoProviderProtocolType protocolType, SsoProviderStatus status);
 
+    SsoProviderGlobalByProtocolQuery toSsoProviderGlobalByProtocolQuery(
+            SsoProviderProtocolType protocolType, SsoProviderStatus status);
 }

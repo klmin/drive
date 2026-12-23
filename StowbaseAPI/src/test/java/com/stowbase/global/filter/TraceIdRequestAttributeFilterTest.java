@@ -1,5 +1,14 @@
 package com.stowbase.global.filter;
 
+import static com.stowbase.global.filter.TraceIdRequestAttributeFilter.TRACE_ID_ATTRIBUTE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.global.observation.HttpRequestDetailObservationFilter;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
@@ -12,22 +21,16 @@ import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import static com.stowbase.global.filter.TraceIdRequestAttributeFilter.TRACE_ID_ATTRIBUTE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.CALLS_REAL_METHODS;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 class TraceIdRequestAttributeFilterTest {
 
     @Test
     @DisplayName("현재 span 의 traceId 를 request attribute 로 두고 체인을 잇는다")
     void setsTraceId() throws Exception {
         Span span = Span.wrap(SpanContext.create(
-                "0af7651916cd43dd8448eb211c80319c", "b7ad6b7169203331", TraceFlags.getSampled(), TraceState.getDefault()));
+                "0af7651916cd43dd8448eb211c80319c",
+                "b7ad6b7169203331",
+                TraceFlags.getSampled(),
+                TraceState.getDefault()));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/recent");
         MockFilterChain chain = new MockFilterChain();
 
@@ -53,17 +56,23 @@ class TraceIdRequestAttributeFilterTest {
     @DisplayName("요청이 들어올 때 agent 요청 span 에 쿼리(토큰 마스킹)·헤더를 붙이고 span 을 request 에 둔다")
     void tagsRequestSpanAtStart() throws Exception {
         Span span = mock(Span.class, CALLS_REAL_METHODS);
-        when(span.getSpanContext()).thenReturn(SpanContext.create(
-                "0af7651916cd43dd8448eb211c80319c", "b7ad6b7169203331", TraceFlags.getSampled(), TraceState.getDefault()));
+        when(span.getSpanContext())
+                .thenReturn(SpanContext.create(
+                        "0af7651916cd43dd8448eb211c80319c",
+                        "b7ad6b7169203331",
+                        TraceFlags.getSampled(),
+                        TraceState.getDefault()));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/files/1/download");
         request.setQueryString("dt=secret-token&inline=true");
         request.addHeader("X-Stowbase-Role", "USER");
 
-        new TraceIdRequestAttributeFilter(() -> span).doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
+        new TraceIdRequestAttributeFilter(() -> span)
+                .doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
 
         verify(span).setAttribute(AttributeKey.stringKey("url.query"), "dt=***&inline=true");
         verify(span).setAttribute(AttributeKey.stringKey("http.request.header.x-stowbase-role"), "USER");
-        assertThat(request.getAttribute(HttpRequestDetailObservationFilter.REQUEST_SPAN_ATTRIBUTE)).isSameAs(span);
+        assertThat(request.getAttribute(HttpRequestDetailObservationFilter.REQUEST_SPAN_ATTRIBUTE))
+                .isSameAs(span);
     }
 
     @Test
@@ -74,9 +83,11 @@ class TraceIdRequestAttributeFilterTest {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/recent");
         request.setQueryString("dt=secret-token");
 
-        new TraceIdRequestAttributeFilter(() -> span).doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
+        new TraceIdRequestAttributeFilter(() -> span)
+                .doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
 
         verify(span, never()).setAttribute(any(AttributeKey.class), any());
-        assertThat(request.getAttribute(HttpRequestDetailObservationFilter.REQUEST_SPAN_ATTRIBUTE)).isNull();
+        assertThat(request.getAttribute(HttpRequestDetailObservationFilter.REQUEST_SPAN_ATTRIBUTE))
+                .isNull();
     }
 }

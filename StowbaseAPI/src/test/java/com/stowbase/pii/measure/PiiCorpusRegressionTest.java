@@ -1,17 +1,16 @@
 package com.stowbase.pii.measure;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.pii.detect.PiiDetector;
 import com.stowbase.pii.detect.TextSegment;
 import com.stowbase.pii.measure.PiiCorpus.Expect;
 import com.stowbase.pii.measure.PiiCorpus.Scenario;
-import org.junit.jupiter.api.DynamicTest;
-import org.junit.jupiter.api.TestFactory;
-
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DynamicTest;
+import org.junit.jupiter.api.TestFactory;
 
 /**
  * 측정 말뭉치의 회귀 기준 — 규칙을 고치다 재현율이 떨어지거나 함정이 다시 잡히면 실패한다.
@@ -26,15 +25,17 @@ class PiiCorpusRegressionTest {
     @TestFactory
     Stream<DynamicTest> corpus() {
         return PiiCorpus.scenarios().stream()
-                        .filter(s -> s.expect() != Expect.MISS_BY_DESIGN)
-                        .map(s -> DynamicTest.dynamicTest(s.name(), () -> check(s)));
+                .filter(s -> s.expect() != Expect.MISS_BY_DESIGN)
+                .map(s -> DynamicTest.dynamicTest(s.name(), () -> check(s)));
     }
 
     private void check(Scenario s) {
         Random r = new Random(7L ^ s.name().hashCode());
         int hit = 0;
         for (int i = 0; i < SAMPLES; i++) {
-            var counts = detector.detect(List.of(new TextSegment(0, PiiCorpus.inSentence(r, s.generator().apply(r)), 1))).counts();
+            var counts = detector.detect(List.of(new TextSegment(
+                            0, PiiCorpus.inSentence(r, s.generator().apply(r)), 1)))
+                    .counts();
             if (s.expect() == Expect.TRAP ? !counts.isEmpty() : counts.containsKey(s.type())) {
                 hit++;
             }

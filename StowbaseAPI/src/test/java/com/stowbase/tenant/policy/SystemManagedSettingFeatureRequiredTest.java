@@ -1,5 +1,7 @@
 package com.stowbase.tenant.policy;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.api.v1.admin.accessrestriction.request.AllowedCountriesUpdateRequest;
 import com.stowbase.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
 import com.stowbase.api.v1.admin.accessrestriction.usecase.AccessAllowedCountryUseCase;
@@ -10,15 +12,12 @@ import com.stowbase.api.v1.admin.systemconfig.request.MfaStatusUpdateRequest;
 import com.stowbase.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
 import com.stowbase.application.admin.command.AdminRegisterUserCommand;
 import com.stowbase.application.admin.user.AdminUserUseCase;
+import java.lang.reflect.Method;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import java.lang.reflect.Method;
-import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 관리자 설정 저장 중 SYSTEM_MANAGED 에서 막는 것 — 접근 제한 3곳(허용 IP·허용 국가·사용 여부)은 {@link TenantFeature#ACCESS_RESTRICTION},
@@ -29,17 +28,28 @@ class SystemManagedSettingFeatureRequiredTest {
 
     static Stream<Arguments> saveMethods() throws NoSuchMethodException {
         return Stream.of(
-                Arguments.of(AccessAllowedIpUseCase.class.getMethod("putAllowedIps", AllowedIpsUpdateRequest.class, Integer.class),
+                Arguments.of(
+                        AccessAllowedIpUseCase.class.getMethod(
+                                "putAllowedIps", AllowedIpsUpdateRequest.class, Integer.class),
                         TenantFeature.ACCESS_RESTRICTION),
-                Arguments.of(AccessAllowedCountryUseCase.class.getMethod("putAllowedCountries", AllowedCountriesUpdateRequest.class, int.class),
+                Arguments.of(
+                        AccessAllowedCountryUseCase.class.getMethod(
+                                "putAllowedCountries", AllowedCountriesUpdateRequest.class, int.class),
                         TenantFeature.ACCESS_RESTRICTION),
-                Arguments.of(AdminSystemConfigUseCase.class.getMethod("putAccessRestrictionStatus", AccessRestrictionUpdateRequest.class, int.class),
+                Arguments.of(
+                        AdminSystemConfigUseCase.class.getMethod(
+                                "putAccessRestrictionStatus", AccessRestrictionUpdateRequest.class, int.class),
                         TenantFeature.ACCESS_RESTRICTION),
-                Arguments.of(AdminSystemConfigUseCase.class.getMethod("putMfaStatus", MfaStatusUpdateRequest.class, int.class),
+                Arguments.of(
+                        AdminSystemConfigUseCase.class.getMethod(
+                                "putMfaStatus", MfaStatusUpdateRequest.class, int.class),
                         TenantFeature.MFA_SETTING),
-                Arguments.of(AdminSystemConfigUseCase.class.getMethod("putIntellect", IntellectUpdateRequest.class, int.class),
+                Arguments.of(
+                        AdminSystemConfigUseCase.class.getMethod(
+                                "putIntellect", IntellectUpdateRequest.class, int.class),
                         TenantFeature.SYSTEM_CONFIG),
-                Arguments.of(AdminUserUseCase.class.getMethod("registerUser", AdminRegisterUserCommand.class, int.class),
+                Arguments.of(
+                        AdminUserUseCase.class.getMethod("registerUser", AdminRegisterUserCommand.class, int.class),
                         TenantFeature.USER_REGISTER));
     }
 

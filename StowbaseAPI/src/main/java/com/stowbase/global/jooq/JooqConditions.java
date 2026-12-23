@@ -1,19 +1,17 @@
 package com.stowbase.global.jooq;
 
-import org.jooq.Condition;
-import org.jooq.Field;
+import static org.jooq.impl.DSL.falseCondition;
 
 import java.lang.reflect.Array;
 import java.util.Collection;
 import java.util.Map;
-
-import static org.jooq.impl.DSL.falseCondition;
+import org.jooq.Condition;
+import org.jooq.Field;
 
 /** jOOQ 조건 조립 보조 — JdbcClient SQL(구 {@code global/jdbc/Sql}, 10-30 삭제)에서 옮길 때 판정 규칙을 그대로 맞춘다. */
 public final class JooqConditions {
 
-    private JooqConditions() {
-    }
+    private JooqConditions() {}
 
     /**
      * {@code column = :value} — 값이 null 이면 FALSE. 구 SQL 은 null 도 그대로 바인딩해 {@code = NULL}(참이 되지 않음)이었으므로 결과가 같다.

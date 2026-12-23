@@ -4,11 +4,10 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.util.SecurityUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException;
-
 import java.util.function.Function;
 import java.util.function.Supplier;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
 
 /**
  * MCP 툴 공용 반환 봉투 — 모든 툴은 성공 시 {data}, 예상된 실패(검증·권한·비즈니스) 시 {error[, errorCode]}를
@@ -20,13 +19,7 @@ import java.util.function.Supplier;
  */
 @Slf4j
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record McpToolResult<T>
-(
-    T data,
-    String error,
-    String errorCode
-)
-{
+public record McpToolResult<T>(T data, String error, String errorCode) {
     private static final String DATA_ACCESS_ERROR_MESSAGE = "요청 처리 중 서버 오류가 발생했습니다. 입력값의 형식·길이를 확인하고 다시 시도하세요.";
 
     public static <T> McpToolResult<T> success(T data) {

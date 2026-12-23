@@ -15,36 +15,38 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional
 public class DefaultQuotaPostProcessingService implements QuotaPostProcessingService {
-    
+
     private final UserQuotaAlertStateConverter userQuotaAlertStateConverter;
     private final QuotaPostProcessingConverter quotaPostProcessingConverter;
     private final UserQuotaAlertStateService userQuotaAlertStateService;
     private final NotificationService notificationService;
-    
+
     @Override
-    public void processQuotaMoveAndNotify(QuotaStateTransferDto dto){
-        processQuotaIncreaseAndNotify(
-            quotaPostProcessingConverter.toQuotaStateChangeNotifyDto(dto.getTargetUserSeq(), dto.getActorUserSeq(), dto.getOccurredDatetime())
-        );
-        processQuotaDecreaseAndNotify(
-            quotaPostProcessingConverter.toQuotaStateChangeNotifyDto(dto.getUserSeq(), dto.getActorUserSeq(), dto.getOccurredDatetime())
-        );
+    public void processQuotaMoveAndNotify(QuotaStateTransferDto dto) {
+        processQuotaIncreaseAndNotify(quotaPostProcessingConverter.toQuotaStateChangeNotifyDto(
+                dto.getTargetUserSeq(), dto.getActorUserSeq(), dto.getOccurredDatetime()));
+        processQuotaDecreaseAndNotify(quotaPostProcessingConverter.toQuotaStateChangeNotifyDto(
+                dto.getUserSeq(), dto.getActorUserSeq(), dto.getOccurredDatetime()));
     }
-    
+
     @Override
     public void processQuotaIncreaseAndNotify(QuotaStateChangeNotifyDto dto) {
-        var userQuotaAlertStateProvidedUsageDto = userQuotaAlertStateConverter.toUserQuotaAlertStateEvaluateDto(dto.getUserSeq(), dto.getOccurredDatetime(), dto.getActorUserSeq());
-        var userQuotaAlertStateUpsertResult = userQuotaAlertStateService.increaseQuotaAlertState(userQuotaAlertStateProvidedUsageDto);
-        
+        var userQuotaAlertStateProvidedUsageDto = userQuotaAlertStateConverter.toUserQuotaAlertStateEvaluateDto(
+                dto.getUserSeq(), dto.getOccurredDatetime(), dto.getActorUserSeq());
+        var userQuotaAlertStateUpsertResult =
+                userQuotaAlertStateService.increaseQuotaAlertState(userQuotaAlertStateProvidedUsageDto);
+
         if (userQuotaAlertStateUpsertResult.isHigherThan()) {
-            var notificationEventSaveDto = quotaPostProcessingConverter.toNotificationWithEventSaveDto(dto, userQuotaAlertStateUpsertResult.usagePercentage());
+            var notificationEventSaveDto = quotaPostProcessingConverter.toNotificationWithEventSaveDto(
+                    dto, userQuotaAlertStateUpsertResult.usagePercentage());
             notificationService.saveNotificationWithEvent(notificationEventSaveDto);
         }
     }
-    
+
     @Override
     public void processQuotaDecreaseAndNotify(QuotaStateChangeNotifyDto dto) {
-        var userQuotaAlertStateLiveUsageDto = userQuotaAlertStateConverter.toUserQuotaAlertStateEvaluateDto(dto.getUserSeq(), dto.getOccurredDatetime(), dto.getActorUserSeq());
+        var userQuotaAlertStateLiveUsageDto = userQuotaAlertStateConverter.toUserQuotaAlertStateEvaluateDto(
+                dto.getUserSeq(), dto.getOccurredDatetime(), dto.getActorUserSeq());
         userQuotaAlertStateService.decreaseQuotaAlertState(userQuotaAlertStateLiveUsageDto);
     }
 }

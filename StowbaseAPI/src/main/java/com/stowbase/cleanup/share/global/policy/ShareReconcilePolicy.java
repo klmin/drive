@@ -3,10 +3,9 @@ package com.stowbase.cleanup.share.global.policy;
 import com.stowbase.cleanup.share.global.plan.ShareAccessScope;
 import com.stowbase.cleanup.share.global.plan.ShareCleanupPlan;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
-import org.springframework.stereotype.Component;
-
 import java.util.EnumSet;
 import java.util.Set;
+import org.springframework.stereotype.Component;
 
 /**
  * 공유 설정 변경(old → new effective)을 비교해 {@link ShareCleanupPlan}을 만드는 <b>순수 정책</b>.
@@ -61,7 +60,7 @@ public class ShareReconcilePolicy {
         if (publicRevoked) {
             deleteScopes.add(ShareAccessScope.PUBLIC);
         }
-       
+
         // 다른 테넌트 메타: 외부공유 OFF(다른 테넌트 접근경로 0) 또는 제한됨 OFF + 전체공개도 OFF
         // (org 만 살아남으면 다른 테넌트는 링크 접근 불가 → 개별권한 strip 시 접근 완전 상실)
         boolean deleteOtherTenantMeta = externalRevoked || (specificRevoked && !now.publicAllowed());

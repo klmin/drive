@@ -31,7 +31,8 @@ public class ExtractiveSummarizer implements DocumentSummarizer {
             picked.add(s);
             length += s.length();
         }
-        return new SummaryResult(String.join("\n", picked.stream().map(s -> "- " + s).toList()), MODEL, 0, 0);
+        return new SummaryResult(
+                String.join("\n", picked.stream().map(s -> "- " + s).toList()), MODEL, 0, 0);
     }
 
     @Override

@@ -2,10 +2,9 @@ package com.stowbase.basedomain.address;
 
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.global.exception.ApiRuntimeException;
-import org.springframework.util.StringUtils;
-
 import java.util.Locale;
 import java.util.regex.Pattern;
+import org.springframework.util.StringUtils;
 
 /**
  * 베이스 도메인 입력값 {@code [scheme://]host[:port][/]} 를 스킴·호스트·포트로 나눈 값.

@@ -1,17 +1,5 @@
 package com.stowbase.global.cache;
 
-import com.stowbase.global.redis.StowbaseRedisProperty;
-import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.data.redis.RedisConnectionFailureException;
-import org.springframework.data.redis.core.StringRedisTemplate;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.willThrow;
@@ -21,12 +9,24 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
+import com.stowbase.global.redis.StowbaseRedisProperty;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+
 @DisplayName("캐시 무효화 방송·수신 단위")
 class CacheInvalidationUnitTest {
 
     final StringRedisTemplate redis = mock(StringRedisTemplate.class);
     final StowbaseRedisProperty property = new StowbaseRedisProperty("stowbase:");
-    final RedisCacheInvalidationBroadcaster broadcaster = new RedisCacheInvalidationBroadcaster(redis, property, new SimpleMeterRegistry());
+    final RedisCacheInvalidationBroadcaster broadcaster =
+            new RedisCacheInvalidationBroadcaster(redis, property, new SimpleMeterRegistry());
 
     @AfterEach
     void clearSync() {
@@ -75,7 +75,8 @@ class CacheInvalidationUnitTest {
     @DisplayName("Redis 장애 — 예외를 올리지 않는다(다른 WAS 는 TTL 로)")
     void publishFailureIsSwallowed() {
         willThrow(new RedisConnectionFailureException("down")).given(redis).convertAndSend(anyString(), anyString());
-        assertThatNoException().isThrownBy(() -> broadcaster.broadcast("host-tenant", CacheInvalidationBroadcaster.ALL));
+        assertThatNoException()
+                .isThrownBy(() -> broadcaster.broadcast("host-tenant", CacheInvalidationBroadcaster.ALL));
     }
 
     @Test

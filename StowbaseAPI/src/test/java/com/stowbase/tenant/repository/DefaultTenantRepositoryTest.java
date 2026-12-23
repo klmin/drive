@@ -1,5 +1,9 @@
 package com.stowbase.tenant.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.common.RepositoryTest;
@@ -11,6 +15,10 @@ import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;
 import com.stowbase.tenant.query.TenantListQuery;
 import jakarta.persistence.EntityManager;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -21,15 +29,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
 
 /**
  * Tenant 리포 회귀. 시드 = tenant 1('기본 테넌트', SELF_MANAGED, MULTI, ACTIVE, LOCAL, domain NULL, 등록자 1 superadmin, update NULL),
@@ -46,10 +45,13 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
 
     @Autowired
     private TenantRepository repository;
+
     @Autowired
     private TenantQueryRepository queryRepository;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private EntityManager em;
 
@@ -66,7 +68,8 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     /** converter.toSaveTenant 형태(SELF_MANAGED·MULTI·ACTIVE·LOCAL, 감사 없음). */
@@ -74,10 +77,22 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
         return newTenant(name, domain, subdomain, baseDomainSeq, TenantType.SELF_MANAGED, TenantUserMode.MULTI);
     }
 
-    private static Tenant newTenant(String name, String domain, String subdomain, Integer baseDomainSeq, TenantType type, TenantUserMode userMode) {
+    private static Tenant newTenant(
+            String name,
+            String domain,
+            String subdomain,
+            Integer baseDomainSeq,
+            TenantType type,
+            TenantUserMode userMode) {
         return Tenant.builder()
-                .tenantName(name).domain(domain).subdomain(subdomain).baseDomainSeq(baseDomainSeq)
-                .tenantType(type).userMode(userMode).status(TenantStatus.ACTIVE).loginType(LoginType.LOCAL)
+                .tenantName(name)
+                .domain(domain)
+                .subdomain(subdomain)
+                .baseDomainSeq(baseDomainSeq)
+                .tenantType(type)
+                .userMode(userMode)
+                .status(TenantStatus.ACTIVE)
+                .loginType(LoginType.LOCAL)
                 .build();
     }
 
@@ -88,18 +103,23 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
     }
 
     private static TenantListQuery page(Long cursorId, int pageSize) {
-        return TenantListQuery.builder().page(CursorPaginationQuery.of(null, cursorId, null, pageSize)).build();
+        return TenantListQuery.builder()
+                .page(CursorPaginationQuery.of(null, cursorId, null, pageSize))
+                .build();
     }
 
     /** 변경 감지 결과는 메모리가 아니라 DB 값으로 확인 — flush(커밋 대신) 후 JdbcTemplate */
     private Map<String, Object> dbRow(int tenantSeq) {
         em.flush();
-        return jdbc.queryForMap("SELECT tenant_name, domain, subdomain, base_domain_seq, login_type, register_user_seq, register_date, update_user_seq, update_date "
-                + "FROM tb_tenant WHERE tenant_seq = ?", tenantSeq);
+        return jdbc.queryForMap(
+                "SELECT tenant_name, domain, subdomain, base_domain_seq, login_type, register_user_seq, register_date, update_user_seq, update_date "
+                        + "FROM tb_tenant WHERE tenant_seq = ?",
+                tenantSeq);
     }
 
     @Test
-    @DisplayName("findByTenantSeq — 시드 FULL 매핑(등록자 조인 user_id/user_name·update 조인 NULL·enum 3종·Instant), 없는 seq 와 null seq 는 null")
+    @DisplayName(
+            "findByTenantSeq — 시드 FULL 매핑(등록자 조인 user_id/user_name·update 조인 NULL·enum 3종·Instant), 없는 seq 와 null seq 는 null")
     void findByTenantSeq_fullMapping() {
         TenantData t = queryRepository.findByTenantSeq(SEED_TENANT);
 
@@ -124,7 +144,8 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
     }
 
     @Test
-    @DisplayName("insert — identity PK 가 엔티티에 주입(시드보다 큼), register 는 컨텍스트 사용자·초 절삭, 이후 BASIC 조회 2종(도메인·서브도메인)에서 감사 필드는 null")
+    @DisplayName(
+            "insert — identity PK 가 엔티티에 주입(시드보다 큼), register 는 컨텍스트 사용자·초 절삭, 이후 BASIC 조회 2종(도메인·서브도메인)에서 감사 필드는 null")
     void insert_assignsGeneratedKey_thenBasicLookups() {
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Tenant t = newTenant("acme", "acme.stowbase.test", "acme", 1);
@@ -151,7 +172,9 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
         assertThat(queryRepository.findBySubdomain("acme").getTenantSeq()).isEqualTo(t.getTenantSeq());
 
         assertThat(queryRepository.findByDomain("nope.stowbase.test")).isNull();
-        assertThat(queryRepository.findByDomain(null)).as("domain NULL 시드는 = NULL 비교로 안 잡힘").isNull();
+        assertThat(queryRepository.findByDomain(null))
+                .as("domain NULL 시드는 = NULL 비교로 안 잡힘")
+                .isNull();
         assertThat(queryRepository.findBySubdomain("nope")).isNull();
     }
 
@@ -174,7 +197,9 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
         List<TenantData> page1 = queryRepository.findAll(page(null, 2));
         assertThat(page1).extracting(TenantData::getTenantSeq).containsExactly(c, b);
         assertThat(page1.get(0).getRegisterUserId()).isEqualTo("superadmin");
-        assertThat(page1.get(0).getLoginType()).as("findAll 도 FULL 형태(login_type 포함)").isEqualTo(LoginType.LOCAL);
+        assertThat(page1.get(0).getLoginType())
+                .as("findAll 도 FULL 형태(login_type 포함)")
+                .isEqualTo(LoginType.LOCAL);
 
         List<TenantData> page2 = queryRepository.findAll(page((long) b, 2));
         assertThat(page2).extracting(TenantData::getTenantSeq).containsExactly(a, SEED_TENANT);
@@ -189,41 +214,53 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
         int seq = insert("ex", "ex.stowbase.test", "ex", null);
 
         assertThat(queryRepository.existsByDomain("ex.stowbase.test", null)).isTrue();
-        assertThat(queryRepository.existsByDomain("ex.stowbase.test", seq)).as("수정 시 자기 자신 제외").isFalse();
-        assertThat(queryRepository.existsByDomain("ex.stowbase.test", SEED_TENANT)).isTrue();
+        assertThat(queryRepository.existsByDomain("ex.stowbase.test", seq))
+                .as("수정 시 자기 자신 제외")
+                .isFalse();
+        assertThat(queryRepository.existsByDomain("ex.stowbase.test", SEED_TENANT))
+                .isTrue();
         assertThat(queryRepository.existsByDomain("none.stowbase.test", null)).isFalse();
     }
 
     @Test
-    @DisplayName("SELF_MANAGED 조회 — Seqs 는 상태 무관 전부, ActiveSeqs 는 LIMIT 2, count 는 ACTIVE 전부, SYSTEM_MANAGED 는 모두 제외 / 쓰기 리포 재바인딩 대상 2종(DomainIsNotNull·BaseDomainSeq) 은 관리 엔티티")
+    @DisplayName(
+            "SELF_MANAGED 조회 — Seqs 는 상태 무관 전부, ActiveSeqs 는 LIMIT 2, count 는 ACTIVE 전부, SYSTEM_MANAGED 는 모두 제외 / 쓰기 리포 재바인딩 대상 2종(DomainIsNotNull·BaseDomainSeq) 은 관리 엔티티")
     void selfManagedQueries() {
         int a = insert("org-a", "org-a.test", "org-a", null);
         int b = insert("org-b", "org-b.test", "org-b", 1);
         int inactive = insert("org-c", "org-c.test", "org-c", null);
-        Tenant system = newTenant("sys-a", "sys-a.test", "sys-a", null, TenantType.SYSTEM_MANAGED, TenantUserMode.SINGLE);
+        Tenant system =
+                newTenant("sys-a", "sys-a.test", "sys-a", null, TenantType.SYSTEM_MANAGED, TenantUserMode.SINGLE);
         repository.insert(system);
         jdbc.update("UPDATE tb_tenant SET status = 'INACTIVE' WHERE tenant_seq = ?", inactive);
         em.clear(); // JdbcTemplate 로 바꾼 상태를 아래 엔티티 로드가 DB 에서 읽도록
 
         assertThat(queryRepository.findSelfManagedTenantSeqs()).containsExactlyInAnyOrder(SEED_TENANT, a, b, inactive);
-        assertThat(queryRepository.findActiveSelfManagedTenantSeqs()).as("ACTIVE 3개지만 LIMIT 2").hasSize(2).doesNotContain(inactive);
+        assertThat(queryRepository.findActiveSelfManagedTenantSeqs())
+                .as("ACTIVE 3개지만 LIMIT 2")
+                .hasSize(2)
+                .doesNotContain(inactive);
         assertThat(queryRepository.countActiveSelfManagedTenants()).isEqualTo(3);
         TenantData systemData = queryRepository.findByTenantSeq(system.getTenantSeq());
         assertThat(systemData.getTenantType()).isEqualTo(TenantType.SYSTEM_MANAGED);
         assertThat(systemData.getUserMode()).isEqualTo(TenantUserMode.SINGLE);
 
         List<Tenant> withDomain = repository.findByTenantTypeAndDomainIsNotNull(TenantType.SELF_MANAGED);
-        assertThat(withDomain).extracting(Tenant::getTenantSeq)
+        assertThat(withDomain)
+                .extracting(Tenant::getTenantSeq)
                 .as("domain NULL 인 시드 1 제외, INACTIVE 포함, SYSTEM_MANAGED 제외")
                 .containsExactlyInAnyOrder(a, b, inactive);
         assertThat(withDomain).allMatch(em::contains);
 
-        assertThat(repository.findByBaseDomainSeq(1)).extracting(Tenant::getTenantSeq).containsExactly(b);
+        assertThat(repository.findByBaseDomainSeq(1))
+                .extracting(Tenant::getTenantSeq)
+                .containsExactly(b);
         assertThat(repository.findByBaseDomainSeq(999)).isEmpty();
     }
 
     @Test
-    @DisplayName("변경 감지 — findById 관리 엔티티 + changeProfile/changeDomainBinding/changeLoginType 이 flush 때 DB 에 반영(update_* 현재 사용자, register 보존, 이름·login_type 보존), 없는 seq 는 null")
+    @DisplayName(
+            "변경 감지 — findById 관리 엔티티 + changeProfile/changeDomainBinding/changeLoginType 이 flush 때 DB 에 반영(update_* 현재 사용자, register 보존, 이름·login_type 보존), 없는 seq 는 null")
     void changeDetection() {
         int seq = insert("up", "up.old.test", "up", null);
         Map<String, Object> before = dbRow(seq);
@@ -261,9 +298,17 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
     @DisplayName("감사 — 시큐리티 사용자 우선(선언 사용자 덮어씀, JPA 등록일은 현재 시각), 수정은 Auditing, 컨텍스트 없으면 INSERT 는 NOT NULL 위반")
     void audit_securityUserWins_andNoContextFails() {
         Instant fixed = Instant.parse("2026-01-02T03:04:05Z");
-        Tenant t = Tenant.builder().tenantName("au").domain("au.test").subdomain("au")
-                .tenantType(TenantType.SELF_MANAGED).userMode(TenantUserMode.MULTI).status(TenantStatus.ACTIVE).loginType(LoginType.LOCAL)
-                .registerUserSeq(ADMIN).registerDate(fixed).build();
+        Tenant t = Tenant.builder()
+                .tenantName("au")
+                .domain("au.test")
+                .subdomain("au")
+                .tenantType(TenantType.SELF_MANAGED)
+                .userMode(TenantUserMode.MULTI)
+                .status(TenantStatus.ACTIVE)
+                .loginType(LoginType.LOCAL)
+                .registerUserSeq(ADMIN)
+                .registerDate(fixed)
+                .build();
         repository.insert(t);
         TenantData d = queryRepository.findByTenantSeq(t.getTenantSeq());
         assertThat(d.getRegisterUserSeq()).as("시큐리티 사용자 우선(선언 값 덮어씀)").isEqualTo(SUPER_ADMIN);

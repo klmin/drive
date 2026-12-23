@@ -2,11 +2,10 @@ package com.stowbase.trash.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.stowbase.common.search.support.SortFieldHolder;
+import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.function.Function;
 
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -15,7 +14,7 @@ public enum TrashSortField {
     SIZE("size_byte", SortFieldHolder::getSizeCursorValue),
     REGISTER("register_date", SortFieldHolder::getRegisterDate),
     ;
-    
+
     private final String column;
     private final Function<SortFieldHolder, Comparable<?>> extractor;
 

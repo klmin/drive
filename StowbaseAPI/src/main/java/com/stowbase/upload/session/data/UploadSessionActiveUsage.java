@@ -6,10 +6,4 @@ package com.stowbase.upload.session.data;
  * @param sizeByte 신고 크기 합계(byte)
  * @param count    세션 수
  */
-public record UploadSessionActiveUsage
-(
-    long sizeByte,
-    int count
-)
-{
-}
+public record UploadSessionActiveUsage(long sizeByte, int count) {}

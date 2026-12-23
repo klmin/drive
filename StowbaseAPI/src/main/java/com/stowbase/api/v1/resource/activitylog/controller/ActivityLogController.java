@@ -1,20 +1,19 @@
 package com.stowbase.api.v1.resource.activitylog.controller;
 
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.resource.activitylog.request.ResourceActivityLogListRequest;
 import com.stowbase.api.v1.resource.activitylog.response.ResourceActivityLogListResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.io.InputStream;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.io.InputStream;
-import java.util.List;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,10 +21,12 @@ import java.util.List;
 @Tag(name = "Resources")
 public class ActivityLogController {
 
-    @Operation(summary = "List resource activity",
+    @Operation(
+            summary = "List resource activity",
             description = "Returns sample activity data for the resource. This is a placeholder response.")
     @GetMapping("/{resourceSeq}/activities")
-    public ResponseEntity<ApiResponse<List<ResourceActivityLogListResponse>>> findAllPaginated(ResourceActivityLogListRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+    public ResponseEntity<ApiResponse<List<ResourceActivityLogListResponse>>> findAllPaginated(
+            ResourceActivityLogListRequest request, @AuthenticationPrincipal CustomUserDetails details) {
         // dummpy API로 추후 수정 필요
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -35,10 +36,8 @@ public class ActivityLogController {
                 throw new RuntimeException("activity-logs.json 파일을 찾을 수 없습니다.");
             }
 
-            List<ResourceActivityLogListResponse> logs = objectMapper.readValue(
-                    is,
-                    new TypeReference<List<ResourceActivityLogListResponse>>() {}
-            );
+            List<ResourceActivityLogListResponse> logs =
+                    objectMapper.readValue(is, new TypeReference<List<ResourceActivityLogListResponse>>() {});
             return ApiResponse.success(logs);
 
         } catch (Exception e) {

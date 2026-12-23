@@ -1,10 +1,10 @@
 package com.stowbase.share.query;
 
-import lombok.experimental.SuperBuilder;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 
 @SuperBuilder
 @Getter
-public class SharedResourceFindQuery extends ShareDefaultFindQuery{
+public class SharedResourceFindQuery extends ShareDefaultFindQuery {
     private Long resourceSeq;
 }

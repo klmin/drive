@@ -6,10 +6,9 @@ import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.target.dto.ShareTargetSaveDto;
 import com.stowbase.share.target.dto.ShareTargetUpsertDto;
 import com.stowbase.share.target.dto.ShareTargetsReplaceDto;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-
-import java.util.List;
 
 /**
  * 공유 대상 교체 Command → 도메인 Dto 변환 전담 — 구 api.v1 ShareTargetRequestConverter의
@@ -25,15 +24,23 @@ public interface ShareTargetCommandConverter {
     @Mapping(target = "canUpload", source = "item.canUpload")
     @Mapping(target = "canDelete", constant = "false")
     @Mapping(target = "canShare", source = "item.canShare")
-    ShareTargetUpsertDto toShareTargetUpsertDto(ShareTargetItemCommand item, Long shareSeq, Long resourceSeq, Integer sharedByUserSeq);
+    ShareTargetUpsertDto toShareTargetUpsertDto(
+            ShareTargetItemCommand item, Long shareSeq, Long resourceSeq, Integer sharedByUserSeq);
 
-    default List<ShareTargetUpsertDto> toShareTargetUpsertDtoList(List<ShareTargetItemCommand> items, Long shareSeq, Long resourceSeq, Integer userSeq) {
+    default List<ShareTargetUpsertDto> toShareTargetUpsertDtoList(
+            List<ShareTargetItemCommand> items, Long shareSeq, Long resourceSeq, Integer userSeq) {
         return items.stream()
-                    .map(item -> toShareTargetUpsertDto(item, shareSeq, resourceSeq, userSeq))
-                    .toList();
+                .map(item -> toShareTargetUpsertDto(item, shareSeq, resourceSeq, userSeq))
+                .toList();
     }
 
-    ShareTargetsReplaceDto toShareTargetsReplaceDto(Long shareSeq, Integer sharedByUserSeq, ShareType shareType, ResourceType resourceType, Long resourceSeq, List<ShareTargetUpsertDto> targets);
+    ShareTargetsReplaceDto toShareTargetsReplaceDto(
+            Long shareSeq,
+            Integer sharedByUserSeq,
+            ShareType shareType,
+            ResourceType resourceType,
+            Long resourceSeq,
+            List<ShareTargetUpsertDto> targets);
 
     @Mapping(target = "userSeq", source = "item.userSeq")
     @Mapping(target = "canView", source = "item.canView")
@@ -44,10 +51,10 @@ public interface ShareTargetCommandConverter {
     @Mapping(target = "canShare", source = "item.canShare")
     ShareTargetSaveDto toShareTargetSaveDto(ShareTargetItemCommand item, Long resourceSeq, Integer sharedByUserSeq);
 
-    default List<ShareTargetSaveDto> toShareTargetSaveDtoList(List<ShareTargetItemCommand> items, Long resourceSeq, Integer userSeq) {
+    default List<ShareTargetSaveDto> toShareTargetSaveDtoList(
+            List<ShareTargetItemCommand> items, Long resourceSeq, Integer userSeq) {
         return items.stream()
-                    .map(item -> toShareTargetSaveDto(item, resourceSeq, userSeq))
-                    .toList();
+                .map(item -> toShareTargetSaveDto(item, resourceSeq, userSeq))
+                .toList();
     }
-
 }

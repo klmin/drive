@@ -1,5 +1,9 @@
 package com.stowbase.application.resource;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.api.v1.folder.controller.FolderController;
 import com.stowbase.api.v1.folder.request.FolderRenameRequest;
 import com.stowbase.auditlog.service.ResourceAuditService;
@@ -15,6 +19,16 @@ import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.resource.service.ResourceRetryService;
 import com.stowbase.resource.service.ResourceService;
 import com.stowbase.storage.service.StorageService;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,21 +41,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.Callable;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
 
 /**
  * 이름을 정하는 경로의 직렬화(docs/design/upload-session-redesign.md 규칙 9, §3 #8) — 같은 위치에서 동시에 같은 이름을 정하면 이름이 겹치지 않아야 한다.
@@ -56,14 +55,29 @@ class ResourceNamingLockConcurrencyIntegrationTest {
     static final int USER = 2;
     static final int THREADS = 6;
 
-    @Autowired JdbcTemplate jdbc;
-    @Autowired ResourceRetryService resources;
-    @Autowired ResourceService resourceService;
-    @Autowired FolderController folders;
-    @MockitoBean ResourceAuditService audit;
-    @MockitoBean StorageService storage;
-    @MockitoBean com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
-    @MockitoBean PostProcessingOrchestratorRetry postprocessing;
+    @Autowired
+    JdbcTemplate jdbc;
+
+    @Autowired
+    ResourceRetryService resources;
+
+    @Autowired
+    ResourceService resourceService;
+
+    @Autowired
+    FolderController folders;
+
+    @MockitoBean
+    ResourceAuditService audit;
+
+    @MockitoBean
+    StorageService storage;
+
+    @MockitoBean
+    com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
+
+    @MockitoBean
+    PostProcessingOrchestratorRetry postprocessing;
 
     final List<Long> created = Collections.synchronizedList(new ArrayList<>());
     CustomUserDetails user;
@@ -83,7 +97,9 @@ class ResourceNamingLockConcurrencyIntegrationTest {
 
     void login() {
         TenantContext.set(1);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(user, null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(
+                        user, null, List.of(new SimpleGrantedAuthority("ROLE_USER"))));
     }
 
     @AfterEach
@@ -103,25 +119,52 @@ class ResourceNamingLockConcurrencyIntegrationTest {
     }
 
     long folder(Long parent, String name) {
-        long id = resources.saveFolderWithCopyCheck(FolderUploadDto.builder().userSeq(USER).ownerSeq(USER).parentFolderSeq(parent)
-                .baseFolderName(name).originalFolderName(name).build()).resourceSeq();
+        long id = resources
+                .saveFolderWithCopyCheck(FolderUploadDto.builder()
+                        .userSeq(USER)
+                        .ownerSeq(USER)
+                        .parentFolderSeq(parent)
+                        .baseFolderName(name)
+                        .originalFolderName(name)
+                        .build())
+                .resourceSeq();
         created.add(id);
         return id;
     }
 
     long file(Long parent, String name) {
-        String path = parent == null ? "/" : jdbc.queryForObject("SELECT full_path_seq FROM tb_resource WHERE resource_seq=? AND user_seq=?", String.class, parent, USER);
-        long id = jdbc.queryForObject("""
+        String path = parent == null
+                ? "/"
+                : jdbc.queryForObject(
+                        "SELECT full_path_seq FROM tb_resource WHERE resource_seq=? AND user_seq=?",
+                        String.class,
+                        parent,
+                        USER);
+        long id = jdbc.queryForObject(
+                """
                 INSERT INTO tb_resource(user_seq,owner_seq,latest_owner_seq,resource_type,resource_name,original_file_name,resource_save_name,ext,content_type,
                                         size_byte,register_user_seq,parent_folder_seq,full_path_seq)
                 VALUES(?,?,?,'FILE',?,?,?,'txt','text/plain',10,?,?,?) RETURNING resource_seq""",
-                Long.class, USER, USER, USER, name + ".txt", name, "naming-lock-test/" + UUID.randomUUID(), USER, parent, path);
+                Long.class,
+                USER,
+                USER,
+                USER,
+                name + ".txt",
+                name,
+                "naming-lock-test/" + UUID.randomUUID(),
+                USER,
+                parent,
+                path);
         created.add(id);
         return id;
     }
 
     List<String> namesIn(long parent) {
-        return jdbc.queryForList("SELECT resource_name FROM tb_resource WHERE user_seq=? AND parent_folder_seq=? AND is_delete='N'", String.class, USER, parent);
+        return jdbc.queryForList(
+                "SELECT resource_name FROM tb_resource WHERE user_seq=? AND parent_folder_seq=? AND is_delete='N'",
+                String.class,
+                USER,
+                parent);
     }
 
     /** 모두 같은 순간에 출발시키고 결과(예외면 오류 코드, 성공이면 null)를 모은다 */
@@ -177,8 +220,11 @@ class ResourceNamingLockConcurrencyIntegrationTest {
         }
         assertThat(race(tasks)).containsOnlyNulls();
 
-        List<String> names = jdbc.queryForList("SELECT resource_name FROM tb_resource WHERE user_seq=? AND parent_folder_seq IS NULL AND resource_name LIKE ?",
-                String.class, USER, "%" + name + "%");
+        List<String> names = jdbc.queryForList(
+                "SELECT resource_name FROM tb_resource WHERE user_seq=? AND parent_folder_seq IS NULL AND resource_name LIKE ?",
+                String.class,
+                USER,
+                "%" + name + "%");
         assertThat(names).hasSize(THREADS).doesNotHaveDuplicates();
     }
 
@@ -200,7 +246,10 @@ class ResourceNamingLockConcurrencyIntegrationTest {
 
         assertThat(results).filteredOn(r -> r == null).hasSize(1);
         assertThat(results).filteredOn(r -> r != null).allMatch(r -> r == ResourceErrorCode.CONFLICT);
-        assertThat(namesIn(parent)).doesNotHaveDuplicates().filteredOn(newName::equals).hasSize(1);
+        assertThat(namesIn(parent))
+                .doesNotHaveDuplicates()
+                .filteredOn(newName::equals)
+                .hasSize(1);
     }
 
     @Test
@@ -216,8 +265,13 @@ class ResourceNamingLockConcurrencyIntegrationTest {
 
         List<Callable<?>> tasks = new ArrayList<>();
         for (long f : files) {
-            tasks.add(() -> resourceService.fileMove(ResourceMoveDto.builder().resourceSeq(f).parentFolderSeq(destination).userSeq(USER)
-                    .resourceType(ResourceType.FILE).isDelete(false).build()));
+            tasks.add(() -> resourceService.fileMove(ResourceMoveDto.builder()
+                    .resourceSeq(f)
+                    .parentFolderSeq(destination)
+                    .userSeq(USER)
+                    .resourceType(ResourceType.FILE)
+                    .isDelete(false)
+                    .build()));
         }
         assertThat(race(tasks)).containsOnlyNulls();
 
@@ -240,10 +294,24 @@ class ResourceNamingLockConcurrencyIntegrationTest {
                     () -> folders.rename(child, new FolderRenameRequest(null, childName), user));
             assertThat(race(tasks)).as("round %d", round).containsOnlyNulls();
 
-            assertThat(jdbc.queryForObject("SELECT resource_name FROM tb_resource WHERE user_seq=? AND resource_seq=?", String.class, USER, parent)).isEqualTo(parentName);
-            assertThat(jdbc.queryForObject("SELECT resource_name FROM tb_resource WHERE user_seq=? AND resource_seq=?", String.class, USER, child)).isEqualTo(childName);
+            assertThat(jdbc.queryForObject(
+                            "SELECT resource_name FROM tb_resource WHERE user_seq=? AND resource_seq=?",
+                            String.class,
+                            USER,
+                            parent))
+                    .isEqualTo(parentName);
+            assertThat(jdbc.queryForObject(
+                            "SELECT resource_name FROM tb_resource WHERE user_seq=? AND resource_seq=?",
+                            String.class,
+                            USER,
+                            child))
+                    .isEqualTo(childName);
             // 하위 경로가 두 변경을 모두 반영했는지 — 손자 폴더 경로에 새 부모·자식 이름이 둘 다 있어야 한다
-            String grandChildPath = jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE user_seq=? AND resource_seq=?", String.class, USER, grandChild);
+            String grandChildPath = jdbc.queryForObject(
+                    "SELECT full_path FROM tb_resource WHERE user_seq=? AND resource_seq=?",
+                    String.class,
+                    USER,
+                    grandChild);
             assertThat(grandChildPath).contains(parentName).contains(childName);
         }
     }
@@ -259,18 +327,39 @@ class ResourceNamingLockConcurrencyIntegrationTest {
 
             List<Callable<?>> tasks = List.of(
                     () -> folders.rename(parent, new FolderRenameRequest(null, parentName), user),
-                    () -> resourceService.folderMove(ResourceMoveDto.builder().resourceSeq(child).parentFolderSeq(null).userSeq(USER)
-                            .resourceType(ResourceType.FOLDER).isDelete(false).build()));
+                    () -> resourceService.folderMove(ResourceMoveDto.builder()
+                            .resourceSeq(child)
+                            .parentFolderSeq(null)
+                            .userSeq(USER)
+                            .resourceType(ResourceType.FOLDER)
+                            .isDelete(false)
+                            .build()));
             assertThat(race(tasks)).as("round %d", round).containsOnlyNulls();
 
-            assertThat(jdbc.queryForObject("SELECT resource_name FROM tb_resource WHERE user_seq=? AND resource_seq=?", String.class, USER, parent)).isEqualTo(parentName);
-            assertThat(jdbc.queryForObject("SELECT parent_folder_seq FROM tb_resource WHERE user_seq=? AND resource_seq=?", Long.class, USER, child)).isNull();
-            assertThat(jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE user_seq=? AND resource_seq=?", String.class, USER, child))
-                    .as("루트로 옮긴 폴더 경로에 옛 부모 이름이 남지 않는다").doesNotContain(parentName);
+            assertThat(jdbc.queryForObject(
+                            "SELECT resource_name FROM tb_resource WHERE user_seq=? AND resource_seq=?",
+                            String.class,
+                            USER,
+                            parent))
+                    .isEqualTo(parentName);
+            assertThat(jdbc.queryForObject(
+                            "SELECT parent_folder_seq FROM tb_resource WHERE user_seq=? AND resource_seq=?",
+                            Long.class,
+                            USER,
+                            child))
+                    .isNull();
+            assertThat(jdbc.queryForObject(
+                            "SELECT full_path FROM tb_resource WHERE user_seq=? AND resource_seq=?",
+                            String.class,
+                            USER,
+                            child))
+                    .as("루트로 옮긴 폴더 경로에 옛 부모 이름이 남지 않는다")
+                    .doesNotContain(parentName);
         }
     }
 
-    @Autowired com.stowbase.application.trash.TrashUseCase trash;
+    @Autowired
+    com.stowbase.application.trash.TrashUseCase trash;
 
     @Test
     @DisplayName("같은 휴지통 파일의 복원과 영구 삭제 동시 — 둘 다 사용자 행을 먼저 잡아 교착 없이 한쪽만 반영(Codex 리뷰 P1 회귀)")
@@ -280,8 +369,14 @@ class ResourceNamingLockConcurrencyIntegrationTest {
             trash.moveFileToTrash(f, USER);
 
             List<Callable<?>> tasks = List.of(
-                    () -> { trash.restoreFile(f, false, USER); return null; },
-                    () -> { trash.deleteFile(f, USER, "fixture"); return null; });
+                    () -> {
+                        trash.restoreFile(f, false, USER);
+                        return null;
+                    },
+                    () -> {
+                        trash.deleteFile(f, USER, "fixture");
+                        return null;
+                    });
             // 교착(DeadlockLoser·CannotAcquireLock)이면 race 가 예외로 실패한다 — 나머지 업무 오류(이미 복원·이미 삭제)는 허용
             List<ErrorCode> results = race(tasks);
 
@@ -297,9 +392,11 @@ class ResourceNamingLockConcurrencyIntegrationTest {
             long target = folder(parent, "nl-ddt-" + UUID.randomUUID());
             String newName = "dd-renamed-" + UUID.randomUUID();
 
-            List<Callable<?>> tasks = List.of(
-                    () -> folders.rename(target, new FolderRenameRequest(null, newName), user),
-                    () -> { trash.deleteActivePermanently(target, USER, "fixture", ResourceType.FOLDER); return null; });
+            List<Callable<?>> tasks =
+                    List.of(() -> folders.rename(target, new FolderRenameRequest(null, newName), user), () -> {
+                        trash.deleteActivePermanently(target, USER, "fixture", ResourceType.FOLDER);
+                        return null;
+                    });
             List<ErrorCode> results = race(tasks);
 
             assertThat(results).as("round %d — 적어도 하나는 성공", round).containsNull();

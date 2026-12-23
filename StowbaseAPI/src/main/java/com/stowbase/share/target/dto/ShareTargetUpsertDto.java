@@ -1,10 +1,9 @@
 package com.stowbase.share.target.dto;
 
 import com.stowbase.permission.support.PermissionHolder;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.time.Instant;
 
 @Builder
 @Getter

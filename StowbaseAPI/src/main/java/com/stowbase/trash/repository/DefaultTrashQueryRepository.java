@@ -1,5 +1,16 @@
 package com.stowbase.trash.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.present;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_TENANT;
+import static com.stowbase.jooq.Tables.TB_TRASH;
+import static com.stowbase.jooq.Tables.TB_USER;
+import static com.stowbase.resource.repository.ResourceCursorJooq.after;
+import static com.stowbase.resource.repository.ResourceCursorJooq.direction;
+import static com.stowbase.resource.repository.ResourceCursorJooq.same;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.jooq.tables.TbResource;
@@ -12,6 +23,9 @@ import com.stowbase.trash.data.TrashData;
 import com.stowbase.trash.enums.TrashSortField;
 import com.stowbase.trash.query.TrashListQuery;
 import com.stowbase.user.enums.UserStatus;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -19,21 +33,6 @@ import org.jooq.Field;
 import org.jooq.SortField;
 import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.global.jooq.JooqConditions.present;
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_TENANT;
-import static com.stowbase.jooq.Tables.TB_TRASH;
-import static com.stowbase.jooq.Tables.TB_USER;
-import static com.stowbase.resource.repository.ResourceCursorJooq.after;
-import static com.stowbase.resource.repository.ResourceCursorJooq.direction;
-import static com.stowbase.resource.repository.ResourceCursorJooq.same;
-import static org.jooq.impl.DSL.*;
 
 /**
  * tb_trash 읽기 — jOOQ(구 TrashMapper.xml 의 findAll + 조각 trash-join/trash-where/trash-order, 10-30 작업 B P1 에서 JdbcClient → jOOQ: 7테이블 조인 DTO·동적 정렬·커서). 쓰기는 {@link DefaultTrashRepository}.
@@ -77,26 +76,64 @@ public class DefaultTrashQueryRepository implements TrashQueryRepository {
             where = where.and(B.EXT.in(q.getFileType().getExtensions()));
         }
         if (present(q.getDeleteUserId())) {
-            where = where.and(D.USER_ID.eq(q.getDeleteUserId())).and(D.STATUS.in(inline(UserStatus.ACTIVE, D.STATUS), inline(UserStatus.INACTIVE, D.STATUS)));
+            where = where.and(D.USER_ID.eq(q.getDeleteUserId()))
+                    .and(D.STATUS.in(inline(UserStatus.ACTIVE, D.STATUS), inline(UserStatus.INACTIVE, D.STATUS)));
         }
 
-        return dsl.select(A.TRASH_SEQ, A.RESOURCE_SEQ, A.USER_SEQ,
-                        C.USER_SEQ.as("owner_seq"), C.USER_ID.as("owner_id"), C.USER_NAME.as("owner_name"), C.STATUS.as("owner_status"), C.TENANT_SEQ.as("owner_tenant_seq"), OT.TENANT_NAME.as("owner_tenant_name"),
-                        B.RESOURCE_TYPE, B.PARENT_FOLDER_SEQ, G.RESOURCE_NAME.as("parent_folder_name"), B.RESOURCE_NAME, B.EXT, G.FULL_PATH_SEQ, G.FULL_PATH, B.SIZE_BYTE, B.IS_LOCKED,
-                        F.USER_ID.as("register_user_id"), F.USER_NAME.as("register_user_name"), F.STATUS.as("register_user_status"), B.REGISTER_DATE,
-                        E.USER_ID.as("update_user_id"), E.USER_NAME.as("update_user_name"), E.STATUS.as("update_user_status"), B.UPDATE_DATE,
-                        A.REGISTER_USER_SEQ.as("delete_user_seq"), D.USER_ID.as("delete_user_id"), D.USER_NAME.as("delete_user_name"), D.TENANT_SEQ.as("delete_user_tenant_seq"),
-                        D_OT.TENANT_NAME.as("delete_user_tenant_name"), D.STATUS.as("delete_user_status"),
+        return dsl.select(
+                        A.TRASH_SEQ,
+                        A.RESOURCE_SEQ,
+                        A.USER_SEQ,
+                        C.USER_SEQ.as("owner_seq"),
+                        C.USER_ID.as("owner_id"),
+                        C.USER_NAME.as("owner_name"),
+                        C.STATUS.as("owner_status"),
+                        C.TENANT_SEQ.as("owner_tenant_seq"),
+                        OT.TENANT_NAME.as("owner_tenant_name"),
+                        B.RESOURCE_TYPE,
+                        B.PARENT_FOLDER_SEQ,
+                        G.RESOURCE_NAME.as("parent_folder_name"),
+                        B.RESOURCE_NAME,
+                        B.EXT,
+                        G.FULL_PATH_SEQ,
+                        G.FULL_PATH,
+                        B.SIZE_BYTE,
+                        B.IS_LOCKED,
+                        F.USER_ID.as("register_user_id"),
+                        F.USER_NAME.as("register_user_name"),
+                        F.STATUS.as("register_user_status"),
+                        B.REGISTER_DATE,
+                        E.USER_ID.as("update_user_id"),
+                        E.USER_NAME.as("update_user_name"),
+                        E.STATUS.as("update_user_status"),
+                        B.UPDATE_DATE,
+                        A.REGISTER_USER_SEQ.as("delete_user_seq"),
+                        D.USER_ID.as("delete_user_id"),
+                        D.USER_NAME.as("delete_user_name"),
+                        D.TENANT_SEQ.as("delete_user_tenant_seq"),
+                        D_OT.TENANT_NAME.as("delete_user_tenant_name"),
+                        D.STATUS.as("delete_user_status"),
                         A.REGISTER_DATE.as("delete_date"))
                 .from(A)
-                .join(B).on(A.RESOURCE_SEQ.eq(B.RESOURCE_SEQ).and(A.USER_SEQ.eq(B.USER_SEQ)))
-                .join(C).on(B.OWNER_SEQ.eq(C.USER_SEQ))
-                .join(OT).on(C.TENANT_SEQ.eq(OT.TENANT_SEQ))
-                .join(D).on(A.REGISTER_USER_SEQ.eq(D.USER_SEQ))
-                .join(D_OT).on(D.TENANT_SEQ.eq(D_OT.TENANT_SEQ))
-                .join(F).on(B.REGISTER_USER_SEQ.eq(F.USER_SEQ))
-                .leftJoin(E).on(B.UPDATE_USER_SEQ.eq(E.USER_SEQ))
-                .leftJoin(G).on(B.PARENT_FOLDER_SEQ.eq(G.RESOURCE_SEQ).and(G.USER_SEQ.eq(B.USER_SEQ)).and(G.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, G.RESOURCE_TYPE))))
+                .join(B)
+                .on(A.RESOURCE_SEQ.eq(B.RESOURCE_SEQ).and(A.USER_SEQ.eq(B.USER_SEQ)))
+                .join(C)
+                .on(B.OWNER_SEQ.eq(C.USER_SEQ))
+                .join(OT)
+                .on(C.TENANT_SEQ.eq(OT.TENANT_SEQ))
+                .join(D)
+                .on(A.REGISTER_USER_SEQ.eq(D.USER_SEQ))
+                .join(D_OT)
+                .on(D.TENANT_SEQ.eq(D_OT.TENANT_SEQ))
+                .join(F)
+                .on(B.REGISTER_USER_SEQ.eq(F.USER_SEQ))
+                .leftJoin(E)
+                .on(B.UPDATE_USER_SEQ.eq(E.USER_SEQ))
+                .leftJoin(G)
+                .on(B.PARENT_FOLDER_SEQ
+                        .eq(G.RESOURCE_SEQ)
+                        .and(G.USER_SEQ.eq(B.USER_SEQ))
+                        .and(G.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, G.RESOURCE_TYPE))))
                 .where(where)
                 .orderBy(orderBy(q.getSortBy(), q.getSortOrder()))
                 .limit(val(page.getPageSize(), SQLDataType.INTEGER))
@@ -153,7 +190,8 @@ public class DefaultTrashQueryRepository implements TrashQueryRepository {
                     .or(same(size, cursorSize).and(after(A.RESOURCE_SEQ, desc, cursor.cursorId())));
         }
         ResourceCursorJooq cursor = ResourceCursorJooq.of(B, page, SQLDataType.TIMESTAMPWITHTIMEZONE, desc);
-        // 기본 정렬(sortBy 없음)의 tie-break 는 a.resource_seq {sortOrder} — orderBy 와 같은 방향(10-30, 전엔 삭제일과 같은 DESC 로 비교해 삭제일 동률 행이 빠지거나 반복)
+        // 기본 정렬(sortBy 없음)의 tie-break 는 a.resource_seq {sortOrder} — orderBy 와 같은 방향(10-30, 전엔 삭제일과 같은 DESC 로 비교해 삭제일
+        // 동률 행이 빠지거나 반복)
         boolean seqDesc = sortBy == null ? sortOrder == SortOrder.DESC : desc;
         return after(A.REGISTER_DATE, desc, cursor.typedValue())
                 .or(same(A.REGISTER_DATE, cursor.typedValue()).and(after(A.RESOURCE_SEQ, seqDesc, cursor.cursorId())));

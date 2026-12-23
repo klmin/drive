@@ -8,11 +8,6 @@ package com.stowbase.license.result;
  * @param category    라이선스 카테고리
  * @param subCategory 플랜 (서브 카테고리)
  */
-public record LicensePlanResult
-(
-    String category,
-    String subCategory
-)
-{
+public record LicensePlanResult(String category, String subCategory) {
     public static final LicensePlanResult EMPTY = new LicensePlanResult("", "");
 }

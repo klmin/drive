@@ -15,6 +15,7 @@ import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -26,8 +27,6 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 /**
  * AI 어시스턴트 대화(docs/design/ai-assistant.md) — 대화는 주인만 본다. 남의 대화는 404.
@@ -41,48 +40,73 @@ public class AssistantConversationController {
 
     private final AssistantUseCase assistantUseCase;
 
-    @Operation(summary = "Start a conversation",
-            description = "Creates a conversation and answers its first question from files you can view, optionally limited to the given files and folders. "
-                          + "When natural-language search is on, a request to find files returns a file list (status FILES) instead of an answer. "
-                          + "The scope is fixed for the conversation.")
+    @Operation(
+            summary = "Start a conversation",
+            description =
+                    "Creates a conversation and answers its first question from files you can view, optionally limited to the given files and folders. "
+                            + "When natural-language search is on, a request to find files returns a file list (status FILES) instead of an answer. "
+                            + "The scope is fixed for the conversation.")
     @PostMapping
-    public ResponseEntity<ApiResponse<AssistantStartResponse>> start(@RequestBody @Valid ConversationStartRequest request, @AuthenticationPrincipal CustomUserDetails details) {
-        var started = assistantUseCase.service().start(details.getUserSeq(), details.getTenantSeq(), request.question(), request.searchCriteria(),
-                                                                request.scopeKeys());
+    public ResponseEntity<ApiResponse<AssistantStartResponse>> start(
+            @RequestBody @Valid ConversationStartRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+        var started = assistantUseCase
+                .service()
+                .start(
+                        details.getUserSeq(),
+                        details.getTenantSeq(),
+                        request.question(),
+                        request.searchCriteria(),
+                        request.scopeKeys());
         return ApiResponse.success(AssistantStartResponse.from(started));
     }
 
-    @Operation(summary = "Ask a follow-up question",
-            description = "Answers (or finds files) in the conversation's scope, using recent turns to understand references such as \"that file\". "
-                          + "With criteria instead of a question, searches with those conditions directly.")
+    @Operation(
+            summary = "Ask a follow-up question",
+            description =
+                    "Answers (or finds files) in the conversation's scope, using recent turns to understand references such as \"that file\". "
+                            + "With criteria instead of a question, searches with those conditions directly.")
     @PostMapping("/{conversationSeq}/turns")
-    public ResponseEntity<ApiResponse<AssistantTurnResponse>> reply(@PathVariable long conversationSeq, @RequestBody ConversationReplyRequest request,
-                                                                    @AuthenticationPrincipal CustomUserDetails details) {
-        var turn = assistantUseCase.service().reply(details.getUserSeq(), details.getTenantSeq(), conversationSeq, request.question(),
-                                                             request.searchCriteria());
+    public ResponseEntity<ApiResponse<AssistantTurnResponse>> reply(
+            @PathVariable long conversationSeq,
+            @RequestBody ConversationReplyRequest request,
+            @AuthenticationPrincipal CustomUserDetails details) {
+        var turn = assistantUseCase
+                .service()
+                .reply(
+                        details.getUserSeq(),
+                        details.getTenantSeq(),
+                        conversationSeq,
+                        request.question(),
+                        request.searchCriteria());
         return ApiResponse.success(AssistantTurnResponse.from(turn));
     }
 
     @Operation(summary = "List your conversations", description = "Most recently used first.")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<AssistantConversationSummaryResponse>>> list(@ModelAttribute ConversationListRequest request,
-                                                                                         @AuthenticationPrincipal CustomUserDetails details) {
+    public ResponseEntity<ApiResponse<List<AssistantConversationSummaryResponse>>> list(
+            @ModelAttribute ConversationListRequest request, @AuthenticationPrincipal CustomUserDetails details) {
         int size = request.pageSize();
         List<Conversation> page = assistantUseCase.service().list(details.getUserSeq(), request.toCursor(), size);
-        return ApiResponse.successWithCursor(page.stream().map(AssistantConversationSummaryResponse::from).toList(),
-                                             CursorApiPage.of(page, size, Conversation::updatedAt, Conversation::conversationSeq, null));
+        return ApiResponse.successWithCursor(
+                page.stream().map(AssistantConversationSummaryResponse::from).toList(),
+                CursorApiPage.of(page, size, Conversation::updatedAt, Conversation::conversationSeq, null));
     }
 
-    @Operation(summary = "Get a conversation",
-            description = "Returns the conversation with its turns. Sources and scope you can no longer view come back with available=false.")
+    @Operation(
+            summary = "Get a conversation",
+            description =
+                    "Returns the conversation with its turns. Sources and scope you can no longer view come back with available=false.")
     @GetMapping("/{conversationSeq}")
-    public ResponseEntity<ApiResponse<AssistantConversationDetailResponse>> get(@PathVariable long conversationSeq, @AuthenticationPrincipal CustomUserDetails details) {
-        return ApiResponse.success(AssistantConversationDetailResponse.from(assistantUseCase.service().get(details.getUserSeq(), conversationSeq)));
+    public ResponseEntity<ApiResponse<AssistantConversationDetailResponse>> get(
+            @PathVariable long conversationSeq, @AuthenticationPrincipal CustomUserDetails details) {
+        return ApiResponse.success(AssistantConversationDetailResponse.from(
+                assistantUseCase.service().get(details.getUserSeq(), conversationSeq)));
     }
 
     @Operation(summary = "Delete a conversation")
     @DeleteMapping("/{conversationSeq}")
-    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable long conversationSeq, @AuthenticationPrincipal CustomUserDetails details) {
+    public ResponseEntity<ApiResponse<Void>> delete(
+            @PathVariable long conversationSeq, @AuthenticationPrincipal CustomUserDetails details) {
         assistantUseCase.service().delete(details.getUserSeq(), conversationSeq);
         return ApiResponse.success();
     }

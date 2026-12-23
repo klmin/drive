@@ -19,6 +19,8 @@ import com.stowbase.tenant.enums.TenantType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.io.IOException;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
@@ -38,9 +40,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.util.List;
-
 @Tag(name = "Super admin - Tenants")
 @RestController
 @RequestMapping("/api/v1/super-admin/tenants")
@@ -50,26 +49,31 @@ public class SuperAdminTenantController {
     private final SuperAdminTenantUseCase superAdminTenantUseCase;
 
     @ExternalApi
-    @Operation(summary = "List tenants",
+    @Operation(
+            summary = "List tenants",
             description = "Returns a page of tenants. Filter by type with tt (SELF_MANAGED or SYSTEM_MANAGED).")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<SuperAdminTenantListResponse>>> findAllPaginated(@ModelAttribute @Valid CursorPagingRequest pagingRequest,
-                                                                                            @RequestParam(required = false) TenantType tt) {
+    public ResponseEntity<ApiResponse<List<SuperAdminTenantListResponse>>> findAllPaginated(
+            @ModelAttribute @Valid CursorPagingRequest pagingRequest, @RequestParam(required = false) TenantType tt) {
         var response = superAdminTenantUseCase.findAllPaginated(pagingRequest, tt);
         return ApiResponse.successWithCursor(response.getList(), response.getPage());
     }
-    
+
     @ExternalApi
-    @Operation(summary = "Get available tenant quota capacity",
-            description = "Returns the capacity available for tenant quota allocation. Pass ts to evaluate an existing tenant.")
+    @Operation(
+            summary = "Get available tenant quota capacity",
+            description =
+                    "Returns the capacity available for tenant quota allocation. Pass ts to evaluate an existing tenant.")
     @GetMapping("/quota-capacity")
-    public ResponseEntity<ApiResponse<SuperAdminTenantQuotaCapacityResponse>> findQuotaCapacity(@RequestParam(required = false) Integer ts) {
+    public ResponseEntity<ApiResponse<SuperAdminTenantQuotaCapacityResponse>> findQuotaCapacity(
+            @RequestParam(required = false) Integer ts) {
         var response = superAdminTenantUseCase.findQuotaCapacity(ts);
         return ApiResponse.success(response);
     }
 
     @ExternalApi
-    @Operation(summary = "Get tenant details",
+    @Operation(
+            summary = "Get tenant details",
             description = "Returns settings and status for the tenant identified by tenantSeq.")
     @GetMapping("/{tenantSeq}")
     public ResponseEntity<ApiResponse<SuperAdminTenantDetailResponse>> find(@PathVariable Integer tenantSeq) {
@@ -78,43 +82,51 @@ public class SuperAdminTenantController {
     }
 
     @ExternalApi
-    @Operation(summary = "Create a tenant",
+    @Operation(
+            summary = "Create a tenant",
             description = "Creates a tenant with its administrator account, default settings, and total quota.")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<ApiResponse<SuperAdminTenantCreateResponse>> create(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                                              @Valid @RequestBody SuperAdminTenantCreateRequest request) {
+    public ResponseEntity<ApiResponse<SuperAdminTenantCreateResponse>> create(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody SuperAdminTenantCreateRequest request) {
         var response = superAdminTenantUseCase.create(request, userDetails.getUserSeq());
         return ApiResponse.created(response);
     }
 
     @ExternalApi
-    @Operation(summary = "Update a tenant",
-            description = "Updates the tenant name, domain, allowed IPs, and total quota. Tenant type and user mode cannot be changed.")
+    @Operation(
+            summary = "Update a tenant",
+            description =
+                    "Updates the tenant name, domain, allowed IPs, and total quota. Tenant type and user mode cannot be changed.")
     @PatchMapping("/{tenantSeq}")
-    public ResponseEntity<ApiResponse<Void>> update(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                    @PathVariable Integer tenantSeq,
-                                                    @Valid @RequestBody SuperAdminTenantUpdateRequest request) {
+    public ResponseEntity<ApiResponse<Void>> update(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable Integer tenantSeq,
+            @Valid @RequestBody SuperAdminTenantUpdateRequest request) {
         superAdminTenantUseCase.update(tenantSeq, request, userDetails.getUserSeq());
         return ApiResponse.success();
     }
 
     @ExternalApi
-    @Operation(summary = "Delete a tenant",
-            description = "Deletes a SYSTEM_MANAGED tenant with all its users and data. SELF_MANAGED tenants cannot be deleted.")
+    @Operation(
+            summary = "Delete a tenant",
+            description =
+                    "Deletes a SYSTEM_MANAGED tenant with all its users and data. SELF_MANAGED tenants cannot be deleted.")
     @DeleteMapping("/{tenantSeq}")
-    public ResponseEntity<ApiResponse<Void>> delete(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                    @PathVariable Integer tenantSeq) {
+    public ResponseEntity<ApiResponse<Void>> delete(
+            @AuthenticationPrincipal CustomUserDetails userDetails, @PathVariable Integer tenantSeq) {
         superAdminTenantUseCase.delete(tenantSeq, userDetails.getUserSeq());
         return ApiResponse.success();
     }
 
     @ExternalApi
-    @Operation(summary = "Register a license for a tenant",
+    @Operation(
+            summary = "Register a license for a tenant",
             description = "Uploads a license file and registers it for the selected tenant.")
     @PostMapping(value = "/{tenantSeq}/license", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ApiResponse<Void>> registerLicense(@PathVariable Integer tenantSeq,
-                                                             @RequestParam(value = "licenseFile") MultipartFile licenseFile) {
+    public ResponseEntity<ApiResponse<Void>> registerLicense(
+            @PathVariable Integer tenantSeq, @RequestParam(value = "licenseFile") MultipartFile licenseFile) {
         byte[] licenseBlob;
         try {
             licenseBlob = licenseFile.getBytes();
@@ -127,21 +139,27 @@ public class SuperAdminTenantController {
     }
 
     @ExternalApi
-    @Operation(summary = "Get Office settings for a tenant",
-            description = "Returns the selected tenant's Office integration settings. The response can contain connection credentials.")
+    @Operation(
+            summary = "Get Office settings for a tenant",
+            description =
+                    "Returns the selected tenant's Office integration settings. The response can contain connection credentials.")
     @GetMapping("/{tenantSeq}/office")
     public ResponseEntity<ApiResponse<OfficeResponse>> getOffice(@PathVariable Integer tenantSeq) {
         var result = ApiResponse.success(superAdminTenantUseCase.getOffice(tenantSeq));
         // 비밀값이 들어 있어 캐시하지 않는다(관리자 office 조회와 같음)
-        return ResponseEntity.status(result.getStatusCode()).headers(result.getHeaders())
-                .cacheControl(CacheControl.noStore()).body(result.getBody());
+        return ResponseEntity.status(result.getStatusCode())
+                .headers(result.getHeaders())
+                .cacheControl(CacheControl.noStore())
+                .body(result.getBody());
     }
 
-    @Operation(summary = "Issue a tenant entry key",
-            description = "Issues a short-lived key (valid for 5 minutes) for entering the selected tenant's administrator console.")
+    @Operation(
+            summary = "Issue a tenant entry key",
+            description =
+                    "Issues a short-lived key (valid for 5 minutes) for entering the selected tenant's administrator console.")
     @PostMapping("/{tenantSeq}/entry-key")
-    public ResponseEntity<ApiResponse<SuperAdminTenantAccessTokenResponse>> issueEntryKey(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                                                          @PathVariable Integer tenantSeq) {
+    public ResponseEntity<ApiResponse<SuperAdminTenantAccessTokenResponse>> issueEntryKey(
+            @AuthenticationPrincipal CustomUserDetails userDetails, @PathVariable Integer tenantSeq) {
         var response = superAdminTenantUseCase.issue(tenantSeq, userDetails.getUserSeq());
         return ApiResponse.success(response);
     }

@@ -1,5 +1,8 @@
 package com.stowbase.auditlog.service.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.auditlog.context.AuditLogContext;
 import com.stowbase.auditlog.context.AuditLogContextHolder;
 import com.stowbase.auditlog.enums.AccessMethod;
@@ -11,9 +14,6 @@ import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 /**
  * LoginAuditService가 각 이벤트에 대해 ThreadLocal 홀더에 채우는 context 내용을 검증한다.

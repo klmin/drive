@@ -28,12 +28,15 @@ public class AccessAllowedCountryController {
 
     @ExternalApi
     @TenantRestriction(TenantFeature.ACCESS_RESTRICTION)
-    @Operation(summary = "Set allowed countries",
-            description = "Updates the countries from which users may access the tenant when country restrictions are enabled.")
+    @Operation(
+            summary = "Set allowed countries",
+            description =
+                    "Updates the countries from which users may access the tenant when country restrictions are enabled.")
     @PutMapping("/countries")
-    public ResponseEntity<ApiResponse<Void>> putAllowedCountries(@AuthenticationPrincipal CustomUserDetails userDetails, @Valid @RequestBody AllowedCountriesUpdateRequest request) {
+    public ResponseEntity<ApiResponse<Void>> putAllowedCountries(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody AllowedCountriesUpdateRequest request) {
         accessAllowedCountryUseCase.putAllowedCountries(request, userDetails.getUserSeq());
         return ApiResponse.success();
     }
-
 }

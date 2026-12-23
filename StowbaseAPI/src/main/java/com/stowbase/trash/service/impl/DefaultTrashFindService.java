@@ -4,20 +4,19 @@ import com.stowbase.trash.data.TrashData;
 import com.stowbase.trash.query.TrashListQuery;
 import com.stowbase.trash.repository.TrashQueryRepository;
 import com.stowbase.trash.service.TrashFindService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DefaultTrashFindService implements TrashFindService {
-    
+
     private final TrashQueryRepository trashQueryRepository;
-    
-    public List<TrashData> findAll(TrashListQuery query){
+
+    public List<TrashData> findAll(TrashListQuery query) {
         return trashQueryRepository.findAll(query);
     }
 }

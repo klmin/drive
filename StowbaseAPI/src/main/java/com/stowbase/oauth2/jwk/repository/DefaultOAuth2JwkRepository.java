@@ -1,10 +1,9 @@
 package com.stowbase.oauth2.jwk.repository;
 
 import com.stowbase.oauth2.jwk.entity.OAuth2Jwk;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
 
 /**
  * tb_oauth2_jwk 쓰기 — 구 OAuth2JwkMapper.xml 의 save·expireSigningKeys·deleteExpired 를 전부 JPA 로(§1 v2 "JPA 우선", JdbcClient 0). 읽기는 {@link DefaultOAuth2JwkQueryRepository}.

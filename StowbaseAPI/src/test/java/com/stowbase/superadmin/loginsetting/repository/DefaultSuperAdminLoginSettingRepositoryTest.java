@@ -1,10 +1,17 @@
 package com.stowbase.superadmin.loginsetting.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
 import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,14 +21,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
 
 /**
  * 2단계 SuperAdminLoginSetting 이관(JdbcClient) 회귀. 시드 없음(빈 테이블), 트랜잭션 롤백.
@@ -36,8 +35,10 @@ class DefaultSuperAdminLoginSettingRepositoryTest extends RepositoryTest {
 
     @Autowired
     private SuperAdminLoginSettingRepository repository;
+
     @Autowired
     private SuperAdminLoginSettingQueryRepository queryRepository;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -49,12 +50,16 @@ class DefaultSuperAdminLoginSettingRepositoryTest extends RepositoryTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     /** converter.toUpsertEntity 형태 — loginType + isEnforced, 감사 필드 없음. */
     private static SuperAdminLoginSetting setting(LoginType loginType, Boolean enforced) {
-        return SuperAdminLoginSetting.builder().loginType(loginType).isEnforced(enforced).build();
+        return SuperAdminLoginSetting.builder()
+                .loginType(loginType)
+                .isEnforced(enforced)
+                .build();
     }
 
     /** converter.toEnforceUpsertEntity 형태 — isEnforced 만. */
@@ -127,7 +132,9 @@ class DefaultSuperAdminLoginSettingRepositoryTest extends RepositoryTest {
         repository.upsertEnforce(enforce(true));
         SuperAdminLoginSettingData fresh = queryRepository.find();
         assertThat(fresh.isEnforced()).isTrue();
-        assertThat(fresh.loginType()).as("신규 행은 login_type 없이 생성(NULL → record null)").isNull();
+        assertThat(fresh.loginType())
+                .as("신규 행은 login_type 없이 생성(NULL → record null)")
+                .isNull();
     }
 
     @Test
@@ -147,8 +154,12 @@ class DefaultSuperAdminLoginSettingRepositoryTest extends RepositoryTest {
     void audit_rules() {
         jdbc.update("DELETE FROM tb_super_admin_login_setting"); // 시드 행을 지우고 INSERT 경로부터
         Instant fixed = Instant.parse("2026-01-02T03:04:05.123456Z");
-        repository.upsert(SuperAdminLoginSetting.builder().loginType(LoginType.LOCAL).isEnforced(false)
-                .registerUserSeq(ADMIN).registerDate(fixed).build());
+        repository.upsert(SuperAdminLoginSetting.builder()
+                .loginType(LoginType.LOCAL)
+                .isEnforced(false)
+                .registerUserSeq(ADMIN)
+                .registerDate(fixed)
+                .build());
         SuperAdminLoginSettingData d = queryRepository.find();
         assertThat(d.registerUserSeq()).isEqualTo(ADMIN);
         assertThat(d.registerDate()).isEqualTo(fixed);
@@ -171,7 +182,8 @@ class DefaultSuperAdminLoginSettingRepositoryTest extends RepositoryTest {
     @DisplayName("isEnforced null — NOT NULL 컬럼이라 DB 가 거부(MyBatis 때와 동일)")
     void upsertEnforce_nullFlagRejected() {
         loginAs(SUPER_ADMIN);
-        assertThatThrownBy(() -> repository.upsertEnforce(SuperAdminLoginSetting.builder().build()))
+        assertThatThrownBy(() -> repository.upsertEnforce(
+                        SuperAdminLoginSetting.builder().build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

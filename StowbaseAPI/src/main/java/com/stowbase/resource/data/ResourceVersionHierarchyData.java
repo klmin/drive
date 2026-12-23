@@ -12,20 +12,19 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class ResourceVersionHierarchyData {
-    
+
     private Long resourceSeq;
     private Long resourceVersionSeq;
     private Integer userSeq;
     private Long parentFolderSeq;
     private ResourceType resourceType;
     private Long sizeByte;
-    
-    public boolean isFile(){
+
+    public boolean isFile() {
         return resourceType.isFile();
     }
-    
-    public boolean hasVersion(){
+
+    public boolean hasVersion() {
         return resourceVersionSeq != null;
     }
-    
 }

@@ -11,9 +11,8 @@ public class EmailConstraint implements CsvConstraint {
     @Override
     public void validate(String value) throws CsvException {
         var result = EmailValidator.isValid(value);
-        if(!result){
+        if (!result) {
             throw CsvException.error(CsvErrorCode.INVALID_VALUE, value);
         }
     }
-    
 }

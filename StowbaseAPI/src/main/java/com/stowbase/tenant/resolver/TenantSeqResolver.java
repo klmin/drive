@@ -5,11 +5,10 @@ import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.enums.TenantStatus;
 import com.stowbase.tenant.properties.TenantProperty;
 import com.stowbase.tenant.service.TenantFindService;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.function.Supplier;
 
 /**
  * 판별 키(host / slug) → 테넌트 조회 + fallback. 주소 전략({@code TenantAddressingStrategy})과
@@ -28,7 +27,11 @@ import java.util.function.Supplier;
 @RequiredArgsConstructor
 public class TenantSeqResolver {
 
-    public enum LookupStatus { ACTIVE, INACTIVE, NOT_FOUND }
+    public enum LookupStatus {
+        ACTIVE,
+        INACTIVE,
+        NOT_FOUND
+    }
 
     /** 조회 결과. {@code tenantSeq} 는 ACTIVE 일 때만 non-null. */
     public record Lookup(LookupStatus status, Integer tenantSeq) {
@@ -42,6 +45,7 @@ public class TenantSeqResolver {
 
     /** 캐시 센티널 — 실제 tenantSeq 와 겹치지 않는 값 */
     private static final int CACHED_NOT_FOUND = Integer.MIN_VALUE;
+
     private static final int CACHED_INACTIVE = Integer.MIN_VALUE + 1;
     private static final String SUBDOMAIN_KEY_PREFIX = "path:";
     private static final String FALLBACK_KEY = "\0fallback";
@@ -75,7 +79,8 @@ public class TenantSeqResolver {
         }
 
         if (tenantProperty.devFallbackEnabled()) {
-            log.warn("[TenantSeqResolver] dev fallback applied -> tenantSeq : {}", tenantProperty.devDefaultTenantSeq());
+            log.warn(
+                    "[TenantSeqResolver] dev fallback applied -> tenantSeq : {}", tenantProperty.devDefaultTenantSeq());
             return tenantProperty.devDefaultTenantSeq();
         }
         return null;

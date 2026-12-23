@@ -8,7 +8,6 @@ import org.springframework.http.HttpStatus;
 @Getter
 @RequiredArgsConstructor
 public enum ApiKeyErrorCode implements ErrorCode {
-
     API_KEY_NOT_FOUND(HttpStatus.NOT_FOUND, "API_KEY_001", "API Key를 찾을 수 없습니다."),
     API_KEY_UPDATE_FAILED(HttpStatus.BAD_REQUEST, "API_KEY_002", "API Key 상태 변경에 실패했습니다."),
     API_KEY_REISSUE_FAILED(HttpStatus.BAD_REQUEST, "API_KEY_003", "API Key 재발급에 실패했습니다."),

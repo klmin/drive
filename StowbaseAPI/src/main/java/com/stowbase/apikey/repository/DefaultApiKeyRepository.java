@@ -2,11 +2,10 @@ package com.stowbase.apikey.repository;
 
 import com.stowbase.apikey.entity.ApiKey;
 import com.stowbase.global.jdbc.JdbcAudit;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_api_key 쓰기 — 전부 JPA(JdbcClient 0). 읽기는 {@link DefaultApiKeyQueryRepository}.
@@ -34,7 +33,6 @@ public class DefaultApiKeyRepository implements ApiKeyRepository {
     }
 
     /** 빈 목록은 {@code IN ()} 를 만들지 않도록 0(MyBatis 때와 동일). */
-
     @Override
     public int deleteByUserSeqList(List<Integer> userSeqList) {
         if (userSeqList == null || userSeqList.isEmpty()) {

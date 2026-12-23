@@ -1,19 +1,18 @@
 package com.stowbase.api.v1.admin.controller;
 
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.util.StringUtil;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom(tenantSeq = 8)
 @Transactional
@@ -26,7 +25,7 @@ class AdminLicenseControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    //@Transactional
+    // @Transactional
     @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void registerLicense() {
 
@@ -34,7 +33,7 @@ class AdminLicenseControllerTest extends AbstractMvcTest {
         MockMultipartFile licenseFile = createMultipartFileFromClasspath(
                 "licenseFile",
                 "files/Thinkfree_Production_PERSEAT-100_20251203-20251203.tfl",
-                 "application/octet-stream");
+                "application/octet-stream");
 
         multipartForObject(url, licenseFile, null, new TypeReference<Void>() {}, status().isOk());
     }

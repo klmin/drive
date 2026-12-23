@@ -16,6 +16,7 @@ public class AccessAllowedCountryUseCase {
 
     @TenantFeatureRequired(TenantFeature.ACCESS_RESTRICTION)
     public void putAllowedCountries(AllowedCountriesUpdateRequest request, int requestUserSeq) {
-        accessAllowedCountryService.replaceAllowedCountries(TenantContext.getOrThrow(), requestUserSeq, request.countries());
+        accessAllowedCountryService.replaceAllowedCountries(
+                TenantContext.getOrThrow(), requestUserSeq, request.countries());
     }
 }

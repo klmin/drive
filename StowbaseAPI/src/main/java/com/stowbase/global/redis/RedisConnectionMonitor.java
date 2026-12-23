@@ -2,14 +2,13 @@ package com.stowbase.global.redis;
 
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.util.Properties;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.data.redis.connection.RedisConnection;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.stereotype.Component;
-
-import java.util.Properties;
 
 /**
  * Redis 연결 상태 — 기동 시 확인 로그와 지표 {@code stowbase_redis_up}(1/0).

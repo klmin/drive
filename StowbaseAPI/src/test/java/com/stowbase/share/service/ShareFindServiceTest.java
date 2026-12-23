@@ -9,10 +9,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 @StowbaseIntegrationTest
 @Slf4j
 class ShareFindServiceTest {
-    
+
     @Autowired
     public ShareFindService shareFindService;
-    
+
     @WithMockUserCustom
     @Test
     void findSharedUsersByResource() {

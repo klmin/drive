@@ -50,6 +50,7 @@ public class DefaultShareSettingService implements ShareSettingService {
         var entity = converter.toEntity(converter.toTenantDefaultDto(tenantSeq));
         repository.insert(entity);
     }
+
     @Override
     public void deleteByTenant(Integer tenantSeq) {
         repository.deleteByTenant(tenantSeq);

@@ -1,20 +1,19 @@
 package com.stowbase.share.setting.repository;
 
+import static com.stowbase.jooq.Tables.TB_SHARE_SETTING;
+import static org.jooq.impl.DSL.excluded;
+
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.jooq.tables.records.TbShareSettingRecord;
 import com.stowbase.share.setting.entity.ShareSetting;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.TableField;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_SHARE_SETTING;
-import static org.jooq.impl.DSL.excluded;
 
 /**
  * tb_share_setting 쓰기 — upsert 5종은 jOOQ(ON CONFLICT 는 JPQL 로 표현 불가), 단건 insert 는 JPA(구 ShareSettingMapper.xml 의 insert·upsert 5종). 읽기는 {@link DefaultShareSettingQueryRepository}.
@@ -45,15 +44,20 @@ public class DefaultShareSettingRepository implements ShareSettingRepository {
     private static final Field<Integer> SCOPE_KEY = DSL.coalesce(TB_SHARE_SETTING.TENANT_SEQ, DSL.inline(0));
 
     private static final List<TableField<TbShareSettingRecord, Boolean>> GLOBAL = List.of(
-            TB_SHARE_SETTING.IS_ENFORCED, TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED, TB_SHARE_SETTING.IS_SPECIFIC_USERS_ALLOWED,
-            TB_SHARE_SETTING.IS_ORG_LINK_ALLOWED, TB_SHARE_SETTING.IS_PUBLIC_ALLOWED);
-    private static final List<TableField<TbShareSettingRecord, Boolean>> GLOBAL_ENFORCE = List.of(TB_SHARE_SETTING.IS_ENFORCED);
-    private static final List<TableField<TbShareSettingRecord, Boolean>> GLOBAL_SHARE_OFF = List.of(
-            TB_SHARE_SETTING.IS_ENFORCED, TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED);
+            TB_SHARE_SETTING.IS_ENFORCED,
+            TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED,
+            TB_SHARE_SETTING.IS_SPECIFIC_USERS_ALLOWED,
+            TB_SHARE_SETTING.IS_ORG_LINK_ALLOWED,
+            TB_SHARE_SETTING.IS_PUBLIC_ALLOWED);
+    private static final List<TableField<TbShareSettingRecord, Boolean>> GLOBAL_ENFORCE =
+            List.of(TB_SHARE_SETTING.IS_ENFORCED);
+    private static final List<TableField<TbShareSettingRecord, Boolean>> GLOBAL_SHARE_OFF =
+            List.of(TB_SHARE_SETTING.IS_ENFORCED, TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED);
     private static final List<TableField<TbShareSettingRecord, Boolean>> TENANT = List.of(
             TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED, TB_SHARE_SETTING.IS_SPECIFIC_USERS_ALLOWED,
             TB_SHARE_SETTING.IS_ORG_LINK_ALLOWED, TB_SHARE_SETTING.IS_PUBLIC_ALLOWED);
-    private static final List<TableField<TbShareSettingRecord, Boolean>> TENANT_SHARE_OFF = List.of(TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED);
+    private static final List<TableField<TbShareSettingRecord, Boolean>> TENANT_SHARE_OFF =
+            List.of(TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED);
 
     private final DSLContext dsl;
     private final ShareSettingJpaRepository jpaRepository;
@@ -92,13 +96,25 @@ public class DefaultShareSettingRepository implements ShareSettingRepository {
     private void write(List<TableField<TbShareSettingRecord, Boolean>> updatedFlags, ShareSetting e) {
         Integer registerUserSeq = JdbcAudit.userSeqOr(e.getRegisterUserSeq());
         Instant registerDate = JdbcAudit.nowOr(e.getRegisterDate());
-        var upsert = dsl.insertInto(TB_SHARE_SETTING,
-                        TB_SHARE_SETTING.TENANT_SEQ, TB_SHARE_SETTING.IS_ENFORCED, TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED,
-                        TB_SHARE_SETTING.IS_SPECIFIC_USERS_ALLOWED, TB_SHARE_SETTING.IS_ORG_LINK_ALLOWED, TB_SHARE_SETTING.IS_PUBLIC_ALLOWED,
-                        TB_SHARE_SETTING.REGISTER_USER_SEQ, TB_SHARE_SETTING.REGISTER_DATE)
-                .values(e.getTenantSeq(), e.getIsEnforced(), e.getIsExternalShareAllowed(),
-                        e.getIsSpecificUsersAllowed(), e.getIsOrgLinkAllowed(), e.getIsPublicAllowed(),
-                        registerUserSeq, registerDate)
+        var upsert = dsl.insertInto(
+                        TB_SHARE_SETTING,
+                        TB_SHARE_SETTING.TENANT_SEQ,
+                        TB_SHARE_SETTING.IS_ENFORCED,
+                        TB_SHARE_SETTING.IS_EXTERNAL_SHARE_ALLOWED,
+                        TB_SHARE_SETTING.IS_SPECIFIC_USERS_ALLOWED,
+                        TB_SHARE_SETTING.IS_ORG_LINK_ALLOWED,
+                        TB_SHARE_SETTING.IS_PUBLIC_ALLOWED,
+                        TB_SHARE_SETTING.REGISTER_USER_SEQ,
+                        TB_SHARE_SETTING.REGISTER_DATE)
+                .values(
+                        e.getTenantSeq(),
+                        e.getIsEnforced(),
+                        e.getIsExternalShareAllowed(),
+                        e.getIsSpecificUsersAllowed(),
+                        e.getIsOrgLinkAllowed(),
+                        e.getIsPublicAllowed(),
+                        registerUserSeq,
+                        registerDate)
                 .onConflict(SCOPE_KEY)
                 .doUpdate()
                 .set(TB_SHARE_SETTING.UPDATE_USER_SEQ, registerUserSeq)

@@ -226,7 +226,8 @@ class AuthCookieIssueTest {
         @DisplayName("X-Stowbase-Role 헤더 역할의 refresh 쿠키로 재발급하고 같은 역할 쿠키로 발급")
         void byHeader() {
             reissueRequest.addHeader(AuthCookieManager.ROLE_HEADER, "ADMIN");
-            reissueRequest.setCookies(new Cookie("STOWBASE_RT_USER", "user-rt"), new Cookie("STOWBASE_RT_ADMIN", "admin-rt"));
+            reissueRequest.setCookies(
+                    new Cookie("STOWBASE_RT_USER", "user-rt"), new Cookie("STOWBASE_RT_ADMIN", "admin-rt"));
 
             reissueController.reissueTokens(user(RoleType.SUPER_ADMIN), reissueRequest, response);
 

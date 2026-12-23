@@ -6,14 +6,13 @@ import com.stowbase.global.cache.CacheInvalidationBroadcaster;
 import com.stowbase.global.cache.LocallyInvalidatable;
 import com.stowbase.global.cache.NoopCacheInvalidationBroadcaster;
 import com.stowbase.user.enums.RoleType;
+import java.time.Duration;
+import java.util.List;
+import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.time.Duration;
-import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * IP·국가 접근 제한 정책 캐시 — docs/design/scaling-strategy.md §3-1.
@@ -34,8 +33,7 @@ public class AccessPolicyCache implements LocallyInvalidatable {
     static final long MAX_SIZE = 10_000;
 
     /** tenantSeq 는 null 일 수 있어(테넌트 미해석) Caffeine 키(null 불가)로 record 를 쓴다 */
-    record Key(Integer tenantSeq, RoleType role) {
-    }
+    record Key(Integer tenantSeq, RoleType role) {}
 
     /**
      * 판정에 필요한 값 묶음.
@@ -50,10 +48,8 @@ public class AccessPolicyCache implements LocallyInvalidatable {
 
     public static final String CACHE_NAME = "access-policy";
 
-    private final Cache<Key, Policy> cache = Caffeine.newBuilder()
-            .expireAfterWrite(TTL)
-            .maximumSize(MAX_SIZE)
-            .build();
+    private final Cache<Key, Policy> cache =
+            Caffeine.newBuilder().expireAfterWrite(TTL).maximumSize(MAX_SIZE).build();
     private final CacheInvalidationBroadcaster broadcaster;
 
     /** 다른 WAS 에 알리지 않는 캐시(단위 테스트·단일 WAS) */

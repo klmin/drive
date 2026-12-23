@@ -2,7 +2,6 @@ package com.stowbase.accessrestriction.repository;
 
 import com.stowbase.accessrestriction.entity.AccessAllowedIp;
 import com.stowbase.user.enums.RoleType;
-
 import java.util.List;
 
 /**

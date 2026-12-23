@@ -15,15 +15,8 @@ import org.springframework.util.StringUtils;
  * @param region     AWS 리전(endpoint 지정형이면 생략 가능)
  */
 @ConfigurationProperties("storage.connection")
-public record S3ConnectionProperty
-(
-    String endpoint,
-    String region,
-    String accessKey,
-    String secretKey,
-    String bucketName
-)
-{
+public record S3ConnectionProperty(
+        String endpoint, String region, String accessKey, String secretKey, String bucketName) {
     /** 환경변수 미설정으로 빈 문자열이 들어오는 경우를 null로 정규화한다. */
     public S3ConnectionProperty {
         endpoint = StringUtils.hasText(endpoint) ? endpoint.trim() : null;

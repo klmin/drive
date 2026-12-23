@@ -59,8 +59,10 @@ final class ResidentNumberPattern extends RegexPiiPattern {
             default -> 2000;
         };
         try {
-            LocalDate birth = LocalDate.of(century + Integer.parseInt(n.substring(0, 2)),
-                    Integer.parseInt(n.substring(2, 4)), Integer.parseInt(n.substring(4, 6)));
+            LocalDate birth = LocalDate.of(
+                    century + Integer.parseInt(n.substring(0, 2)),
+                    Integer.parseInt(n.substring(2, 4)),
+                    Integer.parseInt(n.substring(4, 6)));
             return !birth.isAfter(LocalDate.now());
         } catch (DateTimeException e) {
             return false;

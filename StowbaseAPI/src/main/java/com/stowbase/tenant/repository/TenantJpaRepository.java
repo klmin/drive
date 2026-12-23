@@ -1,20 +1,19 @@
 package com.stowbase.tenant.repository;
 
-import org.springframework.data.jpa.repository.Modifying;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.entity.Tenant;
 import com.stowbase.tenant.enums.TenantStatus;
 import com.stowbase.tenant.enums.TenantType;
 import jakarta.persistence.LockModeType;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Optional;
 
 /**
  * tb_tenant Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultTenantRepository}(identity INSERT save, 고칠 행 로드 = 관리 엔티티)·{@link DefaultTenantQueryRepository}(DTO·스칼라 조회 — JPQL 생성자 식) 가 주입받아 위임한다.
@@ -23,13 +22,15 @@ import java.util.Optional;
 interface TenantJpaRepository extends JpaRepository<Tenant, Integer> {
 
     /** FULL — 등록자(INNER)·수정자(LEFT) 사용자 조인 17컬럼(구 JdbcClient FULL_SELECT, 5차 패스 C) */
-    String SELECT_FULL = "select new com.stowbase.tenant.data.TenantData(a.tenantSeq, a.tenantName, a.domain, a.subdomain, a.baseDomainSeq, "
-            + "a.tenantType, a.userMode, a.status, a.loginType, a.registerUserSeq, b.userId, b.userName, a.registerDate, a.updateUserSeq, c.userId, c.userName, a.updateDate) "
-            + "from Tenant a join User b on b.userSeq = a.registerUserSeq left join User c on c.userSeq = a.updateUserSeq ";
+    String SELECT_FULL =
+            "select new com.stowbase.tenant.data.TenantData(a.tenantSeq, a.tenantName, a.domain, a.subdomain, a.baseDomainSeq, "
+                    + "a.tenantType, a.userMode, a.status, a.loginType, a.registerUserSeq, b.userId, b.userName, a.registerDate, a.updateUserSeq, c.userId, c.userName, a.updateDate) "
+                    + "from Tenant a join User b on b.userSeq = a.registerUserSeq left join User c on c.userSeq = a.updateUserSeq ";
 
     /** BASIC — 조인 없는 9컬럼(감사 필드 null). 요청마다 타는 판별·캐시 경로 */
-    String SELECT_BASIC = "select new com.stowbase.tenant.data.TenantData(t.tenantSeq, t.tenantName, t.domain, t.subdomain, t.baseDomainSeq, "
-            + "t.tenantType, t.userMode, t.status, t.loginType) from Tenant t ";
+    String SELECT_BASIC =
+            "select new com.stowbase.tenant.data.TenantData(t.tenantSeq, t.tenantName, t.domain, t.subdomain, t.baseDomainSeq, "
+                    + "t.tenantType, t.userMode, t.status, t.loginType) from Tenant t ";
 
     @Transactional(readOnly = true)
     @Query(SELECT_FULL + "where a.tenantSeq = :tenantSeq")
@@ -53,7 +54,8 @@ interface TenantJpaRepository extends JpaRepository<Tenant, Integer> {
     /** 유형 필터 목록 다음 페이지 — 커서(tenant_seq) 미만 */
     @Transactional(readOnly = true)
     @Query(SELECT_FULL + "where a.tenantType = :tenantType and a.tenantSeq < :cursorId order by a.tenantSeq desc")
-    List<TenantData> findFullPageByTypeAfter(@Param("tenantType") TenantType tenantType, @Param("cursorId") Integer cursorId, Limit limit);
+    List<TenantData> findFullPageByTypeAfter(
+            @Param("tenantType") TenantType tenantType, @Param("cursorId") Integer cursorId, Limit limit);
 
     /** domain 은 nullable — null 인자는 {@code =} 로 0건(파생 쿼리면 IS NULL 로 domain 없는 테넌트를 잡음) */
     @Transactional(readOnly = true)
@@ -80,7 +82,8 @@ interface TenantJpaRepository extends JpaRepository<Tenant, Integer> {
 
     @Transactional(readOnly = true)
     @Query("select t.tenantSeq from Tenant t where t.tenantType = :tenantType and t.status = :status")
-    List<Integer> findSeqsByTypeAndStatus(@Param("tenantType") TenantType tenantType, @Param("status") TenantStatus status, Limit limit);
+    List<Integer> findSeqsByTypeAndStatus(
+            @Param("tenantType") TenantType tenantType, @Param("status") TenantStatus status, Limit limit);
 
     @Transactional(readOnly = true)
     long countByTenantTypeAndStatus(TenantType tenantType, TenantStatus status);

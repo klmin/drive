@@ -1,7 +1,6 @@
 package com.stowbase.docai.qa;
 
 import com.stowbase.docai.llm.LlmUsage;
-
 import java.util.List;
 
 /**
@@ -16,6 +15,5 @@ public interface QuestionCondenser {
     /** @param history 앞선 턴(비어 있지 않다) */
     Condensed condense(String question, List<QaTurn> history);
 
-    record Condensed(String question, LlmUsage usage) {
-    }
+    record Condensed(String question, LlmUsage usage) {}
 }

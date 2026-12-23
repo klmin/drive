@@ -31,7 +31,7 @@ public class OAuth2SessionBridgeException extends RuntimeException {
     }
 
     public static OAuth2SessionBridgeException noPendingAuthorization() {
-        return new OAuth2SessionBridgeException(NO_PENDING_AUTHORIZATION, HttpStatus.BAD_REQUEST,
-                "No pending OAuth2 authorization request in session");
+        return new OAuth2SessionBridgeException(
+                NO_PENDING_AUTHORIZATION, HttpStatus.BAD_REQUEST, "No pending OAuth2 authorization request in session");
     }
 }

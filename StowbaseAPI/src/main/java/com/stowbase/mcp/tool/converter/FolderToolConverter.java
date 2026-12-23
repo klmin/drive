@@ -12,5 +12,4 @@ import org.mapstruct.Mapper;
 public interface FolderToolConverter {
 
     FolderCreateToolResponse toCreateResponse(FolderCreateInfo info);
-
 }

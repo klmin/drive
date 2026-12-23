@@ -1,13 +1,12 @@
 package com.stowbase.global.time;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotationsInside;
-import tools.jackson.databind.annotation.JsonSerialize;
-
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import tools.jackson.databind.annotation.JsonSerialize;
 
 /**
  * Instant 응답 필드를 ISO 로컬 형식({@code yyyy-MM-ddTHH:mm:ss}, 설정 시간대 벽시계)으로 출력한다.
@@ -19,5 +18,4 @@ import java.lang.annotation.Target;
 @Target({ElementType.FIELD, ElementType.METHOD, ElementType.ANNOTATION_TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 @JsonSerialize(using = InstantAsLocalDateTimeSerializer.class)
-public @interface StowbaseIsoLocalDateTimeFormat {
-}
+public @interface StowbaseIsoLocalDateTimeFormat {}

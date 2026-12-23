@@ -2,7 +2,6 @@ package com.stowbase.systemconfig.repository;
 
 import com.stowbase.systemconfig.data.SystemConfigValueData;
 import com.stowbase.systemconfig.enums.SystemConfigKey;
-
 import java.util.List;
 
 /**

@@ -14,5 +14,4 @@ import org.mapstruct.Mapper;
 public interface ShareToolConverter extends ToolDateTimeSupport {
 
     ShareDetailToolResponse toDetailResponse(ShareDetailInfo info);
-
 }

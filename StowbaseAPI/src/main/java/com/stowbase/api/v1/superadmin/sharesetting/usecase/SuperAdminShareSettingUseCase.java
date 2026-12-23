@@ -18,12 +18,11 @@ import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.util.SecurityUtil;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -43,15 +42,16 @@ public class SuperAdminShareSettingUseCase {
 
     @Transactional(readOnly = true)
     public SuperAdminShareSettingResponse get() {
-        
+
         ShareSettingData global = shareSettingFindService.findGlobal();
-        
+
         if (global == null) {
-            return new SuperAdminShareSettingResponse(null,null,null,null,null,null,null);
+            return new SuperAdminShareSettingResponse(null, null, null, null, null, null, null);
         }
-        
-        boolean shareEnabled = systemConfigFindService.findGlobalShareStatusConfig().isEnabled();
-        
+
+        boolean shareEnabled =
+                systemConfigFindService.findGlobalShareStatusConfig().isEnabled();
+
         return new SuperAdminShareSettingResponse(
                 global.shareSettingSeq(),
                 global.enforced(),
@@ -101,8 +101,7 @@ public class SuperAdminShareSettingUseCase {
                 Boolean.TRUE.equals(request.esa()),
                 Boolean.TRUE.equals(request.sua()),
                 Boolean.TRUE.equals(request.ola()),
-                Boolean.TRUE.equals(request.pa())
-        );
+                Boolean.TRUE.equals(request.pa()));
 
         settingAuditService.recordGlobalSharePolicyChangeIfNeeded(oldEnforced, newEnforced);
 
@@ -112,8 +111,8 @@ public class SuperAdminShareSettingUseCase {
     /** 전체적용 시 정리 대상인 조직 테넌트 중 공유가 하나라도 있는지. */
     @Transactional(readOnly = true)
     public ShareExistsResponse existsShare() {
-        boolean exists = tenantFindService.findSelfManagedTenantSeqs().stream()
-                .anyMatch(shareFindService::existsByTenant);
+        boolean exists =
+                tenantFindService.findSelfManagedTenantSeqs().stream().anyMatch(shareFindService::existsByTenant);
         return new ShareExistsResponse(exists);
     }
 

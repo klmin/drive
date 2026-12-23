@@ -5,13 +5,13 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
-import com.stowbase.global.ratelimit.RateLimitExceededException;
 import com.stowbase.apikey.data.ApiKeyData;
 import com.stowbase.apikey.service.ApiKeyFindService;
 import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.global.ratelimit.RateLimitExceededException;
 import com.stowbase.global.security.CustomUserDetailsService;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.mcp.constants.McpConstants;
@@ -25,6 +25,12 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.security.interfaces.RSAPublicKey;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
@@ -37,13 +43,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
-import java.security.interfaces.RSAPublicKey;
-import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
 
 /**
  * /mcp 체인용 Bearer 토큰 인증 필터 (OAuth 1단계 — Resource Server 최소 구현).
@@ -83,7 +82,8 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
     private final ApiClientRateLimitGuard rateLimitGuard;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
         String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
         String token = (authorizationHeader != null && authorizationHeader.startsWith(StowbaseConstants.BEARER))
                 ? authorizationHeader.substring(StowbaseConstants.BEARER.length())
@@ -105,7 +105,8 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
             // API Key = 키 역할 / OAuth = 토큰 role 클레임(브리지가 정함, 지금은 USER) — 둘 다 역할 1개의 보유를 확인, 회수 시 401
             // (툴 단위 검사는 McpToolRoleAspect). ACTIVE 계정만 조회한다 — 없음·비활성·삭제는 여기서 UsernameNotFoundException(별도 활성 확인 없음).
             // 연결 확인보다 먼저 — 비활성 계정의 토큰으로 연결 last_used_date 가 기록되지 않게.
-            UserDetails userDetails = customUserDetailsService.loadUserByUserSeq(verified.userSeq(), verified.role(), verified.authSource());
+            UserDetails userDetails = customUserDetailsService.loadUserByUserSeq(
+                    verified.userSeq(), verified.role(), verified.authSource());
 
             // OAuth2 토큰(clientId 있음)은 연결 상태 확인 — 사용자가 연동 해제한 클라이언트의
             // 기발급 access 토큰을 잔여 TTL과 무관하게 즉시 차단한다. 같은 조회에서
@@ -118,15 +119,19 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
             // 토큰 scope → SCOPE_ 프리픽스 authority 매핑 (배관).
             // McpSecurityConfig 체인 게이트(mcp:* 하나라도)와 쓰기 툴 McpScopeGuard(mcp:write)가 이 authority를 본다.
             List<GrantedAuthority> authorities = new ArrayList<>(userDetails.getAuthorities());
-            verified.scopes().forEach(scope ->
-                    authorities.add(new SimpleGrantedAuthority(OAuth2Scope.AUTHORITY_PREFIX + scope)));
+            verified.scopes()
+                    .forEach(
+                            scope -> authorities.add(new SimpleGrantedAuthority(OAuth2Scope.AUTHORITY_PREFIX + scope)));
 
-            UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(userDetails, "", authorities);
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(userDetails, "", authorities);
             authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
             SecurityContextHolder.getContext().setAuthentication(authentication);
 
-            log.info("{ McpBearerTokenAuthenticationFilter } : 인증 성공 - userSeq : {}, scopes : {}",
-                    verified.userSeq(), verified.scopes());
+            log.info(
+                    "{ McpBearerTokenAuthenticationFilter } : 인증 성공 - userSeq : {}, scopes : {}",
+                    verified.userSeq(),
+                    verified.scopes());
 
         } catch (AuthenticationException ex) {
             // API Key(비 JWT 불투명 문자열) 실패는 OAuth 재인증으로 해결되지 않는다(키 재발급 사안) —
@@ -159,7 +164,8 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
             return verifyApiKey(token);
         }
         if (!JWSAlgorithm.RS256.equals(signedJwt.getHeader().getAlgorithm())) {
-            throw new BadCredentialsException("Unsupported token algorithm: only RS256 OAuth2 tokens are accepted on /mcp");
+            throw new BadCredentialsException(
+                    "Unsupported token algorithm: only RS256 OAuth2 tokens are accepted on /mcp");
         }
         String baseUrl = McpUrls.baseUrl(request);
         return verifyOAuth2Token(signedJwt, baseUrl, baseUrl + McpConstants.MCP_ENDPOINT);
@@ -203,7 +209,12 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
 
         apiKeyService.updateLastUsedDate(apiKey, apiKeyData.getLastUsedDate());
 
-        return new VerifiedToken(apiKeyData.getUserSeq(), parseRawScopes(apiKeyData.getScope()), null, AuthSource.EXTERNAL, apiKeyData.getRoleType());
+        return new VerifiedToken(
+                apiKeyData.getUserSeq(),
+                parseRawScopes(apiKeyData.getScope()),
+                null,
+                AuthSource.EXTERNAL,
+                apiKeyData.getRoleType());
     }
 
     /** DB의 공백 구분 scope 문자열 → 목록. 값을 해석하지 않고 그대로 옮긴다 */
@@ -221,8 +232,8 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
      *   API Key·OAuth 클라이언트는 모두 EXTERNAL)
      * + 인증 역할 (API Key 는 키 역할, OAuth 는 토큰 role 클레임 — 항상 1개, null 아님).
      */
-    private record VerifiedToken(int userSeq, List<String> scopes, String clientId, AuthSource authSource, RoleType role) {
-    }
+    private record VerifiedToken(
+            int userSeq, List<String> scopes, String clientId, AuthSource authSource, RoleType role) {}
 
     /**
      * MCP OAuth 토큰(RS256, resolveToken에서 파싱·alg 확인 완료) — 헤더의 kid로 키를 선택해 서명·만료·audience 검증 후
@@ -320,5 +331,4 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
         }
         return List.of();
     }
-
 }

@@ -6,12 +6,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.DynamicUpdate;
-
-import java.time.Instant;
 
 /**
  * tb_oauth2_client_connection — OAuth2 클라이언트별 사용자 연결 상태.
@@ -34,6 +33,7 @@ public class OAuth2ClientConnection extends BaseRegisterTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long connectionSeq;
+
     private Integer userSeq;
     private String clientId;
     private String scopes;

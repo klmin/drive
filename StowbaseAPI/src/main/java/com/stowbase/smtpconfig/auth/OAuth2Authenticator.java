@@ -19,4 +19,3 @@ public class OAuth2Authenticator extends Authenticator {
         return new PasswordAuthentication(userEmail, accessToken);
     }
 }
-

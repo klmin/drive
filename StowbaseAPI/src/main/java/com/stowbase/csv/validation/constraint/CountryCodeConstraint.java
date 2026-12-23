@@ -8,11 +8,11 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CountryCodeConstraint implements CsvConstraint {
-    
+
     @Override
     public void validate(String value) throws CsvException {
         var countryCode = CountryCode.fromCode(value);
-        if(countryCode == null){
+        if (countryCode == null) {
             throw CsvException.error(CsvErrorCode.INVALID_VALUE, value);
         }
     }

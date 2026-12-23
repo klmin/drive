@@ -1,19 +1,18 @@
 package com.stowbase.global.cache;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.data.redis.RedisConnectionFailureException;
-import org.springframework.data.redis.listener.RedisMessageListenerContainer;
-
-import java.time.Duration;
-import java.util.concurrent.atomic.AtomicInteger;
-
 import static org.mockito.Mockito.atLeast;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.timeout;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+
+import java.time.Duration;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.data.redis.RedisConnectionFailureException;
+import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 
 @DisplayName("무효화 구독 시작 — Redis 가 늦게 떠도 뒤에서 다시 시도")
 class CacheInvalidationSubscriptionStarterTest {
@@ -24,13 +23,16 @@ class CacheInvalidationSubscriptionStarterTest {
         RedisMessageListenerContainer container = mock(RedisMessageListenerContainer.class);
         AtomicInteger attempts = new AtomicInteger();
         doAnswer(inv -> {
-            if (attempts.incrementAndGet() < 3) {
-                throw new RedisConnectionFailureException("down");
-            }
-            return null;
-        }).when(container).start();
+                    if (attempts.incrementAndGet() < 3) {
+                        throw new RedisConnectionFailureException("down");
+                    }
+                    return null;
+                })
+                .when(container)
+                .start();
 
-        CacheInvalidationSubscriptionStarter starter = new CacheInvalidationSubscriptionStarter(container, Duration.ofMillis(50));
+        CacheInvalidationSubscriptionStarter starter =
+                new CacheInvalidationSubscriptionStarter(container, Duration.ofMillis(50));
         starter.start(); // 예외 없이 바로 돌아온다
 
         verify(container, timeout(2_000).times(3)).start();

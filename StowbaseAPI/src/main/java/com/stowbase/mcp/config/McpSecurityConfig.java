@@ -1,18 +1,17 @@
 package com.stowbase.mcp.config;
 
-import tools.jackson.databind.ObjectMapper;
-import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
 import com.stowbase.apikey.service.ApiKeyFindService;
 import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
 import com.stowbase.global.security.CustomUserDetailsService;
 import com.stowbase.global.security.TenantBoundaryFilter;
 import com.stowbase.mcp.constants.McpConstants;
 import com.stowbase.mcp.security.McpAuthenticationEntryPoint;
-import com.stowbase.oauth2.enums.OAuth2Scope;
-import com.stowbase.oauth2.jwk.OAuth2KeyManager;
 import com.stowbase.mcp.security.McpBearerTokenAuthenticationFilter;
 import com.stowbase.mcp.security.McpRequestLoggingFilter;
 import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.oauth2.jwk.OAuth2KeyManager;
 import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +28,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * /mcp 엔드포인트 시큐리티 체인 — OAuth Resource Server 역할 (토큰 검증 쪽).
@@ -61,40 +61,42 @@ public class McpSecurityConfig {
     @Bean
     @Order(0)
     public SecurityFilterChain mcpFilterChain(HttpSecurity http) throws Exception {
-        McpBearerTokenAuthenticationFilter mcpBearerTokenAuthenticationFilter =
-                new McpBearerTokenAuthenticationFilter(customUserDetailsService,
-                        oauth2KeyManager, oauth2ClientConnectionService,
-                        apiKeyFindService, apiKeyService, apiClientRateLimitGuard);
+        McpBearerTokenAuthenticationFilter mcpBearerTokenAuthenticationFilter = new McpBearerTokenAuthenticationFilter(
+                customUserDetailsService,
+                oauth2KeyManager,
+                oauth2ClientConnectionService,
+                apiKeyFindService,
+                apiKeyService,
+                apiClientRateLimitGuard);
 
         http.securityMatcher(McpConstants.MCP_ENDPOINT, McpConstants.MCP_ENDPOINT + "/**")
-            .cors(Customizer.withDefaults())
-            .csrf(AbstractHttpConfigurer::disable)
-            .httpBasic(AbstractHttpConfigurer::disable)
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .exceptionHandling(exception -> exception
-                    .authenticationEntryPoint(mcpAuthenticationEntryPoint)
-            )
-            // 스프링 기본 익명 인증 끔 — 익명 계정 역할 이름(ROLE_ANONYMOUS)과 같아 규칙에 ANONYMOUS 가 들어가면 무토큰이 통과한다.
-            // 지금 규칙엔 없어 결과는 같다(인증 없음 → entry point 401), 내부 체인과 맞춰 둔다
-            .anonymous(AbstractHttpConfigurer::disable)
-            .authorizeHttpRequests(authRequest -> authRequest
-                    .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
-                    // 체인 게이트 = scope AND role 하한:
-                    // ① mcp:* scope가 하나라도 있어야 통과(읽기 요구조건과 동치 — 쓰기⊇읽기 계약).
-                    //    scope 조건을 빼면 mcp scope 없는 토큰(api:* 전용 키 등)이 scope 선언 없는
-                    //    읽기 툴에 닿게 되므로 반드시 유지한다.
-                    // ② USER·ADMIN(+ 하이어라키 SUPER_ADMIN > ADMIN) — "정식 계정 하한"이다(ANONYMOUS 차단). admin이 여기를 통과해도
-                    //    툴별 정확 일치 검사(McpToolRoleAspect의 @McpToolRole)가 거부한다.
-                    // 세부 read/write 구분은 쓰기 툴의 @McpToolScope(McpToolScopeAspect)가 담당한다.
-                    .anyRequest().access(AuthorizationManagers.allOf(
-                            AuthorityAuthorizationManager.hasAnyAuthority(
-                                    OAuth2Scope.MCP_READ.authority(), OAuth2Scope.MCP_WRITE.authority()),
-                            userRoleFloor()))
-            )
-            .addFilterBefore(new McpRequestLoggingFilter(objectMapper), UsernamePasswordAuthenticationFilter.class)
-            .addFilterAfter(mcpBearerTokenAuthenticationFilter, McpRequestLoggingFilter.class)
-            // 유저 테넌트 == 요청 Host 테넌트 검증 — 다른 테넌트 서브도메인의 /mcp 호출 차단
-            .addFilterAfter(new TenantBoundaryFilter(objectMapper), McpBearerTokenAuthenticationFilter.class);
+                .cors(Customizer.withDefaults())
+                .csrf(AbstractHttpConfigurer::disable)
+                .httpBasic(AbstractHttpConfigurer::disable)
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .exceptionHandling(exception -> exception.authenticationEntryPoint(mcpAuthenticationEntryPoint))
+                // 스프링 기본 익명 인증 끔 — 익명 계정 역할 이름(ROLE_ANONYMOUS)과 같아 규칙에 ANONYMOUS 가 들어가면 무토큰이 통과한다.
+                // 지금 규칙엔 없어 결과는 같다(인증 없음 → entry point 401), 내부 체인과 맞춰 둔다
+                .anonymous(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(authRequest -> authRequest
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC)
+                        .permitAll()
+                        // 체인 게이트 = scope AND role 하한:
+                        // ① mcp:* scope가 하나라도 있어야 통과(읽기 요구조건과 동치 — 쓰기⊇읽기 계약).
+                        //    scope 조건을 빼면 mcp scope 없는 토큰(api:* 전용 키 등)이 scope 선언 없는
+                        //    읽기 툴에 닿게 되므로 반드시 유지한다.
+                        // ② USER·ADMIN(+ 하이어라키 SUPER_ADMIN > ADMIN) — "정식 계정 하한"이다(ANONYMOUS 차단). admin이 여기를 통과해도
+                        //    툴별 정확 일치 검사(McpToolRoleAspect의 @McpToolRole)가 거부한다.
+                        // 세부 read/write 구분은 쓰기 툴의 @McpToolScope(McpToolScopeAspect)가 담당한다.
+                        .anyRequest()
+                        .access(AuthorizationManagers.allOf(
+                                AuthorityAuthorizationManager.hasAnyAuthority(
+                                        OAuth2Scope.MCP_READ.authority(), OAuth2Scope.MCP_WRITE.authority()),
+                                userRoleFloor())))
+                .addFilterBefore(new McpRequestLoggingFilter(objectMapper), UsernamePasswordAuthenticationFilter.class)
+                .addFilterAfter(mcpBearerTokenAuthenticationFilter, McpRequestLoggingFilter.class)
+                // 유저 테넌트 == 요청 Host 테넌트 검증 — 다른 테넌트 서브도메인의 /mcp 호출 차단
+                .addFilterAfter(new TenantBoundaryFilter(objectMapper), McpBearerTokenAuthenticationFilter.class);
 
         return http.build();
     }
@@ -106,7 +108,8 @@ public class McpSecurityConfig {
      */
     private AuthorityAuthorizationManager<RequestAuthorizationContext> userRoleFloor() {
         AuthorityAuthorizationManager<RequestAuthorizationContext> manager =
-                AuthorityAuthorizationManager.hasAnyAuthority(RoleType.USER.getAuthority(), RoleType.ADMIN.getAuthority());
+                AuthorityAuthorizationManager.hasAnyAuthority(
+                        RoleType.USER.getAuthority(), RoleType.ADMIN.getAuthority());
         manager.setRoleHierarchy(roleHierarchy);
         return manager;
     }

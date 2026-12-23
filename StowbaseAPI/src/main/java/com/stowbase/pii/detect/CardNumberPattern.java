@@ -11,11 +11,14 @@ import java.util.regex.Matcher;
 final class CardNumberPattern extends RegexPiiPattern {
 
     private static final List<String> CONTEXT = List.of("카드", "결제", "card", "visa", "master", "amex", "credit");
-    private static final List<String> NOT_THIS = List.of("거래번호", "주문", "승인번호", "시리얼", "일련번호", "serial", "제품 키", "라이선스",
-            "license", "isbn", "송장", "바코드", "관리번호", "계좌");
+    private static final List<String> NOT_THIS = List.of(
+            "거래번호", "주문", "승인번호", "시리얼", "일련번호", "serial", "제품 키", "라이선스", "license", "isbn", "송장", "바코드", "관리번호",
+            "계좌");
 
     CardNumberPattern() {
-        super(PiiType.CARD, "(?<![\\d-])(?:\\d{4}(?:[ -]?\\d{4}){2}[ -]?\\d{1,7}|\\d{4}[ -]\\d{6}[ -]\\d{5})(?![\\d-])");
+        super(
+                PiiType.CARD,
+                "(?<![\\d-])(?:\\d{4}(?:[ -]?\\d{4}){2}[ -]?\\d{1,7}|\\d{4}[ -]\\d{6}[ -]\\d{5})(?![\\d-])");
     }
 
     @Override
@@ -35,14 +38,17 @@ final class CardNumberPattern extends RegexPiiPattern {
     private static boolean knownPrefix(String n) {
         int two = Integer.parseInt(n.substring(0, 2));
         int four = Integer.parseInt(n.substring(0, 4));
-        return n.charAt(0) == '4'                       // Visa
-                || (two >= 51 && two <= 55)             // Mastercard
-                || (four >= 2221 && four <= 2720)       // Mastercard 2-series
-                || two == 34 || two == 37               // Amex
-                || two == 35                            // JCB
-                || two == 36 || two == 30 || two == 38  // Diners
-                || n.charAt(0) == '6'                   // Discover·UnionPay
-                || n.charAt(0) == '9';                  // 국내 전용(BC 등)
+        return n.charAt(0) == '4' // Visa
+                || (two >= 51 && two <= 55) // Mastercard
+                || (four >= 2221 && four <= 2720) // Mastercard 2-series
+                || two == 34
+                || two == 37 // Amex
+                || two == 35 // JCB
+                || two == 36
+                || two == 30
+                || two == 38 // Diners
+                || n.charAt(0) == '6' // Discover·UnionPay
+                || n.charAt(0) == '9'; // 국내 전용(BC 등)
     }
 
     static boolean luhn(String n) {

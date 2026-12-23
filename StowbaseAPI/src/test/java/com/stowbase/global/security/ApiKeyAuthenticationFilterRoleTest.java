@@ -1,5 +1,14 @@
 package com.stowbase.global.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.apikey.data.ApiKeyData;
 import com.stowbase.apikey.enums.ApiKeyStatus;
 import com.stowbase.apikey.service.ApiKeyFindService;
@@ -7,13 +16,15 @@ import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.auth.cookie.AuthCookieManager;
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
 import com.stowbase.superadmin.properties.SuperAdminExternalProperty;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.service.UserFindService;
-import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
 import jakarta.servlet.FilterChain;
+import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,18 +42,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.time.Instant;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-
 /**
  * 외부 체인 API Key 필터의 역할 — 키 역할(tb_api_key.role_type)로 인증하되 대상 계정이 그 역할을 보유해야 한다(회수 시 401).
  * 슈퍼관리자 정적 키는 SUPER_ADMIN 고정. 키 조회·테넌트 해석은 통과로 고정한다.
@@ -56,12 +55,23 @@ class ApiKeyAuthenticationFilterRoleTest {
     private static final int TENANT = 1;
     private static final int USER_SEQ = 10;
 
-    @Mock private ApiKeyFindService apiKeyFindService;
-    @Mock private ApiKeyService apiKeyService;
-    @Mock private UserFindService userFindService;
-    @Mock private SuperAdminExternalProperty superAdminExternalProperty;
-    @Mock private ApiClientRateLimitGuard rateLimitGuard;
-    @Mock private FilterChain chain;
+    @Mock
+    private ApiKeyFindService apiKeyFindService;
+
+    @Mock
+    private ApiKeyService apiKeyService;
+
+    @Mock
+    private UserFindService userFindService;
+
+    @Mock
+    private SuperAdminExternalProperty superAdminExternalProperty;
+
+    @Mock
+    private ApiClientRateLimitGuard rateLimitGuard;
+
+    @Mock
+    private FilterChain chain;
 
     @InjectMocks
     private ApiKeyAuthenticationFilter filter;
@@ -79,8 +89,22 @@ class ApiKeyAuthenticationFilterRoleTest {
     }
 
     private void key(RoleType role, Integer keyTenant) {
-        given(apiKeyFindService.findActiveByApiKey(KEY, TENANT)).willReturn(new ApiKeyData(1, keyTenant, USER_SEQ, "k", null, KEY,
-                role, role == RoleType.USER ? "api:read" : null, ApiKeyStatus.ACTIVE, Instant.now().plusSeconds(600), null, 1, Instant.now(), false));
+        given(apiKeyFindService.findActiveByApiKey(KEY, TENANT))
+                .willReturn(new ApiKeyData(
+                        1,
+                        keyTenant,
+                        USER_SEQ,
+                        "k",
+                        null,
+                        KEY,
+                        role,
+                        role == RoleType.USER ? "api:read" : null,
+                        ApiKeyStatus.ACTIVE,
+                        Instant.now().plusSeconds(600),
+                        null,
+                        1,
+                        Instant.now(),
+                        false));
     }
 
     /** 대상 계정 — 키 역할은 계정이 아니라 키(tb_api_key.role_type)에서 */
@@ -118,12 +142,15 @@ class ApiKeyAuthenticationFilterRoleTest {
     void heldKeyRoleAuthenticates() throws Exception {
         key(RoleType.USER, TENANT);
         UserDetailData account = account(TENANT);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.USER)).willReturn(account);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.USER))
+                .willReturn(account);
 
         Authentication auth = run();
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactlyInAnyOrder("ROLE_USER", "SCOPE_api:read");
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactlyInAnyOrder("ROLE_USER", "SCOPE_api:read");
         assertThat(((CustomUserDetails) auth.getPrincipal()).getAuthSource()).isEqualTo(AuthSource.EXTERNAL);
     }
 
@@ -131,7 +158,8 @@ class ApiKeyAuthenticationFilterRoleTest {
     @DisplayName("키 역할 회수(또는 비활성) — 조회 실패라 인증 없음(entry point 401)")
     void revokedKeyRoleNotAuthenticated() throws Exception {
         key(RoleType.ADMIN, TENANT);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.ADMIN)).willThrow(new ApiRuntimeException(UserErrorCode.USER_NOT_FOUND));
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.ADMIN))
+                .willThrow(new ApiRuntimeException(UserErrorCode.USER_NOT_FOUND));
 
         assertThat(run()).isNull();
     }
@@ -141,12 +169,15 @@ class ApiKeyAuthenticationFilterRoleTest {
     void superAdminKeyTenantException() throws Exception {
         key(RoleType.SUPER_ADMIN, TENANT);
         UserDetailData superAdmin = account(null);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.SUPER_ADMIN)).willReturn(superAdmin);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.SUPER_ADMIN))
+                .willReturn(superAdmin);
 
         Authentication auth = run();
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_SUPER_ADMIN");
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_SUPER_ADMIN");
     }
 
     @Test
@@ -154,7 +185,8 @@ class ApiKeyAuthenticationFilterRoleTest {
     void tenantMismatchNotAuthenticated() throws Exception {
         key(RoleType.USER, TENANT);
         UserDetailData otherTenant = account(2);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.USER)).willReturn(otherTenant);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.USER))
+                .willReturn(otherTenant);
 
         assertThat(run()).isNull();
     }
@@ -164,12 +196,15 @@ class ApiKeyAuthenticationFilterRoleTest {
     void roleHeaderMatchesKeyRole() throws Exception {
         key(RoleType.ADMIN, TENANT);
         UserDetailData account = account(TENANT);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.ADMIN)).willReturn(account);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.ADMIN))
+                .willReturn(account);
 
         Authentication auth = run("ADMIN");
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_ADMIN");
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_ADMIN");
     }
 
     @Test
@@ -177,7 +212,8 @@ class ApiKeyAuthenticationFilterRoleTest {
     void userKeyWithAdminHeaderNotAuthenticated() throws Exception {
         key(RoleType.USER, TENANT);
         UserDetailData account = account(TENANT);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.USER)).willReturn(account);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.USER))
+                .willReturn(account);
 
         assertThat(run("ADMIN")).isNull();
         verify(apiKeyService, never()).updateLastUsedDate(anyString(), any());
@@ -188,7 +224,8 @@ class ApiKeyAuthenticationFilterRoleTest {
     void adminKeyWithUserHeaderNotAuthenticated() throws Exception {
         key(RoleType.ADMIN, TENANT);
         UserDetailData account = account(TENANT);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.ADMIN)).willReturn(account);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.ADMIN))
+                .willReturn(account);
 
         assertThat(run("USER")).isNull();
     }
@@ -198,7 +235,8 @@ class ApiKeyAuthenticationFilterRoleTest {
     void unknownRoleHeaderNotAuthenticated() throws Exception {
         key(RoleType.USER, TENANT);
         UserDetailData account = account(TENANT);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.USER)).willReturn(account);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.USER))
+                .willReturn(account);
 
         assertThat(run("user")).isNull();
     }
@@ -216,7 +254,8 @@ class ApiKeyAuthenticationFilterRoleTest {
 
     /** 내부 체인용 필터 — SUPER_ADMIN 역할 키 거부 */
     private ApiKeyAuthenticationFilter internalFilter() {
-        return ApiKeyAuthenticationFilter.rejectingSuperAdminKey(apiKeyFindService, apiKeyService, userFindService, superAdminExternalProperty, rateLimitGuard);
+        return ApiKeyAuthenticationFilter.rejectingSuperAdminKey(
+                apiKeyFindService, apiKeyService, userFindService, superAdminExternalProperty, rateLimitGuard);
     }
 
     @Test
@@ -233,7 +272,8 @@ class ApiKeyAuthenticationFilterRoleTest {
     void internalRejectsSuperAdminRoleKey() throws Exception {
         key(RoleType.SUPER_ADMIN, TENANT);
         UserDetailData superAdmin = account(null);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.SUPER_ADMIN)).willReturn(superAdmin);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.SUPER_ADMIN))
+                .willReturn(superAdmin);
 
         assertThat(run(internalFilter(), null)).isNull();
         verify(apiKeyService, never()).updateLastUsedDate(anyString(), any());
@@ -244,12 +284,15 @@ class ApiKeyAuthenticationFilterRoleTest {
     void internalAllowsAdminKey() throws Exception {
         key(RoleType.ADMIN, TENANT);
         UserDetailData account = account(TENANT);
-        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.ADMIN)).willReturn(account);
+        given(userFindService.findActiveDetailHoldingRole(USER_SEQ, RoleType.ADMIN))
+                .willReturn(account);
 
         Authentication auth = run(internalFilter(), null);
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_ADMIN");
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_ADMIN");
     }
 
     @Test
@@ -262,7 +305,8 @@ class ApiKeyAuthenticationFilterRoleTest {
         Authentication auth = run();
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority)
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
                 .contains("ROLE_SUPER_ADMIN")
                 .noneMatch(a -> a.equals("ROLE_ADMIN") || a.equals("ROLE_USER"));
     }

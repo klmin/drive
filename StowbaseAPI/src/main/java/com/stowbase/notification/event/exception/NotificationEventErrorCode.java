@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 @Getter
 @RequiredArgsConstructor
 public enum NotificationEventErrorCode implements ErrorCode {
-    REQUIRED(HttpStatus.INTERNAL_SERVER_ERROR, "NOTIFICATION_EVENT_001","필수 값이 누락 되었습니다."),
+    REQUIRED(HttpStatus.INTERNAL_SERVER_ERROR, "NOTIFICATION_EVENT_001", "필수 값이 누락 되었습니다."),
     ;
 
     private final HttpStatus status;

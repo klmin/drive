@@ -1,6 +1,9 @@
 package com.stowbase.auth.service;
 
-import com.stowbase.user.enums.RoleType;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertAll;
+
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.token.refresh.entity.RefreshToken;
 import com.stowbase.auth.token.refresh.result.RefreshTokenReissueResult;
@@ -9,17 +12,13 @@ import com.stowbase.auth.utils.JwtProvider;
 import com.stowbase.auth.utils.UuidV7Generator;
 import com.stowbase.common.ServiceTest;
 import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.enums.RoleType;
+import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-
-import java.time.Instant;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assertions.assertAll;
 
 @DisplayName("Auth [Service Layer] -> RefreshTokenService 테스트")
 public class RefreshTokenServiceTest extends ServiceTest {
@@ -49,7 +48,9 @@ public class RefreshTokenServiceTest extends ServiceTest {
 
             // then
             assertThat(refreshTokenValidInDb(sessionId, REFRESH_TOKEN)).isTrue();
-            assertThat(jdbc.queryForObject("SELECT user_seq FROM tb_refresh_token WHERE session_id = ?", Integer.class, sessionId)).isEqualTo(USER_SEQ);
+            assertThat(jdbc.queryForObject(
+                            "SELECT user_seq FROM tb_refresh_token WHERE session_id = ?", Integer.class, sessionId))
+                    .isEqualTo(USER_SEQ);
         }
 
         @Test
@@ -82,11 +83,15 @@ public class RefreshTokenServiceTest extends ServiceTest {
 
         // then
         assertAll(
-                () -> assertThat(refreshTokenValidInDb(sessionId, result.refreshToken())).isTrue(),
-                () -> assertThat(refreshTokenValidInDb(sessionId, refreshToken)).as("이전 토큰은 무효").isFalse(),
-                () -> assertThat(jwtProvider.getRole(result.accessToken())).as("같은 역할로 재발급").isEqualTo(RoleType.SUPER_ADMIN),
-                () -> assertThat(jwtProvider.getRole(result.refreshToken())).isEqualTo(RoleType.SUPER_ADMIN)
-        );
+                () -> assertThat(refreshTokenValidInDb(sessionId, result.refreshToken()))
+                        .isTrue(),
+                () -> assertThat(refreshTokenValidInDb(sessionId, refreshToken))
+                        .as("이전 토큰은 무효")
+                        .isFalse(),
+                () -> assertThat(jwtProvider.getRole(result.accessToken()))
+                        .as("같은 역할로 재발급")
+                        .isEqualTo(RoleType.SUPER_ADMIN),
+                () -> assertThat(jwtProvider.getRole(result.refreshToken())).isEqualTo(RoleType.SUPER_ADMIN));
     }
 
     @Test
@@ -131,14 +136,19 @@ public class RefreshTokenServiceTest extends ServiceTest {
         String mismatch = UuidV7Generator.generate();
         refreshTokenRepository.save(RefreshToken.createRefreshToken(USER_SEQ, mismatch, "stored-other-value"));
         assertInvalid(jwtProvider.createRefreshToken(USER_SEQ, mismatch, RoleType.SUPER_ADMIN));
-        assertThat(refreshTokenValidInDb(mismatch, "stored-other-value")).as("판정 실패면 고치지 않음").isTrue();
+        assertThat(refreshTokenValidInDb(mismatch, "stored-other-value"))
+                .as("판정 실패면 고치지 않음")
+                .isTrue();
 
         // 만료된 토큰(값은 일치)
         String expired = UuidV7Generator.generate();
         String expiredToken = jwtProvider.createRefreshToken(USER_SEQ, expired, RoleType.SUPER_ADMIN);
-        refreshTokenRepository.save(RefreshToken.restore(null, USER_SEQ, expired, expiredToken, Instant.now().minusSeconds(1)));
+        refreshTokenRepository.save(RefreshToken.restore(
+                null, USER_SEQ, expired, expiredToken, Instant.now().minusSeconds(1)));
         assertInvalid(expiredToken);
-        assertThat(jdbc.queryForObject("SELECT refresh_token FROM tb_refresh_token WHERE session_id = ?", String.class, expired)).isEqualTo(expiredToken);
+        assertThat(jdbc.queryForObject(
+                        "SELECT refresh_token FROM tb_refresh_token WHERE session_id = ?", String.class, expired))
+                .isEqualTo(expiredToken);
 
         // 토큰 역할을 보유하지 않음(시드 1 = SUPER_ADMIN 만) — 세션·값이 맞아도 재발급 거부, 저장 값 그대로
         String notHeld = UuidV7Generator.generate();
@@ -151,6 +161,7 @@ public class RefreshTokenServiceTest extends ServiceTest {
     private void assertInvalid(String refreshToken) {
         assertThatThrownBy(() -> refreshTokenService.reissueTokens(USER_SEQ, refreshToken))
                 .isInstanceOf(ApiRuntimeException.class)
-                .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(AuthErrorCode.AUTH_INVALID_TOKEN));
+                .satisfies(ex ->
+                        assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(AuthErrorCode.AUTH_INVALID_TOKEN));
     }
 }

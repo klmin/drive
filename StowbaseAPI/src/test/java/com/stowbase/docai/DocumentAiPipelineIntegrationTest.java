@@ -193,8 +193,8 @@ class DocumentAiPipelineIntegrationTest {
         user = tx.execute(s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "docai"));
         other = tx.execute(
                 s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "docai-other"));
-        tx.executeWithoutResult(s ->
-                systemConfigService.upsertDocumentAiStatus(StowbaseFixtures.DEFAULT_TENANT, true, StowbaseFixtures.ADMIN));
+        tx.executeWithoutResult(s -> systemConfigService.upsertDocumentAiStatus(
+                StowbaseFixtures.DEFAULT_TENANT, true, StowbaseFixtures.ADMIN));
         piiTenant = tx.execute(s -> jdbc.queryForObject(
                 "INSERT INTO tb_tenant (tenant_name, tenant_type, user_mode, status, login_type, domain, subdomain, register_user_seq) "
                         + "VALUES ('민감정보 탐지 테넌트', 'SYSTEM_MANAGED', 'MULTI', 'ACTIVE', 'LOCAL', ?, ?, ?) RETURNING tenant_seq",

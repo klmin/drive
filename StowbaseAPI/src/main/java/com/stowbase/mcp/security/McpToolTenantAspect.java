@@ -8,6 +8,9 @@ import com.stowbase.global.security.tenant.TenantResolver;
 import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.service.UserFindService;
+import java.lang.annotation.Annotation;
+import java.lang.reflect.Parameter;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -15,10 +18,6 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-
-import java.lang.annotation.Annotation;
-import java.lang.reflect.Parameter;
-import java.util.Map;
 
 /**
  * MCP 툴 tenant 경계 검증 어스펙트 — 웹의 {@link com.stowbase.global.security.tenant.TenantBoundaryAspect}와
@@ -47,25 +46,30 @@ public class McpToolTenantAspect {
     public McpToolTenantAspect(UserFindService userFindService, ApiKeyFindService apiKeyFindService) {
         this.resolvers = Map.of(
                 McpToolTenantUser.class,
-                new TenantResolver<>(Integer.class, userFindService::findTenantSeqByUserSeq, UserErrorCode.USER_NOT_FOUND),
+                new TenantResolver<>(
+                        Integer.class, userFindService::findTenantSeqByUserSeq, UserErrorCode.USER_NOT_FOUND),
                 McpToolTenantApiKey.class,
-                new TenantResolver<>(Integer.class, apiKeyFindService::findTenantSeqByApiKeySeq, ApiKeyErrorCode.API_KEY_NOT_FOUND)
-        );
+                new TenantResolver<>(
+                        Integer.class, apiKeyFindService::findTenantSeqByApiKeySeq, ApiKeyErrorCode.API_KEY_NOT_FOUND));
     }
 
     @Around("@annotation(org.springframework.ai.tool.annotation.Tool)")
     public Object aroundTool(ProceedingJoinPoint joinPoint) throws Throwable {
         String missingParam = findMissingGuardedParam(joinPoint);
         if (missingParam != null) {
-            log.info("{ McpToolTenantAspect } : 필수 파라미터 누락 - tool : {}, param : {}",
-                    joinPoint.getSignature().getName(), missingParam);
+            log.info(
+                    "{ McpToolTenantAspect } : 필수 파라미터 누락 - tool : {}, param : {}",
+                    joinPoint.getSignature().getName(),
+                    missingParam);
             return McpToolResult.error(missingParam + "는 필수입니다.");
         }
         try {
             TenantBoundarySupport.validate(joinPoint, resolvers);
         } catch (ApiRuntimeException e) {
-            log.info("{ McpToolTenantAspect } : tenant 경계 거부 - tool : {}, errorCode : {}",
-                    joinPoint.getSignature().getName(), e.getCode().getErrorCode());
+            log.info(
+                    "{ McpToolTenantAspect } : tenant 경계 거부 - tool : {}, errorCode : {}",
+                    joinPoint.getSignature().getName(),
+                    e.getCode().getErrorCode());
             return McpToolResult.error(e);
         }
         return joinPoint.proceed();

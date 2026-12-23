@@ -17,7 +17,12 @@ import jakarta.servlet.http.HttpServletRequest;
  */
 public record TenantMatch(Status status, Integer tenantSeq, HttpServletRequest requestToForward) {
 
-    public enum Status { MATCHED, INACTIVE, NOT_FOUND, NONE }
+    public enum Status {
+        MATCHED,
+        INACTIVE,
+        NOT_FOUND,
+        NONE
+    }
 
     private static final TenantMatch INACTIVE = new TenantMatch(Status.INACTIVE, null, null);
     private static final TenantMatch NOT_FOUND = new TenantMatch(Status.NOT_FOUND, null, null);

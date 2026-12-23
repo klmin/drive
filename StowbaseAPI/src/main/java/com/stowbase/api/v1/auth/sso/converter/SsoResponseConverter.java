@@ -10,8 +10,8 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface SsoResponseConverter {
-    
-    default SsoSessionResponse toSsoSessionResponse(SsoSessionTokenResult result){
+
+    default SsoSessionResponse toSsoSessionResponse(SsoSessionTokenResult result) {
         if (result instanceof SsoSessionTokenResult.Login login) {
             return toSsoSessionLoginResponse(login);
         }
@@ -28,16 +28,19 @@ public interface SsoResponseConverter {
             return toSsoSessionErrorResponse(error);
         }
         throw new IllegalArgumentException("Unsupported result type: " + result.getClass());
-    };
-    
+    }
+    ;
+
     SsoSessionResponse.Login toSsoSessionLoginResponse(SsoSessionTokenResult.Login login);
+
     SsoSessionResponse.Mfa toSsoSessionMfaResponse(SsoSessionTokenResult.Mfa mfa);
-    
+
     SsoSessionResponse.MfaSetup toSsoSessionMfaSetupResponse(SsoSessionTokenResult.MfaSetup mfaSetup);
 
     SsoSessionResponse.Signup toSsoSessionSignupResponse(SsoSessionTokenResult.Signup signup);
+
     SsoSessionResponse.Error toSsoSessionErrorResponse(SsoSessionTokenResult.Error error);
-    
+
     SsoSignupResponse toSsoSignupResponse(SignupResult result);
 
     default SsoJwtLoginResponse toSsoJwtLoginResponse(SsoJwtLoginResult result) {
@@ -57,7 +60,8 @@ public interface SsoResponseConverter {
     }
 
     SsoJwtLoginResponse.Login toSsoJwtLoginLoginResponse(SsoJwtLoginResult.Login login);
+
     SsoJwtLoginResponse.Mfa toSsoJwtLoginMfaResponse(SsoJwtLoginResult.Mfa mfa);
-    
+
     SsoJwtLoginResponse.MfaSetup toSsoJwtLoginMfaSetupResponse(SsoJwtLoginResult.MfaSetup mfaSetup);
 }

@@ -7,9 +7,4 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * traceEnabled — 요청·응답 본문을 버퍼링해 응답 본문까지 로그에 남긴다. 서버 기본 false, 로컬은 StowbaseAPI/.env 에서 true.
  */
 @ConfigurationProperties("stowbase.rest-client")
-public record RestClientProperty
-(
-    boolean traceEnabled
-)
-{
-}
+public record RestClientProperty(boolean traceEnabled) {}

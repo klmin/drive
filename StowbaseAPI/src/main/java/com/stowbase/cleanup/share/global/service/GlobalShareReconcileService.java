@@ -4,13 +4,11 @@ import com.stowbase.cleanup.share.global.plan.ShareCleanupPlan;
 import com.stowbase.cleanup.share.global.policy.ShareReconcilePolicy;
 import com.stowbase.share.service.ShareFindService;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Map;
 
 /**
  * 공유 설정 변경에 따른 데이터 재조정(reconcile) 오케스트레이터.
@@ -37,7 +35,7 @@ public class GlobalShareReconcileService {
     /** 단일 테넌트 reconcile. */
     public void reconcile(int tenantSeq, EffectiveShareSetting old, EffectiveShareSetting now) {
         ShareCleanupPlan plan = shareReconcilePolicy.plan(old, now);
-        
+
         if (plan.isNoop()) {
             return;
         }
@@ -62,7 +60,8 @@ public class GlobalShareReconcileService {
      * 그래서 호출부가 <b>저장 직전</b>에 테넌트별 effective 를 캡처해 {@code oldEffectiveByTenant} 로 넘긴다
      * (저장 후엔 글로벌 enforce 로 덮여 과거 테넌트별 effective 를 복원할 수 없다).
      */
-    public void reconcileAllTenants(Map<Integer, EffectiveShareSetting> oldEffectiveByTenant, EffectiveShareSetting newGlobal) {
+    public void reconcileAllTenants(
+            Map<Integer, EffectiveShareSetting> oldEffectiveByTenant, EffectiveShareSetting newGlobal) {
         if (oldEffectiveByTenant.isEmpty()) {
             return;
         }

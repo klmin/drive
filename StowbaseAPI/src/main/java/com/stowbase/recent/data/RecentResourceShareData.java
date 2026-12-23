@@ -3,9 +3,8 @@ package com.stowbase.recent.data;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-import lombok.*;
-
 import java.time.Instant;
+import lombok.*;
 
 @Builder
 @Getter

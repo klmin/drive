@@ -1,8 +1,7 @@
 package com.stowbase.global.ratelimit;
 
-import lombok.Getter;
-
 import java.time.Duration;
+import lombok.Getter;
 
 /** 요청 수 제한 초과 — 429 + {@code Retry-After}(초, 올림) */
 @Getter

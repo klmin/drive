@@ -5,14 +5,13 @@ import com.stowbase.user.enums.RoleType;
 import com.stowbase.util.IpUtil;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
-import org.springframework.stereotype.Component;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.util.HexFormat;
 import java.util.Locale;
+import org.springframework.stereotype.Component;
 
 /**
  * 로그인 전 화면의 요청 수 제한 — 비밀번호를 비교하기 전에, 감사 로그를 남기기 전에(컨트롤러) 막는다.
@@ -49,7 +48,8 @@ public class LoginRateLimitGuard {
         this.perIp = new RateLimitRule("login-ip", property.loginPerIp(), PERIOD);
         this.anonymousPerIp = new RateLimitRule("anonymous-login-ip", property.anonymousLoginPerIp(), PERIOD);
         this.mfaPerUser = new RateLimitRule("mfa-user", property.mfaPerUser(), PERIOD);
-        this.resetLinkPerAccount = new RateLimitRule("reset-link-account", property.passwordResetLinkPerAccount(), RESET_LINK_PERIOD);
+        this.resetLinkPerAccount =
+                new RateLimitRule("reset-link-account", property.passwordResetLinkPerAccount(), RESET_LINK_PERIOD);
         this.resetLinkPerIp = new RateLimitRule("reset-link-ip", property.passwordResetLinkPerIp(), PERIOD);
         this.shareLinkPerIp = new RateLimitRule("share-link-ip", property.shareLinkAccess(), PERIOD);
         this.shareLinkPerUser = new RateLimitRule("share-link-user", property.shareLinkAccess(), PERIOD);
@@ -122,7 +122,9 @@ public class LoginRateLimitGuard {
     private void consume(RateLimitRule rule, String key) {
         Duration wait = rateLimiter.tryConsume(key, rule);
         if (!wait.isZero()) {
-            meterRegistry.counter("stowbase.rate.limit.rejected", "rule", rule.name()).increment();
+            meterRegistry
+                    .counter("stowbase.rate.limit.rejected", "rule", rule.name())
+                    .increment();
             throw new RateLimitExceededException(rule.name(), wait);
         }
     }

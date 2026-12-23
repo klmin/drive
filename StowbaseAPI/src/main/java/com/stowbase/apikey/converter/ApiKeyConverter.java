@@ -9,7 +9,9 @@ import com.stowbase.user.enums.RoleType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", imports = {ApiKeyStatus.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {ApiKeyStatus.class})
 public interface ApiKeyConverter {
 
     /** 발급 요청 + 검증 결과 → 저장 확정값 */
@@ -19,7 +21,8 @@ public interface ApiKeyConverter {
     @Mapping(target = "roleType", source = "keyRole")
     @Mapping(target = "scope", source = "scope")
     @Mapping(target = "isProtected", expression = "java(Boolean.TRUE.equals(dto.getIsProtected()))")
-    ApiKeySaveDto toApiKeySaveDto(ApiKeyIssueDto dto, Integer tenantSeq, UserDetailData target, String scope, RoleType keyRole);
+    ApiKeySaveDto toApiKeySaveDto(
+            ApiKeyIssueDto dto, Integer tenantSeq, UserDetailData target, String scope, RoleType keyRole);
 
     /** registerUserSeq·registerDate 는 insert 때 Spring Data Auditing 이 채운다 */
     @Mapping(target = "apiKey", source = "rawApiKey")

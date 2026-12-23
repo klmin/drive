@@ -2,7 +2,6 @@ package com.stowbase.trash.repository;
 
 import com.stowbase.trash.data.TrashData;
 import com.stowbase.trash.query.TrashListQuery;
-
 import java.util.List;
 
 /**

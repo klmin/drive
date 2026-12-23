@@ -1,18 +1,17 @@
 package com.stowbase.user.role.repository;
 
+import static com.stowbase.jooq.Tables.TB_USER_ROLE;
+
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.global.jooq.JooqBatches;
 import com.stowbase.jooq.tables.records.TbUserRoleRecord;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.role.entity.UserRole;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_USER_ROLE;
 
 /**
  * tb_user_role 쓰기 — jOOQ. 읽기는 {@link DefaultUserRoleQueryRepository}.

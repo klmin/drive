@@ -5,13 +5,11 @@ import com.stowbase.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUps
 import com.stowbase.api.v1.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
 import com.stowbase.api.v1.superadmin.basedomain.usecase.SuperAdminBaseDomainUseCase;
 import com.stowbase.global.config.externalapi.ExternalApi;
-import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,7 +25,8 @@ public class SuperAdminBaseDomainController {
     private final SuperAdminBaseDomainUseCase superAdminBaseDomainUseCase;
 
     @ExternalApi
-    @Operation(summary = "Get the installation base domain",
+    @Operation(
+            summary = "Get the installation base domain",
             description = "Returns the base domain configuration used to construct tenant addresses.")
     @GetMapping
     public ResponseEntity<ApiResponse<SuperAdminBaseDomainResponse>> get() {
@@ -36,7 +35,8 @@ public class SuperAdminBaseDomainController {
     }
 
     @ExternalApi
-    @Operation(summary = "Save the installation base domain",
+    @Operation(
+            summary = "Save the installation base domain",
             description = "Saves the base domain and recalculates the domains of all connected tenants.")
     @PutMapping
     public ResponseEntity<ApiResponse<Void>> upsert(@Valid @RequestBody SuperAdminBaseDomainUpsertRequest request) {

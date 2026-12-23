@@ -13,5 +13,4 @@ public class FolderUploadDto {
     private String originalFolderName;
     private int copyNumber;
     private boolean copyFolder;
-    
 }

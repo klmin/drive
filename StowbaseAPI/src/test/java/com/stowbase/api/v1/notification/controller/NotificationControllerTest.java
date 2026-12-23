@@ -1,6 +1,8 @@
 package com.stowbase.api.v1.notification.controller;
 
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
@@ -9,28 +11,25 @@ import com.stowbase.api.v1.starred.response.StarredListResponse;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.util.StringUtil;
+import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Disabled;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.junit.jupiter.api.Test;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom(roles = "ROLE_USER")
 class NotificationControllerTest extends AbstractMvcTest {
-    
+
     @BeforeAll
     static void setUp() {
         initBaseUrl("/api/v1/notifications");
     }
-    
+
     @WithMockUserCustom(roles = "ROLE_USER", userSeq = 914)
     @Test
     void findAllPaginated() {
-        
+
         Boolean ir = null;
         Object cv = null;
         Long ci = null;
@@ -42,47 +41,49 @@ class NotificationControllerTest extends AbstractMvcTest {
 
         var params = multiValueMap(request, cursorPagingRequest);
 
-        ApiResponse<List<StarredListResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<StarredListResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         Assertions.assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());
         assertEquals(ps, response.getPageSize());
         Assertions.assertNotNull(response.getHasNext());
-        
     }
-    
+
     @WithMockUserCustom(roles = "ROLE_USER", userSeq = 21)
     @Test
-    void markAsAllRead(){
-        
+    void markAsAllRead() {
+
         String url = StringUtil.buildUrl("read-all");
 
-        ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>(){}, status().isOk());
+        ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>() {}, status().isOk());
         assertEquals(OK.value(), response.getCode());
     }
-    
+
     @WithMockUserCustom(roles = "ROLE_USER", userSeq = 21)
-    @Disabled("dev DB 데이터 의존 — AbstractMvcTest·@SpringBootTest 가 local 프로필(공유 dev PG)에 붙음. user 21 의 알림 2828 없음(NOTIFICATION_002), 실행 시 dev 알림 읽음 상태를 바꿈")
+    @Disabled(
+            "dev DB 데이터 의존 — AbstractMvcTest·@SpringBootTest 가 local 프로필(공유 dev PG)에 붙음. user 21 의 알림 2828 없음(NOTIFICATION_002), 실행 시 dev 알림 읽음 상태를 바꿈")
     @Test
-    void markAsReadAndGetUnreadCount(){
-        
+    void markAsReadAndGetUnreadCount() {
+
         Long notificationSeq = 2828L;
         String url = StringUtil.buildUrl(notificationSeq, "read");
 
-        ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>(){}, status().isOk());
+        ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>() {}, status().isOk());
         assertEquals(OK.value(), response.getCode());
     }
-    
+
     @WithMockUserCustom(roles = "ROLE_USER", userSeq = 21)
-    @Disabled("dev DB 데이터 의존 — AbstractMvcTest·@SpringBootTest 가 local 프로필(공유 dev PG)에 붙음. user 21 의 알림 2828 없음(NOTIFICATION_002), 실행 시 dev 알림 읽음 상태를 바꿈")
+    @Disabled(
+            "dev DB 데이터 의존 — AbstractMvcTest·@SpringBootTest 가 local 프로필(공유 dev PG)에 붙음. user 21 의 알림 2828 없음(NOTIFICATION_002), 실행 시 dev 알림 읽음 상태를 바꿈")
     @Test
-    void markAsUnreadAndGetUnreadCount(){
-        
+    void markAsUnreadAndGetUnreadCount() {
+
         Long notificationSeq = 2828L;
         String url = StringUtil.buildUrl(notificationSeq, "unread");
 
-        ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>(){}, status().isOk());
+        ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>() {}, status().isOk());
         assertEquals(OK.value(), response.getCode());
     }
 }

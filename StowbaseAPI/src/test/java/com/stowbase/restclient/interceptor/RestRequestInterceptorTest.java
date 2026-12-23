@@ -1,9 +1,9 @@
 package com.stowbase.restclient.interceptor;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class RestRequestInterceptorTest {
 
@@ -25,7 +25,9 @@ class RestRequestInterceptorTest {
         assertThat(masked.getFirst("X-Ticket-Service-Token")).isEqualTo("****");
         assertThat(masked.getFirst("Content-Type")).isEqualTo("application/json");
         assertThat(masked.getFirst("Accept")).isEqualTo("application/json");
-        assertThat(masked.toString()).doesNotContain("client-secret").doesNotContain(headers.getFirst(HttpHeaders.AUTHORIZATION).substring(6));
-        assertThat(headers.getFirst("Cookie")).isEqualTo("session=abc");   // 원본은 그대로(실제 요청에 쓰임)
+        assertThat(masked.toString())
+                .doesNotContain("client-secret")
+                .doesNotContain(headers.getFirst(HttpHeaders.AUTHORIZATION).substring(6));
+        assertThat(headers.getFirst("Cookie")).isEqualTo("session=abc"); // 원본은 그대로(실제 요청에 쓰임)
     }
 }

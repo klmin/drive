@@ -1,6 +1,8 @@
 package com.stowbase.api.v1.folder.controller;
 
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.folder.request.FolderMoveRequest;
@@ -9,15 +11,6 @@ import com.stowbase.api.v1.folder.request.FolderUploadRequest;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.util.StringUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpStatus;
-import org.springframework.security.concurrent.DelegatingSecurityContextExecutor;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.file.Files;
@@ -29,9 +22,15 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.concurrent.DelegatingSecurityContextExecutor;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 
 @Slf4j
 @WithMockUserCustom(userSeq = 2)
@@ -42,41 +41,40 @@ class FolderControllerTest extends AbstractMvcTest {
     static void setUp() {
         initBaseUrl("/api/v1/folders");
     }
-    
+
     @WithMockUserCustom(userSeq = 859, tenantSeq = 1)
     @Test
     @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void upload() {
-        //setTestHost("test6.stowbase.example.com");
+        // setTestHost("test6.stowbase.example.com");
         Integer ss = null;
         Long pfs = null;
         String fn = "test1";
 
         var request = new FolderUploadRequest(ss, pfs, fn);
-        
+
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
-        
-//        fn = "test600-4번폴더";
+
+        //        fn = "test600-4번폴더";
         request = new FolderUploadRequest(ss, pfs, fn);
         postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertEquals(HttpStatus.CREATED.value(), response.getCode());
-
     }
 
     @WithMockUserCustom(userSeq = 669)
     @Test
     @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void download() throws Exception {
-        
+
         Long resourceSeq = 25159L;
         Integer ss = 670;
         String url = StringUtil.buildUrl(resourceSeq, "download");
         Map<String, Object> map = new HashMap<>();
         map.put("ss", ss);
 
-        var response =  mvcResultResponse(get(url), null, multiValueMap(map), true, status().isOk());
-        
+        var response = mvcResultResponse(get(url), null, multiValueMap(map), true, status().isOk());
+
         byte[] zipData = response.getContentAsByteArray();
         assertNotNull(zipData, "ZIP data should not be null");
 
@@ -88,21 +86,20 @@ class FolderControllerTest extends AbstractMvcTest {
         assertEquals(contentType, StowbaseConstants.APPLICATION_ZIP.toString());
 
         String extractedFileName = extractFileNameFromContentDisposition(contentDisposition);
-        
+
         File downloadFile = new File(extractedFileName);
         try (FileOutputStream fileOutputStream = new FileOutputStream(downloadFile)) {
             fileOutputStream.write(response.getContentAsByteArray());
         }
-        
+
         assertTrue(downloadFile.exists());
         assertArrayEquals(Files.readAllBytes(downloadFile.toPath()), response.getContentAsByteArray());
         assertTrue(downloadFile.delete());
-
     }
 
     @Test
-    void concurrentUpload(){
-        
+    void concurrentUpload() {
+
         Integer ss = 21;
         Long parentFolderSeq = null;
         String folderName = "test-copy";
@@ -116,27 +113,27 @@ class FolderControllerTest extends AbstractMvcTest {
         AtomicInteger successCnt = new AtomicInteger();
         AtomicInteger failCnt = new AtomicInteger();
 
-        Executor executor = new DelegatingSecurityContextExecutor(
-                Executors.newFixedThreadPool(threadCount)
-        );
+        Executor executor = new DelegatingSecurityContextExecutor(Executors.newFixedThreadPool(threadCount));
 
         for (int i = 0; i < threadCount; i++) {
 
-            CompletableFuture<Void> future = CompletableFuture.runAsync(() -> {
+            CompletableFuture<Void> future = CompletableFuture.runAsync(
+                            () -> {
+                                try {
 
-                try {
+                                    postForObject(request, new TypeReference<>() {}, status().isCreated());
 
-                    postForObject(request, new TypeReference<>() {}, status().isCreated());
-
-                    successCnt.getAndIncrement();
-                } catch (Exception e) {
-                    throw new RuntimeException(e);
-                }
-            }, executor).exceptionally(e -> {
-                failCnt.getAndIncrement();
-                log.error("CompletableFuture Exception: {}", e.getMessage());
-                return null;
-            });
+                                    successCnt.getAndIncrement();
+                                } catch (Exception e) {
+                                    throw new RuntimeException(e);
+                                }
+                            },
+                            executor)
+                    .exceptionally(e -> {
+                        failCnt.getAndIncrement();
+                        log.error("CompletableFuture Exception: {}", e.getMessage());
+                        return null;
+                    });
             futures.add(future);
         }
 
@@ -144,8 +141,8 @@ class FolderControllerTest extends AbstractMvcTest {
                 .thenRun(() -> {
                     log.info("successCnt : {}", successCnt.get());
                     log.info("failCnt : {}", failCnt.get());
-                }).join();
-
+                })
+                .join();
     }
 
     @WithMockUserCustom(userSeq = 669)
@@ -160,9 +157,8 @@ class FolderControllerTest extends AbstractMvcTest {
         ApiResponse<Void> apiResponse = patchForObject(url, null, new TypeReference<>() {}, status().isOk());
 
         assertEquals(OK.value(), apiResponse.getCode());
-
     }
-    
+
     @WithMockUserCustom(userSeq = 669)
     @Test
     @Transactional
@@ -176,12 +172,9 @@ class FolderControllerTest extends AbstractMvcTest {
 
         var request = new FolderRenameRequest(ss, rn);
 
-        ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {},
-                status().isOk()
-        );
+        ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isOk());
 
         assertEquals(OK.value(), response.getCode());
-
     }
 
     @Test
@@ -189,34 +182,29 @@ class FolderControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void move() {
-        
+
         // 1 : 621(ORG_LINK) -> 623 -> 636 -> 638 -> 639(ORG_LINK) -> 647 -> 648
         // 21 : 658(ORG_LINK) -> 659 -> 660 -> 661 -> 662
-        
+
         /* 다른 소유주
-        
+
         Long resourceSeq = 638L;
         Integer ss = 1;
         Integer ts = 21;
         Long pfs = 658L;
         */
-        
+
         // 자기자신
         Long resourceSeq = 40101L;
         Integer ss = 859;
         Integer ts = null;
         Long pfs = null;
         String url = StringUtil.buildUrl(resourceSeq, "move");
-        
+
         var request = new FolderMoveRequest(ss, ts, pfs);
 
-        ApiResponse<Void> response = postForObject(url, request, new TypeReference<>() {},
-                status().isOk()
-        );
+        ApiResponse<Void> response = postForObject(url, request, new TypeReference<>() {}, status().isOk());
 
         assertEquals(OK.value(), response.getCode());
-
     }
-
-
 }

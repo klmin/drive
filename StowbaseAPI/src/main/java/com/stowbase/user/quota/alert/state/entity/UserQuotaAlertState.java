@@ -4,18 +4,16 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 import org.springframework.data.annotation.CreatedDate;
-import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import java.time.Instant;
 
 /**
  * tb_user_quota_alert_state — 사용자별 최근 용량 알림 임계치(%). user_seq 가 PK(사용자당 1행, HASH 파티션), 전부 upsert 로 쓴다.
@@ -36,11 +34,15 @@ public class UserQuotaAlertState {
 
     @Id
     private Integer userSeq;
+
     private Integer lastThresholdPercent;
+
     @CreatedDate
     private Instant registerDate;
+
     @LastModifiedBy
     private Integer updateUserSeq;
+
     @LastModifiedDate
     private Instant updateDate;
 }

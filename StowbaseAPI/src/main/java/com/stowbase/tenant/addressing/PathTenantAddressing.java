@@ -16,7 +16,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 
-
 /**
  * PATH 모드({@code tenant.resolution-mode: PATH}, 기본 — 미지정 시 이 전략). URL 문법 = {@code /t/{slug}/…} ({@link TenantPathMarker}).
  * <p>
@@ -109,7 +108,9 @@ public class PathTenantAddressing implements TenantAddressingStrategy {
         String origin = base != null
                 ? OriginComposer.composeOnBase(base, base.getBaseDomain(), scheme, port)
                 : OriginComposer.compose(scheme, publicHost(), port);
-        return StringUtils.hasText(tenant.getSubdomain()) ? origin + TenantPathMarker.prefixOf(tenant.getSubdomain()) : origin;
+        return StringUtils.hasText(tenant.getSubdomain())
+                ? origin + TenantPathMarker.prefixOf(tenant.getSubdomain())
+                : origin;
     }
 
     /** PATH 모드의 베이스 도메인 호스트는 서브도메인을 붙이지 않는 공개 호스트 그 자체라 도메인·localhost·IPv4(DNS 없는 온프레미스) 모두 받는다. */
@@ -124,7 +125,8 @@ public class PathTenantAddressing implements TenantAddressingStrategy {
      */
     @Override
     public boolean isAcceptableTenantDomain(String domain) {
-        return DomainValidator.isValidDomainOrIpv4(domain) || DomainValidator.isValidLabelsOnIpv4(domain)
+        return DomainValidator.isValidDomainOrIpv4(domain)
+                || DomainValidator.isValidLabelsOnIpv4(domain)
                 || DomainValidator.isLocalhost(domain);
     }
 

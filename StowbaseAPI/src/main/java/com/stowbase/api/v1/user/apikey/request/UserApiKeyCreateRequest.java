@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
-
 import java.time.LocalDate;
 import java.util.List;
 
@@ -20,6 +19,7 @@ public record UserApiKeyCreateRequest(
         @NotBlank
         @Size(max = 100)
         String keyName,
+
         @Schema(title = "API Key purpose", description = "Description of what this API Key will be used for.")
         @NotBlank
         @Size(max = 255)
@@ -30,8 +30,15 @@ public record UserApiKeyCreateRequest(
         @FutureOrPresent
         LocalDate expireDate,
         /* 허용 조합은 읽기 전용(api:read mcp:read) / 읽기+쓰기(4개) 두 가지 */
-        @ArraySchema(arraySchema = @Schema(title = "API permissions", description = "Permission scopes for this key. Send exactly one of two sets: read-only [api:read, mcp:read] or read-write [api:read, api:write, mcp:read, mcp:write]. Other combinations are rejected."), schema = @Schema(title = "Permission scope", description = "api:read, api:write, mcp:read or mcp:write."))
+        @ArraySchema(
+                arraySchema =
+                        @Schema(
+                                title = "API permissions",
+                                description =
+                                        "Permission scopes for this key. Send exactly one of two sets: read-only [api:read, mcp:read] or read-write [api:read, api:write, mcp:read, mcp:write]. Other combinations are rejected."),
+                schema =
+                        @Schema(
+                                title = "Permission scope",
+                                description = "api:read, api:write, mcp:read or mcp:write."))
         @NotEmpty
-        List<String> scopes
-) {
-}
+        List<String> scopes) {}

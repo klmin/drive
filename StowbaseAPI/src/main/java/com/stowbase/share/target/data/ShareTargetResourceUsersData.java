@@ -1,8 +1,7 @@
 package com.stowbase.share.target.data;
 
-import lombok.*;
-
 import java.util.List;
+import lombok.*;
 
 @Getter
 @Builder

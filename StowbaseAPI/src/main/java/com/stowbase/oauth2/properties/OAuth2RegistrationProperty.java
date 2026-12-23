@@ -1,9 +1,8 @@
 package com.stowbase.oauth2.properties;
 
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
-
-import java.time.Duration;
 
 /**
  * 익명 DCR(/connect/register) 남용 방지 정책 (application.yml `oauth2.registration.*`).
@@ -18,6 +17,4 @@ public record OAuth2RegistrationProperty(
         @DefaultValue("10") int perIpLimit,
         @DefaultValue("500") int globalLimit,
         @DefaultValue("1h") Duration window,
-        @DefaultValue("7d") Duration unusedTtl
-) {
-}
+        @DefaultValue("7d") Duration unusedTtl) {}

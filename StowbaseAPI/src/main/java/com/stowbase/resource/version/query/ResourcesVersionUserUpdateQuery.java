@@ -1,10 +1,9 @@
 package com.stowbase.resource.version.query;
 
-import lombok.Builder;
-import lombok.Getter;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
 
 @Builder
 @Getter
@@ -15,5 +14,4 @@ public class ResourcesVersionUserUpdateQuery {
     private Integer changeUserSeq;
     private Integer updateUserSeq;
     private Instant updateDate;
-    
 }

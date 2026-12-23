@@ -1,17 +1,16 @@
 package com.stowbase.share.entity;
 
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.global.jpa.audit.*;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.permission.support.PermissionHolder;
 import com.stowbase.share.enums.ShareType;
 import jakarta.persistence.*;
+import java.time.Instant;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.PartitionKey;
 import org.hibernate.type.YesNoConverter;
-
-import java.time.Instant;
 
 /**
  * tb_share(HASH(user_seq) 파티션) — INSERT(save — IDENTITY 라 즉시 INSERT) + 단건 수정은 Service 가 쓰기 리포에서 로드한 관리 엔티티의 변경 감지({@link #changeShare}, W9) + 벌크 DELETE 는 JPQL.
@@ -31,26 +30,38 @@ public class Share extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long shareSeq;
+
     @PartitionKey
     private Integer userSeq;
+
     private Long resourceSeq;
+
     @Enumerated(EnumType.STRING)
     private ShareType shareType;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canView;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canEdit;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canDownload;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canUpload;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canDelete;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean canShare;
+
     private String password;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isPasswordEnabled;
+
     private Instant expireDate;
 
     /**

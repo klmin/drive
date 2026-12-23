@@ -1,16 +1,15 @@
 package com.stowbase.oauth2.connection.repository;
 
+import static com.stowbase.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
+import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
+
 import com.stowbase.jooq.tables.Oauth2RegisteredClient;
 import com.stowbase.jooq.tables.TbOauth2ClientConnection;
 import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
-import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
 
 /**
  * tb_oauth2_client_connection 읽기 — jOOQ(구 OAuth2ClientConnectionMapper.xml 의 findAllWithClientNameByUserSeq, 10-30 작업 B P1-③ 에서 JdbcClient → jOOQ).
@@ -30,7 +29,8 @@ public class DefaultOAuth2ClientConnectionQueryRepository implements OAuth2Clien
         Oauth2RegisteredClient b = OAUTH2_REGISTERED_CLIENT.as("b");
         return dsl.select(a.CONNECTION_SEQ, a.CLIENT_ID, b.CLIENT_NAME, a.SCOPES, a.REGISTER_DATE, a.LAST_USED_DATE)
                 .from(a)
-                .leftJoin(b).on(b.CLIENT_ID.eq(a.CLIENT_ID))
+                .leftJoin(b)
+                .on(b.CLIENT_ID.eq(a.CLIENT_ID))
                 .where(a.USER_SEQ.eq(userSeq))
                 .orderBy(a.REGISTER_DATE.desc())
                 .fetch(r -> OAuth2ClientConnectionData.builder()

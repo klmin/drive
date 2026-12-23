@@ -1,10 +1,15 @@
 package com.stowbase.resource.repository;
 
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.global.jooq.JooqCursors;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.resource.enums.ResourceType;
+import java.time.Instant;
+import java.util.List;
+import java.util.function.Function;
 import org.jooq.Condition;
 import org.jooq.DataType;
 import org.jooq.Field;
@@ -12,12 +17,6 @@ import org.jooq.Row4;
 import org.jooq.Row5;
 import org.jooq.SortField;
 import org.jooq.impl.SQLDataType;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.function.Function;
-
-import static org.jooq.impl.DSL.*;
 
 /**
  * tb_resource 를 정렬하는 커서 목록의 공용 커서 게이트·정렬 조각 — 내 드라이브·공유받은 폴더·전체({@link ResourceJooq})·별표·공유받은 목록이 같이 쓴다.
@@ -38,13 +37,19 @@ public final class ResourceCursorJooq {
     private final Field<String> cursorValue;
     private final Field<Long> cursorId;
 
-    private ResourceCursorJooq(TbResource r, CursorPaginationQuery page, DataType<?> cursorType, boolean desc, boolean seqDesc) {
+    private ResourceCursorJooq(
+            TbResource r, CursorPaginationQuery page, DataType<?> cursorType, boolean desc, boolean seqDesc) {
         this.r = r;
         this.desc = desc;
         this.seqDesc = seqDesc;
         this.cursorType = cursorType;
-        this.cursorTypeName = val(page.getCursorType() == null ? null : page.getCursorType().name(), SQLDataType.VARCHAR);
-        this.cursorValue = val(cursorType == SQLDataType.TIMESTAMPWITHTIMEZONE ? JooqCursors.timestamp(page.getCursorValue()) : String.valueOf(page.getCursorValue()), SQLDataType.VARCHAR);
+        this.cursorTypeName =
+                val(page.getCursorType() == null ? null : page.getCursorType().name(), SQLDataType.VARCHAR);
+        this.cursorValue = val(
+                cursorType == SQLDataType.TIMESTAMPWITHTIMEZONE
+                        ? JooqCursors.timestamp(page.getCursorValue())
+                        : String.valueOf(page.getCursorValue()),
+                SQLDataType.VARCHAR);
         this.cursorId = val(page.getCursorId(), SQLDataType.BIGINT);
     }
 
@@ -53,7 +58,8 @@ public final class ResourceCursorJooq {
      * @param cursorType 정렬 컬럼 타입({@link #cursorType(String)})
      * @param desc       정렬 방향이 DESC 인지(비교 연산자 {@code <})
      */
-    public static ResourceCursorJooq of(TbResource r, CursorPaginationQuery page, DataType<?> cursorType, boolean desc) {
+    public static ResourceCursorJooq of(
+            TbResource r, CursorPaginationQuery page, DataType<?> cursorType, boolean desc) {
         return new ResourceCursorJooq(r, page, cursorType, desc, desc);
     }
 
@@ -63,20 +69,21 @@ public final class ResourceCursorJooq {
      *
      * @param seqDesc tie-break 방향이 DESC 인지
      */
-    public static ResourceCursorJooq of(TbResource r, CursorPaginationQuery page, DataType<?> cursorType, boolean desc, boolean seqDesc) {
+    public static ResourceCursorJooq of(
+            TbResource r, CursorPaginationQuery page, DataType<?> cursorType, boolean desc, boolean seqDesc) {
         return new ResourceCursorJooq(r, page, cursorType, desc, seqDesc);
     }
 
     /** 정렬 컬럼 이름 → 커서 값 CAST 타입(size_byte = BIGINT, resource_name = VARCHAR, 나머지 날짜). */
     public static DataType<?> cursorType(String column) {
-        return "size_byte".equals(column) ? SQLDataType.BIGINT
+        return "size_byte".equals(column)
+                ? SQLDataType.BIGINT
                 : "resource_name".equals(column) ? SQLDataType.VARCHAR : SQLDataType.TIMESTAMPWITHTIMEZONE;
     }
 
     /** NAME — 자연정렬 5키 행 비교 + 이름 동률 tie-break. */
     public Condition name() {
-        return after()
-                .or(sameRank().and(nameRow()))
+        return after().or(sameRank().and(nameRow()))
                 .or(sameRank().and(same(r.RESOURCE_NAME, typed())).and(seqAfter()));
     }
 
@@ -96,10 +103,13 @@ public final class ResourceCursorJooq {
             // 이름 키와 resource_seq 방향이 다름(기본 정렬) — 이름 키 4개로 앞뒤, 같으면 resource_seq 를 seqDesc 방향으로
             Row4<Boolean, Integer, String, String> rowKey = row(rowNoDigits, rowDigits, rowText, rowName);
             Row4<Boolean, Integer, String, String> cursorKey = row(curNoDigits, curDigits, curText, curName);
-            return (desc ? rowKey.lt(cursorKey) : rowKey.gt(cursorKey)).or(rowKey.eq(cursorKey).and(seqAfter()));
+            return (desc ? rowKey.lt(cursorKey) : rowKey.gt(cursorKey))
+                    .or(rowKey.eq(cursorKey).and(seqAfter()));
         }
-        Row5<Boolean, Integer, String, String, Long> rowKey = row(rowNoDigits, rowDigits, rowText, rowName, r.RESOURCE_SEQ);
-        Row5<Boolean, Integer, String, String, Long> cursorKey = row(curNoDigits, curDigits, curText, curName, cursorId);
+        Row5<Boolean, Integer, String, String, Long> rowKey =
+                row(rowNoDigits, rowDigits, rowText, rowName, r.RESOURCE_SEQ);
+        Row5<Boolean, Integer, String, String, Long> cursorKey =
+                row(curNoDigits, curDigits, curText, curName, cursorId);
         return desc ? rowKey.lt(cursorKey) : rowKey.gt(cursorKey);
     }
 
@@ -119,8 +129,11 @@ public final class ResourceCursorJooq {
         Condition cursorIsFile = cursorTypeName.eq(inline("FILE"));
         Condition rowIsFolder = r.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, r.RESOURCE_TYPE));
         Condition rowIsFile = r.RESOURCE_TYPE.eq(inline(ResourceType.FILE, r.RESOURCE_TYPE));
-        return after()
-                .or(cursorIsFolder.and(rowIsFolder).and(coalesce(r.SIZE_BYTE, inline(0L)).eq(coalesce(cast(cursorValue, SQLDataType.BIGINT), inline(0L)))).and(seqAfter()))
+        return after().or(cursorIsFolder
+                        .and(rowIsFolder)
+                        .and(coalesce(r.SIZE_BYTE, inline(0L))
+                                .eq(coalesce(cast(cursorValue, SQLDataType.BIGINT), inline(0L))))
+                        .and(seqAfter()))
                 .or(cursorIsFile.and(rowIsFile).and(after(sortColumn, desc, typed())))
                 .or(cursorIsFile.and(rowIsFile).and(same(sortColumn, typed())).and(seqAfter()));
     }
@@ -132,19 +145,22 @@ public final class ResourceCursorJooq {
      * @param cursorRecentRank 커서 행의 열람 그룹 — 열람 테이블을 커서 리소스로 직접 조회한 식
      */
     public Condition open(Field<Instant> recentUpdateDate, Field<Integer> cursorRecentRank) {
-        Field<Integer> rowRecentRank = when(recentUpdateDate.isNull(), inline(1)).otherwise(inline(0));
+        Field<Integer> rowRecentRank =
+                when(recentUpdateDate.isNull(), inline(1)).otherwise(inline(0));
         Field<Instant> recentDate = coalesce(recentUpdateDate, r.UPDATE_DATE);
         Field<?> cursorDate = cast(cursorValue, SQLDataType.TIMESTAMPWITHTIMEZONE);
-        return after()
-                .or(sameRank().and(rowRecentRank.gt(cursorRecentRank)
-                        .or(rowRecentRank.eq(cursorRecentRank).and(after(recentDate, desc, cursorDate)
-                                .or(same(recentDate, cursorDate).and(seqAfter()))))));
+        return after().or(sameRank()
+                .and(rowRecentRank
+                        .gt(cursorRecentRank)
+                        .or(rowRecentRank
+                                .eq(cursorRecentRank)
+                                .and(after(recentDate, desc, cursorDate)
+                                        .or(same(recentDate, cursorDate).and(seqAfter()))))));
     }
 
     /** 그 밖의 정렬 컬럼 — (정렬 키, seq). */
     public Condition generic(Field<?> sortColumn) {
-        return after()
-                .or(sameRank().and(after(sortColumn, desc, typed())))
+        return after().or(sameRank().and(after(sortColumn, desc, typed())))
                 .or(sameRank().and(same(sortColumn, typed())).and(seqAfter()));
     }
 
@@ -153,7 +169,8 @@ public final class ResourceCursorJooq {
     }
 
     private Field<Integer> typeRank() {
-        return when(r.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, r.RESOURCE_TYPE)), inline(0)).otherwise(inline(1));
+        return when(r.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, r.RESOURCE_TYPE)), inline(0))
+                .otherwise(inline(1));
     }
 
     private Field<Integer> cursorRank() {
@@ -189,14 +206,17 @@ public final class ResourceCursorJooq {
 
     /** 자연정렬 3키(숫자 부분, 나머지, 이름 — 뒤 둘은 drive_name_sort). {@code sortOrder} 가 null 이면 방향을 쓰지 않는다. */
     public static List<SortField<?>> nameOrder(TbResource r, SortOrder sortOrder) {
-        return List.of(direction(r.RESOURCE_NAME_NUMERIC_PART, sortOrder),
+        return List.of(
+                direction(r.RESOURCE_NAME_NUMERIC_PART, sortOrder),
                 direction(r.RESOURCE_NAME_TEXT_PART.collate(NAME_COLLATION), sortOrder),
                 direction(r.RESOURCE_NAME.collate(NAME_COLLATION), sortOrder));
     }
 
     /** OPEN 정렬 키 — 열람 없음 뒤로, (열람일 없으면 수정일). */
     public static List<SortField<?>> openOrder(TbResource r, Field<Instant> recentUpdateDate, SortOrder sortOrder) {
-        return List.of(field(recentUpdateDate.isNull()).sortDefault(), direction(coalesce(recentUpdateDate, r.UPDATE_DATE), sortOrder));
+        return List.of(
+                field(recentUpdateDate.isNull()).sortDefault(),
+                direction(coalesce(recentUpdateDate, r.UPDATE_DATE), sortOrder));
     }
 
     /** {@code sortOrder} 방향 — null 이면 방향 생략(구 SQL 의 빈 {@code ${sortOrder}}). */

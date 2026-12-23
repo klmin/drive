@@ -8,7 +8,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * (구현하면 본문 값으로 검사해 path 리소스와 어긋난다).
  */
 public record ResourceLockRequest(
-        @Schema(title = "Shared-by user ID", description = "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.")
-        Integer ss
-) {
-}
+        @Schema(
+                title = "Shared-by user ID",
+                description =
+                        "User ID of the Drive that holds the item: sharedByUserSeq from the shared, starred, recent or pinned-folder list, or userSeq from the file and folder list or detail (not ownerSeq). Leave unset for items in your own Drive.")
+        Integer ss) {}

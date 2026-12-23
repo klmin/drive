@@ -1,5 +1,14 @@
 package com.stowbase.resource.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.present;
+import static com.stowbase.jooq.Tables.TB_RECENT;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_STARRED;
+import static com.stowbase.jooq.Tables.TB_TENANT;
+import static com.stowbase.jooq.Tables.TB_USER;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.jooq.tables.TbRecent;
@@ -11,6 +20,10 @@ import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.query.ResourceListQuery;
 import com.stowbase.user.enums.UserStatus;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Function;
 import org.jooq.Condition;
 import org.jooq.DataType;
 import org.jooq.Field;
@@ -18,20 +31,6 @@ import org.jooq.Record;
 import org.jooq.SelectJoinStep;
 import org.jooq.SortField;
 import org.jooq.impl.SQLDataType;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.function.Function;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.global.jooq.JooqConditions.present;
-import static com.stowbase.jooq.Tables.TB_RECENT;
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_STARRED;
-import static com.stowbase.jooq.Tables.TB_TENANT;
-import static com.stowbase.jooq.Tables.TB_USER;
-import static org.jooq.impl.DSL.*;
 
 /**
  * tb_resource 목록 조회 공용 jOOQ 조각 — 구 ResourceSql(JdbcClient 문자열, 10-30 삭제)을 jOOQ 로 옮긴 것. 조인·커서 게이트·정렬은 SQL 모양까지 구 SQL 과 같게 둔다.
@@ -42,8 +41,7 @@ import static org.jooq.impl.DSL.*;
  */
 public final class ResourceJooq {
 
-    private ResourceJooq() {
-    }
+    private ResourceJooq() {}
 
     public static final TbResource A = TB_RESOURCE.as("a");
     public static final TbUser B = TB_USER.as("b");
@@ -61,7 +59,9 @@ public final class ResourceJooq {
     public static final Field<UserStatus> OWNER_STATUS = B.STATUS.as("owner_status");
     public static final Field<Integer> OWNER_TENANT_SEQ = B.TENANT_SEQ.as("owner_tenant_seq");
     public static final Field<String> OWNER_TENANT_NAME = OT.TENANT_NAME.as("owner_tenant_name");
-    public static final Field<Boolean> IS_STARRED = when(F.STARRED_SEQ.isNotNull(), inline(true)).otherwise(inline(false)).as("is_starred");
+    public static final Field<Boolean> IS_STARRED = when(F.STARRED_SEQ.isNotNull(), inline(true))
+            .otherwise(inline(false))
+            .as("is_starred");
     public static final Field<Long> STARRED_SEQ = F.STARRED_SEQ.as("starred_seq");
     public static final Field<String> REGISTER_USER_ID = C.USER_ID.as("register_user_id");
     public static final Field<String> REGISTER_USER_NAME = C.USER_NAME.as("register_user_name");
@@ -73,18 +73,34 @@ public final class ResourceJooq {
 
     /** owner·owner tenant·register/update user·parent folder 조인(구 ResourceSql.BASE_JOIN). */
     public static <R extends Record> SelectJoinStep<R> baseJoin(SelectJoinStep<R> from) {
-        return from.join(B).on(A.OWNER_SEQ.eq(B.USER_SEQ))
-                .join(OT).on(B.TENANT_SEQ.eq(OT.TENANT_SEQ))
-                .join(C).on(A.REGISTER_USER_SEQ.eq(C.USER_SEQ))
-                .leftJoin(D).on(A.UPDATE_USER_SEQ.eq(D.USER_SEQ))
-                .leftJoin(E).on(A.PARENT_FOLDER_SEQ.eq(E.RESOURCE_SEQ).and(E.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, E.RESOURCE_TYPE))).and(A.USER_SEQ.eq(E.USER_SEQ)));
+        return from.join(B)
+                .on(A.OWNER_SEQ.eq(B.USER_SEQ))
+                .join(OT)
+                .on(B.TENANT_SEQ.eq(OT.TENANT_SEQ))
+                .join(C)
+                .on(A.REGISTER_USER_SEQ.eq(C.USER_SEQ))
+                .leftJoin(D)
+                .on(A.UPDATE_USER_SEQ.eq(D.USER_SEQ))
+                .leftJoin(E)
+                .on(A.PARENT_FOLDER_SEQ
+                        .eq(E.RESOURCE_SEQ)
+                        .and(E.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, E.RESOURCE_TYPE)))
+                        .and(A.USER_SEQ.eq(E.USER_SEQ)));
     }
 
     /** + 내 별표·내 최근열람(소유자 = 요청자 본인 기준, 구 ResourceSql.JOIN). */
     public static <R extends Record> SelectJoinStep<R> join(SelectJoinStep<R> from) {
         return baseJoin(from)
-                .leftJoin(F).on(A.RESOURCE_SEQ.eq(F.RESOURCE_SEQ).and(A.USER_SEQ.eq(F.USER_SEQ)).and(A.USER_SEQ.eq(F.SHARED_BY_USER_SEQ)))
-                .leftJoin(G).on(A.RESOURCE_SEQ.eq(G.RESOURCE_SEQ).and(A.USER_SEQ.eq(G.USER_SEQ)).and(A.USER_SEQ.eq(G.SHARED_BY_USER_SEQ)));
+                .leftJoin(F)
+                .on(A.RESOURCE_SEQ
+                        .eq(F.RESOURCE_SEQ)
+                        .and(A.USER_SEQ.eq(F.USER_SEQ))
+                        .and(A.USER_SEQ.eq(F.SHARED_BY_USER_SEQ)))
+                .leftJoin(G)
+                .on(A.RESOURCE_SEQ
+                        .eq(G.RESOURCE_SEQ)
+                        .and(A.USER_SEQ.eq(G.USER_SEQ))
+                        .and(A.USER_SEQ.eq(G.SHARED_BY_USER_SEQ)));
     }
 
     /**
@@ -92,14 +108,23 @@ public final class ResourceJooq {
      */
     public static <R extends Record> SelectJoinStep<R> viewerJoin(SelectJoinStep<R> from, Integer viewerSeq) {
         return baseJoin(from)
-                .leftJoin(F).on(eq(F.USER_SEQ, viewerSeq).and(A.RESOURCE_SEQ.eq(F.RESOURCE_SEQ)).and(A.USER_SEQ.eq(F.SHARED_BY_USER_SEQ)))
-                .leftJoin(G).on(eq(G.USER_SEQ, viewerSeq).and(A.RESOURCE_SEQ.eq(G.RESOURCE_SEQ)).and(A.USER_SEQ.eq(G.SHARED_BY_USER_SEQ)));
+                .leftJoin(F)
+                .on(eq(F.USER_SEQ, viewerSeq)
+                        .and(A.RESOURCE_SEQ.eq(F.RESOURCE_SEQ))
+                        .and(A.USER_SEQ.eq(F.SHARED_BY_USER_SEQ)))
+                .leftJoin(G)
+                .on(eq(G.USER_SEQ, viewerSeq)
+                        .and(A.RESOURCE_SEQ.eq(G.RESOURCE_SEQ))
+                        .and(A.USER_SEQ.eq(G.SHARED_BY_USER_SEQ)));
     }
 
     /** 해당 계정 컬럼이 노출 가능 상태(ACTIVE/INACTIVE)일 때만(구 ResourceSql.visibleByActiveUser). */
     public static Condition visibleByActiveUser(Field<Integer> userFk) {
         TbUser u = TB_USER.as("u");
-        return exists(selectOne().from(u).where(u.USER_SEQ.eq(userFk)).and(u.STATUS.in(inline(UserStatus.ACTIVE, u.STATUS), inline(UserStatus.INACTIVE, u.STATUS))));
+        return exists(selectOne()
+                .from(u)
+                .where(u.USER_SEQ.eq(userFk))
+                .and(u.STATUS.in(inline(UserStatus.ACTIVE, u.STATUS), inline(UserStatus.INACTIVE, u.STATUS))));
     }
 
     /**
@@ -116,11 +141,15 @@ public final class ResourceJooq {
     public static Function<Field<Long>, Field<Integer>> recentCursorRank(Integer viewerSeq, Integer sharedBySeq) {
         return cursorId -> {
             TbRecent r = TB_RECENT.as("r");
-            return when(exists(selectOne().from(r)
-                    .where(eq(r.USER_SEQ, viewerSeq))
-                    .and(r.RESOURCE_SEQ.eq(cursorId))
-                    .and(eq(r.SHARED_BY_USER_SEQ, sharedBySeq))
-                    .and(r.UPDATE_DATE.isNotNull())), inline(0)).otherwise(inline(1));
+            return when(
+                            exists(selectOne()
+                                    .from(r)
+                                    .where(eq(r.USER_SEQ, viewerSeq))
+                                    .and(r.RESOURCE_SEQ.eq(cursorId))
+                                    .and(eq(r.SHARED_BY_USER_SEQ, sharedBySeq))
+                                    .and(r.UPDATE_DATE.isNotNull())),
+                            inline(0))
+                    .otherwise(inline(1));
         };
     }
 
@@ -131,10 +160,17 @@ public final class ResourceJooq {
         return cursorId -> {
             TbResource cr = TB_RESOURCE.as("cr");
             TbRecent r = TB_RECENT.as("r");
-            return when(exists(selectOne().from(cr)
-                    .join(r).on(eq(r.USER_SEQ, viewerSeq).and(r.RESOURCE_SEQ.eq(cr.RESOURCE_SEQ)).and(r.SHARED_BY_USER_SEQ.eq(cr.USER_SEQ)))
-                    .where(cr.RESOURCE_SEQ.eq(cursorId))
-                    .and(r.UPDATE_DATE.isNotNull())), inline(0)).otherwise(inline(1));
+            return when(
+                            exists(selectOne()
+                                    .from(cr)
+                                    .join(r)
+                                    .on(eq(r.USER_SEQ, viewerSeq)
+                                            .and(r.RESOURCE_SEQ.eq(cr.RESOURCE_SEQ))
+                                            .and(r.SHARED_BY_USER_SEQ.eq(cr.USER_SEQ)))
+                                    .where(cr.RESOURCE_SEQ.eq(cursorId))
+                                    .and(r.UPDATE_DATE.isNotNull())),
+                            inline(0))
+                    .otherwise(inline(1));
         };
     }
 
@@ -153,7 +189,9 @@ public final class ResourceJooq {
         if (q.getFrom() != null && q.getTo() != null) {
             c = c.and(A.UPDATE_DATE.ge(q.getFrom()).and(A.UPDATE_DATE.lt(q.getTo())));
         }
-        if (q.getFileType() != null && q.getFileType().getExtensions() != null && !q.getFileType().getExtensions().isEmpty()) {
+        if (q.getFileType() != null
+                && q.getFileType().getExtensions() != null
+                && !q.getFileType().getExtensions().isEmpty()) {
             c = c.and(A.EXT.in(q.getFileType().getExtensions()));
         }
         if (present(q.getUserId())) {
@@ -174,12 +212,15 @@ public final class ResourceJooq {
     /**
      * 커서 게이트 — {@link ResourceCursorJooq}. 정렬 컬럼은 sortBy·sortOrder 가 둘 다 있을 때 그 컬럼, 아니면 이름(VARCHAR, {@code >}).
      */
-    private static Condition cursorGate(ResourceListQuery q, CursorPaginationQuery page, Function<Field<Long>, Field<Integer>> recentCursorRank) {
+    private static Condition cursorGate(
+            ResourceListQuery q, CursorPaginationQuery page, Function<Field<Long>, Field<Integer>> recentCursorRank) {
         ResourceSortField sortBy = q.getSortBy();
         SortOrder sortOrder = q.getSortOrder();
         if (sortBy == null) {
-            // 기본 정렬 = 이름 자연정렬 ASC(방향 생략) + resource_seq {sortOrder} — orderBy 와 같은 키(10-30, 전엔 이름 원문 비교라 "2" 다음 "10" 이 빠짐)
-            return ResourceCursorJooq.of(A, page, SQLDataType.VARCHAR, false, sortOrder == SortOrder.DESC).name();
+            // 기본 정렬 = 이름 자연정렬 ASC(방향 생략) + resource_seq {sortOrder} — orderBy 와 같은 키(10-30, 전엔 이름 원문 비교라 "2" 다음 "10" 이
+            // 빠짐)
+            return ResourceCursorJooq.of(A, page, SQLDataType.VARCHAR, false, sortOrder == SortOrder.DESC)
+                    .name();
         }
         boolean explicit = sortBy != null && sortOrder != null;
         Field<?> sortColumn = explicit ? A.field(sortBy.getColumn()) : A.RESOURCE_NAME;

@@ -6,13 +6,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.experimental.SuperBuilder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
+import lombok.experimental.SuperBuilder;
 
 /**
  * tb_blacklist_token — 로그아웃한 access 토큰의 해시(token_hash UNIQUE). 매 인증 요청에서 존재 여부를 확인하고(JwtAuthenticationFilter), 만료분은 스케줄러가 지운다.
@@ -32,6 +31,7 @@ public class BlacklistToken extends BaseRegisterTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long blacklistTokenSeq;
+
     private Integer userSeq;
     private String tokenHash;
     private Instant issuedDate;

@@ -1,14 +1,19 @@
 package com.stowbase.api.v1.user.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+
 import com.stowbase.api.v1.user.converter.UserResponseConverter;
 import com.stowbase.api.v1.user.response.UserResponse;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.upload.session.service.UploadSessionTxService;
-import com.stowbase.user.data.UserQuotaData;
 import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.data.UserQuotaData;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.user.service.UserService;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -16,12 +21,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserUseCase 단위 테스트")
@@ -77,7 +76,8 @@ class UserUseCaseTest {
             currentUser();
             given(tenantPolicy.isSelfPasswordChangeable(USER)).willReturn(false);
 
-            assertThat(userUseCase.getCurrentUser(USER).getIsSelfPasswordChangeable()).isFalse();
+            assertThat(userUseCase.getCurrentUser(USER).getIsSelfPasswordChangeable())
+                    .isFalse();
         }
     }
 

@@ -3,11 +3,10 @@ package com.stowbase.auditlog.payload;
 import com.stowbase.auditlog.enums.AccessMethod;
 import com.stowbase.auditlog.enums.EventCategory;
 import com.stowbase.auditlog.enums.EventName;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.ToString;
-
-import java.time.Instant;
 
 // tb_audit_log 1 row에 대응하는 최종 전송 객체. AuditLogAspect가 공통 필드(Aspect가 직접 판정) +
 // AuditLogContext(usecase/service가 ThreadLocal에 채운 값)를 합쳐서 만든다.

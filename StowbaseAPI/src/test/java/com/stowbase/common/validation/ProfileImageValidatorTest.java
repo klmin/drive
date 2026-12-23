@@ -1,22 +1,21 @@
 package com.stowbase.common.validation;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.exception.ErrorCode;
 import com.stowbase.user.exception.UserErrorCode;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.mock.web.MockMultipartFile;
-
-import java.nio.charset.StandardCharsets;
-import java.util.Arrays;
-import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 /** 크기(5MB)·Content-Type·시그니처 조합별 판정 */
 @DisplayName("ProfileImageValidator — 5MB 이하 PNG·JPG·GIF·WEBP")
@@ -45,17 +44,18 @@ class ProfileImageValidatorTest {
     @MethodSource("allowed")
     @DisplayName("허용 형식 — Content-Type 과 시그니처가 같은 형식이면 통과")
     void allowed(String contentType, byte[] content) {
-        assertThatCode(() -> ProfileImageValidator.validateOrThrow(file(contentType, content))).doesNotThrowAnyException();
+        assertThatCode(() -> ProfileImageValidator.validateOrThrow(file(contentType, content)))
+                .doesNotThrowAnyException();
     }
 
     static Stream<Arguments> invalidFormat() {
         return Stream.of(
-                Arguments.of("image/svg+xml", "<svg/>".getBytes(StandardCharsets.US_ASCII)),  // 허용 안 하는 형식
-                Arguments.of("text/html", PNG),                                               // 내용은 PNG 지만 헤더가 이미지 아님
+                Arguments.of("image/svg+xml", "<svg/>".getBytes(StandardCharsets.US_ASCII)), // 허용 안 하는 형식
+                Arguments.of("text/html", PNG), // 내용은 PNG 지만 헤더가 이미지 아님
                 Arguments.of("image/png", "<html></html>".getBytes(StandardCharsets.US_ASCII)), // 헤더만 이미지
-                Arguments.of("image/png", JPEG),                                              // 헤더·내용 형식 불일치
-                Arguments.of(null, PNG),                                                      // Content-Type 없음
-                Arguments.of("image/png", new byte[0]));                                      // 빈 파일
+                Arguments.of("image/png", JPEG), // 헤더·내용 형식 불일치
+                Arguments.of(null, PNG), // Content-Type 없음
+                Arguments.of("image/png", new byte[0])); // 빈 파일
     }
 
     @ParameterizedTest
@@ -71,7 +71,8 @@ class ProfileImageValidatorTest {
         byte[] max = Arrays.copyOf(PNG, (int) ProfileImageValidator.MAX_SIZE_BYTES);
         byte[] over = Arrays.copyOf(PNG, (int) ProfileImageValidator.MAX_SIZE_BYTES + 1);
 
-        assertThatCode(() -> ProfileImageValidator.validateOrThrow(file("image/png", max))).doesNotThrowAnyException();
+        assertThatCode(() -> ProfileImageValidator.validateOrThrow(file("image/png", max)))
+                .doesNotThrowAnyException();
         assertError(file("image/png", over), UserErrorCode.PROFILE_IMAGE_TOO_LARGE);
     }
 

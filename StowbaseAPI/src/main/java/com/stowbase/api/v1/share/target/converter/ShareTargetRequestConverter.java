@@ -27,5 +27,4 @@ public interface ShareTargetRequestConverter {
     @Mapping(target = "targets", source = "ts")
     @Mapping(target = "piiAcknowledged", source = "pa")
     ShareTargetReplaceCommand toReplaceCommand(ShareTargetUpsertRequest request);
-
 }

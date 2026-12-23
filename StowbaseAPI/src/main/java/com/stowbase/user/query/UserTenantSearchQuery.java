@@ -2,10 +2,9 @@ package com.stowbase.user.query;
 
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.List;
 
 /**
  * 테넌트 안에서 계정을 검색하는 조건.
@@ -17,6 +16,7 @@ public class UserTenantSearchQuery {
 
     /** userId·userName 부분 일치 */
     private String searchKeyword;
+
     private Integer tenantSeq;
     private List<RoleType> roleTypes;
     private List<UserStatus> userStatuses;

@@ -1,14 +1,13 @@
 package com.stowbase.smtpconfig.repository;
 
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.data.jpa.repository.Modifying;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.entity.SmtpConfig;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.repository.query.Param;
-import org.springframework.data.jpa.repository.Query;
-
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * tb_smtp_config Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultSmtpConfigQueryRepository}(읽기)·{@link DefaultSmtpConfigRepository}(쓰기) 만 주입받아 위임한다.
@@ -17,9 +16,10 @@ import java.util.Optional;
 interface SmtpConfigJpaRepository extends JpaRepository<SmtpConfig, Integer> {
 
     /** 전 컬럼 DTO 선택 머리 — encPwd 는 {@code SmtpPasswordConverter} 가 적용된 값 */
-    String SELECT_DATA = "select new com.stowbase.smtpconfig.data.SmtpConfigData(s.smtpConfigSeq, s.tenantSeq, s.clientName, s.host, s.port, "
-            + "s.encryptionType, s.authType, s.username, s.encPwd, s.oauthInfo, s.fromAddress, s.testReceiverEmail, "
-            + "s.registerUserSeq, s.registerDate, s.updateUserSeq, s.updateDate) from SmtpConfig s ";
+    String SELECT_DATA =
+            "select new com.stowbase.smtpconfig.data.SmtpConfigData(s.smtpConfigSeq, s.tenantSeq, s.clientName, s.host, s.port, "
+                    + "s.encryptionType, s.authType, s.username, s.encPwd, s.oauthInfo, s.fromAddress, s.testReceiverEmail, "
+                    + "s.registerUserSeq, s.registerDate, s.updateUserSeq, s.updateDate) from SmtpConfig s ";
 
     /** PK 한 행 — 테넌트 판정은 Query 리포에서 Java 로 */
     @Query(SELECT_DATA + "where s.smtpConfigSeq = :smtpConfigSeq")

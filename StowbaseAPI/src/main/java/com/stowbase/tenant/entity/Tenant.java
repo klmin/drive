@@ -1,8 +1,8 @@
 package com.stowbase.tenant.entity;
 
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.global.jpa.audit.*;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.tenant.enums.TenantStatus;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;
@@ -10,7 +10,6 @@ import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.DynamicUpdate;
-
 
 @SuperBuilder
 @Getter
@@ -24,17 +23,21 @@ public class Tenant extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer tenantSeq;
+
     private String tenantName;
     private String domain;
     private String subdomain;
     private Integer baseDomainSeq;
+
     @Enumerated(EnumType.STRING)
     private TenantType tenantType;
     /** 생성 후 변경 불가(유형과 같이 변경 메서드 없음) */
     @Enumerated(EnumType.STRING)
     private TenantUserMode userMode;
+
     @Enumerated(EnumType.STRING)
     private TenantStatus status;
+
     @Enumerated(EnumType.STRING)
     private LoginType loginType;
 

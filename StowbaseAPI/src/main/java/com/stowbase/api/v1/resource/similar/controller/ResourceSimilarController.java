@@ -25,11 +25,15 @@ public class ResourceSimilarController {
 
     private final ResourceSimilarUseCase resourceSimilarUseCase;
 
-    @Operation(summary = "Find documents similar to a file",
-            description = "Returns files you can view whose content is similar to this file's, most similar first. Uses the search index only; no content is sent to an external AI service.")
+    @Operation(
+            summary = "Find documents similar to a file",
+            description =
+                    "Returns files you can view whose content is similar to this file's, most similar first. Uses the search index only; no content is sent to an external AI service.")
     @GetMapping
     @CheckResourcePermission(SharePermissionType.VIEW)
-    public ResponseEntity<ApiResponse<ResourceSimilarResponse>> find(ResourceSimilarRequest request, @AuthenticationPrincipal CustomUserDetails details) {
-        return ApiResponse.success(ResourceSimilarResponse.from(resourceSimilarUseCase.find(request.resourceSeq(), request.ss(), details.getUserSeq())));
+    public ResponseEntity<ApiResponse<ResourceSimilarResponse>> find(
+            ResourceSimilarRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+        return ApiResponse.success(ResourceSimilarResponse.from(
+                resourceSimilarUseCase.find(request.resourceSeq(), request.ss(), details.getUserSeq())));
     }
 }

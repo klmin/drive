@@ -11,10 +11,13 @@ public record OfficeResponse(
         String officeTicketServiceToken,
         String officeHttpStorageAdapterName,
         String officeHttpStorageRequestJwtSecret,
-        boolean serviceManaged
-) {
+        boolean serviceManaged) {
     public OfficeResponse(String type, String domain, String mode, String token, String adapter, String secret) {
         this(type, domain, mode, token, adapter, secret, false);
     }
-    @Override public String toString() { return "OfficeResponse[credentials=REDACTED]"; }
+
+    @Override
+    public String toString() {
+        return "OfficeResponse[credentials=REDACTED]";
+    }
 }

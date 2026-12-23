@@ -14,12 +14,11 @@ import com.stowbase.upload.session.data.UploadSessionData;
 import com.stowbase.upload.session.enums.UploadSessionStatus;
 import com.stowbase.upload.session.service.UploadChunkService;
 import com.stowbase.util.MapStructUtil;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 /**
  * 청크 업로드 API usecase — 권한 검사와 감사 기록만 여기서, 세션·스토리지·커밋은 {@link UploadChunkService}.
@@ -44,7 +43,8 @@ public class UploadSessionUseCase {
         Long resourceSeq = saveType.isDuplicate() ? null : command.resourceSeq();
         Long parentFolderSeq = saveType.isDuplicate() ? command.parentFolderSeq() : null;
         checkPermission(saveType.isDuplicate(), parentFolderSeq, resourceSeq, userSeq, requestUserSeq);
-        return uploadChunkService.start(userSeq, requestUserSeq, saveType, parentFolderSeq, resourceSeq, command.fileName(), command.size());
+        return uploadChunkService.start(
+                userSeq, requestUserSeq, saveType, parentFolderSeq, resourceSeq, command.fileName(), command.size());
     }
 
     public void uploadPart(UUID sessionId, int partNumber, long contentLength, InputStream in, int requestUserSeq) {
@@ -65,12 +65,16 @@ public class UploadSessionUseCase {
         if (session.status() == UploadSessionStatus.PENDING) {
             // 업로드 중 공유 해제·권한 변경 — 선점 전에 다시 본다(실패하면 세션은 PENDING 그대로, 사용자가 취소하거나 TTL 뒤 정리)
             boolean duplicate = session.saveType() == com.stowbase.upload.session.enums.UploadSaveType.DUPLICATE;
-            checkPermission(duplicate, session.parentFolderSeq(), session.resourceSeq(), session.userSeq(), requestUserSeq);
+            checkPermission(
+                    duplicate, session.parentFolderSeq(), session.resourceSeq(), session.userSeq(), requestUserSeq);
         }
         var completed = uploadChunkService.complete(sessionId, requestUserSeq);
         if (!completed.replayed()) {
             boolean edit = completed.saveType().isOverwrite();
-            resourceAuditService.record(edit ? EventName.FILE_EDIT : EventName.FILE_UPLOAD, completed.result().resourceSeq(), session.userSeq());
+            resourceAuditService.record(
+                    edit ? EventName.FILE_EDIT : EventName.FILE_UPLOAD,
+                    completed.result().resourceSeq(),
+                    session.userSeq());
         }
         return completed;
     }
@@ -79,10 +83,12 @@ public class UploadSessionUseCase {
         return uploadChunkService.cancel(sessionId, requestUserSeq);
     }
 
-    private void checkPermission(boolean duplicate, Long parentFolderSeq, Long resourceSeq, int userSeq, int requestUserSeq) {
+    private void checkPermission(
+            boolean duplicate, Long parentFolderSeq, Long resourceSeq, int userSeq, int requestUserSeq) {
         RequestActor actor = RequestActor.of(requestUserSeq, false);
         if (duplicate) {
-            resourcePermissionService.checkPermission(SharePermissionType.UPLOAD, parentFolderSeq, userSeq, actor, false);
+            resourcePermissionService.checkPermission(
+                    SharePermissionType.UPLOAD, parentFolderSeq, userSeq, actor, false);
             return;
         }
         if (resourceSeq == null) {

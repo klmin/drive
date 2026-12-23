@@ -1,7 +1,6 @@
 package com.stowbase.global.security.tenant;
 
 import com.stowbase.global.exception.ErrorCode;
-
 import java.util.function.Function;
 
 /**
@@ -13,9 +12,7 @@ import java.util.function.Function;
  * @param <T>             식별자 타입 (Number 하위)
  */
 public record TenantResolver<T extends Number>(
-        Class<T> idType,
-        Function<T, Integer> lookup,
-        ErrorCode errorOnMismatch) {
+        Class<T> idType, Function<T, Integer> lookup, ErrorCode errorOnMismatch) {
 
     /**
      * 파라미터 값(Object)을 idType으로 안전하게 캐스팅해 tenantSeq를 조회한다.

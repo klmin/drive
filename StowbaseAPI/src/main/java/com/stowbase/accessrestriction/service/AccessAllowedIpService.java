@@ -1,20 +1,19 @@
 package com.stowbase.accessrestriction.service;
 
-import com.stowbase.accessrestriction.cache.AccessPolicyCache;
 import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.accessrestriction.cache.AccessPolicyCache;
 import com.stowbase.accessrestriction.entity.AccessAllowedIp;
-import com.stowbase.accessrestriction.repository.AccessAllowedIpRepository;
 import com.stowbase.accessrestriction.repository.AccessAllowedIpQueryRepository;
+import com.stowbase.accessrestriction.repository.AccessAllowedIpRepository;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.user.enums.RoleType;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -38,17 +37,13 @@ public class AccessAllowedIpService {
 
     @Transactional(readOnly = true)
     public List<String> findAllIpCidrs(Integer tenantSeq, RoleType roleType) {
-        return accessAllowedIpQueryRepository.findAllByTenantAndRole(tenantSeq, roleType)
-                .stream()
+        return accessAllowedIpQueryRepository.findAllByTenantAndRole(tenantSeq, roleType).stream()
                 .map(ip -> ip.getIpAddress() + "/" + ip.getCidrPrefix())
                 .toList();
     }
 
     private int ipToInt(byte[] bytes) {
-        return (bytes[0] & 0xFF) << 24
-             | (bytes[1] & 0xFF) << 16
-             | (bytes[2] & 0xFF) << 8
-             | (bytes[3] & 0xFF);
+        return (bytes[0] & 0xFF) << 24 | (bytes[1] & 0xFF) << 16 | (bytes[2] & 0xFF) << 8 | (bytes[3] & 0xFF);
     }
 
     private AccessAllowedIp parseCidr(Integer tenantSeq, RoleType roleType, String cidr, Integer loginUserSeq) {

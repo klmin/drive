@@ -26,24 +26,30 @@ public class AdminDocumentAiController {
 
     private final AdminDocumentAiUseCase adminDocumentAiUseCase;
 
-    @Operation(summary = "Get document AI status",
-            description = "Returns whether document AI is available on this server, whether the tenant opted in, and per-status file counts.")
+    @Operation(
+            summary = "Get document AI status",
+            description =
+                    "Returns whether document AI is available on this server, whether the tenant opted in, and per-status file counts.")
     @GetMapping
     public ResponseEntity<ApiResponse<DocumentAiStatusResponse>> status() {
         return ApiResponse.success(adminDocumentAiUseCase.status());
     }
 
-    @Operation(summary = "Enable or disable document AI for the tenant",
-            description = "File contents are sent to an external AI API only when this is enabled. Disabled by default.")
+    @Operation(
+            summary = "Enable or disable document AI for the tenant",
+            description =
+                    "File contents are sent to an external AI API only when this is enabled. Disabled by default.")
     @PutMapping
-    public ResponseEntity<ApiResponse<Void>> update(@Valid @RequestBody DocumentAiSettingRequest request,
-                                                    @AuthenticationPrincipal CustomUserDetails details) {
+    public ResponseEntity<ApiResponse<Void>> update(
+            @Valid @RequestBody DocumentAiSettingRequest request, @AuthenticationPrincipal CustomUserDetails details) {
         adminDocumentAiUseCase.update(request.enabled(), details.getUserSeq());
         return ApiResponse.success();
     }
 
-    @Operation(summary = "Backfill existing files",
-            description = "Queues every existing file of the tenant for text extraction and indexing. Runs in the background.")
+    @Operation(
+            summary = "Backfill existing files",
+            description =
+                    "Queues every existing file of the tenant for text extraction and indexing. Runs in the background.")
     @PostMapping("/backfill")
     public ResponseEntity<ApiResponse<Void>> backfill() {
         adminDocumentAiUseCase.backfill();

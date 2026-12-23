@@ -1,20 +1,19 @@
 package com.stowbase.oauth2.connection.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
 import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
 import jakarta.persistence.EntityManager;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * OAuth2ClientConnection 리포 회귀 — 쓰기({@link DefaultOAuth2ClientConnectionRepository}: upsert 만 JdbcClient ON CONFLICT, findByUserSeqAndClientId(파생 쿼리)·findById 는 관리 엔티티 —
@@ -22,7 +21,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * tb_oauth2_client_connection 에 FK 없음(user_seq 임의 값). 트랜잭션 롤백 — 변경 감지·삭제 반영은 {@code entityManager.flush()} 후 JdbcTemplate 으로 DB 확인.
  * 운영에서 upsert(토큰 발급 트랜잭션)와 findByUserSeqAndClientId(RS 필터)·findById(해제 트랜잭션)는 다른 트랜잭션이라, 같은 트랜잭션에서 섞는 이 테스트는 upsert 뒤 {@code clear()} 로 새 트랜잭션을 흉내 낸다.
  */
-@DisplayName("DefaultOAuth2ClientConnectionRepository / DefaultOAuth2ClientConnectionQueryRepository — JPA + JdbcClient upsert(PostgreSQL Testcontainers)")
+@DisplayName(
+        "DefaultOAuth2ClientConnectionRepository / DefaultOAuth2ClientConnectionQueryRepository — JPA + JdbcClient upsert(PostgreSQL Testcontainers)")
 class DefaultOAuth2ClientConnectionRepositoryTest extends RepositoryTest {
 
     private static final int USER_A = 910001;
@@ -30,24 +30,42 @@ class DefaultOAuth2ClientConnectionRepositoryTest extends RepositoryTest {
 
     @Autowired
     private OAuth2ClientConnectionRepository repository;
+
     @Autowired
     private OAuth2ClientConnectionQueryRepository queryRepository;
+
     @Autowired
     private EntityManager entityManager;
+
     @Autowired
     private JdbcTemplate jdbc;
 
     private void registeredClient(String clientId, String clientName) {
-        jdbc.update("INSERT INTO oauth2_registered_client (id, client_id, client_name, client_authentication_methods, authorization_grant_types, scopes, client_settings, token_settings) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                "id-" + clientId, clientId, clientName, "client_secret_basic", "authorization_code", "mcp:read", "{}", "{}");
+        jdbc.update(
+                "INSERT INTO oauth2_registered_client (id, client_id, client_name, client_authentication_methods, authorization_grant_types, scopes, client_settings, token_settings) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                "id-" + clientId,
+                clientId,
+                clientName,
+                "client_secret_basic",
+                "authorization_code",
+                "mcp:read",
+                "{}",
+                "{}");
     }
 
     private int count(int userSeq, String clientId) {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM tb_oauth2_client_connection WHERE user_seq = ? AND client_id = ?", Integer.class, userSeq, clientId);
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tb_oauth2_client_connection WHERE user_seq = ? AND client_id = ?",
+                Integer.class,
+                userSeq,
+                clientId);
     }
 
     private Map<String, Object> row(int userSeq, String clientId) {
-        return jdbc.queryForMap("SELECT connection_seq, scopes, register_date, token_issued_date, last_used_date FROM tb_oauth2_client_connection WHERE user_seq = ? AND client_id = ?", userSeq, clientId);
+        return jdbc.queryForMap(
+                "SELECT connection_seq, scopes, register_date, token_issued_date, last_used_date FROM tb_oauth2_client_connection WHERE user_seq = ? AND client_id = ?",
+                userSeq,
+                clientId);
     }
 
     private static Instant instant(Object ts) {
@@ -55,7 +73,8 @@ class DefaultOAuth2ClientConnectionRepositoryTest extends RepositoryTest {
     }
 
     @Test
-    @DisplayName("upsert(신규 → register = token_issued 현재 시각 / 충돌 → scopes·token_issued_date 만 갱신, register_date 유지) · findByUserSeqAndClientId·findById 관리 엔티티 · changeLastUsedDate 변경 감지 · 목록(clientName LEFT JOIN·DESC) · delete")
+    @DisplayName(
+            "upsert(신규 → register = token_issued 현재 시각 / 충돌 → scopes·token_issued_date 만 갱신, register_date 유지) · findByUserSeqAndClientId·findById 관리 엔티티 · changeLastUsedDate 변경 감지 · 목록(clientName LEFT JOIN·DESC) · delete")
     void upsertFindTouchListDelete() throws Exception {
         Instant before = Instant.now().minusSeconds(1);
         registeredClient("pg-mcp", "MCP Client");
@@ -69,7 +88,7 @@ class DefaultOAuth2ClientConnectionRepositoryTest extends RepositoryTest {
         assertThat(created.get("last_used_date")).isNull();
 
         // 충돌 upsert — 같은 (user_seq, client_id): 행 1개·같은 seq, scopes·token_issued_date 갱신, register_date 유지
-        Thread.sleep(1100);   // 초 절삭 시각이 달라지게
+        Thread.sleep(1100); // 초 절삭 시각이 달라지게
         repository.upsert(USER_A, "pg-mcp", "mcp:read mcp:write");
         assertThat(count(USER_A, "pg-mcp")).isEqualTo(1);
         Map<String, Object> again = row(USER_A, "pg-mcp");
@@ -90,7 +109,9 @@ class DefaultOAuth2ClientConnectionRepositoryTest extends RepositoryTest {
         // changeLastUsedDate — flush(커밋) 때 변경 감지로 이 컬럼만 UPDATE
         Instant fixed = Instant.parse("2026-03-03T03:03:03Z");
         managed.changeLastUsedDate(fixed);
-        assertThat(row(USER_A, "pg-mcp").get("last_used_date")).as("flush 전 — 메모리만").isNull();
+        assertThat(row(USER_A, "pg-mcp").get("last_used_date"))
+                .as("flush 전 — 메모리만")
+                .isNull();
         entityManager.flush();
         Map<String, Object> touched = row(USER_A, "pg-mcp");
         assertThat(instant(touched.get("last_used_date"))).isEqualTo(fixed);
@@ -112,13 +133,17 @@ class DefaultOAuth2ClientConnectionRepositoryTest extends RepositoryTest {
         assertThat(mcp.getScopes()).isEqualTo("mcp:read mcp:write");
         assertThat(mcp.getLastUsedDate()).isEqualTo(fixed);
         assertThat(list.get(0).getClientName()).as("클라이언트 행 없음 → null").isNull();
-        assertThat(queryRepository.findAllWithClientNameByUserSeq(USER_B)).extracting(OAuth2ClientConnectionData::getClientId).containsExactly("pg-mcp");
+        assertThat(queryRepository.findAllWithClientNameByUserSeq(USER_B))
+                .extracting(OAuth2ClientConnectionData::getClientId)
+                .containsExactly("pg-mcp");
 
         // delete — 관리 엔티티 삭제, flush(커밋) 때 DELETE
         repository.delete(managed);
         entityManager.flush();
         assertThat(count(USER_A, "pg-mcp")).isZero();
-        assertThat(queryRepository.findAllWithClientNameByUserSeq(USER_A)).extracting(OAuth2ClientConnectionData::getClientId).containsExactly("pg-noclient");
+        assertThat(queryRepository.findAllWithClientNameByUserSeq(USER_A))
+                .extracting(OAuth2ClientConnectionData::getClientId)
+                .containsExactly("pg-noclient");
         assertThat(count(USER_B, "pg-mcp")).as("다른 사용자 행 무영향").isEqualTo(1);
     }
 }

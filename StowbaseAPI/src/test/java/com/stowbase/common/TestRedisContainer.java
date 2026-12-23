@@ -1,13 +1,12 @@
 package com.stowbase.common;
 
-import org.springframework.boot.SpringApplication;
+import java.util.Map;
 import org.springframework.boot.EnvironmentPostProcessor;
+import org.springframework.boot.SpringApplication;
 import org.springframework.core.Ordered;
 import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.MapPropertySource;
 import org.testcontainers.containers.GenericContainer;
-
-import java.util.Map;
 
 /**
  * 테스트용 Redis 컨테이너 — Redis 는 필수 구성요소라 스프링 컨텍스트를 띄우는 테스트도 닿을 수 있는 Redis 가 있어야 한다.
@@ -21,6 +20,7 @@ public class TestRedisContainer implements EnvironmentPostProcessor, Ordered {
 
     /** 운영 권장과 같게 noeviction — RedisConnectionMonitor 가 기동 때 확인한다 */
     public static final String IMAGE = "redis:7.4-alpine";
+
     public static final int PORT = 6379;
 
     static final String ENABLED = "stowbase.test.redis-container.enabled";
@@ -48,10 +48,13 @@ public class TestRedisContainer implements EnvironmentPostProcessor, Ordered {
             return;
         }
         GenericContainer<?> container = shared();
-        environment.getPropertySources().addFirst(new MapPropertySource(SOURCE_NAME, Map.of(
-                "spring.data.redis.host", container.getHost(),
-                "spring.data.redis.port", container.getMappedPort(PORT)
-        )));
+        environment
+                .getPropertySources()
+                .addFirst(new MapPropertySource(
+                        SOURCE_NAME,
+                        Map.of(
+                                "spring.data.redis.host", container.getHost(),
+                                "spring.data.redis.port", container.getMappedPort(PORT))));
     }
 
     /** 설정 파일(ConfigData)을 읽은 뒤에 돌아야 프로필별 값을 볼 수 있다 */

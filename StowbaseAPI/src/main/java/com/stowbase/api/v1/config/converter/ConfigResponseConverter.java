@@ -12,8 +12,10 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface ConfigResponseConverter {
     FileSizeLimitResponse toFileSizeLimitResponse(FileSizeLimitData dto);
+
     OfficeResponse toOfficeResponse(OfficeData dto);
 
     @Mapping(source = "tenantCount", target = "tenantCount")
-    ClientConfigResponse toClientConfigResponse(ClientConfigData dto, int tenantCount, boolean documentAiStatus, boolean assistantSearchStatus);
+    ClientConfigResponse toClientConfigResponse(
+            ClientConfigData dto, int tenantCount, boolean documentAiStatus, boolean assistantSearchStatus);
 }

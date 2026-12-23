@@ -3,7 +3,6 @@ package com.stowbase.mcp.tool.response;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.util.List;
 
 /**
@@ -12,16 +11,13 @@ import java.util.List;
  * 날짜는 String — ToolDateTimeSupport 참고 (SHARE/UPDATE/OPEN 정렬 시 커서 값도 날짜라 String으로 나간다).
  * webViewUrl만 MCP 전용 추가 필드 — 파일은 프런트 미리보기(/preview), 폴더는 폴더 열람(/shared) 딥링크.
  */
-public record SharedListToolResponse
-(
-    List<SharedItem> resources,
-    int pageSize,
-    Number nextCursor,
-    Object nextCursorValue,
-    ResourceType nextCursorType,
-    boolean hasNext
-)
-{
+public record SharedListToolResponse(
+        List<SharedItem> resources,
+        int pageSize,
+        Number nextCursor,
+        Object nextCursorValue,
+        ResourceType nextCursorType,
+        boolean hasNext) {
     public record SharedItem(
             Long shareTargetSeq,
             Integer userSeq,
@@ -69,8 +65,5 @@ public record SharedListToolResponse
             UserStatus resourceUpdateUserStatus,
             String resourceUpdateDate,
             String recentUpdateDate,
-            @JsonInclude(JsonInclude.Include.NON_NULL) String webViewUrl
-    )
-    {
-    }
+            @JsonInclude(JsonInclude.Include.NON_NULL) String webViewUrl) {}
 }

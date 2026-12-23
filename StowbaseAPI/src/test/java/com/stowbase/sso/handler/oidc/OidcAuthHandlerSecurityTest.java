@@ -1,5 +1,11 @@
 package com.stowbase.sso.handler.oidc;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.github.benmanes.caffeine.cache.Ticker;
 import com.nimbusds.jose.JOSEObjectType;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -15,23 +21,14 @@ import com.nimbusds.jose.jwk.gen.ECKeyGenerator;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpServer;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.restclient.config.RestClientFactory;
 import com.stowbase.sso.exception.SsoErrorCode;
 import com.stowbase.sso.handler.params.OidcCallbackParams;
 import com.stowbase.sso.model.SsoUserInfo;
 import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
-import org.springframework.web.client.RestClient;
-import org.springframework.web.client.RestTemplate;
-import org.springframework.web.util.UriComponentsBuilder;
-
+import com.sun.net.httpserver.HttpExchange;
+import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
@@ -44,12 +41,14 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.web.util.UriComponentsBuilder;
 
 /** OIDC 로그인 보안 — PKCE·nonce·discovery issuer 일치·email_verified. 로컬 HTTP 서버를 IdP 로 띄우고 실제로 서명한 ID Token 을 돌려준다. */
 @DisplayName("OidcAuthHandler — PKCE·nonce·issuer·email_verified")
@@ -80,6 +79,7 @@ class OidcAuthHandlerSecurityTest {
     private final AtomicReference<Boolean> omitTokenEndpoint = new AtomicReference<>(false);
     /** 토큰 엔드포인트가 JSON 대신 HTML 을 돌려줄지(로그인 페이지·프록시 오류 페이지 흉내) */
     private final AtomicReference<Boolean> tokenReturnsHtml = new AtomicReference<>(false);
+
     private ECKey ecKey;
 
     @BeforeEach
@@ -90,11 +90,17 @@ class OidcAuthHandlerSecurityTest {
         base = "http://127.0.0.1:" + idp.getAddress().getPort();
         discoveredIssuer.set(base);
 
-        idp.createContext("/.well-known/openid-configuration", ex -> json(ex,
-                "{\"issuer\":\"" + discoveredIssuer.get() + "\",\"authorization_endpoint\":\"" + base + "/authorize\""
-                        + (omitTokenEndpoint.get() ? "" : ",\"token_endpoint\":\"" + base + "/token\"")
-                        + ",\"jwks_uri\":\"" + base + "/jwks\"" + discoveryExtra.get() + "}"));
-        idp.createContext("/jwks", ex -> json(ex, new JWKSet(List.<JWK>of(signingKey.toPublicJWK(), ecKey.toPublicJWK())).toString()));
+        idp.createContext(
+                "/.well-known/openid-configuration",
+                ex -> json(
+                        ex,
+                        "{\"issuer\":\"" + discoveredIssuer.get() + "\",\"authorization_endpoint\":\"" + base
+                                + "/authorize\""
+                                + (omitTokenEndpoint.get() ? "" : ",\"token_endpoint\":\"" + base + "/token\"")
+                                + ",\"jwks_uri\":\"" + base + "/jwks\"" + discoveryExtra.get() + "}"));
+        idp.createContext(
+                "/jwks",
+                ex -> json(ex, new JWKSet(List.<JWK>of(signingKey.toPublicJWK(), ecKey.toPublicJWK())).toString()));
         idp.createContext("/token", ex -> {
             String body = new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
             tokenRequest.set(parseForm(body));
@@ -107,12 +113,18 @@ class OidcAuthHandlerSecurityTest {
         idp.start();
 
         RestClientFactory factory = mock(RestClientFactory.class);
-        when(factory.createGuardedRestClient(anyString())).thenAnswer(inv -> RestClient.create((String) inv.getArgument(0)));
+        when(factory.createGuardedRestClient(anyString()))
+                .thenAnswer(inv -> RestClient.create((String) inv.getArgument(0)));
         @SuppressWarnings("removal") // RestClientFactory#guardedRestOperations 참고
         RestTemplate jwksRestOperations = new RestTemplate();
         when(factory.guardedRestOperations()).thenReturn(jwksRestOperations);
         handler = new OidcAuthHandler(factory, Ticker.systemTicker());
-        config = SsoOidcConfigData.builder().ssoProviderSeq(1).issuerUrl(base).clientId(CLIENT_ID).clientSecret("test-secret").build();
+        config = SsoOidcConfigData.builder()
+                .ssoProviderSeq(1)
+                .issuerUrl(base)
+                .clientId(CLIENT_ID)
+                .clientSecret("test-secret")
+                .build();
     }
 
     @AfterEach
@@ -130,8 +142,10 @@ class OidcAuthHandlerSecurityTest {
 
         assertThat(params.getFirst("nonce")).isEqualTo(binding.nonce());
         assertThat(params.getFirst("code_challenge_method")).isEqualTo("S256");
-        String expectedChallenge = Base64.getUrlEncoder().withoutPadding().encodeToString(
-                MessageDigest.getInstance("SHA-256").digest(binding.codeVerifier().getBytes(StandardCharsets.US_ASCII)));
+        String expectedChallenge = Base64.getUrlEncoder()
+                .withoutPadding()
+                .encodeToString(MessageDigest.getInstance("SHA-256")
+                        .digest(binding.codeVerifier().getBytes(StandardCharsets.US_ASCII)));
         assertThat(params.getFirst("code_challenge")).isEqualTo(expectedChallenge);
         assertThat(url).doesNotContain(binding.secret());
         assertThat(binding.codeVerifier()).hasSize(43).matches("[A-Za-z0-9_-]+");
@@ -155,11 +169,12 @@ class OidcAuthHandlerSecurityTest {
     @Test
     @DisplayName("ID Token nonce 가 이 브라우저의 nonce 와 다르면 거절 — 다른 로그인에서 나온 토큰 재사용 차단")
     void nonceMismatchRejected() {
-        idTokenNonce.set(OidcBrowserBinding.create().nonce());   // 다른 로그인의 nonce
+        idTokenNonce.set(OidcBrowserBinding.create().nonce()); // 다른 로그인의 nonce
 
-        assertThatThrownBy(() -> handler.handleCallback(null, config,
-                new OidcCallbackParams("code", REDIRECT, OidcBrowserBinding.create())))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+        assertThatThrownBy(() -> handler.handleCallback(
+                        null, config, new OidcCallbackParams("code", REDIRECT, OidcBrowserBinding.create())))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_INVALID_ID_TOKEN));
     }
 
@@ -168,9 +183,10 @@ class OidcAuthHandlerSecurityTest {
     void missingNonceRejected() {
         idTokenNonce.set(null);
 
-        assertThatThrownBy(() -> handler.handleCallback(null, config,
-                new OidcCallbackParams("code", REDIRECT, OidcBrowserBinding.create())))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+        assertThatThrownBy(() -> handler.handleCallback(
+                        null, config, new OidcCallbackParams("code", REDIRECT, OidcBrowserBinding.create())))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_INVALID_ID_TOKEN));
     }
 
@@ -180,7 +196,8 @@ class OidcAuthHandlerSecurityTest {
         discoveredIssuer.set("https://evil.example.test");
 
         assertThatThrownBy(() -> handler.buildAuthorizationUrl(config, "state", REDIRECT, OidcBrowserBinding.create()))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_DISCOVERY_FAILED));
     }
 
@@ -190,7 +207,8 @@ class OidcAuthHandlerSecurityTest {
         omitTokenEndpoint.set(true);
 
         assertThatThrownBy(() -> handler.buildAuthorizationUrl(config, "state", REDIRECT, OidcBrowserBinding.create()))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_DISCOVERY_FAILED));
     }
 
@@ -200,8 +218,10 @@ class OidcAuthHandlerSecurityTest {
         tokenReturnsHtml.set(true);
         OidcBrowserBinding binding = OidcBrowserBinding.create();
 
-        assertThatThrownBy(() -> handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+        assertThatThrownBy(
+                        () -> handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_TOKEN_EXCHANGE_FAILED));
     }
 
@@ -212,14 +232,18 @@ class OidcAuthHandlerSecurityTest {
         idTokenNonce.set(binding.nonce());
         signingAlg.set(JWSAlgorithm.ES256);
 
-        assertThatThrownBy(() -> handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)))
+        assertThatThrownBy(
+                        () -> handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)))
                 .as("알리지 않은 ES256")
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.OIDC_INVALID_ID_TOKEN));
 
         // 검증 실패로 디스커버리 캐시가 비워졌다 — 다음 시도는 바뀐 문서를 받는다
         discoveryExtra.set(",\"id_token_signing_alg_values_supported\":[\"RS256\",\"ES256\"]");
-        assertThat(handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)).subject()).isEqualTo("sub-1");
+        assertThat(handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding))
+                        .subject())
+                .isEqualTo("sub-1");
     }
 
     @Test
@@ -234,8 +258,10 @@ class OidcAuthHandlerSecurityTest {
     @Test
     @DisplayName("issuer 비교는 끝 슬래시 차이만 허용한다")
     void issuerTrailingSlashTolerated() {
-        assertThat(OidcAuthHandler.sameIssuer("https://idp.test/realms/a/", "https://idp.test/realms/a")).isTrue();
-        assertThat(OidcAuthHandler.sameIssuer("https://idp.test/realms/a", "https://idp.test/realms/b")).isFalse();
+        assertThat(OidcAuthHandler.sameIssuer("https://idp.test/realms/a/", "https://idp.test/realms/a"))
+                .isTrue();
+        assertThat(OidcAuthHandler.sameIssuer("https://idp.test/realms/a", "https://idp.test/realms/b"))
+                .isFalse();
         assertThat(OidcAuthHandler.sameIssuer(null, "https://idp.test")).isFalse();
     }
 
@@ -246,10 +272,14 @@ class OidcAuthHandlerSecurityTest {
         idTokenNonce.set(binding.nonce());
 
         claimsCustomizer.set(b -> b.claim("email_verified", "false"));
-        assertThat(handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)).emailVerified()).isFalse();
+        assertThat(handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding))
+                        .emailVerified())
+                .isFalse();
 
         claimsCustomizer.set(b -> {});
-        assertThat(handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding)).emailVerified()).isNull();
+        assertThat(handler.handleCallback(null, config, new OidcCallbackParams("code", REDIRECT, binding))
+                        .emailVerified())
+                .isNull();
     }
 
     @Test
@@ -257,11 +287,15 @@ class OidcAuthHandlerSecurityTest {
     void browserBindingMatches() {
         OidcBrowserBinding binding = OidcBrowserBinding.create();
 
-        assertThat(OidcBrowserBinding.matches(binding.secret(), binding.bindingHash())).isTrue();
-        assertThat(OidcBrowserBinding.matches(OidcBrowserBinding.create().secret(), binding.bindingHash())).isFalse();
+        assertThat(OidcBrowserBinding.matches(binding.secret(), binding.bindingHash()))
+                .isTrue();
+        assertThat(OidcBrowserBinding.matches(OidcBrowserBinding.create().secret(), binding.bindingHash()))
+                .isFalse();
         assertThat(OidcBrowserBinding.matches(null, binding.bindingHash())).isFalse();
         assertThat(OidcBrowserBinding.matches("", binding.bindingHash())).isFalse();
-        assertThat(OidcBrowserBinding.matches(binding.secret(), null)).as("바인딩 없는 옛 state").isFalse();
+        assertThat(OidcBrowserBinding.matches(binding.secret(), null))
+                .as("바인딩 없는 옛 state")
+                .isFalse();
         assertThat(binding.toString()).doesNotContain(binding.secret());
     }
 
@@ -280,7 +314,10 @@ class OidcAuthHandlerSecurityTest {
             claimsCustomizer.get().accept(claims);
             boolean ec = JWSAlgorithm.ES256.equals(signingAlg.get());
             SignedJWT jwt = new SignedJWT(
-                    new JWSHeader.Builder(signingAlg.get()).keyID(ec ? ecKey.getKeyID() : signingKey.getKeyID()).type(JOSEObjectType.JWT).build(),
+                    new JWSHeader.Builder(signingAlg.get())
+                            .keyID(ec ? ecKey.getKeyID() : signingKey.getKeyID())
+                            .type(JOSEObjectType.JWT)
+                            .build(),
                     claims.build());
             jwt.sign(ec ? new ECDSASigner(ecKey) : new RSASSASigner(signingKey));
             return jwt.serialize();
@@ -294,7 +331,8 @@ class OidcAuthHandlerSecurityTest {
     void basicAuthFormUrlEncodesCredentials() {
         String header = OidcAuthHandler.buildBasicAuthHeader("urn:stowbase:client", "p@ss+w%rd ok");
 
-        String decoded = new String(Base64.getDecoder().decode(header.substring(header.indexOf(' ') + 1)), StandardCharsets.UTF_8);
+        String decoded = new String(
+                Base64.getDecoder().decode(header.substring(header.indexOf(' ') + 1)), StandardCharsets.UTF_8);
         assertThat(decoded).isEqualTo("urn%3Astowbase%3Aclient:p%40ss%2Bw%25rd+ok");
         // IdP 쪽에서 첫 ":" 로 나눠 디코드하면 원래 값이 된다
         String[] parts = decoded.split(":", 2);
@@ -307,7 +345,9 @@ class OidcAuthHandlerSecurityTest {
     void basicAuthPlainCredentialsUnchanged() {
         String header = OidcAuthHandler.buildBasicAuthHeader("stowbase-client", "s3cr3t_Value.1");
 
-        assertThat(header).endsWith(Base64.getEncoder().encodeToString("stowbase-client:s3cr3t_Value.1".getBytes(StandardCharsets.UTF_8)));
+        assertThat(header)
+                .endsWith(Base64.getEncoder()
+                        .encodeToString("stowbase-client:s3cr3t_Value.1".getBytes(StandardCharsets.UTF_8)));
     }
 
     private static Map<String, String> parseForm(String body) {

@@ -6,10 +6,9 @@ import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.model.Permissions;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.share.enums.ShareType;
-import org.springframework.stereotype.Component;
-
 import java.util.EnumSet;
 import java.util.Set;
+import org.springframework.stereotype.Component;
 
 @Component
 public class SharePermissionValidator {
@@ -35,7 +34,8 @@ public class SharePermissionValidator {
     private static Set<Permission> grantableTargetPermissions(ResourceType resourceType) {
         return resourceType.isFile()
                 ? EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.DOWNLOAD, Permission.SHARE)
-                : EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.UPLOAD, Permission.DOWNLOAD, Permission.SHARE);
+                : EnumSet.of(
+                        Permission.VIEW, Permission.EDIT, Permission.UPLOAD, Permission.DOWNLOAD, Permission.SHARE);
     }
 
     private void validateAgainst(Set<Permission> allowed, Permissions permissions) {
@@ -57,6 +57,5 @@ public class SharePermissionValidator {
                 }
             }
         }
-
     }
 }

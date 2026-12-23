@@ -2,15 +2,14 @@ package com.stowbase.sso.protocol.oidc.repository;
 
 import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
 import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * tb_sso_oidc_config Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultSsoOidcConfigQueryRepository}(읽기)·{@link DefaultSsoOidcConfigRepository}(쓰기) 만 주입받아 위임한다.
@@ -27,7 +26,8 @@ interface SsoOidcConfigJpaRepository extends JpaRepository<SsoOidcConfig, Intege
 
     @Transactional(readOnly = true)
     @Query(SELECT_DATA + "where o.ssoProviderSeq in :ssoProviderSeqList")
-    List<SsoOidcConfigData> findAllDataBySsoProviderSeqIn(@Param("ssoProviderSeqList") Collection<Integer> ssoProviderSeqList);
+    List<SsoOidcConfigData> findAllDataBySsoProviderSeqIn(
+            @Param("ssoProviderSeqList") Collection<Integer> ssoProviderSeqList);
 
     /** 조건부 다건 삭제(공급자 정리) — 행마다 로드할 이유가 없어 JPQL {@code @Modifying} */
     @Transactional

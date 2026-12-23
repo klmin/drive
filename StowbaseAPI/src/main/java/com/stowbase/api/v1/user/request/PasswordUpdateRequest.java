@@ -10,7 +10,11 @@ import lombok.Getter;
 public class PasswordUpdateRequest {
     @Schema(title = "Current password", description = "Current password for the signed-in Stowbase account.")
     private String currentPwd;
+
     @NotBlank
-    @Schema(title = "New password", description = "New account password: 8–64 characters, including uppercase and lowercase letters, a number and a symbol.")
+    @Schema(
+            title = "New password",
+            description =
+                    "New account password: 8–64 characters, including uppercase and lowercase letters, a number and a symbol.")
     private String newPwd;
 }

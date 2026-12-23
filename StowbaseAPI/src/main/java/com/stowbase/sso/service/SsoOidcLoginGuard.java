@@ -31,8 +31,11 @@ public class SsoOidcLoginGuard {
         boolean enforced = loginConfigService.isSuperAdminEnforced(tenantSeq);
         SsoProviderScope expectedScope = enforced ? SsoProviderScope.GLOBAL : SsoProviderScope.TENANT;
         if (provider.getScope() != expectedScope) {
-            log.error("[SSO] scope 불일치. expected: {}, actual: {}, ssoProviderSeq: {}",
-                    expectedScope, provider.getScope(), provider.getSsoProviderSeq());
+            log.error(
+                    "[SSO] scope 불일치. expected: {}, actual: {}, ssoProviderSeq: {}",
+                    expectedScope,
+                    provider.getScope(),
+                    provider.getSsoProviderSeq());
             throw ApiRuntimeException.type(SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
         }
         if (provider.getScope() == SsoProviderScope.TENANT) {

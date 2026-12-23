@@ -1,7 +1,6 @@
 package com.stowbase.user.admin.dto;
 
 import com.stowbase.user.enums.RoleType;
-
 import java.util.Set;
 
 /**
@@ -11,8 +10,7 @@ import java.util.Set;
  * (단건=Password.encrypt 패턴 검증 포함, 일괄=encodeWithoutValidation — CSV/bulk는 사전 검증 완료).
  * roles 는 부여할 역할 전부(tb_user_role).
  */
-public record AdminUserSaveDto
-(
+public record AdminUserSaveDto(
         String userId,
         Integer tenantSeq,
         String encPwd,
@@ -21,7 +19,4 @@ public record AdminUserSaveDto
         Integer registerUserSeq,
         Set<RoleType> roles,
         String countryCode,
-        String phoneNumber
-)
-{
-}
+        String phoneNumber) {}

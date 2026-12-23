@@ -1,18 +1,17 @@
 package com.stowbase.global.config;
 
-import tools.jackson.databind.JsonNode;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.media.MediaType;
 import io.swagger.v3.oas.models.media.Schema;
 import io.swagger.v3.oas.models.parameters.Parameter;
-import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
-import org.springframework.stereotype.Component;
-
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * springdoc(2.8.17, OpenAPI 3.1)이 {@code @Schema(title = ..., description = ...)} 를 단 필드마다 {@code default: ""} 를 붙이는 것을 지운다
@@ -32,14 +31,21 @@ public class EmptyDefaultCleanupCustomizer implements GlobalOpenApiCustomizer {
         if (openApi.getPaths() == null) {
             return;
         }
-        openApi.getPaths().values().forEach(pathItem -> pathItem.readOperations().forEach(operation -> {
-            if (operation.getParameters() != null) {
-                operation.getParameters().stream().map(Parameter::getSchema).forEach(schema -> clean(schema, visited));
-            }
-            if (operation.getRequestBody() != null && operation.getRequestBody().getContent() != null) {
-                operation.getRequestBody().getContent().values().stream().map(MediaType::getSchema).forEach(schema -> clean(schema, visited));
-            }
-        }));
+        openApi.getPaths()
+                .values()
+                .forEach(pathItem -> pathItem.readOperations().forEach(operation -> {
+                    if (operation.getParameters() != null) {
+                        operation.getParameters().stream()
+                                .map(Parameter::getSchema)
+                                .forEach(schema -> clean(schema, visited));
+                    }
+                    if (operation.getRequestBody() != null
+                            && operation.getRequestBody().getContent() != null) {
+                        operation.getRequestBody().getContent().values().stream()
+                                .map(MediaType::getSchema)
+                                .forEach(schema -> clean(schema, visited));
+                    }
+                }));
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})
@@ -58,7 +64,7 @@ public class EmptyDefaultCleanupCustomizer implements GlobalOpenApiCustomizer {
             properties.values().forEach(property -> clean(property, visited));
         }
         clean(schema.getItems(), visited);
-        for (List<Schema> composed : new List[]{schema.getAllOf(), schema.getOneOf(), schema.getAnyOf()}) {
+        for (List<Schema> composed : new List[] {schema.getAllOf(), schema.getOneOf(), schema.getAnyOf()}) {
             if (composed != null) {
                 composed.forEach(part -> clean(part, visited));
             }
@@ -80,10 +86,22 @@ public class EmptyDefaultCleanupCustomizer implements GlobalOpenApiCustomizer {
 
     @SuppressWarnings("rawtypes")
     private static boolean isUnconstrained(Schema schema) {
-        return schema != null && schema.getDefault() == null && schema.get$ref() == null && schema.getType() == null
-                && (schema.getTypes() == null || schema.getTypes().isEmpty()) && schema.getProperties() == null
-                && schema.getItems() == null && schema.getEnum() == null && schema.getConst() == null
-                && schema.getAllOf() == null && schema.getOneOf() == null && schema.getAnyOf() == null && schema.getNot() == null
-                && schema.getFormat() == null && schema.getPattern() == null && schema.getTitle() == null && schema.getDescription() == null;
+        return schema != null
+                && schema.getDefault() == null
+                && schema.get$ref() == null
+                && schema.getType() == null
+                && (schema.getTypes() == null || schema.getTypes().isEmpty())
+                && schema.getProperties() == null
+                && schema.getItems() == null
+                && schema.getEnum() == null
+                && schema.getConst() == null
+                && schema.getAllOf() == null
+                && schema.getOneOf() == null
+                && schema.getAnyOf() == null
+                && schema.getNot() == null
+                && schema.getFormat() == null
+                && schema.getPattern() == null
+                && schema.getTitle() == null
+                && schema.getDescription() == null;
     }
 }

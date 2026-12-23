@@ -26,21 +26,33 @@ import org.springframework.context.annotation.Configuration;
 public class McpServerConfig {
 
     @Bean
-    public ToolCallbackProvider stowbaseToolCallbackProvider(StowbaseResourceTools stowbaseResourceTools,
-                                                          StowbaseRecentTools stowbaseRecentTools,
-                                                          StowbaseStarredTools stowbaseStarredTools,
-                                                          StowbaseTrashTools stowbaseTrashTools,
-                                                          StowbaseShareTools stowbaseShareTools,
-                                                          StowbaseFolderTools stowbaseFolderTools,
-                                                          StowbaseFileTools stowbaseFileTools,
-                                                          StowbaseVersionTools stowbaseVersionTools,
-                                                          AdminTools adminTools,
-                                                          AdminUserTools adminUserTools,
-                                                          AdminPendingDeleteUserTools adminPendingDeleteUserTools,
-                                                          AdminApiKeyTools adminApiKeyTools) {
+    public ToolCallbackProvider stowbaseToolCallbackProvider(
+            StowbaseResourceTools stowbaseResourceTools,
+            StowbaseRecentTools stowbaseRecentTools,
+            StowbaseStarredTools stowbaseStarredTools,
+            StowbaseTrashTools stowbaseTrashTools,
+            StowbaseShareTools stowbaseShareTools,
+            StowbaseFolderTools stowbaseFolderTools,
+            StowbaseFileTools stowbaseFileTools,
+            StowbaseVersionTools stowbaseVersionTools,
+            AdminTools adminTools,
+            AdminUserTools adminUserTools,
+            AdminPendingDeleteUserTools adminPendingDeleteUserTools,
+            AdminApiKeyTools adminApiKeyTools) {
         return MethodToolCallbackProvider.builder()
-                .toolObjects(stowbaseResourceTools, stowbaseRecentTools, stowbaseStarredTools, stowbaseTrashTools, stowbaseShareTools, stowbaseFolderTools, stowbaseFileTools, stowbaseVersionTools,
-                        adminTools, adminUserTools, adminPendingDeleteUserTools, adminApiKeyTools)
+                .toolObjects(
+                        stowbaseResourceTools,
+                        stowbaseRecentTools,
+                        stowbaseStarredTools,
+                        stowbaseTrashTools,
+                        stowbaseShareTools,
+                        stowbaseFolderTools,
+                        stowbaseFileTools,
+                        stowbaseVersionTools,
+                        adminTools,
+                        adminUserTools,
+                        adminPendingDeleteUserTools,
+                        adminApiKeyTools)
                 .build();
     }
 }

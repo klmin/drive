@@ -1,25 +1,5 @@
 package com.stowbase.tenant.policy;
 
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.tenant.data.TenantData;
-import com.stowbase.tenant.enums.TenantType;
-import com.stowbase.tenant.enums.TenantUserMode;
-import com.stowbase.tenant.exception.TenantErrorCode;
-import com.stowbase.tenant.service.TenantFindService;
-import com.stowbase.user.exception.UserErrorCode;
-import com.stowbase.user.service.UserFindService;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.EnumSource;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.EnumSet;
-import java.util.Set;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
@@ -28,6 +8,25 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.service.UserFindService;
+import java.util.EnumSet;
+import java.util.Set;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 /** 규칙 표 전 칸(유형·모드 3열 × 기능) + 테넌트 없음 + 보호 계정 — 위반은 SYSTEM_MANAGED_RESTRICTED */
 @ExtendWith(MockitoExtension.class)
@@ -39,12 +38,16 @@ class DefaultTenantPolicyTest {
     private static final int SYSTEM_SINGLE = 3;
 
     /** SYSTEM_MANAGED + MULTI 에서도 허용되는 기능 — 나머지는 SYSTEM_MANAGED 면 모드 무관 차단 */
-    private static final Set<TenantFeature> ALLOWED_IN_SYSTEM_MULTI =
-            EnumSet.of(TenantFeature.USER_REGISTER, TenantFeature.API_KEY_MANAGE, TenantFeature.SUB_ACCOUNT_MANAGE, TenantFeature.API_KEY_INFO_VIEW,
-                       TenantFeature.OFFICE_INFO_VIEW);
+    private static final Set<TenantFeature> ALLOWED_IN_SYSTEM_MULTI = EnumSet.of(
+            TenantFeature.USER_REGISTER,
+            TenantFeature.API_KEY_MANAGE,
+            TenantFeature.SUB_ACCOUNT_MANAGE,
+            TenantFeature.API_KEY_INFO_VIEW,
+            TenantFeature.OFFICE_INFO_VIEW);
 
     @Mock
     private TenantFindService tenantFindService;
+
     @Mock
     private UserFindService userFindService;
 
@@ -53,7 +56,11 @@ class DefaultTenantPolicyTest {
 
     private void tenant(int tenantSeq, TenantType type, TenantUserMode mode) {
         when(tenantFindService.findByTenantSeq(tenantSeq))
-                .thenReturn(TenantData.builder().tenantSeq(tenantSeq).tenantType(type).userMode(mode).build());
+                .thenReturn(TenantData.builder()
+                        .tenantSeq(tenantSeq)
+                        .tenantType(type)
+                        .userMode(mode)
+                        .build());
     }
 
     @ParameterizedTest
@@ -106,9 +113,11 @@ class DefaultTenantPolicyTest {
         when(userFindService.findTenantSeqIfProtected(10)).thenReturn(SYSTEM_MULTI);
         when(userFindService.findTenantSeqIfProtected(11)).thenReturn(SELF_MULTI);
 
-        assertThat(catchThrowableOfType(ApiRuntimeException.class, () -> policy.requireManageableUser(10)).getCode())
+        assertThat(catchThrowableOfType(ApiRuntimeException.class, () -> policy.requireManageableUser(10))
+                        .getCode())
                 .isEqualTo(UserErrorCode.PROTECTED_USER);
-        assertThat(catchThrowableOfType(ApiRuntimeException.class, () -> policy.requireManageableUser(11)).getCode())
+        assertThat(catchThrowableOfType(ApiRuntimeException.class, () -> policy.requireManageableUser(11))
+                        .getCode())
                 .isEqualTo(UserErrorCode.PROTECTED_USER);
         verify(tenantFindService, never()).findByTenantSeq(anyInt());
     }
@@ -179,9 +188,11 @@ class DefaultTenantPolicyTest {
         assertThat(conditions).isNotEmpty(); // 모든 기능은 어딘가에서 막힌다 — 빈 목록이면 @TenantRestriction 문서가 비게 된다
         assertThat(conditions.stream().noneMatch(c -> c.matches(TenantType.SELF_MANAGED, TenantUserMode.MULTI, false)))
                 .isEqualTo(policy.allows(SELF_MULTI, feature));
-        assertThat(conditions.stream().noneMatch(c -> c.matches(TenantType.SYSTEM_MANAGED, TenantUserMode.MULTI, false)))
+        assertThat(conditions.stream()
+                        .noneMatch(c -> c.matches(TenantType.SYSTEM_MANAGED, TenantUserMode.MULTI, false)))
                 .isEqualTo(policy.allows(SYSTEM_MULTI, feature));
-        assertThat(conditions.stream().noneMatch(c -> c.matches(TenantType.SYSTEM_MANAGED, TenantUserMode.SINGLE, false)))
+        assertThat(conditions.stream()
+                        .noneMatch(c -> c.matches(TenantType.SYSTEM_MANAGED, TenantUserMode.SINGLE, false)))
                 .isEqualTo(policy.allows(SYSTEM_SINGLE, feature));
     }
 
@@ -189,16 +200,25 @@ class DefaultTenantPolicyTest {
     @DisplayName("isMasked — 조회 응답 값을 가리는 기능(*_INFO_VIEW)만 true, 문서는 maskedWhen 으로 나간다")
     void isMasked() {
         assertThat(EnumSet.allOf(TenantFeature.class).stream().filter(DefaultTenantPolicy::isMasked))
-                .containsExactlyInAnyOrder(TenantFeature.STORAGE_INFO_VIEW, TenantFeature.SYSTEM_INFO_VIEW, TenantFeature.SMTP_INFO_VIEW,
-                                           TenantFeature.API_KEY_INFO_VIEW, TenantFeature.OFFICE_INFO_VIEW);
+                .containsExactlyInAnyOrder(
+                        TenantFeature.STORAGE_INFO_VIEW,
+                        TenantFeature.SYSTEM_INFO_VIEW,
+                        TenantFeature.SMTP_INFO_VIEW,
+                        TenantFeature.API_KEY_INFO_VIEW,
+                        TenantFeature.OFFICE_INFO_VIEW);
     }
 
     @ParameterizedTest
     @EnumSource(TenantType.class)
     @DisplayName("restrictedWhen(보호 계정) — 문서용 조건이 require* 판정과 같다(보호 계정, 유형별)")
     void restrictedWhen_protectedAccount_matchesRequire(TenantType type) {
-        lenient().when(tenantFindService.findByTenantSeq(SELF_MULTI))
-                .thenReturn(TenantData.builder().tenantSeq(SELF_MULTI).tenantType(type).userMode(TenantUserMode.MULTI).build());
+        lenient()
+                .when(tenantFindService.findByTenantSeq(SELF_MULTI))
+                .thenReturn(TenantData.builder()
+                        .tenantSeq(SELF_MULTI)
+                        .tenantType(type)
+                        .userMode(TenantUserMode.MULTI)
+                        .build());
         when(userFindService.findTenantSeqIfProtected(10)).thenReturn(SELF_MULTI);
 
         assertRuleMatches(ProtectedAccountRule.MANAGE, type, () -> policy.requireManageableUser(10));
@@ -207,7 +227,8 @@ class DefaultTenantPolicyTest {
     }
 
     private static void assertRuleMatches(ProtectedAccountRule rule, TenantType type, Runnable call) {
-        boolean documented = DefaultTenantPolicy.restrictedWhen(rule).stream().anyMatch(c -> c.matches(type, TenantUserMode.MULTI, true));
+        boolean documented = DefaultTenantPolicy.restrictedWhen(rule).stream()
+                .anyMatch(c -> c.matches(type, TenantUserMode.MULTI, true));
         boolean rejected = catchThrowableOfType(ApiRuntimeException.class, call::run) != null;
         assertThat(documented).as("%s / %s", rule, type).isEqualTo(rejected);
     }

@@ -5,5 +5,4 @@ package com.stowbase.docai.index;
  *
  * @param highlight 맞은 부분 앞뒤 한 조각. 맞은 낱말은 {@code <em>}…{@code </em>} 로 감싸고 나머지는 HTML 이스케이프돼 있다
  */
-public record FileMatch(int driveUserSeq, long resourceSeq, String highlight) {
-}
+public record FileMatch(int driveUserSeq, long resourceSeq, String highlight) {}

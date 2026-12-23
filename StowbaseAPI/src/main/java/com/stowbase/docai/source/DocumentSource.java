@@ -1,7 +1,6 @@
 package com.stowbase.docai.source;
 
 import com.stowbase.resource.enums.ResourceType;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,8 +25,7 @@ public record DocumentSource(
         int versionNumber,
         boolean deleted,
         List<Long> ancestorSeqs,
-        Instant updatedAt
-) {
+        Instant updatedAt) {
 
     public DocumentSource {
         ancestorSeqs = List.copyOf(ancestorSeqs);

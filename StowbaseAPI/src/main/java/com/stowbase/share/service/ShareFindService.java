@@ -2,12 +2,10 @@ package com.stowbase.share.service;
 
 import com.stowbase.share.data.*;
 import com.stowbase.share.query.SharedResourceNearestFindQuery;
-
 import java.util.List;
 
-
 public interface ShareFindService {
-    
+
     SharedResourceData findSharedResourceByShare(Long shareSeq, int userSeq, boolean isDelete);
 
     /**
@@ -16,13 +14,21 @@ public interface ShareFindService {
      * (상위/상속 공유는 보지 않음 — 링크 토큰은 공유가 걸린 그 리소스에 발급되는 것을 전제로 한다)
      */
     SharedResourceData findSharedResourceByResource(long resourceSeq, int userSeq, boolean isDelete);
+
     ShareWithTargetsData findShareWithTargets(long shareSeq, int userSeq, boolean isDelete);
+
     List<ShareUserData> findUsersByShare(long shareSeq, int userSeq, boolean isDelete);
+
     SharedResourceNearestData findNearestAncestorShareByShare(long shareSeq, int userSeq, boolean isDelete);
+
     SharedResourceNearestData findNearestAncestorShareAndRootByShare(long shareSeq, int userSeq, boolean isDelete);
+
     SharedResourceNearestData findNearestShareByResource(long resourceSeq, int userSeq, boolean isDelete);
+
     SharedResourceNearestData findNearestSelfOrAncestorShareByResource(SharedResourceNearestFindQuery query);
+
     SharedResourceNearestData findNearestSelfOrShareByResource(long resourceSeq, int userSeq, boolean isDelete);
+
     SharedResourceNearestData findNearestShareByShare(long shareSeq, int userSeq, boolean isDelete);
 
     /**
@@ -32,6 +38,8 @@ public interface ShareFindService {
      * 링크 해제/소멸/축소 시 소유주 + 이 리소스 목록만으로 메타(최근/중요/핀)를 범위 삭제하는 데 쓴다.
      */
     UnsharedResourceData findUnsharedDescendantsByShare(long shareSeq, int userSeq, boolean isDelete);
+
     List<ShareUserData> findSharedUsersByResource(long resourceSeq, int userSeq, boolean isDelete);
+
     boolean existsByTenant(Integer tenantSeq);
 }

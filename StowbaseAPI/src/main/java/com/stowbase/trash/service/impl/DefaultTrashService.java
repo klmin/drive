@@ -7,19 +7,18 @@ import com.stowbase.trash.query.TrashDeleteQuery;
 import com.stowbase.trash.repository.TrashRepository;
 import com.stowbase.trash.service.TrashService;
 import com.stowbase.valid.StowbaseAssert;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional
 @Slf4j
 public class DefaultTrashService implements TrashService {
-    
+
     private final TrashRepository trashRepository;
     private final TrashConverter trashConverter;
 
@@ -34,7 +33,7 @@ public class DefaultTrashService implements TrashService {
         var result = trashRepository.delete(query);
         StowbaseAssert.throwIfZero(result, TrashErrorCode.DELETE_FAIL);
     }
-    
+
     @Override
     public void deleteByUserSeqList(List<Integer> userSeqList) {
         var result = trashRepository.deleteByUserSeqList(userSeqList);

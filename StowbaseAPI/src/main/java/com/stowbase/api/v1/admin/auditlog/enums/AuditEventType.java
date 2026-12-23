@@ -2,9 +2,8 @@ package com.stowbase.api.v1.admin.auditlog.enums;
 
 import com.stowbase.auditlog.enums.EventCategory;
 import com.stowbase.auditlog.enums.EventName;
-import lombok.Getter;
-
 import java.util.List;
+import lombok.Getter;
 
 /**
  * 감사 로그 조회 필터의 이벤트 종류 = 거버넌스에 기록된 eventType 값.

@@ -2,12 +2,11 @@ package com.stowbase.global.security.tenant;
 
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.TenantContext;
-import org.aspectj.lang.JoinPoint;
-import org.aspectj.lang.reflect.MethodSignature;
-
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Parameter;
 import java.util.Map;
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.reflect.MethodSignature;
 
 /**
  * 자원별 tenant 경계 검증 aspect의 공통 로직.
@@ -35,9 +34,7 @@ public final class TenantBoundarySupport {
      * @param joinPoint AOP join point (advice가 받은 그대로 전달)
      * @param resolvers 어노테이션 → 자원별 검증 방법 매핑
      */
-    public static void validate(
-            JoinPoint joinPoint,
-            Map<Class<? extends Annotation>, TenantResolver<?>> resolvers) {
+    public static void validate(JoinPoint joinPoint, Map<Class<? extends Annotation>, TenantResolver<?>> resolvers) {
 
         MethodSignature signature = (MethodSignature) joinPoint.getSignature();
         Parameter[] parameters = signature.getMethod().getParameters();

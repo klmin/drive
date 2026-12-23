@@ -6,12 +6,11 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
-
-import java.time.Instant;
 
 /**
  * tb_system_config — 테넌트(또는 글로벌, tenant_seq NULL)별 설정 키·값. 쓰기는 전부 upsert(JdbcClient, 함수 유니크 {@code (COALESCE(tenant_seq, 0), setting_key)}),
@@ -28,6 +27,7 @@ public class SystemConfig extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer configSeq;
+
     private Integer tenantSeq;
     private String settingKey;
     private String valueText;
@@ -41,7 +41,8 @@ public class SystemConfig extends BaseAuditEntity {
         changeUpdateMetadata(loginUserSeq, now);
     }
 
-    public static SystemConfig createSystemConfig(Integer tenantSeq, String settingKey, String valueText, Integer loginUserSeq) {
+    public static SystemConfig createSystemConfig(
+            Integer tenantSeq, String settingKey, String valueText, Integer loginUserSeq) {
         return new SystemConfig(tenantSeq, settingKey, valueText, loginUserSeq);
     }
 }

@@ -2,7 +2,6 @@ package com.stowbase.mcp.tool.converter;
 
 import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.global.time.StowbaseTime;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -37,5 +36,4 @@ public interface ToolDateTimeSupport {
     default Object toCursorValue(Object nextCursorValue) {
         return nextCursorValue instanceof LocalDateTime dateTime ? toDateTimeString(dateTime) : nextCursorValue;
     }
-
 }

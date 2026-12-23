@@ -2,14 +2,13 @@ package com.stowbase.auth.token.blacklist.repository;
 
 import com.stowbase.auth.token.blacklist.entity.BlacklistToken;
 import com.stowbase.auth.token.blacklist.query.BlacklistEntry;
+import java.time.Instant;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
 
 /**
  * tb_blacklist_token Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultBlacklistTokenQueryRepository}(읽기)·{@link DefaultBlacklistTokenRepository}(쓰기) 만 주입받아 위임한다.
@@ -21,7 +20,8 @@ interface BlacklistTokenJpaRepository extends JpaRepository<BlacklistToken, Long
     boolean existsByTokenHash(@Param("tokenHash") String tokenHash);
 
     /** 아직 만료되지 않은 항목 — Redis 재적재(RedisBlacklistStore) */
-    @Query("select new com.stowbase.auth.token.blacklist.query.BlacklistEntry(t.tokenHash, t.expirationDate) from BlacklistToken t where t.expirationDate > :now")
+    @Query(
+            "select new com.stowbase.auth.token.blacklist.query.BlacklistEntry(t.tokenHash, t.expirationDate) from BlacklistToken t where t.expirationDate > :now")
     List<BlacklistEntry> findAllNotExpired(@Param("now") Instant now);
 
     /** 사용자 삭제·탈퇴 시 해당 사용자들의 블랙리스트 정리 — 빈 목록 가드는 호출부(Default 리포) */

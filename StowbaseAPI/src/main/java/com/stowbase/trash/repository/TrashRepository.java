@@ -3,7 +3,6 @@ package com.stowbase.trash.repository;
 import com.stowbase.trash.entity.Trash;
 import com.stowbase.trash.query.TrashDeleteQuery;
 import com.stowbase.trash.query.TrashDeleteResourcesQuery;
-
 import java.util.List;
 
 /**

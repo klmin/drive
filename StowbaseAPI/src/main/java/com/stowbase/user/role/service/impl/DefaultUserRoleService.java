@@ -10,13 +10,12 @@ import com.stowbase.user.role.repository.UserRoleQueryRepository;
 import com.stowbase.user.role.repository.UserRoleRepository;
 import com.stowbase.user.role.service.UserRoleService;
 import com.stowbase.valid.StowbaseAssert;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 역할 부여 공통 메서드 — 불변식(ROLE_DESIGN_FINAL §3-1) 중 계정 생성 시점에 해당하는 것을 검사하고 tb_user_role 에 부여한다.
@@ -49,7 +48,8 @@ public class DefaultUserRoleService implements UserRoleService {
             return;
         }
         assignments.forEach(this::validate); // 전부 검사한 뒤에 쓴다 — 중간 실패로 일부만 부여되지 않게
-        userRoleRepository.grantAll(assignments.stream().flatMap(a -> toEntities(a).stream()).toList());
+        userRoleRepository.grantAll(
+                assignments.stream().flatMap(a -> toEntities(a).stream()).toList());
     }
 
     @Override
@@ -70,11 +70,12 @@ public class DefaultUserRoleService implements UserRoleService {
         }
 
         // 관리 기능은 ADMIN 만 쓰므로 본인 ADMIN 회수 금지가 곧 마지막 관리자 보호다(카운트 불필요)
-        StowbaseAssert.throwIfTrue(revoking.contains(RoleType.ADMIN) && change.userSeq().equals(change.actorUserSeq()),
+        StowbaseAssert.throwIfTrue(
+                revoking.contains(RoleType.ADMIN) && change.userSeq().equals(change.actorUserSeq()),
                 UserErrorCode.ROLE_REVOKE_SELF_ADMIN);
         // 사용 중인 파일의 처리 정책이 정해지기 전까지는 파일이 없는 계정만 USER 회수
-        StowbaseAssert.throwIfTrue(revoking.contains(RoleType.USER) && change.useQuotaByte() > 0,
-                UserErrorCode.ROLE_REVOKE_USER_IN_USE);
+        StowbaseAssert.throwIfTrue(
+                revoking.contains(RoleType.USER) && change.useQuotaByte() > 0, UserErrorCode.ROLE_REVOKE_USER_IN_USE);
 
         revoking.forEach(role -> userRoleRepository.revoke(change.userSeq(), role));
         userRoleRepository.grantAll(granting.stream()
@@ -90,7 +91,8 @@ public class DefaultUserRoleService implements UserRoleService {
     private void validate(UserRoleAssignmentDto assignment) {
         Set<RoleType> roles = assignment.roles();
         boolean invalid = assignment.userSeq() == null
-                || roles == null || roles.isEmpty()
+                || roles == null
+                || roles.isEmpty()
                 || roles.stream().anyMatch(role -> role == null || !role.isRegistrable());
         StowbaseAssert.throwIfTrue(invalid, UserErrorCode.INSERT_FAIL);
     }

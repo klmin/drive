@@ -6,7 +6,6 @@ import com.stowbase.upload.session.data.UploadSessionData;
 import com.stowbase.upload.session.enums.UploadSessionFailReason;
 import com.stowbase.upload.session.enums.UploadSessionStatus;
 import com.stowbase.upload.session.query.UploadSessionCreateQuery;
-
 import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
@@ -51,7 +50,8 @@ public interface UploadSessionRepository {
     /**
      * expected → FAILED(reason). 1행이면 정리 대상을, 0행이면 empty 를 돌려준다 — 정리 등록은 1행일 때만.
      */
-    Optional<UploadSessionCleanupTarget> markFailed(UUID uploadSessionId, UploadSessionStatus expected, UploadSessionFailReason reason, String lastError);
+    Optional<UploadSessionCleanupTarget> markFailed(
+            UUID uploadSessionId, UploadSessionStatus expected, UploadSessionFailReason reason, String lastError);
 
     /** last_activity 가 ttl 보다 오래된 PENDING 을 limit 개 FAILED(EXPIRED) 로 — 다른 처리와 겹치는 행은 건너뛴다(SKIP LOCKED). */
     List<UploadSessionCleanupTarget> expirePending(Duration ttl, int limit);

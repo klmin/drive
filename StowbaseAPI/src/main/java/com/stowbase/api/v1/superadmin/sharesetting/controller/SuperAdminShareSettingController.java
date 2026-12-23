@@ -22,7 +22,8 @@ public class SuperAdminShareSettingController {
     private final SuperAdminShareSettingUseCase superAdminShareSettingUseCase;
 
     @ExternalApi
-    @Operation(summary = "Get installation sharing settings",
+    @Operation(
+            summary = "Get installation sharing settings",
             description = "Returns the installation-wide sharing configuration.")
     @GetMapping
     public ResponseEntity<ApiResponse<SuperAdminShareSettingResponse>> find() {
@@ -31,7 +32,8 @@ public class SuperAdminShareSettingController {
     }
 
     @ExternalApi
-    @Operation(summary = "Save installation sharing settings",
+    @Operation(
+            summary = "Save installation sharing settings",
             description = "Creates or updates the installation-wide sharing configuration.")
     @PutMapping
     public ResponseEntity<ApiResponse<Void>> upsert(@Valid @RequestBody SuperAdminShareSettingSaveRequest request) {
@@ -40,7 +42,8 @@ public class SuperAdminShareSettingController {
     }
 
     @ExternalApi
-    @Operation(summary = "Check whether shares exist across tenants",
+    @Operation(
+            summary = "Check whether shares exist across tenants",
             description = "Reports whether shared resources exist in the installation.")
     @GetMapping("/shares/exists")
     public ResponseEntity<ApiResponse<ShareExistsResponse>> getShareExists() {

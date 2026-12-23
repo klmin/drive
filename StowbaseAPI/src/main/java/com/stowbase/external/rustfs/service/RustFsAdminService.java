@@ -1,10 +1,10 @@
 package com.stowbase.external.rustfs.service;
 
+import com.stowbase.storage.condition.ConditionalOnStorageType;
+import com.stowbase.storage.enums.StorageType;
 import com.stowbase.storage.result.StorageCapacityResult;
 import com.stowbase.storage.service.StorageAdminService;
 import lombok.RequiredArgsConstructor;
-import com.stowbase.storage.condition.ConditionalOnStorageType;
-import com.stowbase.storage.enums.StorageType;
 import org.springframework.stereotype.Service;
 
 /**

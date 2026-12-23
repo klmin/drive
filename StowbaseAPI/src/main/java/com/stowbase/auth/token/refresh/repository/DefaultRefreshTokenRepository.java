@@ -1,11 +1,10 @@
 package com.stowbase.auth.token.refresh.repository;
 
 import com.stowbase.auth.token.refresh.entity.RefreshToken;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_refresh_token 쓰기 — JPA(2차 패스 10-07, 구 JdbcClient·구 MyBatis save·update·delete 4종).

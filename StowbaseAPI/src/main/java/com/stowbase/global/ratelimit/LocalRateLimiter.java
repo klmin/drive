@@ -5,9 +5,8 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Expiry;
 import io.github.bucket4j.Bucket;
 import io.github.bucket4j.ConsumptionProbe;
-import org.springframework.stereotype.Component;
-
 import java.time.Duration;
+import org.springframework.stereotype.Component;
 
 /**
  * WAS 메모리 버킷 — Redis 장애 때 {@link RedisRateLimiter} 가 대신 쓴다.
@@ -20,8 +19,7 @@ public class LocalRateLimiter implements RateLimiter {
     static final Duration IDLE_EXPIRY = Duration.ofMinutes(10);
     static final long MAX_BUCKETS = 100_000;
 
-    private record Entry(Bucket bucket, long idleNanos) {
-    }
+    private record Entry(Bucket bucket, long idleNanos) {}
 
     private final Cache<String, Entry> buckets = Caffeine.newBuilder()
             .expireAfter(new Expiry<String, Entry>() {
@@ -45,9 +43,13 @@ public class LocalRateLimiter implements RateLimiter {
 
     @Override
     public Duration tryConsume(String key, RateLimitRule rule) {
-        Entry entry = buckets.get(rule.name() + ":" + key, k -> new Entry(
-                Bucket.builder().addLimit(rule.toConfiguration().getBandwidths()[0]).build(),
-                idleExpiry(rule).toNanos()));
+        Entry entry = buckets.get(
+                rule.name() + ":" + key,
+                k -> new Entry(
+                        Bucket.builder()
+                                .addLimit(rule.toConfiguration().getBandwidths()[0])
+                                .build(),
+                        idleExpiry(rule).toNanos()));
         ConsumptionProbe probe = entry.bucket().tryConsumeAndReturnRemaining(1);
         return probe.isConsumed() ? Duration.ZERO : Duration.ofNanos(Math.max(1, probe.getNanosToWaitForRefill()));
     }

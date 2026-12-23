@@ -1,10 +1,9 @@
 package com.stowbase.util;
 
+import java.util.List;
 import lombok.NoArgsConstructor;
 import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import org.springframework.util.StringUtils;
-
-import java.util.List;
 
 @NoArgsConstructor(access = lombok.AccessLevel.PRIVATE)
 public final class IpMatcherUtil {
@@ -13,9 +12,7 @@ public final class IpMatcherUtil {
         if (cidrs == null) {
             return List.of();
         }
-        return cidrs.stream()
-                .map(IpAddressMatcher::new)
-                .toList();
+        return cidrs.stream().map(IpAddressMatcher::new).toList();
     }
 
     public static boolean matchAny(List<IpAddressMatcher> matchers, String clientIp) {

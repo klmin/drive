@@ -3,12 +3,11 @@ package com.stowbase.oauth2.connection.usecase;
 import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
 import com.stowbase.oauth2.connection.response.OAuth2ConnectionResponse;
 import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
+import java.util.Arrays;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
-
-import java.util.Arrays;
-import java.util.List;
 
 /**
  * 연동 앱 관리 usecase — 호출자가 웹 controller 하나뿐인 웹 전용 usecase
@@ -38,7 +37,12 @@ public class OAuth2ConnectionUseCase {
         List<String> scopes = StringUtils.hasText(data.getScopes())
                 ? Arrays.asList(data.getScopes().split("\\s+"))
                 : List.of();
-        return new OAuth2ConnectionResponse(data.getConnectionSeq(), data.getClientId(), clientName,
-                scopes, data.getRegisterDate(), data.getLastUsedDate());
+        return new OAuth2ConnectionResponse(
+                data.getConnectionSeq(),
+                data.getClientId(),
+                clientName,
+                scopes,
+                data.getRegisterDate(),
+                data.getLastUsedDate());
     }
 }

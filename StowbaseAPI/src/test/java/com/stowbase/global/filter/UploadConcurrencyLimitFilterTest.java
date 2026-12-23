@@ -1,14 +1,11 @@
 package com.stowbase.global.filter;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpServletResponse;
-
 import java.io.IOException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -16,9 +13,11 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import tools.jackson.databind.ObjectMapper;
 
 @DisplayName("UploadConcurrencyLimitFilter — 업로드 본문 동시 상한(즉시 503·본문 미독·반납·지표)")
 class UploadConcurrencyLimitFilterTest {
@@ -31,21 +30,31 @@ class UploadConcurrencyLimitFilterTest {
     @DisplayName("대상 경로: 파트 PUT·단일 업로드 POST 만 센다")
     void matchesOnlyUploadBodies() {
         assertThat(UploadConcurrencyLimitFilter.isUploadBody("PUT", PART)).isTrue();
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/v1/files")).isTrue();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/v1/files"))
+                .isTrue();
         // 외부 API(API Key)로 열린 같은 업로드 핸들러도 센다
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/public/v1/files")).isTrue();
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("PUT", "/api/public/v1/uploads/abc/parts/1")).isTrue();
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("GET", "/api/public/v1/files")).isFalse();
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/public/v1/files/10/copy")).isFalse();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/public/v1/files"))
+                .isTrue();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("PUT", "/api/public/v1/uploads/abc/parts/1"))
+                .isTrue();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("GET", "/api/public/v1/files"))
+                .isFalse();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/public/v1/files/10/copy"))
+                .isFalse();
 
         assertThat(UploadConcurrencyLimitFilter.isUploadBody("GET", PART)).isFalse();
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/v1/uploads")).isFalse();
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/v1/uploads/abc/complete")).isFalse();
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("GET", "/api/v1/files")).isFalse();
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/v1/files/10/copy")).isFalse();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/v1/uploads"))
+                .isFalse();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/v1/uploads/abc/complete"))
+                .isFalse();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("GET", "/api/v1/files"))
+                .isFalse();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("POST", "/api/v1/files/10/copy"))
+                .isFalse();
         assertThat(UploadConcurrencyLimitFilter.isUploadBody("PUT", null)).isFalse();
         // WebOffice 저장은 서명된 서버 간 요청 — 503 재전송이 확인되지 않아 일부러 뺐다
-        assertThat(UploadConcurrencyLimitFilter.isUploadBody("PUT", "/api/v1/tfo-http-storage/v1/put/doc")).isFalse();
+        assertThat(UploadConcurrencyLimitFilter.isUploadBody("PUT", "/api/v1/tfo-http-storage/v1/put/doc"))
+                .isFalse();
     }
 
     @Test
@@ -66,7 +75,10 @@ class UploadConcurrencyLimitFilterTest {
             });
             assertThat(entered.await(5, TimeUnit.SECONDS)).isTrue();
             assertThat(filter.activeCount()).isEqualTo(1);
-            assertThat(registry.get(UploadConcurrencyLimitFilter.ACTIVE_METRIC).gauge().value()).isEqualTo(1.0);
+            assertThat(registry.get(UploadConcurrencyLimitFilter.ACTIVE_METRIC)
+                            .gauge()
+                            .value())
+                    .isEqualTo(1.0);
 
             AtomicBoolean bodyRead = new AtomicBoolean();
             MockHttpServletRequest tracking = new MockHttpServletRequest("PUT", PART) {
@@ -90,7 +102,10 @@ class UploadConcurrencyLimitFilterTest {
             assertThat(chainCalled).isFalse();
             assertThat(bodyRead).isFalse();
             assertThat(elapsedMs).isLessThan(1000);
-            assertThat(registry.get(UploadConcurrencyLimitFilter.REJECTED_METRIC).counter().count()).isEqualTo(1.0);
+            assertThat(registry.get(UploadConcurrencyLimitFilter.REJECTED_METRIC)
+                            .counter()
+                            .count())
+                    .isEqualTo(1.0);
 
             release.countDown();
             holder.get(5, TimeUnit.SECONDS);
@@ -104,7 +119,8 @@ class UploadConcurrencyLimitFilterTest {
     @Test
     @DisplayName("처리 중 예외(연결 끊김 등)가 나도 허가를 반납한다")
     void releasesPermitOnException() {
-        UploadConcurrencyLimitFilter filter = new UploadConcurrencyLimitFilter(1, objectMapper, new SimpleMeterRegistry());
+        UploadConcurrencyLimitFilter filter =
+                new UploadConcurrencyLimitFilter(1, objectMapper, new SimpleMeterRegistry());
         FilterChain failing = (req, res) -> {
             throw new IOException("client aborted");
         };
@@ -115,11 +131,12 @@ class UploadConcurrencyLimitFilterTest {
         MockHttpServletResponse next = new MockHttpServletResponse();
         AtomicBoolean chainCalled = new AtomicBoolean();
         assertThatThrownBy(() -> {
-            filter.doFilter(partRequest(), next, (req, res) -> {
-                chainCalled.set(true);
-                throw new ServletException("boom");
-            });
-        }).isInstanceOf(ServletException.class);
+                    filter.doFilter(partRequest(), next, (req, res) -> {
+                        chainCalled.set(true);
+                        throw new ServletException("boom");
+                    });
+                })
+                .isInstanceOf(ServletException.class);
         assertThat(chainCalled).isTrue();
         assertThat(filter.activeCount()).isZero();
     }
@@ -127,7 +144,8 @@ class UploadConcurrencyLimitFilterTest {
     @Test
     @DisplayName("업로드가 아닌 요청은 상한과 상관없이 통과하고 세지 않는다")
     void otherRequestsBypass() throws Exception {
-        UploadConcurrencyLimitFilter filter = new UploadConcurrencyLimitFilter(1, objectMapper, new SimpleMeterRegistry());
+        UploadConcurrencyLimitFilter filter =
+                new UploadConcurrencyLimitFilter(1, objectMapper, new SimpleMeterRegistry());
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         ExecutorService pool = Executors.newSingleThreadExecutor();
@@ -143,7 +161,8 @@ class UploadConcurrencyLimitFilterTest {
 
             AtomicBoolean chainCalled = new AtomicBoolean();
             MockHttpServletResponse res = new MockHttpServletResponse();
-            filter.doFilter(new MockHttpServletRequest("GET", "/api/v1/resources"), res, (rq, rs) -> chainCalled.set(true));
+            filter.doFilter(
+                    new MockHttpServletRequest("GET", "/api/v1/resources"), res, (rq, rs) -> chainCalled.set(true));
             assertThat(chainCalled).isTrue();
             assertThat(res.getStatus()).isEqualTo(200);
             assertThat(filter.activeCount()).isEqualTo(1);

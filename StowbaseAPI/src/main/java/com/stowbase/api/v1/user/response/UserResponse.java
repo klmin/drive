@@ -1,18 +1,16 @@
 package com.stowbase.api.v1.user.response;
 
 import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.DefaultLandingPage;
 import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.UserLanguage;
 import com.stowbase.user.enums.UserStatus;
-import lombok.Builder;
-import lombok.Getter;
-
-import java.util.List;
-
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
 
 @Builder
 @Getter
@@ -23,7 +21,7 @@ public class UserResponse {
     private UserStatus status;
     private Long totalQuotaByte;
     private Long useQuotaByte;
-    private List<RoleType> roles;       // 보유 역할 전부(tb_user_role) — 토큰의 로그인 역할과 별개
+    private List<RoleType> roles; // 보유 역할 전부(tb_user_role) — 토큰의 로그인 역할과 별개
     private Integer registerUserSeq;
     private String registerDate;
     private Integer updateUserSeq;

@@ -1,5 +1,12 @@
 package com.stowbase.api.v1.admin.user.controller;
 
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.jayway.jsonpath.JsonPath;
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.config.security.WithMockUserCustom;
@@ -7,13 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.everyItem;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.not;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 계정 단건·검색 응답 roles 전환(⑦-2) — roleType·isActive 대신 보유 역할 roles, 검색 rt 는 보유 기준.
@@ -33,9 +33,12 @@ class AdminUserRolesResponseMvcTest extends AbstractMvcTest {
     @Test
     @DisplayName("GET /admins/users/{userSeq} — roles(보유 역할), roleType·isActive 필드 없음")
     void detail() throws Exception {
-        String list = mockMvc.perform(withHost(MockMvcRequestBuilders.get(BASE).param("rt", "ADMIN").param("ps", "1")))
+        String list = mockMvc.perform(withHost(
+                        MockMvcRequestBuilders.get(BASE).param("rt", "ADMIN").param("ps", "1")))
                 .andExpect(status().isOk())
-                .andReturn().getResponse().getContentAsString();
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
         Integer userSeq = JsonPath.read(list, "$.data[0].userSeq");
 
         mockMvc.perform(withHost(MockMvcRequestBuilders.get(BASE + "/" + userSeq)))
@@ -49,7 +52,9 @@ class AdminUserRolesResponseMvcTest extends AbstractMvcTest {
     @Test
     @DisplayName("GET /admins/users/search rt=ADMIN — 항목 전부 roles 에 ADMIN, roleType 필드 없음")
     void searchAdmin() throws Exception {
-        mockMvc.perform(withHost(MockMvcRequestBuilders.get(BASE + "/search").param("sk", "a").param("rt", "ADMIN")))
+        mockMvc.perform(withHost(MockMvcRequestBuilders.get(BASE + "/search")
+                        .param("sk", "a")
+                        .param("rt", "ADMIN")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data", not(empty())))
                 .andExpect(jsonPath("$.data[*].roles", everyItem(hasItem("ADMIN"))))

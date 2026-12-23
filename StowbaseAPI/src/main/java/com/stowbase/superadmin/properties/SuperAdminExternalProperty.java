@@ -12,11 +12,7 @@ import org.springframework.util.StringUtils;
  * yml: {@code stowbase.super-admin.external.static-api-key: ${STOWBASE_STATIC_API_KEY:}}
  */
 @ConfigurationProperties("stowbase.super-admin.external")
-public record SuperAdminExternalProperty
-(
-        String staticApiKey
-)
-{
+public record SuperAdminExternalProperty(String staticApiKey) {
 
     /** 고정 키가 설정되어 있는지 — 빈 값/미설정이면 false(기능 비활성). */
     public boolean hasStaticApiKey() {

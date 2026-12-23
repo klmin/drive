@@ -24,7 +24,10 @@ public record PiiReport(Map<PiiType, Integer> counts, Integer firstPage) {
         if (counts.keySet().stream().anyMatch(t -> t.level() == PiiLevel.HIGH)) {
             return PiiLevel.HIGH;
         }
-        int low = counts.entrySet().stream().filter(e -> e.getKey().level() == PiiLevel.LOW).mapToInt(Map.Entry::getValue).sum();
+        int low = counts.entrySet().stream()
+                .filter(e -> e.getKey().level() == PiiLevel.LOW)
+                .mapToInt(Map.Entry::getValue)
+                .sum();
         return low >= lowThreshold ? PiiLevel.LOW : PiiLevel.NONE;
     }
 }

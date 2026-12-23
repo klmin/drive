@@ -5,12 +5,4 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.util.unit.DataSize;
 
 @ConfigurationProperties("csv.upload")
-public record CsvProperty
-(
-    @DefaultValue("5MB")
-    DataSize adminMaxSize
-)
-{
-}
-
-
+public record CsvProperty(@DefaultValue("5MB") DataSize adminMaxSize) {}

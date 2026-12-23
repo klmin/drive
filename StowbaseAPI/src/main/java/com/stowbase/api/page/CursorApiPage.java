@@ -1,24 +1,27 @@
 package com.stowbase.api.page;
 
-import com.stowbase.resource.data.ResourceData;
 import com.stowbase.resource.enums.ResourceType;
+import java.util.List;
+import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.List;
-import java.util.function.Function;
-
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public class CursorApiPage<CV> {
-    private final int  pageSize;
-    private final CV    nextCursorValue;
-    private final Number   nextCursor;
+    private final int pageSize;
+    private final CV nextCursorValue;
+    private final Number nextCursor;
     private final ResourceType nextCursorType;
     private final boolean hasNext;
 
-    public static <T, CV> CursorApiPage<?> of(List<T> items, int pageSize, Function<T, CV> valueExtractor, Function<T, Number> idExtractor, Function<T, ResourceType> typeExtractor) {
+    public static <T, CV> CursorApiPage<?> of(
+            List<T> items,
+            int pageSize,
+            Function<T, CV> valueExtractor,
+            Function<T, Number> idExtractor,
+            Function<T, ResourceType> typeExtractor) {
         boolean hasNext = items.size() == pageSize;
 
         T lastItem = hasNext ? items.get(items.size() - 1) : null;
@@ -29,9 +32,8 @@ public class CursorApiPage<CV> {
         return new CursorApiPage<>(pageSize, nextCursorValue, nextCursor, nextCursorType, hasNext);
     }
 
-    public static <CV> CursorApiPage<CV> of(int pageSize, CV nextCursorValue, Number nextCursor, ResourceType nextCursorType, boolean hasNext) {
+    public static <CV> CursorApiPage<CV> of(
+            int pageSize, CV nextCursorValue, Number nextCursor, ResourceType nextCursorType, boolean hasNext) {
         return new CursorApiPage<>(pageSize, nextCursorValue, nextCursor, nextCursorType, hasNext);
     }
 }
-
-

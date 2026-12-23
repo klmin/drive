@@ -1,7 +1,6 @@
 package com.stowbase.api.v1.share.response;
 
-public record ShareSaveResponse
-(
+public record ShareSaveResponse(
         Long shareSeq,
         Long resourceSeq,
         Integer userSeq,
@@ -10,7 +9,4 @@ public record ShareSaveResponse
         Boolean canDownload,
         Boolean canUpload,
         Boolean canDelete,
-        Boolean canShare
-)
-{
-}
+        Boolean canShare) {}

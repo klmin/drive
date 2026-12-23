@@ -1,5 +1,8 @@
 package com.stowbase.weboffice.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
@@ -8,6 +11,11 @@ import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceRepository;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.weboffice.dto.WebOfficeSaveDto;
+import java.io.ByteArrayInputStream;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,15 +27,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-
-import java.io.ByteArrayInputStream;
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 /**
  * 웹오피스 저장(DefaultWebOfficeService.save) 감사 확인(10-07 작업 C-4) — 웹오피스 어댑터 호출은 시큐리티 컨텍스트가 없으므로
@@ -46,16 +45,22 @@ class WebOfficeSaveAuditIntegrationTest {
 
     @Autowired
     private WebOfficeService webOfficeService;
+
     @Autowired
     private ResourceRepository resourceRepository;
+
     @Autowired
     private org.springframework.transaction.support.TransactionTemplate transactionTemplate;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @MockitoBean
     private StorageService storageService;
+
     @MockitoBean
     private PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
+
     @MockitoBean
     private ResourceAuditService resourceAuditService;
 
@@ -71,27 +76,44 @@ class WebOfficeSaveAuditIntegrationTest {
             jdbc.update("DELETE FROM tb_resource WHERE resource_seq = ?", resourceSeq);
         }
         if (quotaBefore != null) {
-            jdbc.update("UPDATE tb_user SET use_quota_byte = ?, total_quota_byte = ? WHERE user_seq = ?", quotaBefore, totalQuotaBefore, ADMIN);
+            jdbc.update(
+                    "UPDATE tb_user SET use_quota_byte = ?, total_quota_byte = ? WHERE user_seq = ?",
+                    quotaBefore,
+                    totalQuotaBefore,
+                    ADMIN);
         }
     }
 
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     @Test
-    @DisplayName("save — 새 버전 이력 register_user_seq = loginUserSeq, 리소스 update_user_seq·latest_owner_seq = loginUserSeq, 버전 번호 +1·크기 갱신")
+    @DisplayName(
+            "save — 새 버전 이력 register_user_seq = loginUserSeq, 리소스 update_user_seq·latest_owner_seq = loginUserSeq, 버전 번호 +1·크기 갱신")
     void saveUsesLoginUserSeqWithoutSecurity() {
         quotaBefore = jdbc.queryForObject("SELECT use_quota_byte FROM tb_user WHERE user_seq = ?", Long.class, ADMIN);
-        totalQuotaBefore = jdbc.queryForObject("SELECT total_quota_byte FROM tb_user WHERE user_seq = ?", Long.class, ADMIN);
+        totalQuotaBefore =
+                jdbc.queryForObject("SELECT total_quota_byte FROM tb_user WHERE user_seq = ?", Long.class, ADMIN);
         jdbc.update("UPDATE tb_user SET use_quota_byte = 0, total_quota_byte = 1073741824 WHERE user_seq = ?", ADMIN);
         loginAs(ADMIN);
-        Resource r = Resource.builder().userSeq(ADMIN).ownerSeq(ADMIN).latestOwnerSeq(ADMIN).resourceType(ResourceType.FILE)
-                .resourceName("weboffice-audit.docx").originalFileName("weboffice-audit.docx").copyNumber(0).ext("docx")
-                .contentType("application/vnd.openxmlformats-officedocument.wordprocessingml.document").sizeByte(10L)
-                .versionRegisterDate(Instant.now()).registerUserSeq(ADMIN).build();
+        Resource r = Resource.builder()
+                .userSeq(ADMIN)
+                .ownerSeq(ADMIN)
+                .latestOwnerSeq(ADMIN)
+                .resourceType(ResourceType.FILE)
+                .resourceName("weboffice-audit.docx")
+                .originalFileName("weboffice-audit.docx")
+                .copyNumber(0)
+                .ext("docx")
+                .contentType("application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+                .sizeByte(10L)
+                .versionRegisterDate(Instant.now())
+                .registerUserSeq(ADMIN)
+                .build();
         // save 뒤 저장 이름은 변경 감지 — 트랜잭션 안에서(밖이면 save 뒤 분리 상태라 UPDATE 가 안 나감, W10)
         transactionTemplate.executeWithoutResult(s -> {
             resourceRepository.save(r);
@@ -101,13 +123,19 @@ class WebOfficeSaveAuditIntegrationTest {
 
         SecurityContextHolder.clearContext();
 
-        given(storageService.headContentLength(org.mockito.ArgumentMatchers.anyString())).willReturn(30L);
+        given(storageService.headContentLength(org.mockito.ArgumentMatchers.anyString()))
+                .willReturn(30L);
         webOfficeService.save(WebOfficeSaveDto.builder()
-                .loginUserSeq(SUPER_ADMIN).userSeq(ADMIN).resourceSeq(resourceSeq).size(30L)
-                .inputStream(new ByteArrayInputStream(new byte[30])).build());
+                .loginUserSeq(SUPER_ADMIN)
+                .userSeq(ADMIN)
+                .resourceSeq(resourceSeq)
+                .size(30L)
+                .inputStream(new ByteArrayInputStream(new byte[30]))
+                .build());
 
         Map<String, Object> resource = jdbc.queryForMap(
-                "SELECT current_version_number, size_byte, latest_owner_seq, update_user_seq, update_date FROM tb_resource WHERE resource_seq = ?", resourceSeq);
+                "SELECT current_version_number, size_byte, latest_owner_seq, update_user_seq, update_date FROM tb_resource WHERE resource_seq = ?",
+                resourceSeq);
         assertThat(resource.get("current_version_number")).isEqualTo(2);
         assertThat(resource.get("size_byte")).isEqualTo(30L);
         assertThat(resource.get("latest_owner_seq")).isEqualTo(SUPER_ADMIN);
@@ -115,9 +143,12 @@ class WebOfficeSaveAuditIntegrationTest {
         assertThat((Timestamp) resource.get("update_date")).isNotNull();
 
         List<Map<String, Object>> versions = jdbc.queryForList(
-                "SELECT version_number, owner_seq, size_byte, status, register_user_seq FROM tb_resource_version WHERE resource_seq = ?", resourceSeq);
+                "SELECT version_number, owner_seq, size_byte, status, register_user_seq FROM tb_resource_version WHERE resource_seq = ?",
+                resourceSeq);
         assertThat(versions).hasSize(1);
-        assertThat(versions.get(0).get("register_user_seq")).as("버전 등록자 = loginUserSeq").isEqualTo(SUPER_ADMIN);
+        assertThat(versions.get(0).get("register_user_seq"))
+                .as("버전 등록자 = loginUserSeq")
+                .isEqualTo(SUPER_ADMIN);
         assertThat(versions.get(0).get("owner_seq")).as("이력은 이전 최신 소유자").isEqualTo(ADMIN);
         assertThat(versions.get(0).get("version_number")).isEqualTo(1);
         assertThat(versions.get(0).get("size_byte")).isEqualTo(10L);

@@ -1,7 +1,6 @@
 package com.stowbase.oauth2.jwk.repository;
 
 import com.stowbase.oauth2.jwk.entity.OAuth2Jwk;
-
 import java.time.Instant;
 
 /**

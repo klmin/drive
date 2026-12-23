@@ -1,15 +1,14 @@
 package com.stowbase.branding.repository;
 
+import static com.stowbase.jooq.Tables.TB_BRANDING;
+
 import com.stowbase.branding.entity.Branding;
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.jooq.tables.records.TbBrandingRecord;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-
-import static com.stowbase.jooq.Tables.TB_BRANDING;
 
 /**
  * tb_branding 쓰기 — 구 BrandingMapper.xml 의 upsertWithImages·upsertTextOnly 를 jOOQ 로({@code ON CONFLICT (tenant_seq) DO UPDATE} 는 JPQL 로 표현 불가). 읽기는 {@link DefaultBrandingQueryRepository}.
@@ -29,15 +28,37 @@ public class DefaultBrandingRepository implements BrandingRepository {
         Integer registerUserSeq = JdbcAudit.userSeqOr(e.getRegisterUserSeq());
         Instant registerDate = JdbcAudit.nowOr(e.getRegisterDate());
         e.assignRegisterAudit(registerUserSeq, registerDate);
-        dsl.insertInto(TB_BRANDING,
-                        TB_BRANDING.TENANT_SEQ, TB_BRANDING.TAB_TITLE, TB_BRANDING.SERVICE_NAME, TB_BRANDING.USE_DEFAULT,
-                        TB_BRANDING.FAVICON_DATA, TB_BRANDING.FAVICON_CONTENT_TYPE, TB_BRANDING.LOGO_ICON_DATA, TB_BRANDING.LOGO_ICON_CONTENT_TYPE,
-                        TB_BRANDING.LOGO_IMAGE_DATA, TB_BRANDING.LOGO_IMAGE_CONTENT_TYPE, TB_BRANDING.EMAIL_LOGO_DATA, TB_BRANDING.EMAIL_LOGO_CONTENT_TYPE,
-                        TB_BRANDING.REGISTER_USER_SEQ, TB_BRANDING.REGISTER_DATE)
-                .values(e.getTenantSeq(), e.getTabTitle(), e.getServiceName(), e.getUseDefault(),
-                        e.getFaviconData(), e.getFaviconContentType(), e.getLogoIconData(), e.getLogoIconContentType(),
-                        e.getLogoImageData(), e.getLogoImageContentType(), e.getEmailLogoData(), e.getEmailLogoContentType(),
-                        registerUserSeq, registerDate)
+        dsl.insertInto(
+                        TB_BRANDING,
+                        TB_BRANDING.TENANT_SEQ,
+                        TB_BRANDING.TAB_TITLE,
+                        TB_BRANDING.SERVICE_NAME,
+                        TB_BRANDING.USE_DEFAULT,
+                        TB_BRANDING.FAVICON_DATA,
+                        TB_BRANDING.FAVICON_CONTENT_TYPE,
+                        TB_BRANDING.LOGO_ICON_DATA,
+                        TB_BRANDING.LOGO_ICON_CONTENT_TYPE,
+                        TB_BRANDING.LOGO_IMAGE_DATA,
+                        TB_BRANDING.LOGO_IMAGE_CONTENT_TYPE,
+                        TB_BRANDING.EMAIL_LOGO_DATA,
+                        TB_BRANDING.EMAIL_LOGO_CONTENT_TYPE,
+                        TB_BRANDING.REGISTER_USER_SEQ,
+                        TB_BRANDING.REGISTER_DATE)
+                .values(
+                        e.getTenantSeq(),
+                        e.getTabTitle(),
+                        e.getServiceName(),
+                        e.getUseDefault(),
+                        e.getFaviconData(),
+                        e.getFaviconContentType(),
+                        e.getLogoIconData(),
+                        e.getLogoIconContentType(),
+                        e.getLogoImageData(),
+                        e.getLogoImageContentType(),
+                        e.getEmailLogoData(),
+                        e.getEmailLogoContentType(),
+                        registerUserSeq,
+                        registerDate)
                 .onConflict(TB_BRANDING.TENANT_SEQ)
                 .doUpdate()
                 .set(TB_BRANDING.FAVICON_DATA, e.getFaviconData())
@@ -57,10 +78,21 @@ public class DefaultBrandingRepository implements BrandingRepository {
         Integer registerUserSeq = JdbcAudit.userSeqOr(e.getRegisterUserSeq());
         Instant registerDate = JdbcAudit.nowOr(e.getRegisterDate());
         e.assignRegisterAudit(registerUserSeq, registerDate);
-        dsl.insertInto(TB_BRANDING,
-                        TB_BRANDING.TENANT_SEQ, TB_BRANDING.TAB_TITLE, TB_BRANDING.SERVICE_NAME, TB_BRANDING.USE_DEFAULT,
-                        TB_BRANDING.REGISTER_USER_SEQ, TB_BRANDING.REGISTER_DATE)
-                .values(e.getTenantSeq(), e.getTabTitle(), e.getServiceName(), e.getUseDefault(), registerUserSeq, registerDate)
+        dsl.insertInto(
+                        TB_BRANDING,
+                        TB_BRANDING.TENANT_SEQ,
+                        TB_BRANDING.TAB_TITLE,
+                        TB_BRANDING.SERVICE_NAME,
+                        TB_BRANDING.USE_DEFAULT,
+                        TB_BRANDING.REGISTER_USER_SEQ,
+                        TB_BRANDING.REGISTER_DATE)
+                .values(
+                        e.getTenantSeq(),
+                        e.getTabTitle(),
+                        e.getServiceName(),
+                        e.getUseDefault(),
+                        registerUserSeq,
+                        registerDate)
                 .onConflict(TB_BRANDING.TENANT_SEQ)
                 .doUpdate()
                 .set(textUpdate(e, registerUserSeq, registerDate))
@@ -80,6 +112,8 @@ public class DefaultBrandingRepository implements BrandingRepository {
 
     @Override
     public int deleteByTenant(Integer tenantSeq) {
-        return dsl.deleteFrom(TB_BRANDING).where(TB_BRANDING.TENANT_SEQ.eq(tenantSeq)).execute();
+        return dsl.deleteFrom(TB_BRANDING)
+                .where(TB_BRANDING.TENANT_SEQ.eq(tenantSeq))
+                .execute();
     }
 }

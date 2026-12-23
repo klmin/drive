@@ -3,15 +3,14 @@ package com.stowbase.weboffice.dto;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.weboffice.enums.WebOfficeSaveType;
 import com.stowbase.weboffice.enums.WebOfficeType;
+import java.io.InputStream;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.io.InputStream;
 
 @Builder(toBuilder = true)
 @Getter
 public class WebOfficeSaveDto {
-    
+
     private WebOfficeType webOfficeType;
     private Long openTimestamp;
     private Integer loginUserSeq;
@@ -25,5 +24,4 @@ public class WebOfficeSaveDto {
 
     /** 감사 로그 행위자 - 웹오피스는 SecurityContext가 없어 호출부가 조회한 User를 싣는다. */
     private UserDetailData actor;
-    
 }

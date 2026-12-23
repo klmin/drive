@@ -1,17 +1,16 @@
 package com.stowbase.accessrestriction.repository;
 
+import static com.stowbase.jooq.Tables.TB_ACCESS_ALLOWED_COUNTRY;
+
 import com.stowbase.accessrestriction.entity.AccessAllowedCountry;
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.global.jooq.JooqBatches;
 import com.stowbase.jooq.tables.records.TbAccessAllowedCountryRecord;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_ACCESS_ALLOWED_COUNTRY;
 
 /**
  * tb_access_allowed_country 쓰기 — 구 AccessAllowedCountryMapper.xml 의 deleteByTenant(JPQL)·insertAll(**JDBC 배치**) (§1 v2). 읽기는 {@link DefaultAccessAllowedCountryQueryRepository}.

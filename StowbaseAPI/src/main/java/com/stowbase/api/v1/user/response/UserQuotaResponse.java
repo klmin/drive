@@ -10,10 +10,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record UserQuotaResponse(
         Long totalQuotaByte,
         Long useQuotaByte,
-        @Schema(description = "Bytes reserved by uploads still in progress. Not included in useQuotaByte; committed only when each upload completes.")
+
+        @Schema(
+                description =
+                        "Bytes reserved by uploads still in progress. Not included in useQuotaByte; committed only when each upload completes.")
         Long uploadingByte,
-        Boolean hasUnread
-) {
+
+        Boolean hasUnread) {
     public static UserQuotaResponse of(UserQuotaData dto, long uploadingByte) {
         return new UserQuotaResponse(dto.getTotalQuotaByte(), dto.getUseQuotaByte(), uploadingByte, false);
     }

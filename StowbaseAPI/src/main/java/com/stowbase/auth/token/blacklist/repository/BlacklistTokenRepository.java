@@ -1,7 +1,6 @@
 package com.stowbase.auth.token.blacklist.repository;
 
 import com.stowbase.auth.token.blacklist.entity.BlacklistToken;
-
 import java.time.Instant;
 import java.util.List;
 

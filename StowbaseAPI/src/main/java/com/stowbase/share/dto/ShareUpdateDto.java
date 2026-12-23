@@ -10,7 +10,7 @@ import lombok.Getter;
 @Builder
 @Getter
 public class ShareUpdateDto implements PermissionHolder {
-    
+
     private Long shareSeq;
     private Integer userSeq;
     private Integer ownerTenantSeq;

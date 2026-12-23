@@ -1,5 +1,10 @@
 package com.stowbase.share.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_SHARE;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbShare;
 import org.jooq.CommonTableExpression;
@@ -10,11 +15,6 @@ import org.jooq.Record;
 import org.jooq.Table;
 import org.jooq.impl.SQLDataType;
 
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_SHARE;
-import static org.jooq.impl.DSL.*;
-
 /**
  * 공유 트리 탐색 공용 jOOQ 조각 — 구 ShareMapper.xml·ShareTargetMapper.xml 의 {@code <sql>} 루트 CTE({@code root_data})와 재귀({@code resource_recursive}).
  * 공유 nearest·해제 범위({@link DefaultShareQueryRepository})와 공유 대상 nearest·해제 범위({@code DefaultShareTargetQueryRepository})가 같이 쓴다.
@@ -24,8 +24,7 @@ import static org.jooq.impl.DSL.*;
  */
 public final class ShareTreeJooq {
 
-    private ShareTreeJooq() {
-    }
+    private ShareTreeJooq() {}
 
     public static final String ROOT_DATA = "root_data";
     public static final String RESOURCE_RECURSIVE = "resource_recursive";
@@ -33,8 +32,8 @@ public final class ShareTreeJooq {
     /** share-resource-root-data-cte / share-nearest-root-resource-cte — 리소스 하나(user_seq·resource_seq·is_delete). */
     public static CommonTableExpression<?> rootByResource(Integer userSeq, Long resourceSeq, Boolean isDelete) {
         TbResource r = TB_RESOURCE;
-        return name(ROOT_DATA).as(
-                select(r.RESOURCE_SEQ, r.PARENT_FOLDER_SEQ, r.USER_SEQ, r.RESOURCE_TYPE)
+        return name(ROOT_DATA)
+                .as(select(r.RESOURCE_SEQ, r.PARENT_FOLDER_SEQ, r.USER_SEQ, r.RESOURCE_TYPE)
                         .from(r)
                         .where(eq(r.USER_SEQ, userSeq))
                         .and(eq(r.RESOURCE_SEQ, resourceSeq))
@@ -45,10 +44,14 @@ public final class ShareTreeJooq {
     public static CommonTableExpression<?> rootByShare(Integer userSeq, Long shareSeq, Boolean isDelete) {
         TbShare a = TB_SHARE.as("a");
         TbResource b = TB_RESOURCE.as("b");
-        return name(ROOT_DATA).as(
-                select(a.RESOURCE_SEQ, a.USER_SEQ, b.PARENT_FOLDER_SEQ, b.RESOURCE_TYPE)
+        return name(ROOT_DATA)
+                .as(select(a.RESOURCE_SEQ, a.USER_SEQ, b.PARENT_FOLDER_SEQ, b.RESOURCE_TYPE)
                         .from(a)
-                        .join(b).on(a.USER_SEQ.eq(b.USER_SEQ).and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ)).and(eq(b.IS_DELETE, isDelete)))
+                        .join(b)
+                        .on(a.USER_SEQ
+                                .eq(b.USER_SEQ)
+                                .and(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ))
+                                .and(eq(b.IS_DELETE, isDelete)))
                         .where(eq(a.USER_SEQ, userSeq))
                         .and(eq(a.SHARE_SEQ, shareSeq)));
     }
@@ -64,14 +67,28 @@ public final class ShareTreeJooq {
         Condition step = descendants
                 ? a.PARENT_FOLDER_SEQ.eq(col("b", "node_seq", SQLDataType.BIGINT))
                 : a.RESOURCE_SEQ.eq(col("b", "parent_folder_seq", SQLDataType.BIGINT));
-        return name(RESOURCE_RECURSIVE).as(
-                select(col(null, "resource_seq", SQLDataType.BIGINT), col(null, "resource_seq", SQLDataType.BIGINT).as("node_seq"), col(null, "parent_folder_seq", SQLDataType.BIGINT),
-                        col(null, "user_seq", SQLDataType.INTEGER), col(null, "resource_type", SQLDataType.VARCHAR), inline(0).as("depth"))
+        return name(RESOURCE_RECURSIVE)
+                .as(select(
+                                col(null, "resource_seq", SQLDataType.BIGINT),
+                                col(null, "resource_seq", SQLDataType.BIGINT).as("node_seq"),
+                                col(null, "parent_folder_seq", SQLDataType.BIGINT),
+                                col(null, "user_seq", SQLDataType.INTEGER),
+                                col(null, "resource_type", SQLDataType.VARCHAR),
+                                inline(0).as("depth"))
                         .from(table(name(ROOT_DATA)))
-                        .unionAll(select(col("b", "resource_seq", SQLDataType.BIGINT), a.RESOURCE_SEQ.as("node_seq"), a.PARENT_FOLDER_SEQ, a.USER_SEQ, a.RESOURCE_TYPE.coerce(SQLDataType.VARCHAR),
-                                col("b", "depth", SQLDataType.INTEGER).plus(inline(1)))
+                        .unionAll(select(
+                                        col("b", "resource_seq", SQLDataType.BIGINT),
+                                        a.RESOURCE_SEQ.as("node_seq"),
+                                        a.PARENT_FOLDER_SEQ,
+                                        a.USER_SEQ,
+                                        a.RESOURCE_TYPE.coerce(SQLDataType.VARCHAR),
+                                        col("b", "depth", SQLDataType.INTEGER).plus(inline(1)))
                                 .from(a)
-                                .join(b).on(a.USER_SEQ.eq(col("b", "user_seq", SQLDataType.INTEGER)).and(step).and(eq(a.IS_DELETE, isDelete)))));
+                                .join(b)
+                                .on(a.USER_SEQ
+                                        .eq(col("b", "user_seq", SQLDataType.INTEGER))
+                                        .and(step)
+                                        .and(eq(a.IS_DELETE, isDelete)))));
     }
 
     /** CTE·파생 테이블 컬럼(이름 참조) — {@code table} 이 null 이면 한정자 없이. */

@@ -46,13 +46,17 @@ public class ConnectionRecordingAuthorizationService implements OAuth2Authorizat
         try {
             userSeq = Integer.parseInt(authorization.getPrincipalName());
         } catch (NumberFormatException e) {
-            log.error("[ConnectionRecordingAuthorizationService save] non-numeric principal - {}", authorization.getPrincipalName());
+            log.error(
+                    "[ConnectionRecordingAuthorizationService save] non-numeric principal - {}",
+                    authorization.getPrincipalName());
             return;
         }
 
         RegisteredClient client = registeredClientRepository.findById(authorization.getRegisteredClientId());
         if (client == null) {
-            log.error("[ConnectionRecordingAuthorizationService save] registered client not found - id : {}", authorization.getRegisteredClientId());
+            log.error(
+                    "[ConnectionRecordingAuthorizationService save] registered client not found - id : {}",
+                    authorization.getRegisteredClientId());
             return;
         }
 

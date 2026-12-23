@@ -10,7 +10,10 @@ package com.stowbase.upload.session.enums;
  * 그래서 COMPLETING = 미반영, COMPLETED = 반영이 항상 성립한다.
  */
 public enum UploadSessionStatus {
-    PENDING, COMPLETING, COMPLETED, FAILED;
+    PENDING,
+    COMPLETING,
+    COMPLETED,
+    FAILED;
 
     /** 진행 중(진행 중 용량 합계·사용자당 동시 세션 수에 잡힌다) */
     public boolean isActive() {

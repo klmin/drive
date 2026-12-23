@@ -1,5 +1,8 @@
 package com.stowbase.outbox;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.outbox.model.OutboxEvent;
 import com.stowbase.outbox.model.OutboxMessage;
 import com.stowbase.outbox.properties.OutboxProperty;
@@ -7,40 +10,43 @@ import com.stowbase.outbox.publisher.OutboxPublisher;
 import com.stowbase.outbox.repository.OutboxRepository;
 import com.stowbase.outbox.service.OutboxRelay;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import org.junit.jupiter.api.Test;
-import org.springframework.transaction.support.AbstractPlatformTransactionManager;
-import org.springframework.transaction.support.DefaultTransactionStatus;
-import org.springframework.transaction.support.TransactionTemplate;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.TreeMap;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.AbstractPlatformTransactionManager;
+import org.springframework.transaction.support.DefaultTransactionStatus;
+import org.springframework.transaction.support.TransactionTemplate;
 
 class OutboxRelayTest {
 
     private final InMemoryOutbox outbox = new InMemoryOutbox();
     private final RecordingPublisher publisher = new RecordingPublisher();
-    private final OutboxRelay relay = new OutboxRelay(outbox, publisher,
-                                                      new OutboxProperty(Duration.ofSeconds(1), 2, Duration.ofSeconds(10), Duration.ofSeconds(1), Duration.ofDays(3)),
-                                                      new TransactionTemplate(new NoopTransactionManager()), new SimpleMeterRegistry());
+    private final OutboxRelay relay = new OutboxRelay(
+            outbox,
+            publisher,
+            new OutboxProperty(
+                    Duration.ofSeconds(1), 2, Duration.ofSeconds(10), Duration.ofSeconds(1), Duration.ofDays(3)),
+            new TransactionTemplate(new NoopTransactionManager()),
+            new SimpleMeterRegistry());
 
     @Test
     void 미발행_행을_묶음_단위로_순서대로_모두_발행하고_표시한다() {
-        outbox.insertAll(List.of(OutboxEvent.contentChanged(7, 1), OutboxEvent.renamed(7, 1), OutboxEvent.trashed(7, 2)), Instant.now());
+        outbox.insertAll(
+                List.of(OutboxEvent.contentChanged(7, 1), OutboxEvent.renamed(7, 1), OutboxEvent.trashed(7, 2)),
+                Instant.now());
 
         int published = relay.relayDue();
 
         assertThat(published).isEqualTo(3);
-        assertThat(publisher.batches).hasSize(2);   // 2 + 1
-        assertThat(publisher.batches.stream().flatMap(List::stream).map(OutboxMessage::outboxSeq)).containsExactly(1L, 2L, 3L);
+        assertThat(publisher.batches).hasSize(2); // 2 + 1
+        assertThat(publisher.batches.stream().flatMap(List::stream).map(OutboxMessage::outboxSeq))
+                .containsExactly(1L, 2L, 3L);
         assertThat(outbox.countUnpublished()).isZero();
-        assertThat(relay.relayDue()).isZero();       // 다시 돌려도 보낼 것이 없다
+        assertThat(relay.relayDue()).isZero(); // 다시 돌려도 보낼 것이 없다
     }
 
     @Test
@@ -74,7 +80,8 @@ class OutboxRelayTest {
         private long seq;
 
         static OutboxMessage message(long seq, OutboxEvent e) {
-            return new OutboxMessage(seq, e.aggregateType(), e.aggregateSeq(), e.userSeq(), e.eventType(), e.payload(), Instant.EPOCH);
+            return new OutboxMessage(
+                    seq, e.aggregateType(), e.aggregateSeq(), e.userSeq(), e.eventType(), e.payload(), Instant.EPOCH);
         }
 
         @Override
@@ -84,7 +91,10 @@ class OutboxRelayTest {
 
         @Override
         public List<OutboxMessage> findUnpublished(int limit) {
-            return rows.values().stream().filter(m -> !published.containsKey(m.outboxSeq())).limit(limit).toList();
+            return rows.values().stream()
+                    .filter(m -> !published.containsKey(m.outboxSeq()))
+                    .limit(limit)
+                    .toList();
         }
 
         @Override
@@ -127,15 +137,12 @@ class OutboxRelayTest {
         }
 
         @Override
-        protected void doBegin(Object transaction, org.springframework.transaction.TransactionDefinition definition) {
-        }
+        protected void doBegin(Object transaction, org.springframework.transaction.TransactionDefinition definition) {}
 
         @Override
-        protected void doCommit(DefaultTransactionStatus status) {
-        }
+        protected void doCommit(DefaultTransactionStatus status) {}
 
         @Override
-        protected void doRollback(DefaultTransactionStatus status) {
-        }
+        protected void doRollback(DefaultTransactionStatus status) {}
     }
 }

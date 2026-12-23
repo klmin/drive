@@ -1,12 +1,11 @@
 package com.stowbase.api.v1.admin.auditlog.usecase;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 @DisplayName("AuditLogCsvRows 조각 쓰기·중복 제거")
 class AuditLogCsvRowsTest {
@@ -26,9 +25,10 @@ class AuditLogCsvRowsTest {
         int duplicates = AuditLogCsvRows.write(bytes(csv), true, out);
 
         assertThat(duplicates).isEqualTo(1);
-        assertThat(out.toString(StandardCharsets.UTF_8)).isEqualTo(BOM + HEADER
-                + "1,e2,LOGIN,2026-10-01T00:00:02Z,\r\n"
-                + "1,e1,FILE_PREVIEW,2026-10-01T00:00:01Z,a.docx\r\n");
+        assertThat(out.toString(StandardCharsets.UTF_8))
+                .isEqualTo(BOM + HEADER
+                        + "1,e2,LOGIN,2026-10-01T00:00:02Z,\r\n"
+                        + "1,e1,FILE_PREVIEW,2026-10-01T00:00:01Z,a.docx\r\n");
     }
 
     @Test

@@ -6,6 +6,8 @@ import com.stowbase.branding.enums.BrandingImageType;
 
 public interface BrandingFindService {
     BrandingMetaData findMetaOrThrow(int tenantSeq);
+
     BrandingMetaData findMeta(int tenantSeq);
+
     BrandingImageData findBrandingImage(int tenantSeq, BrandingImageType brandingImageType);
 }

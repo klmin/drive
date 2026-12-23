@@ -1,14 +1,13 @@
 package com.stowbase.global.jpa.audit;
 
 import jakarta.persistence.MappedSuperclass;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
-
-import java.time.Instant;
 
 /**
  * 감사 상위 클래스 3단 — 등록일·등록자 + 수정자(update_user_seq)·수정일(update_date).

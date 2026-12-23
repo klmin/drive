@@ -1,18 +1,17 @@
 package com.stowbase.systemconfig.repository;
 
+import static com.stowbase.jooq.Tables.TB_SYSTEM_CONFIG;
+import static org.jooq.impl.DSL.excluded;
+
 import com.stowbase.global.jooq.JooqBatches;
 import com.stowbase.systemconfig.entity.SystemConfig;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.Query;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_SYSTEM_CONFIG;
-import static org.jooq.impl.DSL.excluded;
 
 /**
  * tb_system_config 쓰기 — upsert 는 jOOQ(구 SystemConfigMapper.xml 의 upsert statement), upsert 직전 판정 count 는 JPQL({@link SystemConfigJpaRepository}). 조회는 {@link DefaultSystemConfigQueryRepository}(JPQL 생성자 식).
@@ -46,7 +45,11 @@ public class DefaultSystemConfigRepository implements SystemConfigRepository {
         if (list.isEmpty()) {
             return;
         }
-        JooqBatches.batched(dsl, list, (batchedDsl, systemConfig) -> upsertQuery(batchedDsl, systemConfig).execute());
+        JooqBatches.batched(
+                dsl,
+                list,
+                (batchedDsl, systemConfig) ->
+                        upsertQuery(batchedDsl, systemConfig).execute());
     }
 
     @Override
@@ -64,10 +67,19 @@ public class DefaultSystemConfigRepository implements SystemConfigRepository {
 
     /** 새 행은 update_* NULL(등록 후 미수정), 충돌(갱신) 때만 엔티티의 update 값을 직접 바인딩한다. */
     private static Query upsertQuery(DSLContext dsl, SystemConfig c) {
-        return dsl.insertInto(TB_SYSTEM_CONFIG,
-                        TB_SYSTEM_CONFIG.TENANT_SEQ, TB_SYSTEM_CONFIG.SETTING_KEY, TB_SYSTEM_CONFIG.VALUE_TEXT,
-                        TB_SYSTEM_CONFIG.REGISTER_DATE, TB_SYSTEM_CONFIG.REGISTER_USER_SEQ)
-                .values(c.getTenantSeq(), c.getSettingKey(), c.getValueText(), c.getRegisterDate(), c.getRegisterUserSeq())
+        return dsl.insertInto(
+                        TB_SYSTEM_CONFIG,
+                        TB_SYSTEM_CONFIG.TENANT_SEQ,
+                        TB_SYSTEM_CONFIG.SETTING_KEY,
+                        TB_SYSTEM_CONFIG.VALUE_TEXT,
+                        TB_SYSTEM_CONFIG.REGISTER_DATE,
+                        TB_SYSTEM_CONFIG.REGISTER_USER_SEQ)
+                .values(
+                        c.getTenantSeq(),
+                        c.getSettingKey(),
+                        c.getValueText(),
+                        c.getRegisterDate(),
+                        c.getRegisterUserSeq())
                 .onConflict(TENANT_KEY, TB_SYSTEM_CONFIG.SETTING_KEY)
                 .doUpdate()
                 .set(TB_SYSTEM_CONFIG.VALUE_TEXT, excluded(TB_SYSTEM_CONFIG.VALUE_TEXT))
@@ -78,10 +90,19 @@ public class DefaultSystemConfigRepository implements SystemConfigRepository {
     /** 글로벌 행이 없을 때만 넣는다. 여러 WAS 가 동시에 넣어도 먼저 들어간 값이 남는다(새 행이라 update_* 는 NULL). */
     @Override
     public void insertGlobalIfAbsent(SystemConfig systemConfig) {
-        dsl.insertInto(TB_SYSTEM_CONFIG,
-                        TB_SYSTEM_CONFIG.TENANT_SEQ, TB_SYSTEM_CONFIG.SETTING_KEY, TB_SYSTEM_CONFIG.VALUE_TEXT,
-                        TB_SYSTEM_CONFIG.REGISTER_DATE, TB_SYSTEM_CONFIG.REGISTER_USER_SEQ)
-                .values(null, systemConfig.getSettingKey(), systemConfig.getValueText(), systemConfig.getRegisterDate(), systemConfig.getRegisterUserSeq())
+        dsl.insertInto(
+                        TB_SYSTEM_CONFIG,
+                        TB_SYSTEM_CONFIG.TENANT_SEQ,
+                        TB_SYSTEM_CONFIG.SETTING_KEY,
+                        TB_SYSTEM_CONFIG.VALUE_TEXT,
+                        TB_SYSTEM_CONFIG.REGISTER_DATE,
+                        TB_SYSTEM_CONFIG.REGISTER_USER_SEQ)
+                .values(
+                        null,
+                        systemConfig.getSettingKey(),
+                        systemConfig.getValueText(),
+                        systemConfig.getRegisterDate(),
+                        systemConfig.getRegisterUserSeq())
                 .onConflict(TENANT_KEY, TB_SYSTEM_CONFIG.SETTING_KEY)
                 .doNothing()
                 .execute();

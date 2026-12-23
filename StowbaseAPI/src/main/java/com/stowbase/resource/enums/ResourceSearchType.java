@@ -8,7 +8,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum ResourceSearchType {
-    MY, ALL;
+    MY,
+    ALL;
 
     @JsonCreator
     public static ResourceSearchType from(String value) {

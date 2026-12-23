@@ -26,13 +26,17 @@ public class SuperAdminBaseDomainUseCase {
         if (current == null) {
             return new SuperAdminBaseDomainResponse(null, null, null, null, null);
         }
-        return new SuperAdminBaseDomainResponse(current.getBaseDomainSeq(), current.getBaseDomain(),
-                current.getScheme(), current.getPort(), current.getAddress());
+        return new SuperAdminBaseDomainResponse(
+                current.getBaseDomainSeq(),
+                current.getBaseDomain(),
+                current.getScheme(),
+                current.getPort(),
+                current.getAddress());
     }
-    
+
     @Transactional
     public void upsert(SuperAdminBaseDomainUpsertRequest request) {
-        
+
         BaseDomainData current = baseDomainFindService.findCurrent();
         BaseDomainUpsertResult saved = baseDomainService.upsert(request.bd());
 

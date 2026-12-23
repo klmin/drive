@@ -1,8 +1,6 @@
 package com.stowbase.api.response;
 
-public record DownloadLinkResponse(
-        String linkUrl
-) {
+public record DownloadLinkResponse(String linkUrl) {
     private static final String DOWNLOAD_TOKEN_PARAM = "dt";
 
     private static String buildDownloadUrl(String endPoint, String token) {
@@ -25,4 +23,3 @@ public record DownloadLinkResponse(
         return new DownloadLinkResponse(buildDownloadUrl("/resources/" + resourceSeq + "/versions/download", token));
     }
 }
-

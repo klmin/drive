@@ -20,6 +20,4 @@ public record SuperAdminTenantQuotaCapacityResponse(
         /** 테넌트 사용자 할당량 합(byte) — tenantSeq 없음(등록)이면 null */
         Long tenantAllocatedQuotaByte,
         /** 최소 총 용량: 관리형 SINGLE은 실제 사용량(최소 1), 나머지는 사용자 할당량 합(최소 1). */
-        Long tenantMinimumQuotaByte
-) {
-}
+        Long tenantMinimumQuotaByte) {}

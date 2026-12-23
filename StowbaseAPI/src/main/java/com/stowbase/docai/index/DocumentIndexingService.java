@@ -7,10 +7,6 @@ import com.stowbase.docai.repository.DocumentRepository;
 import com.stowbase.docai.source.DocumentSource;
 import com.stowbase.docai.source.DocumentSourceReader;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.support.TransactionTemplate;
-
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -20,6 +16,9 @@ import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 색인기(extracted 토픽) — PG 청크 → 임베딩(배치) → OpenSearch bulk → 상태 INDEXED.
@@ -51,19 +50,22 @@ public class DocumentIndexingService {
 
     /** @return 색인했으면 true */
     public boolean index(int userSeq, long resourceSeq, Instant sourceAt, boolean reindex) {
-        DocumentIndexState state = documentRepository.findIndex(userSeq, resourceSeq).orElse(null);
+        DocumentIndexState state =
+                documentRepository.findIndex(userSeq, resourceSeq).orElse(null);
         if (state == null || !state.status().hasChunks()) {
             return false;
         }
-        if (state.status() == DocumentIndexStatus.INDEXED && !reindex && indexedAs().equals(state.embeddingModel())) {
+        if (state.status() == DocumentIndexStatus.INDEXED
+                && !reindex
+                && indexedAs().equals(state.embeddingModel())) {
             return false;
         }
         DocumentSource source = sourceReader.find(userSeq, resourceSeq).orElse(null);
         if (source == null || !source.isLiveFile() || !Objects.equals(source.storageKey(), state.contentKey())) {
-            return false;   // 휴지통·삭제·이동(다른 소유자)·새 내용 — 각각 해당 이벤트가 처리
+            return false; // 휴지통·삭제·이동(다른 소유자)·새 내용 — 각각 해당 이벤트가 처리
         }
         if (!tenantPolicy.isEnabled(source.tenantSeq())) {
-            return false;   // 다른 기능(민감정보 탐지) 때문에 추출만 한 테넌트 — 본문을 임베딩 API 로 보내지 않는다. 상태는 EXTRACTED 로 남는다
+            return false; // 다른 기능(민감정보 탐지) 때문에 추출만 한 테넌트 — 본문을 임베딩 API 로 보내지 않는다. 상태는 EXTRACTED 로 남는다
         }
 
         var chunks = documentRepository.findChunks(userSeq, resourceSeq, state.versionNumber());
@@ -77,10 +79,12 @@ public class DocumentIndexingService {
             indexed.add(new IndexedChunk(c.chunkNo(), c.content(), c.pageNo(), vectors.get(i)));
         }
         started = System.nanoTime();
-        searchIndex.replaceDocument(IndexedFile.of(source, contentRev(state.contentKey())), FileVector.centroid(vectors), indexed);
+        searchIndex.replaceDocument(
+                IndexedFile.of(source, contentRev(state.contentKey())), FileVector.centroid(vectors), indexed);
         metrics.bulkIndexed(Duration.ofNanos(System.nanoTime() - started));
 
-        Integer updated = tx.execute(s -> documentRepository.markIndexed(userSeq, resourceSeq, state.contentKey(), indexedAs()));
+        Integer updated =
+                tx.execute(s -> documentRepository.markIndexed(userSeq, resourceSeq, state.contentKey(), indexedAs()));
         reconcile(source, state.contentKey());
         if (updated != null && updated == 1 && sourceAt != null) {
             metrics.searchable(Duration.between(sourceAt, Instant.now()));
@@ -103,7 +107,8 @@ public class DocumentIndexingService {
 
     /** 쓴 뒤 PG 현재 상태와 맞춘다 */
     private void reconcile(DocumentSource written, String contentKey) {
-        DocumentSource current = sourceReader.find(written.userSeq(), written.resourceSeq()).orElse(null);
+        DocumentSource current =
+                sourceReader.find(written.userSeq(), written.resourceSeq()).orElse(null);
         if (current == null || !current.isLiveFile()) {
             searchIndex.deleteResources(List.of(written.resourceSeq()));
         } else if (!sameMeta(written, current)) {
@@ -112,7 +117,9 @@ public class DocumentIndexingService {
     }
 
     private static boolean sameMeta(DocumentSource a, DocumentSource b) {
-        return Objects.equals(a.name(), b.name()) && a.ancestorSeqs().equals(b.ancestorSeqs()) && a.userSeq() == b.userSeq();
+        return Objects.equals(a.name(), b.name())
+                && a.ancestorSeqs().equals(b.ancestorSeqs())
+                && a.userSeq() == b.userSeq();
     }
 
     /** 색인에 스토리지 key 를 그대로 두지 않는다 — 내용 구분용 짧은 해시 */

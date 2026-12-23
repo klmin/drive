@@ -1,13 +1,12 @@
 package com.stowbase.weboffice.httpstorage;
 
-import org.springframework.http.HttpStatus;
-
 import java.io.*;
 import java.nio.file.*;
-import java.nio.file.attribute.PosixFilePermissions;
 import java.nio.file.attribute.PosixFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import org.springframework.http.HttpStatus;
 
 /** Validates a one-shot upload before any Stowbase resource or quota is changed. */
 public final class HttpStorageBody implements AutoCloseable {
@@ -18,7 +17,10 @@ public final class HttpStorageBody implements AutoCloseable {
     private final String sha256;
 
     private HttpStorageBody(Path file, byte[] json, long length, String sha256) {
-        this.file = file; this.json = json; this.length = length; this.sha256 = sha256;
+        this.file = file;
+        this.json = json;
+        this.length = length;
+        this.sha256 = sha256;
     }
 
     public static HttpStorageBody read(InputStream input, long expected, boolean upload) throws IOException {
@@ -31,8 +33,11 @@ public final class HttpStorageBody implements AutoCloseable {
                 // Windows does not support POSIX creation attributes. Check the actual temp
                 // filesystem; keep owner-only permissions on POSIX and native ACLs elsewhere.
                 staged = Files.getFileStore(tempDirectory).supportsFileAttributeView(PosixFileAttributeView.class)
-                        ? Files.createTempFile(tempDirectory, "stowbase-tfo-", ".upload",
-                            PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
+                        ? Files.createTempFile(
+                                tempDirectory,
+                                "stowbase-tfo-",
+                                ".upload",
+                                PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
                         : Files.createTempFile(tempDirectory, "stowbase-tfo-", ".upload");
             }
             ByteArrayOutputStream small = upload ? null : new ByteArrayOutputStream();
@@ -49,7 +54,10 @@ public final class HttpStorageBody implements AutoCloseable {
                 }
             }
             if (length != expected) throw HttpStorageException.unauthorized();
-            return new HttpStorageBody(staged, upload ? null : small.toByteArray(), length,
+            return new HttpStorageBody(
+                    staged,
+                    upload ? null : small.toByteArray(),
+                    length,
                     HexFormat.of().formatHex(digest.digest()));
         } catch (java.security.NoSuchAlgorithmException exception) {
             throw new IllegalStateException(exception);
@@ -59,9 +67,24 @@ public final class HttpStorageBody implements AutoCloseable {
         }
     }
 
-    public long length() { return length; }
-    public String sha256() { return sha256; }
-    public byte[] json() { return json; }
-    public InputStream open() throws IOException { return Files.newInputStream(file); }
-    @Override public void close() throws IOException { if (file != null) Files.deleteIfExists(file); }
+    public long length() {
+        return length;
+    }
+
+    public String sha256() {
+        return sha256;
+    }
+
+    public byte[] json() {
+        return json;
+    }
+
+    public InputStream open() throws IOException {
+        return Files.newInputStream(file);
+    }
+
+    @Override
+    public void close() throws IOException {
+        if (file != null) Files.deleteIfExists(file);
+    }
 }

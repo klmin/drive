@@ -1,5 +1,9 @@
 package com.stowbase.global.security;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,10 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 내부 체인({@code /api/**}) 역할 경로 규칙 — 동작 역할(토큰 role 1개) 기준, 하이어라키는 SUPER_ADMIN > ADMIN 만.
@@ -27,12 +27,15 @@ class InternalApiRoleAuthorizationTest extends AbstractMvcTest {
     private static final String SUPER_ADMIN_TENANTS = "/api/v1/super-admin/tenants";
     /** 드라이브(사용자 전용) */
     private static final String QUOTA = "/api/v1/users/quota";
+
     private static final String TREE = "/api/v1/resources/tree";
     /** 공용 + 익명(@AnonymousAccessible) */
     private static final String ME = "/api/v1/users";
+
     private static final String CONFIG = "/api/v1/config";
     /** 공용 */
     private static final String LICENSE_STATUS = "/api/v1/config/license-status";
+
     private static final String USER_EXISTS = "/api/v1/users/exists?userId=x@x.com";
     /** 익명 허용 드라이브(@AnonymousAccessible) */
     private static final String RESOURCE_DETAIL = "/api/v1/resources/1";
@@ -51,8 +54,7 @@ class InternalApiRoleAuthorizationTest extends AbstractMvcTest {
 
     /** 슈퍼관리자 경로 — 접두 없는 요청은 테넌트 판별을 건너뛰어 테넌트 사용자는 인가 전에 TenantBoundaryFilter 가 403(REQUEST_006) */
     private void expectForbidden(String url) throws Exception {
-        mockMvc.perform(withHost(MockMvcRequestBuilders.get(url)))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(withHost(MockMvcRequestBuilders.get(url))).andExpect(status().isForbidden());
     }
 
     private void expectDenied(String url) throws Exception {
@@ -60,12 +62,11 @@ class InternalApiRoleAuthorizationTest extends AbstractMvcTest {
     }
 
     private void expectAllowed(MockHttpServletRequestBuilder request) throws Exception {
-        mockMvc.perform(withHost(request))
-                .andExpect(result -> {
-                    int status = result.getResponse().getStatus();
-                    assertNotEquals(HttpStatus.FORBIDDEN.value(), status, "이 role 로 인가를 통과해야 한다");
-                    assertNotEquals(HttpStatus.UNAUTHORIZED.value(), status, "이 role 로 인증돼 있어야 한다");
-                });
+        mockMvc.perform(withHost(request)).andExpect(result -> {
+            int status = result.getResponse().getStatus();
+            assertNotEquals(HttpStatus.FORBIDDEN.value(), status, "이 role 로 인가를 통과해야 한다");
+            assertNotEquals(HttpStatus.UNAUTHORIZED.value(), status, "이 role 로 인증돼 있어야 한다");
+        });
     }
 
     private void expectAllowed(String url) throws Exception {
@@ -79,9 +80,8 @@ class InternalApiRoleAuthorizationTest extends AbstractMvcTest {
         @Test
         @DisplayName("@AnonymousAccessible 경로·공용·드라이브 모두 401")
         void allProtectedPaths_return401() throws Exception {
-            for (String url : new String[]{ME, CONFIG, RESOURCE_DETAIL, TREE, LICENSE_STATUS, ADMINS}) {
-                mockMvc.perform(withHost(MockMvcRequestBuilders.get(url)))
-                        .andExpect(status().isUnauthorized());
+            for (String url : new String[] {ME, CONFIG, RESOURCE_DETAIL, TREE, LICENSE_STATUS, ADMINS}) {
+                mockMvc.perform(withHost(MockMvcRequestBuilders.get(url))).andExpect(status().isUnauthorized());
             }
         }
     }

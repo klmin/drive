@@ -1,5 +1,8 @@
 package com.stowbase.user.service.impl;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.common.StowbaseIntegrationTest;
 import com.stowbase.user.enums.RoleType;
@@ -7,9 +10,6 @@ import com.stowbase.user.role.service.UserRoleFindService;
 import com.stowbase.user.service.UserService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @StowbaseIntegrationTest
 class DefaultUserServiceTest {
@@ -32,6 +32,4 @@ class DefaultUserServiceTest {
         assertFalse(userRoleFindService.holds(StowbaseFixtures.ADMIN, RoleType.ANONYMOUS));
         assertTrue(userRoleFindService.holds(StowbaseFixtures.ADMIN, RoleType.ADMIN));
     }
-
-
 }

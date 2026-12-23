@@ -4,14 +4,13 @@ import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.crypto.MACVerifier;
 import com.nimbusds.jwt.SignedJWT;
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -37,8 +36,11 @@ public class HttpStorageRequestVerifier {
             String signingKey = configuration.getOfficeHttpStorageRequestJwtSecret();
             require(signingKey != null && signingKey.getBytes(StandardCharsets.UTF_8).length >= 32);
             require(JWSAlgorithm.HS256.equals(jwt.getHeader().getAlgorithm()));
-            require(jwt.getHeader().getType() != null && "tfo-storage-request+jwt".equals(jwt.getHeader().getType().toString()));
-            require(jwt.getHeader().getCriticalParams() == null || jwt.getHeader().getCriticalParams().isEmpty());
+            require(jwt.getHeader().getType() != null
+                    && "tfo-storage-request+jwt"
+                            .equals(jwt.getHeader().getType().toString()));
+            require(jwt.getHeader().getCriticalParams() == null
+                    || jwt.getHeader().getCriticalParams().isEmpty());
             require(jwt.verify(new MACVerifier(signingKey.getBytes(StandardCharsets.UTF_8))));
             var claims = jwt.getJWTClaimsSet();
             require("thinkfree-office".equals(claims.getIssuer()));
@@ -48,9 +50,13 @@ public class HttpStorageRequestVerifier {
             Instant now = Instant.now();
             Instant issued = claims.getIssueTime().toInstant();
             Instant expires = claims.getExpirationTime().toInstant();
-            require(!issued.isAfter(now) && expires.isAfter(now) && expires.isAfter(issued)
+            require(!issued.isAfter(now)
+                    && expires.isAfter(now)
+                    && expires.isAfter(issued)
                     && !expires.isAfter(issued.plusSeconds(60)));
-            require(claims.getJWTID() != null && !claims.getJWTID().isBlank() && claims.getJWTID().length() <= 64);
+            require(claims.getJWTID() != null
+                    && !claims.getJWTID().isBlank()
+                    && claims.getJWTID().length() <= 64);
             Map<String, Object> signed = claims.getJSONObjectClaim("request");
             require(adapter.equals(signed.get("adapter")));
             require(request.getMethod().equals(signed.get("method")));
@@ -66,7 +72,8 @@ public class HttpStorageRequestVerifier {
             require(request.getHeader("Transfer-Encoding") == null && request.getHeader("Content-Encoding") == null);
             List<String> lengths = Collections.list(request.getHeaders("Content-Length"));
             require(lengths.size() <= 1);
-            if (size > 0 || "PUT".equals(request.getMethod()) || "POST".equals(request.getMethod())) require(lengths.size() == 1);
+            if (size > 0 || "PUT".equals(request.getMethod()) || "POST".equals(request.getMethod()))
+                require(lengths.size() == 1);
             if (!lengths.isEmpty()) require(lengths.get(0).matches("[0-9]+") && Long.parseLong(lengths.get(0)) == size);
             ClientMetadata metadata = clientMetadata(signed.get("client_metadata"));
             Object conn = signed.get("office_connection_id");
@@ -78,8 +85,8 @@ public class HttpStorageRequestVerifier {
                 require(value == null || value instanceof String);
                 saveType = (String) value;
             }
-            return new VerifiedRequest(adapter, claims.getJWTID(), expires, size, (String) sha,
-                    metadata, (String) conn, saveType);
+            return new VerifiedRequest(
+                    adapter, claims.getJWTID(), expires, size, (String) sha, metadata, (String) conn, saveType);
         } catch (HttpStorageException exception) {
             throw exception;
         } catch (Exception exception) {
@@ -92,8 +99,13 @@ public class HttpStorageRequestVerifier {
         // Stateless validation deliberately does not record jti: replay within JWT validity is not deduplicated.
     }
 
-    private static boolean integer(Object value) { return value instanceof Long || value instanceof Integer; }
-    private static void require(boolean valid) { if (!valid) throw HttpStorageException.unauthorized(); }
+    private static boolean integer(Object value) {
+        return value instanceof Long || value instanceof Integer;
+    }
+
+    private static void require(boolean valid) {
+        if (!valid) throw HttpStorageException.unauthorized();
+    }
 
     private ClientMetadata clientMetadata(Object value) {
         // Unsupported operations may omit metadata; document and LIST authorization require it.
@@ -119,6 +131,13 @@ public class HttpStorageRequestVerifier {
 
     public record ClientMetadata(HttpStorageSession session) {}
 
-    public record VerifiedRequest(String adapter, String jti, Instant expiresAt, long length,
-                                  String sha256, ClientMetadata metadata, String connectionId, String saveType) {}
+    public record VerifiedRequest(
+            String adapter,
+            String jti,
+            Instant expiresAt,
+            long length,
+            String sha256,
+            ClientMetadata metadata,
+            String connectionId,
+            String saveType) {}
 }

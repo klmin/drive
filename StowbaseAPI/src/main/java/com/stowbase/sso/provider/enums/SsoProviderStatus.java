@@ -9,9 +9,8 @@ import lombok.Getter;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum SsoProviderStatus {
     ACTIVE,
-    INACTIVE
-    ;
-    
+    INACTIVE;
+
     @JsonCreator
     public static SsoProviderStatus from(String value) {
         return value == null ? null : valueOf(value.toUpperCase());

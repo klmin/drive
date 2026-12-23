@@ -16,15 +16,22 @@ public class PiiEventListener {
     private final JsonMapper jsonMapper;
     private final PiiScanService scanService;
 
-    @KafkaListener(id = "pii-scan", groupId = "stowbase-pii-scan", topics = OutboxTopics.DOCUMENT_EXTRACTED,
-                   containerFactory = PiiConfig.CONTAINER_FACTORY)
+    @KafkaListener(
+            id = "pii-scan",
+            groupId = "stowbase-pii-scan",
+            topics = OutboxTopics.DOCUMENT_EXTRACTED,
+            containerFactory = PiiConfig.CONTAINER_FACTORY)
     public void onExtracted(String value) {
         OutboxMessage message = jsonMapper.readValue(value, OutboxMessage.class);
         try {
             scanService.scan(message.userSeq(), message.aggregateSeq());
         } catch (RuntimeException e) {
-            log.warn("[PiiScan] failed, will retry: outboxSeq={}, resource={}, user={}", message.outboxSeq(), message.aggregateSeq(),
-                     message.userSeq(), e);
+            log.warn(
+                    "[PiiScan] failed, will retry: outboxSeq={}, resource={}, user={}",
+                    message.outboxSeq(),
+                    message.aggregateSeq(),
+                    message.userSeq(),
+                    e);
             throw e;
         }
     }

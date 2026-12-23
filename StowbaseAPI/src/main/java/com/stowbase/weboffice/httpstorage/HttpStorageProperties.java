@@ -1,9 +1,9 @@
 package com.stowbase.weboffice.httpstorage;
 
+import java.time.Duration;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
-import java.time.Duration;
 
 /** Only lifetimes are deployment-wide; Office credentials are tenant settings. */
 @Getter

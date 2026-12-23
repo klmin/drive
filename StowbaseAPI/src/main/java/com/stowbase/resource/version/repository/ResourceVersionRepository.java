@@ -3,7 +3,6 @@ package com.stowbase.resource.version.repository;
 import com.stowbase.resource.version.data.ResourceVersionRowData;
 import com.stowbase.resource.version.entity.ResourceVersion;
 import com.stowbase.resource.version.query.*;
-
 import java.util.List;
 
 /**
@@ -16,15 +15,24 @@ public interface ResourceVersionRepository {
     void save(ResourceVersion entity);
     /** 고칠 행 로드(관리 엔티티) — 파티션 키 user_seq 포함, 없으면 null */
     ResourceVersion findByUserSeqAndResourceVersionSeq(int userSeq, long resourceVersionSeq);
+
     int delete(ResourceVersionDeleteQuery query);
+
     int deleteByResource(ResourceVersionDeleteQuery query);
+
     int deleteByResourceSeqList(ResourceVersionDeleteSeqListQuery query);
     /** 리소스의 모든 버전 행 잠금(version_number 순) — 값만 돌려준다 */
     List<ResourceVersionRowData> lockAllVersionsByResource(int userSeq, long resourceSeq);
+
     int decreaseAllVersionNumbers(ResourceVersionNumberQuery query);
+
     int temporaryVersionNumber(ResourceVersionNumberQuery query);
+
     int increaseAllVersionNumbers(ResourceVersionNumberQuery query);
+
     int updateUserSeqForResource(ResourceVersionUserUpdateQuery query);
+
     int updateUserSeqForResources(ResourcesVersionUserUpdateQuery query);
+
     int deleteByUserSeqList(List<Integer> userSeqList);
 }

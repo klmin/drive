@@ -1,23 +1,22 @@
 package com.stowbase.permission.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.converter.PermissionConverter;
 import com.stowbase.permission.data.ResourcePermissionData;
 import com.stowbase.permission.data.ResourceShareChainData;
 import com.stowbase.permission.data.ResourceShareChainItem;
 import com.stowbase.permission.repository.ResourcePermissionQueryRepository;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ResourcePermissionFindService 권한·사슬 조회 사이 삭제 경합")
@@ -40,16 +39,30 @@ class ResourcePermissionFindServiceFarthestRaceTest {
         var kept = new PartitionKey(OWNER, 1L);
         var deleted = new PartitionKey(OWNER, 2L);
 
-        given(resourcePermissionQueryRepository.findResourcePermissions(any())).willReturn(List.of(
-                ResourcePermissionData.builder().userSeq(OWNER).resourceSeq(1L).build(),
-                ResourcePermissionData.builder().userSeq(OWNER).resourceSeq(2L).build()));
+        given(resourcePermissionQueryRepository.findResourcePermissions(any()))
+                .willReturn(List.of(
+                        ResourcePermissionData.builder()
+                                .userSeq(OWNER)
+                                .resourceSeq(1L)
+                                .build(),
+                        ResourcePermissionData.builder()
+                                .userSeq(OWNER)
+                                .resourceSeq(2L)
+                                .build()));
         // 두 번째 조회 시점엔 2번이 이미 삭제돼 사슬이 1번 것만 온다
-        given(resourcePermissionQueryRepository.findResourcesShareChain(any())).willReturn(List.of(
-                ResourceShareChainData.builder().userSeq(OWNER).resourceSeq(1L)
-                        .chains(List.of(ResourceShareChainItem.builder().userSeq(OWNER).resourceSeq(1L).ancestorResourceSeq(1L).build()))
+        given(resourcePermissionQueryRepository.findResourcesShareChain(any()))
+                .willReturn(List.of(ResourceShareChainData.builder()
+                        .userSeq(OWNER)
+                        .resourceSeq(1L)
+                        .chains(List.of(ResourceShareChainItem.builder()
+                                .userSeq(OWNER)
+                                .resourceSeq(1L)
+                                .ancestorResourceSeq(1L)
+                                .build()))
                         .build()));
 
-        var map = resourcePermissionFindService.findResourcesPermissionWithFarthestMap(OWNER, List.of(kept, deleted), false);
+        var map = resourcePermissionFindService.findResourcesPermissionWithFarthestMap(
+                OWNER, List.of(kept, deleted), false);
 
         assertThat(map).containsOnlyKeys(kept);
         assertThat(map.get(deleted)).isNull();

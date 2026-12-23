@@ -2,14 +2,13 @@ package com.stowbase.cleanup.trash.data;
 
 import com.stowbase.partition.UserResourceGroup;
 import com.stowbase.resource.enums.ResourceType;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 휴지통 영구삭제 대상(사용자 1명) — 리소스 목록 → 버전 목록 3단. {@code DefaultTrashCleanUpQueryRepository} 가 행을 묶어 만든다(구 MyBatis resultMap collection).
@@ -60,5 +59,4 @@ public class TrashCleanUpTargetsData {
 
         return new UserResourceGroup(this.userSeq, resourceSeqList);
     }
-
 }

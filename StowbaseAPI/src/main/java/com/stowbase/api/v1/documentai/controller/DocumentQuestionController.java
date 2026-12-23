@@ -27,11 +27,15 @@ public class DocumentQuestionController {
 
     private final DocumentQuestionUseCase documentQuestionUseCase;
 
-    @Operation(summary = "Ask a question about your files",
-            description = "Finds relevant passages in files the user can view (own files and files shared with view permission) with hybrid search, "
-                          + "then answers from those passages only, citing them as [n].")
+    @Operation(
+            summary = "Ask a question about your files",
+            description =
+                    "Finds relevant passages in files the user can view (own files and files shared with view permission) with hybrid search, "
+                            + "then answers from those passages only, citing them as [n].")
     @PostMapping
-    public ResponseEntity<ApiResponse<DocumentAnswerResponse>> ask(@RequestBody DocumentQuestionRequest request, @AuthenticationPrincipal CustomUserDetails details) {
-        return ApiResponse.success(DocumentAnswerResponse.from(documentQuestionUseCase.ask(details.getUserSeq(), details.getTenantSeq(), request.question())));
+    public ResponseEntity<ApiResponse<DocumentAnswerResponse>> ask(
+            @RequestBody DocumentQuestionRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+        return ApiResponse.success(DocumentAnswerResponse.from(
+                documentQuestionUseCase.ask(details.getUserSeq(), details.getTenantSeq(), request.question())));
     }
 }

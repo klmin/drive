@@ -1,6 +1,5 @@
 package com.stowbase.resource.data;
 
-
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

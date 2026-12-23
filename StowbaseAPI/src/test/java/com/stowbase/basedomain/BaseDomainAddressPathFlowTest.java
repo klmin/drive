@@ -1,5 +1,9 @@
 package com.stowbase.basedomain;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
 import com.stowbase.api.v1.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
 import com.stowbase.api.v1.superadmin.basedomain.usecase.SuperAdminBaseDomainUseCase;
@@ -11,6 +15,8 @@ import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.addressing.TenantMatch;
 import jakarta.persistence.EntityManager;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -26,13 +32,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
-
 /**
  * PATH 모드(기본) 통합 흐름 — 슈퍼어드민 베이스 도메인 저장(파싱·모드 검증·분해 저장) → 묶인 테넌트 domain 재계산 →
  * 아웃바운드 origin(ClientDomainService) → 인바운드 판별. PostgreSQL Testcontainers, 트랜잭션 롤백.
@@ -43,12 +42,16 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
 
     @Autowired
     private SuperAdminBaseDomainUseCase baseDomainUseCase;
+
     @Autowired
     private ClientDomainService clientDomainService;
+
     @Autowired
     private TenantAddressingStrategy addressingStrategy;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private EntityManager em;
 
@@ -58,7 +61,8 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
         RequestContextHolder.resetRequestAttributes();
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(1);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     @AfterEach
@@ -77,13 +81,13 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
     private int insertBoundTenant(String slug, String baseHost) {
         Integer seq = jdbc.queryForObject("""
                 INSERT INTO tb_tenant (tenant_name, tenant_type, status, login_type, domain, subdomain, base_domain_seq, register_user_seq)
-                VALUES (?, 'SYSTEM_MANAGED', 'ACTIVE', 'LOCAL', ?, ?, 1, 1) RETURNING tenant_seq""",
-                Integer.class, "flow-" + slug, slug + "." + baseHost, slug);
+                VALUES (?, 'SYSTEM_MANAGED', 'ACTIVE', 'LOCAL', ?, ?, 1, 1) RETURNING tenant_seq""", Integer.class, "flow-" + slug, slug + "." + baseHost, slug);
         return seq == null ? -1 : seq;
     }
 
     private Map<String, Object> tenantRow(int tenantSeq) {
-        return jdbc.queryForMap("SELECT domain, subdomain, base_domain_seq FROM tb_tenant WHERE tenant_seq = ?", tenantSeq);
+        return jdbc.queryForMap(
+                "SELECT domain, subdomain, base_domain_seq FROM tb_tenant WHERE tenant_seq = ?", tenantSeq);
     }
 
     private static void currentRequest(String scheme, int port) {
@@ -134,9 +138,13 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
         assertThat(base.port()).isNull();
         assertThat(base.address()).isEqualTo("stowbase.example.com");
 
-        assertThat(clientDomainService.getDomain(acme)).as("요청 없음 → https").isEqualTo("https://stowbase.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme))
+                .as("요청 없음 → https")
+                .isEqualTo("https://stowbase.example.com/t/acme");
         currentRequest("http", 8080);
-        assertThat(clientDomainService.getDomain(acme)).as("요청 스킴, default 모드는 포트 생략").isEqualTo("http://stowbase.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme))
+                .as("요청 스킴, default 모드는 포트 생략")
+                .isEqualTo("http://stowbase.example.com/t/acme");
     }
 
     @Test
@@ -176,15 +184,21 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
         assertThat(base.address()).isEqualTo("http://stowbase.example.com");
         int acme = insertBoundTenant("acme", "stowbase.example.com");
 
-        assertThat(clientDomainService.getDomain(acme)).as("요청 없음(async)도 http").isEqualTo("http://stowbase.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme))
+                .as("요청 없음(async)도 http")
+                .isEqualTo("http://stowbase.example.com/t/acme");
         currentRequest("https", 443);
-        assertThat(clientDomainService.getDomain(acme)).as("https 요청이어도 http").isEqualTo("http://stowbase.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme))
+                .as("https 요청이어도 http")
+                .isEqualTo("http://stowbase.example.com/t/acme");
         RequestContextHolder.resetRequestAttributes();
 
         saveBase("stowbase.example.com:443");
         assertThat(baseDomainUseCase.get().address()).isEqualTo("https://stowbase.example.com");
         currentRequest("http", 80);
-        assertThat(clientDomainService.getDomain(acme)).as("http 요청이어도 https").isEqualTo("https://stowbase.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme))
+                .as("http 요청이어도 https")
+                .isEqualTo("https://stowbase.example.com/t/acme");
     }
 
     @Test
@@ -201,12 +215,22 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
     }
 
     @ParameterizedTest(name = "거부: {0}")
-    @ValueSource(strings = {"ftp://stowbase.example.com", "stowbase.example.com:0", "stowbase.example.com:65536",
-            "https://stowbase.example.com/app", "[::1]:8080", "intranet", "user@stowbase.example.com", "256.1.1.1"})
+    @ValueSource(
+            strings = {
+                "ftp://stowbase.example.com",
+                "stowbase.example.com:0",
+                "stowbase.example.com:65536",
+                "https://stowbase.example.com/app",
+                "[::1]:8080",
+                "intranet",
+                "user@stowbase.example.com",
+                "256.1.1.1"
+            })
     void rejects(String input) {
         assertThatThrownBy(() -> baseDomainUseCase.upsert(new SuperAdminBaseDomainUpsertRequest(input)))
                 .isInstanceOf(ApiRuntimeException.class)
-                .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
+                .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                        .isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
         assertThat(baseDomainUseCase.get().baseDomain()).as("저장 없음").isNull();
     }
 

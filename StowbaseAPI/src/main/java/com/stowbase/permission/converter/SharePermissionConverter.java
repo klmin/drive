@@ -5,7 +5,7 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface SharePermissionConverter {
-    
-    SharePermissionQuery toSharePermissionQuery(Long shareSeq, Integer userSeq, Integer requestUserSeq, Boolean isDelete);
-    
+
+    SharePermissionQuery toSharePermissionQuery(
+            Long shareSeq, Integer userSeq, Integer requestUserSeq, Boolean isDelete);
 }

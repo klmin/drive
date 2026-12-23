@@ -1,19 +1,18 @@
 package com.stowbase.oauth2.jwk.entity;
 
-import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
 import com.nimbusds.jose.jwk.RSAKey;
+import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.PostLoad;
 import jakarta.persistence.PostPersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.data.domain.Persistable;
-
-import java.time.Instant;
 
 /**
  * tb_oauth2_jwk — OAuth2 RS256 서명 키 (개인키 포함 JWK JSON).
@@ -33,6 +32,7 @@ public class OAuth2Jwk extends BaseRegisterTimeEntity implements Persistable<Str
 
     @Id
     private String kid;
+
     private String jwkJson;
     private Instant expirationDate;
 

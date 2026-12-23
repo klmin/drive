@@ -5,8 +5,4 @@ import tools.jackson.databind.annotation.JsonNaming;
 
 /** RFC 7591 §3.2.2 등록 에러 응답 (error / error_description). */
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public record OAuth2RegistrationErrorResponse(
-        String error,
-        String errorDescription
-) {
-}
+public record OAuth2RegistrationErrorResponse(String error, String errorDescription) {}

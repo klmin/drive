@@ -1,5 +1,8 @@
 package com.stowbase.global.security;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.config.security.WithMockUserCustom;
@@ -11,9 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 외부 체인({@code /api/public/**})의 role 경로 규칙 검증.
@@ -43,8 +43,7 @@ class ExternalApiRoleAuthorizationTest extends AbstractMvcTest {
     }
 
     private void expectForbidden(MockHttpServletRequestBuilder request) throws Exception {
-        mockMvc.perform(withHost(request))
-                .andExpect(status().isForbidden());
+        mockMvc.perform(withHost(request)).andExpect(status().isForbidden());
     }
 
     private void expectAllowed(String url) throws Exception {
@@ -54,8 +53,7 @@ class ExternalApiRoleAuthorizationTest extends AbstractMvcTest {
     private void expectAllowed(MockHttpServletRequestBuilder request) throws Exception {
         mockMvc.perform(withHost(request))
                 .andExpect(result -> assertNotEquals(
-                        HttpStatus.FORBIDDEN.value(), result.getResponse().getStatus(),
-                        "이 role 로 인가를 통과해야 한다"));
+                        HttpStatus.FORBIDDEN.value(), result.getResponse().getStatus(), "이 role 로 인가를 통과해야 한다"));
     }
 
     @Nested
@@ -65,9 +63,8 @@ class ExternalApiRoleAuthorizationTest extends AbstractMvcTest {
         @Test
         @DisplayName("사용자·관리자·라이선스 상태 경로 → 401")
         void allPaths_return401() throws Exception {
-            for (String url : new String[]{USER_API, ADMINS, LICENSE_STATUS}) {
-                mockMvc.perform(withHost(MockMvcRequestBuilders.get(url)))
-                        .andExpect(status().isUnauthorized());
+            for (String url : new String[] {USER_API, ADMINS, LICENSE_STATUS}) {
+                mockMvc.perform(withHost(MockMvcRequestBuilders.get(url))).andExpect(status().isUnauthorized());
             }
         }
     }
@@ -134,7 +131,10 @@ class ExternalApiRoleAuthorizationTest extends AbstractMvcTest {
 
     @Nested
     @DisplayName("ADMIN role 키(scope 있음) — 사용자 API 는 USER 키만")
-    @WithMockUserCustom(roles = "ROLE_ADMIN", authSource = AuthSource.EXTERNAL, scopes = {ApiKeyScope.READ, ApiKeyScope.WRITE})
+    @WithMockUserCustom(
+            roles = "ROLE_ADMIN",
+            authSource = AuthSource.EXTERNAL,
+            scopes = {ApiKeyScope.READ, ApiKeyScope.WRITE})
     class AdminRoleWithScope {
 
         @Test
@@ -146,7 +146,10 @@ class ExternalApiRoleAuthorizationTest extends AbstractMvcTest {
 
     @Nested
     @DisplayName("USER role 키(scope 있음)")
-    @WithMockUserCustom(roles = "ROLE_USER", authSource = AuthSource.EXTERNAL, scopes = {ApiKeyScope.READ, ApiKeyScope.WRITE})
+    @WithMockUserCustom(
+            roles = "ROLE_USER",
+            authSource = AuthSource.EXTERNAL,
+            scopes = {ApiKeyScope.READ, ApiKeyScope.WRITE})
     class UserRoleWithScope {
 
         @Test

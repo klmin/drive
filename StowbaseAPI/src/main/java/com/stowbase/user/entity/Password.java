@@ -2,13 +2,12 @@ package com.stowbase.user.entity;
 
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.user.exception.UserErrorCode;
+import java.util.regex.Pattern;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import java.util.regex.Pattern;
 
 /** 컨버터(PasswordConverter)로 매핑한 값 클래스 — Hibernate 변경 감지가 이 equals 로 판정한다(없으면 로드한 인스턴스가 항상 변경으로 보임, 핸드오프 §0-1 I) */
 @EqualsAndHashCode
@@ -16,7 +15,8 @@ import java.util.regex.Pattern;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Password {
     // 대문자, 소문자, 숫자, 특수문자(ASCII 기호 전체) 각각 1자 이상 포함, 최소 8자 최대 64자
-    private static final String PASSWORD_PATTERN = "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!\"#$%&'()*+,-./:;<=>?@[\\\\]^_`{|}~]).{8,64}$";
+    private static final String PASSWORD_PATTERN =
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!\"#$%&'()*+,-./:;<=>?@[\\\\]^_`{|}~]).{8,64}$";
     private static final Pattern PASSWORD_MATCHER = Pattern.compile(PASSWORD_PATTERN);
 
     private String value;
@@ -29,7 +29,7 @@ public class Password {
         validatePasswordPattern(value);
         return new Password(encoder.encode(value));
     }
-    
+
     public static Password encodeWithoutValidation(String value, PasswordEncoder encoder) {
         return new Password(encoder.encode(value));
     }
@@ -51,5 +51,4 @@ public class Password {
     public static Password of(String encPwd) {
         return new Password(encPwd);
     }
-
 }

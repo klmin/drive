@@ -6,7 +6,7 @@ import lombok.Getter;
 @Getter
 @Builder
 public class SharePermissionQuery {
-    
+
     private Long shareSeq;
     private Integer userSeq;
     private Integer requestUserSeq;

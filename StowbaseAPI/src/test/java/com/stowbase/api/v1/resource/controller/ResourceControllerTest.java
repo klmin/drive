@@ -192,7 +192,10 @@ class ResourceControllerTest extends AbstractMvcTest {
     }
 
     /** 소유자(V1 시드 admin)가 자기 잠긴 파일을 푼다(ss 없음 = 내 리소스). 테스트 트랜잭션으로 되돌린다 */
-    @WithMockUserCustom(roles = "ROLE_USER", userSeq = StowbaseFixtures.ADMIN, tenantSeq = StowbaseFixtures.DEFAULT_TENANT)
+    @WithMockUserCustom(
+            roles = "ROLE_USER",
+            userSeq = StowbaseFixtures.ADMIN,
+            tenantSeq = StowbaseFixtures.DEFAULT_TENANT)
     @Test
     @Transactional
     void unlock() {

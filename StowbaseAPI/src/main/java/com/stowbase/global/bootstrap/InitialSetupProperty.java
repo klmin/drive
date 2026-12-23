@@ -12,10 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * @param office office(TFO) 연결 — 대상 테넌트에 office 설정이 없을 때만 저장
  */
 @ConfigurationProperties("stowbase.initial-setup")
-public record InitialSetupProperty(
-        String licenseFile,
-        Office office
-) {
+public record InitialSetupProperty(String licenseFile, Office office) {
 
     /**
      * office 연결 값 — 관리자 화면(OfficeUpdateRequest)과 같은 항목. 허용값 검증·저장 규칙은 OfficeUpdateRequest·SystemConfigService 가 정하고
@@ -34,8 +31,7 @@ public record InitialSetupProperty(
             String authMode,
             String ticketServiceToken,
             String httpStorageRequestJwtSecret,
-            String connectionType
-    ) {
+            String connectionType) {
         @Override
         public String toString() {
             return "Office[domain=" + domain + ", adapterName=" + adapterName + ", authMode=" + authMode

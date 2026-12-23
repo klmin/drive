@@ -17,12 +17,11 @@ import com.stowbase.permission.enums.SharePermissionType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/recent")
@@ -35,27 +34,28 @@ public class RecentController {
     private final RecentResponseConverter responseConverter;
 
     @ExternalApi
-    @Operation(summary = "List recent items",
-            description = "Returns a page of the signed-in user's recent items.")
+    @Operation(summary = "List recent items", description = "Returns a page of the signed-in user's recent items.")
     @GetMapping
-    public ResponseEntity<ApiResponse<List<RecentListResponse>>> findAllPaginated(@ModelAttribute @Valid RecentListRequest request,
-                                                                                  @ModelAttribute @Valid CursorPagingRequest pagingRequest,
-                                                                                  @AuthenticationPrincipal CustomUserDetails details){
+    public ResponseEntity<ApiResponse<List<RecentListResponse>>> findAllPaginated(
+            @ModelAttribute @Valid RecentListRequest request,
+            @ModelAttribute @Valid CursorPagingRequest pagingRequest,
+            @AuthenticationPrincipal CustomUserDetails details) {
         var command = requestConverter.toListCommand(request, pagingRequest);
         var pageInfo = recentUseCase.findAllPaginated(command, details.getUserSeq());
-        return ApiResponse.successWithCursor(responseConverter.toListResponse(pageInfo.list()), responseConverter.toCursorApiPage(pageInfo));
+        return ApiResponse.successWithCursor(
+                responseConverter.toListResponse(pageInfo.list()), responseConverter.toCursorApiPage(pageInfo));
     }
 
-
     @ExternalApi
-    @Operation(summary = "Record a recent item",
+    @Operation(
+            summary = "Record a recent item",
             description = "Records the supplied resource in the signed-in user's recent items.")
     @RequiredApiScope(ApiKeyScope.WRITE)
     @CheckResourcePermission(SharePermissionType.VIEW)
     @PostMapping
-    public ResponseEntity<ApiResponse<Void>> save(@RequestBody @Valid RecentSaveRequest request, @AuthenticationPrincipal CustomUserDetails details){
+    public ResponseEntity<ApiResponse<Void>> save(
+            @RequestBody @Valid RecentSaveRequest request, @AuthenticationPrincipal CustomUserDetails details) {
         recentUseCase.save(requestConverter.toSaveCommand(request), details.getUserSeq());
         return ApiResponse.success();
     }
-
 }

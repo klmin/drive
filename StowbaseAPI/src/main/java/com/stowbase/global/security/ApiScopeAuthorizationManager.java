@@ -2,6 +2,7 @@ package com.stowbase.global.security;
 
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.util.LogSafe;
+import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authorization.AuthorizationDecision;
@@ -9,8 +10,6 @@ import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.stereotype.Component;
-
-import java.util.function.Supplier;
 
 /**
  * 외부 경로의 API Key scope 검사. {@link ApiScopeRegistry} 가 모은 요구 scope 와 키의 scope 를 대조한다.
@@ -33,7 +32,8 @@ public class ApiScopeAuthorizationManager implements AuthorizationManager<Reques
     private final ApiScopeRegistry apiScopeRegistry;
 
     @Override
-    public AuthorizationDecision authorize(Supplier<? extends Authentication> authentication, RequestAuthorizationContext context) {
+    public AuthorizationDecision authorize(
+            Supplier<? extends Authentication> authentication, RequestAuthorizationContext context) {
         ApiKeyScope required = apiScopeRegistry.requiredScope(context.getRequest());
 
         if (required == null) {
@@ -50,8 +50,10 @@ public class ApiScopeAuthorizationManager implements AuthorizationManager<Reques
         }
 
         context.getRequest().setAttribute(SCOPE_DENIED_ATTRIBUTE, required.getValue());
-        log.info("{ ApiScopeAuthorizationManager } : scope 미보유 - required : {}, uri : {}",
-                required.getValue(), LogSafe.of(context.getRequest().getRequestURI()));
+        log.info(
+                "{ ApiScopeAuthorizationManager } : scope 미보유 - required : {}, uri : {}",
+                required.getValue(),
+                LogSafe.of(context.getRequest().getRequestURI()));
         return new AuthorizationDecision(false);
     }
 }

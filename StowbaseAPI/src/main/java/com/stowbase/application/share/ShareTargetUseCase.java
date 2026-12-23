@@ -1,7 +1,5 @@
 package com.stowbase.application.share;
 
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.share.command.ShareTargetItemCommand;
 import com.stowbase.application.share.command.ShareTargetReplaceCommand;
@@ -33,19 +31,20 @@ import com.stowbase.share.target.exception.ShareTargetErrorCode;
 import com.stowbase.share.target.result.ShareTargetDeletionResult;
 import com.stowbase.share.target.service.ShareTargetFindService;
 import com.stowbase.share.target.service.ShareTargetService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.user.data.UserData;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.user.util.UserUtil;
 import com.stowbase.util.MapStructUtil;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 
 /**
  * 진입점(내부 API·MCP) 공용 공유 대상(share_target) usecase — 공유문서함(공유받은 리소스) 목록과
@@ -81,14 +80,20 @@ public class ShareTargetUseCase {
 
         // SQL은 sortBy·sortOrder 미지정 시 SHARE(공유일) DESC로 정렬하므로 커서 값 추출도 같은 기본값을 따른다
         ShareTargetSortField sortField = command.sortBy() != null ? command.sortBy() : ShareTargetSortField.SHARE;
-        return CursorPageInfo.of(sharedInfoConverter.toListInfos(list), list, command.pageSize(),
-                sortField.getExtractor()::apply, ShareTargetResourceData::getResourceSeq, ShareTargetResourceData::getResourceType);
+        return CursorPageInfo.of(
+                sharedInfoConverter.toListInfos(list),
+                list,
+                command.pageSize(),
+                sortField.getExtractor()::apply,
+                ShareTargetResourceData::getResourceSeq,
+                ShareTargetResourceData::getResourceType);
     }
 
     @AuditLog
     @Transactional
     @TenantFeatureRequired(TenantFeature.SHARE)
-    public void replaceShareTargets(Long shareSeq, ShareTargetReplaceCommand command, int requestUserSeq, String userId, String userName) {
+    public void replaceShareTargets(
+            Long shareSeq, ShareTargetReplaceCommand command, int requestUserSeq, String userId, String userName) {
 
         // targets 미제공(null)이면 빈 목록으로 정규화 → 이후 "전체 삭제" 경로로 흐름 (모든 유형 허용)
         List<ShareTargetItemCommand> ts = command.targets() == null ? List.of() : command.targets();
@@ -102,42 +107,80 @@ public class ShareTargetUseCase {
         var beforeShareState = shareAuditLookupService.findCurrentShareState(shareSeq, userSeq);
 
         // 공유 설정 검증(shareEnabled/scope) + 대상 검증(capability/존재/external). 모든 유형에서 빈 대상(전체 삭제) 허용.
-        var userDataList = shareWriteValidator.validateTargetWrite(shareUserSeq, sharedResource.getShareType(), ts, ShareTargetErrorCode.INSERT_FAIL);
-        piiShareGuard.check(new PiiShareGuard.Request(shareUserSeq, resourceSeq, sharedResource.getResourceName(),
-                sharedResource.getShareType(), sharedResource.getShareType(), userDataList, beforeShareState.targetUserSeqs(), command.piiAcknowledged()));
+        var userDataList = shareWriteValidator.validateTargetWrite(
+                shareUserSeq, sharedResource.getShareType(), ts, ShareTargetErrorCode.INSERT_FAIL);
+        piiShareGuard.check(new PiiShareGuard.Request(
+                shareUserSeq,
+                resourceSeq,
+                sharedResource.getResourceName(),
+                sharedResource.getShareType(),
+                sharedResource.getShareType(),
+                userDataList,
+                beforeShareState.targetUserSeqs(),
+                command.piiAcknowledged()));
 
-        var targets = shareTargetCommandConverter.toShareTargetUpsertDtoList(ts, sharedResource.getShareSeq(), resourceSeq, userSeq);
-        var dto = shareTargetCommandConverter.toShareTargetsReplaceDto(shareSeq, userSeq, sharedResource.getShareType(), sharedResource.getResourceType(), resourceSeq, targets);
+        var targets = shareTargetCommandConverter.toShareTargetUpsertDtoList(
+                ts, sharedResource.getShareSeq(), resourceSeq, userSeq);
+        var dto = shareTargetCommandConverter.toShareTargetsReplaceDto(
+                shareSeq,
+                userSeq,
+                sharedResource.getShareType(),
+                sharedResource.getResourceType(),
+                resourceSeq,
+                targets);
         var replaceResult = shareTargetService.replaceShareTargets(dto);
         var addUserSeqSet = replaceResult.addedUserSeqSet();
 
         var actorTenantSeq = TenantContext.getOrThrow();
-        var postProcessShareTargetChangeDto = new PostProcessShareTargetChangeDto(userSeq, userName, resourceSeq, sharedResource.getResourceName(), addUserSeqSet,
-                replaceResult.shareTargetDeletionResult().deleteShareTargetUserSeqSet(), requestUserSeq, replaceResult.occurredDatetime(), actorTenantSeq);
+        var postProcessShareTargetChangeDto = new PostProcessShareTargetChangeDto(
+                userSeq,
+                userName,
+                resourceSeq,
+                sharedResource.getResourceName(),
+                addUserSeqSet,
+                replaceResult.shareTargetDeletionResult().deleteShareTargetUserSeqSet(),
+                requestUserSeq,
+                replaceResult.occurredDatetime(),
+                actorTenantSeq);
 
         postProcessingOrchestratorRetry.processShareTargetChangedAndNotify(postProcessShareTargetChangeDto);
 
-        recordTargetReplaceAudit(sharedResource.getResourceName(), resourceSeq, userSeq, actorTenantSeq,
-                beforeShareState, ts, targets, userDataList, addUserSeqSet,
+        recordTargetReplaceAudit(
+                sharedResource.getResourceName(),
+                resourceSeq,
+                userSeq,
+                actorTenantSeq,
+                beforeShareState,
+                ts,
+                targets,
+                userDataList,
+                addUserSeqSet,
                 replaceResult.shareTargetDeletionResult().deleteShareTargetUserSeqSet());
 
         // 대상 교체 정리는 공유 유형과 무관하게 per-user(대상) 방식 → SPECIFIC_USERS 로 cleanup 라우팅 (update 의 대상 교체 채널과 동일).
         // 링크 공유여도 keepsLinkAccess(ORG=같은테넌트/PUBLIC=전원)로 접근 유지되는 대상은 calculateTargetsDeleteResult 가 이미 메타 정리에서 제외.
-        var createShareClanUpDto = createShareClanUpDto(shareUserSeq, ShareType.SPECIFIC_USERS, replaceResult.shareTargetDeletionResult());
+        var createShareClanUpDto =
+                createShareClanUpDto(shareUserSeq, ShareType.SPECIFIC_USERS, replaceResult.shareTargetDeletionResult());
         shareCleanUpService.deleteShareCascade(createShareClanUpDto);
 
         var mailUserSeqSet = ShareTargetValidationItem.resolveMailUserSeqSet(ts, addUserSeqSet);
 
-        if(mailUserSeqSet.isEmpty()){
+        if (mailUserSeqSet.isEmpty()) {
             return;
         }
 
         var shareTargetUserEmails = UserUtil.extractUserIds(mailUserSeqSet, userDataList);
         var locale = LocaleContextHolder.getLocale();
 
-        ShareTargetReplacedEvent shareTargetReplacedEvent = new ShareTargetReplacedEvent(TenantContext.getOrThrow(), userId, userName, sharedResource.getResourceType(), sharedResource.getResourceName(), shareTargetUserEmails, locale);
+        ShareTargetReplacedEvent shareTargetReplacedEvent = new ShareTargetReplacedEvent(
+                TenantContext.getOrThrow(),
+                userId,
+                userName,
+                sharedResource.getResourceType(),
+                sharedResource.getResourceName(),
+                shareTargetUserEmails,
+                locale);
         publisher.publishEvent(shareTargetReplacedEvent);
-
     }
 
     /**
@@ -148,12 +191,20 @@ public class ShareTargetUseCase {
      * @param requestedTargets 요청이 부여한 권한(SHARE_CREATE의 afterValue)
      * @param replacedTargets 저장 직전 대상 dto(변경 전 권한과 비교해 SHARE_PERMISSION_CHANGE를 가려낸다)
      */
-    private void recordTargetReplaceAudit(String resourceName, Long resourceSeq, int shareOwnerUserSeq, Integer actorTenantSeq,
-                                          ShareWithTargetsData beforeShareState, List<ShareTargetItemCommand> requestedTargets,
-                                          List<ShareTargetUpsertDto> replacedTargets, List<UserData> userDataList,
-                                          Set<Integer> addedUserSeqSet, Set<Integer> removedUserSeqSet) {
+    private void recordTargetReplaceAudit(
+            String resourceName,
+            Long resourceSeq,
+            int shareOwnerUserSeq,
+            Integer actorTenantSeq,
+            ShareWithTargetsData beforeShareState,
+            List<ShareTargetItemCommand> requestedTargets,
+            List<ShareTargetUpsertDto> replacedTargets,
+            List<UserData> userDataList,
+            Set<Integer> addedUserSeqSet,
+            Set<Integer> removedUserSeqSet) {
 
-        var permissionChanges = shareAuditService.targetPermissionChanges(beforeShareState.getTargets(), replacedTargets);
+        var permissionChanges =
+                shareAuditService.targetPermissionChanges(beforeShareState.getTargets(), replacedTargets);
         boolean added = addedUserSeqSet != null && !addedUserSeqSet.isEmpty();
         boolean removed = removedUserSeqSet != null && !removedUserSeqSet.isEmpty();
 
@@ -164,23 +215,44 @@ public class ShareTargetUseCase {
         var resourcePath = shareAuditLookupService.findResourcePath(resourceSeq, shareOwnerUserSeq);
 
         if (added) {
-            shareAuditService.recordAll(EventName.SHARE_CREATE, addedUserSeqSet, userDataList, resourceSeq, resourceName, resourcePath, actorTenantSeq,
+            shareAuditService.recordAll(
+                    EventName.SHARE_CREATE,
+                    addedUserSeqSet,
+                    userDataList,
+                    resourceSeq,
+                    resourceName,
+                    resourcePath,
+                    actorTenantSeq,
                     shareAuditService.grantedPermissionByUserSeq(requestedTargets));
         }
 
         if (removed) {
             var removedUserDataList = userFindService.findVisibleUsers(new ArrayList<>(removedUserSeqSet));
-            shareAuditService.recordAll(EventName.SHARE_REMOVE, removedUserSeqSet, removedUserDataList, resourceSeq, resourceName, resourcePath, actorTenantSeq,
+            shareAuditService.recordAll(
+                    EventName.SHARE_REMOVE,
+                    removedUserSeqSet,
+                    removedUserDataList,
+                    resourceSeq,
+                    resourceName,
+                    resourcePath,
+                    actorTenantSeq,
                     shareAuditService.currentPermissionByUserSeq(beforeShareState.getTargets()));
         }
 
         for (var change : permissionChanges) {
-            shareAuditService.recordTargetPermissionChange(resourceSeq, resourceName, resourcePath, change, userDataList, actorTenantSeq);
+            shareAuditService.recordTargetPermissionChange(
+                    resourceSeq, resourceName, resourcePath, change, userDataList, actorTenantSeq);
         }
     }
 
-    private ShareCleanUpDto createShareClanUpDto(int sharedByUserSeq, ShareType shareType, ShareTargetDeletionResult deleteResult) {
-        return new ShareCleanUpDto(sharedByUserSeq, shareType, deleteResult.cleanUpPartitionKeys(), deleteResult.cleanUpUserResourceGroups(), deleteResult.deleteDescendants(), Set.of());
+    private ShareCleanUpDto createShareClanUpDto(
+            int sharedByUserSeq, ShareType shareType, ShareTargetDeletionResult deleteResult) {
+        return new ShareCleanUpDto(
+                sharedByUserSeq,
+                shareType,
+                deleteResult.cleanUpPartitionKeys(),
+                deleteResult.cleanUpUserResourceGroups(),
+                deleteResult.deleteDescendants(),
+                Set.of());
     }
-
 }

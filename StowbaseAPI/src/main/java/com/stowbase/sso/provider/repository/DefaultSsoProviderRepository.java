@@ -1,18 +1,17 @@
 package com.stowbase.sso.provider.repository;
 
-import com.stowbase.global.jdbc.JdbcAudit;
-import com.stowbase.sso.provider.entity.SsoProvider;
-import lombok.RequiredArgsConstructor;
-import org.jooq.DSLContext;
-import org.jooq.Field;
-import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
 import static com.stowbase.jooq.Tables.TB_SSO_PROVIDER;
 import static org.jooq.impl.DSL.defaultValue;
 import static org.jooq.impl.DSL.excluded;
 import static org.jooq.impl.DSL.val;
+
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.sso.provider.entity.SsoProvider;
+import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.jooq.Field;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_sso_provider 쓰기 — upsert(jOOQ) + IN 삭제(JPQL). 읽기는 {@link DefaultSsoProviderQueryRepository}.
@@ -35,12 +34,26 @@ public class DefaultSsoProviderRepository implements SsoProviderRepository {
         Field<Integer> seq = e.getSsoProviderSeq() == null
                 ? defaultValue(TB_SSO_PROVIDER.SSO_PROVIDER_SEQ)
                 : val(e.getSsoProviderSeq(), TB_SSO_PROVIDER.SSO_PROVIDER_SEQ);
-        return dsl.insertInto(TB_SSO_PROVIDER, TB_SSO_PROVIDER.SSO_PROVIDER_SEQ, TB_SSO_PROVIDER.TENANT_SEQ, TB_SSO_PROVIDER.DISPLAY_NAME,
-                        TB_SSO_PROVIDER.ICON_IMAGE_KEY, TB_SSO_PROVIDER.PROTOCOL_TYPE, TB_SSO_PROVIDER.STATUS, TB_SSO_PROVIDER.SCOPE,
-                        TB_SSO_PROVIDER.SORT_ORDER, TB_SSO_PROVIDER.REGISTER_USER_SEQ, TB_SSO_PROVIDER.REGISTER_DATE)
-                .values(seq, val(e.getTenantSeq(), TB_SSO_PROVIDER.TENANT_SEQ), val(e.getDisplayName(), TB_SSO_PROVIDER.DISPLAY_NAME),
-                        val(e.getIconImageKey(), TB_SSO_PROVIDER.ICON_IMAGE_KEY), val(e.getProtocolType(), TB_SSO_PROVIDER.PROTOCOL_TYPE),
-                        val(e.getStatus(), TB_SSO_PROVIDER.STATUS), val(e.getScope(), TB_SSO_PROVIDER.SCOPE),
+        return dsl.insertInto(
+                        TB_SSO_PROVIDER,
+                        TB_SSO_PROVIDER.SSO_PROVIDER_SEQ,
+                        TB_SSO_PROVIDER.TENANT_SEQ,
+                        TB_SSO_PROVIDER.DISPLAY_NAME,
+                        TB_SSO_PROVIDER.ICON_IMAGE_KEY,
+                        TB_SSO_PROVIDER.PROTOCOL_TYPE,
+                        TB_SSO_PROVIDER.STATUS,
+                        TB_SSO_PROVIDER.SCOPE,
+                        TB_SSO_PROVIDER.SORT_ORDER,
+                        TB_SSO_PROVIDER.REGISTER_USER_SEQ,
+                        TB_SSO_PROVIDER.REGISTER_DATE)
+                .values(
+                        seq,
+                        val(e.getTenantSeq(), TB_SSO_PROVIDER.TENANT_SEQ),
+                        val(e.getDisplayName(), TB_SSO_PROVIDER.DISPLAY_NAME),
+                        val(e.getIconImageKey(), TB_SSO_PROVIDER.ICON_IMAGE_KEY),
+                        val(e.getProtocolType(), TB_SSO_PROVIDER.PROTOCOL_TYPE),
+                        val(e.getStatus(), TB_SSO_PROVIDER.STATUS),
+                        val(e.getScope(), TB_SSO_PROVIDER.SCOPE),
                         val(e.getSortOrder(), TB_SSO_PROVIDER.SORT_ORDER),
                         val(JdbcAudit.userSeqOr(e.getRegisterUserSeq()), TB_SSO_PROVIDER.REGISTER_USER_SEQ),
                         val(JdbcAudit.nowOr(e.getRegisterDate()), TB_SSO_PROVIDER.REGISTER_DATE))

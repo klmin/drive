@@ -55,15 +55,6 @@ import com.stowbase.util.DateUtil;
 import com.stowbase.util.ResourceUtil;
 import com.stowbase.util.StringUtil;
 import com.stowbase.valid.StowbaseAssert;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.i18n.LocaleContextHolder;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.interceptor.TransactionAspectSupport;
-
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -72,6 +63,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.i18n.LocaleContextHolder;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 
 /**
  * 진입점(내부 API·MCP) 공용 관리자 계정 가져오기 usecase — 여러 계정을 한 번에 등록/수정(JSON 일괄 upsert·CSV 가져오기).
@@ -139,7 +138,8 @@ public class AdminUserImportUseCase {
 
             // 역할 먼저(USER/ADMIN 1개 이상 — 단건 등록과 같은 규칙), 그 역할로 할당량 확정(USER 보유면 필수·0 보다 큼, ADMIN 만이면 0·생략 시 0)
             StowbaseAssert.throwIfFalse(RoleType.isAssignable(item.roles()), UserErrorCode.INVALID_ROLE_PARAM);
-            UserItemCommand resolved = item.withTotalQuotaByte(TenantQuotaPolicy.resolveUserQuota(item.roles(), item.totalQuotaByte()));
+            UserItemCommand resolved =
+                    item.withTotalQuotaByte(TenantQuotaPolicy.resolveUserQuota(item.roles(), item.totalQuotaByte()));
             resolvedInserts.add(resolved);
             insertQuotaSum = TenantQuotaPolicy.addQuota(insertQuotaSum, resolved.totalQuotaByte());
             insertUserIds.add(item.userId());
@@ -155,7 +155,8 @@ public class AdminUserImportUseCase {
             }
         }
 
-        List<Integer> userSeqList = updates.stream().map(UserItemCommand::userSeq).toList();
+        List<Integer> userSeqList =
+                updates.stream().map(UserItemCommand::userSeq).toList();
         long updateQuotaSum = 0; // 스토리지(Ceph) 가용량 판정용 — 늘어나는 수정 항목의 (새 값 − 사용량) 합
 
         if (!updates.isEmpty()) {
@@ -176,12 +177,14 @@ public class AdminUserImportUseCase {
                     throw ApiRuntimeException.type(UserErrorCode.BULK_UPSERT_USER_NOT_FOUND);
                 }
                 // roles 생략 = 역할 유지, 지정하면 USER/ADMIN 1개 이상
-                StowbaseAssert.throwIfTrue(item.roles() != null && !RoleType.isAssignable(item.roles()), UserErrorCode.INVALID_ROLE_PARAM);
+                StowbaseAssert.throwIfTrue(
+                        item.roles() != null && !RoleType.isAssignable(item.roles()), UserErrorCode.INVALID_ROLE_PARAM);
                 // 보호 계정 역할 변경은 스토리지 확인·잠금 전에 거부(같은 역할 재전송은 변경 아님) — 잠금 뒤 replaceRoles 가 같은 규칙으로 최종 판정
                 if (item.roles() != null && !item.roles().equals(roles)) {
                     tenantPolicy.requireManageableUser(item.userSeq());
                 }
-                long newQuota = TenantQuotaPolicy.resolveUserQuota(item.roles() != null ? item.roles() : roles, item.totalQuotaByte());
+                long newQuota = TenantQuotaPolicy.resolveUserQuota(
+                        item.roles() != null ? item.roles() : roles, item.totalQuotaByte());
                 if (newQuota > current.getTotalQuotaByte()) {
                     updateQuotaSum = TenantQuotaPolicy.addQuota(updateQuotaSum, newQuota - current.getUseQuotaByte());
                 }
@@ -221,7 +224,8 @@ public class AdminUserImportUseCase {
 
         // 잠근 값으로 다시 판정 — 보유 역할(USER/ADMIN), 역할 교체 규칙, 역할별 할당량, 사용량 미만 금지, 테넌트 총 용량
         // 역할 변경은 사용자 행 잠금으로 직렬화된다(역할을 바꾸는 경로는 모두 이 잠금 뒤)
-        Map<Integer, Set<RoleType>> lockedRoles = updates.isEmpty() ? Map.of() : userRoleFindService.findRolesByUserSeqs(userSeqList);
+        Map<Integer, Set<RoleType>> lockedRoles =
+                updates.isEmpty() ? Map.of() : userRoleFindService.findRolesByUserSeqs(userSeqList);
         long updateAllocationDelta = 0; // 테넌트 총 용량 판정용 — 수정 대상의 (새 값 − 기존 값) 합(감소분 상쇄)
         List<UserItemCommand> resolvedUpdates = new ArrayList<>(updates.size());
 
@@ -238,7 +242,8 @@ public class AdminUserImportUseCase {
             Set<RoleType> resultRoles = item.roles() != null ? item.roles() : roles;
             if (item.roles() != null) {
                 // 본인 ADMIN 회수·사용량 있는 USER 회수 거부 — 용량 판정보다 먼저. 한 항목이라도 실패하면 전체 롤백
-                userRoleService.replaceRoles(new UserRoleChangeDto(item.userSeq(), resultRoles, loginUserSeq, current.getUseQuotaByte()));
+                userRoleService.replaceRoles(
+                        new UserRoleChangeDto(item.userSeq(), resultRoles, loginUserSeq, current.getUseQuotaByte()));
             }
 
             // 교체 후 보유 역할로 할당량 확정(USER 보유면 필수·0 보다 큼, ADMIN 만이면 0·생략 시 0)
@@ -251,12 +256,14 @@ public class AdminUserImportUseCase {
                 throw ApiRuntimeException.type(UserErrorCode.QUOTA_DECREASE_NOT_ALLOWED);
             }
 
-            updateAllocationDelta = TenantQuotaPolicy.addQuota(updateAllocationDelta, newQuota - current.getTotalQuotaByte());
+            updateAllocationDelta =
+                    TenantQuotaPolicy.addQuota(updateAllocationDelta, newQuota - current.getTotalQuotaByte());
         }
         updates = resolvedUpdates;
 
         // 테넌트 총 용량: 기존 사용자 할당량 합 + 신규 합 + 수정 증감 합 ≤ 총 용량
-        tenantUserQuotaGuard.ensureAssignableLocked(tenantSeq, TenantQuotaPolicy.addQuota(insertQuotaSum, updateAllocationDelta));
+        tenantUserQuotaGuard.ensureAssignableLocked(
+                tenantSeq, TenantQuotaPolicy.addQuota(insertQuotaSum, updateAllocationDelta));
 
         var insertDtos = adminUserCommandConverter.toSaveDtos(inserts, loginUserSeq, tenantSeq);
         var updateDtos = adminUserCommandConverter.toBulkUpdateDtos(updates);
@@ -268,25 +275,25 @@ public class AdminUserImportUseCase {
                 .collect(Collectors.toMap(Function.identity(), userAuditLookupService::findUser));
 
         var insertedUsers = adminUserService.upsertAll(insertDtos, updateDtos, seatPolicy);
-        log.info("[사용자 일괄 등록/수정] insert: {}건, update: {}건",
-                inserts.size(), updates.size());
+        log.info("[사용자 일괄 등록/수정] insert: {}건, update: {}건", inserts.size(), updates.size());
 
         recordBulkUpsertAudit(insertedUsers, updates, beforeAuditUsers);
 
         return new AdminUserBulkUpsertInfo(
-                inserts.size(),
-                updates.size(),
-                adminUserInfoConverter.toInsertedUserInfos(insertedUsers)
-        );
+                inserts.size(), updates.size(), adminUserInfoConverter.toInsertedUserInfos(insertedUsers));
     }
 
-    public StreamingDownloadResponse importCsvSample(){
+    public StreamingDownloadResponse importCsvSample() {
         var adminFileTemplateType = AdminFileTemplateType.USER_IMPORT_CSV;
         var fileKey = new FileKey(adminFileTemplateType.getClasspath());
         var fileData = fileProvider.getFileData(fileKey);
         var streamingResponseBody = ResourceUtil.createFileStream(fileData);
         var contentDisposition = ResourceUtil.createContentDisposition(adminFileTemplateType.getFileName());
-        return new StreamingDownloadResponse(contentDisposition, fileData.contentLength(), MediaType.parseMediaType(fileData.contentType()), streamingResponseBody);
+        return new StreamingDownloadResponse(
+                contentDisposition,
+                fileData.contentLength(),
+                MediaType.parseMediaType(fileData.contentType()),
+                streamingResponseBody);
     }
 
     @AuditLog
@@ -302,7 +309,7 @@ public class AdminUserImportUseCase {
 
         var csvParseResult = csvParsingService.csvParse(command.file(), AdminUserCsvImportRow.class);
 
-        if(csvParseResult.isGlobalFail()){
+        if (csvParseResult.isGlobalFail()) {
             var bytes = CsvWriter.write(csvParseResult.globalError().getMessage());
             var byteDownloadResponse = createByteDownloadResponse(bytes);
             return new AdminImportCsvInfo.Fail(byteDownloadResponse);
@@ -310,34 +317,33 @@ public class AdminUserImportUseCase {
 
         var successes = csvParseResult.successes();
 
-        if(csvParseResult.allSuccess()) {
+        if (csvParseResult.allSuccess()) {
 
             var successesSize = successes.size();
 
             var isSeatAvailable = seatLicenseService.isSeatAvailable(TenantContext.getOrThrow(), successesSize);
 
-            if(!isSeatAvailable){
+            if (!isSeatAvailable) {
                 var bytes = CsvWriter.write(CsvErrorCode.ROW_LIMIT_EXCEEDED.getMessage());
                 var byteDownloadResponse = createByteDownloadResponse(bytes);
                 return new AdminImportCsvInfo.Fail(byteDownloadResponse);
             }
 
-            var userIds = successes.stream()
-                                   .map(AdminUserCsvImportRow::getUserId)
-                                   .toList();
+            var userIds =
+                    successes.stream().map(AdminUserCsvImportRow::getUserId).toList();
 
             // 이미 같은 테넌트에 있는 userId + 파일 안에서 두 번 이상 나온 userId 행을 실패로 돌려준다
-            Set<String> existing = new HashSet<>(userFindService.findExistingUserIds(TenantContext.getOrThrow(), userIds));
+            Set<String> existing =
+                    new HashSet<>(userFindService.findExistingUserIds(TenantContext.getOrThrow(), userIds));
             existing.addAll(duplicatesOf(userIds));
 
             if (!existing.isEmpty()) {
 
-                var failedRows = csvParseResult.dataList()
-                                               .stream()
-                                               .filter(r -> existing.contains(r.data().getUserId()))
-                                               .peek(r -> log.error("duplicate userId: {}", r.data().getUserId()))
-                                               .map(r -> r.withFailureReason(CsvErrorCode.INVALID_VALUE.getMessage()))
-                                               .toList();
+                var failedRows = csvParseResult.dataList().stream()
+                        .filter(r -> existing.contains(r.data().getUserId()))
+                        .peek(r -> log.error("duplicate userId: {}", r.data().getUserId()))
+                        .map(r -> r.withFailureReason(CsvErrorCode.INVALID_VALUE.getMessage()))
+                        .toList();
 
                 var bytes = CsvWriter.write(csvParseResult.headers(), failedRows);
                 return new AdminImportCsvInfo.Fail(createByteDownloadResponse(bytes));
@@ -354,7 +360,9 @@ public class AdminUserImportUseCase {
 
             long sumTotalQuotaBytes;
             try {
-                sumTotalQuotaBytes = saveDtos.stream().mapToLong(AdminUserSaveDto::totalQuotaByte).reduce(0L, TenantQuotaPolicy::addQuota);
+                sumTotalQuotaBytes = saveDtos.stream()
+                        .mapToLong(AdminUserSaveDto::totalQuotaByte)
+                        .reduce(0L, TenantQuotaPolicy::addQuota);
             } catch (ApiRuntimeException e) {
                 // 행 합이 long 범위를 넘으면(TENANT_QUOTA_EXCEEDED) 총 용량 초과와 같은 실패 파일
                 var bytes = CsvWriter.write(CsvErrorCode.STORAGE_ALLOCATION_EXCEEDED.getMessage());
@@ -379,7 +387,7 @@ public class AdminUserImportUseCase {
                     return new AdminImportCsvInfo.Fail(byteDownloadResponse);
                 }
 
-            }catch (ExternalApiException e){
+            } catch (ExternalApiException e) {
                 log.error("importCsv.canIncrease Exception : ", e);
                 var bytes = CsvWriter.write(CsvErrorCode.UNKNOWN_ERROR.getMessage());
                 var byteDownloadResponse = createByteDownloadResponse(bytes);
@@ -391,24 +399,29 @@ public class AdminUserImportUseCase {
                 var insertResult = adminUserService.registerAll(saveDtos, seatPolicy);
 
                 for (AdminUserInsertResult user : insertResult) {
-                    userAuditService.record(EventName.USER_CREATE, user.getUserSeq().longValue(), user.getUserId(), user.getUserName()); // 방금 INSERT 한 엔티티 — 신원 값만 넘김(record(EventName, UserIdentity) 와 같은 기록)
+                    userAuditService.record(
+                            EventName.USER_CREATE,
+                            user.getUserSeq().longValue(),
+                            user.getUserId(),
+                            user.getUserName()); // 방금 INSERT 한 엔티티 — 신원 값만 넘김(record(EventName, UserIdentity) 와 같은 기록)
                 }
 
-                if(Boolean.TRUE.equals(command.sendEmail())){
+                if (Boolean.TRUE.equals(command.sendEmail())) {
                     var registeredUserList = successes.stream()
-                                                      .map(s -> new UserCsvRegisteredEvent.RegisteredUser(s.getUserId(), s.getPw()))
-                                                      .toList();
+                            .map(s -> new UserCsvRegisteredEvent.RegisteredUser(s.getUserId(), s.getPw()))
+                            .toList();
 
                     var locale = LocaleContextHolder.getLocale();
                     var serviceName = brandingMetaService.findServiceNameOrDefault(tenantSeq);
-                    var admin = new UserCsvRegisteredEvent(locale, registeredUserList, serviceName, TenantContext.getOrThrow());
+                    var admin = new UserCsvRegisteredEvent(
+                            locale, registeredUserList, serviceName, TenantContext.getOrThrow());
 
                     applicationEventPublisher.publishEvent(admin);
                 }
 
                 return new AdminImportCsvInfo.Success(insertResult.size());
 
-            }catch (ApiRuntimeException e){
+            } catch (ApiRuntimeException e) {
                 log.error("registerAdminAll Exception : ", e);
                 // 안쪽 트랜잭션 서비스를 지난 예외가 이미 트랜잭션을 rollback-only 로 표시했다 — 이 메서드가 직접 롤백을 표시해야
                 // 커밋 시점에 UnexpectedRollbackException(500) 대신 조용히 롤백되고 실패 CSV 가 응답된다(일부 등록분도 함께 롤백)
@@ -422,14 +435,21 @@ public class AdminUserImportUseCase {
         var bytes = CsvWriter.write(csvParseResult.headers(), csvParseResult.failures());
         var byteDownloadResponse = createByteDownloadResponse(bytes);
         return new AdminImportCsvInfo.Fail(byteDownloadResponse);
-
     }
 
     // 일괄 등록/수정 감사 로그: insert된 유저마다 USER/ADMIN_CREATE, update된 유저마다 변경분 있을 때 USER/ADMIN_INFO_UPDATE.
-    private void recordBulkUpsertAudit(List<AdminUserInsertResult> insertedUsers, List<UserItemCommand> updates, Map<Integer, UserDetailData> beforeAuditUsers) {
+    private void recordBulkUpsertAudit(
+            List<AdminUserInsertResult> insertedUsers,
+            List<UserItemCommand> updates,
+            Map<Integer, UserDetailData> beforeAuditUsers) {
         for (AdminUserInsertResult user : insertedUsers) {
-            EventName eventName = user.getRoles().contains(RoleType.ADMIN) ? EventName.ADMIN_CREATE : EventName.USER_CREATE;
-            userAuditService.record(eventName, user.getUserSeq().longValue(), user.getUserId(), user.getUserName()); // 방금 INSERT 한 엔티티 — 신원 값만 넘김(record(EventName, UserIdentity) 와 같은 기록)
+            EventName eventName =
+                    user.getRoles().contains(RoleType.ADMIN) ? EventName.ADMIN_CREATE : EventName.USER_CREATE;
+            userAuditService.record(
+                    eventName,
+                    user.getUserSeq().longValue(),
+                    user.getUserId(),
+                    user.getUserName()); // 방금 INSERT 한 엔티티 — 신원 값만 넘김(record(EventName, UserIdentity) 와 같은 기록)
         }
 
         for (UserItemCommand item : updates) {
@@ -437,13 +457,15 @@ public class AdminUserImportUseCase {
             if (before == null) {
                 continue;
             }
-            userAuditService.recordInfoUpdate(before, item.userName(), item.totalQuotaByte(), item.countryCode(), item.phoneNumber());
+            userAuditService.recordInfoUpdate(
+                    before, item.userName(), item.totalQuotaByte(), item.countryCode(), item.phoneNumber());
         }
     }
 
-    private ByteDownloadResponse createByteDownloadResponse(byte[] bytes){
+    private ByteDownloadResponse createByteDownloadResponse(byte[] bytes) {
         var now = DateUtil.format(Instant.now(), StowbaseConstants.YYYYMMDD_HHMMSS);
-        var fileName = StringUtil.append(CsvConstants.FAILURE_CSV_NAME, StowbaseConstants.HYPHEN, now, CsvConstants.CSV_EXTENSION);
+        var fileName = StringUtil.append(
+                CsvConstants.FAILURE_CSV_NAME, StowbaseConstants.HYPHEN, now, CsvConstants.CSV_EXTENSION);
         var contentDisposition = ResourceUtil.createContentDisposition(fileName);
         return new ByteDownloadResponse(contentDisposition, (long) bytes.length, CsvConstants.TEXT_CSV_UTF8, bytes);
     }
@@ -453,5 +475,4 @@ public class AdminUserImportUseCase {
         Set<String> seen = new HashSet<>();
         return userIds.stream().filter(userId -> !seen.add(userId)).collect(Collectors.toSet());
     }
-
 }

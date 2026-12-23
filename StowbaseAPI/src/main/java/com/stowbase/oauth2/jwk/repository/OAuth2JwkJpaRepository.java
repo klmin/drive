@@ -2,14 +2,13 @@ package com.stowbase.oauth2.jwk.repository;
 
 import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
 import com.stowbase.oauth2.jwk.entity.OAuth2Jwk;
+import java.time.Instant;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
 
 /**
  * tb_oauth2_jwk Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultOAuth2JwkQueryRepository}(읽기)·{@link DefaultOAuth2JwkRepository}(쓰기) 만 주입받아 위임한다.

@@ -1,10 +1,9 @@
 package com.stowbase.resource.data;
 
 import com.stowbase.resource.enums.ResourceType;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.time.Instant;
 
 /**
  * 리소스 한 행(공유 토큰 제외) — 읽기 전용 값. 화면·판단·감사 공용(PK 한 행이라 용도별로 나누지 않음, 단계 3 User 와 같은 방침).

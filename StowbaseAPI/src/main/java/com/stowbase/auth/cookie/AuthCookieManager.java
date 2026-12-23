@@ -7,14 +7,13 @@ import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.time.Duration;
+import java.util.Arrays;
+import java.util.Optional;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
-
-import java.time.Duration;
-import java.util.Arrays;
-import java.util.Optional;
 
 /**
  * 로그인 access·refresh 토큰을 HttpOnly 쿠키로 발급·삭제·조회한다.
@@ -45,10 +44,26 @@ public class AuthCookieManager {
     }
 
     /** access·refresh 쿠키를 함께 내려준다. 같은 이름·Path 의 기존 쿠키는 브라우저가 덮어쓴다. */
-    public void issue(HttpServletRequest request, HttpServletResponse response, RoleType cookieRole,
-                      String accessToken, String refreshToken) {
-        addCookie(response, cookie(accessCookieName(cookieRole), accessToken, accessPath(request, cookieRole), jwtProperty.accessExp()));
-        addCookie(response, cookie(refreshCookieName(cookieRole), refreshToken, refreshPath(request, cookieRole), jwtProperty.refreshExp()));
+    public void issue(
+            HttpServletRequest request,
+            HttpServletResponse response,
+            RoleType cookieRole,
+            String accessToken,
+            String refreshToken) {
+        addCookie(
+                response,
+                cookie(
+                        accessCookieName(cookieRole),
+                        accessToken,
+                        accessPath(request, cookieRole),
+                        jwtProperty.accessExp()));
+        addCookie(
+                response,
+                cookie(
+                        refreshCookieName(cookieRole),
+                        refreshToken,
+                        refreshPath(request, cookieRole),
+                        jwtProperty.refreshExp()));
     }
 
     /** 발급 때와 같은 이름·Path 로 {@code Max-Age=0} 을 내려 access·refresh 쿠키를 지운다. 다른 역할·테넌트 쿠키는 남는다. */

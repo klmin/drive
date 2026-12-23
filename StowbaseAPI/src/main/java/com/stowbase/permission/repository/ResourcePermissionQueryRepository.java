@@ -4,7 +4,6 @@ import com.stowbase.permission.data.ResourcePermissionData;
 import com.stowbase.permission.data.ResourceShareChainData;
 import com.stowbase.permission.query.ResourcePermissionQuery;
 import com.stowbase.permission.query.ResourcesPermissionQuery;
-
 import java.util.List;
 
 /**

@@ -1,17 +1,16 @@
 package com.stowbase.quota.policy;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 /**
  * 테넌트 총 용량 × 사용자 할당량 순수 정책 — 목 없이 값만으로 판정.
@@ -35,10 +34,12 @@ class TenantQuotaPolicyTest {
     @Test
     @DisplayName("사용자 할당량 합보다 작으면 TENANT_QUOTA_BELOW_ALLOCATED, 같은 값은 허용")
     void requireNotBelowAllocated() {
-        var e = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.requireNotBelowAllocated(59L, 60L));
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class, () -> TenantQuotaPolicy.requireNotBelowAllocated(59L, 60L));
 
         assertThat(e.getCode()).isEqualTo(QuotaErrorCode.TENANT_QUOTA_BELOW_ALLOCATED);
-        assertThatCode(() -> TenantQuotaPolicy.requireNotBelowAllocated(60L, 60L)).doesNotThrowAnyException();
+        assertThatCode(() -> TenantQuotaPolicy.requireNotBelowAllocated(60L, 60L))
+                .doesNotThrowAnyException();
     }
 
     @Test
@@ -69,10 +70,12 @@ class TenantQuotaPolicyTest {
         assertThat(TenantQuotaPolicy.resolveUserQuota(ADMIN_ONLY, null)).isZero();
         assertThat(TenantQuotaPolicy.resolveUserQuota(ADMIN_ONLY, 0L)).isZero();
 
-        var positive = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(ADMIN_ONLY, 1L));
+        var positive = catchThrowableOfType(
+                ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(ADMIN_ONLY, 1L));
         assertThat(positive.getCode()).isEqualTo(QuotaErrorCode.ADMIN_QUOTA_NOT_ALLOWED);
 
-        var negative = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(ADMIN_ONLY, -1L));
+        var negative = catchThrowableOfType(
+                ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(ADMIN_ONLY, -1L));
         assertThat(negative.getCode()).isEqualTo(QuotaErrorCode.ADMIN_QUOTA_NOT_ALLOWED);
     }
 
@@ -81,25 +84,33 @@ class TenantQuotaPolicyTest {
     void resolveUserQuota_user() {
         assertThat(TenantQuotaPolicy.resolveUserQuota(USER_ONLY, 1024L)).isEqualTo(1024L);
 
-        var zero = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(USER_ONLY, 0L));
+        var zero = catchThrowableOfType(
+                ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(USER_ONLY, 0L));
         assertThat(zero.getCode()).isEqualTo(QuotaErrorCode.INVALID_USER_QUOTA);
 
-        var missing = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(USER_ONLY, null));
+        var missing = catchThrowableOfType(
+                ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(USER_ONLY, null));
         assertThat(missing.getCode()).isEqualTo(UserErrorCode.REQUIRED_FIELD);
 
-        var negative = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(USER_ONLY, -1L));
+        var negative = catchThrowableOfType(
+                ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(USER_ONLY, -1L));
         assertThat(negative.getCode()).isEqualTo(QuotaErrorCode.INVALID_USER_QUOTA);
     }
 
     @Test
     @DisplayName("USER·ADMIN 동시 보유 — USER 규칙(필수·0 보다 큼), 관리자 0 규칙은 적용 안 함")
     void resolveUserQuota_userAndAdmin() {
-        assertThat(TenantQuotaPolicy.resolveUserQuota(Set.of(RoleType.USER, RoleType.ADMIN), 1024L)).isEqualTo(1024L);
+        assertThat(TenantQuotaPolicy.resolveUserQuota(Set.of(RoleType.USER, RoleType.ADMIN), 1024L))
+                .isEqualTo(1024L);
 
-        var zero = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(Set.of(RoleType.USER, RoleType.ADMIN), 0L));
+        var zero = catchThrowableOfType(
+                ApiRuntimeException.class,
+                () -> TenantQuotaPolicy.resolveUserQuota(Set.of(RoleType.USER, RoleType.ADMIN), 0L));
         assertThat(zero.getCode()).isEqualTo(QuotaErrorCode.INVALID_USER_QUOTA);
 
-        var missing = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.resolveUserQuota(Set.of(RoleType.USER, RoleType.ADMIN), null));
+        var missing = catchThrowableOfType(
+                ApiRuntimeException.class,
+                () -> TenantQuotaPolicy.resolveUserQuota(Set.of(RoleType.USER, RoleType.ADMIN), null));
         assertThat(missing.getCode()).isEqualTo(UserErrorCode.REQUIRED_FIELD);
     }
 
@@ -131,7 +142,8 @@ class TenantQuotaPolicyTest {
     @DisplayName("할당량 합산 — long 범위를 넘으면 TENANT_QUOTA_EXCEEDED")
     void addQuota_overflow() {
         var up = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.addQuota(1L, Long.MAX_VALUE));
-        var down = catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.addQuota(-1L, Long.MIN_VALUE));
+        var down =
+                catchThrowableOfType(ApiRuntimeException.class, () -> TenantQuotaPolicy.addQuota(-1L, Long.MIN_VALUE));
 
         assertThat(up.getCode()).isEqualTo(QuotaErrorCode.TENANT_QUOTA_EXCEEDED);
         assertThat(down.getCode()).isEqualTo(QuotaErrorCode.TENANT_QUOTA_EXCEEDED);

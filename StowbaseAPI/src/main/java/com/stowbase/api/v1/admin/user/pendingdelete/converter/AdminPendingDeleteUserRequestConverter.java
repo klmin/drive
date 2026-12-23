@@ -15,15 +15,16 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface AdminPendingDeleteUserRequestConverter {
 
-    @Mapping(target = "pendingDeleteStartDate",   source = "request.pdSd")
-    @Mapping(target = "pendingDeleteEndDate",     source = "request.pdEd")
-    @Mapping(target = "deleteScheduleStartDate",  source = "request.dsSd")
-    @Mapping(target = "deleteScheduleEndDate",    source = "request.dsEd")
-    @Mapping(target = "cursorValue",              source = "pagingRequest.cv")
-    @Mapping(target = "cursorId",                 source = "pagingRequest.ci")
-    @Mapping(target = "cursorType",               source = "pagingRequest.ct")
-    @Mapping(target = "pageSize",                 source = "pagingRequest.ps")
-    AdminPendingDeleteUserListCommand toListCommand(AdminPendingDeleteUserListRequest request, CursorPagingRequest pagingRequest);
+    @Mapping(target = "pendingDeleteStartDate", source = "request.pdSd")
+    @Mapping(target = "pendingDeleteEndDate", source = "request.pdEd")
+    @Mapping(target = "deleteScheduleStartDate", source = "request.dsSd")
+    @Mapping(target = "deleteScheduleEndDate", source = "request.dsEd")
+    @Mapping(target = "cursorValue", source = "pagingRequest.cv")
+    @Mapping(target = "cursorId", source = "pagingRequest.ci")
+    @Mapping(target = "cursorType", source = "pagingRequest.ct")
+    @Mapping(target = "pageSize", source = "pagingRequest.ps")
+    AdminPendingDeleteUserListCommand toListCommand(
+            AdminPendingDeleteUserListRequest request, CursorPagingRequest pagingRequest);
 
     @Mapping(target = "userSeqList", source = "ul")
     AdminPendingDeletePermanentCommand toPermanentCommand(AdminPendingDeletePermanentRequest request);

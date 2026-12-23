@@ -1,15 +1,14 @@
 package com.stowbase.auth.token.refresh.repository;
 
 import com.stowbase.auth.token.refresh.entity.RefreshToken;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.Collection;
-import java.util.Optional;
 
 /**
  * tb_refresh_token Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultRefreshTokenRepository} 만 주입받아 위임한다.

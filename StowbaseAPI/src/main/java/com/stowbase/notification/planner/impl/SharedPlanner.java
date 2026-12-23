@@ -1,15 +1,13 @@
 package com.stowbase.notification.planner.impl;
 
-import com.stowbase.notification.payload.impl.SharedPayload;
-import com.stowbase.notification.planner.result.NotificationPlannerResult;
-import com.stowbase.notification.planner.dto.NotificationPlannerDto;
-import com.stowbase.notification.planner.NotificationPlanner;
 import com.stowbase.notification.event.enums.ActionType;
 import com.stowbase.notification.event.exception.NotificationEventErrorCode;
+import com.stowbase.notification.payload.impl.SharedPayload;
+import com.stowbase.notification.planner.NotificationPlanner;
+import com.stowbase.notification.planner.dto.NotificationPlannerDto;
+import com.stowbase.notification.planner.result.NotificationPlannerResult;
 import com.stowbase.valid.StowbaseAssert;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Component
 public class SharedPlanner implements NotificationPlanner {
@@ -17,11 +15,13 @@ public class SharedPlanner implements NotificationPlanner {
     public ActionType supports() {
         return ActionType.SHARED;
     }
-    
+
     @Override
     public NotificationPlannerResult plan(NotificationPlannerDto dto) {
-        StowbaseAssert.throwIfAnyNull(NotificationEventErrorCode.REQUIRED.getMessage(), dto.getUserName(), dto.getFileName());
-        var notificationPayload = new SharedPayload(dto.getUserName(), dto.getFileName(), dto.getTenantSeq(), dto.getTenantName());
+        StowbaseAssert.throwIfAnyNull(
+                NotificationEventErrorCode.REQUIRED.getMessage(), dto.getUserName(), dto.getFileName());
+        var notificationPayload =
+                new SharedPayload(dto.getUserName(), dto.getFileName(), dto.getTenantSeq(), dto.getTenantName());
         return new NotificationPlannerResult(notificationPayload, dto.getTargetUserSeqList());
     }
 }

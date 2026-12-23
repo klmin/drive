@@ -4,9 +4,9 @@ import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.auditlog.support.UserAuditSupport;
 import com.stowbase.auditlog.support.UserInfoUpdateAuditSupport;
-import com.stowbase.user.data.UserPendingDeleteData;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.data.UserIdentity;
+import com.stowbase.user.data.UserPendingDeleteData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -42,7 +42,8 @@ public class DefaultUserAuditService implements UserAuditService {
     }
 
     @Override
-    public void recordInfoUpdate(UserDetailData before, String newName, Long newStorageQuota, String newCountryCode, String newPhone) {
+    public void recordInfoUpdate(
+            UserDetailData before, String newName, Long newStorageQuota, String newCountryCode, String newPhone) {
         userInfoUpdateAuditSupport.record(before, newName, newStorageQuota, newCountryCode, newPhone);
     }
 

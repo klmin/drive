@@ -2,10 +2,9 @@ package com.stowbase.sso.identity.repository;
 
 import com.stowbase.sso.identity.entity.UserSsoIdentity;
 import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_user_sso_identity 쓰기 — 구 UserSsoIdentityMapper.xml 의 save·updateLastCallbackAt·deleteByUserSeqList 를 전부 JPA 로(§1 v2 "JPA 우선", JdbcClient 0). 읽기는 {@link DefaultUserSsoIdentityQueryRepository}.

@@ -2,10 +2,9 @@ package com.stowbase.userlog.data;
 
 import com.stowbase.userlog.enums.ActivityType;
 import com.stowbase.userlog.enums.ActorType;
+import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 /**
  * 사용자 로그 목록 행(구 UserLogMapper.findAll resultMap). activityType·actorType 은 응답 호환을 위해 문자열(enum 이름) 유지.
@@ -22,7 +21,14 @@ public class UserLogData {
     private String actorType;
     private Instant registerDate;
 
-    public UserLogData(Long userLogSeq, Integer userSeq, String region, String ipAddress, ActivityType activityType, ActorType actorType, Instant registerDate) {
+    public UserLogData(
+            Long userLogSeq,
+            Integer userSeq,
+            String region,
+            String ipAddress,
+            ActivityType activityType,
+            ActorType actorType,
+            Instant registerDate) {
         this.userLogSeq = userLogSeq;
         this.userSeq = userSeq;
         this.region = region;

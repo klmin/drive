@@ -10,18 +10,16 @@ import com.stowbase.objectmapper.util.ObjectMapperUtil;
 import com.stowbase.pii.exception.PiiErrorCode;
 import com.stowbase.pii.policy.PiiSharePolicy;
 import com.stowbase.pii.policy.PiiTenantPolicy;
-import com.stowbase.user.service.UserFindService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.user.data.UserData;
-
+import com.stowbase.user.service.UserFindService;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 고위험(HIGH) 민감정보 파일의 회사 밖 공유(설계 §4) — 공유를 저장하기 전에 부른다.
@@ -55,16 +53,23 @@ public class PiiShareGuard {
      * @param existingTargets 지금 대상 — 이미 공유받은 사람은 새 노출이 아니다
      * @param acknowledged    PII_001 을 받고 사용자가 확인했다
      */
-    public record Request(int ownerUserSeq, long resourceSeq, String resourceName, ShareType before, ShareType after,
-                          Collection<UserData> targets, Set<Integer> existingTargets, Boolean acknowledged) {
-    }
+    public record Request(
+            int ownerUserSeq,
+            long resourceSeq,
+            String resourceName,
+            ShareType before,
+            ShareType after,
+            Collection<UserData> targets,
+            Set<Integer> existingTargets,
+            Boolean acknowledged) {}
 
     public void check(Request request) {
         Integer tenantSeq = userFindService.findTenantSeqByUserSeq(request.ownerUserSeq());
         if (!tenantPolicy.isEnabled(tenantSeq)) {
             return;
         }
-        PiiShareScope scope = PiiShareScope.of(request.before(), request.after(), request.targets(), request.existingTargets(), tenantSeq);
+        PiiShareScope scope = PiiShareScope.of(
+                request.before(), request.after(), request.targets(), request.existingTargets(), tenantSeq);
         if (scope == null) {
             return;
         }
@@ -79,29 +84,31 @@ public class PiiShareGuard {
         var finding = PiiShareFinding.of(scope, high);
         var target = new Target(request.ownerUserSeq(), request.resourceSeq(), request.resourceName(), tenantSeq);
         if (policy == PiiSharePolicy.BLOCK) {
-            immediateRecorder.record(List.of(audit(EventName.SHARE_PII_BLOCKED, target, finding).outcomeStatus(BLOCKED).build()));
+            immediateRecorder.record(List.of(audit(EventName.SHARE_PII_BLOCKED, target, finding)
+                    .outcomeStatus(BLOCKED)
+                    .build()));
             throw ApiRuntimeException.type(PiiErrorCode.SHARE_BLOCKED).details(finding);
         }
         if (!Boolean.TRUE.equals(request.acknowledged())) {
             throw ApiRuntimeException.type(PiiErrorCode.SHARE_CONFIRM_REQUIRED).details(finding);
         }
-        AuditLogContextHolder.add(audit(EventName.SHARE_PII_ACKNOWLEDGED, target, finding).build());   // 공유가 커밋될 때 함께 나간다
+        AuditLogContextHolder.add(
+                audit(EventName.SHARE_PII_ACKNOWLEDGED, target, finding).build()); // 공유가 커밋될 때 함께 나간다
     }
 
     private AuditLogContext.AuditLogContextBuilder audit(EventName event, Target target, PiiShareFinding finding) {
-        Map<String, Object> value = new LinkedHashMap<>();   // shareType 키는 쓰지 않는다 — 감사 전송이 공유 범위로 읽는다
+        Map<String, Object> value = new LinkedHashMap<>(); // shareType 키는 쓰지 않는다 — 감사 전송이 공유 범위로 읽는다
         value.put("scope", finding.scope());
         value.put("highFiles", finding.highFiles());
         value.put("counts", finding.counts());
         return AuditLogContext.builder()
-                              .eventName(event)
-                              .objectSeq(target.resourceSeq())
-                              .objectName(target.resourceName())
-                              .resourcePath(shareAuditLookupService.findResourcePath(target.resourceSeq(), target.ownerUserSeq()))
-                              .tenantSeq(target.tenantSeq())   // 정책을 정한 주인 테넌트의 기록
-                              .afterValue(objectMapperUtil.writeValueAsString(value));
+                .eventName(event)
+                .objectSeq(target.resourceSeq())
+                .objectName(target.resourceName())
+                .resourcePath(shareAuditLookupService.findResourcePath(target.resourceSeq(), target.ownerUserSeq()))
+                .tenantSeq(target.tenantSeq()) // 정책을 정한 주인 테넌트의 기록
+                .afterValue(objectMapperUtil.writeValueAsString(value));
     }
 
-    private record Target(int ownerUserSeq, long resourceSeq, String resourceName, Integer tenantSeq) {
-    }
+    private record Target(int ownerUserSeq, long resourceSeq, String resourceName, Integer tenantSeq) {}
 }

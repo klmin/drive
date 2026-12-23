@@ -1,22 +1,21 @@
 package com.stowbase.auth.token.blacklist.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.within;
+
 import com.stowbase.auth.token.blacklist.entity.BlacklistToken;
 import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
 import com.stowbase.common.RepositoryTest;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
-
-import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.within;
 
 /**
  * 2단계 BlacklistToken 이관 회귀 — §1 v2 "JPA 우선", 구 XML 4 statement 전부 JPA(JdbcClient 0). 읽기({@link DefaultBlacklistTokenQueryRepository}: existsByTokenHash)·쓰기({@link DefaultBlacklistTokenRepository}: saveAndFlush·JPQL IN 삭제·만료 삭제).
@@ -31,8 +30,10 @@ class DefaultBlacklistTokenRepositoryTest extends RepositoryTest {
 
     @Autowired
     private BlacklistTokenRepository repository;
+
     @Autowired
     private BlacklistTokenQueryRepository queryRepository;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -45,7 +46,12 @@ class DefaultBlacklistTokenRepositoryTest extends RepositoryTest {
     }
 
     private static BlacklistToken token(int userSeq, String hash, Instant issued, Instant expires) {
-        return BlacklistToken.builder().userSeq(userSeq).tokenHash(hash).issuedDate(issued).expirationDate(expires).build();
+        return BlacklistToken.builder()
+                .userSeq(userSeq)
+                .tokenHash(hash)
+                .issuedDate(issued)
+                .expirationDate(expires)
+                .build();
     }
 
     private boolean exists(String hash) {
@@ -53,26 +59,43 @@ class DefaultBlacklistTokenRepositoryTest extends RepositoryTest {
     }
 
     private int count(int userSeq) {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM tb_blacklist_token WHERE user_seq = ?", Integer.class, userSeq);
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tb_blacklist_token WHERE user_seq = ?", Integer.class, userSeq);
     }
 
     @Test
-    @DisplayName("save(identity Long·register_date 리스너·엔티티 값 우선·Instant 왕복) → existsByTokenHash 참/거짓 / deleteByUserSeqList(IN·빈·널 0·다른 사용자 무영향) / token_hash 유니크 위반은 맨 끝")
+    @DisplayName(
+            "save(identity Long·register_date 리스너·엔티티 값 우선·Instant 왕복) → existsByTokenHash 참/거짓 / deleteByUserSeqList(IN·빈·널 0·다른 사용자 무영향) / token_hash 유니크 위반은 맨 끝")
     void saveExistsDelete() {
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         Instant issued = Instant.parse("2026-01-01T01:01:01.123456Z");
         Instant expires = issued.plus(1, ChronoUnit.HOURS);
 
         BlacklistToken a1 = repository.save(token(USER_A, hash("a1"), issued, expires));
-        assertThat(a1.getBlacklistTokenSeq()).as("identity 키(bigint) 주입").isNotNull().isPositive();
+        assertThat(a1.getBlacklistTokenSeq())
+                .as("identity 키(bigint) 주입")
+                .isNotNull()
+                .isPositive();
         assertThat(a1.getRegisterDate()).as("리스너").isNotNull().isAfterOrEqualTo(before);
         Instant fixedRegister = Instant.parse("2025-12-31T23:59:59Z");
-        BlacklistToken b1 = repository.save(BlacklistToken.builder().userSeq(USER_B).tokenHash(hash("b1")).issuedDate(issued).expirationDate(expires).registerDate(fixedRegister).build());
+        BlacklistToken b1 = repository.save(BlacklistToken.builder()
+                .userSeq(USER_B)
+                .tokenHash(hash("b1"))
+                .issuedDate(issued)
+                .expirationDate(expires)
+                .registerDate(fixedRegister)
+                .build());
         assertThat(b1.getRegisterDate()).as("JPA Auditing 이 등록일을 현재 시각으로 덮어씀").isNotEqualTo(fixedRegister);
 
-        OffsetDateTime dbIssued = jdbc.queryForObject("SELECT issued_date FROM tb_blacklist_token WHERE blacklist_token_seq = ?", OffsetDateTime.class, a1.getBlacklistTokenSeq());
+        OffsetDateTime dbIssued = jdbc.queryForObject(
+                "SELECT issued_date FROM tb_blacklist_token WHERE blacklist_token_seq = ?",
+                OffsetDateTime.class,
+                a1.getBlacklistTokenSeq());
         assertThat(dbIssued.toInstant()).isCloseTo(issued, within(1, ChronoUnit.MICROS));
-        OffsetDateTime dbRegister = jdbc.queryForObject("SELECT register_date FROM tb_blacklist_token WHERE blacklist_token_seq = ?", OffsetDateTime.class, b1.getBlacklistTokenSeq());
+        OffsetDateTime dbRegister = jdbc.queryForObject(
+                "SELECT register_date FROM tb_blacklist_token WHERE blacklist_token_seq = ?",
+                OffsetDateTime.class,
+                b1.getBlacklistTokenSeq());
         assertThat(dbRegister.toInstant()).as("JPA Auditing 이 등록일을 현재 시각으로 덮어씀").isNotEqualTo(fixedRegister);
 
         assertThat(exists(hash("a1"))).isTrue();
@@ -94,7 +117,8 @@ class DefaultBlacklistTokenRepositoryTest extends RepositoryTest {
 
         // uniq_token_hash 위반은 PG 트랜잭션 abort → 맨 끝
         repository.save(token(USER_A, hash("dup"), issued, expires));
-        assertThatThrownBy(() -> repository.save(token(USER_B, hash("dup"), issued, expires))).isInstanceOf(DataIntegrityViolationException.class);
+        assertThatThrownBy(() -> repository.save(token(USER_B, hash("dup"), issued, expires)))
+                .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
@@ -104,12 +128,16 @@ class DefaultBlacklistTokenRepositoryTest extends RepositoryTest {
         repository.save(token(USER_A, hash("expired"), now.minusSeconds(7200), now.minusSeconds(60)));
         repository.save(token(USER_B, hash("live"), now, now.plusSeconds(3600)));
 
-        assertThat(repository.deleteExpiredTokens(now.minusSeconds(86400))).as("기준이 과거면 0").isZero();
+        assertThat(repository.deleteExpiredTokens(now.minusSeconds(86400)))
+                .as("기준이 과거면 0")
+                .isZero();
         assertThat(repository.deleteExpiredTokens(now)).isEqualTo(1);
         assertThat(exists(hash("expired"))).isFalse();
         assertThat(exists(hash("live"))).isTrue();
         assertThat(repository.deleteExpiredTokens(now)).as("재실행 0").isZero();
-        assertThat(repository.deleteExpiredTokens(now.plus(1, ChronoUnit.DAYS))).as("기준이 만료 뒤면 삭제").isEqualTo(1);
+        assertThat(repository.deleteExpiredTokens(now.plus(1, ChronoUnit.DAYS)))
+                .as("기준이 만료 뒤면 삭제")
+                .isEqualTo(1);
         assertThat(exists(hash("live"))).isFalse();
     }
 

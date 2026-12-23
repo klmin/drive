@@ -1,6 +1,9 @@
 package com.stowbase.global.config;
 
 import com.stowbase.tenant.addressing.TenantPathMarker;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.http.HttpHeaders;
@@ -8,10 +11,6 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
 
 /**
  * 경로별 CORS 설정. CorsFilter 가 TenantFilter 보다 먼저 돌아 PATH 모드 접두({@code /t/{slug}})가 붙은 채로 매칭하므로 접두 판도 함께 등록한다.
@@ -36,8 +35,7 @@ public final class CorsConfigSourceFactory {
             "/oauth2/revoke",
             "/oauth2/introspect",
             "/oauth2/jwks",
-            "/connect/register"
-    );
+            "/connect/register");
 
     public static CorsConfigurationSource create(List<String> allowedOrigins) {
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
@@ -59,8 +57,13 @@ public final class CorsConfigSourceFactory {
 
     private static CorsConfiguration cookieConfig(List<String> allowedOrigins) {
         CorsConfiguration config = baseConfig();
-        config.setAllowedOriginPatterns(allowedOrigins == null ? List.of()
-                : allowedOrigins.stream().filter(StringUtils::hasText).map(String::trim).toList());
+        config.setAllowedOriginPatterns(
+                allowedOrigins == null
+                        ? List.of()
+                        : allowedOrigins.stream()
+                                .filter(StringUtils::hasText)
+                                .map(String::trim)
+                                .toList());
         config.setAllowCredentials(true);
         return config;
     }

@@ -1,7 +1,6 @@
 package com.stowbase.pii.measure;
 
 import com.stowbase.pii.detect.PiiType;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,21 +18,24 @@ import java.util.function.Function;
  */
 final class PiiCorpus {
 
-    enum Expect { DETECT, MISS_BY_DESIGN, TRAP }
+    enum Expect {
+        DETECT,
+        MISS_BY_DESIGN,
+        TRAP
+    }
 
     /**
      * @param tolerance 함정이 잡혀도 되는 최대 비율(회귀 테스트 기준). 이름표 없는 함정은 모양·체크섬만으로는 가를 수 없어 남는 오탐이 있다
      */
-    record Scenario(String name, PiiType type, Expect expect, Function<Random, String> generator, double tolerance) {
-    }
+    record Scenario(String name, PiiType type, Expect expect, Function<Random, String> generator, double tolerance) {}
 
     private static final String[] NAMES = {"김민준", "이서연", "박지호", "최수아", "정예준", "강하은", "조도윤", "윤지우"};
     /** 어느 유형의 문맥어도 들어 있지 않은 문장 */
-    private static final String[] FILLERS = {"회의록을 첨부합니다.", "검토 후 회신 바랍니다.", "자세한 내용은 아래와 같습니다.",
-            "일정은 추후 공지하겠습니다.", "변경 사항을 반영했습니다.", "참고 부탁드립니다."};
+    private static final String[] FILLERS = {
+        "회의록을 첨부합니다.", "검토 후 회신 바랍니다.", "자세한 내용은 아래와 같습니다.", "일정은 추후 공지하겠습니다.", "변경 사항을 반영했습니다.", "참고 부탁드립니다."
+    };
 
-    private PiiCorpus() {
-    }
+    private PiiCorpus() {}
 
     static List<Scenario> scenarios() {
         List<Scenario> s = new ArrayList<>();
@@ -51,16 +53,25 @@ final class PiiCorpus {
         // ── 여권·운전면허
         s.add(detect("여권: 문맥어", PiiType.PASSPORT, r -> "여권번호 " + passport(r)));
         s.add(missByDesign("여권: 문맥어 없음", PiiType.PASSPORT, r -> "번호 " + passport(r)));
-        s.add(detect("운전면허: 문맥어", PiiType.DRIVER, r -> pick(r, "운전면허 ", "면허번호: ", "Driver license ") + driver(r, 11 + r.nextInt(18))));
+        s.add(detect(
+                "운전면허: 문맥어",
+                PiiType.DRIVER,
+                r -> pick(r, "운전면허 ", "면허번호: ", "Driver license ") + driver(r, 11 + r.nextInt(18))));
         s.add(missByDesign("운전면허: 문맥어 없음", PiiType.DRIVER, r -> name(r) + " " + driver(r, 11 + r.nextInt(18))));
         // ── 계좌
-        s.add(detect("계좌: 은행 형식별, 문맥어", PiiType.ACCOUNT, r -> pick(r, "입금 계좌 ", "예금주 " + name(r) + " ", "신한은행 ", "농협 ") + account(r)));
+        s.add(detect(
+                "계좌: 은행 형식별, 문맥어",
+                PiiType.ACCOUNT,
+                r -> pick(r, "입금 계좌 ", "예금주 " + name(r) + " ", "신한은행 ", "농협 ") + account(r)));
         s.add(detect("계좌: 은행 약칭이 바로 앞", PiiType.ACCOUNT, r -> pick(r, "국민 ", "우리 ", "하나 ", "기업(", "KB ") + account(r)));
         s.add(detect("계좌: 붙여 씀, 문맥어", PiiType.ACCOUNT, r -> "입금 계좌 " + digits(r, 11 + r.nextInt(3))));
         s.add(missByDesign("계좌: 문맥어 없음", PiiType.ACCOUNT, r -> "번호 " + account(r)));
         // ── LOW 유형
         s.add(detect("휴대전화: 형식 섞음", PiiType.PHONE, PiiCorpus::phone));
-        s.add(detect("이메일", PiiType.EMAIL, r -> "메일 user" + r.nextInt(100_000) + "@" + pick(r, "example.com", "corp.co.kr", "mail.net")));
+        s.add(detect(
+                "이메일",
+                PiiType.EMAIL,
+                r -> "메일 user" + r.nextInt(100_000) + "@" + pick(r, "example.com", "corp.co.kr", "mail.net")));
 
         // ── 함정
         s.add(trap("사업자등록번호 + '우리 회사'", r -> "우리 회사 사업자등록번호는 " + bizNo(r) + "입니다"));
@@ -71,7 +82,9 @@ final class PiiCorpus {
         s.add(trap("'하나의' + 10~12자리 코드", r -> "하나의 프로젝트 코드 " + digits(r, 10 + r.nextInt(3))));
         s.add(trap("'국민연금' + 관리번호", r -> "국민연금 관리번호 " + digits(r, 3) + "-" + digits(r, 2) + "-" + digits(r, 6)));
         s.add(trap("결제 + 16자리 거래번호", r -> "결제 완료, 거래번호 " + pick(r, "4", "5", "9") + digits(r, 15)));
-        s.add(trap("제품 시리얼 4-4-4-4", r -> "제품 시리얼 " + digits(r, 4) + "-" + digits(r, 4) + "-" + digits(r, 4) + "-" + digits(r, 4)));
+        s.add(trap(
+                "제품 시리얼 4-4-4-4",
+                r -> "제품 시리얼 " + digits(r, 4) + "-" + digits(r, 4) + "-" + digits(r, 4) + "-" + digits(r, 4)));
         s.add(trap("주문번호 13~14자리", r -> "주문번호 " + digits(r, 13 + r.nextInt(2))));
         s.add(trap("문서번호 2-2-6-2", r -> "문서번호 " + driver(r, 10 + r.nextInt(90))));
         s.add(trap("날짜·시각", r -> "입금 예정 " + date(r).toString().replace("-", "") + digits(r, 6)));
@@ -79,11 +92,16 @@ final class PiiCorpus {
         s.add(trap("ISBN-13", r -> "도서 결제 ISBN " + ean13(r, "97889")));
         s.add(trap("송장번호 12자리 + 송금", r -> "송금 확인 후 발송, 송장번호 " + digits(r, 12)));
         s.add(trap("모델명(여권 모양)", r -> "모델명 " + passport(r)));
-        s.add(unlabeledTrap("이름표 없는 4-4-4-4 코드", r -> "코드 " + digits(r, 4) + "-" + digits(r, 4) + "-" + digits(r, 4) + "-" + digits(r, 4)));
+        s.add(unlabeledTrap(
+                "이름표 없는 4-4-4-4 코드",
+                r -> "코드 " + digits(r, 4) + "-" + digits(r, 4) + "-" + digits(r, 4) + "-" + digits(r, 4)));
         s.add(unlabeledTrap("이름표 없는 상품 바코드(880)", r -> PiiCorpus.name(r) + " " + ean13(r, "880")));
         s.add(unlabeledTrap("이름표 없는 법인등록번호", r -> "(주)드라이브 " + corpNo(r)));
         s.add(unlabeledTrap("이름표 없는 2-2-6-2 번호", r -> "번호 " + driver(r, 10 + r.nextInt(90))));
-        s.add(trap("IP·버전", r -> "서버 10." + r.nextInt(256) + "." + r.nextInt(256) + "." + r.nextInt(256) + " 버전 2." + r.nextInt(20) + "." + r.nextInt(10)));
+        s.add(trap(
+                "IP·버전",
+                r -> "서버 10." + r.nextInt(256) + "." + r.nextInt(256) + "." + r.nextInt(256) + " 버전 2." + r.nextInt(20)
+                        + "." + r.nextInt(10)));
         return s;
     }
 
@@ -166,7 +184,9 @@ final class PiiCorpus {
 
     static String passport(Random r) {
         String letter = pick(r, "M", "S", "R", "G", "D");
-        return r.nextBoolean() ? letter + digits(r, 8) : letter + digits(r, 3) + (char) ('A' + r.nextInt(26)) + digits(r, 4);
+        return r.nextBoolean()
+                ? letter + digits(r, 8)
+                : letter + digits(r, 3) + (char) ('A' + r.nextInt(26)) + digits(r, 4);
     }
 
     static String driver(Random r, int region) {
@@ -196,7 +216,8 @@ final class PiiCorpus {
     }
 
     static String landline(Random r) {
-        return r.nextBoolean() ? "02-" + digits(r, 3 + r.nextInt(2)) + "-" + digits(r, 4)
+        return r.nextBoolean()
+                ? "02-" + digits(r, 3 + r.nextInt(2)) + "-" + digits(r, 4)
                 : "0" + (31 + r.nextInt(34)) + "-" + digits(r, 3 + r.nextInt(2)) + "-" + digits(r, 4);
     }
 

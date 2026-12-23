@@ -1,22 +1,27 @@
 package com.stowbase.weboffice.service.impl;
-import com.stowbase.common.AuditMockTest;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.common.file.model.FileData;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
 import com.stowbase.malware.guard.MalwareGuard;
 import com.stowbase.resource.converter.ResourceConverter;
 import com.stowbase.resource.converter.WebOfficeToResourceConverter;
-import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.data.ResourceIdentity;
+import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.result.ResourceSaveResult;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.weboffice.converter.WebOfficeConverter;
-import com.stowbase.common.file.model.FileData;
 import com.stowbase.weboffice.dto.WebOfficeGetDto;
 import com.stowbase.weboffice.dto.WebOfficeInfoDto;
 import com.stowbase.weboffice.dto.WebOfficeSaveDto;
@@ -26,11 +31,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 /**
  * FILE_FOLDER 카테고리 중 DefaultWebOfficeService가 기록하는 FILE 이벤트(OPEN/PREVIEW/DOWNLOAD/EDIT)의 감사 로그 기록 호출 테스트.
@@ -42,14 +42,29 @@ class DefaultWebOfficeServiceAuditTest extends AuditMockTest {
 
     private static final int USER = 5;
 
-    @Mock private WebOfficeToResourceConverter webOfficeToResourceConverter;
-    @Mock private ResourceConverter resourceConverter;
-    @Mock private WebOfficeConverter webOfficeConverter;
-    @Mock private ResourceFindService resourceFindService;
-    @Mock private FileWriteOrchestrator fileWriteOrchestrator;
-    @Mock private StorageService storageService;
-    @Mock private ResourceAuditService resourceAuditService;
-    @Mock private MalwareGuard malwareGuard;
+    @Mock
+    private WebOfficeToResourceConverter webOfficeToResourceConverter;
+
+    @Mock
+    private ResourceConverter resourceConverter;
+
+    @Mock
+    private WebOfficeConverter webOfficeConverter;
+
+    @Mock
+    private ResourceFindService resourceFindService;
+
+    @Mock
+    private FileWriteOrchestrator fileWriteOrchestrator;
+
+    @Mock
+    private StorageService storageService;
+
+    @Mock
+    private ResourceAuditService resourceAuditService;
+
+    @Mock
+    private MalwareGuard malwareGuard;
 
     @InjectMocks
     private DefaultWebOfficeService webOfficeService;
@@ -92,7 +107,8 @@ class DefaultWebOfficeServiceAuditTest extends AuditMockTest {
         webOfficeService.fetchInfo(dto);
 
         if (expected == null) {
-            verify(resourceAuditService, never()).record(any(EventName.class), any(ResourceIdentity.class), any(), any());
+            verify(resourceAuditService, never())
+                    .record(any(EventName.class), any(ResourceIdentity.class), any(), any());
             return;
         }
         verify(resourceAuditService).record(expected, resource, USER, actor);
@@ -207,10 +223,12 @@ class DefaultWebOfficeServiceAuditTest extends AuditMockTest {
 
         ResourceDetailData resource = resourceMock(801L, "편집문서.docx");
         given(resourceFindService.findDetail(any())).willReturn(resource);
-        given(webOfficeToResourceConverter.toFileUploadDto(any(), Mockito.anyInt(), any(), Mockito.anyInt())).willReturn(FileUploadDto.builder().build());
-        given(fileWriteOrchestrator.write(any(), Mockito.anyInt())).willReturn(
-                new ResourceSaveResult(null, USER, null, null, null, null, null, null, null,
-                        null, null, null, null, null, null, null, null, null, null));
+        given(webOfficeToResourceConverter.toFileUploadDto(any(), Mockito.anyInt(), any(), Mockito.anyInt()))
+                .willReturn(FileUploadDto.builder().build());
+        given(fileWriteOrchestrator.write(any(), Mockito.anyInt()))
+                .willReturn(new ResourceSaveResult(
+                        null, USER, null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                        null, null, null));
 
         webOfficeService.save(dto);
 

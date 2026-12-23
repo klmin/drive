@@ -8,7 +8,4 @@ import jakarta.validation.constraints.NotNull;
  */
 public record SuperAdminApiKeyProtectionUpdateRequest(
         /* true = 보호 키로 설정, false = 해제. 필수 */
-        @NotNull
-        Boolean pt
-) {
-}
+        @NotNull Boolean pt) {}

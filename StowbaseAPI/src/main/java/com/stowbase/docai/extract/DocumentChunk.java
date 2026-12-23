@@ -7,5 +7,4 @@ package com.stowbase.docai.extract;
  * @param charEnd   전체 본문에서 끝(미포함)
  * @param pageNo    시작 페이지(1부터), 페이지가 없는 형식은 null
  */
-public record DocumentChunk(int chunkNo, String content, int charStart, int charEnd, Integer pageNo, int tokenCount) {
-}
+public record DocumentChunk(int chunkNo, String content, int charStart, int charEnd, Integer pageNo, int tokenCount) {}

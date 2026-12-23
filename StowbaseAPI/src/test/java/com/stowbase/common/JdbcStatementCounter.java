@@ -1,14 +1,13 @@
 package com.stowbase.common;
 
-import org.springframework.jdbc.datasource.DataSourceUtils;
-import org.springframework.jdbc.datasource.DelegatingDataSource;
-
-import javax.sql.DataSource;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import javax.sql.DataSource;
+import org.springframework.jdbc.datasource.DataSourceUtils;
+import org.springframework.jdbc.datasource.DelegatingDataSource;
 
 /**
  * JDBC 왕복 실측용 테스트 DataSource — 이것으로 만든 JdbcTemplate·NamedParameterJdbcTemplate 이 실행한
@@ -65,7 +64,8 @@ public class JdbcStatementCounter extends DelegatingDataSource {
             }
             return result;
         };
-        return (Connection) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{Connection.class}, handler);
+        return (Connection)
+                Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {Connection.class}, handler);
     }
 
     private PreparedStatement countingStatement(PreparedStatement statement) {
@@ -74,12 +74,12 @@ public class JdbcStatementCounter extends DelegatingDataSource {
                 case "addBatch" -> addBatch++;
                 case "executeBatch" -> executeBatch++;
                 case "executeUpdate" -> executeUpdate++;
-                default -> {
-                }
+                default -> {}
             }
             return invoke(statement, method, args);
         };
-        return (PreparedStatement) Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[]{PreparedStatement.class}, handler);
+        return (PreparedStatement)
+                Proxy.newProxyInstance(getClass().getClassLoader(), new Class<?>[] {PreparedStatement.class}, handler);
     }
 
     private static Object invoke(Object target, java.lang.reflect.Method method, Object[] args) throws Throwable {

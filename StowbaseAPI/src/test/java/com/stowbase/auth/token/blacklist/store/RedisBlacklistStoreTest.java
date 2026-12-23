@@ -1,11 +1,24 @@
 package com.stowbase.auth.token.blacklist.store;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.auth.token.blacklist.query.BlacklistEntry;
 import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
 import com.stowbase.auth.token.blacklist.repository.BlacklistTokenQueryRepository;
 import com.stowbase.auth.token.blacklist.service.impl.DefaultBlacklistTokenFindService;
 import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.function.BooleanSupplier;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -20,20 +33,6 @@ import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
-
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
-import java.util.function.BooleanSupplier;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * JWT 블랙리스트 Redis 사본 — 실제 Redis(Testcontainers) + DB 원본은 목.
@@ -130,7 +129,8 @@ class RedisBlacklistStoreTest {
         TransactionSynchronizationManager.clearSynchronization();
         TransactionSynchronizationManager.initSynchronization();
         store.add("h3", IN_ONE_HOUR);
-        TransactionSynchronizationManager.getSynchronizations().forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+        TransactionSynchronizationManager.getSynchronizations()
+                .forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
         assertThat(redis.hasKey("bt:bl:h3")).as("롤백").isFalse();
     }
 
@@ -145,7 +145,9 @@ class RedisBlacklistStoreTest {
         assertThat(isBlacklisted("h1")).as("Redis 에 없지만 DB 로 거절").isTrue();
         verify(db).existsByTokenHash(new BlacklistFindQuery("h1"));
 
-        assertThat(eventually(() -> Boolean.TRUE.equals(store.contains("h1")))).as("뒤에서 재적재").isTrue();
+        assertThat(eventually(() -> Boolean.TRUE.equals(store.contains("h1"))))
+                .as("뒤에서 재적재")
+                .isTrue();
         assertThat(redis.hasKey("bt:bl-loaded")).isTrue();
     }
 
@@ -154,8 +156,11 @@ class RedisBlacklistStoreTest {
         StringRedisTemplate spy = org.mockito.Mockito.spy(redis);
         ValueOperations<String, String> real = redis.opsForValue();
         @SuppressWarnings("unchecked")
-        ValueOperations<String, String> ops = mock(ValueOperations.class, org.mockito.AdditionalAnswers.delegatesTo(real));
-        org.mockito.Mockito.doThrow(new RedisConnectionFailureException("blip")).when(ops).set(anyString(), anyString(), any(Duration.class));
+        ValueOperations<String, String> ops =
+                mock(ValueOperations.class, org.mockito.AdditionalAnswers.delegatesTo(real));
+        org.mockito.Mockito.doThrow(new RedisConnectionFailureException("blip"))
+                .when(ops)
+                .set(anyString(), anyString(), any(Duration.class));
         org.mockito.Mockito.doReturn(ops).when(spy).opsForValue();
         return spy;
     }
@@ -179,7 +184,8 @@ class RedisBlacklistStoreTest {
     @Test
     @DisplayName("재적재가 DB 를 읽은 뒤 다른 WAS 의 로그아웃 SET 이 실패하면 표시 키를 두지 않는다 — 다음 재적재에서 반영")
     void writeFailureDuringReloadKeepsDbFallback() throws InterruptedException {
-        RedisBlacklistStore otherWas = new RedisBlacklistStore(failingTokenSet(), db, property, new SimpleMeterRegistry());
+        RedisBlacklistStore otherWas =
+                new RedisBlacklistStore(failingTokenSet(), db, property, new SimpleMeterRegistry());
         java.util.concurrent.atomic.AtomicBoolean firstRead = new java.util.concurrent.atomic.AtomicBoolean(true);
         given(db.findAllNotExpired(any())).willAnswer(inv -> {
             if (firstRead.getAndSet(false)) {
@@ -195,7 +201,9 @@ class RedisBlacklistStoreTest {
         assertThat(isBlacklisted("h7")).as("DB 로 거절").isTrue();
 
         // 다음 재적재(contains() 가 뒤에서 띄운 것과 겹치면 -1 이라 끝날 때까지)
-        assertThat(eventually(() -> store.reload() == 1 || Boolean.TRUE.equals(store.contains("h7")))).as("다음 재적재").isTrue();
+        assertThat(eventually(() -> store.reload() == 1 || Boolean.TRUE.equals(store.contains("h7"))))
+                .as("다음 재적재")
+                .isTrue();
         assertThat(store.contains("h7")).isTrue();
         otherWas.shutdown();
     }
@@ -241,7 +249,8 @@ class RedisBlacklistStoreTest {
         dead.afterPropertiesSet();
         dead.start();
         try {
-            RedisBlacklistStore down = new RedisBlacklistStore(new StringRedisTemplate(dead), db, property, new SimpleMeterRegistry());
+            RedisBlacklistStore down =
+                    new RedisBlacklistStore(new StringRedisTemplate(dead), db, property, new SimpleMeterRegistry());
             DefaultBlacklistTokenFindService service = new DefaultBlacklistTokenFindService(db, down);
             when(db.existsByTokenHash(new BlacklistFindQuery("h5"))).thenReturn(true);
 

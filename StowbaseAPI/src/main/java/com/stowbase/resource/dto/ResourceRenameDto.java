@@ -8,7 +8,7 @@ import lombok.Getter;
 @Builder
 @Getter
 public class ResourceRenameDto {
-    
+
     private Long resourceSeq;
     private Integer userSeq;
     private ResourceType resourceType;
@@ -21,7 +21,4 @@ public class ResourceRenameDto {
     private String originalFileNameWithoutExt;
     private String ext;
     private NameConflictPolicy nameConflictPolicy;
-    
-    
-    
 }

@@ -1,9 +1,8 @@
 package com.stowbase.weboffice.dto;
 
+import java.io.InputStream;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.io.InputStream;
 
 @Builder
 @Getter

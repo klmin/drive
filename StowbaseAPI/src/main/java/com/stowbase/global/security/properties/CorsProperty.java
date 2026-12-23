@@ -1,13 +1,7 @@
 package com.stowbase.global.security.properties;
 
+import java.util.List;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.util.List;
-
 @ConfigurationProperties("cors")
-public record CorsProperty
-(
-        List<String> allowedOrigins
-)
-{
-}
+public record CorsProperty(List<String> allowedOrigins) {}

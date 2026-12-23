@@ -1,7 +1,9 @@
 package com.stowbase.api.v1.userlog.controller;
 
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
@@ -9,17 +11,14 @@ import com.stowbase.api.v1.userlog.response.UserLogListResponse;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.util.StringUtil;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.MultiValueMap;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import tools.jackson.core.type.TypeReference;
 
 @Slf4j
 @WithMockUserCustom
@@ -44,7 +43,8 @@ class UserLogControllerTest extends AbstractMvcTest {
         MultiValueMap<String, String> params = multiValueMap(cursorPagingRequest);
 
         String url = StringUtil.buildUrl("log");
-        ApiResponse<List<UserLogListResponse>> response = getForObjectWithMultiParams(url, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<UserLogListResponse>> response =
+                getForObjectWithMultiParams(url, params, new TypeReference<>() {}, status().isOk());
 
         assertTrue(response.isResult());
         assertEquals(OK.value(), response.getCode());

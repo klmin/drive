@@ -1,15 +1,14 @@
 package com.stowbase.oauth2.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import tools.jackson.databind.PropertyNamingStrategies;
-import tools.jackson.databind.annotation.JsonNaming;
 import com.stowbase.oauth2.service.OAuth2ClientRegistrationResult;
+import java.util.List;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationResponseType;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
-
-import java.util.List;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.annotation.JsonNaming;
 
 /**
  * RFC 7591 DCR 등록 응답 — 필드명은 스펙 고정(snake_case, JsonNaming으로 일괄 변환).
@@ -27,8 +26,7 @@ public record OAuth2ClientRegistrationResponse(
         List<String> grantTypes,
         List<String> responseTypes,
         String tokenEndpointAuthMethod,
-        String scope
-) {
+        String scope) {
 
     /** RFC 7591 client_secret_expires_at — 0은 "만료 없음" */
     private static final long SECRET_NEVER_EXPIRES = 0;
@@ -42,11 +40,11 @@ public record OAuth2ClientRegistrationResponse(
                 client.getClientIdIssuedAt().getEpochSecond(),
                 client.getClientName(),
                 List.copyOf(client.getRedirectUris()),
-                List.of(AuthorizationGrantType.AUTHORIZATION_CODE.getValue(),
+                List.of(
+                        AuthorizationGrantType.AUTHORIZATION_CODE.getValue(),
                         AuthorizationGrantType.REFRESH_TOKEN.getValue()),
                 List.of(OAuth2AuthorizationResponseType.CODE.getValue()),
                 ClientAuthenticationMethod.CLIENT_SECRET_POST.getValue(),
-                client.getScopes().isEmpty() ? null : String.join(" ", client.getScopes())
-        );
+                client.getScopes().isEmpty() ? null : String.join(" ", client.getScopes()));
     }
 }

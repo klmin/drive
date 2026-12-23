@@ -38,8 +38,13 @@ public class StarredUseCase {
 
         // SQL은 sortBy·sortOrder 미지정 시 NAME ASC로 정렬하므로 커서 값 추출도 같은 기본값을 따른다
         SortField sortField = command.sortBy() != null ? command.sortBy() : SortField.NAME;
-        return CursorPageInfo.of(starredInfoConverter.toListInfos(list), list, command.pageSize(),
-                sortField.getExtractor()::apply, StarredResourceShareData::getResourceSeq, StarredResourceShareData::getResourceType);
+        return CursorPageInfo.of(
+                starredInfoConverter.toListInfos(list),
+                list,
+                command.pageSize(),
+                sortField.getExtractor()::apply,
+                StarredResourceShareData::getResourceSeq,
+                StarredResourceShareData::getResourceType);
     }
 
     /** @return 생성된 중요문서함 sequence — 등록 직후 목록 재조회 없이 해당 행만 갱신할 수 있도록 반환 */
@@ -55,5 +60,4 @@ public class StarredUseCase {
     public void delete(long starredSeq, int userSeq) {
         starredService.delete(starredSeq, userSeq);
     }
-
 }

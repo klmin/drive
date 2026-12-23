@@ -9,8 +9,7 @@ package com.stowbase.util;
  */
 public final class LogSafe {
 
-    private LogSafe() {
-    }
+    private LogSafe() {}
 
     /** CR·LF 를 '_' 로 바꾼 문자열. null 은 "null"(로그 포맷과 같게). */
     public static String of(Object value) {

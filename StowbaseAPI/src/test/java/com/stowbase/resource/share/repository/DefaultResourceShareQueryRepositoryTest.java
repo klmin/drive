@@ -1,19 +1,26 @@
 package com.stowbase.resource.share.repository;
 
-import com.stowbase.global.time.StowbaseTime;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.query.ResourceListQuery;
 import com.stowbase.resource.share.data.ResourceSharedData;
 import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.SignupType;
 import com.stowbase.user.enums.UserStatus;
+import java.sql.Timestamp;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,15 +30,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.sql.Timestamp;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 /**
  * CommonMapper 조각 묶음 이관 회귀 — {@link DefaultResourceShareQueryRepository}(구 ResourceShareMapper.xml findAllByShared), JdbcClient.
@@ -46,6 +44,7 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
 
     @Autowired
     private ResourceShareQueryRepository repository;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -71,11 +70,26 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
         long deleted = resource("FILE", root, "deleted.txt", 1L, "txt", "2026-02-15 00:00:00");
         jdbc.update("UPDATE tb_resource SET is_delete = 'Y' WHERE resource_seq = ?", deleted);
 
-        starredSeq = jdbc.queryForObject("INSERT INTO tb_starred (user_seq, resource_seq, shared_by_user_seq, register_user_seq) VALUES (?, ?, ?, ?) RETURNING starred_seq",
-                Long.class, viewer, alpha, owner, viewer);
-        jdbc.update("INSERT INTO tb_starred (user_seq, resource_seq, shared_by_user_seq, register_user_seq) VALUES (?, ?, ?, ?)", owner, beta, owner, owner);
-        jdbc.update("INSERT INTO tb_recent (user_seq, resource_seq, shared_by_user_seq, register_user_seq, update_date) VALUES (?, ?, ?, ?, ?)",
-                viewer, cTxt, owner, viewer, Timestamp.valueOf("2026-06-01 00:00:00"));
+        starredSeq = jdbc.queryForObject(
+                "INSERT INTO tb_starred (user_seq, resource_seq, shared_by_user_seq, register_user_seq) VALUES (?, ?, ?, ?) RETURNING starred_seq",
+                Long.class,
+                viewer,
+                alpha,
+                owner,
+                viewer);
+        jdbc.update(
+                "INSERT INTO tb_starred (user_seq, resource_seq, shared_by_user_seq, register_user_seq) VALUES (?, ?, ?, ?)",
+                owner,
+                beta,
+                owner,
+                owner);
+        jdbc.update(
+                "INSERT INTO tb_recent (user_seq, resource_seq, shared_by_user_seq, register_user_seq, update_date) VALUES (?, ?, ?, ?, ?)",
+                viewer,
+                cTxt,
+                owner,
+                viewer,
+                Timestamp.valueOf("2026-06-01 00:00:00"));
     }
 
     @AfterEach
@@ -88,24 +102,31 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     private int user(String userId, String name) {
-        User u = User.createUser(userId, 1, null, SignupType.LOCAL, name, UserStatus.ACTIVE, 0L, SUPER_ADMIN, null, null, null);
+        User u = User.createUser(
+                userId, 1, null, SignupType.LOCAL, name, UserStatus.ACTIVE, 0L, SUPER_ADMIN, null, null, null);
         userRepository.insertUserWithSeatCheck(u, false, 0);
         return u.getUserSeq();
     }
 
     private long resource(String type, Long parent, String name, Long size, String ext, String updateDate) {
-        return jdbc.queryForObject("""
+        return jdbc.queryForObject(
+                """
                 INSERT INTO tb_resource (user_seq, owner_seq, resource_type, parent_folder_seq, resource_name, size_byte, ext, register_user_seq, update_date)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING resource_seq
                 """, Long.class, owner, owner, type, parent, name, size, ext, owner, Timestamp.valueOf(updateDate));
     }
 
     private ResourceListQuery.ResourceListQueryBuilder list(int pageSize) {
-        return ResourceListQuery.builder().userSeq(owner).requestUserSeq(viewer).parentFolderSeq(root).isDelete(false)
+        return ResourceListQuery.builder()
+                .userSeq(owner)
+                .requestUserSeq(viewer)
+                .parentFolderSeq(root)
+                .isDelete(false)
                 .page(CursorPaginationQuery.of(null, null, null, pageSize));
     }
 
@@ -118,7 +139,8 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
             case NAME -> last.getResourceName();
             case SIZE -> last.getSizeByte();
             case UPDATE -> last.getUpdateDate().toString();
-            case OPEN -> (last.getRecentUpdateDate() != null ? last.getRecentUpdateDate() : last.getUpdateDate()).toString();
+            case OPEN ->
+                (last.getRecentUpdateDate() != null ? last.getRecentUpdateDate() : last.getUpdateDate()).toString();
         };
     }
 
@@ -127,7 +149,8 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
         List<Long> out = new ArrayList<>();
         CursorPaginationQuery page = CursorPaginationQuery.of(null, null, null, ps);
         for (int guard = 0; guard < 20; guard++) {
-            List<ResourceSharedData> rows = repository.findAllByShared(list(ps).sortBy(sortBy).sortOrder(order).page(page).build());
+            List<ResourceSharedData> rows = repository.findAllByShared(
+                    list(ps).sortBy(sortBy).sortOrder(order).page(page).build());
             if (rows.isEmpty()) {
                 break;
             }
@@ -136,7 +159,8 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
                 break;
             }
             ResourceSharedData last = rows.get(rows.size() - 1);
-            page = CursorPaginationQuery.of(cursorValue(last, sortBy), last.getResourceSeq(), last.getResourceType(), ps);
+            page = CursorPaginationQuery.of(
+                    cursorValue(last, sortBy), last.getResourceSeq(), last.getResourceType(), ps);
         }
         return out;
     }
@@ -146,7 +170,8 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
     @Test
     @DisplayName("매핑 — NAME ASC(폴더 먼저·자연정렬), 뷰어 별표/최근열람만, 소유자·등록자 컬럼, 삭제 행 제외, 정렬 미지정은 이름 순")
     void mappingAndDefaultOrder() {
-        List<ResourceSharedData> rows = repository.findAllByShared(list(10).sortBy(ResourceSortField.NAME).sortOrder(SortOrder.ASC).build());
+        List<ResourceSharedData> rows = repository.findAllByShared(
+                list(10).sortBy(ResourceSortField.NAME).sortOrder(SortOrder.ASC).build());
         assertThat(seqs(rows)).containsExactly(alpha, beta, cTxt, dPdf);
 
         ResourceSharedData a = rows.get(0);
@@ -179,10 +204,16 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
         ResourceSharedData c = rows.get(2);
         assertThat(c.getResourceType()).isEqualTo(ResourceType.FILE);
         assertThat(c.getSizeByte()).isEqualTo(30L);
-        assertThat(c.getRecentUpdateDate()).as("뷰어의 최근열람").isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 6, 1, 0, 0)));
+        assertThat(c.getRecentUpdateDate())
+                .as("뷰어의 최근열람")
+                .isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 6, 1, 0, 0)));
 
-        assertThat(seqs(repository.findAllByShared(list(10).build()))).as("정렬 미지정 = 이름 순").containsExactly(alpha, beta, cTxt, dPdf);
-        assertThat(seqs(repository.findAllByShared(list(2).build()))).as("LIMIT").containsExactly(alpha, beta);
+        assertThat(seqs(repository.findAllByShared(list(10).build())))
+                .as("정렬 미지정 = 이름 순")
+                .containsExactly(alpha, beta, cTxt, dPdf);
+        assertThat(seqs(repository.findAllByShared(list(2).build())))
+                .as("LIMIT")
+                .containsExactly(alpha, beta);
     }
 
     @Test
@@ -191,19 +222,26 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
         assertThat(walk(ResourceSortField.NAME, SortOrder.ASC, 2)).containsExactly(alpha, beta, cTxt, dPdf);
         assertThat(walk(ResourceSortField.NAME, SortOrder.DESC, 2)).containsExactly(beta, alpha, dPdf, cTxt);
 
-        List<Long> size = seqs(repository.findAllByShared(list(10).sortBy(ResourceSortField.SIZE).sortOrder(SortOrder.DESC).build()));
+        List<Long> size = seqs(repository.findAllByShared(list(10).sortBy(ResourceSortField.SIZE)
+                .sortOrder(SortOrder.DESC)
+                .build()));
         assertThat(size.subList(2, 4)).containsExactly(cTxt, dPdf);
         assertThat(walk(ResourceSortField.SIZE, SortOrder.DESC, 3)).isEqualTo(size);
 
-        List<Long> upd = seqs(repository.findAllByShared(list(10).sortBy(ResourceSortField.UPDATE).sortOrder(SortOrder.DESC).build()));
+        List<Long> upd = seqs(repository.findAllByShared(list(10).sortBy(ResourceSortField.UPDATE)
+                .sortOrder(SortOrder.DESC)
+                .build()));
         assertThat(upd).containsExactly(beta, alpha, cTxt, dPdf);
         assertThat(walk(ResourceSortField.UPDATE, SortOrder.DESC, 2)).isEqualTo(upd);
         assertThat(walk(ResourceSortField.UPDATE, SortOrder.ASC, 3)).containsExactly(alpha, beta, dPdf, cTxt);
 
-        List<Long> openDesc = seqs(repository.findAllByShared(list(10).sortBy(ResourceSortField.OPEN).sortOrder(SortOrder.DESC).build()));
+        List<Long> openDesc = seqs(repository.findAllByShared(list(10).sortBy(ResourceSortField.OPEN)
+                .sortOrder(SortOrder.DESC)
+                .build()));
         assertThat(openDesc.subList(2, 4)).as("열람 행 먼저").containsExactly(cTxt, dPdf);
         assertThat(walk(ResourceSortField.OPEN, SortOrder.DESC, 2)).isEqualTo(openDesc);
-        List<Long> openAsc = seqs(repository.findAllByShared(list(10).sortBy(ResourceSortField.OPEN).sortOrder(SortOrder.ASC).build()));
+        List<Long> openAsc = seqs(repository.findAllByShared(
+                list(10).sortBy(ResourceSortField.OPEN).sortOrder(SortOrder.ASC).build()));
         assertThat(openAsc.subList(2, 4)).containsExactly(cTxt, dPdf);
         assertThat(walk(ResourceSortField.OPEN, SortOrder.ASC, 3)).isEqualTo(openAsc);
     }
@@ -211,17 +249,39 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
     @Test
     @DisplayName("필터 — 확장자(FileType)·resourceType·소유자 아이디(노출 가능)·수정일 범위, 부모 null 은 0건, 소유 계정 DELETED 는 0건")
     void filtersAndGuards() {
-        assertThat(seqs(repository.findAllByShared(list(10).fileType(FileType.PDF).build()))).containsExactly(dPdf);
-        assertThat(seqs(repository.findAllByShared(list(10).resourceType(ResourceType.FILE).build()))).containsExactly(cTxt, dPdf);
-        assertThat(seqs(repository.findAllByShared(list(10).resourceType(ResourceType.FOLDER).build()))).containsExactly(alpha, beta);
-        assertThat(seqs(repository.findAllByShared(list(10).userId("share-owner").build()))).hasSize(4);
-        assertThat(seqs(repository.findAllByShared(list(10).userId("nobody").build()))).isEmpty();
-        assertThat(seqs(repository.findAllByShared(list(10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 2, 1))).to(StowbaseTime.endExclusive(LocalDate.of(2026, 3, 1))).build()))).containsExactly(cTxt, dPdf);
-        assertThat(seqs(repository.findAllByShared(list(10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 2, 1))).to(StowbaseTime.endExclusive(null)).build()))).as("둘 다 있어야 적용").hasSize(4);
+        assertThat(seqs(repository.findAllByShared(
+                        list(10).fileType(FileType.PDF).build())))
+                .containsExactly(dPdf);
+        assertThat(seqs(repository.findAllByShared(
+                        list(10).resourceType(ResourceType.FILE).build())))
+                .containsExactly(cTxt, dPdf);
+        assertThat(seqs(repository.findAllByShared(
+                        list(10).resourceType(ResourceType.FOLDER).build())))
+                .containsExactly(alpha, beta);
+        assertThat(seqs(repository.findAllByShared(
+                        list(10).userId("share-owner").build())))
+                .hasSize(4);
+        assertThat(seqs(repository.findAllByShared(list(10).userId("nobody").build())))
+                .isEmpty();
+        assertThat(seqs(repository.findAllByShared(list(10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 2, 1)))
+                        .to(StowbaseTime.endExclusive(LocalDate.of(2026, 3, 1)))
+                        .build())))
+                .containsExactly(cTxt, dPdf);
+        assertThat(seqs(repository.findAllByShared(list(10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 2, 1)))
+                        .to(StowbaseTime.endExclusive(null))
+                        .build())))
+                .as("둘 다 있어야 적용")
+                .hasSize(4);
 
-        assertThat(repository.findAllByShared(list(10).parentFolderSeq(null).build())).as("parent_folder_seq = NULL → 0건(구 XML 동형)").isEmpty();
-        assertThat(repository.findAllByShared(list(10).userSeq(viewer).build())).as("다른 소유자").isEmpty();
-        assertThat(repository.findAllByShared(list(10).isDelete(true).build())).extracting(ResourceSharedData::getResourceName).containsExactly("deleted.txt");
+        assertThat(repository.findAllByShared(list(10).parentFolderSeq(null).build()))
+                .as("parent_folder_seq = NULL → 0건(구 XML 동형)")
+                .isEmpty();
+        assertThat(repository.findAllByShared(list(10).userSeq(viewer).build()))
+                .as("다른 소유자")
+                .isEmpty();
+        assertThat(repository.findAllByShared(list(10).isDelete(true).build()))
+                .extracting(ResourceSharedData::getResourceName)
+                .containsExactly("deleted.txt");
 
         jdbc.update("UPDATE tb_user SET status = 'DELETED' WHERE user_seq = ?", owner);
         assertThat(repository.findAllByShared(list(10).build())).isEmpty();

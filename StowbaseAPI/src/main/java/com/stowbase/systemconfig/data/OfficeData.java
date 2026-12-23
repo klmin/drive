@@ -6,9 +6,14 @@ import lombok.Getter;
 @Getter
 @Builder
 public class OfficeData {
-    @Builder.Default private String officeConnectionType = "onPremise";
+    @Builder.Default
+    private String officeConnectionType = "onPremise";
+
     private String officeDomain;
-    @Builder.Default private String officeAuthMode = "ticket";
+
+    @Builder.Default
+    private String officeAuthMode = "ticket";
+
     private String officeTicketServiceToken;
     private String officeHttpStorageAdapterName;
     private String officeHttpStorageRequestJwtSecret;

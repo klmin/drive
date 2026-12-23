@@ -1,8 +1,8 @@
 package com.stowbase.docai.source;
 
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.docai.exception.DocumentAiErrorCode;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import lombok.RequiredArgsConstructor;
 
@@ -17,9 +17,10 @@ public class LiveFileFinder {
     private final DocumentAiTenantPolicy tenantPolicy;
 
     public DocumentSource require(int userSeq, long resourceSeq) {
-        DocumentSource source = sourceReader.find(userSeq, resourceSeq)
-                                            .filter(s -> !s.deleted())
-                                            .orElseThrow(() -> ApiRuntimeException.type(ResourceErrorCode.NOT_FOUND));
+        DocumentSource source = sourceReader
+                .find(userSeq, resourceSeq)
+                .filter(s -> !s.deleted())
+                .orElseThrow(() -> ApiRuntimeException.type(ResourceErrorCode.NOT_FOUND));
         if (!source.isFile() || source.storageKey() == null) {
             throw ApiRuntimeException.type(DocumentAiErrorCode.NOT_FILE);
         }

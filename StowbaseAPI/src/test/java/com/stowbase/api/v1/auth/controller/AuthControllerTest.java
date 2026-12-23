@@ -1,7 +1,9 @@
 package com.stowbase.api.v1.auth.controller;
 
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.auth.request.AnonymousLoginRequest;
@@ -15,26 +17,25 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 
 @Transactional
 class AuthControllerTest extends AbstractMvcTest {
-    
+
     private static final String baseUrl = "/api/v1/auth";
-    
+
     @Test
     @Disabled("dev DB 고정 데이터 의존(AUTH_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void login() {
-        
+
         String userId = "user1@example.com";
         String encPwd = "User1234!";
         String url = StringUtil.buildUrl(baseUrl, "login");
         var request = new LoginRequest(userId, encPwd);
-        
-        ApiResponse<LoginResponse> response = response(withHost(MockMvcRequestBuilders.post(url)), request, null, new TypeReference<>(){}, status().isOk());
+
+        ApiResponse<LoginResponse> response = response(
+                withHost(MockMvcRequestBuilders.post(url)), request, null, new TypeReference<>() {}, status().isOk());
 
         Assertions.assertNotNull(response.getData());
         Assertions.assertEquals(HttpStatus.OK.value(), response.getCode());
@@ -56,7 +57,8 @@ class AuthControllerTest extends AbstractMvcTest {
         String url = StringUtil.buildUrl(baseUrl, "admin/login");
         var request = new LoginRequest(userId, encPwd);
 
-        ApiResponse<LoginResponse> response = response(withHost(MockMvcRequestBuilders.post(url)), request, null, new TypeReference<>(){}, status().isOk());
+        ApiResponse<LoginResponse> response = response(
+                withHost(MockMvcRequestBuilders.post(url)), request, null, new TypeReference<>() {}, status().isOk());
 
         Assertions.assertNotNull(response.getData());
         Assertions.assertEquals(HttpStatus.OK.value(), response.getCode());
@@ -76,7 +78,8 @@ class AuthControllerTest extends AbstractMvcTest {
         String url = StringUtil.buildUrl(baseUrl, "anonymous/login");
         var request = new AnonymousLoginRequest("Ndme8K5PkjsNCuNB"); // 전체 공유한 리소스 공유링크토큰
 
-        ApiResponse<AnonymousLoginResponse> response = response(withHost(MockMvcRequestBuilders.post(url)), request, null, new TypeReference<>() {}, status().isOk());
+        ApiResponse<AnonymousLoginResponse> response = response(
+                withHost(MockMvcRequestBuilders.post(url)), request, null, new TypeReference<>() {}, status().isOk());
 
         Assertions.assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
@@ -87,10 +90,10 @@ class AuthControllerTest extends AbstractMvcTest {
         Assertions.assertNotNull(response.getData().getUserId());
         Assertions.assertNotNull(response.getData().getBaseDomain());
     }
-        
+
     @Test
-    void loginConfig(){
-        
+    void loginConfig() {
+
         String url = StringUtil.buildUrl(baseUrl, "login-config");
 
         ApiResponse<LoginConfigResponse> response = getForObject(url, null, new TypeReference<>() {}, status().isOk());
@@ -98,6 +101,4 @@ class AuthControllerTest extends AbstractMvcTest {
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());
     }
-
-
 }

@@ -1,9 +1,8 @@
 package com.stowbase.postprocess.quota.dto;
 
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.time.Instant;
 
 @Getter
 @Builder

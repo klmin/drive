@@ -1,11 +1,10 @@
 package com.stowbase.util;
 
 import jakarta.servlet.http.HttpServletRequest;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * 요청 클라이언트 IP.

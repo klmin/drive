@@ -1,9 +1,13 @@
 package com.stowbase.global.jpa;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
+import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.apikey.entity.ApiKey;
 import com.stowbase.apikey.enums.ApiKeyStatus;
 import com.stowbase.apikey.repository.ApiKeyQueryRepository;
-import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.tenant.data.TenantData;
@@ -16,6 +20,10 @@ import com.stowbase.user.enums.RoleType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.PersistenceException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -34,15 +42,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
 
 /**
  * JPA 부트스트랩 검증(핸드오프 ★★★ §1-1). 시드 = tenant 1, user 1(superadmin)·2(admin)·3(anonymous). 트랜잭션 롤백.
@@ -66,16 +65,22 @@ class JpaBootstrapTest extends RepositoryTest {
 
     @Autowired
     private ApplicationContext context;
+
     @Autowired
     private PlatformTransactionManager transactionManager;
+
     @Autowired
     private EntityManager em;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private TenantQueryRepository tenantQueryRepository;
+
     @Autowired
     private ApiKeyQueryRepository apiKeyQueryRepository;
+
     @Autowired
     private JdbcClient jdbcClient;
 
@@ -92,13 +97,18 @@ class JpaBootstrapTest extends RepositoryTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     private static Tenant newTenant(String name) {
         return Tenant.builder()
-                .tenantName(name).subdomain(name)
-                .tenantType(TenantType.SELF_MANAGED).userMode(TenantUserMode.MULTI).status(TenantStatus.ACTIVE).loginType(LoginType.LOCAL)
+                .tenantName(name)
+                .subdomain(name)
+                .tenantType(TenantType.SELF_MANAGED)
+                .userMode(TenantUserMode.MULTI)
+                .status(TenantStatus.ACTIVE)
+                .loginType(LoginType.LOCAL)
                 .build();
     }
 
@@ -111,7 +121,8 @@ class JpaBootstrapTest extends RepositoryTest {
     }
 
     private int countTenantByJdbc(int tenantSeq) {
-        Integer count = jdbc.queryForObject("SELECT COUNT(*) FROM tb_tenant WHERE tenant_seq = ?", Integer.class, tenantSeq);
+        Integer count =
+                jdbc.queryForObject("SELECT COUNT(*) FROM tb_tenant WHERE tenant_seq = ?", Integer.class, tenantSeq);
         return count == null ? 0 : count;
     }
 
@@ -128,8 +139,12 @@ class JpaBootstrapTest extends RepositoryTest {
         void beansCoexist() {
             assertThat(context.getBean(EntityManagerFactory.class)).isNotNull();
             assertThat(context.getBean(JdbcClient.class)).isNotNull();
-            assertThat(context.containsBean("sqlSessionFactory")).as("MyBatis 제거(10-06)").isFalse();
-            assertThat(context.containsBean("sqlSessionTemplate")).as("MyBatis 제거(10-06)").isFalse();
+            assertThat(context.containsBean("sqlSessionFactory"))
+                    .as("MyBatis 제거(10-06)")
+                    .isFalse();
+            assertThat(context.containsBean("sqlSessionTemplate"))
+                    .as("MyBatis 제거(10-06)")
+                    .isFalse();
             assertThat(context.getBeansOfType(PlatformTransactionManager.class)).hasSize(1);
             assertThat(transactionManager).isInstanceOf(JpaTransactionManager.class);
         }
@@ -143,9 +158,14 @@ class JpaBootstrapTest extends RepositoryTest {
         @DisplayName("② JPA persist 직후 JdbcClient 리포 조회에 보인다(enum·Instant 왕복 포함)")
         void jpaWriteVisibleToJdbcClient() {
             Tenant tenant = Tenant.builder()
-                    .tenantName("jpa-visible").subdomain("jpa-visible")
-                    .tenantType(TenantType.SELF_MANAGED).userMode(TenantUserMode.MULTI).status(TenantStatus.INACTIVE).loginType(LoginType.LOCAL)
-                    .registerUserSeq(ADMIN).registerDate(FIXED)
+                    .tenantName("jpa-visible")
+                    .subdomain("jpa-visible")
+                    .tenantType(TenantType.SELF_MANAGED)
+                    .userMode(TenantUserMode.MULTI)
+                    .status(TenantStatus.INACTIVE)
+                    .loginType(LoginType.LOCAL)
+                    .registerUserSeq(ADMIN)
+                    .registerDate(FIXED)
                     .build();
             em.persist(tenant);
             em.flush();
@@ -156,7 +176,9 @@ class JpaBootstrapTest extends RepositoryTest {
             assertThat(data.getStatus()).isEqualTo(TenantStatus.INACTIVE);
             assertThat(data.getTenantType()).isEqualTo(TenantType.SELF_MANAGED);
             assertThat(data.getRegisterUserSeq()).as("시큐리티 사용자 우선(선언 값 덮어씀)").isEqualTo(SUPER_ADMIN);
-            assertThat(data.getRegisterDate()).as("Instant(Hibernate 기본 TIMESTAMP_UTC) ↔ timestamptz 왕복").isEqualTo(tenant.getRegisterDate());
+            assertThat(data.getRegisterDate())
+                    .as("Instant(Hibernate 기본 TIMESTAMP_UTC) ↔ timestamptz 왕복")
+                    .isEqualTo(tenant.getRegisterDate());
         }
 
         @Test
@@ -165,14 +187,21 @@ class JpaBootstrapTest extends RepositoryTest {
             Tenant tenant = persistTenant("jpa-same-tx");
             int seq = tenant.getTenantSeq();
 
-            assertThat(jdbcClient.sql("SELECT COUNT(*) FROM tb_tenant WHERE tenant_seq = :seq").param("seq", seq).query(Integer.class).single())
-                    .as("같은 트랜잭션의 JdbcClient 조회").isEqualTo(1);
+            assertThat(jdbcClient
+                            .sql("SELECT COUNT(*) FROM tb_tenant WHERE tenant_seq = :seq")
+                            .param("seq", seq)
+                            .query(Integer.class)
+                            .single())
+                    .as("같은 트랜잭션의 JdbcClient 조회")
+                    .isEqualTo(1);
             assertThat(countTenantByJdbc(seq)).as("같은 트랜잭션의 JdbcTemplate 조회").isEqualTo(1);
 
             TransactionTemplate other = new TransactionTemplate(transactionManager);
             other.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
             Integer fromOtherTx = other.execute(status -> countTenantByJdbc(seq));
-            assertThat(fromOtherTx).as("별도 커넥션에서는 미커밋 행이 안 보여야 같은 트랜잭션 공유가 증명된다").isEqualTo(0);
+            assertThat(fromOtherTx)
+                    .as("별도 커넥션에서는 미커밋 행이 안 보여야 같은 트랜잭션 공유가 증명된다")
+                    .isEqualTo(0);
         }
 
         @Test
@@ -220,9 +249,14 @@ class JpaBootstrapTest extends RepositoryTest {
         @DisplayName("시큐리티 사용자가 있으면 엔티티에 넣은 등록자·등록일을 덮어쓴다")
         void persistOverwritesDeclaredValuesWhenAuthenticated() {
             Tenant tenant = Tenant.builder()
-                    .tenantName("audit-explicit").subdomain("audit-explicit")
-                    .tenantType(TenantType.SELF_MANAGED).userMode(TenantUserMode.MULTI).status(TenantStatus.ACTIVE).loginType(LoginType.LOCAL)
-                    .registerUserSeq(ADMIN).registerDate(FIXED)
+                    .tenantName("audit-explicit")
+                    .subdomain("audit-explicit")
+                    .tenantType(TenantType.SELF_MANAGED)
+                    .userMode(TenantUserMode.MULTI)
+                    .status(TenantStatus.ACTIVE)
+                    .loginType(LoginType.LOCAL)
+                    .registerUserSeq(ADMIN)
+                    .registerDate(FIXED)
                     .build();
             em.persist(tenant);
             em.flush();
@@ -237,8 +271,12 @@ class JpaBootstrapTest extends RepositoryTest {
         void persistKeepsDeclaredUserWithoutSecurityContext() {
             SecurityContextHolder.clearContext();
             Tenant tenant = Tenant.builder()
-                    .tenantName("audit-system").subdomain("audit-system")
-                    .tenantType(TenantType.SELF_MANAGED).userMode(TenantUserMode.MULTI).status(TenantStatus.ACTIVE).loginType(LoginType.LOCAL)
+                    .tenantName("audit-system")
+                    .subdomain("audit-system")
+                    .tenantType(TenantType.SELF_MANAGED)
+                    .userMode(TenantUserMode.MULTI)
+                    .status(TenantStatus.ACTIVE)
+                    .loginType(LoginType.LOCAL)
                     .registerUserSeq(ADMIN)
                     .build();
             em.persist(tenant);
@@ -255,10 +293,11 @@ class JpaBootstrapTest extends RepositoryTest {
             Tenant tenant = newTenant("audit-no-context");
 
             assertThatThrownBy(() -> {
-                em.persist(tenant);
-                em.flush();
-            }).isInstanceOf(PersistenceException.class)
-              .hasMessageContaining("register_user_seq");
+                        em.persist(tenant);
+                        em.flush();
+                    })
+                    .isInstanceOf(PersistenceException.class)
+                    .hasMessageContaining("register_user_seq");
         }
 
         @Test
@@ -299,9 +338,14 @@ class JpaBootstrapTest extends RepositoryTest {
         @DisplayName("Instant ↔ timestamptz: JPA 재조회·JdbcClient 리포·raw OffsetDateTime 이 같은 절대 시각(마이크로초 포함)")
         void instantRoundTrip() {
             ApiKey apiKey = ApiKey.builder()
-                    .tenantSeq(SEED_TENANT).userSeq(ADMIN)
-                    .keyName("bootstrap").keyPurpose("bootstrap").apiKey("bootstrap-" + System.nanoTime())
-                    .roleType(RoleType.USER).scope("api:read").status(ApiKeyStatus.ACTIVE)
+                    .tenantSeq(SEED_TENANT)
+                    .userSeq(ADMIN)
+                    .keyName("bootstrap")
+                    .keyPurpose("bootstrap")
+                    .apiKey("bootstrap-" + System.nanoTime())
+                    .roleType(RoleType.USER)
+                    .scope("api:read")
+                    .status(ApiKeyStatus.ACTIVE)
                     .expireDate(FUTURE)
                     .build();
             em.persist(apiKey);
@@ -312,8 +356,10 @@ class JpaBootstrapTest extends RepositoryTest {
             assertThat(reloaded.getExpireDate()).isEqualTo(FUTURE);
             assertThat(reloaded.getRegisterUserSeq()).isEqualTo(SUPER_ADMIN);
 
-            Instant raw = jdbc.queryForObject("SELECT expire_date FROM tb_api_key WHERE api_key_seq = ?",
-                    (rs, i) -> rs.getObject("expire_date", OffsetDateTime.class).toInstant(), apiKey.getApiKeySeq());
+            Instant raw = jdbc.queryForObject(
+                    "SELECT expire_date FROM tb_api_key WHERE api_key_seq = ?",
+                    (rs, i) -> rs.getObject("expire_date", OffsetDateTime.class).toInstant(),
+                    apiKey.getApiKeySeq());
             assertThat(raw).as("JVM·세션 시간대와 무관한 절대 시각").isEqualTo(FUTURE);
 
             var data = apiKeyQueryRepository.findById(apiKey.getApiKeySeq());
@@ -327,8 +373,11 @@ class JpaBootstrapTest extends RepositoryTest {
             Tenant owner = persistTenant("yesno-owner"); // tb_share_setting 은 테넌트당 1행(uk_scope) — 시드 tenant 1 과 안 겹치게
             YesNoProbeEntity probe = YesNoProbeEntity.builder()
                     .tenantSeq(owner.getTenantSeq())
-                    .isEnforced(false).isExternalShareAllowed(true).isSpecificUsersAllowed(false)
-                    .isOrgLinkAllowed(true).isPublicAllowed(false)
+                    .isEnforced(false)
+                    .isExternalShareAllowed(true)
+                    .isSpecificUsersAllowed(false)
+                    .isOrgLinkAllowed(true)
+                    .isPublicAllowed(false)
                     .build();
             em.persist(probe);
             em.flush();
@@ -336,7 +385,9 @@ class JpaBootstrapTest extends RepositoryTest {
 
             List<String> raw = jdbc.queryForList(
                     "SELECT is_enforced || is_external_share_allowed || is_specific_users_allowed || is_org_link_allowed || is_public_allowed"
-                            + " FROM tb_share_setting WHERE share_setting_seq = ?", String.class, probe.getShareSettingSeq());
+                            + " FROM tb_share_setting WHERE share_setting_seq = ?",
+                    String.class,
+                    probe.getShareSettingSeq());
             assertThat(raw).containsExactly("NYNYN");
 
             YesNoProbeEntity reloaded = em.find(YesNoProbeEntity.class, probe.getShareSettingSeq());

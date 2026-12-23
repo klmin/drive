@@ -1,5 +1,8 @@
 package com.stowbase.application.admin.user.pendingdelete;
-import com.stowbase.common.AuditMockTest;
+
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserCommandConverter;
 import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserInfoConverter;
@@ -7,6 +10,7 @@ import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
 import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
+import com.stowbase.common.AuditMockTest;
 import com.stowbase.global.security.tenant.TenantValidator;
 import com.stowbase.user.admin.service.AdminUserFindService;
 import com.stowbase.user.admin.service.AdminUserService;
@@ -19,10 +23,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
-
 /**
  * AdminPendingDeleteUserUseCase가 <b>UserAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
  * 기록 내용은 {@code DefaultUserAuditServiceTest}에서 검증한다.
@@ -30,15 +30,32 @@ import static org.mockito.Mockito.verify;
 @DisplayName("AdminPendingDeleteUserUseCase 감사 로그 기록 흐름 테스트")
 class AdminPendingDeleteUserUseCaseAuditTest extends AuditMockTest {
 
-    @Mock private AdminPendingDeleteUserCommandConverter adminPendingDeleteUserCommandConverter;
-    @Mock private AdminPendingDeleteUserInfoConverter adminPendingDeleteUserInfoConverter;
-    @Mock private AdminUserFindService adminUserFindService;
-    @Mock private AdminUserService adminUserService;
-    @Mock private UserPermanentDeletionService userPermanentDeletionService;
-    @Mock private TenantValidator tenantValidator;
-    @Mock private UserAuditLookupService userAuditLookupService;
-    @Mock private UserAuditService userAuditService;
-    @Mock private UserRoleFindService userRoleFindService;
+    @Mock
+    private AdminPendingDeleteUserCommandConverter adminPendingDeleteUserCommandConverter;
+
+    @Mock
+    private AdminPendingDeleteUserInfoConverter adminPendingDeleteUserInfoConverter;
+
+    @Mock
+    private AdminUserFindService adminUserFindService;
+
+    @Mock
+    private AdminUserService adminUserService;
+
+    @Mock
+    private UserPermanentDeletionService userPermanentDeletionService;
+
+    @Mock
+    private TenantValidator tenantValidator;
+
+    @Mock
+    private UserAuditLookupService userAuditLookupService;
+
+    @Mock
+    private UserAuditService userAuditService;
+
+    @Mock
+    private UserRoleFindService userRoleFindService;
 
     @InjectMocks
     private AdminPendingDeleteUserUseCase adminPendingDeleteUserUseCase;

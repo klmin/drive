@@ -29,8 +29,10 @@ public class SuperAdminLoginSetting extends BaseAuditEntity {
 
     @Id
     private Integer superAdminLoginSettingSeq;
+
     @Enumerated(EnumType.STRING)
     private LoginType loginType;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isEnforced;
 }

@@ -1,8 +1,17 @@
 package com.stowbase.user.role.service.impl;
 
-import com.stowbase.tenant.exception.TenantErrorCode;
-import com.stowbase.tenant.policy.TenantPolicy;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.assertj.core.api.Assertions.tuple;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.role.dto.UserRoleAssignmentDto;
@@ -10,6 +19,8 @@ import com.stowbase.user.role.dto.UserRoleChangeDto;
 import com.stowbase.user.role.entity.UserRole;
 import com.stowbase.user.role.repository.UserRoleQueryRepository;
 import com.stowbase.user.role.repository.UserRoleRepository;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,19 +30,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.assertj.core.api.Assertions.tuple;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 /**
  * 역할 부여 공통 메서드 — 계정 생성 시점 불변식(역할 0개 금지·부여 가능 = USER·ADMIN, 단독 역할 불가)과 부여 행(등록자·역할마다 1행),
@@ -73,11 +71,14 @@ class DefaultUserRoleServiceTest {
     }
 
     @ParameterizedTest
-    @EnumSource(value = RoleType.class, names = {"SUPER_ADMIN", "ANONYMOUS"})
+    @EnumSource(
+            value = RoleType.class,
+            names = {"SUPER_ADMIN", "ANONYMOUS"})
     @DisplayName("단독 역할(SUPER_ADMIN·ANONYMOUS)은 API 로 부여 불가 — 단독이든 섞이든 USER_013, 쓰지 않음")
     void exclusiveRolesRejected(RoleType exclusive) {
         for (Set<RoleType> roles : List.of(Set.of(exclusive), Set.of(exclusive, RoleType.USER))) {
-            var e = catchThrowableOfType(ApiRuntimeException.class,
+            var e = catchThrowableOfType(
+                    ApiRuntimeException.class,
                     () -> service.assignInitialRoles(new UserRoleAssignmentDto(10, roles, REGISTER_USER)));
             assertThat(e.getCode()).isEqualTo(UserErrorCode.INSERT_FAIL);
         }
@@ -112,9 +113,11 @@ class DefaultUserRoleServiceTest {
     @Test
     @DisplayName("여러 계정 중 하나라도 위반 — USER_013, 앞 계정도 쓰지 않음 / 빈·널 목록은 저장소 호출 없음")
     void assignAllRejectsBeforeWriting() {
-        var e = catchThrowableOfType(ApiRuntimeException.class, () -> service.assignInitialRolesAll(List.of(
-                UserRoleAssignmentDto.single(10, RoleType.USER, REGISTER_USER),
-                UserRoleAssignmentDto.single(11, RoleType.SUPER_ADMIN, REGISTER_USER))));
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class,
+                () -> service.assignInitialRolesAll(List.of(
+                        UserRoleAssignmentDto.single(10, RoleType.USER, REGISTER_USER),
+                        UserRoleAssignmentDto.single(11, RoleType.SUPER_ADMIN, REGISTER_USER))));
         assertThat(e.getCode()).isEqualTo(UserErrorCode.INSERT_FAIL);
 
         service.assignInitialRolesAll(List.of());
@@ -160,7 +163,8 @@ class DefaultUserRoleServiceTest {
     void replace_selfAdminRevoke_rejected() {
         holds(RoleType.USER, RoleType.ADMIN);
 
-        var e = catchThrowableOfType(ApiRuntimeException.class,
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class,
                 () -> service.replaceRoles(new UserRoleChangeDto(TARGET, Set.of(RoleType.USER), TARGET, 0L)));
         assertThat(e.getCode()).isEqualTo(UserErrorCode.ROLE_REVOKE_SELF_ADMIN);
         verify(userRoleRepository, never()).revoke(anyInt(), any());
@@ -181,7 +185,8 @@ class DefaultUserRoleServiceTest {
     void replace_userRevokeInUse_rejected() {
         holds(RoleType.USER, RoleType.ADMIN);
 
-        var e = catchThrowableOfType(ApiRuntimeException.class,
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class,
                 () -> service.replaceRoles(new UserRoleChangeDto(TARGET, Set.of(RoleType.ADMIN), ACTOR, 1L)));
         assertThat(e.getCode()).isEqualTo(UserErrorCode.ROLE_REVOKE_USER_IN_USE);
         verify(userRoleRepository, never()).revoke(anyInt(), any());
@@ -191,14 +196,18 @@ class DefaultUserRoleServiceTest {
     @Test
     @DisplayName("교체 — 요청 역할 0개·단독 역할 포함은 USER_028, 대상이 단독 역할 보유·역할 없음이면 USER_005")
     void replace_invalid_rejected() {
-        for (Set<RoleType> roles : List.of(Set.<RoleType>of(), Set.of(RoleType.SUPER_ADMIN), Set.of(RoleType.USER, RoleType.ANONYMOUS))) {
-            var e = catchThrowableOfType(ApiRuntimeException.class,
+        for (Set<RoleType> roles :
+                List.of(Set.<RoleType>of(), Set.of(RoleType.SUPER_ADMIN), Set.of(RoleType.USER, RoleType.ANONYMOUS))) {
+            var e = catchThrowableOfType(
+                    ApiRuntimeException.class,
                     () -> service.replaceRoles(new UserRoleChangeDto(TARGET, roles, ACTOR, 0L)));
             assertThat(e.getCode()).isEqualTo(UserErrorCode.INVALID_ROLE_PARAM);
         }
-        for (Set<RoleType> held : List.of(Set.of(RoleType.SUPER_ADMIN), Set.of(RoleType.ANONYMOUS), Set.<RoleType>of())) {
+        for (Set<RoleType> held :
+                List.of(Set.of(RoleType.SUPER_ADMIN), Set.of(RoleType.ANONYMOUS), Set.<RoleType>of())) {
             given(userRoleQueryRepository.findRoles(TARGET)).willReturn(held);
-            var e = catchThrowableOfType(ApiRuntimeException.class,
+            var e = catchThrowableOfType(
+                    ApiRuntimeException.class,
                     () -> service.replaceRoles(new UserRoleChangeDto(TARGET, Set.of(RoleType.USER), ACTOR, 0L)));
             assertThat(e.getCode()).isEqualTo(UserErrorCode.USER_NOT_FOUND);
         }
@@ -211,9 +220,11 @@ class DefaultUserRoleServiceTest {
     void replace_protectedUser_rejected() {
         holds(RoleType.USER, RoleType.ADMIN);
         org.mockito.Mockito.doThrow(ApiRuntimeException.type(UserErrorCode.PROTECTED_USER))
-                .when(tenantPolicy).requireManageableUser(TARGET);
+                .when(tenantPolicy)
+                .requireManageableUser(TARGET);
 
-        var e = catchThrowableOfType(ApiRuntimeException.class,
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class,
                 () -> service.replaceRoles(new UserRoleChangeDto(TARGET, Set.of(RoleType.ADMIN), ACTOR, 0L)));
 
         assertThat(e.getCode()).isEqualTo(UserErrorCode.PROTECTED_USER);

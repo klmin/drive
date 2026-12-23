@@ -4,10 +4,9 @@ import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
 import com.stowbase.license.Constants;
 import com.stowbase.license.exception.ResultCode;
 import com.stowbase.license.repository.SeatLicenseRepository;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -41,7 +40,6 @@ public class SeatLicenseService {
         if (!policy.isSeat()) return true;
         return policy.constrainValue() >= getCurrentActiveUserNum(tenantSeq) + num;
     }
-
 
     /**
      * PAU(SEAT) 라이선스 상태 정보를 반환한다.

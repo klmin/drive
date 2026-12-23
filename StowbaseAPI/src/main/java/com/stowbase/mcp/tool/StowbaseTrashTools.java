@@ -4,6 +4,8 @@ import com.stowbase.application.trash.TrashUseCase;
 import com.stowbase.application.trash.command.TrashListCommand;
 import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.mcp.security.McpToolRole;
+import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.mcp.tool.converter.TrashToolConverter;
 import com.stowbase.mcp.tool.response.TrashListToolResponse;
@@ -11,8 +13,6 @@ import com.stowbase.mcp.util.McpToolParams;
 import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.trash.enums.TrashSortField;
-import com.stowbase.mcp.security.McpToolRole;
-import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -39,7 +39,8 @@ public class StowbaseTrashTools {
     private final TrashUseCase trashUseCase;
     private final TrashToolConverter trashToolConverter;
 
-    @Tool(name = "stowbase_list_trash_resources",
+    @Tool(
+            name = "stowbase_list_trash_resources",
             description = "휴지통에 있는(삭제된) 파일/폴더 목록을 조회한다. "
                     + "'휴지통', '삭제한 파일', '지운 문서'처럼 사용자가 삭제해 둔 리소스가 필요할 때 사용한다. 조회 전용이며 "
                     + "복원이나 완전삭제는 하지 않는다. 삭제되지 않은 리소스 검색은 stowbase_search_resources를, "
@@ -50,23 +51,52 @@ public class StowbaseTrashTools {
                     + "결과는 커서 기반 페이지네이션이며, 응답 hasNext가 true면 nextCursor/nextCursorValue/nextCursorType을 "
                     + "다음 호출의 cursorId/cursorValue/cursorType으로 그대로 넘기면 다음 페이지를 받는다.")
     public McpToolResult<TrashListToolResponse> listTrashResources(
-            @ToolParam(description = "리소스 종류 필터 (파일 : FILE, 폴더 : FOLDER). 미지정 시 전체", required = false) ResourceType resourceType,
+            @ToolParam(description = "리소스 종류 필터 (파일 : FILE, 폴더 : FOLDER). 미지정 시 전체", required = false)
+                    ResourceType resourceType,
             @ToolParam(description = "삭제한 사용자 ID(이메일) 필터", required = false) String deleteUserId,
-            @ToolParam(description = "삭제일 검색 시작일 (yyyy-MM-dd, 해당 일 포함). endDate와 함께 지정해야 필터가 적용된다", required = false) String startDate,
-            @ToolParam(description = "삭제일 검색 종료일 (yyyy-MM-dd, 해당 일 포함). startDate와 함께 지정해야 필터가 적용된다", required = false) String endDate,
-            @ToolParam(description = "파일 형식 필터: DOCUMENT(doc, docx, hwp, hwpx, txt, rtf, odt, md, pages), "
-                    + "SPREADSHEET(xls, xlsx, csv, tsv, ods, numbers), PRESENTATION(ppt, pptx, odp, key), PDF(pdf), "
-                    + "IMAGE(jpg, jpeg, png, gif, bmp, webp, svg, tiff, tif, heic), NOTE(tfi — Stowbase 노트). 이름 끝이 아니라 ext 기준. 미지정 시 전체", required = false) FileType fileType,
-            @ToolParam(description = "정렬 필드: NAME(이름), SIZE(크기), REGISTER(삭제일). 미지정 시 기본 정렬(삭제일 내림차순)", required = false) TrashSortField sortBy,
-            @ToolParam(description = "정렬 방향: ASC(오름차순), DESC(내림차순). sortBy만 지정하면 ASC로 정렬된다", required = false) SortOrder sortOrder,
+            @ToolParam(description = "삭제일 검색 시작일 (yyyy-MM-dd, 해당 일 포함). endDate와 함께 지정해야 필터가 적용된다", required = false)
+                    String startDate,
+            @ToolParam(description = "삭제일 검색 종료일 (yyyy-MM-dd, 해당 일 포함). startDate와 함께 지정해야 필터가 적용된다", required = false)
+                    String endDate,
+            @ToolParam(
+                            description =
+                                    "파일 형식 필터: DOCUMENT(doc, docx, hwp, hwpx, txt, rtf, odt, md, pages), "
+                                            + "SPREADSHEET(xls, xlsx, csv, tsv, ods, numbers), PRESENTATION(ppt, pptx, odp, key), PDF(pdf), "
+                                            + "IMAGE(jpg, jpeg, png, gif, bmp, webp, svg, tiff, tif, heic), NOTE(tfi — Stowbase 노트). 이름 끝이 아니라 ext 기준. 미지정 시 전체",
+                            required = false)
+                    FileType fileType,
+            @ToolParam(
+                            description = "정렬 필드: NAME(이름), SIZE(크기), REGISTER(삭제일). 미지정 시 기본 정렬(삭제일 내림차순)",
+                            required = false)
+                    TrashSortField sortBy,
+            @ToolParam(description = "정렬 방향: ASC(오름차순), DESC(내림차순). sortBy만 지정하면 ASC로 정렬된다", required = false)
+                    SortOrder sortOrder,
             @ToolParam(description = "페이지 크기 (1~100). 기본값 20", required = false) Integer pageSize,
-            @ToolParam(description = "다음 페이지 커서 ID — 직전 응답의 nextCursor (마지막 resourceSeq). 첫 페이지면 생략", required = false) Long cursorId,
-            @ToolParam(description = "다음 페이지 커서 값 — 직전 응답의 nextCursorValue (마지막 항목의 정렬 기준 값). 첫 페이지면 생략", required = false) String cursorValue,
-            @ToolParam(description = "다음 페이지 커서 타입 — 직전 응답의 nextCursorType (마지막 항목의 resourceType). 첫 페이지면 생략", required = false) ResourceType cursorType) {
+            @ToolParam(description = "다음 페이지 커서 ID — 직전 응답의 nextCursor (마지막 resourceSeq). 첫 페이지면 생략", required = false)
+                    Long cursorId,
+            @ToolParam(
+                            description = "다음 페이지 커서 값 — 직전 응답의 nextCursorValue (마지막 항목의 정렬 기준 값). 첫 페이지면 생략",
+                            required = false)
+                    String cursorValue,
+            @ToolParam(
+                            description = "다음 페이지 커서 타입 — 직전 응답의 nextCursorType (마지막 항목의 resourceType). 첫 페이지면 생략",
+                            required = false)
+                    ResourceType cursorType) {
 
-        log.info("[MCP] stowbase_list_trash_resources called. resourceType : {}, deleteUserId : {}, startDate : {}, endDate : {}, "
+        log.info(
+                "[MCP] stowbase_list_trash_resources called. resourceType : {}, deleteUserId : {}, startDate : {}, endDate : {}, "
                         + "fileType : {}, sortBy : {}, sortOrder : {}, pageSize : {}, cursorId : {}, cursorValue : {}, cursorType : {}",
-                resourceType, deleteUserId, startDate, endDate, fileType, sortBy, sortOrder, pageSize, cursorId, cursorValue, cursorType);
+                resourceType,
+                deleteUserId,
+                startDate,
+                endDate,
+                fileType,
+                sortBy,
+                sortOrder,
+                pageSize,
+                cursorId,
+                cursorValue,
+                cursorType);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();
@@ -92,7 +122,8 @@ public class StowbaseTrashTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_delete_resource",
+    @Tool(
+            name = "stowbase_delete_resource",
             description = "파일/폴더를 삭제한다 — 휴지통으로 이동하며, stowbase_restore_trash_resource로 복원할 수 있다. "
                     + "완전삭제(영구 삭제)가 아니다 — 휴지통에 있는 것을 영구히 지우려면 stowbase_delete_trash_resource_permanently를 사용한다. "
                     + "파일/폴더 구분 없이 대상의 resourceSeq 하나만 넘기면 서버가 종류를 판별한다 — resourceSeq는 "
@@ -101,7 +132,10 @@ public class StowbaseTrashTools {
                     + "에러(RESOURCE_005), 잠긴(사용 중) 리소스면 에러가 반환된다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> deleteResource(
-            @ToolParam(description = "삭제(휴지통 이동)할 리소스의 resourceSeq (stowbase_search_resources 등 목록 툴 결과 항목의 resourceSeq)") Long resourceSeq) {
+            @ToolParam(
+                            description =
+                                    "삭제(휴지통 이동)할 리소스의 resourceSeq (stowbase_search_resources 등 목록 툴 결과 항목의 resourceSeq)")
+                    Long resourceSeq) {
 
         log.info("[MCP] stowbase_delete_resource called. resourceSeq : {}", resourceSeq);
 
@@ -118,7 +152,8 @@ public class StowbaseTrashTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_restore_trash_resource",
+    @Tool(
+            name = "stowbase_restore_trash_resource",
             description = "휴지통에 있는(삭제된) 파일/폴더를 복원한다. 파일/폴더 구분 없이 대상의 resourceSeq 하나만 넘기면 "
                     + "서버가 종류를 판별한다 — resourceSeq는 stowbase_list_trash_resources 결과 항목에서 얻는다. "
                     + "원래 있던 폴더로 복원되며, 그 폴더가 이미 삭제된 경우에는 내 드라이브 최상위(루트)로 복원된다. "
@@ -128,7 +163,8 @@ public class StowbaseTrashTools {
                     + "완전삭제(stowbase_delete_trash_resource_permanently), 휴지통 비우기는 하지 않는다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> restoreTrashResource(
-            @ToolParam(description = "복원할 리소스의 resourceSeq (stowbase_list_trash_resources 결과 항목의 resourceSeq)") Long resourceSeq) {
+            @ToolParam(description = "복원할 리소스의 resourceSeq (stowbase_list_trash_resources 결과 항목의 resourceSeq)")
+                    Long resourceSeq) {
 
         log.info("[MCP] stowbase_restore_trash_resource called. resourceSeq : {}", resourceSeq);
 
@@ -144,7 +180,8 @@ public class StowbaseTrashTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "stowbase_delete_trash_resource_permanently",
+    @Tool(
+            name = "stowbase_delete_trash_resource_permanently",
             description = "휴지통에 있는(삭제된) 파일/폴더를 완전삭제한다. 되돌릴 수 없는 영구 삭제다 — "
                     + "휴지통에서도 사라져 복원이 불가능해지고, 파일은 버전 이력까지, 폴더는 하위 파일/폴더 전체가 함께 삭제된다. "
                     + "사용자가 '완전삭제', '영구 삭제', '휴지통에서 완전히 지워줘'처럼 명시적으로 요청한 경우에만 사용하고, "
@@ -157,7 +194,8 @@ public class StowbaseTrashTools {
                     + "휴지통 전체 비우기는 지원하지 않는다(항목별로 호출). "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> deleteTrashResourcePermanently(
-            @ToolParam(description = "완전삭제할 리소스의 resourceSeq (stowbase_list_trash_resources 결과 항목의 resourceSeq)") Long resourceSeq) {
+            @ToolParam(description = "완전삭제할 리소스의 resourceSeq (stowbase_list_trash_resources 결과 항목의 resourceSeq)")
+                    Long resourceSeq) {
 
         log.info("[MCP] stowbase_delete_trash_resource_permanently called. resourceSeq : {}", resourceSeq);
 
@@ -171,5 +209,4 @@ public class StowbaseTrashTools {
             return null; // 웹 응답(ApiResponse.success(), 본문 없음) 동형
         });
     }
-
 }

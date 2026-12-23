@@ -1,11 +1,16 @@
 package com.stowbase.application.admin.user;
-import com.stowbase.common.AuditMockTest;
+
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.admin.user.converter.AdminUserCommandConverter;
 import com.stowbase.application.admin.user.converter.AdminUserInfoConverter;
+import com.stowbase.application.quota.TenantUserQuotaGuard;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
 import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.common.AuditMockTest;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.global.security.tenant.TenantValidator;
 import com.stowbase.license.service.LicenseService;
@@ -13,23 +18,17 @@ import com.stowbase.license.service.SeatLicenseService;
 import com.stowbase.metrics.user.service.UserMetricsService;
 import com.stowbase.mfa.service.MfaService;
 import com.stowbase.quota.service.QuotaService;
-import com.stowbase.application.quota.TenantUserQuotaGuard;
+import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.admin.service.AdminUserService;
 import com.stowbase.user.data.UserDetailData;
-import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.user.service.UserService;
-import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.userlog.service.UserLogFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * AdminUserUseCase가 <b>UserAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
@@ -40,23 +39,56 @@ class AdminUserUseCaseAuditTest extends AuditMockTest {
 
     private static final int TENANT = 1;
 
-    @Mock private AdminUserCommandConverter adminUserCommandConverter;
-    @Mock private AdminUserInfoConverter adminUserInfoConverter;
-    @Mock private UserService userService;
-    @Mock private TenantPolicy tenantPolicy;
-    @Mock private UserFindService userFindService;
-    @Mock private UserMetricsService userMetricsService;
-    @Mock private MfaService mfaService;
-    @Mock private com.stowbase.cleanup.user.service.UserPermanentDeletionService userPermanentDeletionService;
-    @Mock private LicenseService licenseService;
-    @Mock private SeatLicenseService seatLicenseService;
-    @Mock private QuotaService quotaService;
-    @Mock private TenantUserQuotaGuard tenantUserQuotaGuard;
-    @Mock private AdminUserService adminUserService;
-    @Mock private UserLogFindService userLogFindService;
-    @Mock private TenantValidator tenantValidator;
-    @Mock private UserAuditLookupService userAuditLookupService;
-    @Mock private UserAuditService userAuditService;
+    @Mock
+    private AdminUserCommandConverter adminUserCommandConverter;
+
+    @Mock
+    private AdminUserInfoConverter adminUserInfoConverter;
+
+    @Mock
+    private UserService userService;
+
+    @Mock
+    private TenantPolicy tenantPolicy;
+
+    @Mock
+    private UserFindService userFindService;
+
+    @Mock
+    private UserMetricsService userMetricsService;
+
+    @Mock
+    private MfaService mfaService;
+
+    @Mock
+    private com.stowbase.cleanup.user.service.UserPermanentDeletionService userPermanentDeletionService;
+
+    @Mock
+    private LicenseService licenseService;
+
+    @Mock
+    private SeatLicenseService seatLicenseService;
+
+    @Mock
+    private QuotaService quotaService;
+
+    @Mock
+    private TenantUserQuotaGuard tenantUserQuotaGuard;
+
+    @Mock
+    private AdminUserService adminUserService;
+
+    @Mock
+    private UserLogFindService userLogFindService;
+
+    @Mock
+    private TenantValidator tenantValidator;
+
+    @Mock
+    private UserAuditLookupService userAuditLookupService;
+
+    @Mock
+    private UserAuditService userAuditService;
 
     @InjectMocks
     private AdminUserUseCase adminUserUseCase;

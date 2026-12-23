@@ -2,28 +2,26 @@ package com.stowbase.resource.global.service.impl;
 
 import com.stowbase.permission.service.PermissionAggregationService;
 import com.stowbase.resource.global.converter.ResourceGlobalConverter;
-import com.stowbase.resource.global.repository.ResourceGlobalQueryRepository;
 import com.stowbase.resource.global.data.ResourceGlobalListData;
+import com.stowbase.resource.global.repository.ResourceGlobalQueryRepository;
 import com.stowbase.resource.global.service.ResourceGlobalFindService;
 import com.stowbase.resource.query.ResourceListQuery;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class DefaultResourceGlobalFindService implements ResourceGlobalFindService {
-    
+
     private final ResourceGlobalConverter resourceGlobalConverter;
     private final ResourceGlobalQueryRepository resourceGlobalQueryRepository;
     private final PermissionAggregationService permissionAggregationService;
-    
+
     @Override
     public List<ResourceGlobalListData> findAll(int requestUserSeq, ResourceListQuery query) {
         var list = resourceGlobalQueryRepository.findAll(query);
-        return permissionAggregationService.mergeResourcesPermissionWithFarthest(requestUserSeq, list, resourceGlobalConverter::toResourceGlobalListData);
+        return permissionAggregationService.mergeResourcesPermissionWithFarthest(
+                requestUserSeq, list, resourceGlobalConverter::toResourceGlobalListData);
     }
-    
-    
 }

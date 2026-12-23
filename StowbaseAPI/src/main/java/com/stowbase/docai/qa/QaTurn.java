@@ -5,5 +5,4 @@ package com.stowbase.docai.qa;
  *
  * @param answer 답변(근거가 없던 턴이면 null)
  */
-public record QaTurn(String question, String answer) {
-}
+public record QaTurn(String question, String answer) {}

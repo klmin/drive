@@ -1,11 +1,11 @@
 package com.stowbase.accessrestriction.component;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("CountryCodeRegistry 단위 테스트")
 class CountryCodeRegistryTest {
@@ -115,18 +115,17 @@ class CountryCodeRegistryTest {
         void getAll_isUnmodifiable() {
             var all = registry.getAll();
             org.junit.jupiter.api.Assertions.assertThrows(
-                    UnsupportedOperationException.class,
-                    () -> all.put("ZZ", "Fake Country")
-            );
+                    UnsupportedOperationException.class, () -> all.put("ZZ", "Fake Country"));
         }
 
         @Test
         @DisplayName("코드와 국가명이 올바르게 매핑되어 있음")
         void getAll_containsCorrectMappings() {
             var all = registry.getAll();
-            assertThat(all).containsEntry("KR", "South Korea")
-                           .containsEntry("US", "United States")
-                           .containsKey("GE");
+            assertThat(all)
+                    .containsEntry("KR", "South Korea")
+                    .containsEntry("US", "United States")
+                    .containsKey("GE");
         }
     }
 }

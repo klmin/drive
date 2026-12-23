@@ -24,13 +24,12 @@ import com.stowbase.upload.session.service.UploadSessionWriter.OpenedSession;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.util.ResourceUtil;
 import com.stowbase.util.file.FileExtractResult;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.io.InputStream;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 청크 업로드 API(서버 경유 멀티파트 — docs/design/upload-session-redesign.md §5.3·§6.1~§6.3).
@@ -58,16 +57,13 @@ public class UploadChunkService {
     private final UploadSessionProperty property;
 
     /** 세션 생성 결과 — uploadId 는 내보내지 않는다. */
-    public record Started(UUID sessionId, long partSize, int partCount) {
-    }
+    public record Started(UUID sessionId, long partSize, int partCount) {}
 
     /** complete 결과. replayed = 이미 COMPLETED 였던 세션의 저장된 결과(재요청 멱등) — 감사 기록을 다시 남기지 않는다. */
-    public record Completed(ResourceSaveResult result, ResourceSaveType saveType, boolean replayed) {
-    }
+    public record Completed(ResourceSaveResult result, ResourceSaveType saveType, boolean replayed) {}
 
     /** 세션 상태 + 올라간 파트 번호(기대 크기와 같은 것만 — 나머지는 다시 보내야 한다). */
-    public record Status(UploadSessionData session, List<Integer> uploadedParts) {
-    }
+    public record Status(UploadSessionData session, List<Integer> uploadedParts) {}
 
     /**
      * §6.1 — 크기 정책 → 세션 INSERT(용량 사전 필터·세션 수) → createMultipartUpload → uploadId 기록.
@@ -75,11 +71,18 @@ public class UploadChunkService {
      * @param userSeq 소유자(용량 대상) — 공유 폴더면 공유한 사용자
      * @throws ApiRuntimeException 작은 파일 UPLOAD_PART_INVALID, 크기 정책 FILE_SIZE_LIMIT_EXCEEDED, 용량 IS_FULL, 세션 수 UPLOAD_SESSION_LIMIT
      */
-    public Started start(int userSeq, int requestUserSeq, ResourceSaveType saveType, Long parentFolderSeq, Long resourceSeq, String fileName, long size) {
+    public Started start(
+            int userSeq,
+            int requestUserSeq,
+            ResourceSaveType saveType,
+            Long parentFolderSeq,
+            Long resourceSeq,
+            String fileName,
+            long size) {
         if (size < property.singleRequestThreshold().toBytes()) {
             throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_PART_INVALID)
-                                     .with("reason", "size below chunk threshold — use the single-request upload")
-                                     .with("minSize", property.singleRequestThreshold().toBytes());
+                    .with("reason", "size below chunk threshold — use the single-request upload")
+                    .with("minSize", property.singleRequestThreshold().toBytes());
         }
         if (size > property.absoluteMaxSize().toBytes()) {
             throw ApiRuntimeException.type(SystemConfigErrorCode.FILE_SIZE_LIMIT_EXCEEDED);
@@ -87,22 +90,30 @@ public class UploadChunkService {
         systemConfigFindService.validateFileSizeLimit(userFindService.findTenantSeqByUserSeq(userSeq), size);
 
         UploadPartPlan plan = UploadPartPlan.of(size, property.minPartSize().toBytes());
-        FileUploadDto dto = toDto(userSeq, requestUserSeq, saveType, parentFolderSeq, resourceSeq, fileName, null, size);
+        FileUploadDto dto =
+                toDto(userSeq, requestUserSeq, saveType, parentFolderSeq, resourceSeq, fileName, null, size);
         OpenedSession session = uploadSessionWriter.open(dto, requestUserSeq, plan.partSize(), plan.partCount());
 
         String uploadId;
         try {
-            uploadId = storageService.createMultipartUpload(session.key(), session.dto().getContentType());
+            uploadId = storageService.createMultipartUpload(
+                    session.key(), session.dto().getContentType());
         } catch (RuntimeException e) {
             // 스토리지에 아무것도 없다 — 세션만 끝낸다(storage_key 가 비어 있어 정리 등록도 없다)
-            failQuietly(session.id(), UploadSessionStatus.PENDING, UploadSessionFailReason.STORAGE_ERROR, e, CleanupPhase.BEFORE_ASSEMBLE);
+            failQuietly(
+                    session.id(),
+                    UploadSessionStatus.PENDING,
+                    UploadSessionFailReason.STORAGE_ERROR,
+                    e,
+                    CleanupPhase.BEFORE_ASSEMBLE);
             throw e;
         }
         try {
             uploadSessionTxService.attachStorage(session.id(), session.key(), uploadId);
         } catch (RuntimeException e) {
             // 세션 행에 uploadId 가 없어 일반 실패 처리로는 abort 가 안 걸린다 — 받은 uploadId 로 직접 등록
-            uploadSessionTxService.failWithAbort(session.id(), session.key(), uploadId, UploadSessionFailReason.STORAGE_ERROR, describe(e));
+            uploadSessionTxService.failWithAbort(
+                    session.id(), session.key(), uploadId, UploadSessionFailReason.STORAGE_ERROR, describe(e));
             throw e;
         }
         return new Started(session.id(), plan.partSize(), plan.partCount());
@@ -120,28 +131,43 @@ public class UploadChunkService {
         requirePending(session);
         long expected = planOf(session).expectedPartSize(partNumber);
         if (expected < 0) {
-            throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_PART_INVALID).with("partNumber", partNumber).with("partCount", session.partCount());
+            throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_PART_INVALID)
+                    .with("partNumber", partNumber)
+                    .with("partCount", session.partCount());
         }
         if (contentLength < 0) {
             throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_PART_LENGTH_REQUIRED);
         }
         if (contentLength != expected) {
             throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_PART_INVALID)
-                                     .with("partNumber", partNumber).with("expected", expected).with("received", contentLength);
+                    .with("partNumber", partNumber)
+                    .with("expected", expected)
+                    .with("received", contentLength);
         }
         if (!isTargetAlive(session)) {
             // 그 사이 대상이 삭제됐다 — 나머지 수 GB 를 다 받고 complete 에서야 실패하지 않도록 지금 끝낸다(ABORT 등록)
-            failQuietly(sessionId, UploadSessionStatus.PENDING, UploadSessionFailReason.TARGET_DELETED,
-                        new IllegalStateException("upload target deleted"), CleanupPhase.BEFORE_ASSEMBLE);
-            throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_FAILED).with("reason", UploadSessionFailReason.TARGET_DELETED);
+            failQuietly(
+                    sessionId,
+                    UploadSessionStatus.PENDING,
+                    UploadSessionFailReason.TARGET_DELETED,
+                    new IllegalStateException("upload target deleted"),
+                    CleanupPhase.BEFORE_ASSEMBLE);
+            throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_FAILED)
+                    .with("reason", UploadSessionFailReason.TARGET_DELETED);
         }
         try {
             storageService.uploadPart(session.storageKey(), session.uploadId(), partNumber, in, contentLength);
         } catch (StorageException e) {
             if (e.getCode() == StorageErrorCode.NO_SUCH_UPLOAD) {
                 // 스토리지 쪽 업로드가 사라졌다(lifecycle 정리 등) — 더 올려도 소용없으므로 세션을 끝낸다. abort 등록은 멱등이라 그대로 둔다
-                failQuietly(sessionId, UploadSessionStatus.PENDING, UploadSessionFailReason.NO_SUCH_UPLOAD, e, CleanupPhase.BEFORE_ASSEMBLE);
-                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_FAILED).with("reason", UploadSessionFailReason.NO_SUCH_UPLOAD);
+                failQuietly(
+                        sessionId,
+                        UploadSessionStatus.PENDING,
+                        UploadSessionFailReason.NO_SUCH_UPLOAD,
+                        e,
+                        CleanupPhase.BEFORE_ASSEMBLE);
+                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_FAILED)
+                        .with("reason", UploadSessionFailReason.NO_SUCH_UPLOAD);
             }
             throw e;
         }
@@ -158,9 +184,9 @@ public class UploadChunkService {
         UploadPartPlan plan = planOf(session);
         try {
             List<Integer> uploaded = storageService.listParts(session.storageKey(), session.uploadId()).stream()
-                                                   .filter(p -> p.size() == plan.expectedPartSize(p.partNumber()))
-                                                   .map(StoragePart::partNumber)
-                                                   .toList();
+                    .filter(p -> p.size() == plan.expectedPartSize(p.partNumber()))
+                    .map(StoragePart::partNumber)
+                    .toList();
             return new Status(session, uploaded);
         } catch (StorageException e) {
             if (e.getCode() == StorageErrorCode.NO_SUCH_UPLOAD) {
@@ -172,16 +198,19 @@ public class UploadChunkService {
 
     /** 요청자의 청크 API 세션 목록(최근 생성 순, 진행 중 세션 수 상한만큼). */
     public List<UploadSessionData> list(int requestUserSeq, UploadSessionStatus status) {
-        return uploadSessionRepository.findByRequesterAndStatus(requestUserSeq, status, property.maxActiveSessionsPerUser()).stream()
-                                      .filter(UploadChunkService::isChunkSession)
-                                      .toList();
+        return uploadSessionRepository
+                .findByRequesterAndStatus(requestUserSeq, status, property.maxActiveSessionsPerUser())
+                .stream()
+                .filter(UploadChunkService::isChunkSession)
+                .toList();
     }
 
     /** 요청자의 청크 API 세션 — 없거나 남의 것·내부 쓰기 세션이면 404. */
     public UploadSessionData find(UUID sessionId, int requestUserSeq) {
-        return uploadSessionTxService.find(sessionId, requestUserSeq)
-                                     .filter(UploadChunkService::isChunkSession)
-                                     .orElseThrow(() -> ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_NOT_FOUND));
+        return uploadSessionTxService
+                .find(sessionId, requestUserSeq)
+                .filter(UploadChunkService::isChunkSession)
+                .orElseThrow(() -> ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_NOT_FOUND));
     }
 
     /**
@@ -194,7 +223,8 @@ public class UploadChunkService {
         ResourceSaveType saveType = resourceSaveTypeOf(session);
         if (session.status() == UploadSessionStatus.PENDING && session.uploadId() == null) {
             // 세션 생성 중 스토리지 준비 전에 멈춘 세션 — 조립할 것이 없다(TTL 뒤 스케줄러가 끝낸다)
-            throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_FAILED).with("status", session.status());
+            throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_FAILED)
+                    .with("status", session.status());
         }
         try {
             uploadSessionTxService.markCompleting(sessionId, requestUserSeq);
@@ -205,16 +235,31 @@ public class UploadChunkService {
             UploadSessionData now = find(sessionId, requestUserSeq);
             return switch (now.status()) {
                 case COMPLETED -> new Completed(UploadSessionWriter.storedResult(now), saveType, true);
-                case FAILED -> throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_GONE).with("reason", now.failReason());
-                case PENDING, COMPLETING -> throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_IN_PROGRESS);
+                case FAILED ->
+                    throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_GONE)
+                            .with("reason", now.failReason());
+                case PENDING, COMPLETING ->
+                    throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_IN_PROGRESS);
             };
         }
-        FileUploadDto dto = toDto(session.userSeq(), requestUserSeq, saveType, session.parentFolderSeq(), session.resourceSeq(),
-                session.fileName(), session.contentType(), session.sizeByte());
-        OpenedSession opened = new OpenedSession(sessionId, session.storageKey(), session.saveType(), session.baseStorageKey(), dto);
+        FileUploadDto dto = toDto(
+                session.userSeq(),
+                requestUserSeq,
+                saveType,
+                session.parentFolderSeq(),
+                session.resourceSeq(),
+                session.fileName(),
+                session.contentType(),
+                session.sizeByte());
+        OpenedSession opened =
+                new OpenedSession(sessionId, session.storageKey(), session.saveType(), session.baseStorageKey(), dto);
         // 업로드가 길어 그 사이 공유가 해제됐을 수 있다 — 커밋 tx 에서 요청자 권한을 다시 본다(규칙 14). 청크 API 는 익명 불가
-        ResourceSaveResult result = uploadSessionWriter.finishClaimed(opened, requestUserSeq, session.uploadId(), () -> verifiedParts(session),
-                                                                      RequestActor.user(requestUserSeq));
+        ResourceSaveResult result = uploadSessionWriter.finishClaimed(
+                opened,
+                requestUserSeq,
+                session.uploadId(),
+                () -> verifiedParts(session),
+                RequestActor.user(requestUserSeq));
         return new Completed(result, saveType, false);
     }
 
@@ -233,7 +278,12 @@ public class UploadChunkService {
         if (session.status() != UploadSessionStatus.PENDING) {
             return session.status();
         }
-        if (uploadSessionTxService.fail(sessionId, UploadSessionStatus.PENDING, UploadSessionFailReason.CANCELED, "canceled by user", CleanupPhase.BEFORE_ASSEMBLE)) {
+        if (uploadSessionTxService.fail(
+                sessionId,
+                UploadSessionStatus.PENDING,
+                UploadSessionFailReason.CANCELED,
+                "canceled by user",
+                CleanupPhase.BEFORE_ASSEMBLE)) {
             return UploadSessionStatus.FAILED;
         }
         return find(sessionId, requestUserSeq).status();
@@ -248,18 +298,23 @@ public class UploadChunkService {
             StoragePart part = i < parts.size() ? parts.get(i) : null;
             if (part == null || part.partNumber() != partNumber || part.size() != plan.expectedPartSize(partNumber)) {
                 throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_PARTS_INCOMPLETE)
-                                         .with("partNumber", partNumber).with("partCount", plan.partCount()).with("received", parts.size());
+                        .with("partNumber", partNumber)
+                        .with("partCount", plan.partCount())
+                        .with("received", parts.size());
             }
         }
         if (parts.size() != plan.partCount()) {
-            throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_PARTS_INCOMPLETE).with("partCount", plan.partCount()).with("received", parts.size());
+            throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_PARTS_INCOMPLETE)
+                    .with("partCount", plan.partCount())
+                    .with("received", parts.size());
         }
         return parts;
     }
 
     private static void requirePending(UploadSessionData session) {
         if (session.status() != UploadSessionStatus.PENDING || session.uploadId() == null) {
-            ApiRuntimeException e = ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_FAILED).with("status", session.status());
+            ApiRuntimeException e = ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_FAILED)
+                    .with("status", session.status());
             if (session.failReason() != null) {
                 e.with("reason", session.failReason());
             }
@@ -269,7 +324,8 @@ public class UploadChunkService {
 
     /** 커밋 대상이 아직 살아 있는지 — 소유자(userSeq) 기준, 커밋 tx 와 같은 조건(공유 폴더면 공유한 사용자의 리소스). */
     private boolean isTargetAlive(UploadSessionData session) {
-        return uploadLockRepository.isTargetLive(session.userSeq(), session.saveType(), session.parentFolderSeq(), session.resourceSeq());
+        return uploadLockRepository.isTargetLive(
+                session.userSeq(), session.saveType(), session.parentFolderSeq(), session.resourceSeq());
     }
 
     /** 청크 API 세션 — 세션 생성 때 파트 계획을 남긴다(서버 내부 쓰기는 남기지 않는다). */
@@ -294,34 +350,49 @@ public class UploadChunkService {
      * 세션 생성과 complete 가 같은 dto 를 만든다 — 웹 업로드({@code FileCommandConverter.toUploadDto})와 같은 필드.
      * contentType 이 null 이면 세션 생성 때 서버가 확장자로 정한다(규칙 3).
      */
-    static FileUploadDto toDto(int userSeq, int requestUserSeq, ResourceSaveType saveType, Long parentFolderSeq, Long resourceSeq,
-                               String fileName, String contentType, long size) {
+    static FileUploadDto toDto(
+            int userSeq,
+            int requestUserSeq,
+            ResourceSaveType saveType,
+            Long parentFolderSeq,
+            Long resourceSeq,
+            String fileName,
+            String contentType,
+            long size) {
         FileExtractResult extracted = ResourceUtil.extract(fileName);
         return FileUploadDto.builder()
-                            .userSeq(userSeq)
-                            .ownerSeq(requestUserSeq)
-                            .resourceSeq(resourceSeq)
-                            .parentFolderSeq(parentFolderSeq)
-                            .baseFileName(extracted.baseFileName())
-                            .originalFileName(extracted.originalFileName())
-                            .originalFileNameWithoutExt(extracted.originalFileNameWithoutExt())
-                            .ext(extracted.ext())
-                            .contentType(contentType)
-                            .fileSize(size)
-                            .copyNumber(extracted.copyNumber())
-                            .copyFile(extracted.copyFile())
-                            .resourceSaveType(saveType)
-                            .lockedResourceCheck(true)
-                            .build();
+                .userSeq(userSeq)
+                .ownerSeq(requestUserSeq)
+                .resourceSeq(resourceSeq)
+                .parentFolderSeq(parentFolderSeq)
+                .baseFileName(extracted.baseFileName())
+                .originalFileName(extracted.originalFileName())
+                .originalFileNameWithoutExt(extracted.originalFileNameWithoutExt())
+                .ext(extracted.ext())
+                .contentType(contentType)
+                .fileSize(size)
+                .copyNumber(extracted.copyNumber())
+                .copyFile(extracted.copyFile())
+                .resourceSaveType(saveType)
+                .lockedResourceCheck(true)
+                .build();
     }
 
-    private void failQuietly(UUID sessionId, UploadSessionStatus expected, UploadSessionFailReason reason, RuntimeException cause, CleanupPhase phase) {
+    private void failQuietly(
+            UUID sessionId,
+            UploadSessionStatus expected,
+            UploadSessionFailReason reason,
+            RuntimeException cause,
+            CleanupPhase phase) {
         try {
             uploadSessionTxService.fail(sessionId, expected, reason, describe(cause), phase);
         } catch (RuntimeException failError) {
             // 실패 기록조차 못 함 — 세션은 PENDING 으로 남고 TTL 뒤 스케줄러가 정리한다
             cause.addSuppressed(failError);
-            log.error("[UploadChunkService] could not mark session failed — left for scheduler. id: {}", sessionId, failError);
+            log.error(
+                    "[UploadChunkService] could not mark session failed — left for scheduler. id: {}",
+                    sessionId,
+                    failError);
         }
     }
 

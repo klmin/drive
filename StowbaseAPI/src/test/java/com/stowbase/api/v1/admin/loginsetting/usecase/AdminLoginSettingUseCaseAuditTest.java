@@ -1,11 +1,15 @@
 package com.stowbase.api.v1.admin.loginsetting.usecase;
-import com.stowbase.common.AuditMockTest;
+
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
 import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.common.AuditMockTest;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
@@ -18,10 +22,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
-
 /**
  * AdminLoginSettingUseCase가 <b>SettingAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
  * SETTING_UPDATE가 채우는 context 내용은 {@code DefaultSettingAuditServiceTest}에서 검증한다.
@@ -31,15 +31,32 @@ class AdminLoginSettingUseCaseAuditTest extends AuditMockTest {
 
     private static final int TENANT = 1;
 
-    @Mock private AdminLoginSettingConverter adminLoginSettingConverter;
-    @Mock private TenantFindService tenantFindService;
-    @Mock private TenantService tenantService;
-    @Mock private SsoProviderFindService ssoProviderFindService;
-    @Mock private ClientDomainService clientDomainService;
-    @Mock private SsoProviderService ssoProviderService;
-    @Mock private SuperAdminLoginSettingFindService superAdminLoginSettingFindService;
-    @Mock private SettingAuditLookupService settingAuditLookupService;
-    @Mock private SettingAuditService settingAuditService;
+    @Mock
+    private AdminLoginSettingConverter adminLoginSettingConverter;
+
+    @Mock
+    private TenantFindService tenantFindService;
+
+    @Mock
+    private TenantService tenantService;
+
+    @Mock
+    private SsoProviderFindService ssoProviderFindService;
+
+    @Mock
+    private ClientDomainService clientDomainService;
+
+    @Mock
+    private SsoProviderService ssoProviderService;
+
+    @Mock
+    private SuperAdminLoginSettingFindService superAdminLoginSettingFindService;
+
+    @Mock
+    private SettingAuditLookupService settingAuditLookupService;
+
+    @Mock
+    private SettingAuditService settingAuditService;
 
     @InjectMocks
     private AdminLoginSettingUseCase adminLoginSettingUseCase;

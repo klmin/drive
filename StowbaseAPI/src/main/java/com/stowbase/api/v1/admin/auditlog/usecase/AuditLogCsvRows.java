@@ -17,8 +17,7 @@ final class AuditLogCsvRows {
 
     private static final String EVENT_ID_HEADER = "eventId";
 
-    private AuditLogCsvRows() {
-    }
+    private AuditLogCsvRows() {}
 
     /**
      * 조각을 쓴다.
@@ -57,7 +56,9 @@ final class AuditLogCsvRows {
 
     private static boolean hasBom(byte[] content) {
         return content.length >= 3
-                && content[0] == (byte) 0xEF && content[1] == (byte) 0xBB && content[2] == (byte) 0xBF;
+                && content[0] == (byte) 0xEF
+                && content[1] == (byte) 0xBB
+                && content[2] == (byte) 0xBF;
     }
 
     /** 행 끝(줄바꿈 다음) 위치. 따옴표 안의 줄바꿈은 값으로 본다. */

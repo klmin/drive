@@ -1,5 +1,7 @@
 package com.stowbase.application.file;
 
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_DOWNLOAD_SIZE_EXCEEDED;
+
 import com.stowbase.application.file.command.FileDownloadCommand;
 import com.stowbase.application.file.converter.FileCommandConverter;
 import com.stowbase.application.file.info.FileDownloadContentInfo;
@@ -14,15 +16,12 @@ import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.util.MapStructUtil;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Base64;
-
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_DOWNLOAD_SIZE_EXCEEDED;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
 
 /**
  * 진입점 공용 파일 내용 다운로드 usecase — 파일 원본 바이트를 base64 텍스트로 반환한다(LLM 경유 전달용).
@@ -56,7 +55,9 @@ public class FileDownloadContentUseCase {
 
         String extension = resource.getExt() == null ? null : resource.getExt().toLowerCase();
 
-        if (resource.getSizeByte() != null && resource.getSizeByte() > fileContentProperty.downloadMaxSize().toBytes()) {
+        if (resource.getSizeByte() != null
+                && resource.getSizeByte()
+                        > fileContentProperty.downloadMaxSize().toBytes()) {
             return unavailable(resource, extension, userSeq);
         }
 
@@ -70,8 +71,14 @@ public class FileDownloadContentUseCase {
         // 내용이 실제로 노출되는 경우만 웹 다운로드와 동일하게 FILE_DOWNLOAD 적재
         resourceAuditService.record(EventName.FILE_DOWNLOAD, resource, userSeq);
 
-        return new FileDownloadContentInfo(resource.getResourceName(), extension, resource.getSizeByte(), userSeq,
-                fileData.contentType(), Base64.getEncoder().encodeToString(bytes), null);
+        return new FileDownloadContentInfo(
+                resource.getResourceName(),
+                extension,
+                resource.getSizeByte(),
+                userSeq,
+                fileData.contentType(),
+                Base64.getEncoder().encodeToString(bytes),
+                null);
     }
 
     /** 상한 초과 시 null — 스토리지 실제 크기가 상한을 넘는지 경계 1바이트로 판별한다 */
@@ -86,8 +93,13 @@ public class FileDownloadContentUseCase {
     }
 
     private FileDownloadContentInfo unavailable(ResourceDetailData resource, String extension, int ownerUserSeq) {
-        return new FileDownloadContentInfo(resource.getResourceName(), extension, resource.getSizeByte(), ownerUserSeq,
-                null, null, messageSourceService.getMessage(FILE_DOWNLOAD_SIZE_EXCEEDED));
+        return new FileDownloadContentInfo(
+                resource.getResourceName(),
+                extension,
+                resource.getSizeByte(),
+                ownerUserSeq,
+                null,
+                null,
+                messageSourceService.getMessage(FILE_DOWNLOAD_SIZE_EXCEEDED));
     }
-
 }

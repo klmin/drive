@@ -9,5 +9,4 @@ public class TrashDeleteQuery {
 
     private Long resourceSeq;
     private Integer userSeq;
-    
 }

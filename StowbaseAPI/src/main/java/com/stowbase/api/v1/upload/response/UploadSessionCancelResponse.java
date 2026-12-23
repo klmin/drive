@@ -5,9 +5,4 @@ package com.stowbase.api.v1.upload.response;
  *
  * @param status 취소 후 세션 상태(취소됐으면 FAILED, 이미 완료됐으면 COMPLETED 등)
  */
-public record UploadSessionCancelResponse
-(
-    String status
-)
-{
-}
+public record UploadSessionCancelResponse(String status) {}

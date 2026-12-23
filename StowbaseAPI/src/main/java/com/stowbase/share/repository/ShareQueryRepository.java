@@ -2,7 +2,6 @@ package com.stowbase.share.repository;
 
 import com.stowbase.share.data.*;
 import com.stowbase.share.query.*;
-
 import java.util.List;
 
 /**
@@ -16,6 +15,7 @@ public interface ShareQueryRepository {
     SharedResourceData findSharedResourceByResource(SharedResourceFindQuery query);
     /** 공유 + 대상 목록(share_target_seq DESC). 대상이 없으면 빈 목록, 공유가 없으면 null */
     ShareWithTargetsData findShareWithTargets(ShareWithTargetsFindQuery query);
+
     List<ShareUserData> findUsersByShare(ShareUsersFindQuery query);
     /** 리소스의 조상(자기 제외) 중 가장 가까운 공유 + 최상위 조상 노드. 리소스가 없으면 null */
     SharedResourceNearestData findNearestAncestorShareByResource(SharedResourceNearestFindQuery query);
@@ -25,6 +25,7 @@ public interface ShareQueryRepository {
     SharedResourceNearestData findNearestDescendantShareByResource(SharedResourceNearestFindQuery query);
     /** 공유 리소스의 조상 중 다른 공유(shareSeq 제외) 가장 가까운 것 — shareSeq 만 채움. 없으면 null */
     SharedResourceNearestData findNearestAncestorShareByShare(SharedResourceNearestFindQuery query);
+
     SharedResourceNearestData findNearestAncestorShareAndRootByShare(SharedResourceNearestFindQuery query);
     /** rootResourceSeq 하위 중 shareSeq 가 아닌 가장 가까운 공유 */
     SharedResourceNearestData findNearestDescendantShareByShare(SharedResourceNearestFindQuery query);
@@ -32,5 +33,6 @@ public interface ShareQueryRepository {
     UnsharedResourceData findUnsharedDescendantsByShare(UnsharedResourcesFindQuery query);
     /** 리소스 자신 포함 조상에 걸린 공유 전부(4컬럼: resourceSeq·shareSeq·resourceType·shareType) */
     List<SharedResourceData> findAncestorSharesByResource(SharedResourceFindQuery query);
+
     boolean existsByTenant(Integer tenantSeq);
 }

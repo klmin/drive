@@ -9,8 +9,4 @@ package com.stowbase.share.setting.result;
  * @param enforced  슈퍼어드민(글로벌)이 전체 적용 중인지
  * @param effective 해당 테넌트에 실제 적용되는 공유 설정
  */
-public record ResolvedShareSetting(
-        boolean enforced,
-        EffectiveShareSetting effective
-) {
-}
+public record ResolvedShareSetting(boolean enforced, EffectiveShareSetting effective) {}

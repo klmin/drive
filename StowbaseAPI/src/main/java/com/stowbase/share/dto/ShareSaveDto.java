@@ -4,11 +4,10 @@ import com.stowbase.permission.support.PermissionHolder;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.target.dto.ShareTargetSaveDto;
-import lombok.Builder;
-import lombok.Getter;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
 
 @Builder
 @Getter
@@ -27,5 +26,4 @@ public class ShareSaveDto implements PermissionHolder {
     private Boolean isPasswordEnabled;
     private Instant expireDate;
     private List<ShareTargetSaveDto> targets;
-    
 }

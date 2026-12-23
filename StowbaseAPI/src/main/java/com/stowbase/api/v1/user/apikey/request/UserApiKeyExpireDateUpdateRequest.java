@@ -3,7 +3,6 @@ package com.stowbase.api.v1.user.apikey.request;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;
-
 import java.time.LocalDate;
 
 /**
@@ -15,6 +14,4 @@ public record UserApiKeyExpireDateUpdateRequest(
         @Schema(title = "Expiration date", description = "Date on which this API Key expires, in YYYY-MM-DD format.")
         @NotNull
         @FutureOrPresent
-        LocalDate expireDate
-) {
-}
+        LocalDate expireDate) {}

@@ -1,5 +1,16 @@
 package com.stowbase.oauth2.connection.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.willThrow;
+
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,18 +28,6 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.Set;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.willThrow;
-
 /**
  * 작업 E11 — 컨텍스트의 OAuth2AuthorizationService 빈(ConnectionRecordingAuthorizationService, @Transactional 프록시)으로
  * 토큰 저장(SAS JdbcOAuth2AuthorizationService)과 연결 upsert 가 한 트랜잭션인지 실제 DB 로 확인한다.
@@ -43,10 +42,13 @@ class ConnectionRecordingAuthorizationServiceTest {
 
     @Autowired
     private OAuth2AuthorizationService authorizationService;
+
     @Autowired
     private RegisteredClientRepository registeredClientRepository;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @MockitoSpyBean
     private OAuth2ClientConnectionService connectionService;
 
@@ -55,9 +57,13 @@ class ConnectionRecordingAuthorizationServiceTest {
     @BeforeEach
     void registerClient() {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
-        client = RegisteredClient.withId("e11-rc-" + suffix).clientId("e11-client-" + suffix)
+        client = RegisteredClient.withId("e11-rc-" + suffix)
+                .clientId("e11-client-" + suffix)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
-                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE).redirectUri("https://example.com/cb").scope("stowbase").build();
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .redirectUri("https://example.com/cb")
+                .scope("stowbase")
+                .build();
         registeredClientRepository.save(client);
     }
 
@@ -70,17 +76,27 @@ class ConnectionRecordingAuthorizationServiceTest {
 
     private OAuth2Authorization authorizationWithAccessToken() {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        OAuth2AccessToken token = new OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, "e11-" + UUID.randomUUID(), now, now.plusSeconds(300));
-        return OAuth2Authorization.withRegisteredClient(client).id(UUID.randomUUID().toString()).principalName(String.valueOf(USER_SEQ))
-                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE).authorizedScopes(Set.of("stowbase")).accessToken(token).build();
+        OAuth2AccessToken token = new OAuth2AccessToken(
+                OAuth2AccessToken.TokenType.BEARER, "e11-" + UUID.randomUUID(), now, now.plusSeconds(300));
+        return OAuth2Authorization.withRegisteredClient(client)
+                .id(UUID.randomUUID().toString())
+                .principalName(String.valueOf(USER_SEQ))
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
+                .authorizedScopes(Set.of("stowbase"))
+                .accessToken(token)
+                .build();
     }
 
     private int authorizationRows(OAuth2Authorization authorization) {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM oauth2_authorization WHERE id = ?", Integer.class, authorization.getId());
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM oauth2_authorization WHERE id = ?", Integer.class, authorization.getId());
     }
 
     private int connectionRows() {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM tb_oauth2_client_connection WHERE client_id = ?", Integer.class, client.getClientId());
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tb_oauth2_client_connection WHERE client_id = ?",
+                Integer.class,
+                client.getClientId());
     }
 
     @Test
@@ -115,7 +131,9 @@ class ConnectionRecordingAuthorizationServiceTest {
     @DisplayName("연결 upsert 실패 — 예외가 전파되고 토큰 저장도 롤백된다")
     void upsertFailureRollsBackTokenSave() {
         OAuth2Authorization authorization = authorizationWithAccessToken();
-        willThrow(new IllegalStateException("upsert fail")).given(connectionService).recordIssuance(anyInt(), anyString(), any());
+        willThrow(new IllegalStateException("upsert fail"))
+                .given(connectionService)
+                .recordIssuance(anyInt(), anyString(), any());
 
         assertThatThrownBy(() -> authorizationService.save(authorization)).isInstanceOf(IllegalStateException.class);
 

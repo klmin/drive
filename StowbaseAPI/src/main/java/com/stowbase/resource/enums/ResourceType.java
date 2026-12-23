@@ -11,7 +11,7 @@ public enum ResourceType {
     FILE,
     FOLDER;
 
-    public boolean isFile(){
+    public boolean isFile() {
         return ResourceType.FILE == this;
     }
 

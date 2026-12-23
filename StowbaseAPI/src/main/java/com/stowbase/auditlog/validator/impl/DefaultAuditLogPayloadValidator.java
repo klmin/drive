@@ -2,11 +2,10 @@ package com.stowbase.auditlog.validator.impl;
 
 import com.stowbase.auditlog.payload.AuditLogPayload;
 import com.stowbase.auditlog.validator.AuditLogPayloadValidator;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
 import java.util.ArrayList;
 import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 전송 직전 payload에 이벤트별 필수 항목이 다 채워졌는지 검사한다.
@@ -38,8 +37,12 @@ public class DefaultAuditLogPayloadValidator implements AuditLogPayloadValidator
 
         if (!missing.isEmpty()) {
             // 누락돼도 전송은 그대로 하되, 추적 가능하도록 경고 로그를 남긴다.
-            log.warn("[AuditLog] payload missing required field(s) {} - sent anyway. eventName={}, objectSeq={}, objectUserId={}",
-                    missing, payload.getEventName(), payload.getObjectSeq(), payload.getObjectUserId());
+            log.warn(
+                    "[AuditLog] payload missing required field(s) {} - sent anyway. eventName={}, objectSeq={}, objectUserId={}",
+                    missing,
+                    payload.getEventName(),
+                    payload.getObjectSeq(),
+                    payload.getObjectUserId());
         }
     }
 
@@ -125,7 +128,8 @@ public class DefaultAuditLogPayloadValidator implements AuditLogPayloadValidator
 
     // SHARE 대상자 정보는 조건부: 하나라도 있으면 대상자별 row로 보고 셋 다 요구, 셋 다 없으면 링크 레벨 row로 보고 통과.
     private void requireShareTargetIfPresent(AuditLogPayload p, List<String> missing) {
-        boolean anyTarget = p.getTargetUserSeq() != null || p.getTargetUserId() != null || p.getTargetUserName() != null;
+        boolean anyTarget =
+                p.getTargetUserSeq() != null || p.getTargetUserId() != null || p.getTargetUserName() != null;
         if (!anyTarget) {
             return;
         }

@@ -1,7 +1,6 @@
 package com.stowbase.docai.assistant.search;
 
 import com.stowbase.resource.enums.ResourceType;
-
 import java.time.Instant;
 
 /**
@@ -10,6 +9,13 @@ import java.time.Instant;
  * @param ss               드라이브 소유자(파일 열기·권한 조회 키)
  * @param contentHighlight 본문이 맞은 부분(HTML 이스케이프 + &lt;em&gt;) — 없으면 null
  */
-public record FileHit(int ss, long resourceSeq, String name, ResourceType resourceType, String ext, String ownerName, Long sizeByte,
-                      Instant updateDate, String contentHighlight) {
-}
+public record FileHit(
+        int ss,
+        long resourceSeq,
+        String name,
+        ResourceType resourceType,
+        String ext,
+        String ownerName,
+        Long sizeByte,
+        Instant updateDate,
+        String contentHighlight) {}

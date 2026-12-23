@@ -1,7 +1,7 @@
 package com.stowbase.auditlog.sender.impl;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.auditlog.enums.AccessMethod;
 import com.stowbase.auditlog.enums.EventCategory;
 import com.stowbase.auditlog.enums.EventName;
@@ -10,11 +10,10 @@ import com.stowbase.fixture.IpFixtures;
 import com.stowbase.userlog.service.IpLocationService;
 import com.thinkfree.governance.sdk.json.jackson.JacksonJsonCodec;
 import com.thinkfree.governance.sdk.model.EventIn;
-import org.junit.jupiter.api.Test;
-
 import java.time.Instant;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * AuditLogPayload → EventIn 변환이 Stowbase 연동 최종본 규칙과 맞는지 검증한다(SDK codec으로 직렬화한 JSON 확인).
@@ -46,14 +45,24 @@ class AuditLogPayloadToEventInMapperTest {
     void shareCreate_externalTenant_maps_to_object_and_target() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T11:20:10.200Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("seojun.park@acme.example").userName("박서준")
-                .eventCategory(EventCategory.SHARE).eventName(EventName.SHARE_CREATE)
-                .objectSeq(942L).objectName("바우처.pdf").resourcePath("재무팀/영수증")
-                .targetTenantSeq(81).targetTenantName("HANCOM")
-                .targetUserSeq(7302).targetUserId("minji.kim@hancom.com").targetUserName("김민지")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("seojun.park@acme.example")
+                .userName("박서준")
+                .eventCategory(EventCategory.SHARE)
+                .eventName(EventName.SHARE_CREATE)
+                .objectSeq(942L)
+                .objectName("바우처.pdf")
+                .resourcePath("재무팀/영수증")
+                .targetTenantSeq(81)
+                .targetTenantName("HANCOM")
+                .targetUserSeq(7302)
+                .targetUserId("minji.kim@hancom.com")
+                .targetUserName("김민지")
                 .afterValue("{\"permissions\":[\"VIEW\",\"DOWNLOAD\"]}")
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 
@@ -102,12 +111,19 @@ class AuditLogPayloadToEventInMapperTest {
     void shareCreate_linkLevel_publicLink_maps_to_ANYONE_target() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T11:20:10.200Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("seojun.park@acme.example").userName("박서준")
-                .eventCategory(EventCategory.SHARE).eventName(EventName.SHARE_CREATE)
-                .objectSeq(942L).objectName("바우처.pdf").resourcePath("/재무팀")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("seojun.park@acme.example")
+                .userName("박서준")
+                .eventCategory(EventCategory.SHARE)
+                .eventName(EventName.SHARE_CREATE)
+                .objectSeq(942L)
+                .objectName("바우처.pdf")
+                .resourcePath("/재무팀")
                 .afterValue("{\"shareType\":\"PUBLIC_LINK\",\"canView\":true,\"canEdit\":false}")
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 
@@ -119,7 +135,8 @@ class AuditLogPayloadToEventInMapperTest {
         // 생성이라 after만 있고 before는 만들지 않는다.
         assertThat(target.path("shareScope").path("after").asString()).isEqualTo("PUBLIC_LINK");
         assertThat(target.path("shareScope").has("before")).isFalse();
-        assertThat(target.path("permission").path("after").path("canView").asBoolean()).isTrue();
+        assertThat(target.path("permission").path("after").path("canView").asBoolean())
+                .isTrue();
         assertThat(json.has("change")).isFalse();
     }
 
@@ -128,12 +145,19 @@ class AuditLogPayloadToEventInMapperTest {
     void shareRemove_linkLevel_usesBeforeShareType() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T11:30:00.000Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("seojun.park@acme.example").userName("박서준")
-                .eventCategory(EventCategory.SHARE).eventName(EventName.SHARE_REMOVE)
-                .objectSeq(942L).objectName("바우처.pdf").resourcePath("/재무팀")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("seojun.park@acme.example")
+                .userName("박서준")
+                .eventCategory(EventCategory.SHARE)
+                .eventName(EventName.SHARE_REMOVE)
+                .objectSeq(942L)
+                .objectName("바우처.pdf")
+                .resourcePath("/재무팀")
                 .beforeValue("{\"shareType\":\"ORG_LINK\",\"canView\":true}")
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 
@@ -153,29 +177,42 @@ class AuditLogPayloadToEventInMapperTest {
     void shareCreate_linkLevel_specificUsers_fallsBackToChange() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T11:20:10.200Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("seojun.park@acme.example").userName("박서준")
-                .eventCategory(EventCategory.SHARE).eventName(EventName.SHARE_CREATE)
-                .objectSeq(942L).objectName("바우처.pdf").resourcePath("/재무팀")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("seojun.park@acme.example")
+                .userName("박서준")
+                .eventCategory(EventCategory.SHARE)
+                .eventName(EventName.SHARE_CREATE)
+                .objectSeq(942L)
+                .objectName("바우처.pdf")
+                .resourcePath("/재무팀")
                 .afterValue("{\"shareType\":\"SPECIFIC_USERS\",\"canView\":true}")
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 
         JsonNode json = serialize(mapper.toEventIn(payload));
 
         assertThat(json.path("targets").size()).isZero();
-        assertThat(json.path("change").path("after").path("shareType").asString()).isEqualTo("SPECIFIC_USERS");
+        assertThat(json.path("change").path("after").path("shareType").asString())
+                .isEqualTo("SPECIFIC_USERS");
     }
 
     @Test
     void login_maps_to_LOGIN_eventType_withoutObject() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T08:58:12.000Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("minji.kim@acme.example").userName("김민지")
-                .eventCategory(EventCategory.LOGIN).eventName(EventName.LOGIN_SUCCESS)
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("minji.kim@acme.example")
+                .userName("김민지")
+                .eventCategory(EventCategory.LOGIN)
+                .eventName(EventName.LOGIN_SUCCESS)
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 
@@ -198,13 +235,20 @@ class AuditLogPayloadToEventInMapperTest {
     void scopeChange_toPublicLink_maps_to_ANYONE_target() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T11:20:10.200Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("seojun.park@acme.example").userName("박서준")
-                .eventCategory(EventCategory.SHARE).eventName(EventName.SHARE_PERMISSION_CHANGE)
-                .objectSeq(942L).objectName("바우처.pdf").resourcePath("/재무팀")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("seojun.park@acme.example")
+                .userName("박서준")
+                .eventCategory(EventCategory.SHARE)
+                .eventName(EventName.SHARE_PERMISSION_CHANGE)
+                .objectSeq(942L)
+                .objectName("바우처.pdf")
+                .resourcePath("/재무팀")
                 .beforeValue("{\"shareType\":\"SPECIFIC_USERS\",\"canView\":true,\"canEdit\":true}")
                 .afterValue("{\"shareType\":\"PUBLIC_LINK\",\"canView\":true,\"canEdit\":false}")
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 
@@ -219,8 +263,10 @@ class AuditLogPayloadToEventInMapperTest {
         // 공유 종류는 shareScope, 권한은 permission으로 나뉘고 change는 만들지 않는다.
         assertThat(target.path("shareScope").path("before").asString()).isEqualTo("SPECIFIC_USERS");
         assertThat(target.path("shareScope").path("after").asString()).isEqualTo("PUBLIC_LINK");
-        assertThat(target.path("permission").path("before").path("canEdit").asBoolean()).isTrue();
-        assertThat(target.path("permission").path("after").path("canEdit").asBoolean()).isFalse();
+        assertThat(target.path("permission").path("before").path("canEdit").asBoolean())
+                .isTrue();
+        assertThat(target.path("permission").path("after").path("canEdit").asBoolean())
+                .isFalse();
         assertThat(target.path("permission").path("after").has("shareType")).isFalse();
         assertThat(json.has("change")).isFalse();
     }
@@ -229,12 +275,19 @@ class AuditLogPayloadToEventInMapperTest {
     void scopeChange_toOrgLink_maps_to_actorTenant_organization() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T11:20:10.200Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("seojun.park@acme.example").userName("박서준")
-                .eventCategory(EventCategory.SHARE).eventName(EventName.SHARE_PERMISSION_CHANGE)
-                .objectSeq(942L).objectName("바우처.pdf").resourcePath("/재무팀")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("seojun.park@acme.example")
+                .userName("박서준")
+                .eventCategory(EventCategory.SHARE)
+                .eventName(EventName.SHARE_PERMISSION_CHANGE)
+                .objectSeq(942L)
+                .objectName("바우처.pdf")
+                .resourcePath("/재무팀")
                 .afterValue("{\"shareType\":\"ORG_LINK\",\"canView\":true}")
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 
@@ -256,20 +309,28 @@ class AuditLogPayloadToEventInMapperTest {
     void scopeChange_toSpecificUsers_fallsBackToChange() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T11:20:10.200Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("seojun.park@acme.example").userName("박서준")
-                .eventCategory(EventCategory.SHARE).eventName(EventName.SHARE_PERMISSION_CHANGE)
-                .objectSeq(942L).objectName("바우처.pdf").resourcePath("/재무팀")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("seojun.park@acme.example")
+                .userName("박서준")
+                .eventCategory(EventCategory.SHARE)
+                .eventName(EventName.SHARE_PERMISSION_CHANGE)
+                .objectSeq(942L)
+                .objectName("바우처.pdf")
+                .resourcePath("/재무팀")
                 .beforeValue("{\"shareType\":\"PUBLIC_LINK\",\"canView\":true}")
                 .afterValue("{\"shareType\":\"SPECIFIC_USERS\",\"canView\":true}")
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 
         JsonNode json = serialize(mapper.toEventIn(payload));
 
         assertThat(json.path("targets").size()).isZero();
-        assertThat(json.path("change").path("after").path("shareType").asString()).isEqualTo("SPECIFIC_USERS");
+        assertThat(json.path("change").path("after").path("shareType").asString())
+                .isEqualTo("SPECIFIC_USERS");
     }
 
     /** ip로 국가가 판별되면 sourceMetadata.tfd에 countryCode/countryName을 기록한다(조회 미사용, 추후 대비). */
@@ -277,17 +338,24 @@ class AuditLogPayloadToEventInMapperTest {
     void resolvableIp_putsCountry_onSourceMetadata() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T08:58:12.000Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("minji.kim@acme.example").userName("김민지")
-                .eventCategory(EventCategory.LOGIN).eventName(EventName.LOGIN_SUCCESS)
-                .accessMethod(AccessMethod.WEB).ipAddress(IpFixtures.IP_KR)
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("minji.kim@acme.example")
+                .userName("김민지")
+                .eventCategory(EventCategory.LOGIN)
+                .eventName(EventName.LOGIN_SUCCESS)
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress(IpFixtures.IP_KR)
                 .outcomeStatus("SUCCESS")
                 .build();
 
         JsonNode json = serialize(mapper.toEventIn(payload));
 
-        assertThat(json.path("sourceMetadata").path("tfd").path("countryCode").asString()).isEqualTo("KR");
-        assertThat(json.path("sourceMetadata").path("tfd").path("countryName").asString()).isNotBlank();
+        assertThat(json.path("sourceMetadata").path("tfd").path("countryCode").asString())
+                .isEqualTo("KR");
+        assertThat(json.path("sourceMetadata").path("tfd").path("countryName").asString())
+                .isNotBlank();
     }
 
     /** 사설 IP 등 GeoIP로 국가를 판별할 수 없으면 country 값을 만들지 않는다. */
@@ -295,10 +363,15 @@ class AuditLogPayloadToEventInMapperTest {
     void unresolvableIp_omitsCountry_fromSourceMetadata() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T08:58:12.000Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("minji.kim@acme.example").userName("김민지")
-                .eventCategory(EventCategory.LOGIN).eventName(EventName.LOGIN_SUCCESS)
-                .accessMethod(AccessMethod.WEB).ipAddress(IpFixtures.IP_PRIVATE)
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("minji.kim@acme.example")
+                .userName("김민지")
+                .eventCategory(EventCategory.LOGIN)
+                .eventName(EventName.LOGIN_SUCCESS)
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress(IpFixtures.IP_PRIVATE)
                 .outcomeStatus("SUCCESS")
                 .build();
 
@@ -311,11 +384,18 @@ class AuditLogPayloadToEventInMapperTest {
     void userEvent_putsAccountEmail_onObject() throws Exception {
         AuditLogPayload payload = AuditLogPayload.builder()
                 .eventRegisterDate(Instant.parse("2026-07-09T09:00:00.000Z"))
-                .tenantSeq(27).tenantName("ACME")
-                .userSeq(4821).userId("admin@acme.example").userName("관리자")
-                .eventCategory(EventCategory.USER_MANAGEMENT).eventName(EventName.USER_STATUS_CHANGE)
-                .objectSeq(8842L).objectName("김철수").objectUserId("chulsoo.kim@acme.example")
-                .accessMethod(AccessMethod.WEB).ipAddress("203.0.113.24")
+                .tenantSeq(27)
+                .tenantName("ACME")
+                .userSeq(4821)
+                .userId("admin@acme.example")
+                .userName("관리자")
+                .eventCategory(EventCategory.USER_MANAGEMENT)
+                .eventName(EventName.USER_STATUS_CHANGE)
+                .objectSeq(8842L)
+                .objectName("김철수")
+                .objectUserId("chulsoo.kim@acme.example")
+                .accessMethod(AccessMethod.WEB)
+                .ipAddress("203.0.113.24")
                 .outcomeStatus("SUCCESS")
                 .build();
 

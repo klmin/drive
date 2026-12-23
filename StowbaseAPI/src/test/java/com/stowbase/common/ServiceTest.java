@@ -59,7 +59,9 @@ public class ServiceTest {
         serviceTestEntityManager.flush();
         Integer n = serviceTestJdbc.queryForObject(
                 "SELECT COUNT(*) FROM tb_refresh_token WHERE session_id = ? AND refresh_token = ? AND expiration_date >= CURRENT_TIMESTAMP",
-                Integer.class, sessionId, refreshToken);
+                Integer.class,
+                sessionId,
+                refreshToken);
         return n != null && n > 0;
     }
 }

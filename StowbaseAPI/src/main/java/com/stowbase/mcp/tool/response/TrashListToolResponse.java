@@ -2,7 +2,6 @@ package com.stowbase.mcp.tool.response;
 
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.util.List;
 
 /**
@@ -10,16 +9,13 @@ import java.util.List;
  * 커서 필드도 명세 명명(nextCursor) 그대로 평면 배치한다. 봉투({data, error})만 MCP 규약.
  * 날짜는 String — ToolDateTimeSupport 참고 (REGISTER(삭제일) 정렬 시 커서 값도 날짜라 String으로 나간다).
  */
-public record TrashListToolResponse
-(
-    List<TrashItem> resources,
-    int pageSize,
-    Number nextCursor,
-    Object nextCursorValue,
-    ResourceType nextCursorType,
-    boolean hasNext
-)
-{
+public record TrashListToolResponse(
+        List<TrashItem> resources,
+        int pageSize,
+        Number nextCursor,
+        Object nextCursorValue,
+        ResourceType nextCursorType,
+        boolean hasNext) {
     public record TrashItem(
             Long trashSeq,
             Long resourceSeq,
@@ -53,8 +49,5 @@ public record TrashListToolResponse
             Integer deleteUserTenantSeq,
             String deleteUserTenantName,
             UserStatus deleteUserStatus,
-            String deleteDate
-    )
-    {
-    }
+            String deleteDate) {}
 }

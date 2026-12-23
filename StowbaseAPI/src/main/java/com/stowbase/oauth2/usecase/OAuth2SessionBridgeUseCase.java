@@ -16,6 +16,8 @@ import com.stowbase.user.role.service.UserRoleFindService;
 import com.stowbase.user.service.UserFindService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.net.URI;
+import java.net.URISyntaxException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -27,9 +29,6 @@ import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
 import org.springframework.security.web.savedrequest.RequestCache;
 import org.springframework.security.web.savedrequest.SavedRequest;
 import org.springframework.stereotype.Service;
-
-import java.net.URI;
-import java.net.URISyntaxException;
 
 /**
  * C안 브리지 — 기존 Stowbase 로그인 JWT(HS256 access)를 AS 세션 인증으로 교환한다
@@ -74,8 +73,8 @@ public class OAuth2SessionBridgeUseCase {
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
     /** @param accessToken 사용자 로그인 쿠키의 access 토큰(없으면 null) */
-    public OAuth2SessionBridgeResponse bridge(String accessToken,
-                                              HttpServletRequest request, HttpServletResponse response) {
+    public OAuth2SessionBridgeResponse bridge(
+            String accessToken, HttpServletRequest request, HttpServletResponse response) {
         if (accessToken == null) {
             throw OAuth2SessionBridgeException.invalidToken("Missing token");
         }
@@ -90,7 +89,10 @@ public class OAuth2SessionBridgeUseCase {
 
         establishSession(request, response, user);
 
-        log.info("[OAuth2SessionBridge] 세션 브리지 성공 - userSeq : {}, tenantSeq : {}", user.getUserSeq(), user.getTenantSeq());
+        log.info(
+                "[OAuth2SessionBridge] 세션 브리지 성공 - userSeq : {}, tenantSeq : {}",
+                user.getUserSeq(),
+                user.getTenantSeq());
         return new OAuth2SessionBridgeResponse(savedRequest.getRedirectUrl());
     }
 

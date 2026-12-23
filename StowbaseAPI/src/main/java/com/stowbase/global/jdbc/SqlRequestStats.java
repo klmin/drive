@@ -13,12 +13,15 @@ public final class SqlRequestStats {
 
     /** SQL 첫 키워드 기준 종류. */
     public enum Verb {
-        SELECT, INSERT, UPDATE, DELETE, OTHER
+        SELECT,
+        INSERT,
+        UPDATE,
+        DELETE,
+        OTHER
     }
 
     /** 같은 SQL(? 그대로) 반복 — 첫 호출 위치. */
-    public record Repeat(String sql, String caller, int count) {
-    }
+    public record Repeat(String sql, String caller, int count) {}
 
     private static final ThreadLocal<SqlRequestStats> CURRENT = new ThreadLocal<>();
 
@@ -31,8 +34,7 @@ public final class SqlRequestStats {
     private Integer tenantSeq;
     private Integer userSeq;
 
-    private SqlRequestStats() {
-    }
+    private SqlRequestStats() {}
 
     static void begin() {
         CURRENT.set(new SqlRequestStats());
@@ -52,7 +54,10 @@ public final class SqlRequestStats {
         queries++;
         sqlNanos += nanos;
         verbs.merge(verb, 1, Integer::sum);
-        repeats.merge(preparedSql, new Repeat(preparedSql, caller, 1), (a, b) -> new Repeat(a.sql(), a.caller(), a.count() + 1));
+        repeats.merge(
+                preparedSql,
+                new Repeat(preparedSql, caller, 1),
+                (a, b) -> new Repeat(a.sql(), a.caller(), a.count() + 1));
     }
 
     void commit() {

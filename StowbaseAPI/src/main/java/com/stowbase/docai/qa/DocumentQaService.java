@@ -12,9 +12,6 @@ import com.stowbase.docai.repository.DocumentRepository;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.partition.PartitionKey;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,6 +20,8 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 드라이브에 묻기 — 요청자가 볼 수 있는 문서에서 근거를 찾아 답한다(document-ai.md §1 Q&A, ai-assistant.md §1).
@@ -59,23 +58,29 @@ public class DocumentQaService {
         Set<Long> within = Set.of();
         if (!query.scope().isEmpty()) {
             // 범위는 대화를 만들 때 확인했지만, 그 사이 공유가 풀린 리소스는 뺀다 — 모두 빠지면 범위 밖에서 찾지 않는다
-            within = accessGuard.viewable(requestUserSeq, query.scope()).stream().map(PartitionKey::resourceSeq).collect(Collectors.toUnmodifiableSet());
+            within = accessGuard.viewable(requestUserSeq, query.scope()).stream()
+                    .map(PartitionKey::resourceSeq)
+                    .collect(Collectors.toUnmodifiableSet());
             if (within.isEmpty()) {
                 return QaAnswer.scopeUnavailable(q);
             }
         }
         List<QaTurn> history = recent(query.history());
-        Condensed search = query.searchQuestion() != null ? new Condensed(query.searchQuestion(), LlmUsage.NONE)
-                : history.isEmpty() ? new Condensed(q, LlmUsage.NONE)
-                : condense(requestUserSeq, q, history);
+        Condensed search = query.searchQuestion() != null
+                ? new Condensed(query.searchQuestion(), LlmUsage.NONE)
+                : history.isEmpty() ? new Condensed(q, LlmUsage.NONE) : condense(requestUserSeq, q, history);
 
         List<ChunkHit> evidences = evidences(requestUserSeq, tenantSeq, search.question(), within);
         if (evidences.isEmpty()) {
             return QaAnswer.noSources(search.question(), search.usage());
         }
         List<Evidence> numbered = IntStream.range(0, evidences.size())
-                                           .mapToObj(i -> new Evidence(i + 1, evidences.get(i).name(), evidences.get(i).pageNo(), evidences.get(i).content()))
-                                           .toList();
+                .mapToObj(i -> new Evidence(
+                        i + 1,
+                        evidences.get(i).name(),
+                        evidences.get(i).pageNo(),
+                        evidences.get(i).content()))
+                .toList();
         AnswerResult result;
         try {
             result = answerer.answer(q, history, numbered);
@@ -86,10 +91,16 @@ public class DocumentQaService {
         // 답변이 인용한 근거만 출처로 — 근거로 넘겼지만 쓰지 않은 파일('자료에 없음' 답변 포함)은 보이지 않는다. 번호는 답변의 [n] 그대로
         Set<Integer> cited = citations(result.answer());
         List<QaSource> sources = IntStream.range(0, evidences.size())
-                                          .filter(i -> cited.contains(i + 1))
-                                          .mapToObj(i -> source(i + 1, evidences.get(i)))
-                                          .toList();
-        return new QaAnswer(QaStatus.ANSWERED, result.answer(), result.model(), sources, search.question(), search.usage().plus(result.usage()));
+                .filter(i -> cited.contains(i + 1))
+                .mapToObj(i -> source(i + 1, evidences.get(i)))
+                .toList();
+        return new QaAnswer(
+                QaStatus.ANSWERED,
+                result.answer(),
+                result.model(),
+                sources,
+                search.question(),
+                search.usage().plus(result.usage()));
     }
 
     public void requireEnabled(Integer tenantSeq) {
@@ -117,12 +128,16 @@ public class DocumentQaService {
      * @param within 범위 리소스 — 비면 제한 없음
      */
     public List<ChunkHit> evidences(int requestUserSeq, Integer tenantSeq, String question, Set<Long> within) {
-        var scope = new SearchScope(tenantSeq, requestUserSeq, documentRepository.findSharedRoots(requestUserSeq)).narrowedTo(within);
+        var scope = new SearchScope(tenantSeq, requestUserSeq, documentRepository.findSharedRoots(requestUserSeq))
+                .narrowedTo(within);
         float[] vector = embedder.embed(List.of(question)).getFirst();
-        List<ChunkHit> candidates = HybridRanker.fuse(property.candidates(),
-                                                      searchIndex.matchChunks(question, scope, property.candidates(), property.minTermMatchPercent()),
-                                                      searchIndex.nearestChunks(vector, scope, property.candidates(), property.minSimilarity()));
-        Set<PartitionKey> viewable = accessGuard.viewable(requestUserSeq, candidates.stream().map(DocumentQaService::key).distinct().toList());
+        List<ChunkHit> candidates = HybridRanker.fuse(
+                property.candidates(),
+                searchIndex.matchChunks(question, scope, property.candidates(), property.minTermMatchPercent()),
+                searchIndex.nearestChunks(vector, scope, property.candidates(), property.minSimilarity()));
+        Set<PartitionKey> viewable = accessGuard.viewable(
+                requestUserSeq,
+                candidates.stream().map(DocumentQaService::key).distinct().toList());
         Map<PartitionKey, Integer> perFile = new HashMap<>();
         List<ChunkHit> permitted = new ArrayList<>();
         for (ChunkHit hit : candidates) {
@@ -142,7 +157,8 @@ public class DocumentQaService {
         try {
             return condenser.condense(question, history);
         } catch (RuntimeException e) {
-            log.warn("[DocumentQa] condense failed userSeq={}, searching with the original question", requestUserSeq, e);
+            log.warn(
+                    "[DocumentQa] condense failed userSeq={}, searching with the original question", requestUserSeq, e);
             return new Condensed(question, LlmUsage.NONE);
         }
     }
@@ -150,12 +166,23 @@ public class DocumentQaService {
     /** 최근 historyTurns 턴, 답변은 앞부분만·인용 번호는 뺀다(이전 턴의 [n] 이 이번 근거 번호와 섞이지 않게) */
     public List<QaTurn> recent(List<QaTurn> history) {
         return history.subList(Math.max(0, history.size() - property.historyTurns()), history.size()).stream()
-                      .map(t -> new QaTurn(t.question(), t.answer() == null ? null : truncate(CITATION.matcher(t.answer()).replaceAll("").strip(), property.historyAnswerChars())))
-                      .toList();
+                .map(t -> new QaTurn(
+                        t.question(),
+                        t.answer() == null
+                                ? null
+                                : truncate(
+                                        CITATION.matcher(t.answer())
+                                                .replaceAll("")
+                                                .strip(),
+                                        property.historyAnswerChars())))
+                .toList();
     }
 
     static Set<Integer> citations(String answer) {
-        return CITATION.matcher(answer).results().map(m -> Integer.parseInt(m.group(1))).collect(Collectors.toSet());
+        return CITATION.matcher(answer)
+                .results()
+                .map(m -> Integer.parseInt(m.group(1)))
+                .collect(Collectors.toSet());
     }
 
     private static String truncate(String text, int max) {

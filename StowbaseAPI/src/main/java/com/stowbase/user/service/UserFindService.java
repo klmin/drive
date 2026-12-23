@@ -12,7 +12,6 @@ import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import com.stowbase.user.query.UserBulkStatusQuery;
 import com.stowbase.user.query.UserListQuery;
-
 import java.util.List;
 import java.util.Set;
 
@@ -78,7 +77,7 @@ public interface UserFindService {
 
     /** 계정 목록(커서) — 관리자 계정 관리 화면, 역할 필터(보유 기준) */
     List<UserListData> findDisplayableUsers(UserListQuery query);
-    
+
     List<UserData> findVisibleUsers(List<Integer> userSeqList);
 
     /**
@@ -89,14 +88,16 @@ public interface UserFindService {
     /**
      * 문서함 소유주 필터 검색 (내 드라이브/휴지통/최근/중요/공유문서함/전체검색).
      */
-    List<UserData> findOwnerCandidates(String searchKeyword, RoleType roleType, List<UserStatus> userStatuses, int requestUserSeq);
+    List<UserData> findOwnerCandidates(
+            String searchKeyword, RoleType roleType, List<UserStatus> userStatuses, int requestUserSeq);
 
     /**
      * 공유 등록/수정 모달의 공유 대상 후보 검색.
      * tenantSeq 가 있으면 그 테넌트로 한정(외부공유 불허), null 이면 전 테넌트 검색(외부공유 허용).
      */
-    List<UserData> findShareTargetCandidates(String searchKeyword, RoleType roleType, List<UserStatus> userStatuses, Integer tenantSeq);
-    
+    List<UserData> findShareTargetCandidates(
+            String searchKeyword, RoleType roleType, List<UserStatus> userStatuses, Integer tenantSeq);
+
     /** 같은 테넌트의 삭제되지 않은 계정이 이미 쓰는 userId(userId 는 테넌트 안에서만 유일) */
     Set<String> findExistingUserIds(int tenantSeq, List<String> userIds);
 
@@ -109,6 +110,6 @@ public interface UserFindService {
      * 테넌트 안에서 계정 검색 — userId·userName 부분 일치.
      * 여러 role 을 한 목록으로 받는다 — roleTypes 중 하나라도 보유한 계정, 항목에 보유 역할 전부.
      */
-    List<UserSearchData> searchTenantUsers(String searchKeyword, Integer tenantSeq, List<RoleType> roleTypes, List<UserStatus> userStatuses);
-
+    List<UserSearchData> searchTenantUsers(
+            String searchKeyword, Integer tenantSeq, List<RoleType> roleTypes, List<UserStatus> userStatuses);
 }

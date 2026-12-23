@@ -11,14 +11,14 @@ package com.stowbase.fixture;
  */
 public class ApiKeyPathFixtures {
 
-    public static final String ADMIN_BASE_URL       = "/api/v1/admins/api-keys";
-    public static final String USER_BASE_URL        = "/api/v1/users/api-keys";
+    public static final String ADMIN_BASE_URL = "/api/v1/admins/api-keys";
+    public static final String USER_BASE_URL = "/api/v1/users/api-keys";
     public static final String SUPER_ADMIN_BASE_URL = "/api/v1/super-admin/api-keys";
 
     public static final String EXPIRE_DATE = "expire-date";
-    public static final String ACTIVATE    = "activate";
-    public static final String DEACTIVATE  = "deactivate";
-    public static final String REISSUE     = "reissue";
+    public static final String ACTIVATE = "activate";
+    public static final String DEACTIVATE = "deactivate";
+    public static final String REISSUE = "reissue";
 
     private ApiKeyPathFixtures() {}
 }

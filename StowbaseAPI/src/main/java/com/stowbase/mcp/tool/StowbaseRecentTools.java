@@ -4,12 +4,12 @@ import com.stowbase.application.recent.RecentUseCase;
 import com.stowbase.application.recent.command.RecentListCommand;
 import com.stowbase.common.search.enums.FileType;
 import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.support.McpToolResult;
 import com.stowbase.mcp.tool.converter.RecentToolConverter;
 import com.stowbase.mcp.tool.response.RecentListToolResponse;
 import com.stowbase.mcp.util.McpToolParams;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +34,8 @@ public class StowbaseRecentTools {
     private final RecentToolConverter recentToolConverter;
     private final ClientDomainService clientDomainService;
 
-    @Tool(name = "stowbase_list_recent_resources",
+    @Tool(
+            name = "stowbase_list_recent_resources",
             description = "사용자가 최근에 열거나 수정한 파일/폴더 목록을 최근 사용순으로 조회한다 (공유받아 연 리소스 포함). "
                     + "'최근 문서', '아까 본 파일', '어제 작업하던 문서'처럼 최근 사용 이력이 필요할 때 사용한다. "
                     + "이름이나 조건으로 특정 파일을 찾는 것이 목적이라면 이 툴 대신 stowbase_search_resources를 사용한다. "
@@ -45,20 +46,39 @@ public class StowbaseRecentTools {
                     + "항목에는 webViewUrl(브라우저용 웹 링크)이 포함된다 — 파일은 미리보기, 폴더는 폴더 열람으로 이어지며 "
                     + "사용자가 직접 열람·편집·다운로드하려 할 때 이 링크를 안내한다.")
     public McpToolResult<RecentListToolResponse> listRecentResources(
-            @ToolParam(description = "리소스 종류 필터 (파일 : FILE, 폴더 : FOLDER). 미지정 시 전체", required = false) ResourceType resourceType,
+            @ToolParam(description = "리소스 종류 필터 (파일 : FILE, 폴더 : FOLDER). 미지정 시 전체", required = false)
+                    ResourceType resourceType,
             @ToolParam(description = "소유자 사용자 ID(이메일) 필터", required = false) String ownerId,
-            @ToolParam(description = "수정일 검색 시작일 (yyyy-MM-dd, 해당 일 포함). endDate와 함께 지정해야 필터가 적용된다", required = false) String startDate,
-            @ToolParam(description = "수정일 검색 종료일 (yyyy-MM-dd, 해당 일 포함). startDate와 함께 지정해야 필터가 적용된다", required = false) String endDate,
-            @ToolParam(description = "파일 형식 필터: DOCUMENT(doc, docx, hwp, hwpx, txt, rtf, odt, md, pages), "
-                    + "SPREADSHEET(xls, xlsx, csv, tsv, ods, numbers), PRESENTATION(ppt, pptx, odp, key), PDF(pdf), "
-                    + "IMAGE(jpg, jpeg, png, gif, bmp, webp, svg, tiff, tif, heic), NOTE(tfi — Stowbase 노트). 이름 끝이 아니라 ext 기준. 미지정 시 전체", required = false) FileType fileType,
+            @ToolParam(description = "수정일 검색 시작일 (yyyy-MM-dd, 해당 일 포함). endDate와 함께 지정해야 필터가 적용된다", required = false)
+                    String startDate,
+            @ToolParam(description = "수정일 검색 종료일 (yyyy-MM-dd, 해당 일 포함). startDate와 함께 지정해야 필터가 적용된다", required = false)
+                    String endDate,
+            @ToolParam(
+                            description =
+                                    "파일 형식 필터: DOCUMENT(doc, docx, hwp, hwpx, txt, rtf, odt, md, pages), "
+                                            + "SPREADSHEET(xls, xlsx, csv, tsv, ods, numbers), PRESENTATION(ppt, pptx, odp, key), PDF(pdf), "
+                                            + "IMAGE(jpg, jpeg, png, gif, bmp, webp, svg, tiff, tif, heic), NOTE(tfi — Stowbase 노트). 이름 끝이 아니라 ext 기준. 미지정 시 전체",
+                            required = false)
+                    FileType fileType,
             @ToolParam(description = "페이지 크기 (1~100). 기본값 20", required = false) Integer pageSize,
-            @ToolParam(description = "다음 페이지 커서 ID — 직전 응답의 nextCursor (마지막 resourceSeq). 첫 페이지면 생략", required = false) Long cursorId,
-            @ToolParam(description = "다음 페이지 커서 값 — 직전 응답의 nextCursorValue (마지막 항목의 최근 사용일). 첫 페이지면 생략", required = false) String cursorValue) {
+            @ToolParam(description = "다음 페이지 커서 ID — 직전 응답의 nextCursor (마지막 resourceSeq). 첫 페이지면 생략", required = false)
+                    Long cursorId,
+            @ToolParam(
+                            description = "다음 페이지 커서 값 — 직전 응답의 nextCursorValue (마지막 항목의 최근 사용일). 첫 페이지면 생략",
+                            required = false)
+                    String cursorValue) {
 
-        log.info("[MCP] stowbase_list_recent_resources called. resourceType : {}, ownerId : {}, startDate : {}, endDate : {}, "
+        log.info(
+                "[MCP] stowbase_list_recent_resources called. resourceType : {}, ownerId : {}, startDate : {}, endDate : {}, "
                         + "fileType : {}, pageSize : {}, cursorId : {}, cursorValue : {}",
-                resourceType, ownerId, startDate, endDate, fileType, pageSize, cursorId, cursorValue);
+                resourceType,
+                ownerId,
+                startDate,
+                endDate,
+                fileType,
+                pageSize,
+                cursorId,
+                cursorValue);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();
@@ -76,8 +96,8 @@ public class StowbaseRecentTools {
 
             // webViewUrl 조립 재료 — 항목별 확정(파일=미리보기, 폴더=폴더 열람)은 컨버터가 한다
             String webBaseUrl = clientDomainService.getDomain(details.getTenantSeq());
-            return recentToolConverter.toListResponse(recentUseCase.findAllPaginated(command, requestUserSeq), webBaseUrl, requestUserSeq);
+            return recentToolConverter.toListResponse(
+                    recentUseCase.findAllPaginated(command, requestUserSeq), webBaseUrl, requestUserSeq);
         });
     }
-
 }

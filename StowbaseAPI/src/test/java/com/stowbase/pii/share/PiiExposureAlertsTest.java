@@ -1,18 +1,5 @@
 package com.stowbase.pii.share;
 
-import com.stowbase.notification.dto.NotificationWithEventSaveDto;
-import com.stowbase.notification.event.enums.ActionType;
-import com.stowbase.notification.service.NotificationService;
-import com.stowbase.pii.policy.PiiSharePolicy;
-import com.stowbase.pii.policy.PiiTenantPolicy;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
-
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Set;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.mockito.ArgumentMatchers.any;
@@ -21,6 +8,18 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.event.enums.ActionType;
+import com.stowbase.notification.service.NotificationService;
+import com.stowbase.pii.policy.PiiSharePolicy;
+import com.stowbase.pii.policy.PiiTenantPolicy;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 
 class PiiExposureAlertsTest {
 

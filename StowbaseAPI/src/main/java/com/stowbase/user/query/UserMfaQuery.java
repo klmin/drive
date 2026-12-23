@@ -1,13 +1,12 @@
 package com.stowbase.user.query;
 
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.time.Instant;
-
 @Builder
 @Getter
-public class UserMfaQuery{
+public class UserMfaQuery {
     private Integer userSeq;
     private Integer tenantSeq;
     private String mfaSecretKey;
@@ -17,5 +16,3 @@ public class UserMfaQuery{
     private Integer updateUserSeq;
     private Instant updateDate;
 }
-
-

@@ -1,7 +1,6 @@
 package com.stowbase.docai.qa;
 
 import com.stowbase.docai.index.ChunkHit;
-
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -16,8 +15,7 @@ public final class HybridRanker {
     /** RRF 상수 — 원 논문·OpenSearch 기본값 */
     static final int K = 60;
 
-    private HybridRanker() {
-    }
+    private HybridRanker() {}
 
     @SafeVarargs
     public static List<ChunkHit> fuse(int size, List<ChunkHit>... rankings) {
@@ -30,16 +28,16 @@ public final class HybridRanker {
             }
         }
         return fused.values().stream()
-                    .sorted(Comparator.comparingDouble(Fused::score).reversed())
-                    .limit(size)
-                    .map(f -> withScore(f.hit(), f.score()))
-                    .toList();
+                .sorted(Comparator.comparingDouble(Fused::score).reversed())
+                .limit(size)
+                .map(f -> withScore(f.hit(), f.score()))
+                .toList();
     }
 
     private static ChunkHit withScore(ChunkHit hit, double score) {
-        return new ChunkHit(hit.driveUserSeq(), hit.resourceSeq(), hit.name(), hit.chunkNo(), hit.pageNo(), hit.content(), score);
+        return new ChunkHit(
+                hit.driveUserSeq(), hit.resourceSeq(), hit.name(), hit.chunkNo(), hit.pageNo(), hit.content(), score);
     }
 
-    private record Fused(ChunkHit hit, double score) {
-    }
+    private record Fused(ChunkHit hit, double score) {}
 }

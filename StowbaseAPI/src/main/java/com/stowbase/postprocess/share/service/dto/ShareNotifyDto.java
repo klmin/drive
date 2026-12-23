@@ -1,10 +1,9 @@
 package com.stowbase.postprocess.share.service.dto;
 
-import lombok.Builder;
-import lombok.Getter;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
 
 @Getter
 @Builder

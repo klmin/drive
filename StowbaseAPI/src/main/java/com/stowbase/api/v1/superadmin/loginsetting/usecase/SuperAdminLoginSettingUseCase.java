@@ -16,11 +16,10 @@ import com.stowbase.sso.provider.service.SsoProviderService;
 import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -35,17 +34,17 @@ public class SuperAdminLoginSettingUseCase {
     private final SettingAuditService settingAuditService;
 
     public SuperAdminLoginSettingResponse get(SuperAdminLoginSettingRequest request) {
-        
+
         SuperAdminLoginSettingData setting = superAdminLoginSettingFindService.find();
-        
+
         if (setting == null) {
             return new SuperAdminLoginSettingResponse(null, null, null, List.of());
         }
-        
+
         Boolean isEnforced = setting.isEnforced();
-        
+
         SsoProviderScope scope;
-        
+
         if (request.s() != null) {
             scope = request.s();
         } else if (request.l() != null) {
@@ -55,20 +54,19 @@ public class SuperAdminLoginSettingUseCase {
         }
         LoginType loginType = request.l() == null ? setting.loginType() : request.l();
         Integer superAdminLoginSettingSeq = setting.superAdminLoginSettingSeq();
-        
+
         if (scope == SsoProviderScope.TENANT) {
             return new SuperAdminLoginSettingResponse(superAdminLoginSettingSeq, null, false, List.of());
         }
-        
+
         if (loginType == null || loginType == LoginType.LOCAL) {
             return new SuperAdminLoginSettingResponse(superAdminLoginSettingSeq, loginType, isEnforced, List.of());
         }
 
         var protocolType = superAdminLoginSettingRequestConverter.toProtocolType(loginType);
-        var configs = ssoProviderFindService.findAllGlobalDetailsByProtocol(protocolType)
-                                            .stream()
-                                            .map(superAdminLoginSettingRequestConverter::toConfigResponse)
-                                            .toList();
+        var configs = ssoProviderFindService.findAllGlobalDetailsByProtocol(protocolType).stream()
+                .map(superAdminLoginSettingRequestConverter::toConfigResponse)
+                .toList();
 
         if (configs.isEmpty()) {
             return new SuperAdminLoginSettingResponse(superAdminLoginSettingSeq, loginType, isEnforced, List.of());
@@ -101,12 +99,13 @@ public class SuperAdminLoginSettingUseCase {
         }
 
         var protocolType = superAdminLoginSettingRequestConverter.toProtocolType(loginType);
-        var upsertDtoList = superAdminLoginSettingRequestConverter.toSsoProviderUpsertDtoList(request.ps(), protocolType);
+        var upsertDtoList =
+                superAdminLoginSettingRequestConverter.toSsoProviderUpsertDtoList(request.ps(), protocolType);
 
         switch (protocolType) {
-            case JWT  -> ssoProviderService.syncGlobalJwt(upsertDtoList.get(0));
+            case JWT -> ssoProviderService.syncGlobalJwt(upsertDtoList.get(0));
             case OIDC -> ssoProviderService.syncGlobalOidcList(upsertDtoList);
-            default   -> throw ApiRuntimeException.type(SsoProtocolErrorCode.UNSUPPORTED_PROTOCOL);
+            default -> throw ApiRuntimeException.type(SsoProtocolErrorCode.UNSUPPORTED_PROTOCOL);
         }
     }
 }

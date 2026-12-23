@@ -1,7 +1,6 @@
 package com.stowbase.systemconfig.repository;
 
 import com.stowbase.systemconfig.entity.SystemConfig;
-
 import java.util.List;
 
 /**

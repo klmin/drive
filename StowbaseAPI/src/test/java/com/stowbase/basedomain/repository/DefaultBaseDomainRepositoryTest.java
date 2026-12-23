@@ -1,9 +1,18 @@
 package com.stowbase.basedomain.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.entity.BaseDomain;
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.global.security.CustomUserDetails;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,16 +22,6 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
 
 /**
  * 2단계 BaseDomain 이관(JdbcClient) 회귀. 시드 없음(tb_base_domain 빈 테이블), 트랜잭션 롤백.
@@ -39,8 +38,10 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
 
     @Autowired
     private BaseDomainRepository repository;
+
     @Autowired
     private BaseDomainQueryRepository queryRepository;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -52,7 +53,8 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     /** 서비스(converter)가 넘기는 형태 — seq + 도메인만, 감사 필드 없음. */
@@ -62,7 +64,9 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
 
     /** 감사 컬럼은 DTO 에 없으므로 DB 에서 직접 */
     private Map<String, Object> audit() {
-        return jdbc.queryForMap("SELECT register_user_seq, register_date, update_user_seq, update_date FROM tb_base_domain WHERE base_domain_seq = ?", SINGLE_SEQ);
+        return jdbc.queryForMap(
+                "SELECT register_user_seq, register_date, update_user_seq, update_date FROM tb_base_domain WHERE base_domain_seq = ?",
+                SINGLE_SEQ);
     }
 
     private static Instant instant(Object ts) {
@@ -80,7 +84,9 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
         assertThat(rows()).isZero();
         assertThat(queryRepository.findCurrent()).isNull();
         assertThat(queryRepository.findByBaseDomainSeq(SINGLE_SEQ)).isNull();
-        assertThat(queryRepository.findByBaseDomainSeq(null)).as("nullable Integer 는 Types.INTEGER 로 바인딩").isNull();
+        assertThat(queryRepository.findByBaseDomainSeq(null))
+                .as("nullable Integer 는 Types.INTEGER 로 바인딩")
+                .isNull();
     }
 
     @Test
@@ -96,21 +102,28 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
         Map<String, Object> firstAudit = audit();
         assertThat(firstAudit.get("register_user_seq")).isEqualTo(SUPER_ADMIN);
         assertThat(firstAudit.get("register_date")).isNotNull();
-        assertThat(firstAudit.get("update_user_seq")).as("INSERT 는 register_* 만 채움").isNull();
+        assertThat(firstAudit.get("update_user_seq"))
+                .as("INSERT 는 register_* 만 채움")
+                .isNull();
         assertThat(firstAudit.get("update_date")).isNull();
 
         loginAs(ADMIN);
         repository.upsert(domain(SINGLE_SEQ, "stowbase.example.com"));
 
         assertThat(rows()).isEqualTo(1);
-        assertThat(queryRepository.findCurrent().getBaseDomain()).as("같은 트랜잭션의 upsert 뒤에도 DB 현재 값").isEqualTo("stowbase.example.com");
+        assertThat(queryRepository.findCurrent().getBaseDomain())
+                .as("같은 트랜잭션의 upsert 뒤에도 DB 현재 값")
+                .isEqualTo("stowbase.example.com");
         Map<String, Object> secondAudit = audit();
         assertThat(secondAudit.get("register_user_seq")).as("register 보존").isEqualTo(SUPER_ADMIN);
         assertThat(secondAudit.get("register_date")).isEqualTo(firstAudit.get("register_date"));
         assertThat(secondAudit.get("update_user_seq")).as("update 는 현재 사용자").isEqualTo(ADMIN);
-        assertThat(instant(secondAudit.get("update_date"))).isNotNull().isAfterOrEqualTo(instant(firstAudit.get("register_date")));
+        assertThat(instant(secondAudit.get("update_date")))
+                .isNotNull()
+                .isAfterOrEqualTo(instant(firstAudit.get("register_date")));
 
-        assertThat(queryRepository.findByBaseDomainSeq(SINGLE_SEQ).getBaseDomain()).isEqualTo("stowbase.example.com");
+        assertThat(queryRepository.findByBaseDomainSeq(SINGLE_SEQ).getBaseDomain())
+                .isEqualTo("stowbase.example.com");
     }
 
     @Test
@@ -128,16 +141,24 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     @DisplayName("감사 컬럼 — 엔티티 값 우선(초 절삭 없이 그대로), 충돌 갱신 때도 엔티티 register 값이 update_* 로")
     void upsert_entityAuditValuesWin() {
         Instant fixed = Instant.parse("2026-01-02T03:04:05.123456Z");
-        repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("a.example.com")
-                .registerUserSeq(ADMIN).registerDate(fixed).build());
+        repository.upsert(BaseDomain.builder()
+                .baseDomainSeq(SINGLE_SEQ)
+                .baseDomain("a.example.com")
+                .registerUserSeq(ADMIN)
+                .registerDate(fixed)
+                .build());
 
         Map<String, Object> d = audit();
         assertThat(d.get("register_user_seq")).isEqualTo(ADMIN);
         assertThat(instant(d.get("register_date"))).isEqualTo(fixed);
 
         Instant later = fixed.plusSeconds(3600);
-        repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("b.example.com")
-                .registerUserSeq(SUPER_ADMIN).registerDate(later).build());
+        repository.upsert(BaseDomain.builder()
+                .baseDomainSeq(SINGLE_SEQ)
+                .baseDomain("b.example.com")
+                .registerUserSeq(SUPER_ADMIN)
+                .registerDate(later)
+                .build());
 
         Map<String, Object> u = audit();
         assertThat(u.get("register_user_seq")).isEqualTo(ADMIN);
@@ -167,7 +188,12 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     @DisplayName("scheme·port — 저장·조회되고, 다시 upsert 하면 null 로도 덮어쓴다(입력에서 지운 스킴·포트가 남지 않음)")
     void upsert_schemeAndPort() {
         loginAs(SUPER_ADMIN);
-        repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("192.168.0.10").scheme("http").port(8080).build());
+        repository.upsert(BaseDomain.builder()
+                .baseDomainSeq(SINGLE_SEQ)
+                .baseDomain("192.168.0.10")
+                .scheme("http")
+                .port(8080)
+                .build());
 
         BaseDomainData saved = queryRepository.findCurrent();
         assertThat(saved.getScheme()).isEqualTo("http");
@@ -186,7 +212,11 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     @DisplayName("DB CHECK 전파 — scheme 은 http·https 만, port 는 1~65535 만")
     void upsert_schemePortRejectedByCheck() {
         loginAs(SUPER_ADMIN);
-        assertThatThrownBy(() -> repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("stowbase.example.com").scheme("ftp").build()))
+        assertThatThrownBy(() -> repository.upsert(BaseDomain.builder()
+                        .baseDomainSeq(SINGLE_SEQ)
+                        .baseDomain("stowbase.example.com")
+                        .scheme("ftp")
+                        .build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -194,7 +224,11 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     @DisplayName("DB CHECK 전파 — port 범위 밖(0)은 chk_base_domain_port 위반")
     void upsert_portOutOfRangeRejectedByCheck() {
         loginAs(SUPER_ADMIN);
-        assertThatThrownBy(() -> repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("stowbase.example.com").port(0).build()))
+        assertThatThrownBy(() -> repository.upsert(BaseDomain.builder()
+                        .baseDomainSeq(SINGLE_SEQ)
+                        .baseDomain("stowbase.example.com")
+                        .port(0)
+                        .build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 

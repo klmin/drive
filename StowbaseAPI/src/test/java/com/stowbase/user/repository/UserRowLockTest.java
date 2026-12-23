@@ -1,7 +1,14 @@
 package com.stowbase.user.repository;
 
-import com.stowbase.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.user.entity.User;
+import com.stowbase.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,14 +18,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * W7 잠금 전환 확인 — JdbcClient FOR UPDATE / em.find 잠금을 {@code @Lock(PESSIMISTIC_WRITE)} JPQL 로 바꾼 뒤에도 행 잠금이 실제로 걸리는지.
@@ -35,10 +34,13 @@ class UserRowLockTest {
 
     @Autowired
     private UserRepository userRepository;
+
     @Autowired
     private UserQuotaAlertStateRepository quotaAlertStateRepository;
+
     @Autowired
     private TransactionTemplate transactionTemplate;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -67,18 +69,27 @@ class UserRowLockTest {
             assertThat(userRepository.lockUsers(List.of(ADMIN))).hasSize(1);
             assertLockedElsewhere("SELECT user_seq FROM tb_user WHERE user_seq = ? FOR UPDATE NOWAIT", ADMIN);
         });
-        assertThat(jdbc.queryForList("SELECT user_seq FROM tb_user WHERE user_seq = ? FOR UPDATE NOWAIT", ADMIN)).as("커밋 뒤 해제").hasSize(1);
+        assertThat(jdbc.queryForList("SELECT user_seq FROM tb_user WHERE user_seq = ? FOR UPDATE NOWAIT", ADMIN))
+                .as("커밋 뒤 해제")
+                .hasSize(1);
     }
 
     @Test
     @DisplayName("lockLastThresholdPercentByUserSeq(스칼라 투영) — FOR UPDATE 가 붙어 다른 커넥션의 NOWAIT 잠금 실패, 값은 DB 값")
     void quotaAlertStateScalarLock() {
-        jdbc.update("INSERT INTO tb_user_quota_alert_state (user_seq, last_threshold_percent, register_date) VALUES (?, 70, now())", ALERT_USER);
+        jdbc.update(
+                "INSERT INTO tb_user_quota_alert_state (user_seq, last_threshold_percent, register_date) VALUES (?, 70, now())",
+                ALERT_USER);
         transactionTemplate.executeWithoutResult(s -> {
-            assertThat(quotaAlertStateRepository.lockLastThresholdPercentByUserSeq(ALERT_USER)).isEqualTo(70);
-            assertLockedElsewhere("SELECT user_seq FROM tb_user_quota_alert_state WHERE user_seq = ? FOR UPDATE NOWAIT", ALERT_USER);
+            assertThat(quotaAlertStateRepository.lockLastThresholdPercentByUserSeq(ALERT_USER))
+                    .isEqualTo(70);
+            assertLockedElsewhere(
+                    "SELECT user_seq FROM tb_user_quota_alert_state WHERE user_seq = ? FOR UPDATE NOWAIT", ALERT_USER);
         });
-        assertThat(jdbc.queryForList("SELECT user_seq FROM tb_user_quota_alert_state WHERE user_seq = ? FOR UPDATE NOWAIT", ALERT_USER))
-                .as("커밋 뒤 해제 — 위 실패가 문장 오류가 아니라 잠금 때문").hasSize(1);
+        assertThat(jdbc.queryForList(
+                        "SELECT user_seq FROM tb_user_quota_alert_state WHERE user_seq = ? FOR UPDATE NOWAIT",
+                        ALERT_USER))
+                .as("커밋 뒤 해제 — 위 실패가 문장 오류가 아니라 잠금 때문")
+                .hasSize(1);
     }
 }

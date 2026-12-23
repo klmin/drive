@@ -1,5 +1,12 @@
 package com.stowbase.api.v1.admin.user.controller;
 
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.everyItem;
+import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.not;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.config.security.WithMockUserCustom;
@@ -12,13 +19,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
-
-import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.everyItem;
-import static org.hamcrest.Matchers.hasItem;
-import static org.hamcrest.Matchers.not;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 계정 목록 통합(⑦-1) — {@code GET /admins/users} 의 역할 필터 rt(보유 기준, 쉼표 구분)와 응답 roles,
@@ -43,7 +43,8 @@ class AdminUserListRoleFilterMvcTest extends AbstractMvcTest {
     @Test
     @DisplayName("rt=ADMIN — 항목 전부 roles 에 ADMIN, roleType·isActive 필드 없음")
     void adminFilter() throws Exception {
-        mockMvc.perform(withHost(MockMvcRequestBuilders.get(LIST).param("rt", "ADMIN").param("ps", "100")))
+        mockMvc.perform(withHost(
+                        MockMvcRequestBuilders.get(LIST).param("rt", "ADMIN").param("ps", "100")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data", not(empty())))
                 .andExpect(jsonPath("$.data[*].roles", everyItem(hasItem("ADMIN"))))
@@ -54,7 +55,8 @@ class AdminUserListRoleFilterMvcTest extends AbstractMvcTest {
     @Test
     @DisplayName("rt=USER — 항목 전부 roles 에 USER")
     void userFilter() throws Exception {
-        mockMvc.perform(withHost(MockMvcRequestBuilders.get(LIST).param("rt", "USER").param("ps", "100")))
+        mockMvc.perform(withHost(
+                        MockMvcRequestBuilders.get(LIST).param("rt", "USER").param("ps", "100")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data", not(empty())))
                 .andExpect(jsonPath("$.data[*].roles", everyItem(hasItem("USER"))));
@@ -67,7 +69,9 @@ class AdminUserListRoleFilterMvcTest extends AbstractMvcTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[*].roles[*]", hasItem("ADMIN")))
                 .andExpect(jsonPath("$.data[*].roles[*]", hasItem("USER")));
-        mockMvc.perform(withHost(MockMvcRequestBuilders.get(LIST).param("rt", "USER,ADMIN").param("ps", "1000")))
+        mockMvc.perform(withHost(MockMvcRequestBuilders.get(LIST)
+                        .param("rt", "USER,ADMIN")
+                        .param("ps", "1000")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data[*].roles[*]", hasItem("ADMIN")))
                 .andExpect(jsonPath("$.data[*].roles[*]", hasItem("USER")));
@@ -76,8 +80,9 @@ class AdminUserListRoleFilterMvcTest extends AbstractMvcTest {
     @Test
     @DisplayName("rt=SUPER_ADMIN·ANONYMOUS — 400 INVALID_ROLE_PARAM")
     void invalidRole() throws Exception {
-        for (String rt : new String[]{"SUPER_ADMIN", "ANONYMOUS", "USER,SUPER_ADMIN"}) {
-            mockMvc.perform(withHost(MockMvcRequestBuilders.get(LIST).param("rt", rt).param("ps", "10")))
+        for (String rt : new String[] {"SUPER_ADMIN", "ANONYMOUS", "USER,SUPER_ADMIN"}) {
+            mockMvc.perform(withHost(
+                            MockMvcRequestBuilders.get(LIST).param("rt", rt).param("ps", "10")))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errorCode").value(UserErrorCode.INVALID_ROLE_PARAM.getErrorCode()));
         }
@@ -88,7 +93,8 @@ class AdminUserListRoleFilterMvcTest extends AbstractMvcTest {
     void adminListRemoved() throws Exception {
         mockMvc.perform(withHost(MockMvcRequestBuilders.get("/api/v1/admins")))
                 .andExpect(result -> org.junit.jupiter.api.Assertions.assertTrue(
-                        result.getResponse().getStatus() == 404 || result.getResponse().getStatus() == 405,
+                        result.getResponse().getStatus() == 404
+                                || result.getResponse().getStatus() == 405,
                         "GET /admins 는 404·405 여야 한다: " + result.getResponse().getStatus()));
     }
 }

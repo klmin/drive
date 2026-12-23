@@ -1,13 +1,13 @@
 package com.stowbase.tenant.cache;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.tenant.properties.TenantProperty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("HostTenantCache 단위 테스트")
 class HostTenantCacheTest {

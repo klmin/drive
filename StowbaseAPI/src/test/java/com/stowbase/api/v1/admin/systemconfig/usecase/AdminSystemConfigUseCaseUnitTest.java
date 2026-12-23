@@ -1,5 +1,11 @@
 package com.stowbase.api.v1.admin.systemconfig.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.Mockito.never;
+
 import com.stowbase.access.exception.AccessErrorCode;
 import com.stowbase.accessrestriction.service.AccessAllowedCountryService;
 import com.stowbase.accessrestriction.service.AccessAllowedIpService;
@@ -21,6 +27,7 @@ import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.util.MaskingUtils;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,14 +38,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.then;
-import static org.mockito.Mockito.never;
 
 /** 활성화 시 빈 목록 검증 로직이 useCase에 있어 unit 테스트 별도로 작성 */
 @ExtendWith(MockitoExtension.class)
@@ -101,8 +100,7 @@ class AdminSystemConfigUseCaseUnitTest {
             given(accessAllowedCountryService.findAllCountryCodes(TENANT)).willReturn(List.of());
             given(accessAllowedIpService.findAllIpCidrs(TENANT, RoleType.USER)).willReturn(List.of());
 
-            assertThatThrownBy(() ->
-                    adminSystemConfigUseCase.putAccessRestrictionStatus(
+            assertThatThrownBy(() -> adminSystemConfigUseCase.putAccessRestrictionStatus(
                             new AccessRestrictionUpdateRequest(true), 1))
                     .isInstanceOf(ApiRuntimeException.class)
                     .satisfies(ex -> {
@@ -111,9 +109,12 @@ class AdminSystemConfigUseCaseUnitTest {
                                 .isEqualTo(AccessErrorCode.EMPTY_ALLOWED_COUNTRIES);
                     });
 
-            then(systemConfigService).should(never())
-                    .upsertAccessRestrictionStatus(org.mockito.ArgumentMatchers.any(),
-                            org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any());
+            then(systemConfigService)
+                    .should(never())
+                    .upsertAccessRestrictionStatus(
+                            org.mockito.ArgumentMatchers.any(),
+                            org.mockito.ArgumentMatchers.any(),
+                            org.mockito.ArgumentMatchers.any());
         }
 
         @Test
@@ -121,11 +122,12 @@ class AdminSystemConfigUseCaseUnitTest {
         void enabledTrue_nonEmptyCountries_savesSuccessfully() {
             given(accessAllowedCountryService.findAllCountryCodes(TENANT)).willReturn(List.of("KR", "US"));
 
-            adminSystemConfigUseCase.putAccessRestrictionStatus(
-                    new AccessRestrictionUpdateRequest(true), 1);
+            adminSystemConfigUseCase.putAccessRestrictionStatus(new AccessRestrictionUpdateRequest(true), 1);
 
-            then(systemConfigService).should()
-                    .upsertAccessRestrictionStatus(org.mockito.ArgumentMatchers.eq(TENANT),
+            then(systemConfigService)
+                    .should()
+                    .upsertAccessRestrictionStatus(
+                            org.mockito.ArgumentMatchers.eq(TENANT),
                             org.mockito.ArgumentMatchers.eq(1),
                             org.mockito.ArgumentMatchers.any());
         }
@@ -136,11 +138,12 @@ class AdminSystemConfigUseCaseUnitTest {
             given(accessAllowedCountryService.findAllCountryCodes(TENANT)).willReturn(List.of());
             given(accessAllowedIpService.findAllIpCidrs(TENANT, RoleType.USER)).willReturn(List.of("203.0.113.0/24"));
 
-            adminSystemConfigUseCase.putAccessRestrictionStatus(
-                    new AccessRestrictionUpdateRequest(true), 1);
+            adminSystemConfigUseCase.putAccessRestrictionStatus(new AccessRestrictionUpdateRequest(true), 1);
 
-            then(systemConfigService).should()
-                    .upsertAccessRestrictionStatus(org.mockito.ArgumentMatchers.eq(TENANT),
+            then(systemConfigService)
+                    .should()
+                    .upsertAccessRestrictionStatus(
+                            org.mockito.ArgumentMatchers.eq(TENANT),
                             org.mockito.ArgumentMatchers.eq(1),
                             org.mockito.ArgumentMatchers.any());
         }
@@ -148,13 +151,14 @@ class AdminSystemConfigUseCaseUnitTest {
         @Test
         @DisplayName("enabled=false + 국가/IP 목록 모두 비어있어도 → 정상 저장 (목록 검증 없음)")
         void enabledFalse_emptyCountriesAndIps_savesSuccessfully() {
-            adminSystemConfigUseCase.putAccessRestrictionStatus(
-                    new AccessRestrictionUpdateRequest(false), 1);
+            adminSystemConfigUseCase.putAccessRestrictionStatus(new AccessRestrictionUpdateRequest(false), 1);
 
             then(accessAllowedCountryService).shouldHaveNoInteractions();
             then(accessAllowedIpService).shouldHaveNoInteractions();
-            then(systemConfigService).should()
-                    .upsertAccessRestrictionStatus(org.mockito.ArgumentMatchers.eq(TENANT),
+            then(systemConfigService)
+                    .should()
+                    .upsertAccessRestrictionStatus(
+                            org.mockito.ArgumentMatchers.eq(TENANT),
                             org.mockito.ArgumentMatchers.eq(1),
                             org.mockito.ArgumentMatchers.any());
         }
@@ -199,12 +203,19 @@ class AdminSystemConfigUseCaseUnitTest {
             then(userFindService).shouldHaveNoInteractions();
         }
     }
+
     @Nested
     @DisplayName("getStorageInfo() - 설치 단위 접속 정보 마스킹")
     class GetStorageInfo {
 
-        private final StorageDetailResult stored = new StorageDetailResult(StorageType.CEPH, "OC8Q****", "********",
-                "t-stowbase-demo", "us-east-1", "http://172.17.163.141:9000", true);
+        private final StorageDetailResult stored = new StorageDetailResult(
+                StorageType.CEPH,
+                "OC8Q****",
+                "********",
+                "t-stowbase-demo",
+                "us-east-1",
+                "http://172.17.163.141:9000",
+                true);
 
         private StorageDetailResult converted() {
             ArgumentCaptor<StorageDetailResult> captor = ArgumentCaptor.forClass(StorageDetailResult.class);
@@ -249,7 +260,11 @@ class AdminSystemConfigUseCaseUnitTest {
         private static final String DOMAIN = "https://stowbase.example.com/t/acme";
 
         private void tenantWithDomain(String domain) {
-            given(tenantFindService.findByTenantSeq(TENANT)).willReturn(TenantData.builder().tenantSeq(TENANT).domain(domain).build());
+            given(tenantFindService.findByTenantSeq(TENANT))
+                    .willReturn(TenantData.builder()
+                            .tenantSeq(TENANT)
+                            .domain(domain)
+                            .build());
         }
 
         @Test
@@ -259,7 +274,8 @@ class AdminSystemConfigUseCaseUnitTest {
             given(clientDomainService.getDomain(TENANT)).willReturn(DOMAIN);
             given(tenantPolicy.allows(TENANT, TenantFeature.SYSTEM_INFO_VIEW)).willReturn(true);
 
-            assertThat(adminSystemConfigUseCase.getGeneralConfig().clientDomain()).isEqualTo(DOMAIN);
+            assertThat(adminSystemConfigUseCase.getGeneralConfig().clientDomain())
+                    .isEqualTo(DOMAIN);
         }
 
         @Test
@@ -269,7 +285,8 @@ class AdminSystemConfigUseCaseUnitTest {
             given(clientDomainService.getDomain(TENANT)).willReturn(DOMAIN);
             given(tenantPolicy.allows(TENANT, TenantFeature.SYSTEM_INFO_VIEW)).willReturn(false);
 
-            assertThat(adminSystemConfigUseCase.getGeneralConfig().clientDomain()).isEqualTo(MaskingUtils.MASKED_PLACEHOLDER);
+            assertThat(adminSystemConfigUseCase.getGeneralConfig().clientDomain())
+                    .isEqualTo(MaskingUtils.MASKED_PLACEHOLDER);
         }
 
         @Test
@@ -278,7 +295,8 @@ class AdminSystemConfigUseCaseUnitTest {
             tenantWithDomain(null);
             given(tenantPolicy.allows(TENANT, TenantFeature.SYSTEM_INFO_VIEW)).willReturn(false);
 
-            assertThat(adminSystemConfigUseCase.getGeneralConfig().clientDomain()).isEmpty();
+            assertThat(adminSystemConfigUseCase.getGeneralConfig().clientDomain())
+                    .isEmpty();
         }
     }
 
@@ -286,8 +304,8 @@ class AdminSystemConfigUseCaseUnitTest {
     @DisplayName("getOfficeConfig() - 접속 정보 마스킹")
     class GetOfficeConfig {
 
-        private final OfficeResponse stored = new OfficeResponse("onPremise", "https://office.test", "ticket",
-                "private-token", "stowbase-adapter", "private-key");
+        private final OfficeResponse stored = new OfficeResponse(
+                "onPremise", "https://office.test", "ticket", "private-token", "stowbase-adapter", "private-key");
 
         @Test
         @DisplayName("조회 허용 → 변환 결과 그대로")

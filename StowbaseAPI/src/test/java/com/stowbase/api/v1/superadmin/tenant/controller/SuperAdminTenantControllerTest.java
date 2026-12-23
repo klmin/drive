@@ -1,7 +1,9 @@
 package com.stowbase.api.v1.superadmin.tenant.controller;
 
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
@@ -11,17 +13,13 @@ import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResp
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.util.StringUtil;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-
-import java.util.List;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom(roles = "ROLE_SUPER_ADMIN")
 @Transactional
@@ -31,7 +29,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
     static void setUp() {
         initBaseUrl("/api/v1/super-admin/tenants");
     }
-    
+
     @Test
     @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void list() {
@@ -41,20 +39,22 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
         Object cv = null;
 
         var cursorPagingRequest = new CursorPagingRequest(cv, ci, null, ps);
-        ApiResponse<List<SuperAdminTenantListResponse>> response = getForObject(null, cursorPagingRequest, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<SuperAdminTenantListResponse>> response =
+                getForObject(null, cursorPagingRequest, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());
     }
-    
+
     @Test
     @Disabled("dev DB 고정 데이터 의존(TENANT_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void find() {
 
         Integer tenantSeq = 27;
 
-        ApiResponse<SuperAdminTenantDetailResponse> response = getForObject(tenantSeq.toString(), null, new TypeReference<>() {}, status().isOk());
+        ApiResponse<SuperAdminTenantDetailResponse> response =
+                getForObject(tenantSeq.toString(), null, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
@@ -70,13 +70,14 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
 
         Integer tenantSeq = 999999;
 
-        ApiResponse<SuperAdminTenantDetailResponse> response = getForObject(tenantSeq.toString(), null, new TypeReference<>() {}, status().isNotFound());
+        ApiResponse<SuperAdminTenantDetailResponse> response =
+                getForObject(tenantSeq.toString(), null, new TypeReference<>() {}, status().isNotFound());
 
         assertEquals(HttpStatus.NOT_FOUND.value(), response.getCode());
     }
 
     @Test
-    //@Transactional
+    // @Transactional
     @Disabled("dev DB 고정 데이터 의존(QUOTA_004) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create() {
         var request = new SuperAdminTenantCreateRequest(
@@ -87,8 +88,9 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
-                List.of(), null, null
-        );
+                List.of(),
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
 
@@ -96,7 +98,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    //@Transactional
+    // @Transactional
     @Disabled("dev DB 고정 데이터 의존(QUOTA_004) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_withAllowedIps() {
         var request = new SuperAdminTenantCreateRequest(
@@ -107,8 +109,9 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
-                List.of("192.168.0.12", "192.168.0.0/24"), null, null
-        );
+                List.of("192.168.0.12", "192.168.0.0/24"),
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
 
@@ -125,8 +128,9 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
-                List.of(), null, null
-        );
+                List.of(),
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -143,8 +147,9 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
-                List.of(), null, null
-        );
+                List.of(),
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -163,8 +168,9 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
-                List.of(), null, null
-        );
+                List.of(),
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -182,8 +188,9 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
-                List.of(), null, null
-        );
+                List.of(),
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -200,8 +207,9 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
-                null, null, null
-        );
+                null,
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -209,7 +217,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    //@Transactional
+    // @Transactional
     @Disabled("dev DB 고정 데이터 의존(TENANT_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void update() {
         Integer tenantSeq = 17;
@@ -219,8 +227,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "test-17",
                 1,
                 10737418240L, // 10GB
-                List.of("192.168.0.12")
-        );
+                List.of("192.168.0.12"));
 
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isOk());
 
@@ -229,7 +236,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    //@Transactional
+    // @Transactional
     @Disabled("dev DB 고정 데이터 의존(BASE_DOMAIN_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void update_withAllowedIps() {
         Integer tenantSeq = 1;
@@ -239,8 +246,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "test1",
                 1,
                 10737418240L, // 10GB
-                List.of("192.168.0.12", "192.168.0.0/24")
-        );
+                List.of("192.168.0.12", "192.168.0.0/24"));
 
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isOk());
 
@@ -257,8 +263,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "test1",
                 1,
                 10737418240L, // 10GB
-                List.of()
-        );
+                List.of());
 
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isBadRequest());
 

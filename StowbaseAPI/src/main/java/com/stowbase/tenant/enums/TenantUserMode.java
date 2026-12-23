@@ -11,6 +11,5 @@ public enum TenantUserMode {
     /** 생성 시 만든 보호 계정 하나만 — 사용자 등록 거부, API Key 발급·변경은 슈퍼관리자만 */
     SINGLE,
     /** 여러 계정(라이선스 좌석 안). SELF_MANAGED 는 항상 MULTI */
-    MULTI
-    ;
+    MULTI;
 }

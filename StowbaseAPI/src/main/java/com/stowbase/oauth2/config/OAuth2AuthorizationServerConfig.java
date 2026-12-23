@@ -1,7 +1,5 @@
 package com.stowbase.oauth2.config;
 
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
 import com.stowbase.mcp.constants.McpConstants;
@@ -11,6 +9,8 @@ import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
 import com.stowbase.oauth2.constants.OAuth2Constants;
 import com.stowbase.oauth2.jwk.OAuth2KeyManager;
 import com.stowbase.user.enums.RoleType;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -19,6 +19,7 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.jackson.SecurityJacksonModules;
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationConsentService;
 import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService;
@@ -27,7 +28,6 @@ import org.springframework.security.oauth2.server.authorization.OAuth2Authorizat
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.client.JdbcRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.security.config.annotation.web.configurers.oauth2.server.authorization.OAuth2AuthorizationServerConfigurer;
 import org.springframework.security.oauth2.server.authorization.context.AuthorizationServerContextHolder;
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
@@ -35,9 +35,8 @@ import org.springframework.security.oauth2.server.authorization.token.OAuth2Toke
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
-
-import java.util.ArrayList;
-import java.util.List;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 
 /**
  * OAuth2 인가 서버(AS) 설정 — Spring Authorization Server (MCP_OAUTH_FLOW.md §7).
@@ -74,25 +73,28 @@ public class OAuth2AuthorizationServerConfig {
         OAuth2AuthorizationServerConfigurer authorizationServerConfigurer = new OAuth2AuthorizationServerConfigurer();
 
         http.securityMatcher(authorizationServerConfigurer.getEndpointsMatcher())
-            .with(authorizationServerConfigurer, server -> server
-                    // AS 메타데이터에 registration_endpoint 추가 — DCR은 SAS OIDC 모듈 대신
-                    // 익명 허용 컨트롤러로 직접 구현했으므로 광고만 여기서 얹는다 (§2.4)
-                    .authorizationServerMetadataEndpoint(metadata -> metadata
-                            .authorizationServerMetadataCustomizer(builder -> builder
-                                    .clientRegistrationEndpoint(AuthorizationServerContextHolder.getContext().getIssuer()
-                                            + OAuth2Constants.REGISTRATION_PATH)))
-                    // 커스텀 동의 화면 — 동의 필요 판정 시 SAS 내장 페이지 대신 프론트 라우트로
-                    // 302 (client_id·scope·state 쿼리 동반). 프론트는 승인 결과를
-                    // POST /oauth2/authorize (form: client_id, state, scope×N)로 제출한다.
-                    .authorizationEndpoint(authorization -> authorization
-                            .consentPage(OAuth2Constants.FRONT_CONSENT_PAGE))
-            )
-            .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
-            .csrf(csrf -> csrf.ignoringRequestMatchers(authorizationServerConfigurer.getEndpointsMatcher()))
-            // 미인증 브라우저가 /oauth2/authorize 진입 → 프론트 로그인 라우트로 (원 요청은 세션 RequestCache에 저장됨)
-            .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
-                    new LoginUrlAuthenticationEntryPoint(OAuth2Constants.FRONT_LOGIN_PAGE),
-                    new MediaTypeRequestMatcher(MediaType.TEXT_HTML)));
+                .with(
+                        authorizationServerConfigurer,
+                        server -> server
+                                // AS 메타데이터에 registration_endpoint 추가 — DCR은 SAS OIDC 모듈 대신
+                                // 익명 허용 컨트롤러로 직접 구현했으므로 광고만 여기서 얹는다 (§2.4)
+                                .authorizationServerMetadataEndpoint(
+                                        metadata -> metadata.authorizationServerMetadataCustomizer(
+                                                builder -> builder.clientRegistrationEndpoint(
+                                                        AuthorizationServerContextHolder.getContext()
+                                                                        .getIssuer()
+                                                                + OAuth2Constants.REGISTRATION_PATH)))
+                                // 커스텀 동의 화면 — 동의 필요 판정 시 SAS 내장 페이지 대신 프론트 라우트로
+                                // 302 (client_id·scope·state 쿼리 동반). 프론트는 승인 결과를
+                                // POST /oauth2/authorize (form: client_id, state, scope×N)로 제출한다.
+                                .authorizationEndpoint(
+                                        authorization -> authorization.consentPage(OAuth2Constants.FRONT_CONSENT_PAGE)))
+                .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
+                .csrf(csrf -> csrf.ignoringRequestMatchers(authorizationServerConfigurer.getEndpointsMatcher()))
+                // 미인증 브라우저가 /oauth2/authorize 진입 → 프론트 로그인 라우트로 (원 요청은 세션 RequestCache에 저장됨)
+                .exceptionHandling(exceptions -> exceptions.defaultAuthenticationEntryPointFor(
+                        new LoginUrlAuthenticationEntryPoint(OAuth2Constants.FRONT_LOGIN_PAGE),
+                        new MediaTypeRequestMatcher(MediaType.TEXT_HTML)));
 
         return http.build();
     }
@@ -103,7 +105,7 @@ public class OAuth2AuthorizationServerConfig {
      */
     @Bean
     public RegisteredClientRepository registeredClientRepository(JdbcTemplate jdbcTemplate) {
-            verifyTableExists(jdbcTemplate, "oauth2_registered_client");
+        verifyTableExists(jdbcTemplate, "oauth2_registered_client");
         return new JdbcRegisteredClientRepository(jdbcTemplate);
     }
 
@@ -120,9 +122,10 @@ public class OAuth2AuthorizationServerConfig {
      * (tb_oauth2_client_connection)를 upsert 한다 (MCP_OAUTH_CONNECTIONS_HANDOFF.md).
      */
     @Bean
-    public OAuth2AuthorizationService authorizationService(JdbcTemplate jdbcTemplate,
-                                                           RegisteredClientRepository registeredClientRepository,
-                                                           OAuth2ClientConnectionService connectionService) {
+    public OAuth2AuthorizationService authorizationService(
+            JdbcTemplate jdbcTemplate,
+            RegisteredClientRepository registeredClientRepository,
+            OAuth2ClientConnectionService connectionService) {
         verifyTableExists(jdbcTemplate, "oauth2_authorization");
         verifyTableExists(jdbcTemplate, "TB_OAUTH2_CLIENT_CONNECTION");
 
@@ -131,10 +134,12 @@ public class OAuth2AuthorizationServerConfig {
         JdbcOAuth2AuthorizationService authorizationService =
                 new JdbcOAuth2AuthorizationService(jdbcTemplate, registeredClientRepository);
         authorizationService.setAuthorizationRowMapper(
-                new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationRowMapper(registeredClientRepository, jsonMapper));
+                new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationRowMapper(
+                        registeredClientRepository, jsonMapper));
         authorizationService.setAuthorizationParametersMapper(
                 new JdbcOAuth2AuthorizationService.JsonMapperOAuth2AuthorizationParametersMapper(jsonMapper));
-        return new ConnectionRecordingAuthorizationService(authorizationService, registeredClientRepository, connectionService);
+        return new ConnectionRecordingAuthorizationService(
+                authorizationService, registeredClientRepository, connectionService);
     }
 
     /**
@@ -142,10 +147,11 @@ public class OAuth2AuthorizationServerConfig {
      * 다형 타입 허용목록에 principal(OAuth2UserPrincipal)을 더한다. 테스트도 이 매퍼로 왕복을 검증한다.
      */
     public static JsonMapper authorizationJsonMapper() {
-        BasicPolymorphicTypeValidator.Builder allowlist = BasicPolymorphicTypeValidator.builder()
-                .allowIfSubType(OAuth2UserPrincipal.class);
+        BasicPolymorphicTypeValidator.Builder allowlist =
+                BasicPolymorphicTypeValidator.builder().allowIfSubType(OAuth2UserPrincipal.class);
         return JsonMapper.builder()
-                .addModules(SecurityJacksonModules.getModules(JdbcOAuth2AuthorizationService.class.getClassLoader(), allowlist))
+                .addModules(SecurityJacksonModules.getModules(
+                        JdbcOAuth2AuthorizationService.class.getClassLoader(), allowlist))
                 .addMixIn(OAuth2UserPrincipal.class, OAuth2UserPrincipal.JacksonMixin.class)
                 .build();
     }
@@ -158,8 +164,8 @@ public class OAuth2AuthorizationServerConfig {
      * ClientSettings.requireAuthorizationConsent가 결정한다 (DCR 등록 정책 참조).
      */
     @Bean
-    public OAuth2AuthorizationConsentService authorizationConsentService(JdbcTemplate jdbcTemplate,
-                                                                         RegisteredClientRepository registeredClientRepository) {
+    public OAuth2AuthorizationConsentService authorizationConsentService(
+            JdbcTemplate jdbcTemplate, RegisteredClientRepository registeredClientRepository) {
         verifyTableExists(jdbcTemplate, "oauth2_authorization_consent");
         return new JdbcOAuth2AuthorizationConsentService(jdbcTemplate, registeredClientRepository);
     }
@@ -174,7 +180,9 @@ public class OAuth2AuthorizationServerConfig {
             jdbcTemplate.queryForList("SELECT 1 FROM " + tableName + " FETCH FIRST 1 ROWS ONLY");
         } catch (DataAccessException e) {
             throw new IllegalStateException(
-                    tableName + " 테이블이 없습니다 — SAS 공식 DDL(spring-security-oauth2-authorization-server jar 내 *.sql) 실행 필요", e);
+                    tableName
+                            + " 테이블이 없습니다 — SAS 공식 DDL(spring-security-oauth2-authorization-server jar 내 *.sql) 실행 필요",
+                    e);
         }
     }
 
@@ -221,7 +229,8 @@ public class OAuth2AuthorizationServerConfig {
             String clientId = context.getRegisteredClient().getClientId();
             String resource = context.getAuthorizationServerContext().getIssuer() + McpConstants.MCP_ENDPOINT;
             context.getClaims()
-                    // ArrayList 로 — 클레임은 oauth2_authorization 에 Jackson(allowlist) 직렬화되는데 List.of 의 ImmutableCollections 는
+                    // ArrayList 로 — 클레임은 oauth2_authorization 에 Jackson(allowlist) 직렬화되는데 List.of 의
+                    // ImmutableCollections 는
                     // allowlist 밖이라 refresh 시 역직렬화가 실패한다
                     .audience(new ArrayList<>(List.of(clientId, resource)))
                     .claim(OAuth2Constants.CLAIMS_CLIENT_ID, clientId);

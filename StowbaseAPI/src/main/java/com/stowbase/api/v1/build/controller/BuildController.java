@@ -6,6 +6,7 @@ import com.stowbase.global.config.externalapi.ExternalApi;
 import com.stowbase.util.DateUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.core.env.Environment;
@@ -14,23 +15,22 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.time.LocalDateTime;
-
 @RestController
 @RequestMapping("/api/v1/build")
 @RequiredArgsConstructor
 @Tag(name = "System info")
 public class BuildController {
-    
+
     private final BuildProperties buildProperties;
     private final Environment environment;
 
     @ExternalApi
-    @Operation(summary = "Get detailed build information",
+    @Operation(
+            summary = "Get detailed build information",
             description = "Returns metadata for the running Stowbase build, including its version and build time.")
     @GetMapping
-    public ResponseEntity<BuildResponse> info(){
-        
+    public ResponseEntity<BuildResponse> info() {
+
         String version = buildProperties.getVersion();
         String name = buildProperties.getName();
         String buildTime = buildProperties.get("currentTime");
@@ -45,10 +45,11 @@ public class BuildController {
     }
 
     @ExternalApi
-    @Operation(summary = "Get the build summary",
+    @Operation(
+            summary = "Get the build summary",
             description = "Returns a compact version and build time summary for the running Stowbase server.")
     @GetMapping("/summary")
-    public ResponseEntity<BuildInfoResponse> summary(){
+    public ResponseEntity<BuildInfoResponse> summary() {
 
         String version = buildProperties.getVersion();
         String buildTime = buildProperties.get("currentTime");

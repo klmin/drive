@@ -1,14 +1,13 @@
 package com.stowbase.global.jooq;
 
-import org.jooq.Batch;
-import org.jooq.DSLContext;
-import org.jooq.TableRecord;
-import org.jooq.UpdatableRecord;
-
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.ToIntFunction;
+import org.jooq.Batch;
+import org.jooq.DSLContext;
+import org.jooq.TableRecord;
+import org.jooq.UpdatableRecord;
 
 /**
  * jOOQ 레코드 배치 — 행을 생성 레코드(컬럼 setter 로 값을 넣은 것)로 바꿔 jOOQ 가 SQL 로 만들고 JDBC 배치로 실행한다.
@@ -26,8 +25,7 @@ public final class JooqBatches {
     /** 행값 IN 한 문장에 넣을 최대 행 수 — PG 바인드 변수 상한(32767) 아래로(3-튜플 기준 30000개) */
     public static final int IN_ROWS_CHUNK_SIZE = 10_000;
 
-    private JooqBatches() {
-    }
+    private JooqBatches() {}
 
     /**
      * 행마다 UPDATE(set 한 컬럼, WHERE PK).
@@ -35,7 +33,8 @@ public final class JooqBatches {
      * @param toRecord 행 → 레코드. PK 는 값을 넣은 뒤 {@code changed(pk, false)} 로 SET 에서 뺀다
      * @return 행별 처리 건수(rows 순서)
      */
-    public static <T> int[] update(DSLContext dsl, List<T> rows, Function<? super T, ? extends UpdatableRecord<?>> toRecord) {
+    public static <T> int[] update(
+            DSLContext dsl, List<T> rows, Function<? super T, ? extends UpdatableRecord<?>> toRecord) {
         return inChunks(rows, toRecord, dsl::batchUpdate);
     }
 
@@ -44,7 +43,8 @@ public final class JooqBatches {
      *
      * @return 행별 처리 건수(rows 순서)
      */
-    public static <T> int[] insert(DSLContext dsl, List<T> rows, Function<? super T, ? extends TableRecord<?>> toRecord) {
+    public static <T> int[] insert(
+            DSLContext dsl, List<T> rows, Function<? super T, ? extends TableRecord<?>> toRecord) {
         return inChunks(rows, toRecord, dsl::batchInsert);
     }
 
@@ -75,10 +75,13 @@ public final class JooqBatches {
         return count;
     }
 
-    private static <T, R> int[] inChunks(List<T> rows, Function<? super T, ? extends R> toRecord, Function<List<R>, Batch> batch) {
+    private static <T, R> int[] inChunks(
+            List<T> rows, Function<? super T, ? extends R> toRecord, Function<List<R>, Batch> batch) {
         int[] counts = new int[rows.size()];
         for (int from = 0; from < rows.size(); from += CHUNK_SIZE) {
-            List<R> records = rows.subList(from, Math.min(from + CHUNK_SIZE, rows.size())).stream().<R>map(toRecord).toList();
+            List<R> records = rows.subList(from, Math.min(from + CHUNK_SIZE, rows.size())).stream()
+                    .<R>map(toRecord)
+                    .toList();
             int[] chunkCounts = batch.apply(records).execute();
             System.arraycopy(chunkCounts, 0, counts, from, chunkCounts.length);
         }

@@ -1,5 +1,7 @@
 package com.stowbase.application.file;
 
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_COPY_SUFFIX;
+
 import com.stowbase.application.file.command.FileCopyCommand;
 import com.stowbase.application.file.command.FileUploadCommand;
 import com.stowbase.application.file.converter.FileCommandConverter;
@@ -13,8 +15,8 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.messagesource.service.MessageSourceService;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.enums.SharePermissionType;
-import com.stowbase.permission.support.RequestActor;
 import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
 import com.stowbase.resource.dto.file.FileContentSource;
 import com.stowbase.resource.enums.ResourceSaveType;
 import com.stowbase.resource.exception.ResourceErrorCode;
@@ -25,8 +27,6 @@ import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_COPY_SUFFIX;
 
 /**
  * 진입점(내부 API·MCP) 공용 파일 usecase — 업로드/복제.
@@ -55,18 +55,25 @@ public class FileUseCase {
      * @param fromIntellect 인텔릭트 편집 화면에서 온 저장 요청 여부 — 감사 이벤트 구분용
      */
     @AuditLog
-    public FileUploadInfo upload(FileUploadCommand command, int requestUserSeq, boolean anonymous, boolean fromIntellect) {
+    public FileUploadInfo upload(
+            FileUploadCommand command, int requestUserSeq, boolean anonymous, boolean fromIntellect) {
 
         var fileUploadDto = fileCommandConverter.toUploadDto(command, requestUserSeq);
         int userSeq = fileUploadDto.getUserSeq();
         var resourceSaveType = fileUploadDto.getResourceSaveType();
 
         RequestActor actor = RequestActor.of(requestUserSeq, anonymous);
-        if(resourceSaveType.isDuplicate()){
-            resourcePermissionService.checkPermission(SharePermissionType.UPLOAD, fileUploadDto.getParentFolderSeq(), fileUploadDto.getUserSeq(), actor, false);
-        }else{
+        if (resourceSaveType.isDuplicate()) {
+            resourcePermissionService.checkPermission(
+                    SharePermissionType.UPLOAD,
+                    fileUploadDto.getParentFolderSeq(),
+                    fileUploadDto.getUserSeq(),
+                    actor,
+                    false);
+        } else {
             validResourceSeq(fileUploadDto.getResourceSeq());
-            resourcePermissionService.checkPermission(SharePermissionType.EDIT, fileUploadDto.getResourceSeq(), fileUploadDto.getUserSeq(), actor, false);
+            resourcePermissionService.checkPermission(
+                    SharePermissionType.EDIT, fileUploadDto.getResourceSeq(), fileUploadDto.getUserSeq(), actor, false);
         }
 
         // 익명인 경우 Overwrite 허용 (인텔릭트 편집 가능하도록)
@@ -80,7 +87,8 @@ public class FileUseCase {
     }
 
     /** 덮어쓰기와 인텔릭트 닫기 저장(VERSION)은 기존 파일 내용 수정이라 편집, 나머지는 업로드로 기록한다. */
-    private void recordUploadEvent(ResourceSaveType resourceSaveType, boolean fromIntellect, Long resourceSeq, int userSeq) {
+    private void recordUploadEvent(
+            ResourceSaveType resourceSaveType, boolean fromIntellect, Long resourceSeq, int userSeq) {
         boolean edit = resourceSaveType.isOverwrite() || (resourceSaveType.isVersion() && fromIntellect);
         resourceAuditService.record(edit ? EventName.FILE_EDIT : EventName.FILE_UPLOAD, resourceSeq, userSeq);
     }
@@ -90,7 +98,7 @@ public class FileUseCase {
      * 대상 사용자 기준으로 크기 정책·사용량 예약·메타 저장(한 트랜잭션), 스토리지 복사 실패만 롤백, 사용량 알림은 비동기 이벤트.
      */
     @AuditLog
-    public FileCopyInfo copy(Long resourceSeq, FileCopyCommand command, int requestUserSeq){
+    public FileCopyInfo copy(Long resourceSeq, FileCopyCommand command, int requestUserSeq) {
 
         int userSeq = MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq);
         int targetUserSeq = MapStructUtil.resolveUserSeq(command.targetUserSeq(), requestUserSeq);
@@ -102,25 +110,37 @@ public class FileUseCase {
         long contentLength = resource.getSizeByte();
 
         // 사본 확장자 = 원본 ext(이름의 마지막 점이 아님)
-        String ext = resource.getExt() != null ? resource.getExt() : ResourceUtil.getFileExtension(resource.getResourceName());
+        String ext = resource.getExt() != null
+                ? resource.getExt()
+                : ResourceUtil.getFileExtension(resource.getResourceName());
         String originalFileNameWithoutExt = ResourceUtil.nameWithoutExtension(resource.getResourceName(), ext);
-        String copyFileName = messageSourceService.getMessage(FILE_COPY_SUFFIX, new Object[]{ originalFileNameWithoutExt }) + ResourceUtil.generateExtension(ext);
+        String copyFileName =
+                messageSourceService.getMessage(FILE_COPY_SUFFIX, new Object[] {originalFileNameWithoutExt})
+                        + ResourceUtil.generateExtension(ext);
 
-        var fileUploadDto = fileCommandConverter.toCopyUploadDto(command.parentFolderSeq(), targetUserSeq, requestUserSeq, copyFileName, ext, contentType, contentLength)
-                .toBuilder().contentSource(new FileContentSource.StorageCopy(resource.getResourceSaveName())).build();
+        var fileUploadDto = fileCommandConverter
+                .toCopyUploadDto(
+                        command.parentFolderSeq(),
+                        targetUserSeq,
+                        requestUserSeq,
+                        copyFileName,
+                        ext,
+                        contentType,
+                        contentLength)
+                .toBuilder()
+                .contentSource(new FileContentSource.StorageCopy(resource.getResourceSaveName()))
+                .build();
 
         var result = fileWriteOrchestrator.write(fileUploadDto, requestUserSeq);
 
         resourceAuditService.record(EventName.FILE_COPY, result.resourceSeq(), targetUserSeq);
 
         return new FileCopyInfo(result.resourceSeq());
-
     }
 
-    private void validResourceSeq(Long resourceSeq){
-        if(resourceSeq == null){
+    private void validResourceSeq(Long resourceSeq) {
+        if (resourceSeq == null) {
             throw ApiRuntimeException.type(ResourceErrorCode.MISSING_RESOURCE_SEQ);
         }
     }
-
 }

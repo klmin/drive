@@ -29,7 +29,7 @@ public class DefaultResourceShareLinkService implements ResourceShareLinkService
         StowbaseAssert.throwIfNull(data, ResourceErrorCode.NOT_FOUND);
 
         var token = data.getShareToken();
-        
+
         if (!StringUtils.hasText(token)) {
             // 토큰이 없을 때만 — 단건 JPQL(수정 감사 그대로: 변경 감지로 하면 Auditing 이 링크를 발급한 사람·시각으로 수정자·수정일을 덮었다).
             // 동시 발급으로 이미 들어갔으면(0행) 들어간 토큰을 다시 읽는다
@@ -38,7 +38,8 @@ public class DefaultResourceShareLinkService implements ResourceShareLinkService
                 token = newToken;
             } else {
                 var current = resourceQueryRepository.findShareTokenForLink(ownerUserSeq, resourceSeq);
-                StowbaseAssert.throwIfFalse(current != null && StringUtils.hasText(current.getShareToken()), ResourceErrorCode.NOT_FOUND);
+                StowbaseAssert.throwIfFalse(
+                        current != null && StringUtils.hasText(current.getShareToken()), ResourceErrorCode.NOT_FOUND);
                 token = current.getShareToken();
             }
         }

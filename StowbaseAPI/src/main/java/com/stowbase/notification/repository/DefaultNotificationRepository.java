@@ -1,5 +1,7 @@
 package com.stowbase.notification.repository;
 
+import static com.stowbase.jooq.Tables.TB_NOTIFICATION;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.global.jooq.JooqBatches;
@@ -9,16 +11,13 @@ import com.stowbase.notification.command.NotificationWithEventBatchCommand;
 import com.stowbase.notification.entity.Notification;
 import com.stowbase.notification.event.repository.NotificationEventRepository;
 import com.stowbase.notification.exception.NotificationErrorCode;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
 import org.springframework.dao.DataAccessException;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_NOTIFICATION;
 
 /**
  * tb_notification 쓰기 — JPA + JDBC 배치(§1 v2, 구 NotificationMapper.xml 의 save·updateAllReadState·updateReadState·deleteByUserSeqList + MyBatis 배치 2곳). 읽기는 {@link DefaultNotificationQueryRepository}.
@@ -64,7 +63,9 @@ public class DefaultNotificationRepository implements NotificationRepository {
     /** 파티션 테이블이라 (user_seq, notification_seq) JPQL 로드(em.find 는 user_seq 를 모름). 서비스가 {@link Notification#changeReadState} → 커밋 때 변경 감지 */
     @Override
     public Notification findByUserSeqAndNotificationSeq(Integer userSeq, Long notificationSeq) {
-        return jpaRepository.findByUserSeqAndNotificationSeq(userSeq, notificationSeq).orElse(null);
+        return jpaRepository
+                .findByUserSeqAndNotificationSeq(userSeq, notificationSeq)
+                .orElse(null);
     }
 
     @Override
@@ -77,7 +78,8 @@ public class DefaultNotificationRepository implements NotificationRepository {
 
     @Override
     public void saveNotificationWithEventBatch2Phase(NotificationWithEventBatchCommand command) {
-        if (command.eventWithNotificationsList() == null || command.eventWithNotificationsList().isEmpty()) {
+        if (command.eventWithNotificationsList() == null
+                || command.eventWithNotificationsList().isEmpty()) {
             return;
         }
         int notificationSaveCountTotal = 0;
@@ -92,7 +94,10 @@ public class DefaultNotificationRepository implements NotificationRepository {
                 log.info("알림 이벤트 등록 Seq : {}, 알림 대상 유저 : {} 명", notificationEventSeq, notifications.size());
             }
         } catch (DataAccessException e) {
-            log.error("[알림 이벤트+알림 2-phase 저장 실패] 이벤트 {}건", command.eventWithNotificationsList().size(), e);
+            log.error(
+                    "[알림 이벤트+알림 2-phase 저장 실패] 이벤트 {}건",
+                    command.eventWithNotificationsList().size(),
+                    e);
             throw ApiRuntimeException.type(NotificationErrorCode.INSERT_FAIL);
         }
         log.info("총 알림 대상 유저 : {} 명", notificationSaveCountTotal);

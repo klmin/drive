@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.share.controller;
 
-import com.stowbase.tenant.policy.TenantRestriction;
-import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.share.converter.SharedRequestConverter;
@@ -11,9 +9,12 @@ import com.stowbase.api.v1.share.response.SharedListResponse;
 import com.stowbase.application.share.ShareTargetUseCase;
 import com.stowbase.global.config.externalapi.ExternalApi;
 import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -21,8 +22,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/shared")
@@ -35,15 +34,19 @@ public class SharedController {
     private final SharedResponseConverter sharedResponseConverter;
 
     @ExternalApi
-    @Operation(summary = "List shared items",
+    @Operation(
+            summary = "List shared items",
             description = "Returns a page of shared resources matching the supplied filters for the signed-in user.")
     @GetMapping
     @TenantRestriction(TenantFeature.SHARE)
-    public ResponseEntity<ApiResponse<List<SharedListResponse>>> findAllPaginated(@ModelAttribute @Valid SharedListRequest request, @ModelAttribute @Valid CursorPagingRequest pagingRequest,
-                                                                                  @AuthenticationPrincipal CustomUserDetails details) {
+    public ResponseEntity<ApiResponse<List<SharedListResponse>>> findAllPaginated(
+            @ModelAttribute @Valid SharedListRequest request,
+            @ModelAttribute @Valid CursorPagingRequest pagingRequest,
+            @AuthenticationPrincipal CustomUserDetails details) {
         var command = sharedRequestConverter.toListCommand(request, pagingRequest);
         var pageInfo = shareTargetUseCase.findAllPaginated(command, details.getUserSeq());
-        return ApiResponse.successWithCursor(sharedResponseConverter.toListResponse(pageInfo.list()), sharedResponseConverter.toCursorApiPage(pageInfo));
+        return ApiResponse.successWithCursor(
+                sharedResponseConverter.toListResponse(pageInfo.list()),
+                sharedResponseConverter.toCursorApiPage(pageInfo));
     }
-
 }

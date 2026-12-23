@@ -1,7 +1,6 @@
 package com.stowbase.docai.qa;
 
 import com.stowbase.partition.PartitionKey;
-
 import java.util.List;
 
 /**

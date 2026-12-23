@@ -3,9 +3,8 @@ package com.stowbase.mcp.tool.converter;
 import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.trash.info.TrashListInfo;
 import com.stowbase.mcp.tool.response.TrashListToolResponse;
-import org.mapstruct.Mapper;
-
 import java.util.List;
+import org.mapstruct.Mapper;
 
 /**
  * application Info → MCP 툴 응답 변환 전담 — 웹 어댑터의 ResponseConverter 등가물.
@@ -20,8 +19,12 @@ public interface TrashToolConverter extends ToolDateTimeSupport {
     List<TrashListToolResponse.TrashItem> toListItems(List<TrashListInfo> infos);
 
     default TrashListToolResponse toListResponse(CursorPageInfo<TrashListInfo> pageInfo) {
-        return new TrashListToolResponse(toListItems(pageInfo.list()), pageInfo.pageSize(),
-                pageInfo.nextCursor(), toCursorValue(pageInfo.nextCursorValue()), pageInfo.nextCursorType(), pageInfo.hasNext());
+        return new TrashListToolResponse(
+                toListItems(pageInfo.list()),
+                pageInfo.pageSize(),
+                pageInfo.nextCursor(),
+                toCursorValue(pageInfo.nextCursorValue()),
+                pageInfo.nextCursorType(),
+                pageInfo.hasNext());
     }
-
 }

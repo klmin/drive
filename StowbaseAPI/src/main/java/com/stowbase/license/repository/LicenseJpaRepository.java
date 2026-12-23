@@ -4,15 +4,14 @@ import com.stowbase.license.data.LicenseAuthStateData;
 import com.stowbase.license.data.LicenseData;
 import com.stowbase.license.data.LicenseVersion;
 import com.stowbase.license.entity.License;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * tb_license Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultLicenseQueryRepository}(읽기)·{@link DefaultLicenseRepository}(쓰기) 만 주입받아 위임한다.
@@ -22,7 +21,8 @@ import java.util.Optional;
 interface LicenseJpaRepository extends JpaRepository<License, Integer> {
 
     /** 구 selectLicense — tenant_seq, data, created_at, updated_at. 생성자 식이라 엔티티를 영속 컨텍스트에 올리지 않는다. */
-    @Query("select new com.stowbase.license.data.LicenseData(l.tenantSeq, l.data, l.createdAt, l.updatedAt) from License l where l.tenantSeq = :tenantSeq")
+    @Query(
+            "select new com.stowbase.license.data.LicenseData(l.tenantSeq, l.data, l.createdAt, l.updatedAt) from License l where l.tenantSeq = :tenantSeq")
     Optional<LicenseData> findDataByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 
     /** 구 selectUpdatedAt(LIMIT 1 — UNIQUE 라 불필요). 행은 있으나 updated_at 이 NULL 이면 empty. */
@@ -30,12 +30,14 @@ interface LicenseJpaRepository extends JpaRepository<License, Integer> {
     Optional<Instant> findUpdatedAtByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 
     /** 캐시가 최신인지 판단하는 값 — 파일 수정 시각과 온라인 인증 시각. */
-    @Query("select new com.stowbase.license.data.LicenseVersion(l.updatedAt, l.authCheckedAt) from License l where l.tenantSeq = :tenantSeq")
+    @Query(
+            "select new com.stowbase.license.data.LicenseVersion(l.updatedAt, l.authCheckedAt) from License l where l.tenantSeq = :tenantSeq")
     Optional<LicenseVersion> findVersionByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 
     /** 라이선스 파일과 저장된 온라인 인증 결과. */
-    @Query("select new com.stowbase.license.data.LicenseAuthStateData(l.data, l.authStatus, l.authFailCount, l.authCheckedAt, l.authInitAt, l.authSuccessAt, l.authSignedData, l.updatedAt) "
-            + "from License l where l.tenantSeq = :tenantSeq")
+    @Query(
+            "select new com.stowbase.license.data.LicenseAuthStateData(l.data, l.authStatus, l.authFailCount, l.authCheckedAt, l.authInitAt, l.authSuccessAt, l.authSignedData, l.updatedAt) "
+                    + "from License l where l.tenantSeq = :tenantSeq")
     Optional<LicenseAuthStateData> findAuthStateByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 
     /** 구 selectAllLicensedTenantSeqs — tenant_seq IS NOT NULL(컬럼이 NOT NULL 이라 사실상 전부). */
@@ -53,13 +55,14 @@ interface LicenseJpaRepository extends JpaRepository<License, Integer> {
             + "l.authSuccessAt = coalesce(:successAt, l.authSuccessAt), l.authInitAt = coalesce(:initAt, l.authInitAt), "
             + "l.authSignedData = coalesce(:signedData, l.authSignedData) "
             + "where l.tenantSeq = :tenantSeq")
-    int updateAuthResult(@Param("tenantSeq") Integer tenantSeq,
-                         @Param("status") String status,
-                         @Param("failCount") Integer failCount,
-                         @Param("checkedAt") Instant checkedAt,
-                         @Param("successAt") Instant successAt,
-                         @Param("initAt") Instant initAt,
-                         @Param("signedData") String signedData);
+    int updateAuthResult(
+            @Param("tenantSeq") Integer tenantSeq,
+            @Param("status") String status,
+            @Param("failCount") Integer failCount,
+            @Param("checkedAt") Instant checkedAt,
+            @Param("successAt") Instant successAt,
+            @Param("initAt") Instant initAt,
+            @Param("signedData") String signedData);
 
     /** {@link #updateAuthResult} 와 같되, 파일이 expectedUpdatedAt 에 저장된 그대로일 때만 기록한다. */
     @Transactional
@@ -68,14 +71,15 @@ interface LicenseJpaRepository extends JpaRepository<License, Integer> {
             + "l.authSuccessAt = coalesce(:successAt, l.authSuccessAt), l.authInitAt = coalesce(:initAt, l.authInitAt), "
             + "l.authSignedData = coalesce(:signedData, l.authSignedData) "
             + "where l.tenantSeq = :tenantSeq and l.updatedAt = :expectedUpdatedAt")
-    int updateAuthResultIfUnchanged(@Param("tenantSeq") Integer tenantSeq,
-                                    @Param("status") String status,
-                                    @Param("failCount") Integer failCount,
-                                    @Param("checkedAt") Instant checkedAt,
-                                    @Param("successAt") Instant successAt,
-                                    @Param("initAt") Instant initAt,
-                                    @Param("signedData") String signedData,
-                                    @Param("expectedUpdatedAt") Instant expectedUpdatedAt);
+    int updateAuthResultIfUnchanged(
+            @Param("tenantSeq") Integer tenantSeq,
+            @Param("status") String status,
+            @Param("failCount") Integer failCount,
+            @Param("checkedAt") Instant checkedAt,
+            @Param("successAt") Instant successAt,
+            @Param("initAt") Instant initAt,
+            @Param("signedData") String signedData,
+            @Param("expectedUpdatedAt") Instant expectedUpdatedAt);
 
     /** 테넌트 삭제 — 이 테넌트의 행 전부(조건부 다건이라 JPQL @Modifying) */
     @Transactional

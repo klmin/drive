@@ -33,7 +33,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @DisplayName("nginx 백엔드 경로 — /api 밖 컨트롤러 매핑이 nginx 프록시 규칙에 들어 있다")
 class NginxBackendPathsTest {
 
-    private static final Path NGINX_CONF = Path.of("../StowbaseInstaller/compose/stowbase/template/nginx/conf.d/stowbase.conf");
+    private static final Path NGINX_CONF =
+            Path.of("../StowbaseInstaller/compose/stowbase/template/nginx/conf.d/stowbase.conf");
     private static final Pattern BACKEND_LOCATION =
             Pattern.compile("location ~ (\\^\\(/t/[^)]+\\)\\?/\\(.+?\\)\\(/\\|\\$\\)) \\{");
     private static final Pattern PATH_VARIABLE = Pattern.compile("\\{[^}]+}");

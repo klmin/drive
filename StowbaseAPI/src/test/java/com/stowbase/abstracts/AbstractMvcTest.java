@@ -1,14 +1,18 @@
 package com.stowbase.abstracts;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
+
 import com.stowbase.common.StowbaseIntegrationTest;
-import tools.jackson.core.JacksonException;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.ObjectMapper;
 import com.stowbase.tenant.addressing.TenantPathMarker;
 import com.stowbase.tenant.enums.TenantResolutionMode;
 import com.stowbase.tenant.properties.TenantProperty;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.util.StringUtil;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,14 +34,9 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.util.StringUtils;
-
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.util.Map;
-
-import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 @StowbaseIntegrationTest
 @AutoConfigureMockMvc
@@ -80,7 +79,7 @@ public abstract class AbstractMvcTest {
     // ============================================================
     protected static final String DEFAULT_TEST_HOST = "default.stowbase.example.com";
     protected static final String DEFAULT_ADD_TEST_HOST = "default-add.stowbase.example.com";
-    protected static final String ADMIN_TEST_HOST   = "admin.test.local";
+    protected static final String ADMIN_TEST_HOST = "admin.test.local";
     /** 어느 테넌트 DOMAIN 과도 일치하지 않는 중립 host. 주소로 테넌트를 지정하지 않는 요청(fallback)과 DOMAIN 없는 테넌트의 PATH 모드 요청에 쓴다. */
     protected static final String TENANT_LESS_HOST = "localhost";
 
@@ -176,7 +175,8 @@ public abstract class AbstractMvcTest {
         if (isPathMode()) {
             return TENANT_LESS_HOST;
         }
-        throw new IllegalStateException(caller + ": SUBDOMAIN 모드에서 DOMAIN 이 비어 있는 테넌트('" + slug + "')는 Host 로 겨냥할 수 없음");
+        throw new IllegalStateException(
+                caller + ": SUBDOMAIN 모드에서 DOMAIN 이 비어 있는 테넌트('" + slug + "')는 Host 로 겨냥할 수 없음");
     }
 
     /**
@@ -263,15 +263,15 @@ public abstract class AbstractMvcTest {
     protected static void initBaseUrl(String url) {
         baseUrl = url;
     }
-    
+
     protected ResultActions mockMvcPerform(RequestBuilder requestBuilder) {
         try {
             return mockMvc.perform(requestBuilder).andDo(print());
-        }catch (Exception e){
+        } catch (Exception e) {
             throw new RuntimeException("mockMvcPerform failed", e);
         }
     }
-    
+
     protected <T> T readValue(String content, TypeReference<T> typeReference) {
         try {
             return objectMapper.readValue(content, typeReference);
@@ -279,34 +279,40 @@ public abstract class AbstractMvcTest {
             throw new RuntimeException("readValue failed", e);
         }
     }
-    
+
     protected String writeValueAsString(Object obj) {
         try {
             return objectMapper.writeValueAsString(obj);
-        }catch (JacksonException e){
+        } catch (JacksonException e) {
             throw new RuntimeException("writeValueAsString failed", e);
         }
     }
-    
+
     public ResultActions mvcPerform(AbstractMockHttpServletRequestBuilder<?> requestBuilder, boolean isAsync) {
         try {
-            ResultActions resultActions = this.mockMvc.perform(requestBuilder.locale(LocaleContextHolder.getLocale()))
-                                                      .andDo(print());
-            
-            return isAsync ?
-                        resultActions.andExpect(request().asyncStarted()).andDo(MvcResult::getAsyncResult) :
-                        resultActions;
+            ResultActions resultActions = this.mockMvc
+                    .perform(requestBuilder.locale(LocaleContextHolder.getLocale()))
+                    .andDo(print());
 
-        }catch (Exception e){
+            return isAsync
+                    ? resultActions.andExpect(request().asyncStarted()).andDo(MvcResult::getAsyncResult)
+                    : resultActions;
+
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
-        
-    public MvcResult performRequestJsonAndResultMatcher(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers)  {
-    
+
+    public MvcResult performRequestJsonAndResultMatcher(
+            AbstractMockHttpServletRequestBuilder<?> requestBuilder,
+            String content,
+            MultiValueMap<String, String> params,
+            boolean isAsync,
+            ResultMatcher... matchers) {
+
         String str = requestBuilder.buildRequest(null).getContentType();
-        
-        if(str == null){
+
+        if (str == null) {
             requestBuilder.contentType(MediaType.APPLICATION_JSON);
         }
 
@@ -316,96 +322,154 @@ public abstract class AbstractMvcTest {
         if (params != null) {
             requestBuilder.params(params);
         }
-        
+
         try {
-            
+
             ResultActions resultActions = mvcPerform(requestBuilder, isAsync);
 
             for (ResultMatcher matcher : matchers) {
                 resultActions.andExpect(matcher);
             }
-            
+
             return resultActions.andReturn();
-        }catch(Exception e){
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
-
     }
-    
-    public MvcResult mvcResult(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers) {
+
+    public MvcResult mvcResult(
+            AbstractMockHttpServletRequestBuilder<?> requestBuilder,
+            String content,
+            MultiValueMap<String, String> params,
+            boolean isAsync,
+            ResultMatcher... matchers) {
         return performRequestJsonAndResultMatcher(requestBuilder, content, params, isAsync, matchers);
     }
 
-    public MockHttpServletResponse mvcResultResponse(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, boolean isAsync, ResultMatcher... matchers)  {
+    public MockHttpServletResponse mvcResultResponse(
+            AbstractMockHttpServletRequestBuilder<?> requestBuilder,
+            String content,
+            MultiValueMap<String, String> params,
+            boolean isAsync,
+            ResultMatcher... matchers) {
         return mvcResult(requestBuilder, content, params, isAsync, matchers).getResponse();
     }
 
-    public String contentAsString(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, ResultMatcher... matchers) {
-        try{
-            return mvcResultResponse(requestBuilder, content, params, false, matchers).getContentAsString();
-        }catch(Exception e){
+    public String contentAsString(
+            AbstractMockHttpServletRequestBuilder<?> requestBuilder,
+            String content,
+            MultiValueMap<String, String> params,
+            ResultMatcher... matchers) {
+        try {
+            return mvcResultResponse(requestBuilder, content, params, false, matchers)
+                    .getContentAsString();
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
-    
-    public <T> T response(AbstractMockHttpServletRequestBuilder<?> requestBuilder, String content, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers)  {
+
+    public <T> T response(
+            AbstractMockHttpServletRequestBuilder<?> requestBuilder,
+            String content,
+            MultiValueMap<String, String> params,
+            TypeReference<T> typeReference,
+            ResultMatcher... matchers) {
         String responseBody = contentAsString(requestBuilder, content, params, matchers);
         if (!StringUtils.hasText(responseBody)) {
             return null;
         }
         return readValue(responseBody, typeReference);
     }
-    
-    public <T> T response(AbstractMockHttpServletRequestBuilder<?> requestBuilder, Object obj, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers)  {
+
+    public <T> T response(
+            AbstractMockHttpServletRequestBuilder<?> requestBuilder,
+            Object obj,
+            MultiValueMap<String, String> params,
+            TypeReference<T> typeReference,
+            ResultMatcher... matchers) {
         return readValue(contentAsString(requestBuilder, writeValueAsString(obj), params, matchers), typeReference);
     }
 
     public <T> T getForObject(String url, Object obj, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return response(get(url), null, multiValueMap(obj), typeReference, matchers);
     }
-    
-    public <T> T getForObjectWithMultiParams(String url, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers) {
-        return response(get(url), null, params, typeReference,  matchers);
+
+    public <T> T getForObjectWithMultiParams(
+            String url,
+            MultiValueMap<String, String> params,
+            TypeReference<T> typeReference,
+            ResultMatcher... matchers) {
+        return response(get(url), null, params, typeReference, matchers);
     }
 
     public <T> T postForObject(String url, Object obj, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return response(post(url), writeValueAsString(obj), null, typeReference, matchers);
     }
+
     public <T> T postForObject(String url, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return response(post(url), null, null, typeReference, matchers);
     }
+
     public <T> T putForObject(String url, Object obj, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return response(put(url), writeValueAsString(obj), null, typeReference, matchers);
     }
+
     public <T> T postForObject(Object obj, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return response(post(), writeValueAsString(obj), null, typeReference, matchers);
     }
-    public <T> T postForObject(MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers) {
+
+    public <T> T postForObject(
+            MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return response(post(), null, params, typeReference, matchers);
     }
-    public <T> T postForObject(Object obj, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers) {
+
+    public <T> T postForObject(
+            Object obj,
+            MultiValueMap<String, String> params,
+            TypeReference<T> typeReference,
+            ResultMatcher... matchers) {
         return response(post(), writeValueAsString(obj), params, typeReference, matchers);
     }
-    public <T> T postForObject(String url, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers) {
+
+    public <T> T postForObject(
+            String url,
+            MultiValueMap<String, String> params,
+            TypeReference<T> typeReference,
+            ResultMatcher... matchers) {
         return response(post(url), null, params, typeReference, matchers);
     }
+
     public <T> T patchForObject(String url, Object obj, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return response(patch(url), writeValueAsString(obj), null, typeReference, matchers);
     }
-    public <T> T patchForObject(String url, Object obj, MultiValueMap<String, String> params, TypeReference<T> typeReference, ResultMatcher... matchers) {
+
+    public <T> T patchForObject(
+            String url,
+            Object obj,
+            MultiValueMap<String, String> params,
+            TypeReference<T> typeReference,
+            ResultMatcher... matchers) {
         var body = obj == null ? null : writeValueAsString(obj);
         return response(patch(url), body, params, typeReference, matchers);
     }
-    
-    public <T> T multipartForObject(String url, MockMultipartFile file, Object obj, TypeReference<T> typeReference, ResultMatcher... matchers){
+
+    public <T> T multipartForObject(
+            String url, MockMultipartFile file, Object obj, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return multipartForObject(url, file, HttpMethod.POST, obj, typeReference, matchers);
     }
-    
-    public <T> T multipartForObject(MockMultipartFile file,  Object obj, TypeReference<T> typeReference, ResultMatcher... matchers){
+
+    public <T> T multipartForObject(
+            MockMultipartFile file, Object obj, TypeReference<T> typeReference, ResultMatcher... matchers) {
         return multipartForObject(null, file, obj, typeReference, matchers);
     }
-    
-    public <T> T multipartForObject(String url, MockMultipartFile file, HttpMethod httpMethod, Object obj, TypeReference<T> typeReference, ResultMatcher... matchers){
+
+    public <T> T multipartForObject(
+            String url,
+            MockMultipartFile file,
+            HttpMethod httpMethod,
+            Object obj,
+            TypeReference<T> typeReference,
+            ResultMatcher... matchers) {
         var buildUrl = StringUtil.buildUrl(baseUrl, url);
         var builder = withHost(MockMvcRequestBuilders.multipart(httpMethod, buildUrl));
 
@@ -420,7 +484,8 @@ public abstract class AbstractMvcTest {
         return putMultipartForObject(obj, typeReference, new MockMultipartFile[0], matchers);
     }
 
-    public <T> T putMultipartForObject(Object obj, TypeReference<T> typeReference, MockMultipartFile[] files, ResultMatcher... matchers) {
+    public <T> T putMultipartForObject(
+            Object obj, TypeReference<T> typeReference, MockMultipartFile[] files, ResultMatcher... matchers) {
         var builder = withHost(MockMvcRequestBuilders.multipart(HttpMethod.PUT, baseUrl));
         for (MockMultipartFile file : files) {
             builder.file(file);
@@ -446,60 +511,68 @@ public abstract class AbstractMvcTest {
         return builder;
     }
 
-    protected MockHttpServletRequestBuilder get(String url){
+    protected MockHttpServletRequestBuilder get(String url) {
         String buildUrl = StringUtil.buildUrl(baseUrl, url);
         return withHost(MockMvcRequestBuilders.get(buildUrl));
     }
-    protected MockHttpServletRequestBuilder get(){
+
+    protected MockHttpServletRequestBuilder get() {
         return withHost(MockMvcRequestBuilders.get(baseUrl));
     }
-    protected MockHttpServletRequestBuilder post(String url){
+
+    protected MockHttpServletRequestBuilder post(String url) {
         String buildUrl = StringUtil.buildUrl(baseUrl, url);
         return withHost(MockMvcRequestBuilders.post(buildUrl));
     }
-    protected MockHttpServletRequestBuilder post(){
+
+    protected MockHttpServletRequestBuilder post() {
         return withHost(MockMvcRequestBuilders.post(baseUrl));
     }
-    protected MockHttpServletRequestBuilder patch(String url){
+
+    protected MockHttpServletRequestBuilder patch(String url) {
         String buildUrl = StringUtil.buildUrl(baseUrl, url);
         return withHost(MockMvcRequestBuilders.patch(buildUrl));
     }
-    protected MockMultipartHttpServletRequestBuilder multipart(String url){
+
+    protected MockMultipartHttpServletRequestBuilder multipart(String url) {
         String buildUrl = StringUtil.buildUrl(baseUrl, url);
         return withHost(MockMvcRequestBuilders.multipart(buildUrl));
     }
-    protected MockMultipartHttpServletRequestBuilder multipart(){
+
+    protected MockMultipartHttpServletRequestBuilder multipart() {
         return withHost(MockMvcRequestBuilders.multipart(baseUrl));
     }
-    protected MockHttpServletRequestBuilder put(String url){
+
+    protected MockHttpServletRequestBuilder put(String url) {
         String buildUrl = StringUtil.buildUrl(baseUrl, url);
         return withHost(MockMvcRequestBuilders.put(buildUrl));
     }
-    protected MockHttpServletRequestBuilder delete(String url){
+
+    protected MockHttpServletRequestBuilder delete(String url) {
         String buildUrl = StringUtil.buildUrl(baseUrl, url);
         return withHost(MockMvcRequestBuilders.delete(buildUrl));
     }
-    
+
     @SafeVarargs
-    protected final <T> MultiValueMap<String, String> multiValueMap(T... obj){
-        
-        if(obj == null){
+    protected final <T> MultiValueMap<String, String> multiValueMap(T... obj) {
+
+        if (obj == null) {
             return null;
         }
-        
+
         MultiValueMap<String, String> multiValueMap = new LinkedMultiValueMap<>();
-        
-        for(T t : obj){
+
+        for (T t : obj) {
             Map<String, String> editMap = objectMapper.convertValue(t, new TypeReference<>() {});
             multiValueMap.setAll(editMap);
         }
-        
+
         return multiValueMap;
     }
-    
-    protected <T> MultiValueMap<String, String> multiValueMap(T obj){
-    
-        if(obj == null){
+
+    protected <T> MultiValueMap<String, String> multiValueMap(T obj) {
+
+        if (obj == null) {
             return null;
         }
 
@@ -509,26 +582,21 @@ public abstract class AbstractMvcTest {
         multiValueMap.setAll(editMap);
         return multiValueMap;
     }
-    
-    protected MockMultipartFile createMockMultipartFile(String path, String contentType){
+
+    protected MockMultipartFile createMockMultipartFile(String path, String contentType) {
         try {
             var resource = new ClassPathResource(path);
             var file = resource.getFile();
             var fileBytes = Files.readAllBytes(file.toPath());
-            
-            return new MockMultipartFile(
-                    "file",
-                    file.getName(),
-                    contentType,
-                    fileBytes
-            );
-        }catch (Exception e){
+
+            return new MockMultipartFile("file", file.getName(), contentType, fileBytes);
+        } catch (Exception e) {
             throw new RuntimeException("파일 생성 오류");
         }
     }
-    
+
     protected String extractFileNameFromContentDisposition(String contentDisposition) {
-    
+
         String prefix = "filename*=UTF-8''";
 
         int startIndex = contentDisposition.indexOf(prefix) + prefix.length();
@@ -541,8 +609,9 @@ public abstract class AbstractMvcTest {
             return encodedFileName;
         }
     }
-    
-    protected MockMultipartFile createMultipartFileFromClasspath(String partName, String classpathPath, String contentType) {
+
+    protected MockMultipartFile createMultipartFileFromClasspath(
+            String partName, String classpathPath, String contentType) {
         try {
             var resource = new ClassPathResource(classpathPath);
             byte[] bytes = Files.readAllBytes(resource.getFile().toPath());
@@ -551,6 +620,4 @@ public abstract class AbstractMvcTest {
             throw new RuntimeException("이미지 파트 생성 실패: " + classpathPath, e);
         }
     }
-    
- 
 }

@@ -7,5 +7,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum ResourceVersionStatus {
-    PENDING, DELETE, SUCCESS;
+    PENDING,
+    DELETE,
+    SUCCESS;
 }

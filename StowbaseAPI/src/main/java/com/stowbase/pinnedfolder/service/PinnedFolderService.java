@@ -5,19 +5,25 @@ import com.stowbase.pinnedfolder.dto.PinnedFolderSaveDto;
 import com.stowbase.pinnedfolder.query.PinnedFolderDeleteQuery;
 import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourceQuery;
 import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
-
 import java.util.Collection;
 import java.util.List;
 
 public interface PinnedFolderService {
-    
+
     void pinFolder(PinnedFolderSaveDto dto);
+
     void unpinFolder(PinnedFolderDeleteQuery query);
+
     void unpinFolderByResource(PinnedFolderDeleteResourceQuery query);
+
     void unpinFolderByResources(PinnedFolderDeleteResourcesQuery query);
+
     void unpinFolderByResourcesExcludingOwner(PinnedFolderDeleteResourcesQuery query);
+
     void unpinFolderByUserResources(Collection<UserResourceGroup> userResourceGroups, int sharedByUserSeq);
+
     void unpinFoldersByUsers(List<Integer> userSeqList);
+
     void unpinAllSharedByTenant(Integer tenantSeq);
 
     /** 불허된 scope 공유의 stale 한 고정폴더 접근자 메타데이터 정리(살아있는 share 와 조인). */

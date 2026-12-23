@@ -13,11 +13,10 @@ import com.stowbase.valid.StowbaseAssert;
 import dev.samstevens.totp.code.CodeVerifier;
 import dev.samstevens.totp.code.HashingAlgorithm;
 import dev.samstevens.totp.secret.SecretGenerator;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.time.Instant;
 
 @Component
 @RequiredArgsConstructor
@@ -49,7 +48,13 @@ public class TotpMfaHandler implements MfaHandler {
         userService.setupMfaTotp(userSeq, secretKey);
 
         var totp = mfaProperty.totp();
-        var otpAuthUri = OtpAuthUri.totp(totp.issuer(), userId, secretKey, HashingAlgorithm.SHA1, totp.digits(), totp.period().toSeconds());
+        var otpAuthUri = OtpAuthUri.totp(
+                totp.issuer(),
+                userId,
+                secretKey,
+                HashingAlgorithm.SHA1,
+                totp.digits(),
+                totp.period().toSeconds());
 
         return new MfaSetupResult(otpAuthUri.toUriString());
     }

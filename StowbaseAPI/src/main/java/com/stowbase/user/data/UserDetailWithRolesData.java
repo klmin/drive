@@ -5,10 +5,9 @@ import com.stowbase.user.enums.MfaStatus;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserLanguage;
 import com.stowbase.user.enums.UserStatus;
-import lombok.Getter;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.Getter;
 
 /**
  * 계정 값 + 보유 역할 전부(tb_user_role, enum 순서)를 한 번에 읽은 결과 — 응답에 계정 값과 roles 를 같이 내는 단건 조회 전용
@@ -22,13 +21,44 @@ public class UserDetailWithRolesData extends UserDetailData {
     /** 보호 계정(tb_user.is_protected) — 막는 판정은 TenantPolicy(SYSTEM_MANAGED 만), 여기는 표시용 */
     private final Boolean isProtected;
 
-    public UserDetailWithRolesData(Integer userSeq, String userId, String userName, UserStatus status,
-                                   Long totalQuotaByte, Long useQuotaByte, Integer registerUserSeq, Instant registerDate,
-                                   Integer updateUserSeq, Instant updateDate, UserLanguage userLanguage, String countryCode, String phoneNumber,
-                                   DefaultLandingPage defaultLandingPage, String profileImageKey, Integer tenantSeq, MfaStatus mfaStatus,
-                                   List<RoleType> roles, Boolean isProtected) {
-        super(userSeq, userId, userName, status, totalQuotaByte, useQuotaByte, registerUserSeq, registerDate,
-                updateUserSeq, updateDate, userLanguage, countryCode, phoneNumber, defaultLandingPage, profileImageKey, tenantSeq, mfaStatus);
+    public UserDetailWithRolesData(
+            Integer userSeq,
+            String userId,
+            String userName,
+            UserStatus status,
+            Long totalQuotaByte,
+            Long useQuotaByte,
+            Integer registerUserSeq,
+            Instant registerDate,
+            Integer updateUserSeq,
+            Instant updateDate,
+            UserLanguage userLanguage,
+            String countryCode,
+            String phoneNumber,
+            DefaultLandingPage defaultLandingPage,
+            String profileImageKey,
+            Integer tenantSeq,
+            MfaStatus mfaStatus,
+            List<RoleType> roles,
+            Boolean isProtected) {
+        super(
+                userSeq,
+                userId,
+                userName,
+                status,
+                totalQuotaByte,
+                useQuotaByte,
+                registerUserSeq,
+                registerDate,
+                updateUserSeq,
+                updateDate,
+                userLanguage,
+                countryCode,
+                phoneNumber,
+                defaultLandingPage,
+                profileImageKey,
+                tenantSeq,
+                mfaStatus);
         this.roles = roles;
         this.isProtected = isProtected;
     }

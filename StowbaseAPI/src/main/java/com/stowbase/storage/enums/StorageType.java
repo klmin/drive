@@ -1,6 +1,5 @@
 package com.stowbase.storage.enums;
 
-
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,7 +15,7 @@ import lombok.Getter;
  */
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
-public enum StorageType{
+public enum StorageType {
     CEPH,
     S3,
     RUSTFS

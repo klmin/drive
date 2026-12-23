@@ -1,5 +1,19 @@
 package com.stowbase.upload.session.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.inOrder;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.quota.exception.QuotaErrorCode;
@@ -20,32 +34,17 @@ import com.stowbase.upload.session.exception.UploadSessionErrorCode;
 import com.stowbase.upload.session.properties.UploadSessionProperty;
 import com.stowbase.upload.session.service.UploadSessionTxService.CleanupPhase;
 import com.stowbase.user.service.UserFindService;
+import java.io.ByteArrayInputStream;
+import java.time.Duration;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.dao.CannotAcquireLockException;
 import org.springframework.util.unit.DataSize;
-
-import java.io.ByteArrayInputStream;
-import java.time.Duration;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 /** 서버 내부 쓰기 — 단계 순서·실패 시 기대 상태와 정리 방식·커밋 재시도·커밋 뒤 예외 복구. */
 @DisplayName("UploadSessionWriter — 세션 → 저장 → 커밋, 실패 분기")
@@ -63,13 +62,35 @@ class UploadSessionWriterTest {
     private final UploadContentInspector inspector = Mockito.mock(UploadContentInspector.class);
     private final UserFindService userFindService = Mockito.mock(UserFindService.class);
     private final QuotaService quotaService = Mockito.mock(QuotaService.class);
-    private final UploadSessionProperty property = new UploadSessionProperty(Duration.ofHours(1), Duration.ofMinutes(30), Duration.ofDays(7),
-            Duration.ofHours(24), DataSize.ofMegabytes(16), DataSize.ofMegabytes(32), DataSize.ofTerabytes(5), 4, 50, 500, true, 1);
-    private final com.stowbase.upload.session.repository.UploadLockRepository locks = Mockito.mock(com.stowbase.upload.session.repository.UploadLockRepository.class);
-    private final UploadSessionWriter writer = new UploadSessionWriter(tx, commit, storage, userFindService, quotaService, locks, Mockito.mock(com.stowbase.resource.service.ResourceLockUnlockService.class), property, inspector);
+    private final UploadSessionProperty property = new UploadSessionProperty(
+            Duration.ofHours(1),
+            Duration.ofMinutes(30),
+            Duration.ofDays(7),
+            Duration.ofHours(24),
+            DataSize.ofMegabytes(16),
+            DataSize.ofMegabytes(32),
+            DataSize.ofTerabytes(5),
+            4,
+            50,
+            500,
+            true,
+            1);
+    private final com.stowbase.upload.session.repository.UploadLockRepository locks =
+            Mockito.mock(com.stowbase.upload.session.repository.UploadLockRepository.class);
+    private final UploadSessionWriter writer = new UploadSessionWriter(
+            tx,
+            commit,
+            storage,
+            userFindService,
+            quotaService,
+            locks,
+            Mockito.mock(com.stowbase.resource.service.ResourceLockUnlockService.class),
+            property,
+            inspector);
 
-    private final ResourceSaveResult saved = new ResourceSaveResult(100L, USER, null, null, null, "a.docx", KEY, null, null, null,
-            null, null, null, null, null, null, null, null, null);
+    private final ResourceSaveResult saved = new ResourceSaveResult(
+            100L, USER, null, null, null, "a.docx", KEY, null, null, null, null, null, null, null, null, null, null,
+            null, null);
 
     @BeforeEach
     void setUp() {
@@ -79,9 +100,14 @@ class UploadSessionWriterTest {
     }
 
     private static FileUploadDto streamDto(long size) {
-        return FileUploadDto.builder().userSeq(USER).fileSize(size).contentType("application/octet-stream").originalFileName("a.docx")
+        return FileUploadDto.builder()
+                .userSeq(USER)
+                .fileSize(size)
+                .contentType("application/octet-stream")
+                .originalFileName("a.docx")
                 .resourceSaveType(ResourceSaveType.DUPLICATE)
-                .contentSource(new FileContentSource.Stream(new FileData("application/octet-stream", new ByteArrayInputStream(new byte[8]), size)))
+                .contentSource(new FileContentSource.Stream(
+                        new FileData("application/octet-stream", new ByteArrayInputStream(new byte[8]), size)))
                 .build();
     }
 
@@ -96,12 +122,15 @@ class UploadSessionWriterTest {
     @DisplayName("32MB 미만 — key 기록 → 단일 PUT → COMPLETING → 크기 확인 → 커밋")
     void singlePut() {
         given(storage.headContentLength(KEY)).willReturn(10L);
-        given(commit.commitDuplicate(eq(ID), eq(KEY), any(), eq(USER), Mockito.isNull())).willReturn(saved);
+        given(commit.commitDuplicate(eq(ID), eq(KEY), any(), eq(USER), Mockito.isNull()))
+                .willReturn(saved);
 
         assertThat(writer.write(streamDto(10), USER)).isSameAs(saved);
 
         var order = inOrder(tx, storage, commit);
-        order.verify(tx).create(Mockito.argThat(q -> q.saveType() == UploadSaveType.DUPLICATE && q.sizeByte() == 10 && q.tenantSeq() == TENANT));
+        order.verify(tx)
+                .create(Mockito.argThat(q ->
+                        q.saveType() == UploadSaveType.DUPLICATE && q.sizeByte() == 10 && q.tenantSeq() == TENANT));
         order.verify(tx).attachStorage(ID, KEY, null);
         order.verify(storage).putObject(eq(KEY), anyString(), any(), eq(10L));
         order.verify(tx).markCompleting(ID, USER);
@@ -115,7 +144,8 @@ class UploadSessionWriterTest {
     void multipart() {
         long size = 40 * MIB;
         given(storage.createMultipartUpload(eq(KEY), anyString())).willReturn("up-1");
-        given(storage.uploadPart(eq(KEY), eq("up-1"), anyInt(), any(), anyLong())).willAnswer(inv -> "e" + inv.getArgument(2));
+        given(storage.uploadPart(eq(KEY), eq("up-1"), anyInt(), any(), anyLong()))
+                .willAnswer(inv -> "e" + inv.getArgument(2));
         given(storage.headContentLength(KEY)).willReturn(size);
         given(commit.commitDuplicate(any(), any(), any(), anyInt(), any())).willReturn(saved);
 
@@ -130,8 +160,14 @@ class UploadSessionWriterTest {
         order.verify(storage).uploadPart(eq(KEY), eq("up-1"), eq(3), any(), eq(8 * MIB));
         order.verify(tx).touch(ID);
         order.verify(tx).markCompleting(ID, USER);
-        order.verify(storage).completeMultipartUpload(KEY, "up-1", List.of(
-                new StoragePart(1, "e1", 16 * MIB), new StoragePart(2, "e2", 16 * MIB), new StoragePart(3, "e3", 8 * MIB)));
+        order.verify(storage)
+                .completeMultipartUpload(
+                        KEY,
+                        "up-1",
+                        List.of(
+                                new StoragePart(1, "e1", 16 * MIB),
+                                new StoragePart(2, "e2", 16 * MIB),
+                                new StoragePart(3, "e3", 8 * MIB)));
         verify(storage, never()).putObject(anyString(), anyString(), any(), anyLong());
     }
 
@@ -140,8 +176,10 @@ class UploadSessionWriterTest {
     void stopsWhenSessionEndedDuringTransfer() {
         given(storage.createMultipartUpload(eq(KEY), anyString())).willReturn("up-1");
         given(storage.uploadPart(any(), any(), anyInt(), any(), anyLong())).willReturn("e");
-        willThrow(ApiRuntimeException.type(com.stowbase.upload.session.exception.UploadSessionErrorCode.UPLOAD_SESSION_FAILED))
-                .given(tx).touch(ID);
+        willThrow(ApiRuntimeException.type(
+                        com.stowbase.upload.session.exception.UploadSessionErrorCode.UPLOAD_SESSION_FAILED))
+                .given(tx)
+                .touch(ID);
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(false);
 
         assertThatThrownBy(() -> writer.write(streamDto(40 * MIB), USER)).isInstanceOf(ApiRuntimeException.class);
@@ -154,12 +192,19 @@ class UploadSessionWriterTest {
     @DisplayName("5GiB 초과 복사 — 멀티파트 uploadId 를 만든 직후 세션에 남기고, 파트 복사마다 활동 갱신, COMPLETING 뒤 조립")
     void largeCopyRecordsUploadId() {
         long sixGiB = 6L * 1024 * MIB;
-        var dto = FileUploadDto.builder().userSeq(USER).fileSize(sixGiB).contentType("video/mp4").originalFileName("v.mp4")
-                .resourceSaveType(ResourceSaveType.DUPLICATE).contentSource(new FileContentSource.StorageCopy("1/src")).build();
+        var dto = FileUploadDto.builder()
+                .userSeq(USER)
+                .fileSize(sixGiB)
+                .contentType("video/mp4")
+                .originalFileName("v.mp4")
+                .resourceSaveType(ResourceSaveType.DUPLICATE)
+                .contentSource(new FileContentSource.StorageCopy("1/src"))
+                .build();
         given(storage.headContentLength("1/src")).willReturn(sixGiB);
         given(storage.headContentLength(KEY)).willReturn(sixGiB);
         given(storage.createMultipartUpload(KEY, "video/mp4")).willReturn("up-copy");
-        given(storage.uploadPartCopy(eq("1/src"), eq(KEY), eq("up-copy"), anyInt(), anyLong(), anyLong())).willReturn("e");
+        given(storage.uploadPartCopy(eq("1/src"), eq(KEY), eq("up-copy"), anyInt(), anyLong(), anyLong()))
+                .willReturn("e");
         given(commit.commitDuplicate(any(), any(), any(), anyInt(), any())).willReturn(saved);
 
         writer.write(dto, USER);
@@ -169,15 +214,22 @@ class UploadSessionWriterTest {
         order.verify(storage).uploadPartCopy("1/src", KEY, "up-copy", 1, 0, 512 * MIB - 1);
         order.verify(tx).touch(ID);
         order.verify(tx).markCompleting(ID, USER);
-        order.verify(storage).completeMultipartUpload(eq(KEY), eq("up-copy"), Mockito.argThat(parts -> parts.size() == 12));
+        order.verify(storage)
+                .completeMultipartUpload(eq(KEY), eq("up-copy"), Mockito.argThat(parts -> parts.size() == 12));
         verify(storage, never()).copy(anyString(), anyString());
     }
 
     @Test
     @DisplayName("5GiB 이하 복사 — CopyObject 한 번(uploadId 없음)")
     void smallCopy() {
-        var dto = FileUploadDto.builder().userSeq(USER).fileSize(40L).contentType("text/plain").originalFileName("a.txt")
-                .resourceSaveType(ResourceSaveType.DUPLICATE).contentSource(new FileContentSource.StorageCopy("1/src")).build();
+        var dto = FileUploadDto.builder()
+                .userSeq(USER)
+                .fileSize(40L)
+                .contentType("text/plain")
+                .originalFileName("a.txt")
+                .resourceSaveType(ResourceSaveType.DUPLICATE)
+                .contentSource(new FileContentSource.StorageCopy("1/src"))
+                .build();
         given(storage.headContentLength("1/src")).willReturn(40L);
         given(storage.headContentLength(KEY)).willReturn(40L);
         given(commit.commitDuplicate(any(), any(), any(), anyInt(), any())).willReturn(saved);
@@ -187,7 +239,7 @@ class UploadSessionWriterTest {
         verify(tx).attachStorage(ID, KEY, null);
         verify(storage).copy("1/src", KEY);
         verify(storage, never()).createMultipartUpload(anyString(), anyString());
-        verify(inspector, never()).verify(anyString(), any(), anyLong());   // 복사는 이미 저장소에 있던 내용 — 매직바이트 검사 안 함
+        verify(inspector, never()).verify(anyString(), any(), anyLong()); // 복사는 이미 저장소에 있던 내용 — 매직바이트 검사 안 함
     }
 
     @Test
@@ -202,13 +254,22 @@ class UploadSessionWriterTest {
         given(storage.headContentLength(KEY)).willReturn(10L);
         given(commit.commitDuplicate(any(), any(), any(), anyInt(), any())).willReturn(saved);
         // 클라이언트가 text/html 을 붙여 보내도 저장되는 값은 확장자(pdf) 기준
-        var dto = streamDto(10).toBuilder().contentType("text/html").originalFileName("report.pdf").build();
+        var dto = streamDto(10).toBuilder()
+                .contentType("text/html")
+                .originalFileName("report.pdf")
+                .build();
 
         writer.write(dto, USER);
 
         verify(tx).create(Mockito.argThat(q -> "application/pdf".equals(q.contentType())));
         verify(storage).putObject(eq(KEY), eq("application/pdf"), any(), eq(10L));
-        verify(commit).commitDuplicate(eq(ID), eq(KEY), Mockito.argThat(d -> "application/pdf".equals(d.getContentType())), eq(USER), Mockito.isNull());
+        verify(commit)
+                .commitDuplicate(
+                        eq(ID),
+                        eq(KEY),
+                        Mockito.argThat(d -> "application/pdf".equals(d.getContentType())),
+                        eq(USER),
+                        Mockito.isNull());
     }
 
     @Test
@@ -217,13 +278,26 @@ class UploadSessionWriterTest {
         given(storage.headContentLength(KEY)).willReturn(10L);
         given(commit.commitVersion(any(), any(), any(), anyInt(), any())).willReturn(saved);
         given(locks.findFileExt(USER, 55L)).willReturn(Optional.of("pdf"));
-        var dto = typed(ResourceSaveType.VERSION, new FileContentSource.Stream(new FileData("image/png", new ByteArrayInputStream(new byte[10]), 10)), 10)
-                .toBuilder().contentType("image/png").originalFileName("photo.png").build();
+        var dto = typed(
+                        ResourceSaveType.VERSION,
+                        new FileContentSource.Stream(
+                                new FileData("image/png", new ByteArrayInputStream(new byte[10]), 10)),
+                        10)
+                .toBuilder()
+                .contentType("image/png")
+                .originalFileName("photo.png")
+                .build();
 
         writer.write(dto, USER);
 
         verify(tx).create(Mockito.argThat(q -> "application/pdf".equals(q.contentType())));
-        verify(commit).commitVersion(eq(ID), eq(KEY), Mockito.argThat(d -> "application/pdf".equals(d.getContentType())), eq(USER), Mockito.isNull());
+        verify(commit)
+                .commitVersion(
+                        eq(ID),
+                        eq(KEY),
+                        Mockito.argThat(d -> "application/pdf".equals(d.getContentType())),
+                        eq(USER),
+                        Mockito.isNull());
     }
 
     @Test
@@ -242,12 +316,20 @@ class UploadSessionWriterTest {
     @Test
     @DisplayName("단일 PUT 실패 — PENDING 에서 FAILED(STORAGE_ERROR), 조립 전 정리(단일 요청이면 DELETE)")
     void putFailure() {
-        willThrow(StorageException.type(StorageErrorCode.UPLOAD_FAILED)).given(storage).putObject(anyString(), anyString(), any(), anyLong());
+        willThrow(StorageException.type(StorageErrorCode.UPLOAD_FAILED))
+                .given(storage)
+                .putObject(anyString(), anyString(), any(), anyLong());
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(true);
 
         assertThatThrownBy(() -> writer.write(streamDto(10), USER)).isInstanceOf(StorageException.class);
 
-        verify(tx).fail(eq(ID), eq(UploadSessionStatus.PENDING), eq(UploadSessionFailReason.STORAGE_ERROR), anyString(), eq(CleanupPhase.BEFORE_ASSEMBLE));
+        verify(tx)
+                .fail(
+                        eq(ID),
+                        eq(UploadSessionStatus.PENDING),
+                        eq(UploadSessionFailReason.STORAGE_ERROR),
+                        anyString(),
+                        eq(CleanupPhase.BEFORE_ASSEMBLE));
         verify(commit, never()).commitDuplicate(any(), any(), any(), anyInt(), any());
     }
 
@@ -256,12 +338,20 @@ class UploadSessionWriterTest {
     void completeFailureIsAmbiguous() {
         given(storage.createMultipartUpload(eq(KEY), anyString())).willReturn("up-1");
         given(storage.uploadPart(any(), any(), anyInt(), any(), anyLong())).willReturn("e");
-        willThrow(StorageException.type(StorageErrorCode.MULTIPART_FAILED)).given(storage).completeMultipartUpload(any(), any(), any());
+        willThrow(StorageException.type(StorageErrorCode.MULTIPART_FAILED))
+                .given(storage)
+                .completeMultipartUpload(any(), any(), any());
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(true);
 
         assertThatThrownBy(() -> writer.write(streamDto(40 * MIB), USER)).isInstanceOf(StorageException.class);
 
-        verify(tx).fail(eq(ID), eq(UploadSessionStatus.COMPLETING), eq(UploadSessionFailReason.COMMIT_ERROR), anyString(), eq(CleanupPhase.AMBIGUOUS));
+        verify(tx)
+                .fail(
+                        eq(ID),
+                        eq(UploadSessionStatus.COMPLETING),
+                        eq(UploadSessionFailReason.COMMIT_ERROR),
+                        anyString(),
+                        eq(CleanupPhase.AMBIGUOUS));
     }
 
     @Test
@@ -284,23 +374,55 @@ class UploadSessionWriterTest {
     @DisplayName("커밋 재시도 소진 — COMPLETING 에서 FAILED, 조립 뒤 정리(DELETE)")
     void commitRetriesExhausted() {
         given(storage.headContentLength(KEY)).willReturn(10L);
-        given(commit.commitDuplicate(any(), any(), any(), anyInt(), any())).willThrow(new CannotAcquireLockException("deadlock"));
+        given(commit.commitDuplicate(any(), any(), any(), anyInt(), any()))
+                .willThrow(new CannotAcquireLockException("deadlock"));
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(true);
 
         assertThatThrownBy(() -> writer.write(streamDto(10), USER)).isInstanceOf(CannotAcquireLockException.class);
 
-        verify(commit, times(UploadSessionWriter.COMMIT_ATTEMPTS)).commitDuplicate(any(), any(), any(), anyInt(), any());
-        verify(tx).fail(eq(ID), eq(UploadSessionStatus.COMPLETING), eq(UploadSessionFailReason.COMMIT_ERROR), anyString(), eq(CleanupPhase.AFTER_ASSEMBLE));
+        verify(commit, times(UploadSessionWriter.COMMIT_ATTEMPTS))
+                .commitDuplicate(any(), any(), any(), anyInt(), any());
+        verify(tx)
+                .fail(
+                        eq(ID),
+                        eq(UploadSessionStatus.COMPLETING),
+                        eq(UploadSessionFailReason.COMMIT_ERROR),
+                        anyString(),
+                        eq(CleanupPhase.AFTER_ASSEMBLE));
     }
 
     @Test
     @DisplayName("커밋 뒤 예외(응답 유실) — FAILED 전환이 0행이고 세션이 COMPLETED 면 저장된 결과를 돌려준다(DB 상태가 정본)")
     void commitSucceededDespiteError() {
         given(storage.headContentLength(KEY)).willReturn(10L);
-        given(commit.commitDuplicate(any(), any(), any(), anyInt(), any())).willThrow(new IllegalStateException("connection reset after commit"));
+        given(commit.commitDuplicate(any(), any(), any(), anyInt(), any()))
+                .willThrow(new IllegalStateException("connection reset after commit"));
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(false);
-        given(tx.find(ID, USER)).willReturn(Optional.of(new UploadSessionData(ID, TENANT, USER, USER, UploadSaveType.DUPLICATE, null, null, null, null,
-                "a.docx", "application/octet-stream", 10, KEY, null, null, null, UploadSessionStatus.COMPLETED, null, 100L, "a (1).docx", null, null, null)));
+        given(tx.find(ID, USER))
+                .willReturn(Optional.of(new UploadSessionData(
+                        ID,
+                        TENANT,
+                        USER,
+                        USER,
+                        UploadSaveType.DUPLICATE,
+                        null,
+                        null,
+                        null,
+                        null,
+                        "a.docx",
+                        "application/octet-stream",
+                        10,
+                        KEY,
+                        null,
+                        null,
+                        null,
+                        UploadSessionStatus.COMPLETED,
+                        null,
+                        100L,
+                        "a (1).docx",
+                        null,
+                        null,
+                        null)));
 
         ResourceSaveResult result = writer.write(streamDto(10), USER);
 
@@ -312,13 +434,21 @@ class UploadSessionWriterTest {
     @DisplayName("커밋 시 용량 초과 — FAILED(QUOTA_EXCEEDED) + DELETE, 용량 초과 알림, IS_FULL 전파")
     void commitQuotaExceeded() {
         given(storage.headContentLength(KEY)).willReturn(10L);
-        given(commit.commitDuplicate(any(), any(), any(), anyInt(), any())).willThrow(ApiRuntimeException.type(QuotaErrorCode.IS_FULL));
+        given(commit.commitDuplicate(any(), any(), any(), anyInt(), any()))
+                .willThrow(ApiRuntimeException.type(QuotaErrorCode.IS_FULL));
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(true);
 
         assertThatThrownBy(() -> writer.write(streamDto(10), USER))
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(QuotaErrorCode.IS_FULL));
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(QuotaErrorCode.IS_FULL));
 
-        verify(tx).fail(eq(ID), eq(UploadSessionStatus.COMPLETING), eq(UploadSessionFailReason.QUOTA_EXCEEDED), anyString(), eq(CleanupPhase.AFTER_ASSEMBLE));
+        verify(tx)
+                .fail(
+                        eq(ID),
+                        eq(UploadSessionStatus.COMPLETING),
+                        eq(UploadSessionFailReason.QUOTA_EXCEEDED),
+                        anyString(),
+                        eq(CleanupPhase.AFTER_ASSEMBLE));
         verify(quotaService).notifyQuotaExceeded(USER, USER);
     }
 
@@ -331,7 +461,13 @@ class UploadSessionWriterTest {
         given(locks.findFileExt(USER, 55L)).willReturn(Optional.of("pdf"));
 
         writer.write(streamDto(10), USER);
-        writer.write(typed(ResourceSaveType.VERSION, new FileContentSource.Stream(new FileData("image/png", new ByteArrayInputStream(new byte[10]), 10)), 10), USER);
+        writer.write(
+                typed(
+                        ResourceSaveType.VERSION,
+                        new FileContentSource.Stream(
+                                new FileData("image/png", new ByteArrayInputStream(new byte[10]), 10)),
+                        10),
+                USER);
 
         verify(inspector).verify(eq(KEY), eq(streamDto(10).getOriginalFileName()), eq(10L));
         verify(inspector).verify(KEY, "target.pdf", 10L);
@@ -341,15 +477,24 @@ class UploadSessionWriterTest {
     @DisplayName("매직바이트 불일치 — 커밋하지 않고 FAILED(CONTENT_MISMATCH) + DELETE(조립 뒤), UPLOAD_CONTENT_MISMATCH 전파")
     void contentMismatch() {
         given(storage.headContentLength(KEY)).willReturn(10L);
-        willThrow(ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_CONTENT_MISMATCH)).given(inspector).verify(eq(KEY), any(), eq(10L));
+        willThrow(ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_CONTENT_MISMATCH))
+                .given(inspector)
+                .verify(eq(KEY), any(), eq(10L));
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(true);
 
         assertThatThrownBy(() -> writer.write(streamDto(10), USER))
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(UploadSessionErrorCode.UPLOAD_CONTENT_MISMATCH));
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(UploadSessionErrorCode.UPLOAD_CONTENT_MISMATCH));
 
         verify(commit, never()).commitDuplicate(any(), any(), any(), anyInt(), any());
-        verify(tx).fail(eq(ID), eq(UploadSessionStatus.COMPLETING), eq(UploadSessionFailReason.CONTENT_MISMATCH), anyString(),
-                eq(CleanupPhase.AFTER_ASSEMBLE));
+        verify(tx)
+                .fail(
+                        eq(ID),
+                        eq(UploadSessionStatus.COMPLETING),
+                        eq(UploadSessionFailReason.CONTENT_MISMATCH),
+                        anyString(),
+                        eq(CleanupPhase.AFTER_ASSEMBLE));
     }
 
     @Test
@@ -361,18 +506,27 @@ class UploadSessionWriterTest {
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(true);
 
         assertThatThrownBy(() -> writer.write(streamDto(10), USER))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
-                        e -> assertThat(e.getCode()).isEqualTo(com.stowbase.permission.enums.PermissionErrorCode.ACCESS_DENIED));
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode())
+                                .isEqualTo(com.stowbase.permission.enums.PermissionErrorCode.ACCESS_DENIED));
 
-        verify(tx).fail(eq(ID), eq(UploadSessionStatus.COMPLETING), eq(UploadSessionFailReason.PERMISSION_DENIED), anyString(),
-                eq(CleanupPhase.AFTER_ASSEMBLE));
+        verify(tx)
+                .fail(
+                        eq(ID),
+                        eq(UploadSessionStatus.COMPLETING),
+                        eq(UploadSessionFailReason.PERMISSION_DENIED),
+                        anyString(),
+                        eq(CleanupPhase.AFTER_ASSEMBLE));
         verify(quotaService, never()).notifyQuotaExceeded(anyInt(), anyInt());
     }
 
     @Test
     @DisplayName("실패 기록조차 실패 — 원래 예외를 던지고(실패 기록 예외는 suppressed) 세션은 스케줄러가 정리")
     void failRecordingFailure() {
-        willThrow(StorageException.type(StorageErrorCode.UPLOAD_FAILED)).given(storage).putObject(anyString(), anyString(), any(), anyLong());
+        willThrow(StorageException.type(StorageErrorCode.UPLOAD_FAILED))
+                .given(storage)
+                .putObject(anyString(), anyString(), any(), anyLong());
         given(tx.fail(any(), any(), any(), any(), any())).willThrow(new IllegalStateException("db down"));
 
         assertThatThrownBy(() -> writer.write(streamDto(10), USER))
@@ -384,33 +538,60 @@ class UploadSessionWriterTest {
     @DisplayName("스트림 길이가 신고 크기와 다르면 스토리지를 부르지 않고 VALIDATION 으로 끝낸다")
     void declaredSizeMismatch() {
         var dto = streamDto(10).toBuilder()
-                .contentSource(new FileContentSource.Stream(new FileData("text/plain", new ByteArrayInputStream(new byte[3]), 3))).build();
+                .contentSource(new FileContentSource.Stream(
+                        new FileData("text/plain", new ByteArrayInputStream(new byte[3]), 3)))
+                .build();
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(true);
 
         assertThatThrownBy(() -> writer.write(dto, USER)).isInstanceOf(ApiRuntimeException.class);
 
         verify(storage, never()).putObject(anyString(), anyString(), any(), anyLong());
-        verify(tx).fail(eq(ID), eq(UploadSessionStatus.PENDING), eq(UploadSessionFailReason.VALIDATION), anyString(), eq(CleanupPhase.BEFORE_ASSEMBLE));
+        verify(tx)
+                .fail(
+                        eq(ID),
+                        eq(UploadSessionStatus.PENDING),
+                        eq(UploadSessionFailReason.VALIDATION),
+                        anyString(),
+                        eq(CleanupPhase.BEFORE_ASSEMBLE));
     }
 
     // ------------------------------------------------------------------ 저장 유형별 세션·커밋
 
     private static FileUploadDto typed(ResourceSaveType type, FileContentSource source, long size) {
-        return FileUploadDto.builder().userSeq(USER).resourceSeq(55L).fileSize(size).contentType("text/plain").originalFileName("a.txt")
-                .resourceSaveType(type).contentSource(source).build();
+        return FileUploadDto.builder()
+                .userSeq(USER)
+                .resourceSeq(55L)
+                .fileSize(size)
+                .contentType("text/plain")
+                .originalFileName("a.txt")
+                .resourceSaveType(type)
+                .contentSource(source)
+                .build();
     }
 
     @Test
     @DisplayName("OVERWRITE — 세션 시작 시 대상의 현재 key 를 base key 로 남기고, 커밋은 그 key 로 낙관적 비교")
     void overwriteRecordsBaseKey() {
-        given(locks.findFileBase(USER, 55L)).willReturn(Optional.of(new com.stowbase.upload.session.repository.UploadLockRepository.FileBase("3/base", 4L)));
+        given(locks.findFileBase(USER, 55L))
+                .willReturn(Optional.of(
+                        new com.stowbase.upload.session.repository.UploadLockRepository.FileBase("3/base", 4L)));
         given(storage.headContentLength(KEY)).willReturn(10L);
-        given(commit.commitOverwrite(any(), any(), any(), any(), anyInt(), any())).willReturn(saved);
+        given(commit.commitOverwrite(any(), any(), any(), any(), anyInt(), any()))
+                .willReturn(saved);
 
-        writer.write(typed(ResourceSaveType.OVERWRITE, new FileContentSource.Stream(new FileData("text/plain", new ByteArrayInputStream(new byte[10]), 10)), 10), USER);
+        writer.write(
+                typed(
+                        ResourceSaveType.OVERWRITE,
+                        new FileContentSource.Stream(
+                                new FileData("text/plain", new ByteArrayInputStream(new byte[10]), 10)),
+                        10),
+                USER);
 
-        verify(tx).create(Mockito.argThat(q -> q.saveType() == UploadSaveType.OVERWRITE && "3/base".equals(q.baseStorageKey()) && q.resourceSeq() == 55L
-                && q.reserveByte() == 6L));   // 진행 중 용량 = 새 10 − 기존 4
+        verify(tx)
+                .create(Mockito.argThat(q -> q.saveType() == UploadSaveType.OVERWRITE
+                        && "3/base".equals(q.baseStorageKey())
+                        && q.resourceSeq() == 55L
+                        && q.reserveByte() == 6L)); // 진행 중 용량 = 새 10 − 기존 4
         verify(commit).commitOverwrite(eq(ID), eq(KEY), eq("3/base"), any(), eq(USER), Mockito.isNull());
     }
 
@@ -419,10 +600,17 @@ class UploadSessionWriterTest {
     void overwriteTargetMissing() {
         given(locks.findFileBase(USER, 55L)).willReturn(Optional.empty());
 
-        assertThatThrownBy(() -> writer.write(typed(ResourceSaveType.OVERWRITE,
-                new FileContentSource.Stream(new FileData("text/plain", new ByteArrayInputStream(new byte[10]), 10)), 10), USER))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
-                        e -> assertThat(e.getCode()).isEqualTo(com.stowbase.resource.exception.ResourceErrorCode.NOT_FOUND));
+        assertThatThrownBy(() -> writer.write(
+                        typed(
+                                ResourceSaveType.OVERWRITE,
+                                new FileContentSource.Stream(
+                                        new FileData("text/plain", new ByteArrayInputStream(new byte[10]), 10)),
+                                10),
+                        USER))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode())
+                                .isEqualTo(com.stowbase.resource.exception.ResourceErrorCode.NOT_FOUND));
         verify(tx, never()).create(any());
     }
 
@@ -433,8 +621,10 @@ class UploadSessionWriterTest {
         given(locks.isTargetLive(USER, UploadSaveType.DUPLICATE, 77L, null)).willReturn(false);
 
         assertThatThrownBy(() -> writer.write(dto, USER))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
-                        e -> assertThat(e.getCode()).isEqualTo(com.stowbase.resource.exception.ResourceErrorCode.NOT_FOUND));
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode())
+                                .isEqualTo(com.stowbase.resource.exception.ResourceErrorCode.NOT_FOUND));
         verify(tx, never()).create(any());
         Mockito.verifyNoInteractions(storage, quotaService);
     }
@@ -445,7 +635,13 @@ class UploadSessionWriterTest {
         given(storage.headContentLength(any())).willReturn(10L);
         given(commit.commitVersion(any(), any(), any(), anyInt(), any())).willReturn(saved);
 
-        writer.write(typed(ResourceSaveType.VERSION, new FileContentSource.Stream(new FileData("text/plain", new ByteArrayInputStream(new byte[10]), 10)), 10), USER);
+        writer.write(
+                typed(
+                        ResourceSaveType.VERSION,
+                        new FileContentSource.Stream(
+                                new FileData("text/plain", new ByteArrayInputStream(new byte[10]), 10)),
+                        10),
+                USER);
         writer.write(typed(ResourceSaveType.VERSION, new FileContentSource.StorageCopy("1/v1"), 10), USER);
 
         verify(tx).create(Mockito.argThat(q -> q != null && q.saveType() == UploadSaveType.VERSION));

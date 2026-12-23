@@ -1,7 +1,14 @@
 package com.stowbase.pinnedfolder.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.pinnedfolder.entity.PinnedFolder;
 import com.stowbase.pinnedfolder.query.PinnedFolderCountQuery;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -11,14 +18,6 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Executor;
-import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * 고정 폴더 상한(3개) 동시성 — 코드 리뷰 P2 재현. 고정 폴더 2개 상태에서 두 요청이 겹칠 때 뒤 요청은 앞 요청이 커밋한 3번째까지 세야 한다.
@@ -39,12 +38,15 @@ class PinnedFolderLimitConcurrencyTest {
      * 두 트랜잭션을 각자의 스레드에서 돌린다. 공용 풀은 2 vCPU(병렬도 1)에서 워커가 하나뿐이라, JDK 25 부터는 잠금을 쥐고 기다리는 A 가
      * 그 워커를 차지해 B 가 시작조차 못 한다(JDK 21 까지는 병렬도 1 이면 작업마다 스레드를 만들었다).
      */
-    private static final Executor THREAD_PER_TASK = Executors.newThreadPerTaskExecutor(Thread.ofPlatform().daemon().factory());
+    private static final Executor THREAD_PER_TASK =
+            Executors.newThreadPerTaskExecutor(Thread.ofPlatform().daemon().factory());
 
     @Autowired
     private PinnedFolderRepository repository;
+
     @Autowired
     private TransactionTemplate transactionTemplate;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -65,11 +67,16 @@ class PinnedFolderLimitConcurrencyTest {
     }
 
     private static PinnedFolder pinned(long resourceSeq) {
-        return PinnedFolder.builder().userSeq(ADMIN).resourceSeq(resourceSeq).sharedByUserSeq(ADMIN).build();
+        return PinnedFolder.builder()
+                .userSeq(ADMIN)
+                .resourceSeq(resourceSeq)
+                .sharedByUserSeq(ADMIN)
+                .build();
     }
 
     private int count() {
-        return repository.countByUserForUpdate(PinnedFolderCountQuery.builder().userSeq(ADMIN).build());
+        return repository.countByUserForUpdate(
+                PinnedFolderCountQuery.builder().userSeq(ADMIN).build());
     }
 
     @Test
@@ -78,31 +85,40 @@ class PinnedFolderLimitConcurrencyTest {
         CountDownLatch aCounted = new CountDownLatch(1);
         CountDownLatch bWaiting = new CountDownLatch(1);
 
-        CompletableFuture<Integer> a = CompletableFuture.supplyAsync(() -> transactionTemplate.execute(s -> {
-            int n = count();
-            aCounted.countDown();
-            await(bWaiting);
-            if (n < 3) {
-                repository.insertPinnedFolder(pinned(RESOURCE_BASE + 3));
-            }
-            return n;
-        }), THREAD_PER_TASK);
+        CompletableFuture<Integer> a = CompletableFuture.supplyAsync(
+                () -> transactionTemplate.execute(s -> {
+                    int n = count();
+                    aCounted.countDown();
+                    await(bWaiting);
+                    if (n < 3) {
+                        repository.insertPinnedFolder(pinned(RESOURCE_BASE + 3));
+                    }
+                    return n;
+                }),
+                THREAD_PER_TASK);
         await(aCounted);
 
-        CompletableFuture<Integer> b = CompletableFuture.supplyAsync(() -> transactionTemplate.execute(s -> {
-            int n = count();
-            if (n < 3) {
-                repository.insertPinnedFolder(pinned(RESOURCE_BASE + 4));
-            }
-            return n;
-        }), THREAD_PER_TASK);
+        CompletableFuture<Integer> b = CompletableFuture.supplyAsync(
+                () -> transactionTemplate.execute(s -> {
+                    int n = count();
+                    if (n < 3) {
+                        repository.insertPinnedFolder(pinned(RESOURCE_BASE + 4));
+                    }
+                    return n;
+                }),
+                THREAD_PER_TASK);
         waitUntilBlockedOnLock();
         bWaiting.countDown();
 
         assertThat(a.get(30, TimeUnit.SECONDS)).isEqualTo(2);
         assertThat(b.get(30, TimeUnit.SECONDS)).as("앞 요청이 커밋한 3번째까지 센다").isEqualTo(3);
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_pinned_folder WHERE user_seq = ? AND resource_seq > ?", Integer.class, ADMIN, RESOURCE_BASE))
-                .as("상한 3 유지").isEqualTo(3);
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM tb_pinned_folder WHERE user_seq = ? AND resource_seq > ?",
+                        Integer.class,
+                        ADMIN,
+                        RESOURCE_BASE))
+                .as("상한 3 유지")
+                .isEqualTo(3);
     }
 
     /** B 의 잠금 대기를 확인 — 확인 없이 A 를 커밋시키면 B 가 잠금 없이 지나가 경합이 재현되지 않는다. */
@@ -110,7 +126,8 @@ class PinnedFolderLimitConcurrencyTest {
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
             Integer waiting = jdbc.queryForObject(
-                    "SELECT COUNT(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'", Integer.class);
+                    "SELECT COUNT(*) FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = 'Lock'",
+                    Integer.class);
             if (waiting != null && waiting > 0) {
                 return;
             }

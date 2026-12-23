@@ -1,5 +1,13 @@
 package com.stowbase.permission.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_SHARE;
+import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
+import static com.stowbase.permission.repository.PermissionJooq.RESOURCE_RECURSIVE;
+import static com.stowbase.permission.repository.PermissionJooq.col;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbShare;
 import com.stowbase.jooq.tables.TbShareTarget;
@@ -11,6 +19,10 @@ import com.stowbase.permission.query.ResourcePermissionQuery;
 import com.stowbase.permission.query.ResourcesPermissionQuery;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceJooq;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
@@ -22,19 +34,6 @@ import org.jooq.Table;
 import org.jooq.impl.SQLDataType;
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.stereotype.Repository;
-
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_SHARE;
-import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
-import static com.stowbase.permission.repository.PermissionJooq.RESOURCE_RECURSIVE;
-import static com.stowbase.permission.repository.PermissionJooq.col;
-import static org.jooq.impl.DSL.*;
 
 /**
  * 리소스 권한 읽기 — jOOQ(구 ResourcePermission.xml 4 statement, 10-30 작업 B P1-② 에서 JdbcClient → jOOQ).
@@ -55,7 +54,8 @@ public class DefaultResourcePermissionQueryRepository implements ResourcePermiss
     @Override
     public ResourcePermissionData findResourcePermission(ResourcePermissionQuery q) {
         TbResource a = TB_RESOURCE.as("a");
-        Condition key = eq(a.USER_SEQ, q.getKey().sharedByUserSeq()).and(eq(a.RESOURCE_SEQ, q.getKey().resourceSeq()));
+        Condition key = eq(a.USER_SEQ, q.getKey().sharedByUserSeq())
+                .and(eq(a.RESOURCE_SEQ, q.getKey().resourceSeq()));
         return DataAccessUtils.singleResult(permissions(key, q.getUserSeq(), q.getIsDelete()));
     }
 
@@ -70,7 +70,8 @@ public class DefaultResourcePermissionQueryRepository implements ResourcePermiss
     @Override
     public ResourceShareChainData findResourceShareChain(ResourcePermissionQuery q) {
         TbResource a = TB_RESOURCE.as("a");
-        Condition key = eq(a.USER_SEQ, q.getKey().sharedByUserSeq()).and(eq(a.RESOURCE_SEQ, q.getKey().resourceSeq()));
+        Condition key = eq(a.USER_SEQ, q.getKey().sharedByUserSeq())
+                .and(eq(a.RESOURCE_SEQ, q.getKey().resourceSeq()));
         List<ResourceShareChainData> list = group(chains(key, q.getUserSeq(), q.getIsDelete()));
         return list.isEmpty() ? null : list.get(0);
     }
@@ -86,21 +87,39 @@ public class DefaultResourcePermissionQueryRepository implements ResourcePermiss
     // ------------------------------------------------------------------ SQL 조립
 
     private List<ResourcePermissionData> permissions(Condition key, Integer userSeq, Boolean isDelete) {
-        return PermissionJooq.permissionFrom(dsl.withRecursive(seed(key, isDelete), recursive(isDelete), PermissionJooq.nearestLink(userSeq, true), PermissionJooq.nearestTarget(userSeq))
+        return PermissionJooq.permissionFrom(dsl.withRecursive(
+                                seed(key, isDelete),
+                                recursive(isDelete),
+                                PermissionJooq.nearestLink(userSeq, true),
+                                PermissionJooq.nearestTarget(userSeq))
                         .select(PermissionJooq.columns())
                         .from(table(name(RESOURCE_DATA)).as("r")))
                 .orderBy(col("r", "user_seq", SQLDataType.INTEGER), col("r", "resource_seq", SQLDataType.BIGINT))
                 .fetch(rec -> {
                     PermissionJooq.Row r = PermissionJooq.read(rec);
                     return ResourcePermissionData.builder()
-                            .userSeq(r.userSeq()).resourceSeq(r.resourceSeq())
-                            .shareSeq(r.shareSeq()).shareResourceSeq(r.shareResourceSeq()).shareType(r.shareType())
-                            .shareCanView(r.shareCanView()).shareCanEdit(r.shareCanEdit()).shareCanDownload(r.shareCanDownload())
-                            .shareCanUpload(r.shareCanUpload()).shareCanDelete(r.shareCanDelete()).shareCanShare(r.shareCanShare()).shareDepth(r.shareDepth())
-                            .shareTargetShareSeq(r.shareTargetShareSeq()).shareTargetSeq(r.shareTargetSeq()).shareTargetShareResourceSeq(r.shareTargetShareResourceSeq())
+                            .userSeq(r.userSeq())
+                            .resourceSeq(r.resourceSeq())
+                            .shareSeq(r.shareSeq())
+                            .shareResourceSeq(r.shareResourceSeq())
+                            .shareType(r.shareType())
+                            .shareCanView(r.shareCanView())
+                            .shareCanEdit(r.shareCanEdit())
+                            .shareCanDownload(r.shareCanDownload())
+                            .shareCanUpload(r.shareCanUpload())
+                            .shareCanDelete(r.shareCanDelete())
+                            .shareCanShare(r.shareCanShare())
+                            .shareDepth(r.shareDepth())
+                            .shareTargetShareSeq(r.shareTargetShareSeq())
+                            .shareTargetSeq(r.shareTargetSeq())
+                            .shareTargetShareResourceSeq(r.shareTargetShareResourceSeq())
                             .shareTargetShareType(r.shareTargetShareType())
-                            .shareTargetCanView(r.shareTargetCanView()).shareTargetCanEdit(r.shareTargetCanEdit()).shareTargetCanDownload(r.shareTargetCanDownload())
-                            .shareTargetCanUpload(r.shareTargetCanUpload()).shareTargetCanDelete(r.shareTargetCanDelete()).shareTargetCanShare(r.shareTargetCanShare())
+                            .shareTargetCanView(r.shareTargetCanView())
+                            .shareTargetCanEdit(r.shareTargetCanEdit())
+                            .shareTargetCanDownload(r.shareTargetCanDownload())
+                            .shareTargetCanUpload(r.shareTargetCanUpload())
+                            .shareTargetCanDelete(r.shareTargetCanDelete())
+                            .shareTargetCanShare(r.shareTargetCanShare())
                             .shareTargetDepth(r.shareTargetDepth())
                             .build();
                 });
@@ -121,16 +140,39 @@ public class DefaultResourcePermissionQueryRepository implements ResourcePermiss
         Field<Long> parentFolderSeq = col("r", "parent_folder_seq", SQLDataType.BIGINT);
         Field<Integer> depth = col("rr", "depth", SQLDataType.INTEGER);
         return dsl.withRecursive(seed(key, isDelete), recursive(isDelete))
-                .select(resourceSeq, ancestor, rUser, resourceName, parentFolderSeq,
-                        p.RESOURCE_NAME.as("parent_folder_name"), p.FULL_PATH_SEQ, p.FULL_PATH,
-                        f.RESOURCE_SEQ.as("farthest_share_resource_seq"), f.RESOURCE_NAME.as("farthest_resource_name"),
-                        s.SHARE_SEQ, s.SHARE_TYPE, t.SHARE_TARGET_SEQ, depth)
+                .select(
+                        resourceSeq,
+                        ancestor,
+                        rUser,
+                        resourceName,
+                        parentFolderSeq,
+                        p.RESOURCE_NAME.as("parent_folder_name"),
+                        p.FULL_PATH_SEQ,
+                        p.FULL_PATH,
+                        f.RESOURCE_SEQ.as("farthest_share_resource_seq"),
+                        f.RESOURCE_NAME.as("farthest_resource_name"),
+                        s.SHARE_SEQ,
+                        s.SHARE_TYPE,
+                        t.SHARE_TARGET_SEQ,
+                        depth)
                 .from(r)
-                .join(rr).on(rUser.eq(col("rr", "user_seq", SQLDataType.INTEGER)).and(resourceSeq.eq(col("rr", "resource_seq", SQLDataType.BIGINT))))
-                .leftJoin(s).on(s.USER_SEQ.eq(rUser).and(s.RESOURCE_SEQ.eq(ancestor)))
-                .leftJoin(t).on(eq(t.USER_SEQ, userSeq).and(t.SHARE_SEQ.eq(s.SHARE_SEQ)).and(t.RESOURCE_SEQ.eq(s.RESOURCE_SEQ)))
-                .leftJoin(p).on(p.USER_SEQ.eq(rUser).and(p.RESOURCE_SEQ.eq(parentFolderSeq)).and(p.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, p.RESOURCE_TYPE))))
-                .leftJoin(f).on(f.USER_SEQ.eq(rUser).and(f.RESOURCE_SEQ.eq(t.RESOURCE_SEQ)).and(f.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, f.RESOURCE_TYPE))))
+                .join(rr)
+                .on(rUser.eq(col("rr", "user_seq", SQLDataType.INTEGER))
+                        .and(resourceSeq.eq(col("rr", "resource_seq", SQLDataType.BIGINT))))
+                .leftJoin(s)
+                .on(s.USER_SEQ.eq(rUser).and(s.RESOURCE_SEQ.eq(ancestor)))
+                .leftJoin(t)
+                .on(eq(t.USER_SEQ, userSeq).and(t.SHARE_SEQ.eq(s.SHARE_SEQ)).and(t.RESOURCE_SEQ.eq(s.RESOURCE_SEQ)))
+                .leftJoin(p)
+                .on(p.USER_SEQ
+                        .eq(rUser)
+                        .and(p.RESOURCE_SEQ.eq(parentFolderSeq))
+                        .and(p.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, p.RESOURCE_TYPE))))
+                .leftJoin(f)
+                .on(f.USER_SEQ
+                        .eq(rUser)
+                        .and(f.RESOURCE_SEQ.eq(t.RESOURCE_SEQ))
+                        .and(f.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, f.RESOURCE_TYPE))))
                 .orderBy(depth, rUser, resourceSeq)
                 .fetch(rec -> ResourceShareChainItem.builder()
                         .userSeq(rec.get(rUser))
@@ -153,8 +195,13 @@ public class DefaultResourcePermissionQueryRepository implements ResourcePermiss
     /** 시작 CTE resource_data — 리소스 자신(+ isDelete 가 있을 때만 is_delete, 소유 계정 노출 가능). */
     private static CommonTableExpression<?> seed(Condition key, Boolean isDelete) {
         TbResource a = TB_RESOURCE.as("a");
-        return name(RESOURCE_DATA).as(
-                select(a.RESOURCE_SEQ, a.RESOURCE_SEQ.as("ancestor_resource_seq"), a.PARENT_FOLDER_SEQ.as("parent_folder_seq"), a.USER_SEQ, a.RESOURCE_NAME)
+        return name(RESOURCE_DATA)
+                .as(select(
+                                a.RESOURCE_SEQ,
+                                a.RESOURCE_SEQ.as("ancestor_resource_seq"),
+                                a.PARENT_FOLDER_SEQ.as("parent_folder_seq"),
+                                a.USER_SEQ,
+                                a.RESOURCE_NAME)
                         .from(a)
                         .where(key)
                         .and(isDelete != null ? a.IS_DELETE.eq(isDelete) : noCondition())
@@ -163,13 +210,16 @@ public class DefaultResourcePermissionQueryRepository implements ResourcePermiss
 
     /** 조상 재귀 — 재귀 단계의 is_delete 조건도 isDelete 가 있을 때만. */
     private static CommonTableExpression<?> recursive(Boolean isDelete) {
-        return PermissionJooq.resourceRecursive(RESOURCE_DATA, isDelete != null ? TB_RESOURCE.as("a").IS_DELETE.eq(isDelete) : noCondition());
+        return PermissionJooq.resourceRecursive(
+                RESOURCE_DATA, isDelete != null ? TB_RESOURCE.as("a").IS_DELETE.eq(isDelete) : noCondition());
     }
 
     /** (user_seq, resource_seq) 행값 IN. */
     private static Condition keysIn(List<PartitionKey> keys) {
         TbResource a = TB_RESOURCE.as("a");
-        List<Row2<Integer, Long>> rows = keys.stream().map(k -> row(k.sharedByUserSeq(), k.resourceSeq())).toList();
+        List<Row2<Integer, Long>> rows = keys.stream()
+                .map(k -> row(k.sharedByUserSeq(), k.resourceSeq()))
+                .toList();
         return row(a.USER_SEQ, a.RESOURCE_SEQ).in(rows);
     }
 
@@ -177,11 +227,16 @@ public class DefaultResourcePermissionQueryRepository implements ResourcePermiss
     private static List<ResourceShareChainData> group(List<ResourceShareChainItem> rows) {
         Map<PartitionKey, List<ResourceShareChainItem>> byResource = new LinkedHashMap<>();
         for (ResourceShareChainItem item : rows) {
-            byResource.computeIfAbsent(new PartitionKey(item.getUserSeq(), item.getResourceSeq()), k -> new ArrayList<>()).add(item);
+            byResource
+                    .computeIfAbsent(new PartitionKey(item.getUserSeq(), item.getResourceSeq()), k -> new ArrayList<>())
+                    .add(item);
         }
         List<ResourceShareChainData> result = new ArrayList<>(byResource.size());
         byResource.forEach((key, chains) -> result.add(ResourceShareChainData.builder()
-                .userSeq(key.sharedByUserSeq()).resourceSeq(key.resourceSeq()).chains(chains).build()));
+                .userSeq(key.sharedByUserSeq())
+                .resourceSeq(key.resourceSeq())
+                .chains(chains)
+                .build()));
         return result;
     }
 }

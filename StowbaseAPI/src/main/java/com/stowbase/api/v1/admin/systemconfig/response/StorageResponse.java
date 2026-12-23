@@ -9,6 +9,4 @@ public record StorageResponse(
         String bucketName,
         String region,
         String endPoint,
-        Boolean status
-) {
-}
+        Boolean status) {}

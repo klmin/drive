@@ -1,14 +1,13 @@
 package com.stowbase.common;
 
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Inherited;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 
 /**
  * 스프링 컨텍스트를 띄우는 테스트의 공통 설정 — 항상 test 프로필(Testcontainers PostgreSQL, application-test.yml).
@@ -23,5 +22,4 @@ import java.lang.annotation.Target;
 @Inherited
 @SpringBootTest
 @ActiveProfiles("test")
-public @interface StowbaseIntegrationTest {
-}
+public @interface StowbaseIntegrationTest {}

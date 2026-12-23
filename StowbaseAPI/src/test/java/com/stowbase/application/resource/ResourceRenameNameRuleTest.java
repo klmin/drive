@@ -1,5 +1,9 @@
 package com.stowbase.application.resource;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import org.junit.jupiter.api.DisplayName;
@@ -7,29 +11,28 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 @DisplayName("이름 변경 이름 규칙 단위테스트")
 class ResourceRenameNameRuleTest {
 
     @ParameterizedTest(name = "[{index}] 기존 확장자 ''{1}'' + 요청 ''{0}'' → ''{2}''")
-    @CsvSource(delimiter = '|', value = {
-            "회의록.docx       | docx | 회의록.docx",
-            "회의록 v1.2.docx  | docx | 회의록 v1.2.docx",
-            "a.txt.txt         | txt  | a.txt.txt",
-            "b.docx            | DOCX | b.DOCX",
-            "b                 |      | b",
-            "changed.txt       | note | changed.txt.note",
-            "changed           | note | changed.note",
-            "backup.tar.gz     | gz   | backup.tar.gz",
-            "보고서_최종.HWP    | hwp  | 보고서_최종.hwp",
-            "README.md         |      | README.md",
-    })
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "회의록.docx       | docx | 회의록.docx",
+                "회의록 v1.2.docx  | docx | 회의록 v1.2.docx",
+                "a.txt.txt         | txt  | a.txt.txt",
+                "b.docx            | DOCX | b.DOCX",
+                "b                 |      | b",
+                "changed.txt       | note | changed.txt.note",
+                "changed           | note | changed.note",
+                "backup.tar.gz     | gz   | backup.tar.gz",
+                "보고서_최종.HWP    | hwp  | 보고서_최종.hwp",
+                "README.md         |      | README.md",
+            })
     @DisplayName("기존 확장자 유지")
     void keepOriginalExtension(String requestedName, String originalExt, String expected) {
-        assertThat(ResourceUseCase.keepOriginalExtension(requestedName, originalExt)).isEqualTo(expected);
+        assertThat(ResourceUseCase.keepOriginalExtension(requestedName, originalExt))
+                .isEqualTo(expected);
     }
 
     @ParameterizedTest
@@ -38,7 +41,8 @@ class ResourceRenameNameRuleTest {
     void rejectExtensionOnly(String requestedName) {
         assertThatThrownBy(() -> ResourceUseCase.keepOriginalExtension(requestedName, "note"))
                 .isInstanceOf(ApiRuntimeException.class)
-                .extracting("code").isEqualTo(ResourceErrorCode.INVALID_NAME);
+                .extracting("code")
+                .isEqualTo(ResourceErrorCode.INVALID_NAME);
     }
 
     @ParameterizedTest
@@ -47,19 +51,50 @@ class ResourceRenameNameRuleTest {
     void rejectInvalidBaseName(String requestedName) {
         assertThatThrownBy(() -> ResourceUseCase.keepOriginalExtension(requestedName, "note"))
                 .isInstanceOf(ApiRuntimeException.class)
-                .extracting("code").isEqualTo(ResourceErrorCode.INVALID_NAME);
+                .extracting("code")
+                .isEqualTo(ResourceErrorCode.INVALID_NAME);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"changed.", " changed", "changed ", "changed.note ", "changed\t", "   ", "   .tfi",
-            ".", "..", ".hidden", "trail ",
-            "x/y\\z:*?\"<>|", "a\\b/c:d*e?f\"g<h>i|j.tfi", "a/b", "a\\b", "a:b", "a*b", "a?b", "a\"b", "a<b", "a>b", "a|b",
-            "CON", "prn", "Aux", "NUL", "COM1", "com9", "LPT1", "lpt9"})
+    @ValueSource(
+            strings = {
+                "changed.",
+                " changed",
+                "changed ",
+                "changed.note ",
+                "changed\t",
+                "   ",
+                "   .tfi",
+                ".",
+                "..",
+                ".hidden",
+                "trail ",
+                "x/y\\z:*?\"<>|",
+                "a\\b/c:d*e?f\"g<h>i|j.tfi",
+                "a/b",
+                "a\\b",
+                "a:b",
+                "a*b",
+                "a?b",
+                "a\"b",
+                "a<b",
+                "a>b",
+                "a|b",
+                "CON",
+                "prn",
+                "Aux",
+                "NUL",
+                "COM1",
+                "com9",
+                "LPT1",
+                "lpt9"
+            })
     @DisplayName("앞뒤 공백·마침표로 시작·끝·금지 문자·예약어 거절")
     void rejectInvalidName(String requestedName) {
         assertThatThrownBy(() -> ResourceUseCase.validateRenameName(requestedName))
                 .isInstanceOf(ApiRuntimeException.class)
-                .extracting("code").isEqualTo(ResourceErrorCode.INVALID_NAME);
+                .extracting("code")
+                .isEqualTo(ResourceErrorCode.INVALID_NAME);
     }
 
     @ParameterizedTest
@@ -68,7 +103,8 @@ class ResourceRenameNameRuleTest {
     void rejectTooLongName(int length) {
         assertThatThrownBy(() -> ResourceUseCase.validateRenameName("a".repeat(length)))
                 .isInstanceOf(ApiRuntimeException.class)
-                .extracting("code").isEqualTo(ResourceErrorCode.INVALID_NAME);
+                .extracting("code")
+                .isEqualTo(ResourceErrorCode.INVALID_NAME);
     }
 
     @ParameterizedTest

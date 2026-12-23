@@ -1,5 +1,8 @@
 package com.stowbase.codegen;
 
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.flywaydb.core.Flyway;
 import org.jooq.codegen.GenerationTool;
 import org.jooq.meta.jaxb.Configuration;
@@ -7,10 +10,6 @@ import org.jooq.meta.jaxb.Jdbc;
 import org.jooq.meta.jaxb.Target;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
-
-import java.io.InputStream;
-import java.nio.file.Files;
-import java.nio.file.Path;
 
 /**
  * jOOQ 코드 재생성 — {@code ./gradlew jooqCodegen} 이 JDK 17 로 실행한다(build.gradle.kts 참고).
@@ -25,11 +24,11 @@ public final class JooqCodegen {
     private static final String USER = "test";
     private static final String PASSWORD = "test";
 
-    private JooqCodegen() {
-    }
+    private JooqCodegen() {}
 
     public static void main(String[] args) throws Exception {
-        DockerImageName image = DockerImageName.parse(required("codegen.pg-image")).asCompatibleSubstituteFor("postgres");
+        DockerImageName image =
+                DockerImageName.parse(required("codegen.pg-image")).asCompatibleSubstituteFor("postgres");
 
         try (PostgreSQLContainer pg = new PostgreSQLContainer(image)
                 .withDatabaseName(required("codegen.db-name"))
@@ -62,10 +61,12 @@ public final class JooqCodegen {
                 .withUrl(url)
                 .withUser(USER)
                 .withPassword(PASSWORD));
-        configuration.getGenerator().withTarget(new Target()
-                .withPackageName(required("codegen.package"))
-                .withDirectory(required("codegen.target-dir"))
-                .withClean(true));
+        configuration
+                .getGenerator()
+                .withTarget(new Target()
+                        .withPackageName(required("codegen.package"))
+                        .withDirectory(required("codegen.target-dir"))
+                        .withClean(true));
         GenerationTool.generate(configuration);
     }
 

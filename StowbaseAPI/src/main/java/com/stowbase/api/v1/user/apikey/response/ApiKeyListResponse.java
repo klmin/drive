@@ -2,7 +2,6 @@ package com.stowbase.api.v1.user.apikey.response;
 
 import com.stowbase.apikey.enums.ApiKeyStatus;
 import com.stowbase.global.annotation.StowbaseDateTimeFormat;
-
 import java.time.Instant;
 import java.util.List;
 
@@ -15,15 +14,10 @@ public record ApiKeyListResponse(
         /* api:read / api:write */
         List<String> scopes,
         ApiKeyStatus status,
-        @StowbaseDateTimeFormat
-        Instant expireDate,
+        @StowbaseDateTimeFormat Instant expireDate,
         /* 만료 키도 목록에 나온다 — 만료일을 연장하면 다시 쓸 수 있어서 */
         Boolean isExpired,
-        @StowbaseDateTimeFormat
-        Instant lastUsedDate,
-        @StowbaseDateTimeFormat
-        Instant registerDate,
+        @StowbaseDateTimeFormat Instant lastUsedDate,
+        @StowbaseDateTimeFormat Instant registerDate,
         /* 보호 키 — 사용자 경로에서는 만료일·활성화·비활성화·재발급이 거부된다(API_KEY_PROTECTED) */
-        Boolean isProtected
-) {
-}
+        Boolean isProtected) {}

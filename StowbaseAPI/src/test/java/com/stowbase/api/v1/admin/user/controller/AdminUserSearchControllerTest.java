@@ -1,26 +1,25 @@
 package com.stowbase.api.v1.admin.user.controller;
 
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.user.response.AdminUserSearchResponse;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom
 @Transactional
@@ -43,7 +42,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
      * AbstractMvcTest.multiValueMap(record)는 필드를 Map<String,String>으로 눌러서
      * 목록이 "[ADMIN, USER]" 한 덩어리가 되므로 여기선 쓰지 않는다.
      */
-    private MultiValueMap<String, String> searchParams(String keyword, List<RoleType> roleTypes, List<UserStatus> userStatuses) {
+    private MultiValueMap<String, String> searchParams(
+            String keyword, List<RoleType> roleTypes, List<UserStatus> userStatuses) {
         MultiValueMap<String, String> params = new LinkedMultiValueMap<>();
         params.add("sk", keyword);
         if (roleTypes != null) {
@@ -60,7 +60,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     void search_byUserId() {
         var params = searchParams(USER_ID_KEYWORD, null, null);
 
-        ApiResponse<List<AdminUserSearchResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<AdminUserSearchResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
@@ -72,7 +73,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     void search_byUserName() {
         var params = searchParams(USER_NAME_KEYWORD, null, null);
 
-        ApiResponse<List<AdminUserSearchResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<AdminUserSearchResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         assertFalse(response.getData().isEmpty());
@@ -82,7 +84,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     void search_whenNoMatch_returnsEmptyList() {
         var params = searchParams(NO_MATCH_KEYWORD, null, null);
 
-        ApiResponse<List<AdminUserSearchResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<AdminUserSearchResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         assertTrue(response.getData().isEmpty());
@@ -94,7 +97,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     void search_whenRoleAndStatusOmitted_returnsOnlyActiveUserRole() {
         var params = searchParams(USER_ID_KEYWORD, null, null);
 
-        ApiResponse<List<AdminUserSearchResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<AdminUserSearchResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         assertFalse(response.getData().isEmpty());
         response.getData().forEach(user -> {
@@ -107,7 +111,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     void search_whenRoleTypeGiven_returnsOnlyThatRole() {
         var params = searchParams(USER_ID_KEYWORD, List.of(RoleType.ADMIN), null);
 
-        ApiResponse<List<AdminUserSearchResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<AdminUserSearchResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         response.getData().forEach(user -> assertTrue(user.roles().contains(RoleType.ADMIN)));
@@ -119,7 +124,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
         var statuses = List.of(UserStatus.PENDING_DELETE, UserStatus.DELETED);
         var params = searchParams(USER_ID_KEYWORD, null, statuses);
 
-        ApiResponse<List<AdminUserSearchResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<AdminUserSearchResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         response.getData().forEach(user -> assertTrue(statuses.contains(user.status())));
@@ -130,7 +136,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     void search_whenRoleTypeIsNotSearchable_returnsBadRequest() {
         var params = searchParams(USER_ID_KEYWORD, List.of(RoleType.SUPER_ADMIN), null);
 
-        ApiResponse<Void> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isBadRequest());
+        ApiResponse<Void> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isBadRequest());
 
         assertFalse(response.isResult());
     }
@@ -139,7 +146,8 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     void search_whenKeywordIsBlank_returnsBadRequest() {
         var params = searchParams("  ", null, null);
 
-        ApiResponse<Void> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isBadRequest());
+        ApiResponse<Void> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isBadRequest());
 
         assertFalse(response.isResult());
     }

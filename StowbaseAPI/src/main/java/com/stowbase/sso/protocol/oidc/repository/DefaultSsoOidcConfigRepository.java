@@ -1,15 +1,14 @@
 package com.stowbase.sso.protocol.oidc.repository;
 
+import static com.stowbase.jooq.Tables.TB_SSO_OIDC_CONFIG;
+import static org.jooq.impl.DSL.excluded;
+
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_SSO_OIDC_CONFIG;
-import static org.jooq.impl.DSL.excluded;
 
 /**
  * tb_sso_oidc_config 쓰기 — upsert(jOOQ) + IN 삭제(JPQL), SsoJwtConfig 와 같은 꼴. 읽기는 {@link DefaultSsoOidcConfigQueryRepository}.
@@ -29,11 +28,25 @@ public class DefaultSsoOidcConfigRepository implements SsoOidcConfigRepository {
 
     @Override
     public int upsert(SsoOidcConfig e) {
-        return dsl.insertInto(TB_SSO_OIDC_CONFIG,
-                        TB_SSO_OIDC_CONFIG.SSO_PROVIDER_SEQ, TB_SSO_OIDC_CONFIG.ISSUER_URL, TB_SSO_OIDC_CONFIG.CLIENT_ID, TB_SSO_OIDC_CONFIG.CLIENT_SECRET,
-                        TB_SSO_OIDC_CONFIG.SCOPES, TB_SSO_OIDC_CONFIG.ALLOW_IDP_INITIATED, TB_SSO_OIDC_CONFIG.REGISTER_USER_SEQ, TB_SSO_OIDC_CONFIG.REGISTER_DATE)
-                .values(e.getSsoProviderSeq(), e.getIssuerUrl(), e.getClientId(), e.getClientSecret(),
-                        e.getScopes(), e.getAllowIdpInitiated(), JdbcAudit.userSeqOr(e.getRegisterUserSeq()), JdbcAudit.nowOr(e.getRegisterDate()))
+        return dsl.insertInto(
+                        TB_SSO_OIDC_CONFIG,
+                        TB_SSO_OIDC_CONFIG.SSO_PROVIDER_SEQ,
+                        TB_SSO_OIDC_CONFIG.ISSUER_URL,
+                        TB_SSO_OIDC_CONFIG.CLIENT_ID,
+                        TB_SSO_OIDC_CONFIG.CLIENT_SECRET,
+                        TB_SSO_OIDC_CONFIG.SCOPES,
+                        TB_SSO_OIDC_CONFIG.ALLOW_IDP_INITIATED,
+                        TB_SSO_OIDC_CONFIG.REGISTER_USER_SEQ,
+                        TB_SSO_OIDC_CONFIG.REGISTER_DATE)
+                .values(
+                        e.getSsoProviderSeq(),
+                        e.getIssuerUrl(),
+                        e.getClientId(),
+                        e.getClientSecret(),
+                        e.getScopes(),
+                        e.getAllowIdpInitiated(),
+                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()),
+                        JdbcAudit.nowOr(e.getRegisterDate()))
                 .onConflict(TB_SSO_OIDC_CONFIG.SSO_PROVIDER_SEQ)
                 .doUpdate()
                 .set(TB_SSO_OIDC_CONFIG.ISSUER_URL, excluded(TB_SSO_OIDC_CONFIG.ISSUER_URL))

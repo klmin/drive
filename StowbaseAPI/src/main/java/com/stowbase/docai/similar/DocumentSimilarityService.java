@@ -10,11 +10,10 @@ import com.stowbase.docai.repository.DocumentRepository;
 import com.stowbase.docai.source.DocumentSource;
 import com.stowbase.docai.source.LiveFileFinder;
 import com.stowbase.partition.PartitionKey;
-import lombok.RequiredArgsConstructor;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
 
 /**
  * 유사 문서 — 파일 대표 벡터(청크 평균)가 가까운 파일을 요청자가 볼 수 있는 문서 안에서 찾는다.
@@ -38,7 +37,8 @@ public class DocumentSimilarityService {
      */
     public SimilarView find(int userSeq, long resourceSeq, int requestUserSeq) {
         DocumentSource source = liveFileFinder.require(userSeq, resourceSeq);
-        Optional<DocumentIndexState> state = documentRepository.findIndex(userSeq, resourceSeq).filter(s -> s.processed(source.storageKey()));
+        Optional<DocumentIndexState> state =
+                documentRepository.findIndex(userSeq, resourceSeq).filter(s -> s.processed(source.storageKey()));
         Optional<SimilarStatus> unavailable = state.flatMap(DocumentSimilarityService::unavailable);
         if (unavailable.isPresent()) {
             return SimilarView.of(unavailable.get());
@@ -49,13 +49,19 @@ public class DocumentSimilarityService {
             return SimilarView.of(SimilarStatus.NOT_INDEXED);
         }
 
-        var scope = new SearchScope(source.tenantSeq(), requestUserSeq, documentRepository.findSharedRoots(requestUserSeq));
-        List<SimilarFile> candidates = searchIndex.nearestFiles(vector.get(), scope, property.candidates(), property.minSimilarity(), resourceSeq);
-        Set<PartitionKey> viewable = accessGuard.viewable(requestUserSeq, candidates.stream().map(DocumentSimilarityService::key).toList());
-        return new SimilarView(SimilarStatus.READY, candidates.stream()
-                                                              .filter(f -> viewable.contains(key(f)))
-                                                              .limit(property.size())
-                                                              .toList());
+        var scope =
+                new SearchScope(source.tenantSeq(), requestUserSeq, documentRepository.findSharedRoots(requestUserSeq));
+        List<SimilarFile> candidates = searchIndex.nearestFiles(
+                vector.get(), scope, property.candidates(), property.minSimilarity(), resourceSeq);
+        Set<PartitionKey> viewable = accessGuard.viewable(
+                requestUserSeq,
+                candidates.stream().map(DocumentSimilarityService::key).toList());
+        return new SimilarView(
+                SimilarStatus.READY,
+                candidates.stream()
+                        .filter(f -> viewable.contains(key(f)))
+                        .limit(property.size())
+                        .toList());
     }
 
     private static Optional<SimilarStatus> unavailable(DocumentIndexState state) {

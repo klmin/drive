@@ -1,11 +1,10 @@
 package com.stowbase.auditlog.support;
 
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 /**
  * "허용 IP 목록"처럼 diff 없이 전체 교체되는 문자열 리스트 값에서, 변경 전/후를 비교해

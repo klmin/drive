@@ -18,31 +18,30 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface AdminUserRequestConverter {
 
-    @Mapping(target = "status",      source = "request.s")
-    @Mapping(target = "userId",      source = "request.u")
-    @Mapping(target = "roles",       source = "request.rt")
+    @Mapping(target = "status", source = "request.s")
+    @Mapping(target = "userId", source = "request.u")
+    @Mapping(target = "roles", source = "request.rt")
     @Mapping(target = "cursorValue", source = "pagingRequest.cv")
-    @Mapping(target = "cursorId",    source = "pagingRequest.ci")
-    @Mapping(target = "cursorType",  source = "pagingRequest.ct")
-    @Mapping(target = "pageSize",    source = "pagingRequest.ps")
+    @Mapping(target = "cursorId", source = "pagingRequest.ci")
+    @Mapping(target = "cursorType", source = "pagingRequest.ct")
+    @Mapping(target = "pageSize", source = "pagingRequest.ps")
     AdminUserListCommand toListCommand(AdminUserListRequest request, CursorPagingRequest pagingRequest);
 
     @Mapping(target = "cursorValue", source = "cv")
-    @Mapping(target = "cursorId",    source = "ci")
-    @Mapping(target = "cursorType",  source = "ct")
-    @Mapping(target = "pageSize",    source = "ps")
+    @Mapping(target = "cursorId", source = "ci")
+    @Mapping(target = "cursorType", source = "ct")
+    @Mapping(target = "pageSize", source = "ps")
     AdminUserLogListCommand toLogListCommand(CursorPagingRequest pagingRequest);
 
     AdminUserBulkUpsertCommand toBulkUpsertCommand(AdminUserBulkUpsertRequest request);
 
-    @Mapping(target = "userSeq",        source = "us")
-    @Mapping(target = "userId",         source = "ui")
-    @Mapping(target = "encPwd",         source = "encPwd")
-    @Mapping(target = "userName",       source = "un")
+    @Mapping(target = "userSeq", source = "us")
+    @Mapping(target = "userId", source = "ui")
+    @Mapping(target = "encPwd", source = "encPwd")
+    @Mapping(target = "userName", source = "un")
     @Mapping(target = "totalQuotaByte", source = "tq")
-    @Mapping(target = "roles",          source = "roles")
-    @Mapping(target = "countryCode",    source = "ct")
-    @Mapping(target = "phoneNumber",    source = "pn")
+    @Mapping(target = "roles", source = "roles")
+    @Mapping(target = "countryCode", source = "ct")
+    @Mapping(target = "phoneNumber", source = "pn")
     UserItemCommand toUserItemCommand(UserItem item);
-
 }

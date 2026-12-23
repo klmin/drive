@@ -8,13 +8,11 @@ import org.springframework.http.HttpStatus;
 @Getter
 @RequiredArgsConstructor
 public enum ResourceLockErrorCode implements ErrorCode {
-
-    RESOURCE_LOCKED(HttpStatus.LOCKED, "RESOURCE_LOCK_ASPECT_002","리소스가 잠겨(Locked)있습니다.");
+    RESOURCE_LOCKED(HttpStatus.LOCKED, "RESOURCE_LOCK_ASPECT_002", "리소스가 잠겨(Locked)있습니다.");
 
     private final HttpStatus status;
 
     private final String errorCode;
 
     private final String message;
-
 }

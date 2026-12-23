@@ -1,10 +1,9 @@
 package com.stowbase.user.query;
 
-import lombok.Builder;
-import lombok.Getter;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
 
 @Builder
 @Getter

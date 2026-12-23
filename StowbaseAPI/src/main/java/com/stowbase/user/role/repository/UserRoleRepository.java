@@ -2,7 +2,6 @@ package com.stowbase.user.role.repository;
 
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.role.entity.UserRole;
-
 import java.util.List;
 
 /**

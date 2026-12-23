@@ -3,16 +3,15 @@ package com.stowbase.share.target.data;
 import com.stowbase.partition.PartitionKeyProvider;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-import lombok.*;
-
 import java.time.Instant;
+import lombok.*;
 
 @Getter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ShareTargetData implements PartitionKeyProvider {
-    
+
     // 권한(can_*)/근접경로(parentFolder, fullPath)는 이 raw row 가 담지 않는다.
     // PermissionAggregationService 가 ResourcePermission.from()(권한) + farthest(공유 루트 기준 경로)로 해소해
     // ShareTargetResourceData 로 합칠 때 채운다. (ShareTargetMapper.findAll 도 해당 컬럼 미조회)
@@ -52,5 +51,4 @@ public class ShareTargetData implements PartitionKeyProvider {
     private UserStatus resourceUpdateUserStatus;
     private Instant resourceUpdateDate;
     private Instant recentUpdateDate;
-    
 }

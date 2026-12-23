@@ -96,10 +96,10 @@ class DocumentLabelPipelineIntegrationTest {
     @BeforeAll
     void setUp() {
         user = tx.execute(s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "label"));
-        receiver =
-                tx.execute(s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "label-to"));
-        tx.executeWithoutResult(s ->
-                systemConfigService.upsertDocumentAiStatus(StowbaseFixtures.DEFAULT_TENANT, true, StowbaseFixtures.ADMIN));
+        receiver = tx.execute(
+                s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "label-to"));
+        tx.executeWithoutResult(s -> systemConfigService.upsertDocumentAiStatus(
+                StowbaseFixtures.DEFAULT_TENANT, true, StowbaseFixtures.ADMIN));
     }
 
     @BeforeEach

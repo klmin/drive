@@ -3,11 +3,10 @@ package com.stowbase.docai.tenant;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
+import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
-
-import java.time.Duration;
 
 /**
  * 테넌트 opt-in(기본 꺼짐) — 컨슈머가 메시지마다 묻기 때문에 짧게 캐시한다(관리자가 켜고 끈 뒤 최대 30초 늦게 반영).
@@ -23,10 +22,14 @@ public class DocumentAiTenantPolicy {
 
     private final SystemConfigFindService systemConfigFindService;
     private final ObjectProvider<TextDemand> textDemands;
-    private final Cache<Integer, Boolean> cache = Caffeine.newBuilder().expireAfterWrite(Duration.ofSeconds(30)).maximumSize(10_000).build();
+    private final Cache<Integer, Boolean> cache = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofSeconds(30))
+            .maximumSize(10_000)
+            .build();
 
     public boolean isEnabled(Integer tenantSeq) {
-        return cache.get(tenantSeq == null ? GLOBAL : tenantSeq, k -> systemConfigFindService.isDocumentAiEnabled(tenantSeq));
+        return cache.get(
+                tenantSeq == null ? GLOBAL : tenantSeq, k -> systemConfigFindService.isDocumentAiEnabled(tenantSeq));
     }
 
     /** 본문을 추출할 테넌트인가 — 문서 AI 가 켜졌거나, 본문이 필요한 다른 기능이 켜졌거나 */

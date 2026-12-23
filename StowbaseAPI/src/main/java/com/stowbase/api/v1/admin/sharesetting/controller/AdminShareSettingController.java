@@ -27,7 +27,8 @@ public class AdminShareSettingController {
     private final AdminShareSettingUseCase adminShareSettingUseCase;
 
     @ExternalApi
-    @Operation(summary = "Get tenant sharing settings",
+    @Operation(
+            summary = "Get tenant sharing settings",
             description = "Returns the sharing rules configured for the current tenant.")
     @GetMapping
     public ResponseEntity<ApiResponse<AdminShareSettingResponse>> find() {
@@ -37,7 +38,8 @@ public class AdminShareSettingController {
 
     @ExternalApi
     @TenantRestriction(TenantFeature.SHARE)
-    @Operation(summary = "Update tenant sharing settings",
+    @Operation(
+            summary = "Update tenant sharing settings",
             description = "Saves the supplied sharing rules for the current tenant.")
     @PatchMapping
     public ResponseEntity<ApiResponse<Void>> save(@Valid @RequestBody AdminShareSettingSaveRequest request) {

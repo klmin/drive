@@ -1,24 +1,23 @@
 package com.stowbase.oauth2.scheduler;
 
-import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
-import com.stowbase.scheduler.constants.SchedulerConstant;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
-import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
-import org.jooq.Condition;
-import org.jooq.DSLContext;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
-
-import java.time.Instant;
-
 import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION;
 import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION_CONSENT;
 import static com.stowbase.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
 import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
+
+import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
+import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.scheduler.constants.SchedulerConstant;
+import java.time.Instant;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
+import org.jooq.Condition;
+import org.jooq.DSLContext;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 /**
  * oauth2_authorization 만료 행 + 쓰이지 않은 DCR 클라이언트 청소 스케줄러.
@@ -51,12 +50,18 @@ public class OAuth2AuthorizationCleanupScheduler {
     public void cleanupExpiredAuthorizations() {
         Instant now = Instant.now();
         int deleted = dsl.deleteFrom(OAUTH2_AUTHORIZATION)
-                .where(OAUTH2_AUTHORIZATION.REFRESH_TOKEN_EXPIRES_AT.isNotNull()
+                .where(OAUTH2_AUTHORIZATION
+                        .REFRESH_TOKEN_EXPIRES_AT
+                        .isNotNull()
                         .and(OAUTH2_AUTHORIZATION.REFRESH_TOKEN_EXPIRES_AT.lt(now)))
-                .or(OAUTH2_AUTHORIZATION.REFRESH_TOKEN_EXPIRES_AT.isNull()
+                .or(OAUTH2_AUTHORIZATION
+                        .REFRESH_TOKEN_EXPIRES_AT
+                        .isNull()
                         .and(OAUTH2_AUTHORIZATION.ACCESS_TOKEN_EXPIRES_AT.isNotNull())
                         .and(OAUTH2_AUTHORIZATION.ACCESS_TOKEN_EXPIRES_AT.lt(now)))
-                .or(OAUTH2_AUTHORIZATION.REFRESH_TOKEN_EXPIRES_AT.isNull()
+                .or(OAUTH2_AUTHORIZATION
+                        .REFRESH_TOKEN_EXPIRES_AT
+                        .isNull()
                         .and(OAUTH2_AUTHORIZATION.ACCESS_TOKEN_EXPIRES_AT.isNull())
                         .and(OAUTH2_AUTHORIZATION.AUTHORIZATION_CODE_EXPIRES_AT.isNotNull())
                         .and(OAUTH2_AUTHORIZATION.AUTHORIZATION_CODE_EXPIRES_AT.lt(now)))
@@ -75,19 +80,27 @@ public class OAuth2AuthorizationCleanupScheduler {
      * 지워진 클라이언트가 다시 오면 invalid_client 를 받고 재등록한다(MCP 클라이언트 표준 동작).
      */
     void cleanupUnusedRegisteredClients(Instant now) {
-        Condition unused = OAUTH2_REGISTERED_CLIENT.CLIENT_ID_ISSUED_AT.lt(now.minus(registrationProperty.unusedTtl()))
-                .andNotExists(selectOne().from(OAUTH2_AUTHORIZATION)
+        Condition unused = OAUTH2_REGISTERED_CLIENT
+                .CLIENT_ID_ISSUED_AT
+                .lt(now.minus(registrationProperty.unusedTtl()))
+                .andNotExists(selectOne()
+                        .from(OAUTH2_AUTHORIZATION)
                         .where(OAUTH2_AUTHORIZATION.REGISTERED_CLIENT_ID.eq(OAUTH2_REGISTERED_CLIENT.ID)))
-                .andNotExists(selectOne().from(TB_OAUTH2_CLIENT_CONNECTION)
+                .andNotExists(selectOne()
+                        .from(TB_OAUTH2_CLIENT_CONNECTION)
                         .where(TB_OAUTH2_CLIENT_CONNECTION.CLIENT_ID.eq(OAUTH2_REGISTERED_CLIENT.CLIENT_ID)));
 
         int consents = dsl.deleteFrom(OAUTH2_AUTHORIZATION_CONSENT)
-                .where(OAUTH2_AUTHORIZATION_CONSENT.REGISTERED_CLIENT_ID.in(
-                        select(OAUTH2_REGISTERED_CLIENT.ID).from(OAUTH2_REGISTERED_CLIENT).where(unused)))
+                .where(OAUTH2_AUTHORIZATION_CONSENT.REGISTERED_CLIENT_ID.in(select(OAUTH2_REGISTERED_CLIENT.ID)
+                        .from(OAUTH2_REGISTERED_CLIENT)
+                        .where(unused)))
                 .execute();
         int clients = dsl.deleteFrom(OAUTH2_REGISTERED_CLIENT).where(unused).execute();
         if (clients > 0 || consents > 0) {
-            log.info("[OAuth2AuthorizationCleanupScheduler cleanupUnusedRegisteredClients clients : {} consents : {}]", clients, consents);
+            log.info(
+                    "[OAuth2AuthorizationCleanupScheduler cleanupUnusedRegisteredClients clients : {} consents : {}]",
+                    clients,
+                    consents);
         }
     }
 }

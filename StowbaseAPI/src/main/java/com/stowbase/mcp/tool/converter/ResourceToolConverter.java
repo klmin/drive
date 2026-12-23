@@ -6,10 +6,9 @@ import com.stowbase.application.resource.info.ResourceListInfo;
 import com.stowbase.mcp.tool.response.ResourceDetailToolResponse;
 import com.stowbase.mcp.tool.response.ResourceSearchToolResponse;
 import com.stowbase.mcp.util.McpUrls;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-
-import java.util.List;
 
 /**
  * application Info → MCP 툴 응답 변환 전담 — 웹 어댑터의 ResponseConverter 등가물.
@@ -26,15 +25,21 @@ public interface ResourceToolConverter extends ToolDateTimeSupport {
     @Mapping(target = "webViewUrl", source = "webViewUrl")
     ResourceDetailToolResponse toDetailResponse(ResourceDetailInfo info, String webViewUrl);
 
-    default ResourceSearchToolResponse toSearchResponse(CursorPageInfo<ResourceListInfo> pageInfo, String webBaseUrl,
-                                                        int requestUserSeq) {
+    default ResourceSearchToolResponse toSearchResponse(
+            CursorPageInfo<ResourceListInfo> pageInfo, String webBaseUrl, int requestUserSeq) {
         // ss는 접근 스코프(행의 userSeq) — 표시용 ownerSeq는 공유 폴더 내 제3자 파일에서 스코프와 어긋난다
         List<ResourceSearchToolResponse.ResourceItem> items = pageInfo.list().stream()
-                .map(info -> toSearchItem(info,
-                        McpUrls.webViewUrl(webBaseUrl, info.resourceType(), info.resourceSeq(), info.userSeq(), requestUserSeq)))
+                .map(info -> toSearchItem(
+                        info,
+                        McpUrls.webViewUrl(
+                                webBaseUrl, info.resourceType(), info.resourceSeq(), info.userSeq(), requestUserSeq)))
                 .toList();
-        return new ResourceSearchToolResponse(items, pageInfo.pageSize(),
-                pageInfo.nextCursor(), toCursorValue(pageInfo.nextCursorValue()), pageInfo.nextCursorType(), pageInfo.hasNext());
+        return new ResourceSearchToolResponse(
+                items,
+                pageInfo.pageSize(),
+                pageInfo.nextCursor(),
+                toCursorValue(pageInfo.nextCursorValue()),
+                pageInfo.nextCursorType(),
+                pageInfo.hasNext());
     }
-
 }

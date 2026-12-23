@@ -16,19 +16,14 @@ import com.stowbase.storage.constants.StorageConstants;
  * @param partSize  파트 크기(byte)
  * @param partCount 파트 수
  */
-public record UploadPartPlan
-(
-    long size,
-    long partSize,
-    int partCount
-)
-{
+public record UploadPartPlan(long size, long partSize, int partCount) {
     public static UploadPartPlan of(long size, long minPartSize) {
         if (size < 0) {
             throw new IllegalArgumentException("size must not be negative: " + size);
         }
         if (minPartSize < StorageConstants.MIN_PART_SIZE) {
-            throw new IllegalArgumentException("minPartSize must be >= " + StorageConstants.MIN_PART_SIZE + ": " + minPartSize);
+            throw new IllegalArgumentException(
+                    "minPartSize must be >= " + StorageConstants.MIN_PART_SIZE + ": " + minPartSize);
         }
         long partSize = Math.max(minPartSize, ceilDiv(size, StorageConstants.MAX_PART_COUNT));
         long partCount = size == 0 ? 1 : ceilDiv(size, partSize);

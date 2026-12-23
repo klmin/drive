@@ -1,15 +1,10 @@
 package com.stowbase.user.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.common.StowbaseIntegrationTest;
 import com.stowbase.user.data.LoginAttempt;
 import com.stowbase.user.util.LoginLockPolicy;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-
 import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +14,12 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
  * 로그인 실패 카운트의 동시성 — 같은 계정에 동시에 많은 실패가 와도 세어지는 실패(COUNTED)는 정확히 5번.
@@ -33,8 +32,11 @@ class LoginAttemptConcurrencyIntegrationTest {
     static final int USER = 2;
     static final int THREADS = 20;
 
-    @Autowired UserService userService;
-    @Autowired JdbcTemplate jdbc;
+    @Autowired
+    UserService userService;
+
+    @Autowired
+    JdbcTemplate jdbc;
 
     Map<String, Object> before;
 
@@ -46,8 +48,11 @@ class LoginAttemptConcurrencyIntegrationTest {
 
     @AfterEach
     void restore() {
-        jdbc.update("UPDATE tb_user SET login_failure_count = ?, login_failed_at = ? WHERE user_seq = ?",
-                before.get("login_failure_count"), (Timestamp) before.get("login_failed_at"), USER);
+        jdbc.update(
+                "UPDATE tb_user SET login_failure_count = ?, login_failed_at = ? WHERE user_seq = ?",
+                before.get("login_failure_count"),
+                (Timestamp) before.get("login_failed_at"),
+                USER);
     }
 
     @Test
@@ -78,7 +83,8 @@ class LoginAttemptConcurrencyIntegrationTest {
 
             assertThat(counted).containsExactlyInAnyOrder(1, 2, 3, 4, 5);
             assertThat(locked).isEqualTo(THREADS - LoginLockPolicy.MAX_FAILURES);
-            assertThat(jdbc.queryForObject("SELECT login_failure_count FROM tb_user WHERE user_seq = ?", Integer.class, USER))
+            assertThat(jdbc.queryForObject(
+                            "SELECT login_failure_count FROM tb_user WHERE user_seq = ?", Integer.class, USER))
                     .isEqualTo(LoginLockPolicy.MAX_FAILURES);
         } finally {
             pool.shutdownNow();
@@ -91,6 +97,8 @@ class LoginAttemptConcurrencyIntegrationTest {
         userService.countLoginFailure(USER);
         userService.countLoginFailure(USER);
         userService.resetLoginFailureCountOnPasswordMatch(USER);
-        assertThat(jdbc.queryForObject("SELECT login_failure_count FROM tb_user WHERE user_seq = ?", Integer.class, USER)).isZero();
+        assertThat(jdbc.queryForObject(
+                        "SELECT login_failure_count FROM tb_user WHERE user_seq = ?", Integer.class, USER))
+                .isZero();
     }
 }

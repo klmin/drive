@@ -6,12 +6,11 @@ import com.stowbase.notification.event.enums.ActionType;
 import com.stowbase.notification.service.NotificationService;
 import com.stowbase.pii.policy.PiiSharePolicy;
 import com.stowbase.pii.policy.PiiTenantPolicy;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.time.Instant;
-import java.util.List;
 
 /**
  * 이미 회사 밖으로 열린 공유(전체 공개 링크·다른 테넌트 사용자) 아래 파일이 새로 고위험(HIGH)이 되면 파일 주인에게 알린다
@@ -30,7 +29,9 @@ public class PiiExposureAlerts {
     public void highFound(int tenantSeq, int ownerUserSeq, long resourceSeq, String fileName) {
         try {
             if (tenantPolicy.sharePolicy(tenantSeq) == PiiSharePolicy.OFF
-                    || exposureRepository.findExposure(ownerUserSeq, resourceSeq, tenantSeq).isEmpty()) {
+                    || exposureRepository
+                            .findExposure(ownerUserSeq, resourceSeq, tenantSeq)
+                            .isEmpty()) {
                 return;
             }
             notificationService.saveNotificationWithEvent(NotificationWithEventSaveDto.builder()
@@ -43,7 +44,11 @@ public class PiiExposureAlerts {
                     .tenantSeq(tenantSeq)
                     .build());
         } catch (RuntimeException e) {
-            log.error("[PiiAlert] exposure alert failed - swallowed. userSeq={} resourceSeq={}", ownerUserSeq, resourceSeq, e);
+            log.error(
+                    "[PiiAlert] exposure alert failed - swallowed. userSeq={} resourceSeq={}",
+                    ownerUserSeq,
+                    resourceSeq,
+                    e);
         }
     }
 }

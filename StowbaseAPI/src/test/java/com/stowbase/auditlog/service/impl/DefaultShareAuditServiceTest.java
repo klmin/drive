@@ -1,6 +1,8 @@
 package com.stowbase.auditlog.service.impl;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.application.share.command.ShareTargetItemCommand;
 import com.stowbase.auditlog.context.AuditLogContext;
 import com.stowbase.auditlog.context.AuditLogContextHolder;
@@ -11,17 +13,14 @@ import com.stowbase.objectmapper.util.ObjectMapperUtil;
 import com.stowbase.share.data.ShareWithTargetsData;
 import com.stowbase.share.target.dto.ShareTargetUpsertDto;
 import com.stowbase.user.data.UserData;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mockito;
 import org.mockito.Spy;
-
-import java.util.List;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * ShareAuditService가 각 이벤트에 대해 ThreadLocal 홀더에 채우는 context 내용, 그리고 순수 계산 헬퍼(권한 스냅샷 JSON·diff)의
@@ -33,7 +32,8 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     private static final int ACTOR_TENANT = 1;
 
     // 델타/스냅샷 JSON 직렬화가 필요해 실제 구현 주입(mock이면 값이 비어 검증 불가)
-    @Spy private ObjectMapperUtil objectMapperUtil = new ObjectMapperUtil(new ObjectMapper());
+    @Spy
+    private ObjectMapperUtil objectMapperUtil = new ObjectMapperUtil(new ObjectMapper());
 
     @InjectMocks
     private DefaultShareAuditService shareAuditService;
@@ -76,8 +76,7 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     @Test
     @DisplayName("recordLinkCreated - 대상자 없는 링크 레벨 row, afterValue에 범위/기본권한 스냅샷")
     void recordLinkCreated_writesContext() {
-        shareAuditService.recordLinkCreated(100L, "문서.docx", "/개발팀",
-                "SPECIFIC_USERS", true, false, true, false, false);
+        shareAuditService.recordLinkCreated(100L, "문서.docx", "/개발팀", "SPECIFIC_USERS", true, false, true, false, false);
 
         var c = AuditLogContextHolder.getAll();
         assertThat(c).hasSize(1);
@@ -88,15 +87,16 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
         assertThat(ctx.getResourcePath()).isEqualTo("/개발팀");
         assertThat(ctx.getTargetUserSeq()).isNull();
         assertThat(ctx.getBeforeValue()).isNull();
-        assertThat(ctx.getAfterValue()).contains("\"shareType\":\"SPECIFIC_USERS\"").contains("\"canView\":true");
+        assertThat(ctx.getAfterValue())
+                .contains("\"shareType\":\"SPECIFIC_USERS\"")
+                .contains("\"canView\":true");
     }
 
     // EventName: SHARE_REMOVE (링크 레벨 row)
     @Test
     @DisplayName("recordLinkRemoved - 대상자 없는 링크 레벨 row, beforeValue에 해제 전 범위/기본권한 스냅샷")
     void recordLinkRemoved_writesContext() {
-        shareAuditService.recordLinkRemoved(100L, "문서.docx", "/개발팀",
-                "SPECIFIC_USERS", true, false, true, false, false);
+        shareAuditService.recordLinkRemoved(100L, "문서.docx", "/개발팀", "SPECIFIC_USERS", true, false, true, false, false);
 
         var c = AuditLogContextHolder.getAll();
         assertThat(c).hasSize(1);
@@ -115,19 +115,32 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
         UserData external = userData(21, 2, "HANCOM");
         var valueByUserSeq = java.util.Map.of(20, "{\"canView\":true}", 21, "{\"canView\":true}");
 
-        shareAuditService.recordAll(EventName.SHARE_CREATE, Set.of(20, 21), List.of(internal, external),
-                100L, "문서.docx", "/개발팀", ACTOR_TENANT, valueByUserSeq);
+        shareAuditService.recordAll(
+                EventName.SHARE_CREATE,
+                Set.of(20, 21),
+                List.of(internal, external),
+                100L,
+                "문서.docx",
+                "/개발팀",
+                ACTOR_TENANT,
+                valueByUserSeq);
 
         var contexts = AuditLogContextHolder.getAll();
         assertThat(contexts).hasSize(2);
 
-        AuditLogContext t20 = contexts.stream().filter(c -> Integer.valueOf(20).equals(c.getTargetUserSeq())).findFirst().orElseThrow();
+        AuditLogContext t20 = contexts.stream()
+                .filter(c -> Integer.valueOf(20).equals(c.getTargetUserSeq()))
+                .findFirst()
+                .orElseThrow();
         assertThat(t20.getEventName()).isEqualTo(EventName.SHARE_CREATE);
         assertThat(t20.getTargetTenantSeq()).isNull();
         assertThat(t20.getAfterValue()).isEqualTo("{\"canView\":true}");
         assertThat(t20.getBeforeValue()).isNull();
 
-        AuditLogContext t21 = contexts.stream().filter(c -> Integer.valueOf(21).equals(c.getTargetUserSeq())).findFirst().orElseThrow();
+        AuditLogContext t21 = contexts.stream()
+                .filter(c -> Integer.valueOf(21).equals(c.getTargetUserSeq()))
+                .findFirst()
+                .orElseThrow();
         assertThat(t21.getTargetTenantSeq()).isEqualTo(2);
         assertThat(t21.getTargetTenantName()).isEqualTo("HANCOM");
     }
@@ -136,7 +149,8 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     @Test
     @DisplayName("recordAll - targetUserSeqSet이 null이면(링크만 공유) 아무것도 기록하지 않는다")
     void recordAll_nullTargetSet_recordsNothing() {
-        shareAuditService.recordAll(EventName.SHARE_CREATE, null, List.of(), 100L, "문서.docx", "/개발팀", ACTOR_TENANT, null);
+        shareAuditService.recordAll(
+                EventName.SHARE_CREATE, null, List.of(), 100L, "문서.docx", "/개발팀", ACTOR_TENANT, null);
 
         assertThat(AuditLogContextHolder.getAll()).isEmpty();
     }
@@ -145,7 +159,8 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     @Test
     @DisplayName("recordPermissionChange - 대상자 없는 범위 변경 row, before/after 둘 다 채워짐")
     void recordPermissionChange_writesContext() {
-        shareAuditService.recordPermissionChange(100L, "문서.docx", "/개발팀", "{\"shareType\":\"SPECIFIC_USERS\"}", "{\"shareType\":\"PUBLIC_LINK\"}");
+        shareAuditService.recordPermissionChange(
+                100L, "문서.docx", "/개발팀", "{\"shareType\":\"SPECIFIC_USERS\"}", "{\"shareType\":\"PUBLIC_LINK\"}");
 
         var c = AuditLogContextHolder.getAll();
         assertThat(c).hasSize(1);
@@ -161,9 +176,11 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     @DisplayName("recordTargetPermissionChange - 외부 테넌트 대상자면 targetTenant를 채운다")
     void recordTargetPermissionChange_externalTenant_writesContext() {
         UserData external = userData(21, 2, "HANCOM");
-        var change = new ShareAuditSupport.TargetPermissionChange(21, "user21@example.com", "사용자21", "{\"canEdit\":false}", "{\"canEdit\":true}");
+        var change = new ShareAuditSupport.TargetPermissionChange(
+                21, "user21@example.com", "사용자21", "{\"canEdit\":false}", "{\"canEdit\":true}");
 
-        shareAuditService.recordTargetPermissionChange(100L, "문서.docx", "/개발팀", change, List.of(external), ACTOR_TENANT);
+        shareAuditService.recordTargetPermissionChange(
+                100L, "문서.docx", "/개발팀", change, List.of(external), ACTOR_TENANT);
 
         var c = AuditLogContextHolder.getAll();
         assertThat(c).hasSize(1);
@@ -184,7 +201,10 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
         var result = shareAuditService.grantedPermissionByUserSeq(items);
 
         assertThat(result).containsKey(20);
-        assertThat(result.get(20)).contains("\"canView\":true").contains("\"canEdit\":true").contains("\"canDownload\":false");
+        assertThat(result.get(20))
+                .contains("\"canView\":true")
+                .contains("\"canEdit\":true")
+                .contains("\"canDownload\":false");
     }
 
     // SHARE_REMOVE beforeValue 계산 헬퍼
@@ -218,8 +238,7 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     @DisplayName("computeScopeChange - shareType이 바뀌면 before/after 전체 스냅샷 diff를 만든다")
     void computeScopeChange_changed_returnsDiff() {
         var result = shareAuditService.computeScopeChange(
-                "SPECIFIC_USERS", true, false, true, false, false,
-                "PUBLIC_LINK", true, false, true, false, false);
+                "SPECIFIC_USERS", true, false, true, false, false, "PUBLIC_LINK", true, false, true, false, false);
 
         assertThat(result).isNotNull();
         assertThat(result.beforeJson()).contains("\"shareType\":\"SPECIFIC_USERS\"");
@@ -230,8 +249,7 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     @DisplayName("computeScopeChange - 변경이 없으면 null을 반환한다")
     void computeScopeChange_unchanged_returnsNull() {
         var result = shareAuditService.computeScopeChange(
-                "SPECIFIC_USERS", true, false, true, false, false,
-                "SPECIFIC_USERS", true, false, true, false, false);
+                "SPECIFIC_USERS", true, false, true, false, false, "SPECIFIC_USERS", true, false, true, false, false);
 
         assertThat(result).isNull();
     }

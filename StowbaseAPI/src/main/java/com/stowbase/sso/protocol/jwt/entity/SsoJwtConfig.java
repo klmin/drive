@@ -28,10 +28,13 @@ public class SsoJwtConfig extends BaseAuditEntity {
 
     @Id
     private Integer ssoProviderSeq;
+
     private String issuer;
     private String audience;
+
     @Enumerated(EnumType.STRING)
     private KeySourceType keySourceType;
+
     private String publicKey;
     private String jwksUri;
     private String emailClaimName;

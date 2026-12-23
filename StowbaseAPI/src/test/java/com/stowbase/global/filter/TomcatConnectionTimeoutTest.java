@@ -1,21 +1,11 @@
 package com.stowbase.global.filter;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.boot.web.server.autoconfigure.ServerProperties;
-import org.springframework.boot.autoconfigure.web.WebProperties;
-import org.springframework.boot.tomcat.autoconfigure.TomcatServerProperties;
-import org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer;
-import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
-import org.springframework.boot.web.server.WebServer;
-import org.springframework.mock.env.MockEnvironment;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -26,8 +16,17 @@ import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.autoconfigure.web.WebProperties;
+import org.springframework.boot.tomcat.autoconfigure.TomcatServerProperties;
+import org.springframework.boot.tomcat.autoconfigure.TomcatWebServerFactoryCustomizer;
+import org.springframework.boot.tomcat.servlet.TomcatServletWebServerFactory;
+import org.springframework.boot.web.server.WebServer;
+import org.springframework.boot.web.server.autoconfigure.ServerProperties;
+import org.springframework.mock.env.MockEnvironment;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * server.tomcat.connection-timeout — 바이트를 멈춘 업로드 연결이 설정 시간 뒤 끊기고 업로드 허가가 반납되는지(실제 내장 Tomcat).
@@ -49,29 +48,32 @@ class TomcatConnectionTimeoutTest {
 
     @Test
     void stalledUploadBodyIsCutAndPermitReturned() throws Exception {
-        UploadConcurrencyLimitFilter filter = new UploadConcurrencyLimitFilter(1, new ObjectMapper(), new SimpleMeterRegistry());
+        UploadConcurrencyLimitFilter filter =
+                new UploadConcurrencyLimitFilter(1, new ObjectMapper(), new SimpleMeterRegistry());
         CountDownLatch reading = new CountDownLatch(1);
         AtomicReference<Throwable> readError = new AtomicReference<>();
 
         TomcatServerProperties tomcat = new TomcatServerProperties();
         tomcat.setConnectionTimeout(TIMEOUT);
         TomcatServletWebServerFactory factory = new TomcatServletWebServerFactory(0);
-        new TomcatWebServerFactoryCustomizer(new MockEnvironment(), new ServerProperties(), tomcat, new WebProperties()).customize(factory);
+        new TomcatWebServerFactoryCustomizer(new MockEnvironment(), new ServerProperties(), tomcat, new WebProperties())
+                .customize(factory);
         server = factory.getWebServer(context -> {
             context.addFilter("uploadLimit", filter).addMappingForUrlPatterns(null, false, "/*");
             context.addServlet("parts", new HttpServlet() {
-                @Override
-                protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
-                    reading.countDown();
-                    try {
-                        req.getInputStream().readAllBytes();
-                        resp.setStatus(200);
-                    } catch (IOException e) {
-                        readError.set(e);
-                        throw e;
-                    }
-                }
-            }).addMapping("/*");
+                        @Override
+                        protected void doPut(HttpServletRequest req, HttpServletResponse resp) throws IOException {
+                            reading.countDown();
+                            try {
+                                req.getInputStream().readAllBytes();
+                                resp.setStatus(200);
+                            } catch (IOException e) {
+                                readError.set(e);
+                                throw e;
+                            }
+                        }
+                    })
+                    .addMapping("/*");
         });
         server.start();
 
@@ -79,7 +81,8 @@ class TomcatConnectionTimeoutTest {
             socket.setSoTimeout(10_000);
             OutputStream out = socket.getOutputStream();
             out.write(("PUT /api/v1/uploads/s1/parts/1 HTTP/1.1\r\nHost: localhost\r\n"
-                    + "Content-Type: application/octet-stream\r\nContent-Length: 1000\r\n\r\n").getBytes(StandardCharsets.US_ASCII));
+                            + "Content-Type: application/octet-stream\r\nContent-Length: 1000\r\n\r\n")
+                    .getBytes(StandardCharsets.US_ASCII));
             out.write(new byte[10]); // 1000 바이트 중 10 바이트만 보내고 멈춘다
             out.flush();
 
@@ -87,17 +90,22 @@ class TomcatConnectionTimeoutTest {
             assertThat(filter.activeCount()).isEqualTo(1);
 
             long start = System.nanoTime();
-            assertThat(waitUntil(() -> filter.activeCount() == 0, Duration.ofSeconds(8))).as("허가 반납").isTrue();
+            assertThat(waitUntil(() -> filter.activeCount() == 0, Duration.ofSeconds(8)))
+                    .as("허가 반납")
+                    .isTrue();
             Duration took = Duration.ofNanos(System.nanoTime() - start);
             assertThat(took).as("설정 시간 근처에서 끊김").isLessThan(TIMEOUT.plusSeconds(4));
             assertThat(readError.get()).as("본문 읽기가 타임아웃으로 실패").isNotNull();
             assertThat(rootCause(readError.get())).isInstanceOf(SocketTimeoutException.class);
 
-            assertThat(drainUntilClosed(socket.getInputStream())).as("서버가 연결을 닫음").isTrue();
+            assertThat(drainUntilClosed(socket.getInputStream()))
+                    .as("서버가 연결을 닫음")
+                    .isTrue();
         }
     }
 
-    private static boolean waitUntil(java.util.function.BooleanSupplier condition, Duration max) throws InterruptedException {
+    private static boolean waitUntil(java.util.function.BooleanSupplier condition, Duration max)
+            throws InterruptedException {
         long deadline = System.nanoTime() + max.toNanos();
         while (System.nanoTime() < deadline) {
             if (condition.getAsBoolean()) {

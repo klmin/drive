@@ -24,8 +24,7 @@ public record ShareCleanupPlan(
         Set<ShareAccessScope> deleteScopes,
         boolean stripAllTargets,
         boolean stripOtherTenantTargets,
-        boolean deleteOtherTenantMeta
-) {
+        boolean deleteOtherTenantMeta) {
 
     public static ShareCleanupPlan ofFullWipe() {
         return new ShareCleanupPlan(true, Set.of(), false, false, false);
@@ -45,9 +44,6 @@ public record ShareCleanupPlan(
 
     /** fullWipe 외 선별 삭제 포함 여부 — 실행기가 미구현(Phase 2) 경로를 가려내기 위함. */
     public boolean hasSelectiveDeletion() {
-        return !deleteScopes.isEmpty()
-                || stripAllTargets
-                || stripOtherTenantTargets
-                || deleteOtherTenantMeta;
+        return !deleteScopes.isEmpty() || stripAllTargets || stripOtherTenantTargets || deleteOtherTenantMeta;
     }
 }

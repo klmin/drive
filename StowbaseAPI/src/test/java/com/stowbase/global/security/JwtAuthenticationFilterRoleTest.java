@@ -1,5 +1,12 @@
 package com.stowbase.global.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.auth.cookie.AuthCookieManager;
 import com.stowbase.auth.enums.JwtType;
 import com.stowbase.auth.model.LoginTokenClaims;
@@ -10,6 +17,8 @@ import com.stowbase.user.enums.RoleType;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
+import java.time.Instant;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,16 +36,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import java.time.Instant;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.atLeastOnce;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-
 /**
  * 웹 JWT 필터 — {@code X-Stowbase-Role} 로 고른 쿠키(재발급 경로는 refresh, 그 외 access)에서 토큰을 읽고, 쿠키 역할과 role 클레임 일치를 본다.
  * 동작 역할은 토큰 role 클레임으로 {@code loadUserByUserSeq(seq, role)} 한 번(활성·역할 보유·로드).
@@ -51,10 +50,17 @@ class JwtAuthenticationFilterRoleTest {
     private static final String TOKEN = "token";
     private static final int USER_SEQ = 10;
 
-    @Mock private JwtProvider jwtProvider;
-    @Mock private CustomUserDetailsService customUserDetailsService;
-    @Mock private BlacklistTokenFindService blacklistTokenFindService;
-    @Mock private FilterChain chain;
+    @Mock
+    private JwtProvider jwtProvider;
+
+    @Mock
+    private CustomUserDetailsService customUserDetailsService;
+
+    @Mock
+    private BlacklistTokenFindService blacklistTokenFindService;
+
+    @Mock
+    private FilterChain chain;
 
     @InjectMocks
     private JwtAuthenticationFilter filter;
@@ -68,7 +74,8 @@ class JwtAuthenticationFilterRoleTest {
     private static MockHttpServletRequest request(String method, String path, RoleType cookieRole) {
         MockHttpServletRequest request = new MockHttpServletRequest(method, path);
         request.addHeader(AuthCookieManager.ROLE_HEADER, cookieRole.name());
-        request.setCookies(new Cookie(AuthCookieManager.accessCookieName(cookieRole), TOKEN),
+        request.setCookies(
+                new Cookie(AuthCookieManager.accessCookieName(cookieRole), TOKEN),
                 new Cookie(AuthCookieManager.refreshCookieName(cookieRole), TOKEN));
         return request;
     }
@@ -80,8 +87,14 @@ class JwtAuthenticationFilterRoleTest {
 
     /** 서명·만료 검증을 통과한 세션 토큰의 파싱 결과(파싱은 요청당 1회) */
     private void claims(JwtType type, RoleType role) {
-        given(jwtProvider.parseLoginTokenClaims(TOKEN)).willReturn(
-                new LoginTokenClaims(USER_SEQ, "sid", type, role, Instant.now(), Instant.now().plusSeconds(600)));
+        given(jwtProvider.parseLoginTokenClaims(TOKEN))
+                .willReturn(new LoginTokenClaims(
+                        USER_SEQ,
+                        "sid",
+                        type,
+                        role,
+                        Instant.now(),
+                        Instant.now().plusSeconds(600)));
     }
 
     /** 관리자 화면(ADMIN 쿠키)의 일반 API 요청 */
@@ -99,13 +112,23 @@ class JwtAuthenticationFilterRoleTest {
     @DisplayName("보유한 역할 — 인증, authority 는 그 역할 1개(ADMIN+USER 보유자라도 토큰 역할만)")
     void heldRoleAuthenticates() throws Exception {
         claims(JwtType.ACCESS, RoleType.ADMIN);
-        given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.ADMIN)).willReturn(new CustomUserDetails(
-                new UserDetailDto(USER_SEQ, "u", "n", RoleType.ADMIN.getAuthority(), AuthSource.INTERNAL, 1, null, Set.of(RoleType.ADMIN))));
+        given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.ADMIN))
+                .willReturn(new CustomUserDetails(new UserDetailDto(
+                        USER_SEQ,
+                        "u",
+                        "n",
+                        RoleType.ADMIN.getAuthority(),
+                        AuthSource.INTERNAL,
+                        1,
+                        null,
+                        Set.of(RoleType.ADMIN))));
 
         Authentication auth = run();
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_ADMIN");
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_ADMIN");
         assertThat(((CustomUserDetails) auth.getPrincipal()).getRoles()).containsExactly(RoleType.ADMIN);
     }
 
@@ -113,7 +136,8 @@ class JwtAuthenticationFilterRoleTest {
     @DisplayName("계정 없음·비활성·삭제·역할 회수(조회 결과 없음 → UsernameNotFoundException) — 인증 없음, 체인은 계속")
     void notFoundRejected() throws Exception {
         claims(JwtType.ACCESS, RoleType.ADMIN);
-        given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.ADMIN)).willThrow(new UsernameNotFoundException("x"));
+        given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.ADMIN))
+                .willThrow(new UsernameNotFoundException("x"));
 
         assertThat(run()).isNull();
     }
@@ -171,8 +195,16 @@ class JwtAuthenticationFilterRoleTest {
     @DisplayName("refresh 토큰은 POST /token/reissue 에서만 인증")
     void refreshOnlyOnReissue() throws Exception {
         claims(JwtType.REFRESH, RoleType.USER);
-        given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.USER)).willReturn(new CustomUserDetails(
-                new UserDetailDto(USER_SEQ, "u", "n", RoleType.USER.getAuthority(), AuthSource.INTERNAL, 1, null, Set.of(RoleType.USER))));
+        given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.USER))
+                .willReturn(new CustomUserDetails(new UserDetailDto(
+                        USER_SEQ,
+                        "u",
+                        "n",
+                        RoleType.USER.getAuthority(),
+                        AuthSource.INTERNAL,
+                        1,
+                        null,
+                        Set.of(RoleType.USER))));
 
         assertThat(run(request("POST", "/api/v1/token/reissue", RoleType.USER))).isNotNull();
     }
@@ -203,7 +235,8 @@ class JwtAuthenticationFilterRoleTest {
     void readsCookieByPath() throws Exception {
         MockHttpServletRequest reissue = new MockHttpServletRequest("POST", "/api/v1/token/reissue");
         reissue.addHeader(AuthCookieManager.ROLE_HEADER, "USER");
-        reissue.setCookies(new Cookie("STOWBASE_AT_USER", "access-token"), new Cookie("STOWBASE_RT_USER", "refresh-token"));
+        reissue.setCookies(
+                new Cookie("STOWBASE_AT_USER", "access-token"), new Cookie("STOWBASE_RT_USER", "refresh-token"));
         MockHttpServletRequest api = new MockHttpServletRequest("GET", "/api/v1/users");
         api.addHeader(AuthCookieManager.ROLE_HEADER, "USER");
         api.setCookies(new Cookie("STOWBASE_AT_USER", "access-token"), new Cookie("STOWBASE_RT_USER", "refresh-token"));
@@ -230,13 +263,23 @@ class JwtAuthenticationFilterRoleTest {
     @DisplayName("관리자 쿠키의 SUPER_ADMIN 토큰(슈퍼관리자의 테넌트 관리자 진입) — 인증, authority 는 SUPER_ADMIN")
     void superAdminTokenInAdminCookieAuthenticates() throws Exception {
         claims(JwtType.ACCESS, RoleType.SUPER_ADMIN);
-        given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.SUPER_ADMIN)).willReturn(new CustomUserDetails(
-                new UserDetailDto(USER_SEQ, "u", "n", RoleType.SUPER_ADMIN.getAuthority(), AuthSource.INTERNAL, null, null, Set.of(RoleType.SUPER_ADMIN))));
+        given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.SUPER_ADMIN))
+                .willReturn(new CustomUserDetails(new UserDetailDto(
+                        USER_SEQ,
+                        "u",
+                        "n",
+                        RoleType.SUPER_ADMIN.getAuthority(),
+                        AuthSource.INTERNAL,
+                        null,
+                        null,
+                        Set.of(RoleType.SUPER_ADMIN))));
 
         Authentication auth = run(request("GET", "/api/v1/admins/users", RoleType.ADMIN));
 
         assertThat(auth).isNotNull();
-        assertThat(auth.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_SUPER_ADMIN");
+        assertThat(auth.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_SUPER_ADMIN");
     }
 
     @Test

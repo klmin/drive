@@ -1,5 +1,8 @@
 package com.stowbase.tenant.addressing;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
+
 import com.stowbase.app.properties.AppFrontProperty;
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.service.BaseDomainFindService;
@@ -11,8 +14,6 @@ import com.stowbase.tenant.resolver.TenantSeqResolver;
 import com.stowbase.tenant.service.TenantFindService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.springframework.web.context.request.RequestContextHolder;
-import org.springframework.web.context.request.ServletRequestAttributes;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,10 +22,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.test.util.ReflectionTestUtils;
-
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.*;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 @DisplayName("SubdomainTenantAddressing — Host 기반 매치·origin")
 class SubdomainTenantAddressingTest {
@@ -78,7 +77,8 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("Host 전체로 도메인 매치 → 원본 요청 그대로 (래핑 없음)")
         void matchesByHost() {
-            when(tenantFindService.findByDomain(ADMIN_DOMAIN)).thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
+            when(tenantFindService.findByDomain(ADMIN_DOMAIN))
+                    .thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
             MockHttpServletRequest request = requestWithHost(ADMIN_DOMAIN);
 
             TenantMatch resolved = addressing.resolve(request);
@@ -92,7 +92,8 @@ class SubdomainTenantAddressingTest {
         @ValueSource(strings = {ADMIN_DOMAIN + ":8080", ADMIN_DOMAIN + ":8443", ADMIN_DOMAIN + ":443"})
         @DisplayName("Host 에 포트가 붙어 있어도 포트를 뗀 도메인으로 조회해 매치된다")
         void matchesByHostWithPort(String hostWithPort) {
-            when(tenantFindService.findByDomain(ADMIN_DOMAIN)).thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
+            when(tenantFindService.findByDomain(ADMIN_DOMAIN))
+                    .thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
             MockHttpServletRequest request = requestWithHost(hostWithPort);
 
             TenantMatch resolved = addressing.resolve(request);
@@ -106,7 +107,8 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("X-Forwarded-Host 가 Host 보다 우선, 콤마 다중 값은 첫 값")
         void prefersForwardedHost() {
-            when(tenantFindService.findByDomain(GOOGLE_DOMAIN)).thenReturn(tenant(GOOGLE_SEQ, TenantStatus.ACTIVE, GOOGLE_DOMAIN));
+            when(tenantFindService.findByDomain(GOOGLE_DOMAIN))
+                    .thenReturn(tenant(GOOGLE_SEQ, TenantStatus.ACTIVE, GOOGLE_DOMAIN));
             MockHttpServletRequest request = requestWithHost(ADMIN_DOMAIN);
             request.addHeader("X-Forwarded-Host", GOOGLE_DOMAIN + ", internal");
 
@@ -115,10 +117,13 @@ class SubdomainTenantAddressingTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"ADMIN.STOWBASE.EXAMPLE.COM", "Admin.Stowbase.Example.Com", "admin.stowbase.example.com:8080"})
+        @ValueSource(
+                strings = {"ADMIN.STOWBASE.EXAMPLE.COM", "Admin.Stowbase.Example.Com", "admin.stowbase.example.com:8080"
+                })
         @DisplayName("소문자 정규화·포트 제거 후 매치")
         void normalizesHost(String host) {
-            when(tenantFindService.findByDomain(ADMIN_DOMAIN)).thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
+            when(tenantFindService.findByDomain(ADMIN_DOMAIN))
+                    .thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
 
             assertThat(addressing.resolve(requestWithHost(host)).tenantSeq()).isEqualTo(ADMIN_SEQ);
         }
@@ -134,10 +139,15 @@ class SubdomainTenantAddressingTest {
         @DisplayName("미등록 → NONE(fallback 은 필터 몫), 존재하되 비활성 → INACTIVE(즉시 404 대상)")
         void unknownVsInactive() {
             when(tenantFindService.findByDomain("unknown.stowbase.example.com")).thenReturn(null);
-            when(tenantFindService.findByDomain(GOOGLE_DOMAIN)).thenReturn(tenant(GOOGLE_SEQ, TenantStatus.INACTIVE, GOOGLE_DOMAIN));
+            when(tenantFindService.findByDomain(GOOGLE_DOMAIN))
+                    .thenReturn(tenant(GOOGLE_SEQ, TenantStatus.INACTIVE, GOOGLE_DOMAIN));
 
-            assertThat(addressing.resolve(requestWithHost("unknown.stowbase.example.com")).status()).isEqualTo(TenantMatch.Status.NONE);
-            assertThat(addressing.resolve(requestWithHost(GOOGLE_DOMAIN)).status()).isEqualTo(TenantMatch.Status.INACTIVE);
+            assertThat(addressing
+                            .resolve(requestWithHost("unknown.stowbase.example.com"))
+                            .status())
+                    .isEqualTo(TenantMatch.Status.NONE);
+            assertThat(addressing.resolve(requestWithHost(GOOGLE_DOMAIN)).status())
+                    .isEqualTo(TenantMatch.Status.INACTIVE);
             verify(tenantFindService, never()).findSingleActiveSelfManagedTenantSeq();
         }
 
@@ -145,12 +155,14 @@ class SubdomainTenantAddressingTest {
         @DisplayName("미등록·비활성 결과도 캐시된다 (테넌트 CRUD 시 invalidateAll)")
         void cachesMissAndInactive() {
             when(tenantFindService.findByDomain("unknown.stowbase.example.com")).thenReturn(null);
-            when(tenantFindService.findByDomain(GOOGLE_DOMAIN)).thenReturn(tenant(GOOGLE_SEQ, TenantStatus.INACTIVE, GOOGLE_DOMAIN));
+            when(tenantFindService.findByDomain(GOOGLE_DOMAIN))
+                    .thenReturn(tenant(GOOGLE_SEQ, TenantStatus.INACTIVE, GOOGLE_DOMAIN));
 
             addressing.resolve(requestWithHost("unknown.stowbase.example.com"));
             addressing.resolve(requestWithHost("unknown.stowbase.example.com"));
             addressing.resolve(requestWithHost(GOOGLE_DOMAIN));
-            assertThat(addressing.resolve(requestWithHost(GOOGLE_DOMAIN)).status()).isEqualTo(TenantMatch.Status.INACTIVE);
+            assertThat(addressing.resolve(requestWithHost(GOOGLE_DOMAIN)).status())
+                    .isEqualTo(TenantMatch.Status.INACTIVE);
 
             verify(tenantFindService, times(1)).findByDomain("unknown.stowbase.example.com");
             verify(tenantFindService, times(1)).findByDomain(GOOGLE_DOMAIN);
@@ -159,10 +171,12 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("같은 host 재요청은 캐시 히트, 다른 host 는 각각 조회")
         void cachesPerHost() {
-            when(tenantFindService.findByDomain(ADMIN_DOMAIN)).thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
-            when(tenantFindService.findByDomain(GOOGLE_DOMAIN)).thenReturn(tenant(GOOGLE_SEQ, TenantStatus.ACTIVE, GOOGLE_DOMAIN));
+            when(tenantFindService.findByDomain(ADMIN_DOMAIN))
+                    .thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
+            when(tenantFindService.findByDomain(GOOGLE_DOMAIN))
+                    .thenReturn(tenant(GOOGLE_SEQ, TenantStatus.ACTIVE, GOOGLE_DOMAIN));
 
-            for (String host : new String[]{ADMIN_DOMAIN, GOOGLE_DOMAIN, ADMIN_DOMAIN, GOOGLE_DOMAIN}) {
+            for (String host : new String[] {ADMIN_DOMAIN, GOOGLE_DOMAIN, ADMIN_DOMAIN, GOOGLE_DOMAIN}) {
                 addressing.resolve(requestWithHost(host));
             }
 
@@ -209,7 +223,8 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("베이스에 묶인 테넌트 — 베이스에 입력한 스킴·포트가 호출부 값보다 우선")
         void baseSchemeAndPortWin() {
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", "http", 8443));
+            when(baseDomainFindService.findCurrent())
+                    .thenReturn(new BaseDomainData(1, "stowbase.example.com", "http", 8443));
             TenantData bound = tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN);
             ReflectionTestUtils.setField(bound, "baseDomainSeq", 1);
 
@@ -220,7 +235,8 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("베이스에 포트만 입력 — 스킴은 호출부(요청) 값")
         void basePortOnly() {
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", null, 8443));
+            when(baseDomainFindService.findCurrent())
+                    .thenReturn(new BaseDomainData(1, "stowbase.example.com", null, 8443));
             TenantData bound = tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN);
             ReflectionTestUtils.setField(bound, "baseDomainSeq", 1);
 
@@ -230,7 +246,8 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("베이스에 스킴만 입력 — 포트는 생략(호출부 포트 무시)")
         void baseSchemeOnly() {
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", "https", null));
+            when(baseDomainFindService.findCurrent())
+                    .thenReturn(new BaseDomainData(1, "stowbase.example.com", "https", null));
             TenantData bound = tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN);
             ReflectionTestUtils.setField(bound, "baseDomainSeq", 1);
 
@@ -240,7 +257,8 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("베이스에 묶이지 않은 테넌트(base_domain_seq null) — 베이스 스킴·포트를 적용하지 않음")
         void unboundTenantIgnoresBase() {
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", "http", 8443));
+            when(baseDomainFindService.findCurrent())
+                    .thenReturn(new BaseDomainData(1, "stowbase.example.com", "http", 8443));
 
             assertThat(addressing.origin(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN), "https", null))
                     .isEqualTo("https://admin.stowbase.example.com");
@@ -255,7 +273,8 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("도메인·localhost 는 허용, IPv4·점 없는 다른 호스트명·빈 값은 거부")
         void domainOrLocalhost() {
-            assertThat(addressing.isAcceptableBaseDomain("stowbase.example.com")).isTrue();
+            assertThat(addressing.isAcceptableBaseDomain("stowbase.example.com"))
+                    .isTrue();
             assertThat(addressing.isAcceptableBaseDomain("localhost")).isTrue();
             assertThat(addressing.isAcceptableBaseDomain("192.168.0.10")).isFalse();
             assertThat(addressing.isAcceptableBaseDomain("intranet")).isFalse();
@@ -266,8 +285,10 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("isAcceptableTenantDomain: 합성 domain 이 실제 Host 라 도메인(acme.localhost 포함)·localhost 만 — IPv4 계열은 거부")
         void tenantDomainIsDomainOnly() {
-            assertThat(addressing.isAcceptableTenantDomain("acme.stowbase.example.com")).isTrue();
-            assertThat(addressing.isAcceptableTenantDomain("stowbase.example.com")).isTrue();
+            assertThat(addressing.isAcceptableTenantDomain("acme.stowbase.example.com"))
+                    .isTrue();
+            assertThat(addressing.isAcceptableTenantDomain("stowbase.example.com"))
+                    .isTrue();
             assertThat(addressing.isAcceptableTenantDomain("acme.localhost")).isTrue();
             assertThat(addressing.isAcceptableTenantDomain("localhost")).isTrue();
             assertThat(addressing.isAcceptableTenantDomain("acme.192.168.0.10")).isFalse();

@@ -2,10 +2,9 @@ package com.stowbase.accessrestriction.repository;
 
 import com.stowbase.accessrestriction.data.AccessAllowedIpData;
 import com.stowbase.user.enums.RoleType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_access_allowed_ip 읽기 — 구 AccessAllowedIpMapper.xml 의 findAllByTenantAndRole 을 JPA(JPQL)로(§1 v2 "JPA 우선"). 쓰기는 {@link DefaultAccessAllowedIpRepository}.

@@ -11,15 +11,13 @@ import lombok.Getter;
 public enum LoginType {
     LOCAL("local"),
     OIDC("oidc"),
-    JWT("jwt")
-    ;
-    
+    JWT("jwt");
+
     @JsonValue
     private final String value;
-    
+
     @JsonCreator
     public static LoginType from(String value) {
         return value == null ? null : valueOf(value.toUpperCase());
     }
-    
 }

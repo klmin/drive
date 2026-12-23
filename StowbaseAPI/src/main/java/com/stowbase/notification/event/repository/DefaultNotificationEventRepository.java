@@ -1,10 +1,9 @@
 package com.stowbase.notification.event.repository;
 
 import com.stowbase.notification.event.entity.NotificationEvent;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_notification_event 쓰기 — JPA 위임(§1 v2, 구 NotificationEventMapper.xml 의 save·deleteBySharedByUserSeqList).

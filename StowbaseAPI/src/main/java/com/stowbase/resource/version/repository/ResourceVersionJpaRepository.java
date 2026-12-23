@@ -8,16 +8,15 @@ import com.stowbase.resource.version.data.ResourceVersionWithResourceData;
 import com.stowbase.resource.version.entity.ResourceVersion;
 import com.stowbase.resource.version.enums.ResourceVersionStatus;
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * tb_resource_version Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultResourceVersionQueryRepository}(읽기)·{@link DefaultResourceVersionRepository}(쓰기) 만 주입받아 위임한다.
@@ -30,7 +29,8 @@ interface ResourceVersionJpaRepository extends JpaRepository<ResourceVersion, Lo
 
     /** 계정 완전 삭제 — 스토리지에서 지울 버전 키(생성자 식, 영속 컨텍스트에 안 올림) */
     @Transactional(readOnly = true)
-    @Query("select new com.stowbase.resource.data.ResourceStorageKeyData(v.resourceSaveName) from ResourceVersion v where v.userSeq in :userSeqList")
+    @Query(
+            "select new com.stowbase.resource.data.ResourceStorageKeyData(v.resourceSaveName) from ResourceVersion v where v.userSeq in :userSeqList")
     List<ResourceStorageKeyData> findStorageKeysByUserSeqIn(@Param("userSeqList") Collection<Integer> userSeqList);
 
     // ------------------------------------------------------------------ 읽기
@@ -41,36 +41,49 @@ interface ResourceVersionJpaRepository extends JpaRepository<ResourceVersion, Lo
 
     @Transactional(readOnly = true)
     @Query(SELECT_KEY_DATA + "where v.resourceSeq = :resourceSeq and v.userSeq = :userSeq")
-    List<ResourceVersionKeyData> findKeysByResourceSeqAndUserSeq(@Param("resourceSeq") Long resourceSeq, @Param("userSeq") Integer userSeq);
+    List<ResourceVersionKeyData> findKeysByResourceSeqAndUserSeq(
+            @Param("resourceSeq") Long resourceSeq, @Param("userSeq") Integer userSeq);
 
     @Transactional(readOnly = true)
     @Query(SELECT_KEY_DATA + "where v.resourceSeq in :resourceSeqList and v.userSeq = :userSeq")
-    List<ResourceVersionKeyData> findKeysByResourceSeqInAndUserSeq(@Param("resourceSeqList") Collection<Long> resourceSeqList, @Param("userSeq") Integer userSeq);
+    List<ResourceVersionKeyData> findKeysByResourceSeqInAndUserSeq(
+            @Param("resourceSeqList") Collection<Long> resourceSeqList, @Param("userSeq") Integer userSeq);
 
     /** 단건 — 파티션 키 user_seq 포함 4조건(구 findResourceVersion). 조건이 {@code =} 라 null 인자는 0건 */
     @Transactional(readOnly = true)
-    @Query(SELECT_KEY_DATA + "where v.userSeq = :userSeq and v.resourceVersionSeq = :resourceVersionSeq and v.resourceSeq = :resourceSeq and v.status = :status")
-    Optional<ResourceVersionKeyData> findKey(@Param("userSeq") Integer userSeq, @Param("resourceVersionSeq") Long resourceVersionSeq,
-                                             @Param("resourceSeq") Long resourceSeq, @Param("status") ResourceVersionStatus status);
+    @Query(
+            SELECT_KEY_DATA
+                    + "where v.userSeq = :userSeq and v.resourceVersionSeq = :resourceVersionSeq and v.resourceSeq = :resourceSeq and v.status = :status")
+    Optional<ResourceVersionKeyData> findKey(
+            @Param("userSeq") Integer userSeq,
+            @Param("resourceVersionSeq") Long resourceVersionSeq,
+            @Param("resourceSeq") Long resourceSeq,
+            @Param("status") ResourceVersionStatus status);
 
     /** 버전 + 리소스(이름·저장 이름·크기) — 생성자 식, 엔티티 조인(파티션 키 user_seq 포함). 구 JdbcClient INNER JOIN(5차 패스) */
     @Transactional(readOnly = true)
-    @Query("select new com.stowbase.resource.version.data.ResourceVersionWithResourceData("
-            + "v.resourceVersionSeq, v.userSeq, v.resourceSeq, r.resourceName, v.resourceSaveName, r.resourceSaveName, v.versionNumber, v.sizeByte, r.sizeByte, "
-            + "v.status, v.versionRegisterDate, v.registerUserSeq, v.registerDate) "
-            + "from ResourceVersion v join Resource r on r.resourceSeq = v.resourceSeq and r.userSeq = v.userSeq "
-            + "where v.resourceVersionSeq = :resourceVersionSeq and v.resourceSeq = :resourceSeq and v.userSeq = :userSeq and v.status = :status")
-    Optional<ResourceVersionWithResourceData> findWithResource(@Param("resourceVersionSeq") Long resourceVersionSeq, @Param("resourceSeq") Long resourceSeq,
-                                                               @Param("userSeq") Integer userSeq, @Param("status") ResourceVersionStatus status);
+    @Query(
+            "select new com.stowbase.resource.version.data.ResourceVersionWithResourceData("
+                    + "v.resourceVersionSeq, v.userSeq, v.resourceSeq, r.resourceName, v.resourceSaveName, r.resourceSaveName, v.versionNumber, v.sizeByte, r.sizeByte, "
+                    + "v.status, v.versionRegisterDate, v.registerUserSeq, v.registerDate) "
+                    + "from ResourceVersion v join Resource r on r.resourceSeq = v.resourceSeq and r.userSeq = v.userSeq "
+                    + "where v.resourceVersionSeq = :resourceVersionSeq and v.resourceSeq = :resourceSeq and v.userSeq = :userSeq and v.status = :status")
+    Optional<ResourceVersionWithResourceData> findWithResource(
+            @Param("resourceVersionSeq") Long resourceVersionSeq,
+            @Param("resourceSeq") Long resourceSeq,
+            @Param("userSeq") Integer userSeq,
+            @Param("status") ResourceVersionStatus status);
 
     /** 버전 행 값 선택 머리 — 쓰기 흐름의 잠금 결과(엔티티를 영속성 컨텍스트에 올리지 않음 — detach 불필요, W8) */
-    String SELECT_ROW_DATA = "select new com.stowbase.resource.version.data.ResourceVersionRowData(v.resourceVersionSeq, v.userSeq, v.ownerSeq, v.resourceSeq, "
-            + "v.resourceSaveName, v.versionNumber, v.sizeByte, v.status, v.versionRegisterDate, v.updateUserSeq, v.updateDate) from ResourceVersion v ";
+    String SELECT_ROW_DATA =
+            "select new com.stowbase.resource.version.data.ResourceVersionRowData(v.resourceVersionSeq, v.userSeq, v.ownerSeq, v.resourceSeq, "
+                    + "v.resourceSaveName, v.versionNumber, v.sizeByte, v.status, v.versionRegisterDate, v.updateUserSeq, v.updateDate) from ResourceVersion v ";
 
     /** 리소스의 모든 버전 행 잠금(FOR UPDATE — 생성자 식에도 붙는 것을 ResourceVersionRowLockTest 로 확인), version_number 순. 호출부 트랜잭션 안에서만 */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query(SELECT_ROW_DATA + "where v.userSeq = :userSeq and v.resourceSeq = :resourceSeq order by v.versionNumber")
-    List<ResourceVersionRowData> lockAllByResource(@Param("userSeq") Integer userSeq, @Param("resourceSeq") Long resourceSeq);
+    List<ResourceVersionRowData> lockAllByResource(
+            @Param("userSeq") Integer userSeq, @Param("resourceSeq") Long resourceSeq);
 
     // ------------------------------------------------------------------ UPDATE
 
@@ -83,20 +96,29 @@ interface ResourceVersionJpaRepository extends JpaRepository<ResourceVersion, Lo
      */
     @Transactional
     @Modifying
-    @Query("update ResourceVersion v set v.versionNumber = v.versionNumber + :delta, v.updateUserSeq = :#{#stamp.userSeq}, v.updateDate = :#{#stamp.date} "
-            + "where v.userSeq = :userSeq and v.resourceSeq = :resourceSeq and v.status = :status "
-            + "and (:versionNumber is null or v.versionNumber > :versionNumber)")
-    int shiftVersionNumbers(@Param("userSeq") Integer userSeq, @Param("resourceSeq") Long resourceSeq, @Param("status") ResourceVersionStatus status,
-                            @Param("versionNumber") Integer versionNumber, @Param("delta") int delta,
-                            @Param("stamp") UpdateStamp stamp);
+    @Query(
+            "update ResourceVersion v set v.versionNumber = v.versionNumber + :delta, v.updateUserSeq = :#{#stamp.userSeq}, v.updateDate = :#{#stamp.date} "
+                    + "where v.userSeq = :userSeq and v.resourceSeq = :resourceSeq and v.status = :status "
+                    + "and (:versionNumber is null or v.versionNumber > :versionNumber)")
+    int shiftVersionNumbers(
+            @Param("userSeq") Integer userSeq,
+            @Param("resourceSeq") Long resourceSeq,
+            @Param("status") ResourceVersionStatus status,
+            @Param("versionNumber") Integer versionNumber,
+            @Param("delta") int delta,
+            @Param("stamp") UpdateStamp stamp);
 
     /** 소유자 이전 — 연관 행 벌크(계획 §7-5, 본 행은 Resource 쪽). 조건부 다건이라 변경 감지가 아니다 */
     @Transactional
     @Modifying
-    @Query("update ResourceVersion v set v.userSeq = :changeUserSeq, v.updateUserSeq = :#{#stamp.userSeq}, v.updateDate = :#{#stamp.date} "
-            + "where v.userSeq = :userSeq and v.resourceSeq in :resourceSeqList")
-    int updateUserSeqForResources(@Param("userSeq") Integer userSeq, @Param("resourceSeqList") Collection<Long> resourceSeqList, @Param("changeUserSeq") Integer changeUserSeq,
-                                  @Param("stamp") UpdateStamp stamp);
+    @Query(
+            "update ResourceVersion v set v.userSeq = :changeUserSeq, v.updateUserSeq = :#{#stamp.userSeq}, v.updateDate = :#{#stamp.date} "
+                    + "where v.userSeq = :userSeq and v.resourceSeq in :resourceSeqList")
+    int updateUserSeqForResources(
+            @Param("userSeq") Integer userSeq,
+            @Param("resourceSeqList") Collection<Long> resourceSeqList,
+            @Param("changeUserSeq") Integer changeUserSeq,
+            @Param("stamp") UpdateStamp stamp);
 
     // ------------------------------------------------------------------ DELETE
 
@@ -108,7 +130,8 @@ interface ResourceVersionJpaRepository extends JpaRepository<ResourceVersion, Lo
     @Transactional
     @Modifying
     @Query("delete from ResourceVersion v where v.userSeq = :userSeq and v.resourceSeq in :resourceSeqList")
-    int deleteByUserSeqAndResourceSeqIn(@Param("userSeq") Integer userSeq, @Param("resourceSeqList") Collection<Long> resourceSeqList);
+    int deleteByUserSeqAndResourceSeqIn(
+            @Param("userSeq") Integer userSeq, @Param("resourceSeqList") Collection<Long> resourceSeqList);
 
     @Transactional
     @Modifying

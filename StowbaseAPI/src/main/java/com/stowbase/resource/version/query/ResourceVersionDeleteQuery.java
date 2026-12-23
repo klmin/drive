@@ -6,9 +6,8 @@ import lombok.Getter;
 @Builder
 @Getter
 public class ResourceVersionDeleteQuery {
-    
+
     private Long resourceVersionSeq;
     private Integer userSeq;
     private Long resourceSeq;
-    
 }

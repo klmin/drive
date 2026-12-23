@@ -1,10 +1,3 @@
 package com.stowbase.sso.result;
 
-
-public record SsoCallbackResult
-(
-        String token
-        
-)
-{
-}
+public record SsoCallbackResult(String token) {}

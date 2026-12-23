@@ -3,13 +3,12 @@ package com.stowbase.global.cache;
 import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.util.UUID;
 
 /**
  * Redis pub/sub 으로 무효화를 알린다 — 채널 하나({@code <prefix>cache-invalidate}), payload {@code 보낸WAS:캐시이름:키}.
@@ -29,7 +28,8 @@ public class RedisCacheInvalidationBroadcaster implements CacheInvalidationBroad
     private final String channel;
     private final Counter failures;
 
-    public RedisCacheInvalidationBroadcaster(StringRedisTemplate redis, StowbaseRedisProperty property, MeterRegistry meterRegistry) {
+    public RedisCacheInvalidationBroadcaster(
+            StringRedisTemplate redis, StowbaseRedisProperty property, MeterRegistry meterRegistry) {
         this.redis = redis;
         this.channel = channel(property);
         this.failures = Counter.builder("stowbase.cache.invalidation.publish.failures")

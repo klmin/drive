@@ -7,5 +7,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum ResourceVersionType {
-    CURRENT, HISTORY;
+    CURRENT,
+    HISTORY;
 }

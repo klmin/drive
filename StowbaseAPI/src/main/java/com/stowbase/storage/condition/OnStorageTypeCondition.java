@@ -1,13 +1,12 @@
 package com.stowbase.storage.condition;
 
 import com.stowbase.storage.enums.StorageType;
+import java.util.Arrays;
+import java.util.Map;
 import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;
 import org.springframework.util.StringUtils;
-
-import java.util.Arrays;
-import java.util.Map;
 
 /** {@link ConditionalOnStorageType} 구현. */
 public class OnStorageTypeCondition implements Condition {

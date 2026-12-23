@@ -1,13 +1,29 @@
 package com.stowbase.cleanup.storage;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.clearInvocations;
+import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.mockingDetails;
+
 import com.stowbase.cleanup.storage.constants.StorageDeletionConstants;
 import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
+import com.stowbase.common.TestS3Container;
 import com.stowbase.event.resource.ResourceDeletedEvent;
 import com.stowbase.storage.properties.S3ConnectionProperty;
 import com.stowbase.storage.properties.StorageProperty;
 import com.stowbase.storage.result.StorageDeleteObjectsResult;
 import com.stowbase.storage.service.S3StorageService;
 import com.stowbase.storage.service.StorageService;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -23,28 +39,11 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import com.stowbase.common.TestS3Container;
 import org.testcontainers.containers.GenericContainer;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3AsyncClient;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.S3Object;
-
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.stream.IntStream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.Mockito.clearInvocations;
-import static org.mockito.Mockito.doAnswer;
-import static org.mockito.Mockito.mockingDetails;
 
 /**
  * 스토리지 삭제 대기열 대량 검증 — 실제 S3 호환 스토리지(MinIO 컨테이너)와 Testcontainers PG 로
@@ -74,7 +73,8 @@ class StorageDeletionBulkIntegrationTest {
     @DynamicPropertySource
     static void storageProperties(DynamicPropertyRegistry registry) {
         registry.add("storage.type", () -> "ceph");
-        registry.add("storage.connection.endpoint", () -> "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000));
+        registry.add(
+                "storage.connection.endpoint", () -> "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000));
         registry.add("storage.connection.access-key", () -> ACCESS_KEY);
         registry.add("storage.connection.secret-key", () -> SECRET_KEY);
         registry.add("storage.connection.bucket-name", () -> BUCKET);
@@ -82,20 +82,28 @@ class StorageDeletionBulkIntegrationTest {
 
     @Autowired
     private ApplicationEventPublisher publisher;
+
     @Autowired
     private PlatformTransactionManager transactionManager;
+
     @Autowired
     private StorageDeletionProcessor processor;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private S3Client s3Client;
+
     @Autowired
     private S3AsyncClient s3AsyncClient;
+
     @Autowired
     private S3ConnectionProperty connection;
+
     @Autowired
     private StorageProperty storageProperty;
+
     @MockitoSpyBean
     private StorageService storageService;
 
@@ -114,16 +122,23 @@ class StorageDeletionBulkIntegrationTest {
         // processDue 는 대기열 전체를 처리하고 이 테스트는 처리 건수·묶음 크기를 단언하므로, 같은 DB 를 쓴 앞 테스트가 남긴 행을 먼저 비운다
         jdbc.update("DELETE FROM tb_storage_deletion");
         doAnswer(invocation -> {
-            List<String> keys = invocation.getArgument(0);
-            if (!injectFailures.get()) {
-                return invocation.callRealMethod();
-            }
-            // 실패 대상이 아닌 키는 실제 구현(스파이가 아닌 별도 인스턴스)으로 지우고, 실패 대상 키만 실패로 합친다
-            List<String> passThrough = keys.stream().filter(k -> !k.endsWith("-fail")).toList();
-            Map<String, String> failed = new HashMap<>(realStorage.deleteObjectsReportingFailures(passThrough).failedKeys());
-            keys.stream().filter(k -> k.endsWith("-fail")).forEach(k -> failed.put(k, "SimulatedError: injected"));
-            return new StorageDeleteObjectsResult(failed);
-        }).when(storageService).deleteObjectsReportingFailures(anyList());
+                    List<String> keys = invocation.getArgument(0);
+                    if (!injectFailures.get()) {
+                        return invocation.callRealMethod();
+                    }
+                    // 실패 대상이 아닌 키는 실제 구현(스파이가 아닌 별도 인스턴스)으로 지우고, 실패 대상 키만 실패로 합친다
+                    List<String> passThrough =
+                            keys.stream().filter(k -> !k.endsWith("-fail")).toList();
+                    Map<String, String> failed = new HashMap<>(realStorage
+                            .deleteObjectsReportingFailures(passThrough)
+                            .failedKeys());
+                    keys.stream()
+                            .filter(k -> k.endsWith("-fail"))
+                            .forEach(k -> failed.put(k, "SimulatedError: injected"));
+                    return new StorageDeleteObjectsResult(failed);
+                })
+                .when(storageService)
+                .deleteObjectsReportingFailures(anyList());
     }
 
     @AfterEach
@@ -138,13 +153,14 @@ class StorageDeletionBulkIntegrationTest {
     }
 
     private void upload(List<String> keys) {
-        keys.parallelStream().forEach(key ->
-                s3Client.putObject(req -> req.bucket(BUCKET).key(key), RequestBody.fromString("x")));
+        keys.parallelStream()
+                .forEach(key -> s3Client.putObject(req -> req.bucket(BUCKET).key(key), RequestBody.fromString("x")));
     }
 
     private int objectCount() {
-        return (int) s3Client.listObjectsV2Paginator(req -> req.bucket(BUCKET).prefix(run))
-                             .contents().stream().map(S3Object::key).count();
+        return (int) s3Client.listObjectsV2Paginator(req -> req.bucket(BUCKET).prefix(run)).contents().stream()
+                .map(S3Object::key)
+                .count();
     }
 
     private void publishInTransaction(List<String> keys) {
@@ -152,12 +168,16 @@ class StorageDeletionBulkIntegrationTest {
     }
 
     private int rowCount() {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM tb_storage_deletion WHERE storage_key LIKE ?", Integer.class, run + "%");
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tb_storage_deletion WHERE storage_key LIKE ?", Integer.class, run + "%");
     }
 
     private void makeDue(String keySuffixLike, int attemptCount) {
-        jdbc.update("UPDATE tb_storage_deletion SET next_attempt_date = ?, attempt_count = ? WHERE storage_key LIKE ?",
-                Timestamp.from(Instant.now().minusSeconds(1)), attemptCount, run + "%" + keySuffixLike);
+        jdbc.update(
+                "UPDATE tb_storage_deletion SET next_attempt_date = ?, attempt_count = ? WHERE storage_key LIKE ?",
+                Timestamp.from(Instant.now().minusSeconds(1)),
+                attemptCount,
+                run + "%" + keySuffixLike);
     }
 
     /** 스파이에 기록된 처리 호출의 키 수 목록 */
@@ -212,7 +232,8 @@ class StorageDeletionBulkIntegrationTest {
         assertThat(objectCount()).as("스토리지 객체 전부 삭제").isZero();
         // 행 3,000 = 1000행 묶음 3개. 세 번째 묶음은 남은 800행 + 재등록 200행(이미 지운 키 → 없는 키도 성공)
         assertThat(deleteCallSizes()).as("스토리지 호출당 키 수").containsExactly(1_000, 1_000, 1_000);
-        System.out.printf("[StorageDeletionBulk] upload 2,500: %d ms, process 3,000 rows: %d ms%n", uploadMs, processMs);
+        System.out.printf(
+                "[StorageDeletionBulk] upload 2,500: %d ms, process 3,000 rows: %d ms%n", uploadMs, processMs);
     }
 
     @Test
@@ -224,13 +245,16 @@ class StorageDeletionBulkIntegrationTest {
 
         Throwable thrown = org.assertj.core.api.Assertions.catchThrowable(() -> tx.executeWithoutResult(status -> {
             // 비즈니스 쓰기 흉내 — 같은 트랜잭션의 일반 DB 쓰기
-            jdbc.update("INSERT INTO tb_storage_deletion (storage_key, attempt_count, next_attempt_date, register_date) VALUES (?, 0, now(), now())", businessMarker);
+            jdbc.update(
+                    "INSERT INTO tb_storage_deletion (storage_key, attempt_count, next_attempt_date, register_date) VALUES (?, 0, now(), now())",
+                    businessMarker);
             publisher.publishEvent(new ResourceDeletedEvent(List.of(validKey)));
             publisher.publishEvent(new ResourceDeletedEvent(List.of(tooLongKey)));
         }));
 
         assertThat(thrown).as("등록 실패가 호출부까지 올라옴").isNotNull();
-        System.out.println("[StorageDeletionBulk] register failure: " + thrown.getClass().getName());
+        System.out.println(
+                "[StorageDeletionBulk] register failure: " + thrown.getClass().getName());
         assertThat(rowCount()).as("비즈니스 쓰기·정상 등록까지 전부 롤백").isZero();
     }
 
@@ -252,16 +276,21 @@ class StorageDeletionBulkIntegrationTest {
 
         assertThat(deleted).isEqualTo(1_350);
         assertThat(objectCount()).as("성공 키 객체는 실제로 지워짐").isZero();
-        assertThat(deleteCallSizes()).as("1,500행 = 1000 + 500, 실패 행은 같은 실행에서 다시 조회되지 않음").containsExactly(1_000, 500);
+        assertThat(deleteCallSizes())
+                .as("1,500행 = 1000 + 500, 실패 행은 같은 실행에서 다시 조회되지 않음")
+                .containsExactly(1_000, 500);
 
         List<Map<String, Object>> rows = jdbc.queryForList(
-                "SELECT storage_key, attempt_count, next_attempt_date, last_error FROM tb_storage_deletion WHERE storage_key LIKE ?", run + "%");
+                "SELECT storage_key, attempt_count, next_attempt_date, last_error FROM tb_storage_deletion WHERE storage_key LIKE ?",
+                run + "%");
         assertThat(rows).hasSize(150).allSatisfy(r -> {
             assertThat((String) r.get("storage_key")).endsWith("-fail");
             assertThat(r.get("attempt_count")).isEqualTo(1);
             assertThat(r.get("last_error")).isEqualTo("SimulatedError: injected");
             Instant next = ((Timestamp) r.get("next_attempt_date")).toInstant();
-            assertThat(next).as("백오프 2^0 = 1분").isBetween(before.plusSeconds(59), Instant.now().plusSeconds(61));
+            assertThat(next)
+                    .as("백오프 2^0 = 1분")
+                    .isBetween(before.plusSeconds(59), Instant.now().plusSeconds(61));
         });
 
         clearInvocations(storageService);
@@ -284,17 +313,25 @@ class StorageDeletionBulkIntegrationTest {
                 "SELECT attempt_count, next_attempt_date FROM tb_storage_deletion WHERE storage_key LIKE ?", run + "%");
         assertThat(rows).hasSize(20).allSatisfy(r -> {
             assertThat(r.get("attempt_count")).isEqualTo(4);
-            assertThat(((Timestamp) r.get("next_attempt_date")).toInstant()).isBetween(before.plusSeconds(8 * 60 - 1), Instant.now().plusSeconds(8 * 60 + 1));
+            assertThat(((Timestamp) r.get("next_attempt_date")).toInstant())
+                    .isBetween(before.plusSeconds(8 * 60 - 1), Instant.now().plusSeconds(8 * 60 + 1));
         });
 
         // 실패 전 9회 → 이번 실패로 10회 = 데드레터
         makeDue("-fail", StorageDeletionConstants.MAX_ATTEMPT_COUNT - 1);
         processor.processDue();
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_storage_deletion WHERE storage_key LIKE ? AND attempt_count = ?",
-                Integer.class, run + "%", StorageDeletionConstants.MAX_ATTEMPT_COUNT)).isEqualTo(20);
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM tb_storage_deletion WHERE storage_key LIKE ? AND attempt_count = ?",
+                        Integer.class,
+                        run + "%",
+                        StorageDeletionConstants.MAX_ATTEMPT_COUNT))
+                .isEqualTo(20);
 
         // 시각이 지나도 데드레터는 조회되지 않는다
-        jdbc.update("UPDATE tb_storage_deletion SET next_attempt_date = ? WHERE storage_key LIKE ?", Timestamp.from(Instant.now().minusSeconds(3600)), run + "%");
+        jdbc.update(
+                "UPDATE tb_storage_deletion SET next_attempt_date = ? WHERE storage_key LIKE ?",
+                Timestamp.from(Instant.now().minusSeconds(3600)),
+                run + "%");
         clearInvocations(storageService);
         assertThat(processor.processDue()).isZero();
         assertThat(deleteCallSizes()).as("데드레터는 스토리지로 보내지 않음").isEmpty();

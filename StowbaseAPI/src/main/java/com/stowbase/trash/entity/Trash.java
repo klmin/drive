@@ -6,8 +6,6 @@ import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.PartitionKey;
 
-import java.time.Instant;
-
 /**
  * tb_trash — 휴지통 행(사용자 × 리소스). JPA 매핑(§1 v2): INSERT 는 {@code save}(IDENTITY 라 저장 순간 INSERT, identity 키·리스너 register_*), 삭제 3종은 JPQL, 목록(조인 DTO·동적 정렬·커서)만 JdbcClient.
  * <p>
@@ -25,8 +23,10 @@ public class Trash extends BaseRegisterEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long trashSeq;
-    @PartitionKey   // tb_trash PARTITION BY HASH (user_seq) — 엔티티 기반 UPDATE·DELETE 가 생기면 WHERE 에 user_seq 를 붙여 파티션을 좁힌다(지금은 INSERT 전용, 삭제는 JPQL — W3 10-13)
-    private Integer userSeq;
-    private Long resourceSeq;
 
+    @PartitionKey // tb_trash PARTITION BY HASH (user_seq) — 엔티티 기반 UPDATE·DELETE 가 생기면 WHERE 에 user_seq 를 붙여 파티션을
+    // 좁힌다(지금은 INSERT 전용, 삭제는 JPQL — W3 10-13)
+    private Integer userSeq;
+
+    private Long resourceSeq;
 }

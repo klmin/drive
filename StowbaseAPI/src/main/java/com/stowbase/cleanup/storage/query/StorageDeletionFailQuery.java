@@ -9,11 +9,4 @@ import java.time.Instant;
  * @param nextAttemptDate    다음 시도 가능 시각(백오프 적용)
  * @param lastError          실패 사유(컬럼 길이에 맞춰 자른 값)
  */
-public record StorageDeletionFailQuery
-(
-    Long storageDeletionSeq,
-    Instant nextAttemptDate,
-    String lastError
-)
-{
-}
+public record StorageDeletionFailQuery(Long storageDeletionSeq, Instant nextAttemptDate, String lastError) {}

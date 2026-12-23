@@ -1,5 +1,7 @@
 package com.stowbase.upload.session.metrics;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.upload.session.enums.UploadSessionFailReason;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
@@ -7,8 +9,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("업로드 세션 지표")
 class UploadSessionMetricsTest {
@@ -24,11 +24,18 @@ class UploadSessionMetricsTest {
     }
 
     private double ended(String result, String reason) {
-        return registry.get(UploadSessionMetrics.ENDED).tag("result", result).tag("reason", reason).counter().count();
+        return registry.get(UploadSessionMetrics.ENDED)
+                .tag("result", result)
+                .tag("reason", reason)
+                .counter()
+                .count();
     }
 
     private long startedCount(String kind) {
-        return registry.get(UploadSessionMetrics.SIZE).tag("kind", kind).summary().count();
+        return registry.get(UploadSessionMetrics.SIZE)
+                .tag("kind", kind)
+                .summary()
+                .count();
     }
 
     @Test
@@ -49,7 +56,11 @@ class UploadSessionMetricsTest {
         metrics.started(null, 100);
 
         assertThat(startedCount("chunk")).isEqualTo(1);
-        assertThat(registry.get(UploadSessionMetrics.SIZE).tag("kind", "chunk").summary().totalAmount()).isEqualTo(40d * 1024 * 1024);
+        assertThat(registry.get(UploadSessionMetrics.SIZE)
+                        .tag("kind", "chunk")
+                        .summary()
+                        .totalAmount())
+                .isEqualTo(40d * 1024 * 1024);
         assertThat(startedCount("server")).isEqualTo(1);
     }
 
@@ -82,7 +93,7 @@ class UploadSessionMetricsTest {
         TransactionSynchronizationManager.initSynchronization();
         metrics.completed();
         TransactionSynchronizationManager.getSynchronizations()
-                                         .forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
+                .forEach(s -> s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK));
         assertThat(ended("completed", "none")).isEqualTo(1);
     }
 }

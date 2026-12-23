@@ -7,7 +7,5 @@ import org.junit.jupiter.api.Test;
 class StowbaseApplicationTests {
 
     @Test
-    void contextLoads() {
-    }
-
+    void contextLoads() {}
 }

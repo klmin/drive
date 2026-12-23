@@ -6,14 +6,13 @@ import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
+import java.time.Duration;
 import software.amazon.awssdk.core.interceptor.Context;
 import software.amazon.awssdk.core.interceptor.ExecutionAttributes;
 import software.amazon.awssdk.core.interceptor.ExecutionInterceptor;
 import software.amazon.awssdk.http.HttpMetric;
 import software.amazon.awssdk.metrics.MetricCollection;
 import software.amazon.awssdk.metrics.MetricPublisher;
-
-import java.time.Duration;
 
 /**
  * S3 동기 클라이언트 HTTP 커넥션 풀 지표({@code stowbase.s3.http.*}).
@@ -67,8 +66,8 @@ public class S3HttpPoolMetrics implements MetricPublisher, ExecutionInterceptor 
     @Override
     public void publish(MetricCollection apiCall) {
         apiCall.childrenWithName(ATTEMPT)
-               .flatMap(attempt -> attempt.childrenWithName(HTTP_CLIENT))
-               .forEach(this::record);
+                .flatMap(attempt -> attempt.childrenWithName(HTTP_CLIENT))
+                .forEach(this::record);
     }
 
     private void record(MetricCollection http) {

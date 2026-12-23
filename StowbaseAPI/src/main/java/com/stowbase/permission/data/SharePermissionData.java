@@ -39,5 +39,4 @@ public class SharePermissionData implements ResourcePermissionAccessor {
     private Boolean shareTargetCanDelete;
     private Boolean shareTargetCanShare;
     private Integer shareTargetDepth;
-
 }

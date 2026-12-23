@@ -7,11 +7,12 @@ import com.stowbase.tenant.enums.TenantStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", imports = {TenantStatus.class, LoginType.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {TenantStatus.class, LoginType.class})
 public interface TenantConverter {
 
     @Mapping(target = "status", expression = "java(TenantStatus.ACTIVE)")
     @Mapping(target = "loginType", expression = "java(LoginType.LOCAL)")
     Tenant toSaveTenant(TenantSaveDto dto);
-
 }

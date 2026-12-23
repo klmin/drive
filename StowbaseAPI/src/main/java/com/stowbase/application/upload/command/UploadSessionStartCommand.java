@@ -12,14 +12,10 @@ import com.stowbase.resource.enums.ResourceSaveType;
  * @param size            전체 크기(byte)
  * @param saveType        null 이면 DUPLICATE
  */
-public record UploadSessionStartCommand
-(
-    Integer sharedByUserSeq,
-    Long parentFolderSeq,
-    Long resourceSeq,
-    String fileName,
-    long size,
-    ResourceSaveType saveType
-)
-{
-}
+public record UploadSessionStartCommand(
+        Integer sharedByUserSeq,
+        Long parentFolderSeq,
+        Long resourceSeq,
+        String fileName,
+        long size,
+        ResourceSaveType saveType) {}

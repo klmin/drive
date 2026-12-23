@@ -2,10 +2,4 @@ package com.stowbase.partition;
 
 import java.util.List;
 
-public record UserResourceGroup
-(
-    Integer userSeq,
-    List<Long> resourceSeqList
-)
-{
-}
+public record UserResourceGroup(Integer userSeq, List<Long> resourceSeqList) {}

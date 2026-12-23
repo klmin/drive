@@ -8,18 +8,16 @@ import com.thinkfree.governance.sdk.client.IngestResult;
 import com.thinkfree.governance.sdk.http.JdkHttpTransport;
 import com.thinkfree.governance.sdk.json.jackson.JacksonJsonCodec;
 import com.thinkfree.governance.sdk.model.Actor;
+import com.thinkfree.governance.sdk.model.Change;
 import com.thinkfree.governance.sdk.model.Context;
 import com.thinkfree.governance.sdk.model.EventIn;
-import com.thinkfree.governance.sdk.model.Change;
 import com.thinkfree.governance.sdk.model.EventObject;
 import com.thinkfree.governance.sdk.model.Origin;
 import com.thinkfree.governance.sdk.model.Outcome;
 import com.thinkfree.governance.sdk.model.Scope;
-
 import java.net.URI;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Map;
 
 /**
  * 로컬 수동 스모크 테스트 — Stowbase 앱/공유 흐름 없이 SDK로 샘플 이벤트 1건을 로컬 Governance 서버로 직접 전송하고
@@ -90,15 +88,32 @@ public final class GovernanceSdkManualSmokeTest {
                 .setSourceEventCategory("FILE_FOLDER")
                 .setOccurredAt("2026-07-09T11:15:30.123Z")
                 .setOrigin(Origin.newBuilder()
-                        .setSystem("TFD").setComponent("SERVER").setInstanceId("tfd-local-smoke").build())
+                        .setSystem("TFD")
+                        .setComponent("SERVER")
+                        .setInstanceId("tfd-local-smoke")
+                        .build())
                 .setActor(actor)
-                .setScope(Scope.newBuilder().setType("TENANT").setId("27").setName("ACME").build())
+                .setScope(Scope.newBuilder()
+                        .setType("TENANT")
+                        .setId("27")
+                        .setName("ACME")
+                        .build())
                 .setObject(EventObject.newBuilder()
-                        .setType("FILE").setId("942").setName("기술명세서_v2.docx").setPath("/개발팀").setStorage("TFD").build())
+                        .setType("FILE")
+                        .setId("942")
+                        .setName("기술명세서_v2.docx")
+                        .setPath("/개발팀")
+                        .setStorage("TFD")
+                        .build())
                 .setOutcome(Outcome.newBuilder().setStatus("SUCCESS").build())
-                .setContext(Context.newBuilder().setChannel("WEB").setClientIp("203.0.113.24").build())
+                .setContext(Context.newBuilder()
+                        .setChannel("WEB")
+                        .setClientIp("203.0.113.24")
+                        .build())
                 .setChange(Change.newBuilder()
-                        .setBefore("기술명세서_초안.docx").setAfter("기술명세서_v2.docx").build())
+                        .setBefore("기술명세서_초안.docx")
+                        .setAfter("기술명세서_v2.docx")
+                        .build())
                 .build();
     }
 

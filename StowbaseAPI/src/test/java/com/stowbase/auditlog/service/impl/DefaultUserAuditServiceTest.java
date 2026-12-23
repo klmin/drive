@@ -1,6 +1,8 @@
 package com.stowbase.auditlog.service.impl;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.auditlog.context.AuditLogContext;
 import com.stowbase.auditlog.context.AuditLogContextHolder;
 import com.stowbase.auditlog.enums.EventName;
@@ -8,16 +10,14 @@ import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.auditlog.support.UserInfoUpdateAuditSupport;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.objectmapper.util.ObjectMapperUtil;
-import com.stowbase.user.data.UserPendingDeleteData;
 import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserPendingDeleteData;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.role.service.UserRoleFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * UserAuditService가 각 이벤트에 대해 ThreadLocal 홀더에 채우는 context 내용을 검증한다.
@@ -27,8 +27,8 @@ import static org.mockito.BDDMockito.given;
 class DefaultUserAuditServiceTest extends AuditMockTest {
 
     private final UserRoleFindService userRoleFindService = Mockito.mock(UserRoleFindService.class);
-    private final UserAuditService userAuditService =
-            new DefaultUserAuditService(new UserInfoUpdateAuditSupport(new ObjectMapperUtil(new ObjectMapper()), userRoleFindService));
+    private final UserAuditService userAuditService = new DefaultUserAuditService(
+            new UserInfoUpdateAuditSupport(new ObjectMapperUtil(new ObjectMapper()), userRoleFindService));
 
     private UserDetailData userMock(int seq, RoleType role) {
         UserDetailData u = Mockito.mock(UserDetailData.class);

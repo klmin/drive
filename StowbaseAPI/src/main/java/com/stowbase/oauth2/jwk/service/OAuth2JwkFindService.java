@@ -1,7 +1,6 @@
 package com.stowbase.oauth2.jwk.service;
 
 import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
-
 import java.util.List;
 
 public interface OAuth2JwkFindService {

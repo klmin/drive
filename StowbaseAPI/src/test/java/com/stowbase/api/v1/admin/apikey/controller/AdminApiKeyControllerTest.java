@@ -1,6 +1,16 @@
 package com.stowbase.api.v1.admin.apikey.controller;
 
-import tools.jackson.core.type.TypeReference;
+import static com.stowbase.fixture.ApiKeyPathFixtures.ACTIVATE;
+import static com.stowbase.fixture.ApiKeyPathFixtures.ADMIN_BASE_URL;
+import static com.stowbase.fixture.ApiKeyPathFixtures.DEACTIVATE;
+import static com.stowbase.fixture.ApiKeyPathFixtures.EXPIRE_DATE;
+import static com.stowbase.fixture.ApiKeyPathFixtures.REISSUE;
+import static com.stowbase.fixture.ApiKeyScopeFixtures.READ_SCOPES;
+import static com.stowbase.fixture.ApiKeyScopeFixtures.WRITE_SCOPES;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
@@ -12,6 +22,9 @@ import com.stowbase.api.v1.admin.apikey.response.ApiKeyReissueResponse;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.util.StringUtil;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -21,21 +34,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-
-import static com.stowbase.fixture.ApiKeyPathFixtures.ACTIVATE;
-import static com.stowbase.fixture.ApiKeyPathFixtures.ADMIN_BASE_URL;
-import static com.stowbase.fixture.ApiKeyPathFixtures.DEACTIVATE;
-import static com.stowbase.fixture.ApiKeyPathFixtures.EXPIRE_DATE;
-import static com.stowbase.fixture.ApiKeyPathFixtures.REISSUE;
-import static com.stowbase.fixture.ApiKeyScopeFixtures.READ_SCOPES;
-import static com.stowbase.fixture.ApiKeyScopeFixtures.WRITE_SCOPES;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import tools.jackson.core.type.TypeReference;
 
 @Slf4j
 @WithMockUserCustom(userSeq = AdminApiKeyControllerTest.LOGIN_USER_SEQ)
@@ -90,14 +89,15 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
 
     /** 현재 요청 테넌트 — 목록에 나온 키가 곧 그 테넌트 소속이다 */
     private int currentTenantSeq() {
-        return jdbc.queryForObject("SELECT tenant_seq FROM tb_api_key WHERE api_key_seq = ?",
-                Integer.class, listedKeySeq(RoleType.ADMIN));
+        return jdbc.queryForObject(
+                "SELECT tenant_seq FROM tb_api_key WHERE api_key_seq = ?", Integer.class, listedKeySeq(RoleType.ADMIN));
     }
 
     private int otherTenantKeySeq() {
         var found = jdbc.queryForList(
                 "SELECT api_key_seq FROM tb_api_key WHERE tenant_seq IS NOT NULL AND tenant_seq <> ? LIMIT 1",
-                Integer.class, currentTenantSeq());
+                Integer.class,
+                currentTenantSeq());
         assumeTrue(!found.isEmpty(), "다른 테넌트 키가 없어 건너뜀");
         return found.get(0);
     }
@@ -109,7 +109,8 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
         Object cv = null;
 
         var cursorPagingRequest = new CursorPagingRequest(cv, ci, null, ps);
-        ApiResponse<List<ApiKeyListResponse>> response = getForObject(null, cursorPagingRequest, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<ApiKeyListResponse>> response =
+                getForObject(null, cursorPagingRequest, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
@@ -120,7 +121,8 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     void list_containsTargetUserAndRoleType() {
         var cursorPagingRequest = new CursorPagingRequest(null, null, null, 5);
 
-        ApiResponse<List<ApiKeyListResponse>> response = getForObject(null, cursorPagingRequest, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<ApiKeyListResponse>> response =
+                getForObject(null, cursorPagingRequest, new TypeReference<>() {}, status().isOk());
 
         response.getData().forEach(apiKey -> {
             assertNotNull(apiKey.userSeq());
@@ -141,8 +143,12 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
                 getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         response.getData().forEach(apiKey -> {
-            assertEquals(LOGIN_USER_SEQ, jdbc.queryForObject(
-                    "SELECT register_user_seq FROM tb_api_key WHERE api_key_seq = ?", Integer.class, apiKey.apiKeySeq()));
+            assertEquals(
+                    LOGIN_USER_SEQ,
+                    jdbc.queryForObject(
+                            "SELECT register_user_seq FROM tb_api_key WHERE api_key_seq = ?",
+                            Integer.class,
+                            apiKey.apiKeySeq()));
             assertNotNull(apiKey.userId());
             assertNotNull(apiKey.userName());
         });
@@ -152,10 +158,12 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(RESPONSE_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create() {
-        //setTestHost("default-add.stowbase.example.com");
-        var request = new AdminApiKeyCreateRequest(null, TEST_KEY_NAME_PREFIX + " 1", "테스트1", LocalDate.now().plusYears(1), READ_SCOPES);
+        // setTestHost("default-add.stowbase.example.com");
+        var request = new AdminApiKeyCreateRequest(
+                null, TEST_KEY_NAME_PREFIX + " 1", "테스트1", LocalDate.now().plusYears(1), READ_SCOPES);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData());
         assertNotNull(response.getData().apiKey());
@@ -165,30 +173,32 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void create_whenKeyNameIsBlank_returnsBadRequest() {
-        var request = new AdminApiKeyCreateRequest(null, "  ", "사내 CRUD 테스트", LocalDate.now().plusYears(1), READ_SCOPES);
+        var request = new AdminApiKeyCreateRequest(
+                null, "  ", "사내 CRUD 테스트", LocalDate.now().plusYears(1), READ_SCOPES);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
         assertFalse(response.isResult());
-        
     }
 
     @Test
     @Transactional
     void create_whenKeyPurposeIsBlank_returnsBadRequest() {
-        var request = new AdminApiKeyCreateRequest(null, "TotalPay 테스트", "  ", LocalDate.now().plusYears(1), READ_SCOPES);
+        var request = new AdminApiKeyCreateRequest(
+                null, "TotalPay 테스트", "  ", LocalDate.now().plusYears(1), READ_SCOPES);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
         assertFalse(response.isResult());
-
     }
 
     @Test
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenTargetIsUser_returnsApiKey() {
-        var request = new AdminApiKeyCreateRequest(TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 2", "사용자 자격", LocalDate.now(), READ_SCOPES);
+        var request = new AdminApiKeyCreateRequest(
+                TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 2", "사용자 자격", LocalDate.now(), READ_SCOPES);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData().apiKey());
         assertEquals(CREATED.value(), response.getCode());
@@ -199,9 +209,11 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(RESPONSE_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenScopeGivenForAdminTarget_returnsApiKey() {
-        var request = new AdminApiKeyCreateRequest(null, TEST_KEY_NAME_PREFIX + " 3", "관리자에 scope", LocalDate.now(), WRITE_SCOPES);
+        var request = new AdminApiKeyCreateRequest(
+                null, TEST_KEY_NAME_PREFIX + " 3", "관리자에 scope", LocalDate.now(), WRITE_SCOPES);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData().apiKey());
         assertEquals(CREATED.value(), response.getCode());
@@ -210,7 +222,8 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void create_whenScopesIsMissing_returnsBadRequest() {
-        var request = new AdminApiKeyCreateRequest(TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 4", "scope 누락", LocalDate.now(), null);
+        var request = new AdminApiKeyCreateRequest(
+                TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 4", "scope 누락", LocalDate.now(), null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -222,7 +235,8 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenScopeCombinationIsNotAllowed_returnsBadRequest() {
-        var request = new AdminApiKeyCreateRequest(TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 8", "조합 위반", LocalDate.now(), List.of("api:write"));
+        var request = new AdminApiKeyCreateRequest(
+                TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 8", "조합 위반", LocalDate.now(), List.of("api:write"));
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -233,7 +247,8 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void create_whenTargetUserInOtherTenant_returnsNotFound() {
-        var request = new AdminApiKeyCreateRequest(OTHER_TENANT_USER_SEQ, TEST_KEY_NAME_PREFIX + " 5", "다른 테넌트 계정", LocalDate.now(), READ_SCOPES);
+        var request = new AdminApiKeyCreateRequest(
+                OTHER_TENANT_USER_SEQ, TEST_KEY_NAME_PREFIX + " 5", "다른 테넌트 계정", LocalDate.now(), READ_SCOPES);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isNotFound());
 
@@ -243,9 +258,14 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     /** 슈퍼관리자는 진입 키로 관리자 화면에 들어와도 이 경로로는 발급할 수 없다 */
     @Test
     @Transactional
-    @WithMockUserCustom(userSeq = SUPER_ADMIN_USER_SEQ, userId = "superadmin@example.com", userName = "슈퍼 관리자", roles = "ROLE_SUPER_ADMIN")
+    @WithMockUserCustom(
+            userSeq = SUPER_ADMIN_USER_SEQ,
+            userId = "superadmin@example.com",
+            userName = "슈퍼 관리자",
+            roles = "ROLE_SUPER_ADMIN")
     void create_whenLoginIsSuperAdmin_returnsForbidden() {
-        var request = new AdminApiKeyCreateRequest(null, TEST_KEY_NAME_PREFIX + " 7", "슈퍼관리자 경로 발급", LocalDate.now(), READ_SCOPES);
+        var request = new AdminApiKeyCreateRequest(
+                null, TEST_KEY_NAME_PREFIX + " 7", "슈퍼관리자 경로 발급", LocalDate.now(), READ_SCOPES);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isForbidden());
 
@@ -255,7 +275,8 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void create_whenExpireDateIsPast_returnsBadRequest() {
-        var request = new AdminApiKeyCreateRequest(null, TEST_KEY_NAME_PREFIX + " 6", "만료일 과거", LocalDate.now().minusDays(1), READ_SCOPES);
+        var request = new AdminApiKeyCreateRequest(
+                null, TEST_KEY_NAME_PREFIX + " 6", "만료일 과거", LocalDate.now().minusDays(1), READ_SCOPES);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -265,7 +286,7 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void activate() {
-        //setTestHost("default-add.stowbase.example.com");
+        // setTestHost("default-add.stowbase.example.com");
         String url = StringUtil.buildUrl(listedKeySeq(RoleType.ADMIN), ACTIVATE);
 
         ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>() {}, status().isOk());
@@ -273,7 +294,7 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());
     }
-    
+
     @Test
     @Transactional
     void deactivate() {
@@ -302,8 +323,10 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     void updateExpireDate_whenKeyAlreadyExpired_returnsOk() {
         int apiKeySeq = listedKeySeq(RoleType.ADMIN);
-        jdbc.update("UPDATE tb_api_key SET expire_date = ? WHERE api_key_seq = ?",
-                LocalDateTime.now().minusDays(1), apiKeySeq);
+        jdbc.update(
+                "UPDATE tb_api_key SET expire_date = ? WHERE api_key_seq = ?",
+                LocalDateTime.now().minusDays(1),
+                apiKeySeq);
 
         String url = StringUtil.buildUrl(apiKeySeq, EXPIRE_DATE);
         var request = new AdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
@@ -414,6 +437,4 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
         assertNotNull(response.getData().apiKey());
         assertEquals(OK.value(), response.getCode());
     }
-    
-
 }

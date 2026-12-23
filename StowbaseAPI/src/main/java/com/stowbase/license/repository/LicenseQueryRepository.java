@@ -2,7 +2,6 @@ package com.stowbase.license.repository;
 
 import com.stowbase.license.data.LicenseAuthStateData;
 import com.stowbase.license.data.LicenseVersion;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;

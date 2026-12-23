@@ -1,8 +1,7 @@
 package com.stowbase.storage.properties;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import java.time.Duration;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * 스토리지 관리(용량 조회) API 접속 정보({@code storage.admin.*}).
@@ -10,12 +9,4 @@ import java.time.Duration;
  * 용량 조회가 없는 종류(AWS S3 등)에서는 비워둘 수 있다.
  */
 @ConfigurationProperties("storage.admin")
-public record StorageAdminProperty
-(
-    String url,
-    String username,
-    String password,
-    Duration refreshThreshold
-)
-{
-}
+public record StorageAdminProperty(String url, String username, String password, Duration refreshThreshold) {}

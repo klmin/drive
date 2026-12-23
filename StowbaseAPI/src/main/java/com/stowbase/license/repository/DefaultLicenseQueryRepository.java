@@ -1,20 +1,19 @@
 package com.stowbase.license.repository;
 
+import static org.jooq.impl.DSL.function;
+
 import com.stowbase.license.Constants;
 import com.stowbase.license.data.LicenseAuthStateData;
 import com.stowbase.license.data.LicenseData;
 import com.stowbase.license.data.LicenseVersion;
-import lombok.RequiredArgsConstructor;
-import org.jooq.DSLContext;
-import org.jooq.impl.SQLDataType;
-import org.springframework.stereotype.Repository;
-
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-
-import static org.jooq.impl.DSL.function;
+import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.jooq.impl.SQLDataType;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_license 읽기 — 구 LicenseMapper 어노테이션 @Select 4종 중 3종은 JPA({@link LicenseJpaRepository}), DB 시각 1종은 jOOQ(엔티티 무관 함수 호출, 10-30 작업 B P1-③ 에서 JdbcClient → jOOQ). 쓰기(upsert)는 {@link DefaultLicenseRepository}.
@@ -32,7 +31,10 @@ public class DefaultLicenseQueryRepository implements LicenseQueryRepository {
 
     @Override
     public Map<String, Object> findLicense(int tenantSeq) {
-        return jpaRepository.findDataByTenantSeq(tenantSeq).map(DefaultLicenseQueryRepository::toMap).orElse(null);
+        return jpaRepository
+                .findDataByTenantSeq(tenantSeq)
+                .map(DefaultLicenseQueryRepository::toMap)
+                .orElse(null);
     }
 
     @Override
@@ -63,7 +65,8 @@ public class DefaultLicenseQueryRepository implements LicenseQueryRepository {
     @Override
     public Long getServerTimeMS() {
         // 트랜잭션 시작 시각(NOW)이 아닌 실행 순간의 DB 시각 — PG 전용 clock_timestamp() 라 jOOQ 에 해당 함수가 없어 이름으로 호출
-        return epochMillisRounded(dsl.select(function("clock_timestamp", SQLDataType.INSTANT)).fetchSingle(0, Instant.class));
+        return epochMillisRounded(
+                dsl.select(function("clock_timestamp", SQLDataType.INSTANT)).fetchSingle(0, Instant.class));
     }
 
     /**

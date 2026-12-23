@@ -1,5 +1,9 @@
 package com.stowbase.basedomain;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
 import com.stowbase.api.v1.superadmin.basedomain.usecase.SuperAdminBaseDomainUseCase;
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
@@ -11,6 +15,8 @@ import com.stowbase.tenant.addressing.SubdomainTenantAddressing;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.addressing.TenantMatch;
 import jakarta.persistence.EntityManager;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -26,13 +32,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.context.request.RequestContextHolder;
 
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
-
 /**
  * SUBDOMAIN 모드 통합 흐름 — 베이스 저장 → 테넌트 domain 재계산 → 인바운드 Host(포트 제거) 판별 → 아웃바운드 origin.
  * PATH 모드에서 쓰던 데이터(IP 베이스)를 도메인 베이스로 다시 저장해 재분배되는지도 본다. PostgreSQL Testcontainers, 트랜잭션 롤백.
@@ -43,12 +42,16 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
 
     @Autowired
     private SuperAdminBaseDomainUseCase baseDomainUseCase;
+
     @Autowired
     private ClientDomainService clientDomainService;
+
     @Autowired
     private TenantAddressingStrategy addressingStrategy;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private EntityManager em;
 
@@ -58,7 +61,8 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
         RequestContextHolder.resetRequestAttributes();
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(1);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     @AfterEach
@@ -76,8 +80,7 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
     private int insertBoundTenant(String slug, String baseHost) {
         Integer seq = jdbc.queryForObject("""
                 INSERT INTO tb_tenant (tenant_name, tenant_type, status, login_type, domain, subdomain, base_domain_seq, register_user_seq)
-                VALUES (?, 'SYSTEM_MANAGED', 'ACTIVE', 'LOCAL', ?, ?, 1, 1) RETURNING tenant_seq""",
-                Integer.class, "flow-" + slug, slug + "." + baseHost, slug);
+                VALUES (?, 'SYSTEM_MANAGED', 'ACTIVE', 'LOCAL', ?, ?, 1, 1) RETURNING tenant_seq""", Integer.class, "flow-" + slug, slug + "." + baseHost, slug);
         return seq == null ? -1 : seq;
     }
 
@@ -105,7 +108,9 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
 
         assertThat(tenantRow(acme).get("domain")).isEqualTo("acme.stowbase.example.com");
         assertThat(resolveHost("acme.stowbase.example.com:8443").tenantSeq()).isEqualTo(acme);
-        assertThat(resolveHost("acme.stowbase.example.com").tenantSeq()).as("포트 없이 와도 같은 테넌트").isEqualTo(acme);
+        assertThat(resolveHost("acme.stowbase.example.com").tenantSeq())
+                .as("포트 없이 와도 같은 테넌트")
+                .isEqualTo(acme);
         assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://acme.stowbase.example.com:8443");
     }
 
@@ -125,16 +130,20 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
     void rejectsIp(String input) {
         assertThatThrownBy(() -> baseDomainUseCase.upsert(new SuperAdminBaseDomainUpsertRequest(input)))
                 .isInstanceOf(ApiRuntimeException.class)
-                .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
+                .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                        .isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
     }
 
     @Test
     @DisplayName("PATH 모드에서 쓰던 IP 베이스 데이터 → 도메인 베이스로 다시 저장하면 slug 유지·domain 재분배·Host 판별 정상")
     void fromPathModeIpBase() {
         // PATH 모드가 남긴 모양: 베이스 IP + 테넌트 acme.192.168.0.10
-        jdbc.update("INSERT INTO tb_base_domain (base_domain_seq, base_domain, scheme, port, register_user_seq) VALUES (1, '192.168.0.10', 'http', 8080, 1)");
+        jdbc.update(
+                "INSERT INTO tb_base_domain (base_domain_seq, base_domain, scheme, port, register_user_seq) VALUES (1, '192.168.0.10', 'http', 8080, 1)");
         int acme = insertBoundTenant("acme", "192.168.0.10");
-        assertThat(resolveHost("acme.192.168.0.10").isMatched()).as("DB 에는 있어도 의미 없는 Host").isTrue();
+        assertThat(resolveHost("acme.192.168.0.10").isMatched())
+                .as("DB 에는 있어도 의미 없는 Host")
+                .isTrue();
 
         saveBase("https://stowbase.example.com");
 
@@ -142,7 +151,9 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
         assertThat(row.get("subdomain")).isEqualTo("acme");
         assertThat(row.get("domain")).isEqualTo("acme.stowbase.example.com");
         assertThat(resolveHost("acme.stowbase.example.com").tenantSeq()).isEqualTo(acme);
-        assertThat(resolveHost("acme.192.168.0.10").isMatched()).as("옛 domain 은 더 이상 매칭 안 됨").isFalse();
+        assertThat(resolveHost("acme.192.168.0.10").isMatched())
+                .as("옛 domain 은 더 이상 매칭 안 됨")
+                .isFalse();
         assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://acme.stowbase.example.com");
     }
 

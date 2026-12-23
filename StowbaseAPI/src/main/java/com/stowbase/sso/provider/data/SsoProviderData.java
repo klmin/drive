@@ -3,9 +3,8 @@ package com.stowbase.sso.provider.data;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
-import lombok.*;
-
 import java.time.Instant;
+import lombok.*;
 
 @Getter
 @Builder
@@ -14,10 +13,34 @@ import java.time.Instant;
 public class SsoProviderData {
 
     /** BASIC 9컬럼(감사 없음) — JPQL 생성자 식용(SsoProviderJpaRepository#findBasicByTenantAndProtocol) */
-    public SsoProviderData(Integer ssoProviderSeq, Integer tenantSeq, String displayName, String tenantName, String iconImageKey,
-                           SsoProviderProtocolType protocolType, SsoProviderStatus status, SsoProviderScope scope, Integer sortOrder) {
-        this(ssoProviderSeq, tenantSeq, displayName, tenantName, iconImageKey, protocolType, status, scope, sortOrder,
-                null, null, null, null, null, null, null, null);
+    public SsoProviderData(
+            Integer ssoProviderSeq,
+            Integer tenantSeq,
+            String displayName,
+            String tenantName,
+            String iconImageKey,
+            SsoProviderProtocolType protocolType,
+            SsoProviderStatus status,
+            SsoProviderScope scope,
+            Integer sortOrder) {
+        this(
+                ssoProviderSeq,
+                tenantSeq,
+                displayName,
+                tenantName,
+                iconImageKey,
+                protocolType,
+                status,
+                scope,
+                sortOrder,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     private Integer ssoProviderSeq;

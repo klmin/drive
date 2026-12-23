@@ -24,14 +24,19 @@ public class SsoProvider extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer ssoProviderSeq;
+
     private Integer tenantSeq;
     private String displayName;
     private String iconImageKey;
+
     @Enumerated(EnumType.STRING)
     private SsoProviderProtocolType protocolType;
+
     @Enumerated(EnumType.STRING)
     private SsoProviderStatus status;
+
     @Enumerated(EnumType.STRING)
     private SsoProviderScope scope;
+
     private Integer sortOrder;
 }

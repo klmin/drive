@@ -1,9 +1,8 @@
 package com.stowbase.branding.data;
 
+import java.time.Instant;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 /**
  * 브랜딩 메타(이미지 제외) — 구 BrandingMapper.findMeta. JPQL 생성자 식({@code select new …BrandingMetaData(b.brandingSeq, b.tenantSeq, b.tabTitle, b.serviceName, b.useDefault, b.updateDate, b.registerDate)})이 쓰는 생성자 —
@@ -20,7 +19,14 @@ public class BrandingMetaData {
     private Instant updateDate;
     private Instant registerDate;
 
-    public BrandingMetaData(Integer brandingSeq, Integer tenantSeq, String tabTitle, String serviceName, Boolean useDefault, Instant updateDate, Instant registerDate) {
+    public BrandingMetaData(
+            Integer brandingSeq,
+            Integer tenantSeq,
+            String tabTitle,
+            String serviceName,
+            Boolean useDefault,
+            Instant updateDate,
+            Instant registerDate) {
         this.brandingSeq = brandingSeq;
         this.tenantSeq = tenantSeq;
         this.tabTitle = tabTitle;

@@ -2,9 +2,9 @@ package com.stowbase.basedomain.service;
 
 import com.stowbase.basedomain.address.BaseDomainAddress;
 import com.stowbase.basedomain.converter.BaseDomainConverter;
-import com.stowbase.basedomain.result.BaseDomainUpsertResult;
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.basedomain.repository.BaseDomainRepository;
+import com.stowbase.basedomain.result.BaseDomainUpsertResult;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import lombok.RequiredArgsConstructor;
@@ -34,9 +34,9 @@ public class DefaultBaseDomainService implements BaseDomainService {
         if (!addressingStrategy.isAcceptableBaseDomain(address.host())) {
             throw ApiRuntimeException.type(BaseDomainErrorCode.INVALID_BASE_DOMAIN);
         }
-        var entity = baseDomainConverter.toUpsertBaseDomain(address.host(), address.scheme(), address.port(), SINGLE_BASE_DOMAIN_SEQ);
+        var entity = baseDomainConverter.toUpsertBaseDomain(
+                address.host(), address.scheme(), address.port(), SINGLE_BASE_DOMAIN_SEQ);
         baseDomainRepository.upsert(entity);
         return new BaseDomainUpsertResult(entity.getBaseDomainSeq(), entity.getBaseDomain());
     }
-
 }

@@ -1,10 +1,10 @@
 package com.stowbase.upload.session.model;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 @DisplayName("UploadPartPlan — 파트 크기·수·기대 크기")
 class UploadPartPlanTest {
@@ -47,7 +47,8 @@ class UploadPartPlanTest {
         long fiveTiB = 5L * 1024 * 1024 * MIB;
         var max = UploadPartPlan.of(fiveTiB, MIN);
         assertThat(max.partCount()).isLessThanOrEqualTo(10_000);
-        assertThat(max.partSize() * (max.partCount() - 1) + max.expectedPartSize(max.partCount())).isEqualTo(fiveTiB);
+        assertThat(max.partSize() * (max.partCount() - 1) + max.expectedPartSize(max.partCount()))
+                .isEqualTo(fiveTiB);
     }
 
     @Test

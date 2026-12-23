@@ -1,13 +1,12 @@
 package com.stowbase.trash.repository;
 
 import com.stowbase.trash.entity.Trash;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * tb_trash Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultTrashRepository} 만 주입받아 위임한다.
@@ -23,7 +22,8 @@ interface TrashJpaRepository extends JpaRepository<Trash, Long> {
     @Transactional
     @Modifying
     @Query("delete from Trash t where t.userSeq = :userSeq and t.resourceSeq in :resourceSeqList")
-    int deleteByUserSeqAndResourceSeqIn(@Param("userSeq") Integer userSeq, @Param("resourceSeqList") List<Long> resourceSeqList);
+    int deleteByUserSeqAndResourceSeqIn(
+            @Param("userSeq") Integer userSeq, @Param("resourceSeqList") List<Long> resourceSeqList);
 
     @Transactional
     @Modifying

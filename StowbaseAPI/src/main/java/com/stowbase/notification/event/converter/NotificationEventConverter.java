@@ -11,7 +11,7 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring", uses = ObjectMapperUtil.class)
 public interface NotificationEventConverter {
     NotificationEventSaveDto notificationEventToSaveDto(NotificationWithEventSaveDto dto, NotificationPayload payload);
-    
+
     @Mapping(target = "description", source = "payload", qualifiedByName = "writeValueAsString")
     @Mapping(target = "registerUserSeq", source = "actorUserSeq")
     NotificationEvent toSaveNotification(NotificationEventSaveDto dto);

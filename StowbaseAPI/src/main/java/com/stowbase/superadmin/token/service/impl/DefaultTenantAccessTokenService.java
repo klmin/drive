@@ -8,13 +8,12 @@ import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
 import com.stowbase.superadmin.token.service.TenantAccessTokenService;
 import com.stowbase.util.Base62TokenGenerator;
 import com.stowbase.valid.StowbaseAssert;
+import java.time.Duration;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Duration;
-import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -34,8 +33,7 @@ public class DefaultTenantAccessTokenService implements TenantAccessTokenService
         String token = Base62TokenGenerator.generate(32);
         String tokenHash = TokenHasher.hash(token);
         tenantAccessTokenRepository.save(
-                TenantAccessToken.of(superAdminUserSeq, tenantSeq, tokenHash, now, now.plus(tenantAccessExpiry))
-        );
+                TenantAccessToken.of(superAdminUserSeq, tenantSeq, tokenHash, now, now.plus(tenantAccessExpiry)));
 
         return token;
     }
@@ -46,11 +44,16 @@ public class DefaultTenantAccessTokenService implements TenantAccessTokenService
         String tokenHash = TokenHasher.hash(token);
         TenantAccessToken accessToken = tenantAccessTokenRepository.findByTokenHash(tokenHash);
         StowbaseAssert.throwIfNull(accessToken, SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN);
-        StowbaseAssert.throwIfTrue(Instant.now().isAfter(accessToken.getExpirationDate()), SuperAdminErrorCode.EXPIRED_TENANT_ACCESS_TOKEN);
+        StowbaseAssert.throwIfTrue(
+                Instant.now().isAfter(accessToken.getExpirationDate()),
+                SuperAdminErrorCode.EXPIRED_TENANT_ACCESS_TOKEN);
         // 1회용 보장 — 동시 소비에서 뒤 요청의 DELETE 는 앞 요청 커밋 뒤 0행(조회는 커밋 전이라 통과했어도 여기서 거부)
-        StowbaseAssert.throwIfZero(tenantAccessTokenRepository.deleteByTokenHash(tokenHash), SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN);
+        StowbaseAssert.throwIfZero(
+                tenantAccessTokenRepository.deleteByTokenHash(tokenHash),
+                SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN);
         return new TenantAccessTokenConsumeResult(accessToken.getSuperAdminUserSeq(), accessToken.getTenantSeq());
     }
+
     @Override
     public void deleteByTenant(Integer tenantSeq) {
         tenantAccessTokenRepository.deleteByTenantSeq(tenantSeq);

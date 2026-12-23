@@ -1,8 +1,3 @@
 package com.stowbase.notification.result;
 
-public record NotificationUnreadResult
-(
-    int unreadCount
-)
-{
-}
+public record NotificationUnreadResult(int unreadCount) {}

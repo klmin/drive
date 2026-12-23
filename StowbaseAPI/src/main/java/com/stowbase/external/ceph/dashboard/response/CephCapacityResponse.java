@@ -4,11 +4,4 @@ import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.annotation.JsonNaming;
 
 @JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public record CephCapacityResponse
-(
-    long totalAvailBytes,
-    long totalBytes,
-    long totalUsedRawBytes
-)
-{
-}
+public record CephCapacityResponse(long totalAvailBytes, long totalBytes, long totalUsedRawBytes) {}

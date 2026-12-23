@@ -1,19 +1,18 @@
 package com.stowbase.license.repository;
 
+import static com.stowbase.jooq.Tables.TB_LICENSE;
+import static org.jooq.impl.DSL.currentInstant;
+import static org.jooq.impl.DSL.excluded;
+import static org.jooq.impl.DSL.val;
+
 import com.stowbase.jooq.tables.records.TbLicenseRecord;
 import com.stowbase.license.data.LicenseAuthResultData;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.InsertOnDuplicateSetMoreStep;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-
-import static com.stowbase.jooq.Tables.TB_LICENSE;
-import static org.jooq.impl.DSL.currentInstant;
-import static org.jooq.impl.DSL.excluded;
-import static org.jooq.impl.DSL.val;
 
 /**
  * tb_license 쓰기 — 구 LicenseMapper 어노테이션 @Insert upsert 를 jOOQ 로({@code ON CONFLICT} 는 JPQL 로 표현 불가 — 변경 감지 대상 아님). 읽기는 {@link DefaultLicenseQueryRepository}.
@@ -45,14 +44,27 @@ public class DefaultLicenseRepository implements LicenseRepository {
 
     @Override
     public int updateAuthResult(LicenseAuthResultData result) {
-        return jpaRepository.updateAuthResult(result.tenantSeq(), result.status(), result.failCount(),
-                result.checkedAt(), result.successAt(), result.initAt(), result.signedData());
+        return jpaRepository.updateAuthResult(
+                result.tenantSeq(),
+                result.status(),
+                result.failCount(),
+                result.checkedAt(),
+                result.successAt(),
+                result.initAt(),
+                result.signedData());
     }
 
     @Override
     public int updateAuthResultIfUnchanged(LicenseAuthResultData result, Instant expectedUpdatedAt) {
-        return jpaRepository.updateAuthResultIfUnchanged(result.tenantSeq(), result.status(), result.failCount(),
-                result.checkedAt(), result.successAt(), result.initAt(), result.signedData(), expectedUpdatedAt);
+        return jpaRepository.updateAuthResultIfUnchanged(
+                result.tenantSeq(),
+                result.status(),
+                result.failCount(),
+                result.checkedAt(),
+                result.successAt(),
+                result.initAt(),
+                result.signedData(),
+                expectedUpdatedAt);
     }
 
     /**
@@ -60,16 +72,23 @@ public class DefaultLicenseRepository implements LicenseRepository {
      * 아니면 파일을 바꾸는 것이라 이전 라이선스의 온라인 인증 결과는 의미가 없으므로 함께 비운다.
      */
     private int upsert(int tenantSeq, byte[] data, boolean keepAuth) {
-        InsertOnDuplicateSetMoreStep<TbLicenseRecord> upsert = dsl.insertInto(TB_LICENSE,
-                        TB_LICENSE.TENANT_SEQ, TB_LICENSE.DATA, TB_LICENSE.CREATED_AT, TB_LICENSE.UPDATED_AT)
-                .values(val(tenantSeq, TB_LICENSE.TENANT_SEQ), val(data, TB_LICENSE.DATA), currentInstant(), currentInstant())
+        InsertOnDuplicateSetMoreStep<TbLicenseRecord> upsert = dsl.insertInto(
+                        TB_LICENSE,
+                        TB_LICENSE.TENANT_SEQ,
+                        TB_LICENSE.DATA,
+                        TB_LICENSE.CREATED_AT,
+                        TB_LICENSE.UPDATED_AT)
+                .values(
+                        val(tenantSeq, TB_LICENSE.TENANT_SEQ),
+                        val(data, TB_LICENSE.DATA),
+                        currentInstant(),
+                        currentInstant())
                 .onConflict(TB_LICENSE.TENANT_SEQ)
                 .doUpdate()
                 .set(TB_LICENSE.DATA, excluded(TB_LICENSE.DATA))
                 .set(TB_LICENSE.UPDATED_AT, currentInstant());
         if (!keepAuth) {
-            upsert = upsert
-                    .set(TB_LICENSE.AUTH_STATUS, (String) null)
+            upsert = upsert.set(TB_LICENSE.AUTH_STATUS, (String) null)
                     .set(TB_LICENSE.AUTH_FAIL_COUNT, 0)
                     .set(TB_LICENSE.AUTH_CHECKED_AT, (Instant) null)
                     .set(TB_LICENSE.AUTH_SUCCESS_AT, (Instant) null)

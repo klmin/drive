@@ -3,16 +3,15 @@ package com.stowbase.share.target.data;
 import com.stowbase.common.search.support.SortFieldHolder;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-import lombok.*;
-
 import java.time.Instant;
+import lombok.*;
 
 @Getter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class ShareTargetResourceData implements SortFieldHolder {
-    
+
     private Long shareTargetSeq;
     private Integer userSeq;
     private Long shareSeq;
@@ -75,5 +74,4 @@ public class ShareTargetResourceData implements SortFieldHolder {
     public Instant getRecentUpdateDate() {
         return recentUpdateDate != null ? recentUpdateDate : resourceUpdateDate;
     }
-    
 }

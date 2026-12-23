@@ -14,8 +14,8 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class DefaultBrandingFindService implements BrandingFindService {
 
-    private final BrandingConverter   brandingConverter;
-    private final BrandingQueryRepository  brandingQueryRepository;
+    private final BrandingConverter brandingConverter;
+    private final BrandingQueryRepository brandingQueryRepository;
 
     @Override
     public BrandingMetaData findMetaOrThrow(int tenantSeq) {

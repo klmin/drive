@@ -1,19 +1,15 @@
 package com.stowbase.api.v1.admin.systemconfig.usecase;
 
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantFeatureRequired;
-import com.stowbase.tenant.policy.TenantPolicy;
-import com.stowbase.util.MaskingUtils;
 import com.stowbase.access.exception.AccessErrorCode;
 import com.stowbase.accessrestriction.service.AccessAllowedCountryService;
 import com.stowbase.accessrestriction.service.AccessAllowedIpService;
-import com.stowbase.common.validation.DomainComposer;
 import com.stowbase.api.v1.admin.systemconfig.converter.SystemConfigResponseConverter;
 import com.stowbase.api.v1.admin.systemconfig.request.*;
 import com.stowbase.api.v1.admin.systemconfig.response.*;
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.common.validation.DomainComposer;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.global.service.ClientDomainService;
@@ -26,10 +22,14 @@ import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.systemconfig.util.ClientDomainUrls;
 import com.stowbase.tenant.cache.HostTenantCache;
 import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.tenant.service.TenantService;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.service.UserFindService;
+import com.stowbase.util.MaskingUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,12 +54,10 @@ public class AdminSystemConfigUseCase {
     private final UserFindService userFindService;
     private final TenantPolicy tenantPolicy;
 
-    public GeneralResponse getGeneralConfig(){
+    public GeneralResponse getGeneralConfig() {
         int tenantSeq = TenantContext.getOrThrow();
         TenantData tenant = tenantFindService.findByTenantSeq(tenantSeq);
-        String clientDomain = StringUtils.hasText(tenant.getDomain())
-                ? clientDomainService.getDomain(tenantSeq)
-                : "";
+        String clientDomain = StringUtils.hasText(tenant.getDomain()) ? clientDomainService.getDomain(tenantSeq) : "";
         if (!tenantPolicy.allows(tenantSeq, TenantFeature.SYSTEM_INFO_VIEW)) {
             clientDomain = MaskingUtils.hideIfPresent(clientDomain);
         }
@@ -73,20 +71,20 @@ public class AdminSystemConfigUseCase {
      */
     @Transactional
     @TenantFeatureRequired(TenantFeature.SYSTEM_CONFIG)
-    public void putGeneral(GeneralUpdateRequest request){
-        
+    public void putGeneral(GeneralUpdateRequest request) {
+
         if (tenantFindService.findSingleActiveSelfManagedTenantSeq() == null) {
             throw ApiRuntimeException.type(SystemConfigErrorCode.GENERAL_UPDATE_REQUIRES_SUPER_ADMIN);
         }
-        
+
         int tenantSeq = TenantContext.getOrThrow();
 
         String host = ClientDomainUrls.host(request.clientDomain());
         String subdomain = null;
         Integer baseDomainSeq = null;
-        
+
         BaseDomainData base = baseDomainFindService.findCurrent();
-        
+
         if (base != null) {
             if (!host.endsWith("." + base.getBaseDomain())) {
                 throw ApiRuntimeException.type(BaseDomainErrorCode.DOMAIN_BASE_MISMATCH);
@@ -102,38 +100,52 @@ public class AdminSystemConfigUseCase {
         hostTenantCache.invalidateAll();
     }
 
-    public OfficeResponse getOfficeConfig(){
+    public OfficeResponse getOfficeConfig() {
         var dto = systemConfigFindService.findOfficeConfig(TenantContext.getOrThrow());
         var response = systemConfigResponseConverter.toOfficeResponse(dto);
         if (systemConfigFindService.isOfficeServiceManaged(TenantContext.getOrThrow())) {
-            response = new OfficeResponse(response.officeConnectionType(), response.officeDomain(),
-                    response.officeAuthMode(), "", response.officeHttpStorageAdapterName(), "", true);
+            response = new OfficeResponse(
+                    response.officeConnectionType(),
+                    response.officeDomain(),
+                    response.officeAuthMode(),
+                    "",
+                    response.officeHttpStorageAdapterName(),
+                    "",
+                    true);
         }
         if (!tenantPolicy.allows(TenantContext.getOrThrow(), TenantFeature.OFFICE_INFO_VIEW)) {
             // 연동 방식·인증 방식은 선택 항목이라 그대로 둔다
-            response = new OfficeResponse(response.officeConnectionType(), MaskingUtils.hideIfPresent(response.officeDomain()),
-                    response.officeAuthMode(), MaskingUtils.hideIfPresent(response.officeTicketServiceToken()),
+            response = new OfficeResponse(
+                    response.officeConnectionType(),
+                    MaskingUtils.hideIfPresent(response.officeDomain()),
+                    response.officeAuthMode(),
+                    MaskingUtils.hideIfPresent(response.officeTicketServiceToken()),
                     MaskingUtils.hideIfPresent(response.officeHttpStorageAdapterName()),
-                    MaskingUtils.hideIfPresent(response.officeHttpStorageRequestJwtSecret()), response.serviceManaged());
+                    MaskingUtils.hideIfPresent(response.officeHttpStorageRequestJwtSecret()),
+                    response.serviceManaged());
         }
         return response;
     }
 
     @TenantFeatureRequired(TenantFeature.SYSTEM_CONFIG)
-    public void putOffice(OfficeUpdateRequest request, int requestUserSeq){
+    public void putOffice(OfficeUpdateRequest request, int requestUserSeq) {
         if (systemConfigFindService.isOfficeServiceManaged(TenantContext.getOrThrow())) {
             throw ApiRuntimeException.type(SystemConfigErrorCode.OFFICE_MANAGED_BY_SERVICE);
         }
         systemConfigService.upsertOffice(TenantContext.getOrThrow(), requestUserSeq, request);
     }
 
-    public StorageResponse getStorageInfo(){
+    public StorageResponse getStorageInfo() {
         var storageDetailResult = storageService.getStorageInfo();
         if (!tenantPolicy.allows(TenantContext.getOrThrow(), TenantFeature.STORAGE_INFO_VIEW)) {
-            storageDetailResult = new StorageDetailResult(storageDetailResult.storageType(),
-                    MaskingUtils.hideIfPresent(storageDetailResult.accessKey()), MaskingUtils.hideIfPresent(storageDetailResult.secretKey()),
-                    MaskingUtils.hideIfPresent(storageDetailResult.bucketName()), MaskingUtils.hideIfPresent(storageDetailResult.region()),
-                    MaskingUtils.hideIfPresent(storageDetailResult.endPoint()), storageDetailResult.status());
+            storageDetailResult = new StorageDetailResult(
+                    storageDetailResult.storageType(),
+                    MaskingUtils.hideIfPresent(storageDetailResult.accessKey()),
+                    MaskingUtils.hideIfPresent(storageDetailResult.secretKey()),
+                    MaskingUtils.hideIfPresent(storageDetailResult.bucketName()),
+                    MaskingUtils.hideIfPresent(storageDetailResult.region()),
+                    MaskingUtils.hideIfPresent(storageDetailResult.endPoint()),
+                    storageDetailResult.status());
         }
         return systemConfigResponseConverter.toStorageResponse(storageDetailResult);
     }
@@ -146,13 +158,13 @@ public class AdminSystemConfigUseCase {
         return new StorageQuotaResponse(totalQuotaByte, allocatedQuotaByte);
     }
 
-    public IntellectResponse getIntellectInfo(){
+    public IntellectResponse getIntellectInfo() {
         var dto = systemConfigFindService.findIntellectConfig(TenantContext.getOrThrow());
         return systemConfigResponseConverter.toIntellectResponse(dto);
     }
 
     @TenantFeatureRequired(TenantFeature.SYSTEM_CONFIG)
-    public void putIntellect(IntellectUpdateRequest request, int requestUserSeq){
+    public void putIntellect(IntellectUpdateRequest request, int requestUserSeq) {
         systemConfigService.upsertIntellect(TenantContext.getOrThrow(), requestUserSeq, request);
     }
 
@@ -188,18 +200,18 @@ public class AdminSystemConfigUseCase {
         var tenantSeq = TenantContext.getOrThrow();
         if (Boolean.TRUE.equals(request.enabled())) {
             if (accessAllowedCountryService.findAllCountryCodes(tenantSeq).isEmpty()
-                    && accessAllowedIpService.findAllIpCidrs(tenantSeq, RoleType.USER).isEmpty()) {
+                    && accessAllowedIpService
+                            .findAllIpCidrs(tenantSeq, RoleType.USER)
+                            .isEmpty()) {
                 throw ApiRuntimeException.type(AccessErrorCode.EMPTY_ALLOWED_COUNTRIES);
             }
         }
         systemConfigService.upsertAccessRestrictionStatus(tenantSeq, requestUserSeq, request);
     }
-    
 
     @TenantFeatureRequired(TenantFeature.SHARE)
     public ShareExistsResponse existsShare() {
         var exists = shareFindService.existsByTenant(TenantContext.getOrThrow());
         return new ShareExistsResponse(exists);
     }
-
 }

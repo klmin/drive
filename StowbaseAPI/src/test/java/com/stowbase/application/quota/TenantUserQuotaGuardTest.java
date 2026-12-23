@@ -1,5 +1,12 @@
 package com.stowbase.application.quota;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.systemconfig.exception.SystemConfigErrorCode;
@@ -13,13 +20,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
 /**
  * 사용자 할당량 배정 흐름 — 테넌트 행 잠금 → 총 용량(키 없으면 예외)·할당 합 조회 → {@code TenantQuotaPolicy} 판정.
  */
@@ -31,8 +31,10 @@ class TenantUserQuotaGuardTest {
 
     @Mock
     private TenantService tenantService;
+
     @Mock
     private SystemConfigFindService systemConfigFindService;
+
     @Mock
     private UserFindService userFindService;
 
@@ -73,7 +75,8 @@ class TenantUserQuotaGuardTest {
     }
 
     @Test
-    @DisplayName("ensureAssignableLocked — 이미 잠근 흐름용이라 다시 잠그지 않고 판정만(같으면 통과, 넘으면 TENANT_QUOTA_EXCEEDED, 0 이하는 조회 없이 통과)")
+    @DisplayName(
+            "ensureAssignableLocked — 이미 잠근 흐름용이라 다시 잠그지 않고 판정만(같으면 통과, 넘으면 TENANT_QUOTA_EXCEEDED, 0 이하는 조회 없이 통과)")
     void locked_doesNotRelock() {
         when(systemConfigFindService.findTenantTotalQuotaByteOrThrow(TENANT)).thenReturn(100L);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(60L);

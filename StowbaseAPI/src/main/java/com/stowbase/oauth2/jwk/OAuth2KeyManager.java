@@ -9,12 +9,6 @@ import com.stowbase.oauth2.jwk.entity.OAuth2Jwk;
 import com.stowbase.oauth2.jwk.service.OAuth2JwkFindService;
 import com.stowbase.oauth2.jwk.service.OAuth2JwkService;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.DataAccessException;
-import org.springframework.scheduling.annotation.Scheduled;
-import org.springframework.stereotype.Component;
-
 import java.security.interfaces.RSAPublicKey;
 import java.text.ParseException;
 import java.time.Duration;
@@ -23,6 +17,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataAccessException;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
 
 /**
  * OAuth2 토큰 서명용 RS256 키쌍(JWK) 관리 — DB(tb_oauth2_jwk) 영속화 (MCP_OAUTH_FLOW.md §5.3-5).
@@ -54,6 +53,7 @@ public class OAuth2KeyManager {
     private static final Duration ROTATED_KEY_GRACE = Duration.ofHours(24);
     /** kid 미스로 인한 DB 재조회 최소 간격 — 위조 kid 연타로 DB를 두들기는 것 방지 */
     private static final Duration RELOAD_COOLDOWN = Duration.ofSeconds(60);
+
     private static final int KEY_SIZE = 2048;
 
     private final OAuth2JwkService oauth2JwkService;
@@ -76,8 +76,10 @@ public class OAuth2KeyManager {
             // 키 없이 기동하면 서명·검증 경로가 조용히 죽으므로 fail-fast
             throw new IllegalStateException("OAuth2 서명 키 초기화 실패 (tb_oauth2_jwk)");
         }
-        log.info("[OAuth2KeyManager] 키 캐시 초기화 완료. signingKid={} verificationKeys={}",
-                cache.signingKey().getKeyID(), cache.verificationKeys().size());
+        log.info(
+                "[OAuth2KeyManager] 키 캐시 초기화 완료. signingKid={} verificationKeys={}",
+                cache.signingKey().getKeyID(),
+                cache.verificationKeys().size());
     }
 
     /** SAS 서명용 — 현역 키 1개만 담아 반환 (JWKSource 빈이 발급 때마다 호출). */

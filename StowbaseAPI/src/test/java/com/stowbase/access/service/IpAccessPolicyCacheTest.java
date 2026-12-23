@@ -1,5 +1,12 @@
 package com.stowbase.access.service;
 
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.access.dto.IpAccessCheckCommand;
 import com.stowbase.access.exception.AccessErrorCode;
 import com.stowbase.accessrestriction.cache.AccessPolicyCache;
@@ -10,21 +17,13 @@ import com.stowbase.systemconfig.data.AccessRestrictionData;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.userlog.service.IpLocationService;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 /**
  * IP 접근 정책 캐시 — (테넌트, 역할) 단위로 보관, 테넌트별로 비운다. DB 없이 조회 서비스를 목으로 둔다.
@@ -40,7 +39,8 @@ class IpAccessPolicyCacheTest {
     AccessAllowedCountryService countryService = mock(AccessAllowedCountryService.class);
     SystemConfigFindService configService = mock(SystemConfigFindService.class);
     AccessPolicyCache cache = new AccessPolicyCache();
-    IpAccessControlService service = new IpAccessControlService(mock(IpLocationService.class), countryService, ipService, configService, cache);
+    IpAccessControlService service =
+            new IpAccessControlService(mock(IpLocationService.class), countryService, ipService, configService, cache);
 
     @BeforeEach
     void setUp() {
@@ -58,7 +58,8 @@ class IpAccessPolicyCacheTest {
     }
 
     private void enabled(int tenant, boolean value) {
-        given(configService.findAccessRestrictionStatusConfig(tenant)).willReturn(AccessRestrictionData.builder().enabled(value).build());
+        given(configService.findAccessRestrictionStatusConfig(tenant))
+                .willReturn(AccessRestrictionData.builder().enabled(value).build());
     }
 
     private void check(int tenant, RoleType role) {
@@ -86,7 +87,8 @@ class IpAccessPolicyCacheTest {
         assertThatNoException().isThrownBy(() -> check(T1, RoleType.USER));
         assertThatThrownBy(() -> check(T2, RoleType.USER))
                 .isInstanceOf(ApiRuntimeException.class)
-                .extracting("code").isEqualTo(AccessErrorCode.BLOCKED_IP);
+                .extracting("code")
+                .isEqualTo(AccessErrorCode.BLOCKED_IP);
     }
 
     @Test

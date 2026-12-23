@@ -4,6 +4,7 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.exception.ErrorCode;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.retry.RetryContext;
@@ -11,23 +12,23 @@ import org.springframework.retry.support.RetrySynchronizationManager;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-import java.util.Set;
-
 @Component
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class RetryUtil {
-    
-    public static int getRetryCount(){
+
+    public static int getRetryCount() {
         RetryContext retryContext = getRetryContext();
         return retryContext != null ? retryContext.getRetryCount() : -1;
     }
-    public static RetryContext getRetryContext(){
+
+    public static RetryContext getRetryContext() {
         return RetrySynchronizationManager.getContext();
     }
 
     /** 다시 해도 결과가 같은 오류 — 재시도하지 않는다(재시도마다 부수 효과가 쌓이는 것 포함, 예: 용량 초과 알림) */
     // RESOURCE_LOCKED — 버전 복원의 잠김 확인이 버전 저장(prepareMeta, @ApiRetryable) 안으로 들어와서, 잠긴 파일이면 재시도 3회 뒤에야 423 이 나던 것
-    private static final Set<ErrorCode> NON_RETRYABLE = Set.of(QuotaErrorCode.IS_FULL, ResourceLockErrorCode.RESOURCE_LOCKED);
+    private static final Set<ErrorCode> NON_RETRYABLE =
+            Set.of(QuotaErrorCode.IS_FULL, ResourceLockErrorCode.RESOURCE_LOCKED);
 
     /**
      * {@link com.stowbase.common.annotation.ApiRetryable} 의 exceptionExpression 이 부르는 판정 —
@@ -38,7 +39,8 @@ public class RetryUtil {
     }
 
     /** {@code @Retryable(exceptionExpression = ...)} 에 쓰는 {@link #isRetryableOutsideTransaction} 판정식 */
-    public static final String ONLY_OUTSIDE_TRANSACTION = "T(com.stowbase.retry.RetryUtil).isRetryableOutsideTransaction(#root)";
+    public static final String ONLY_OUTSIDE_TRANSACTION =
+            "T(com.stowbase.retry.RetryUtil).isRetryableOutsideTransaction(#root)";
 
     /**
      * 바깥 트랜잭션에 합류한 시도는 재시도하지 않는다 — {@link #isRetryable} + 판정 시점에 실제 트랜잭션이 없을 것.

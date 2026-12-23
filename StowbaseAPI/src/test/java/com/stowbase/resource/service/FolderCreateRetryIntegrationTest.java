@@ -1,10 +1,15 @@
 package com.stowbase.resource.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.resource.dto.folder.FolderUploadDto;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.resource.result.ResourceFolderCreateResult;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -16,12 +21,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
 
 /**
  * 폴더 생성(ResourceRetryService.saveFolderWithCopyCheck) — 시도마다 새 트랜잭션이라 커밋까지 보려고 테스트 트랜잭션 없이 실행하고 끝에 지운다.
@@ -37,6 +36,7 @@ class FolderCreateRetryIntegrationTest {
 
     @Autowired
     private ResourceRetryService resourceRetryService;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -47,7 +47,8 @@ class FolderCreateRetryIntegrationTest {
         maxSeqBefore = jdbc.queryForObject("SELECT COALESCE(MAX(resource_seq), 0) FROM tb_resource", Long.class);
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(ADMIN);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     @AfterEach
@@ -57,12 +58,21 @@ class FolderCreateRetryIntegrationTest {
     }
 
     private ResourceFolderCreateResult createFolder(Long parentFolderSeq, String name) {
-        return resourceRetryService.saveFolderWithCopyCheck(FolderUploadDto.builder().userSeq(ADMIN).ownerSeq(ADMIN)
-                .parentFolderSeq(parentFolderSeq).baseFolderName(name).originalFolderName(name).build());
+        return resourceRetryService.saveFolderWithCopyCheck(FolderUploadDto.builder()
+                .userSeq(ADMIN)
+                .ownerSeq(ADMIN)
+                .parentFolderSeq(parentFolderSeq)
+                .baseFolderName(name)
+                .originalFolderName(name)
+                .build());
     }
 
     private String seqPath(long resourceSeq) {
-        return jdbc.queryForObject("SELECT full_path_seq FROM tb_resource WHERE user_seq = ? AND resource_seq = ?", String.class, ADMIN, resourceSeq);
+        return jdbc.queryForObject(
+                "SELECT full_path_seq FROM tb_resource WHERE user_seq = ? AND resource_seq = ?",
+                String.class,
+                ADMIN,
+                resourceSeq);
     }
 
     @Test
@@ -70,7 +80,11 @@ class FolderCreateRetryIntegrationTest {
     void deepPath_saved() {
         var parent = createFolder(null, "deep");
         String longPath = "1/".repeat(150);
-        jdbc.update("UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?", longPath, ADMIN, parent.resourceSeq());
+        jdbc.update(
+                "UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
+                longPath,
+                ADMIN,
+                parent.resourceSeq());
 
         var child = createFolder(parent.resourceSeq(), "child");
 
@@ -83,16 +97,28 @@ class FolderCreateRetryIntegrationTest {
     void pathUpdateDbError_insertFail() {
         var parent = createFolder(null, "deep");
         // 부모 경로 290자 — 자식 INSERT(부모 경로 그대로 290)는 통과, 이어지는 경로 UPDATE(+ seq + "/" ≥ 292)만 제약에 걸린다
-        jdbc.update("UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?", "1/".repeat(145), ADMIN, parent.resourceSeq());
-        jdbc.execute("ALTER TABLE tb_resource ADD CONSTRAINT ck_test_full_path_seq_len CHECK (full_path_seq IS NULL OR char_length(full_path_seq) < 292)");
+        jdbc.update(
+                "UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
+                "1/".repeat(145),
+                ADMIN,
+                parent.resourceSeq());
+        jdbc.execute(
+                "ALTER TABLE tb_resource ADD CONSTRAINT ck_test_full_path_seq_len CHECK (full_path_seq IS NULL OR char_length(full_path_seq) < 292)");
         try {
             assertThatThrownBy(() -> createFolder(parent.resourceSeq(), "child"))
-                    .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(ResourceErrorCode.INSERT_FAIL));
+                    .isInstanceOfSatisfying(
+                            ApiRuntimeException.class,
+                            e -> assertThat(e.getCode()).isEqualTo(ResourceErrorCode.INSERT_FAIL));
         } finally {
             jdbc.execute("ALTER TABLE tb_resource DROP CONSTRAINT ck_test_full_path_seq_len");
         }
 
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_resource WHERE user_seq = ? AND parent_folder_seq = ?", Integer.class, ADMIN, parent.resourceSeq()))
-                .as("INSERT 까지 롤백").isZero();
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM tb_resource WHERE user_seq = ? AND parent_folder_seq = ?",
+                        Integer.class,
+                        ADMIN,
+                        parent.resourceSeq()))
+                .as("INSERT 까지 롤백")
+                .isZero();
     }
 }

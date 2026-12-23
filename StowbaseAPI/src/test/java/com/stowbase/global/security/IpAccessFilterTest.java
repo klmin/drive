@@ -1,14 +1,20 @@
 package com.stowbase.global.security;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.then;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.*;
+
 import com.stowbase.access.dto.IpAccessCheckCommand;
 import com.stowbase.access.exception.AccessErrorCode;
 import com.stowbase.access.service.IpAccessControlService;
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.superadmin.security.SuperAdminIpGuard;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.user.enums.RoleType;
+import java.util.List;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -19,15 +25,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.then;
-import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.*;
+import tools.jackson.databind.ObjectMapper;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("IpAccessFilter 단위 테스트")
@@ -76,8 +74,7 @@ class IpAccessFilterTest {
                 authSource,
                 TENANT,
                 java.util.Set.of(),
-                java.util.Set.of(roleType)
-        );
+                java.util.Set.of(roleType));
         CustomUserDetails details = new CustomUserDetails(dto);
         UsernamePasswordAuthenticationToken token =
                 new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities());
@@ -91,7 +88,7 @@ class IpAccessFilterTest {
         @Test
         @DisplayName("/api/v1/branding → 필터 skip")
         void brandingPath_skipsFilter() throws Exception {
-            
+
             setPath(request, "/api/v1/branding");
 
             filter.doFilter(request, response, chain);
@@ -114,9 +111,8 @@ class IpAccessFilterTest {
         }
 
         @org.junit.jupiter.params.ParameterizedTest
-        @org.junit.jupiter.params.provider.ValueSource(strings = {
-                "/api/v1/tfo-http-storage/v1/documents/4-123/report.docx/info"
-        })
+        @org.junit.jupiter.params.provider.ValueSource(
+                strings = {"/api/v1/tfo-http-storage/v1/documents/4-123/report.docx/info"})
         @DisplayName("오피스 어댑터 콜백은 사용자 IP 검사를 건너뛴다")
         void webOfficePath_skipsFilter(String path) throws Exception {
 
@@ -280,8 +276,8 @@ class IpAccessFilterTest {
         @DisplayName("authority가 RoleType에 매핑되지 않으면 (fromAuthority null) → 통과")
         void unknownAuthority_passesThrough() throws Exception {
             request.setRequestURI("/api/v1/users/me");
-            UserDetailDto dto = new UserDetailDto(100, "tester", "tester",
-                    "ROLE_UNKNOWN_VALUE", AuthSource.INTERNAL, TENANT);
+            UserDetailDto dto =
+                    new UserDetailDto(100, "tester", "tester", "ROLE_UNKNOWN_VALUE", AuthSource.INTERNAL, TENANT);
             CustomUserDetails details = new CustomUserDetails(dto);
             UsernamePasswordAuthenticationToken token =
                     new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities());
@@ -334,11 +330,13 @@ class IpAccessFilterTest {
         void superAdminGuardThrows_writesErrorResponse() throws Exception {
             request.setRequestURI(SecurityPaths.SUPER_ADMIN_LOGIN);
             willThrow(ApiRuntimeException.type(AccessErrorCode.BLOCKED_IP))
-                    .given(superAdminIpGuard).checkAllowed(anyString());
+                    .given(superAdminIpGuard)
+                    .checkAllowed(anyString());
 
             filter.doFilter(request, response, chain);
 
-            assertThat(response.getStatus()).isEqualTo(AccessErrorCode.BLOCKED_IP.getStatus().value());
+            assertThat(response.getStatus())
+                    .isEqualTo(AccessErrorCode.BLOCKED_IP.getStatus().value());
             // 체인이 호출되지 않았는지 확인 (MockFilterChain의 request가 null)
             assertThat(chain.getRequest()).isNull();
         }
@@ -348,11 +346,13 @@ class IpAccessFilterTest {
         void ipAccessControlServiceThrows_writesErrorResponse() throws Exception {
             request.setRequestURI(SecurityPaths.USER_LOGIN);
             willThrow(ApiRuntimeException.type(AccessErrorCode.BLOCKED_COUNTRY))
-                    .given(ipAccessControlService).checkAllowed(any(IpAccessCheckCommand.class));
+                    .given(ipAccessControlService)
+                    .checkAllowed(any(IpAccessCheckCommand.class));
 
             filter.doFilter(request, response, chain);
 
-            assertThat(response.getStatus()).isEqualTo(AccessErrorCode.BLOCKED_COUNTRY.getStatus().value());
+            assertThat(response.getStatus())
+                    .isEqualTo(AccessErrorCode.BLOCKED_COUNTRY.getStatus().value());
             assertThat(chain.getRequest()).isNull();
         }
 
@@ -369,10 +369,9 @@ class IpAccessFilterTest {
             assertThat(chain.getRequest()).isNotNull();
         }
     }
-    
+
     private void setPath(MockHttpServletRequest req, String path) {
         req.setRequestURI(path);
         req.setServletPath(path);
     }
-
 }

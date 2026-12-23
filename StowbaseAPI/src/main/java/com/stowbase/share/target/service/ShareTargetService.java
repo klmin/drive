@@ -8,20 +8,26 @@ import com.stowbase.share.target.key.ShareTargetDeleteKey;
 import com.stowbase.share.target.result.ShareTargetDeletionResult;
 import com.stowbase.share.target.result.ShareTargetReplaceResult;
 import com.stowbase.share.target.result.ShareTargetSaveResult;
-
 import java.util.Collection;
 import java.util.List;
 
+public interface ShareTargetService {
 
-public interface ShareTargetService  {
-    
     ShareTargetSaveResult insertShareTargets(ShareTargetsSaveDto dto);
+
     ShareTargetReplaceResult replaceShareTargets(ShareTargetsReplaceDto dto);
+
     void deleteByResource(Long resourceSeq, int sharedByUserSeq);
+
     void deleteByResources(Collection<Long> resourceSeqList, int userSeq);
+
     int deleteByShareTargetDeleteKeys(Collection<ShareTargetDeleteKey> deleteKeys, int sharedByUserSeq);
-    ShareTargetDeletionResult calculateTargetsDeleteResult(long shareSeq, int userSeq, ShareType shareType, ResourceType resourceType, long resourceSeq);
+
+    ShareTargetDeletionResult calculateTargetsDeleteResult(
+            long shareSeq, int userSeq, ShareType shareType, ResourceType resourceType, long resourceSeq);
+
     void deleteByUsers(List<Integer> userSeqList);
+
     void deleteByTenant(Integer tenantSeq);
 
     /** 테넌트의 특정 공유 유형(scope) 공유에 속한 공유대상을 삭제한다(살아있는 share 와 조인). */

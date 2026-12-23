@@ -2,10 +2,9 @@ package com.stowbase.application.starred.converter;
 
 import com.stowbase.application.starred.info.StarredListInfo;
 import com.stowbase.starred.data.StarredResourceShareData;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-
-import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface StarredInfoConverter {
@@ -15,5 +14,4 @@ public interface StarredInfoConverter {
     StarredListInfo toListInfo(StarredResourceShareData data);
 
     List<StarredListInfo> toListInfos(List<StarredResourceShareData> data);
-
 }

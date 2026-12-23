@@ -1,8 +1,3 @@
 package com.stowbase.application.resource.info;
 
-public record ResourceShareLinkInfo
-(
-    String linkUrl
-)
-{
-}
+public record ResourceShareLinkInfo(String linkUrl) {}

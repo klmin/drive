@@ -1,12 +1,12 @@
 package com.stowbase.share.setting.facade;
 
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.share.setting.data.ShareSettingData;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.share.setting.result.ResolvedShareSetting;
 import com.stowbase.share.setting.service.ShareSettingFindService;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -67,7 +67,7 @@ public class ShareSettingFacade {
         boolean enforced = global != null && global.enforced();
 
         boolean shareEnabled = enforced
-                ? systemConfigFindService.findGlobalShareStatusConfig().isEnabled()  // 전체적용 → 슈퍼어드민 shareStatus
+                ? systemConfigFindService.findGlobalShareStatusConfig().isEnabled() // 전체적용 → 슈퍼어드민 shareStatus
                 : systemConfigFindService.findShareStatusConfig(tenantSeq).isEnabled(); // 개별적용 → 테넌트 shareStatus
 
         ShareSettingData tenantData = enforced ? global : shareSettingFindService.findByTenant(tenantSeq);

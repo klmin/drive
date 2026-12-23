@@ -4,7 +4,6 @@ import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
-
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,8 +18,17 @@ import java.util.List;
  * @param from       수정일 시작(포함)
  * @param to         수정일 끝(포함)
  */
-public record FileSearchCriteria(String keyword, FileType fileType, ResourceType resourceType, String ownerQuery, List<Owner> owners,
-                                 Period period, LocalDate from, LocalDate to, ResourceSortField sortBy, SortOrder sortOrder) {
+public record FileSearchCriteria(
+        String keyword,
+        FileType fileType,
+        ResourceType resourceType,
+        String ownerQuery,
+        List<Owner> owners,
+        Period period,
+        LocalDate from,
+        LocalDate to,
+        ResourceSortField sortBy,
+        SortOrder sortOrder) {
 
     public FileSearchCriteria {
         owners = owners == null ? List.of() : List.copyOf(owners);
@@ -28,7 +36,12 @@ public record FileSearchCriteria(String keyword, FileType fileType, ResourceType
 
     /** 걸러 내는 조건이 하나도 없다(정렬만) — 전체 목록을 "결과" 로 보여 주지 않는다 */
     public boolean isEmpty() {
-        return keyword == null && fileType == null && resourceType == null && ownerQuery == null && owners.isEmpty() && from == null;
+        return keyword == null
+                && fileType == null
+                && resourceType == null
+                && ownerQuery == null
+                && owners.isEmpty()
+                && from == null;
     }
 
     /** 소유자를 말했지만 같은 테넌트에 그런 사용자가 없다 */
@@ -59,6 +72,5 @@ public record FileSearchCriteria(String keyword, FileType fileType, ResourceType
         return parts.isEmpty() ? "*" : String.join(" · ", parts);
     }
 
-    public record Owner(String userId, String name) {
-    }
+    public record Owner(String userId, String name) {}
 }

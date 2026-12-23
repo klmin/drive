@@ -5,10 +5,4 @@ package com.stowbase.mcp.tool.response;
  * 웹 명세가 seq만 반환한다 — 생성된 문서명이 필요하면 get_metadata로 조회한다.
  * userSeq(스코프)는 webViewUrl 재료로만 쓰이고 응답에서 제외한다(FileReadToolResponse 선례).
  */
-public record FileCreateToolResponse
-(
-    Long resourceSeq,
-    String webViewUrl
-)
-{
-}
+public record FileCreateToolResponse(Long resourceSeq, String webViewUrl) {}

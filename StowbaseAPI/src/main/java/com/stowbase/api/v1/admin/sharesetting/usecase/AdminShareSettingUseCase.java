@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.admin.sharesetting.usecase;
 
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.api.v1.admin.sharesetting.converter.AdminShareSettingRequestConverter;
 import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
 import com.stowbase.api.v1.admin.sharesetting.response.AdminShareSettingResponse;
@@ -14,6 +12,8 @@ import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.share.setting.service.ShareSettingService;
 import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.util.SecurityUtil;
 import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
@@ -47,8 +47,7 @@ public class AdminShareSettingUseCase {
                 effective.externalShareAllowed(),
                 effective.specificUsersAllowed(),
                 effective.orgLinkAllowed(),
-                effective.publicAllowed()
-        );
+                effective.publicAllowed());
     }
 
     /**
@@ -86,8 +85,7 @@ public class AdminShareSettingUseCase {
                 Boolean.TRUE.equals(request.esa()),
                 Boolean.TRUE.equals(request.sua()),
                 Boolean.TRUE.equals(request.ola()),
-                Boolean.TRUE.equals(request.pa())
-        );
+                Boolean.TRUE.equals(request.pa()));
 
         settingAuditService.recordExternalShareChangeIfNeeded(old.externalShareAllowed(), now.externalShareAllowed());
 

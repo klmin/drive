@@ -1,17 +1,16 @@
 package com.stowbase.mcp.security;
 
-import tools.jackson.databind.ObjectMapper;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletRequest;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import java.nio.charset.StandardCharsets;
-import java.util.concurrent.atomic.AtomicReference;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import tools.jackson.databind.ObjectMapper;
 
 /** /mcp 로깅 필터 — 인증 전 본문을 미리 읽지 않고, 담는 양을 상한으로 묶는다. */
 @DisplayName("McpRequestLoggingFilter — 요청 본문 캡처 상한")
@@ -28,7 +27,8 @@ class McpRequestLoggingFilterTest {
 
     /** 앞에 JSON-RPC 머리, 뒤에 긴 인자 — 업로드 툴 같은 큰 요청 */
     private static byte[] largeToolCall(int payloadBytes) {
-        String head = "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"stowbase_upload_file\",\"arguments\":{\"content\":\"";
+        String head =
+                "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"stowbase_upload_file\",\"arguments\":{\"content\":\"";
         return (head + "A".repeat(payloadBytes) + "\"}}}").getBytes(StandardCharsets.UTF_8);
     }
 
@@ -61,7 +61,8 @@ class McpRequestLoggingFilterTest {
 
         filter.doFilter(request, new MockHttpServletResponse(), rejecting);
 
-        McpRequestLoggingFilter.CapturingRequestWrapper wrapper = (McpRequestLoggingFilter.CapturingRequestWrapper) seen.get();
+        McpRequestLoggingFilter.CapturingRequestWrapper wrapper =
+                (McpRequestLoggingFilter.CapturingRequestWrapper) seen.get();
         assertThat(wrapper.isBodyRead()).isFalse();
         assertThat(wrapper.capturedBody()).isEmpty();
         assertThat(request.getInputStream().available()).as("원본 스트림이 그대로 남음").isEqualTo(request.getContentLength());
@@ -93,17 +94,21 @@ class McpRequestLoggingFilterTest {
     @Test
     @DisplayName("JSON-RPC 요약 — 온전한 본문·잘린 본문·깨진 본문")
     void summarize() {
-        byte[] full = "{\"jsonrpc\":\"2.0\",\"id\":\"a1\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"x\":[1,2]},\"name\":\"stowbase_search\"}}"
-                .getBytes(StandardCharsets.UTF_8);
+        byte[] full =
+                "{\"jsonrpc\":\"2.0\",\"id\":\"a1\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"x\":[1,2]},\"name\":\"stowbase_search\"}}"
+                        .getBytes(StandardCharsets.UTF_8);
         assertThat(filter.summarizeJsonRpc(full, false)).isEqualTo("method=tools/call id=a1 tool=stowbase_search");
 
-        byte[] notification = "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}".getBytes(StandardCharsets.UTF_8);
+        byte[] notification =
+                "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}".getBytes(StandardCharsets.UTF_8);
         assertThat(filter.summarizeJsonRpc(notification, false)).isEqualTo("method=notifications/initialized id=-");
 
-        byte[] cutBeforeMethod = "{\"jsonrpc\":\"2.0\",\"params\":{\"arguments\":{\"content\":\"AAAA".getBytes(StandardCharsets.UTF_8);
+        byte[] cutBeforeMethod =
+                "{\"jsonrpc\":\"2.0\",\"params\":{\"arguments\":{\"content\":\"AAAA".getBytes(StandardCharsets.UTF_8);
         assertThat(filter.summarizeJsonRpc(cutBeforeMethod, true)).isEqualTo("(truncated body)");
 
-        assertThat(filter.summarizeJsonRpc("not json".getBytes(StandardCharsets.UTF_8), false)).isEqualTo("(unparseable body)");
+        assertThat(filter.summarizeJsonRpc("not json".getBytes(StandardCharsets.UTF_8), false))
+                .isEqualTo("(unparseable body)");
         assertThat(filter.summarizeJsonRpc(new byte[0], false)).isEqualTo("(empty body)");
     }
 }

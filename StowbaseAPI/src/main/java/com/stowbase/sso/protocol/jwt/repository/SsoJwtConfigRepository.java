@@ -1,7 +1,6 @@
 package com.stowbase.sso.protocol.jwt.repository;
 
 import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
-
 import java.util.List;
 
 /**

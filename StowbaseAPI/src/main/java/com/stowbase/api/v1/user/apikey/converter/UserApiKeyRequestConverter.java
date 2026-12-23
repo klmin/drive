@@ -13,15 +13,13 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring", imports = StowbaseTime.class)
 public interface UserApiKeyRequestConverter {
 
-
-
     /** 조회 범위는 ApiKeyScope 로 따로 넘긴다 */
     @Mapping(target = "tenantSeq", ignore = true)
     @Mapping(target = "registerUserSeq", ignore = true)
     @Mapping(target = "cursorValue", source = "cv")
-    @Mapping(target = "cursorId",    source = "ci")
-    @Mapping(target = "cursorType",  source = "ct")
-    @Mapping(target = "pageSize",    source = "ps")
+    @Mapping(target = "cursorId", source = "ci")
+    @Mapping(target = "cursorType", source = "ct")
+    @Mapping(target = "pageSize", source = "ps")
     ApiKeyListCommand toListCommand(CursorPagingRequest pagingRequest);
 
     /** 로그인 사용자 정보는 ApiKeyActor 로 따로 넘긴다 */
@@ -33,5 +31,6 @@ public interface UserApiKeyRequestConverter {
 
     /** 경로 변수(apiKeySeq)와 요청 본문(expireDate)을 하나의 Command 로 합친다 */
     @Mapping(target = "expireDate", expression = "java(StowbaseTime.endOfDay(request.expireDate()))")
-    ApiKeyExpireDateUpdateCommand toExpireDateUpdateCommand(Integer apiKeySeq, UserApiKeyExpireDateUpdateRequest request);
+    ApiKeyExpireDateUpdateCommand toExpireDateUpdateCommand(
+            Integer apiKeySeq, UserApiKeyExpireDateUpdateRequest request);
 }

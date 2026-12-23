@@ -1,5 +1,16 @@
 package com.stowbase.application.version;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.fail;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.TenantContext;
@@ -11,6 +22,13 @@ import com.stowbase.postprocess.orchestrator.exception.PostProcessingErrorCode;
 import com.stowbase.resource.service.ResourceService;
 import com.stowbase.resource.version.exception.ResourceVersionErrorCode;
 import com.stowbase.storage.service.StorageService;
+import java.sql.Connection;
+import java.sql.Statement;
+import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,25 +43,6 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.Statement;
-import java.time.Instant;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.fail;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 /**
  * 버전 삭제의 트랜잭션·재시도·잠금 순서(10-14 점검 2-a·6-d) — 커밋까지 보려고 테스트 트랜잭션 없이 실행하고 끝에 지운다.
@@ -66,20 +65,28 @@ class VersionDeleteTransactionIntegrationTest {
 
     @Autowired
     private VersionUseCase versionUseCase;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private DataSource dataSource;
+
     @Autowired
     private TransactionTemplate transactionTemplate;
+
     @Autowired
     private PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
+
     @MockitoSpyBean
     private ResourceService resourceService;
+
     @MockitoSpyBean
     private PostProcessingOrchestrator postProcessingOrchestrator;
+
     @MockitoBean
     private StorageService storageService;
+
     @MockitoBean
     private NotificationRetryService notificationRetryService;
 
@@ -91,19 +98,35 @@ class VersionDeleteTransactionIntegrationTest {
     @BeforeEach
     void setUp() {
         quotaBefore = jdbc.queryForObject("SELECT use_quota_byte FROM tb_user WHERE user_seq = ?", Long.class, ADMIN);
-        totalQuotaBefore = jdbc.queryForObject("SELECT total_quota_byte FROM tb_user WHERE user_seq = ?", Long.class, ADMIN);
-        jdbc.update("UPDATE tb_user SET use_quota_byte = 1000, total_quota_byte = 1073741824 WHERE user_seq = ?", ADMIN);
+        totalQuotaBefore =
+                jdbc.queryForObject("SELECT total_quota_byte FROM tb_user WHERE user_seq = ?", Long.class, ADMIN);
+        jdbc.update(
+                "UPDATE tb_user SET use_quota_byte = 1000, total_quota_byte = 1073741824 WHERE user_seq = ?", ADMIN);
         given(storageService.deleteObjectsAsync(any())).willReturn(CompletableFuture.completedFuture(null));
         loginAs(ADMIN);
 
         String key = "version-delete-tx/" + Instant.now().toEpochMilli();
-        resourceSeq = jdbc.queryForObject("INSERT INTO tb_resource (user_seq, owner_seq, latest_owner_seq, resource_type, resource_name, original_file_name, "
-                + "resource_save_name, current_version_number, ext, content_type, size_byte, register_user_seq) "
-                + "VALUES (?, ?, ?, 'FILE', 'vdel.txt', 'vdel.txt', ?, 2, 'txt', 'text/plain', 10, ?) RETURNING resource_seq",
-                Long.class, ADMIN, ADMIN, ADMIN, key, ADMIN);
-        resourceVersionSeq = jdbc.queryForObject("INSERT INTO tb_resource_version (user_seq, resource_seq, owner_seq, resource_save_name, version_number, size_byte, "
-                + "status, version_register_date, register_user_seq, register_date) VALUES (?, ?, ?, ?, 1, ?, 'SUCCESS', now() - interval '1 day', ?, now() - interval '1 day') "
-                + "RETURNING resource_version_seq", Long.class, ADMIN, resourceSeq, ADMIN, key + "/1", VERSION_SIZE, ADMIN);
+        resourceSeq = jdbc.queryForObject(
+                "INSERT INTO tb_resource (user_seq, owner_seq, latest_owner_seq, resource_type, resource_name, original_file_name, "
+                        + "resource_save_name, current_version_number, ext, content_type, size_byte, register_user_seq) "
+                        + "VALUES (?, ?, ?, 'FILE', 'vdel.txt', 'vdel.txt', ?, 2, 'txt', 'text/plain', 10, ?) RETURNING resource_seq",
+                Long.class,
+                ADMIN,
+                ADMIN,
+                ADMIN,
+                key,
+                ADMIN);
+        resourceVersionSeq = jdbc.queryForObject(
+                "INSERT INTO tb_resource_version (user_seq, resource_seq, owner_seq, resource_save_name, version_number, size_byte, "
+                        + "status, version_register_date, register_user_seq, register_date) VALUES (?, ?, ?, ?, 1, ?, 'SUCCESS', now() - interval '1 day', ?, now() - interval '1 day') "
+                        + "RETURNING resource_version_seq",
+                Long.class,
+                ADMIN,
+                resourceSeq,
+                ADMIN,
+                key + "/1",
+                VERSION_SIZE,
+                ADMIN);
     }
 
     @AfterEach
@@ -114,18 +137,24 @@ class VersionDeleteTransactionIntegrationTest {
         jdbc.update("DELETE FROM tb_resource WHERE resource_seq = ?", resourceSeq);
         // 버전 삭제가 커밋되면 삭제 대기열에 키가 남는다 — 대기열 전체를 처리하는 다른 테스트(StorageDeletionBulk 등)에 섞이지 않게 정리
         jdbc.update("DELETE FROM tb_storage_deletion WHERE storage_key LIKE 'version-delete-tx/%'");
-        jdbc.update("UPDATE tb_user SET use_quota_byte = ?, total_quota_byte = ? WHERE user_seq = ?", quotaBefore, totalQuotaBefore, ADMIN);
+        jdbc.update(
+                "UPDATE tb_user SET use_quota_byte = ?, total_quota_byte = ? WHERE user_seq = ?",
+                quotaBefore,
+                totalQuotaBefore,
+                ADMIN);
     }
 
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
         TenantContext.set(TENANT);
     }
 
     private int versionCount() {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM tb_resource_version WHERE resource_seq = ?", Integer.class, resourceSeq);
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM tb_resource_version WHERE resource_seq = ?", Integer.class, resourceSeq);
     }
 
     private long quota() {
@@ -133,7 +162,8 @@ class VersionDeleteTransactionIntegrationTest {
     }
 
     private int currentVersionNumber() {
-        return jdbc.queryForObject("SELECT current_version_number FROM tb_resource WHERE resource_seq = ?", Integer.class, resourceSeq);
+        return jdbc.queryForObject(
+                "SELECT current_version_number FROM tb_resource WHERE resource_seq = ?", Integer.class, resourceSeq);
     }
 
     // ------------------------------------------------------------------ 2-a
@@ -141,8 +171,10 @@ class VersionDeleteTransactionIntegrationTest {
     @Test
     @DisplayName("2-a 버전 삭제 첫 시도 일시 실패(UPDATE_FAIL) — 새 트랜잭션으로 재시도해 성공(구: 합류 재시도 성공 → 커밋 UnexpectedRollbackException)")
     void deleteVersion_transientFailure_retriesWholeTransaction() {
-        willThrow(ApiRuntimeException.type(ResourceVersionErrorCode.UPDATE_FAIL)).willCallRealMethod()
-                .given(resourceService).deleteVersion(anyLong(), anyLong(), anyInt());
+        willThrow(ApiRuntimeException.type(ResourceVersionErrorCode.UPDATE_FAIL))
+                .willCallRealMethod()
+                .given(resourceService)
+                .deleteVersion(anyLong(), anyLong(), anyInt());
 
         versionUseCase.deleteVersion(resourceSeq, resourceVersionSeq, ADMIN);
 
@@ -155,8 +187,10 @@ class VersionDeleteTransactionIntegrationTest {
     @Test
     @DisplayName("2-a 버전 삭제 후처리 첫 시도 일시 실패 — 트랜잭션 전체 재시도로 성공, 사용량 감소 1회(구: UnexpectedRollbackException)")
     void deleteVersion_postProcessingTransientFailure_retriesWholeTransaction() {
-        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED)).willCallRealMethod()
-                .given(postProcessingOrchestrator).processQuotaDecreaseAndNotify(any());
+        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED))
+                .willCallRealMethod()
+                .given(postProcessingOrchestrator)
+                .processQuotaDecreaseAndNotify(any());
 
         versionUseCase.deleteVersion(resourceSeq, resourceVersionSeq, ADMIN);
 
@@ -168,8 +202,10 @@ class VersionDeleteTransactionIntegrationTest {
     @Test
     @DisplayName("2-a 전체 버전 삭제 후처리 첫 시도 일시 실패 — 트랜잭션 전체 재시도로 성공(구: UnexpectedRollbackException)")
     void deleteAllVersions_postProcessingTransientFailure_retriesWholeTransaction() {
-        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED)).willCallRealMethod()
-                .given(postProcessingOrchestrator).processQuotaDecreaseAndNotify(any());
+        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED))
+                .willCallRealMethod()
+                .given(postProcessingOrchestrator)
+                .processQuotaDecreaseAndNotify(any());
 
         versionUseCase.deleteAllVersions(resourceSeq, ADMIN);
 
@@ -182,7 +218,9 @@ class VersionDeleteTransactionIntegrationTest {
     @DisplayName("2-a 없는 버전 삭제 — 오류 코드는 그대로 DELETE_FAIL, 데이터 변화 없음")
     void deleteVersion_notFound_deleteFail() {
         assertThatThrownBy(() -> versionUseCase.deleteVersion(resourceSeq, resourceVersionSeq + 100_000, ADMIN))
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(ResourceVersionErrorCode.DELETE_FAIL));
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ResourceVersionErrorCode.DELETE_FAIL));
 
         assertThat(versionCount()).isEqualTo(1);
         assertThat(quota()).isEqualTo(1000);
@@ -192,17 +230,24 @@ class VersionDeleteTransactionIntegrationTest {
     @DisplayName("2-a·2-b 재시도 판정(RetryUtil.ONLY_OUTSIDE_TRANSACTION) — 트랜잭션 밖 호출은 재시도해 성공, 합류 호출은 재시도 없이 오류 코드")
     void postProcessingRetry_onlyOutsideTransaction() {
         var dto = new PostProcessQuotaChangeDto(ADMIN, ADMIN, Instant.now());
-        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED)).willCallRealMethod()
-                .given(postProcessingOrchestrator).processQuotaDecreaseAndNotify(any());
+        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED))
+                .willCallRealMethod()
+                .given(postProcessingOrchestrator)
+                .processQuotaDecreaseAndNotify(any());
 
         postProcessingOrchestratorRetry.processQuotaDecreaseAndNotify(dto);
         verify(postProcessingOrchestrator, times(2)).processQuotaDecreaseAndNotify(any());
 
         Mockito.clearInvocations(postProcessingOrchestrator);
-        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED)).willCallRealMethod()
-                .given(postProcessingOrchestrator).processQuotaDecreaseAndNotify(any());
-        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(s -> postProcessingOrchestratorRetry.processQuotaDecreaseAndNotify(dto)))
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED));
+        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED))
+                .willCallRealMethod()
+                .given(postProcessingOrchestrator)
+                .processQuotaDecreaseAndNotify(any());
+        assertThatThrownBy(() -> transactionTemplate.executeWithoutResult(
+                        s -> postProcessingOrchestratorRetry.processQuotaDecreaseAndNotify(dto)))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(PostProcessingErrorCode.QUOTA_STATE_UPSERT_FAILED));
         verify(postProcessingOrchestrator, times(1)).processQuotaDecreaseAndNotify(any());
     }
 
@@ -222,10 +267,18 @@ class VersionDeleteTransactionIntegrationTest {
             });
             try {
                 awaitLockWait();
-                assertThat(jdbc.queryForList("SELECT resource_seq FROM tb_resource WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT", ADMIN, resourceSeq))
-                        .as("사용자 행 대기 중 — 리소스 행은 아직 안 잡음").hasSize(1);
-                assertThat(jdbc.queryForList("SELECT resource_version_seq FROM tb_resource_version WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT", ADMIN, resourceSeq))
-                        .as("사용자 행 대기 중 — 버전 행은 아직 안 잡음").hasSize(1);
+                assertThat(jdbc.queryForList(
+                                "SELECT resource_seq FROM tb_resource WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT",
+                                ADMIN,
+                                resourceSeq))
+                        .as("사용자 행 대기 중 — 리소스 행은 아직 안 잡음")
+                        .hasSize(1);
+                assertThat(jdbc.queryForList(
+                                "SELECT resource_version_seq FROM tb_resource_version WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT",
+                                ADMIN,
+                                resourceSeq))
+                        .as("사용자 행 대기 중 — 버전 행은 아직 안 잡음")
+                        .hasSize(1);
             } finally {
                 holder.rollback();
             }
@@ -236,7 +289,9 @@ class VersionDeleteTransactionIntegrationTest {
     private void awaitLockWait() throws InterruptedException {
         long deadline = System.currentTimeMillis() + 10_000;
         while (System.currentTimeMillis() < deadline) {
-            Integer waiting = jdbc.queryForObject("SELECT COUNT(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()", Integer.class);
+            Integer waiting = jdbc.queryForObject(
+                    "SELECT COUNT(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock' AND datname = current_database()",
+                    Integer.class);
             if (waiting != null && waiting > 0) {
                 return;
             }

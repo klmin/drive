@@ -4,10 +4,9 @@ import com.stowbase.global.time.StowbaseIsoLocalDateTimeFormat;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.enums.AuthType;
 import com.stowbase.smtpconfig.enums.EncryptionType;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.time.Instant;
 
 @Builder
 @Getter
@@ -24,12 +23,16 @@ public class SmtpConfigResponse {
     private boolean hasPassword;
     /** OAuth 토큰 저장 여부 — 값은 응답하지 않는다 */
     private boolean hasOauthInfo;
+
     private String fromAddress;
     private String testReceiverAddress;
     private Integer registerUserSeq; // 생성자
+
     @StowbaseIsoLocalDateTimeFormat
     private Instant registerDate;
-    private Integer updateUserSeq;   // 수정자
+
+    private Integer updateUserSeq; // 수정자
+
     @StowbaseIsoLocalDateTimeFormat
     private Instant updateDate;
 
@@ -52,6 +55,5 @@ public class SmtpConfigResponse {
                 .updateUserSeq(entity.getUpdateUserSeq())
                 .updateDate(entity.getUpdateDate())
                 .build();
-
     }
 }

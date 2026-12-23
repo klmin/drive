@@ -16,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 @RequiredArgsConstructor
 @Transactional
 public class PostProcessingOrchestrator {
-    
+
     private final PostProcessingOrchestratorConverter postProcessingOrchestratorConverter;
     private final UploadPostProcessingService uploadPostProcessingService;
     private final QuotaPostProcessingService quotaPostProcessingService;
@@ -31,110 +31,122 @@ public class PostProcessingOrchestrator {
         }
         return tenantFindService.findByTenantSeq(tenantSeq).getTenantName();
     }
-    
+
     /**
      * 추후 사용시 수정 필요. share_target 알림 : 공유유형이 SPECIFIC_USERS인 데이터의 공유 대상만 가져오도록 되어 있음.
      * @param dto
      */
-    public void processAfterUploadAndNotify(PostProcessUploadDto dto){
+    public void processAfterUploadAndNotify(PostProcessUploadDto dto) {
         var userSeq = dto.userSeq();
         var actorUserSeq = dto.actorUserSeq();
         var occurredDatetime = dto.occurredDatetime();
         var sharingUploadNotifyDto = postProcessingOrchestratorConverter.toSharingUploadNotifyDto(
-                dto.parentFolderSeq(), dto.resourceSeq(), dto.folderName(), dto.fileName(), userSeq, dto.userName(), actorUserSeq, occurredDatetime, dto.isDelete()
-        );
-        
-        var quotaStateChangeNotifyDto = postProcessingOrchestratorConverter.toQuotaStateChangeNotifyDto(userSeq, actorUserSeq, occurredDatetime);
-        
+                dto.parentFolderSeq(),
+                dto.resourceSeq(),
+                dto.folderName(),
+                dto.fileName(),
+                userSeq,
+                dto.userName(),
+                actorUserSeq,
+                occurredDatetime,
+                dto.isDelete());
+
+        var quotaStateChangeNotifyDto = postProcessingOrchestratorConverter.toQuotaStateChangeNotifyDto(
+                userSeq, actorUserSeq, occurredDatetime);
+
         uploadPostProcessingService.processSharedUploadAndNotify(sharingUploadNotifyDto);
         quotaPostProcessingService.processQuotaIncreaseAndNotify(quotaStateChangeNotifyDto);
     }
-    
-    public void processQuotaIncreaseAndNotify(PostProcessQuotaChangeDto dto){
-        var quotaStateChangeNotifyDto = postProcessingOrchestratorConverter.toQuotaStateChangeNotifyDto(dto.userSeq(), dto.actorUserSeq(), dto.occurredDatetime());
+
+    public void processQuotaIncreaseAndNotify(PostProcessQuotaChangeDto dto) {
+        var quotaStateChangeNotifyDto = postProcessingOrchestratorConverter.toQuotaStateChangeNotifyDto(
+                dto.userSeq(), dto.actorUserSeq(), dto.occurredDatetime());
         quotaPostProcessingService.processQuotaIncreaseAndNotify(quotaStateChangeNotifyDto);
     }
-    
-    public void processQuotaDecreaseAndNotify(PostProcessQuotaChangeDto dto){
-        var quotaStateChangeNotifyDto = postProcessingOrchestratorConverter.toQuotaStateChangeNotifyDto(dto.userSeq(), dto.actorUserSeq(), dto.occurredDatetime());
+
+    public void processQuotaDecreaseAndNotify(PostProcessQuotaChangeDto dto) {
+        var quotaStateChangeNotifyDto = postProcessingOrchestratorConverter.toQuotaStateChangeNotifyDto(
+                dto.userSeq(), dto.actorUserSeq(), dto.occurredDatetime());
         quotaPostProcessingService.processQuotaDecreaseAndNotify(quotaStateChangeNotifyDto);
     }
-    
-    public void processMoveAndNotify(PostProcessMoveDto dto){
-        
+
+    public void processMoveAndNotify(PostProcessMoveDto dto) {
+
         var resourceSeqList = dto.resourceSeqList();
         var resourceType = dto.resourceType();
-        
-        if(resourceSeqList.isEmpty()){
+
+        if (resourceSeqList.isEmpty()) {
             return;
         }
-        
+
         if (resourceType.isFile() && resourceSeqList.size() != 1) {
             throw new IllegalArgumentException("FILE type must provide exactly 1 resourceSeq in resourceSeqList");
         }
-        
+
         var userSeq = dto.userSeq();
         var targetUserSeq = dto.targetUserSeq();
         var resourceSeq = dto.resourceSeqList().get(0);
         var totalSizeByte = dto.totalSizeByte();
-        
-        switch(dto.moveContextType()){
-            
+
+        switch (dto.moveContextType()) {
             case CROSS_USER -> {
-                
-                if(totalSizeByte > 0) {
+                if (totalSizeByte > 0) {
                     quotaService.moveQuota(totalSizeByte, userSeq, targetUserSeq, dto.actorUserSeq());
                     var quotaStateTransferDto = postProcessingOrchestratorConverter.toQuotaStateTransferDto(dto);
                     quotaPostProcessingService.processQuotaMoveAndNotify(quotaStateTransferDto);
                 }
-                
-                var unshareLookupNotifyDto = postProcessingOrchestratorConverter.toUnshareLookupNotifyDto(dto, resolveTenantName(dto.tenantSeq()));
+
+                var unshareLookupNotifyDto = postProcessingOrchestratorConverter.toUnshareLookupNotifyDto(
+                        dto, resolveTenantName(dto.tenantSeq()));
                 sharePostProcessingService.processUnsharedByMoveAndNotify(unshareLookupNotifyDto);
-                resourceCleanupService.deleteSpecificShare(resourceType, resourceSeqList, resourceSeq, targetUserSeq, userSeq);
+                resourceCleanupService.deleteSpecificShare(
+                        resourceType, resourceSeqList, resourceSeq, targetUserSeq, userSeq);
             }
             case INTRA_USER -> {
-                
-                switch(dto.shareCleanupAction()){
+                switch (dto.shareCleanupAction()) {
                     case DELETE_RELATED_DATA -> {
-                        resourceCleanupService.deleteRelatedDataExcludingOwner(resourceType, resourceSeqList, resourceSeq, userSeq, userSeq);
+                        resourceCleanupService.deleteRelatedDataExcludingOwner(
+                                resourceType, resourceSeqList, resourceSeq, userSeq, userSeq);
                     }
                     case DELETE_SPECIFIC_SHARE -> {
-                        var unshareLookupNotifyDto = postProcessingOrchestratorConverter.toUnshareLookupNotifyDto(dto, resolveTenantName(dto.tenantSeq()));
+                        var unshareLookupNotifyDto = postProcessingOrchestratorConverter.toUnshareLookupNotifyDto(
+                                dto, resolveTenantName(dto.tenantSeq()));
                         sharePostProcessingService.processUnsharedByMoveAndNotify(unshareLookupNotifyDto);
-                        resourceCleanupService.deleteSpecificShare(resourceType, resourceSeqList, resourceSeq, userSeq, userSeq);
+                        resourceCleanupService.deleteSpecificShare(
+                                resourceType, resourceSeqList, resourceSeq, userSeq, userSeq);
                     }
                     case NONE -> {}
                 }
             }
         }
     }
-    
-    public void processTrashAndNotify(PostProcessTrashDto dto){
-        
+
+    public void processTrashAndNotify(PostProcessTrashDto dto) {
+
         var quotaStateChangeNotifyDto = postProcessingOrchestratorConverter.toQuotaStateChangeNotifyDto(dto);
-        var deletedUnshareNotifyDto = postProcessingOrchestratorConverter.toDeletedUnshareNotifyDto(dto, resolveTenantName(dto.tenantSeq()));
-        
+        var deletedUnshareNotifyDto =
+                postProcessingOrchestratorConverter.toDeletedUnshareNotifyDto(dto, resolveTenantName(dto.tenantSeq()));
+
         quotaPostProcessingService.processQuotaDecreaseAndNotify(quotaStateChangeNotifyDto);
         sharePostProcessingService.processDeletedUnsharedAndNotify(deletedUnshareNotifyDto);
     }
-    
-    public void processSharedAndNotify(PostProcessShareDto dto){
+
+    public void processSharedAndNotify(PostProcessShareDto dto) {
         var tenantName = resolveTenantName(dto.tenantSeq());
         var shareNotifyDto = postProcessingOrchestratorConverter.toShareNotifyDto(dto, tenantName);
         sharePostProcessingService.processSharedAndNotify(shareNotifyDto);
     }
 
-    public void processUnsharedAndNotify(PostProcessUnshareDto dto){
+    public void processUnsharedAndNotify(PostProcessUnshareDto dto) {
         var tenantName = resolveTenantName(dto.tenantSeq());
         var unshareNotifyDto = postProcessingOrchestratorConverter.toUnshareNotifyDto(dto, tenantName);
         sharePostProcessingService.processUnsharedAndNotify(unshareNotifyDto);
     }
 
-    public void processShareTargetChangedAndNotify(PostProcessShareTargetChangeDto dto){
+    public void processShareTargetChangedAndNotify(PostProcessShareTargetChangeDto dto) {
         var tenantName = resolveTenantName(dto.tenantSeq());
-        var shareTargetChangeNotifyDto = postProcessingOrchestratorConverter.toShareTargetChangeNotifyDto(dto, tenantName);
+        var shareTargetChangeNotifyDto =
+                postProcessingOrchestratorConverter.toShareTargetChangeNotifyDto(dto, tenantName);
         sharePostProcessingService.processShareTargetChangedAndNotify(shareTargetChangeNotifyDto);
     }
-    
-    
 }

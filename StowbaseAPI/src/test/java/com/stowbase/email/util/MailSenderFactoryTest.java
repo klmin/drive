@@ -1,5 +1,10 @@
 package com.stowbase.email.util;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.httpclient.guard.OutboundAddressGuard;
 import com.stowbase.httpclient.guard.OutboundGuardProperties;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
@@ -7,26 +12,35 @@ import com.stowbase.smtpconfig.enums.AuthType;
 import com.stowbase.smtpconfig.enums.EncryptionType;
 import com.stowbase.smtpconfig.enums.SmtpPassword;
 import com.stowbase.smtpconfig.util.SmtpPasswordEncryptor;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Properties;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.Test;
 
 class MailSenderFactoryTest {
 
     private final SmtpPasswordEncryptor encryptor = mock(SmtpPasswordEncryptor.class);
-    private final MailSenderFactory factory = new MailSenderFactory(encryptor,
-            new OutboundAddressGuard(new OutboundGuardProperties(false, List.of())));
+    private final MailSenderFactory factory =
+            new MailSenderFactory(encryptor, new OutboundAddressGuard(new OutboundGuardProperties(false, List.of())));
 
     private Properties props(EncryptionType type) {
         when(encryptor.decrypt(anyString())).thenReturn("pw");
-        var config = new SmtpConfigData(1, 1, "c", "smtp.example.invalid", 587, type, AuthType.IDPW, "u",
-                new SmtpPassword("enc"), null, "from@example.invalid", "to@example.invalid", 1, null, null, null);
+        var config = new SmtpConfigData(
+                1,
+                1,
+                "c",
+                "smtp.example.invalid",
+                587,
+                type,
+                AuthType.IDPW,
+                "u",
+                new SmtpPassword("enc"),
+                null,
+                "from@example.invalid",
+                "to@example.invalid",
+                1,
+                null,
+                null,
+                null);
         return factory.createDynamicMailSender(config).getJavaMailProperties();
     }
 

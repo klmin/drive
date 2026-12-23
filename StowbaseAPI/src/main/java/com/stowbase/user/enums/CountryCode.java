@@ -1,19 +1,17 @@
 package com.stowbase.user.enums;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public enum CountryCode {
-    
     CC_1("1", List.of("Bahamas", "Canada", "Dominican Republic", "United States")),
     CC_7("7", List.of("Kazakhstan", "Russia")),
     CC_20("20", List.of("Egypt")),
@@ -152,16 +150,15 @@ public enum CountryCode {
     CC_993("993", List.of("Turkmenistan")),
     CC_994("994", List.of("Azerbaijan")),
     CC_996("996", List.of("Kyrgyzstan")),
-    CC_998("998", List.of("Uzbekistan"))
-    ;
-    
+    CC_998("998", List.of("Uzbekistan"));
+
     private final String code;
     private final List<String> countries;
-    
-    private static final Map<String, CountryCode> BY_CODE = Arrays.stream(values()).collect(Collectors.toMap(CountryCode::getCode, Function.identity()));
+
+    private static final Map<String, CountryCode> BY_CODE =
+            Arrays.stream(values()).collect(Collectors.toMap(CountryCode::getCode, Function.identity()));
 
     public static CountryCode fromCode(String code) {
         return BY_CODE.get(code);
     }
-    
 }

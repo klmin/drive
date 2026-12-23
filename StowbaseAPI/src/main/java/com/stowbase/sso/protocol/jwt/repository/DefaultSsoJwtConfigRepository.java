@@ -1,15 +1,14 @@
 package com.stowbase.sso.protocol.jwt.repository;
 
+import static com.stowbase.jooq.Tables.TB_SSO_JWT_CONFIG;
+import static org.jooq.impl.DSL.excluded;
+
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_SSO_JWT_CONFIG;
-import static org.jooq.impl.DSL.excluded;
 
 /**
  * tb_sso_jwt_config 쓰기 — upsert(jOOQ) + IN 삭제(JPQL). 읽기는 {@link DefaultSsoJwtConfigQueryRepository}.
@@ -28,13 +27,29 @@ public class DefaultSsoJwtConfigRepository implements SsoJwtConfigRepository {
 
     @Override
     public int upsert(SsoJwtConfig e) {
-        return dsl.insertInto(TB_SSO_JWT_CONFIG,
-                        TB_SSO_JWT_CONFIG.SSO_PROVIDER_SEQ, TB_SSO_JWT_CONFIG.ISSUER, TB_SSO_JWT_CONFIG.AUDIENCE, TB_SSO_JWT_CONFIG.KEY_SOURCE_TYPE,
-                        TB_SSO_JWT_CONFIG.PUBLIC_KEY, TB_SSO_JWT_CONFIG.JWKS_URI, TB_SSO_JWT_CONFIG.EMAIL_CLAIM_NAME, TB_SSO_JWT_CONFIG.ERROR_REDIRECT_URL,
-                        TB_SSO_JWT_CONFIG.REGISTER_USER_SEQ, TB_SSO_JWT_CONFIG.REGISTER_DATE)
-                .values(e.getSsoProviderSeq(), e.getIssuer(), e.getAudience(), e.getKeySourceType(),
-                        e.getPublicKey(), e.getJwksUri(), e.getEmailClaimName(), e.getErrorRedirectUrl(),
-                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()), JdbcAudit.nowOr(e.getRegisterDate()))
+        return dsl.insertInto(
+                        TB_SSO_JWT_CONFIG,
+                        TB_SSO_JWT_CONFIG.SSO_PROVIDER_SEQ,
+                        TB_SSO_JWT_CONFIG.ISSUER,
+                        TB_SSO_JWT_CONFIG.AUDIENCE,
+                        TB_SSO_JWT_CONFIG.KEY_SOURCE_TYPE,
+                        TB_SSO_JWT_CONFIG.PUBLIC_KEY,
+                        TB_SSO_JWT_CONFIG.JWKS_URI,
+                        TB_SSO_JWT_CONFIG.EMAIL_CLAIM_NAME,
+                        TB_SSO_JWT_CONFIG.ERROR_REDIRECT_URL,
+                        TB_SSO_JWT_CONFIG.REGISTER_USER_SEQ,
+                        TB_SSO_JWT_CONFIG.REGISTER_DATE)
+                .values(
+                        e.getSsoProviderSeq(),
+                        e.getIssuer(),
+                        e.getAudience(),
+                        e.getKeySourceType(),
+                        e.getPublicKey(),
+                        e.getJwksUri(),
+                        e.getEmailClaimName(),
+                        e.getErrorRedirectUrl(),
+                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()),
+                        JdbcAudit.nowOr(e.getRegisterDate()))
                 .onConflict(TB_SSO_JWT_CONFIG.SSO_PROVIDER_SEQ)
                 .doUpdate()
                 .set(TB_SSO_JWT_CONFIG.ISSUER, excluded(TB_SSO_JWT_CONFIG.ISSUER))

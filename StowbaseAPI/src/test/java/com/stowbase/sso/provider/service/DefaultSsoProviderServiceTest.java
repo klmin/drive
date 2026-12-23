@@ -1,5 +1,16 @@
 package com.stowbase.sso.provider.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.sso.protocol.registry.SsoProtocolRegistry;
 import com.stowbase.sso.protocol.service.SsoProtocolService;
@@ -17,17 +28,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.isNull;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 
 /**
  * upsert(sync) 경로의 사전 검사.
@@ -48,12 +48,16 @@ class DefaultSsoProviderServiceTest {
 
     @Mock
     private SsoProviderConverter converter;
+
     @Mock
     private SsoProviderRepository repository;
+
     @Mock
     private SsoProtocolRegistry registry;
+
     @Mock
     private SsoProviderFindService findService;
+
     @Mock
     private SsoProtocolService protocolService;
 
@@ -67,12 +71,19 @@ class DefaultSsoProviderServiceTest {
 
     private static SsoProviderUpsertDto.SsoProviderUpsertDtoBuilder existingJwt() {
         return SsoProviderUpsertDto.builder()
-                .ssoProviderSeq(SEQ).tenantSeq(TENANT).displayName(NAME)
-                .protocolType(SsoProviderProtocolType.JWT).scope(SsoProviderScope.TENANT);
+                .ssoProviderSeq(SEQ)
+                .tenantSeq(TENANT)
+                .displayName(NAME)
+                .protocolType(SsoProviderProtocolType.JWT)
+                .scope(SsoProviderScope.TENANT);
     }
 
     private static SsoProviderData row(SsoProviderScope scope, Integer tenantSeq) {
-        return SsoProviderData.builder().ssoProviderSeq(SEQ).scope(scope).tenantSeq(tenantSeq).build();
+        return SsoProviderData.builder()
+                .ssoProviderSeq(SEQ)
+                .scope(scope)
+                .tenantSeq(tenantSeq)
+                .build();
     }
 
     @Test
@@ -80,7 +91,8 @@ class DefaultSsoProviderServiceTest {
     void upsert_existingProvider_rejectsDuplicateExcludingSelf() {
         var dto = existingJwt().build();
         when(findService.findById(SEQ)).thenReturn(row(SsoProviderScope.TENANT, TENANT));
-        when(findService.existsDisplayName(SsoProviderScope.TENANT, TENANT, NAME, SEQ)).thenReturn(true);
+        when(findService.existsDisplayName(SsoProviderScope.TENANT, TENANT, NAME, SEQ))
+                .thenReturn(true);
 
         assertThatThrownBy(() -> service.syncJwt(dto))
                 .satisfies(ex -> assertCode(ex, SsoProviderErrorCode.DUPLICATE_SSO_PROVIDER_DISPLAY_NAME));
@@ -121,7 +133,8 @@ class DefaultSsoProviderServiceTest {
         var dto = existingJwt().tenantSeq(null).scope(SsoProviderScope.GLOBAL).build();
         var entity = SsoProvider.builder().build();
         when(findService.findById(SEQ)).thenReturn(row(SsoProviderScope.GLOBAL, null));
-        when(findService.existsDisplayName(SsoProviderScope.GLOBAL, null, NAME, SEQ)).thenReturn(false);
+        when(findService.existsDisplayName(SsoProviderScope.GLOBAL, null, NAME, SEQ))
+                .thenReturn(false);
         when(converter.toUpsertSsoProvider(dto)).thenReturn(entity);
         when(repository.upsert(entity)).thenReturn(SEQ);
         when(registry.get(SsoProviderProtocolType.JWT)).thenReturn(protocolService);
@@ -136,8 +149,10 @@ class DefaultSsoProviderServiceTest {
     void upsert_newProvider_passesWhenUnique() {
         var dto = existingJwt().ssoProviderSeq(null).build();
         var entity = SsoProvider.builder().build();
-        when(findService.existsActiveSingleType(TENANT, SsoProviderProtocolType.JWT)).thenReturn(false);
-        when(findService.existsDisplayName(SsoProviderScope.TENANT, TENANT, NAME, null)).thenReturn(false);
+        when(findService.existsActiveSingleType(TENANT, SsoProviderProtocolType.JWT))
+                .thenReturn(false);
+        when(findService.existsDisplayName(SsoProviderScope.TENANT, TENANT, NAME, null))
+                .thenReturn(false);
         when(converter.toUpsertSsoProvider(dto)).thenReturn(entity);
         when(repository.upsert(entity)).thenReturn(SEQ);
         when(registry.get(SsoProviderProtocolType.JWT)).thenReturn(protocolService);

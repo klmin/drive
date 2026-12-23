@@ -8,12 +8,4 @@ package com.stowbase.api.v1.upload.response;
  * @param partCount          파트 수 — 파트 번호는 1..partCount
  * @param maxConcurrentParts 세션당 동시에 보낼 파트 수(권장 상한)
  */
-public record UploadSessionCreateResponse
-(
-    String sessionId,
-    long partSize,
-    int partCount,
-    int maxConcurrentParts
-)
-{
-}
+public record UploadSessionCreateResponse(String sessionId, long partSize, int partCount, int maxConcurrentParts) {}

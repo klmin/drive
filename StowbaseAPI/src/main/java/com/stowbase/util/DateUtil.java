@@ -1,15 +1,14 @@
 package com.stowbase.util;
 
 import com.stowbase.global.time.StowbaseTime;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.temporal.TemporalAmount;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 /**
  * 표시·파싱용 날짜 유틸. 시간대가 필요한 계산은 설정 시간대({@link StowbaseTime})를 쓴다 — 하루 경계·벽시계 변환은 {@link StowbaseTime} 이 정본.
@@ -21,11 +20,10 @@ public class DateUtil {
     public static LocalDateTime parse(String date, String pattern) {
         try {
             return LocalDateTime.parse(date, DateTimeFormatter.ofPattern(pattern));
-        }catch(DateTimeParseException  | IllegalArgumentException e){
+        } catch (DateTimeParseException | IllegalArgumentException e) {
             log.error("[DateUtil parse Exception]", e);
             return null;
         }
-
     }
 
     public static String format(String date, String pattern, String outputFormat) {
@@ -43,10 +41,9 @@ public class DateUtil {
     /** date 가 속한 날(설정 시간대)에 plusDay 를 더한 날의 00:00. */
     public static Instant calcStartDay(Instant date, TemporalAmount plusDay) {
         return date.atZone(StowbaseTime.zone())
-                   .plus(plusDay)
-                   .toLocalDate()
-                   .atStartOfDay(StowbaseTime.zone())
-                   .toInstant();
+                .plus(plusDay)
+                .toLocalDate()
+                .atStartOfDay(StowbaseTime.zone())
+                .toInstant();
     }
-
 }

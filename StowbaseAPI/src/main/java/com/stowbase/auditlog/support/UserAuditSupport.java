@@ -4,8 +4,8 @@ import com.stowbase.auditlog.context.AuditLogContext;
 import com.stowbase.auditlog.context.AuditLogContextHolder;
 import com.stowbase.auditlog.enums.AccessMethod;
 import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.user.data.UserPendingDeleteData;
 import com.stowbase.user.data.UserIdentity;
+import com.stowbase.user.data.UserPendingDeleteData;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -78,7 +78,8 @@ public final class UserAuditSupport {
     //  - actor는 두 경로 다 dto.actorUserSeq()로 넘어온 값을 조회한 것(WEB=관리자, 스케줄러=슈퍼어드민).
     //  - tenantSeq는 대상 계정의 테넌트(스케줄러는 여러 테넌트를 한 번에 처리하므로 row별로 달라짐).
     //  - accessMethod는 override하지 않음 → Aspect가 요청 유무로 자동 판정(WEB엔 요청 있음→WEB, 스케줄러엔 없음→SYSTEM).
-    public static void record(EventName eventName, UserPendingDeleteData target, UserIdentity actor, Integer tenantSeq) {
+    public static void record(
+            EventName eventName, UserPendingDeleteData target, UserIdentity actor, Integer tenantSeq) {
         AuditLogContextHolder.add(AuditLogContext.builder()
                 .eventName(eventName)
                 .objectSeq(target.getUserSeq().longValue())
@@ -105,8 +106,13 @@ public final class UserAuditSupport {
     // objectName(유저명)을 명시로 받는 before/after 버전.
     // USER_INFO_UPDATE/ADMIN_INFO_UPDATE는 Resource 표시(objectName)를 "변경 전"이 아니라 "변경 후" 이름으로 남겨야 해서,
     // before 엔티티의 이름을 그대로 쓰는 record(EventName, User, before, after)와 달리 새 이름을 직접 넘긴다.
-    public static void record(EventName eventName, Long objectSeq, String objectUserId, String objectName,
-                               String beforeValue, String afterValue) {
+    public static void record(
+            EventName eventName,
+            Long objectSeq,
+            String objectUserId,
+            String objectName,
+            String beforeValue,
+            String afterValue) {
         AuditLogContextHolder.add(AuditLogContext.builder()
                 .eventName(eventName)
                 .objectSeq(objectSeq)

@@ -3,10 +3,9 @@ package com.stowbase.sso.protocol.oidc.repository;
 import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
 import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
 import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_sso_oidc_config 읽기 — 전부 JPQL 생성자 식(엔티티 로드·detach 없음, W4)({@link SsoOidcConfigJpaRepository}). 쓰기는 {@link DefaultSsoOidcConfigRepository}.

@@ -3,10 +3,9 @@ package com.stowbase.userlog.service;
 import com.maxmind.geoip2.DatabaseReader;
 import com.maxmind.geoip2.model.CountryResponse;
 import com.maxmind.geoip2.record.Country;
-import org.springframework.stereotype.Service;
-
 import java.io.InputStream;
 import java.net.InetAddress;
+import org.springframework.stereotype.Service;
 
 @Service
 public class IpLocationService {
@@ -26,7 +25,7 @@ public class IpLocationService {
             InetAddress ipAddress = InetAddress.getByName(ip);
             CountryResponse response = dbReader.country(ipAddress);
 
-            String country = response.getCountry().getName();        // e.g., "South Korea"
+            String country = response.getCountry().getName(); // e.g., "South Korea"
             String countryCode = response.getCountry().getIsoCode(); // e.g., "KR"
 
             return country + " (" + countryCode + ")";
@@ -34,7 +33,7 @@ public class IpLocationService {
             return "Unknown";
         }
     }
-    
+
     public Country getCountry(String ip) {
         try {
             InetAddress ipAddress = InetAddress.getByName(ip);

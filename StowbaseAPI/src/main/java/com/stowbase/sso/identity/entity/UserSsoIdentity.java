@@ -6,16 +6,14 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
-import java.time.Instant;
 
 /**
  * tb_user_sso_identity — 내부 User 와 외부 IdP Identity 매핑(프로토콜 무관). UNIQUE (sso_provider_seq, subject, tenant_seq)·(user_seq, sso_provider_seq).
@@ -41,13 +39,16 @@ public class UserSsoIdentity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long ssoIdentitySeq;
+
     private Integer userSeq;
     private Integer tenantSeq;
     private Integer ssoProviderSeq;
     private String subject;
     private String email;
     private String name;
+
     @CreatedDate
     private Instant linkedAt;
+
     private Instant lastCallbackAt;
 }

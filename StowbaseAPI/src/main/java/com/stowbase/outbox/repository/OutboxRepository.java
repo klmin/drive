@@ -2,7 +2,6 @@ package com.stowbase.outbox.repository;
 
 import com.stowbase.outbox.model.OutboxEvent;
 import com.stowbase.outbox.model.OutboxMessage;
-
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;

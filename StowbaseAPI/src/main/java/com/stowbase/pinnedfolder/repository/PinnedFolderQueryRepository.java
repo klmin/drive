@@ -3,7 +3,6 @@ package com.stowbase.pinnedfolder.repository;
 import com.stowbase.pinnedfolder.data.PinnedFolderData;
 import com.stowbase.pinnedfolder.query.PinnedFolderExistsQuery;
 import com.stowbase.pinnedfolder.query.PinnedFolderListQuery;
-
 import java.util.List;
 
 /**
@@ -14,5 +13,6 @@ public interface PinnedFolderQueryRepository {
 
     /** 사용자의 고정 폴더 — 리소스 조인(공유자 기준), 등록 순 */
     List<PinnedFolderData> findPinnedFolders(PinnedFolderListQuery query);
+
     boolean existsPinnedFolder(PinnedFolderExistsQuery query);
 }

@@ -6,7 +6,6 @@ import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.MultiGauge;
 import io.micrometer.core.instrument.Tags;
 import io.micrometer.core.instrument.Timer;
-
 import java.time.Duration;
 import java.util.Locale;
 import java.util.Map;
@@ -30,18 +29,26 @@ public class DocumentAiMetrics {
 
     public DocumentAiMetrics(MeterRegistry registry) {
         this.registry = registry;
-        this.documents = MultiGauge.builder("stowbase.docai.documents").description("문서 AI 상태별 파일 수").register(registry);
+        this.documents = MultiGauge.builder("stowbase.docai.documents")
+                .description("문서 AI 상태별 파일 수")
+                .register(registry);
     }
 
     public void extracted(String ext, String outcome, Duration elapsed) {
-        Timer.builder("stowbase.docai.extract").description("본문 추출 시간")
-             .tags("ext", ext == null ? "none" : ext.toLowerCase(Locale.ROOT), "outcome", outcome)
-             .publishPercentileHistogram()
-             .register(registry).record(elapsed);
+        Timer.builder("stowbase.docai.extract")
+                .description("본문 추출 시간")
+                .tags("ext", ext == null ? "none" : ext.toLowerCase(Locale.ROOT), "outcome", outcome)
+                .publishPercentileHistogram()
+                .register(registry)
+                .record(elapsed);
     }
 
     public void embedded(Duration elapsed) {
-        Timer.builder("stowbase.docai.embed").description("임베딩 시간(파일 단위)").publishPercentileHistogram().register(registry).record(elapsed);
+        Timer.builder("stowbase.docai.embed")
+                .description("임베딩 시간(파일 단위)")
+                .publishPercentileHistogram()
+                .register(registry)
+                .record(elapsed);
     }
 
     public void embeddingCalled(int texts, long tokens) {
@@ -51,40 +58,72 @@ public class DocumentAiMetrics {
     }
 
     public void embeddingFailed(Throwable e) {
-        Counter.builder("stowbase.docai.embed.errors").tag("status", statusOf(e)).register(registry).increment();
+        Counter.builder("stowbase.docai.embed.errors")
+                .tag("status", statusOf(e))
+                .register(registry)
+                .increment();
     }
 
     public void bulkIndexed(Duration elapsed) {
-        Timer.builder("stowbase.docai.index.bulk").description("OpenSearch bulk 시간").publishPercentileHistogram().register(registry).record(elapsed);
+        Timer.builder("stowbase.docai.index.bulk")
+                .description("OpenSearch bulk 시간")
+                .publishPercentileHistogram()
+                .register(registry)
+                .record(elapsed);
     }
 
     public void metadataApplied(String event, Duration elapsed) {
-        Timer.builder("stowbase.docai.metadata").tag("event", event).publishPercentileHistogram().register(registry).record(elapsed);
+        Timer.builder("stowbase.docai.metadata")
+                .tag("event", event)
+                .publishPercentileHistogram()
+                .register(registry)
+                .record(elapsed);
     }
 
     public void searchable(Duration sinceEvent) {
-        Timer.builder("stowbase.docai.e2e").description("내용 변경 → 검색 가능").publishPercentileHistogram().register(registry).record(sinceEvent);
+        Timer.builder("stowbase.docai.e2e")
+                .description("내용 변경 → 검색 가능")
+                .publishPercentileHistogram()
+                .register(registry)
+                .record(sinceEvent);
     }
 
     public void llmCalled(String type, long inputTokens, long outputTokens) {
-        Counter.builder("stowbase.docai.llm.calls").tag("type", type).register(registry).increment();
-        Counter.builder("stowbase.docai.llm.tokens").tags("type", type, "direction", "input").register(registry).increment(inputTokens);
-        Counter.builder("stowbase.docai.llm.tokens").tags("type", type, "direction", "output").register(registry).increment(outputTokens);
+        Counter.builder("stowbase.docai.llm.calls")
+                .tag("type", type)
+                .register(registry)
+                .increment();
+        Counter.builder("stowbase.docai.llm.tokens")
+                .tags("type", type, "direction", "input")
+                .register(registry)
+                .increment(inputTokens);
+        Counter.builder("stowbase.docai.llm.tokens")
+                .tags("type", type, "direction", "output")
+                .register(registry)
+                .increment(outputTokens);
     }
 
     /** AI 어시스턴트 라우터가 고른 길(searchFiles·askDocuments·none) — 찾기/묻기 비율, 도구 미선택 */
     public void assistantRouted(String route) {
-        Counter.builder("stowbase.docai.assistant.route").tag("route", route).register(registry).increment();
+        Counter.builder("stowbase.docai.assistant.route")
+                .tag("route", route)
+                .register(registry)
+                .increment();
     }
 
     public void llmFailed(String type, Throwable e) {
-        Counter.builder("stowbase.docai.llm.errors").tags("type", type, "status", statusOf(e)).register(registry).increment();
+        Counter.builder("stowbase.docai.llm.errors")
+                .tags("type", type, "status", statusOf(e))
+                .register(registry)
+                .increment();
     }
 
     public void documentCounts(Map<DocumentIndexStatus, Long> counts) {
-        documents.register(counts.entrySet().stream()
-                                 .map(e -> MultiGauge.Row.of(Tags.of("status", e.getKey().name()), e.getValue()))
-                                 .toList(), true);
+        documents.register(
+                counts.entrySet().stream()
+                        .map(e -> MultiGauge.Row.of(Tags.of("status", e.getKey().name()), e.getValue()))
+                        .toList(),
+                true);
     }
 
     /** 429(요청 한도)를 따로 센다 — 판단표의 "임베딩 429" */

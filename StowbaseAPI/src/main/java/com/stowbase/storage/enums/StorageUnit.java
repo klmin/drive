@@ -1,12 +1,10 @@
 package com.stowbase.storage.enums;
 
-
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum StorageUnit {
-    
     BYTE(1L),
     KB(1024L),
     MB(1024L * 1024L),
@@ -22,5 +20,4 @@ public enum StorageUnit {
             throw new IllegalArgumentException("Byte overflow: value : " + value + ", unit : " + this.name(), e);
         }
     }
-
 }

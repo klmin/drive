@@ -1,7 +1,6 @@
 package com.stowbase.oauth2.connection.response;
 
 import com.stowbase.global.annotation.StowbaseDateTimeFormat;
-
 import java.time.Instant;
 import java.util.List;
 
@@ -13,16 +12,10 @@ import java.util.List;
  * Instant 필드지만 @StowbaseDateTimeFormat의 timezone(Asia/Seoul)이 직렬화 시 KST 벽시계로
  * 렌더링해 기존 웹 응답 표기와 동일하게 나간다.
  */
-public record OAuth2ConnectionResponse
-(
-    Long connectionSeq,
-    String clientId,
-    String clientName,
-    List<String> scopes,
-    @StowbaseDateTimeFormat
-    Instant registerDate,
-    @StowbaseDateTimeFormat
-    Instant lastUsedDate
-)
-{
-}
+public record OAuth2ConnectionResponse(
+        Long connectionSeq,
+        String clientId,
+        String clientName,
+        List<String> scopes,
+        @StowbaseDateTimeFormat Instant registerDate,
+        @StowbaseDateTimeFormat Instant lastUsedDate) {}

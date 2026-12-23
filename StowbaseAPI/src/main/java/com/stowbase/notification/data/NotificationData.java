@@ -2,13 +2,11 @@ package com.stowbase.notification.data;
 
 import com.stowbase.notification.event.enums.ActionType;
 import com.stowbase.resource.enums.ResourceType;
-import lombok.AccessLevel;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 @Getter
 @Builder

@@ -2,10 +2,9 @@ package com.stowbase.application.share.converter;
 
 import com.stowbase.application.share.info.SharedListInfo;
 import com.stowbase.share.target.data.ShareTargetResourceData;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-
-import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface SharedInfoConverter {
@@ -22,5 +21,4 @@ public interface SharedInfoConverter {
     SharedListInfo toListInfo(ShareTargetResourceData data);
 
     List<SharedListInfo> toListInfos(List<ShareTargetResourceData> data);
-
 }

@@ -1,11 +1,10 @@
 package com.stowbase.auth.token.blacklist.repository;
 
 import com.stowbase.auth.token.blacklist.entity.BlacklistToken;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_blacklist_token 쓰기 — 구 BlacklistTokenMapper.xml 의 save·deleteByUserSeqList·deleteExpiredTokens 를 전부 JPA 로(§1 v2 "JPA 우선", JdbcClient 0). 읽기는 {@link DefaultBlacklistTokenQueryRepository}.

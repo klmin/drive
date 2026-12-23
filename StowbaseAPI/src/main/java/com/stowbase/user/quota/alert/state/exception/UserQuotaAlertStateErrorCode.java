@@ -8,7 +8,7 @@ import org.springframework.http.HttpStatus;
 @Getter
 @RequiredArgsConstructor
 public enum UserQuotaAlertStateErrorCode implements ErrorCode {
-    UPSERT_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "USER_QUOTA_ALERT_STATE_001","용량 산정 중 오류가 발생하였습니다."),
+    UPSERT_FAIL(HttpStatus.INTERNAL_SERVER_ERROR, "USER_QUOTA_ALERT_STATE_001", "용량 산정 중 오류가 발생하였습니다."),
     ;
 
     private final HttpStatus status;

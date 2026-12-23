@@ -7,5 +7,4 @@ package com.stowbase.api.v1.admin.auditlog.response;
  * @param fileName 응답 Content-Disposition에 실을 파일 이름
  * @param body     조각을 받는 즉시 응답 스트림에 쓰는 본문
  */
-public record AuditLogCsvExport(String fileName, AuditLogCsvWriter body) {
-}
+public record AuditLogCsvExport(String fileName, AuditLogCsvWriter body) {}

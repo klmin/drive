@@ -5,16 +5,15 @@ import com.stowbase.pinnedfolder.entity.PinnedFolder;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.user.entity.User;
 import jakarta.persistence.LockModeType;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * tb_pinned_folder Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultPinnedFolderRepository}·{@link DefaultPinnedFolderQueryRepository}(존재 확인) 가 주입받아 위임한다.
@@ -25,9 +24,10 @@ interface PinnedFolderJpaRepository extends JpaRepository<PinnedFolder, Long> {
 
     /** 고정 폴더 목록 — 리소스는 공유자(shared_by_user_seq) 파티션으로 조인, 등록일·seq 순(구 JdbcClient, 5차 패스 C) */
     @Transactional(readOnly = true)
-    @Query("select new com.stowbase.pinnedfolder.data.PinnedFolderData(p.pinnedFolderSeq, p.resourceSeq, p.sharedByUserSeq, r.resourceName, r.resourceType) "
-            + "from PinnedFolder p join Resource r on r.userSeq = p.sharedByUserSeq and r.resourceSeq = p.resourceSeq "
-            + "where p.userSeq = :userSeq order by p.registerDate, p.pinnedFolderSeq")
+    @Query(
+            "select new com.stowbase.pinnedfolder.data.PinnedFolderData(p.pinnedFolderSeq, p.resourceSeq, p.sharedByUserSeq, r.resourceName, r.resourceType) "
+                    + "from PinnedFolder p join Resource r on r.userSeq = p.sharedByUserSeq and r.resourceSeq = p.resourceSeq "
+                    + "where p.userSeq = :userSeq order by p.registerDate, p.pinnedFolderSeq")
     List<PinnedFolderData> findPinnedFolders(@Param("userSeq") Integer userSeq);
 
     /**
@@ -44,23 +44,32 @@ interface PinnedFolderJpaRepository extends JpaRepository<PinnedFolder, Long> {
     long countByUserSeq(Integer userSeq);
 
     @Transactional(readOnly = true)
-    @Query("select count(p) > 0 from PinnedFolder p where p.userSeq = :userSeq and p.resourceSeq = :resourceSeq and p.sharedByUserSeq = :sharedByUserSeq")
-    boolean existsPinned(@Param("userSeq") Integer userSeq, @Param("resourceSeq") Long resourceSeq, @Param("sharedByUserSeq") Integer sharedByUserSeq);
+    @Query(
+            "select count(p) > 0 from PinnedFolder p where p.userSeq = :userSeq and p.resourceSeq = :resourceSeq and p.sharedByUserSeq = :sharedByUserSeq")
+    boolean existsPinned(
+            @Param("userSeq") Integer userSeq,
+            @Param("resourceSeq") Long resourceSeq,
+            @Param("sharedByUserSeq") Integer sharedByUserSeq);
 
     @Transactional
     @Modifying
     @Query("delete from PinnedFolder p where p.userSeq = :userSeq and p.pinnedFolderSeq = :pinnedFolderSeq")
-    int deleteByUserSeqAndPinnedFolderSeq(@Param("userSeq") Integer userSeq, @Param("pinnedFolderSeq") Long pinnedFolderSeq);
+    int deleteByUserSeqAndPinnedFolderSeq(
+            @Param("userSeq") Integer userSeq, @Param("pinnedFolderSeq") Long pinnedFolderSeq);
 
     @Transactional
     @Modifying
     @Query("delete from PinnedFolder p where p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq = :resourceSeq")
-    int deleteBySharedByUserSeqAndResourceSeq(@Param("sharedByUserSeq") Integer sharedByUserSeq, @Param("resourceSeq") Long resourceSeq);
+    int deleteBySharedByUserSeqAndResourceSeq(
+            @Param("sharedByUserSeq") Integer sharedByUserSeq, @Param("resourceSeq") Long resourceSeq);
 
     @Transactional
     @Modifying
-    @Query("delete from PinnedFolder p where p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList")
-    int deleteBySharedByUserSeqAndResourceSeqIn(@Param("sharedByUserSeq") Integer sharedByUserSeq, @Param("resourceSeqList") Collection<Long> resourceSeqList);
+    @Query(
+            "delete from PinnedFolder p where p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList")
+    int deleteBySharedByUserSeqAndResourceSeqIn(
+            @Param("sharedByUserSeq") Integer sharedByUserSeq,
+            @Param("resourceSeqList") Collection<Long> resourceSeqList);
 
     @Transactional
     @Modifying
@@ -75,51 +84,69 @@ interface PinnedFolderJpaRepository extends JpaRepository<PinnedFolder, Long> {
     /** 소유자 제외(excludeUserSeqList 없음). */
     @Transactional
     @Modifying
-    @Query("delete from PinnedFolder p where p.userSeq <> :userSeq and p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList")
-    int deleteByResourcesExcludingOwner(@Param("userSeq") Integer userSeq, @Param("sharedByUserSeq") Integer sharedByUserSeq,
-                                        @Param("resourceSeqList") Collection<Long> resourceSeqList);
+    @Query(
+            "delete from PinnedFolder p where p.userSeq <> :userSeq and p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList")
+    int deleteByResourcesExcludingOwner(
+            @Param("userSeq") Integer userSeq,
+            @Param("sharedByUserSeq") Integer sharedByUserSeq,
+            @Param("resourceSeqList") Collection<Long> resourceSeqList);
 
     /** 소유자 + excludeUserSeqList 제외. */
     @Transactional
     @Modifying
-    @Query("delete from PinnedFolder p where p.userSeq <> :userSeq and p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList "
-            + "and p.userSeq not in :excludeUserSeqList")
-    int deleteByResourcesExcludingOwnerAndUsers(@Param("userSeq") Integer userSeq, @Param("sharedByUserSeq") Integer sharedByUserSeq,
-                                                @Param("resourceSeqList") Collection<Long> resourceSeqList, @Param("excludeUserSeqList") Collection<Integer> excludeUserSeqList);
+    @Query(
+            "delete from PinnedFolder p where p.userSeq <> :userSeq and p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList "
+                    + "and p.userSeq not in :excludeUserSeqList")
+    int deleteByResourcesExcludingOwnerAndUsers(
+            @Param("userSeq") Integer userSeq,
+            @Param("sharedByUserSeq") Integer sharedByUserSeq,
+            @Param("resourceSeqList") Collection<Long> resourceSeqList,
+            @Param("excludeUserSeqList") Collection<Integer> excludeUserSeqList);
 
     /** 공유자의 리소스 목록에서 테넌트 외부 접근자(excludeUserSeqList 없음). */
     @Transactional
     @Modifying
-    @Query("delete from PinnedFolder p where p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList "
-            + "and p.userSeq not in (select u.userSeq from User u where u.tenantSeq = :tenantSeq)")
-    int deleteOtherTenantByResources(@Param("sharedByUserSeq") Integer sharedByUserSeq, @Param("resourceSeqList") Collection<Long> resourceSeqList,
-                                     @Param("tenantSeq") Integer tenantSeq);
+    @Query(
+            "delete from PinnedFolder p where p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList "
+                    + "and p.userSeq not in (select u.userSeq from User u where u.tenantSeq = :tenantSeq)")
+    int deleteOtherTenantByResources(
+            @Param("sharedByUserSeq") Integer sharedByUserSeq,
+            @Param("resourceSeqList") Collection<Long> resourceSeqList,
+            @Param("tenantSeq") Integer tenantSeq);
 
     /** 공유자의 리소스 목록에서 테넌트 외부 접근자 + excludeUserSeqList 제외. */
     @Transactional
     @Modifying
-    @Query("delete from PinnedFolder p where p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList "
-            + "and p.userSeq not in (select u.userSeq from User u where u.tenantSeq = :tenantSeq) and p.userSeq not in :excludeUserSeqList")
-    int deleteOtherTenantByResourcesExcludingUsers(@Param("sharedByUserSeq") Integer sharedByUserSeq, @Param("resourceSeqList") Collection<Long> resourceSeqList,
-                                                   @Param("tenantSeq") Integer tenantSeq, @Param("excludeUserSeqList") Collection<Integer> excludeUserSeqList);
+    @Query(
+            "delete from PinnedFolder p where p.sharedByUserSeq = :sharedByUserSeq and p.resourceSeq in :resourceSeqList "
+                    + "and p.userSeq not in (select u.userSeq from User u where u.tenantSeq = :tenantSeq) and p.userSeq not in :excludeUserSeqList")
+    int deleteOtherTenantByResourcesExcludingUsers(
+            @Param("sharedByUserSeq") Integer sharedByUserSeq,
+            @Param("resourceSeqList") Collection<Long> resourceSeqList,
+            @Param("tenantSeq") Integer tenantSeq,
+            @Param("excludeUserSeqList") Collection<Integer> excludeUserSeqList);
 
     /** 테넌트 사용자가 공유한 리소스의 접근자(공유자 본인 제외) 메타데이터. */
     @Transactional
     @Modifying
-    @Query("delete from PinnedFolder p where p.sharedByUserSeq in (select u.userSeq from User u where u.tenantSeq = :tenantSeq) and p.userSeq <> p.sharedByUserSeq")
+    @Query(
+            "delete from PinnedFolder p where p.sharedByUserSeq in (select u.userSeq from User u where u.tenantSeq = :tenantSeq) and p.userSeq <> p.sharedByUserSeq")
     int deleteAllSharedByTenant(@Param("tenantSeq") Integer tenantSeq);
 
     /** 불허된 scope 공유의 stale 한 접근자 메타데이터: (소유자, resource) 로 살아있는 share 상관 서브쿼리. */
     @Transactional
     @Modifying
-    @Query("delete from PinnedFolder p where p.sharedByUserSeq in (select u.userSeq from User u where u.tenantSeq = :tenantSeq) and p.userSeq <> p.sharedByUserSeq "
-            + "and exists (select s.shareSeq from Share s where s.userSeq = p.sharedByUserSeq and s.resourceSeq = p.resourceSeq and s.shareType in :shareTypes)")
-    int deleteSharedByTenantAndShareTypes(@Param("tenantSeq") Integer tenantSeq, @Param("shareTypes") Collection<ShareType> shareTypes);
+    @Query(
+            "delete from PinnedFolder p where p.sharedByUserSeq in (select u.userSeq from User u where u.tenantSeq = :tenantSeq) and p.userSeq <> p.sharedByUserSeq "
+                    + "and exists (select s.shareSeq from Share s where s.userSeq = p.sharedByUserSeq and s.resourceSeq = p.resourceSeq and s.shareType in :shareTypes)")
+    int deleteSharedByTenantAndShareTypes(
+            @Param("tenantSeq") Integer tenantSeq, @Param("shareTypes") Collection<ShareType> shareTypes);
 
     /** 외부공유 OFF: 테넌트가 공유한 리소스의 테넌트 외부 접근자 메타데이터. */
     @Transactional
     @Modifying
-    @Query("delete from PinnedFolder p where p.sharedByUserSeq in (select u.userSeq from User u where u.tenantSeq = :tenantSeq) "
-            + "and p.userSeq not in (select u2.userSeq from User u2 where u2.tenantSeq = :tenantSeq)")
+    @Query(
+            "delete from PinnedFolder p where p.sharedByUserSeq in (select u.userSeq from User u where u.tenantSeq = :tenantSeq) "
+                    + "and p.userSeq not in (select u2.userSeq from User u2 where u2.tenantSeq = :tenantSeq)")
     int deleteOtherTenantSharedByTenant(@Param("tenantSeq") Integer tenantSeq);
 }

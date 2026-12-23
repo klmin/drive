@@ -10,8 +10,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class DefaultBrandingService implements BrandingService{
-    
+public class DefaultBrandingService implements BrandingService {
+
     private final BrandingConverter brandingConverter;
     private final BrandingRepository brandingRepository;
 
@@ -22,8 +22,8 @@ public class DefaultBrandingService implements BrandingService{
             return;
         }
         brandingRepository.upsertWithImages(entity);
-        
     }
+
     @Override
     public void deleteByTenant(Integer tenantSeq) {
         brandingRepository.deleteByTenant(tenantSeq);

@@ -1,7 +1,6 @@
 package com.stowbase.common.search.support;
 
 import com.stowbase.resource.enums.ResourceType;
-
 import java.time.Instant;
 
 public interface SortFieldHolder {
@@ -25,5 +24,4 @@ public interface SortFieldHolder {
         Long size = getSizeByte();
         return size == null ? 0L : size;
     }
-
 }

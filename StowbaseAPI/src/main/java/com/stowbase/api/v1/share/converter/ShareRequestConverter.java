@@ -52,5 +52,4 @@ public interface ShareRequestConverter {
 
     @Mapping(target = "sharedByUserSeq", source = "ss")
     ShareTypesCommand toTypesCommand(ShareTypesRequest request);
-
 }

@@ -2,7 +2,6 @@ package com.stowbase.sso.provider.repository;
 
 import com.stowbase.sso.provider.data.SsoProviderData;
 import com.stowbase.sso.provider.query.*;
-
 import java.util.List;
 
 /**

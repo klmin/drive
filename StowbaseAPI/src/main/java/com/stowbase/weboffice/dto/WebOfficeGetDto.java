@@ -8,7 +8,7 @@ import lombok.Getter;
 @Builder(toBuilder = true)
 @Getter
 public class WebOfficeGetDto {
-    
+
     private Integer loginUserSeq;
     private String loginUserName;
     private Integer userSeq;
@@ -17,5 +17,4 @@ public class WebOfficeGetDto {
 
     /** 감사 로그 행위자 - 웹오피스는 SecurityContext가 없어 호출부가 조회한 User를 싣는다. */
     private UserDetailData actor;
-    
 }

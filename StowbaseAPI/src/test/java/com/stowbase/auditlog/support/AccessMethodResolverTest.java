@@ -1,9 +1,12 @@
 package com.stowbase.auditlog.support;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.auditlog.enums.AccessMethod;
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.UserDetailDto;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,10 +15,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("AccessMethodResolver 단위 테스트")
 class AccessMethodResolverTest {
@@ -32,10 +31,10 @@ class AccessMethodResolverTest {
     }
 
     private void loginAs(AuthSource authSource) {
-        CustomUserDetails details = new CustomUserDetails(
-                new UserDetailDto(1, "user@example.com", "사용자", "ROLE_USER", authSource, 1));
+        CustomUserDetails details =
+                new CustomUserDetails(new UserDetailDto(1, "user@example.com", "사용자", "ROLE_USER", authSource, 1));
         SecurityContextHolder.getContext()
-                             .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     @Test

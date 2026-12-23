@@ -1,13 +1,12 @@
 package com.stowbase.global.jpa.audit;
 
 import com.stowbase.global.jdbc.JdbcAudit;
+import java.util.Optional;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.auditing.DateTimeProvider;
 import org.springframework.data.domain.AuditorAware;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
-
-import java.util.Optional;
 
 /**
  * Spring Data JPA Auditing — JPA 엔티티의 감사 값 규칙. JdbcClient 경로({@link JdbcAudit})도 같은 규칙을 쓴다.
@@ -21,7 +20,10 @@ import java.util.Optional;
  * {@code @WebMvcTest} 슬라이스가 JPA 메타모델 없이 뜨도록 메인 애플리케이션 클래스가 아닌 별도 설정에 둔다.
  */
 @Configuration(proxyBeanMethods = false)
-@EnableJpaAuditing(auditorAwareRef = "auditorAware", dateTimeProviderRef = "auditDateTimeProvider", modifyOnCreate = false)
+@EnableJpaAuditing(
+        auditorAwareRef = "auditorAware",
+        dateTimeProviderRef = "auditDateTimeProvider",
+        modifyOnCreate = false)
 public class AuditConfig {
 
     @Bean

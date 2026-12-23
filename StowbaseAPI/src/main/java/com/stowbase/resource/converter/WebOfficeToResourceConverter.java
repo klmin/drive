@@ -7,7 +7,7 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring", imports = ResourceSaveType.class)
 public interface WebOfficeToResourceConverter {
-    
+
     @Mapping(target = "resourceSaveType", expression = "java(ResourceSaveType.VERSION)")
     @Mapping(target = "updateUserSeq", source = "versionRegisterUserSeq")
     @Mapping(target = "versionRegisterUserSeq", source = "versionRegisterUserSeq")

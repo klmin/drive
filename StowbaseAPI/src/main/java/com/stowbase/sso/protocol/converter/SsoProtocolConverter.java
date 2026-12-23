@@ -7,5 +7,6 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface SsoProtocolConverter {
     SsoOidcConfigQuery.Find toSsoOidcFindQuery(Integer ssoProviderSeq);
+
     SsoJwtConfigQuery.Find toSsoJwtFindQuery(Integer ssoProviderSeq);
 }

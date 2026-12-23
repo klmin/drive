@@ -2,10 +2,9 @@ package com.stowbase.upload.session.service;
 
 import com.stowbase.cleanup.storage.service.StorageDeletionService;
 import com.stowbase.upload.session.data.UploadSessionCleanupTarget;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * 세션을 FAILED 로 끝낸 쪽이 같은 트랜잭션에서 부르는 정리 등록(docs/design/upload-session-redesign.md 규칙 5, §9.1).

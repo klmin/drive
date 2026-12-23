@@ -1,14 +1,13 @@
 package com.stowbase.global.time;
 
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 
 class StowbaseTimeTest {
 
@@ -33,7 +32,8 @@ class StowbaseTimeTest {
 
         assertThat(StowbaseTime.startOfDay(day)).isEqualTo(Instant.parse("2026-10-07T00:00:00Z"));
         assertThat(StowbaseTime.endExclusive(day)).isEqualTo(Instant.parse("2026-10-08T00:00:00Z"));
-        assertThat(StowbaseTime.toInstant(LocalDateTime.of(2026, 10, 7, 9, 0))).isEqualTo(Instant.parse("2026-10-07T09:00:00Z"));
+        assertThat(StowbaseTime.toInstant(LocalDateTime.of(2026, 10, 7, 9, 0)))
+                .isEqualTo(Instant.parse("2026-10-07T09:00:00Z"));
     }
 
     @Test

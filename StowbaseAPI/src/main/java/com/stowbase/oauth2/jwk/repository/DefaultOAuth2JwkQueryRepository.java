@@ -1,11 +1,10 @@
 package com.stowbase.oauth2.jwk.repository;
 
 import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_oauth2_jwk 읽기 — 구 OAuth2JwkMapper.xml 의 findAllValid 를 JPQL 생성자 식으로(§1 v2 "JPA 우선", JdbcClient 0). 쓰기는 {@link DefaultOAuth2JwkRepository}.

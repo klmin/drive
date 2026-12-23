@@ -2,7 +2,6 @@ package com.stowbase.resource.share.repository;
 
 import com.stowbase.resource.query.ResourceListQuery;
 import com.stowbase.resource.share.data.ResourceSharedData;
-
 import java.util.List;
 
 /**

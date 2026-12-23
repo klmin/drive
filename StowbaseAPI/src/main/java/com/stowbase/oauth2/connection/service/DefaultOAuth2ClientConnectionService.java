@@ -4,20 +4,19 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
 import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
 import com.stowbase.oauth2.connection.repository.OAuth2AuthorizationRevokeRepository;
-import com.stowbase.oauth2.connection.repository.OAuth2ClientConnectionRepository;
 import com.stowbase.oauth2.connection.repository.OAuth2ClientConnectionQueryRepository;
+import com.stowbase.oauth2.connection.repository.OAuth2ClientConnectionRepository;
 import com.stowbase.oauth2.exception.OAuth2ErrorCode;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Set;
 
 /**
  * OAuth2 클라이언트 연결 상태 관리 (MCP_OAUTH_CONNECTIONS_HANDOFF.md).
@@ -69,8 +68,10 @@ public class DefaultOAuth2ClientConnectionService implements OAuth2ClientConnect
             return false;
         }
         connectionRepository.delete(connection);
-        log.warn("[OAuth2ClientConnection revokeOnTokenInvalidation] access token invalidated, connection revoked - userSeq : {}, clientId : {}",
-                userSeq, clientId);
+        log.warn(
+                "[OAuth2ClientConnection revokeOnTokenInvalidation] access token invalidated, connection revoked - userSeq : {}, clientId : {}",
+                userSeq,
+                clientId);
         return true;
     }
 
@@ -94,16 +95,23 @@ public class DefaultOAuth2ClientConnectionService implements OAuth2ClientConnect
         // 청소 스케줄러가 만료 시 정리하고, access 차단은 connection 행 삭제만으로 이미 성립한다
         RegisteredClient client = registeredClientRepository.findByClientId(connection.getClientId());
         if (client == null) {
-            log.warn("[OAuth2ClientConnection disconnect] registered client not found - clientId : {}", connection.getClientId());
+            log.warn(
+                    "[OAuth2ClientConnection disconnect] registered client not found - clientId : {}",
+                    connection.getClientId());
             return;
         }
 
         String principalName = String.valueOf(userSeq);
         int authorizations = authorizationRevokeRepository.deleteAuthorizations(principalName, client.getId());
         int consents = authorizationRevokeRepository.deleteConsents(principalName, client.getId());
-        log.info("[OAuth2ClientConnection disconnect] userSeq : {}, clientId : {}, authorizations : {}, consents : {}",
-                userSeq, connection.getClientId(), authorizations, consents);
+        log.info(
+                "[OAuth2ClientConnection disconnect] userSeq : {}, clientId : {}, authorizations : {}, consents : {}",
+                userSeq,
+                connection.getClientId(),
+                authorizations,
+                consents);
     }
+
     @Override
     @Transactional
     public void deleteByUsers(List<Integer> userSeqList) {
@@ -112,6 +120,7 @@ public class DefaultOAuth2ClientConnectionService implements OAuth2ClientConnect
         }
         connectionRepository.deleteByUserSeqList(userSeqList);
         // SAS principal_name = userSeq 문자열(disconnect 와 같음)
-        authorizationRevokeRepository.deleteAllByPrincipals(userSeqList.stream().map(String::valueOf).toList());
+        authorizationRevokeRepository.deleteAllByPrincipals(
+                userSeqList.stream().map(String::valueOf).toList());
     }
 }

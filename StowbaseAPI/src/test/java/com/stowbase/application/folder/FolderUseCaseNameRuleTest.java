@@ -1,5 +1,12 @@
 package com.stowbase.application.folder;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+
 import com.stowbase.application.folder.command.FolderCreateCommand;
 import com.stowbase.application.folder.converter.FolderCommandConverter;
 import com.stowbase.auditlog.service.ResourceAuditService;
@@ -14,20 +21,18 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-
 @ExtendWith(MockitoExtension.class)
 @DisplayName("폴더 생성 이름 규칙 단위테스트")
 class FolderUseCaseNameRuleTest {
 
-    @Mock private FolderCommandConverter folderCommandConverter;
-    @Mock private ResourceRetryService resourceRetryService;
-    @Mock private ResourceAuditService resourceAuditService;
+    @Mock
+    private FolderCommandConverter folderCommandConverter;
+
+    @Mock
+    private ResourceRetryService resourceRetryService;
+
+    @Mock
+    private ResourceAuditService resourceAuditService;
 
     @InjectMocks
     private FolderUseCase folderUseCase;
@@ -40,7 +45,8 @@ class FolderUseCaseNameRuleTest {
 
         assertThatThrownBy(() -> folderUseCase.create(command, 1))
                 .isInstanceOf(ApiRuntimeException.class)
-                .extracting("code").isEqualTo(ResourceErrorCode.INVALID_NAME);
+                .extracting("code")
+                .isEqualTo(ResourceErrorCode.INVALID_NAME);
 
         verify(folderCommandConverter, never()).toFolderUploadDto(any(FolderCreateCommand.class), anyInt());
         verifyNoInteractions(resourceRetryService, resourceAuditService);

@@ -8,8 +8,8 @@ import lombok.Getter;
 @Getter
 public class ResourceRelocate {
     private Long totalSizeBye;
-    
-    public static ResourceRelocate create(Long totalSizeBye){
+
+    public static ResourceRelocate create(Long totalSizeBye) {
         return new ResourceRelocate(totalSizeBye);
     }
 }

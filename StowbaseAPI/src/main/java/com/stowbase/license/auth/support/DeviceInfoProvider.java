@@ -6,15 +6,14 @@ import com.stowbase.systemconfig.entity.SystemConfig;
 import com.stowbase.systemconfig.enums.SystemConfigKey;
 import com.stowbase.systemconfig.repository.SystemConfigQueryRepository;
 import com.stowbase.systemconfig.repository.SystemConfigRepository;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
 import java.net.InetAddress;
 import java.net.NetworkInterface;
 import java.security.MessageDigest;
 import java.util.Base64;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 인증 요청에 싣는 설치 정보.
@@ -60,7 +59,8 @@ public class DeviceInfoProvider {
             if (mac == null) {
                 return null;
             }
-            return Base64.getEncoder().encodeToString(MessageDigest.getInstance("SHA-256").digest(mac));
+            return Base64.getEncoder()
+                    .encodeToString(MessageDigest.getInstance("SHA-256").digest(mac));
         } catch (Exception e) {
             log.warn("[ DeviceInfoProvider ] MAC 주소를 구하지 못했다: {}", e.getMessage());
             return null;

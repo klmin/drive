@@ -6,9 +6,8 @@ import com.stowbase.application.share.info.ShareLinkAccessInfo;
 import com.stowbase.application.share.info.ShareSaveInfo;
 import com.stowbase.application.share.info.ShareTypesInfo;
 import com.stowbase.application.share.info.ShareUserInfo;
-import org.mapstruct.Mapper;
-
 import java.util.List;
+import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface ShareResponseConverter {
@@ -22,11 +21,11 @@ public interface ShareResponseConverter {
     ShareUserSearchResponse.UserSearchItem toUserSearchItem(ShareUserInfo info);
 
     default ShareUserSearchResponse toShareUserSearchResponse(List<ShareUserInfo> infos) {
-        return new ShareUserSearchResponse(infos.stream().map(this::toUserSearchItem).toList());
+        return new ShareUserSearchResponse(
+                infos.stream().map(this::toUserSearchItem).toList());
     }
 
     ShareLinkAccessResponse toShareLinkAccessResponse(ShareLinkAccessInfo info);
 
     ShareTypesResponse toShareTypesResponse(ShareTypesInfo info);
-
 }

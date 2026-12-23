@@ -12,17 +12,16 @@ import com.stowbase.sso.protocol.service.SsoProtocolFindService;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.valid.StowbaseAssert;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class SsoJwtConfigFindService implements SsoProtocolFindService {
-    
+
     private final JwtConfigConverter jwtConfigConverter;
     private final SsoJwtConfigQueryRepository ssoJwtConfigQueryRepository;
 
@@ -40,13 +39,11 @@ public class SsoJwtConfigFindService implements SsoProtocolFindService {
 
     @Override
     public List<SsoProtocolData> findAllByProviderSeqList(SsoProtocolBySeqListQuery query) {
-        return ssoJwtConfigQueryRepository.findAllByProviderSeqList(query)
-                .stream()
+        return ssoJwtConfigQueryRepository.findAllByProviderSeqList(query).stream()
                 .map(SsoProtocolData.class::cast)
                 .toList();
     }
 
-    
     public SsoJwtConfigData findByIssuer(String issuer) {
         return ssoJwtConfigQueryRepository.findByIssuer(issuer);
     }
@@ -54,7 +51,7 @@ public class SsoJwtConfigFindService implements SsoProtocolFindService {
     public SsoJwtConfigData findByIssuerAndScope(String issuer, SsoProviderScope scope) {
         return ssoJwtConfigQueryRepository.findByIssuerAndScope(issuer, scope);
     }
-    
+
     @Override
     public SsoLoginConfigData findLoginConfig(SsoProtocolFindQuery query) {
         var data = ssoJwtConfigQueryRepository.findById(query);

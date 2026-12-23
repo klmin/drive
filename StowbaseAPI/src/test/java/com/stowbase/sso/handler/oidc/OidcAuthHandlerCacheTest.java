@@ -1,28 +1,27 @@
 package com.stowbase.sso.handler.oidc;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
 import com.github.benmanes.caffeine.cache.Ticker;
-import com.sun.net.httpserver.HttpServer;
 import com.stowbase.restclient.config.RestClientFactory;
 import com.stowbase.sso.handler.params.OidcCallbackParams;
 import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.web.client.RestClient;
-
+import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.client.RestClient;
 
 /** OIDC 디스커버리·디코더 캐시 — 만료, 실패 시 다시 받기, 디코더 키. 로컬 HTTP 서버를 IdP 로. */
 @DisplayName("OidcAuthHandler — 디스커버리 캐시 만료·실패 시 갱신")
@@ -42,8 +41,9 @@ class OidcAuthHandlerCacheTest {
         base = "http://127.0.0.1:" + idp.getAddress().getPort();
         idp.createContext("/.well-known/openid-configuration", exchange -> {
             discoveryHits.incrementAndGet();
-            String json = "{\"issuer\":\"" + base + "\",\"authorization_endpoint\":\"" + base + authorizationEndpoint.get()
-                    + "\",\"token_endpoint\":\"" + base + "/token\",\"jwks_uri\":\"" + base + "/jwks\"}";
+            String json =
+                    "{\"issuer\":\"" + base + "\",\"authorization_endpoint\":\"" + base + authorizationEndpoint.get()
+                            + "\",\"token_endpoint\":\"" + base + "/token\",\"jwks_uri\":\"" + base + "/jwks\"}";
             byte[] body = json.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
             exchange.sendResponseHeaders(200, body.length);
@@ -57,10 +57,16 @@ class OidcAuthHandlerCacheTest {
         idp.start();
 
         RestClientFactory factory = mock(RestClientFactory.class);
-        when(factory.createGuardedRestClient(anyString())).thenAnswer(inv -> RestClient.create((String) inv.getArgument(0)));
+        when(factory.createGuardedRestClient(anyString()))
+                .thenAnswer(inv -> RestClient.create((String) inv.getArgument(0)));
         Ticker ticker = now::get;
         handler = new OidcAuthHandler(factory, ticker);
-        config = SsoOidcConfigData.builder().ssoProviderSeq(1).issuerUrl(base).clientId("stowbase").clientSecret("test-secret").build();
+        config = SsoOidcConfigData.builder()
+                .ssoProviderSeq(1)
+                .issuerUrl(base)
+                .clientId("stowbase")
+                .clientSecret("test-secret")
+                .build();
     }
 
     @AfterEach
@@ -69,7 +75,8 @@ class OidcAuthHandlerCacheTest {
     }
 
     private String authorizationUrl() {
-        return handler.buildAuthorizationUrl(config, "state", "https://stowbase.test/callback", OidcBrowserBinding.create());
+        return handler.buildAuthorizationUrl(
+                config, "state", "https://stowbase.test/callback", OidcBrowserBinding.create());
     }
 
     @Test
@@ -92,7 +99,10 @@ class OidcAuthHandlerCacheTest {
         authorizationUrl();
         assertThat(discoveryHits).hasValue(1);
 
-        assertThatThrownBy(() -> handler.handleCallback(null, config, new OidcCallbackParams("code", "https://stowbase.test/callback", OidcBrowserBinding.create())))
+        assertThatThrownBy(() -> handler.handleCallback(
+                        null,
+                        config,
+                        new OidcCallbackParams("code", "https://stowbase.test/callback", OidcBrowserBinding.create())))
                 .isInstanceOf(RuntimeException.class);
 
         authorizationUrl();
@@ -102,8 +112,13 @@ class OidcAuthHandlerCacheTest {
     @Test
     @DisplayName("디스커버리 실패는 캐시하지 않는다 — IdP 가 돌아오면 바로 성공")
     void discoveryFailureNotCached() {
-        SsoOidcConfigData down = SsoOidcConfigData.builder().ssoProviderSeq(2).issuerUrl(base + "/missing").clientId("stowbase").build();
-        assertThatThrownBy(() -> handler.buildAuthorizationUrl(down, "s", "https://stowbase.test/callback", OidcBrowserBinding.create()))
+        SsoOidcConfigData down = SsoOidcConfigData.builder()
+                .ssoProviderSeq(2)
+                .issuerUrl(base + "/missing")
+                .clientId("stowbase")
+                .build();
+        assertThatThrownBy(() -> handler.buildAuthorizationUrl(
+                        down, "s", "https://stowbase.test/callback", OidcBrowserBinding.create()))
                 .isInstanceOf(RuntimeException.class);
         assertThat(authorizationUrl()).startsWith(base);
     }

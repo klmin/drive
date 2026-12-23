@@ -7,7 +7,7 @@ import lombok.Getter;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
-public class NumberedResourceName{
+public class NumberedResourceName {
 
     public static final int FIRST_NUMBER = 0;
     public static final int FIRST_INCREMENTED_NUMBER = 1;
@@ -35,7 +35,8 @@ public class NumberedResourceName{
      * @param copyNumber       복사본의 번호
      * @return 복사본 명칭이 적용된 파일명
      */
-    public static NumberedResourceName initialCopyWithNumber(String baseFileName, String originalFileName, int copyNumber) {
+    public static NumberedResourceName initialCopyWithNumber(
+            String baseFileName, String originalFileName, int copyNumber) {
         return new NumberedResourceName(baseFileName, originalFileName, copyNumber);
     }
 
@@ -60,8 +61,10 @@ public class NumberedResourceName{
      * @param previousCopyNumber 이전 복사본 번호
      * @return 새 복사본 명칭이 적용된 파일명
      */
-    public static NumberedResourceName incrementedCopy(String ext, String baseFileName, String originalFileName, int previousCopyNumber) {
-        return incrementedCopyWithExtension(ext, baseFileName, originalFileName, previousCopyNumber + FIRST_INCREMENTED_NUMBER);
+    public static NumberedResourceName incrementedCopy(
+            String ext, String baseFileName, String originalFileName, int previousCopyNumber) {
+        return incrementedCopyWithExtension(
+                ext, baseFileName, originalFileName, previousCopyNumber + FIRST_INCREMENTED_NUMBER);
     }
 
     /**
@@ -73,10 +76,10 @@ public class NumberedResourceName{
      * @param copyNumber       복사본 번호
      * @return 복사본 번호가 적용된 파일명
      */
-    private static NumberedResourceName incrementedCopyWithExtension(String ext, String numberFileName, String originalFileName, int copyNumber) {
+    private static NumberedResourceName incrementedCopyWithExtension(
+            String ext, String numberFileName, String originalFileName, int copyNumber) {
         var extension = ResourceUtil.generateExtension(ext);
         var numberedName = String.format("%s (%d)%s", numberFileName, copyNumber, extension);
         return new NumberedResourceName(numberedName, originalFileName, copyNumber);
     }
-
 }

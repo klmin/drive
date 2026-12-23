@@ -1,19 +1,18 @@
 package com.stowbase.global.security;
 
-import tools.jackson.databind.ObjectMapper;
-import com.stowbase.util.LogSafe;
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.global.FilterResponseWriter;
+import com.stowbase.util.LogSafe;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.web.access.AccessDeniedHandler;
 import org.springframework.stereotype.Component;
-
-import java.io.IOException;
+import tools.jackson.databind.ObjectMapper;
 
 @Slf4j
 @Component
@@ -23,16 +22,20 @@ public class ApiKeyAccessDeniedHandler implements AccessDeniedHandler {
     private final ObjectMapper objectMapper;
 
     @Override
-    public void handle(HttpServletRequest request, HttpServletResponse response,
-                       AccessDeniedException accessDeniedException) throws IOException {
-        
+    public void handle(
+            HttpServletRequest request, HttpServletResponse response, AccessDeniedException accessDeniedException)
+            throws IOException {
+
         Object deniedScope = request.getAttribute(ApiScopeAuthorizationManager.SCOPE_DENIED_ATTRIBUTE);
 
-        log.info("{ ApiKeyAccessDeniedHandler } : Access denied for URI: {}, requiredScope: {}",
-                LogSafe.of(request.getRequestURI()), deniedScope);
+        log.info(
+                "{ ApiKeyAccessDeniedHandler } : Access denied for URI: {}, requiredScope: {}",
+                LogSafe.of(request.getRequestURI()),
+                deniedScope);
 
         // scope 미보유와 role 미허용을 클라이언트가 구분할 수 있어야 한다
-        FilterResponseWriter.write(response,
+        FilterResponseWriter.write(
+                response,
                 deniedScope != null ? ApiKeyErrorCode.API_KEY_SCOPE_INSUFFICIENT : AuthErrorCode.ACCESS_DENIED,
                 objectMapper);
     }

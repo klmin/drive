@@ -1,5 +1,13 @@
 package com.stowbase.sso.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
 import com.stowbase.auditlog.service.LoginAuditService;
 import com.stowbase.auth.model.SsoStateClaims;
@@ -34,14 +42,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
 /** IdP 쪽 계정이 바뀌어(subject 변경) 들어온 사용자 — 저장 단계의 유니크 위반(500) 대신 SSO_019 로 거절하고 연결을 바꾸지 않는다. */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("SsoOidcService — 이미 다른 subject 로 연결된 계정")
@@ -51,45 +51,85 @@ class SsoOidcServiceIdentityTest {
     private static final int PROVIDER = 2;
     private static final int USER = 6;
 
-    @Mock SsoConverter ssoConverter;
-    @Mock SsoProviderFindService ssoProviderFindService;
-    @Mock UserSsoIdentityFindService userSsoIdentityFindService;
-    @Mock UserSsoIdentityService userSsoIdentityService;
-    @Mock SsoHandlerRegistry handlerRegistry;
-    @Mock JwtProvider jwtProvider;
-    @Mock ClientDomainService clientDomainService;
-    @Mock SystemConfigFindService systemConfigFindService;
-    @Mock UserFindService userFindService;
-    @Mock MfaService mfaService;
-    @Mock SsoProperties ssoProperties;
-    @Mock AuthService authService;
-    @Mock UserAuditLookupService userAuditLookupService;
-    @Mock LoginAuditService loginAuditService;
-    @Mock SsoOidcLoginGuard ssoOidcLoginGuard;
+    @Mock
+    SsoConverter ssoConverter;
 
-    @InjectMocks SsoOidcService service;
+    @Mock
+    SsoProviderFindService ssoProviderFindService;
 
-    @Mock SsoAuthHandler handler;
+    @Mock
+    UserSsoIdentityFindService userSsoIdentityFindService;
+
+    @Mock
+    UserSsoIdentityService userSsoIdentityService;
+
+    @Mock
+    SsoHandlerRegistry handlerRegistry;
+
+    @Mock
+    JwtProvider jwtProvider;
+
+    @Mock
+    ClientDomainService clientDomainService;
+
+    @Mock
+    SystemConfigFindService systemConfigFindService;
+
+    @Mock
+    UserFindService userFindService;
+
+    @Mock
+    MfaService mfaService;
+
+    @Mock
+    SsoProperties ssoProperties;
+
+    @Mock
+    AuthService authService;
+
+    @Mock
+    UserAuditLookupService userAuditLookupService;
+
+    @Mock
+    LoginAuditService loginAuditService;
+
+    @Mock
+    SsoOidcLoginGuard ssoOidcLoginGuard;
+
+    @InjectMocks
+    SsoOidcService service;
+
+    @Mock
+    SsoAuthHandler handler;
 
     private final OidcBrowserBinding binding = OidcBrowserBinding.create();
 
     @BeforeEach
     void setUp() {
         TenantContext.set(TENANT);
-        when(jwtProvider.validateSsoState("state")).thenReturn(new SsoStateClaims(PROVIDER, TENANT, binding.bindingHash()));
+        when(jwtProvider.validateSsoState("state"))
+                .thenReturn(new SsoStateClaims(PROVIDER, TENANT, binding.bindingHash()));
         SsoProviderData provider = SsoProviderData.builder()
-                .ssoProviderSeq(PROVIDER).tenantSeq(TENANT).protocolType(SsoProviderProtocolType.OIDC).build();
-        when(ssoProviderFindService.findDetailById(PROVIDER)).thenReturn(SsoProviderDetailData.builder().ssoProviderData(provider).build());
+                .ssoProviderSeq(PROVIDER)
+                .tenantSeq(TENANT)
+                .protocolType(SsoProviderProtocolType.OIDC)
+                .build();
+        when(ssoProviderFindService.findDetailById(PROVIDER))
+                .thenReturn(SsoProviderDetailData.builder()
+                        .ssoProviderData(provider)
+                        .build());
         when(handlerRegistry.get(SsoProviderProtocolType.OIDC)).thenReturn(handler);
         when(handler.callbackPath()).thenReturn("/callback");
         when(clientDomainService.getDomainBackEnd(TENANT)).thenReturn("http://localhost:8080");
         when(handler.handleCallback(any(), any(), any()))
                 .thenReturn(new SsoUserInfo("new-subject", "user@example.test", "User", true));
         // 새 subject 로는 연결이 없고, email 로는 같은 테넌트 활성 계정이 있다
-        when(userSsoIdentityFindService.findWithUser(PROVIDER, TENANT, "new-subject")).thenReturn(null);
+        when(userSsoIdentityFindService.findWithUser(PROVIDER, TENANT, "new-subject"))
+                .thenReturn(null);
         UserAuthData user = mock(UserAuthData.class);
         when(user.getUserSeq()).thenReturn(USER);
-        when(userFindService.findActiveAuthInTenant("user@example.test", TENANT)).thenReturn(user);
+        when(userFindService.findActiveAuthInTenant("user@example.test", TENANT))
+                .thenReturn(user);
     }
 
     @AfterEach
@@ -103,7 +143,8 @@ class SsoOidcServiceIdentityTest {
         when(userSsoIdentityFindService.isLinkedToProvider(USER, PROVIDER)).thenReturn(true);
 
         assertThatThrownBy(() -> service.handleCallback("code", "state", binding.secret()))
-                .isInstanceOfSatisfying(ApiRuntimeException.class,
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(SsoErrorCode.IDENTITY_SUBJECT_CHANGED));
         verify(userSsoIdentityService, never()).save(any());
     }
@@ -112,10 +153,15 @@ class SsoOidcServiceIdentityTest {
     @DisplayName("연결이 없으면 기존대로 email 로 처음 연결한다")
     void notLinkedSavesNewIdentity() {
         when(userSsoIdentityFindService.isLinkedToProvider(USER, PROVIDER)).thenReturn(false);
-        when(systemConfigFindService.findMfaStatusConfig(TENANT)).thenReturn(com.stowbase.systemconfig.data.MfaStatusData.builder().enabled(false).build());
-        when(jwtProvider.createSsoLoginToken(USER, TENANT, SsoProviderProtocolType.OIDC)).thenReturn("login-token");
+        when(systemConfigFindService.findMfaStatusConfig(TENANT))
+                .thenReturn(com.stowbase.systemconfig.data.MfaStatusData.builder()
+                        .enabled(false)
+                        .build());
+        when(jwtProvider.createSsoLoginToken(USER, TENANT, SsoProviderProtocolType.OIDC))
+                .thenReturn("login-token");
 
-        assertThat(service.handleCallback("code", "state", binding.secret()).token()).isEqualTo("login-token");
+        assertThat(service.handleCallback("code", "state", binding.secret()).token())
+                .isEqualTo("login-token");
         verify(userSsoIdentityService).save(any());
     }
 }

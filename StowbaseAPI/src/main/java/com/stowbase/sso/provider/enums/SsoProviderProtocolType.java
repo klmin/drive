@@ -10,8 +10,7 @@ import lombok.Getter;
 public enum SsoProviderProtocolType {
     OIDC,
     SAML,
-    JWT
-    ;
+    JWT;
 
     @JsonCreator
     public static SsoProviderProtocolType from(String value) {
@@ -21,5 +20,4 @@ public enum SsoProviderProtocolType {
     public boolean isSingleActiveType() {
         return this == OIDC || this == SAML || this == JWT;
     }
-    
 }

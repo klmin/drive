@@ -1,5 +1,9 @@
 package com.stowbase.global.security;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
@@ -11,10 +15,6 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 외부 체인({@code /api/public/**})의 API Key scope 검사 검증.
@@ -45,20 +45,24 @@ class ExternalApiScopeAuthorizationTest extends AbstractMvcTest {
     private void expectAllowed(String url) throws Exception {
         mockMvc.perform(withHost(MockMvcRequestBuilders.get(url)))
                 .andExpect(result -> assertNotEquals(
-                        HttpStatus.FORBIDDEN.value(), result.getResponse().getStatus(),
+                        HttpStatus.FORBIDDEN.value(),
+                        result.getResponse().getStatus(),
                         url + " 는 이 scope 로 인가를 통과해야 한다"));
     }
 
     private void expectWriteAllowed() throws Exception {
         mockMvc.perform(withHost(MockMvcRequestBuilders.post(WRITE_TARGET)))
                 .andExpect(result -> assertNotEquals(
-                        HttpStatus.FORBIDDEN.value(), result.getResponse().getStatus(),
+                        HttpStatus.FORBIDDEN.value(),
+                        result.getResponse().getStatus(),
                         WRITE_TARGET + " 는 이 scope 로 인가를 통과해야 한다"));
     }
 
     @Nested
     @DisplayName("읽기 전용 키")
-    @WithMockUserCustom(roles = "ROLE_USER", authSource = AuthSource.EXTERNAL,
+    @WithMockUserCustom(
+            roles = "ROLE_USER",
+            authSource = AuthSource.EXTERNAL,
             scopes = {ApiKeyScope.READ, ApiKeyScope.MCP_READ})
     class ReadOnlyKey {
 
@@ -74,8 +78,8 @@ class ExternalApiScopeAuthorizationTest extends AbstractMvcTest {
         void writeTarget_returns403() throws Exception {
             mockMvc.perform(withHost(MockMvcRequestBuilders.post(WRITE_TARGET)))
                     .andExpect(status().isForbidden())
-                    .andExpect(jsonPath("$.errorCode")
-                            .value(ApiKeyErrorCode.API_KEY_SCOPE_INSUFFICIENT.getErrorCode()));
+                    .andExpect(
+                            jsonPath("$.errorCode").value(ApiKeyErrorCode.API_KEY_SCOPE_INSUFFICIENT.getErrorCode()));
         }
 
         @Test
@@ -87,7 +91,9 @@ class ExternalApiScopeAuthorizationTest extends AbstractMvcTest {
 
     @Nested
     @DisplayName("읽기+쓰기 키")
-    @WithMockUserCustom(roles = "ROLE_USER", authSource = AuthSource.EXTERNAL,
+    @WithMockUserCustom(
+            roles = "ROLE_USER",
+            authSource = AuthSource.EXTERNAL,
             scopes = {ApiKeyScope.READ, ApiKeyScope.WRITE, ApiKeyScope.MCP_READ, ApiKeyScope.MCP_WRITE})
     class ReadWriteKey {
 
@@ -113,15 +119,13 @@ class ExternalApiScopeAuthorizationTest extends AbstractMvcTest {
         @Test
         @DisplayName("READ endpoint → 403")
         void readTarget_returns403() throws Exception {
-            mockMvc.perform(withHost(MockMvcRequestBuilders.get(READ_TARGET)))
-                    .andExpect(status().isForbidden());
+            mockMvc.perform(withHost(MockMvcRequestBuilders.get(READ_TARGET))).andExpect(status().isForbidden());
         }
 
         @Test
         @DisplayName("WRITE endpoint → 403")
         void writeTarget_returns403() throws Exception {
-            mockMvc.perform(withHost(MockMvcRequestBuilders.post(WRITE_TARGET)))
-                    .andExpect(status().isForbidden());
+            mockMvc.perform(withHost(MockMvcRequestBuilders.post(WRITE_TARGET))).andExpect(status().isForbidden());
         }
 
         @Test

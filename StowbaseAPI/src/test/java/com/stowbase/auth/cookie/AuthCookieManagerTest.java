@@ -1,10 +1,14 @@
 package com.stowbase.auth.cookie;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.auth.properties.JwtProperty;
 import com.stowbase.global.filter.TenantPathRequestWrapper;
 import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -15,11 +19,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-
-import java.time.Duration;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("AuthCookieManager — 로그인 토큰 쿠키 발급·삭제·조회")
 class AuthCookieManagerTest {
@@ -39,7 +38,8 @@ class AuthCookieManagerTest {
 
     /** PATH 모드 — TenantFilter 가 넘기는 것처럼 contextPath 에 테넌트 접두가 붙은 요청 */
     private static HttpServletRequest pathModeRequest() {
-        return new TenantPathRequestWrapper(new MockHttpServletRequest("POST", TENANT_PREFIX + "/api/v1/auth/login"), TENANT_PREFIX);
+        return new TenantPathRequestWrapper(
+                new MockHttpServletRequest("POST", TENANT_PREFIX + "/api/v1/auth/login"), TENANT_PREFIX);
     }
 
     /** SUBDOMAIN 모드·접두 없는 요청 */
@@ -94,8 +94,11 @@ class AuthCookieManagerTest {
         void superAdminEntryUsesAdminCookie() {
             manager.issue(pathModeRequest(), response, RoleType.ADMIN, "super-admin-at", "super-admin-rt");
 
-            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_ADMIN=super-admin-at;").contains("Path=/t/acme/;");
-            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_ADMIN=super-admin-rt;")
+            assertThat(setCookies().get(0))
+                    .startsWith("STOWBASE_AT_ADMIN=super-admin-at;")
+                    .contains("Path=/t/acme/;");
+            assertThat(setCookies().get(1))
+                    .startsWith("STOWBASE_RT_ADMIN=super-admin-rt;")
                     .contains("Path=/t/acme/api/v1/token/reissue;");
         }
 
@@ -126,7 +129,8 @@ class AuthCookieManagerTest {
 
         assertThat(setCookies()).hasSize(2);
         assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_USER=;").contains("Path=/t/acme/;", "Max-Age=0;");
-        assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_USER=;")
+        assertThat(setCookies().get(1))
+                .startsWith("STOWBASE_RT_USER=;")
                 .contains("Path=/t/acme/api/v1/token/reissue;", "Max-Age=0;");
     }
 
@@ -156,7 +160,8 @@ class AuthCookieManagerTest {
         @Test
         @DisplayName("헤더가 없으면 empty")
         void missingHeader() {
-            assertThat(AuthCookieManager.resolveCookieRole(new MockHttpServletRequest())).isEmpty();
+            assertThat(AuthCookieManager.resolveCookieRole(new MockHttpServletRequest()))
+                    .isEmpty();
         }
     }
 
@@ -174,21 +179,28 @@ class AuthCookieManagerTest {
                     new Cookie("STOWBASE_AT_SUPER", "super-at"),
                     new Cookie("STOWBASE_RT_ADMIN", "admin-rt"));
 
-            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER)).contains("user-at");
-            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.ADMIN)).contains("admin-at");
-            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.SUPER_ADMIN)).contains("super-at");
-            assertThat(AuthCookieManager.resolveRefreshToken(request, RoleType.ADMIN)).contains("admin-rt");
+            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER))
+                    .contains("user-at");
+            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.ADMIN))
+                    .contains("admin-at");
+            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.SUPER_ADMIN))
+                    .contains("super-at");
+            assertThat(AuthCookieManager.resolveRefreshToken(request, RoleType.ADMIN))
+                    .contains("admin-rt");
         }
 
         @Test
         @DisplayName("쿠키가 없거나 값이 비면 empty")
         void missingCookie() {
             MockHttpServletRequest request = new MockHttpServletRequest();
-            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER)).isEmpty();
+            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER))
+                    .isEmpty();
 
             request.setCookies(new Cookie("STOWBASE_AT_USER", ""));
-            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER)).isEmpty();
-            assertThat(AuthCookieManager.resolveRefreshToken(request, RoleType.USER)).isEmpty();
+            assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER))
+                    .isEmpty();
+            assertThat(AuthCookieManager.resolveRefreshToken(request, RoleType.USER))
+                    .isEmpty();
         }
     }
 }

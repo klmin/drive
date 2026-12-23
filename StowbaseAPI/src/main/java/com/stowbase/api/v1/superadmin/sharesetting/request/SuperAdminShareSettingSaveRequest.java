@@ -22,14 +22,7 @@ import jakarta.validation.constraints.NotNull;
  * @param pa  접근범위 - 전체 공개
  */
 public record SuperAdminShareSettingSaveRequest(
-        @NotNull
-        Boolean e,
-        Boolean se,
-        Boolean esa,
-        Boolean sua,
-        Boolean ola,
-        Boolean pa
-) {
+        @NotNull Boolean e, Boolean se, Boolean esa, Boolean sua, Boolean ola, Boolean pa) {
 
     /** 전체적용이면 공유 사용 여부(se)는 필수. */
     @AssertTrue(message = "전체적용 시 공유 사용 여부는 필수입니다")

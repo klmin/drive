@@ -1,17 +1,22 @@
 package com.stowbase.weboffice.httpstorage;
 
+import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.malware.guard.MalwareGuard;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
 import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceExistsQuery;
 import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.resource.query.ResourceListQuery;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.tenant.enums.TenantStatus;
@@ -24,24 +29,17 @@ import com.stowbase.weboffice.dto.WebOfficeSaveDto;
 import com.stowbase.weboffice.enums.WebOfficeMode;
 import com.stowbase.weboffice.enums.WebOfficeSaveType;
 import com.stowbase.weboffice.service.WebOfficeService;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-
-import com.stowbase.api.page.query.CursorPaginationQuery;
-import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.resource.enums.ResourceSortField;
-import com.stowbase.resource.query.ResourceExistsQuery;
-import com.stowbase.resource.query.ResourceListQuery;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Objects;
-
-import java.io.InputStream;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -57,13 +55,14 @@ public class HttpStorageService {
     private final HttpStorageLocks locks;
     private final MalwareGuard malwareGuard;
 
-    public HttpStorageSession authorize(HttpStorageRequestVerifier.VerifiedRequest request, String path, boolean write) {
+    public HttpStorageSession authorize(
+            HttpStorageRequestVerifier.VerifiedRequest request, String path, boolean write) {
         var metadata = request.metadata();
         if (metadata == null) throw HttpStorageException.unauthorized();
         HttpStorageSession session = metadata.session();
         // The verifier has checked Stowbase's access proof; TFO signing arbitrary browser metadata is insufficient.
-        if (!session.adapter().equals(request.adapter())
-                || !session.path().equals(path)) throw HttpStorageException.forbidden();
+        if (!session.adapter().equals(request.adapter()) || !session.path().equals(path))
+            throw HttpStorageException.forbidden();
         // The upstream tenant filter resolves the tenant from its configured host or path strategy.
         if (!session.tenantSeq().equals(TenantContext.get())) throw HttpStorageException.forbidden();
         requirePermission(session, write);
@@ -82,16 +81,25 @@ public class HttpStorageService {
         if (!session.tenantSeq().equals(owner.getTenantSeq()) || owner.getStatus() != UserStatus.ACTIVE) {
             throw HttpStorageException.forbidden();
         }
-        permissions.checkPermission(write ? SharePermissionType.EDIT : SharePermissionType.VIEW,
-                session.resourceSeq(), session.ownerUserSeq(), RequestActor.of(user.getUserSeq(), anonymous), false);
+        permissions.checkPermission(
+                write ? SharePermissionType.EDIT : SharePermissionType.VIEW,
+                session.resourceSeq(),
+                session.ownerUserSeq(),
+                RequestActor.of(user.getUserSeq(), anonymous),
+                false);
         return user;
     }
 
     public ResourceDetailData resource(HttpStorageSession session) {
         ResourceDetailData resource = resources.findDetailOrNull(ResourceFindQuery.builder()
-                .resourceSeq(session.resourceSeq()).userSeq(session.ownerUserSeq()).resourceType(ResourceType.FILE).isDelete(false).build());
+                .resourceSeq(session.resourceSeq())
+                .userSeq(session.ownerUserSeq())
+                .resourceType(ResourceType.FILE)
+                .isDelete(false)
+                .build());
         if (resource == null) throw new HttpStorageException(HttpStatus.NOT_FOUND);
-        if (resource.getSizeByte() > HttpStorageBody.MAX_FILE_BYTES) throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
+        if (resource.getSizeByte() > HttpStorageBody.MAX_FILE_BYTES)
+            throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
         return resource;
     }
 
@@ -118,17 +126,28 @@ public class HttpStorageService {
     public FileData get(HttpStorageSession session) {
         ResourceDetailData resource = resource(session);
         UserDetailData actor = requirePermission(session, false);
-        malwareGuard.checkDeliverable(session.ownerUserSeq(), resource.getResourceSaveName(), resource.getResourceName());
+        malwareGuard.checkDeliverable(
+                session.ownerUserSeq(), resource.getResourceSaveName(), resource.getResourceName());
         FileData file = storage.getFileData(resource.getResourceSaveName());
         if (file.contentLength() < 0 || file.contentLength() > HttpStorageBody.MAX_FILE_BYTES) {
-            try { file.content().close(); } catch (java.io.IOException ignored) { }
+            try {
+                file.content().close();
+            } catch (java.io.IOException ignored) {
+            }
             throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
         }
         try {
-            audit.record(session.app().getMode() == WebOfficeMode.VIEWER ? EventName.FILE_PREVIEW : EventName.FILE_OPEN,
-                    resource, session.ownerUserSeq(), actor);
+            audit.record(
+                    session.app().getMode() == WebOfficeMode.VIEWER ? EventName.FILE_PREVIEW : EventName.FILE_OPEN,
+                    resource,
+                    session.ownerUserSeq(),
+                    actor);
         } catch (RuntimeException exception) {
-            try { file.content().close(); } catch (java.io.IOException closeFailure) { exception.addSuppressed(closeFailure); }
+            try {
+                file.content().close();
+            } catch (java.io.IOException closeFailure) {
+                exception.addSuppressed(closeFailure);
+            }
             throw exception;
         }
         return file;
@@ -144,19 +163,39 @@ public class HttpStorageService {
         // Every successful protocol PUT persists bytes. Legacy autosave skips persistence intentionally;
         // map that case to the regular save path, retaining its version/quota/audit handling.
         if (type == null || !type.shouldSaveWithVersioning()) type = WebOfficeSaveType.SAVE;
-        office.save(WebOfficeSaveDto.builder().webOfficeType(session.app()).loginUserSeq(session.userSeq())
-                .loginUserName(actor.getUserName()).userSeq(session.ownerUserSeq()).resourceSeq(session.resourceSeq())
-                .webOfficeSaveType(type).size(length).docId(session.docId()).inputStream(input).actor(actor).build());
+        office.save(WebOfficeSaveDto.builder()
+                .webOfficeType(session.app())
+                .loginUserSeq(session.userSeq())
+                .loginUserName(actor.getUserName())
+                .userSeq(session.ownerUserSeq())
+                .resourceSeq(session.resourceSeq())
+                .webOfficeSaveType(type)
+                .size(length)
+                .docId(session.docId())
+                .inputStream(input)
+                .actor(actor)
+                .build());
         return session.docId();
     }
 
-    public void lockDocument(HttpStorageSession session, String owner) { requirePermission(session, true); resource(session); locks.lockDocument(session, owner); }
-    public void unlockDocument(HttpStorageSession session, String owner) { requirePermission(session, true); resource(session); locks.unlockDocument(session, owner); }
+    public void lockDocument(HttpStorageSession session, String owner) {
+        requirePermission(session, true);
+        resource(session);
+        locks.lockDocument(session, owner);
+    }
+
+    public void unlockDocument(HttpStorageSession session, String owner) {
+        requirePermission(session, true);
+        resource(session);
+        locks.unlockDocument(session, owner);
+    }
+
     private void requireListingUser(int tenantSeq, int userSeq) {
         var tenant = tenants.findByTenantSeq(tenantSeq);
         if (tenant == null || tenant.getStatus() != TenantStatus.ACTIVE) throw HttpStorageException.forbidden();
         var user = users.findDetailWithRoles(userSeq);
-        if (user.getStatus() != UserStatus.ACTIVE || user.getRoles().contains(RoleType.ANONYMOUS)
+        if (user.getStatus() != UserStatus.ACTIVE
+                || user.getRoles().contains(RoleType.ANONYMOUS)
                 || !Integer.valueOf(tenantSeq).equals(user.getTenantSeq())) throw HttpStorageException.forbidden();
     }
 
@@ -178,17 +217,28 @@ public class HttpStorageService {
             for (String name : segments) {
                 requireName(name);
                 // Resolve each live ancestor within the authenticated user's partition, including the root.
-                var folder = resources.findResourceByExists(ResourceExistsQuery.builder().userSeq(userSeq)
-                        .parentFolderSeq(parent).originalFileName(name).resourceType(ResourceType.FOLDER).isDelete(false).build());
+                var folder = resources.findResourceByExists(ResourceExistsQuery.builder()
+                        .userSeq(userSeq)
+                        .parentFolderSeq(parent)
+                        .originalFileName(name)
+                        .resourceType(ResourceType.FOLDER)
+                        .isDelete(false)
+                        .build());
                 if (folder == null) throw new HttpStorageException(HttpStatus.NOT_FOUND);
                 parent = folder.getResourceSeq();
                 permissions.checkPermission(SharePermissionType.VIEW, parent, userSeq, actor, false);
             }
         }
         // Protocol v1 has no pagination. Fetch one extra row to detect overflow without silently truncating.
-        var children = resources.findAll(ResourceListQuery.builder().userSeq(userSeq).requestUserSeq(userSeq)
-                .parentFolderSeq(parent).isDelete(false).sortBy(ResourceSortField.NAME).sortOrder(SortOrder.ASC)
-                .page(CursorPaginationQuery.of(null, null, null, MAX_ENTRIES + 1)).build());
+        var children = resources.findAll(ResourceListQuery.builder()
+                .userSeq(userSeq)
+                .requestUserSeq(userSeq)
+                .parentFolderSeq(parent)
+                .isDelete(false)
+                .sortBy(ResourceSortField.NAME)
+                .sortOrder(SortOrder.ASC)
+                .page(CursorPaginationQuery.of(null, null, null, MAX_ENTRIES + 1))
+                .build());
         if (children.size() > MAX_ENTRIES) throw new HttpStorageException(HttpStatus.CONTENT_TOO_LARGE);
         List<Map<String, Object>> entries = new ArrayList<>();
         var paths = new HashSet<String>();
@@ -207,15 +257,34 @@ public class HttpStorageService {
             requireName(name);
             String fullPath = path.isEmpty() ? name : path + "/" + name;
             if (fullPath.length() > 4096 || !paths.add(fullPath)) throw new HttpStorageException(HttpStatus.CONFLICT);
-            entries.add(Map.of("path", fullPath, "name", name, "type", folder ? "directory" : "file", "size", size,
-                    "readable", true, "writable", false, "locked", Boolean.TRUE.equals(child.getIsLocked())));
+            entries.add(Map.of(
+                    "path",
+                    fullPath,
+                    "name",
+                    name,
+                    "type",
+                    folder ? "directory" : "file",
+                    "size",
+                    size,
+                    "readable",
+                    true,
+                    "writable",
+                    false,
+                    "locked",
+                    Boolean.TRUE.equals(child.getIsLocked())));
         }
         return Map.of("entries", entries);
     }
 
     private static void requireName(String name) {
-        if (name == null || name.isBlank() || name.length() > 255 || name.equals(".") || name.equals("..")
-                || name.contains("/") || name.contains("\\") || name.chars().anyMatch(Character::isISOControl)) {
+        if (name == null
+                || name.isBlank()
+                || name.length() > 255
+                || name.equals(".")
+                || name.equals("..")
+                || name.contains("/")
+                || name.contains("\\")
+                || name.chars().anyMatch(Character::isISOControl)) {
             throw HttpStorageException.badRequest();
         }
     }

@@ -3,12 +3,11 @@ package com.stowbase.upload.session.service;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.upload.session.exception.UploadSessionErrorCode;
+import java.util.Locale;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.Tika;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
-import java.util.Locale;
 
 /**
  * 매직바이트 검사(docs/design/upload-session-redesign.md 규칙 3, §6.3 ⑤) — 조립·크기 확인이 끝난 객체의 앞 64KB 로 형식을 판별해
@@ -32,13 +31,20 @@ public class UploadContentInspector {
     /** detect(byte[])·detect(String) 만 쓴다 — 파사드는 스레드 세이프 */
     private static final Tika TIKA = new Tika();
 
-    enum Family { MEDIA, PDF, CONTAINER, EXECUTABLE, UNKNOWN }
+    enum Family {
+        MEDIA,
+        PDF,
+        CONTAINER,
+        EXECUTABLE,
+        UNKNOWN
+    }
 
     private final StorageService storageService;
     private final boolean blockExecutables;
 
-    public UploadContentInspector(StorageService storageService,
-                                  @Value("${stowbase.upload.block-executable-content:true}") boolean blockExecutables) {
+    public UploadContentInspector(
+            StorageService storageService,
+            @Value("${stowbase.upload.block-executable-content:true}") boolean blockExecutables) {
         this.storageService = storageService;
         this.blockExecutables = blockExecutables;
     }
@@ -58,10 +64,10 @@ public class UploadContentInspector {
 
     void verify(byte[] head, String fileName, String storageKey) {
         if (head == null || head.length == 0) {
-            return;   // 읽을 내용이 없다 — 판별 불가(실제 스토리지는 size > 0 이면 내용이 있다)
+            return; // 읽을 내용이 없다 — 판별 불가(실제 스토리지는 size > 0 이면 내용이 있다)
         }
-        String detected = TIKA.detect(head);                      // 내용만 — 이름을 주면 이름 쪽으로 기운다
-        String declared = TIKA.detect(fileName == null ? "" : fileName);   // 확장자 사전 조회
+        String detected = TIKA.detect(head); // 내용만 — 이름을 주면 이름 쪽으로 기운다
+        String declared = TIKA.detect(fileName == null ? "" : fileName); // 확장자 사전 조회
         Family actual = familyOf(detected);
         Family expected = familyOf(declared);
 
@@ -87,11 +93,15 @@ public class UploadContentInspector {
     }
 
     private static void reject(String fileName, String storageKey, String declared, String detected) {
-        log.warn("[UploadContentInspector] content does not match the file name — fileName: {}, declared: {}, detected: {}, key: {}",
-                 fileName, declared, detected, storageKey);
+        log.warn(
+                "[UploadContentInspector] content does not match the file name — fileName: {}, declared: {}, detected: {}, key: {}",
+                fileName,
+                declared,
+                detected,
+                storageKey);
         throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_CONTENT_MISMATCH)
-                                 .with("declared", declared)
-                                 .with("detected", detected);
+                .with("declared", declared)
+                .with("detected", detected);
     }
 
     static Family familyOf(String mimeType) {
@@ -103,8 +113,12 @@ public class UploadContentInspector {
         if (params >= 0) {
             m = m.substring(0, params).trim();
         }
-        if (m.equals("application/x-dosexec") || m.equals("application/x-msdownload") || m.equals("application/x-executable")
-            || m.equals("application/x-sharedlib") || m.equals("application/x-elf") || m.startsWith("application/x-mach-o")) {
+        if (m.equals("application/x-dosexec")
+                || m.equals("application/x-msdownload")
+                || m.equals("application/x-executable")
+                || m.equals("application/x-sharedlib")
+                || m.equals("application/x-elf")
+                || m.startsWith("application/x-mach-o")) {
             return Family.EXECUTABLE;
         }
         if (m.equals("application/pdf")) {
@@ -114,15 +128,30 @@ public class UploadContentInspector {
         if ((m.startsWith("image/") && !m.contains("svg")) || m.startsWith("audio/") || m.startsWith("video/")) {
             return Family.MEDIA;
         }
-        if (m.equals("application/zip") || m.equals("application/x-zip-compressed") || m.equals("application/java-archive")
-            || m.equals("application/epub+zip") || m.equals("application/x-tika-ooxml") || m.equals("application/x-tika-msoffice")
-            || m.equals("application/x-tika-ooxml-protected") || m.equals("application/msword") || m.equals("application/x-hwp-v5")
-            || m.startsWith("application/vnd.openxmlformats-officedocument.") || m.startsWith("application/vnd.oasis.opendocument.")
-            || m.equals("application/vnd.ms-excel") || m.equals("application/vnd.ms-powerpoint") || m.startsWith("application/vnd.ms-excel.")
-            || m.startsWith("application/vnd.ms-powerpoint.") || m.startsWith("application/vnd.ms-word.")
-            || m.equals("application/x-7z-compressed") || m.equals("application/x-rar-compressed") || m.equals("application/vnd.rar")
-            || m.equals("application/gzip") || m.equals("application/x-gzip") || m.equals("application/x-tar") || m.equals("application/x-bzip2")
-            || m.equals("application/x-xz")) {
+        if (m.equals("application/zip")
+                || m.equals("application/x-zip-compressed")
+                || m.equals("application/java-archive")
+                || m.equals("application/epub+zip")
+                || m.equals("application/x-tika-ooxml")
+                || m.equals("application/x-tika-msoffice")
+                || m.equals("application/x-tika-ooxml-protected")
+                || m.equals("application/msword")
+                || m.equals("application/x-hwp-v5")
+                || m.startsWith("application/vnd.openxmlformats-officedocument.")
+                || m.startsWith("application/vnd.oasis.opendocument.")
+                || m.equals("application/vnd.ms-excel")
+                || m.equals("application/vnd.ms-powerpoint")
+                || m.startsWith("application/vnd.ms-excel.")
+                || m.startsWith("application/vnd.ms-powerpoint.")
+                || m.startsWith("application/vnd.ms-word.")
+                || m.equals("application/x-7z-compressed")
+                || m.equals("application/x-rar-compressed")
+                || m.equals("application/vnd.rar")
+                || m.equals("application/gzip")
+                || m.equals("application/x-gzip")
+                || m.equals("application/x-tar")
+                || m.equals("application/x-bzip2")
+                || m.equals("application/x-xz")) {
             return Family.CONTAINER;
         }
         return Family.UNKNOWN;

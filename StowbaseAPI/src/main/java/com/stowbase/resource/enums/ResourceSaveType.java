@@ -8,20 +8,24 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum ResourceSaveType {
-    VERSION, DUPLICATE, OVERWRITE;
-    
+    VERSION,
+    DUPLICATE,
+    OVERWRITE;
+
     @JsonCreator
     public static ResourceSaveType from(String value) {
         return value == null ? null : valueOf(value.toUpperCase());
     }
-    
-    public boolean isDuplicate(){
+
+    public boolean isDuplicate() {
         return ResourceSaveType.DUPLICATE == this;
     }
-    public boolean isVersion(){
+
+    public boolean isVersion() {
         return ResourceSaveType.VERSION == this;
     }
-    public boolean isOverwrite(){
+
+    public boolean isOverwrite() {
         return ResourceSaveType.OVERWRITE == this;
     }
 }

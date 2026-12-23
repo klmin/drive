@@ -1,10 +1,9 @@
 package com.stowbase.apikey.dto;
 
 import com.stowbase.user.enums.RoleType;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.time.Instant;
 
 /** 저장 확정값 — 검증을 마친 뒤의 값만 담는다. 요청 원본은 {@link ApiKeyIssueDto} 다 */
 @Getter
@@ -14,6 +13,7 @@ public class ApiKeySaveDto {
     private Integer tenantSeq;
     /** 키가 행세할 대상 사용자 */
     private Integer userSeq;
+
     private String keyName;
     private String keyPurpose;
     /** 대상 계정의 실제 role */

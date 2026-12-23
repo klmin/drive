@@ -1,32 +1,5 @@
 package com.stowbase.api.v1.superadmin.apikey.controller;
 
-import tools.jackson.core.type.TypeReference;
-import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
-import com.stowbase.api.v1.superadmin.apikey.request.SuperAdminApiKeyCreateRequest;
-import com.stowbase.api.v1.superadmin.apikey.request.SuperAdminApiKeyExpireDateUpdateRequest;
-import com.stowbase.api.v1.superadmin.apikey.response.ApiKeyCreateResponse;
-import com.stowbase.api.v1.superadmin.apikey.response.ApiKeyListResponse;
-import com.stowbase.api.v1.superadmin.apikey.response.ApiKeyReissueResponse;
-import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.user.enums.RoleType;
-import com.stowbase.util.StringUtil;
-import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.LinkedMultiValueMap;
-import org.springframework.util.MultiValueMap;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.function.Predicate;
-
 import static com.stowbase.fixture.ApiKeyPathFixtures.ACTIVATE;
 import static com.stowbase.fixture.ApiKeyPathFixtures.DEACTIVATE;
 import static com.stowbase.fixture.ApiKeyPathFixtures.EXPIRE_DATE;
@@ -40,8 +13,38 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.superadmin.apikey.request.SuperAdminApiKeyCreateRequest;
+import com.stowbase.api.v1.superadmin.apikey.request.SuperAdminApiKeyExpireDateUpdateRequest;
+import com.stowbase.api.v1.superadmin.apikey.response.ApiKeyCreateResponse;
+import com.stowbase.api.v1.superadmin.apikey.response.ApiKeyListResponse;
+import com.stowbase.api.v1.superadmin.apikey.response.ApiKeyReissueResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.util.StringUtil;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.function.Predicate;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.LinkedMultiValueMap;
+import org.springframework.util.MultiValueMap;
+import tools.jackson.core.type.TypeReference;
+
 @Slf4j
-@WithMockUserCustom(userSeq = SuperAdminApiKeyControllerTest.LOGIN_USER_SEQ, userId = "superadmin@example.com", userName = "슈퍼 관리자", roles = "ROLE_SUPER_ADMIN")
+@WithMockUserCustom(
+        userSeq = SuperAdminApiKeyControllerTest.LOGIN_USER_SEQ,
+        userId = "superadmin@example.com",
+        userName = "슈퍼 관리자",
+        roles = "ROLE_SUPER_ADMIN")
 @Transactional
 class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     /** 로그인 계정 */
@@ -75,9 +78,18 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(API_KEY_012) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create() {
-        var request = new SuperAdminApiKeyCreateRequest(TENANT_SEQ, ADMIN_USER_SEQ, TEST_KEY_NAME_PREFIX + " 1", "테스트1", LocalDate.now(), READ_SCOPES, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                TENANT_SEQ,
+                ADMIN_USER_SEQ,
+                TEST_KEY_NAME_PREFIX + " 1",
+                "테스트1",
+                LocalDate.now(),
+                READ_SCOPES,
+                null,
+                null);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData());
         assertNotNull(response.getData().apiKey());
@@ -88,9 +100,18 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenTargetIsUser_returnsApiKey() {
-        var request = new SuperAdminApiKeyCreateRequest(TENANT_SEQ, TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 2", "사용자 자격", LocalDate.now(), READ_SCOPES, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                TENANT_SEQ,
+                TARGET_USER_SEQ,
+                TEST_KEY_NAME_PREFIX + " 2",
+                "사용자 자격",
+                LocalDate.now(),
+                READ_SCOPES,
+                null,
+                null);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData().apiKey());
         assertEquals(CREATED.value(), response.getCode());
@@ -101,9 +122,11 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenTargetIsSelf_returnsApiKey() {
-        var request = new SuperAdminApiKeyCreateRequest(null, null, TEST_KEY_NAME_PREFIX + " 3", "본인 키", LocalDate.now(), READ_SCOPES, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                null, null, TEST_KEY_NAME_PREFIX + " 3", "본인 키", LocalDate.now(), READ_SCOPES, null, null);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData().apiKey());
         assertEquals(CREATED.value(), response.getCode());
@@ -113,7 +136,15 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenTargetIsSelfWithTenantSeq_returnsBadRequest() {
-        var request = new SuperAdminApiKeyCreateRequest(TENANT_SEQ, null, TEST_KEY_NAME_PREFIX + " 8", "본인 키에 테넌트 지정", LocalDate.now(), READ_SCOPES, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                TENANT_SEQ,
+                null,
+                TEST_KEY_NAME_PREFIX + " 8",
+                "본인 키에 테넌트 지정",
+                LocalDate.now(),
+                READ_SCOPES,
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -124,7 +155,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(API_KEY_012) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenTenantSeqIsMissingForAdminTarget_returnsBadRequest() {
-        var request = new SuperAdminApiKeyCreateRequest(null, ADMIN_USER_SEQ, TEST_KEY_NAME_PREFIX + " 4", "테넌트 누락", LocalDate.now(), READ_SCOPES, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                null, ADMIN_USER_SEQ, TEST_KEY_NAME_PREFIX + " 4", "테넌트 누락", LocalDate.now(), READ_SCOPES, null, null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -135,7 +167,15 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(API_KEY_012) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenTenantNotExists_returnsNotFound() {
-        var request = new SuperAdminApiKeyCreateRequest(MISSING_TENANT_SEQ, ADMIN_USER_SEQ, TEST_KEY_NAME_PREFIX + " 5", "없는 테넌트", LocalDate.now(), READ_SCOPES, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                MISSING_TENANT_SEQ,
+                ADMIN_USER_SEQ,
+                TEST_KEY_NAME_PREFIX + " 5",
+                "없는 테넌트",
+                LocalDate.now(),
+                READ_SCOPES,
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isNotFound());
 
@@ -146,7 +186,15 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenTargetUserNotInTenant_returnsBadRequest() {
-        var request = new SuperAdminApiKeyCreateRequest(TENANT_SEQ, OTHER_TENANT_USER_SEQ, TEST_KEY_NAME_PREFIX + " 6", "다른 테넌트 계정", LocalDate.now(), READ_SCOPES, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                TENANT_SEQ,
+                OTHER_TENANT_USER_SEQ,
+                TEST_KEY_NAME_PREFIX + " 6",
+                "다른 테넌트 계정",
+                LocalDate.now(),
+                READ_SCOPES,
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -158,9 +206,18 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(API_KEY_012) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenScopeGivenForAdminTarget_returnsApiKey() {
-        var request = new SuperAdminApiKeyCreateRequest(TENANT_SEQ, ADMIN_USER_SEQ, TEST_KEY_NAME_PREFIX + " 7", "관리자에 scope", LocalDate.now(), WRITE_SCOPES, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                TENANT_SEQ,
+                ADMIN_USER_SEQ,
+                TEST_KEY_NAME_PREFIX + " 7",
+                "관리자에 scope",
+                LocalDate.now(),
+                WRITE_SCOPES,
+                null,
+                null);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData().apiKey());
         assertEquals(CREATED.value(), response.getCode());
@@ -169,7 +226,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void create_whenScopesIsMissing_returnsBadRequest() {
-        var request = new SuperAdminApiKeyCreateRequest(TENANT_SEQ, ADMIN_USER_SEQ, TEST_KEY_NAME_PREFIX + " 9", "scope 누락", LocalDate.now(), null, null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                TENANT_SEQ, ADMIN_USER_SEQ, TEST_KEY_NAME_PREFIX + " 9", "scope 누락", LocalDate.now(), null, null, null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -181,7 +239,15 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(API_KEY_012) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenScopeCombinationIsNotAllowed_returnsBadRequest() {
-        var request = new SuperAdminApiKeyCreateRequest(TENANT_SEQ, ADMIN_USER_SEQ, TEST_KEY_NAME_PREFIX + " 10", "조합 위반", LocalDate.now(), List.of("api:write"), null, null);
+        var request = new SuperAdminApiKeyCreateRequest(
+                TENANT_SEQ,
+                ADMIN_USER_SEQ,
+                TEST_KEY_NAME_PREFIX + " 10",
+                "조합 위반",
+                LocalDate.now(),
+                List.of("api:write"),
+                null,
+                null);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -192,7 +258,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     void list() {
         var pagingRequest = new CursorPagingRequest(null, null, null, 5);
 
-        ApiResponse<List<ApiKeyListResponse>> response = getForObject(null, pagingRequest, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<ApiKeyListResponse>> response =
+                getForObject(null, pagingRequest, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
@@ -202,7 +269,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     void list_containsTenantAndTargetUser() {
         var pagingRequest = new CursorPagingRequest(null, null, null, 5);
 
-        ApiResponse<List<ApiKeyListResponse>> response = getForObject(null, pagingRequest, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<ApiKeyListResponse>> response =
+                getForObject(null, pagingRequest, new TypeReference<>() {}, status().isOk());
 
         response.getData().forEach(apiKey -> {
             assertNotNull(apiKey.tenantSeq());
@@ -236,8 +304,12 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
                 getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         response.getData().forEach(apiKey -> {
-            assertEquals(LOGIN_USER_SEQ, jdbc.queryForObject(
-                    "SELECT register_user_seq FROM tb_api_key WHERE api_key_seq = ?", Integer.class, apiKey.apiKeySeq()));
+            assertEquals(
+                    LOGIN_USER_SEQ,
+                    jdbc.queryForObject(
+                            "SELECT register_user_seq FROM tb_api_key WHERE api_key_seq = ?",
+                            Integer.class,
+                            apiKey.apiKeySeq()));
             assertNotNull(apiKey.userId());
             assertNotNull(apiKey.userName());
         });
@@ -267,11 +339,11 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void updateExpireDate_whenKeyIsSuperAdminRole_returnsOk() {
-        int apiKeySeq = listedKeySeq(key -> RoleType.SUPER_ADMIN == key.roleType(),
-                "SUPER_ADMIN role 키가 없어 건너뜀");
+        int apiKeySeq = listedKeySeq(key -> RoleType.SUPER_ADMIN == key.roleType(), "SUPER_ADMIN role 키가 없어 건너뜀");
 
         String url = StringUtil.buildUrl(apiKeySeq, EXPIRE_DATE);
-        var request = new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
+        var request =
+                new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
 
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isOk());
 
@@ -285,7 +357,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
         int apiKeySeq = listedKeySeq(key -> key.tenantSeq() != null, "테넌트 소속 키가 없어 건너뜀");
 
         String url = StringUtil.buildUrl(apiKeySeq, EXPIRE_DATE);
-        var request = new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
+        var request =
+                new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
 
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isOk());
 
@@ -297,11 +370,14 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     void updateExpireDate_whenKeyAlreadyExpired_returnsOk() {
         int apiKeySeq = listedKeySeq(key -> true, "키가 없어 건너뜀");
-        jdbc.update("UPDATE tb_api_key SET expire_date = ? WHERE api_key_seq = ?",
-                LocalDateTime.now().minusDays(1), apiKeySeq);
+        jdbc.update(
+                "UPDATE tb_api_key SET expire_date = ? WHERE api_key_seq = ?",
+                LocalDateTime.now().minusDays(1),
+                apiKeySeq);
 
         String url = StringUtil.buildUrl(apiKeySeq, EXPIRE_DATE);
-        var request = new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
+        var request =
+                new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
 
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isOk());
 
@@ -312,7 +388,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     void updateExpireDate_whenExpireDateIsPast_returnsBadRequest() {
         String url = StringUtil.buildUrl(listedKeySeq(key -> true, "키가 없어 건너뜀"), EXPIRE_DATE);
-        var request = new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().minusDays(1));
+        var request =
+                new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().minusDays(1));
 
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -334,7 +411,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     void updateExpireDate_whenKeyNotExists_returnsNotFound() {
         String url = StringUtil.buildUrl(MISSING_API_KEY_SEQ, EXPIRE_DATE);
-        var request = new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
+        var request =
+                new SuperAdminApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
 
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isNotFound());
 
@@ -348,11 +426,10 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void activate_whenKeyIsSuperAdminRole_returnsOk() {
-        int apiKeySeq = listedKeySeq(key -> RoleType.SUPER_ADMIN == key.roleType(),
-                "SUPER_ADMIN role 키가 없어 건너뜀");
+        int apiKeySeq = listedKeySeq(key -> RoleType.SUPER_ADMIN == key.roleType(), "SUPER_ADMIN role 키가 없어 건너뜀");
 
-        ApiResponse<Void> response = patchForObject(StringUtil.buildUrl(apiKeySeq, ACTIVATE), null,
-                new TypeReference<>() {}, status().isOk());
+        ApiResponse<Void> response = patchForObject(
+                StringUtil.buildUrl(apiKeySeq, ACTIVATE), null, new TypeReference<>() {}, status().isOk());
 
         assertEquals(OK.value(), response.getCode());
     }
@@ -362,8 +439,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     void deactivate_whenKeyBelongsToTenant_returnsOk() {
         int apiKeySeq = listedKeySeq(key -> key.tenantSeq() != null, "테넌트 소속 키가 없어 건너뜀");
 
-        ApiResponse<Void> response = patchForObject(StringUtil.buildUrl(apiKeySeq, DEACTIVATE), null,
-                new TypeReference<>() {}, status().isOk());
+        ApiResponse<Void> response = patchForObject(
+                StringUtil.buildUrl(apiKeySeq, DEACTIVATE), null, new TypeReference<>() {}, status().isOk());
 
         assertEquals(OK.value(), response.getCode());
     }
@@ -373,8 +450,8 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     void reissue() {
         int apiKeySeq = listedKeySeq(key -> true, "키가 없어 건너뜀");
 
-        ApiResponse<ApiKeyReissueResponse> response = postForObject(StringUtil.buildUrl(apiKeySeq, REISSUE),
-                new TypeReference<>() {}, status().isOk());
+        ApiResponse<ApiKeyReissueResponse> response =
+                postForObject(StringUtil.buildUrl(apiKeySeq, REISSUE), new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData().apiKey());
         assertEquals(OK.value(), response.getCode());
@@ -383,8 +460,11 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void activate_whenKeyNotExists_returnsNotFound() {
-        ApiResponse<Void> response = patchForObject(StringUtil.buildUrl(MISSING_API_KEY_SEQ, ACTIVATE), null,
-                new TypeReference<>() {}, status().isNotFound());
+        ApiResponse<Void> response = patchForObject(
+                StringUtil.buildUrl(MISSING_API_KEY_SEQ, ACTIVATE),
+                null,
+                new TypeReference<>() {},
+                status().isNotFound());
 
         assertFalse(response.isResult());
     }
@@ -392,10 +472,9 @@ class SuperAdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void reissue_whenKeyNotExists_returnsNotFound() {
-        ApiResponse<Void> response = postForObject(StringUtil.buildUrl(MISSING_API_KEY_SEQ, REISSUE),
-                new TypeReference<>() {}, status().isNotFound());
+        ApiResponse<Void> response = postForObject(
+                StringUtil.buildUrl(MISSING_API_KEY_SEQ, REISSUE), new TypeReference<>() {}, status().isNotFound());
 
         assertFalse(response.isResult());
     }
-
 }

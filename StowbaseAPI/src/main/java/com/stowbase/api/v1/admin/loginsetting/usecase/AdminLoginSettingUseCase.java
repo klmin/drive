@@ -1,8 +1,5 @@
 package com.stowbase.api.v1.admin.loginsetting.usecase;
 
-import com.stowbase.tenant.policy.TenantFeature;
-import com.stowbase.tenant.policy.TenantFeatureRequired;
-import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
 import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
@@ -20,14 +17,16 @@ import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.sso.provider.service.SsoProviderService;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.tenant.service.TenantService;
 import com.stowbase.valid.StowbaseAssert;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -48,26 +47,29 @@ public class AdminLoginSettingUseCase {
         int tenantSeq = TenantContext.getOrThrow();
         var superSetting = superAdminLoginSettingFindService.find();
         // 로그인 판정(LoginConfigService)과 같은 기준 — SYSTEM_MANAGED 는 전체 적용을 무시하고 테넌트 설정을 보여 준다
-        boolean enforced = superSetting != null && superSetting.isEnforced() && tenantPolicy.allows(tenantSeq, TenantFeature.LOGIN_SETTING);
+        boolean enforced = superSetting != null
+                && superSetting.isEnforced()
+                && tenantPolicy.allows(tenantSeq, TenantFeature.LOGIN_SETTING);
 
         if (enforced) {
-            
+
             LoginType loginType = superSetting.loginType();
 
             if (LoginType.LOCAL == loginType) {
                 return new LoginSettingResponse(LoginType.LOCAL, null, true, List.of());
             }
 
-            String redirectUri = LoginType.OIDC == loginType ? clientDomainService.getDomainBackEnd(tenantSeq) + SsoConstants.Oidc.OIDC_CALLBACK_PATH : null;
+            String redirectUri = LoginType.OIDC == loginType
+                    ? clientDomainService.getDomainBackEnd(tenantSeq) + SsoConstants.Oidc.OIDC_CALLBACK_PATH
+                    : null;
             var protocolType = adminLoginSettingConverter.toProtocolType(loginType);
-            var configs = ssoProviderFindService.findAllGlobalDetailsByProtocol(protocolType)
-                                                .stream()
-                                                .map(adminLoginSettingConverter::toConfigResponse)
-                                                .toList();
+            var configs = ssoProviderFindService.findAllGlobalDetailsByProtocol(protocolType).stream()
+                    .map(adminLoginSettingConverter::toConfigResponse)
+                    .toList();
 
             return new LoginSettingResponse(loginType, redirectUri, true, configs);
         }
-        
+
         var tenant = tenantFindService.findByTenantSeq(tenantSeq);
         var requestLoginType = request.loginType();
         LoginType loginType = requestLoginType == null ? tenant.getLoginType() : requestLoginType;
@@ -76,12 +78,14 @@ public class AdminLoginSettingUseCase {
             return new LoginSettingResponse(LoginType.LOCAL, null, false, List.of());
         }
 
-        String redirectUri = LoginType.OIDC == loginType ? clientDomainService.getDomainBackEnd(tenantSeq) + SsoConstants.Oidc.OIDC_CALLBACK_PATH : null;
+        String redirectUri = LoginType.OIDC == loginType
+                ? clientDomainService.getDomainBackEnd(tenantSeq) + SsoConstants.Oidc.OIDC_CALLBACK_PATH
+                : null;
         var protocolType = adminLoginSettingConverter.toProtocolType(loginType);
-        var configs = ssoProviderFindService.findAllDetailsByTenantAndProtocol(tenant.getTenantSeq(), protocolType)
-                                            .stream()
-                                            .map(adminLoginSettingConverter::toConfigResponse)
-                                            .toList();
+        var configs =
+                ssoProviderFindService.findAllDetailsByTenantAndProtocol(tenant.getTenantSeq(), protocolType).stream()
+                        .map(adminLoginSettingConverter::toConfigResponse)
+                        .toList();
 
         return new LoginSettingResponse(loginType, redirectUri, false, configs);
     }
@@ -92,7 +96,8 @@ public class AdminLoginSettingUseCase {
     public void save(LoginSettingSaveRequest request) {
 
         var superSetting = superAdminLoginSettingFindService.find();
-        StowbaseAssert.throwIfTrue(superSetting != null && superSetting.isEnforced(), SsoProviderErrorCode.SUPER_ADMIN_LOGIN_ENFORCED);
+        StowbaseAssert.throwIfTrue(
+                superSetting != null && superSetting.isEnforced(), SsoProviderErrorCode.SUPER_ADMIN_LOGIN_ENFORCED);
 
         int tenantSeq = TenantContext.getOrThrow();
         var loginType = request.loginType();
@@ -106,12 +111,13 @@ public class AdminLoginSettingUseCase {
         }
 
         var protocolType = adminLoginSettingConverter.toProtocolType(loginType);
-        var upsertDtoList = adminLoginSettingConverter.toSsoProviderUpsertDtoList(request.providers(), protocolType, tenantSeq);
+        var upsertDtoList =
+                adminLoginSettingConverter.toSsoProviderUpsertDtoList(request.providers(), protocolType, tenantSeq);
 
         switch (protocolType) {
-            case JWT  -> ssoProviderService.syncJwt(upsertDtoList.get(0));
+            case JWT -> ssoProviderService.syncJwt(upsertDtoList.get(0));
             case OIDC -> ssoProviderService.syncOidcList(tenantSeq, upsertDtoList);
-            default   -> throw ApiRuntimeException.type(SsoProtocolErrorCode.UNSUPPORTED_PROTOCOL);
+            default -> throw ApiRuntimeException.type(SsoProtocolErrorCode.UNSUPPORTED_PROTOCOL);
         }
     }
 }

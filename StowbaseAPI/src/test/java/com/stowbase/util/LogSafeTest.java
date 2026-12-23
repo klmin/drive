@@ -1,9 +1,9 @@
 package com.stowbase.util;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("LogSafe — 로그 인자의 줄바꿈 제거(로그 위조 방지)")
 class LogSafeTest {

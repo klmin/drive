@@ -1,8 +1,3 @@
 package com.stowbase.mfa.result;
 
-public record MfaSetupResult
-(
-    String otpAuthUri
-)
-{
-}
+public record MfaSetupResult(String otpAuthUri) {}

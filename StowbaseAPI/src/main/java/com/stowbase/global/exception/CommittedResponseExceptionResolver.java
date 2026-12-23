@@ -25,16 +25,23 @@ import org.springframework.web.util.DisconnectedClientHelper;
 public class CommittedResponseExceptionResolver implements HandlerExceptionResolver, Ordered {
 
     @Override
-    public ModelAndView resolveException(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
+    public ModelAndView resolveException(
+            HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         if (!response.isCommitted()) {
             return null;
         }
         if (DisconnectedClientHelper.isClientDisconnectedException(ex)) {
-            log.debug("Client disconnected during response: {} {}", LogSafe.of(request.getMethod()), LogSafe.of(request.getRequestURI()));
+            log.debug(
+                    "Client disconnected during response: {} {}",
+                    LogSafe.of(request.getMethod()),
+                    LogSafe.of(request.getRequestURI()));
             return new ModelAndView();
         }
-        log.warn("Response failed after commit, closing connection: {} {} — {}",
-                LogSafe.of(request.getMethod()), LogSafe.of(request.getRequestURI()), LogSafe.of(ex));
+        log.warn(
+                "Response failed after commit, closing connection: {} {} — {}",
+                LogSafe.of(request.getMethod()),
+                LogSafe.of(request.getRequestURI()),
+                LogSafe.of(ex));
         throw new ResponseAbortedException(ex);
     }
 

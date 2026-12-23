@@ -15,6 +15,7 @@ public class ApiKeyScopeFixtures {
 
     /** DB 저장 형식 — 선언 순서로 정렬된 공백 구분 문자열 */
     public static final String READ_SCOPE_VALUE = "api:read mcp:read";
+
     public static final String WRITE_SCOPE_VALUE = "api:read api:write mcp:read mcp:write";
 
     private ApiKeyScopeFixtures() {}

@@ -9,9 +9,9 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface BrandingConverter {
-    
+
     @Mapping(target = "type", source = "brandingImageType")
     BrandingImageFindQuery toBrandingImageFindQuery(Integer tenantSeq, BrandingImageType brandingImageType);
-    
+
     Branding toBrandingUpsert(BrandingUpsertDto dto);
 }

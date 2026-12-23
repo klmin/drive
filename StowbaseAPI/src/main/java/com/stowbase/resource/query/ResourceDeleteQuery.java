@@ -9,5 +9,4 @@ public class ResourceDeleteQuery {
 
     private Long resourceSeq;
     private Integer userSeq;
-    
 }

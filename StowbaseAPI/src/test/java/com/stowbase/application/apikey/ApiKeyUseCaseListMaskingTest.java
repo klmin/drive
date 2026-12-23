@@ -1,5 +1,11 @@
 package com.stowbase.application.apikey;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.apikey.data.ApiKeyData;
 import com.stowbase.apikey.service.ApiKeyFindService;
 import com.stowbase.application.apikey.command.ApiKeyListCommand;
@@ -7,21 +13,13 @@ import com.stowbase.application.apikey.converter.ApiKeyCommandConverter;
 import com.stowbase.application.apikey.converter.ApiKeyInfoConverter;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /** 목록 키 값 — SYSTEM_MANAGED + SINGLE 테넌트의 관리자·사용자 경로만 블러용 값, 슈퍼관리자 경로는 판정하지 않음 */
 @ExtendWith(MockitoExtension.class)
@@ -32,18 +30,23 @@ class ApiKeyUseCaseListMaskingTest {
 
     @Mock
     private ApiKeyFindService apiKeyFindService;
+
     @Mock
     private ApiKeyCommandConverter apiKeyCommandConverter;
+
     @Mock
     private ApiKeyInfoConverter apiKeyInfoConverter;
+
     @Mock
     private TenantPolicy tenantPolicy;
 
     @InjectMocks
     private ApiKeyUseCase useCase;
 
-    private final ApiKeyListCommand command = ApiKeyListCommand.builder().pageSize(20).build();
-    private final List<ApiKeyData> keys = List.of(ApiKeyData.builder().apiKeySeq(1).tenantSeq(TENANT).apiKey("k").build());
+    private final ApiKeyListCommand command =
+            ApiKeyListCommand.builder().pageSize(20).build();
+    private final List<ApiKeyData> keys = List.of(
+            ApiKeyData.builder().apiKeySeq(1).tenantSeq(TENANT).apiKey("k").build());
 
     @Test
     @DisplayName("관리자 경로 — 키 값 보기가 막힌 테넌트면 블러용 값")

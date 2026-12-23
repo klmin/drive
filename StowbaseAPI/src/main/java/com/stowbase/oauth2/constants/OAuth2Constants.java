@@ -54,5 +54,4 @@ public final class OAuth2Constants {
 
     /** 동의 화면 데이터 조회(클라이언트 표시명) — 프론트 동의 페이지가 사용 */
     public static final String CONSENT_INFO_PATH = "/oauth2/consent-info";
-
 }

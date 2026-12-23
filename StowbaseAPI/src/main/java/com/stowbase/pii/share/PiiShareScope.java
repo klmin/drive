@@ -2,7 +2,6 @@ package com.stowbase.pii.share;
 
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.user.data.UserData;
-
 import java.util.Collection;
 import java.util.Objects;
 import java.util.Set;
@@ -23,13 +22,18 @@ public enum PiiShareScope {
      * @param existing      지금 대상 — 이미 공유받은 사람은 새 노출이 아니다
      * @return 새 노출이 없으면 null
      */
-    public static PiiShareScope of(ShareType before, ShareType after, Collection<UserData> targets, Set<Integer> existing, Integer ownerTenantSeq) {
+    public static PiiShareScope of(
+            ShareType before,
+            ShareType after,
+            Collection<UserData> targets,
+            Set<Integer> existing,
+            Integer ownerTenantSeq) {
         if (after == ShareType.PUBLIC_LINK && before != ShareType.PUBLIC_LINK) {
             return PUBLIC_LINK;
         }
         boolean newExternal = targets.stream()
-                                     .filter(u -> !existing.contains(u.getUserSeq()))
-                                     .anyMatch(u -> !Objects.equals(u.getTenantSeq(), ownerTenantSeq));
+                .filter(u -> !existing.contains(u.getUserSeq()))
+                .anyMatch(u -> !Objects.equals(u.getTenantSeq(), ownerTenantSeq));
         return newExternal ? EXTERNAL_USERS : null;
     }
 }

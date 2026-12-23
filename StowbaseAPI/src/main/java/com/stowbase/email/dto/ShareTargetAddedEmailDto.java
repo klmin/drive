@@ -1,11 +1,10 @@
 package com.stowbase.email.dto;
 
 import com.stowbase.resource.enums.ResourceType;
-import lombok.Builder;
-import lombok.Getter;
-
 import java.util.List;
 import java.util.Locale;
+import lombok.Builder;
+import lombok.Getter;
 
 @Builder
 @Getter

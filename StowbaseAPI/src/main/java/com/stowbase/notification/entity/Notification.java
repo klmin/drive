@@ -1,15 +1,14 @@
 package com.stowbase.notification.entity;
 
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.global.jpa.audit.*;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.*;
+import java.time.Instant;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.PartitionKey;
 import org.hibernate.type.YesNoConverter;
-
-import java.time.Instant;
 
 /**
  * tb_notification — 사용자별 알림 행. JPA 매핑(§1 v2): 전체 읽음·삭제는 JPQL {@code @Modifying}, 단건 읽음은 변경 감지(10-08), count 는 JPQL. 알림 N건 INSERT 는 IDENTITY 라 Hibernate 가 배치하지 못해 {@code NamedParameterJdbcTemplate.batchUpdate}(생성 키 미회수), 목록 조회(3테이블 조인 DTO·커서)는 JdbcClient.
@@ -31,11 +30,15 @@ public class Notification extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long notificationSeq;
+
     @PartitionKey
     private Integer userSeq;
+
     private Long notificationEventSeq;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean isRead;
+
     private Instant readDatetime;
 
     /** 2-phase 저장 — 이벤트 저장 뒤 생성 키를 알림에 연결(저장 전 호출). */

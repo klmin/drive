@@ -1,5 +1,8 @@
 package com.stowbase.global.exception;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import org.apache.catalina.connector.ClientAbortException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -7,9 +10,6 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.servlet.ModelAndView;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * 다운로드 본문 전송 중(응답 커밋 후) 실패하면 오류를 삼키지 않고 컨테이너로 올려 연결이 끊기게 한다 —
@@ -26,7 +26,8 @@ class CommittedResponseExceptionResolverTest {
     void notCommittedIsLeftToOtherResolvers() {
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        assertThat(resolver.resolveException(request, response, null, new IllegalStateException("x"))).isNull();
+        assertThat(resolver.resolveException(request, response, null, new IllegalStateException("x")))
+                .isNull();
     }
 
     @Test
@@ -57,7 +58,8 @@ class CommittedResponseExceptionResolverTest {
         MockHttpServletResponse response = new MockHttpServletResponse();
         response.setCommitted(true);
 
-        ModelAndView result = resolver.resolveException(request, response, null, new ClientAbortException("Broken pipe"));
+        ModelAndView result =
+                resolver.resolveException(request, response, null, new ClientAbortException("Broken pipe"));
 
         assertThat(result).isNotNull();
         assertThat(result.isEmpty()).isTrue();

@@ -1,17 +1,25 @@
 package com.stowbase.application.resource;
-import com.stowbase.common.AuditMockTest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.resource.command.ResourceDownloadCommand;
 import com.stowbase.application.resource.converter.ResourceCommandConverter;
 import com.stowbase.application.resource.converter.ResourceToZipEntryConverter;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.AuditMockTest;
 import com.stowbase.download.service.DownloadTokenService;
 import com.stowbase.malware.guard.MalwareGuard;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.resource.data.ResourceHierarchyData;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.storage.service.StorageService;
+import java.util.List;
+import java.util.function.Function;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -19,15 +27,6 @@ import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-
-import java.util.List;
-import java.util.function.Function;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * FILE_FOLDER 카테고리 중 ResourceDownloadUseCase의 멀티 다운로드 fan-out 감사 로그 기록 호출 테스트.
@@ -39,17 +38,35 @@ class ResourceDownloadUseCaseAuditTest extends AuditMockTest {
 
     private static final int USER = 5;
 
-    @Mock private ResourceCommandConverter resourceCommandConverter;
-    @Mock private ResourceToZipEntryConverter resourceToZipEntryConverter;
-    @Mock private ResourceFindService resourceFindService;
-    @Mock private StorageService storageService;
-    @Mock private ResourcePermissionService resourcePermissionService;
-    @Mock private DownloadTokenService downloadTokenService;
-    @Mock private ResourceAuditService resourceAuditService;
-    @Mock private MalwareGuard malwareGuard;
+    @Mock
+    private ResourceCommandConverter resourceCommandConverter;
 
-    @Captor private ArgumentCaptor<List<ResourceHierarchyData>> itemsCaptor;
-    @Captor private ArgumentCaptor<Function<ResourceHierarchyData, EventName>> eventNameResolverCaptor;
+    @Mock
+    private ResourceToZipEntryConverter resourceToZipEntryConverter;
+
+    @Mock
+    private ResourceFindService resourceFindService;
+
+    @Mock
+    private StorageService storageService;
+
+    @Mock
+    private ResourcePermissionService resourcePermissionService;
+
+    @Mock
+    private DownloadTokenService downloadTokenService;
+
+    @Mock
+    private ResourceAuditService resourceAuditService;
+
+    @Mock
+    private MalwareGuard malwareGuard;
+
+    @Captor
+    private ArgumentCaptor<List<ResourceHierarchyData>> itemsCaptor;
+
+    @Captor
+    private ArgumentCaptor<Function<ResourceHierarchyData, EventName>> eventNameResolverCaptor;
 
     @InjectMocks
     private ResourceDownloadUseCase resourceDownloadUseCase;
@@ -71,8 +88,7 @@ class ResourceDownloadUseCaseAuditTest extends AuditMockTest {
         // 본인 소유 항목(sharedByUserSeq == requestUserSeq)이라 권한체크/공유분기는 타지 않음
         var command = new ResourceDownloadCommand(List.of(
                 new ResourceDownloadCommand.DownloadItem(USER, 400L),
-                new ResourceDownloadCommand.DownloadItem(USER, 401L)
-        ));
+                new ResourceDownloadCommand.DownloadItem(USER, 401L)));
 
         var file = item(400L, "선택파일.txt", 0, false);
         var folder = item(401L, "선택폴더", 0, true);

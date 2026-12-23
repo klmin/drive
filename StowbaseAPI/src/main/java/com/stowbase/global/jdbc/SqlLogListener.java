@@ -8,13 +8,6 @@ import com.p6spy.engine.event.SimpleJdbcEventListener;
 import com.stowbase.global.jdbc.SqlRequestStats.Verb;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.util.SecurityUtil;
-import org.apache.logging.log4j.Level;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-
 import java.sql.SQLException;
 import java.util.IdentityHashMap;
 import java.util.Locale;
@@ -23,6 +16,12 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.logging.log4j.Level;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * SQL 로그(local 전용 — {@code decorator.datasource.enabled=true} 일 때만 빈). p6spy 가 DataSource 를 감싸므로 JPA·JPQL·JdbcClient 쿼리가 전부 지나간다.
@@ -63,7 +62,8 @@ public class SqlLogListener extends SimpleJdbcEventListener {
     private static final long SLOW_NANOS = TimeUnit.SECONDS.toNanos(1);
 
     /** 걸러낼 인프라 테이블 — Spring Session(OAuth2 AS 세션)·ShedLock(스케줄러 잠금). */
-    private static final Pattern NOISE = Pattern.compile("\\b(spring_session\\w*|shedlock)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NOISE =
+            Pattern.compile("\\b(spring_session\\w*|shedlock)\\b", Pattern.CASE_INSENSITIVE);
     /**
      * 문자열 리터럴('' 이스케이프 포함) — 줄 나눔·공백 정리·강조는 리터럴 밖에서만.
      * 펼친 루프 + 소유 수량자 형태여야 한다 — {@code '(?:[^']|'')*'} 처럼 반복 안에 분기를 두면 java.util.regex 가 글자마다 재귀해
@@ -83,7 +83,8 @@ public class SqlLogListener extends SimpleJdbcEventListener {
             Pattern.CASE_INSENSITIVE);
 
     /** 실행은 끝났고 결과를 읽는 중인 SELECT — 결과셋(또는 문장)이 닫힐 때 찍는다. 같은 스레드에서 닫히므로 ThreadLocal. */
-    private static final ThreadLocal<Map<StatementInformation, PendingQuery>> PENDING = ThreadLocal.withInitial(IdentityHashMap::new);
+    private static final ThreadLocal<Map<StatementInformation, PendingQuery>> PENDING =
+            ThreadLocal.withInitial(IdentityHashMap::new);
 
     private record Caller(StackTraceElement frame) {
         String label() {
@@ -151,12 +152,14 @@ public class SqlLogListener extends SimpleJdbcEventListener {
     // ---- INSERT·UPDATE·DELETE ----
 
     @Override
-    public void onAfterExecuteUpdate(PreparedStatementInformation info, long elapsedNanos, int rowCount, SQLException e) {
+    public void onAfterExecuteUpdate(
+            PreparedStatementInformation info, long elapsedNanos, int rowCount, SQLException e) {
         guard(() -> write(info.getSqlWithValues(), info.getSql(), elapsedNanos, rowCount, e));
     }
 
     @Override
-    public void onAfterExecuteUpdate(StatementInformation info, long elapsedNanos, String sql, int rowCount, SQLException e) {
+    public void onAfterExecuteUpdate(
+            StatementInformation info, long elapsedNanos, String sql, int rowCount, SQLException e) {
         guard(() -> write(sql, sql, elapsedNanos, rowCount, e));
     }
 
@@ -230,7 +233,13 @@ public class SqlLogListener extends SimpleJdbcEventListener {
         flush(info); // 같은 문장 재실행 — 앞 결과를 먼저 찍는다
         Optional<Caller> caller = caller();
         if (e != null) {
-            emit(caller, sql, preparedSql, elapsedNanos, head(caller, elapsedNanos).append(tx(caller, currentTx(), verb(sql))), e);
+            emit(
+                    caller,
+                    sql,
+                    preparedSql,
+                    elapsedNanos,
+                    head(caller, elapsedNanos).append(tx(caller, currentTx(), verb(sql))),
+                    e);
             return;
         }
         PENDING.get().put(info, new PendingQuery(sql, preparedSql, caller, currentTx(), elapsedNanos));
@@ -254,7 +263,8 @@ public class SqlLogListener extends SimpleJdbcEventListener {
             return;
         }
         Optional<Caller> caller = caller();
-        StringBuilder head = head(caller, elapsedNanos).append(meta("batch " + (updateCounts == null ? "?" : updateCounts.length) + " rows"));
+        StringBuilder head = head(caller, elapsedNanos)
+                .append(meta("batch " + (updateCounts == null ? "?" : updateCounts.length) + " rows"));
         if (e == null && updateCounts != null) {
             head.append(rows(verb(sql), sumKnown(updateCounts)));
         }
@@ -275,15 +285,25 @@ public class SqlLogListener extends SimpleJdbcEventListener {
         emit(caller, sql, preparedSql, elapsedNanos, head, e);
     }
 
-    private void emit(Optional<Caller> caller, String sql, String preparedSql, long nanos, StringBuilder head, SQLException e) {
+    private void emit(
+            Optional<Caller> caller, String sql, String preparedSql, long nanos, StringBuilder head, SQLException e) {
         SqlRequestStats.current().ifPresent(stats -> {
-            stats.query(verb(sql), preparedSql, caller.map(c -> c.label() + ":" + c.frame().getLineNumber()).orElse("?"), nanos);
+            stats.query(
+                    verb(sql),
+                    preparedSql,
+                    caller.map(c -> c.label() + ":" + c.frame().getLineNumber()).orElse("?"),
+                    nanos);
             stats.identify(TenantContext.get(), SecurityUtil.getUserSeq());
         });
         StringBuilder message = new StringBuilder(head);
         if (e != null) {
-            message.append(System.lineSeparator()).append(INDENT).append(RED_BOLD).append("FAILED ")
-                    .append(e.getSQLState() == null ? "" : e.getSQLState() + " ").append(failure(e)).append(RESET);
+            message.append(System.lineSeparator())
+                    .append(INDENT)
+                    .append(RED_BOLD)
+                    .append("FAILED ")
+                    .append(e.getSQLState() == null ? "" : e.getSQLState() + " ")
+                    .append(failure(e))
+                    .append(RESET);
         }
         message.append(format(sql));
         Level level = e != null || nanos >= SLOW_NANOS ? Level.WARN : Level.INFO;
@@ -292,23 +312,32 @@ public class SqlLogListener extends SimpleJdbcEventListener {
 
     private void endTx(ConnectionInformation info, long nanos, Tx tx, String label, Level level, SQLException e) {
         Optional<Caller> caller = caller();
-        StringBuilder message = new StringBuilder(label).append(' ').append(elapsed(nanos))
-                .append(meta("tx=" + tx.name() + (tx.readOnly() ? " (ro)" : ""))).append(meta("conn " + info.getConnectionId()));
+        StringBuilder message = new StringBuilder(label)
+                .append(' ')
+                .append(elapsed(nanos))
+                .append(meta("tx=" + tx.name() + (tx.readOnly() ? " (ro)" : "")))
+                .append(meta("conn " + info.getConnectionId()));
         if (e != null) {
-            message.append(' ').append(RED_BOLD).append("FAILED ").append(failure(e)).append(RESET);
+            message.append(' ')
+                    .append(RED_BOLD)
+                    .append("FAILED ")
+                    .append(failure(e))
+                    .append(RESET);
         }
         log.atLevel(level).withLocation(caller.map(Caller::frame).orElse(null)).log(message.toString());
     }
 
     /** PG 오류 메시지 — "ERROR: " 접두 제거, 여러 줄(Detail·Hint)은 들여쓰기 맞춤. */
     private static String failure(SQLException e) {
-        String message = String.valueOf(e.getMessage()).replaceFirst("^ERROR: ", "").strip();
-        return message.replaceAll("\\R\\s*",Matcher.quoteReplacement(System.lineSeparator() + INDENT + "       "));
+        String message =
+                String.valueOf(e.getMessage()).replaceFirst("^ERROR: ", "").strip();
+        return message.replaceAll("\\R\\s*", Matcher.quoteReplacement(System.lineSeparator() + INDENT + "       "));
     }
 
     private static StringBuilder head(Optional<Caller> caller, long nanos) {
         StringBuilder sb = new StringBuilder();
-        caller.ifPresent(c -> sb.append(BOLD).append(c.label()).append("()").append(RESET).append(' '));
+        caller.ifPresent(c ->
+                sb.append(BOLD).append(c.label()).append("()").append(RESET).append(' '));
         return sb.append(elapsed(nanos));
     }
 
@@ -427,7 +456,10 @@ public class SqlLogListener extends SimpleJdbcEventListener {
         Matcher m = QUOTED.matcher(trimmed);
         int last = 0;
         while (m.find()) {
-            out.append(unquoted(trimmed.substring(last, m.start()), breakLines)).append(CYAN).append(m.group()).append(RESET);
+            out.append(unquoted(trimmed.substring(last, m.start()), breakLines))
+                    .append(CYAN)
+                    .append(m.group())
+                    .append(RESET);
             last = m.end();
         }
         out.append(unquoted(trimmed.substring(last), breakLines));
@@ -444,13 +476,14 @@ public class SqlLogListener extends SimpleJdbcEventListener {
 
     /** 처음 만나는 우리 코드 프레임(SQL 로그 클래스·CGLIB·JDK 프록시 제외). */
     private static Optional<Caller> caller() {
-        return StackWalker.getInstance().walk(frames -> frames
-                .filter(f -> f.getClassName().startsWith(APP_PACKAGE))
-                .filter(f -> !f.getClassName().startsWith(SqlLogListener.class.getPackageName() + ".Sql"))
-                .filter(f -> !f.getClassName().contains("$$")) // CGLIB
-                .filter(f -> !f.getClassName().contains("$Proxy")) // JDK 동적 프록시(Spring Data 리포 인터페이스 — 비 public 이면 같은 패키지에 생성)
-                .findFirst()
-                .map(f -> new Caller(f.toStackTraceElement())));
+        return StackWalker.getInstance()
+                .walk(frames -> frames.filter(f -> f.getClassName().startsWith(APP_PACKAGE))
+                        .filter(f -> !f.getClassName().startsWith(SqlLogListener.class.getPackageName() + ".Sql"))
+                        .filter(f -> !f.getClassName().contains("$$")) // CGLIB
+                        .filter(f -> !f.getClassName()
+                                .contains("$Proxy")) // JDK 동적 프록시(Spring Data 리포 인터페이스 — 비 public 이면 같은 패키지에 생성)
+                        .findFirst()
+                        .map(f -> new Caller(f.toStackTraceElement())));
     }
 
     private static String simpleName(String className) {

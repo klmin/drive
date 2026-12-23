@@ -11,23 +11,23 @@ import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.user.service.UserService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class UserUseCase {
-    
+
     private final UserResponseConverter userResponseConverter;
     private final UserFindService userFindService;
     private final UserService userService;
     private final TenantPolicy tenantPolicy;
     private final UploadSessionTxService uploadSessionTxService;
 
-    public List<UserSearchResponse> search(UserSearchRequest request, int requestUserSeq){
-        var users = userFindService.findOwnerCandidates(request.sk(), RoleType.USER, UserStatus.displayableStatuses(), requestUserSeq);
+    public List<UserSearchResponse> search(UserSearchRequest request, int requestUserSeq) {
+        var users = userFindService.findOwnerCandidates(
+                request.sk(), RoleType.USER, UserStatus.displayableStatuses(), requestUserSeq);
         return userResponseConverter.toUserSearchResponseList(users);
     }
 
@@ -42,5 +42,4 @@ public class UserUseCase {
         var quota = userFindService.findUserQuotaByUserSeq(userSeq);
         return UserQuotaResponse.of(quota, uploadSessionTxService.sumUploadingByte(userSeq));
     }
-
 }

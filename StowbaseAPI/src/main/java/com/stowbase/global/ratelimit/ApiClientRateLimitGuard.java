@@ -1,17 +1,16 @@
 package com.stowbase.global.ratelimit;
 
-import tools.jackson.databind.ObjectMapper;
 import com.stowbase.global.exception.ApiExceptionResponse;
 import com.stowbase.global.exception.GlobalErrorCode;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.http.MediaType;
-import org.springframework.stereotype.Component;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 프로그램 호출(API Key·MCP OAuth 연동)의 요청 수 제한 — 키(연동) 하나당 분당 {@code apiKeyPerKey}.
@@ -36,7 +35,11 @@ public class ApiClientRateLimitGuard {
     private final RateLimitRule perApiKey;
     private final RateLimitRule perMcpOAuthClient;
 
-    public ApiClientRateLimitGuard(RateLimiter rateLimiter, RateLimitProperty property, MeterRegistry meterRegistry, ObjectMapper objectMapper) {
+    public ApiClientRateLimitGuard(
+            RateLimiter rateLimiter,
+            RateLimitProperty property,
+            MeterRegistry meterRegistry,
+            ObjectMapper objectMapper) {
         this.rateLimiter = rateLimiter;
         this.property = property;
         this.meterRegistry = meterRegistry;
@@ -76,13 +79,16 @@ public class ApiClientRateLimitGuard {
         response.setHeader("Retry-After", String.valueOf(e.getRetryAfterSeconds()));
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
-        response.getWriter().write(objectMapper.writeValueAsString(ApiExceptionResponse.of(GlobalErrorCode.TOO_MANY_REQUESTS)));
+        response.getWriter()
+                .write(objectMapper.writeValueAsString(ApiExceptionResponse.of(GlobalErrorCode.TOO_MANY_REQUESTS)));
     }
 
     private void consume(RateLimitRule rule, String key) {
         Duration wait = rateLimiter.tryConsume(key, rule);
         if (!wait.isZero()) {
-            meterRegistry.counter("stowbase.rate.limit.rejected", "rule", rule.name()).increment();
+            meterRegistry
+                    .counter("stowbase.rate.limit.rejected", "rule", rule.name())
+                    .increment();
             throw new RateLimitExceededException(rule.name(), wait);
         }
     }

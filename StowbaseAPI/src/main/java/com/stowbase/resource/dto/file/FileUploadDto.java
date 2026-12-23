@@ -22,6 +22,7 @@ public class FileUploadDto {
     private MultipartFile file;
     /** 새 내용 출처 — 비우면 업로드 파일({@link #file}). 스트림·스토리지 복사는 이 값으로(웹오피스·문서 템플릿·파일 복사·버전 복원) */
     private FileContentSource contentSource;
+
     private int copyNumber;
     private boolean copyFile;
     private ResourceSaveType resourceSaveType;

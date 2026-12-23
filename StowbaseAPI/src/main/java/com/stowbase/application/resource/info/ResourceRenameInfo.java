@@ -6,10 +6,4 @@ package com.stowbase.application.resource.info;
  * (파일은 확장자 포함, MCP 툴 응답 재료). 폴더는 확장자 분리가 없어 둘이 같다.
  * 웹 폴더 응답은 본문이 없어 버려진다(통합 진입점은 폴더도 확정 이름을 돌려준다).
  */
-public record ResourceRenameInfo
-(
-    String name,
-    String fullName
-)
-{
-}
+public record ResourceRenameInfo(String name, String fullName) {}

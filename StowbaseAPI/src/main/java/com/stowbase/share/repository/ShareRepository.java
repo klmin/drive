@@ -4,7 +4,6 @@ import com.stowbase.share.entity.Share;
 import com.stowbase.share.query.ShareDeleteQuery;
 import com.stowbase.share.query.ShareDeleteResourceQuery;
 import com.stowbase.share.query.ShareDeleteResourcesQuery;
-
 import java.util.List;
 
 /**
@@ -16,10 +15,16 @@ public interface ShareRepository {
     Share save(Share share);
     /** 고칠 행 로드(관리 엔티티 — 변경 감지 참여), 없으면 null */
     Share findByUserSeqAndShareSeq(int userSeq, long shareSeq);
+
     int delete(ShareDeleteQuery query);
+
     int deleteByResource(ShareDeleteResourceQuery query);
+
     int deleteByResources(ShareDeleteResourcesQuery query);
+
     int deleteByUserSeqList(List<Integer> userSeqList);
+
     int deleteByTenant(Integer tenantSeq);
+
     int deleteByTenantAndShareTypes(Integer tenantSeq, List<String> shareTypes);
 }

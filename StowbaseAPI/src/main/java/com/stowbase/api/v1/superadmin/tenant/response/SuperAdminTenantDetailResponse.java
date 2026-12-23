@@ -2,7 +2,6 @@ package com.stowbase.api.v1.superadmin.tenant.response;
 
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;
-
 import java.util.List;
 
 /**
@@ -21,6 +20,4 @@ public record SuperAdminTenantDetailResponse(
         /** ADMIN 허용 IP — SYSTEM_MANAGED 는 쓰지 않음(빈 목록) */
         List<String> allowedIps,
         /** 테넌트 총 용량(byte) */
-        Long totalQuotaByte
-) {
-}
+        Long totalQuotaByte) {}

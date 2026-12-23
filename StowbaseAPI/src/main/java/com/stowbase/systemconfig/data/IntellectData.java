@@ -6,5 +6,5 @@ import lombok.Getter;
 @Getter
 @Builder
 public class IntellectData {
-    private  boolean enabled;
+    private boolean enabled;
 }

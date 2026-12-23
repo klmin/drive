@@ -14,13 +14,12 @@ import com.stowbase.user.data.UserAuthData;
 import com.stowbase.user.enums.MfaMethod;
 import com.stowbase.user.service.UserService;
 import com.stowbase.valid.StowbaseAssert;
+import java.time.Duration;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Duration;
-import java.time.Instant;
 
 @Slf4j
 @Service
@@ -32,7 +31,7 @@ public class MfaService {
     private final MfaHandlerRegistry mfaHandlerRegistry;
     private final UserService userService;
     private final JwtProvider jwtProvider;
-    
+
     public void confirmSetup(int userSeq, String code, MfaMethod method) {
         mfaHandlerRegistry.get(method).confirm(userSeq, code);
     }
@@ -55,11 +54,12 @@ public class MfaService {
         Instant cutoffAt = now.minus(mfaProperty.totp().setup().clearTtl());
         return userService.clearPendingMfaTotp(cutoffAt, StowbaseConstants.SUPER_ADMIN_USER_SEQ);
     }
-    
-    public MfaChallengeResult issueMfaChallenge(int userSeq, MfaMethod mfaMethod){
+
+    public MfaChallengeResult issueMfaChallenge(int userSeq, MfaMethod mfaMethod) {
         Duration ttl = mfaProperty.totp().login().challengeTokenTtl();
         String token = jwtProvider.createMfaChallengeToken(userSeq, ttl);
-        return new MfaChallengeResult(token, (int) ttl.toSeconds(), mfaMethod.name().toLowerCase());
+        return new MfaChallengeResult(
+                token, (int) ttl.toSeconds(), mfaMethod.name().toLowerCase());
     }
 
     public MfaSetupChallengeResult issueMfaSetupChallenge(int userSeq) {
@@ -74,5 +74,4 @@ public class MfaService {
         String confirmToken = jwtProvider.createMfaConfirmChallengeToken(userSeq, ttl);
         return new MfaLoginSetupResult(result.otpAuthUri(), confirmToken, (int) ttl.toSeconds());
     }
-
 }

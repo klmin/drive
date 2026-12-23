@@ -6,13 +6,12 @@ import com.stowbase.global.security.tenant.annotation.TenantApiKey;
 import com.stowbase.global.security.tenant.annotation.TenantUser;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.service.UserFindService;
+import java.lang.annotation.Annotation;
+import java.util.Map;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
 import org.springframework.stereotype.Component;
-
-import java.lang.annotation.Annotation;
-import java.util.Map;
 
 /**
  * 어드민 path 컨트롤러 진입 시점에 자원별 tenant 경계 검증을 수행한다.
@@ -38,10 +37,11 @@ public class TenantBoundaryAspect {
     public TenantBoundaryAspect(UserFindService userFindService, ApiKeyFindService apiKeyFindService) {
         this.resolvers = Map.of(
                 TenantUser.class,
-                new TenantResolver<>(Integer.class, userFindService::findTenantSeqByUserSeq, UserErrorCode.USER_NOT_FOUND),
+                new TenantResolver<>(
+                        Integer.class, userFindService::findTenantSeqByUserSeq, UserErrorCode.USER_NOT_FOUND),
                 TenantApiKey.class,
-                new TenantResolver<>(Integer.class, apiKeyFindService::findTenantSeqByApiKeySeq, ApiKeyErrorCode.API_KEY_NOT_FOUND)
-        );
+                new TenantResolver<>(
+                        Integer.class, apiKeyFindService::findTenantSeqByApiKeySeq, ApiKeyErrorCode.API_KEY_NOT_FOUND));
     }
 
     @Before("execution(* com.stowbase.api.v1.admin..controller..*(..))")

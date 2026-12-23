@@ -1,5 +1,13 @@
 package com.stowbase.apikey.service;
 
+import static com.stowbase.fixture.ApiKeyScopeFixtures.READ_SCOPES;
+import static com.stowbase.fixture.ApiKeyScopeFixtures.READ_SCOPE_VALUE;
+import static com.stowbase.fixture.ApiKeyScopeFixtures.WRITE_SCOPES;
+import static com.stowbase.fixture.ApiKeyScopeFixtures.WRITE_SCOPE_VALUE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.apikey.converter.ApiKeyConverter;
 import com.stowbase.apikey.dto.ApiKeyIssueDto;
 import com.stowbase.apikey.dto.ApiKeySaveDto;
@@ -12,6 +20,9 @@ import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.role.service.UserRoleFindService;
 import com.stowbase.user.service.UserFindService;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -24,18 +35,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Stream;
-
-import static com.stowbase.fixture.ApiKeyScopeFixtures.READ_SCOPES;
-import static com.stowbase.fixture.ApiKeyScopeFixtures.READ_SCOPE_VALUE;
-import static com.stowbase.fixture.ApiKeyScopeFixtures.WRITE_SCOPES;
-import static com.stowbase.fixture.ApiKeyScopeFixtures.WRITE_SCOPE_VALUE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
 
 @ExtendWith(MockitoExtension.class)
 @DisplayName("ApiKeyIssuer 단위 테스트")
@@ -87,9 +86,7 @@ class ApiKeyIssuerTest {
     }
 
     private void assertCode(Runnable call, ApiKeyErrorCode code) {
-        assertThatThrownBy(call::run)
-                .isInstanceOf(ApiRuntimeException.class)
-                .hasFieldOrPropertyWithValue("code", code);
+        assertThatThrownBy(call::run).isInstanceOf(ApiRuntimeException.class).hasFieldOrPropertyWithValue("code", code);
     }
 
     @Nested
@@ -109,7 +106,8 @@ class ApiKeyIssuerTest {
                     .build();
 
             ApiKeySaveDto expected = ApiKeySaveDto.builder().build();
-            given(apiKeyConverter.toApiKeySaveDto(issueDto, TENANT, target, WRITE_SCOPE_VALUE, RoleType.USER)).willReturn(expected);
+            given(apiKeyConverter.toApiKeySaveDto(issueDto, TENANT, target, WRITE_SCOPE_VALUE, RoleType.USER))
+                    .willReturn(expected);
 
             assertThat(apiKeyIssuer.resolve(issueDto)).isSameAs(expected);
         }
@@ -121,12 +119,12 @@ class ApiKeyIssuerTest {
             UserDetailData target = targetMock(LOGIN_USER);
             given(userFindService.findActiveDetailInTenant(LOGIN_USER, TENANT)).willReturn(target);
 
-            ApiKeyIssueDto issueDto = issueDto(RoleType.ADMIN)
-                    .scopes(WRITE_SCOPES)
-                    .build();
+            ApiKeyIssueDto issueDto =
+                    issueDto(RoleType.ADMIN).scopes(WRITE_SCOPES).build();
 
             ApiKeySaveDto expected = ApiKeySaveDto.builder().build();
-            given(apiKeyConverter.toApiKeySaveDto(issueDto, TENANT, target, WRITE_SCOPE_VALUE, RoleType.ADMIN)).willReturn(expected);
+            given(apiKeyConverter.toApiKeySaveDto(issueDto, TENANT, target, WRITE_SCOPE_VALUE, RoleType.ADMIN))
+                    .willReturn(expected);
 
             assertThat(apiKeyIssuer.resolve(issueDto)).isSameAs(expected);
         }
@@ -142,7 +140,9 @@ class ApiKeyIssuerTest {
             UserDetailData target = targetMock(LOGIN_USER);
             given(userFindService.findActiveDetailInTenant(LOGIN_USER, TENANT)).willReturn(target);
 
-            assertThat(apiKeyIssuer.resolveTarget(issueDto(RoleType.USER).build()).getUserSeq())
+            assertThat(apiKeyIssuer
+                            .resolveTarget(issueDto(RoleType.USER).build())
+                            .getUserSeq())
                     .isEqualTo(LOGIN_USER);
         }
 
@@ -153,7 +153,8 @@ class ApiKeyIssuerTest {
             given(userFindService.findActiveDetailInTenant(TARGET_USER, TENANT))
                     .willThrow(new ApiRuntimeException(UserErrorCode.USER_NOT_FOUND));
 
-            assertThatThrownBy(() -> apiKeyIssuer.resolveTarget(issueDto(RoleType.ADMIN).targetUserSeq(TARGET_USER).build()))
+            assertThatThrownBy(() -> apiKeyIssuer.resolveTarget(
+                            issueDto(RoleType.ADMIN).targetUserSeq(TARGET_USER).build()))
                     .isInstanceOf(ApiRuntimeException.class)
                     .hasFieldOrPropertyWithValue("code", UserErrorCode.USER_NOT_FOUND);
         }
@@ -165,7 +166,11 @@ class ApiKeyIssuerTest {
             UserDetailData target = targetMock(TARGET_USER);
             given(userFindService.findActiveDetailByUserSeq(TARGET_USER)).willReturn(target);
 
-            assertThat(apiKeyIssuer.resolveTarget(issueDto(RoleType.SUPER_ADMIN).targetUserSeq(TARGET_USER).build()).getUserSeq())
+            assertThat(apiKeyIssuer
+                            .resolveTarget(issueDto(RoleType.SUPER_ADMIN)
+                                    .targetUserSeq(TARGET_USER)
+                                    .build())
+                            .getUserSeq())
                     .isEqualTo(TARGET_USER);
         }
 
@@ -175,7 +180,8 @@ class ApiKeyIssuerTest {
             given(userFindService.findActiveDetailInTenant(TARGET_USER, TENANT))
                     .willThrow(new ApiRuntimeException(ApiKeyErrorCode.API_KEY_NOT_FOUND));
 
-            assertThatThrownBy(() -> apiKeyIssuer.resolveTarget(issueDto(RoleType.ADMIN).targetUserSeq(TARGET_USER).build()))
+            assertThatThrownBy(() -> apiKeyIssuer.resolveTarget(
+                            issueDto(RoleType.ADMIN).targetUserSeq(TARGET_USER).build()))
                     .isInstanceOf(ApiRuntimeException.class);
         }
     }
@@ -188,8 +194,9 @@ class ApiKeyIssuerTest {
         @DisplayName("본인 발급 → 로그인 역할 그대로(사용자 USER·관리자 ADMIN·슈퍼관리자 SUPER_ADMIN), 보유 역할 조회 없음")
         void self_usesLoginRole() {
             UserDetailData self = targetMock(LOGIN_USER);
-            for (RoleType role : new RoleType[]{RoleType.USER, RoleType.ADMIN, RoleType.SUPER_ADMIN}) {
-                assertThat(apiKeyIssuer.resolveKeyRole(issueDto(role).build(), self)).isEqualTo(role);
+            for (RoleType role : new RoleType[] {RoleType.USER, RoleType.ADMIN, RoleType.SUPER_ADMIN}) {
+                assertThat(apiKeyIssuer.resolveKeyRole(issueDto(role).build(), self))
+                        .isEqualTo(role);
             }
             Mockito.verifyNoInteractions(userRoleFindService);
         }
@@ -206,7 +213,9 @@ class ApiKeyIssuerTest {
         void user_otherTarget_rejected() {
             UserDetailData target = targetMock(TARGET_USER);
             holds(TARGET_USER, RoleType.USER);
-            assertCode(() -> apiKeyIssuer.resolveKeyRole(issueDto(RoleType.USER).build(), target), ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
+            assertCode(
+                    () -> apiKeyIssuer.resolveKeyRole(issueDto(RoleType.USER).build(), target),
+                    ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
         }
 
         @Test
@@ -214,7 +223,8 @@ class ApiKeyIssuerTest {
         void admin_otherTargetHoldingUser_userKey() {
             UserDetailData target = targetMock(TARGET_USER);
             holds(TARGET_USER, RoleType.USER, RoleType.ADMIN);
-            assertThat(apiKeyIssuer.resolveKeyRole(issueDto(RoleType.ADMIN).build(), target)).isEqualTo(RoleType.USER);
+            assertThat(apiKeyIssuer.resolveKeyRole(issueDto(RoleType.ADMIN).build(), target))
+                    .isEqualTo(RoleType.USER);
         }
 
         @Test
@@ -222,7 +232,9 @@ class ApiKeyIssuerTest {
         void admin_otherAdminOnly_rejected() {
             UserDetailData target = targetMock(TARGET_USER);
             holds(TARGET_USER, RoleType.ADMIN);
-            assertCode(() -> apiKeyIssuer.resolveKeyRole(issueDto(RoleType.ADMIN).build(), target), ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
+            assertCode(
+                    () -> apiKeyIssuer.resolveKeyRole(issueDto(RoleType.ADMIN).build(), target),
+                    ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
         }
 
         @Test
@@ -230,7 +242,9 @@ class ApiKeyIssuerTest {
         void superAdmin_singleRole_omitted() {
             UserDetailData target = targetMock(TARGET_USER);
             holds(TARGET_USER, RoleType.ADMIN);
-            assertThat(apiKeyIssuer.resolveKeyRole(issueDto(RoleType.SUPER_ADMIN).build(), target)).isEqualTo(RoleType.ADMIN);
+            assertThat(apiKeyIssuer.resolveKeyRole(
+                            issueDto(RoleType.SUPER_ADMIN).build(), target))
+                    .isEqualTo(RoleType.ADMIN);
         }
 
         @Test
@@ -238,9 +252,22 @@ class ApiKeyIssuerTest {
         void superAdmin_twoRoles() {
             UserDetailData target = targetMock(TARGET_USER);
             holds(TARGET_USER, RoleType.USER, RoleType.ADMIN);
-            assertCode(() -> apiKeyIssuer.resolveKeyRole(issueDto(RoleType.SUPER_ADMIN).build(), target), ApiKeyErrorCode.API_KEY_ROLE_REQUIRED);
-            assertThat(apiKeyIssuer.resolveKeyRole(issueDto(RoleType.SUPER_ADMIN).requestedRoleType(RoleType.USER).build(), target)).isEqualTo(RoleType.USER);
-            assertThat(apiKeyIssuer.resolveKeyRole(issueDto(RoleType.SUPER_ADMIN).requestedRoleType(RoleType.ADMIN).build(), target)).isEqualTo(RoleType.ADMIN);
+            assertCode(
+                    () -> apiKeyIssuer.resolveKeyRole(
+                            issueDto(RoleType.SUPER_ADMIN).build(), target),
+                    ApiKeyErrorCode.API_KEY_ROLE_REQUIRED);
+            assertThat(apiKeyIssuer.resolveKeyRole(
+                            issueDto(RoleType.SUPER_ADMIN)
+                                    .requestedRoleType(RoleType.USER)
+                                    .build(),
+                            target))
+                    .isEqualTo(RoleType.USER);
+            assertThat(apiKeyIssuer.resolveKeyRole(
+                            issueDto(RoleType.SUPER_ADMIN)
+                                    .requestedRoleType(RoleType.ADMIN)
+                                    .build(),
+                            target))
+                    .isEqualTo(RoleType.ADMIN);
         }
 
         @Test
@@ -248,8 +275,13 @@ class ApiKeyIssuerTest {
         void superAdmin_roleNotHeld() {
             UserDetailData target = targetMock(TARGET_USER);
             holds(TARGET_USER, RoleType.USER);
-            for (RoleType requested : new RoleType[]{RoleType.ADMIN, RoleType.SUPER_ADMIN, RoleType.ANONYMOUS}) {
-                assertCode(() -> apiKeyIssuer.resolveKeyRole(issueDto(RoleType.SUPER_ADMIN).requestedRoleType(requested).build(), target),
+            for (RoleType requested : new RoleType[] {RoleType.ADMIN, RoleType.SUPER_ADMIN, RoleType.ANONYMOUS}) {
+                assertCode(
+                        () -> apiKeyIssuer.resolveKeyRole(
+                                issueDto(RoleType.SUPER_ADMIN)
+                                        .requestedRoleType(requested)
+                                        .build(),
+                                target),
                         ApiKeyErrorCode.API_KEY_ROLE_NOT_HELD);
             }
         }
@@ -259,10 +291,16 @@ class ApiKeyIssuerTest {
         void superAdmin_exclusiveTargets() {
             UserDetailData target = targetMock(TARGET_USER);
             holds(TARGET_USER, RoleType.SUPER_ADMIN);
-            assertCode(() -> apiKeyIssuer.resolveKeyRole(issueDto(RoleType.SUPER_ADMIN).build(), target), ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
+            assertCode(
+                    () -> apiKeyIssuer.resolveKeyRole(
+                            issueDto(RoleType.SUPER_ADMIN).build(), target),
+                    ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
 
             holds(TARGET_USER, RoleType.ANONYMOUS);
-            assertCode(() -> apiKeyIssuer.resolveKeyRole(issueDto(RoleType.SUPER_ADMIN).build(), target), ApiKeyErrorCode.API_KEY_ROLE_NOT_HELD);
+            assertCode(
+                    () -> apiKeyIssuer.resolveKeyRole(
+                            issueDto(RoleType.SUPER_ADMIN).build(), target),
+                    ApiKeyErrorCode.API_KEY_ROLE_NOT_HELD);
         }
     }
 
@@ -273,23 +311,32 @@ class ApiKeyIssuerTest {
         @Test
         @DisplayName("관리자 + tenantSeq 지정 → 요청값을 무시하고 로그인 사용자의 테넌트 사용")
         void admin_tenantSeqGiven_usesLoginTenant() {
-            ApiKeyIssueDto issueDto = issueDto(RoleType.ADMIN).tenantSeq(OTHER_TENANT).build();
+            ApiKeyIssueDto issueDto =
+                    issueDto(RoleType.ADMIN).tenantSeq(OTHER_TENANT).build();
 
-            assertThat(apiKeyIssuer.resolveTenantSeq(issueDto, Mockito.mock(UserDetailData.class), RoleType.USER)).isEqualTo(TENANT);
+            assertThat(apiKeyIssuer.resolveTenantSeq(issueDto, Mockito.mock(UserDetailData.class), RoleType.USER))
+                    .isEqualTo(TENANT);
         }
 
         @Test
         @DisplayName("슈퍼관리자 키 + tenantSeq 미지정 → null (소속 테넌트가 없는 키)")
         void superAdmin_superAdminKey_returnsNull() {
-            assertThat(apiKeyIssuer.resolveTenantSeq(issueDto(RoleType.SUPER_ADMIN).build(), Mockito.mock(UserDetailData.class), RoleType.SUPER_ADMIN)).isNull();
+            assertThat(apiKeyIssuer.resolveTenantSeq(
+                            issueDto(RoleType.SUPER_ADMIN).build(),
+                            Mockito.mock(UserDetailData.class),
+                            RoleType.SUPER_ADMIN))
+                    .isNull();
         }
 
         @Test
         @DisplayName("슈퍼관리자 키 + tenantSeq 지정 → API_KEY_TENANT_NOT_ALLOWED 예외")
         void superAdmin_superAdminKeyWithTenantSeq_throwsException() {
-            ApiKeyIssueDto issueDto = issueDto(RoleType.SUPER_ADMIN).tenantSeq(TENANT).build();
+            ApiKeyIssueDto issueDto =
+                    issueDto(RoleType.SUPER_ADMIN).tenantSeq(TENANT).build();
 
-            assertCode(() -> apiKeyIssuer.resolveTenantSeq(issueDto, Mockito.mock(UserDetailData.class), RoleType.SUPER_ADMIN),
+            assertCode(
+                    () -> apiKeyIssuer.resolveTenantSeq(
+                            issueDto, Mockito.mock(UserDetailData.class), RoleType.SUPER_ADMIN),
                     ApiKeyErrorCode.API_KEY_TENANT_NOT_ALLOWED);
         }
 
@@ -299,14 +346,17 @@ class ApiKeyIssuerTest {
             given(tenantFindService.findByTenantSeq(TENANT)).willReturn(Mockito.mock(TenantData.class));
             UserDetailData target = tenantTarget(TENANT);
 
-            assertThat(apiKeyIssuer.resolveTenantSeq(issueDto(RoleType.SUPER_ADMIN).tenantSeq(TENANT).build(), target, RoleType.USER))
+            assertThat(apiKeyIssuer.resolveTenantSeq(
+                            issueDto(RoleType.SUPER_ADMIN).tenantSeq(TENANT).build(), target, RoleType.USER))
                     .isEqualTo(TENANT);
         }
 
         @Test
         @DisplayName("슈퍼관리자 + 사용자 키 + tenantSeq 미지정 → API_KEY_TENANT_REQUIRED 예외")
         void superAdmin_userKeyWithoutTenantSeq_throwsException() {
-            assertCode(() -> apiKeyIssuer.resolveTenantSeq(issueDto(RoleType.SUPER_ADMIN).build(), Mockito.mock(UserDetailData.class), RoleType.USER),
+            assertCode(
+                    () -> apiKeyIssuer.resolveTenantSeq(
+                            issueDto(RoleType.SUPER_ADMIN).build(), Mockito.mock(UserDetailData.class), RoleType.USER),
                     ApiKeyErrorCode.API_KEY_TENANT_REQUIRED);
         }
 
@@ -316,7 +366,9 @@ class ApiKeyIssuerTest {
             given(tenantFindService.findByTenantSeq(TENANT)).willReturn(Mockito.mock(TenantData.class));
             UserDetailData target = tenantTarget(OTHER_TENANT);
 
-            assertCode(() -> apiKeyIssuer.resolveTenantSeq(issueDto(RoleType.SUPER_ADMIN).tenantSeq(TENANT).build(), target, RoleType.ADMIN),
+            assertCode(
+                    () -> apiKeyIssuer.resolveTenantSeq(
+                            issueDto(RoleType.SUPER_ADMIN).tenantSeq(TENANT).build(), target, RoleType.ADMIN),
                     ApiKeyErrorCode.API_KEY_TENANT_MISMATCH);
         }
     }
@@ -375,8 +427,7 @@ class ApiKeyIssuerTest {
                     Arguments.of(List.of("api:read"), "api 만 — mcp 누락"),
                     Arguments.of(List.of("mcp:read"), "mcp 만 — api 누락"),
                     Arguments.of(List.of("api:read", "api:write", "mcp:read"), "쓰기인데 mcp:write 누락"),
-                    Arguments.of(List.of("api:read", "mcp:read", "mcp:write"), "쓰기인데 api:write 누락")
-            );
+                    Arguments.of(List.of("api:read", "mcp:read", "mcp:write"), "쓰기인데 api:write 누락"));
         }
 
         @ParameterizedTest(name = "[{index}] {1} → API_KEY_SCOPE_INVALID")

@@ -9,14 +9,12 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum KeySourceType {
-    
     PUBLIC_KEY("public_key"),
-    JWKS("jwks")
-    ;
-    
+    JWKS("jwks");
+
     @JsonValue
     private final String value;
-    
+
     @JsonCreator
     public static KeySourceType from(String value) {
         return value == null ? null : valueOf(value.toUpperCase());

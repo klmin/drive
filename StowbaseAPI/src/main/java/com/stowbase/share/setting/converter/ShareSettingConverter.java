@@ -36,8 +36,12 @@ public interface ShareSettingConverter {
      */
     @Mapping(target = "tenantSeq", ignore = true)
     @Mapping(target = "isEnforced", expression = "java(Boolean.TRUE.equals(src.getIsEnforced()))")
-    @Mapping(target = "isExternalShareAllowed", expression = "java(Boolean.TRUE.equals(src.getIsExternalShareAllowed()))")
-    @Mapping(target = "isSpecificUsersAllowed", expression = "java(Boolean.TRUE.equals(src.getIsSpecificUsersAllowed()))")
+    @Mapping(
+            target = "isExternalShareAllowed",
+            expression = "java(Boolean.TRUE.equals(src.getIsExternalShareAllowed()))")
+    @Mapping(
+            target = "isSpecificUsersAllowed",
+            expression = "java(Boolean.TRUE.equals(src.getIsSpecificUsersAllowed()))")
     @Mapping(target = "isOrgLinkAllowed", expression = "java(Boolean.TRUE.equals(src.getIsOrgLinkAllowed()))")
     @Mapping(target = "isPublicAllowed", expression = "java(Boolean.TRUE.equals(src.getIsPublicAllowed()))")
     ShareSettingUpsertDto toGlobalDto(ShareSettingUpsertDto src);
@@ -47,8 +51,12 @@ public interface ShareSettingConverter {
      */
     @Mapping(target = "tenantSeq", source = "tenantSeq")
     @Mapping(target = "isEnforced", constant = "false")
-    @Mapping(target = "isExternalShareAllowed", expression = "java(Boolean.TRUE.equals(src.getIsExternalShareAllowed()))")
-    @Mapping(target = "isSpecificUsersAllowed", expression = "java(Boolean.TRUE.equals(src.getIsSpecificUsersAllowed()))")
+    @Mapping(
+            target = "isExternalShareAllowed",
+            expression = "java(Boolean.TRUE.equals(src.getIsExternalShareAllowed()))")
+    @Mapping(
+            target = "isSpecificUsersAllowed",
+            expression = "java(Boolean.TRUE.equals(src.getIsSpecificUsersAllowed()))")
     @Mapping(target = "isOrgLinkAllowed", expression = "java(Boolean.TRUE.equals(src.getIsOrgLinkAllowed()))")
     @Mapping(target = "isPublicAllowed", expression = "java(Boolean.TRUE.equals(src.getIsPublicAllowed()))")
     ShareSettingUpsertDto toTenantDto(ShareSettingUpsertDto src, Integer tenantSeq);

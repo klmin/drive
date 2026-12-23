@@ -8,6 +8,5 @@ import lombok.Getter;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum TenantStatus {
     ACTIVE,
-    INACTIVE
-    ;
+    INACTIVE;
 }

@@ -1,7 +1,6 @@
 package com.stowbase.docai.extract;
 
 import com.stowbase.docai.config.DocumentAiProperty;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,7 +17,8 @@ public class Chunker {
 
     public Chunker(int sizeTokens, int overlapTokens) {
         if (sizeTokens <= 0 || overlapTokens < 0 || overlapTokens >= sizeTokens) {
-            throw new IllegalArgumentException("0 <= overlap < size required: size=" + sizeTokens + ", overlap=" + overlapTokens);
+            throw new IllegalArgumentException(
+                    "0 <= overlap < size required: size=" + sizeTokens + ", overlap=" + overlapTokens);
         }
         this.sizeTokens = sizeTokens;
         this.overlapTokens = overlapTokens;
@@ -37,13 +37,14 @@ public class Chunker {
             int end = limit >= text.length() ? text.length() : snapBack(text, start, limit);
             String content = text.substring(start, end).strip();
             if (!content.isEmpty()) {
-                chunks.add(new DocumentChunk(chunks.size(), content, start, end, extracted.pageAt(start), TokenEstimator.estimate(content)));
+                chunks.add(new DocumentChunk(
+                        chunks.size(), content, start, end, extracted.pageAt(start), TokenEstimator.estimate(content)));
             }
             if (end >= text.length()) {
                 break;
             }
             int next = skipWhitespace(text, overlapStart(text, start, end));
-            start = next > start ? next : end;   // 진행 보장
+            start = next > start ? next : end; // 진행 보장
         }
         return chunks;
     }
@@ -90,7 +91,7 @@ public class Chunker {
             budget -= TokenEstimator.quarterTokens(text.charAt(i - 1));
             i--;
         }
-        for (int space = i; space < end; space++) {   // 공백 없는 본문에서 문서 끝까지 찾지 않게 end 에서 멈춘다
+        for (int space = i; space < end; space++) { // 공백 없는 본문에서 문서 끝까지 찾지 않게 end 에서 멈춘다
             if (text.charAt(space) == ' ') {
                 return space + 1;
             }

@@ -4,10 +4,9 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.stowbase.docai.tenant.TextDemand;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
+import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-
-import java.time.Duration;
 
 /**
  * 테넌트 민감정보 설정 — 탐지(기본 꺼짐)와 외부 공유 정책(기본 WARN).
@@ -21,7 +20,10 @@ public class PiiTenantPolicy implements TextDemand {
     private static final int GLOBAL = 0;
 
     private final SystemConfigFindService systemConfigFindService;
-    private final Cache<Integer, Settings> cache = Caffeine.newBuilder().expireAfterWrite(Duration.ofSeconds(30)).maximumSize(10_000).build();
+    private final Cache<Integer, Settings> cache = Caffeine.newBuilder()
+            .expireAfterWrite(Duration.ofSeconds(30))
+            .maximumSize(10_000)
+            .build();
 
     public boolean isEnabled(Integer tenantSeq) {
         return settings(tenantSeq).scanEnabled();
@@ -41,10 +43,12 @@ public class PiiTenantPolicy implements TextDemand {
     }
 
     private Settings settings(Integer tenantSeq) {
-        return cache.get(tenantSeq == null ? GLOBAL : tenantSeq,
-                         k -> new Settings(systemConfigFindService.isPiiScanEnabled(tenantSeq), systemConfigFindService.findPiiSharePolicy(tenantSeq)));
+        return cache.get(
+                tenantSeq == null ? GLOBAL : tenantSeq,
+                k -> new Settings(
+                        systemConfigFindService.isPiiScanEnabled(tenantSeq),
+                        systemConfigFindService.findPiiSharePolicy(tenantSeq)));
     }
 
-    private record Settings(boolean scanEnabled, PiiSharePolicy sharePolicy) {
-    }
+    private record Settings(boolean scanEnabled, PiiSharePolicy sharePolicy) {}
 }

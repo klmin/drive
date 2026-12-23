@@ -7,13 +7,11 @@ import com.stowbase.systemconfig.converter.SystemConfigConverter;
 import com.stowbase.systemconfig.entity.SystemConfig;
 import com.stowbase.systemconfig.enums.SystemConfigKey;
 import com.stowbase.systemconfig.repository.SystemConfigRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-
 
 @Slf4j
 @Service
@@ -28,45 +26,54 @@ public class SystemConfigService {
     @Transactional
     public void upsertManagedOffice(Integer tenantSeq, Integer loginUserSeq, OfficeUpdateRequest request) {
         upsertOffice(tenantSeq, loginUserSeq, request);
-        systemConfigRepository.upsert(SystemConfig.createSystemConfig(tenantSeq,
-                SystemConfigKey.OFFICE_SERVICE_MANAGED.getDbKey(), "true", loginUserSeq));
+        systemConfigRepository.upsert(SystemConfig.createSystemConfig(
+                tenantSeq, SystemConfigKey.OFFICE_SERVICE_MANAGED.getDbKey(), "true", loginUserSeq));
     }
 
     @Transactional
     public boolean upsertOffice(Integer tenantSeq, Integer loginUserSeq, OfficeUpdateRequest request) {
         log.info("{SystemConfigService} : 오피스 설정 업서트");
 
-        var connection = SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.OFFICE_CONNECTION_TYPE.dbKey,
-                request.officeConnectionType(), loginUserSeq);
+        var connection = SystemConfig.createSystemConfig(
+                tenantSeq, SystemConfigKey.OFFICE_CONNECTION_TYPE.dbKey, request.officeConnectionType(), loginUserSeq);
         // Disabling new Office launches must not invalidate callbacks from documents already open.
         // Keep the existing endpoint and credentials until the administrator changes the connection.
         List<SystemConfig> list;
         if ("none".equals(request.officeConnectionType())) {
             list = List.of(connection);
         } else {
-            var domain = SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.OFFICE_DOMAIN.dbKey,
-                    request.officeDomain(), loginUserSeq);
-            var token = SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.OFFICE_TICKET_SERVICE_TOKEN.dbKey,
-                    "ticket".equals(request.officeAuthMode()) ? request.officeTicketServiceToken() : "", loginUserSeq);
-            var signingKey = SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET.dbKey,
-                    request.officeHttpStorageRequestJwtSecret(), loginUserSeq);
-            var mode = SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.OFFICE_AUTH_MODE.dbKey,
-                    request.officeAuthMode(), loginUserSeq);
+            var domain = SystemConfig.createSystemConfig(
+                    tenantSeq, SystemConfigKey.OFFICE_DOMAIN.dbKey, request.officeDomain(), loginUserSeq);
+            var token = SystemConfig.createSystemConfig(
+                    tenantSeq,
+                    SystemConfigKey.OFFICE_TICKET_SERVICE_TOKEN.dbKey,
+                    "ticket".equals(request.officeAuthMode()) ? request.officeTicketServiceToken() : "",
+                    loginUserSeq);
+            var signingKey = SystemConfig.createSystemConfig(
+                    tenantSeq,
+                    SystemConfigKey.OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET.dbKey,
+                    request.officeHttpStorageRequestJwtSecret(),
+                    loginUserSeq);
+            var mode = SystemConfig.createSystemConfig(
+                    tenantSeq, SystemConfigKey.OFFICE_AUTH_MODE.dbKey, request.officeAuthMode(), loginUserSeq);
             var current = settings.findOfficeConfig(tenantSeq);
             // Omitted names preserve existing settings; old clients must not reset a managed name.
             String adapter = request.officeHttpStorageAdapterName();
             if (adapter == null || adapter.isBlank()) adapter = current.getOfficeHttpStorageAdapterName();
             if (adapter == null || adapter.isBlank()) adapter = String.valueOf(tenantSeq);
-            list = List.of(connection, domain, mode, token, signingKey,
-                    SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.OFFICE_HTTP_STORAGE_ADAPTER_NAME.dbKey, adapter, loginUserSeq));
-
+            list = List.of(
+                    connection,
+                    domain,
+                    mode,
+                    token,
+                    signingKey,
+                    SystemConfig.createSystemConfig(
+                            tenantSeq, SystemConfigKey.OFFICE_HTTP_STORAGE_ADAPTER_NAME.dbKey, adapter, loginUserSeq));
         }
 
-        List<String> keys = list.stream()
-                .map(SystemConfig::getSettingKey)
-                .toList();
+        List<String> keys = list.stream().map(SystemConfig::getSettingKey).toList();
 
-        int existing = systemConfigRepository.countByTenantAndKeys(tenantSeq, keys);   // upsert 직전 판정(쓰기 리포)
+        int existing = systemConfigRepository.countByTenantAndKeys(tenantSeq, keys); // upsert 직전 판정(쓰기 리포)
         boolean created = (existing == 0);
 
         systemConfigRepository.upsertBatch(list);
@@ -93,8 +100,10 @@ public class SystemConfigService {
     }
 
     @Transactional
-    public void upsertAccessRestrictionStatus(Integer tenantSeq, Integer loginUserSeq, AccessRestrictionUpdateRequest request) {
-        var systemConfig = systemConfigConverter.toUpsertAccessRestrictionStatusSystemConfig(request, tenantSeq, loginUserSeq);
+    public void upsertAccessRestrictionStatus(
+            Integer tenantSeq, Integer loginUserSeq, AccessRestrictionUpdateRequest request) {
+        var systemConfig =
+                systemConfigConverter.toUpsertAccessRestrictionStatusSystemConfig(request, tenantSeq, loginUserSeq);
         systemConfigRepository.upsert(systemConfig);
         accessPolicyCache.invalidate(tenantSeq);
     }
@@ -111,7 +120,10 @@ public class SystemConfigService {
     @Transactional
     public void upsertTenantTotalQuotaByte(Integer tenantSeq, long totalQuotaByte, Integer loginUserSeq) {
         var systemConfig = SystemConfig.createSystemConfig(
-                tenantSeq, SystemConfigKey.TENANT_TOTAL_QUOTA_BYTE.getDbKey(), String.valueOf(totalQuotaByte), loginUserSeq);
+                tenantSeq,
+                SystemConfigKey.TENANT_TOTAL_QUOTA_BYTE.getDbKey(),
+                String.valueOf(totalQuotaByte),
+                loginUserSeq);
         systemConfigRepository.upsert(systemConfig);
     }
 
@@ -123,7 +135,8 @@ public class SystemConfigService {
 
     /** 테넌트 악성코드 검사(malware_scan_status)·검사 전 차단(malware_block_unscanned) 설정 upsert. */
     @Transactional
-    public void upsertMalwareSettings(Integer tenantSeq, boolean scanEnabled, boolean blockUnscanned, Integer loginUserSeq) {
+    public void upsertMalwareSettings(
+            Integer tenantSeq, boolean scanEnabled, boolean blockUnscanned, Integer loginUserSeq) {
         upsertFlag(tenantSeq, SystemConfigKey.MALWARE_SCAN_STATUS, scanEnabled, loginUserSeq);
         upsertFlag(tenantSeq, SystemConfigKey.MALWARE_BLOCK_UNSCANNED, blockUnscanned, loginUserSeq);
     }
@@ -137,11 +150,13 @@ public class SystemConfigService {
     /** 테넌트 민감정보 외부 공유 정책(pii_share_policy) upsert. */
     @Transactional
     public void upsertPiiSharePolicy(Integer tenantSeq, PiiSharePolicy policy, Integer loginUserSeq) {
-        systemConfigRepository.upsert(SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.PII_SHARE_POLICY.getDbKey(), policy.name(), loginUserSeq));
+        systemConfigRepository.upsert(SystemConfig.createSystemConfig(
+                tenantSeq, SystemConfigKey.PII_SHARE_POLICY.getDbKey(), policy.name(), loginUserSeq));
     }
 
     private void upsertFlag(Integer tenantSeq, SystemConfigKey key, boolean value, Integer loginUserSeq) {
-        systemConfigRepository.upsert(SystemConfig.createSystemConfig(tenantSeq, key.getDbKey(), String.valueOf(value), loginUserSeq));
+        systemConfigRepository.upsert(
+                SystemConfig.createSystemConfig(tenantSeq, key.getDbKey(), String.valueOf(value), loginUserSeq));
     }
 
     /** 슈퍼어드민(글로벌, tenant_seq IS NULL) 공유 기능 사용 설정 upsert. */
@@ -162,11 +177,15 @@ public class SystemConfigService {
     public void initializeDefaultsForTenant(Integer tenantSeq, long totalQuotaByte, Integer loginUserSeq) {
         List<SystemConfig> defaults = List.of(
                 SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.OFFICE_DOMAIN.dbKey, "", loginUserSeq),
-                SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.INTELLECT_STATUS.dbKey, "true", loginUserSeq),
+                SystemConfig.createSystemConfig(
+                        tenantSeq, SystemConfigKey.INTELLECT_STATUS.dbKey, "true", loginUserSeq),
                 SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.MFA_STATUS.dbKey, "false", loginUserSeq),
                 SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.SHARE_STATUS.dbKey, "true", loginUserSeq),
-                SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.TENANT_TOTAL_QUOTA_BYTE.dbKey, String.valueOf(totalQuotaByte), loginUserSeq)
-        );
+                SystemConfig.createSystemConfig(
+                        tenantSeq,
+                        SystemConfigKey.TENANT_TOTAL_QUOTA_BYTE.dbKey,
+                        String.valueOf(totalQuotaByte),
+                        loginUserSeq));
         defaults.forEach(systemConfigRepository::upsert);
     }
 

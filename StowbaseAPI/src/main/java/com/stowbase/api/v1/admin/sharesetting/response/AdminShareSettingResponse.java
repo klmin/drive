@@ -18,6 +18,4 @@ public record AdminShareSettingResponse(
         Boolean externalShareAllowed,
         Boolean allowSpecificUsers,
         Boolean allowOrgLink,
-        Boolean allowPublic
-) {
-}
+        Boolean allowPublic) {}

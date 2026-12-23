@@ -1,5 +1,10 @@
 package com.stowbase.application.folder;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.application.folder.command.FolderCreateCommand;
 import com.stowbase.application.folder.converter.FolderCommandConverter;
 import com.stowbase.auditlog.enums.EventName;
@@ -18,11 +23,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
-
 /**
  * FILE_FOLDER 카테고리 중 FolderUseCase가 기록하는 FOLDER 이벤트의 감사 로그 기록 호출 테스트.
  * objectSeq/objectName/resourcePath 조립은 ResourceAuditService의 책임이라 여기서는
@@ -34,13 +34,26 @@ class FolderUseCaseAuditTest extends AuditMockTest {
 
     private static final int USER = 5;
 
-    @Mock private FolderCommandConverter folderCommandConverter;
-    @Mock private ResourceRetryService resourceRetryService;
-    @Mock private ResourceFindService resourceFindService;
-    @Mock private ResourceService resourceService;
-    @Mock private PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
-    @Mock private ShareService shareService;
-    @Mock private ResourceAuditService resourceAuditService;
+    @Mock
+    private FolderCommandConverter folderCommandConverter;
+
+    @Mock
+    private ResourceRetryService resourceRetryService;
+
+    @Mock
+    private ResourceFindService resourceFindService;
+
+    @Mock
+    private ResourceService resourceService;
+
+    @Mock
+    private PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
+
+    @Mock
+    private ShareService shareService;
+
+    @Mock
+    private ResourceAuditService resourceAuditService;
 
     @InjectMocks
     private FolderUseCase folderUseCase;
@@ -55,7 +68,8 @@ class FolderUseCaseAuditTest extends AuditMockTest {
     void create_recordsFolderCreate() {
         FolderUploadDto dto = Mockito.mock(FolderUploadDto.class);
         given(dto.getUserSeq()).willReturn(USER);
-        given(folderCommandConverter.toFolderUploadDto(any(FolderCreateCommand.class), anyInt())).willReturn(dto);
+        given(folderCommandConverter.toFolderUploadDto(any(FolderCreateCommand.class), anyInt()))
+                .willReturn(dto);
 
         ResourceFolderCreateResult folder = folderResult(300L, "신규폴더");
         given(resourceRetryService.saveFolderWithCopyCheck(any())).willReturn(folder);
@@ -64,5 +78,4 @@ class FolderUseCaseAuditTest extends AuditMockTest {
 
         verify(resourceAuditService).record(EventName.FOLDER_CREATE, folder, USER);
     }
-
 }

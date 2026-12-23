@@ -11,8 +11,14 @@ import java.util.Map;
  * @param outboxSeq  outbox seq — 컨슈머 로그·중복 추적용
  * @param occurredAt 이벤트 발생 시각(outbox register_date)
  */
-public record OutboxMessage(long outboxSeq, AggregateType aggregateType, long aggregateSeq, int userSeq, OutboxEventType eventType,
-                            Map<String, Object> payload, Instant occurredAt) {
+public record OutboxMessage(
+        long outboxSeq,
+        AggregateType aggregateType,
+        long aggregateSeq,
+        int userSeq,
+        OutboxEventType eventType,
+        Map<String, Object> payload,
+        Instant occurredAt) {
 
     public OutboxMessage {
         payload = payload == null ? Map.of() : payload;

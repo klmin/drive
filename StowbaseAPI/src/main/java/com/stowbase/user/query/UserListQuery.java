@@ -3,10 +3,9 @@ package com.stowbase.user.query;
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.List;
 
 @Builder
 @Getter
@@ -15,6 +14,7 @@ public class UserListQuery {
     private String userId;
     /** 이 중 하나라도 보유한 계정(tb_user_role) */
     private List<RoleType> roles;
+
     private Integer tenantSeq;
     private CursorPaginationQuery page;
 }

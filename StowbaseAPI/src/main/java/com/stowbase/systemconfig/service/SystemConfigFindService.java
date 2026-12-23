@@ -8,15 +8,14 @@ import com.stowbase.systemconfig.data.SystemConfigValueData;
 import com.stowbase.systemconfig.enums.SystemConfigKey;
 import com.stowbase.systemconfig.exception.SystemConfigErrorCode;
 import com.stowbase.systemconfig.repository.SystemConfigQueryRepository;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional(readOnly = true)
@@ -25,12 +24,17 @@ public class SystemConfigFindService {
 
     private final SystemConfigQueryRepository systemConfigQueryRepository;
 
-    private Map<SystemConfigKey, SystemConfigValueData> findConfigMap(Integer tenantSeq, List<SystemConfigKey> keys){
+    private Map<SystemConfigKey, SystemConfigValueData> findConfigMap(Integer tenantSeq, List<SystemConfigKey> keys) {
         var values = systemConfigQueryRepository.findByTenantAndSettingConfigKeys(tenantSeq, keys);
-        return values.stream().collect(Collectors.toMap(s -> SystemConfigKey.fromDbKey(s.getSettingKey()), Function.identity()));
+        return values.stream()
+                .collect(Collectors.toMap(s -> SystemConfigKey.fromDbKey(s.getSettingKey()), Function.identity()));
     }
 
-    private <T> T loadConfig(Integer tenantSeq, List<SystemConfigKey> keys, SystemConfigErrorCode errorCode, Function<Map<SystemConfigKey, SystemConfigValueData>, T> mapper){
+    private <T> T loadConfig(
+            Integer tenantSeq,
+            List<SystemConfigKey> keys,
+            SystemConfigErrorCode errorCode,
+            Function<Map<SystemConfigKey, SystemConfigValueData>, T> mapper) {
 
         var systemConfigMap = findConfigMap(tenantSeq, keys);
 
@@ -49,19 +53,37 @@ public class SystemConfigFindService {
     }
 
     public OfficeData findOfficeConfig(Integer tenantSeq) {
-        var values = findConfigMap(tenantSeq, List.of(SystemConfigKey.OFFICE_DOMAIN, SystemConfigKey.OFFICE_AUTH_MODE, SystemConfigKey.OFFICE_CONNECTION_TYPE,
-                SystemConfigKey.OFFICE_TICKET_SERVICE_TOKEN,
-                SystemConfigKey.OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET, SystemConfigKey.OFFICE_HTTP_STORAGE_ADAPTER_NAME));
+        var values = findConfigMap(
+                tenantSeq,
+                List.of(
+                        SystemConfigKey.OFFICE_DOMAIN,
+                        SystemConfigKey.OFFICE_AUTH_MODE,
+                        SystemConfigKey.OFFICE_CONNECTION_TYPE,
+                        SystemConfigKey.OFFICE_TICKET_SERVICE_TOKEN,
+                        SystemConfigKey.OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET,
+                        SystemConfigKey.OFFICE_HTTP_STORAGE_ADAPTER_NAME));
         return OfficeData.builder()
-                .officeConnectionType(officeValue(values, SystemConfigKey.OFFICE_CONNECTION_TYPE).isBlank()
-                    ? (officeValue(values, SystemConfigKey.OFFICE_DOMAIN).isBlank() ? "none" : "onPremise")
-                    : officeValue(values, SystemConfigKey.OFFICE_CONNECTION_TYPE))
+                .officeConnectionType(
+                        officeValue(values, SystemConfigKey.OFFICE_CONNECTION_TYPE)
+                                        .isBlank()
+                                ? (officeValue(values, SystemConfigKey.OFFICE_DOMAIN)
+                                                .isBlank()
+                                        ? "none"
+                                        : "onPremise")
+                                : officeValue(values, SystemConfigKey.OFFICE_CONNECTION_TYPE))
                 .officeDomain(officeValue(values, SystemConfigKey.OFFICE_DOMAIN))
-                .officeAuthMode(officeValue(values, SystemConfigKey.OFFICE_AUTH_MODE).isBlank() ? "ticket" : officeValue(values, SystemConfigKey.OFFICE_AUTH_MODE))
+                .officeAuthMode(
+                        officeValue(values, SystemConfigKey.OFFICE_AUTH_MODE).isBlank()
+                                ? "ticket"
+                                : officeValue(values, SystemConfigKey.OFFICE_AUTH_MODE))
                 .officeTicketServiceToken(officeValue(values, SystemConfigKey.OFFICE_TICKET_SERVICE_TOKEN))
-                .officeHttpStorageAdapterName(officeValue(values, SystemConfigKey.OFFICE_HTTP_STORAGE_ADAPTER_NAME).isBlank()
-                    ? String.valueOf(tenantSeq) : officeValue(values, SystemConfigKey.OFFICE_HTTP_STORAGE_ADAPTER_NAME))
-                .officeHttpStorageRequestJwtSecret(officeValue(values, SystemConfigKey.OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET))
+                .officeHttpStorageAdapterName(
+                        officeValue(values, SystemConfigKey.OFFICE_HTTP_STORAGE_ADAPTER_NAME)
+                                        .isBlank()
+                                ? String.valueOf(tenantSeq)
+                                : officeValue(values, SystemConfigKey.OFFICE_HTTP_STORAGE_ADAPTER_NAME))
+                .officeHttpStorageRequestJwtSecret(
+                        officeValue(values, SystemConfigKey.OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET))
                 .build();
     }
 
@@ -100,7 +122,8 @@ public class SystemConfigFindService {
 
     /** 고위험 민감정보 파일의 외부 공유 정책 — 행이 없거나 알 수 없는 값이면 WARN */
     public PiiSharePolicy findPiiSharePolicy(Integer tenantSeq) {
-        SystemConfigValueData config = findConfigMap(tenantSeq, List.of(SystemConfigKey.PII_SHARE_POLICY)).get(SystemConfigKey.PII_SHARE_POLICY);
+        SystemConfigValueData config = findConfigMap(tenantSeq, List.of(SystemConfigKey.PII_SHARE_POLICY))
+                .get(SystemConfigKey.PII_SHARE_POLICY);
         return config == null ? PiiSharePolicy.WARN : PiiSharePolicy.parse(config.getValueText());
     }
 
@@ -121,8 +144,8 @@ public class SystemConfigFindService {
         var maxFileUploadSize = SystemConfigKey.MAX_FILE_UPLOAD_SIZE;
         Map<SystemConfigKey, SystemConfigValueData> configMap = findConfigMap(tenantSeq, List.of(maxFileUploadSize));
         return FileSizeLimitData.builder()
-                               .maxFileUploadSize(parseLongOrNull(configMap.get(maxFileUploadSize)))
-                               .build();
+                .maxFileUploadSize(parseLongOrNull(configMap.get(maxFileUploadSize)))
+                .build();
     }
 
     public void validateFileSizeLimit(Integer tenantSeq, long fileSizeBytes) {
@@ -138,7 +161,8 @@ public class SystemConfigFindService {
     /** 테넌트 총 용량(byte), 키가 없으면 null — 슈퍼어드민 조회·수정(키 없는 테넌트를 설정해 복구하는 경로)용. */
     public Long findTenantTotalQuotaByte(Integer tenantSeq) {
         var tenantTotalQuotaByte = SystemConfigKey.TENANT_TOTAL_QUOTA_BYTE;
-        SystemConfigValueData config = findConfigMap(tenantSeq, List.of(tenantTotalQuotaByte)).get(tenantTotalQuotaByte);
+        SystemConfigValueData config =
+                findConfigMap(tenantSeq, List.of(tenantTotalQuotaByte)).get(tenantTotalQuotaByte);
         return config == null ? null : Long.parseLong(config.getValueText());
     }
 
@@ -152,7 +176,7 @@ public class SystemConfigFindService {
     }
 
     private Long parseLongOrNull(SystemConfigValueData config) {
-        if (config == null){
+        if (config == null) {
             return null;
         }
         long value = Long.parseLong(config.getValueText());
@@ -161,12 +185,13 @@ public class SystemConfigFindService {
 
     public AccessRestrictionData findAccessRestrictionStatusConfig(Integer tenantSeq) {
         var accessRestrictionStatus = SystemConfigKey.ACCESS_RESTRICTION_STATUS;
-        Map<SystemConfigKey, SystemConfigValueData> configMap = findConfigMap(tenantSeq, List.of(accessRestrictionStatus));
+        Map<SystemConfigKey, SystemConfigValueData> configMap =
+                findConfigMap(tenantSeq, List.of(accessRestrictionStatus));
         SystemConfigValueData config = configMap.get(accessRestrictionStatus);
         boolean enabled = config != null && Boolean.parseBoolean(config.getValueText());
         return AccessRestrictionData.builder().enabled(enabled).build();
     }
-    
+
     public ShareStatusData findShareStatusConfig(Integer tenantSeq) {
         var shareStatus = SystemConfigKey.SHARE_STATUS;
         Map<SystemConfigKey, SystemConfigValueData> configMap = findConfigMap(tenantSeq, List.of(shareStatus));
@@ -177,21 +202,25 @@ public class SystemConfigFindService {
 
     /** 슈퍼어드민(글로벌, tenant_seq IS NULL) 공유 기능 사용 여부. 전체 적용(enforce) 시 사용된다. */
     public ShareStatusData findGlobalShareStatusConfig() {
-        SystemConfigValueData config = systemConfigQueryRepository.findGlobalBySettingKey(SystemConfigKey.SHARE_STATUS.getDbKey());
+        SystemConfigValueData config =
+                systemConfigQueryRepository.findGlobalBySettingKey(SystemConfigKey.SHARE_STATUS.getDbKey());
         boolean enabled = config != null && Boolean.parseBoolean(config.getValueText());
         return ShareStatusData.builder().enabled(enabled).build();
     }
 
     public ClientConfigData findClientConfig(Integer tenantSeq, boolean shareStatus) {
 
-        Map<SystemConfigKey, SystemConfigValueData> configMap = findConfigMap(tenantSeq, SystemConfigKey.getUserVisibleKeys());
+        Map<SystemConfigKey, SystemConfigValueData> configMap =
+                findConfigMap(tenantSeq, SystemConfigKey.getUserVisibleKeys());
 
-        Boolean intellectStatus = Optional.ofNullable(configMap.get(SystemConfigKey.INTELLECT_STATUS)).map(c -> Boolean.parseBoolean(c.getValueText())).orElse(false);
+        Boolean intellectStatus = Optional.ofNullable(configMap.get(SystemConfigKey.INTELLECT_STATUS))
+                .map(c -> Boolean.parseBoolean(c.getValueText()))
+                .orElse(false);
 
         return ClientConfigData.builder()
-                              .intellectStatus(intellectStatus)
-                              .officeStatus(findOfficeConfig(tenantSeq).isOfficeEnabled())
-                              .shareStatus(shareStatus)
-                              .build();
+                .intellectStatus(intellectStatus)
+                .officeStatus(findOfficeConfig(tenantSeq).isOfficeEnabled())
+                .shareStatus(shareStatus)
+                .build();
     }
 }

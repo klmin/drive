@@ -1,11 +1,10 @@
 package com.stowbase.docai.qa;
 
-import com.stowbase.docai.index.ChunkHit;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
+
+import com.stowbase.docai.index.ChunkHit;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class HybridRankerTest {
 
@@ -24,10 +23,13 @@ class HybridRankerTest {
     void 같은_파일이라도_청크가_다르면_따로_센다_그리고_size_만큼만() {
         var keyword = List.of(hit(1, 0), hit(1, 1), hit(1, 2));
 
-        assertThat(HybridRanker.fuse(2, keyword, List.of())).extracting(ChunkHit::chunkNo).containsExactly(0, 1);
+        assertThat(HybridRanker.fuse(2, keyword, List.of()))
+                .extracting(ChunkHit::chunkNo)
+                .containsExactly(0, 1);
     }
 
     static ChunkHit hit(long resourceSeq, int chunkNo) {
-        return new ChunkHit(7, resourceSeq, "f" + resourceSeq, chunkNo, null, "content " + resourceSeq + "-" + chunkNo, 1.0);
+        return new ChunkHit(
+                7, resourceSeq, "f" + resourceSeq, chunkNo, null, "content " + resourceSeq + "-" + chunkNo, 1.0);
     }
 }

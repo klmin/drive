@@ -1,5 +1,8 @@
 package com.stowbase.global.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.common.ServiceTest;
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.user.entity.User;
@@ -14,9 +17,6 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-
 /**
  * MCP(API Key·OAuth) 경로의 사용자 로드 — 역할 1개({@code loadUserByUserSeq(seq, role, authSource)}, OAuth 는 토큰 role 클레임). tb_user.role_type 이 아니라 tb_user_role 기준인지,
  * 역할 회수·비활성이면 UsernameNotFoundException 인지 확인. PostgreSQL Testcontainers, 롤백.
@@ -28,11 +28,26 @@ class RoleUserLoadTest extends ServiceTest {
 
     @Autowired
     private CustomUserDetailsService customUserDetailsService;
+
     @Autowired
     private JdbcTemplate jdbc;
 
     private int insert(String userId, RoleType role) {
-        return insertUserWithRole(User.createUser(userId, TENANT, null, SignupType.LOCAL, userId, UserStatus.ACTIVE, 0L, 1, null, null, null), role).getUserSeq();
+        return insertUserWithRole(
+                        User.createUser(
+                                userId,
+                                TENANT,
+                                null,
+                                SignupType.LOCAL,
+                                userId,
+                                UserStatus.ACTIVE,
+                                0L,
+                                1,
+                                null,
+                                null,
+                                null),
+                        role)
+                .getUserSeq();
     }
 
     private void revoke(int userSeq, RoleType role) {
@@ -45,9 +60,12 @@ class RoleUserLoadTest extends ServiceTest {
         int user = insert("rl-d@test.com", RoleType.ADMIN);
         userRoleRepository.grant(UserRole.grant(user, RoleType.USER, 1));
 
-        CustomUserDetails asUserKey = (CustomUserDetails) customUserDetailsService.loadUserByUserSeq(user, RoleType.USER, AuthSource.EXTERNAL);
+        CustomUserDetails asUserKey = (CustomUserDetails)
+                customUserDetailsService.loadUserByUserSeq(user, RoleType.USER, AuthSource.EXTERNAL);
 
-        assertThat(asUserKey.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_USER");
+        assertThat(asUserKey.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_USER");
         assertThat(asUserKey.getRoles()).containsExactly(RoleType.USER);
         assertThat(asUserKey.getAuthSource()).isEqualTo(AuthSource.EXTERNAL);
 

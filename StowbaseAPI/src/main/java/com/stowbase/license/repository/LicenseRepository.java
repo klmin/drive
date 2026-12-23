@@ -1,7 +1,6 @@
 package com.stowbase.license.repository;
 
 import com.stowbase.license.data.LicenseAuthResultData;
-
 import java.time.Instant;
 
 /**

@@ -8,14 +8,7 @@ import java.util.Map;
  * 페이지 필드도 웹 page 봉투(ApiPage: totalCount/pageIndex/pageSize) 명명 그대로 평면 배치한다.
  * 봉투({data, error})만 MCP 규약. 날짜는 String — ToolDateTimeSupport 참고.
  */
-public record AdminAuditLogListToolResponse
-(
-    List<AuditLogItem> logs,
-    long totalCount,
-    int pageIndex,
-    int pageSize
-)
-{
+public record AdminAuditLogListToolResponse(List<AuditLogItem> logs, long totalCount, int pageIndex, int pageSize) {
     public record AuditLogItem(
             String eventId,
             String occurredAt,
@@ -35,8 +28,5 @@ public record AdminAuditLogListToolResponse
             String tenantSeq,
             String tenantName,
             Map<String, Object> change,
-            List<Object> targets
-    )
-    {
-    }
+            List<Object> targets) {}
 }

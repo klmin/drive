@@ -63,18 +63,18 @@ public class UploadSessionMetrics {
 
     private static DistributionSummary size(MeterRegistry registry, String kind) {
         return DistributionSummary.builder(SIZE)
-                                  .description("Upload sessions started and their declared size")
-                                  .baseUnit("bytes")
-                                  .tag("kind", kind)
-                                  .register(registry);
+                .description("Upload sessions started and their declared size")
+                .baseUnit("bytes")
+                .tag("kind", kind)
+                .register(registry);
     }
 
     private static Counter ended(MeterRegistry registry, String result, String reason) {
         return Counter.builder(ENDED)
-                      .description("Upload sessions that reached COMPLETED or FAILED")
-                      .tag("result", result)
-                      .tag("reason", reason)
-                      .register(registry);
+                .description("Upload sessions that reached COMPLETED or FAILED")
+                .tag("result", result)
+                .tag("reason", reason)
+                .register(registry);
     }
 
     private static void afterCommit(Runnable action) {

@@ -3,7 +3,6 @@ package com.stowbase.mcp.tool.response;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.util.List;
 
 /**
@@ -13,16 +12,13 @@ import java.util.List;
  * 다음 페이지 요청 시 nextCursor(→cursorId)와 nextCursorValue(→cursorValue)를 둘 다 넘겨야 한다 (웹 계약 동일).
  * deleteUser*는 탈퇴 처리를 수행한 관리자 정보.
  */
-public record AdminPendingDeleteUserListToolResponse
-(
-    List<PendingDeleteUserItem> users,
-    int pageSize,
-    Number nextCursor,
-    Object nextCursorValue,
-    ResourceType nextCursorType,
-    boolean hasNext
-)
-{
+public record AdminPendingDeleteUserListToolResponse(
+        List<PendingDeleteUserItem> users,
+        int pageSize,
+        Number nextCursor,
+        Object nextCursorValue,
+        ResourceType nextCursorType,
+        boolean hasNext) {
     public record PendingDeleteUserItem(
             Integer userSeq,
             String userId,
@@ -33,8 +29,5 @@ public record AdminPendingDeleteUserListToolResponse
             String deleteScheduleTime,
             Integer deleteUserSeq,
             String deleteUserId,
-            UserStatus deleteUserStatus
-    )
-    {
-    }
+            UserStatus deleteUserStatus) {}
 }

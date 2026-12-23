@@ -1,10 +1,10 @@
 package com.stowbase.permission.model;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import com.stowbase.permission.data.ResourceShareChainItem;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * ResourceShareFarthest.from() 단위 검증 (DB/Spring 불필요한 순수 함수).
@@ -22,35 +22,44 @@ class ResourceShareFarthestTest {
      * 자르는 기준은 공유가 걸린 조상(ancestorResourceSeq)이다 — 대상자 지정 공유는 farthestShareResourceSeq 도
      * 같은 값으로 채워지지만, 링크 공유는 그쪽이 null 이라 기준이 되지 못한다.
      */
-    private ResourceShareChainItem item(long resourceSeq, Long shareRootResourceSeq,
-                                        Long parentFolderSeq, String parentFolderName,
-                                        String fullPathSeq, String fullPath, String farthestResourceName) {
+    private ResourceShareChainItem item(
+            long resourceSeq,
+            Long shareRootResourceSeq,
+            Long parentFolderSeq,
+            String parentFolderName,
+            String fullPathSeq,
+            String fullPath,
+            String farthestResourceName) {
         return ResourceShareChainItem.builder()
-                                     .userSeq(859)
-                                     .resourceSeq(resourceSeq)
-                                     .ancestorResourceSeq(shareRootResourceSeq)
-                                     .farthestShareResourceSeq(shareRootResourceSeq)
-                                     .parentFolderSeq(parentFolderSeq)
-                                     .parentFolderName(parentFolderName)
-                                     .fullPathSeq(fullPathSeq)
-                                     .fullPath(fullPath)
-                                     .farthestResourceName(farthestResourceName)
-                                     .build();
+                .userSeq(859)
+                .resourceSeq(resourceSeq)
+                .ancestorResourceSeq(shareRootResourceSeq)
+                .farthestShareResourceSeq(shareRootResourceSeq)
+                .parentFolderSeq(parentFolderSeq)
+                .parentFolderName(parentFolderName)
+                .fullPathSeq(fullPathSeq)
+                .fullPath(fullPath)
+                .farthestResourceName(farthestResourceName)
+                .build();
     }
 
     /** 링크 공유 row: 대상자 행이 없어 farthestShareResourceSeq 가 비고 ancestorResourceSeq 만 채워진다. */
-    private ResourceShareChainItem linkItem(long resourceSeq, Long shareRootResourceSeq,
-                                            Long parentFolderSeq, String parentFolderName,
-                                            String fullPathSeq, String fullPath) {
+    private ResourceShareChainItem linkItem(
+            long resourceSeq,
+            Long shareRootResourceSeq,
+            Long parentFolderSeq,
+            String parentFolderName,
+            String fullPathSeq,
+            String fullPath) {
         return ResourceShareChainItem.builder()
-                                     .userSeq(859)
-                                     .resourceSeq(resourceSeq)
-                                     .ancestorResourceSeq(shareRootResourceSeq)
-                                     .parentFolderSeq(parentFolderSeq)
-                                     .parentFolderName(parentFolderName)
-                                     .fullPathSeq(fullPathSeq)
-                                     .fullPath(fullPath)
-                                     .build();
+                .userSeq(859)
+                .resourceSeq(resourceSeq)
+                .ancestorResourceSeq(shareRootResourceSeq)
+                .parentFolderSeq(parentFolderSeq)
+                .parentFolderName(parentFolderName)
+                .fullPathSeq(fullPathSeq)
+                .fullPath(fullPath)
+                .build();
     }
 
     @Test

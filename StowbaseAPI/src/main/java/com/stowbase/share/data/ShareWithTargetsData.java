@@ -1,19 +1,18 @@
 package com.stowbase.share.data;
 
 import com.stowbase.user.enums.UserStatus;
-import lombok.*;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.*;
 
 @Getter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class ShareWithTargetsData {
-    
+
     private Long shareSeq;
     private Integer userSeq;
     private Long resourceSeq;
@@ -31,14 +30,16 @@ public class ShareWithTargetsData {
 
     /** 지금 대상 사용자 */
     public Set<Integer> targetUserSeqs() {
-        return targets == null ? Set.of() : targets.stream().map(ShareTargetItem::getUserSeq).collect(Collectors.toUnmodifiableSet());
+        return targets == null
+                ? Set.of()
+                : targets.stream().map(ShareTargetItem::getUserSeq).collect(Collectors.toUnmodifiableSet());
     }
-    
+
     @Getter
     @Builder
     @NoArgsConstructor
     @AllArgsConstructor(access = AccessLevel.PRIVATE)
-    public static class ShareTargetItem{
+    public static class ShareTargetItem {
         private Long shareTargetSeq;
         private Integer userSeq;
         private String userId;

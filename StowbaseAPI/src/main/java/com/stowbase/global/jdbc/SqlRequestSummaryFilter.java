@@ -1,10 +1,19 @@
 package com.stowbase.global.jdbc;
 
-import jakarta.servlet.FilterChain;
+import static com.stowbase.global.jdbc.SqlLogListener.DIM;
+import static com.stowbase.global.jdbc.SqlLogListener.GREEN_BOLD;
+import static com.stowbase.global.jdbc.SqlLogListener.MAGENTA_BOLD;
+import static com.stowbase.global.jdbc.SqlLogListener.RESET;
+import static com.stowbase.global.jdbc.SqlLogListener.YELLOW;
+
 import com.stowbase.util.LogSafe;
+import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.StringJoiner;
+import java.util.concurrent.TimeUnit;
 import org.apache.logging.log4j.Level;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -13,16 +22,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
-import java.util.StringJoiner;
-import java.util.concurrent.TimeUnit;
-
-import static com.stowbase.global.jdbc.SqlLogListener.DIM;
-import static com.stowbase.global.jdbc.SqlLogListener.GREEN_BOLD;
-import static com.stowbase.global.jdbc.SqlLogListener.MAGENTA_BOLD;
-import static com.stowbase.global.jdbc.SqlLogListener.RESET;
-import static com.stowbase.global.jdbc.SqlLogListener.YELLOW;
 
 /**
  * 요청 끝 SQL 요약 한 줄(local 전용, {@link SqlLogListener} 와 같은 조건) — 메서드·URI·테넌트·사용자·쿼리 수(종류별)·SQL 합계 시간·요청 시간·커밋/롤백 수.
@@ -63,28 +62,67 @@ public class SqlRequestSummaryFilter extends OncePerRequestFilter {
     private static void summarize(HttpServletRequest request, SqlRequestStats stats, long requestNanos) {
         boolean many = stats.queries() > MANY_QUERIES;
         boolean slow = stats.sqlNanos() > TimeUnit.MILLISECONDS.toNanos(SLOW_SQL_MS);
-        SqlRequestStats.Repeat repeat = stats.mostRepeated().filter(r -> r.count() >= REPEAT_WARN).orElse(null);
+        SqlRequestStats.Repeat repeat =
+                stats.mostRepeated().filter(r -> r.count() >= REPEAT_WARN).orElse(null);
 
         StringJoiner verbs = new StringJoiner(", ");
         stats.verbs().forEach((verb, count) -> verbs.add(verb.name().toLowerCase() + " " + count));
 
         StringBuilder sb = new StringBuilder()
-                .append(request.getMethod()).append(' ').append(LogSafe.of(request.getRequestURI()))
-                .append(DIM).append(" tenant=").append(orDash(stats.tenantSeq())).append(" user=").append(orDash(stats.userSeq()))
-                .append(" → ").append(RESET)
-                .append(many ? YELLOW : "").append(stats.queries()).append(stats.queries() == 1 ? " query" : " queries").append(RESET)
-                .append(DIM).append(" (").append(verbs).append(") | ").append(RESET)
-                .append("sql ").append(slow ? YELLOW + ms(stats.sqlNanos()) + RESET : SqlLogListener.elapsed(stats.sqlNanos()))
-                .append(DIM).append(" | req ").append(ms(requestNanos)).append(RESET);
+                .append(request.getMethod())
+                .append(' ')
+                .append(LogSafe.of(request.getRequestURI()))
+                .append(DIM)
+                .append(" tenant=")
+                .append(orDash(stats.tenantSeq()))
+                .append(" user=")
+                .append(orDash(stats.userSeq()))
+                .append(" → ")
+                .append(RESET)
+                .append(many ? YELLOW : "")
+                .append(stats.queries())
+                .append(stats.queries() == 1 ? " query" : " queries")
+                .append(RESET)
+                .append(DIM)
+                .append(" (")
+                .append(verbs)
+                .append(") | ")
+                .append(RESET)
+                .append("sql ")
+                .append(slow ? YELLOW + ms(stats.sqlNanos()) + RESET : SqlLogListener.elapsed(stats.sqlNanos()))
+                .append(DIM)
+                .append(" | req ")
+                .append(ms(requestNanos))
+                .append(RESET);
         if (stats.commits() > 0) {
-            sb.append(DIM).append(" | ").append(RESET).append(GREEN_BOLD).append("commit ").append(stats.commits()).append(RESET);
+            sb.append(DIM)
+                    .append(" | ")
+                    .append(RESET)
+                    .append(GREEN_BOLD)
+                    .append("commit ")
+                    .append(stats.commits())
+                    .append(RESET);
         }
         if (stats.rollbacks() > 0) {
-            sb.append(DIM).append(" | ").append(RESET).append(MAGENTA_BOLD).append("rollback ").append(stats.rollbacks()).append(RESET);
+            sb.append(DIM)
+                    .append(" | ")
+                    .append(RESET)
+                    .append(MAGENTA_BOLD)
+                    .append("rollback ")
+                    .append(stats.rollbacks())
+                    .append(RESET);
         }
         if (repeat != null) {
-            sb.append(DIM).append(" | ").append(RESET).append(YELLOW)
-                    .append("same query ×").append(repeat.count()).append(" at ").append(repeat.caller()).append(" — N+1?").append(RESET);
+            sb.append(DIM)
+                    .append(" | ")
+                    .append(RESET)
+                    .append(YELLOW)
+                    .append("same query ×")
+                    .append(repeat.count())
+                    .append(" at ")
+                    .append(repeat.caller())
+                    .append(" — N+1?")
+                    .append(RESET);
         }
         log.log(many || slow || repeat != null ? Level.WARN : Level.INFO, sb.toString());
     }

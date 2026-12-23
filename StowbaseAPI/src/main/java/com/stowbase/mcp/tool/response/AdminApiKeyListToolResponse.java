@@ -1,10 +1,8 @@
 package com.stowbase.mcp.tool.response;
 
 import com.stowbase.apikey.enums.ApiKeyStatus;
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.RoleType;
-
 import java.util.List;
 
 /**
@@ -15,16 +13,13 @@ import java.util.List;
  * 날짜는 String — ToolDateTimeSupport 참고. 커서가 apiKeySeq 단일 기준이라
  * nextCursorValue/nextCursorType은 항상 null이다 (웹 계약 동일 — 페이지 이동은 nextCursor만 쓴다).
  */
-public record AdminApiKeyListToolResponse
-(
-    List<AdminApiKeyItem> apiKeys,
-    int pageSize,
-    Number nextCursor,
-    Object nextCursorValue,
-    ResourceType nextCursorType,
-    boolean hasNext
-)
-{
+public record AdminApiKeyListToolResponse(
+        List<AdminApiKeyItem> apiKeys,
+        int pageSize,
+        Number nextCursor,
+        Object nextCursorValue,
+        ResourceType nextCursorType,
+        boolean hasNext) {
     public record AdminApiKeyItem(
             Integer apiKeySeq,
             String keyName,
@@ -44,8 +39,5 @@ public record AdminApiKeyListToolResponse
             String lastUsedDate,
             String registerDate,
             /* 보호 키 — 슈퍼관리자가 보호 키로 지정한 키(발급 pt=true 또는 보호 설정 API)로, 관리자 경로에서는 만료일·활성화·비활성화·재발급이 거부된다(API_KEY_PROTECTED) */
-            Boolean isProtected
-    )
-    {
-    }
+            Boolean isProtected) {}
 }

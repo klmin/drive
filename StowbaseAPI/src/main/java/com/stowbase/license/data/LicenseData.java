@@ -1,9 +1,8 @@
 package com.stowbase.license.data;
 
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.time.Instant;
 
 /** 테넌트 라이선스 행 — 읽기 전용 값(라이선스 검증·캐시). getter 이름은 엔티티 {@code License} 와 같다. */
 @Getter

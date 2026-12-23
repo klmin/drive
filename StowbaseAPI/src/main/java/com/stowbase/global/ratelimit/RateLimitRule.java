@@ -1,7 +1,6 @@
 package com.stowbase.global.ratelimit;
 
 import io.github.bucket4j.BucketConfiguration;
-
 import java.time.Duration;
 
 /**

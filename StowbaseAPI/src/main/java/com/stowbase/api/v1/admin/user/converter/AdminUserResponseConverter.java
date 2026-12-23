@@ -14,9 +14,8 @@ import com.stowbase.application.admin.user.info.AdminUserLogInfo;
 import com.stowbase.application.admin.user.info.AdminUserSearchInfo;
 import com.stowbase.application.admin.user.info.AdminUserStorageUsageInfo;
 import com.stowbase.application.page.CursorPageInfo;
-import org.mapstruct.Mapper;
-
 import java.util.List;
+import org.mapstruct.Mapper;
 
 /**
  * application Info → 웹 응답 변환 전담. 도메인 data → Info 조립은 application의 AdminUserInfoConverter가 담당한다.
@@ -37,7 +36,7 @@ public interface AdminUserResponseConverter {
     List<AdminUserSearchResponse> toSearchResponse(List<AdminUserSearchInfo> infos);
 
     default CursorApiPage<?> toCursorApiPage(CursorPageInfo<?> info) {
-        return CursorApiPage.of(info.pageSize(), info.nextCursorValue(), info.nextCursor(), info.nextCursorType(), info.hasNext());
+        return CursorApiPage.of(
+                info.pageSize(), info.nextCursorValue(), info.nextCursor(), info.nextCursorType(), info.hasNext());
     }
-
 }

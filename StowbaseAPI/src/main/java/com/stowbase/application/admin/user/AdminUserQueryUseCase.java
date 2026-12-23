@@ -1,7 +1,5 @@
 package com.stowbase.application.admin.user;
 
-import com.stowbase.tenant.policy.TenantFeatureRequired;
-import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.application.admin.converter.AdminInfoConverter;
 import com.stowbase.application.admin.info.AdminUserDetailInfo;
@@ -20,17 +18,18 @@ import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.metrics.user.service.UserMetricsService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
 import com.stowbase.user.data.UserListData;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.userlog.service.UserLogFindService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 진입점(내부 API·MCP) 공용 관리자 계정 조회 usecase — 계정 목록(사용자·관리자 통합), 단건, 검색, 로그, 사용량, 상태 일괄 조회.
@@ -75,8 +74,13 @@ public class AdminUserQueryUseCase {
         Integer tenantSeq = TenantContext.getOrThrow();
         var query = adminUserCommandConverter.toListQuery(command, roles, tenantSeq);
         var list = userFindService.findDisplayableUsers(query);
-        return CursorPageInfo.of(adminUserInfoConverter.toListInfos(list), list, command.pageSize(),
-                null, UserListData::getUserSeq, null);
+        return CursorPageInfo.of(
+                adminUserInfoConverter.toListInfos(list),
+                list,
+                command.pageSize(),
+                null,
+                UserListData::getUserSeq,
+                null);
     }
 
     /**
@@ -89,7 +93,7 @@ public class AdminUserQueryUseCase {
         return adminInfoConverter.toDetailInfo(user, user.getRoles());
     }
 
-    public AdminUserStorageUsageInfo storageUsage(int userSeq){
+    public AdminUserStorageUsageInfo storageUsage(int userSeq) {
         var result = userMetricsService.getStorageUsageMetrics(userSeq);
         return adminUserInfoConverter.toStorageUsageInfo(result);
     }
@@ -103,13 +107,19 @@ public class AdminUserQueryUseCase {
     }
 
     /** 사용자 Log 목록 — 커서는 userLogSeq 단일 기준이라 nextCursorValue/nextCursorType은 항상 null (웹 계약 동일) */
-    public CursorPageInfo<AdminUserLogInfo> findUserLogs(Integer userSeq, AdminUserLogListCommand command){
+    public CursorPageInfo<AdminUserLogInfo> findUserLogs(Integer userSeq, AdminUserLogListCommand command) {
         // 도메인 서비스가 웹 페이징 요청 타입을 그대로 받는 기존 계약이라 여기서 재조립한다
-        var pagingRequest = new CursorPagingRequest(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize());
+        var pagingRequest = new CursorPagingRequest(
+                command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize());
         var response = userLogFindService.findMyLogs(userSeq, pagingRequest);
         var page = response.getPage();
-        return new CursorPageInfo<>(adminUserInfoConverter.toLogInfos(response.getList()),
-                page.getPageSize(), page.getNextCursorValue(), page.getNextCursor(), page.getNextCursorType(), page.isHasNext());
+        return new CursorPageInfo<>(
+                adminUserInfoConverter.toLogInfos(response.getList()),
+                page.getPageSize(),
+                page.getNextCursorValue(),
+                page.getNextCursor(),
+                page.getNextCursorType(),
+                page.isHasNext());
     }
 
     /**
@@ -156,5 +166,4 @@ public class AdminUserQueryUseCase {
         }
         return userStatuses;
     }
-
 }

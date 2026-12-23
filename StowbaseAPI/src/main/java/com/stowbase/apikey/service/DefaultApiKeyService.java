@@ -12,23 +12,22 @@ import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.util.Base62TokenGenerator;
 import com.stowbase.valid.StowbaseAssert;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.Instant;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional
 public class DefaultApiKeyService implements ApiKeyService {
-    
+
     private static final int API_KEY_LENGTH = 32;
 
     /** 관리자 범위가 바꿀 수 있는 키 role — SUPER_ADMIN 키는 제외(EnumSet: role NULL 이면 false) */
@@ -131,12 +130,17 @@ public class DefaultApiKeyService implements ApiKeyService {
 
     /** 관리자 범위 — 자기 테넌트의 ADMIN·USER 키 */
     private ApiKey loadInTenant(int apiKeySeq, Integer tenantSeq) {
-        return requireChangeable(load(apiKeySeq, k -> tenantSeq != null && tenantSeq.equals(k.getTenantSeq()) && TENANT_ROLES.contains(k.getRoleType())));
+        return requireChangeable(load(
+                apiKeySeq,
+                k -> tenantSeq != null
+                        && tenantSeq.equals(k.getTenantSeq())
+                        && TENANT_ROLES.contains(k.getRoleType())));
     }
 
     /** 사용자 범위 — 본인이 발급한 키 */
     private ApiKey loadInRegisterUser(int apiKeySeq, Integer registerUserSeq) {
-        return requireChangeable(load(apiKeySeq, k -> registerUserSeq != null && registerUserSeq.equals(k.getRegisterUserSeq())));
+        return requireChangeable(
+                load(apiKeySeq, k -> registerUserSeq != null && registerUserSeq.equals(k.getRegisterUserSeq())));
     }
 
     /**
@@ -162,6 +166,7 @@ public class DefaultApiKeyService implements ApiKeyService {
         }
         return apiKey;
     }
+
     @Override
     public void deleteByTenant(Integer tenantSeq) {
         apiKeyRepository.deleteByTenant(tenantSeq);

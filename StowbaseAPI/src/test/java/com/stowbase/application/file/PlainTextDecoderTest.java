@@ -1,12 +1,10 @@
 package com.stowbase.application.file;
 
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.UnsupportedEncodingException;
-import java.nio.charset.StandardCharsets;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * 평문 디코딩 3단(UTF-8 검증 → ICU 신뢰도 문턱 → MS949 기본값) 회귀 테스트.
@@ -63,13 +61,14 @@ class PlainTextDecoderTest {
     @Test
     @DisplayName("ISO-8859-1 독일어 — ICU 고신뢰 감지 (구 방식에서는 � 치환됐던 케이스)")
     void latin1German() throws UnsupportedEncodingException {
-        assertDecodes("Die jährliche Abrechnung erfolgt über das Steuerportal. Prüfen Sie die Unterlagen.", "ISO-8859-1");
+        assertDecodes(
+                "Die jährliche Abrechnung erfolgt über das Steuerportal. Prüfen Sie die Unterlagen.", "ISO-8859-1");
     }
 
     @Test
     @DisplayName("UTF-8 BOM — 제거 후 반환")
     void utf8Bom() {
-        byte[] withBom = new byte[]{(byte) 0xEF, (byte) 0xBB, (byte) 0xBF, 'a', 'b'};
+        byte[] withBom = new byte[] {(byte) 0xEF, (byte) 0xBB, (byte) 0xBF, 'a', 'b'};
         assertThat(PlainTextDecoder.decode(withBom, THRESHOLD)).isEqualTo("ab");
     }
 

@@ -1,5 +1,9 @@
 package com.stowbase.superadmin.token.service;
 
+import static com.stowbase.fixture.UserFixture.TEST_SUPER_ADMIN_01;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.auth.utils.TokenHasher;
 import com.stowbase.common.ServiceTest;
 import com.stowbase.global.exception.ApiRuntimeException;
@@ -7,18 +11,12 @@ import com.stowbase.superadmin.exception.SuperAdminErrorCode;
 import com.stowbase.superadmin.token.entity.TenantAccessToken;
 import com.stowbase.superadmin.token.repository.TenantAccessTokenRepository;
 import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
-import com.stowbase.user.enums.RoleType;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-
-import java.time.Instant;
-
-import static com.stowbase.fixture.UserFixture.TEST_SUPER_ADMIN_01;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("TenantAccessToken [Service Layer] -> DefaultTenantAccessTokenService 테스트")
 class DefaultTenantAccessTokenServiceTest extends ServiceTest {
@@ -35,7 +33,9 @@ class DefaultTenantAccessTokenServiceTest extends ServiceTest {
     @BeforeEach
     void setup() {
         insertUserWithRole(TEST_SUPER_ADMIN_01.toUser(), TEST_SUPER_ADMIN_01.getRoleType());
-        superAdminUserSeq = userQueryRepository.findActiveSuperAdminAuthByUserId(TEST_SUPER_ADMIN_01.getUserId()).getUserSeq();
+        superAdminUserSeq = userQueryRepository
+                .findActiveSuperAdminAuthByUserId(TEST_SUPER_ADMIN_01.getUserId())
+                .getUserSeq();
     }
 
     @Nested
@@ -67,8 +67,10 @@ class DefaultTenantAccessTokenServiceTest extends ServiceTest {
             String secondToken = tenantAccessTokenService.issue(superAdminUserSeq, TENANT_SEQ);
 
             // then
-            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(firstToken))).isNull();
-            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(secondToken))).isNotNull();
+            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(firstToken)))
+                    .isNull();
+            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(secondToken)))
+                    .isNotNull();
         }
 
         @Test
@@ -82,7 +84,8 @@ class DefaultTenantAccessTokenServiceTest extends ServiceTest {
             tenantAccessTokenService.issue(superAdminUserSeq, otherTenantSeq);
 
             // then
-            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(tokenForTenant1))).isNotNull();
+            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(tokenForTenant1)))
+                    .isNotNull();
         }
 
         @Test
@@ -114,7 +117,8 @@ class DefaultTenantAccessTokenServiceTest extends ServiceTest {
             // then
             assertThat(result.superAdminUserSeq()).isEqualTo(superAdminUserSeq);
             assertThat(result.tenantSeq()).isEqualTo(TENANT_SEQ);
-            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(rawToken))).isNull();
+            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(rawToken)))
+                    .isNull();
         }
 
         @Test
@@ -132,8 +136,7 @@ class DefaultTenantAccessTokenServiceTest extends ServiceTest {
             String rawToken = "expiredtoken1234567890123456";
             Instant past = Instant.now().minusSeconds(10);
             tenantAccessTokenRepository.save(
-                    TenantAccessToken.of(superAdminUserSeq, TENANT_SEQ, TokenHasher.hash(rawToken), past, past)
-            );
+                    TenantAccessToken.of(superAdminUserSeq, TENANT_SEQ, TokenHasher.hash(rawToken), past, past));
 
             // when - then
             assertThatThrownBy(() -> tenantAccessTokenService.consumeAndGet(rawToken))
@@ -166,20 +169,20 @@ class DefaultTenantAccessTokenServiceTest extends ServiceTest {
             Instant past = Instant.now().minusSeconds(60);
             Instant future = Instant.now().plusSeconds(300);
 
-            tenantAccessTokenRepository.save(
-                    TenantAccessToken.of(superAdminUserSeq, 1, TokenHasher.hash("expiredtoken111111111111111111"), past, past)
-            );
-            tenantAccessTokenRepository.save(
-                    TenantAccessToken.of(superAdminUserSeq, 2, TokenHasher.hash("validtoken1111111111111111111"), past, future)
-            );
+            tenantAccessTokenRepository.save(TenantAccessToken.of(
+                    superAdminUserSeq, 1, TokenHasher.hash("expiredtoken111111111111111111"), past, past));
+            tenantAccessTokenRepository.save(TenantAccessToken.of(
+                    superAdminUserSeq, 2, TokenHasher.hash("validtoken1111111111111111111"), past, future));
 
             // when
             int deletedCount = tenantAccessTokenRepository.deleteExpiredTokens(Instant.now());
 
             // then
             assertThat(deletedCount).isEqualTo(1);
-            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash("expiredtoken111111111111111111"))).isNull();
-            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash("validtoken1111111111111111111"))).isNotNull();
+            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash("expiredtoken111111111111111111")))
+                    .isNull();
+            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash("validtoken1111111111111111111")))
+                    .isNotNull();
         }
 
         @Test
@@ -189,11 +192,13 @@ class DefaultTenantAccessTokenServiceTest extends ServiceTest {
             String rawToken = tenantAccessTokenService.issue(superAdminUserSeq, TENANT_SEQ);
 
             // when
-            int deletedCount = tenantAccessTokenRepository.deleteExpiredTokens(Instant.now().minusSeconds(10));
+            int deletedCount = tenantAccessTokenRepository.deleteExpiredTokens(
+                    Instant.now().minusSeconds(10));
 
             // then
             assertThat(deletedCount).isEqualTo(0);
-            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(rawToken))).isNotNull();
+            assertThat(tenantAccessTokenRepository.findByTokenHash(TokenHasher.hash(rawToken)))
+                    .isNotNull();
         }
     }
 }

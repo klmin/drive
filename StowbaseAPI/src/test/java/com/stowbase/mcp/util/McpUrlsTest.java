@@ -1,11 +1,11 @@
 package com.stowbase.mcp.util;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.mcp.constants.McpConstants;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("McpUrls.baseUrl — 요청 기준 베이스 URL + contextPath")
 class McpUrlsTest {
@@ -33,7 +33,8 @@ class McpUrlsTest {
     }
 
     @Test
-    @DisplayName("PATH 테넌트 모드(래퍼 contextPath=/t/acme)면 뒤에 붙어 SAS issuer 와 같은 형태가 된다 — RS 메타는 접두형(issuer + /.well-known/…/mcp)")
+    @DisplayName(
+            "PATH 테넌트 모드(래퍼 contextPath=/t/acme)면 뒤에 붙어 SAS issuer 와 같은 형태가 된다 — RS 메타는 접두형(issuer + /.well-known/…/mcp)")
     void appendsContextPath() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setScheme("https");

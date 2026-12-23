@@ -9,14 +9,13 @@ import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.service.ShareService;
 import com.stowbase.share.target.service.ShareTargetService;
 import com.stowbase.starred.service.StarredService;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 
 @Slf4j
 @Service
@@ -44,7 +43,7 @@ public class DefaultGlobalShareCleanUpService implements GlobalShareCleanUpServi
 
     @Override
     public void apply(Integer tenantSeq, ShareCleanupPlan plan) {
-        
+
         if (plan.isNoop()) {
             return;
         }
@@ -58,7 +57,7 @@ public class DefaultGlobalShareCleanUpService implements GlobalShareCleanUpServi
         // 1) 불허된 scope 공유를 통째로 삭제(메타데이터 → 대상 → share 순으로 살아있는 share 와 조인).
         //    대상(share_target)은 shareService.deleteByTenantAndScopes 내부에서 함께 삭제한다.
         List<String> shareTypes = toShareTypeNames(plan.deleteScopes());
-        
+
         if (!shareTypes.isEmpty()) {
             recentService.deleteSharedByTenantAndShareTypes(tenantSeq, shareTypes);
             starredService.deleteSharedByTenantAndShareTypes(tenantSeq, shareTypes);

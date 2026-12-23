@@ -15,11 +15,13 @@ public class UnsharedPlanner implements NotificationPlanner {
     public ActionType supports() {
         return ActionType.UNSHARED;
     }
-    
+
     @Override
     public NotificationPlannerResult plan(NotificationPlannerDto dto) {
-        StowbaseAssert.throwIfAnyNoText(NotificationEventErrorCode.REQUIRED.getMessage(), dto.getUserName(), dto.getFileName());
-        var notificationPayload = new UnsharedPayload(dto.getUserName(), dto.getFileName(), dto.getTenantSeq(), dto.getTenantName());
+        StowbaseAssert.throwIfAnyNoText(
+                NotificationEventErrorCode.REQUIRED.getMessage(), dto.getUserName(), dto.getFileName());
+        var notificationPayload =
+                new UnsharedPayload(dto.getUserName(), dto.getFileName(), dto.getTenantSeq(), dto.getTenantName());
         return new NotificationPlannerResult(notificationPayload, dto.getTargetUserSeqList());
     }
 }

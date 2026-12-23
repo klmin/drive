@@ -1,14 +1,13 @@
 package com.stowbase.share.setting.repository;
 
-import org.springframework.data.jpa.repository.Modifying;
 import com.stowbase.share.setting.data.ShareSettingData;
 import com.stowbase.share.setting.entity.ShareSetting;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
 
 /**
  * tb_share_setting Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultShareSettingQueryRepository}(읽기 — JPQL 생성자 식)·{@link DefaultShareSettingRepository}(기본 행 save) 만 주입받아 위임한다.

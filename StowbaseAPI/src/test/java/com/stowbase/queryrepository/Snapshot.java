@@ -1,7 +1,5 @@
 package com.stowbase.queryrepository;
 
-import org.assertj.core.api.SoftAssertions;
-
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -10,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
+import org.assertj.core.api.SoftAssertions;
 
 /** 라벨 → 결과 문자열({@link Render}) 모음 — 예외는 예외 클래스 이름으로 남긴다. */
 final class Snapshot {
@@ -41,9 +40,12 @@ final class Snapshot {
         try {
             Path file = Path.of("build", "snapshots", name + ".txt");
             Files.createDirectories(file.getParent());
-            Files.writeString(file, got.entrySet().stream()
-                    .map(e -> "                Map.entry(" + quote(e.getKey()) + ", " + quote(e.getValue()) + ")")
-                    .collect(Collectors.joining(",\n", "", "\n")));
+            Files.writeString(
+                    file,
+                    got.entrySet().stream()
+                            .map(e ->
+                                    "                Map.entry(" + quote(e.getKey()) + ", " + quote(e.getValue()) + ")")
+                            .collect(Collectors.joining(",\n", "", "\n")));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

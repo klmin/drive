@@ -4,11 +4,10 @@ import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.enums.TenantStatus;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.query.TenantListQuery;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_tenant 읽기 — 전부 JPQL({@link TenantJpaRepository}) DTO·스칼라, 엔티티를 영속성 컨텍스트에 올리지 않는다(생성자 식 — detach 불필요, W6). 쓰기는 {@link DefaultTenantRepository}.
@@ -28,7 +27,9 @@ public class DefaultTenantQueryRepository implements TenantQueryRepository {
 
     @Override
     public TenantData findByTenantSeq(Integer tenantSeq) {
-        return tenantSeq == null ? null : jpaRepository.findFullByTenantSeq(tenantSeq).orElse(null);
+        return tenantSeq == null
+                ? null
+                : jpaRepository.findFullByTenantSeq(tenantSeq).orElse(null);
     }
 
     @Override
@@ -38,7 +39,9 @@ public class DefaultTenantQueryRepository implements TenantQueryRepository {
 
     @Override
     public TenantData findBySubdomain(String subdomain) {
-        return jpaRepository.findBasicBySubdomain(subdomain, Limit.of(1)).stream().findFirst().orElse(null);
+        return jpaRepository.findBasicBySubdomain(subdomain, Limit.of(1)).stream()
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
@@ -60,7 +63,9 @@ public class DefaultTenantQueryRepository implements TenantQueryRepository {
     @Override
     public List<TenantData> findAll(TenantListQuery query) {
         var page = query.getPage();
-        Limit limit = page.getPageSize() == null ? Limit.unlimited() : Limit.of(page.getPageSize()); // null = 제한 없음(구 FETCH FIRST NULL)
+        Limit limit = page.getPageSize() == null
+                ? Limit.unlimited()
+                : Limit.of(page.getPageSize()); // null = 제한 없음(구 FETCH FIRST NULL)
         TenantType tenantType = query.getTenantType();
         if (tenantType == null) {
             return page.getCursorId() == null

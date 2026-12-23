@@ -2,7 +2,6 @@ package com.stowbase.recent.repository;
 
 import com.stowbase.recent.data.RecentData;
 import com.stowbase.recent.query.RecentListQuery;
-
 import java.util.List;
 
 /**

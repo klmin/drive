@@ -20,7 +20,10 @@ public class DefaultSmtpConfigQueryRepository implements SmtpConfigQueryReposito
         if (smtpConfigSeq == null || tenantSeq == null) {
             return null;
         }
-        return jpaRepository.findDataBySmtpConfigSeq(smtpConfigSeq).filter(d -> tenantSeq.equals(d.getTenantSeq())).orElse(null);
+        return jpaRepository
+                .findDataBySmtpConfigSeq(smtpConfigSeq)
+                .filter(d -> tenantSeq.equals(d.getTenantSeq()))
+                .orElse(null);
     }
 
     @Override

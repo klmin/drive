@@ -1,6 +1,13 @@
 package com.stowbase.oauth2.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.oauth2.OAuth2UserPrincipal;
+import java.security.Principal;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -9,14 +16,6 @@ import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequ
 import org.springframework.security.oauth2.server.authorization.OAuth2Authorization;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.security.Principal;
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Boot 3.5(Jackson 2) 시절 oauth2_authorization 에 저장된 행을 Boot 4(Jackson 3) 매퍼가 그대로 읽는지.
@@ -45,7 +44,9 @@ class OAuth2AuthorizationJackson2CompatibilityTest {
         assertThat(principal.getUserSeq()).isEqualTo(10);
         assertThat(principal.getTenantSeq()).isEqualTo(1);
         assertThat(principal.getRoles()).containsExactly("ROLE_USER");
-        assertThat(authentication.getAuthorities()).extracting(GrantedAuthority::getAuthority).containsExactly("ROLE_USER");
+        assertThat(authentication.getAuthorities())
+                .extracting(GrantedAuthority::getAuthority)
+                .containsExactly("ROLE_USER");
 
         var request = (OAuth2AuthorizationRequest) attributes.get(OAuth2AuthorizationRequest.class.getName());
         assertThat(request.getClientId()).isEqualTo("client-1");
@@ -63,7 +64,8 @@ class OAuth2AuthorizationJackson2CompatibilityTest {
         assertThat(claims.get("aud")).isEqualTo(List.of("client-1", "https://stowbase.example.com/mcp"));
         assertThat(claims.get("scope")).isEqualTo(Set.of("stowbase.read"));
         assertThat(claims.get("iat")).isEqualTo(Instant.parse("2026-12-01T00:00:00Z"));
-        assertThat(metadata.get(OAuth2Authorization.Token.INVALIDATED_METADATA_NAME)).isEqualTo(false);
+        assertThat(metadata.get(OAuth2Authorization.Token.INVALIDATED_METADATA_NAME))
+                .isEqualTo(false);
     }
 
     @Test
@@ -72,7 +74,8 @@ class OAuth2AuthorizationJackson2CompatibilityTest {
         Map<String, Object> attributes = mapper.readValue(JACKSON2_ATTRIBUTES, new TypeReference<>() {});
         Map<String, Object> reread = mapper.readValue(mapper.writeValueAsString(attributes), new TypeReference<>() {});
 
-        var principal = (OAuth2UserPrincipal) ((UsernamePasswordAuthenticationToken) reread.get(Principal.class.getName())).getPrincipal();
+        var principal = (OAuth2UserPrincipal)
+                ((UsernamePasswordAuthenticationToken) reread.get(Principal.class.getName())).getPrincipal();
         assertThat(principal.getRoles()).containsExactly("ROLE_USER");
     }
 }

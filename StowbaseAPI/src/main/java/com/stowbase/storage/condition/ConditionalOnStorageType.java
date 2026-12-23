@@ -1,12 +1,11 @@
 package com.stowbase.storage.condition;
 
 import com.stowbase.storage.enums.StorageType;
-import org.springframework.context.annotation.Conditional;
-
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import org.springframework.context.annotation.Conditional;
 
 /**
  * {@code storage.type}이 지정한 종류 중 하나일 때만 빈을 등록한다.

@@ -7,5 +7,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum ResourceLocation {
-    MY, SHARE
+    MY,
+    SHARE
 }

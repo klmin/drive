@@ -1,10 +1,14 @@
 package com.stowbase.api.v1.admin.sharesetting.usecase;
-import com.stowbase.common.AuditMockTest;
+
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.stowbase.api.v1.admin.sharesetting.converter.AdminShareSettingRequestConverter;
 import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
 import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
+import com.stowbase.common.AuditMockTest;
 import com.stowbase.global.security.TenantContext;
 import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
@@ -16,10 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
-
 /**
  * AdminShareSettingUseCase가 <b>SettingAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
  * SETTING_UPDATE가 채우는 context 내용은 {@code DefaultSettingAuditServiceTest}에서 검증한다.
@@ -29,12 +29,23 @@ class AdminShareSettingUseCaseAuditTest extends AuditMockTest {
 
     private static final int TENANT = 1;
 
-    @Mock private ShareSettingFacade shareSettingFacade;
-    @Mock private ShareSettingService shareSettingService;
-    @Mock private SystemConfigService systemConfigService;
-    @Mock private GlobalShareReconcileService globalShareReconcileService;
-    @Mock private AdminShareSettingRequestConverter requestConverter;
-    @Mock private SettingAuditService settingAuditService;
+    @Mock
+    private ShareSettingFacade shareSettingFacade;
+
+    @Mock
+    private ShareSettingService shareSettingService;
+
+    @Mock
+    private SystemConfigService systemConfigService;
+
+    @Mock
+    private GlobalShareReconcileService globalShareReconcileService;
+
+    @Mock
+    private AdminShareSettingRequestConverter requestConverter;
+
+    @Mock
+    private SettingAuditService settingAuditService;
 
     @InjectMocks
     private AdminShareSettingUseCase adminShareSettingUseCase;
@@ -46,8 +57,7 @@ class AdminShareSettingUseCaseAuditTest extends AuditMockTest {
 
         // 변경 전: 외부 공유 미허용(false), 슈퍼어드민 강제 아님
         var old = new EffectiveShareSetting(true, false, true, true, false);
-        given(shareSettingFacade.resolveWithEnforced(anyInt()))
-                .willReturn(new ResolvedShareSetting(false, old));
+        given(shareSettingFacade.resolveWithEnforced(anyInt())).willReturn(new ResolvedShareSetting(false, old));
 
         // 요청: 공유 on + 외부 공유 허용(esa=true) → 외부 공유 ON
         var request = new AdminShareSettingSaveRequest(true, true, true, true, false);

@@ -4,7 +4,6 @@ import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;
 import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
 import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
-
 import java.util.List;
 
 /**

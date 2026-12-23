@@ -1,7 +1,15 @@
 package com.stowbase.resource.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;
+import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,15 +19,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * W10 잠금 전환 확인 — 버전 작업 잠금을 JdbcClient FOR UPDATE(부분 엔티티)에서 {@code @Lock(PESSIMISTIC_WRITE)} 생성자 식(값)으로 바꾼 뒤에도 행 잠금이 실제로 걸리는지.
@@ -32,12 +31,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ResourceRowLockTest {
 
     private static final int ADMIN = 2;
-    private static final String NOWAIT = "SELECT resource_seq FROM tb_resource WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT";
+    private static final String NOWAIT =
+            "SELECT resource_seq FROM tb_resource WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT";
 
     @Autowired
     private ResourceRepository resourceRepository;
+
     @Autowired
     private TransactionTemplate transactionTemplate;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -52,9 +54,20 @@ class ResourceRowLockTest {
 
     private void commitFile() {
         transactionTemplate.executeWithoutResult(s -> {
-            Resource r = Resource.builder().userSeq(ADMIN).ownerSeq(ADMIN).latestOwnerSeq(ADMIN).resourceType(ResourceType.FILE)
-                    .resourceName("lock-res.txt").originalFileName("lock-res.txt").copyNumber(0).ext("txt").contentType("text/plain").sizeByte(1L)
-                    .versionRegisterDate(Instant.now()).registerUserSeq(ADMIN).build();
+            Resource r = Resource.builder()
+                    .userSeq(ADMIN)
+                    .ownerSeq(ADMIN)
+                    .latestOwnerSeq(ADMIN)
+                    .resourceType(ResourceType.FILE)
+                    .resourceName("lock-res.txt")
+                    .originalFileName("lock-res.txt")
+                    .copyNumber(0)
+                    .ext("txt")
+                    .contentType("text/plain")
+                    .sizeByte(1L)
+                    .versionRegisterDate(Instant.now())
+                    .registerUserSeq(ADMIN)
+                    .build();
             resourceRepository.save(r);
             resourceSeq = r.getResourceSeq();
         });
@@ -65,8 +78,10 @@ class ResourceRowLockTest {
     void lockResourceForVersioning_locksRow() {
         commitFile();
         transactionTemplate.executeWithoutResult(s -> {
-            assertThat(resourceRepository.lockResourceForVersioning(resourceSeq, ADMIN)).isNotNull();
-            CompletableFuture<List<?>> other = CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, resourceSeq));
+            assertThat(resourceRepository.lockResourceForVersioning(resourceSeq, ADMIN))
+                    .isNotNull();
+            CompletableFuture<List<?>> other =
+                    CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, resourceSeq));
             assertThatThrownBy(() -> other.get(10, TimeUnit.SECONDS))
                     .isInstanceOf(ExecutionException.class)
                     .hasCauseInstanceOf(DataAccessException.class);
@@ -82,15 +97,27 @@ class ResourceRowLockTest {
         commitFile();
         long outside = resourceSeq;
         try {
-            jdbc.update("UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?", "/987654321/" + inside + "/", ADMIN, inside);
-            jdbc.update("UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?", "/987654322/" + outside + "/", ADMIN, outside);
+            jdbc.update(
+                    "UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
+                    "/987654321/" + inside + "/",
+                    ADMIN,
+                    inside);
+            jdbc.update(
+                    "UPDATE tb_resource SET full_path_seq = ? WHERE user_seq = ? AND resource_seq = ?",
+                    "/987654322/" + outside + "/",
+                    ADMIN,
+                    outside);
             transactionTemplate.executeWithoutResult(s -> {
                 assertThat(resourceRepository.lockSubtree(ADMIN, "/987654321/")).containsExactly(inside);
-                CompletableFuture<List<?>> lockedRow = CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, inside));
+                CompletableFuture<List<?>> lockedRow =
+                        CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, inside));
                 assertThatThrownBy(() -> lockedRow.get(10, TimeUnit.SECONDS))
                         .isInstanceOf(ExecutionException.class)
                         .hasCauseInstanceOf(DataAccessException.class);
-                assertThat(CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, outside)).join()).as("다른 경로는 안 잠김").hasSize(1);
+                assertThat(CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, outside))
+                                .join())
+                        .as("다른 경로는 안 잠김")
+                        .hasSize(1);
             });
             assertThat(jdbc.queryForList(NOWAIT, ADMIN, inside)).as("커밋 뒤 해제").hasSize(1);
         } finally {

@@ -2,12 +2,11 @@ package com.stowbase.share.enums;
 
 import com.stowbase.permission.enums.Permission;
 import com.stowbase.resource.enums.ResourceType;
+import java.util.EnumSet;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.EnumSet;
-import java.util.Set;
 
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
@@ -21,7 +20,7 @@ public enum ShareType {
 
     private final String description;
 
-    public boolean isPublic(){
+    public boolean isPublic() {
         return this == ORG_LINK || this == PUBLIC_LINK;
     }
 
@@ -43,12 +42,19 @@ public enum ShareType {
     public Set<Permission> allowedPermissions(ResourceType resourceType) {
         boolean isFile = resourceType.isFile();
         return switch (this) {
-            case SPECIFIC_USERS -> isFile
-                    ? EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.DOWNLOAD, Permission.SHARE)
-                    : EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.UPLOAD, Permission.DOWNLOAD, Permission.SHARE);
-            case ORG_LINK -> isFile
-                    ? EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.DOWNLOAD)
-                    : EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.UPLOAD, Permission.DOWNLOAD);
+            case SPECIFIC_USERS ->
+                isFile
+                        ? EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.DOWNLOAD, Permission.SHARE)
+                        : EnumSet.of(
+                                Permission.VIEW,
+                                Permission.EDIT,
+                                Permission.UPLOAD,
+                                Permission.DOWNLOAD,
+                                Permission.SHARE);
+            case ORG_LINK ->
+                isFile
+                        ? EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.DOWNLOAD)
+                        : EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.UPLOAD, Permission.DOWNLOAD);
             case PUBLIC_LINK -> EnumSet.of(Permission.VIEW, Permission.EDIT, Permission.DOWNLOAD);
         };
     }

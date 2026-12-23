@@ -11,6 +11,13 @@ import com.stowbase.tenant.policy.TenantRestriction;
 import com.stowbase.tenant.policy.TenantRestrictionCondition;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Schema;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import org.springdoc.core.customizers.GlobalOperationCustomizer;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.core.MethodParameter;
@@ -19,14 +26,6 @@ import org.springframework.util.Assert;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.method.HandlerMethod;
-
-import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
 
 /**
  * OpenAPI 문서의 operation 마다 {@code x-stowbase} 확장 필드를 붙인다 — 문서를 읽는 쪽(Developers 플레이그라운드 등)이 쓴다.
@@ -51,6 +50,7 @@ public class StowbaseOperationExtensionCustomizer implements GlobalOperationCust
 
     /** operation 확장 필드 이름 — OpenAPI 확장은 x- 로 시작해야 한다 */
     public static final String STOWBASE_EXTENSION = "x-stowbase";
+
     private static final DefaultParameterNameDiscoverer PARAMETER_NAMES = new DefaultParameterNameDiscoverer();
 
     @Override
@@ -84,19 +84,24 @@ public class StowbaseOperationExtensionCustomizer implements GlobalOperationCust
             }
             String name = boundName(methodParameter);
             if (operation.getParameters() != null) {
-                operation.getParameters().stream().filter(parameter -> name.equals(parameter.getName())).forEach(parameter -> {
-                    if (!doc.description().isEmpty()) {
-                        parameter.setDescription(doc.description());
-                    }
-                    if (parameter.getSchema() != null) {
-                        applyTitle(parameter.getSchema(), doc);
-                    }
-                });
+                operation.getParameters().stream()
+                        .filter(parameter -> name.equals(parameter.getName()))
+                        .forEach(parameter -> {
+                            if (!doc.description().isEmpty()) {
+                                parameter.setDescription(doc.description());
+                            }
+                            if (parameter.getSchema() != null) {
+                                applyTitle(parameter.getSchema(), doc);
+                            }
+                        });
             }
             if (operation.getRequestBody() != null && operation.getRequestBody().getContent() != null) {
                 operation.getRequestBody().getContent().values().stream()
-                        .map(mediaType -> mediaType.getSchema() == null || mediaType.getSchema().getProperties() == null
-                                ? null : (Schema<?>) mediaType.getSchema().getProperties().get(name))
+                        .map(mediaType -> mediaType.getSchema() == null
+                                        || mediaType.getSchema().getProperties() == null
+                                ? null
+                                : (Schema<?>)
+                                        mediaType.getSchema().getProperties().get(name))
                         .filter(Objects::nonNull)
                         .forEach(property -> {
                             applyTitle(property, doc);
@@ -118,7 +123,8 @@ public class StowbaseOperationExtensionCustomizer implements GlobalOperationCust
     private static String boundName(MethodParameter methodParameter) {
         PathVariable path = methodParameter.getParameterAnnotation(PathVariable.class);
         RequestParam query = methodParameter.getParameterAnnotation(RequestParam.class);
-        String declared = path != null ? (path.name().isEmpty() ? path.value() : path.name())
+        String declared = path != null
+                ? (path.name().isEmpty() ? path.value() : path.name())
                 : query != null ? (query.name().isEmpty() ? query.value() : query.name()) : "";
         if (!declared.isEmpty()) {
             return declared;
@@ -132,7 +138,8 @@ public class StowbaseOperationExtensionCustomizer implements GlobalOperationCust
      * 문서용 선언을 따로 달지 않아도 된다(UseCase 에 있는 판정은 보이지 않으므로 그때는 컨트롤러에 {@code @TenantRestriction}).
      * 거부 기능·보호 계정 판정은 restrictedWhen, 마스킹 기능은 maskedWhen — 분류는 {@link DefaultTenantPolicy#isMasked}.
      */
-    private static void putRestriction(Map<String, Object> stowbase, TenantRestriction restriction, TenantFeatureRequired required) {
+    private static void putRestriction(
+            Map<String, Object> stowbase, TenantRestriction restriction, TenantFeatureRequired required) {
         Set<TenantFeature> features = new LinkedHashSet<>();
         if (restriction != null) {
             features.addAll(Arrays.asList(restriction.value()));
@@ -143,10 +150,13 @@ public class StowbaseOperationExtensionCustomizer implements GlobalOperationCust
         Set<TenantRestrictionCondition> rejected = new LinkedHashSet<>();
         Set<TenantRestrictionCondition> masked = new LinkedHashSet<>();
         for (TenantFeature feature : features) {
-            (DefaultTenantPolicy.isMasked(feature) ? masked : rejected).addAll(DefaultTenantPolicy.restrictedWhen(feature));
+            (DefaultTenantPolicy.isMasked(feature) ? masked : rejected)
+                    .addAll(DefaultTenantPolicy.restrictedWhen(feature));
         }
         if (restriction != null) {
-            Arrays.stream(restriction.protectedAccount()).map(DefaultTenantPolicy::restrictedWhen).forEach(rejected::addAll);
+            Arrays.stream(restriction.protectedAccount())
+                    .map(DefaultTenantPolicy::restrictedWhen)
+                    .forEach(rejected::addAll);
         }
         Assert.state(!rejected.isEmpty() || !masked.isEmpty(), () -> "막히는 조건이 없는 테넌트 제한 선언: " + features);
         if (!rejected.isEmpty()) {

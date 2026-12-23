@@ -27,16 +27,19 @@ public class SuperAdminLoginSettingController {
     private final SuperAdminLoginSettingUseCase superAdminLoginSettingUseCase;
 
     @ExternalApi
-    @Operation(summary = "Get installation sign-in settings",
+    @Operation(
+            summary = "Get installation sign-in settings",
             description = "Returns the installation-wide sign-in configuration.")
     @GetMapping
-    public ResponseEntity<ApiResponse<SuperAdminLoginSettingResponse>> find(@ModelAttribute SuperAdminLoginSettingRequest request) {
+    public ResponseEntity<ApiResponse<SuperAdminLoginSettingResponse>> find(
+            @ModelAttribute SuperAdminLoginSettingRequest request) {
         var response = superAdminLoginSettingUseCase.get(request);
         return ApiResponse.success(response);
     }
 
     @ExternalApi
-    @Operation(summary = "Save installation sign-in settings",
+    @Operation(
+            summary = "Save installation sign-in settings",
             description = "Creates or updates the installation-wide sign-in configuration.")
     @PutMapping
     public ResponseEntity<ApiResponse<Void>> upsert(@Valid @RequestBody SuperAdminLoginSettingSaveRequest request) {

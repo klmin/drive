@@ -1,17 +1,16 @@
 package com.stowbase.user.repository;
 
+import static com.stowbase.fixture.UserFixture.TEST_USER_01;
+import static com.stowbase.fixture.UserFixture.TEST_USER_02;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.user.entity.User;
-import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.SignupType;
 import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-
-import static com.stowbase.fixture.UserFixture.TEST_USER_01;
-import static com.stowbase.fixture.UserFixture.TEST_USER_02;
-import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("SEAT 라이선스 - DB 레벨 시트 체크 통합 테스트")
 class SeatInsertCheckRepositoryTest extends RepositoryTest {
@@ -21,8 +20,8 @@ class SeatInsertCheckRepositoryTest extends RepositoryTest {
     private static final int SCHEMA_DEFAULT_ACTIVE_COUNT = 1;
 
     private User buildNewUser(String email) {
-        return User.createUser(email, TENANT_SEQ, null, SignupType.LOCAL,
-                "신규유저", UserStatus.ACTIVE, 0L, 1, null, null, null);
+        return User.createUser(
+                email, TENANT_SEQ, null, SignupType.LOCAL, "신규유저", UserStatus.ACTIVE, 0L, 1, null, null, null);
     }
 
     @Nested

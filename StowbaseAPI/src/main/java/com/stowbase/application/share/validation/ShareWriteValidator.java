@@ -10,12 +10,11 @@ import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.user.data.UserData;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.valid.StowbaseAssert;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 공유 등록/수정/대상등록(share insert·update, share_target save) 공통 쓰기 검증.
@@ -42,7 +41,8 @@ public class ShareWriteValidator {
      * @param errorCode    대상/권한 검증 실패 시 에러코드 (등록=INSERT_FAIL, 수정=UPDATE_FAIL)
      * @return 검증된 대상 유저 목록 (대상이 없으면 빈 목록)
      */
-    public List<UserData> validateAndResolveTargets(SharedResourceNearestData nearest, int ownerUserSeq, ShareValidationRequest request, ErrorCode errorCode) {
+    public List<UserData> validateAndResolveTargets(
+            SharedResourceNearestData nearest, int ownerUserSeq, ShareValidationRequest request, ErrorCode errorCode) {
 
         var shareType = request.shareType();
 
@@ -56,8 +56,14 @@ public class ShareWriteValidator {
         validShareType(nearest, shareType);
 
         // 3. 링크 공유(org/public)는 공유 행(링크) 권한 플래그 필수
-        if(shareType.isPublic()){
-            StowbaseAssert.throwIfAnyNull(errorCode, request.canView(), request.canEdit(), request.canDownload(), request.canUpload(), request.canShare());
+        if (shareType.isPublic()) {
+            StowbaseAssert.throwIfAnyNull(
+                    errorCode,
+                    request.canView(),
+                    request.canEdit(),
+                    request.canDownload(),
+                    request.canUpload(),
+                    request.canShare());
         }
 
         // 4. 대상 유저 (모든 유형에서 대상 없이 허용)
@@ -74,19 +80,26 @@ public class ShareWriteValidator {
      * @param effective     소유주 테넌트의 실효 공유 설정
      * @param errorCode     검증 실패 시 에러코드
      */
-    public List<UserData> validateTargetUsers(List<? extends ShareTargetValidationItem> targets,
-                                              int ownerUserSeq, int ownerTenantSeq, EffectiveShareSetting effective, ErrorCode errorCode) {
+    public List<UserData> validateTargetUsers(
+            List<? extends ShareTargetValidationItem> targets,
+            int ownerUserSeq,
+            int ownerTenantSeq,
+            EffectiveShareSetting effective,
+            ErrorCode errorCode) {
 
         // 개별 대상을 얹으려면(모든 유형 공통) 제한됨(specific) 허용 필요 — scope이자 capability
         StowbaseAssert.throwIfFalse(effective.specificUsersAllowed(), ShareErrorCode.SPECIFIC_USERS_NOT_ALLOWED);
 
-        var userSeqList = targets.stream().map(item -> resolveValidTargetUserSeq(item.userSeq(), ownerUserSeq, errorCode)).toList();
+        var userSeqList = targets.stream()
+                .map(item -> resolveValidTargetUserSeq(item.userSeq(), ownerUserSeq, errorCode))
+                .toList();
         var userDataList = userFindService.findVisibleUsers(userSeqList);
         StowbaseAssert.throwIfFalse(userSeqList.size() == userDataList.size(), errorCode);
 
         // 외부(다른 테넌트) 대상이 포함되면 external 허용 필요
-        boolean hasExternalTarget = userDataList.stream().anyMatch(u -> !Objects.equals(u.getTenantSeq(), ownerTenantSeq));
-        if(hasExternalTarget){
+        boolean hasExternalTarget =
+                userDataList.stream().anyMatch(u -> !Objects.equals(u.getTenantSeq(), ownerTenantSeq));
+        if (hasExternalTarget) {
             StowbaseAssert.throwIfFalse(effective.externalShareAllowed(), ShareErrorCode.EXTERNAL_SHARE_NOT_ALLOWED);
         }
 
@@ -105,7 +118,11 @@ public class ShareWriteValidator {
      * @param errorCode    검증 실패 시 에러코드
      * @return 검증된 대상 유저 목록 (대상이 없으면 빈 목록)
      */
-    public List<UserData> validateTargetWrite(int ownerUserSeq, ShareType shareType, List<? extends ShareTargetValidationItem> targets, ErrorCode errorCode) {
+    public List<UserData> validateTargetWrite(
+            int ownerUserSeq,
+            ShareType shareType,
+            List<? extends ShareTargetValidationItem> targets,
+            ErrorCode errorCode) {
 
         // 1. 전역(공유 설정): shareEnabled → 기존 공유유형 scope 허용 여부 (설정이 좁혀졌으면 같은 유형 대상 수정도 차단)
         var resolved = shareSettingFacade.resolveByUserSeq(ownerUserSeq);
@@ -121,10 +138,14 @@ public class ShareWriteValidator {
      * 대상 유저 검증 공통 (등록/수정/대상수정 공유).
      * 모든 유형(제한됨 포함)에서 대상 없이 허용 — 수정 경로에선 빈 대상 = 기존 대상 전체 삭제.
      */
-    private List<UserData> resolveTargets(List<? extends ShareTargetValidationItem> targets,
-                                          int ownerUserSeq, int ownerTenantSeq, EffectiveShareSetting effective, ErrorCode errorCode) {
+    private List<UserData> resolveTargets(
+            List<? extends ShareTargetValidationItem> targets,
+            int ownerUserSeq,
+            int ownerTenantSeq,
+            EffectiveShareSetting effective,
+            ErrorCode errorCode) {
 
-        if(targets == null || targets.isEmpty()){
+        if (targets == null || targets.isEmpty()) {
             return Collections.emptyList();
         }
         return validateTargetUsers(targets, ownerUserSeq, ownerTenantSeq, effective, errorCode);
@@ -139,10 +160,10 @@ public class ShareWriteValidator {
     }
 
     private void validShareType(SharedResourceNearestData nearest, ShareType shareType) {
-        if(nearest == null){
+        if (nearest == null) {
             return;
         }
-        if(shareType != nearest.getShareType()){
+        if (shareType != nearest.getShareType()) {
             throw ApiRuntimeException.type(ShareErrorCode.INVALID_SHARE_TYPE);
         }
     }

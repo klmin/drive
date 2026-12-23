@@ -1,5 +1,8 @@
 package com.stowbase.api.v1.admin.user.controller;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.quota.exception.QuotaErrorCode;
@@ -9,9 +12,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.request.MockMultipartHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * 계정 등록 입력 roles(⑦-3) — multipart 의 쉼표 구분 문자열("USER,ADMIN")이 List&lt;RoleType&gt; 로 바인딩되는지.
@@ -41,14 +41,13 @@ class AdminUserRoleInputMvcTest extends AbstractMvcTest {
     @Test
     @DisplayName("roles 생략 — 400(필수 입력)")
     void rolesMissing() throws Exception {
-        mockMvc.perform(register(null, "1"))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(register(null, "1")).andExpect(status().isBadRequest());
     }
 
     @Test
     @DisplayName("roles=SUPER_ADMIN·ANONYMOUS·USER,SUPER_ADMIN — 400 USER_028")
     void invalidRoles() throws Exception {
-        for (String roles : new String[]{"SUPER_ADMIN", "ANONYMOUS", "USER,SUPER_ADMIN"}) {
+        for (String roles : new String[] {"SUPER_ADMIN", "ANONYMOUS", "USER,SUPER_ADMIN"}) {
             mockMvc.perform(register(roles, "1"))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.errorCode").value(UserErrorCode.INVALID_ROLE_PARAM.getErrorCode()));

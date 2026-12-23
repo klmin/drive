@@ -1,5 +1,7 @@
 package com.stowbase.tenant.policy;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
 import com.stowbase.api.v1.user.controller.UserController;
 import com.stowbase.application.admin.user.AdminUserQueryUseCase;
@@ -7,17 +9,14 @@ import com.stowbase.application.admin.user.AdminUserUseCase;
 import com.stowbase.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
 import com.stowbase.application.share.ShareTargetUseCase;
 import com.stowbase.application.share.ShareUseCase;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 /**
  * SYSTEM_MANAGED(+SINGLE) 에서 쓸 데가 없어 막는 조회·계정 관리 — 공유 조회는 {@link TenantFeature#SHARE}, 재설정 링크 토큰 확인은
@@ -40,15 +39,20 @@ class SystemManagedReadAndAccountFeatureRequiredTest {
                 Arguments.of(AdminUserQueryUseCase.class, "findUserStatusByUserIds", TenantFeature.USER_REGISTER),
                 Arguments.of(AdminUserUseCase.class, "activateUser", TenantFeature.SUB_ACCOUNT_MANAGE),
                 Arguments.of(AdminPendingDeleteUserUseCase.class, "restore", TenantFeature.SUB_ACCOUNT_MANAGE),
-                Arguments.of(AdminPendingDeleteUserUseCase.class, "permanentDeleteUsers", TenantFeature.SUB_ACCOUNT_MANAGE));
+                Arguments.of(
+                        AdminPendingDeleteUserUseCase.class, "permanentDeleteUsers", TenantFeature.SUB_ACCOUNT_MANAGE));
     }
 
     @ParameterizedTest(name = "{0}.{1} → {2}")
     @MethodSource("methods")
     @DisplayName("판정 메서드에 해당 기능")
     void annotated(Class<?> type, String name, TenantFeature feature) {
-        List<Method> found = Arrays.stream(type.getMethods()).filter(m -> m.getName().equals(name)).toList();
-        assertThat(found).as("%s.%s 는 public 메서드 하나", type.getSimpleName(), name).hasSize(1);
+        List<Method> found = Arrays.stream(type.getMethods())
+                .filter(m -> m.getName().equals(name))
+                .toList();
+        assertThat(found)
+                .as("%s.%s 는 public 메서드 하나", type.getSimpleName(), name)
+                .hasSize(1);
 
         TenantFeatureRequired required = found.get(0).getAnnotation(TenantFeatureRequired.class);
         assertThat(required).as(name).isNotNull();

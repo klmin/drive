@@ -7,7 +7,7 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface OidcConfigConverter {
-    
+
     SsoOidcConfig toUpsertOidcConfig(SsoOidcConfigDto.Upsert dto, int ssoProviderSeq);
 
     SsoLoginConfigData toSsoLoginConfigData(Integer ssoProviderSeq, String errorRedirectUrl);

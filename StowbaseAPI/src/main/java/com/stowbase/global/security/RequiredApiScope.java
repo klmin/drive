@@ -1,7 +1,6 @@
 package com.stowbase.global.security;
 
 import com.stowbase.apikey.enums.ApiKeyScope;
-
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;

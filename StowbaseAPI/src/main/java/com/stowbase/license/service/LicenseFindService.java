@@ -4,11 +4,10 @@ import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
 import com.hancom.weboffice.common.license.model.LicenseInfos;
 import com.stowbase.license.Constants;
 import com.stowbase.license.result.LicenseSummary;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.Map;
 
 /**
  * 라이선스 표시용 read-only 조회 전용.
@@ -44,13 +43,16 @@ public class LicenseFindService {
 
             if (Constants.LICENSE.LICENSE_TYPE_SEAT.equals(licenseType)) {
                 int current = seatLicenseService.getCurrentActiveUserNum(tenantSeq); // 현재 활성화된 유저 수
-                int max = seatLicenseService.getConstrainValue(tenantSeq);           // 최대 활성화 유저 수
+                int max = seatLicenseService.getConstrainValue(tenantSeq); // 최대 활성화 유저 수
                 seat = new LicenseSummary.SeatSummary(current, max);
             }
 
             return new LicenseSummary(state, licenseType, expiresOn, seat);
         } catch (LicenseValidatorException e) {
-            log.warn("[ LicenseFindService.getSummary ] license validation failed: tenantSeq={}, {}", tenantSeq, e.getMessage());
+            log.warn(
+                    "[ LicenseFindService.getSummary ] license validation failed: tenantSeq={}, {}",
+                    tenantSeq,
+                    e.getMessage());
             return null;
         }
     }

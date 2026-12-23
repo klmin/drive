@@ -9,13 +9,12 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface PinnedFolderRequestConverter {
-    
+
     PinnedFolderListQuery toPinnedFolderListQuery(Integer userSeq);
-    
+
     @Mapping(target = "resourceSeq", source = "request.rs")
     @Mapping(target = "sharedByUserSeq", source = "sharedByUserSeq")
     PinnedFolderSaveDto toPinnedFolderSaveDto(PinnedFolderSaveRequest request, int userSeq, int sharedByUserSeq);
-    
+
     PinnedFolderDeleteQuery toPinnedFolderDeleteQuery(Integer userSeq, Long pinnedFolderSeq);
-    
 }

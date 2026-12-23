@@ -1,5 +1,7 @@
 package com.stowbase.global.service;
 
+import static com.stowbase.constants.StowbaseConstants.HTTPS_SCHEME;
+
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.service.TenantFindService;
@@ -9,8 +11,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import static com.stowbase.constants.StowbaseConstants.HTTPS_SCHEME;
 
 /**
  * 운영/개발 서버용 ClientDomainService.

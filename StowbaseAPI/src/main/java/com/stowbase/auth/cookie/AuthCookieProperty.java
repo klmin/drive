@@ -12,10 +12,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param sameSite 다른 사이트에서 시작된 요청에 실을지. FE·BE 를 서로 다른 사이트로 배포하면 {@code None}(+secure) 필요
  */
 @ConfigurationProperties("auth.cookie")
-public record AuthCookieProperty
-(
+public record AuthCookieProperty(
         @DefaultValue("true") boolean secure,
-        @DefaultValue("Lax") String sameSite
-)
-{
-}
+        @DefaultValue("Lax") String sameSite) {}

@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.util.List;
 
 /**
@@ -13,16 +12,13 @@ import java.util.List;
  * 날짜는 String — ToolDateTimeSupport 참고 (UPDATE 정렬 시 커서 값도 날짜라 String으로 나간다).
  * webViewUrl만 MCP 전용 추가 필드 — 파일은 프런트 미리보기(/preview), 폴더는 폴더 열람(/drive|/shared) 딥링크.
  */
-public record StarredListToolResponse
-(
-    List<StarredItem> resources,
-    int pageSize,
-    Number nextCursor,
-    Object nextCursorValue,
-    ResourceType nextCursorType,
-    boolean hasNext
-)
-{
+public record StarredListToolResponse(
+        List<StarredItem> resources,
+        int pageSize,
+        Number nextCursor,
+        Object nextCursorValue,
+        ResourceType nextCursorType,
+        boolean hasNext) {
     public record StarredItem(
             Long starredSeq,
             Integer userSeq,
@@ -64,8 +60,5 @@ public record StarredListToolResponse
             String resourceUpdateDate,
             String starredRegisterDate,
             ResourceLocation resourceLocation,
-            @JsonInclude(JsonInclude.Include.NON_NULL) String webViewUrl
-    )
-    {
-    }
+            @JsonInclude(JsonInclude.Include.NON_NULL) String webViewUrl) {}
 }

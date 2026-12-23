@@ -2,11 +2,10 @@ package com.stowbase.user.admin.result;
 
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.RoleType;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.util.Set;
 
 /**
  * 일괄 등록(registerAll·upsertAll 의 insert 행)으로 방금 INSERT 한 사용자 — 감사 기록·응답에 쓰는 신원 값과 부여한 역할.

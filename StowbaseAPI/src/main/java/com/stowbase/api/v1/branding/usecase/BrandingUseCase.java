@@ -29,14 +29,16 @@ public class BrandingUseCase {
             return new BrandingMetaResponse(defaults.tabTitle(), defaults.serviceName(), null, null);
         }
         var plan = licenseService.getLicensePlan(tenantSeq);
-        BrandingMetaResponse brandingMetaResponse = new BrandingMetaResponse(defaults.tabTitle(), defaults.serviceName(), plan.subCategory(), plan.category());
-        
+        BrandingMetaResponse brandingMetaResponse = new BrandingMetaResponse(
+                defaults.tabTitle(), defaults.serviceName(), plan.subCategory(), plan.category());
+
         try {
             var meta = brandingFindService.findMetaOrThrow(tenantSeq);
             if (!licenseService.isPaidWhiteLabel(tenantSeq)) {
                 return brandingMetaResponse;
             }
-            return new BrandingMetaResponse(meta.getTabTitle(), meta.getServiceName(), plan.subCategory(), plan.category());
+            return new BrandingMetaResponse(
+                    meta.getTabTitle(), meta.getServiceName(), plan.subCategory(), plan.category());
         } catch (ApiRuntimeException e) {
             return brandingMetaResponse;
         }

@@ -1,6 +1,8 @@
 package com.stowbase.api.v1.admin.user.pendingdelete.controller;
 
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
@@ -10,36 +12,33 @@ import com.stowbase.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteU
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.util.StringUtil;
+import java.time.LocalDate;
+import java.util.List;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.MultiValueMap;
-
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom
 @Transactional
 class AdminPendingDeleteUserControllerTest extends AbstractMvcTest {
-    
+
     @BeforeAll
     static void setUp() {
         initBaseUrl("/api/v1/admins/users/pending-delete");
     }
-    
+
     @WithMockUserCustom
     @Test
     void findAllCursorPaginated() {
-        
-        //Object cv = null;
-        //Long ci = null;
-        LocalDate sd = LocalDate.of(2025,10,5);
-        LocalDate ed = LocalDate.of(2025,10,8);
+
+        // Object cv = null;
+        // Long ci = null;
+        LocalDate sd = LocalDate.of(2025, 10, 5);
+        LocalDate ed = LocalDate.of(2025, 10, 8);
         Object cv = null;
         Long ci = null;
         ResourceType ct = null;
@@ -50,7 +49,8 @@ class AdminPendingDeleteUserControllerTest extends AbstractMvcTest {
 
         MultiValueMap<String, String> params = multiValueMap(request, cursorPagingRequest);
 
-        ApiResponse<List<AdminPendingDeleteUserListResponse>> response = getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<AdminPendingDeleteUserListResponse>> response =
+                getForObjectWithMultiParams(null, params, new TypeReference<>() {}, status().isOk());
 
         Assertions.assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
@@ -58,21 +58,21 @@ class AdminPendingDeleteUserControllerTest extends AbstractMvcTest {
         assertEquals(ps, response.getPageSize());
         Assertions.assertNotNull(response.getHasNext());
     }
-    
+
     @WithMockUserCustom
     @Test
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
-    void restore(){
-        
+    void restore() {
+
         Integer userSeq = 675;
         String url = StringUtil.buildUrl(userSeq, "restore");
-        
+
         ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>() {}, status().isOk());
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());
     }
-    
+
     @Test
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
@@ -80,11 +80,11 @@ class AdminPendingDeleteUserControllerTest extends AbstractMvcTest {
         List<Integer> ul = List.of(914, 675);
         var request = new AdminPendingDeletePermanentRequest(ul);
         String url = StringUtil.buildUrl("permanent-delete");
-        
+
         ApiResponse<Void> response = patchForObject(url, request, new TypeReference<>() {}, status().isOk());
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());
-        
+
         Thread.sleep(3000);
     }
 }

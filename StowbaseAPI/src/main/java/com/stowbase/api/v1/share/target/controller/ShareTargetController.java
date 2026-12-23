@@ -1,11 +1,11 @@
 package com.stowbase.api.v1.share.target.controller;
 
-import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.share.target.converter.ShareTargetRequestConverter;
 import com.stowbase.api.v1.share.target.request.ShareTargetUpsertRequest;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.application.share.ShareTargetUseCase;
+import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.global.config.externalapi.ExternalApi;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.RequiredApiScope;
@@ -31,14 +31,25 @@ public class ShareTargetController {
 
     @ExternalApi
     @TenantRestriction(TenantFeature.SHARE)
-    @Operation(summary = "Replace share recipients",
-            description = "Replaces the recipient assignments for the selected share with the set supplied in the request.")
+    @Operation(
+            summary = "Replace share recipients",
+            description =
+                    "Replaces the recipient assignments for the selected share with the set supplied in the request.")
     @RequiredApiScope(ApiKeyScope.WRITE)
     @CheckSharePermission(shareSeq = "#shareSeq", sharedByUserSeq = "#request.ss")
     @PutMapping
-    public ResponseEntity<ApiResponse<Void>> replaceShareTargets(@ParameterDoc(title = "Share ID", description = "Numeric shareSeq returned by the share list. This identifies the sharing record, not the file.") @PathVariable Long shareSeq, @RequestBody @Valid ShareTargetUpsertRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+    public ResponseEntity<ApiResponse<Void>> replaceShareTargets(
+            @ParameterDoc(
+                            title = "Share ID",
+                            description =
+                                    "Numeric shareSeq returned by the share list. This identifies the sharing record, not the file.")
+                    @PathVariable
+                    Long shareSeq,
+            @RequestBody @Valid ShareTargetUpsertRequest request,
+            @AuthenticationPrincipal CustomUserDetails details) {
         var command = shareTargetRequestConverter.toReplaceCommand(request);
-        shareTargetUseCase.replaceShareTargets(shareSeq, command, details.getUserSeq(), details.getUserId(), details.getUsername());
+        shareTargetUseCase.replaceShareTargets(
+                shareSeq, command, details.getUserSeq(), details.getUserId(), details.getUsername());
         return ApiResponse.success();
     }
 }

@@ -14,5 +14,4 @@ public class ResourceLockQuery {
     private Long parentFolderSeq;
     private String originalFileName;
     private Boolean isDelete;
-    
 }

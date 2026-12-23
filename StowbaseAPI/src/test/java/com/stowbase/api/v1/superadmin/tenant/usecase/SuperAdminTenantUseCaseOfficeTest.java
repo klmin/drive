@@ -1,5 +1,12 @@
 package com.stowbase.api.v1.superadmin.tenant.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.systemconfig.data.OfficeData;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
@@ -12,13 +19,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
 /** 슈퍼관리자 테넌트 Office 설정 조회 — 등록·수정 화면이 현재 값을 채운다 */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("SuperAdminTenantUseCase — Office 설정 조회")
@@ -28,22 +28,25 @@ class SuperAdminTenantUseCaseOfficeTest {
 
     @Mock
     private TenantFindService tenantFindService;
+
     @Mock
     private SystemConfigFindService systemConfigFindService;
+
     @InjectMocks
     private SuperAdminTenantUseCase useCase;
 
     @Test
     @DisplayName("서비스 관리여도 토큰·서명키를 그대로 준다 — PUT 이 서명키를 매번 받으므로 수정 화면이 채워야 한다")
     void getOffice_returnsSecretsAndServiceManaged() {
-        when(systemConfigFindService.findOfficeConfig(TENANT)).thenReturn(OfficeData.builder()
-                .officeConnectionType("onPremise")
-                .officeDomain("https://office.example.com")
-                .officeAuthMode("ticket")
-                .officeTicketServiceToken("token")
-                .officeHttpStorageAdapterName("7")
-                .officeHttpStorageRequestJwtSecret("s".repeat(32))
-                .build());
+        when(systemConfigFindService.findOfficeConfig(TENANT))
+                .thenReturn(OfficeData.builder()
+                        .officeConnectionType("onPremise")
+                        .officeDomain("https://office.example.com")
+                        .officeAuthMode("ticket")
+                        .officeTicketServiceToken("token")
+                        .officeHttpStorageAdapterName("7")
+                        .officeHttpStorageRequestJwtSecret("s".repeat(32))
+                        .build());
         when(systemConfigFindService.isOfficeServiceManaged(TENANT)).thenReturn(true);
 
         var office = useCase.getOffice(TENANT);

@@ -3,14 +3,13 @@ package com.stowbase.license;
 import com.stowbase.license.auth.service.LicenseAuthService;
 import com.stowbase.license.repository.LicenseQueryRepository;
 import com.stowbase.license.service.LicenseService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 @Slf4j
 @Component

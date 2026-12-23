@@ -2,13 +2,7 @@ package com.stowbase.resource.result;
 
 import com.stowbase.util.ResourceUtil;
 
-public record ResourceRenameResult
-(
-    String name,
-    String ext,
-    String fullName
-)
-{
+public record ResourceRenameResult(String name, String ext, String fullName) {
     /** 확장자는 이름이 아니라 ext 기준 */
     public static ResourceRenameResult of(String resourceName, String ext) {
         return new ResourceRenameResult(ResourceUtil.nameWithoutExtension(resourceName, ext), ext, resourceName);

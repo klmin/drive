@@ -1,12 +1,12 @@
 package com.stowbase.oauth2.connection.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.common.RepositoryTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * SAS 테이블(oauth2_authorization·consent) 연결 해제 삭제 — jOOQ DELETE 2종(PostgreSQL Testcontainers, 트랜잭션 롤백).
@@ -20,24 +20,39 @@ class DefaultOAuth2AuthorizationRevokeRepositoryTest extends RepositoryTest {
 
     @Autowired
     private OAuth2AuthorizationRevokeRepository repository;
+
     @Autowired
     private JdbcTemplate jdbc;
 
     private void authorization(String id, String principal, String clientId) {
-        jdbc.update("INSERT INTO oauth2_authorization (id, registered_client_id, principal_name, authorization_grant_type) VALUES (?, ?, ?, 'authorization_code')",
-                id, clientId, principal);
+        jdbc.update(
+                "INSERT INTO oauth2_authorization (id, registered_client_id, principal_name, authorization_grant_type) VALUES (?, ?, ?, 'authorization_code')",
+                id,
+                clientId,
+                principal);
     }
 
     private void consent(String principal, String clientId) {
-        jdbc.update("INSERT INTO oauth2_authorization_consent (registered_client_id, principal_name, authorities) VALUES (?, ?, 'SCOPE_read')", clientId, principal);
+        jdbc.update(
+                "INSERT INTO oauth2_authorization_consent (registered_client_id, principal_name, authorities) VALUES (?, ?, 'SCOPE_read')",
+                clientId,
+                principal);
     }
 
     private int authorizations(String principal, String clientId) {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM oauth2_authorization WHERE principal_name = ? AND registered_client_id = ?", Integer.class, principal, clientId);
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM oauth2_authorization WHERE principal_name = ? AND registered_client_id = ?",
+                Integer.class,
+                principal,
+                clientId);
     }
 
     private int consents(String principal, String clientId) {
-        return jdbc.queryForObject("SELECT COUNT(*) FROM oauth2_authorization_consent WHERE principal_name = ? AND registered_client_id = ?", Integer.class, principal, clientId);
+        return jdbc.queryForObject(
+                "SELECT COUNT(*) FROM oauth2_authorization_consent WHERE principal_name = ? AND registered_client_id = ?",
+                Integer.class,
+                principal,
+                clientId);
     }
 
     @Test

@@ -1,5 +1,12 @@
 package com.stowbase.email.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.email.dto.ShareTargetAddedEmailDto;
 import com.stowbase.email.template.service.EmailTemplateFindService;
 import com.stowbase.email.util.MailSenderFactory;
@@ -11,6 +18,8 @@ import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.user.data.UserData;
 import com.stowbase.user.service.UserFindService;
+import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,16 +31,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 
-import java.util.List;
-import java.util.Locale;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-
 /** 공유 대상 등록 메일 — 같은 이메일이 여러 테넌트에 있을 때(테넌트별 user_id 유니크) 수신자 분류·중복 제거 */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("EmailService.sendShareTargetAddedEmail — 테넌트 분류·수신자 중복 제거")
@@ -42,16 +41,22 @@ class EmailServiceShareTargetTest {
 
     @Mock
     private SmtpConfigFindService smtpConfigFindService;
+
     @Mock
     private MailSenderFactory mailSenderFactory;
+
     @Mock
     private MessageSourceService messageSourceService;
+
     @Mock
     private EmailTemplateFindService emailTemplateFindService;
+
     @Mock
     private TenantFindService tenantFindService;
+
     @Mock
     private UserFindService userFindService;
+
     @Mock
     private JavaMailSenderImpl mailSender;
 
@@ -64,8 +69,13 @@ class EmailServiceShareTargetTest {
 
     private static ShareTargetAddedEmailDto dto(List<String> recipients) {
         return ShareTargetAddedEmailDto.builder()
-                .tenantSeq(ACTOR_TENANT).requestUserId("actor@test.com").requestUserName("보낸이")
-                .resourceType(ResourceType.FILE).resourceName("a.docx").recipientEmails(recipients).locale(Locale.KOREAN)
+                .tenantSeq(ACTOR_TENANT)
+                .requestUserId("actor@test.com")
+                .requestUserName("보낸이")
+                .resourceType(ResourceType.FILE)
+                .resourceName("a.docx")
+                .recipientEmails(recipients)
+                .locale(Locale.KOREAN)
                 .build();
     }
 
@@ -81,10 +91,18 @@ class EmailServiceShareTargetTest {
         given(smtpConfigFindService.findCurrentSmtpConfig(ACTOR_TENANT)).willReturn(Mockito.mock(SmtpConfigData.class));
         given(mailSenderFactory.createDynamicMailSender(any())).willReturn(mailSender);
         given(userFindService.findUserTenantsByUserIds(List.of("both@test.com", "other@test.com", "none@test.com")))
-                .willReturn(List.of(user("both@test.com", OTHER_TENANT), user("both@test.com", ACTOR_TENANT), user("other@test.com", OTHER_TENANT)));
-        given(tenantFindService.findByTenantSeq(ACTOR_TENANT)).willReturn(TenantData.builder().tenantSeq(ACTOR_TENANT).tenantName("본사").build());
+                .willReturn(List.of(
+                        user("both@test.com", OTHER_TENANT),
+                        user("both@test.com", ACTOR_TENANT),
+                        user("other@test.com", OTHER_TENANT)));
+        given(tenantFindService.findByTenantSeq(ACTOR_TENANT))
+                .willReturn(TenantData.builder()
+                        .tenantSeq(ACTOR_TENANT)
+                        .tenantName("본사")
+                        .build());
 
-        emailService.sendShareTargetAddedEmail(dto(List.of("both@test.com", "other@test.com", "both@test.com", "none@test.com")));
+        emailService.sendShareTargetAddedEmail(
+                dto(List.of("both@test.com", "other@test.com", "both@test.com", "none@test.com")));
 
         List<SimpleMailMessage> messages = sent(2);
         assertThat(messages.get(0).getTo()).as("같은 테넌트 — 테넌트명 미표기 묶음").containsExactly("both@test.com");

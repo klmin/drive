@@ -7,14 +7,13 @@ import com.stowbase.application.admin.user.info.AdminUserLogInfo;
 import com.stowbase.application.admin.user.info.AdminUserSearchInfo;
 import com.stowbase.application.admin.user.info.AdminUserStorageUsageInfo;
 import com.stowbase.metrics.user.result.UserStorageUsageMetricsResult;
+import com.stowbase.user.admin.result.AdminUserInsertResult;
 import com.stowbase.user.data.UserBulkStatusData;
 import com.stowbase.user.data.UserListData;
 import com.stowbase.user.data.UserSearchData;
-import com.stowbase.user.admin.result.AdminUserInsertResult;
 import com.stowbase.userlog.data.UserLogData;
-import org.mapstruct.Mapper;
-
 import java.util.List;
+import org.mapstruct.Mapper;
 
 /**
  * 도메인 data → application Info 조립 전담. Info → 어댑터 응답 변환은 각 어댑터 컨버터가 담당한다.
@@ -33,5 +32,4 @@ public interface AdminUserInfoConverter {
     List<AdminUserLogInfo> toLogInfos(List<UserLogData> data);
 
     List<AdminUserSearchInfo> toSearchInfos(List<UserSearchData> data);
-
 }

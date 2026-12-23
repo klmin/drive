@@ -1,5 +1,9 @@
 package com.stowbase.abstracts;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.tenant.cache.HostTenantCache;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,10 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * {@link AbstractMvcTest} 의 테넌트 주소 모드 스위치 검증.
@@ -47,7 +47,8 @@ class TenantModeSwitchMvcTest extends AbstractMvcTest {
     @Test
     @DisplayName("setTestHost 매치 host: PATH 면 /{slug} 접두 + servletPath 전체, SUBDOMAIN 이면 접두 없음 — 둘 다 200")
     void matchedHostFollowsMode() throws Exception {
-        MvcResult result = mockMvc.perform(get(BRANDING)).andExpect(status().isOk()).andReturn();
+        MvcResult result =
+                mockMvc.perform(get(BRANDING)).andExpect(status().isOk()).andReturn();
         String uri = result.getRequest().getRequestURI();
 
         if (isPathMode()) {
@@ -65,9 +66,10 @@ class TenantModeSwitchMvcTest extends AbstractMvcTest {
     @Test
     @DisplayName("헬퍼를 우회한 직접 빌드도 withHost 를 거치면 같은 보정을 받는다")
     void directBuilderGetsSamePrefix() throws Exception {
-        MvcResult result = mockMvc.perform(withHost(
-                        org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(BRANDING)))
-                .andExpect(status().isOk()).andReturn();
+        MvcResult result = mockMvc.perform(
+                        withHost(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(BRANDING)))
+                .andExpect(status().isOk())
+                .andReturn();
 
         assertThat(result.getRequest().getRequestURI()).isEqualTo(tenantPrefix() + BRANDING);
     }
@@ -94,7 +96,8 @@ class TenantModeSwitchMvcTest extends AbstractMvcTest {
         assertThat(getTestHost()).isEqualTo(DEFAULT_ADD_TEST_HOST);
         assertThat(tenantSlug()).isEqualTo("default-add");
 
-        MvcResult result = mockMvc.perform(get(BRANDING)).andExpect(status().isOk()).andReturn();
+        MvcResult result =
+                mockMvc.perform(get(BRANDING)).andExpect(status().isOk()).andReturn();
         String uri = result.getRequest().getRequestURI();
 
         assertThat(result.getRequest().getHeader("Host")).isEqualTo(DEFAULT_ADD_TEST_HOST);
@@ -125,8 +128,7 @@ class TenantModeSwitchMvcTest extends AbstractMvcTest {
         assertThatThrownBy(() -> setTestTenant("api"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("'api' 인 테넌트가 없음");
-        assertThatThrownBy(() -> setTestTenant(" "))
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> setTestTenant(" ")).isInstanceOf(IllegalStateException.class);
 
         // 실패 후에도 직전 선언(default)이 그대로 유지된다
         assertThat(getTestHost()).isEqualTo(DEFAULT_TEST_HOST);
@@ -142,7 +144,8 @@ class TenantModeSwitchMvcTest extends AbstractMvcTest {
         assertThat(tenantSlug()).isEqualTo("default-add");
         assertThat(getTestHost()).isEqualTo(DEFAULT_ADD_TEST_HOST);
 
-        MvcResult result = mockMvc.perform(get(BRANDING)).andExpect(status().isOk()).andReturn();
+        MvcResult result =
+                mockMvc.perform(get(BRANDING)).andExpect(status().isOk()).andReturn();
         String uri = result.getRequest().getRequestURI();
 
         assertThat(result.getRequest().getHeader("Host")).isEqualTo(DEFAULT_ADD_TEST_HOST);
@@ -174,8 +177,7 @@ class TenantModeSwitchMvcTest extends AbstractMvcTest {
                 .hasMessageContaining("setTestSlug")
                 .hasMessageContaining("no-such-slug-0928");
 
-        assertThatThrownBy(() -> setTestSlug(" "))
-                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> setTestSlug(" ")).isInstanceOf(IllegalStateException.class);
     }
 
     // ---------------------------------------------------------------- setTenantLess

@@ -29,12 +29,18 @@ final class Render {
             return c.stream().map(this::of).collect(Collectors.joining(", ", "[", "]"));
         }
         if (value instanceof Map<?, ?> m) {
-            return m.entrySet().stream().map(e -> of(e.getKey()) + ":" + of(e.getValue())).collect(Collectors.joining(", ", "{", "}"));
+            return m.entrySet().stream()
+                    .map(e -> of(e.getKey()) + ":" + of(e.getValue()))
+                    .collect(Collectors.joining(", ", "{", "}"));
         }
         if (value instanceof Instant) {
             return "t";
         }
-        if (value instanceof String || value instanceof Number || value instanceof Boolean || value instanceof Enum<?> || value instanceof Class<?>) {
+        if (value instanceof String
+                || value instanceof Number
+                || value instanceof Boolean
+                || value instanceof Enum<?>
+                || value instanceof Class<?>) {
             return String.valueOf(value);
         }
         StringBuilder sb = new StringBuilder("(");
@@ -53,7 +59,8 @@ final class Render {
                 continue;
             }
             Function<Object, String> custom = byField.apply(f.getName());
-            String text = custom != null ? custom.apply(v) : f.getName().endsWith("Seq") && v instanceof Number ? "#" : of(v);
+            String text =
+                    custom != null ? custom.apply(v) : f.getName().endsWith("Seq") && v instanceof Number ? "#" : of(v);
             if (sb.length() > 1) {
                 sb.append(' ');
             }

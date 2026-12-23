@@ -34,8 +34,13 @@ public class RecentUseCase {
     public CursorPageInfo<RecentListInfo> findAllPaginated(RecentListCommand command, int requestUserSeq) {
         var query = recentCommandConverter.toListQuery(command, requestUserSeq);
         var list = recentFindService.findAll(query);
-        return CursorPageInfo.of(recentInfoConverter.toListInfos(list), list, command.pageSize(),
-                RecentResourceShareData::getRecentUpdateDate, RecentResourceShareData::getResourceSeq, null);
+        return CursorPageInfo.of(
+                recentInfoConverter.toListInfos(list),
+                list,
+                command.pageSize(),
+                RecentResourceShareData::getRecentUpdateDate,
+                RecentResourceShareData::getResourceSeq,
+                null);
     }
 
     public void save(RecentSaveCommand command, int requestUserSeq) {
@@ -46,5 +51,4 @@ public class RecentUseCase {
 
         recentService.save(saveDto);
     }
-
 }

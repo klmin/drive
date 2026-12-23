@@ -1,11 +1,10 @@
 package com.stowbase.scheduler.annotation;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 
 /**
  * 공유 DB 배치 스케줄러(ShedLock 대상) 빈을 {@code stowbase.scheduler.batch.enabled} 로 켜고 끈다.
@@ -21,5 +20,4 @@ import java.lang.annotation.Target;
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
 @ConditionalOnProperty(name = "stowbase.scheduler.batch.enabled", havingValue = "true", matchIfMissing = true)
-public @interface ConditionalOnBatchScheduler {
-}
+public @interface ConditionalOnBatchScheduler {}

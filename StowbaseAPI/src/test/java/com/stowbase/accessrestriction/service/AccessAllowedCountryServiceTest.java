@@ -1,20 +1,19 @@
 package com.stowbase.accessrestriction.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.access.exception.AccessErrorCode;
 import com.stowbase.accessrestriction.repository.AccessAllowedCountryRepository;
+import com.stowbase.common.StowbaseIntegrationTest;
 import com.stowbase.global.exception.ApiRuntimeException;
+import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.stowbase.common.StowbaseIntegrationTest;
-
-import java.util.List;
-import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @StowbaseIntegrationTest
 @DisplayName("AccessAllowedCountryService 통합테스트")
@@ -44,8 +43,7 @@ class AccessAllowedCountryServiceTest {
                     Arguments.of("US", "미국"),
                     Arguments.of("JP", "일본"),
                     Arguments.of("DE", "독일"),
-                    Arguments.of("BR", "브라질")
-            );
+                    Arguments.of("BR", "브라질"));
         }
 
         Stream<Arguments> invalidCodes() {
@@ -54,8 +52,7 @@ class AccessAllowedCountryServiceTest {
                     Arguments.of("KOR", "ISO alpha-3 코드"),
                     Arguments.of("kr", "소문자"),
                     Arguments.of("123", "숫자"),
-                    Arguments.of("", "빈 문자열")
-            );
+                    Arguments.of("", "빈 문자열"));
         }
 
         @ParameterizedTest(name = "[{index}] 국가코드 {0} ({1}) → 정상 저장")
@@ -101,8 +98,7 @@ class AccessAllowedCountryServiceTest {
         @MethodSource("invalidCodes")
         @DisplayName("유효하지 않은 국가 코드 → INVALID_COUNTRY_CODE 예외")
         void replaceAllowedCountries_invalidCode_throwsException(String code, String description) {
-            assertThatThrownBy(() ->
-                    accessAllowedCountryService.replaceAllowedCountries(TENANT, 1, List.of(code)))
+            assertThatThrownBy(() -> accessAllowedCountryService.replaceAllowedCountries(TENANT, 1, List.of(code)))
                     .isInstanceOf(ApiRuntimeException.class)
                     .satisfies(ex -> {
                         ApiRuntimeException apiEx = (ApiRuntimeException) ex;

@@ -9,12 +9,11 @@ import com.stowbase.resource.repository.ResourceQueryRepository;
 import com.stowbase.resource.repository.ResourceRepository;
 import com.stowbase.resource.service.ResourceLockUnlockService;
 import com.stowbase.valid.StowbaseAssert;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
 
 @Slf4j
 @Service
@@ -56,10 +55,9 @@ public class DefaultResourceLockUnlockService implements ResourceLockUnlockServi
         var isLocked = resourceQueryRepository.isLockedResource(query);
         StowbaseAssert.throwIfTrue(isLocked, ResourceLockErrorCode.RESOURCE_LOCKED);
     }
-    
+
     @Override
     public int updateExpiredLocks(ResourceLockExpireQuery query) {
         return resourceRepository.updateExpiredLocks(query);
     }
-    
 }

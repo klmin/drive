@@ -1,16 +1,15 @@
 package com.stowbase.auditlog.validator.impl;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.auditlog.enums.AccessMethod;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.payload.AuditLogPayload;
+import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-
-import java.time.Instant;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 // 이 테스트는 이벤트가 아니라 CollectionShape 기준으로 구성된다(하나의 shape가 여러 EventName을 대표).
 // 특정 이벤트의 필수 항목 규칙이 바뀌면, 그 이벤트의 CollectionShape(EventName.java 매핑 참고)에 해당하는
@@ -106,11 +105,10 @@ class DefaultAuditLogPayloadValidatorTest {
         @Test
         @DisplayName("RESOURCE - objectSeq/objectName 필수, resourcePath는 필수 아님")
         void resource() {
-            var missing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.FILE_UPLOAD.getEventCategory())
-                            .eventName(EventName.FILE_UPLOAD)
-                            .build());
+            var missing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.FILE_UPLOAD.getEventCategory())
+                    .eventName(EventName.FILE_UPLOAD)
+                    .build());
 
             assertThat(missing).contains("objectSeq", "objectName");
             assertThat(missing).doesNotContain("resourcePath");
@@ -119,11 +117,10 @@ class DefaultAuditLogPayloadValidatorTest {
         @Test
         @DisplayName("RESOURCE_DELETE - objectSeq/objectName 필수, resourcePath는 필수 아님(완전삭제는 경로 없음)")
         void resourceDelete() {
-            var missing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.FILE_PERMANENT_DELETE.getEventCategory())
-                            .eventName(EventName.FILE_PERMANENT_DELETE)
-                            .build());
+            var missing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.FILE_PERMANENT_DELETE.getEventCategory())
+                    .eventName(EventName.FILE_PERMANENT_DELETE)
+                    .build());
 
             assertThat(missing).contains("objectSeq", "objectName");
             assertThat(missing).doesNotContain("resourcePath");
@@ -132,11 +129,10 @@ class DefaultAuditLogPayloadValidatorTest {
         @Test
         @DisplayName("RESOURCE_CHANGE - objectSeq/objectName/beforeValue/afterValue 필수")
         void resourceChange() {
-            var missing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.FILE_RENAME.getEventCategory())
-                            .eventName(EventName.FILE_RENAME)
-                            .build());
+            var missing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.FILE_RENAME.getEventCategory())
+                    .eventName(EventName.FILE_RENAME)
+                    .build());
 
             assertThat(missing).contains("objectSeq", "objectName", "beforeValue", "afterValue");
         }
@@ -144,11 +140,10 @@ class DefaultAuditLogPayloadValidatorTest {
         @Test
         @DisplayName("USER - objectSeq/objectUserId/objectName 필수")
         void user() {
-            var missing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.USER_CREATE.getEventCategory())
-                            .eventName(EventName.USER_CREATE)
-                            .build());
+            var missing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.USER_CREATE.getEventCategory())
+                    .eventName(EventName.USER_CREATE)
+                    .build());
 
             assertThat(missing).contains("objectSeq", "objectUserId", "objectName");
         }
@@ -156,11 +151,10 @@ class DefaultAuditLogPayloadValidatorTest {
         @Test
         @DisplayName("USER_CHANGE - USER + before/after 필수")
         void userChange() {
-            var missing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.USER_INFO_UPDATE.getEventCategory())
-                            .eventName(EventName.USER_INFO_UPDATE)
-                            .build());
+            var missing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.USER_INFO_UPDATE.getEventCategory())
+                    .eventName(EventName.USER_INFO_UPDATE)
+                    .build());
 
             assertThat(missing).contains("objectSeq", "objectUserId", "objectName", "beforeValue", "afterValue");
         }
@@ -168,11 +162,10 @@ class DefaultAuditLogPayloadValidatorTest {
         @Test
         @DisplayName("VALUE_CHANGE - afterValue만 필수(beforeValue는 델타 방식이라 필수 아님)")
         void valueChange() {
-            var missing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.SETTING_ALLOWED_IP_CHANGE.getEventCategory())
-                            .eventName(EventName.SETTING_ALLOWED_IP_CHANGE)
-                            .build());
+            var missing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.SETTING_ALLOWED_IP_CHANGE.getEventCategory())
+                    .eventName(EventName.SETTING_ALLOWED_IP_CHANGE)
+                    .build());
 
             assertThat(missing).contains("afterValue");
             assertThat(missing).doesNotContain("beforeValue");
@@ -181,11 +174,10 @@ class DefaultAuditLogPayloadValidatorTest {
         @Test
         @DisplayName("SETTING_CHANGE - objectSeq/objectName/before/after 필수(objectUserId 아님)")
         void settingChange() {
-            var missing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.SETTING_UPDATE.getEventCategory())
-                            .eventName(EventName.SETTING_UPDATE)
-                            .build());
+            var missing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.SETTING_UPDATE.getEventCategory())
+                    .eventName(EventName.SETTING_UPDATE)
+                    .build());
 
             assertThat(missing).contains("objectSeq", "objectName", "beforeValue", "afterValue");
             assertThat(missing).doesNotContain("objectUserId");
@@ -238,8 +230,7 @@ class DefaultAuditLogPayloadValidatorTest {
                     .targetUserSeq(20) // targetUserId/targetUserName 누락
                     .build();
 
-            assertThat(validator.collectMissingRequiredFields(payload))
-                    .contains("targetUserId", "targetUserName");
+            assertThat(validator.collectMissingRequiredFields(payload)).contains("targetUserId", "targetUserName");
         }
 
         @Test
@@ -263,44 +254,43 @@ class DefaultAuditLogPayloadValidatorTest {
         @DisplayName("SHARE_PERMISSION_CHANGE - objectSeq/objectName/beforeValue/afterValue 필수 + target 조건부")
         void sharePermissionChange() {
             // 값 누락 케이스: object/before/after 다 없음, target도 없음(scope 변경 row) → target은 요구 안 함
-            var missing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.SHARE_PERMISSION_CHANGE.getEventCategory())
-                            .eventName(EventName.SHARE_PERMISSION_CHANGE)
-                            .build());
+            var missing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.SHARE_PERMISSION_CHANGE.getEventCategory())
+                    .eventName(EventName.SHARE_PERMISSION_CHANGE)
+                    .build());
             assertThat(missing).contains("objectSeq", "objectName", "beforeValue", "afterValue");
             assertThat(missing).doesNotContain("targetUserSeq", "targetUserId", "targetUserName");
 
             // 대상자별 권한변경 row: target 일부만 있으면 나머지 target 누락
-            var partialTarget = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.SHARE_PERMISSION_CHANGE.getEventCategory())
-                            .eventName(EventName.SHARE_PERMISSION_CHANGE)
-                            .objectSeq(100L).objectName("문서")
-                            .beforeValue("{\"permissions\":[\"VIEW\"]}")
-                            .afterValue("{\"permissions\":[\"VIEW\",\"EDIT\"]}")
-                            .targetUserSeq(20)
-                            .build());
+            var partialTarget = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.SHARE_PERMISSION_CHANGE.getEventCategory())
+                    .eventName(EventName.SHARE_PERMISSION_CHANGE)
+                    .objectSeq(100L)
+                    .objectName("문서")
+                    .beforeValue("{\"permissions\":[\"VIEW\"]}")
+                    .afterValue("{\"permissions\":[\"VIEW\",\"EDIT\"]}")
+                    .targetUserSeq(20)
+                    .build());
             assertThat(partialTarget).containsExactlyInAnyOrder("targetUserId", "targetUserName");
         }
 
         @Test
         @DisplayName("SHARE_CREATE는 afterValue 필수, SHARE_REMOVE는 beforeValue 필수")
         void shareCreateAfter_shareRemoveBefore() {
-            var createMissing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.SHARE_CREATE.getEventCategory())
-                            .eventName(EventName.SHARE_CREATE)
-                            .objectSeq(100L).objectName("문서")
-                            .build());
+            var createMissing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.SHARE_CREATE.getEventCategory())
+                    .eventName(EventName.SHARE_CREATE)
+                    .objectSeq(100L)
+                    .objectName("문서")
+                    .build());
             assertThat(createMissing).contains("afterValue");
 
-            var removeMissing = validator.collectMissingRequiredFields(
-                    commonFilled()
-                            .eventCategory(EventName.SHARE_REMOVE.getEventCategory())
-                            .eventName(EventName.SHARE_REMOVE)
-                            .objectSeq(100L).objectName("문서")
-                            .build());
+            var removeMissing = validator.collectMissingRequiredFields(commonFilled()
+                    .eventCategory(EventName.SHARE_REMOVE.getEventCategory())
+                    .eventName(EventName.SHARE_REMOVE)
+                    .objectSeq(100L)
+                    .objectName("문서")
+                    .build());
             assertThat(removeMissing).contains("beforeValue");
         }
     }

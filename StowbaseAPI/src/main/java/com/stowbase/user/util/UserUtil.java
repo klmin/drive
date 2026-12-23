@@ -1,13 +1,12 @@
 package com.stowbase.user.util;
 
 import com.stowbase.user.data.UserData;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class UserUtil {
@@ -17,8 +16,8 @@ public class UserUtil {
             return Collections.emptyList();
         }
         return userDataList.stream()
-                           .filter(u -> userSeqSet.contains(u.getUserSeq()))
-                           .map(UserData::getUserId)
-                           .collect(Collectors.toList());
+                .filter(u -> userSeqSet.contains(u.getUserSeq()))
+                .map(UserData::getUserId)
+                .collect(Collectors.toList());
     }
 }

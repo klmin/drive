@@ -4,11 +4,9 @@ import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-
 import java.time.Instant;
 
-public record RecentListResponse
-(
+public record RecentListResponse(
         Long recentSeq,
         Integer userSeq,
         Long resourceSeq,
@@ -43,18 +41,11 @@ public record RecentListResponse
         String resourceRegisterUserId,
         String resourceRegisterUserName,
         UserStatus resourceRegisterUserStatus,
-        @StowbaseDateTimeFormat
-        Instant resourceRegisterDate,
+        @StowbaseDateTimeFormat Instant resourceRegisterDate,
         String resourceUpdateUserId,
         String resourceUpdateUserName,
         UserStatus resourceUpdateUserStatus,
-        @StowbaseDateTimeFormat
-        Instant resourceUpdateDate,
-        @StowbaseDateTimeFormat
-        Instant recentRegisterDate,
-        @StowbaseDateTimeFormat
-        Instant recentUpdateDate,
-        ResourceLocation resourceLocation
-)
-{
-}
+        @StowbaseDateTimeFormat Instant resourceUpdateDate,
+        @StowbaseDateTimeFormat Instant recentRegisterDate,
+        @StowbaseDateTimeFormat Instant recentUpdateDate,
+        ResourceLocation resourceLocation) {}

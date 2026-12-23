@@ -9,5 +9,4 @@ public class StarredDeleteQuery {
 
     private Long starredSeq;
     private Integer userSeq;
-    
 }

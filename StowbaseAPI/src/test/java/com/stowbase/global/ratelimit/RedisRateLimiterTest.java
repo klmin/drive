@@ -1,7 +1,12 @@
 package com.stowbase.global.ratelimit;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.time.Duration;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -9,12 +14,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.utility.DockerImageName;
-
-import java.time.Duration;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** Redis 버킷 공유 — WAS 2대(리미터 두 개)가 한도를 합산으로 지키는지, Redis 장애면 메모리 버킷으로 계속하는지. Testcontainers Redis */
 @DisplayName("요청 수 제한 — Redis 버킷")

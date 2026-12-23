@@ -1,5 +1,10 @@
 package com.stowbase.application.apikey;
 
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.apikey.service.ApiKeyIssuer;
+import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.application.apikey.command.ApiKeyExpireDateUpdateCommand;
 import com.stowbase.application.apikey.command.ApiKeyIssueCommand;
 import com.stowbase.application.apikey.command.ApiKeyListCommand;
@@ -7,18 +12,12 @@ import com.stowbase.application.apikey.converter.ApiKeyCommandConverter;
 import com.stowbase.application.apikey.converter.ApiKeyInfoConverter;
 import com.stowbase.application.apikey.info.ApiKeyListInfo;
 import com.stowbase.application.page.CursorPageInfo;
-import com.stowbase.apikey.data.ApiKeyData;
-import com.stowbase.apikey.enums.ApiKeyStatus;
-import com.stowbase.apikey.service.ApiKeyFindService;
-import com.stowbase.apikey.service.ApiKeyIssuer;
-import com.stowbase.apikey.service.ApiKeyService;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.enums.RoleType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 /**
  * 진입점(내부 API·외부 API·MCP) 공용 API Key usecase.
@@ -43,16 +42,24 @@ public class ApiKeyUseCase {
      */
     public CursorPageInfo<ApiKeyListInfo> findAllPaginated(ApiKeyListCommand command, ApiKeyScope scope) {
         var apiKeys = switch (scope.type()) {
-            case TENANT -> apiKeyFindService.findAll(
-                    apiKeyCommandConverter.toListQuery(command, scope.tenantSeq(), command.registerUserSeq()));
-            case REGISTER_USER -> apiKeyFindService.findAllByRegisterUser(
-                    apiKeyCommandConverter.toListQuery(command, null, scope.registerUserSeq()));
-            case ALL -> apiKeyFindService.findAllForSuperAdmin(
-                    apiKeyCommandConverter.toListQuery(command, command.tenantSeq(), command.registerUserSeq()));
+            case TENANT ->
+                apiKeyFindService.findAll(
+                        apiKeyCommandConverter.toListQuery(command, scope.tenantSeq(), command.registerUserSeq()));
+            case REGISTER_USER ->
+                apiKeyFindService.findAllByRegisterUser(
+                        apiKeyCommandConverter.toListQuery(command, null, scope.registerUserSeq()));
+            case ALL ->
+                apiKeyFindService.findAllForSuperAdmin(
+                        apiKeyCommandConverter.toListQuery(command, command.tenantSeq(), command.registerUserSeq()));
         };
 
-        return CursorPageInfo.of(apiKeyInfoConverter.toListInfos(apiKeys, hidesKeyValue(scope, apiKeys)), apiKeys,
-                command.pageSize(), null, ApiKeyData::getApiKeySeq, null);
+        return CursorPageInfo.of(
+                apiKeyInfoConverter.toListInfos(apiKeys, hidesKeyValue(scope, apiKeys)),
+                apiKeys,
+                command.pageSize(),
+                null,
+                ApiKeyData::getApiKeySeq,
+                null);
     }
 
     /** 관리자·사용자 경로에서 테넌트가 키 값 보기를 허용하지 않으면 true — 범위 안 키는 모두 한 테넌트 소속이다 */
@@ -60,7 +67,8 @@ public class ApiKeyUseCase {
         if (scope.type() == ApiKeyScope.Type.ALL || apiKeys.isEmpty()) {
             return false;
         }
-        Integer tenantSeq = scope.tenantSeq() != null ? scope.tenantSeq() : apiKeys.get(0).getTenantSeq();
+        Integer tenantSeq =
+                scope.tenantSeq() != null ? scope.tenantSeq() : apiKeys.get(0).getTenantSeq();
         return !tenantPolicy.allows(tenantSeq, TenantFeature.API_KEY_INFO_VIEW);
     }
 
@@ -82,12 +90,12 @@ public class ApiKeyUseCase {
     /** 만료된 키도 미래 날짜로 연장하면 다시 쓸 수 있다 — 만료 판정이 조회 시점 NOW() 비교라 즉시 복구된다 */
     public void updateExpireDate(ApiKeyExpireDateUpdateCommand command, ApiKeyScope scope) {
         switch (scope.type()) {
-            case TENANT -> apiKeyService.updateExpireDateByTenant(
-                    command.apiKeySeq(), scope.tenantSeq(), command.expireDate());
-            case REGISTER_USER -> apiKeyService.updateExpireDateByRegisterUser(
-                    command.apiKeySeq(), scope.registerUserSeq(), command.expireDate());
-            case ALL -> apiKeyService.updateExpireDateForSuperAdmin(
-                    command.apiKeySeq(), command.expireDate());
+            case TENANT ->
+                apiKeyService.updateExpireDateByTenant(command.apiKeySeq(), scope.tenantSeq(), command.expireDate());
+            case REGISTER_USER ->
+                apiKeyService.updateExpireDateByRegisterUser(
+                        command.apiKeySeq(), scope.registerUserSeq(), command.expireDate());
+            case ALL -> apiKeyService.updateExpireDateForSuperAdmin(command.apiKeySeq(), command.expireDate());
         }
     }
 

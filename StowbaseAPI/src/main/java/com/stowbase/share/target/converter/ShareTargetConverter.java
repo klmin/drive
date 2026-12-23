@@ -17,27 +17,28 @@ import com.stowbase.share.target.entity.ShareTarget;
 import com.stowbase.share.target.key.ShareTargetDeleteKey;
 import com.stowbase.share.target.query.*;
 import com.stowbase.util.SecurityUtil;
-import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", imports = {Instant.class, SecurityUtil.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {Instant.class, SecurityUtil.class})
 public interface ShareTargetConverter {
-    
+
     @Mapping(target = "shareDate", expression = "java(dto.getShareDate() == null ? shareDate : dto.getShareDate())")
     @Mapping(target = "updateUserSeq", expression = "java(SecurityUtil.getUserSeq())")
     @Mapping(target = "updateDate", expression = "java(Instant.now())")
     ShareTarget toSaveShareTarget(ShareTargetSaveDto dto, Instant shareDate);
-    
+
     @Mapping(target = "shareDate", expression = "java(dto.getShareDate() == null ? shareDate : dto.getShareDate())")
     @Mapping(target = "updateUserSeq", expression = "java(SecurityUtil.getUserSeq())")
     @Mapping(target = "updateDate", expression = "java(Instant.now())")
     ShareTarget toSaveShareTarget(ShareTargetUpsertDto dto, Instant shareDate);
-    
+
     @Mapping(target = "resourceSeq", source = "data.resourceSeq")
     @Mapping(target = "sharedByUserSeq", source = "data.sharedByUserSeq")
     @Mapping(target = "parentFolderSeq", source = "resourcePermissionWithFarthest.parentFolderSeq")
@@ -46,29 +47,47 @@ public interface ShareTargetConverter {
     @Mapping(target = "fullPath", source = "resourcePermissionWithFarthest.fullPath")
     @Mapping(target = "canView", source = "resourcePermissionWithFarthest.resourcePermission.permissions.canView")
     @Mapping(target = "canEdit", source = "resourcePermissionWithFarthest.resourcePermission.permissions.canEdit")
-    @Mapping(target = "canDownload", source = "resourcePermissionWithFarthest.resourcePermission.permissions.canDownload")
+    @Mapping(
+            target = "canDownload",
+            source = "resourcePermissionWithFarthest.resourcePermission.permissions.canDownload")
     @Mapping(target = "canUpload", source = "resourcePermissionWithFarthest.resourcePermission.permissions.canUpload")
     @Mapping(target = "canDelete", source = "resourcePermissionWithFarthest.resourcePermission.permissions.canDelete")
     @Mapping(target = "canShare", source = "resourcePermissionWithFarthest.resourcePermission.permissions.canShare")
-    ShareTargetResourceData toShareTargetResourceData(ShareTargetData data, ResourcePermissionWithFarthest resourcePermissionWithFarthest);
+    ShareTargetResourceData toShareTargetResourceData(
+            ShareTargetData data, ResourcePermissionWithFarthest resourcePermissionWithFarthest);
+
     ShareTargetDeleteResourceQuery toShareTargetDeleteResourceQuery(Long resourceSeq, int sharedByUserSeq);
-    ShareTargetDeleteResourcesQuery toShareTargetDeleteResourcesQuery(Collection<Long> resourceSeqList, int sharedByUserSeq);
-    
+
+    ShareTargetDeleteResourcesQuery toShareTargetDeleteResourcesQuery(
+            Collection<Long> resourceSeqList, int sharedByUserSeq);
+
     Permissions toPermissions(PermissionHolder permissionHolder);
-    
+
     ShareTargetFindQuery toShareTargetFindQuery(Long shareSeq, Integer sharedByUserSeq);
-    
+
     ShareTargetPartitionKey toShareTargetPartitionKey(ShareTargetUpsertDto dto);
-    
+
     Set<ShareTargetPartitionKey> toShareTargetPartitionKeys(List<ShareTargetPartitionKeyData> data);
-    
-    ShareTargetsSaveDto toShareTargetsSaveDto(ShareType shareType, ResourceType resourceType, List<ShareTargetSaveDto> targets);
-    
-    ShareTargetNearestFindQuery toShareTargetNearestFindQuery(Long shareSeq, int userSeq, Collection<Integer> targetUserSeqList, boolean isDelete);
-    ShareTargetDeleteKeysQuery toShareTargetDeleteKeysQuery(Collection<ShareTargetDeleteKey> deleteKeys, int sharedByUserSeq);
-    UnsharedTargetsFindQuery toUnsharedTargetsFindQuery(Collection<Integer> targetUserSeqList, int userSeq, Long shareSeq, boolean isDelete);
-    
-    ShareTargetUsersQuery toShareTargetUsersQuery(Collection<Long> shareSeqList, int sharedByUserSeq, Integer targetUserSeq, Long resourceSeq, Boolean isDelete);
-    ShareTargetResourceUsersQuery toShareTargetResourceUsersQuery(Collection<Long> resourceSeqList, int sharedByUserSeq, Integer targetUserSeq, Boolean isDelete);
-    
+
+    ShareTargetsSaveDto toShareTargetsSaveDto(
+            ShareType shareType, ResourceType resourceType, List<ShareTargetSaveDto> targets);
+
+    ShareTargetNearestFindQuery toShareTargetNearestFindQuery(
+            Long shareSeq, int userSeq, Collection<Integer> targetUserSeqList, boolean isDelete);
+
+    ShareTargetDeleteKeysQuery toShareTargetDeleteKeysQuery(
+            Collection<ShareTargetDeleteKey> deleteKeys, int sharedByUserSeq);
+
+    UnsharedTargetsFindQuery toUnsharedTargetsFindQuery(
+            Collection<Integer> targetUserSeqList, int userSeq, Long shareSeq, boolean isDelete);
+
+    ShareTargetUsersQuery toShareTargetUsersQuery(
+            Collection<Long> shareSeqList,
+            int sharedByUserSeq,
+            Integer targetUserSeq,
+            Long resourceSeq,
+            Boolean isDelete);
+
+    ShareTargetResourceUsersQuery toShareTargetResourceUsersQuery(
+            Collection<Long> resourceSeqList, int sharedByUserSeq, Integer targetUserSeq, Boolean isDelete);
 }

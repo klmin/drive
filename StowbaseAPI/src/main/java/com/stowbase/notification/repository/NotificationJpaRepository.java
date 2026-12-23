@@ -4,17 +4,16 @@ import com.stowbase.global.jpa.audit.UpdateStamp;
 import com.stowbase.notification.data.NotificationData;
 import com.stowbase.notification.entity.Notification;
 import com.stowbase.user.enums.UserStatus;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.Collection;
-import java.util.List;
-import java.util.Optional;
 
 /**
  * tb_notification Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultNotificationRepository}(쓰기)·{@link DefaultNotificationQueryRepository}(count) 만 주입받아 위임한다.
@@ -28,23 +27,32 @@ interface NotificationJpaRepository extends JpaRepository<Notification, Long> {
      * isRead·cursorId 는 선택(null 이면 조건 없음), notification_seq DESC.
      */
     @Transactional(readOnly = true)
-    @Query("select new com.stowbase.notification.data.NotificationData(n.notificationSeq, e.sharedByUserSeq, r.resourceType, e.resourceSeq, r.resourceName, r.ext, "
-            + "e.actionType, e.description, n.isRead, n.registerUserSeq, n.registerDate) "
-            + "from Notification n join NotificationEvent e on e.notificationEventSeq = n.notificationEventSeq "
-            + "left join Resource r on r.resourceSeq = e.resourceSeq and r.userSeq = e.sharedByUserSeq "
-            + "where n.userSeq = :userSeq and (:isRead is null or n.isRead = :isRead) and (:cursorId is null or n.notificationSeq < :cursorId) "
-            + "and exists (select 1 from User u where u.userSeq = e.sharedByUserSeq and u.status in :visibleStatuses) "
-            + "order by n.notificationSeq desc")
-    List<NotificationData> findList(@Param("userSeq") Integer userSeq, @Param("isRead") Boolean isRead, @Param("cursorId") Long cursorId,
-                                    @Param("visibleStatuses") Collection<UserStatus> visibleStatuses, Limit limit);
+    @Query(
+            "select new com.stowbase.notification.data.NotificationData(n.notificationSeq, e.sharedByUserSeq, r.resourceType, e.resourceSeq, r.resourceName, r.ext, "
+                    + "e.actionType, e.description, n.isRead, n.registerUserSeq, n.registerDate) "
+                    + "from Notification n join NotificationEvent e on e.notificationEventSeq = n.notificationEventSeq "
+                    + "left join Resource r on r.resourceSeq = e.resourceSeq and r.userSeq = e.sharedByUserSeq "
+                    + "where n.userSeq = :userSeq and (:isRead is null or n.isRead = :isRead) and (:cursorId is null or n.notificationSeq < :cursorId) "
+                    + "and exists (select 1 from User u where u.userSeq = e.sharedByUserSeq and u.status in :visibleStatuses) "
+                    + "order by n.notificationSeq desc")
+    List<NotificationData> findList(
+            @Param("userSeq") Integer userSeq,
+            @Param("isRead") Boolean isRead,
+            @Param("cursorId") Long cursorId,
+            @Param("visibleStatuses") Collection<UserStatus> visibleStatuses,
+            Limit limit);
 
     long countByUserSeqAndIsRead(Integer userSeq, Boolean isRead);
 
     @Transactional
     @Modifying
-    @Query("update Notification n set n.isRead = :isRead, n.readDatetime = :readDatetime, n.updateUserSeq = :#{#stamp.userSeq}, n.updateDate = :#{#stamp.date} where n.userSeq = :userSeq")
-    int updateAllReadState(@Param("userSeq") Integer userSeq, @Param("isRead") Boolean isRead, @Param("readDatetime") Instant readDatetime,
-                           @Param("stamp") UpdateStamp stamp);
+    @Query(
+            "update Notification n set n.isRead = :isRead, n.readDatetime = :readDatetime, n.updateUserSeq = :#{#stamp.userSeq}, n.updateDate = :#{#stamp.date} where n.userSeq = :userSeq")
+    int updateAllReadState(
+            @Param("userSeq") Integer userSeq,
+            @Param("isRead") Boolean isRead,
+            @Param("readDatetime") Instant readDatetime,
+            @Param("stamp") UpdateStamp stamp);
 
     /** 단건 로드(변경 감지용, 잠금 없음) — 파생 쿼리 — 파티션 키 user_seq 를 조건에 넣어 한 파티션만 */
     Optional<Notification> findByUserSeqAndNotificationSeq(Integer userSeq, Long notificationSeq);

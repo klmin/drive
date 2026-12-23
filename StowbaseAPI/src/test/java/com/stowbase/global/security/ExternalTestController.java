@@ -10,7 +10,7 @@ public class ExternalTestController {
     public String ping() {
         return "pong";
     }
-    
+
     @GetMapping("/api/public/v1/test/user-role")
     public String userRole() {
         return "role";

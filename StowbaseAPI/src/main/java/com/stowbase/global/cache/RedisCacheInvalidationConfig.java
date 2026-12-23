@@ -1,15 +1,14 @@
 package com.stowbase.global.cache;
 
 import com.stowbase.global.redis.StowbaseRedisProperty;
+import java.time.Duration;
+import java.util.List;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.listener.ChannelTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import org.springframework.util.backoff.FixedBackOff;
-
-import java.time.Duration;
-import java.util.List;
 
 /**
  * 무효화 채널 구독 — WAS 마다 연결 하나를 열어 두고 Redis 가 메시지를 밀어 준다(폴링 아님).
@@ -27,15 +26,16 @@ public class RedisCacheInvalidationConfig {
     static final Duration RETRY_INTERVAL = Duration.ofSeconds(5);
 
     @Bean
-    RedisCacheInvalidationListener redisCacheInvalidationListener(List<LocallyInvalidatable> caches,
-                                                                  RedisCacheInvalidationBroadcaster broadcaster) {
+    RedisCacheInvalidationListener redisCacheInvalidationListener(
+            List<LocallyInvalidatable> caches, RedisCacheInvalidationBroadcaster broadcaster) {
         return new RedisCacheInvalidationListener(caches, broadcaster.origin());
     }
 
     @Bean
-    RedisMessageListenerContainer redisMessageListenerContainer(RedisConnectionFactory connectionFactory,
-                                                                RedisCacheInvalidationListener listener,
-                                                                StowbaseRedisProperty property) {
+    RedisMessageListenerContainer redisMessageListenerContainer(
+            RedisConnectionFactory connectionFactory,
+            RedisCacheInvalidationListener listener,
+            StowbaseRedisProperty property) {
         RedisMessageListenerContainer container = new RedisMessageListenerContainer() {
             @Override
             public boolean isAutoStartup() {
@@ -49,7 +49,8 @@ public class RedisCacheInvalidationConfig {
     }
 
     @Bean
-    CacheInvalidationSubscriptionStarter cacheInvalidationSubscriptionStarter(RedisMessageListenerContainer redisMessageListenerContainer) {
+    CacheInvalidationSubscriptionStarter cacheInvalidationSubscriptionStarter(
+            RedisMessageListenerContainer redisMessageListenerContainer) {
         return new CacheInvalidationSubscriptionStarter(redisMessageListenerContainer, RETRY_INTERVAL);
     }
 }

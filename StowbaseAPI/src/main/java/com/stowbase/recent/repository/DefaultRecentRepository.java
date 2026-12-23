@@ -1,5 +1,9 @@
 package com.stowbase.recent.repository;
 
+import static com.stowbase.jooq.Tables.TB_RECENT;
+import static org.jooq.impl.DSL.excluded;
+import static org.jooq.impl.DSL.row;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.global.jooq.JooqBatches;
@@ -8,18 +12,13 @@ import com.stowbase.recent.entity.Recent;
 import com.stowbase.recent.exception.RecentErrorCode;
 import com.stowbase.recent.query.*;
 import com.stowbase.share.enums.ShareType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
 import org.jooq.Row2;
 import org.jooq.Row3;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_RECENT;
-import static org.jooq.impl.DSL.excluded;
-import static org.jooq.impl.DSL.row;
 
 /**
  * tb_recent 쓰기 — 삭제 10종은 JPA(JPQL, {@link RecentJpaRepository}), upsert·행값 IN 삭제는 jOOQ(구 RecentMapper.xml 의 save(upsert)·delete 12). 읽기는 {@link DefaultRecentQueryRepository}.
@@ -41,10 +40,21 @@ public class DefaultRecentRepository implements RecentRepository {
     /** ON CONFLICT upsert 는 JPQL 에 없는 문장이라 jOOQ. 등록 감사는 {@link JdbcAudit} 로 정해 바인딩만 한다(호출부가 엔티티 감사 값을 읽지 않아 write-back 없음, W3 10-13). recent_seq 는 되돌려 받지 않는다. */
     @Override
     public int save(Recent e) {
-        return dsl.insertInto(TB_RECENT, TB_RECENT.USER_SEQ, TB_RECENT.RESOURCE_SEQ, TB_RECENT.SHARED_BY_USER_SEQ,
-                        TB_RECENT.REGISTER_USER_SEQ, TB_RECENT.REGISTER_DATE, TB_RECENT.UPDATE_DATE)
-                .values(e.getUserSeq(), e.getResourceSeq(), e.getSharedByUserSeq(),
-                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()), JdbcAudit.nowOr(e.getRegisterDate()), e.getUpdateDate())
+        return dsl.insertInto(
+                        TB_RECENT,
+                        TB_RECENT.USER_SEQ,
+                        TB_RECENT.RESOURCE_SEQ,
+                        TB_RECENT.SHARED_BY_USER_SEQ,
+                        TB_RECENT.REGISTER_USER_SEQ,
+                        TB_RECENT.REGISTER_DATE,
+                        TB_RECENT.UPDATE_DATE)
+                .values(
+                        e.getUserSeq(),
+                        e.getResourceSeq(),
+                        e.getSharedByUserSeq(),
+                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()),
+                        JdbcAudit.nowOr(e.getRegisterDate()),
+                        e.getUpdateDate())
                 .onConflict(TB_RECENT.USER_SEQ, TB_RECENT.RESOURCE_SEQ, TB_RECENT.SHARED_BY_USER_SEQ)
                 .doUpdate()
                 .set(TB_RECENT.UPDATE_DATE, excluded(TB_RECENT.UPDATE_DATE))
@@ -68,9 +78,11 @@ public class DefaultRecentRepository implements RecentRepository {
     @Override
     public int deleteByResourceExcludingOwner(RecentDeleteResourceQuery q) {
         if (isEmpty(q.getExcludeUserSeqList())) {
-            return jpaRepository.deleteByResourceExcludingOwner(q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeq());
+            return jpaRepository.deleteByResourceExcludingOwner(
+                    q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeq());
         }
-        return jpaRepository.deleteByResourceExcludingOwnerAndUsers(q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeq(), q.getExcludeUserSeqList());
+        return jpaRepository.deleteByResourceExcludingOwnerAndUsers(
+                q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeq(), q.getExcludeUserSeqList());
     }
 
     @Override
@@ -79,9 +91,11 @@ public class DefaultRecentRepository implements RecentRepository {
             return 0;
         }
         if (isEmpty(q.getExcludeUserSeqList())) {
-            return jpaRepository.deleteByResourcesExcludingOwner(q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeqList());
+            return jpaRepository.deleteByResourcesExcludingOwner(
+                    q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeqList());
         }
-        return jpaRepository.deleteByResourcesExcludingOwnerAndUsers(q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeqList(), q.getExcludeUserSeqList());
+        return jpaRepository.deleteByResourcesExcludingOwnerAndUsers(
+                q.getUserSeq(), q.getSharedByUserSeq(), q.getResourceSeqList(), q.getExcludeUserSeqList());
     }
 
     /** 공유자의 리소스 목록에서 테넌트 외부 접근자 + 선택적으로 excludeUserSeqList 제외. */
@@ -91,9 +105,11 @@ public class DefaultRecentRepository implements RecentRepository {
             return 0;
         }
         if (isEmpty(q.getExcludeUserSeqList())) {
-            return jpaRepository.deleteOtherTenantByResources(q.getSharedByUserSeq(), q.getResourceSeqList(), q.getTenantSeq());
+            return jpaRepository.deleteOtherTenantByResources(
+                    q.getSharedByUserSeq(), q.getResourceSeqList(), q.getTenantSeq());
         }
-        return jpaRepository.deleteOtherTenantByResourcesExcludingUsers(q.getSharedByUserSeq(), q.getResourceSeqList(), q.getTenantSeq(), q.getExcludeUserSeqList());
+        return jpaRepository.deleteOtherTenantByResourcesExcludingUsers(
+                q.getSharedByUserSeq(), q.getResourceSeqList(), q.getTenantSeq(), q.getExcludeUserSeqList());
     }
 
     /** (user_seq, resource_seq) 파티션 키 행값 IN — 키의 (sharedByUserSeq, resourceSeq) 를 그 순서로 (user_seq, resource_seq) 에 맞춘다(구 SQL 과 같음), 1만 행씩 끊어 실행. */
@@ -102,11 +118,15 @@ public class DefaultRecentRepository implements RecentRepository {
         if (q.getKeys() == null || q.getKeys().isEmpty()) {
             return 0;
         }
-        List<Row2<Integer, Long>> keys = q.getKeys().stream().map((PartitionKey k) -> row(k.sharedByUserSeq(), k.resourceSeq())).toList();
-        return JooqBatches.executeInRowChunks(keys, chunk -> dsl.deleteFrom(TB_RECENT)
-                .where(TB_RECENT.SHARED_BY_USER_SEQ.eq(q.getSharedByUserSeq()))
-                .and(row(TB_RECENT.USER_SEQ, TB_RECENT.RESOURCE_SEQ).in(chunk))
-                .execute());
+        List<Row2<Integer, Long>> keys = q.getKeys().stream()
+                .map((PartitionKey k) -> row(k.sharedByUserSeq(), k.resourceSeq()))
+                .toList();
+        return JooqBatches.executeInRowChunks(
+                keys,
+                chunk -> dsl.deleteFrom(TB_RECENT)
+                        .where(TB_RECENT.SHARED_BY_USER_SEQ.eq(q.getSharedByUserSeq()))
+                        .and(row(TB_RECENT.USER_SEQ, TB_RECENT.RESOURCE_SEQ).in(chunk))
+                        .execute());
     }
 
     /**
@@ -120,12 +140,17 @@ public class DefaultRecentRepository implements RecentRepository {
         }
         try {
             List<Row3<Integer, Integer, Long>> rows = queries.stream()
-                    .filter(q -> q.getResourceSeqList() != null && !q.getResourceSeqList().isEmpty())
-                    .flatMap(q -> q.getResourceSeqList().stream().map(resourceSeq -> row(q.getUserSeq(), q.getSharedByUserSeq(), resourceSeq)))
+                    .filter(q -> q.getResourceSeqList() != null
+                            && !q.getResourceSeqList().isEmpty())
+                    .flatMap(q -> q.getResourceSeqList().stream()
+                            .map(resourceSeq -> row(q.getUserSeq(), q.getSharedByUserSeq(), resourceSeq)))
                     .toList();
-            JooqBatches.executeInRowChunks(rows, chunk -> dsl.deleteFrom(TB_RECENT)
-                    .where(row(TB_RECENT.USER_SEQ, TB_RECENT.SHARED_BY_USER_SEQ, TB_RECENT.RESOURCE_SEQ).in(chunk))
-                    .execute());
+            JooqBatches.executeInRowChunks(
+                    rows,
+                    chunk -> dsl.deleteFrom(TB_RECENT)
+                            .where(row(TB_RECENT.USER_SEQ, TB_RECENT.SHARED_BY_USER_SEQ, TB_RECENT.RESOURCE_SEQ)
+                                    .in(chunk))
+                            .execute());
         } catch (RuntimeException e) {
             log.error("[최근 문서 사용자별 리소스 삭제 실패]", e);
             throw ApiRuntimeException.type(RecentErrorCode.DELETE_FAIL);
@@ -159,7 +184,8 @@ public class DefaultRecentRepository implements RecentRepository {
         if (isEmpty(shareTypes)) {
             return 0;
         }
-        return jpaRepository.deleteSharedByTenantAndShareTypes(tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
+        return jpaRepository.deleteSharedByTenantAndShareTypes(
+                tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
     }
 
     @Override

@@ -8,8 +8,10 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface PinnedFolderConverter {
-    
+
     PinnedFolderCountQuery toPinnedFolderCountQuery(Integer userSeq);
+
     PinnedFolderExistsQuery toPinnedFolderExistsQuery(Integer userSeq, Long resourceSeq, Integer sharedByUserSeq);
+
     PinnedFolder toSavePinnedFolder(PinnedFolderSaveDto dto);
 }

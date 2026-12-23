@@ -55,7 +55,8 @@ public interface SearchIndex {
      *
      * @param minSimilarity 코사인 유사도 하한 — 이보다 먼 파일은 size 를 못 채워도 버린다
      */
-    List<SimilarFile> nearestFiles(float[] vector, SearchScope scope, int size, double minSimilarity, long excludeResourceSeq);
+    List<SimilarFile> nearestFiles(
+            float[] vector, SearchScope scope, int size, double minSimilarity, long excludeResourceSeq);
 
     /** 본문 검색 — 파일 단위로 묶고(collapse) 맞은 부분 하이라이트. 점수 순 */
     List<FileMatch> matchFiles(String text, SearchScope scope, int size);

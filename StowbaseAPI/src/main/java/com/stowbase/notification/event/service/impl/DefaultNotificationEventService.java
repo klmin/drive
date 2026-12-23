@@ -4,26 +4,25 @@ import com.stowbase.notification.event.converter.NotificationEventConverter;
 import com.stowbase.notification.event.dto.NotificationEventSaveDto;
 import com.stowbase.notification.event.repository.NotificationEventRepository;
 import com.stowbase.notification.event.service.NotificationEventService;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
 public class DefaultNotificationEventService implements NotificationEventService {
-    
+
     private final NotificationEventConverter notificationEventConverter;
     private final NotificationEventRepository notificationEventRepository;
-    
+
     @Override
     public Long save(NotificationEventSaveDto dto) {
         var entity = notificationEventConverter.toSaveNotification(dto);
         return notificationEventRepository.save(entity).getNotificationEventSeq();
     }
-    
+
     @Override
     public void deleteBySharedByUserSeqList(List<Integer> sharedByUserSeqList) {
         var result = notificationEventRepository.deleteBySharedByUserSeqList(sharedByUserSeqList);

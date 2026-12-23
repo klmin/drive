@@ -7,10 +7,9 @@ import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.share.data.ShareUserData;
 import com.stowbase.share.data.ShareWithTargetsData;
 import com.stowbase.share.result.ShareSaveResult;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-
-import java.util.List;
 
 @Mapper(componentModel = "spring", imports = StowbaseTime.class)
 public interface ShareInfoConverter {
@@ -22,5 +21,4 @@ public interface ShareInfoConverter {
     ShareSaveInfo toSaveInfo(ShareSaveResult result);
 
     List<ShareUserInfo> toShareUserInfos(List<ShareUserData> data);
-
 }

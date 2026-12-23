@@ -8,17 +8,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 
 @StowbaseIntegrationTest
-@TestPropertySource(properties = {
-        "jwt.accessExp=315360000000"
-})
+@TestPropertySource(properties = {"jwt.accessExp=315360000000"})
 @Slf4j
 class JwtProviderTest {
-    
+
     @Autowired
     JwtProvider jwtProvider;
-    
+
     @Test
-    void createToken(){
+    void createToken() {
         int userSeq = 2;
         String accessToken = jwtProvider.createAccessToken(userSeq, "test-session-id", RoleType.ADMIN);
         log.error("accessToken : {}", accessToken);

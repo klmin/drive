@@ -3,10 +3,9 @@ package com.stowbase.trash.repository;
 import com.stowbase.trash.entity.Trash;
 import com.stowbase.trash.query.TrashDeleteQuery;
 import com.stowbase.trash.query.TrashDeleteResourcesQuery;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_trash 쓰기 — JPA 위임(§1 v2, 구 TrashMapper.xml 의 save·delete·deleteByResources·deleteByUserSeqList). 읽기는 {@link DefaultTrashQueryRepository}.

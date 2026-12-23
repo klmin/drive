@@ -7,11 +7,7 @@ import java.util.Map;
  *
  * @param failedKeys 실패한 키 → 사유(S3 오류 코드·메시지, 또는 묶음 호출 자체의 실패 사유)
  */
-public record StorageDeleteObjectsResult
-(
-    Map<String, String> failedKeys
-)
-{
+public record StorageDeleteObjectsResult(Map<String, String> failedKeys) {
     public StorageDeleteObjectsResult {
         failedKeys = Map.copyOf(failedKeys);
     }

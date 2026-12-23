@@ -1,11 +1,10 @@
 package com.stowbase.global.security;
 
 import com.stowbase.constants.StowbaseConstants;
+import java.util.List;
 import org.springframework.http.server.PathContainer;
 import org.springframework.web.util.pattern.PathPattern;
 import org.springframework.web.util.pattern.PathPatternParser;
-
-import java.util.List;
 
 /**
  * 외부 API({@code /api/public/v1/**}) 경로별 호출 가능 role — 한 곳에 두고 두 군데서 읽는다.
@@ -39,8 +38,7 @@ public final class ExternalApiRoleRules {
     public static final List<Rule> RULES = List.of(
             new Rule(publicPath("/config/license-status"), List.of(USER, ADMIN)),
             new Rule(publicPath("/admins/**"), List.of(ADMIN)),
-            new Rule(publicPath("/super-admin/**"), List.of(SUPER_ADMIN))
-    );
+            new Rule(publicPath("/super-admin/**"), List.of(SUPER_ADMIN)));
 
     /** 어느 규칙에도 맞지 않는 외부 API — USER 키만 */
     public static final List<String> DEFAULT_ROLES = List.of(USER);
@@ -49,8 +47,7 @@ public final class ExternalApiRoleRules {
             .map(rule -> PathPatternParser.defaultInstance.parse(rule.pattern()))
             .toList();
 
-    private ExternalApiRoleRules() {
-    }
+    private ExternalApiRoleRules() {}
 
     /**
      * 외부 API 경로(문서의 경로 템플릿 그대로, 예: {@code /api/public/v1/admins/users/{userSeq}})를 호출할 수 있는 role.

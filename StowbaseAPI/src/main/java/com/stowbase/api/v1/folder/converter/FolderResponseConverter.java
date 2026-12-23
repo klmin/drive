@@ -29,5 +29,4 @@ public interface FolderResponseConverter {
                 StowbaseConstants.APPLICATION_ZIP,
                 info.writer()::writeTo);
     }
-
 }

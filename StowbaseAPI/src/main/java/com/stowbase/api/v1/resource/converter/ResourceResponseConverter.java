@@ -18,9 +18,8 @@ import com.stowbase.application.resource.info.ResourceTreeInfo;
 import com.stowbase.application.resource.info.ResourceZipStreamInfo;
 import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.util.ResourceUtil;
-import org.mapstruct.Mapper;
-
 import java.util.List;
+import org.mapstruct.Mapper;
 
 /**
  * application Info → 웹 응답 변환 전담. 도메인 result → Info 조립은 ResourceInfoConverter가 담당한다.
@@ -41,7 +40,8 @@ public interface ResourceResponseConverter {
     ResourceShareLinkResponse toShareLinkResponse(ResourceShareLinkInfo info);
 
     default CursorApiPage<?> toCursorApiPage(CursorPageInfo<?> info) {
-        return CursorApiPage.of(info.pageSize(), info.nextCursorValue(), info.nextCursor(), info.nextCursorType(), info.hasNext());
+        return CursorApiPage.of(
+                info.pageSize(), info.nextCursorValue(), info.nextCursor(), info.nextCursorType(), info.hasNext());
     }
 
     default StreamingDownloadResponse toStreamingDownloadResponse(ResourceZipStreamInfo info) {
@@ -55,5 +55,4 @@ public interface ResourceResponseConverter {
     default DownloadLinkResponse toDownloadLinkResponse(ResourceDownloadLinkInfo info) {
         return DownloadLinkResponse.Multi(info.downloadToken());
     }
-
 }

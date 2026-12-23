@@ -15,6 +15,9 @@ public enum PiiSharePolicy {
 
     /** 저장된 값 — 알 수 없으면 기본(WARN) */
     public static PiiSharePolicy parse(String value) {
-        return Arrays.stream(values()).filter(p -> p.name().equalsIgnoreCase(value)).findFirst().orElse(WARN);
+        return Arrays.stream(values())
+                .filter(p -> p.name().equalsIgnoreCase(value))
+                .findFirst()
+                .orElse(WARN);
     }
 }

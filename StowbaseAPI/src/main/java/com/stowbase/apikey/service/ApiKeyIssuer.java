@@ -9,16 +9,15 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.RoleType;
-import com.stowbase.user.service.UserFindService;
 import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.service.UserFindService;
 import com.stowbase.valid.StowbaseAssert;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
 
 /**
  * 발급 요청의 대상 계정을 확인하고 키에 담을 값을 결정한다. role 별 유스케이스 3개가 공통으로 쓴다.
@@ -130,8 +129,8 @@ public class ApiKeyIssuer {
         StowbaseAssert.throwIfNull(dto.getTenantSeq(), ApiKeyErrorCode.API_KEY_TENANT_REQUIRED);
         // 미존재 시 예외 — 어느 호스트로도 인증되지 않는 키가 생긴다
         tenantFindService.findByTenantSeq(dto.getTenantSeq());
-        StowbaseAssert.throwIfFalse(Objects.equals(target.getTenantSeq(), dto.getTenantSeq()),
-                ApiKeyErrorCode.API_KEY_TENANT_MISMATCH);
+        StowbaseAssert.throwIfFalse(
+                Objects.equals(target.getTenantSeq(), dto.getTenantSeq()), ApiKeyErrorCode.API_KEY_TENANT_MISMATCH);
 
         return dto.getTenantSeq();
     }

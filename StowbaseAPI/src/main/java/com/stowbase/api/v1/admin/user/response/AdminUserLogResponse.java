@@ -1,7 +1,6 @@
 package com.stowbase.api.v1.admin.user.response;
 
 import com.stowbase.global.annotation.StowbaseDateTimeFormat;
-
 import java.time.Instant;
 
 public record AdminUserLogResponse(
@@ -11,7 +10,4 @@ public record AdminUserLogResponse(
         String ipAddress,
         String activityType,
         String actorType,
-        @StowbaseDateTimeFormat
-        Instant registerDate
-) {
-}
+        @StowbaseDateTimeFormat Instant registerDate) {}

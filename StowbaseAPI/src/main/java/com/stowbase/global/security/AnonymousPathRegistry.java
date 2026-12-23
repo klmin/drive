@@ -1,6 +1,8 @@
 package com.stowbase.global.security;
 
 import com.stowbase.global.annotation.AnonymousAccessible;
+import java.util.List;
+import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
@@ -8,9 +10,6 @@ import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * 애플리케이션 시작 시 {@link AnonymousAccessible}이 붙은 핸들러 메서드를 스캔하여
@@ -39,8 +38,7 @@ public class AnonymousPathRegistry implements SmartInitializingSingleton {
                         return patterns.stream().map(pathMatcher::matcher);
                     }
                     return patterns.stream()
-                            .flatMap(p -> methods.stream()
-                                    .map(m -> pathMatcher.matcher(m.asHttpMethod(), p)));
+                            .flatMap(p -> methods.stream().map(m -> pathMatcher.matcher(m.asHttpMethod(), p)));
                 })
                 .collect(Collectors.toList());
 

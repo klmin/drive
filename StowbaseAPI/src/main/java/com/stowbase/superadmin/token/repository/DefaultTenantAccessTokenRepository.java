@@ -1,10 +1,9 @@
 package com.stowbase.superadmin.token.repository;
 
 import com.stowbase.superadmin.token.entity.TenantAccessToken;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
 
 /**
  * tb_tenant_access_token 쓰기 + 쓰기 흐름 안의 조회 — 구 TenantAccessTokenMapper.xml 의 5 statement 를 **전부 JPA** 로(§1 v2 "JPA 우선", JdbcClient 0 인 첫 리포).

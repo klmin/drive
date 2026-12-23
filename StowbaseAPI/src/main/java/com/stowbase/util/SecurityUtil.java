@@ -1,13 +1,12 @@
 package com.stowbase.util;
 
 import com.stowbase.global.security.CustomUserDetails;
+import java.util.Objects;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.util.Objects;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 @Slf4j
@@ -36,7 +35,7 @@ public class SecurityUtil {
                 return customUserDetails;
             }
         }
-        
+
         return null;
     }
 }

@@ -1,39 +1,15 @@
 package com.stowbase.mfa.properties;
 
+import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
-import java.time.Duration;
-
 @ConfigurationProperties("mfa")
-public record MfaProperty
-(
-    Totp totp
-)
-{
+public record MfaProperty(Totp totp) {
     public record Totp(
-        String issuer,
-        Duration period,
-        Integer allowedSkewSteps,
-        Integer digits,
-        Setup setup,
-        Login login
-    )
-    {
-        public record Setup(
-            Duration pendingTtl,
-            Duration clearTtl
-        )
-        {
-        }
+            String issuer, Duration period, Integer allowedSkewSteps, Integer digits, Setup setup, Login login) {
+        public record Setup(Duration pendingTtl, Duration clearTtl) {}
 
         public record Login(
-            Duration challengeTokenTtl,
-            Duration setupChallengeTokenTtl,
-            Duration confirmChallengeTokenTtl
-        )
-        {
-        }
+                Duration challengeTokenTtl, Duration setupChallengeTokenTtl, Duration confirmChallengeTokenTtl) {}
     }
-    
-    
 }

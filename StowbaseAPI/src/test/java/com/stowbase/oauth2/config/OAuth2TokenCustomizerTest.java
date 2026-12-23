@@ -1,6 +1,12 @@
 package com.stowbase.oauth2.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.oauth2.constants.OAuth2Constants;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.TestingAuthenticationToken;
@@ -15,16 +21,8 @@ import org.springframework.security.oauth2.server.authorization.context.Authoriz
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
-
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
-
-import java.time.Instant;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 /** access 토큰 aud = [client_id, issuer + /mcp] 고정, client_id 클레임 (RFC 8707 audience binding). */
 @DisplayName("OAuth2AuthorizationServerConfig — access 토큰 audience 커스터마이저")
@@ -64,7 +62,10 @@ class OAuth2TokenCustomizerTest {
     }
 
     private static JwtClaimsSet.Builder baseClaims() {
-        return JwtClaimsSet.builder().subject("10").audience(List.of(CLIENT_ID)).expiresAt(Instant.now().plusSeconds(60));
+        return JwtClaimsSet.builder()
+                .subject("10")
+                .audience(List.of(CLIENT_ID))
+                .expiresAt(Instant.now().plusSeconds(60));
     }
 
     @Test

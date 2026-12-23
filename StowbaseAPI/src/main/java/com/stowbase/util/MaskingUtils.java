@@ -32,7 +32,6 @@ public class MaskingUtils {
         return visiblePart + maskedPart;
     }
 
-    
     public static String maskAll(String input, char maskChar) {
         if (!StringUtils.hasText(input)) {
             return null;

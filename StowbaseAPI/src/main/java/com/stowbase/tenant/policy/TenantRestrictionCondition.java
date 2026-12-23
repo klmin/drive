@@ -2,7 +2,6 @@ package com.stowbase.tenant.policy;
 
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 

@@ -1,5 +1,16 @@
 package com.stowbase.application.resource;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.BDDMockito.willAnswer;
+import static org.mockito.BDDMockito.willThrow;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.application.resource.command.ResourceMoveCommand;
 import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.global.exception.ApiRuntimeException;
@@ -19,6 +30,15 @@ import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.resource.service.ResourceRetryService;
 import com.stowbase.resource.service.ResourceService;
 import com.stowbase.storage.service.StorageService;
+import java.sql.Connection;
+import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -33,28 +53,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-
-import javax.sql.DataSource;
-
-import java.sql.Connection;
-import java.time.Instant;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.BDDMockito.willAnswer;
-import static org.mockito.BDDMockito.willThrow;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 
 /**
  * 이동의 트랜잭션·재시도·잠금(10-14 점검 2-b·6-c) — 커밋까지 보려고 테스트 트랜잭션 없이 실행하고 끝에 지운다(FolderCreateRetryIntegrationTest 와 같은 방식).
@@ -76,22 +74,31 @@ class ResourceMoveTransactionIntegrationTest {
 
     @Autowired
     private ResourceUseCase resourceUseCase;
+
     @Autowired
     private ResourceService resourceService;
+
     @Autowired
     private ResourceRetryService resourceRetryService;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private DataSource dataSource;
+
     @MockitoSpyBean
     private PostProcessingOrchestrator postProcessingOrchestrator;
+
     @MockitoSpyBean
     private ResourceFindService resourceFindService;
+
     @MockitoBean
     private ResourceAuditService resourceAuditService;
+
     @MockitoBean
     private NotificationRetryService notificationRetryService;
+
     @MockitoBean
     private StorageService storageService;
 
@@ -113,46 +120,76 @@ class ResourceMoveTransactionIntegrationTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
         TenantContext.set(TENANT);
     }
 
     private long folder(String name, Long parentFolderSeq) {
-        return resourceRetryService.saveFolderWithCopyCheck(FolderUploadDto.builder().userSeq(ADMIN).ownerSeq(ADMIN)
-                .parentFolderSeq(parentFolderSeq).baseFolderName(name).originalFolderName(name).build()).resourceSeq();
+        return resourceRetryService
+                .saveFolderWithCopyCheck(FolderUploadDto.builder()
+                        .userSeq(ADMIN)
+                        .ownerSeq(ADMIN)
+                        .parentFolderSeq(parentFolderSeq)
+                        .baseFolderName(name)
+                        .originalFolderName(name)
+                        .build())
+                .resourceSeq();
     }
 
     private long file(String name) {
-        return jdbc.queryForObject("INSERT INTO tb_resource (user_seq, owner_seq, latest_owner_seq, resource_type, resource_name, original_file_name, "
-                + "resource_save_name, ext, content_type, size_byte, register_user_seq) VALUES (?, ?, ?, 'FILE', ?, ?, ?, 'txt', 'text/plain', 10, ?) RETURNING resource_seq",
-                Long.class, ADMIN, ADMIN, ADMIN, name, name, "move-tx/" + name + "/" + Instant.now().toEpochMilli(), ADMIN);
+        return jdbc.queryForObject(
+                "INSERT INTO tb_resource (user_seq, owner_seq, latest_owner_seq, resource_type, resource_name, original_file_name, "
+                        + "resource_save_name, ext, content_type, size_byte, register_user_seq) VALUES (?, ?, ?, 'FILE', ?, ?, ?, 'txt', 'text/plain', 10, ?) RETURNING resource_seq",
+                Long.class,
+                ADMIN,
+                ADMIN,
+                ADMIN,
+                name,
+                name,
+                "move-tx/" + name + "/" + Instant.now().toEpochMilli(),
+                ADMIN);
     }
 
     private Long parentOf(long resourceSeq) {
-        return jdbc.queryForObject("SELECT parent_folder_seq FROM tb_resource WHERE resource_seq = ?", Long.class, resourceSeq);
+        return jdbc.queryForObject(
+                "SELECT parent_folder_seq FROM tb_resource WHERE resource_seq = ?", Long.class, resourceSeq);
     }
 
     private String fullPathSeqOf(long resourceSeq) {
-        return jdbc.queryForObject("SELECT full_path_seq FROM tb_resource WHERE resource_seq = ?", String.class, resourceSeq);
+        return jdbc.queryForObject(
+                "SELECT full_path_seq FROM tb_resource WHERE resource_seq = ?", String.class, resourceSeq);
     }
 
     private static ResourceMoveDto folderMoveDto(long resourceSeq, long parentFolderSeq) {
-        return ResourceMoveDto.builder().resourceSeq(resourceSeq).parentFolderSeq(parentFolderSeq).resourceType(ResourceType.FOLDER)
-                .isDelete(false).userSeq(ADMIN).targetUserSeq(ADMIN).build();
+        return ResourceMoveDto.builder()
+                .resourceSeq(resourceSeq)
+                .parentFolderSeq(parentFolderSeq)
+                .resourceType(ResourceType.FOLDER)
+                .isDelete(false)
+                .userSeq(ADMIN)
+                .targetUserSeq(ADMIN)
+                .build();
     }
 
     // ------------------------------------------------------------------ 2-b
 
     @Test
-    @DisplayName("2-b 이동 후처리 1회 실패 뒤 성공 가능 — 합류 재시도 없이 MOVE_NOTIFY_CREATE_FAILED(구: 합류 재시도 성공 → 커밋 UnexpectedRollbackException), 이동 롤백")
+    @DisplayName(
+            "2-b 이동 후처리 1회 실패 뒤 성공 가능 — 합류 재시도 없이 MOVE_NOTIFY_CREATE_FAILED(구: 합류 재시도 성공 → 커밋 UnexpectedRollbackException), 이동 롤백")
     void moveFolder_postProcessingFailure_noJoinedRetry() {
         long target = folder("move-a", null);
         long destination = folder("move-d", null);
-        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.POST_PROCESSING_FAILED)).willCallRealMethod()
-                .given(postProcessingOrchestrator).processMoveAndNotify(any());
+        willThrow(ApiRuntimeException.type(PostProcessingErrorCode.POST_PROCESSING_FAILED))
+                .willCallRealMethod()
+                .given(postProcessingOrchestrator)
+                .processMoveAndNotify(any());
 
-        assertThatThrownBy(() -> resourceUseCase.moveFolder(target, new ResourceMoveCommand(null, null, destination), ADMIN, "admin"))
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(PostProcessingErrorCode.MOVE_NOTIFY_CREATE_FAILED));
+        assertThatThrownBy(() -> resourceUseCase.moveFolder(
+                        target, new ResourceMoveCommand(null, null, destination), ADMIN, "admin"))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(PostProcessingErrorCode.MOVE_NOTIFY_CREATE_FAILED));
 
         verify(postProcessingOrchestrator, times(1)).processMoveAndNotify(any());
         assertThat(parentOf(target)).as("이동 + 후처리 한 트랜잭션 — 이동도 롤백").isNull();
@@ -163,10 +200,14 @@ class ResourceMoveTransactionIntegrationTest {
     void moveFolder_quotaFull_isFull() {
         long target = folder("move-q", null);
         long destination = folder("move-qd", null);
-        willThrow(new QuotaException(QuotaErrorCode.IS_FULL)).given(postProcessingOrchestrator).processMoveAndNotify(any());
+        willThrow(new QuotaException(QuotaErrorCode.IS_FULL))
+                .given(postProcessingOrchestrator)
+                .processMoveAndNotify(any());
 
-        assertThatThrownBy(() -> resourceUseCase.moveFolder(target, new ResourceMoveCommand(null, null, destination), ADMIN, "admin"))
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(QuotaErrorCode.IS_FULL));
+        assertThatThrownBy(() -> resourceUseCase.moveFolder(
+                        target, new ResourceMoveCommand(null, null, destination), ADMIN, "admin"))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(QuotaErrorCode.IS_FULL));
 
         verify(postProcessingOrchestrator, times(1)).processMoveAndNotify(any());
         assertThat(parentOf(target)).isNull();
@@ -187,12 +228,14 @@ class ResourceMoveTransactionIntegrationTest {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         willAnswer(inv -> {
-            if (pauseNext.compareAndSet(true, false)) {
-                reached.countDown();
-                release.await(20, TimeUnit.SECONDS);
-            }
-            return inv.callRealMethod();
-        }).given(resourceFindService).findResourceVersionsByFolderHierarchy(anyLong(), anyInt());
+                    if (pauseNext.compareAndSet(true, false)) {
+                        reached.countDown();
+                        release.await(20, TimeUnit.SECONDS);
+                    }
+                    return inv.callRealMethod();
+                })
+                .given(resourceFindService)
+                .findResourceVersionsByFolderHierarchy(anyLong(), anyInt());
 
         CompletableFuture<Void> t2 = CompletableFuture.runAsync(() -> {
             loginAs(ADMIN);
@@ -220,7 +263,9 @@ class ResourceMoveTransactionIntegrationTest {
 
         String aPath = fullPathSeqOf(a);
         assertThat(fullPathSeqOf(c)).as("하위 폴더 경로가 이동한 폴더 경로(%s) 아래", aPath).startsWith(aPath);
-        assertThat(t1FinishedWhileT2Paused).as("T1 은 T2 가 첫 로드에서 잡은 행 잠금을 기다려야 한다").isFalse();
+        assertThat(t1FinishedWhileT2Paused)
+                .as("T1 은 T2 가 첫 로드에서 잡은 행 잠금을 기다려야 한다")
+                .isFalse();
         assertThat(parentOf(a)).as("나중에 커밋한 T1 의 목적지").isEqualTo(d1);
     }
 
@@ -248,12 +293,14 @@ class ResourceMoveTransactionIntegrationTest {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         willAnswer(inv -> {
-            if (pauseNext.compareAndSet(true, false)) {
-                reached.countDown();
-                release.await(20, TimeUnit.SECONDS);
-            }
-            return inv.callRealMethod();
-        }).given(resourceFindService).findResourceVersionsByFolderHierarchy(anyLong(), anyInt());
+                    if (pauseNext.compareAndSet(true, false)) {
+                        reached.countDown();
+                        release.await(20, TimeUnit.SECONDS);
+                    }
+                    return inv.callRealMethod();
+                })
+                .given(resourceFindService)
+                .findResourceVersionsByFolderHierarchy(anyLong(), anyInt());
 
         CompletableFuture<Void> t1 = CompletableFuture.runAsync(() -> {
             loginAs(ADMIN);
@@ -273,8 +320,12 @@ class ResourceMoveTransactionIntegrationTest {
         }
         t1.get(20, TimeUnit.SECONDS);
 
-        assertThatThrownBy(() -> t2.get(20, TimeUnit.SECONDS)).isInstanceOf(ExecutionException.class)
-                .cause().isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(ResourceErrorCode.UPDATE_FAIL));
+        assertThatThrownBy(() -> t2.get(20, TimeUnit.SECONDS))
+                .isInstanceOf(ExecutionException.class)
+                .cause()
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(ResourceErrorCode.UPDATE_FAIL));
         assertThat(parentOf(first)).isEqualTo(second);
         assertThat(parentOf(second)).as("나중 이동은 롤백 — 루트 그대로").isNull();
     }
@@ -289,20 +340,32 @@ class ResourceMoveTransactionIntegrationTest {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         willAnswer(inv -> {
-            reached.countDown();
-            release.await(20, TimeUnit.SECONDS);
-            return "";
-        }).given(resourceAuditService).findResourcePath(any(), any(), any());
+                    reached.countDown();
+                    release.await(20, TimeUnit.SECONDS);
+                    return "";
+                })
+                .given(resourceAuditService)
+                .findResourcePath(any(), any(), any());
 
         CompletableFuture<Void> move = CompletableFuture.runAsync(() -> {
             loginAs(ADMIN);
-            resourceService.fileMove(ResourceMoveDto.builder().resourceSeq(f).parentFolderSeq(destination).resourceType(ResourceType.FILE)
-                    .isDelete(false).userSeq(ADMIN).targetUserSeq(ADMIN).build());
+            resourceService.fileMove(ResourceMoveDto.builder()
+                    .resourceSeq(f)
+                    .parentFolderSeq(destination)
+                    .resourceType(ResourceType.FILE)
+                    .isDelete(false)
+                    .userSeq(ADMIN)
+                    .targetUserSeq(ADMIN)
+                    .build());
         });
         try {
             assertThat(reached.await(10, TimeUnit.SECONDS)).isTrue();
-            assertThatThrownBy(() -> jdbc.queryForList("SELECT resource_seq FROM tb_resource WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT", ADMIN, f))
-                    .as("이동 중인 행은 잠겨 있어야 한다").isInstanceOf(DataAccessException.class);
+            assertThatThrownBy(() -> jdbc.queryForList(
+                            "SELECT resource_seq FROM tb_resource WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT",
+                            ADMIN,
+                            f))
+                    .as("이동 중인 행은 잠겨 있어야 한다")
+                    .isInstanceOf(DataAccessException.class);
         } finally {
             release.countDown();
             move.get(20, TimeUnit.SECONDS);
@@ -324,12 +387,14 @@ class ResourceMoveTransactionIntegrationTest {
         CountDownLatch reached = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         willAnswer(inv -> {
-            if (pauseNext.compareAndSet(true, false)) {
-                reached.countDown();
-                release.await(20, TimeUnit.SECONDS);
-            }
-            return inv.callRealMethod();
-        }).given(resourceFindService).findResourceVersionsByFolderHierarchy(anyLong(), anyInt());
+                    if (pauseNext.compareAndSet(true, false)) {
+                        reached.countDown();
+                        release.await(20, TimeUnit.SECONDS);
+                    }
+                    return inv.callRealMethod();
+                })
+                .given(resourceFindService)
+                .findResourceVersionsByFolderHierarchy(anyLong(), anyInt());
 
         CompletableFuture<Void> move = CompletableFuture.runAsync(() -> {
             loginAs(ADMIN);
@@ -339,8 +404,15 @@ class ResourceMoveTransactionIntegrationTest {
 
         CompletableFuture<Void> rename = CompletableFuture.runAsync(() -> {
             loginAs(ADMIN);
-            resourceService.folderRenameWithChildFolders(ResourceRenameDto.builder().resourceSeq(a).userSeq(ADMIN).resourceType(ResourceType.FOLDER)
-                    .isDelete(false).resourceName("rr-a2").originalFileName("rr-a2").copyNumber(0).build());
+            resourceService.folderRenameWithChildFolders(ResourceRenameDto.builder()
+                    .resourceSeq(a)
+                    .userSeq(ADMIN)
+                    .resourceType(ResourceType.FOLDER)
+                    .isDelete(false)
+                    .resourceName("rr-a2")
+                    .originalFileName("rr-a2")
+                    .copyNumber(0)
+                    .build());
         });
         try {
             Thread.sleep(1000);
@@ -359,9 +431,18 @@ class ResourceMoveTransactionIntegrationTest {
     @DisplayName("소유자가 바뀌는 파일 이동 — 두 사용자 행을 리소스 행보다 먼저 잠근다(사용자 행을 다른 커넥션이 쥐면 리소스 행은 아직 안 잠김)")
     void crossOwnerMove_locksUsersBeforeResource() throws Exception {
         long f = file("xo-move.txt");
-        long targetFolder = resourceRetryService.saveFolderWithCopyCheck(FolderUploadDto.builder().userSeq(SUPER_ADMIN).ownerSeq(SUPER_ADMIN)
-                .baseFolderName("xo-target").originalFolderName("xo-target").build()).resourceSeq();
-        var quotas = jdbc.queryForList("SELECT user_seq, use_quota_byte, total_quota_byte FROM tb_user WHERE user_seq IN (?, ?)", SUPER_ADMIN, ADMIN);
+        long targetFolder = resourceRetryService
+                .saveFolderWithCopyCheck(FolderUploadDto.builder()
+                        .userSeq(SUPER_ADMIN)
+                        .ownerSeq(SUPER_ADMIN)
+                        .baseFolderName("xo-target")
+                        .originalFolderName("xo-target")
+                        .build())
+                .resourceSeq();
+        var quotas = jdbc.queryForList(
+                "SELECT user_seq, use_quota_byte, total_quota_byte FROM tb_user WHERE user_seq IN (?, ?)",
+                SUPER_ADMIN,
+                ADMIN);
         jdbc.update("UPDATE tb_user SET total_quota_byte = 1073741824 WHERE user_seq = ?", SUPER_ADMIN);
 
         CompletableFuture<Void> move;
@@ -377,23 +458,31 @@ class ResourceMoveTransactionIntegrationTest {
             Thread.sleep(1500);
             assertThat(move).as("대상 사용자 행 잠금을 기다리는 중").isNotDone();
             try {
-                assertThat(jdbc.queryForList("SELECT resource_seq FROM tb_resource WHERE resource_seq = ? FOR UPDATE NOWAIT", f))
-                        .as("사용자 행을 기다리는 동안 리소스 행은 아직 안 잠김(사용자 → 리소스 순서)").hasSize(1);
+                assertThat(jdbc.queryForList(
+                                "SELECT resource_seq FROM tb_resource WHERE resource_seq = ? FOR UPDATE NOWAIT", f))
+                        .as("사용자 행을 기다리는 동안 리소스 행은 아직 안 잠김(사용자 → 리소스 순서)")
+                        .hasSize(1);
             } finally {
                 holder.rollback();
             }
         }
         try {
             move.get(20, TimeUnit.SECONDS);
-            assertThat(jdbc.queryForObject("SELECT user_seq FROM tb_resource WHERE resource_seq = ?", Integer.class, f)).isEqualTo(SUPER_ADMIN);
+            assertThat(jdbc.queryForObject("SELECT user_seq FROM tb_resource WHERE resource_seq = ?", Integer.class, f))
+                    .isEqualTo(SUPER_ADMIN);
         } finally {
             for (var q : quotas) {
-                jdbc.update("UPDATE tb_user SET use_quota_byte = ?, total_quota_byte = ? WHERE user_seq = ?", q.get("use_quota_byte"), q.get("total_quota_byte"), q.get("user_seq"));
+                jdbc.update(
+                        "UPDATE tb_user SET use_quota_byte = ?, total_quota_byte = ? WHERE user_seq = ?",
+                        q.get("use_quota_byte"),
+                        q.get("total_quota_byte"),
+                        q.get("user_seq"));
             }
         }
     }
 
     private String fullPathOf(long resourceSeq) {
-        return jdbc.queryForObject("SELECT full_path FROM tb_resource WHERE resource_seq = ?", String.class, resourceSeq);
+        return jdbc.queryForObject(
+                "SELECT full_path FROM tb_resource WHERE resource_seq = ?", String.class, resourceSeq);
     }
 }

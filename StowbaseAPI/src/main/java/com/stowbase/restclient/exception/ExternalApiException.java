@@ -6,13 +6,13 @@ import org.springframework.http.HttpStatus;
 
 @Getter
 @AllArgsConstructor
-public class ExternalApiException extends RuntimeException{
+public class ExternalApiException extends RuntimeException {
     private final HttpStatus status;
     private final String message;
-    
+
     public ExternalApiException(HttpStatus status) {
-		super();
-		this.status = status;
+        super();
+        this.status = status;
         this.message = status.getReasonPhrase();
     }
 }

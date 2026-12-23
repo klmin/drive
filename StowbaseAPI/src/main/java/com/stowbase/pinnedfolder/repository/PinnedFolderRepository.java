@@ -2,7 +2,6 @@ package com.stowbase.pinnedfolder.repository;
 
 import com.stowbase.pinnedfolder.entity.PinnedFolder;
 import com.stowbase.pinnedfolder.query.*;
-
 import java.util.List;
 
 /**
@@ -14,16 +13,26 @@ public interface PinnedFolderRepository {
     void insertPinnedFolder(PinnedFolder entity);
     /** 사용자의 고정 폴더 행을 잠근 뒤 건수(최대 개수 검사) */
     int countByUserForUpdate(PinnedFolderCountQuery query);
+
     int deletePinnedFolder(PinnedFolderDeleteQuery query);
+
     int deleteByResource(PinnedFolderDeleteResourceQuery query);
+
     int deleteByResources(PinnedFolderDeleteResourcesQuery query);
+
     int deleteByResourcesExcludingOwner(PinnedFolderDeleteResourcesQuery query);
     /** 항목별 호출(구 MyBatis 배치 task), 실패는 DELETE_FAIL */
     void deleteByUserResources(List<PinnedFolderDeleteUserResourcesQuery> queries);
+
     int deleteByUserSeqList(List<Integer> userSeqList);
+
     int deleteBySharedByUserSeqList(List<Integer> sharedByUserSeqList);
+
     int deleteAllSharedByTenant(Integer tenantSeq);
+
     int deleteSharedByTenantAndShareTypes(Integer tenantSeq, List<String> shareTypes);
+
     int deleteOtherTenantSharedByTenant(Integer tenantSeq);
+
     int deleteOtherTenantByResources(PinnedFolderDeleteResourcesQuery query);
 }

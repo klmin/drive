@@ -15,5 +15,6 @@ public class ResourceActivityLogListResponse {
 
     @StowbaseDateTimeFormat
     private String registerDate;
+
     private Object description; // 임시로 Object 사용
 }

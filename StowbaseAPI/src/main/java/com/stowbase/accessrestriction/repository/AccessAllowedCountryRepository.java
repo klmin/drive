@@ -1,7 +1,6 @@
 package com.stowbase.accessrestriction.repository;
 
 import com.stowbase.accessrestriction.entity.AccessAllowedCountry;
-
 import java.util.List;
 
 /**

@@ -1,24 +1,23 @@
 package com.stowbase.api.v1.share.controller;
 
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.share.request.ShareUpdateRequest;
 import com.stowbase.api.v1.share.target.request.ShareTargetRequestItem;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.share.enums.ShareType;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 
 /**
  * 공유 수정(PATCH /api/v1/shares/{shareSeq}) — 메타 정리 룰셋 9케이스 + 검증 실패 케이스.
@@ -40,12 +39,12 @@ public class ShareControllerUpdateTest extends AbstractMvcTest {
 
     // ===== 테스트 데이터 (실DB 기준으로 수정해서 사용) =====
     private static final String TEST_HOST = "test6.stowbase.example.com";
-    private static final int OWNER_USER_SEQ = 902;       // 공유 소유자
-    private static final int OWNER_TENANT_SEQ = 6;       // 소유자 테넌트
-    private static final int INTERNAL_USER_A = 937;      // 소유자와 같은 테넌트 유저
-    private static final int INTERNAL_USER_B = 675;      // 소유자와 같은 테넌트 유저
-    private static final int EXTERNAL_USER_A = 876;      // 다른 테넌트 유저 (external 허용 테넌트 전제)
-    private static final int EXTERNAL_USER_B = 914;      // 다른 테넌트 유저
+    private static final int OWNER_USER_SEQ = 902; // 공유 소유자
+    private static final int OWNER_TENANT_SEQ = 6; // 소유자 테넌트
+    private static final int INTERNAL_USER_A = 937; // 소유자와 같은 테넌트 유저
+    private static final int INTERNAL_USER_B = 675; // 소유자와 같은 테넌트 유저
+    private static final int EXTERNAL_USER_A = 876; // 다른 테넌트 유저 (external 허용 테넌트 전제)
+    private static final int EXTERNAL_USER_B = 914; // 다른 테넌트 유저
 
     private static final long NOTIFY_WAIT_MILLIS = 3000; // 비동기 알림 처리 대기
 
@@ -219,9 +218,8 @@ public class ShareControllerUpdateTest extends AbstractMvcTest {
         Long shareSeq = 1088L;
 
         var ts = List.of(
-                fileTarget(INTERNAL_USER_A, false),
-                fileTarget(EXTERNAL_USER_A, true)       // 신규 추가 + 메일 발송
-        );
+                fileTarget(INTERNAL_USER_A, false), fileTarget(EXTERNAL_USER_A, true) // 신규 추가 + 메일 발송
+                );
         var request = specificFileRequest(ts);
 
         updateOk(shareSeq, request);
@@ -500,19 +498,24 @@ public class ShareControllerUpdateTest extends AbstractMvcTest {
 
     private void updateOk(Long shareSeq, ShareUpdateRequest request) {
         setTestHost(TEST_HOST);
-        ApiResponse<Void> response = patchForObject(shareSeq.toString(), request, new TypeReference<>() {}, status().isOk());
+        ApiResponse<Void> response =
+                patchForObject(shareSeq.toString(), request, new TypeReference<>() {}, status().isOk());
 
         assertTrue(response.isResult());
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());
     }
 
-    private void updateFail(Long shareSeq, ShareUpdateRequest request, int expectedCode, org.springframework.test.web.servlet.ResultMatcher statusMatcher) {
+    private void updateFail(
+            Long shareSeq,
+            ShareUpdateRequest request,
+            int expectedCode,
+            org.springframework.test.web.servlet.ResultMatcher statusMatcher) {
         setTestHost(TEST_HOST);
-        ApiResponse<Void> response = patchForObject(shareSeq.toString(), request, new TypeReference<>() {}, statusMatcher);
+        ApiResponse<Void> response =
+                patchForObject(shareSeq.toString(), request, new TypeReference<>() {}, statusMatcher);
 
         assertFalse(response.isResult());
         assertEquals(expectedCode, response.getCode());
     }
-
 }

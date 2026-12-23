@@ -1,14 +1,7 @@
 package com.stowbase.application.apikey.command;
 
+import java.time.Instant;
 import lombok.Builder;
 
-import java.time.Instant;
-
 @Builder
-public record ApiKeyExpireDateUpdateCommand
-(
-    Integer apiKeySeq,
-    Instant expireDate
-)
-{
-}
+public record ApiKeyExpireDateUpdateCommand(Integer apiKeySeq, Instant expireDate) {}

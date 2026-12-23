@@ -1,8 +1,9 @@
 package com.stowbase.api.v1.admin.controller;
 
-import tools.jackson.core.type.TypeReference;
-import java.util.List;
-import com.stowbase.user.enums.RoleType;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.request.AdminUserUpdateRequest;
@@ -10,22 +11,21 @@ import com.stowbase.api.v1.admin.request.UserRegisterRequest;
 import com.stowbase.api.v1.admin.response.AdminResponse;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.global.enums.AuthSource;
+import com.stowbase.user.enums.RoleType;
 import com.stowbase.util.StringUtil;
+import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpMethod;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.transaction.annotation.Transactional;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom(authSource = AuthSource.EXTERNAL)
 @Transactional
 class ExternalAdminControllerTest extends AbstractMvcTest {
-    
+
     @BeforeAll
     static void setUp() {
         initBaseUrl("/api/public/v1/admins/users");
@@ -46,17 +46,10 @@ class ExternalAdminControllerTest extends AbstractMvcTest {
         String phoneNumber = "010-1234-1111";
 
         UserRegisterRequest request = new UserRegisterRequest(
-                userId,
-                encPwd,
-                userName,
-                totalQuotaByte,
-                List.of(RoleType.valueOf(roleType)),
-                null,
-                ct,
-                phoneNumber
-        );
-        
-        ApiResponse<Void> response = multipartForObject(profileImageFile, request, new TypeReference<>() {}, status().isCreated());
+                userId, encPwd, userName, totalQuotaByte, List.of(RoleType.valueOf(roleType)), null, ct, phoneNumber);
+
+        ApiResponse<Void> response =
+                multipartForObject(profileImageFile, request, new TypeReference<>() {}, status().isCreated());
         assertTrue(response.isResult());
         assertEquals(CREATED.value(), response.getCode());
         assertEquals(CREATED.getReasonPhrase(), response.getMessage());
@@ -89,18 +82,10 @@ class ExternalAdminControllerTest extends AbstractMvcTest {
         MockMultipartFile pif = null;
         boolean dpi = false;
 
-        AdminUserUpdateRequest request = new AdminUserUpdateRequest(
-                un,
-                tq,
-                ct,
-                pn,
-                null,
-                dpi,
-                null
-        );
-        
-        
-        ApiResponse<Void> response = multipartForObject(url, pif, HttpMethod.PATCH, request, new TypeReference<>(){}, status().isOk());
+        AdminUserUpdateRequest request = new AdminUserUpdateRequest(un, tq, ct, pn, null, dpi, null);
+
+        ApiResponse<Void> response =
+                multipartForObject(url, pif, HttpMethod.PATCH, request, new TypeReference<>() {}, status().isOk());
         assertTrue(response.isResult());
         assertEquals(OK.value(), response.getCode());
         assertEquals(OK.getReasonPhrase(), response.getMessage());

@@ -1,17 +1,16 @@
 package com.stowbase.global.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
-
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicReference;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("StreamingAsyncConfig — 다운로드 본문 전송 스레드 풀(상한·즉시 거절·지표)")
 class StreamingAsyncConfigTest {
@@ -55,10 +54,13 @@ class StreamingAsyncConfigTest {
             assertThat(started.await(5, TimeUnit.SECONDS)).isTrue();
 
             long before = System.nanoTime();
-            assertThatThrownBy(() -> executor.execute(() -> { }))
-                    .isInstanceOf(TaskRejectedException.class);
-            assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - before)).isLessThan(1000);
-            assertThat(registry.get(StreamingAsyncConfig.REJECTED_METRIC).counter().count()).isEqualTo(1.0);
+            assertThatThrownBy(() -> executor.execute(() -> {})).isInstanceOf(TaskRejectedException.class);
+            assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - before))
+                    .isLessThan(1000);
+            assertThat(registry.get(StreamingAsyncConfig.REJECTED_METRIC)
+                            .counter()
+                            .count())
+                    .isEqualTo(1.0);
         } finally {
             release.countDown();
             executor.shutdown();

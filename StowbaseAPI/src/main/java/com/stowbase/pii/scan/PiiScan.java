@@ -2,7 +2,6 @@ package com.stowbase.pii.scan;
 
 import com.stowbase.pii.detect.PiiLevel;
 import com.stowbase.pii.detect.PiiType;
-
 import java.time.Instant;
 import java.util.Map;
 
@@ -16,8 +15,7 @@ public record PiiScan(
         Integer firstPage,
         boolean truncated,
         int detectorVersion,
-        Instant scannedAt
-) {
+        Instant scannedAt) {
 
     public PiiScan {
         counts = Map.copyOf(counts);

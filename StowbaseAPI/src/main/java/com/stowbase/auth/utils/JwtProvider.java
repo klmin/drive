@@ -14,33 +14,34 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
-import org.springframework.util.StringUtils;
-
-import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import javax.crypto.SecretKey;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import org.springframework.util.StringUtils;
 
 @RequiredArgsConstructor
 @Component
 public class JwtProvider {
-    
+
     public static final String CLAIMS_USER_SEQ = "user_seq";
     public static final String CLAIMS_TYPE = "type";
     public static final String CLAIMS_SESSION_ID = "sid";
     /** 동작 역할(access·refresh) — 로그인한 화면의 역할 1개, {@link RoleType#name()} */
     public static final String CLAIMS_ROLE = "role";
+
     public static final String CLAIMS_PROTOCOL = "protocol";
     public static final String CLAIMS_TENANT_SEQ = "tid";
     public static final String CLAIMS_SSO_PROVIDER_SEQ = "pid";
     public static final String CLAIMS_BROWSER_BINDING = "bh";
     /** state 수명 — 로그인 시작 쿠키 수명도 이 값에 맞춘다 */
     public static final Duration SSO_STATE_TTL = Duration.ofMinutes(5);
+
     public static final String CLAIMS_ERROR_CODE = "error_code";
     public static final String CLAIMS_ERROR_STATUS = "error_status";
     public static final Duration SSO_SESSION_TOKEN_TTL = Duration.ofMinutes(1);
@@ -73,7 +74,8 @@ public class JwtProvider {
         return createToken(userSeq, ttl, JwtType.MFA_CONFIRM_CHALLENGE);
     }
 
-    private String createTokenWithSession(Integer userSeq, String sessionId, RoleType role, Duration exp, JwtType type) {
+    private String createTokenWithSession(
+            Integer userSeq, String sessionId, RoleType role, Duration exp, JwtType type) {
         Map<String, Object> claims = new HashMap<>();
         claims.put(CLAIMS_USER_SEQ, userSeq);
         claims.put(CLAIMS_TYPE, type.getValue());
@@ -102,22 +104,21 @@ public class JwtProvider {
                 .signWith(secretKey, Jwts.SIG.HS256)
                 .compact();
     }
-    
-    public String createOidcSignupToken(int ssoProviderSeq, int tenantSeq, String subject, String email, String name){
-        
+
+    public String createOidcSignupToken(int ssoProviderSeq, int tenantSeq, String subject, String email, String name) {
+
         Map<String, Object> claims = new HashMap<>();
         claims.put(CLAIMS_SSO_PROVIDER_SEQ, ssoProviderSeq);
         claims.put(CLAIMS_TENANT_SEQ, tenantSeq);
-        
-        if (StringUtils.hasText(email)){
+
+        if (StringUtils.hasText(email)) {
             claims.put(StowbaseConstants.EMAIL, email);
         }
-        if (StringUtils.hasText(name)){
-            claims.put(StowbaseConstants.NAME,  name);
+        if (StringUtils.hasText(name)) {
+            claims.put(StowbaseConstants.NAME, name);
         }
-        
-        return createSsoToken(claims, JwtType.SIGN_UP, subject, SsoProviderProtocolType.OIDC,  Duration.ofMinutes(15));
-       
+
+        return createSsoToken(claims, JwtType.SIGN_UP, subject, SsoProviderProtocolType.OIDC, Duration.ofMinutes(15));
     }
 
     public int getId(String token) {
@@ -159,13 +160,10 @@ public class JwtProvider {
     }
 
     private Jws<Claims> getJwsClaims(String token) {
-        return Jwts.parser()
-                .verifyWith(secretKey)
-                .build()
-                .parseSignedClaims(token);
+        return Jwts.parser().verifyWith(secretKey).build().parseSignedClaims(token);
     }
-    
-    public Claims getClaims(String token){
+
+    public Claims getClaims(String token) {
         return getJwsClaims(token).getPayload();
     }
 
@@ -180,12 +178,12 @@ public class JwtProvider {
     }
 
     public Optional<LoginTokenClaims> parseIfAccessToken(String token) {
-        if (!StringUtils.hasText(token)){
+        if (!StringUtils.hasText(token)) {
             return Optional.empty();
         }
         try {
             LoginTokenClaims claims = LoginTokenClaims.from(getClaims(token));
-            if (claims.jwtType() != JwtType.ACCESS){
+            if (claims.jwtType() != JwtType.ACCESS) {
                 return Optional.empty();
             }
             return Optional.of(claims);
@@ -193,8 +191,8 @@ public class JwtProvider {
             return Optional.empty();
         }
     }
-    
-    public int parseUserSeqAndValidate(String token, JwtType expectedType){
+
+    public int parseUserSeqAndValidate(String token, JwtType expectedType) {
         Claims claims = getClaims(token);
         String type = claims.get(CLAIMS_TYPE, String.class);
         if (!expectedType.getValue().equals(type)) {
@@ -202,7 +200,7 @@ public class JwtProvider {
         }
         return claims.get(CLAIMS_USER_SEQ, Integer.class);
     }
-    
+
     public String createSsoStateToken(int ssoProviderSeq, int tenantSeq, String browserBindingHash) {
         Map<String, Object> claims = new HashMap<>();
         claims.put(CLAIMS_SSO_PROVIDER_SEQ, ssoProviderSeq);
@@ -210,26 +208,26 @@ public class JwtProvider {
         claims.put(CLAIMS_BROWSER_BINDING, browserBindingHash);
         return createSsoToken(claims, JwtType.SSO_STATE, null, null, SSO_STATE_TTL);
     }
-    
+
     public SsoStateClaims validateSsoState(String state) {
         Claims claims = getClaims(state);
         if (!JwtType.SSO_STATE.getValue().equals(claims.get(CLAIMS_TYPE, String.class))) {
             throw new JwtException("SSO_STATE 토큰 타입이 아닙니다.");
         }
-       
+
         Integer ssoProviderSeq = claims.get(CLAIMS_SSO_PROVIDER_SEQ, Integer.class);
         Integer tenantSeq = claims.get(CLAIMS_TENANT_SEQ, Integer.class);
         String browserBindingHash = claims.get(CLAIMS_BROWSER_BINDING, String.class);
         return new SsoStateClaims(ssoProviderSeq, tenantSeq, browserBindingHash);
     }
-    
+
     public String createSsoLoginToken(int userSeq, int tenantSeq, SsoProviderProtocolType protocol) {
         Map<String, Object> claims = new HashMap<>();
         claims.put(CLAIMS_USER_SEQ, userSeq);
         claims.put(CLAIMS_TENANT_SEQ, tenantSeq);
         return createSsoToken(claims, JwtType.SSO_LOGIN, null, protocol, SSO_SESSION_TOKEN_TTL);
     }
-    
+
     public String createSsoMfaToken(int userSeq, int tenantSeq, SsoProviderProtocolType protocol) {
         Map<String, Object> claims = new HashMap<>();
         claims.put(CLAIMS_USER_SEQ, userSeq);
@@ -243,38 +241,43 @@ public class JwtProvider {
         claims.put(CLAIMS_TENANT_SEQ, tenantSeq);
         return createSsoToken(claims, JwtType.SSO_MFA_SETUP, null, protocol, SSO_SESSION_TOKEN_TTL);
     }
-    
+
     public String createSsoErrorToken(String errorCode, int errorStatus, SsoProviderProtocolType protocol) {
         Map<String, Object> claims = new HashMap<>();
         claims.put(CLAIMS_ERROR_CODE, errorCode);
         claims.put(CLAIMS_ERROR_STATUS, errorStatus);
         return createSsoToken(claims, JwtType.SSO_ERROR, null, protocol, SSO_SESSION_TOKEN_TTL);
     }
-    
-    private String createSsoToken(Map<String, Object> claims, JwtType jwtType, String subject, SsoProviderProtocolType protocol, Duration duration) {
-        
+
+    private String createSsoToken(
+            Map<String, Object> claims,
+            JwtType jwtType,
+            String subject,
+            SsoProviderProtocolType protocol,
+            Duration duration) {
+
         claims.put(CLAIMS_TYPE, jwtType.getValue());
-        
-        if (protocol != null){
+
+        if (protocol != null) {
             claims.put(CLAIMS_PROTOCOL, protocol.name().toLowerCase());
         }
-        
+
         Date now = new Date();
-        
+
         var builder = Jwts.builder()
-                          .claims(claims)
-                          .id(UuidV7Generator.generate())   // 세션 토큰을 한 번만 쓰게 하는 표시 키(SsoSessionTokenUseGuard)
-                          .issuedAt(now)
-                          .expiration(new Date(now.getTime() + duration.toMillis()))
-                          .signWith(secretKey, Jwts.SIG.HS256);
-        
+                .claims(claims)
+                .id(UuidV7Generator.generate()) // 세션 토큰을 한 번만 쓰게 하는 표시 키(SsoSessionTokenUseGuard)
+                .issuedAt(now)
+                .expiration(new Date(now.getTime() + duration.toMillis()))
+                .signWith(secretKey, Jwts.SIG.HS256);
+
         if (StringUtils.hasText(subject)) {
             builder.subject(subject);
         }
-        
+
         return builder.compact();
     }
-    
+
     public SsoSignupClaims parseSsoSignupToken(String token) {
         Claims claims = getClaims(token);
         String claimType = claims.get(CLAIMS_TYPE, String.class);
@@ -290,9 +293,6 @@ public class JwtProvider {
                 claims.get(CLAIMS_SSO_PROVIDER_SEQ, Integer.class),
                 claims.getSubject(),
                 claims.get(StowbaseConstants.EMAIL, String.class),
-                claims.get(StowbaseConstants.NAME, String.class)
-        );
+                claims.get(StowbaseConstants.NAME, String.class));
     }
-    
-
 }

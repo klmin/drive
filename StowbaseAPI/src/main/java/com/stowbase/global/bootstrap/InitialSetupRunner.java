@@ -11,6 +11,12 @@ import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantFindService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;
@@ -20,13 +26,6 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
-
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * 설치 직후 초기 설정 — 구 설치기(도커)가 SQL 로 넣던 라이선스·office 연결 값을 외부 주입({@link InitialSetupProperty})으로 받아 앱이 넣는다.
@@ -59,7 +58,8 @@ public class InitialSetupRunner implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         boolean hasLicense = StringUtils.hasText(property.licenseFile());
-        boolean hasOffice = property.office() != null && StringUtils.hasText(property.office().domain());
+        boolean hasOffice = property.office() != null
+                && StringUtils.hasText(property.office().domain());
         if (!hasLicense && !hasOffice) {
             log.info("license·office 초기 설정 주입값이 없어 건너뜀 — 관리자 화면에서 설정하세요.");
             return;
@@ -127,12 +127,18 @@ public class InitialSetupRunner implements ApplicationRunner {
         // 관리자 화면 PUT(@Valid OfficeUpdateRequest)과 같은 규칙 — 통과 못 하면 아무것도 저장하지 않는다
         Set<ConstraintViolation<OfficeUpdateRequest>> violations = validator.validate(request);
         if (!violations.isEmpty()) {
-            log.warn("[ InitialSetupRunner ] office 값이 관리자 화면 검증을 통과하지 못해 저장하지 않음: {}",
-                    violations.stream().map(ConstraintViolation::getMessage).sorted().collect(Collectors.joining(" / ")));
+            log.warn(
+                    "[ InitialSetupRunner ] office 값이 관리자 화면 검증을 통과하지 못해 저장하지 않음: {}",
+                    violations.stream()
+                            .map(ConstraintViolation::getMessage)
+                            .sorted()
+                            .collect(Collectors.joining(" / ")));
             return;
         }
         if (request.officeHttpStorageAdapterName() == null) {
-            log.warn("[ InitialSetupRunner ] office 어댑터 이름이 없어 기본값(테넌트 번호 {})으로 저장 — TFO 의 어댑터 이름과 다르면 관리자 화면에서 고치세요.", tenantSeq);
+            log.warn(
+                    "[ InitialSetupRunner ] office 어댑터 이름이 없어 기본값(테넌트 번호 {})으로 저장 — TFO 의 어댑터 이름과 다르면 관리자 화면에서 고치세요.",
+                    tenantSeq);
         }
 
         systemConfigService.upsertOffice(tenantSeq, StowbaseConstants.SUPER_ADMIN_USER_SEQ, request);
@@ -144,10 +150,13 @@ public class InitialSetupRunner implements ApplicationRunner {
      * 예전 initialize.sql 이 넣던 빈 주소 행('')만 있는 것은 미설정으로 본다.
      */
     private boolean isOfficeConfigured(int tenantSeq) {
-        if (StringUtils.hasText(systemConfigFindService.findOfficeConfig(tenantSeq).getOfficeDomain())) {
+        if (StringUtils.hasText(
+                systemConfigFindService.findOfficeConfig(tenantSeq).getOfficeDomain())) {
             return true;
         }
-        if (systemConfigRepository.countByTenantAndKeys(tenantSeq, List.of(SystemConfigKey.OFFICE_CONNECTION_TYPE.getDbKey())) > 0) {
+        if (systemConfigRepository.countByTenantAndKeys(
+                        tenantSeq, List.of(SystemConfigKey.OFFICE_CONNECTION_TYPE.getDbKey()))
+                > 0) {
             return true;
         }
         return systemConfigFindService.isOfficeServiceManaged(tenantSeq);

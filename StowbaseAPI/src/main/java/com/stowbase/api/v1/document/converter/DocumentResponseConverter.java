@@ -10,5 +10,4 @@ public interface DocumentResponseConverter {
 
     @Mapping(target = "userSeq", source = "ownerUserSeq")
     DocumentCreateResponse toCreateResponse(DocumentCreateInfo info);
-
 }

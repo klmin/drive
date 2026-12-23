@@ -1,10 +1,9 @@
 package com.stowbase.global.time;
 
+import java.time.ZoneId;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
-
-import java.time.ZoneId;
 
 /**
  * {@code stowbase.time-zone} 을 {@link StowbaseTime} 에 주입한다. 잘못된 시간대 이름이면 기동 실패.

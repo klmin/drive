@@ -1,18 +1,17 @@
 package com.stowbase.resource.share.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.resource.repository.ResourceJooq.*;
+import static org.jooq.impl.DSL.val;
+
 import com.stowbase.resource.query.ResourceListQuery;
 import com.stowbase.resource.repository.ResourceJooq;
 import com.stowbase.resource.share.data.ResourceSharedData;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.resource.repository.ResourceJooq.*;
-import static org.jooq.impl.DSL.val;
 
 /**
  * 공유받은 폴더 안 목록 — jOOQ(구 ResourceShareMapper.xml findAllByShared, 10-30 작업 B P1 에서 JdbcClient → jOOQ).
@@ -30,11 +29,34 @@ public class DefaultResourceShareQueryRepository implements ResourceShareQueryRe
     @Override
     public List<ResourceSharedData> findAllByShared(ResourceListQuery q) {
         var page = q.getPage();
-        return viewerJoin(dsl.select(A.RESOURCE_SEQ, A.USER_SEQ, A.OWNER_SEQ, OWNER_ID, OWNER_NAME, OWNER_STATUS, OWNER_TENANT_SEQ, OWNER_TENANT_NAME,
-                                A.RESOURCE_TYPE, A.RESOURCE_NAME, A.EXT, A.SIZE_BYTE, A.IS_LOCKED, IS_STARRED, STARRED_SEQ,
-                                REGISTER_USER_ID, REGISTER_USER_NAME, REGISTER_USER_STATUS, A.REGISTER_DATE,
-                                UPDATE_USER_ID, UPDATE_USER_NAME, UPDATE_USER_STATUS, A.UPDATE_DATE, RECENT_UPDATE_DATE)
-                        .from(A), q.getRequestUserSeq())
+        return viewerJoin(
+                        dsl.select(
+                                        A.RESOURCE_SEQ,
+                                        A.USER_SEQ,
+                                        A.OWNER_SEQ,
+                                        OWNER_ID,
+                                        OWNER_NAME,
+                                        OWNER_STATUS,
+                                        OWNER_TENANT_SEQ,
+                                        OWNER_TENANT_NAME,
+                                        A.RESOURCE_TYPE,
+                                        A.RESOURCE_NAME,
+                                        A.EXT,
+                                        A.SIZE_BYTE,
+                                        A.IS_LOCKED,
+                                        IS_STARRED,
+                                        STARRED_SEQ,
+                                        REGISTER_USER_ID,
+                                        REGISTER_USER_NAME,
+                                        REGISTER_USER_STATUS,
+                                        A.REGISTER_DATE,
+                                        UPDATE_USER_ID,
+                                        UPDATE_USER_NAME,
+                                        UPDATE_USER_STATUS,
+                                        A.UPDATE_DATE,
+                                        RECENT_UPDATE_DATE)
+                                .from(A),
+                        q.getRequestUserSeq())
                 .where(eq(A.USER_SEQ, q.getUserSeq()))
                 .and(eq(A.IS_DELETE, q.getIsDelete()))
                 .and(eq(A.PARENT_FOLDER_SEQ, q.getParentFolderSeq()))

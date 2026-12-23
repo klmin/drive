@@ -1,17 +1,27 @@
 package com.stowbase.api.v1.resource.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.nullable;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.api.v1.resource.converter.ResourceRequestConverter;
 import com.stowbase.api.v1.resource.converter.ResourceResponseConverter;
 import com.stowbase.application.resource.ResourceDownloadUseCase;
 import com.stowbase.application.resource.ResourceUseCase;
-import com.stowbase.global.ratelimit.HeavyApiRateLimitGuard;
 import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.ratelimit.HeavyApiRateLimitGuard;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.UserDetailDto;
 import com.stowbase.permission.aspect.ResourcePermissionAspect;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
+import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -24,17 +34,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.ArgumentMatchers.nullable;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /**
  * lock/unlock 의 권한 검사 대상 = 실제 잠금 대상(path 의 resourceSeq).
@@ -55,8 +54,12 @@ class ResourceLockPermissionTargetTest {
 
     @BeforeEach
     void setUp() {
-        var controller = new ResourceController(resourceUseCase, mock(ResourceDownloadUseCase.class),
-                mock(ResourceRequestConverter.class), mock(ResourceResponseConverter.class), mock(HeavyApiRateLimitGuard.class));
+        var controller = new ResourceController(
+                resourceUseCase,
+                mock(ResourceDownloadUseCase.class),
+                mock(ResourceRequestConverter.class),
+                mock(ResourceResponseConverter.class),
+                mock(HeavyApiRateLimitGuard.class));
         AspectJProxyFactory factory = new AspectJProxyFactory(controller);
         factory.setProxyTargetClass(true);
         factory.addAspect(new ResourcePermissionAspect(permissionService));
@@ -66,10 +69,10 @@ class ResourceLockPermissionTargetTest {
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
 
-        var details = new CustomUserDetails(new UserDetailDto(REQUEST_USER, "user@example.com", "사용자", "ROLE_USER",
-                AuthSource.INTERNAL, 1, Set.of()));
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));
+        var details = new CustomUserDetails(new UserDetailDto(
+                REQUEST_USER, "user@example.com", "사용자", "ROLE_USER", AuthSource.INTERNAL, 1, Set.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));
     }
 
     @AfterEach
@@ -79,8 +82,13 @@ class ResourceLockPermissionTargetTest {
 
     private Long checkedResourceSeq() {
         ArgumentCaptor<Long> captor = ArgumentCaptor.forClass(Long.class);
-        verify(permissionService).checkPermission(eq(SharePermissionType.EDIT), captor.capture(), eq(OWNER),
-                any(RequestActor.class), nullable(Boolean.class));
+        verify(permissionService)
+                .checkPermission(
+                        eq(SharePermissionType.EDIT),
+                        captor.capture(),
+                        eq(OWNER),
+                        any(RequestActor.class),
+                        nullable(Boolean.class));
         return captor.getValue();
     }
 

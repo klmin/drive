@@ -1,7 +1,6 @@
 package com.stowbase.global.jpa.audit;
 
 import com.stowbase.global.jdbc.JdbcAudit;
-
 import java.time.Instant;
 
 /**

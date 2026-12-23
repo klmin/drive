@@ -1,7 +1,8 @@
 package com.stowbase.api.v1.admin.branding.controller;
 
-import org.springframework.transaction.annotation.Transactional;
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.branding.request.BrandingImageRequest;
@@ -11,19 +12,17 @@ import com.stowbase.branding.enums.BrandingImageSource;
 import com.stowbase.branding.enums.BrandingImageType;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.util.StringUtil;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.file.Files;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.mock.web.MockMultipartFile;
-
-import java.io.File;
-import java.io.FileOutputStream;
-import java.nio.file.Files;
-
-import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
 
 @WithMockUserCustom
 @Slf4j
@@ -40,7 +39,8 @@ class AdminBrandingControllerTest extends AbstractMvcTest {
     @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void find() {
         setTestHost("test5.stowbase.example.com");
-        ApiResponse<BrandingSettingResponse> response = getForObject(null, null, new TypeReference<>() {}, status().isOk());
+        ApiResponse<BrandingSettingResponse> response =
+                getForObject(null, null, new TypeReference<>() {}, status().isOk());
         assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
     }
@@ -60,7 +60,7 @@ class AdminBrandingControllerTest extends AbstractMvcTest {
 
     @WithMockUserCustom(tenantSeq = 3)
     @Test
-    //@Transactional
+    // @Transactional
     @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void upsertWithCustomImages() {
         changeTestHost();
@@ -68,76 +68,83 @@ class AdminBrandingControllerTest extends AbstractMvcTest {
         String serviceName = "Stowbase5";
         Boolean useDefault = false;
         var request = new BrandingUpsertRequest(tabTile, serviceName, useDefault, null, null, null, null);
-        
+
         ApiResponse<Void> response = putMultipartForObject(
                 request,
                 new TypeReference<>() {},
-                new MockMultipartFile[]{
-                        createMultipartFileFromClasspath("favicon", "files/favicon (1).ico", "image/vnd.microsoft.icon"),
-                        createMultipartFileFromClasspath("logoIcon", "files/angellist-svgrepo-com.svg", "image/svg+xml"),
-                        createMultipartFileFromClasspath("logoImage", "files/airtable-svgrepo-com.svg", "image/svg+xml"),
-                        createMultipartFileFromClasspath("emailLogo", "files/search.png", "image/png")
+                new MockMultipartFile[] {
+                    createMultipartFileFromClasspath("favicon", "files/favicon (1).ico", "image/vnd.microsoft.icon"),
+                    createMultipartFileFromClasspath("logoIcon", "files/angellist-svgrepo-com.svg", "image/svg+xml"),
+                    createMultipartFileFromClasspath("logoImage", "files/airtable-svgrepo-com.svg", "image/svg+xml"),
+                    createMultipartFileFromClasspath("emailLogo", "files/search.png", "image/png")
                 },
-                status().isOk()
-        );
+                status().isOk());
         assertEquals(OK.value(), response.getCode());
     }
 
     @Test
     void getAdminImage_custom_found() throws Exception {
-        
-        for (BrandingImageType type : new BrandingImageType[]{BrandingImageType.FAVICON, BrandingImageType.LOGO_ICON, BrandingImageType.LOGO_IMAGE, BrandingImageType.EMAIL_LOGO}) {
-            
-            String url = StringUtil.buildUrl( "images", type.getPathValue());
+
+        for (BrandingImageType type : new BrandingImageType[] {
+            BrandingImageType.FAVICON,
+            BrandingImageType.LOGO_ICON,
+            BrandingImageType.LOGO_IMAGE,
+            BrandingImageType.EMAIL_LOGO
+        }) {
+
+            String url = StringUtil.buildUrl("images", type.getPathValue());
             BrandingImageRequest request = new BrandingImageRequest(BrandingImageSource.CUSTOM);
-            
+
             var response = mvcResultResponse(get(url), null, multiValueMap(request), false, status().isOk());
-            
+
             String contentType = response.getHeader(HttpHeaders.CONTENT_TYPE);
             String contentLength = response.getHeader(HttpHeaders.CONTENT_LENGTH);
-            
+
             assertNotNull(contentType);
             assertNotNull(contentLength);
-            
-            File downloadFile = new File("custom-"+type.getFileName());
+
+            File downloadFile = new File("custom-" + type.getFileName());
             try (FileOutputStream fileOutputStream = new FileOutputStream(downloadFile)) {
                 fileOutputStream.write(response.getContentAsByteArray());
             }
-            
+
             assertTrue(downloadFile.exists());
             assertEquals(String.valueOf(downloadFile.length()), contentLength);
             assertArrayEquals(Files.readAllBytes(downloadFile.toPath()), response.getContentAsByteArray());
             assertTrue(downloadFile.delete());
         }
-      
     }
 
     @Test
     void getAdminImage_default() throws Exception {
-        
-        for (BrandingImageType type : new BrandingImageType[]{BrandingImageType.FAVICON, BrandingImageType.LOGO_ICON, BrandingImageType.LOGO_IMAGE, BrandingImageType.EMAIL_LOGO}) {
-            
-            String url = StringUtil.buildUrl( "images", type.getPathValue());
+
+        for (BrandingImageType type : new BrandingImageType[] {
+            BrandingImageType.FAVICON,
+            BrandingImageType.LOGO_ICON,
+            BrandingImageType.LOGO_IMAGE,
+            BrandingImageType.EMAIL_LOGO
+        }) {
+
+            String url = StringUtil.buildUrl("images", type.getPathValue());
             BrandingImageRequest request = new BrandingImageRequest(BrandingImageSource.DEFAULT);
-            
+
             var response = mvcResultResponse(get(url), null, multiValueMap(request), false, status().isOk());
-            
+
             String contentType = response.getHeader(HttpHeaders.CONTENT_TYPE);
             String contentLength = response.getHeader(HttpHeaders.CONTENT_LENGTH);
-            
+
             assertNotNull(contentType);
             assertNotNull(contentLength);
-            
-            File downloadFile = new File("default-"+type.getFileName());
+
+            File downloadFile = new File("default-" + type.getFileName());
             try (FileOutputStream fileOutputStream = new FileOutputStream(downloadFile)) {
                 fileOutputStream.write(response.getContentAsByteArray());
             }
-            
+
             assertTrue(downloadFile.exists());
             assertEquals(String.valueOf(downloadFile.length()), contentLength);
             assertArrayEquals(Files.readAllBytes(downloadFile.toPath()), response.getContentAsByteArray());
             assertTrue(downloadFile.delete());
         }
     }
-    
 }

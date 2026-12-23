@@ -1,15 +1,14 @@
 package com.stowbase.resource.version.query;
 
 import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.time.Instant;
 
 @Builder
 @Getter
 public class ResourceVersionNumberQuery {
-    
+
     private Long resourceSeq;
     private Integer userSeq;
     private Integer versionNumber;
@@ -17,5 +16,4 @@ public class ResourceVersionNumberQuery {
     private ResourceVersionStatus status;
     private Integer updateUserSeq;
     private Instant updateDate;
-    
 }

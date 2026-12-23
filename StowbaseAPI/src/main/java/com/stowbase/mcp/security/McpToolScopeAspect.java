@@ -1,6 +1,7 @@
 package com.stowbase.mcp.security;
 
 import com.stowbase.mcp.support.McpToolResult;
+import java.lang.reflect.Method;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -9,8 +10,6 @@ import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
-
-import java.lang.reflect.Method;
 
 /**
  * MCP 툴 scope 검증 어스펙트 — 툴이 {@link McpToolScope}로 선언한 요구 scope를
@@ -37,8 +36,11 @@ public class McpToolScopeAspect {
             return joinPoint.proceed();
         }
 
-        log.info("{ McpToolScopeAspect } : scope 거부 - tool : {}, required : {}, current : {}",
-                joinPoint.getSignature().getName(), declared.value().getValue(), McpScopeGuard.currentScopes());
+        log.info(
+                "{ McpToolScopeAspect } : scope 거부 - tool : {}, required : {}, current : {}",
+                joinPoint.getSignature().getName(),
+                declared.value().getValue(),
+                McpScopeGuard.currentScopes());
         return McpToolResult.error(McpScopeGuard.deniedMessage(declared.value()));
     }
 

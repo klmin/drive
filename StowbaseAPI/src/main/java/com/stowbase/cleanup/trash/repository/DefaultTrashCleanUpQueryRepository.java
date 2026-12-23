@@ -1,5 +1,12 @@
 package com.stowbase.cleanup.trash.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_RESOURCE_VERSION;
+import static com.stowbase.jooq.Tables.TB_TRASH;
+import static com.stowbase.jooq.Tables.TB_USER;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
 import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResourceItem;
 import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResourceVersionItem;
@@ -10,6 +17,11 @@ import com.stowbase.jooq.tables.TbResourceVersion;
 import com.stowbase.jooq.tables.TbTrash;
 import com.stowbase.jooq.tables.TbUser;
 import com.stowbase.resource.enums.ResourceType;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
@@ -20,19 +32,6 @@ import org.jooq.Record;
 import org.jooq.Table;
 import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_RESOURCE_VERSION;
-import static com.stowbase.jooq.Tables.TB_TRASH;
-import static com.stowbase.jooq.Tables.TB_USER;
-import static org.jooq.impl.DSL.*;
 
 /**
  * 휴지통 영구삭제 대상 — jOOQ(구 TrashCleanUpMapper.xml findTrashCleanUpTargets, 오버로드 2 = {@code <choose>} 의 파라미터 타입 분기, 10-30 작업 B P1-③ 에서 JdbcClient → jOOQ).
@@ -57,8 +56,10 @@ public class DefaultTrashCleanUpQueryRepository implements TrashCleanUpQueryRepo
     private static final Field<Long> SIZE_BYTE = col("a", "size_byte", SQLDataType.BIGINT);
     private static final Field<Long> VERSION_SIZE_BYTE = col("a", "version_size_byte", SQLDataType.BIGINT);
     private static final Field<String> RESOURCE_SAVE_NAME = col("a", "resource_save_name", SQLDataType.VARCHAR);
-    private static final Field<String> VERSION_RESOURCE_SAVE_NAME = col("a", "version_resource_save_name", SQLDataType.VARCHAR);
-    private static final Field<ResourceType> RESOURCE_TYPE = col("a", "resource_type", TB_RESOURCE.RESOURCE_TYPE.getDataType());
+    private static final Field<String> VERSION_RESOURCE_SAVE_NAME =
+            col("a", "version_resource_save_name", SQLDataType.VARCHAR);
+    private static final Field<ResourceType> RESOURCE_TYPE =
+            col("a", "resource_type", TB_RESOURCE.RESOURCE_TYPE.getDataType());
     private static final Field<String> RESOURCE_NAME = col("a", "resource_name", SQLDataType.VARCHAR);
 
     private final DSLContext dsl;
@@ -66,7 +67,8 @@ public class DefaultTrashCleanUpQueryRepository implements TrashCleanUpQueryRepo
     @Override
     public List<TrashCleanUpTargetsData> findTrashCleanUpTargets(TrashCleanUpByDateQuery query) {
         TbTrash a = TB_TRASH.as("a");
-        Condition threshold = query.thresholdDate() == null ? falseCondition() : a.REGISTER_DATE.le(query.thresholdDate());
+        Condition threshold =
+                query.thresholdDate() == null ? falseCondition() : a.REGISTER_DATE.le(query.thresholdDate());
         if (query.userSeqs() != null) {
             threshold = threshold.and(a.USER_SEQ.in(query.userSeqs()));
         }
@@ -116,39 +118,87 @@ public class DefaultTrashCleanUpQueryRepository implements TrashCleanUpQueryRepo
     private List<TrashCleanUpTargetsData> find(Condition rootCondition, Boolean isDelete) {
         TbTrash a = TB_TRASH.as("a");
         TbResource b = TB_RESOURCE.as("b");
-        CommonTableExpression<?> rootData = name(ROOT_DATA).as(
-                select(b.RESOURCE_SEQ, b.USER_SEQ, b.RESOURCE_TYPE, b.SIZE_BYTE, b.RESOURCE_SAVE_NAME, b.RESOURCE_NAME)
+        CommonTableExpression<?> rootData = name(ROOT_DATA)
+                .as(select(
+                                b.RESOURCE_SEQ,
+                                b.USER_SEQ,
+                                b.RESOURCE_TYPE,
+                                b.SIZE_BYTE,
+                                b.RESOURCE_SAVE_NAME,
+                                b.RESOURCE_NAME)
                         .from(a)
-                        .join(b).on(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ).and(a.USER_SEQ.eq(b.USER_SEQ)))
+                        .join(b)
+                        .on(a.RESOURCE_SEQ.eq(b.RESOURCE_SEQ).and(a.USER_SEQ.eq(b.USER_SEQ)))
                         .where(rootCondition));
 
         Table<Record> root = table(name(ROOT_DATA)).as("a");
-        CommonTableExpression<?> resourceData = name(RESOURCE_DATA).as(
-                select(b.RESOURCE_SEQ, b.USER_SEQ, b.RESOURCE_TYPE, b.SIZE_BYTE, b.RESOURCE_SAVE_NAME, b.RESOURCE_NAME)
+        CommonTableExpression<?> resourceData = name(RESOURCE_DATA)
+                .as(select(
+                                b.RESOURCE_SEQ,
+                                b.USER_SEQ,
+                                b.RESOURCE_TYPE,
+                                b.SIZE_BYTE,
+                                b.RESOURCE_SAVE_NAME,
+                                b.RESOURCE_NAME)
                         .from(root)
-                        .join(b).on(b.DELETE_PARENT_FOLDER_SEQ.eq(RESOURCE_SEQ))
+                        .join(b)
+                        .on(b.DELETE_PARENT_FOLDER_SEQ.eq(RESOURCE_SEQ))
                         .where(USER_SEQ.eq(b.USER_SEQ))
                         .and(eq(b.IS_DELETE, isDelete))
-                        .unionAll(select(col(null, "resource_seq", SQLDataType.BIGINT), col(null, "user_seq", SQLDataType.INTEGER), col(null, "resource_type", TB_RESOURCE.RESOURCE_TYPE.getDataType()),
-                                col(null, "size_byte", SQLDataType.BIGINT), col(null, "resource_save_name", SQLDataType.VARCHAR), col(null, "resource_name", SQLDataType.VARCHAR))
+                        .unionAll(select(
+                                        col(null, "resource_seq", SQLDataType.BIGINT),
+                                        col(null, "user_seq", SQLDataType.INTEGER),
+                                        col(null, "resource_type", TB_RESOURCE.RESOURCE_TYPE.getDataType()),
+                                        col(null, "size_byte", SQLDataType.BIGINT),
+                                        col(null, "resource_save_name", SQLDataType.VARCHAR),
+                                        col(null, "resource_name", SQLDataType.VARCHAR))
                                 .from(table(name(ROOT_DATA)))));
 
         TbResourceVersion v = TB_RESOURCE_VERSION.as("b");
-        CommonTableExpression<?> resourceVersionData = name(RESOURCE_VERSION_DATA).as(
-                select(USER_SEQ, RESOURCE_SEQ, v.RESOURCE_VERSION_SEQ, SIZE_BYTE, v.SIZE_BYTE.as("version_size_byte"),
-                        RESOURCE_SAVE_NAME, v.RESOURCE_SAVE_NAME.as("version_resource_save_name"), col("a", "resource_type", SQLDataType.VARCHAR), RESOURCE_NAME)
+        CommonTableExpression<?> resourceVersionData = name(RESOURCE_VERSION_DATA)
+                .as(select(
+                                USER_SEQ,
+                                RESOURCE_SEQ,
+                                v.RESOURCE_VERSION_SEQ,
+                                SIZE_BYTE,
+                                v.SIZE_BYTE.as("version_size_byte"),
+                                RESOURCE_SAVE_NAME,
+                                v.RESOURCE_SAVE_NAME.as("version_resource_save_name"),
+                                col("a", "resource_type", SQLDataType.VARCHAR),
+                                RESOURCE_NAME)
                         .from(table(name(RESOURCE_DATA)).as("a"))
-                        .leftJoin(v).on(RESOURCE_SEQ.eq(v.RESOURCE_SEQ).and(USER_SEQ.eq(v.USER_SEQ))));
+                        .leftJoin(v)
+                        .on(RESOURCE_SEQ.eq(v.RESOURCE_SEQ).and(USER_SEQ.eq(v.USER_SEQ))));
 
         TbUser u = TB_USER.as("b");
         List<Row> rows = dsl.with(rootData, resourceData, resourceVersionData)
-                .select(USER_SEQ, RESOURCE_SEQ, RESOURCE_VERSION_SEQ, SIZE_BYTE, VERSION_SIZE_BYTE, RESOURCE_SAVE_NAME,
-                        VERSION_RESOURCE_SAVE_NAME, RESOURCE_TYPE, RESOURCE_NAME, u.USER_NAME, u.TENANT_SEQ)
+                .select(
+                        USER_SEQ,
+                        RESOURCE_SEQ,
+                        RESOURCE_VERSION_SEQ,
+                        SIZE_BYTE,
+                        VERSION_SIZE_BYTE,
+                        RESOURCE_SAVE_NAME,
+                        VERSION_RESOURCE_SAVE_NAME,
+                        RESOURCE_TYPE,
+                        RESOURCE_NAME,
+                        u.USER_NAME,
+                        u.TENANT_SEQ)
                 .from(table(name(RESOURCE_VERSION_DATA)).as("a"))
-                .join(u).on(USER_SEQ.eq(u.USER_SEQ))
-                .fetch(r -> new Row(r.get(USER_SEQ), r.get(RESOURCE_SEQ), r.get(RESOURCE_VERSION_SEQ), r.get(SIZE_BYTE), r.get(VERSION_SIZE_BYTE),
-                        r.get(RESOURCE_SAVE_NAME), r.get(VERSION_RESOURCE_SAVE_NAME), r.get(RESOURCE_TYPE), r.get(RESOURCE_NAME),
-                        r.get(u.USER_NAME), r.get(u.TENANT_SEQ)));
+                .join(u)
+                .on(USER_SEQ.eq(u.USER_SEQ))
+                .fetch(r -> new Row(
+                        r.get(USER_SEQ),
+                        r.get(RESOURCE_SEQ),
+                        r.get(RESOURCE_VERSION_SEQ),
+                        r.get(SIZE_BYTE),
+                        r.get(VERSION_SIZE_BYTE),
+                        r.get(RESOURCE_SAVE_NAME),
+                        r.get(VERSION_RESOURCE_SAVE_NAME),
+                        r.get(RESOURCE_TYPE),
+                        r.get(RESOURCE_NAME),
+                        r.get(u.USER_NAME),
+                        r.get(u.TENANT_SEQ)));
         return group(rows);
     }
 
@@ -157,7 +207,8 @@ public class DefaultTrashCleanUpQueryRepository implements TrashCleanUpQueryRepo
         return table == null ? field(name(column), type) : field(name(table, column), type);
     }
 
-    // ------------------------------------------------------------------ 구 resultMap(trashCleanUpTargetsResultMap) 의 3단 묶음
+    // ------------------------------------------------------------------ 구 resultMap(trashCleanUpTargetsResultMap) 의 3단
+    // 묶음
 
     private static List<TrashCleanUpTargetsData> group(List<Row> rows) {
         Map<Integer, UserGroup> users = new LinkedHashMap<>();
@@ -221,8 +272,16 @@ public class DefaultTrashCleanUpQueryRepository implements TrashCleanUpQueryRepo
         }
     }
 
-    private record Row(Integer userSeq, Long resourceSeq, Long resourceVersionSeq, Long sizeByte, Long versionSizeByte,
-                       String resourceSaveName, String versionResourceSaveName, ResourceType resourceType, String resourceName,
-                       String userName, Integer tenantSeq) {
-    }
+    private record Row(
+            Integer userSeq,
+            Long resourceSeq,
+            Long resourceVersionSeq,
+            Long sizeByte,
+            Long versionSizeByte,
+            String resourceSaveName,
+            String versionResourceSaveName,
+            ResourceType resourceType,
+            String resourceName,
+            String userName,
+            Integer tenantSeq) {}
 }

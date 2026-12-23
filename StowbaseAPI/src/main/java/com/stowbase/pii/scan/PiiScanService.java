@@ -9,11 +9,10 @@ import com.stowbase.pii.detect.PiiLevel;
 import com.stowbase.pii.detect.TextSegment;
 import com.stowbase.pii.policy.PiiTenantPolicy;
 import com.stowbase.pii.share.PiiExposureAlerts;
-import lombok.RequiredArgsConstructor;
-
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
+import lombok.RequiredArgsConstructor;
 
 /**
  * 추출 완료(EXTRACTED) 이벤트 → 문서 AI 청크(PG)에서 민감정보를 찾아 내용(key) 단위로 남긴다.
@@ -27,7 +26,14 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class PiiScanService {
 
-    public enum Outcome { HIGH, LOW, NONE, ALREADY_SCANNED, NOT_EXTRACTED, TENANT_DISABLED }
+    public enum Outcome {
+        HIGH,
+        LOW,
+        NONE,
+        ALREADY_SCANNED,
+        NOT_EXTRACTED,
+        TENANT_DISABLED
+    }
 
     private final DocumentSourceReader sourceReader;
     private final DocumentRepository documentRepository;
@@ -39,7 +45,8 @@ public class PiiScanService {
     private final PiiExposureAlerts exposureAlerts;
 
     public Outcome scan(int userSeq, long resourceSeq) {
-        DocumentIndexState state = documentRepository.findIndex(userSeq, resourceSeq).orElse(null);
+        DocumentIndexState state =
+                documentRepository.findIndex(userSeq, resourceSeq).orElse(null);
         if (state == null || !state.status().hasChunks()) {
             return Outcome.NOT_EXTRACTED;
         }
@@ -58,14 +65,23 @@ public class PiiScanService {
 
         long started = System.nanoTime();
         var segments = documentRepository.findChunks(userSeq, resourceSeq, state.versionNumber()).stream()
-                                         .map(c -> new TextSegment(c.charStart(), c.content(), c.pageNo()))
-                                         .toList();
+                .map(c -> new TextSegment(c.charStart(), c.content(), c.pageNo()))
+                .toList();
         var report = detector.detect(segments);
         PiiLevel level = report.level(lowThreshold);
-        scanRepository.save(new PiiScan(state.contentKey(), userSeq, resourceSeq, level, report.counts(), report.firstPage(),
-                                        state.truncated(), PiiDetector.VERSION, Instant.now()));
+        scanRepository.save(new PiiScan(
+                state.contentKey(),
+                userSeq,
+                resourceSeq,
+                level,
+                report.counts(),
+                report.firstPage(),
+                state.truncated(),
+                PiiDetector.VERSION,
+                Instant.now()));
         metrics.scanned(level, report.counts(), Duration.ofNanos(System.nanoTime() - started));
-        if (level == PiiLevel.HIGH && previous.map(s -> s.level() != PiiLevel.HIGH).orElse(true)) {
+        if (level == PiiLevel.HIGH
+                && previous.map(s -> s.level() != PiiLevel.HIGH).orElse(true)) {
             exposureAlerts.highFound(source.tenantSeq(), userSeq, resourceSeq, source.name());
         }
         return Outcome.valueOf(level.name());

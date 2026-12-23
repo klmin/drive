@@ -11,11 +11,11 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 public class SsoProtocolQueryFactory {
-    
+
     private final SsoProtocolConverter ssoProtocolConverter;
-    
-    public SsoProtocolFindQuery createFindQuery(int ssoProviderSeq, SsoProviderProtocolType ssoProviderProtocolType){
-        return switch (ssoProviderProtocolType){
+
+    public SsoProtocolFindQuery createFindQuery(int ssoProviderSeq, SsoProviderProtocolType ssoProviderProtocolType) {
+        return switch (ssoProviderProtocolType) {
             case OIDC -> ssoProtocolConverter.toSsoOidcFindQuery(ssoProviderSeq);
             case JWT -> ssoProtocolConverter.toSsoJwtFindQuery(ssoProviderSeq);
             case SAML -> throw ApiRuntimeException.type(SsoProtocolErrorCode.UNSUPPORTED_PROTOCOL);

@@ -1,5 +1,12 @@
 package com.stowbase.tenant.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.*;
+
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
@@ -11,22 +18,14 @@ import com.stowbase.tenant.entity.Tenant;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.repository.TenantRepository;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
+import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.*;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 /**
  * 합성 도메인({@code subdomain.base})의 허용 형식은 주소 전략이 정한다 — 서비스는 전략 판정만 따르고 형식 규칙을 직접 갖지 않는다.
@@ -55,16 +54,25 @@ class DefaultTenantServiceTest {
         strategy = mock(TenantAddressingStrategy.class);
         service = new DefaultTenantService(repository, converter, findService, cache, strategy);
 
-        when(converter.toSaveTenant(any(TenantSaveDto.class)))
-                .thenAnswer(inv -> {
-                    TenantSaveDto dto = inv.getArgument(0);
-                    return Tenant.builder().tenantSeq(100).domain(dto.getDomain()).subdomain(dto.getSubdomain()).build();
-                });
+        when(converter.toSaveTenant(any(TenantSaveDto.class))).thenAnswer(inv -> {
+            TenantSaveDto dto = inv.getArgument(0);
+            return Tenant.builder()
+                    .tenantSeq(100)
+                    .domain(dto.getDomain())
+                    .subdomain(dto.getSubdomain())
+                    .build();
+        });
     }
 
     private static Tenant tenant(int seq, String name, String domain, String subdomain, Integer baseDomainSeq) {
-        return Tenant.builder().tenantSeq(seq).tenantName(name).domain(domain).subdomain(subdomain).baseDomainSeq(baseDomainSeq)
-                .loginType(LoginType.LOCAL).build();
+        return Tenant.builder()
+                .tenantSeq(seq)
+                .tenantName(name)
+                .domain(domain)
+                .subdomain(subdomain)
+                .baseDomainSeq(baseDomainSeq)
+                .loginType(LoginType.LOCAL)
+                .build();
     }
 
     @Nested
@@ -77,7 +85,11 @@ class DefaultTenantServiceTest {
             when(strategy.isAcceptableTenantDomain(IPV4_COMPOSED)).thenReturn(true);
             when(findService.existsByDomain(anyString(), any())).thenReturn(false);
 
-            int seq = service.save(TenantSaveDto.builder().tenantName("acme").domain(IPV4_COMPOSED).subdomain("acme").build());
+            int seq = service.save(TenantSaveDto.builder()
+                    .tenantName("acme")
+                    .domain(IPV4_COMPOSED)
+                    .subdomain("acme")
+                    .build());
 
             assertThat(seq).isEqualTo(100);
             verify(findService).existsByDomain(IPV4_COMPOSED, null);
@@ -90,9 +102,14 @@ class DefaultTenantServiceTest {
         void rejectsWhenStrategyDeclines() {
             when(strategy.isAcceptableTenantDomain(IPV4_COMPOSED)).thenReturn(false);
 
-            assertThatThrownBy(() -> service.save(TenantSaveDto.builder().tenantName("acme").domain(IPV4_COMPOSED).subdomain("acme").build()))
+            assertThatThrownBy(() -> service.save(TenantSaveDto.builder()
+                            .tenantName("acme")
+                            .domain(IPV4_COMPOSED)
+                            .subdomain("acme")
+                            .build()))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.INVALID_TENANT_DOMAIN));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.INVALID_TENANT_DOMAIN));
             verify(findService, never()).existsByDomain(any(), any());
             verify(repository, never()).insert(any());
             verify(cache, never()).invalidateAll();
@@ -104,9 +121,14 @@ class DefaultTenantServiceTest {
             when(strategy.isAcceptableTenantDomain("acme.stowbase.example.com")).thenReturn(true);
             when(findService.existsByDomain(anyString(), any())).thenReturn(true);
 
-            assertThatThrownBy(() -> service.save(TenantSaveDto.builder().tenantName("acme").domain("acme.stowbase.example.com").subdomain("acme").build()))
+            assertThatThrownBy(() -> service.save(TenantSaveDto.builder()
+                            .tenantName("acme")
+                            .domain("acme.stowbase.example.com")
+                            .subdomain("acme")
+                            .build()))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.TENANT_DOMAIN_ALREADY_EXISTS));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.TENANT_DOMAIN_ALREADY_EXISTS));
             verify(strategy).isAcceptableTenantDomain("acme.stowbase.example.com");
             verify(repository, never()).insert(any());
         }
@@ -131,9 +153,15 @@ class DefaultTenantServiceTest {
         void rejectsWhenStrategyDeclines() {
             when(strategy.isAcceptableTenantDomain(IPV4_COMPOSED)).thenReturn(false);
 
-            assertThatThrownBy(() -> service.update(TenantUpdateDto.builder().tenantSeq(7).tenantName("acme").domain(IPV4_COMPOSED).subdomain("acme").build()))
+            assertThatThrownBy(() -> service.update(TenantUpdateDto.builder()
+                            .tenantSeq(7)
+                            .tenantName("acme")
+                            .domain(IPV4_COMPOSED)
+                            .subdomain("acme")
+                            .build()))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.INVALID_TENANT_DOMAIN));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.INVALID_TENANT_DOMAIN));
             verify(repository, never()).findById(anyInt());
             verify(cache, never()).invalidateAll();
         }
@@ -146,7 +174,13 @@ class DefaultTenantServiceTest {
             Tenant managed = tenant(7, "old", "old.test", "old", null);
             when(repository.findById(7)).thenReturn(managed);
 
-            service.update(TenantUpdateDto.builder().tenantSeq(7).tenantName("acme").domain(IPV4_COMPOSED).subdomain("acme").baseDomainSeq(3).build());
+            service.update(TenantUpdateDto.builder()
+                    .tenantSeq(7)
+                    .tenantName("acme")
+                    .domain(IPV4_COMPOSED)
+                    .subdomain("acme")
+                    .baseDomainSeq(3)
+                    .build());
 
             verify(findService).existsByDomain(IPV4_COMPOSED, 7);
             assertThat(managed.getTenantName()).isEqualTo("acme");
@@ -162,9 +196,15 @@ class DefaultTenantServiceTest {
             when(strategy.isAcceptableTenantDomain(IPV4_COMPOSED)).thenReturn(true);
             when(findService.existsByDomain(any(), any())).thenReturn(false);
 
-            assertThatThrownBy(() -> service.update(TenantUpdateDto.builder().tenantSeq(999).tenantName("acme").domain(IPV4_COMPOSED).subdomain("acme").build()))
+            assertThatThrownBy(() -> service.update(TenantUpdateDto.builder()
+                            .tenantSeq(999)
+                            .tenantName("acme")
+                            .domain(IPV4_COMPOSED)
+                            .subdomain("acme")
+                            .build()))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.TENANT_NOT_FOUND));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.TENANT_NOT_FOUND));
             verify(cache, never()).invalidateAll();
         }
     }
@@ -174,25 +214,31 @@ class DefaultTenantServiceTest {
     class Rebind {
 
         @Test
-        @DisplayName("전략이 거부하면 INVALID_TENANT_DOMAIN — 로드 없음, 허용하면 바인딩 변경(이름 보존) + 이전 domain 이 비었으면 true (중복 검사·캐시 무효화는 호출부 몫)")
+        @DisplayName(
+                "전략이 거부하면 INVALID_TENANT_DOMAIN — 로드 없음, 허용하면 바인딩 변경(이름 보존) + 이전 domain 이 비었으면 true (중복 검사·캐시 무효화는 호출부 몫)")
         void followsStrategy() {
             when(strategy.isAcceptableTenantDomain(IPV4_COMPOSED)).thenReturn(false);
             assertThatThrownBy(() -> service.rebindDomain(7, "acme", null, IPV4_COMPOSED))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.INVALID_TENANT_DOMAIN));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.INVALID_TENANT_DOMAIN));
             verify(repository, never()).findById(anyInt());
 
             when(strategy.isAcceptableTenantDomain(IPV4_COMPOSED)).thenReturn(true);
             Tenant managed = tenant(7, "name", null, null, null);
             when(repository.findById(7)).thenReturn(managed);
 
-            assertThat(service.rebindDomain(7, "acme", 2, IPV4_COMPOSED)).as("이전 domain 없음 = 새로 설정").isTrue();
+            assertThat(service.rebindDomain(7, "acme", 2, IPV4_COMPOSED))
+                    .as("이전 domain 없음 = 새로 설정")
+                    .isTrue();
             assertThat(managed.getDomain()).isEqualTo(IPV4_COMPOSED);
             assertThat(managed.getSubdomain()).isEqualTo("acme");
             assertThat(managed.getBaseDomainSeq()).isEqualTo(2);
             assertThat(managed.getTenantName()).isEqualTo("name");
 
-            assertThat(service.rebindDomain(7, "acme", 2, IPV4_COMPOSED)).as("이미 domain 있음 = 수정").isFalse();
+            assertThat(service.rebindDomain(7, "acme", 2, IPV4_COMPOSED))
+                    .as("이미 domain 있음 = 수정")
+                    .isFalse();
             verify(findService, never()).existsByDomain(any(), any());
             verify(cache, never()).invalidateAll();
         }
@@ -204,7 +250,8 @@ class DefaultTenantServiceTest {
 
             assertThatThrownBy(() -> service.rebindDomain(999, "acme", null, IPV4_COMPOSED))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.TENANT_NOT_FOUND));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.TENANT_NOT_FOUND));
         }
     }
 
@@ -218,7 +265,8 @@ class DefaultTenantServiceTest {
             when(strategy.isAcceptableTenantDomain(anyString())).thenReturn(true);
             Tenant a = tenant(11, "a", "acme.old.com", null, null);
             Tenant root = tenant(12, "r", "localhost", null, null);
-            when(repository.findByTenantTypeAndDomainIsNotNull(TenantType.SELF_MANAGED)).thenReturn(List.of(a, root));
+            when(repository.findByTenantTypeAndDomainIsNotNull(TenantType.SELF_MANAGED))
+                    .thenReturn(List.of(a, root));
 
             service.rebindToBaseDomain(5, "stowbase.test", true);
 
@@ -254,7 +302,8 @@ class DefaultTenantServiceTest {
 
             assertThatThrownBy(() -> service.rebindToBaseDomain(5, "192.168.0.10", false))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.INVALID_TENANT_DOMAIN));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.INVALID_TENANT_DOMAIN));
         }
     }
 
@@ -273,7 +322,8 @@ class DefaultTenantServiceTest {
 
             assertThatThrownBy(() -> service.updateLoginType(999, LoginType.OIDC))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.TENANT_LOGIN_TYPE_UPDATE_FAIL));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.TENANT_LOGIN_TYPE_UPDATE_FAIL));
         }
     }
 
@@ -321,7 +371,8 @@ class DefaultTenantServiceTest {
 
             assertThatThrownBy(() -> service.delete(999))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.TENANT_NOT_FOUND));
+                    .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode())
+                            .isEqualTo(TenantErrorCode.TENANT_NOT_FOUND));
             assertThat(TransactionSynchronizationManager.getSynchronizations()).isEmpty();
         }
     }

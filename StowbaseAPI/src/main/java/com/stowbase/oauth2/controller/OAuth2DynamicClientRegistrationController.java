@@ -3,11 +3,11 @@ package com.stowbase.oauth2.controller;
 import com.stowbase.oauth2.constants.OAuth2Constants;
 import com.stowbase.oauth2.exception.InvalidClientRegistrationException;
 import com.stowbase.oauth2.request.OAuth2ClientRegistrationRequest;
-import com.stowbase.oauth2.response.OAuth2ClientRegistrationResponse;
 import com.stowbase.oauth2.response.OAuth2RegistrationErrorResponse;
 import com.stowbase.oauth2.service.OAuth2ClientRegistrationRateLimiter;
 import com.stowbase.oauth2.usecase.OAuth2ClientRegistrationUseCase;
 import jakarta.servlet.http.HttpServletRequest;
+import java.time.Duration;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -16,8 +16,6 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.time.Duration;
 
 /**
  * 익명 DCR — RFC 7591 Dynamic Client Registration (MCP_OAUTH_FLOW.md §2.4).
@@ -41,13 +39,15 @@ public class OAuth2DynamicClientRegistrationController {
     private final OAuth2ClientRegistrationRateLimiter oauth2ClientRegistrationRateLimiter;
 
     @PostMapping(OAuth2Constants.REGISTRATION_PATH)
-    public ResponseEntity<?> register(@RequestBody OAuth2ClientRegistrationRequest request, HttpServletRequest httpRequest) {
+    public ResponseEntity<?> register(
+            @RequestBody OAuth2ClientRegistrationRequest request, HttpServletRequest httpRequest) {
         // 검증 실패 요청도 횟수에 포함 — 잘못된 요청 반복도 남용이다
         Duration wait = oauth2ClientRegistrationRateLimiter.tryAcquire(httpRequest.getRemoteAddr());
         if (!wait.isZero()) {
             return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
                     .header(HttpHeaders.RETRY_AFTER, String.valueOf(Math.max(1, (wait.toMillis() + 999) / 1000)))
-                    .body(new OAuth2RegistrationErrorResponse("too_many_requests", "client registration rate limit exceeded"));
+                    .body(new OAuth2RegistrationErrorResponse(
+                            "too_many_requests", "client registration rate limit exceeded"));
         }
         var response = oauth2ClientRegistrationUseCase.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
@@ -55,7 +55,8 @@ public class OAuth2DynamicClientRegistrationController {
 
     /** 검증 실패 → RFC 7591 §3.2.2 에러 응답 (앱 공통 에러 포맷이 아니라 스펙 포맷이어야 함) */
     @ExceptionHandler(InvalidClientRegistrationException.class)
-    public ResponseEntity<OAuth2RegistrationErrorResponse> handleInvalidRegistration(InvalidClientRegistrationException e) {
+    public ResponseEntity<OAuth2RegistrationErrorResponse> handleInvalidRegistration(
+            InvalidClientRegistrationException e) {
         return ResponseEntity.badRequest().body(new OAuth2RegistrationErrorResponse(e.getError(), e.getMessage()));
     }
 }

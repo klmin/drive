@@ -2,10 +2,9 @@ package com.stowbase.docai.index;
 
 import com.stowbase.docai.config.DocumentAiProperty;
 import com.stowbase.docai.metrics.DocumentAiMetrics;
-import lombok.RequiredArgsConstructor;
-
 import java.util.List;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 
 /**
  * 외부 호출 없는 로컬 임베딩(feature hashing of 글자 바이그램) — 개발·테스트·부하 측정 전용(provider=hash).
@@ -47,7 +46,7 @@ public class HashingEmbedder implements Embedder {
             norm += v * v;
         }
         if (norm == 0) {
-            vector[0] = 1f;   // 빈 본문 — cosine 계산이 0 벡터에서 깨지지 않게
+            vector[0] = 1f; // 빈 본문 — cosine 계산이 0 벡터에서 깨지지 않게
             return vector;
         }
         float inv = (float) (1 / Math.sqrt(norm));

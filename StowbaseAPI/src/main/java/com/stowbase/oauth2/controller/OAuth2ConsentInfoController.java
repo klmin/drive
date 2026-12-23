@@ -2,14 +2,6 @@ package com.stowbase.oauth2.controller;
 
 import com.stowbase.oauth2.constants.OAuth2Constants;
 import com.stowbase.oauth2.response.OAuth2ConsentInfoResponse;
-import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
-import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.LinkedHashSet;
@@ -17,6 +9,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
+import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 /**
  * 동의 화면 데이터 제공 — 커스텀 동의 페이지(StowbaseFront pages/oauth2-consent)가
@@ -41,7 +40,8 @@ public class OAuth2ConsentInfoController {
         if (client == null) {
             return ResponseEntity.notFound().build();
         }
-        return ResponseEntity.ok(new OAuth2ConsentInfoResponse(client.getClientName(), redirectHosts(client.getRedirectUris())));
+        return ResponseEntity.ok(
+                new OAuth2ConsentInfoResponse(client.getClientName(), redirectHosts(client.getRedirectUris())));
     }
 
     /**
@@ -53,9 +53,11 @@ public class OAuth2ConsentInfoController {
         for (String uri : new TreeSet<>(redirectUris)) {
             try {
                 URI parsed = new URI(uri);
-                String scheme = parsed.getScheme() == null ? "" : parsed.getScheme().toLowerCase(Locale.ROOT);
+                String scheme =
+                        parsed.getScheme() == null ? "" : parsed.getScheme().toLowerCase(Locale.ROOT);
                 String host = parsed.getHost();
-                String authority = host == null ? null : (parsed.getPort() == -1 ? host : host + ":" + parsed.getPort());
+                String authority =
+                        host == null ? null : (parsed.getPort() == -1 ? host : host + ":" + parsed.getPort());
                 if ("https".equals(scheme) || "http".equals(scheme)) {
                     hosts.add(authority == null ? uri : authority);
                 } else {

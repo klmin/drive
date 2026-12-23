@@ -1,13 +1,12 @@
 package com.stowbase.notification.planner.dto;
 
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.util.List;
-
 @Getter
 @Builder
-public class NotificationPlannerDto{
+public class NotificationPlannerDto {
     private Integer sharedByUserSeq;
     private String userName;
     private String folderName;
@@ -17,4 +16,3 @@ public class NotificationPlannerDto{
     private Integer tenantSeq;
     private String tenantName;
 }
-

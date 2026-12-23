@@ -334,7 +334,8 @@ public class AdminTools {
                     + "다른 테넌트에 속하거나 존재하지 않는 userSeq면 '사용자를 찾을 수 없음' 에러를 반환한다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> withdrawUser(
-            @McpToolTenantUser @ToolParam(description = "탈퇴 처리할 사용자 식별자(userSeq). stowbase_admin_list_users 응답의 userSeq")
+            @McpToolTenantUser
+                    @ToolParam(description = "탈퇴 처리할 사용자 식별자(userSeq). stowbase_admin_list_users 응답의 userSeq")
                     Integer userSeq) {
 
         log.info("[MCP] stowbase_admin_withdraw_user called. userSeq : {}", userSeq);

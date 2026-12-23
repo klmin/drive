@@ -9,8 +9,7 @@ import lombok.Getter;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum SsoProviderScope {
     TENANT,
-    GLOBAL
-    ;
+    GLOBAL;
 
     @JsonCreator
     public static SsoProviderScope from(String value) {

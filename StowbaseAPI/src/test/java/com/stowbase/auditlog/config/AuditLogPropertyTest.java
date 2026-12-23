@@ -18,7 +18,8 @@ class AuditLogPropertyTest {
     @ParameterizedTest
     @CsvSource({"730, 730", "730d, 730", "48h, 2"})
     void 단위를_빼면_일로_읽는다(String value, int days) {
-        assertThat(bind(Map.of("stowbase.audit-log.retention", value)).retention()).isEqualTo(Duration.ofDays(days));
+        assertThat(bind(Map.of("stowbase.audit-log.retention", value)).retention())
+                .isEqualTo(Duration.ofDays(days));
     }
 
     @ParameterizedTest

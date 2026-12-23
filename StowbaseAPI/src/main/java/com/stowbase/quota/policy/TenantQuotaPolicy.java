@@ -4,10 +4,9 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-
-import java.util.Set;
 
 /**
  * 테넌트 총 용량 × 사용자 할당량 <b>순수 정책</b> — 값만 받아 판정한다(주입·DB 접근 없음, 단위테스트 대상).

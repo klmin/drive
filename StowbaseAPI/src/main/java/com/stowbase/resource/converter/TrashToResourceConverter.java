@@ -7,7 +7,7 @@ import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring")
 public interface TrashToResourceConverter {
-    
+
     @Mapping(target = "parentExists", source = "pe")
     ResourceRestoreDto toRestoreDto(Long resourceSeq, int userSeq, ResourceType resourceType, boolean pe);
 }

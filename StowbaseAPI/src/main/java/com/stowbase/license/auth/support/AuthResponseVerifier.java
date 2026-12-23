@@ -8,12 +8,11 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jwt.SignedJWT;
 import com.stowbase.license.auth.client.LicenseAuthClientProvider;
 import com.stowbase.license.auth.result.SignedLicenseInfo;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 인증 서버 응답의 signedData 를 검증하고 원장 정보를 꺼낸다.
@@ -40,7 +39,8 @@ public class AuthResponseVerifier {
         try {
             SignedJWT jwt = SignedJWT.parse(signedData);
             if (!JWSAlgorithm.RS256.equals(jwt.getHeader().getAlgorithm())) {
-                throw new IllegalStateException("지원하지 않는 서명 알고리즘: " + jwt.getHeader().getAlgorithm());
+                throw new IllegalStateException(
+                        "지원하지 않는 서명 알고리즘: " + jwt.getHeader().getAlgorithm());
             }
             if (!jwt.verify(new RSASSAVerifier(findKey(baseUrl, serverKid)))) {
                 throw new IllegalStateException("응답 서명 불일치. kid=" + serverKid);

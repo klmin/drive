@@ -3,16 +3,15 @@ package com.stowbase.recent.data;
 import com.stowbase.partition.PartitionKeyProvider;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
-import lombok.*;
-
 import java.time.Instant;
+import lombok.*;
 
 @Builder
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class RecentData implements PartitionKeyProvider {
-    
+
     private Long recentSeq;
     private Integer userSeq;
     private Long resourceSeq;
@@ -44,5 +43,4 @@ public class RecentData implements PartitionKeyProvider {
     private Instant resourceUpdateDate;
     private Instant recentRegisterDate;
     private Instant recentUpdateDate;
-    
 }

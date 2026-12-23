@@ -1,5 +1,13 @@
 package com.stowbase.api.v1.superadmin.tenant.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.restclient.exception.ExternalApiException;
 import com.stowbase.storage.enums.CapacityMode;
 import com.stowbase.storage.result.StorageCapacityResult;
@@ -15,14 +23,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
 /**
  * 슈퍼어드민 테넌트 등록·수정 모달의 총 용량 입력 검증용 조회 — 등록(tenantSeq 없음)·수정·스토리지 종류·Ceph 호출 실패.
  */
@@ -34,10 +34,13 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
 
     @Mock
     private TenantFindService tenantFindService;
+
     @Mock
     private SystemConfigFindService systemConfigFindService;
+
     @Mock
     private UserFindService userFindService;
+
     @Mock
     private StorageAdminService storageAdminService;
 
@@ -62,7 +65,8 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
     @Test
     @DisplayName("수정 + Ceph — 테넌트 총 용량·할당 합계 포함")
     void update_ceph() {
-        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
+        when(tenantFindService.findByTenantSeq(TENANT))
+                .thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(200L);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(150L);
         when(storageAdminService.getStorageCapacity())
@@ -79,7 +83,8 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
     @Test
     @DisplayName("수정 — 총 용량 키 누락이면 tenantTotalQuotaByte 만 null")
     void update_missingTotalQuotaKey() {
-        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
+        when(tenantFindService.findByTenantSeq(TENANT))
+                .thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(null);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(0L);
         when(storageAdminService.getStorageCapacity()).thenReturn(StorageCapacityResult.unlimited());

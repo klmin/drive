@@ -6,6 +6,15 @@ import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
+import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.connection.RedisStringCommands;
@@ -18,16 +27,6 @@ import org.springframework.data.redis.core.types.Expiration;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
-
-import java.nio.charset.StandardCharsets;
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * JWT 블랙리스트 Redis 사본 — 키 {@code <prefix>bl:<tokenHash>}(TTL = 토큰 남은 만료), 적재 완료 표시 {@code <prefix>bl-loaded}(만료 없음).
@@ -77,13 +76,20 @@ public class RedisBlacklistStore implements BlacklistStore {
     private volatile Instant lastReloadRequest = Instant.EPOCH;
 
     @Autowired
-    public RedisBlacklistStore(StringRedisTemplate redis, BlacklistTokenQueryRepository queryRepository,
-                               StowbaseRedisProperty property, MeterRegistry meterRegistry) {
+    public RedisBlacklistStore(
+            StringRedisTemplate redis,
+            BlacklistTokenQueryRepository queryRepository,
+            StowbaseRedisProperty property,
+            MeterRegistry meterRegistry) {
         this(redis, queryRepository, property, meterRegistry, Clock.systemUTC());
     }
 
-    RedisBlacklistStore(StringRedisTemplate redis, BlacklistTokenQueryRepository queryRepository,
-                        StowbaseRedisProperty property, MeterRegistry meterRegistry, Clock clock) {
+    RedisBlacklistStore(
+            StringRedisTemplate redis,
+            BlacklistTokenQueryRepository queryRepository,
+            StowbaseRedisProperty property,
+            MeterRegistry meterRegistry,
+            Clock clock) {
         this.redis = redis;
         this.queryRepository = queryRepository;
         this.property = property;
@@ -193,7 +199,10 @@ public class RedisBlacklistStore implements BlacklistStore {
                 for (BlacklistEntry entry : entries) {
                     long ttlMs = Duration.between(now, entry.expirationDate()).toMillis();
                     if (ttlMs > 0) {
-                        strings.set(bytes(tokenKey(entry.tokenHash())), bytes(VALUE), SetCondition.upsert(),
+                        strings.set(
+                                bytes(tokenKey(entry.tokenHash())),
+                                bytes(VALUE),
+                                SetCondition.upsert(),
                                 Expiration.milliseconds(ttlMs));
                     }
                 }

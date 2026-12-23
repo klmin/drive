@@ -1,22 +1,5 @@
 package com.stowbase.pii.share;
 
-import com.stowbase.pii.detect.PiiLevel;
-import com.stowbase.pii.detect.PiiType;
-import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.share.enums.ShareType;
-import lombok.RequiredArgsConstructor;
-import org.jooq.DSLContext;
-import org.jooq.Field;
-import org.jooq.impl.SQLDataType;
-import org.springframework.stereotype.Repository;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
-
-import java.util.EnumSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 import static com.stowbase.jooq.Tables.TB_PII_SCAN;
 import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_SHARE;
@@ -33,6 +16,22 @@ import static org.jooq.impl.DSL.name;
 import static org.jooq.impl.DSL.selectOne;
 import static org.jooq.impl.DSL.table;
 
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.pii.detect.PiiType;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
+import java.util.EnumSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.jooq.Field;
+import org.jooq.impl.SQLDataType;
+import org.springframework.stereotype.Repository;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
+
 /**
  * 공유와 고위험(HIGH) 파일 사이의 노출을 두 방향으로 본다.
  * <ul>
@@ -48,7 +47,7 @@ public class PiiExposureRepository {
     /** 폴더 아래 HIGH 파일이 아주 많아도 판정·안내에는 이만큼이면 된다 */
     static final int MAX_FILES = 1_000;
 
-    private static final TypeReference<Map<PiiType, Integer>> COUNTS = new TypeReference<>() { };
+    private static final TypeReference<Map<PiiType, Integer>> COUNTS = new TypeReference<>() {};
 
     private final DSLContext dsl;
     private final JsonMapper jsonMapper;
@@ -58,16 +57,19 @@ public class PiiExposureRepository {
         var s = TB_PII_SCAN;
         var tree = table(name(RESOURCE_RECURSIVE)).as("t");
         return dsl.withRecursive(rootByResource(ownerUserSeq, resourceSeq, false), resourceRecursive(true, false))
-                  .select(f.RESOURCE_SEQ, f.RESOURCE_NAME, s.COUNTS)
-                  .from(tree)
-                  .join(f).on(f.USER_SEQ.eq(col("t", "user_seq", SQLDataType.INTEGER)))
-                          .and(f.RESOURCE_SEQ.eq(col("t", "node_seq", SQLDataType.BIGINT)))
-                  .join(s).on(s.CONTENT_KEY.eq(f.RESOURCE_SAVE_NAME))
-                  .where(f.RESOURCE_TYPE.eq(ResourceType.FILE))
-                  .and(s.LEVEL.eq(PiiLevel.HIGH))
-                  .orderBy(f.RESOURCE_SEQ)
-                  .limit(MAX_FILES)
-                  .fetch(r -> new HighRiskFile(r.value1(), r.value2(), jsonMapper.readValue(r.value3().data(), COUNTS)));
+                .select(f.RESOURCE_SEQ, f.RESOURCE_NAME, s.COUNTS)
+                .from(tree)
+                .join(f)
+                .on(f.USER_SEQ.eq(col("t", "user_seq", SQLDataType.INTEGER)))
+                .and(f.RESOURCE_SEQ.eq(col("t", "node_seq", SQLDataType.BIGINT)))
+                .join(s)
+                .on(s.CONTENT_KEY.eq(f.RESOURCE_SAVE_NAME))
+                .where(f.RESOURCE_TYPE.eq(ResourceType.FILE))
+                .and(s.LEVEL.eq(PiiLevel.HIGH))
+                .orderBy(f.RESOURCE_SEQ)
+                .limit(MAX_FILES)
+                .fetch(r -> new HighRiskFile(
+                        r.value1(), r.value2(), jsonMapper.readValue(r.value3().data(), COUNTS)));
     }
 
     /**
@@ -82,30 +84,32 @@ public class PiiExposureRepository {
         var user = TB_USER.as("u");
         var tree = table(name(RESOURCE_RECURSIVE)).as("t");
         Field<Boolean> isPublic = share.SHARE_TYPE.eq(ShareType.PUBLIC_LINK);
-        var external = exists(selectOne().from(target)
-                                         .join(user).on(user.USER_SEQ.eq(target.USER_SEQ))
-                                         .where(target.SHARED_BY_USER_SEQ.eq(ownerUserSeq))
-                                         .and(target.SHARE_SEQ.eq(share.SHARE_SEQ))
-                                         .and(user.TENANT_SEQ.ne(ownerTenantSeq)));
+        var external = exists(selectOne()
+                .from(target)
+                .join(user)
+                .on(user.USER_SEQ.eq(target.USER_SEQ))
+                .where(target.SHARED_BY_USER_SEQ.eq(ownerUserSeq))
+                .and(target.SHARE_SEQ.eq(share.SHARE_SEQ))
+                .and(user.TENANT_SEQ.ne(ownerTenantSeq)));
         Set<PiiShareScope> scopes = EnumSet.noneOf(PiiShareScope.class);
         dsl.withRecursive(rootByResource(ownerUserSeq, resourceSeq, false), resourceRecursive(false, false))
-           .select(isPublic, field(external))
-           .from(tree)
-           .join(share).on(share.USER_SEQ.eq(col("t", "user_seq", SQLDataType.INTEGER)))
-                       .and(share.RESOURCE_SEQ.eq(col("t", "node_seq", SQLDataType.BIGINT)))
-           .where(share.EXPIRE_DATE.isNull().or(share.EXPIRE_DATE.gt(currentInstant())))
-           .fetch()
-           .forEach(r -> {
-               if (r.value1()) {
-                   scopes.add(PiiShareScope.PUBLIC_LINK);
-               }
-               if (r.value2()) {
-                   scopes.add(PiiShareScope.EXTERNAL_USERS);
-               }
-           });
+                .select(isPublic, field(external))
+                .from(tree)
+                .join(share)
+                .on(share.USER_SEQ.eq(col("t", "user_seq", SQLDataType.INTEGER)))
+                .and(share.RESOURCE_SEQ.eq(col("t", "node_seq", SQLDataType.BIGINT)))
+                .where(share.EXPIRE_DATE.isNull().or(share.EXPIRE_DATE.gt(currentInstant())))
+                .fetch()
+                .forEach(r -> {
+                    if (r.value1()) {
+                        scopes.add(PiiShareScope.PUBLIC_LINK);
+                    }
+                    if (r.value2()) {
+                        scopes.add(PiiShareScope.EXTERNAL_USERS);
+                    }
+                });
         return scopes;
     }
 
-    public record HighRiskFile(long resourceSeq, String name, Map<PiiType, Integer> counts) {
-    }
+    public record HighRiskFile(long resourceSeq, String name, Map<PiiType, Integer> counts) {}
 }

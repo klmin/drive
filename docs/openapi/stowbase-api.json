@@ -1,8 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Thinkfree Drive API",
-    "description": "Thinkfree Drive API reference",
+    "title": "Stowbase API",
+    "description": "Stowbase API reference",
     "version": "v1"
   },
   "servers": [
@@ -41,7 +41,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -63,7 +63,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -85,7 +85,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -107,7 +107,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -153,7 +153,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -190,7 +190,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -235,7 +235,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -261,7 +261,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -295,7 +295,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -356,7 +356,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -390,7 +390,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -416,7 +416,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -450,7 +450,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -499,7 +499,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write",
@@ -517,7 +517,7 @@
           "Admin - System settings"
         ],
         "summary": "Get Office integration settings",
-        "description": "Returns the tenant's Office integration configuration. Drive masks managed connection values for system-managed single-account tenants.",
+        "description": "Returns the tenant's Office integration configuration. Stowbase masks managed connection values for system-managed single-account tenants.",
         "operationId": "getOfficeConfig",
         "responses": {
           "200": {
@@ -531,7 +531,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "maskedWhen": [
@@ -571,7 +571,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -602,7 +602,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -636,7 +636,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -667,7 +667,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -701,7 +701,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -732,7 +732,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "maskedWhen": [
@@ -771,7 +771,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -802,7 +802,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -836,7 +836,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -862,7 +862,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -896,7 +896,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -927,7 +927,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -961,7 +961,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -987,7 +987,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -1021,7 +1021,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -1047,7 +1047,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -1081,7 +1081,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -1107,7 +1107,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -1140,7 +1140,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -1176,7 +1176,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -1217,7 +1217,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -1258,7 +1258,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -1289,7 +1289,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -1330,7 +1330,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -1422,7 +1422,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "maskedWhen": [
@@ -1462,7 +1462,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -1507,7 +1507,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -1555,7 +1555,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -1589,7 +1589,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -1626,7 +1626,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -1638,7 +1638,7 @@
           "Authentication"
         ],
         "summary": "Refresh tokens",
-        "description": "Reissues tokens using the refresh cookie for the role selected by the X-Drive-Role header.",
+        "description": "Reissues tokens using the refresh cookie for the role selected by the X-Stowbase-Role header.",
         "operationId": "reissueTokens",
         "responses": {
           "200": {
@@ -1652,7 +1652,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": true
         }
@@ -1750,7 +1750,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -1784,7 +1784,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -1839,7 +1839,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -1876,7 +1876,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -1979,7 +1979,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -2013,7 +2013,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -2050,7 +2050,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -2261,7 +2261,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -2295,7 +2295,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -2332,7 +2332,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write",
@@ -2406,7 +2406,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -2465,7 +2465,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -2521,7 +2521,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -2557,7 +2557,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -2608,7 +2608,7 @@
           {
             "name": "sd",
             "in": "query",
-            "description": "Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Drive web records an item when you open it; API callers record it with Record a recent item. Send ed as well.",
+            "description": "Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Stowbase web records an item when you open it; API callers record it with Record a recent item. Send ed as well.",
             "required": false,
             "schema": {
               "type": [
@@ -2616,7 +2616,7 @@
                 "null"
               ],
               "format": "date",
-              "description": "Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Drive web records an item when you open it; API callers record it with Record a recent item. Send ed as well.",
+              "description": "Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Stowbase web records an item when you open it; API callers record it with Record a recent item. Send ed as well.",
               "title": "Last recorded from"
             }
           },
@@ -2729,7 +2729,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -2763,7 +2763,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -2790,7 +2790,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -2824,7 +2824,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -2858,7 +2858,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true,
           "apiScope": "api:write"
@@ -2895,7 +2895,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -2945,7 +2945,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -2981,7 +2981,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true,
           "apiScope": "api:write"
@@ -3031,7 +3031,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -3081,7 +3081,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -3118,7 +3118,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -3155,7 +3155,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3191,7 +3191,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3227,7 +3227,7 @@
           }
         },
         "deprecated": true,
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3263,7 +3263,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3299,7 +3299,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3335,7 +3335,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3371,7 +3371,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3383,7 +3383,7 @@
           "Authentication"
         ],
         "summary": "Sign out",
-        "description": "Clears the sign-in cookies for the role selected by the X-Drive-Role header.",
+        "description": "Clears the sign-in cookies for the role selected by the X-Stowbase-Role header.",
         "operationId": "logout",
         "responses": {
           "200": {
@@ -3397,7 +3397,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3433,7 +3433,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3469,7 +3469,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3505,7 +3505,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3541,7 +3541,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3614,7 +3614,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3648,7 +3648,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3695,7 +3695,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -3841,7 +3841,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -3874,7 +3874,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -3915,7 +3915,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -3956,7 +3956,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4002,7 +4002,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4034,7 +4034,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "maskedWhen": [
@@ -4073,7 +4073,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4114,7 +4114,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4145,7 +4145,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -4171,7 +4171,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -4197,7 +4197,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -4218,7 +4218,7 @@
                   "licenseFile": {
                     "type": "string",
                     "format": "binary",
-                    "description": "Choose the Drive license file to upload.",
+                    "description": "Choose the Stowbase license file to upload.",
                     "title": "License file"
                   }
                 },
@@ -4241,7 +4241,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4272,7 +4272,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4303,7 +4303,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -4399,7 +4399,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "maskedWhen": [
@@ -4439,7 +4439,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4484,7 +4484,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4516,7 +4516,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -4549,7 +4549,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -4585,7 +4585,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4640,7 +4640,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4685,7 +4685,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4730,7 +4730,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -4748,7 +4748,7 @@
           "Trash"
         ],
         "summary": "Restore a trashed folder",
-        "description": "Restores the selected folder from Trash using Drive's restore rules.",
+        "description": "Restores the selected folder from Trash using Stowbase's restore rules.",
         "operationId": "restoreFolder",
         "parameters": [
           {
@@ -4785,7 +4785,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -4798,7 +4798,7 @@
           "Trash"
         ],
         "summary": "Restore a trashed file",
-        "description": "Restores the selected file from Trash using Drive's restore rules.",
+        "description": "Restores the selected file from Trash using Stowbase's restore rules.",
         "operationId": "restoreFile",
         "parameters": [
           {
@@ -4835,7 +4835,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -4873,7 +4873,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -4908,7 +4908,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -4953,7 +4953,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5000,7 +5000,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5047,7 +5047,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5084,7 +5084,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5121,7 +5121,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5179,7 +5179,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -5221,7 +5221,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write",
@@ -5274,7 +5274,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write",
@@ -5329,7 +5329,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5378,7 +5378,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5417,7 +5417,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5456,7 +5456,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5482,7 +5482,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5531,7 +5531,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -5571,7 +5571,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -5621,7 +5621,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -5661,7 +5661,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -5680,7 +5680,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -5701,7 +5701,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -5717,7 +5717,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -5738,7 +5738,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -5759,7 +5759,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -5789,7 +5789,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -5813,7 +5813,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -5834,7 +5834,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -5857,7 +5857,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -5888,7 +5888,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -5911,7 +5911,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -5932,7 +5932,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -5955,7 +5955,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -5976,7 +5976,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -5999,7 +5999,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -6020,7 +6020,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6044,7 +6044,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -6065,7 +6065,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6107,7 +6107,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6139,7 +6139,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6173,7 +6173,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6226,7 +6226,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6260,7 +6260,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6314,7 +6314,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6359,7 +6359,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6404,7 +6404,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6428,7 +6428,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -6449,7 +6449,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6489,7 +6489,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6515,7 +6515,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6541,7 +6541,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6579,7 +6579,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -6670,7 +6670,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6688,11 +6688,11 @@
           {
             "name": "userId",
             "in": "query",
-            "description": "Sign-in account ID (email address) of the Drive user.",
+            "description": "Sign-in account ID (email address) of the Stowbase user.",
             "required": true,
             "schema": {
               "type": "string",
-              "description": "Sign-in account ID (email address) of the Drive user.",
+              "description": "Sign-in account ID (email address) of the Stowbase user.",
               "minLength": 1,
               "title": "Account email"
             }
@@ -6710,7 +6710,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6760,7 +6760,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -6797,7 +6797,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -6832,7 +6832,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -7043,7 +7043,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -7107,7 +7107,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -7144,7 +7144,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -7170,7 +7170,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -7228,7 +7228,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -7291,7 +7291,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -7366,7 +7366,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -7441,7 +7441,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -7488,7 +7488,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true,
           "restrictedWhen": [
@@ -7706,7 +7706,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -7792,11 +7792,11 @@
           {
             "name": "st",
             "in": "query",
-            "description": "MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.",
+            "description": "MY lists one user's Stowbase; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.",
             "required": true,
             "schema": {
               "type": "string",
-              "description": "MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.",
+              "description": "MY lists one user's Stowbase; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.",
               "enum": [
                 "MY",
                 "ALL"
@@ -8051,7 +8051,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -8123,7 +8123,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -8207,7 +8207,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -8248,7 +8248,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -8322,7 +8322,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -8371,7 +8371,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -8429,7 +8429,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -8487,7 +8487,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true,
           "restrictedWhen": [
@@ -8544,7 +8544,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -8570,7 +8570,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -8655,7 +8655,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -8693,7 +8693,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -8719,7 +8719,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -8819,7 +8819,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -8845,7 +8845,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -8883,7 +8883,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -8941,7 +8941,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -8979,7 +8979,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -9037,7 +9037,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -9096,7 +9096,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": true
         }
@@ -9108,7 +9108,7 @@
           "Files"
         ],
         "summary": "Download a file",
-        "description": "Streams the selected file with its content type, length, and download headers. Drive checks access to the resource.",
+        "description": "Streams the selected file with its content type, length, and download headers. Stowbase checks access to the resource.",
         "operationId": "download",
         "parameters": [
           {
@@ -9154,7 +9154,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -9212,7 +9212,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -9250,7 +9250,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9261,8 +9261,8 @@
         "tags": [
           "Client configuration"
         ],
-        "summary": "Get Drive client settings",
-        "description": "Returns the current tenant settings used to initialize the Drive client.",
+        "summary": "Get Stowbase client settings",
+        "description": "Returns the current tenant settings used to initialize the Stowbase client.",
         "operationId": "getClientConfig",
         "responses": {
           "200": {
@@ -9276,7 +9276,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -9302,7 +9302,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": true
         }
@@ -9314,7 +9314,7 @@
           "Client configuration"
         ],
         "summary": "Get Office client settings",
-        "description": "Returns the Office connection type and authentication mode used by Drive clients.",
+        "description": "Returns the Office connection type and authentication mode used by Stowbase clients.",
         "operationId": "getOfficeConfig_1",
         "responses": {
           "200": {
@@ -9328,7 +9328,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": true
         }
@@ -9354,7 +9354,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9366,7 +9366,7 @@
           "Client configuration"
         ],
         "summary": "Get the file upload limit",
-        "description": "Returns the maximum individual file size reported to Drive clients for this tenant.",
+        "description": "Returns the maximum individual file size reported to Stowbase clients for this tenant.",
         "operationId": "getFileSizeLimit_1",
         "responses": {
           "200": {
@@ -9380,7 +9380,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9391,7 +9391,7 @@
         "tags": [
           "System info"
         ],
-        "summary": "Check Drive availability",
+        "summary": "Check Stowbase availability",
         "description": "Returns the plain text value OK when the API responds.",
         "operationId": "getPing",
         "responses": {
@@ -9406,7 +9406,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9418,7 +9418,7 @@
           "System info"
         ],
         "summary": "Get detailed build information",
-        "description": "Returns metadata for the running Drive build, including its version and build time.",
+        "description": "Returns metadata for the running Stowbase build, including its version and build time.",
         "operationId": "info",
         "responses": {
           "200": {
@@ -9432,7 +9432,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9444,7 +9444,7 @@
           "System info"
         ],
         "summary": "Get the build summary",
-        "description": "Returns a compact version and build time summary for the running Drive server.",
+        "description": "Returns a compact version and build time summary for the running Stowbase server.",
         "operationId": "summary",
         "responses": {
           "200": {
@@ -9458,7 +9458,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9469,7 +9469,7 @@
         "tags": [
           "Branding"
         ],
-        "summary": "Get Drive branding",
+        "summary": "Get Stowbase branding",
         "description": "Returns branding metadata for the current tenant and supplies defaults when custom branding is absent.",
         "operationId": "getConfig",
         "responses": {
@@ -9484,7 +9484,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9514,7 +9514,7 @@
             "description": "OK"
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -9550,7 +9550,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -9562,7 +9562,7 @@
           "SSO"
         ],
         "summary": "Handle the OIDC callback",
-        "description": "Processes the identity provider's response, stores a short-lived session cookie, and redirects back to Drive.",
+        "description": "Processes the identity provider's response, stores a short-lived session cookie, and redirects back to Stowbase.",
         "operationId": "callback",
         "parameters": [
           {
@@ -9612,7 +9612,7 @@
             "description": "OK"
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -9638,7 +9638,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -9675,7 +9675,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -9709,7 +9709,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -9727,7 +9727,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -9748,7 +9748,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9766,7 +9766,7 @@
           {
             "name": "userSeq",
             "in": "path",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "required": true,
             "schema": {
               "type": "integer",
@@ -9845,7 +9845,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -9935,7 +9935,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -10081,7 +10081,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -10107,7 +10107,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -10119,7 +10119,7 @@
           "Admin - System settings"
         ],
         "summary": "Get storage configuration",
-        "description": "Returns information about the storage configured for this Drive installation.",
+        "description": "Returns information about the storage configured for this Stowbase installation.",
         "operationId": "getStorageInfo",
         "responses": {
           "200": {
@@ -10133,7 +10133,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "maskedWhen": [
@@ -10164,7 +10164,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -10190,7 +10190,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "restrictedWhen": [
@@ -10281,7 +10281,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -10367,7 +10367,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": false,
           "anonymous": false
         }
@@ -10427,7 +10427,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -10648,7 +10648,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -10836,7 +10836,7 @@
             "description": "OK"
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -10875,7 +10875,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -10915,7 +10915,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -10942,7 +10942,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -10982,7 +10982,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -11041,7 +11041,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -11081,7 +11081,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -11120,7 +11120,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false
         }
@@ -11159,7 +11159,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -11199,7 +11199,7 @@
             }
           }
         },
-        "x-drive": {
+        "x-stowbase": {
           "external": true,
           "anonymous": false,
           "apiScope": "api:write"
@@ -11278,7 +11278,7 @@
               "string",
               "null"
             ],
-            "description": "Token that Drive sends to TFO when requesting a document-opening ticket.",
+            "description": "Token that Stowbase sends to TFO when requesting a document-opening ticket.",
             "title": "Ticket service token"
           },
           "officeHttpStorageRequestJwtSecret": {
@@ -11419,7 +11419,7 @@
                   "string",
                   "null"
                 ],
-                "description": "Absolute http or https URL used when the external sign-in flow fails. Leave empty to use Drive's error page.",
+                "description": "Absolute http or https URL used when the external sign-in flow fails. Leave empty to use Stowbase's error page.",
                 "pattern": "^$|^[hH][tT][tT][pP][sS]?://\\S+$",
                 "title": "Sign-in error URL"
               }
@@ -11456,13 +11456,13 @@
               },
               "clientId": {
                 "type": "string",
-                "description": "Client identifier assigned by the identity provider to this Drive integration.",
+                "description": "Client identifier assigned by the identity provider to this Stowbase integration.",
                 "minLength": 1,
                 "title": "OIDC client ID"
               },
               "clientSecret": {
                 "type": "string",
-                "description": "Client secret assigned by the identity provider to this Drive integration.",
+                "description": "Client secret assigned by the identity provider to this Stowbase integration.",
                 "minLength": 1,
                 "title": "OIDC client secret"
               }
@@ -11589,7 +11589,7 @@
           "us": {
             "type": "integer",
             "format": "int32",
-            "description": "Numeric Drive userSeq of the target account, returned by the user list.",
+            "description": "Numeric Stowbase userSeq of the target account, returned by the user list.",
             "title": "User ID"
           },
           "cv": {
@@ -11702,8 +11702,8 @@
               "string",
               "null"
             ],
-            "description": "Public web address users use to access this Drive installation.",
-            "title": "Drive web address"
+            "description": "Public web address users use to access this Stowbase installation.",
+            "title": "Stowbase web address"
           }
         }
       },
@@ -11794,21 +11794,21 @@
         "properties": {
           "tabTitle": {
             "type": "string",
-            "description": "Text displayed in the Drive browser tab.",
+            "description": "Text displayed in the Stowbase browser tab.",
             "maxLength": 30,
             "minLength": 2,
             "title": "Browser tab title"
           },
           "serviceName": {
             "type": "string",
-            "description": "Service name displayed in Drive's branding.",
+            "description": "Service name displayed in Stowbase's branding.",
             "maxLength": 30,
             "minLength": 2,
             "title": "Service name"
           },
           "useDefault": {
             "type": "boolean",
-            "description": "Set true for Thinkfree's default branding. Custom branding (false) requires all four image files.",
+            "description": "Set true for Stowbase's default branding. Custom branding (false) requires all four image files.",
             "title": "Use default branding"
           },
           "favicon": {
@@ -11844,7 +11844,7 @@
               "null"
             ],
             "format": "binary",
-            "description": "Choose the logo used in Drive email messages.",
+            "description": "Choose the logo used in Stowbase email messages.",
             "title": "Email logo file"
           }
         },
@@ -11896,7 +11896,7 @@
           "userId": {
             "type": "string",
             "format": "email",
-            "description": "Sign-in account ID (email address) of the Drive user.",
+            "description": "Sign-in account ID (email address) of the Stowbase user.",
             "minLength": 1,
             "title": "Account email"
           }
@@ -11931,7 +11931,7 @@
         "properties": {
           "keyName": {
             "type": "string",
-            "description": "Name used to identify this API Key in Drive.",
+            "description": "Name used to identify this API Key in Stowbase.",
             "maxLength": 100,
             "minLength": 0,
             "title": "API Key name"
@@ -13714,7 +13714,7 @@
               "string",
               "null"
             ],
-            "description": "Natural-language question about files the user can view (max length: drive.document.qa.max-question-length).",
+            "description": "Natural-language question about files the user can view (max length: stowbase.document.qa.max-question-length).",
             "example": "3분기 매출이 얼마나 늘었어?",
             "title": "Question"
           }
@@ -13832,7 +13832,7 @@
           "ss": {
             "type": "integer",
             "format": "int32",
-            "description": "Owner of the drive the file is in. Pass as ss when opening the file.",
+            "description": "Owner of the stowbase the file is in. Pass as ss when opening the file.",
             "title": "Shared by user seq (ss)"
           },
           "name": {
@@ -14754,7 +14754,7 @@
               "string",
               "null"
             ],
-            "description": "First question or request, e.g. to find files (max length: drive.document.qa.max-question-length). Optional with criteria.",
+            "description": "First question or request, e.g. to find files (max length: stowbase.document.qa.max-question-length). Optional with criteria.",
             "example": "이번 분기 영업 목표가 뭐야?",
             "title": "Question"
           },
@@ -14778,7 +14778,7 @@
                 "type": "null"
               }
             ],
-            "description": "Search directly with these conditions instead of a question (editing a previous turn's chips). Needs drive.document.assistant.search.enabled.",
+            "description": "Search directly with these conditions instead of a question (editing a previous turn's chips). Needs stowbase.document.assistant.search.enabled.",
             "title": "Criteria"
           }
         }
@@ -14789,7 +14789,7 @@
           "ss": {
             "type": "integer",
             "format": "int32",
-            "description": "Owner of the drive the resource is in, as in the file list.",
+            "description": "Owner of the stowbase the resource is in, as in the file list.",
             "title": "Shared by user seq (ss)"
           },
           "resourceSeq": {
@@ -15546,7 +15546,7 @@
         "properties": {
           "ui": {
             "type": "string",
-            "description": "Sign-in email address for the Drive account.",
+            "description": "Sign-in email address for the Stowbase account.",
             "minLength": 1,
             "title": "Account email"
           },
@@ -15558,7 +15558,7 @@
           },
           "un": {
             "type": "string",
-            "description": "Name that Drive displays for this user.",
+            "description": "Name that Stowbase displays for this user.",
             "maxLength": 50,
             "minLength": 1,
             "title": "Display name"
@@ -15736,7 +15736,7 @@
           },
           "un": {
             "type": "string",
-            "description": "Name that Drive displays for this user.",
+            "description": "Name that Stowbase displays for this user.",
             "maxLength": 50,
             "minLength": 1,
             "title": "Display name"
@@ -16000,7 +16000,7 @@
           },
           "host": {
             "type": "string",
-            "description": "Hostname of the mail server that sends Drive emails.",
+            "description": "Hostname of the mail server that sends Stowbase emails.",
             "minLength": 1,
             "title": "SMTP host"
           },
@@ -16047,7 +16047,7 @@
           },
           "fromAddress": {
             "type": "string",
-            "description": "Email address shown as the sender of Drive messages.",
+            "description": "Email address shown as the sender of Stowbase messages.",
             "minLength": 1,
             "title": "Sender email"
           },
@@ -16164,12 +16164,12 @@
               "null"
             ],
             "format": "int32",
-            "description": "Numeric Drive userSeq returned by the user list. This is not the user's email address.",
+            "description": "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.",
             "title": "User ID"
           },
           "keyName": {
             "type": "string",
-            "description": "Name used to identify this API Key in Drive.",
+            "description": "Name used to identify this API Key in Stowbase.",
             "maxLength": 100,
             "minLength": 0,
             "title": "API Key name"
@@ -16216,7 +16216,7 @@
           },
           "ul": {
             "type": "string",
-            "description": "Language used by Drive. auto follows the browser's language.",
+            "description": "Language used by Stowbase. auto follows the browser's language.",
             "enum": [
               "ko",
               "en",
@@ -16261,7 +16261,7 @@
         "properties": {
           "currentPwd": {
             "type": "string",
-            "description": "Current password for the signed-in Drive account.",
+            "description": "Current password for the signed-in Stowbase account.",
             "title": "Current password"
           },
           "newPwd": {
@@ -16560,7 +16560,7 @@
           },
           "rn": {
             "type": "string",
-            "description": "New file name without a parent-folder path. Drive returns the applied name without the extension. The name cannot start or end with a space or a period, exceed 255 characters including the extension, or contain \\ / : * ? \" < > |. The part before the extension cannot be empty, end with a space, or be a Windows reserved name (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9).",
+            "description": "New file name without a parent-folder path. Stowbase returns the applied name without the extension. The name cannot start or end with a space or a period, exceed 255 characters including the extension, or contain \\ / : * ? \" < > |. The part before the extension cannot be empty, end with a space, or be a Windows reserved name (CON, PRN, AUX, NUL, COM1-COM9, LPT1-LPT9).",
             "minLength": 1,
             "title": "New file name"
           },
@@ -16645,7 +16645,7 @@
         "properties": {
           "un": {
             "type": "string",
-            "description": "Name that Drive displays for this user.",
+            "description": "Name that Stowbase displays for this user.",
             "maxLength": 50,
             "minLength": 1,
             "title": "Display name"
@@ -21827,7 +21827,7 @@
             "type": "integer",
             "format": "int32",
             "description": "User ID of the Drive that holds the file. Pass it as ss to open the file.",
-            "title": "Drive user ID"
+            "title": "Stowbase user ID"
           },
           "name": {
             "type": [

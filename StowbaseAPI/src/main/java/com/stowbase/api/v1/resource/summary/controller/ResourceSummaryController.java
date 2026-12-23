@@ -26,19 +26,27 @@ public class ResourceSummaryController {
 
     private final ResourceSummaryUseCase resourceSummaryUseCase;
 
-    @Operation(summary = "Get a file's AI summary",
-            description = "Returns the stored summary of the file's current content, or the reason a summary is not available. Does not create one.")
+    @Operation(
+            summary = "Get a file's AI summary",
+            description =
+                    "Returns the stored summary of the file's current content, or the reason a summary is not available. Does not create one.")
     @GetMapping
     @CheckResourcePermission(SharePermissionType.VIEW)
-    public ResponseEntity<ApiResponse<ResourceSummaryResponse>> find(ResourceSummaryRequest request, @AuthenticationPrincipal CustomUserDetails details) {
-        return ApiResponse.success(ResourceSummaryResponse.from(resourceSummaryUseCase.find(request.resourceSeq(), request.ss(), details.getUserSeq())));
+    public ResponseEntity<ApiResponse<ResourceSummaryResponse>> find(
+            ResourceSummaryRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+        return ApiResponse.success(ResourceSummaryResponse.from(
+                resourceSummaryUseCase.find(request.resourceSeq(), request.ss(), details.getUserSeq())));
     }
 
-    @Operation(summary = "Create a file's AI summary",
-            description = "Summarizes the file's current content with the configured AI model and stores it per version. Returns the stored summary if one already exists.")
+    @Operation(
+            summary = "Create a file's AI summary",
+            description =
+                    "Summarizes the file's current content with the configured AI model and stores it per version. Returns the stored summary if one already exists.")
     @PostMapping
     @CheckResourcePermission(SharePermissionType.VIEW)
-    public ResponseEntity<ApiResponse<ResourceSummaryResponse>> generate(ResourceSummaryRequest request, @AuthenticationPrincipal CustomUserDetails details) {
-        return ApiResponse.success(ResourceSummaryResponse.from(resourceSummaryUseCase.generate(request.resourceSeq(), request.ss(), details.getUserSeq())));
+    public ResponseEntity<ApiResponse<ResourceSummaryResponse>> generate(
+            ResourceSummaryRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+        return ApiResponse.success(ResourceSummaryResponse.from(
+                resourceSummaryUseCase.generate(request.resourceSeq(), request.ss(), details.getUserSeq())));
     }
 }

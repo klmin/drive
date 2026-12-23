@@ -2,7 +2,6 @@ package com.stowbase.pii.share;
 
 import com.stowbase.pii.detect.PiiType;
 import com.stowbase.pii.share.PiiExposureRepository.HighRiskFile;
-
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -22,7 +21,8 @@ public record PiiShareFinding(PiiShareScope scope, int highFiles, Map<PiiType, I
     static PiiShareFinding of(PiiShareScope scope, List<HighRiskFile> high) {
         Map<PiiType, Integer> counts = new EnumMap<>(PiiType.class);
         high.forEach(f -> f.counts().forEach((type, n) -> counts.merge(type, n, Integer::sum)));
-        List<String> files = high.stream().limit(SAMPLE_FILES).map(HighRiskFile::name).toList();
+        List<String> files =
+                high.stream().limit(SAMPLE_FILES).map(HighRiskFile::name).toList();
         return new PiiShareFinding(scope, high.size(), counts, files);
     }
 }

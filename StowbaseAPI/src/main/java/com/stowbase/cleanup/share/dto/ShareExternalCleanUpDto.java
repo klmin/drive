@@ -1,7 +1,6 @@
 package com.stowbase.cleanup.share.dto;
 
 import com.stowbase.partition.PartitionKey;
-
 import java.util.List;
 import java.util.Set;
 
@@ -10,13 +9,9 @@ import java.util.Set;
  *
  * @param preserveUserSeqSet target 으로 접근이 유지되는 유저 — 정리에서 제외
  */
-public record ShareExternalCleanUpDto
-(
-    Integer sharedByUserSeq,
-    Integer ownerTenantSeq,
-    List<PartitionKey> partitionKeys,
-    boolean deleteDescendants,
-    Set<Integer> preserveUserSeqSet
-)
-{
-}
+public record ShareExternalCleanUpDto(
+        Integer sharedByUserSeq,
+        Integer ownerTenantSeq,
+        List<PartitionKey> partitionKeys,
+        boolean deleteDescendants,
+        Set<Integer> preserveUserSeqSet) {}

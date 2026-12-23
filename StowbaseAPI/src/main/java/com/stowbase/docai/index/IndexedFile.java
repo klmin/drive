@@ -1,7 +1,6 @@
 package com.stowbase.docai.index;
 
 import com.stowbase.docai.source.DocumentSource;
-
 import java.time.Instant;
 import java.util.List;
 
@@ -10,11 +9,31 @@ import java.util.List;
  *
  * @param contentRev 색인한 내용의 표식 — 같은 파일의 옛 내용 청크를 지우는 기준
  */
-public record IndexedFile(Integer tenantSeq, int driveUserSeq, long resourceSeq, List<Long> ancestorSeqs, String name, String ext,
-                          String contentType, long size, Instant updatedAt, int versionNumber, String contentRev) {
+public record IndexedFile(
+        Integer tenantSeq,
+        int driveUserSeq,
+        long resourceSeq,
+        List<Long> ancestorSeqs,
+        String name,
+        String ext,
+        String contentType,
+        long size,
+        Instant updatedAt,
+        int versionNumber,
+        String contentRev) {
 
     public static IndexedFile of(DocumentSource source, String contentRev) {
-        return new IndexedFile(source.tenantSeq(), source.userSeq(), source.resourceSeq(), source.ancestorSeqs(), source.name(), source.ext(),
-                               source.contentType(), source.sizeByte(), source.updatedAt(), source.versionNumber(), contentRev);
+        return new IndexedFile(
+                source.tenantSeq(),
+                source.userSeq(),
+                source.resourceSeq(),
+                source.ancestorSeqs(),
+                source.name(),
+                source.ext(),
+                source.contentType(),
+                source.sizeByte(),
+                source.updatedAt(),
+                source.versionNumber(),
+                contentRev);
     }
 }

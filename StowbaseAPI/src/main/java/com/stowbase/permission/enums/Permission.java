@@ -1,15 +1,13 @@
 package com.stowbase.permission.enums;
 
+import java.util.Set;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.util.Set;
-
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter
 public enum Permission {
-    
     VIEW(Set.of()),
     EDIT(Set.of(VIEW)),
     DOWNLOAD(Set.of(VIEW)),
@@ -18,5 +16,4 @@ public enum Permission {
     SHARE(Set.of(VIEW));
 
     private final Set<Permission> prerequisites;
-    
 }

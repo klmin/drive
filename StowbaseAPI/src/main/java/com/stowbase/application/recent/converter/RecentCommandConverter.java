@@ -3,18 +3,22 @@ package com.stowbase.application.recent.converter;
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.application.recent.command.RecentListCommand;
 import com.stowbase.application.recent.command.RecentSaveCommand;
+import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.recent.dto.RecentSaveDto;
 import com.stowbase.recent.query.RecentListQuery;
-import com.stowbase.global.time.StowbaseTime;
+import java.time.Instant;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-import java.time.Instant;
-
-@Mapper(componentModel = "spring", imports = {StowbaseTime.class, Instant.class, CursorPaginationQuery.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {StowbaseTime.class, Instant.class, CursorPaginationQuery.class})
 public interface RecentCommandConverter {
 
-    @Mapping(target = "page", expression = "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
+    @Mapping(
+            target = "page",
+            expression =
+                    "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
     @Mapping(target = "userId", source = "command.ownerId")
     @Mapping(target = "isDelete", constant = "false")
     @Mapping(target = "from", expression = "java(StowbaseTime.startOfDay(command.startDate()))")
@@ -26,5 +30,4 @@ public interface RecentCommandConverter {
     @Mapping(target = "sharedByUserSeq", source = "userSeq")
     @Mapping(target = "updateDate", expression = "java(Instant.now())")
     RecentSaveDto toSaveDto(RecentSaveCommand command, int userSeq, int requestUserSeq);
-
 }

@@ -7,11 +7,4 @@ package com.stowbase.storage.result;
  * @param eTag       파트 ETag(따옴표 포함 그대로)
  * @param size       파트 크기(byte). complete 입력으로만 쓸 때는 의미 없다
  */
-public record StoragePart
-(
-    int partNumber,
-    String eTag,
-    long size
-)
-{
-}
+public record StoragePart(int partNumber, String eTag, long size) {}

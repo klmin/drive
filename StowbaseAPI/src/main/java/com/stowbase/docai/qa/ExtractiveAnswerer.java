@@ -1,7 +1,6 @@
 package com.stowbase.docai.qa;
 
 import com.stowbase.docai.llm.LlmUsage;
-
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,9 +16,9 @@ public class ExtractiveAnswerer implements DocumentAnswerer {
     @Override
     public AnswerResult answer(String question, List<QaTurn> history, List<Evidence> evidences) {
         String answer = evidences.stream()
-                                 .limit(QUOTES)
-                                 .map(e -> "- " + quote(e.content()) + " [" + e.no() + "]")
-                                 .collect(Collectors.joining("\n"));
+                .limit(QUOTES)
+                .map(e -> "- " + quote(e.content()) + " [" + e.no() + "]")
+                .collect(Collectors.joining("\n"));
         return new AnswerResult(answer, MODEL, LlmUsage.NONE);
     }
 

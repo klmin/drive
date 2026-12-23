@@ -6,61 +6,52 @@ import com.stowbase.mfa.enums.MfaChallengeType;
 import com.stowbase.user.enums.DefaultLandingPage;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserLanguage;
+import java.time.Instant;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 
-import java.util.List;
-
-import java.time.Instant;
-
 public sealed interface SsoJwtLoginResponse
-        permits SsoJwtLoginResponse.Login, SsoJwtLoginResponse.Mfa, SsoJwtLoginResponse.MfaSetup, SsoJwtLoginResponse.AlreadyLoggedIn {
+        permits SsoJwtLoginResponse.Login,
+                SsoJwtLoginResponse.Mfa,
+                SsoJwtLoginResponse.MfaSetup,
+                SsoJwtLoginResponse.AlreadyLoggedIn {
 
     default HttpStatus httpStatus() {
         return HttpStatus.OK;
     }
 
-    record Login
-    (
-        Integer userSeq,
-        String userId,
-        String userName,
-        Long totalQuotaByte,
-        Long useQuotaByte,
-        List<RoleType> roles,
-        UserLanguage userLanguage,
-        DefaultLandingPage defaultLandingPage,
-        @JsonIgnore String accessToken,
-        @JsonIgnore String refreshToken
-    )
-        implements SsoJwtLoginResponse {}
+    record Login(
+            Integer userSeq,
+            String userId,
+            String userName,
+            Long totalQuotaByte,
+            Long useQuotaByte,
+            List<RoleType> roles,
+            UserLanguage userLanguage,
+            DefaultLandingPage defaultLandingPage,
+            @JsonIgnore String accessToken,
+            @JsonIgnore String refreshToken)
+            implements SsoJwtLoginResponse {}
 
-    record Mfa
-    (
-        MfaChallengeType mfaChallengeType,
-        String token,
-        Integer expiresIn,
-        @StowbaseDateTimeFormat
-        Instant expiresAt,
-        String challengeType
-    )
-        implements SsoJwtLoginResponse
-    {
+    record Mfa(
+            MfaChallengeType mfaChallengeType,
+            String token,
+            Integer expiresIn,
+            @StowbaseDateTimeFormat Instant expiresAt,
+            String challengeType)
+            implements SsoJwtLoginResponse {
         @Override
         public HttpStatus httpStatus() {
             return HttpStatus.PRECONDITION_REQUIRED;
         }
     }
 
-    record MfaSetup
-    (
-        MfaChallengeType mfaChallengeType,
-        String token,
-        Integer expiresIn,
-        @StowbaseDateTimeFormat
-        Instant expiresAt
-    )
-        implements SsoJwtLoginResponse
-    {
+    record MfaSetup(
+            MfaChallengeType mfaChallengeType,
+            String token,
+            Integer expiresIn,
+            @StowbaseDateTimeFormat Instant expiresAt)
+            implements SsoJwtLoginResponse {
         @Override
         public HttpStatus httpStatus() {
             return HttpStatus.PRECONDITION_REQUIRED;

@@ -7,18 +7,21 @@ import com.stowbase.resource.query.ResourceHierarchyQuery;
 import com.stowbase.util.MapStructUtil;
 import com.stowbase.util.ResourceUtil;
 import com.stowbase.util.file.FileExtractResult;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-
-import java.util.List;
 
 /**
  * Command → 도메인 Dto/Query 변환 전담 — 구 api/v1 FolderRequestConverter의 도메인 방향 매핑을 그대로 인계.
  */
-@Mapper(componentModel = "spring", imports = {ResourceType.class, MapStructUtil.class})
+@Mapper(
+        componentModel = "spring",
+        imports = {ResourceType.class, MapStructUtil.class})
 public interface FolderCommandConverter {
 
-    @Mapping(target = "userSeq", expression = "java(MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq))")
+    @Mapping(
+            target = "userSeq",
+            expression = "java(MapStructUtil.resolveUserSeq(command.sharedByUserSeq(), requestUserSeq))")
     @Mapping(target = "ownerSeq", source = "requestUserSeq")
     @Mapping(target = "parentFolderSeq", source = "command.parentFolderSeq")
     @Mapping(target = "baseFolderName", source = "extracted.baseFileName")
@@ -33,5 +36,4 @@ public interface FolderCommandConverter {
 
     @Mapping(target = "resourceType", expression = "java(ResourceType.FOLDER)")
     ResourceHierarchyQuery toHierarchyQuery(List<Long> resourceSeqList, int userSeq);
-
 }

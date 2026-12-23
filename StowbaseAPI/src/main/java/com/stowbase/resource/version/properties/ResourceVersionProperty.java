@@ -6,10 +6,6 @@ import org.springframework.validation.annotation.Validated;
 
 @Validated
 @ConfigurationProperties("resource.versions")
-public record ResourceVersionProperty
-(
-    @Min(value = 1, message = "Version limit must be at least 1")
-    Integer limit
-)
-{
-}
+public record ResourceVersionProperty(
+        @Min(value = 1, message = "Version limit must be at least 1")
+        Integer limit) {}

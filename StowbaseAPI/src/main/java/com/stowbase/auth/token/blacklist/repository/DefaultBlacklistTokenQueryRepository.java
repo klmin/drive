@@ -2,11 +2,10 @@ package com.stowbase.auth.token.blacklist.repository;
 
 import com.stowbase.auth.token.blacklist.query.BlacklistEntry;
 import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Repository;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_blacklist_token 읽기 — 구 BlacklistTokenMapper.xml 의 existsByTokenHash(SELECT EXISTS) 를 JPA 파생 {@code existsBy} 로(§1 v2 "JPA 우선", JdbcClient 0). 쓰기는 {@link DefaultBlacklistTokenRepository}.

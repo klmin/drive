@@ -5,11 +5,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 /**
  * tb_license — 테넌트별 라이선스 blob(bytea). 테넌트당 1행(UNIQUE tenant_seq). 감사 컬럼 없음(created_at/updated_at 은 DB NOW()).
@@ -30,6 +29,7 @@ public class License {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer licenseSeq;
+
     private Integer tenantSeq;
     private byte[] data;
     private Instant createdAt;

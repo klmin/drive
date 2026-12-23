@@ -1,5 +1,12 @@
 package com.stowbase.application.share;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.application.share.command.ShareTargetItemCommand;
 import com.stowbase.application.share.command.ShareTargetReplaceCommand;
 import com.stowbase.application.share.validation.ShareWriteValidator;
@@ -21,23 +28,15 @@ import com.stowbase.share.target.result.ShareTargetReplaceResult;
 import com.stowbase.share.target.service.ShareTargetService;
 import com.stowbase.user.data.UserData;
 import com.stowbase.user.service.UserFindService;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 /**
  * 공유 문서함(공유받은 문서) 경로의 대상 교체 API가 <b>ShareAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
@@ -54,23 +53,48 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
     private static final long SHARE_SEQ = 1L;
     private static final long RESOURCE_SEQ = 100L;
 
-    @Mock private ShareFindService shareFindService;
-    @Mock private ShareTargetService shareTargetService;
-    @Mock private ShareWriteValidator shareWriteValidator;
-    @Mock private ShareAuditLookupService shareAuditLookupService;
-    @Mock private ShareAuditService shareAuditService;
-    @Mock private UserFindService userFindService;
-    @Mock private com.stowbase.application.share.converter.ShareTargetCommandConverter shareTargetCommandConverter;
+    @Mock
+    private ShareFindService shareFindService;
+
+    @Mock
+    private ShareTargetService shareTargetService;
+
+    @Mock
+    private ShareWriteValidator shareWriteValidator;
+
+    @Mock
+    private ShareAuditLookupService shareAuditLookupService;
+
+    @Mock
+    private ShareAuditService shareAuditService;
+
+    @Mock
+    private UserFindService userFindService;
+
+    @Mock
+    private com.stowbase.application.share.converter.ShareTargetCommandConverter shareTargetCommandConverter;
 
     // 나머지 협력자는 감사 로그와 무관 - 기본 mock으로 주입만 됨
-    @Mock private com.stowbase.application.share.converter.SharedCommandConverter sharedCommandConverter;
-    @Mock private com.stowbase.application.share.converter.SharedInfoConverter sharedInfoConverter;
-    @Mock private com.stowbase.share.target.service.ShareTargetFindService shareTargetFindService;
-    @Mock private com.stowbase.cleanup.share.service.ShareCleanUpService shareCleanUpService;
-    @Mock private com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
-    @Mock private org.springframework.context.ApplicationEventPublisher publisher;
+    @Mock
+    private com.stowbase.application.share.converter.SharedCommandConverter sharedCommandConverter;
 
-    @Mock private com.stowbase.pii.share.PiiShareGuard piiShareGuard;
+    @Mock
+    private com.stowbase.application.share.converter.SharedInfoConverter sharedInfoConverter;
+
+    @Mock
+    private com.stowbase.share.target.service.ShareTargetFindService shareTargetFindService;
+
+    @Mock
+    private com.stowbase.cleanup.share.service.ShareCleanUpService shareCleanUpService;
+
+    @Mock
+    private com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
+
+    @Mock
+    private org.springframework.context.ApplicationEventPublisher publisher;
+
+    @Mock
+    private com.stowbase.pii.share.PiiShareGuard piiShareGuard;
 
     @InjectMocks
     private ShareTargetUseCase shareTargetUseCase;
@@ -111,7 +135,8 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
         given(sharedResource.getResourceType()).willReturn(ResourceType.FILE);
         given(sharedResource.getShareType()).willReturn(ShareType.SPECIFIC_USERS);
         given(sharedResource.getUserSeq()).willReturn(ACTOR_USER_SEQ);
-        given(shareFindService.findSharedResourceByShare(any(), anyInt(), anyBoolean())).willReturn(sharedResource);
+        given(shareFindService.findSharedResourceByShare(any(), anyInt(), anyBoolean()))
+                .willReturn(sharedResource);
 
         // 변경 전 대상자(내용은 opaque - targetPermissionChanges 호출 시 같은 참조로 전달되는지만 확인)
         var beforeTargets = List.of(
@@ -126,7 +151,8 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
         UserData retained = userData(20, ACTOR_TENANT, "우리회사");
         UserData added = userData(22, 2, "HANCOM");
         var userDataList = List.of(retained, added);
-        given(shareWriteValidator.validateTargetWrite(anyInt(), any(), any(), any())).willReturn(userDataList);
+        given(shareWriteValidator.validateTargetWrite(anyInt(), any(), any(), any()))
+                .willReturn(userDataList);
         var replacedTargets = List.of(upsertDto(20, true), upsertDto(22, false));
         given(shareTargetCommandConverter.toShareTargetUpsertDtoList(any(), any(), any(), anyInt()))
                 .willReturn(replacedTargets);
@@ -135,17 +161,19 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
         var removedUsers = List.of(userData(21, ACTOR_TENANT, "우리회사"));
         given(userFindService.findVisibleUsers(any())).willReturn(removedUsers);
 
-        var deletionResult = ShareTargetDeletionResult.targetFile(List.of(), List.of(new ShareTargetDeleteKey(21, 500L)));
+        var deletionResult =
+                ShareTargetDeletionResult.targetFile(List.of(), List.of(new ShareTargetDeleteKey(21, 500L)));
         given(shareTargetService.replaceShareTargets(any()))
                 .willReturn(new ShareTargetReplaceResult(ACTOR_USER_SEQ, Set.of(22), deletionResult, Instant.now()));
 
-        var permissionChange = new ShareAuditSupport.TargetPermissionChange(20, "user20@example.com", "사용자20", "before20", "after20");
-        given(shareAuditService.targetPermissionChanges(beforeTargets, replacedTargets)).willReturn(List.of(permissionChange));
+        var permissionChange =
+                new ShareAuditSupport.TargetPermissionChange(20, "user20@example.com", "사용자20", "before20", "after20");
+        given(shareAuditService.targetPermissionChanges(beforeTargets, replacedTargets))
+                .willReturn(List.of(permissionChange));
 
         var targets = List.of(
                 new ShareTargetItemCommand(20, true, true, true, false, false, false),
-                new ShareTargetItemCommand(22, true, false, true, false, false, false)
-        );
+                new ShareTargetItemCommand(22, true, false, true, false, false, false));
         var grantedMap = Map.of(22, "granted22");
         given(shareAuditService.grantedPermissionByUserSeq(targets)).willReturn(grantedMap);
 
@@ -157,13 +185,31 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
         shareTargetUseCase.replaceShareTargets(SHARE_SEQ, command, ACTOR_USER_SEQ, ACTOR_USER_ID, ACTOR_USER_NAME);
 
         // 추가된 대상자(22) - grantedPermissionByUserSeq 결과를 그대로 전달
-        verify(shareAuditService).recordAll(EventName.SHARE_CREATE, Set.of(22), userDataList,
-                RESOURCE_SEQ, "문서.docx", "SHARE/개발팀", ACTOR_TENANT, grantedMap);
+        verify(shareAuditService)
+                .recordAll(
+                        EventName.SHARE_CREATE,
+                        Set.of(22),
+                        userDataList,
+                        RESOURCE_SEQ,
+                        "문서.docx",
+                        "SHARE/개발팀",
+                        ACTOR_TENANT,
+                        grantedMap);
         // 제거된 대상자(21) - currentPermissionByUserSeq(해제 전 권한) 결과를 그대로 전달
-        verify(shareAuditService).recordAll(EventName.SHARE_REMOVE, Set.of(21), removedUsers,
-                RESOURCE_SEQ, "문서.docx", "SHARE/개발팀", ACTOR_TENANT, currentMap);
+        verify(shareAuditService)
+                .recordAll(
+                        EventName.SHARE_REMOVE,
+                        Set.of(21),
+                        removedUsers,
+                        RESOURCE_SEQ,
+                        "문서.docx",
+                        "SHARE/개발팀",
+                        ACTOR_TENANT,
+                        currentMap);
         // 유지되며 권한만 바뀐 대상자(20) - targetPermissionChanges가 돌려준 변경분을 그대로 전달
-        verify(shareAuditService).recordTargetPermissionChange(RESOURCE_SEQ, "문서.docx", "SHARE/개발팀", permissionChange, userDataList, ACTOR_TENANT);
+        verify(shareAuditService)
+                .recordTargetPermissionChange(
+                        RESOURCE_SEQ, "문서.docx", "SHARE/개발팀", permissionChange, userDataList, ACTOR_TENANT);
     }
 
     @Test
@@ -176,7 +222,8 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
         given(sharedResource.getResourceSeq()).willReturn(RESOURCE_SEQ);
         given(sharedResource.getShareType()).willReturn(ShareType.SPECIFIC_USERS);
         given(sharedResource.getUserSeq()).willReturn(ACTOR_USER_SEQ);
-        given(shareFindService.findSharedResourceByShare(any(), anyInt(), anyBoolean())).willReturn(sharedResource);
+        given(shareFindService.findSharedResourceByShare(any(), anyInt(), anyBoolean()))
+                .willReturn(sharedResource);
 
         var beforeTargets = List.of(Mockito.mock(ShareWithTargetsData.ShareTargetItem.class));
         var beforeState = Mockito.mock(ShareWithTargetsData.class);
@@ -184,15 +231,20 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
         given(shareAuditLookupService.findCurrentShareState(any(), anyInt())).willReturn(beforeState);
 
         var retainedOnly = List.of(userData(20, ACTOR_TENANT, "우리회사"));
-        given(shareWriteValidator.validateTargetWrite(anyInt(), any(), any(), any())).willReturn(retainedOnly);
+        given(shareWriteValidator.validateTargetWrite(anyInt(), any(), any(), any()))
+                .willReturn(retainedOnly);
         given(shareTargetCommandConverter.toShareTargetUpsertDtoList(any(), any(), any(), anyInt()))
                 .willReturn(List.of(upsertDto(20, false)));
 
         given(shareTargetService.replaceShareTargets(any()))
-                .willReturn(new ShareTargetReplaceResult(ACTOR_USER_SEQ, Set.of(), ShareTargetDeletionResult.targetFile(List.of(), List.of()), Instant.now()));
+                .willReturn(new ShareTargetReplaceResult(
+                        ACTOR_USER_SEQ,
+                        Set.of(),
+                        ShareTargetDeletionResult.targetFile(List.of(), List.of()),
+                        Instant.now()));
 
-        var command = new ShareTargetReplaceCommand(ACTOR_USER_SEQ,
-                List.of(new ShareTargetItemCommand(20, true, false, true, false, false, false)), null);
+        var command = new ShareTargetReplaceCommand(
+                ACTOR_USER_SEQ, List.of(new ShareTargetItemCommand(20, true, false, true, false, false, false)), null);
 
         shareTargetUseCase.replaceShareTargets(SHARE_SEQ, command, ACTOR_USER_SEQ, ACTOR_USER_ID, ACTOR_USER_NAME);
 

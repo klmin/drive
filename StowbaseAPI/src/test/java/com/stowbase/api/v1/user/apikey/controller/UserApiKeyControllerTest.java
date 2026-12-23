@@ -1,31 +1,5 @@
 package com.stowbase.api.v1.user.apikey.controller;
 
-import tools.jackson.core.type.TypeReference;
-import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
-import com.stowbase.api.v1.user.apikey.request.UserApiKeyCreateRequest;
-import com.stowbase.api.v1.user.apikey.request.UserApiKeyExpireDateUpdateRequest;
-import com.stowbase.api.v1.user.apikey.response.ApiKeyCreateResponse;
-import com.stowbase.api.v1.user.apikey.response.ApiKeyListResponse;
-import com.stowbase.api.v1.user.apikey.response.ApiKeyReissueResponse;
-import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.global.time.StowbaseTime;
-import com.stowbase.util.StringUtil;
-import jakarta.persistence.EntityManager;
-import lombok.extern.slf4j.Slf4j;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.OffsetDateTime;
-import java.util.List;
-
 import static com.stowbase.fixture.ApiKeyPathFixtures.ACTIVATE;
 import static com.stowbase.fixture.ApiKeyPathFixtures.DEACTIVATE;
 import static com.stowbase.fixture.ApiKeyPathFixtures.EXPIRE_DATE;
@@ -39,9 +13,38 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.user.apikey.request.UserApiKeyCreateRequest;
+import com.stowbase.api.v1.user.apikey.request.UserApiKeyExpireDateUpdateRequest;
+import com.stowbase.api.v1.user.apikey.response.ApiKeyCreateResponse;
+import com.stowbase.api.v1.user.apikey.response.ApiKeyListResponse;
+import com.stowbase.api.v1.user.apikey.response.ApiKeyReissueResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.util.StringUtil;
+import jakarta.persistence.EntityManager;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.util.List;
+import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.core.type.TypeReference;
+
 /** tenantSeq=1 에 속한 활성 USER 계정으로 테스트 진행 */
 @Slf4j
-@WithMockUserCustom(userSeq = UserApiKeyControllerTest.LOGIN_USER_SEQ, userId = "user@example.com", userName = "사용자", roles = "ROLE_USER")
+@WithMockUserCustom(
+        userSeq = UserApiKeyControllerTest.LOGIN_USER_SEQ,
+        userId = "user@example.com",
+        userName = "사용자",
+        roles = "ROLE_USER")
 @Transactional
 class UserApiKeyControllerTest extends AbstractMvcTest {
     /** 로그인 계정 */
@@ -56,6 +59,7 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
 
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private EntityManager em;
 
@@ -70,7 +74,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     void create() {
         var request = new UserApiKeyCreateRequest(TEST_KEY_NAME_PREFIX + " 1", "테스트1", LocalDate.now(), WRITE_SCOPES);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData());
         assertNotNull(response.getData().apiKey());
@@ -83,7 +88,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     void create_whenScopeIsReadOnly_returnsApiKey() {
         var request = new UserApiKeyCreateRequest(TEST_KEY_NAME_PREFIX + " 2", "읽기 전용", LocalDate.now(), READ_SCOPES);
 
-        ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
+        ApiResponse<ApiKeyCreateResponse> response =
+                postForObject(request, new TypeReference<>() {}, status().isCreated());
 
         assertNotNull(response.getData().apiKey());
         assertEquals(CREATED.value(), response.getCode());
@@ -103,7 +109,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenScopeIsUnsupported_returnsBadRequest() {
-        var request = new UserApiKeyCreateRequest(TEST_KEY_NAME_PREFIX + " 4", "미지원 scope", LocalDate.now(), List.of("unknown:scope"));
+        var request = new UserApiKeyCreateRequest(
+                TEST_KEY_NAME_PREFIX + " 4", "미지원 scope", LocalDate.now(), List.of("unknown:scope"));
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -115,7 +122,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenScopeCombinationIsNotAllowed_returnsBadRequest() {
-        var request = new UserApiKeyCreateRequest(TEST_KEY_NAME_PREFIX + " 7", "조합 위반", LocalDate.now(), List.of("api:write"));
+        var request = new UserApiKeyCreateRequest(
+                TEST_KEY_NAME_PREFIX + " 7", "조합 위반", LocalDate.now(), List.of("api:write"));
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -125,7 +133,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void create_whenExpireDateIsPast_returnsBadRequest() {
-        var request = new UserApiKeyCreateRequest(TEST_KEY_NAME_PREFIX + " 5", "만료일 과거", LocalDate.now().minusDays(1), READ_SCOPES);
+        var request = new UserApiKeyCreateRequest(
+                TEST_KEY_NAME_PREFIX + " 5", "만료일 과거", LocalDate.now().minusDays(1), READ_SCOPES);
 
         ApiResponse<Void> response = postForObject(request, new TypeReference<>() {}, status().isBadRequest());
 
@@ -146,7 +155,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     void list() {
         var pagingRequest = new CursorPagingRequest(null, null, null, 5);
 
-        ApiResponse<List<ApiKeyListResponse>> response = getForObject(null, pagingRequest, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<ApiKeyListResponse>> response =
+                getForObject(null, pagingRequest, new TypeReference<>() {}, status().isOk());
 
         assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
@@ -156,7 +166,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     void list_containsScopeAndExpiry() {
         var pagingRequest = new CursorPagingRequest(null, null, null, 5);
 
-        ApiResponse<List<ApiKeyListResponse>> response = getForObject(null, pagingRequest, new TypeReference<>() {}, status().isOk());
+        ApiResponse<List<ApiKeyListResponse>> response =
+                getForObject(null, pagingRequest, new TypeReference<>() {}, status().isOk());
 
         response.getData().forEach(apiKey -> {
             assertNotNull(apiKey.scopes());
@@ -183,7 +194,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     private int otherRegisterUserKeySeq() {
         var found = jdbc.queryForList(
                 "SELECT api_key_seq FROM tb_api_key WHERE register_user_seq <> ? LIMIT 1",
-                Integer.class, LOGIN_USER_SEQ);
+                Integer.class,
+                LOGIN_USER_SEQ);
         assumeTrue(!found.isEmpty(), "남이 발급한 키가 없어 건너뜀");
         return found.get(0);
     }
@@ -201,8 +213,8 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
         assertEquals(OK.value(), response.getCode());
         // 날짜만 받아 그 날 23:59:59 로 저장
         em.flush();
-        OffsetDateTime saved = jdbc.queryForObject("SELECT expire_date FROM tb_api_key WHERE api_key_seq = ?",
-                OffsetDateTime.class, apiKeySeq);
+        OffsetDateTime saved = jdbc.queryForObject(
+                "SELECT expire_date FROM tb_api_key WHERE api_key_seq = ?", OffsetDateTime.class, apiKeySeq);
         assertEquals(StowbaseTime.endOfDay(expireDate), saved.toInstant());
     }
 
@@ -211,8 +223,10 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
     @Transactional
     void updateExpireDate_whenKeyAlreadyExpired_returnsOk() {
         int apiKeySeq = ownKeySeq();
-        jdbc.update("UPDATE tb_api_key SET expire_date = ? WHERE api_key_seq = ?",
-                LocalDateTime.now().minusDays(1), apiKeySeq);
+        jdbc.update(
+                "UPDATE tb_api_key SET expire_date = ? WHERE api_key_seq = ?",
+                LocalDateTime.now().minusDays(1),
+                apiKeySeq);
 
         String url = StringUtil.buildUrl(apiKeySeq, EXPIRE_DATE);
         var request = new UserApiKeyExpireDateUpdateRequest(LocalDate.now().plusYears(1));
@@ -333,5 +347,4 @@ class UserApiKeyControllerTest extends AbstractMvcTest {
 
         assertFalse(response.isResult());
     }
-
 }

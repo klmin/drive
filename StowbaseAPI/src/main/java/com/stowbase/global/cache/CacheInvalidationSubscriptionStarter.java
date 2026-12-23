@@ -1,13 +1,12 @@
 package com.stowbase.global.cache;
 
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.SmartLifecycle;
-import org.springframework.data.redis.listener.RedisMessageListenerContainer;
-
 import java.time.Duration;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.SmartLifecycle;
+import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 
 /**
  * 무효화 구독 컨테이너를 뒤에서 시작한다 — Redis 가 없어도 앱 기동이 실패하지 않게.
@@ -56,8 +55,10 @@ public class CacheInvalidationSubscriptionStarter implements SmartLifecycle {
             }
             if (!warned) {
                 warned = true;
-                log.warn("[CacheInvalidation] 무효화 채널 구독 실패 — {}초마다 다시 시도, 그동안 다른 WAS 의 변경은 TTL 로 반영: {}",
-                        retryInterval.toSeconds(), e.getMessage());
+                log.warn(
+                        "[CacheInvalidation] 무효화 채널 구독 실패 — {}초마다 다시 시도, 그동안 다른 WAS 의 변경은 TTL 로 반영: {}",
+                        retryInterval.toSeconds(),
+                        e.getMessage());
             } else {
                 log.debug("[CacheInvalidation] 구독 재시도 실패", e);
             }

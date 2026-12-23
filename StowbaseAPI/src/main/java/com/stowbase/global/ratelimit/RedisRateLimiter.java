@@ -14,17 +14,16 @@ import io.lettuce.core.codec.StringCodec;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;
 import org.springframework.stereotype.Component;
-
-import java.time.Clock;
-import java.time.Duration;
-import java.time.Instant;
-import java.util.function.Supplier;
 
 /**
  * WAS 끼리 공유하는 버킷 — Bucket4j + Lettuce(CAS). 키 {@code <prefix>rl:<규칙>:<키>}, 버킷이 다 차는 시간 뒤 Redis 가 지운다.
@@ -52,13 +51,20 @@ public class RedisRateLimiter implements RateLimiter {
     private volatile Instant skipRedisUntil = Instant.EPOCH;
 
     @Autowired
-    public RedisRateLimiter(RedisConnectionFactory connectionFactory, LocalRateLimiter fallback,
-                            StowbaseRedisProperty property, MeterRegistry meterRegistry) {
+    public RedisRateLimiter(
+            RedisConnectionFactory connectionFactory,
+            LocalRateLimiter fallback,
+            StowbaseRedisProperty property,
+            MeterRegistry meterRegistry) {
         this(() -> connect(connectionFactory), fallback, property, meterRegistry, Clock.systemUTC());
     }
 
-    RedisRateLimiter(Supplier<StatefulRedisConnection<String, byte[]>> connector, LocalRateLimiter fallback,
-                     StowbaseRedisProperty property, MeterRegistry meterRegistry, Clock clock) {
+    RedisRateLimiter(
+            Supplier<StatefulRedisConnection<String, byte[]>> connector,
+            LocalRateLimiter fallback,
+            StowbaseRedisProperty property,
+            MeterRegistry meterRegistry,
+            Clock clock) {
         this.connector = connector;
         this.fallback = fallback;
         this.keyPrefix = property.key("rl") + ":";
@@ -70,11 +76,13 @@ public class RedisRateLimiter implements RateLimiter {
 
     private static StatefulRedisConnection<String, byte[]> connect(RedisConnectionFactory connectionFactory) {
         if (!(connectionFactory instanceof LettuceConnectionFactory lettuce)) {
-            throw new IllegalStateException("Lettuce 연결이 아니다: " + connectionFactory.getClass().getName());
+            throw new IllegalStateException(
+                    "Lettuce 연결이 아니다: " + connectionFactory.getClass().getName());
         }
         AbstractRedisClient client = lettuce.getRequiredNativeClient();
         if (!(client instanceof RedisClient redisClient)) {
-            throw new IllegalStateException("단일·Sentinel Redis 만 지원한다: " + client.getClass().getName());
+            throw new IllegalStateException(
+                    "단일·Sentinel Redis 만 지원한다: " + client.getClass().getName());
         }
         return redisClient.connect(RedisCodec.of(StringCodec.UTF8, ByteArrayCodec.INSTANCE));
     }
@@ -86,7 +94,8 @@ public class RedisRateLimiter implements RateLimiter {
             return fallback.tryConsume(key, rule);
         }
         try {
-            ConsumptionProbe probe = proxyManager().builder()
+            ConsumptionProbe probe = proxyManager()
+                    .builder()
                     .build(keyPrefix + rule.name() + ":" + key, rule::toConfiguration)
                     .tryConsumeAndReturnRemaining(1);
             return probe.isConsumed() ? Duration.ZERO : Duration.ofNanos(Math.max(1, probe.getNanosToWaitForRefill()));
@@ -94,7 +103,10 @@ public class RedisRateLimiter implements RateLimiter {
             fallbacks.increment();
             skipRedisUntil = clock.instant().plus(RECONNECT_INTERVAL);
             resetConnection();
-            log.warn("[RateLimit] Redis 버킷 실패 — {}초 동안 WAS 메모리 버킷으로 판정: {}", RECONNECT_INTERVAL.toSeconds(), e.toString());
+            log.warn(
+                    "[RateLimit] Redis 버킷 실패 — {}초 동안 WAS 메모리 버킷으로 판정: {}",
+                    RECONNECT_INTERVAL.toSeconds(),
+                    e.toString());
             return fallback.tryConsume(key, rule);
         }
     }
@@ -108,7 +120,8 @@ public class RedisRateLimiter implements RateLimiter {
             if (proxyManager == null) {
                 connection = connector.get();
                 proxyManager = Bucket4jLettuce.casBasedBuilder(connection)
-                        .expirationAfterWrite(ExpirationAfterWriteStrategy.basedOnTimeForRefillingBucketUpToMax(Duration.ofSeconds(10)))
+                        .expirationAfterWrite(ExpirationAfterWriteStrategy.basedOnTimeForRefillingBucketUpToMax(
+                                Duration.ofSeconds(10)))
                         .requestTimeout(REQUEST_TIMEOUT)
                         .build();
             }

@@ -1,18 +1,17 @@
 package com.stowbase.docai.index;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.stowbase.docai.config.DocumentAiProperty;
 import com.stowbase.docai.metrics.DocumentAiMetrics;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 class HashingEmbedderTest {
 
-    private final HashingEmbedder embedder = new HashingEmbedder(new DocumentAiProperty.Embedding("hash", "x", 64, 16),
-                                                                 new DocumentAiMetrics(new SimpleMeterRegistry()));
+    private final HashingEmbedder embedder = new HashingEmbedder(
+            new DocumentAiProperty.Embedding("hash", "x", 64, 16), new DocumentAiMetrics(new SimpleMeterRegistry()));
 
     @Test
     void 같은_본문은_같은_단위_벡터_비슷한_본문이_더_가깝다() {
@@ -21,7 +20,7 @@ class HashingEmbedderTest {
         assertThat(v.get(0)).containsExactly(v.get(1));
         assertThat(dot(v.get(0), v.get(0))).isCloseTo(1.0, org.assertj.core.data.Offset.offset(1e-5));
         assertThat(dot(v.get(0), v.get(2))).isGreaterThan(dot(v.get(0), v.get(3)));
-        assertThat(dot(v.get(4), v.get(4))).isEqualTo(1.0);   // 빈 본문도 0 벡터가 아니다
+        assertThat(dot(v.get(4), v.get(4))).isEqualTo(1.0); // 빈 본문도 0 벡터가 아니다
         assertThat(embedder.dimensions()).isEqualTo(64);
     }
 

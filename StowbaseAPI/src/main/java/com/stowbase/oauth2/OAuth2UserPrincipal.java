@@ -7,16 +7,15 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.RoleType;
-import lombok.Getter;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import lombok.Getter;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 /**
  * OAuth2 인가 플로우 전용 로그인 principal — JDBC 인가 상태 저장소 직렬화 대응.
@@ -65,7 +64,11 @@ public class OAuth2UserPrincipal implements UserDetails, Serializable {
 
     /** @param role OAuth 동작 역할(브리지가 정한 1개) */
     public static OAuth2UserPrincipal from(UserDetailData user, RoleType role) {
-        return new OAuth2UserPrincipal(user.getUserSeq(), user.getTenantSeq(), user.getUserId(), user.getUserName(),
+        return new OAuth2UserPrincipal(
+                user.getUserSeq(),
+                user.getTenantSeq(),
+                user.getUserId(),
+                user.getUserName(),
                 List.of(role.getAuthority()));
     }
 
@@ -115,17 +118,18 @@ public class OAuth2UserPrincipal implements UserDetails, Serializable {
      * JsonMapper.builder().addMixIn(OAuth2UserPrincipal.class, JacksonMixin.class)로 활성화.
      */
     @JsonTypeInfo(use = JsonTypeInfo.Id.CLASS, include = JsonTypeInfo.As.PROPERTY)
-    @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY,
+    @JsonAutoDetect(
+            fieldVisibility = JsonAutoDetect.Visibility.ANY,
             getterVisibility = JsonAutoDetect.Visibility.NONE,
             isGetterVisibility = JsonAutoDetect.Visibility.NONE)
     @JsonIgnoreProperties(ignoreUnknown = true)
     public abstract static class JacksonMixin {
         @JsonCreator
-        JacksonMixin(@JsonProperty("userSeq") Integer userSeq,
-                     @JsonProperty("tenantSeq") Integer tenantSeq,
-                     @JsonProperty("userId") String userId,
-                     @JsonProperty("userName") String userName,
-                     @JsonProperty("roles") List<String> roles) {
-        }
+        JacksonMixin(
+                @JsonProperty("userSeq") Integer userSeq,
+                @JsonProperty("tenantSeq") Integer tenantSeq,
+                @JsonProperty("userId") String userId,
+                @JsonProperty("userName") String userName,
+                @JsonProperty("roles") List<String> roles) {}
     }
 }

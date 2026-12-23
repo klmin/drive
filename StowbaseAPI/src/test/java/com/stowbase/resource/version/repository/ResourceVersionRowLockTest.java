@@ -1,9 +1,17 @@
 package com.stowbase.resource.version.repository;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceRepository;
 import com.stowbase.resource.version.entity.ResourceVersion;
+import java.time.Instant;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,15 +21,6 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * W8 잠금 전환 확인 — 버전 잠금을 엔티티 조회 + detach 에서 생성자 식(값) + {@code @Lock(PESSIMISTIC_WRITE)} 로 바꾼 뒤에도 행 잠금이 실제로 걸리는지.
@@ -34,14 +33,18 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ResourceVersionRowLockTest {
 
     private static final int ADMIN = 2;
-    private static final String NOWAIT = "SELECT resource_version_seq FROM tb_resource_version WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT";
+    private static final String NOWAIT =
+            "SELECT resource_version_seq FROM tb_resource_version WHERE user_seq = ? AND resource_seq = ? FOR UPDATE NOWAIT";
 
     @Autowired
     private ResourceVersionRepository versionRepository;
+
     @Autowired
     private ResourceRepository resourceRepository;
+
     @Autowired
     private TransactionTemplate transactionTemplate;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -57,22 +60,42 @@ class ResourceVersionRowLockTest {
 
     private void commitFileWithVersion() {
         transactionTemplate.executeWithoutResult(s -> {
-            Resource r = Resource.builder().userSeq(ADMIN).ownerSeq(ADMIN).latestOwnerSeq(ADMIN).resourceType(ResourceType.FILE)
-                    .resourceName("lock-ver.txt").originalFileName("lock-ver.txt").copyNumber(0).ext("txt").contentType("text/plain").sizeByte(1L)
-                    .versionRegisterDate(Instant.now()).registerUserSeq(ADMIN).build();
+            Resource r = Resource.builder()
+                    .userSeq(ADMIN)
+                    .ownerSeq(ADMIN)
+                    .latestOwnerSeq(ADMIN)
+                    .resourceType(ResourceType.FILE)
+                    .resourceName("lock-ver.txt")
+                    .originalFileName("lock-ver.txt")
+                    .copyNumber(0)
+                    .ext("txt")
+                    .contentType("text/plain")
+                    .sizeByte(1L)
+                    .versionRegisterDate(Instant.now())
+                    .registerUserSeq(ADMIN)
+                    .build();
             resourceRepository.save(r);
             r.initResourceSaveName();
             resourceRepository.flush();
             resourceSeq = r.getResourceSeq();
-            ResourceVersion v = ResourceVersion.builder().userSeq(ADMIN).resourceSeq(resourceSeq).ownerSeq(ADMIN).resourceSaveName(r.getResourceSaveName())
-                    .versionNumber(1).sizeByte(1L).versionRegisterDate(Instant.now()).registerUserSeq(ADMIN).build();
+            ResourceVersion v = ResourceVersion.builder()
+                    .userSeq(ADMIN)
+                    .resourceSeq(resourceSeq)
+                    .ownerSeq(ADMIN)
+                    .resourceSaveName(r.getResourceSaveName())
+                    .versionNumber(1)
+                    .sizeByte(1L)
+                    .versionRegisterDate(Instant.now())
+                    .registerUserSeq(ADMIN)
+                    .build();
             versionRepository.save(v);
             v.initResourceSaveName();
         });
     }
 
     private void assertLockedElsewhere() {
-        CompletableFuture<List<?>> other = CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, resourceSeq));
+        CompletableFuture<List<?>> other =
+                CompletableFuture.supplyAsync(() -> jdbc.queryForList(NOWAIT, ADMIN, resourceSeq));
         assertThatThrownBy(() -> other.get(10, TimeUnit.SECONDS))
                 .isInstanceOf(ExecutionException.class)
                 .hasCauseInstanceOf(DataAccessException.class);
@@ -83,7 +106,8 @@ class ResourceVersionRowLockTest {
     void lockAllVersionsByResource_locksRows() {
         commitFileWithVersion();
         transactionTemplate.executeWithoutResult(s -> {
-            assertThat(versionRepository.lockAllVersionsByResource(ADMIN, resourceSeq)).hasSize(1);
+            assertThat(versionRepository.lockAllVersionsByResource(ADMIN, resourceSeq))
+                    .hasSize(1);
             assertLockedElsewhere();
         });
         assertThat(jdbc.queryForList(NOWAIT, ADMIN, resourceSeq)).as("커밋 뒤 해제").hasSize(1);

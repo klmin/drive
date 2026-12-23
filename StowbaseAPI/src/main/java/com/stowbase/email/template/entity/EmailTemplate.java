@@ -1,7 +1,7 @@
 package com.stowbase.email.template.entity;
 
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.email.template.enums.EmailTemplateKey;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -11,11 +11,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.experimental.SuperBuilder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
+import lombok.experimental.SuperBuilder;
 
 /**
  * tb_email_template — 이메일 제목/본문 템플릿(템플릿 키 × BCP-47 locale_tag, UNIQUE). 시드 데이터만 있고 애플리케이션은 읽기만 한다.
@@ -34,10 +32,11 @@ public class EmailTemplate extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer emailTemplateSeq;
+
     @Enumerated(EnumType.STRING)
     private EmailTemplateKey templateKey;
+
     private String localeTag;
     private String subjectTemplate;
     private String bodyTemplate;
-
 }

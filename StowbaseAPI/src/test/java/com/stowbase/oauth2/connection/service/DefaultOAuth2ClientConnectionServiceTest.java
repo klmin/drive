@@ -1,7 +1,17 @@
 package com.stowbase.oauth2.connection.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.oauth2.exception.OAuth2ErrorCode;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -10,17 +20,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
-
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
-import java.util.Set;
-import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * W2(10-12) — 연결 확인·마지막 사용일·해제가 쓰기 리포의 관리 엔티티를 한 번 로드해 변경 감지/삭제로 반영되는지, 서비스 트랜잭션 **커밋 뒤** 실제 DB 로 확인한다
@@ -36,6 +35,7 @@ class DefaultOAuth2ClientConnectionServiceTest {
 
     @Autowired
     private OAuth2ClientConnectionService service;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -53,16 +53,26 @@ class DefaultOAuth2ClientConnectionServiceTest {
     }
 
     private Long connectionSeq() {
-        return jdbc.queryForObject("SELECT connection_seq FROM tb_oauth2_client_connection WHERE user_seq = ? AND client_id = ?", Long.class, USER_SEQ, clientId);
+        return jdbc.queryForObject(
+                "SELECT connection_seq FROM tb_oauth2_client_connection WHERE user_seq = ? AND client_id = ?",
+                Long.class,
+                USER_SEQ,
+                clientId);
     }
 
     private Instant lastUsed() {
-        Timestamp ts = jdbc.queryForObject("SELECT last_used_date FROM tb_oauth2_client_connection WHERE client_id = ?", Timestamp.class, clientId);
+        Timestamp ts = jdbc.queryForObject(
+                "SELECT last_used_date FROM tb_oauth2_client_connection WHERE client_id = ?",
+                Timestamp.class,
+                clientId);
         return ts == null ? null : ts.toInstant();
     }
 
     private void setLastUsed(Instant value) {
-        jdbc.update("UPDATE tb_oauth2_client_connection SET last_used_date = ? WHERE client_id = ?", OffsetDateTime.ofInstant(value, ZoneOffset.UTC), clientId);
+        jdbc.update(
+                "UPDATE tb_oauth2_client_connection SET last_used_date = ? WHERE client_id = ?",
+                OffsetDateTime.ofInstant(value, ZoneOffset.UTC),
+                clientId);
     }
 
     @Test
@@ -82,7 +92,9 @@ class DefaultOAuth2ClientConnectionServiceTest {
         assertThat(service.verifyAndTouch(USER_SEQ, clientId)).isTrue();
         assertThat(lastUsed()).as("5분 넘음 — 다시 기록").isAfter(stale);
 
-        assertThat(service.verifyAndTouch(OTHER_USER, clientId)).as("다른 사용자 연결 없음").isFalse();
+        assertThat(service.verifyAndTouch(OTHER_USER, clientId))
+                .as("다른 사용자 연결 없음")
+                .isFalse();
         assertThat(service.verifyAndTouch(USER_SEQ, clientId + "-x")).isFalse();
     }
 
@@ -93,11 +105,16 @@ class DefaultOAuth2ClientConnectionServiceTest {
 
         assertThatThrownBy(() -> service.disconnect(OTHER_USER, seq))
                 .isInstanceOf(ApiRuntimeException.class)
-                .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(OAuth2ErrorCode.CONNECTION_NOT_FOUND));
+                .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
+                        .isEqualTo(OAuth2ErrorCode.CONNECTION_NOT_FOUND));
         assertThat(connectionSeq()).as("남의 해제 시도는 무영향").isEqualTo(seq);
         assertThatThrownBy(() -> service.disconnect(USER_SEQ, 999_999_999L)).isInstanceOf(ApiRuntimeException.class);
 
-        service.disconnect(USER_SEQ, seq);   // 등록 클라이언트 행이 없어 SAS 정리는 건너뛰는 경로(경고 로그)
-        assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_oauth2_client_connection WHERE client_id = ?", Integer.class, clientId)).isZero();
+        service.disconnect(USER_SEQ, seq); // 등록 클라이언트 행이 없어 SAS 정리는 건너뛰는 경로(경고 로그)
+        assertThat(jdbc.queryForObject(
+                        "SELECT COUNT(*) FROM tb_oauth2_client_connection WHERE client_id = ?",
+                        Integer.class,
+                        clientId))
+                .isZero();
     }
 }

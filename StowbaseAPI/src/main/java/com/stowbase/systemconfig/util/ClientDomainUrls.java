@@ -25,7 +25,7 @@ public class ClientDomainUrls {
         if (slash >= 0) {
             v = v.substring(0, slash);
         }
-        
+
         int colon = v.indexOf(':');
         if (colon >= 0) {
             v = v.substring(0, colon);

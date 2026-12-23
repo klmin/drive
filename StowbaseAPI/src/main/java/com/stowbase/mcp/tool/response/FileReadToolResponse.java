@@ -9,19 +9,15 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * 필드 유무가 곧 편집 가능 시그널이다(없으면 형식 미지원 또는 권한 없음).
  */
 @JsonInclude(JsonInclude.Include.NON_NULL)
-public record FileReadToolResponse
-(
-    String resourceName,
-    String extension,
-    Long sizeByte,
-    String text,
-    Integer offset,
-    Integer returnedChars,
-    Integer totalChars,
-    Boolean truncated,
-    String textUnavailableReason,
-    String webViewUrl,
-    String editUrl
-)
-{
-}
+public record FileReadToolResponse(
+        String resourceName,
+        String extension,
+        Long sizeByte,
+        String text,
+        Integer offset,
+        Integer returnedChars,
+        Integer totalChars,
+        Boolean truncated,
+        String textUnavailableReason,
+        String webViewUrl,
+        String editUrl) {}

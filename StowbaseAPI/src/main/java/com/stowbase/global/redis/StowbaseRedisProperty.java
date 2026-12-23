@@ -14,8 +14,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  */
 @ConfigurationProperties("stowbase.redis")
 public record StowbaseRedisProperty(
-        @DefaultValue("stowbase:") String keyPrefix
-) {
+        @DefaultValue("stowbase:") String keyPrefix) {
 
     public StowbaseRedisProperty {
         if (keyPrefix == null || keyPrefix.isBlank()) {

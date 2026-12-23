@@ -1,6 +1,5 @@
 package com.stowbase.sso.enums;
 
-
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

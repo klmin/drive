@@ -1,7 +1,6 @@
 package com.stowbase.sso.provider.repository;
 
 import com.stowbase.sso.provider.entity.SsoProvider;
-
 import java.util.List;
 
 /**

@@ -6,13 +6,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.experimental.SuperBuilder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
+import lombok.experimental.SuperBuilder;
 
 /**
  * tb_tenant_access_token — 슈퍼어드민이 테넌트에 접속할 때 1회용으로 발급·소비되는 접속 토큰(해시만 저장, token_hash UNIQUE).
@@ -31,13 +30,19 @@ public class TenantAccessToken extends BaseRegisterTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer tenantAccessTokenSeq;
+
     private Integer superAdminUserSeq;
     private Integer tenantSeq;
     private String tokenHash;
     private Instant issuedDate;
     private Instant expirationDate;
 
-    public static TenantAccessToken of(Integer superAdminUserSeq, Integer tenantSeq, String tokenHash, Instant issuedDate, Instant expirationDate) {
+    public static TenantAccessToken of(
+            Integer superAdminUserSeq,
+            Integer tenantSeq,
+            String tokenHash,
+            Instant issuedDate,
+            Instant expirationDate) {
         return TenantAccessToken.builder()
                 .superAdminUserSeq(superAdminUserSeq)
                 .tenantSeq(tenantSeq)

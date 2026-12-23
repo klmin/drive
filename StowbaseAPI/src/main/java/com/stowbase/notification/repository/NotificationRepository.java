@@ -2,7 +2,6 @@ package com.stowbase.notification.repository;
 
 import com.stowbase.notification.command.NotificationWithEventBatchCommand;
 import com.stowbase.notification.entity.Notification;
-
 import java.time.Instant;
 import java.util.List;
 

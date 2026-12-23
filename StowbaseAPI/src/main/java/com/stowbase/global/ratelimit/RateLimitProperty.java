@@ -32,6 +32,4 @@ public record RateLimitProperty(
         @DefaultValue("60") long shareLinkAccess,
         @DefaultValue("60") long searchPerUser,
         @DefaultValue("10") long zipDownloadPerUser,
-        @DefaultValue("3000") long heavyApiPerTenant
-) {
-}
+        @DefaultValue("3000") long heavyApiPerTenant) {}

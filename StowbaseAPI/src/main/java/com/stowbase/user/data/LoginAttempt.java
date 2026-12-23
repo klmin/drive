@@ -10,7 +10,11 @@ package com.stowbase.user.data;
  */
 public record LoginAttempt(Outcome outcome, int failureCount) {
 
-    public enum Outcome { COUNTED, LOCKED, NOT_FOUND }
+    public enum Outcome {
+        COUNTED,
+        LOCKED,
+        NOT_FOUND
+    }
 
     public static LoginAttempt counted(int failureCount) {
         return new LoginAttempt(Outcome.COUNTED, failureCount);

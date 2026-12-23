@@ -1,10 +1,9 @@
 package com.stowbase.resource.version.data;
 
 import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import java.time.Instant;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-
-import java.time.Instant;
 
 /**
  * 버전 한 행의 값 — 쓰기 흐름의 잠금·만료 판정 결과이자, 다른 트랜잭션(업로드 후 finalize·저장 실패 롤백)과 리소스 롤백 쿼리 변환으로 넘기는 운반 값(W8).

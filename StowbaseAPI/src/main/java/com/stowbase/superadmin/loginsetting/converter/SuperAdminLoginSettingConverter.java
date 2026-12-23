@@ -10,8 +10,6 @@ public interface SuperAdminLoginSettingConverter {
     SuperAdminLoginSetting toUpsertEntity(SuperAdminLoginSettingUpsertDto dto);
 
     default SuperAdminLoginSetting toEnforceUpsertEntity(boolean isEnforced) {
-        return SuperAdminLoginSetting.builder()
-                                     .isEnforced(isEnforced)
-                                     .build();
+        return SuperAdminLoginSetting.builder().isEnforced(isEnforced).build();
     }
 }

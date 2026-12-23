@@ -12,15 +12,23 @@ import java.util.stream.Collectors;
  */
 public enum WebOfficeEditableExtension {
     // 한워드
-    DOC, DOCX, ODT,
+    DOC,
+    DOCX,
+    ODT,
     // 한셀
-    XLS, XLSX, CELL, ODS, CSV,
+    XLS,
+    XLSX,
+    CELL,
+    ODS,
+    CSV,
     // 한쇼
-    PPT, PPTX, SHOW, ODP;
+    PPT,
+    PPTX,
+    SHOW,
+    ODP;
 
-    private static final Set<String> EXTENSIONS = Arrays.stream(values())
-            .map(e -> e.name().toLowerCase(Locale.ROOT))
-            .collect(Collectors.toUnmodifiableSet());
+    private static final Set<String> EXTENSIONS =
+            Arrays.stream(values()).map(e -> e.name().toLowerCase(Locale.ROOT)).collect(Collectors.toUnmodifiableSet());
 
     public static boolean contains(String extension) {
         return extension != null && EXTENSIONS.contains(extension.trim().toLowerCase(Locale.ROOT));

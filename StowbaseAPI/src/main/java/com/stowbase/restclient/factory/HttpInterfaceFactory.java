@@ -10,8 +10,7 @@ public class HttpInterfaceFactory {
 
     public <S> S createClient(Class<S> serviceClass, RestClient restclient) {
         return HttpServiceProxyFactory.builderFor(RestClientAdapter.create(restclient))
-                                      .build()
-                                      .createClient(serviceClass);
+                .build()
+                .createClient(serviceClass);
     }
-
 }

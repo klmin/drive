@@ -13,14 +13,13 @@ import com.stowbase.upload.session.query.UploadSessionCreateQuery;
 import com.stowbase.upload.session.repository.UploadLockRepository;
 import com.stowbase.upload.session.repository.UploadSessionRepository;
 import com.stowbase.user.exception.UserErrorCode;
+import java.util.Optional;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Optional;
-import java.util.UUID;
 
 /**
  * 세션 상태를 바꾸는 짧은 트랜잭션들(docs/design/upload-session-redesign.md §6.1·§6.3).
@@ -45,8 +44,9 @@ public class UploadSessionTxService {
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public UUID create(UploadSessionCreateQuery query) {
-        var quota = uploadLockRepository.lockUser(query.userSeq())
-                                        .orElseThrow(() -> ApiRuntimeException.type(UserErrorCode.USER_NOT_FOUND));
+        var quota = uploadLockRepository
+                .lockUser(query.userSeq())
+                .orElseThrow(() -> ApiRuntimeException.type(UserErrorCode.USER_NOT_FOUND));
         var active = uploadSessionRepository.sumActive(query.userSeq());
         // 덮어쓰기는 늘어날 양(reserveByte)만 — 전체 크기로 보면 거의 찬 사용자의 수정 저장이 커밋에선 통과할 텐데 여기서 거절된다
         if (quota.wouldExceed(active.sizeByte() + query.reserveByte())) {
@@ -104,7 +104,11 @@ public class UploadSessionTxService {
     }
 
     /** 정리 등록 시점 — 조립(객체 생성) 전 / 후 / 불명확 */
-    public enum CleanupPhase { BEFORE_ASSEMBLE, AFTER_ASSEMBLE, AMBIGUOUS }
+    public enum CleanupPhase {
+        BEFORE_ASSEMBLE,
+        AFTER_ASSEMBLE,
+        AMBIGUOUS
+    }
 
     /**
      * §6.3 ⑦ — expected → FAILED + (1행일 때만) 같은 tx 에서 정리 등록(규칙 5).
@@ -112,8 +116,14 @@ public class UploadSessionTxService {
      * @return 실제로 FAILED 로 바꿨으면 true. false = 이미 다른 상태(예: 커밋 성공 후 예외·ack 유실이면 COMPLETED) — 아무것도 안 한다
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public boolean fail(UUID uploadSessionId, UploadSessionStatus expected, UploadSessionFailReason reason, String lastError, CleanupPhase phase) {
-        Optional<UploadSessionCleanupTarget> target = uploadSessionRepository.markFailed(uploadSessionId, expected, reason, lastError);
+    public boolean fail(
+            UUID uploadSessionId,
+            UploadSessionStatus expected,
+            UploadSessionFailReason reason,
+            String lastError,
+            CleanupPhase phase) {
+        Optional<UploadSessionCleanupTarget> target =
+                uploadSessionRepository.markFailed(uploadSessionId, expected, reason, lastError);
         if (target.isEmpty()) {
             return false;
         }
@@ -122,7 +132,13 @@ public class UploadSessionTxService {
             case AFTER_ASSEMBLE -> uploadSessionStorageCleanup.registerAfterAssemble(target.get());
             case AMBIGUOUS -> uploadSessionStorageCleanup.registerAmbiguous(target.get());
         }
-        log.warn("[UploadSession failed] id: {}, from: {}, reason: {}, cleanup: {}, error: {}", uploadSessionId, expected, reason, phase, lastError);
+        log.warn(
+                "[UploadSession failed] id: {}, from: {}, reason: {}, cleanup: {}, error: {}",
+                uploadSessionId,
+                expected,
+                reason,
+                phase,
+                lastError);
         return true;
     }
 
@@ -131,10 +147,19 @@ public class UploadSessionTxService {
      * 받은 값으로 직접 ABORT 를 등록한다(세션이 이미 다른 이유로 끝났어도 이 업로드는 아무도 모르므로 등록).
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void failWithAbort(UUID uploadSessionId, String storageKey, String uploadId, UploadSessionFailReason reason, String lastError) {
+    public void failWithAbort(
+            UUID uploadSessionId,
+            String storageKey,
+            String uploadId,
+            UploadSessionFailReason reason,
+            String lastError) {
         uploadSessionRepository.markFailed(uploadSessionId, UploadSessionStatus.PENDING, reason, lastError);
         storageDeletionService.registerAbort(storageKey, uploadId);
-        log.warn("[UploadSession failed before attach] id: {}, reason: {}, error: {}", uploadSessionId, reason, lastError);
+        log.warn(
+                "[UploadSession failed before attach] id: {}, reason: {}, error: {}",
+                uploadSessionId,
+                reason,
+                lastError);
     }
 
     @Transactional(propagation = Propagation.REQUIRES_NEW, readOnly = true)

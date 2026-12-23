@@ -1,5 +1,7 @@
 package com.stowbase.global.service;
 
+import static com.stowbase.constants.StowbaseConstants.*;
+
 import com.stowbase.app.properties.AppFrontProperty;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.data.TenantData;
@@ -11,8 +13,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
-
-import static com.stowbase.constants.StowbaseConstants.*;
 
 /**
  * 로컬용 ClientDomainService ({@code stowbase.client-domain.mode=local}, StowbaseAPI/.env).
@@ -74,6 +74,6 @@ public class LocalClientDomainService implements ClientDomainService {
 
     private static boolean isStandardPort(String scheme, int port) {
         return (HTTP_SCHEME.equalsIgnoreCase(scheme) && port == 80)
-            || (HTTPS_SCHEME.equalsIgnoreCase(scheme) && port == 443);
+                || (HTTPS_SCHEME.equalsIgnoreCase(scheme) && port == 443);
     }
 }

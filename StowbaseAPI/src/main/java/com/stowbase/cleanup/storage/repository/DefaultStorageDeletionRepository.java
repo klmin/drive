@@ -1,24 +1,23 @@
 package com.stowbase.cleanup.storage.repository;
 
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_RESOURCE_VERSION;
+import static com.stowbase.jooq.Tables.TB_STORAGE_DELETION;
+
 import com.stowbase.cleanup.storage.data.StorageDeletionData;
 import com.stowbase.cleanup.storage.enums.StorageDeletionAction;
 import com.stowbase.cleanup.storage.query.StorageDeletionFailQuery;
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.global.jooq.JooqBatches;
-import lombok.RequiredArgsConstructor;
-import org.jooq.DSLContext;
-import org.springframework.stereotype.Repository;
-
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
-
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_RESOURCE_VERSION;
-import static com.stowbase.jooq.Tables.TB_STORAGE_DELETION;
+import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Repository;
 
 /**
  * tb_storage_deletion 읽기·쓰기(jOOQ) — 엔티티 없이 다건 INSERT·조건 조회·IN 삭제·행별 UPDATE 배치만 한다.
@@ -62,13 +61,13 @@ public class DefaultStorageDeletionRepository implements StorageDeletionReposito
     public void insertAbort(String storageKey, String uploadId) {
         Instant now = JdbcAudit.now();
         dsl.insertInto(TB_STORAGE_DELETION)
-           .set(TB_STORAGE_DELETION.STORAGE_KEY, storageKey)
-           .set(TB_STORAGE_DELETION.ACTION, StorageDeletionAction.ABORT_MULTIPART)
-           .set(TB_STORAGE_DELETION.UPLOAD_ID, uploadId)
-           .set(TB_STORAGE_DELETION.ATTEMPT_COUNT, 0)
-           .set(TB_STORAGE_DELETION.NEXT_ATTEMPT_DATE, now)
-           .set(TB_STORAGE_DELETION.REGISTER_DATE, now)
-           .execute();
+                .set(TB_STORAGE_DELETION.STORAGE_KEY, storageKey)
+                .set(TB_STORAGE_DELETION.ACTION, StorageDeletionAction.ABORT_MULTIPART)
+                .set(TB_STORAGE_DELETION.UPLOAD_ID, uploadId)
+                .set(TB_STORAGE_DELETION.ATTEMPT_COUNT, 0)
+                .set(TB_STORAGE_DELETION.NEXT_ATTEMPT_DATE, now)
+                .set(TB_STORAGE_DELETION.REGISTER_DATE, now)
+                .execute();
     }
 
     @Override
@@ -81,15 +80,20 @@ public class DefaultStorageDeletionRepository implements StorageDeletionReposito
         return findDue(StorageDeletionAction.ABORT_MULTIPART, now, maxAttemptCount, limit);
     }
 
-    private List<StorageDeletionData> findDue(StorageDeletionAction action, Instant now, int maxAttemptCount, int limit) {
-        return dsl.select(TB_STORAGE_DELETION.STORAGE_DELETION_SEQ, TB_STORAGE_DELETION.STORAGE_KEY, TB_STORAGE_DELETION.ATTEMPT_COUNT, TB_STORAGE_DELETION.UPLOAD_ID)
-                  .from(TB_STORAGE_DELETION)
-                  .where(TB_STORAGE_DELETION.ACTION.eq(action))
-                  .and(TB_STORAGE_DELETION.NEXT_ATTEMPT_DATE.le(now))
-                  .and(TB_STORAGE_DELETION.ATTEMPT_COUNT.lt(maxAttemptCount))
-                  .orderBy(TB_STORAGE_DELETION.STORAGE_DELETION_SEQ)
-                  .limit(limit)
-                  .fetch(r -> new StorageDeletionData(r.value1(), r.value2(), r.value3(), r.value4()));
+    private List<StorageDeletionData> findDue(
+            StorageDeletionAction action, Instant now, int maxAttemptCount, int limit) {
+        return dsl.select(
+                        TB_STORAGE_DELETION.STORAGE_DELETION_SEQ,
+                        TB_STORAGE_DELETION.STORAGE_KEY,
+                        TB_STORAGE_DELETION.ATTEMPT_COUNT,
+                        TB_STORAGE_DELETION.UPLOAD_ID)
+                .from(TB_STORAGE_DELETION)
+                .where(TB_STORAGE_DELETION.ACTION.eq(action))
+                .and(TB_STORAGE_DELETION.NEXT_ATTEMPT_DATE.le(now))
+                .and(TB_STORAGE_DELETION.ATTEMPT_COUNT.lt(maxAttemptCount))
+                .orderBy(TB_STORAGE_DELETION.STORAGE_DELETION_SEQ)
+                .limit(limit)
+                .fetch(r -> new StorageDeletionData(r.value1(), r.value2(), r.value3(), r.value4()));
     }
 
     @Override
@@ -99,13 +103,13 @@ public class DefaultStorageDeletionRepository implements StorageDeletionReposito
         }
         // 두 테이블 모두 resource_save_name 인덱스(idx_resource_resource_save_name, idx_resource_version_resource_save_name)
         Set<String> referenced = new HashSet<>(dsl.selectDistinct(TB_RESOURCE.RESOURCE_SAVE_NAME)
-                                                  .from(TB_RESOURCE)
-                                                  .where(TB_RESOURCE.RESOURCE_SAVE_NAME.in(storageKeys))
-                                                  .fetch(TB_RESOURCE.RESOURCE_SAVE_NAME));
+                .from(TB_RESOURCE)
+                .where(TB_RESOURCE.RESOURCE_SAVE_NAME.in(storageKeys))
+                .fetch(TB_RESOURCE.RESOURCE_SAVE_NAME));
         referenced.addAll(dsl.selectDistinct(TB_RESOURCE_VERSION.RESOURCE_SAVE_NAME)
-                             .from(TB_RESOURCE_VERSION)
-                             .where(TB_RESOURCE_VERSION.RESOURCE_SAVE_NAME.in(storageKeys))
-                             .fetch(TB_RESOURCE_VERSION.RESOURCE_SAVE_NAME));
+                .from(TB_RESOURCE_VERSION)
+                .where(TB_RESOURCE_VERSION.RESOURCE_SAVE_NAME.in(storageKeys))
+                .fetch(TB_RESOURCE_VERSION.RESOURCE_SAVE_NAME));
         return referenced;
     }
 
@@ -115,8 +119,8 @@ public class DefaultStorageDeletionRepository implements StorageDeletionReposito
             return 0;
         }
         return dsl.deleteFrom(TB_STORAGE_DELETION)
-                  .where(TB_STORAGE_DELETION.STORAGE_DELETION_SEQ.in(storageDeletionSeqList))
-                  .execute();
+                .where(TB_STORAGE_DELETION.STORAGE_DELETION_SEQ.in(storageDeletionSeqList))
+                .execute();
     }
 
     @Override
@@ -124,11 +128,14 @@ public class DefaultStorageDeletionRepository implements StorageDeletionReposito
         if (queries == null || queries.isEmpty()) {
             return;
         }
-        JooqBatches.batched(dsl, queries, (c, q) -> c.update(TB_STORAGE_DELETION)
-                .set(TB_STORAGE_DELETION.ATTEMPT_COUNT, TB_STORAGE_DELETION.ATTEMPT_COUNT.plus(1))
-                .set(TB_STORAGE_DELETION.NEXT_ATTEMPT_DATE, q.nextAttemptDate())
-                .set(TB_STORAGE_DELETION.LAST_ERROR, q.lastError())
-                .where(TB_STORAGE_DELETION.STORAGE_DELETION_SEQ.eq(q.storageDeletionSeq()))
-                .execute());
+        JooqBatches.batched(
+                dsl,
+                queries,
+                (c, q) -> c.update(TB_STORAGE_DELETION)
+                        .set(TB_STORAGE_DELETION.ATTEMPT_COUNT, TB_STORAGE_DELETION.ATTEMPT_COUNT.plus(1))
+                        .set(TB_STORAGE_DELETION.NEXT_ATTEMPT_DATE, q.nextAttemptDate())
+                        .set(TB_STORAGE_DELETION.LAST_ERROR, q.lastError())
+                        .where(TB_STORAGE_DELETION.STORAGE_DELETION_SEQ.eq(q.storageDeletionSeq()))
+                        .execute());
     }
 }

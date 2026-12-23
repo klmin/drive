@@ -25,7 +25,8 @@ public enum CollectionShape {
     // FILE_FOLDER: FILE_RENAME, FILE_MOVE, FOLDER_RENAME
     RESOURCE_CHANGE,
 
-    // SHARE 계열 공통: objectSeq, objectName, resourcePath, targetTenantSeq, targetTenantName, targetUserSeq, targetUserId, targetUserName
+    // SHARE 계열 공통: objectSeq, objectName, resourcePath, targetTenantSeq, targetTenantName, targetUserSeq, targetUserId,
+    // targetUserName
     // (target* 는 대상자별 row에만 있고 링크 레벨 row에는 없음, targetTenant* 는 외부 테넌트일 때만)
 
     // SHARE 공통 + afterValue (부여된 권한 스냅샷, beforeValue 없음)
@@ -41,7 +42,8 @@ public enum CollectionShape {
     SHARE_PERMISSION_CHANGE,
 
     // objectSeq, objectUserId, objectName
-    // USER_MANAGEMENT: USER_CREATE, USER_DELETE, USER_PERMANENT_DELETE, USER_RESTORE, USER_TWOFACTOR_RESET, USER_PASSWORD_CHANGE,
+    // USER_MANAGEMENT: USER_CREATE, USER_DELETE, USER_PERMANENT_DELETE, USER_RESTORE, USER_TWOFACTOR_RESET,
+    // USER_PASSWORD_CHANGE,
     //                  ADMIN_CREATE, ADMIN_DELETE, ADMIN_PERMANENT_DELETE, ADMIN_RESTORE, ADMIN_PASSWORD_CHANGE
     USER,
 

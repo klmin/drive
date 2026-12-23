@@ -13,17 +13,14 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
  * @param serverKid    signedData 를 검증할 공개키 ID. JWT 헤더에는 kid 가 없다
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
-public record LicenseAuthResponse
-(
-    String status,
-    String errorCode,
-    String message,
-    String initTime,
-    Long lastAuthTime,
-    String signedData,
-    String serverKid
-)
-{
+public record LicenseAuthResponse(
+        String status,
+        String errorCode,
+        String message,
+        String initTime,
+        Long lastAuthTime,
+        String signedData,
+        String serverKid) {
     public static final String STATUS_SUCCESS = "SUCCESS";
 
     public boolean isSuccess() {

@@ -9,7 +9,11 @@ public class PasswordResetConfirmRequest {
     @NotBlank
     @Schema(title = "Password reset token", description = "Token supplied by the password-reset link sent to the user.")
     private String token;
+
     @NotBlank
-    @Schema(title = "New password", description = "New account password: 8–64 characters, including uppercase and lowercase letters, a number and a symbol.")
+    @Schema(
+            title = "New password",
+            description =
+                    "New account password: 8–64 characters, including uppercase and lowercase letters, a number and a symbol.")
     private String newPwd;
 }

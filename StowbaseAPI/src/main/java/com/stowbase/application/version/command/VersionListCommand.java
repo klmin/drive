@@ -7,12 +7,4 @@ import lombok.Builder;
  * (웹 어댑터는 MapStruct RequestConverter가 이름 기반으로 생성)
  */
 @Builder
-public record VersionListCommand
-(
-    Long resourceSeq,
-    Integer sharedByUserSeq,
-    Integer pageIndex,
-    Integer pageSize
-)
-{
-}
+public record VersionListCommand(Long resourceSeq, Integer sharedByUserSeq, Integer pageIndex, Integer pageSize) {}

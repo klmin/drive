@@ -1,5 +1,14 @@
 package com.stowbase.api.v1.superadmin.tenant.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
 import com.stowbase.global.exception.ApiRuntimeException;
@@ -10,6 +19,7 @@ import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantService;
 import com.stowbase.user.service.UserFindService;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,17 +27,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
-
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 슈퍼어드민 테넌트 등록·수정의 총 용량 흐름 — 스토리지(Ceph) 대시보드 호출 실패는 가용량 부족(QUOTA_004)으로, 원인은 context 에.
@@ -41,12 +40,16 @@ class SuperAdminTenantUseCaseQuotaTest {
 
     @Mock
     private QuotaService quotaService;
+
     @Mock
     private TenantService tenantService;
+
     @Mock
     private SystemConfigFindService systemConfigFindService;
+
     @Mock
     private SystemConfigService systemConfigService;
+
     @Mock
     private UserFindService userFindService;
 
@@ -72,7 +75,8 @@ class SuperAdminTenantUseCaseQuotaTest {
     @Test
     @DisplayName("수정 — 증가분 Ceph 호출 실패면 QUOTA_004·총 용량 저장 없음")
     void update_storageAdminFails_throwsCapacityInsufficient() {
-        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
+        when(tenantFindService.findByTenantSeq(TENANT))
+                .thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(100L);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(0L);
         when(quotaService.canIncrease(50L)).thenThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));

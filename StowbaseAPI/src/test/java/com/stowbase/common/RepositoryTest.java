@@ -14,5 +14,4 @@ public class RepositoryTest {
 
     @Autowired
     protected UserQueryRepository userQueryRepository;
-
 }

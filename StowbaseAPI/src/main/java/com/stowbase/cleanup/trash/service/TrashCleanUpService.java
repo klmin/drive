@@ -19,5 +19,4 @@ public interface TrashCleanUpService {
      * @return 삭제한 리소스 수(루트 + 하위)
      */
     int cleanUpResourcesByUser(Integer userSeq, List<Long> trashSeqs);
-
 }

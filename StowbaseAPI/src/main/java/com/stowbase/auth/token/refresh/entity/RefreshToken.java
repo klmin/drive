@@ -5,11 +5,10 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
 
 /**
  * tb_refresh_token — JPA 매핑(2차 패스 10-07, §1 v2 "JPA 우선"). 저장은 save, RTR 은 서비스가 쓰기 리포 {@code findBySessionId} 의 관리 엔티티를 판정({@link #isValid}) 후 {@link #updateRefreshToken} → 커밋 때 변경 감지(W2 10-12),
@@ -26,6 +25,7 @@ public class RefreshToken {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private int userSeq;
     private String sessionId;
     private String refreshToken;
@@ -51,7 +51,8 @@ public class RefreshToken {
     }
 
     /** 값 지정 생성(만료 시각을 직접 줌) — 테스트·데이터 복원용. id 는 null 로 넘기면 저장 시 identity 로 채워진다. */
-    public static RefreshToken restore(Long id, int userSeq, String sessionId, String refreshToken, Instant expirationDate) {
+    public static RefreshToken restore(
+            Long id, int userSeq, String sessionId, String refreshToken, Instant expirationDate) {
         return new RefreshToken(id, userSeq, sessionId, refreshToken, expirationDate);
     }
 

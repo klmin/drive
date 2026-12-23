@@ -6,13 +6,12 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import java.time.Instant;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.experimental.SuperBuilder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-
-import java.time.Instant;
+import lombok.experimental.SuperBuilder;
 
 /**
  * tb_password_reset_token — 비밀번호 재설정 1회용 토큰(해시만 저장, token_hash UNIQUE). 사용자당 1건(재요청 시 기존 삭제 후 발급).
@@ -31,6 +30,7 @@ public class PasswordResetToken extends BaseRegisterTimeEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer passwordResetTokenSeq;
+
     private Integer userSeq;
     private String tokenHash;
     private Instant issuedDate;

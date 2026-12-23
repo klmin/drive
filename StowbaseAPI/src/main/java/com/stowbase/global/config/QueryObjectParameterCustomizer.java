@@ -3,11 +3,8 @@ package com.stowbase.global.config;
 import io.swagger.v3.core.util.Json31;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
-import io.swagger.v3.oas.models.parameters.Parameter;
 import io.swagger.v3.oas.models.media.Schema;
-import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
-import org.springframework.stereotype.Component;
-
+import io.swagger.v3.oas.models.parameters.Parameter;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -16,6 +13,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.springdoc.core.customizers.GlobalOpenApiCustomizer;
+import org.springframework.stereotype.Component;
 
 /**
  * {@code @ModelAttribute} 요청 객체를 필드별 파라미터로 펼친다 — springdoc 은 이 객체를 query 파라미터 하나({@code request: {...}})로 내보낸다.
@@ -40,8 +39,10 @@ public class QueryObjectParameterCustomizer implements GlobalOpenApiCustomizer {
         if (openApi.getPaths() == null) {
             return;
         }
-        Map<String, Schema> schemas = openApi.getComponents() == null || openApi.getComponents().getSchemas() == null
-                ? Map.of() : openApi.getComponents().getSchemas();
+        Map<String, Schema> schemas =
+                openApi.getComponents() == null || openApi.getComponents().getSchemas() == null
+                        ? Map.of()
+                        : openApi.getComponents().getSchemas();
         Set<String> flattened = new HashSet<>();
         openApi.getPaths().forEach((path, pathItem) -> {
             Set<String> variables = templateVariables(path);
@@ -50,7 +51,8 @@ public class QueryObjectParameterCustomizer implements GlobalOpenApiCustomizer {
         removeUnreferenced(openApi, flattened);
     }
 
-    private static void flatten(Operation operation, Set<String> variables, Map<String, Schema> schemas, Set<String> flattened) {
+    private static void flatten(
+            Operation operation, Set<String> variables, Map<String, Schema> schemas, Set<String> flattened) {
         List<Parameter> parameters = operation.getParameters() == null ? List.of() : operation.getParameters();
         List<Parameter> result = new ArrayList<>();
         Set<String> names = new HashSet<>();
@@ -66,17 +68,28 @@ public class QueryObjectParameterCustomizer implements GlobalOpenApiCustomizer {
             List<String> required = object.getRequired() == null ? List.of() : object.getRequired();
             object.getProperties().forEach((name, property) -> {
                 boolean inPath = variables.contains(name);
-                add(result, names, new Parameter()
-                        .name(name)
-                        .in(inPath ? "path" : "query")
-                        .required(inPath || required.contains(name))
-                        .description(property.getDescription())
-                        .schema(hasType(property) ? property : stringSchema().title(property.getTitle()).description(property.getDescription())));
+                add(
+                        result,
+                        names,
+                        new Parameter()
+                                .name(name)
+                                .in(inPath ? "path" : "query")
+                                .required(inPath || required.contains(name))
+                                .description(property.getDescription())
+                                .schema(
+                                        hasType(property)
+                                                ? property
+                                                : stringSchema()
+                                                        .title(property.getTitle())
+                                                        .description(property.getDescription())));
             });
         }
         for (String variable : variables) {
             if (!names.contains("path:" + variable)) {
-                add(result, names, new Parameter().name(variable).in("path").required(true).schema(stringSchema()));
+                add(
+                        result,
+                        names,
+                        new Parameter().name(variable).in("path").required(true).schema(stringSchema()));
             }
         }
         operation.setParameters(result.isEmpty() ? null : result);
@@ -95,12 +108,20 @@ public class QueryObjectParameterCustomizer implements GlobalOpenApiCustomizer {
             return null;
         }
         Schema<?> resolved = schema.get$ref() == null ? schema : schemas.get(schemaName(schema.get$ref()));
-        return resolved != null && resolved.getProperties() != null && !resolved.getProperties().isEmpty() ? resolved : null;
+        return resolved != null
+                        && resolved.getProperties() != null
+                        && !resolved.getProperties().isEmpty()
+                ? resolved
+                : null;
     }
 
     private static boolean hasType(Schema<?> schema) {
-        return schema.get$ref() != null || schema.getType() != null || (schema.getTypes() != null && !schema.getTypes().isEmpty())
-                || schema.getAllOf() != null || schema.getOneOf() != null || schema.getAnyOf() != null;
+        return schema.get$ref() != null
+                || schema.getType() != null
+                || (schema.getTypes() != null && !schema.getTypes().isEmpty())
+                || schema.getAllOf() != null
+                || schema.getOneOf() != null
+                || schema.getAnyOf() != null;
     }
 
     private static Schema<String> stringSchema() {
@@ -125,7 +146,9 @@ public class QueryObjectParameterCustomizer implements GlobalOpenApiCustomizer {
 
     /** 펼친 요청 객체 스키마 중 문서 어디에서도 참조되지 않는 것을 지운다(requestBody 등에서 함께 쓰이면 남는다) */
     private static void removeUnreferenced(OpenAPI openApi, Set<String> flattened) {
-        if (flattened.isEmpty() || openApi.getComponents() == null || openApi.getComponents().getSchemas() == null) {
+        if (flattened.isEmpty()
+                || openApi.getComponents() == null
+                || openApi.getComponents().getSchemas() == null) {
             return;
         }
         String json;

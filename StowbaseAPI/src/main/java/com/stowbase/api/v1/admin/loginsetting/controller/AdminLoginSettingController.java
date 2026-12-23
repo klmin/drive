@@ -24,7 +24,8 @@ public class AdminLoginSettingController {
     private final AdminLoginSettingUseCase adminLoginSettingUseCase;
 
     @ExternalApi
-    @Operation(summary = "Get tenant sign-in settings",
+    @Operation(
+            summary = "Get tenant sign-in settings",
             description = "Returns the sign-in configuration for the current tenant using the options in the request.")
     @GetMapping
     public ResponseEntity<ApiResponse<LoginSettingResponse>> find(@ModelAttribute LoginSettingRequest request) {
@@ -34,7 +35,8 @@ public class AdminLoginSettingController {
 
     @ExternalApi
     @TenantRestriction(TenantFeature.LOGIN_SETTING)
-    @Operation(summary = "Update tenant sign-in settings",
+    @Operation(
+            summary = "Update tenant sign-in settings",
             description = "Saves the supplied sign-in configuration for the current tenant.")
     @PatchMapping
     public ResponseEntity<ApiResponse<Void>> save(@Valid @RequestBody LoginSettingSaveRequest request) {

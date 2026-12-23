@@ -1,13 +1,12 @@
 package com.stowbase.mcp.security;
 
 import com.stowbase.oauth2.enums.OAuth2Scope;
+import java.util.List;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.util.List;
 
 /**
  * MCP 툴 레벨 scope 검증 — 체인 게이트(McpSecurityConfig: mcp:* 하나라도)를 통과한

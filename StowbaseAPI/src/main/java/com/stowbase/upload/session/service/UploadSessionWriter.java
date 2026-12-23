@@ -28,22 +28,21 @@ import com.stowbase.upload.session.query.UploadSessionCreateQuery;
 import com.stowbase.upload.session.repository.UploadLockRepository;
 import com.stowbase.upload.session.service.UploadSessionTxService.CleanupPhase;
 import com.stowbase.user.service.UserFindService;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.dao.TransientDataAccessException;
-import org.springframework.http.MediaType;
-import org.apache.tika.Tika;
-import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.ArrayList;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.tika.Tika;
+import org.springframework.dao.TransientDataAccessException;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.util.StringUtils;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 서버 내부 쓰기 — 길이를 아는 내용 하나를 세션 → 저장 → 커밋으로 반영한다(docs/design/upload-session-redesign.md 규칙 16, §6.4).
@@ -84,14 +83,15 @@ public class UploadSessionWriter {
         return (tenantSeq == null ? NO_TENANT_PREFIX : tenantSeq.toString()) + "/" + uploadSessionId;
     }
 
-
     /**
      * 저장 유형별 쓰기 — DUPLICATE(신규) / VERSION(현재 내용을 버전으로) / RESTORE(버전 객체를 새 key 로 복사한 VERSION) / OVERWRITE(현재 내용 교체).
      * 내용 출처는 dto 의 contentSource(없으면 업로드 파일). 저장 유형은 dto 의 resourceSaveType, 출처가 스토리지 객체인 VERSION 은 RESTORE.
      */
     public ResourceSaveResult write(FileUploadDto requested, int requestUserSeq) {
         if (TransactionSynchronizationManager.isActualTransactionActive()) {
-            log.warn("[UploadSessionWriter] called inside a transaction — storage calls will run while it is open. userSeq: {}", requested.getUserSeq());
+            log.warn(
+                    "[UploadSessionWriter] called inside a transaction — storage calls will run while it is open. userSeq: {}",
+                    requested.getUserSeq());
         }
         OpenedSession session = open(requested, requestUserSeq, null, null);
         Progress progress = new Progress();
@@ -112,8 +112,8 @@ public class UploadSessionWriter {
      * @param key            세션 key({tenantSeq}/{id}) — 스토리지 준비 때 세션에 기록한다
      * @param baseStorageKey OVERWRITE 충돌 감지 기준(그 외 null)
      */
-    public record OpenedSession(UUID id, String key, UploadSaveType saveType, String baseStorageKey, FileUploadDto dto) {
-    }
+    public record OpenedSession(
+            UUID id, String key, UploadSaveType saveType, String baseStorageKey, FileUploadDto dto) {}
 
     /**
      * §6.1 ① — Content-Type 결정·덮어쓰기 기준 key·복원 잠김 사전 확인 → 세션 INSERT(PENDING). 스토리지는 아직 준비하지 않는다.
@@ -140,8 +140,9 @@ public class UploadSessionWriter {
         // 진행 중 용량(reserveByte) — 덮어쓰기는 커밋 때 새 크기 − 이전 크기만 늘어나므로 그 양만(0 이상). 그 사이 다른 저장이 끼어
         // 버전 저장으로 바뀌면 커밋 tx 가 전체 크기로 다시 판정한다(사전 필터가 느슨해질 뿐 한도를 넘지 않는다)
         var base = saveType == UploadSaveType.OVERWRITE
-                ? uploadLockRepository.findFileBase(userSeq, dto.getResourceSeq())
-                                      .orElseThrow(() -> ApiRuntimeException.type(ResourceErrorCode.NOT_FOUND))
+                ? uploadLockRepository
+                        .findFileBase(userSeq, dto.getResourceSeq())
+                        .orElseThrow(() -> ApiRuntimeException.type(ResourceErrorCode.NOT_FOUND))
                 : null;
         String baseStorageKey = base == null ? null : base.storageKey();
         long reserveByte = base == null ? dto.getFileSize() : Math.max(0L, dto.getFileSize() - base.sizeByte());
@@ -149,13 +150,26 @@ public class UploadSessionWriter {
         if (dto.isUnlockedRequired() && dto.getResourceSeq() != null) {
             resourceLockUnlockService.checkLockedResource(dto.getResourceSeq(), userSeq);
         }
-        String fileName = dto.getOriginalFileName() != null ? dto.getOriginalFileName() : String.valueOf(dto.getResourceSeq());
+        String fileName =
+                dto.getOriginalFileName() != null ? dto.getOriginalFileName() : String.valueOf(dto.getResourceSeq());
 
         UUID id;
         try {
-            id = uploadSessionTxService.create(new UploadSessionCreateQuery(tenantSeq, userSeq, requestUserSeq, saveType,
-                    dto.getParentFolderSeq(), dto.getResourceSeq(), null, baseStorageKey, fileName, dto.getContentType(), dto.getFileSize(),
-                    partSize, partCount, reserveByte));
+            id = uploadSessionTxService.create(new UploadSessionCreateQuery(
+                    tenantSeq,
+                    userSeq,
+                    requestUserSeq,
+                    saveType,
+                    dto.getParentFolderSeq(),
+                    dto.getResourceSeq(),
+                    null,
+                    baseStorageKey,
+                    fileName,
+                    dto.getContentType(),
+                    dto.getFileSize(),
+                    partSize,
+                    partCount,
+                    reserveByte));
         } catch (ApiRuntimeException e) {
             notifyIfQuotaExceeded(e, userSeq, requestUserSeq);
             throw e;
@@ -178,8 +192,12 @@ public class UploadSessionWriter {
      * @param recheckActor 커밋 tx 에서 권한을 다시 볼 요청자(규칙 14). 청크 업로드 complete 는 업로드가 길어 그 사이 공유가 해제될 수 있으므로
      *                     넘기고, 서버 내부 쓰기는 호출부가 직전에 확인했으므로 null
      */
-    public ResourceSaveResult finishClaimed(OpenedSession session, int requestUserSeq, String uploadId, PartsResolver parts,
-                                            RequestActor recheckActor) {
+    public ResourceSaveResult finishClaimed(
+            OpenedSession session,
+            int requestUserSeq,
+            String uploadId,
+            PartsResolver parts,
+            RequestActor recheckActor) {
         Progress progress = new Progress();
         progress.status = UploadSessionStatus.COMPLETING;
         progress.uploadId = uploadId;
@@ -193,14 +211,22 @@ public class UploadSessionWriter {
             progress.phase = CleanupPhase.AFTER_ASSEMBLE;
             long stored = storageService.headContentLength(session.key());
             if (stored != size) {
-                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SIZE_MISMATCH).with("expected", size).with("stored", stored);
+                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SIZE_MISMATCH)
+                        .with("expected", size)
+                        .with("stored", stored);
             }
             // 매직바이트(규칙 3) — 사용자가 올린 내용만. 복사·복원(StorageCopy)은 이미 저장소에 있던 내용이라 건너뛴다
             if (!(session.dto().resolveContentSource() instanceof FileContentSource.StorageCopy)) {
                 uploadContentInspector.verify(session.key(), effectiveName(session.saveType(), session.dto()), size);
             }
-            return commitWithRetry(session.saveType(), session.id(), session.key(), session.baseStorageKey(), session.dto(), requestUserSeq,
-                                   recheckActor);
+            return commitWithRetry(
+                    session.saveType(),
+                    session.id(),
+                    session.key(),
+                    session.baseStorageKey(),
+                    session.dto(),
+                    requestUserSeq,
+                    recheckActor);
         } catch (RuntimeException e) {
             return recoverOrThrow(session, requestUserSeq, progress, e);
         }
@@ -212,7 +238,9 @@ public class UploadSessionWriter {
      * 업로드한 이름(photo.png)으로 보면 report.pdf 에 PNG 내용·image/png 가 들어간다. 대상 확장자를 모르면 업로드한 이름.
      */
     private String effectiveName(UploadSaveType saveType, FileUploadDto dto) {
-        if (saveType == UploadSaveType.VERSION || saveType == UploadSaveType.OVERWRITE || saveType == UploadSaveType.RESTORE) {
+        if (saveType == UploadSaveType.VERSION
+                || saveType == UploadSaveType.OVERWRITE
+                || saveType == UploadSaveType.RESTORE) {
             var ext = uploadLockRepository.findFileExt(dto.getUserSeq(), dto.getResourceSeq());
             if (ext.isPresent()) {
                 return "target." + ext.get();
@@ -222,7 +250,8 @@ public class UploadSessionWriter {
     }
 
     /** 실패 처리 후 다시 던진다 — 단, 실제로는 커밋이 끝나 있었으면 그 결과를 돌려준다. */
-    private ResourceSaveResult recoverOrThrow(OpenedSession session, int requestUserSeq, Progress progress, RuntimeException e) {
+    private ResourceSaveResult recoverOrThrow(
+            OpenedSession session, int requestUserSeq, Progress progress, RuntimeException e) {
         int userSeq = session.dto().getUserSeq();
         ResourceSaveResult committed = failOrRecover(session.id(), userSeq, requestUserSeq, progress, e);
         if (committed != null) {
@@ -234,8 +263,26 @@ public class UploadSessionWriter {
 
     /** COMPLETED 세션에 남긴 결과 — 커밋 뒤 예외 복구·complete 재요청 멱등 응답용. */
     public static ResourceSaveResult storedResult(UploadSessionData session) {
-        return new ResourceSaveResult(session.resultResourceSeq(), session.userSeq(), null, null, null, session.resultName(), session.storageKey(),
-                null, null, null, session.sizeByte(), session.sizeByte(), Instant.now(), null, null, null, null, null, null);
+        return new ResourceSaveResult(
+                session.resultResourceSeq(),
+                session.userSeq(),
+                null,
+                null,
+                null,
+                session.resultName(),
+                session.storageKey(),
+                null,
+                null,
+                null,
+                session.sizeByte(),
+                session.sizeByte(),
+                Instant.now(),
+                null,
+                null,
+                null,
+                null,
+                null,
+                null);
     }
 
     /** 진행 위치 — 실패 시 기대 상태·정리 방식을 정한다. */
@@ -260,12 +307,14 @@ public class UploadSessionWriter {
                 return;
             }
             String uploadId = startMultipart(id, key, dto.getContentType(), progress);
-            long partSize = UploadPartPlan.of(size, property.minPartSize().toBytes()).partSize();
+            long partSize =
+                    UploadPartPlan.of(size, property.minPartSize().toBytes()).partSize();
             List<StoragePart> parts = new ArrayList<>();
             long offset = 0;
             for (int partNumber = 1; offset < size; partNumber++) {
                 long length = Math.min(partSize, size - offset);
-                parts.add(new StoragePart(partNumber, storageService.uploadPart(key, uploadId, partNumber, in, length), length));
+                parts.add(new StoragePart(
+                        partNumber, storageService.uploadPart(key, uploadId, partNumber, in, length), length));
                 offset += length;
                 // 파트마다 활동 시각 갱신 — 전송이 TTL 보다 길어도 스케줄러가 유휴로 보고 끝내지 않게. 이미 끝났으면 여기서 멈춘다
                 uploadSessionTxService.touch(id);
@@ -288,13 +337,17 @@ public class UploadSessionWriter {
             return;
         }
         String uploadId = startMultipart(id, key, contentType, progress);
-        long partSize = Math.max(StorageConstants.DEFAULT_COPY_PART_SIZE,
-                                 (sourceSize + StorageConstants.MAX_PART_COUNT - 1) / StorageConstants.MAX_PART_COUNT);
+        long partSize = Math.max(
+                StorageConstants.DEFAULT_COPY_PART_SIZE,
+                (sourceSize + StorageConstants.MAX_PART_COUNT - 1) / StorageConstants.MAX_PART_COUNT);
         List<StoragePart> parts = new ArrayList<>();
         long offset = 0;
         for (int partNumber = 1; offset < sourceSize; partNumber++) {
             long end = Math.min(offset + partSize, sourceSize) - 1;
-            parts.add(new StoragePart(partNumber, storageService.uploadPartCopy(sourceKey, key, uploadId, partNumber, offset, end), end - offset + 1));
+            parts.add(new StoragePart(
+                    partNumber,
+                    storageService.uploadPartCopy(sourceKey, key, uploadId, partNumber, offset, end),
+                    end - offset + 1));
             offset = end + 1;
             uploadSessionTxService.touch(id);
         }
@@ -331,7 +384,9 @@ public class UploadSessionWriter {
         if (source instanceof FileContentSource.Upload upload) {
             MultipartFile file = upload.file();
             if (file.getSize() != declaredSize) {
-                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SIZE_MISMATCH).with("expected", declaredSize).with("received", file.getSize());
+                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SIZE_MISMATCH)
+                        .with("expected", declaredSize)
+                        .with("received", file.getSize());
             }
             // 업로드 파일은 다시 열 수 있다 — 스토리지 재시도가 본문을 되감을 때 메모리 버퍼 없이 파일을 다시 연다
             return new ReopenableInputStream(file::getInputStream);
@@ -339,7 +394,9 @@ public class UploadSessionWriter {
         if (source instanceof FileContentSource.Stream stream) {
             FileData data = stream.data();
             if (data.contentLength() != declaredSize) {
-                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SIZE_MISMATCH).with("expected", declaredSize).with("received", data.contentLength());
+                throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SIZE_MISMATCH)
+                        .with("expected", declaredSize)
+                        .with("received", data.contentLength());
             }
             return data.content();
         }
@@ -354,21 +411,37 @@ public class UploadSessionWriter {
         return switch (type) {
             case DUPLICATE -> UploadSaveType.DUPLICATE;
             case OVERWRITE -> UploadSaveType.OVERWRITE;
-            case VERSION -> dto.resolveContentSource() instanceof FileContentSource.StorageCopy ? UploadSaveType.RESTORE : UploadSaveType.VERSION;
+            case VERSION ->
+                dto.resolveContentSource() instanceof FileContentSource.StorageCopy
+                        ? UploadSaveType.RESTORE
+                        : UploadSaveType.VERSION;
         };
     }
 
-    private ResourceSaveResult commit(UploadSaveType saveType, UUID id, String key, String baseStorageKey, FileUploadDto dto, int requestUserSeq,
-                                      RequestActor recheckActor) {
+    private ResourceSaveResult commit(
+            UploadSaveType saveType,
+            UUID id,
+            String key,
+            String baseStorageKey,
+            FileUploadDto dto,
+            int requestUserSeq,
+            RequestActor recheckActor) {
         return switch (saveType) {
             case DUPLICATE -> uploadCommitService.commitDuplicate(id, key, dto, requestUserSeq, recheckActor);
             case VERSION, RESTORE -> uploadCommitService.commitVersion(id, key, dto, requestUserSeq, recheckActor);
-            case OVERWRITE -> uploadCommitService.commitOverwrite(id, key, baseStorageKey, dto, requestUserSeq, recheckActor);
+            case OVERWRITE ->
+                uploadCommitService.commitOverwrite(id, key, baseStorageKey, dto, requestUserSeq, recheckActor);
         };
     }
 
-    private ResourceSaveResult commitWithRetry(UploadSaveType saveType, UUID id, String key, String baseStorageKey, FileUploadDto dto, int requestUserSeq,
-                                               RequestActor recheckActor) {
+    private ResourceSaveResult commitWithRetry(
+            UploadSaveType saveType,
+            UUID id,
+            String key,
+            String baseStorageKey,
+            FileUploadDto dto,
+            int requestUserSeq,
+            RequestActor recheckActor) {
         for (int attempt = 1; ; attempt++) {
             try {
                 return commit(saveType, id, key, baseStorageKey, dto, requestUserSeq, recheckActor);
@@ -377,7 +450,11 @@ public class UploadSessionWriter {
                 if (attempt >= COMMIT_ATTEMPTS) {
                     throw e;
                 }
-                log.warn("[UploadSessionWriter commit retry] id: {}, attempt: {}, error: {}", id, attempt, e.getMessage());
+                log.warn(
+                        "[UploadSessionWriter commit retry] id: {}, attempt: {}, error: {}",
+                        id,
+                        attempt,
+                        e.getMessage());
             }
         }
     }
@@ -388,24 +465,30 @@ public class UploadSessionWriter {
      *
      * @return 실제로 커밋됐으면 그 결과, 아니면 null
      */
-    private ResourceSaveResult failOrRecover(UUID id, int userSeq, int requestUserSeq, Progress progress, RuntimeException cause) {
+    private ResourceSaveResult failOrRecover(
+            UUID id, int userSeq, int requestUserSeq, Progress progress, RuntimeException cause) {
         if (progress.status == UploadSessionStatus.FAILED) {
             return null;
         }
         try {
-            boolean failed = uploadSessionTxService.fail(id, progress.status, reasonOf(cause, progress), describe(cause), progress.phase);
+            boolean failed = uploadSessionTxService.fail(
+                    id, progress.status, reasonOf(cause, progress), describe(cause), progress.phase);
             if (failed) {
                 return null;
             }
             var session = uploadSessionTxService.find(id, requestUserSeq).orElse(null);
             if (session != null && session.status() == UploadSessionStatus.COMPLETED) {
-                log.warn("[UploadSessionWriter] commit succeeded despite error — returning stored result. id: {}", id, cause);
+                log.warn(
+                        "[UploadSessionWriter] commit succeeded despite error — returning stored result. id: {}",
+                        id,
+                        cause);
                 return storedResult(session);
             }
         } catch (RuntimeException failError) {
             // 실패 기록조차 못 함 — 세션은 PENDING/COMPLETING 으로 남고 스케줄러가 TTL·30분 뒤 FAILED + 정리 등록
             cause.addSuppressed(failError);
-            log.error("[UploadSessionWriter] could not mark session failed — left for scheduler. id: {}", id, failError);
+            log.error(
+                    "[UploadSessionWriter] could not mark session failed — left for scheduler. id: {}", id, failError);
         }
         return null;
     }
@@ -421,10 +504,14 @@ public class UploadSessionWriter {
             if (api.getCode() == UploadSessionErrorCode.UPLOAD_SESSION_CANCELED) {
                 return UploadSessionFailReason.CANCELED;
             }
-            return api.getCode() == QuotaErrorCode.IS_FULL ? UploadSessionFailReason.QUOTA_EXCEEDED : UploadSessionFailReason.VALIDATION;
+            return api.getCode() == QuotaErrorCode.IS_FULL
+                    ? UploadSessionFailReason.QUOTA_EXCEEDED
+                    : UploadSessionFailReason.VALIDATION;
         }
         if (e instanceof StorageException) {
-            return progress.status == UploadSessionStatus.PENDING ? UploadSessionFailReason.STORAGE_ERROR : UploadSessionFailReason.COMMIT_ERROR;
+            return progress.status == UploadSessionStatus.PENDING
+                    ? UploadSessionFailReason.STORAGE_ERROR
+                    : UploadSessionFailReason.COMMIT_ERROR;
         }
         return UploadSessionFailReason.COMMIT_ERROR;
     }
@@ -434,7 +521,8 @@ public class UploadSessionWriter {
             try {
                 quotaService.notifyQuotaExceeded(userSeq, requestUserSeq);
             } catch (RuntimeException notifyError) {
-                log.error("[UploadSessionWriter] quota exceeded notification failed. userSeq: {}", userSeq, notifyError);
+                log.error(
+                        "[UploadSessionWriter] quota exceeded notification failed. userSeq: {}", userSeq, notifyError);
             }
         }
     }

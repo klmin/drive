@@ -1,8 +1,3 @@
 package com.stowbase.api.v1.file.response;
 
-public record FileCopyResponse
-(
-    Long resourceSeq
-)
-{
-}
+public record FileCopyResponse(Long resourceSeq) {}

@@ -4,10 +4,9 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.stowbase.auth.result.AnonymousLoginResult;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserLanguage;
+import java.util.List;
 import lombok.Builder;
 import lombok.Getter;
-
-import java.util.List;
 
 @Builder
 @Getter
@@ -20,8 +19,10 @@ public class AnonymousLoginResponse {
     /** Set-Cookie 로만 내려준다 */
     @JsonIgnore
     private String accessToken;
+
     @JsonIgnore
     private String refreshToken;
+
     private String baseDomain;
 
     public static AnonymousLoginResponse from(AnonymousLoginResult result) {

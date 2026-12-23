@@ -1,5 +1,9 @@
 package com.stowbase.share.target.repository;
 
+import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
+import static org.jooq.impl.DSL.excluded;
+import static org.jooq.impl.DSL.row;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.jdbc.JdbcAudit;
 import com.stowbase.global.jooq.JooqBatches;
@@ -10,17 +14,12 @@ import com.stowbase.share.target.key.ShareTargetDeleteKey;
 import com.stowbase.share.target.query.ShareTargetDeleteKeysQuery;
 import com.stowbase.share.target.query.ShareTargetDeleteResourceQuery;
 import com.stowbase.share.target.query.ShareTargetDeleteResourcesQuery;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
 import org.jooq.Row2;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
-import static org.jooq.impl.DSL.excluded;
-import static org.jooq.impl.DSL.row;
 
 /**
  * tb_share_target 쓰기 — 삭제 7종은 JPA(JPQL, {@link ShareTargetJpaRepository}), 나머지는 jOOQ(구 ShareTargetMapper.xml 의 insert·upsert(배치)·delete 8). 읽기는 {@link DefaultShareTargetQueryRepository}.
@@ -74,16 +73,36 @@ public class DefaultShareTargetRepository implements ShareTargetRepository {
      * share_target_seq 는 항상 DEFAULT(identity). 등록 감사는 {@link JdbcAudit} 로 정해 바인딩만 한다(저장 뒤 엔티티를 읽는 호출부가 없어 write-back 없음, W9)
      */
     private static void write(DSLContext batchedDsl, ShareTarget e, boolean upsert) {
-        var insert = batchedDsl.insertInto(TB_SHARE_TARGET, TB_SHARE_TARGET.USER_SEQ, TB_SHARE_TARGET.SHARE_SEQ, TB_SHARE_TARGET.RESOURCE_SEQ,
-                        TB_SHARE_TARGET.SHARED_BY_USER_SEQ, TB_SHARE_TARGET.SHARE_DATE,
-                        TB_SHARE_TARGET.CAN_VIEW, TB_SHARE_TARGET.CAN_EDIT, TB_SHARE_TARGET.CAN_DOWNLOAD,
-                        TB_SHARE_TARGET.CAN_UPLOAD, TB_SHARE_TARGET.CAN_DELETE, TB_SHARE_TARGET.CAN_SHARE,
-                        TB_SHARE_TARGET.REGISTER_USER_SEQ, TB_SHARE_TARGET.REGISTER_DATE)
-                .values(e.getUserSeq(), e.getShareSeq(), e.getResourceSeq(),
-                        e.getSharedByUserSeq(), e.getShareDate(),
-                        e.getCanView(), e.getCanEdit(), e.getCanDownload(),
-                        e.getCanUpload(), e.getCanDelete(), e.getCanShare(),
-                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()), JdbcAudit.nowOr(e.getRegisterDate()));
+        var insert = batchedDsl
+                .insertInto(
+                        TB_SHARE_TARGET,
+                        TB_SHARE_TARGET.USER_SEQ,
+                        TB_SHARE_TARGET.SHARE_SEQ,
+                        TB_SHARE_TARGET.RESOURCE_SEQ,
+                        TB_SHARE_TARGET.SHARED_BY_USER_SEQ,
+                        TB_SHARE_TARGET.SHARE_DATE,
+                        TB_SHARE_TARGET.CAN_VIEW,
+                        TB_SHARE_TARGET.CAN_EDIT,
+                        TB_SHARE_TARGET.CAN_DOWNLOAD,
+                        TB_SHARE_TARGET.CAN_UPLOAD,
+                        TB_SHARE_TARGET.CAN_DELETE,
+                        TB_SHARE_TARGET.CAN_SHARE,
+                        TB_SHARE_TARGET.REGISTER_USER_SEQ,
+                        TB_SHARE_TARGET.REGISTER_DATE)
+                .values(
+                        e.getUserSeq(),
+                        e.getShareSeq(),
+                        e.getResourceSeq(),
+                        e.getSharedByUserSeq(),
+                        e.getShareDate(),
+                        e.getCanView(),
+                        e.getCanEdit(),
+                        e.getCanDownload(),
+                        e.getCanUpload(),
+                        e.getCanDelete(),
+                        e.getCanShare(),
+                        JdbcAudit.userSeqOr(e.getRegisterUserSeq()),
+                        JdbcAudit.nowOr(e.getRegisterDate()));
         if (!upsert) {
             insert.execute();
             return;
@@ -122,11 +141,16 @@ public class DefaultShareTargetRepository implements ShareTargetRepository {
         if (q.getDeleteKeys() == null || q.getDeleteKeys().isEmpty()) {
             return 0;
         }
-        List<Row2<Integer, Long>> keys = q.getDeleteKeys().stream().map((ShareTargetDeleteKey k) -> row(k.userSeq(), k.shareTargetSeq())).toList();
-        return JooqBatches.executeInRowChunks(keys, chunk -> dsl.deleteFrom(TB_SHARE_TARGET)
-                .where(row(TB_SHARE_TARGET.USER_SEQ, TB_SHARE_TARGET.SHARE_TARGET_SEQ).in(chunk))
-                .and(TB_SHARE_TARGET.SHARED_BY_USER_SEQ.eq(q.getSharedByUserSeq()))
-                .execute());
+        List<Row2<Integer, Long>> keys = q.getDeleteKeys().stream()
+                .map((ShareTargetDeleteKey k) -> row(k.userSeq(), k.shareTargetSeq()))
+                .toList();
+        return JooqBatches.executeInRowChunks(
+                keys,
+                chunk -> dsl.deleteFrom(TB_SHARE_TARGET)
+                        .where(row(TB_SHARE_TARGET.USER_SEQ, TB_SHARE_TARGET.SHARE_TARGET_SEQ)
+                                .in(chunk))
+                        .and(TB_SHARE_TARGET.SHARED_BY_USER_SEQ.eq(q.getSharedByUserSeq()))
+                        .execute());
     }
 
     @Override
@@ -156,7 +180,8 @@ public class DefaultShareTargetRepository implements ShareTargetRepository {
         if (shareTypes == null || shareTypes.isEmpty()) {
             return 0;
         }
-        return jpaRepository.deleteByTenantAndShareTypes(tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
+        return jpaRepository.deleteByTenantAndShareTypes(
+                tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
     }
 
     @Override

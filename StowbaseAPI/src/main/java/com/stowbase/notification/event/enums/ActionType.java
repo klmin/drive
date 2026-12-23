@@ -17,7 +17,7 @@ public enum ActionType {
     MALWARE_DETECTED("악성코드 발견", MalwareDetectedPayload.class),
     PII_EXPOSED("민감정보 외부 공유", PiiExposedPayload.class),
     ;
-    
+
     private final String description;
     private final Class<? extends NotificationPayload> payloadClass;
 }

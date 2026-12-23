@@ -1,9 +1,17 @@
 package com.stowbase.mcp.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+
 import com.stowbase.global.enums.AuthSource;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.UserDetailDto;
 import com.stowbase.user.enums.RoleType;
+import java.lang.reflect.Method;
+import java.util.Set;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.junit.jupiter.api.AfterEach;
@@ -12,15 +20,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.lang.reflect.Method;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 
 /**
  * 툴 role 검사 — 선언 중 하나라도 보유하면 통과(authority 가 여러 개인 경우도 검사 — 지금 MCP 인증 경로는 역할 1개), 하이어라키 미적용.
@@ -54,8 +53,10 @@ class McpToolRoleAspectTest {
     }
 
     private static void authenticate(RoleType acting, Set<RoleType> roles) {
-        CustomUserDetails details = new CustomUserDetails(new UserDetailDto(10, "u@test.com", "u", acting.getAuthority(), AuthSource.EXTERNAL, 1, null, roles));
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));
+        CustomUserDetails details = new CustomUserDetails(
+                new UserDetailDto(10, "u@test.com", "u", acting.getAuthority(), AuthSource.EXTERNAL, 1, null, roles));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));
     }
 
     private static ProceedingJoinPoint joinPoint(Object target, String methodName) throws Throwable {

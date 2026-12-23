@@ -6,7 +6,6 @@ import com.stowbase.external.ceph.dashboard.response.CephAuthResponse;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.service.annotation.PostExchange;
 
-
 public interface CephDashboardAuthClient extends CephDashboardBaseExchange {
     @PostExchange("/auth")
     CephAuthResponse auth(@RequestBody CephAuthRequest request);

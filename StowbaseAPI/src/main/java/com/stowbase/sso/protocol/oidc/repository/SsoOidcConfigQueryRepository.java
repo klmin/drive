@@ -3,7 +3,6 @@ package com.stowbase.sso.protocol.oidc.repository;
 import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
 import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
 import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
-
 import java.util.List;
 
 /**

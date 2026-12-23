@@ -39,7 +39,8 @@ public final class McpUrls {
         String scheme = request.getScheme();
         int port = request.getServerPort();
 
-        boolean defaultPort = (StowbaseConstants.HTTP_SCHEME.equals(scheme) && port == 80) || (StowbaseConstants.HTTPS_SCHEME.equals(scheme) && port == 443);
+        boolean defaultPort = (StowbaseConstants.HTTP_SCHEME.equals(scheme) && port == 80)
+                || (StowbaseConstants.HTTPS_SCHEME.equals(scheme) && port == 443);
 
         StringBuilder url = new StringBuilder(scheme).append("://").append(request.getServerName());
         if (!defaultPort) {
@@ -96,8 +97,8 @@ public final class McpUrls {
     }
 
     /** 목록/상세 항목용 — 파일은 미리보기, 폴더는 폴더 열람 링크. 재료 결손 시 null(NON_NULL 직렬화로 필드 생략). */
-    public static String webViewUrl(String webBaseUrl, ResourceType resourceType, Long resourceSeq, Integer scopeUserSeq,
-                                    int requestUserSeq) {
+    public static String webViewUrl(
+            String webBaseUrl, ResourceType resourceType, Long resourceSeq, Integer scopeUserSeq, int requestUserSeq) {
         if (resourceType == null || resourceSeq == null || scopeUserSeq == null) {
             return null;
         }

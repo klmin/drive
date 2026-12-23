@@ -1,10 +1,9 @@
 package com.stowbase.postprocess.share.service.dto;
 
-import lombok.Builder;
-import lombok.Getter;
-
 import java.time.Instant;
 import java.util.List;
+import lombok.Builder;
+import lombok.Getter;
 
 @Getter
 @Builder
@@ -19,5 +18,4 @@ public class UnshareNotifyDto {
     private Instant occurredDatetime;
     private Integer tenantSeq;
     private String tenantName;
-
 }

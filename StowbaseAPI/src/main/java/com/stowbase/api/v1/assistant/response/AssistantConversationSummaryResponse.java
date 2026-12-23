@@ -1,13 +1,14 @@
 package com.stowbase.api.v1.assistant.response;
 
 import com.stowbase.docai.assistant.Conversation;
-
 import java.time.Instant;
 
 /** 대화 목록 한 줄 */
-public record AssistantConversationSummaryResponse(Long conversationSeq, String title, boolean scoped, int turnCount, Instant updatedDate) {
+public record AssistantConversationSummaryResponse(
+        Long conversationSeq, String title, boolean scoped, int turnCount, Instant updatedDate) {
 
     public static AssistantConversationSummaryResponse from(Conversation c) {
-        return new AssistantConversationSummaryResponse(c.conversationSeq(), c.title(), !c.scope().isEmpty(), c.turnCount(), c.updatedAt());
+        return new AssistantConversationSummaryResponse(
+                c.conversationSeq(), c.title(), !c.scope().isEmpty(), c.turnCount(), c.updatedAt());
     }
 }

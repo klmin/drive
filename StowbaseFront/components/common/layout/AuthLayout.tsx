@@ -797,7 +797,8 @@ const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
 
                                         openDialog('uploadFiles', {
                                             uploadItems: toFileUploadItems(files),
-                                            reload: () => window.postMessage('stowbase_reload', '*'),
+                                            reload: () =>
+                                                window.postMessage('stowbase_reload', '*'),
                                         });
 
                                         e.target.value = '';
@@ -1381,7 +1382,8 @@ const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
 
                                         openDialog('uploadFiles', {
                                             uploadItems: toFileUploadItems(files),
-                                            reload: () => window.postMessage('stowbase_reload', '*'),
+                                            reload: () =>
+                                                window.postMessage('stowbase_reload', '*'),
                                         });
 
                                         e.target.value = '';

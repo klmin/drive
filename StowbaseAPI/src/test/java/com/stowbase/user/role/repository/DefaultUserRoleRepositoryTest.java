@@ -1,5 +1,10 @@
 package com.stowbase.user.role.repository;
 
+import static com.stowbase.jooq.Tables.TB_USER_ROLE;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.BDDMockito.given;
+
 import com.stowbase.common.RepositoryTest;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.user.entity.User;
@@ -7,6 +12,10 @@ import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.SignupType;
 import com.stowbase.user.enums.UserStatus;
 import com.stowbase.user.role.entity.UserRole;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
+import java.util.Map;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,23 +27,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import java.util.List;
-import java.util.Map;
-
-import static com.stowbase.jooq.Tables.TB_USER;
-import static com.stowbase.jooq.Tables.TB_USER_ROLE;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.BDDMockito.given;
-
 /**
  * tb_user_role 쓰기({@link DefaultUserRoleRepository}: jOOQ batch INSERT·DELETE)·읽기({@link DefaultUserRoleQueryRepository}: JPQL 스칼라·튜플),
  * jOOQ 생성 코드의 role_type → {@link RoleType} 매핑. 시드(initialize.sql) = 1 SUPER_ADMIN·2 ADMIN·3 ANONYMOUS. 트랜잭션 롤백.
  * PK 위반은 PG 트랜잭션을 abort 시키므로 맨 끝.
  */
-@DisplayName("DefaultUserRoleRepository / DefaultUserRoleQueryRepository — JPA(PostgreSQL Testcontainers) + jOOQ enum 매핑")
+@DisplayName(
+        "DefaultUserRoleRepository / DefaultUserRoleQueryRepository — JPA(PostgreSQL Testcontainers) + jOOQ enum 매핑")
 class DefaultUserRoleRepositoryTest extends RepositoryTest {
 
     private static final int SUPER_ADMIN = 1;
@@ -44,10 +43,13 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
 
     @Autowired
     private UserRoleRepository repository;
+
     @Autowired
     private UserRoleQueryRepository queryRepository;
+
     @Autowired
     private JdbcTemplate jdbc;
+
     @Autowired
     private DSLContext dsl;
 
@@ -59,11 +61,13 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
     private static void loginAs(int userSeq) {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(userSeq);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }
 
     private int insertUser(String userId) {
-        User u = User.createUser(userId, TENANT, null, SignupType.LOCAL, userId, UserStatus.ACTIVE, 0L, SUPER_ADMIN, null, null, null);
+        User u = User.createUser(
+                userId, TENANT, null, SignupType.LOCAL, userId, UserStatus.ACTIVE, 0L, SUPER_ADMIN, null, null, null);
         assertThat(userRepository.insertUserWithSeatCheck(u, false, 0)).isTrue();
         return u.getUserSeq();
     }
@@ -79,7 +83,8 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
         assertThat(queryRepository.holds(ADMIN, RoleType.ADMIN)).isTrue();
         assertThat(queryRepository.holds(ADMIN, RoleType.USER)).isFalse();
 
-        Map<Integer, java.util.Set<RoleType>> byUser = queryRepository.findRolesByUserSeqs(List.of(SUPER_ADMIN, ADMIN, 999999));
+        Map<Integer, java.util.Set<RoleType>> byUser =
+                queryRepository.findRolesByUserSeqs(List.of(SUPER_ADMIN, ADMIN, 999999));
         assertThat(byUser).containsOnlyKeys(SUPER_ADMIN, ADMIN);
         assertThat(byUser.get(ADMIN)).containsExactly(RoleType.ADMIN);
         assertThat(queryRepository.findRolesByUserSeqs(List.of())).isEmpty();
@@ -87,16 +92,23 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
     }
 
     @Test
-    @DisplayName("grant(jOOQ — 즉시 DB 반영) → findRoles 여러 역할(enum 순서) → revoke(1/0)·같은 트랜잭션 재부여 / grantAll / 빈·널 no-op / deleteByUserSeqList / FK 없음 / PK 중복은 맨 끝")
+    @DisplayName(
+            "grant(jOOQ — 즉시 DB 반영) → findRoles 여러 역할(enum 순서) → revoke(1/0)·같은 트랜잭션 재부여 / grantAll / 빈·널 no-op / deleteByUserSeqList / FK 없음 / PK 중복은 맨 끝")
     void grantRevokeFlow() {
         int user = insertUser("ur-a@test.com");
 
         repository.grant(UserRole.grant(user, RoleType.USER, SUPER_ADMIN));
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_user_role WHERE user_seq = ? AND role_type = 'USER'", Integer.class, user))
-                .as("영속성 컨텍스트를 거치지 않고 바로 DB 반영").isEqualTo(1);
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM tb_user_role WHERE user_seq = ? AND role_type = 'USER'",
+                        Integer.class,
+                        user))
+                .as("영속성 컨텍스트를 거치지 않고 바로 DB 반영")
+                .isEqualTo(1);
 
         repository.grant(UserRole.grant(user, RoleType.ADMIN, SUPER_ADMIN));
-        assertThat(queryRepository.findRoles(user)).as("같은 트랜잭션의 JPQL 조회에 바로 보임").containsExactly(RoleType.ADMIN, RoleType.USER);
+        assertThat(queryRepository.findRoles(user))
+                .as("같은 트랜잭션의 JPQL 조회에 바로 보임")
+                .containsExactly(RoleType.ADMIN, RoleType.USER);
         assertThat(queryRepository.holds(user, RoleType.USER)).isTrue();
 
         assertThat(repository.revoke(user, RoleType.USER)).isEqualTo(1);
@@ -109,7 +121,8 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
         assertThat(repository.revoke(user, RoleType.USER)).isEqualTo(1);
 
         int other = insertUser("ur-b@test.com");
-        repository.grantAll(List.of(UserRole.grant(other, RoleType.USER, SUPER_ADMIN), UserRole.grant(other, RoleType.ADMIN, SUPER_ADMIN)));
+        repository.grantAll(List.of(
+                UserRole.grant(other, RoleType.USER, SUPER_ADMIN), UserRole.grant(other, RoleType.ADMIN, SUPER_ADMIN)));
         repository.grantAll(List.of());
         repository.grantAll(null);
         assertThat(queryRepository.findRolesByUserSeqs(List.of(user, other)))
@@ -120,7 +133,9 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
         assertThat(repository.deleteByUserSeqList(List.of(user, other))).isEqualTo(3);
         assertThat(queryRepository.findRolesByUserSeqs(List.of(user, other))).isEmpty();
         assertThat(queryRepository.findRoles(ADMIN)).containsExactly(RoleType.ADMIN);
-        assertThat(repository.deleteByUserSeqList(List.of(user, other))).as("이미 지운 계정").isZero();
+        assertThat(repository.deleteByUserSeqList(List.of(user, other)))
+                .as("이미 지운 계정")
+                .isZero();
         assertThat(repository.deleteByUserSeqList(List.of())).isZero();
         assertThat(repository.deleteByUserSeqList(null)).isZero();
 
@@ -144,8 +159,12 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
         loginAs(ADMIN);
         repository.grant(UserRole.grant(user, RoleType.ADMIN, SUPER_ADMIN));
 
-        Map<String, Object> system = jdbc.queryForMap("SELECT register_user_seq, register_date FROM tb_user_role WHERE user_seq = ? AND role_type = 'USER'", user);
-        Map<String, Object> byAdmin = jdbc.queryForMap("SELECT register_user_seq, register_date FROM tb_user_role WHERE user_seq = ? AND role_type = 'ADMIN'", user);
+        Map<String, Object> system = jdbc.queryForMap(
+                "SELECT register_user_seq, register_date FROM tb_user_role WHERE user_seq = ? AND role_type = 'USER'",
+                user);
+        Map<String, Object> byAdmin = jdbc.queryForMap(
+                "SELECT register_user_seq, register_date FROM tb_user_role WHERE user_seq = ? AND role_type = 'ADMIN'",
+                user);
         assertThat(system.get("register_user_seq")).as("시스템 작업 = 선언 값").isEqualTo(SUPER_ADMIN);
         assertThat(byAdmin.get("register_user_seq")).as("시큐리티 사용자 우선").isEqualTo(ADMIN);
         Instant registerDate = ((java.sql.Timestamp) byAdmin.get("register_date")).toInstant();
@@ -156,7 +175,10 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
     @Test
     @DisplayName("jOOQ 생성 코드 role_type → RoleType — 읽기(tb_user_role·tb_user)·쓰기(name() 문자열 저장)")
     void jooqRoleTypeEnum() {
-        assertThat(dsl.select(TB_USER_ROLE.ROLE_TYPE).from(TB_USER_ROLE).where(TB_USER_ROLE.USER_SEQ.eq(SUPER_ADMIN)).fetchOne(TB_USER_ROLE.ROLE_TYPE))
+        assertThat(dsl.select(TB_USER_ROLE.ROLE_TYPE)
+                        .from(TB_USER_ROLE)
+                        .where(TB_USER_ROLE.USER_SEQ.eq(SUPER_ADMIN))
+                        .fetchOne(TB_USER_ROLE.ROLE_TYPE))
                 .isEqualTo(RoleType.SUPER_ADMIN);
 
         int user = insertUser("ur-d@test.com");
@@ -165,7 +187,10 @@ class DefaultUserRoleRepositoryTest extends RepositoryTest {
                 .set(TB_USER_ROLE.ROLE_TYPE, RoleType.USER)
                 .set(TB_USER_ROLE.REGISTER_USER_SEQ, SUPER_ADMIN)
                 .execute();
-        assertThat(jdbc.queryForObject("SELECT role_type FROM tb_user_role WHERE user_seq = ?", String.class, user)).isEqualTo("USER");
-        assertThat(queryRepository.findRoles(user)).as("JPA @Enumerated(STRING) 과 같은 값").containsExactly(RoleType.USER);
+        assertThat(jdbc.queryForObject("SELECT role_type FROM tb_user_role WHERE user_seq = ?", String.class, user))
+                .isEqualTo("USER");
+        assertThat(queryRepository.findRoles(user))
+                .as("JPA @Enumerated(STRING) 과 같은 값")
+                .containsExactly(RoleType.USER);
     }
 }

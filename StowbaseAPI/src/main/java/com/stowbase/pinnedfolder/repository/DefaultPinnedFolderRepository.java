@@ -1,21 +1,20 @@
 package com.stowbase.pinnedfolder.repository;
 
+import static com.stowbase.jooq.Tables.TB_PINNED_FOLDER;
+import static org.jooq.impl.DSL.row;
+
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.global.jooq.JooqBatches;
 import com.stowbase.pinnedfolder.entity.PinnedFolder;
 import com.stowbase.pinnedfolder.exception.PinnedFolderErrorCode;
 import com.stowbase.pinnedfolder.query.*;
 import com.stowbase.share.enums.ShareType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
 import org.jooq.Row3;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-
-import static com.stowbase.jooq.Tables.TB_PINNED_FOLDER;
-import static org.jooq.impl.DSL.row;
 
 /**
  * tb_pinned_folder 쓰기 — JPA + 행값 IN DELETE 1종(jOOQ)(구 PinnedFolderMapper.xml 의 insert 1·FOR UPDATE 건수 1·delete 11). 읽기는 {@link DefaultPinnedFolderQueryRepository}.
@@ -67,7 +66,8 @@ public class DefaultPinnedFolderRepository implements PinnedFolderRepository {
         if (q.resourceSeqList() == null || q.resourceSeqList().isEmpty()) {
             return 0;
         }
-        return pinnedFolderJpaRepository.deleteBySharedByUserSeqAndResourceSeqIn(q.sharedByUserSeq(), q.resourceSeqList());
+        return pinnedFolderJpaRepository.deleteBySharedByUserSeqAndResourceSeqIn(
+                q.sharedByUserSeq(), q.resourceSeqList());
     }
 
     /** 소유자(userSeq) 제외 + 선택적으로 excludeUserSeqList 제외. */
@@ -77,9 +77,11 @@ public class DefaultPinnedFolderRepository implements PinnedFolderRepository {
             return 0;
         }
         if (isEmpty(q.excludeUserSeqList())) {
-            return pinnedFolderJpaRepository.deleteByResourcesExcludingOwner(q.userSeq(), q.sharedByUserSeq(), q.resourceSeqList());
+            return pinnedFolderJpaRepository.deleteByResourcesExcludingOwner(
+                    q.userSeq(), q.sharedByUserSeq(), q.resourceSeqList());
         }
-        return pinnedFolderJpaRepository.deleteByResourcesExcludingOwnerAndUsers(q.userSeq(), q.sharedByUserSeq(), q.resourceSeqList(), q.excludeUserSeqList());
+        return pinnedFolderJpaRepository.deleteByResourcesExcludingOwnerAndUsers(
+                q.userSeq(), q.sharedByUserSeq(), q.resourceSeqList(), q.excludeUserSeqList());
     }
 
     /**
@@ -93,12 +95,20 @@ public class DefaultPinnedFolderRepository implements PinnedFolderRepository {
         }
         try {
             List<Row3<Integer, Integer, Long>> rows = queries.stream()
-                    .filter(q -> q.resourceSeqList() != null && !q.resourceSeqList().isEmpty())
-                    .flatMap(q -> q.resourceSeqList().stream().map(resourceSeq -> row(q.userSeq(), q.sharedByUserSeq(), resourceSeq)))
+                    .filter(q ->
+                            q.resourceSeqList() != null && !q.resourceSeqList().isEmpty())
+                    .flatMap(q -> q.resourceSeqList().stream()
+                            .map(resourceSeq -> row(q.userSeq(), q.sharedByUserSeq(), resourceSeq)))
                     .toList();
-            JooqBatches.executeInRowChunks(rows, chunk -> dsl.deleteFrom(TB_PINNED_FOLDER)
-                    .where(row(TB_PINNED_FOLDER.USER_SEQ, TB_PINNED_FOLDER.SHARED_BY_USER_SEQ, TB_PINNED_FOLDER.RESOURCE_SEQ).in(chunk))
-                    .execute());
+            JooqBatches.executeInRowChunks(
+                    rows,
+                    chunk -> dsl.deleteFrom(TB_PINNED_FOLDER)
+                            .where(row(
+                                            TB_PINNED_FOLDER.USER_SEQ,
+                                            TB_PINNED_FOLDER.SHARED_BY_USER_SEQ,
+                                            TB_PINNED_FOLDER.RESOURCE_SEQ)
+                                    .in(chunk))
+                            .execute());
         } catch (RuntimeException e) {
             log.error("[고정 폴더 사용자별 리소스 삭제 실패]", e);
             throw ApiRuntimeException.type(PinnedFolderErrorCode.DELETE_FAIL);
@@ -132,7 +142,8 @@ public class DefaultPinnedFolderRepository implements PinnedFolderRepository {
         if (isEmpty(shareTypes)) {
             return 0;
         }
-        return pinnedFolderJpaRepository.deleteSharedByTenantAndShareTypes(tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
+        return pinnedFolderJpaRepository.deleteSharedByTenantAndShareTypes(
+                tenantSeq, shareTypes.stream().map(ShareType::valueOf).toList());
     }
 
     @Override
@@ -147,9 +158,11 @@ public class DefaultPinnedFolderRepository implements PinnedFolderRepository {
             return 0;
         }
         if (isEmpty(q.excludeUserSeqList())) {
-            return pinnedFolderJpaRepository.deleteOtherTenantByResources(q.sharedByUserSeq(), q.resourceSeqList(), q.tenantSeq());
+            return pinnedFolderJpaRepository.deleteOtherTenantByResources(
+                    q.sharedByUserSeq(), q.resourceSeqList(), q.tenantSeq());
         }
-        return pinnedFolderJpaRepository.deleteOtherTenantByResourcesExcludingUsers(q.sharedByUserSeq(), q.resourceSeqList(), q.tenantSeq(), q.excludeUserSeqList());
+        return pinnedFolderJpaRepository.deleteOtherTenantByResourcesExcludingUsers(
+                q.sharedByUserSeq(), q.resourceSeqList(), q.tenantSeq(), q.excludeUserSeqList());
     }
 
     private static boolean isEmpty(List<?> list) {

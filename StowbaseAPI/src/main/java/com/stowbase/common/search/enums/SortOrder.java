@@ -9,11 +9,10 @@ import lombok.Getter;
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public enum SortOrder {
     ASC("오름차순"),
-    DESC("내림차순")
-    ;
-    
+    DESC("내림차순");
+
     private final String description;
-        
+
     @JsonCreator
     public static SortOrder from(String value) {
         return value == null ? null : valueOf(value.toUpperCase());

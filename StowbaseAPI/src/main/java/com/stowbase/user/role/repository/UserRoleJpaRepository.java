@@ -2,12 +2,11 @@ package com.stowbase.user.role.repository;
 
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.role.entity.UserRole;
+import java.util.Collection;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
-import java.util.Collection;
-import java.util.List;
 
 /**
  * tb_user_role Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultUserRoleQueryRepository}(읽기)만 주입받아 위임한다.

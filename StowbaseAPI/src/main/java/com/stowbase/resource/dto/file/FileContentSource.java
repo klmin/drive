@@ -13,12 +13,9 @@ import org.springframework.web.multipart.MultipartFile;
  */
 public sealed interface FileContentSource {
 
-    record Upload(MultipartFile file) implements FileContentSource {
-    }
+    record Upload(MultipartFile file) implements FileContentSource {}
 
-    record Stream(FileData data) implements FileContentSource {
-    }
+    record Stream(FileData data) implements FileContentSource {}
 
-    record StorageCopy(String sourceKey) implements FileContentSource {
-    }
+    record StorageCopy(String sourceKey) implements FileContentSource {}
 }

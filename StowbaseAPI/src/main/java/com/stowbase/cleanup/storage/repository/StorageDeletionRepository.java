@@ -2,7 +2,6 @@ package com.stowbase.cleanup.storage.repository;
 
 import com.stowbase.cleanup.storage.data.StorageDeletionData;
 import com.stowbase.cleanup.storage.query.StorageDeletionFailQuery;
-
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;

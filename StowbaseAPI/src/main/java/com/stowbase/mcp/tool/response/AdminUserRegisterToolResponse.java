@@ -3,7 +3,4 @@ package com.stowbase.mcp.tool.response;
 /**
  * 사용자 등록 툴 응답 — 웹 AdminUserSaveResponse 동형.
  */
-public record AdminUserRegisterToolResponse(
-        int userSeq
-) {
-}
+public record AdminUserRegisterToolResponse(int userSeq) {}

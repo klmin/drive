@@ -20,11 +20,11 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class AdminBrandingUseCase {
 
-    private final BrandingService        brandingService;
-    private final BrandingFindService    brandingFindService;
+    private final BrandingService brandingService;
+    private final BrandingFindService brandingFindService;
     private final BrandingMetaService brandingMetaService;
     private final AdminBrandingConverter adminBrandingConverter;
-    private final LicenseService         licenseService;
+    private final LicenseService licenseService;
 
     public BrandingSettingResponse get() {
         var data = brandingFindService.findMetaOrThrow(TenantContext.getOrThrow());
@@ -33,7 +33,8 @@ public class AdminBrandingUseCase {
 
     public void upsert(BrandingUpsertRequest request) {
         int tenantSeq = TenantContext.getOrThrow();
-        StowbaseAssert.throwIfFalse(licenseService.isPaidWhiteLabel(tenantSeq), BrandingErrorCode.WHITE_LABEL_NOT_LICENSED);
+        StowbaseAssert.throwIfFalse(
+                licenseService.isPaidWhiteLabel(tenantSeq), BrandingErrorCode.WHITE_LABEL_NOT_LICENSED);
         var dto = adminBrandingConverter.toUpsertDto(tenantSeq, request);
         brandingService.upsert(dto);
     }
@@ -41,5 +42,4 @@ public class AdminBrandingUseCase {
     public BrandingImageResult getImage(BrandingImageType type, BrandingImageRequest request) {
         return brandingMetaService.getImage(TenantContext.getOrThrow(), type, request.source());
     }
-    
 }

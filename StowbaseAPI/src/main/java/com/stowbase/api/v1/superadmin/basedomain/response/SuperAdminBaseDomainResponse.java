@@ -7,10 +7,4 @@ package com.stowbase.api.v1.superadmin.basedomain.response;
  * @param address    화면 표시·수정용 {@code [scheme://]host[:port]}
  */
 public record SuperAdminBaseDomainResponse(
-        Integer baseDomainSeq,
-        String baseDomain,
-        String scheme,
-        Integer port,
-        String address
-) {
-}
+        Integer baseDomainSeq, String baseDomain, String scheme, Integer port, String address) {}

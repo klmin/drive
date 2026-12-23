@@ -18,8 +18,7 @@ public final class LoginLockPolicy {
     public static final int MAX_FAILURES = 5;
     public static final Duration LOCK_DURATION = Duration.ofMinutes(15);
 
-    private LoginLockPolicy() {
-    }
+    private LoginLockPolicy() {}
 
     /** 이 시각 이전의 실패는 만료(잠금 해제·1부터 다시 셈) */
     public static Instant windowStart(Instant now) {

@@ -2,11 +2,10 @@ package com.stowbase.mfa.registry;
 
 import com.stowbase.mfa.handler.MfaHandler;
 import com.stowbase.user.enums.MfaMethod;
-import org.springframework.stereotype.Component;
-
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import org.springframework.stereotype.Component;
 
 @Component
 public class MfaHandlerRegistry {

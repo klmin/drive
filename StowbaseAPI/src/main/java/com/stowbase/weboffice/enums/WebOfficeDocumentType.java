@@ -12,6 +12,6 @@ public enum WebOfficeDocumentType {
     SHOW("한쇼"),
     HWP("한글"),
     PDF("PDF");
-    
+
     private final String name;
 }

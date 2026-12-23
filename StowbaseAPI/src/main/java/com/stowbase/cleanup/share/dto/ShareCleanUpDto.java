@@ -3,7 +3,6 @@ package com.stowbase.cleanup.share.dto;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.partition.UserResourceGroup;
 import com.stowbase.share.enums.ShareType;
-
 import java.util.List;
 import java.util.Set;
 
@@ -35,14 +34,10 @@ import java.util.Set;
  * @param deleteDescendants    폴더(하위 포함) 정리 여부 — 어느 필드를 소비할지 결정하는 분기 키(false=파일/true=폴더)
  * @param preserveUserSeqSet   메타 정리에서 제외할 유저 — 링크 방식에서만 유효(target 으로 접근 유지), 대상 방식은 Set.of()
  */
-public record ShareCleanUpDto
-(
-    Integer sharedByUserSeq,
-    ShareType shareType,
-    List<PartitionKey> partitionKeys,
-    List<UserResourceGroup> userResourceGroups,
-    boolean deleteDescendants,
-    Set<Integer> preserveUserSeqSet
-)
-{
-}
+public record ShareCleanUpDto(
+        Integer sharedByUserSeq,
+        ShareType shareType,
+        List<PartitionKey> partitionKeys,
+        List<UserResourceGroup> userResourceGroups,
+        boolean deleteDescendants,
+        Set<Integer> preserveUserSeqSet) {}

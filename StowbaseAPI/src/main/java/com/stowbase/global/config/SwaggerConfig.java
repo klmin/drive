@@ -3,24 +3,20 @@ package com.stowbase.global.config;
 import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.global.security.ExternalApiRoleRules;
 import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
-import org.springdoc.core.models.GroupedOpenApi;
-import org.springframework.context.annotation.Bean;
-import io.swagger.v3.oas.annotations.info.Info;
-import org.springframework.context.annotation.Configuration;
-
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
-@OpenAPIDefinition(
-        info = @Info(title = "Stowbase API",
-                description = "Stowbase API reference",
-                version = "v1"))
+@OpenAPIDefinition(info = @Info(title = "Stowbase API", description = "Stowbase API reference", version = "v1"))
 @Configuration
 public class SwaggerConfig {
 
@@ -36,9 +32,12 @@ public class SwaggerConfig {
         return new OpenAPI()
                 .addSecurityItem(securityRequirement)
                 .components(new Components()
-                        .addSecuritySchemes("accessToken",
+                        .addSecuritySchemes(
+                                "accessToken",
                                 new io.swagger.v3.oas.models.security.SecurityScheme()
-                                        .type(SecurityScheme.Type.HTTP).scheme("Bearer").bearerFormat("JWT")));
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("Bearer")
+                                        .bearerFormat("JWT")));
     }
 
     /**
@@ -67,12 +66,14 @@ public class SwaggerConfig {
         return GroupedOpenApi.builder()
                 .group(PUBLIC_GROUP)
                 .pathsToMatch(StowbaseConstants.API_PUBLIC_V1_PREFIX + "/**")
-                .pathsToExclude(StowbaseConstants.API_PUBLIC_V1_PREFIX + "/super-admin/**",
+                .pathsToExclude(
+                        StowbaseConstants.API_PUBLIC_V1_PREFIX + "/super-admin/**",
                         StowbaseConstants.API_PUBLIC_V1_PREFIX + "/office/client-sessions")
                 .addOpenApiCustomizer(openApi -> {
                     openApi.setServers(List.of());
-                    openApi.getPaths().forEach((path, pathItem) ->
-                            pathItem.readOperations().forEach(operation -> publicExtension(path, operation)));
+                    openApi.getPaths()
+                            .forEach((path, pathItem) ->
+                                    pathItem.readOperations().forEach(operation -> publicExtension(path, operation)));
                 })
                 .build();
     }
@@ -82,7 +83,8 @@ public class SwaggerConfig {
         Map<String, Object> stowbase = new LinkedHashMap<>();
         stowbase.put("roles", ExternalApiRoleRules.rolesFor(path));
         if (operation.getExtensions() != null
-                && operation.getExtensions().get(StowbaseOperationExtensionCustomizer.STOWBASE_EXTENSION) instanceof Map<?, ?> existing) {
+                && operation.getExtensions().get(StowbaseOperationExtensionCustomizer.STOWBASE_EXTENSION)
+                        instanceof Map<?, ?> existing) {
             existing.forEach((key, value) -> {
                 if (!"external".equals(key) && !"anonymous".equals(key)) {
                     stowbase.put(String.valueOf(key), value);

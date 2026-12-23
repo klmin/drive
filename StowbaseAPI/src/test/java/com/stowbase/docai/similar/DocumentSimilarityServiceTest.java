@@ -1,5 +1,16 @@
 package com.stowbase.docai.similar;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyDouble;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.stowbase.docai.config.DocumentAiProperty;
 import com.stowbase.docai.index.SearchIndex;
 import com.stowbase.docai.index.SearchScope;
@@ -12,24 +23,12 @@ import com.stowbase.docai.source.DocumentSource;
 import com.stowbase.docai.source.LiveFileFinder;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.resource.enums.ResourceType;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyDouble;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
 class DocumentSimilarityServiceTest {
 
@@ -45,8 +44,8 @@ class DocumentSimilarityServiceTest {
     private final SearchIndex index = mock(SearchIndex.class);
     private Set<PartitionKey> viewable = Set.of();
     private final DocumentAccessGuard accessGuard = (requestUserSeq, keys) -> viewable;
-    private final DocumentSimilarityService service =
-            new DocumentSimilarityService(liveFileFinder, repository, index, accessGuard, new DocumentAiProperty.Similar(2, 20, 0.5));
+    private final DocumentSimilarityService service = new DocumentSimilarityService(
+            liveFileFinder, repository, index, accessGuard, new DocumentAiProperty.Similar(2, 20, 0.5));
 
     @BeforeEach
     void setUp() {
@@ -59,8 +58,10 @@ class DocumentSimilarityServiceTest {
     @Test
     void 요청자_권한으로_찾고_PG_권한을_다시_거쳐_상위_size_만_준다() {
         when(index.nearestFiles(eq(VECTOR), any(), anyInt(), anyDouble(), anyLong()))
-                .thenReturn(List.of(similar(OWNER, 1, 0.9), similar(ME, 2, 0.8), similar(OWNER, 3, 0.7), similar(ME, 4, 0.6)));
-        viewable = Set.of(new PartitionKey(OWNER, 1), new PartitionKey(OWNER, 3), new PartitionKey(ME, 4));   // 2번은 그 사이 휴지통
+                .thenReturn(List.of(
+                        similar(OWNER, 1, 0.9), similar(ME, 2, 0.8), similar(OWNER, 3, 0.7), similar(ME, 4, 0.6)));
+        viewable =
+                Set.of(new PartitionKey(OWNER, 1), new PartitionKey(OWNER, 3), new PartitionKey(ME, 4)); // 2번은 그 사이 휴지통
 
         SimilarView view = service.find(OWNER, FILE, ME);
 
@@ -72,7 +73,7 @@ class DocumentSimilarityServiceTest {
 
     @Test
     void 대표_벡터가_없으면_색인_전으로_알린다() {
-        when(index.fileVector(FILE)).thenReturn(Optional.empty());   // 업로드 직후, 또는 유사 문서 도입 전 형식으로 색인됨
+        when(index.fileVector(FILE)).thenReturn(Optional.empty()); // 업로드 직후, 또는 유사 문서 도입 전 형식으로 색인됨
 
         assertThat(service.find(OWNER, FILE, ME)).isEqualTo(SimilarView.of(SimilarStatus.NOT_INDEXED));
         verify(index, never()).nearestFiles(any(), any(), anyInt(), anyDouble(), anyLong());
@@ -87,12 +88,26 @@ class DocumentSimilarityServiceTest {
     }
 
     private void indexState(DocumentIndexStatus status) {
-        when(repository.findIndex(OWNER, FILE)).thenReturn(Optional.of(
-                new DocumentIndexState(OWNER, FILE, 1, KEY, status, 10, 1, false, "model#2", null, 1)));
+        when(repository.findIndex(OWNER, FILE))
+                .thenReturn(Optional.of(
+                        new DocumentIndexState(OWNER, FILE, 1, KEY, status, 10, 1, false, "model#2", null, 1)));
     }
 
     private static DocumentSource source() {
-        return new DocumentSource(OWNER, FILE, TENANT, ResourceType.FILE, "a.txt", "txt", "text/plain", 10, KEY, 1, false, List.of(), Instant.now());
+        return new DocumentSource(
+                OWNER,
+                FILE,
+                TENANT,
+                ResourceType.FILE,
+                "a.txt",
+                "txt",
+                "text/plain",
+                10,
+                KEY,
+                1,
+                false,
+                List.of(),
+                Instant.now());
     }
 
     private static SimilarFile similar(int owner, long resourceSeq, double similarity) {

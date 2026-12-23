@@ -111,7 +111,8 @@ class ThumbnailIntegrationTest {
 
     @BeforeAll
     void setUp() {
-        user = tx.execute(s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "thumbnail"));
+        user = tx.execute(
+                s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "thumbnail"));
     }
 
     @AfterAll

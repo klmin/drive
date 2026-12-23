@@ -1,5 +1,14 @@
 package com.stowbase.recent.repository;
 
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.present;
+import static com.stowbase.jooq.Tables.TB_RECENT;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_STARRED;
+import static com.stowbase.jooq.Tables.TB_TENANT;
+import static com.stowbase.jooq.Tables.TB_USER;
+import static org.jooq.impl.DSL.*;
+
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.global.jooq.JooqCursors;
 import com.stowbase.jooq.tables.TbRecent;
@@ -13,24 +22,14 @@ import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceCursorJooq;
 import com.stowbase.resource.repository.ResourceJooq;
 import com.stowbase.user.enums.UserStatus;
+import java.time.Instant;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.jooq.Field;
 import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
-
-import java.time.Instant;
-import java.util.List;
-
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.global.jooq.JooqConditions.present;
-import static com.stowbase.jooq.Tables.TB_RECENT;
-import static com.stowbase.jooq.Tables.TB_RESOURCE;
-import static com.stowbase.jooq.Tables.TB_STARRED;
-import static com.stowbase.jooq.Tables.TB_TENANT;
-import static com.stowbase.jooq.Tables.TB_USER;
-import static org.jooq.impl.DSL.*;
 
 /**
  * tb_recent 읽기 — jOOQ(구 RecentMapper.xml 의 findAll, 10-30 작업 B P1 에서 JdbcClient → jOOQ). 쓰기는 {@link DefaultRecentRepository}.
@@ -50,7 +49,9 @@ public class DefaultRecentQueryRepository implements RecentQueryRepository {
     private static final TbStarred F = TB_STARRED.as("f");
     private static final TbResource G = TB_RESOURCE.as("g");
 
-    private static final Field<Boolean> IS_STARRED = when(F.STARRED_SEQ.isNotNull(), inline(true)).otherwise(inline(false)).as("is_starred");
+    private static final Field<Boolean> IS_STARRED = when(F.STARRED_SEQ.isNotNull(), inline(true))
+            .otherwise(inline(false))
+            .as("is_starred");
 
     private final DSLContext dsl;
 
@@ -59,7 +60,9 @@ public class DefaultRecentQueryRepository implements RecentQueryRepository {
         Condition where = eq(A.USER_SEQ, q.getUserSeq());
         CursorPaginationQuery page = q.getPage();
         if (page != null && present(page.getCursorId()) && present(page.getCursorValue())) {
-            Field<?> cursorDate = cast(val(JooqCursors.timestamp(page.getCursorValue()), SQLDataType.VARCHAR), SQLDataType.TIMESTAMPWITHTIMEZONE);
+            Field<?> cursorDate = cast(
+                    val(JooqCursors.timestamp(page.getCursorValue()), SQLDataType.VARCHAR),
+                    SQLDataType.TIMESTAMPWITHTIMEZONE);
             Field<Long> cursorId = val(page.getCursorId(), SQLDataType.BIGINT);
             where = where.and(ResourceCursorJooq.after(A.UPDATE_DATE, true, cursorDate)
                     .or(ResourceCursorJooq.same(A.UPDATE_DATE, cursorDate).and(A.RESOURCE_SEQ.lt(cursorId))));
@@ -70,29 +73,73 @@ public class DefaultRecentQueryRepository implements RecentQueryRepository {
         if (q.getFrom() != null && q.getTo() != null) {
             where = where.and(A.UPDATE_DATE.ge(q.getFrom()).and(A.UPDATE_DATE.lt(q.getTo())));
         }
-        if (q.getFileType() != null && q.getFileType().getExtensions() != null && !q.getFileType().getExtensions().isEmpty()) {
+        if (q.getFileType() != null
+                && q.getFileType().getExtensions() != null
+                && !q.getFileType().getExtensions().isEmpty()) {
             where = where.and(B.EXT.in(q.getFileType().getExtensions()));
         }
         if (present(q.getUserId())) {
-            where = where.and(C.USER_ID.eq(q.getUserId())).and(C.STATUS.in(inline(UserStatus.ACTIVE, C.STATUS), inline(UserStatus.INACTIVE, C.STATUS)));
+            where = where.and(C.USER_ID.eq(q.getUserId()))
+                    .and(C.STATUS.in(inline(UserStatus.ACTIVE, C.STATUS), inline(UserStatus.INACTIVE, C.STATUS)));
         }
         where = where.and(ResourceJooq.visibleByActiveUser(A.SHARED_BY_USER_SEQ));
 
-        return dsl.select(A.RECENT_SEQ, A.USER_SEQ, B.RESOURCE_SEQ, A.SHARED_BY_USER_SEQ,
-                        C.USER_ID.as("owner_id"), C.USER_NAME.as("owner_name"), B.OWNER_SEQ, C.STATUS.as("owner_status"), C.TENANT_SEQ.as("owner_tenant_seq"), OT.TENANT_NAME.as("owner_tenant_name"),
-                        B.RESOURCE_TYPE, B.PARENT_FOLDER_SEQ, G.RESOURCE_NAME.as("parent_folder_name"), B.RESOURCE_NAME, B.EXT, G.FULL_PATH_SEQ, G.FULL_PATH, B.SIZE_BYTE, B.IS_LOCKED,
-                        IS_STARRED, F.STARRED_SEQ,
-                        D.USER_ID.as("resource_register_user_id"), D.USER_NAME.as("resource_register_user_name"), D.STATUS.as("resource_register_user_status"), B.REGISTER_DATE.as("resource_register_date"),
-                        E.USER_ID.as("resource_update_user_id"), E.USER_NAME.as("resource_update_user_name"), E.STATUS.as("resource_update_user_status"), B.UPDATE_DATE.as("resource_update_date"),
-                        A.REGISTER_DATE.as("recent_register_date"), A.UPDATE_DATE.as("recent_update_date"))
+        return dsl.select(
+                        A.RECENT_SEQ,
+                        A.USER_SEQ,
+                        B.RESOURCE_SEQ,
+                        A.SHARED_BY_USER_SEQ,
+                        C.USER_ID.as("owner_id"),
+                        C.USER_NAME.as("owner_name"),
+                        B.OWNER_SEQ,
+                        C.STATUS.as("owner_status"),
+                        C.TENANT_SEQ.as("owner_tenant_seq"),
+                        OT.TENANT_NAME.as("owner_tenant_name"),
+                        B.RESOURCE_TYPE,
+                        B.PARENT_FOLDER_SEQ,
+                        G.RESOURCE_NAME.as("parent_folder_name"),
+                        B.RESOURCE_NAME,
+                        B.EXT,
+                        G.FULL_PATH_SEQ,
+                        G.FULL_PATH,
+                        B.SIZE_BYTE,
+                        B.IS_LOCKED,
+                        IS_STARRED,
+                        F.STARRED_SEQ,
+                        D.USER_ID.as("resource_register_user_id"),
+                        D.USER_NAME.as("resource_register_user_name"),
+                        D.STATUS.as("resource_register_user_status"),
+                        B.REGISTER_DATE.as("resource_register_date"),
+                        E.USER_ID.as("resource_update_user_id"),
+                        E.USER_NAME.as("resource_update_user_name"),
+                        E.STATUS.as("resource_update_user_status"),
+                        B.UPDATE_DATE.as("resource_update_date"),
+                        A.REGISTER_DATE.as("recent_register_date"),
+                        A.UPDATE_DATE.as("recent_update_date"))
                 .from(A)
-                .join(B).on(A.SHARED_BY_USER_SEQ.eq(B.USER_SEQ).and(A.RESOURCE_SEQ.eq(B.RESOURCE_SEQ)).and(eq(B.IS_DELETE, q.getIsDelete())))
-                .join(C).on(B.OWNER_SEQ.eq(C.USER_SEQ))
-                .join(OT).on(C.TENANT_SEQ.eq(OT.TENANT_SEQ))
-                .join(D).on(B.REGISTER_USER_SEQ.eq(D.USER_SEQ))
-                .leftJoin(E).on(B.UPDATE_USER_SEQ.eq(E.USER_SEQ))
-                .leftJoin(F).on(A.USER_SEQ.eq(F.USER_SEQ).and(A.RESOURCE_SEQ.eq(F.RESOURCE_SEQ)).and(A.SHARED_BY_USER_SEQ.eq(F.SHARED_BY_USER_SEQ)))
-                .leftJoin(G).on(B.USER_SEQ.eq(G.USER_SEQ).and(B.PARENT_FOLDER_SEQ.eq(G.RESOURCE_SEQ)).and(G.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, G.RESOURCE_TYPE))))
+                .join(B)
+                .on(A.SHARED_BY_USER_SEQ
+                        .eq(B.USER_SEQ)
+                        .and(A.RESOURCE_SEQ.eq(B.RESOURCE_SEQ))
+                        .and(eq(B.IS_DELETE, q.getIsDelete())))
+                .join(C)
+                .on(B.OWNER_SEQ.eq(C.USER_SEQ))
+                .join(OT)
+                .on(C.TENANT_SEQ.eq(OT.TENANT_SEQ))
+                .join(D)
+                .on(B.REGISTER_USER_SEQ.eq(D.USER_SEQ))
+                .leftJoin(E)
+                .on(B.UPDATE_USER_SEQ.eq(E.USER_SEQ))
+                .leftJoin(F)
+                .on(A.USER_SEQ
+                        .eq(F.USER_SEQ)
+                        .and(A.RESOURCE_SEQ.eq(F.RESOURCE_SEQ))
+                        .and(A.SHARED_BY_USER_SEQ.eq(F.SHARED_BY_USER_SEQ)))
+                .leftJoin(G)
+                .on(B.USER_SEQ
+                        .eq(G.USER_SEQ)
+                        .and(B.PARENT_FOLDER_SEQ.eq(G.RESOURCE_SEQ))
+                        .and(G.RESOURCE_TYPE.eq(inline(ResourceType.FOLDER, G.RESOURCE_TYPE))))
                 .where(where)
                 .orderBy(A.UPDATE_DATE.desc(), A.RESOURCE_SEQ.desc())
                 .limit(val(page == null ? null : page.getPageSize(), SQLDataType.INTEGER))

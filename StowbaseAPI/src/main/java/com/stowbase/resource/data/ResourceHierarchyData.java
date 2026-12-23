@@ -20,7 +20,7 @@ public class ResourceHierarchyData {
     private String fullPath;
     private Integer depth;
 
-    public Boolean getIsFolder(){
+    public Boolean getIsFolder() {
         return ResourceType.FOLDER == resourceType;
     }
 }

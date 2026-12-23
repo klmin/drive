@@ -1,7 +1,6 @@
 package com.stowbase.sso.protocol.oidc.repository;
 
 import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
-
 import java.util.List;
 
 /**

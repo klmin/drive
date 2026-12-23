@@ -2,10 +2,9 @@ package com.stowbase.email.template.repository;
 
 import com.stowbase.email.template.data.EmailTemplateData;
 import com.stowbase.email.template.query.EmailTemplateFindQuery;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
-
-import java.util.Locale;
 
 /**
  * tb_email_template 읽기 — 구 EmailTemplateMapper.xml 의 findByTemplateKeyAndLocale 을 JPA(JPQL 생성자 식)로(§1 v2 "JPA 우선"). 구 XML 과 같이 제목·본문 두 컬럼만 읽고, 엔티티를 영속 컨텍스트에 올리지 않는다(detach 불필요).
@@ -23,6 +22,8 @@ public class DefaultEmailTemplateQueryRepository implements EmailTemplateQueryRe
         if (query.getTemplateKey() == null || locale == null) {
             return null;
         }
-        return jpaRepository.findByTemplateKeyAndLocaleTag(query.getTemplateKey(), locale.toLanguageTag()).orElse(null);
+        return jpaRepository
+                .findByTemplateKeyAndLocaleTag(query.getTemplateKey(), locale.toLanguageTag())
+                .orElse(null);
     }
 }

@@ -1,13 +1,12 @@
 package com.stowbase.accessrestriction.repository;
 
 import com.stowbase.accessrestriction.entity.AccessAllowedCountry;
+import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * tb_access_allowed_country Spring Data JPA 선언 인터페이스 — **패키지 전용**. {@link DefaultAccessAllowedCountryQueryRepository}(읽기)·{@link DefaultAccessAllowedCountryRepository}(쓰기) 만 주입받아 위임한다.
@@ -15,7 +14,8 @@ import java.util.List;
  */
 interface AccessAllowedCountryJpaRepository extends JpaRepository<AccessAllowedCountry, Integer> {
 
-    @Query("select c.countryIsoCode from AccessAllowedCountry c where c.tenantSeq = :tenantSeq order by c.countryIsoCode asc")
+    @Query(
+            "select c.countryIsoCode from AccessAllowedCountry c where c.tenantSeq = :tenantSeq order by c.countryIsoCode asc")
     List<String> findCountryIsoCodesByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 
     @Transactional

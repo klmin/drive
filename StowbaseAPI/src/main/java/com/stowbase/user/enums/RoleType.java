@@ -1,13 +1,12 @@
 package com.stowbase.user.enums;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
 
 @Getter
 @RequiredArgsConstructor
@@ -21,7 +20,7 @@ public enum RoleType {
     private final String title;
     private static final Map<String, RoleType> AUTHORITY_MAP =
             Arrays.stream(values()).collect(Collectors.toMap(RoleType::getAuthority, Function.identity()));
-    
+
     public static RoleType fromAuthority(String authority) {
         return AUTHORITY_MAP.get(authority);
     }
@@ -41,7 +40,8 @@ public enum RoleType {
 
     /** 등록·수정 요청 역할 묶음이 부여 가능한지 — 1개 이상, 전부 USER·ADMIN */
     public static boolean isAssignable(Collection<RoleType> roles) {
-        return roles != null && !roles.isEmpty() && roles.stream().allMatch(role -> role != null && role.isRegistrable());
+        return roles != null
+                && !roles.isEmpty()
+                && roles.stream().allMatch(role -> role != null && role.isRegistrable());
     }
-
 }

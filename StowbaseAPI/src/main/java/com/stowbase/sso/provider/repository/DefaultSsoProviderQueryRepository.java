@@ -5,11 +5,10 @@ import com.stowbase.sso.provider.data.SsoProviderData;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import com.stowbase.sso.provider.query.*;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_sso_provider 읽기 — 전부 JPQL({@link SsoProviderJpaRepository}): 조인 DTO·BASIC DTO 는 생성자 식, 존재 검사 3종은 count. 엔티티를 반환·로드하지 않아 detach 불필요(W4).
@@ -34,7 +33,8 @@ public class DefaultSsoProviderQueryRepository implements SsoProviderQueryReposi
         CursorPaginationQuery page = q.getPage();
         Integer cursorId = page == null || page.getCursorId() == null ? null : Math.toIntExact(page.getCursorId());
         Limit limit = page == null || page.getPageSize() == null ? Limit.unlimited() : Limit.of(page.getPageSize());
-        return jpaRepository.findFullByTenantScope(SsoProviderScope.TENANT, q.getTenantSeq(), q.getProtocolType(), cursorId, limit);
+        return jpaRepository.findFullByTenantScope(
+                SsoProviderScope.TENANT, q.getTenantSeq(), q.getProtocolType(), cursorId, limit);
     }
 
     @Override
@@ -44,24 +44,32 @@ public class DefaultSsoProviderQueryRepository implements SsoProviderQueryReposi
 
     @Override
     public SsoProviderData findById(SsoProviderFindQuery q) {
-        return q.getSsoProviderSeq() == null ? null : jpaRepository.findFullById(q.getSsoProviderSeq()).orElse(null);
+        return q.getSsoProviderSeq() == null
+                ? null
+                : jpaRepository.findFullById(q.getSsoProviderSeq()).orElse(null);
     }
 
     @Override
     public SsoProviderData findActiveByTenantAndProtocol(SsoProviderByProtocolQuery q) {
-        return jpaRepository.findBasicByTenantAndProtocol(SsoProviderScope.TENANT, q.getTenantSeq(), q.getProtocolType(), q.getStatus()).orElse(null);
+        return jpaRepository
+                .findBasicByTenantAndProtocol(
+                        SsoProviderScope.TENANT, q.getTenantSeq(), q.getProtocolType(), q.getStatus())
+                .orElse(null);
     }
 
     @Override
     public SsoProviderData findActiveByGlobalAndProtocol(SsoProviderGlobalByProtocolQuery q) {
-        return jpaRepository.findBasicByScopeAndProtocol(SsoProviderScope.GLOBAL, q.getProtocolType(), q.getStatus(), Limit.of(1))
-                .stream().findFirst()
+        return jpaRepository
+                .findBasicByScopeAndProtocol(SsoProviderScope.GLOBAL, q.getProtocolType(), q.getStatus(), Limit.of(1))
+                .stream()
+                .findFirst()
                 .orElse(null);
     }
 
     @Override
     public boolean existsActiveSingleType(SsoProviderActiveCheckQuery q) {
-        return jpaRepository.existsByScopeAndTenant(SsoProviderScope.TENANT, q.getTenantSeq(), SsoProviderStatus.ACTIVE, q.getProtocolType());
+        return jpaRepository.existsByScopeAndTenant(
+                SsoProviderScope.TENANT, q.getTenantSeq(), SsoProviderStatus.ACTIVE, q.getProtocolType());
     }
 
     @Override
@@ -73,7 +81,9 @@ public class DefaultSsoProviderQueryRepository implements SsoProviderQueryReposi
     @Override
     public boolean existsDisplayName(SsoProviderDisplayNameCheckQuery q) {
         return q.getTenantSeq() != null
-                ? jpaRepository.existsDisplayNameInTenant(q.getScope(), q.getTenantSeq(), q.getDisplayName(), q.getExcludeSsoProviderSeq())
-                : jpaRepository.existsDisplayNameWithoutTenant(q.getScope(), q.getDisplayName(), q.getExcludeSsoProviderSeq());
+                ? jpaRepository.existsDisplayNameInTenant(
+                        q.getScope(), q.getTenantSeq(), q.getDisplayName(), q.getExcludeSsoProviderSeq())
+                : jpaRepository.existsDisplayNameWithoutTenant(
+                        q.getScope(), q.getDisplayName(), q.getExcludeSsoProviderSeq());
     }
 }

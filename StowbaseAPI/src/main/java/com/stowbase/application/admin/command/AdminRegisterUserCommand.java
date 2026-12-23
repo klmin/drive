@@ -4,10 +4,9 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;
 import com.stowbase.util.StringUtil;
+import java.util.Set;
 import lombok.Builder;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.util.Set;
 
 /**
  * 관리자의 단건 사용자 등록 커맨드 — 웹 요청(UserRegisterRequest)과 필드 동형 (축약키만 전체 이름).
@@ -16,31 +15,28 @@ import java.util.Set;
  * roles 는 부여할 역할 전부(USER·ADMIN, 1개 이상 — usecase 가 검사).
  */
 @Builder
-public record AdminRegisterUserCommand
-(
-    String userId,
-    String encPwd,
-    String userName,
-    Long totalQuotaByte,
-    Set<RoleType> roles,
-    MultipartFile profileImageFile,
-    String countryCode,
-    String phoneNumber
-)
-{
+public record AdminRegisterUserCommand(
+        String userId,
+        String encPwd,
+        String userName,
+        Long totalQuotaByte,
+        Set<RoleType> roles,
+        MultipartFile profileImageFile,
+        String countryCode,
+        String phoneNumber) {
     public AdminRegisterUserCommand {
         countryCode = StringUtil.normalizeCountryCode(countryCode);
         phoneNumber = StringUtil.normalizePhoneNumber(phoneNumber);
     }
 
     public void validatePhoneFields() {
-        StringUtil.validateRequiredTogether(countryCode, phoneNumber,
-                () -> ApiRuntimeException.type(UserErrorCode.PHONE_FIELDS_REQUIRED_TOGETHER));
+        StringUtil.validateRequiredTogether(
+                countryCode, phoneNumber, () -> ApiRuntimeException.type(UserErrorCode.PHONE_FIELDS_REQUIRED_TOGETHER));
     }
 
     /** 역할별로 확정한 할당량(TenantQuotaPolicy.resolveUserQuota)을 담은 커맨드 */
     public AdminRegisterUserCommand withTotalQuotaByte(long resolvedTotalQuotaByte) {
-        return new AdminRegisterUserCommand(userId, encPwd, userName, resolvedTotalQuotaByte, roles,
-                profileImageFile, countryCode, phoneNumber);
+        return new AdminRegisterUserCommand(
+                userId, encPwd, userName, resolvedTotalQuotaByte, roles, profileImageFile, countryCode, phoneNumber);
     }
 }

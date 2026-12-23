@@ -1,7 +1,6 @@
 package com.stowbase.user.role.dto;
 
 import com.stowbase.user.enums.RoleType;
-
 import java.util.Set;
 
 /**

@@ -4,10 +4,9 @@ import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.recent.info.RecentListInfo;
 import com.stowbase.mcp.tool.response.RecentListToolResponse;
 import com.stowbase.mcp.util.McpUrls;
+import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-
-import java.util.List;
 
 /**
  * application Info → MCP 툴 응답 변환 전담 — 웹 어댑터의 ResponseConverter 등가물.
@@ -21,16 +20,25 @@ public interface RecentToolConverter extends ToolDateTimeSupport {
     @Mapping(target = "webViewUrl", source = "webViewUrl")
     RecentListToolResponse.RecentItem toListItem(RecentListInfo info, String webViewUrl);
 
-    default RecentListToolResponse toListResponse(CursorPageInfo<RecentListInfo> pageInfo, String webBaseUrl,
-                                                  int requestUserSeq) {
+    default RecentListToolResponse toListResponse(
+            CursorPageInfo<RecentListInfo> pageInfo, String webBaseUrl, int requestUserSeq) {
         // ss는 접근 스코프(sharedByUserSeq ?? userSeq — 프런트 PreviewDialog 동형). 표시용 ownerSeq가 아니다
         List<RecentListToolResponse.RecentItem> items = pageInfo.list().stream()
-                .map(info -> toListItem(info,
-                        McpUrls.webViewUrl(webBaseUrl, info.resourceType(), info.resourceSeq(),
-                                info.sharedByUserSeq() != null ? info.sharedByUserSeq() : info.userSeq(), requestUserSeq)))
+                .map(info -> toListItem(
+                        info,
+                        McpUrls.webViewUrl(
+                                webBaseUrl,
+                                info.resourceType(),
+                                info.resourceSeq(),
+                                info.sharedByUserSeq() != null ? info.sharedByUserSeq() : info.userSeq(),
+                                requestUserSeq)))
                 .toList();
-        return new RecentListToolResponse(items, pageInfo.pageSize(),
-                pageInfo.nextCursor(), toCursorValue(pageInfo.nextCursorValue()), pageInfo.nextCursorType(), pageInfo.hasNext());
+        return new RecentListToolResponse(
+                items,
+                pageInfo.pageSize(),
+                pageInfo.nextCursor(),
+                toCursorValue(pageInfo.nextCursorValue()),
+                pageInfo.nextCursorType(),
+                pageInfo.hasNext());
     }
-
 }

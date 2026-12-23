@@ -2,16 +2,15 @@ package com.stowbase.common.validation;
 
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.user.exception.UserErrorCode;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import org.springframework.web.multipart.MultipartFile;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.springframework.web.multipart.MultipartFile;
 
 /**
  * 프로필 이미지 업로드 검사(모든 테넌트) — 5MB 이하, PNG·JPG·GIF·WEBP 만.
@@ -27,12 +26,15 @@ public class ProfileImageValidator {
     private static final int HEADER_LENGTH = 12;
 
     private enum ImageFormat {
-        PNG, JPEG, GIF, WEBP;
+        PNG,
+        JPEG,
+        GIF,
+        WEBP;
 
         boolean matches(byte[] header) {
             return switch (this) {
-                case PNG -> startsWith(header, 0, new byte[]{(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'});
-                case JPEG -> startsWith(header, 0, new byte[]{(byte) 0xFF, (byte) 0xD8, (byte) 0xFF});
+                case PNG -> startsWith(header, 0, new byte[] {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1A, '\n'});
+                case JPEG -> startsWith(header, 0, new byte[] {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF});
                 case GIF -> startsWith(header, 0, ascii("GIF87a")) || startsWith(header, 0, ascii("GIF89a"));
                 case WEBP -> startsWith(header, 0, ascii("RIFF")) && startsWith(header, 8, ascii("WEBP"));
             };

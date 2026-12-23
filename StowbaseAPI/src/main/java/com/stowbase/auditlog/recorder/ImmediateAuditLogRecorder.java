@@ -5,11 +5,10 @@ import com.stowbase.auditlog.payload.AuditLogPayload;
 import com.stowbase.auditlog.payload.AuditLogPayloads;
 import com.stowbase.auditlog.sender.AuditLogSender;
 import com.stowbase.auditlog.validator.AuditLogPayloadValidator;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
-
-import java.util.List;
 
 /**
  * {@code @AuditLog} 범위 밖에서 일어나는 이벤트를 바로 보낸다 — ThreadLocal 에 쌓지 않고, 커밋을 기다리지 않는다.
@@ -32,7 +31,9 @@ public class ImmediateAuditLogRecorder {
             return;
         }
         try {
-            List<AuditLogPayload> payloads = contexts.stream().map(c -> AuditLogPayloads.of(c.getEventName(), c, true)).toList();
+            List<AuditLogPayload> payloads = contexts.stream()
+                    .map(c -> AuditLogPayloads.of(c.getEventName(), c, true))
+                    .toList();
             payloads.forEach(validator::validate);
             sender.send(payloads);
         } catch (Exception e) {

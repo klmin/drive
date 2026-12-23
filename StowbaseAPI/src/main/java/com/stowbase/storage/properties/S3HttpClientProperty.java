@@ -1,8 +1,7 @@
 package com.stowbase.storage.properties;
 
-import org.springframework.boot.context.properties.ConfigurationProperties;
-
 import java.time.Duration;
+import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
  * S3 동기 클라이언트(업로드·다운로드·삭제 등 모든 동기 S3 호출)의 HTTP 커넥션 풀 설정({@code storage.http.*}).
@@ -23,15 +22,12 @@ import java.time.Duration;
  * @param tcpKeepAlive                 TCP keep-alive 사용
  */
 @ConfigurationProperties("storage.http")
-public record S3HttpClientProperty
-(
-    Integer maxConnections,
-    Duration connectionAcquisitionTimeout,
-    Duration connectionTimeout,
-    Duration socketTimeout,
-    Boolean tcpKeepAlive
-)
-{
+public record S3HttpClientProperty(
+        Integer maxConnections,
+        Duration connectionAcquisitionTimeout,
+        Duration connectionTimeout,
+        Duration socketTimeout,
+        Boolean tcpKeepAlive) {
     public static final int DEFAULT_MAX_CONNECTIONS = 200;
     public static final Duration DEFAULT_CONNECTION_ACQUISITION_TIMEOUT = Duration.ofSeconds(2);
     public static final Duration DEFAULT_CONNECTION_TIMEOUT = Duration.ofSeconds(2);
@@ -39,7 +35,9 @@ public record S3HttpClientProperty
 
     public S3HttpClientProperty {
         maxConnections = maxConnections == null ? DEFAULT_MAX_CONNECTIONS : maxConnections;
-        connectionAcquisitionTimeout = connectionAcquisitionTimeout == null ? DEFAULT_CONNECTION_ACQUISITION_TIMEOUT : connectionAcquisitionTimeout;
+        connectionAcquisitionTimeout = connectionAcquisitionTimeout == null
+                ? DEFAULT_CONNECTION_ACQUISITION_TIMEOUT
+                : connectionAcquisitionTimeout;
         connectionTimeout = connectionTimeout == null ? DEFAULT_CONNECTION_TIMEOUT : connectionTimeout;
         socketTimeout = socketTimeout == null ? DEFAULT_SOCKET_TIMEOUT : socketTimeout;
         tcpKeepAlive = tcpKeepAlive == null ? Boolean.TRUE : tcpKeepAlive;

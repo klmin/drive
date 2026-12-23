@@ -22,8 +22,12 @@ public class CustomErrorController implements ErrorController {
         Object uri = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI);
         Object message = request.getAttribute(RequestDispatcher.ERROR_MESSAGE);
         Object exception = request.getAttribute(RequestDispatcher.ERROR_EXCEPTION);
-        log.warn("[CustomErrorController] error-page redirect - status : {}, uri : {}, message : {}",
-                status, uri, message, (Throwable) exception);
+        log.warn(
+                "[CustomErrorController] error-page redirect - status : {}, uri : {}, message : {}",
+                status,
+                uri,
+                message,
+                (Throwable) exception);
         return "redirect:/error-page";
     }
 }

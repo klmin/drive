@@ -1,13 +1,12 @@
 package com.stowbase.resource.query;
 
+import java.time.Instant;
 import lombok.Builder;
 import lombok.Getter;
 
-import java.time.Instant;
-
 @Getter
 @Builder
-public class ResourceRestoreChildQuery{
+public class ResourceRestoreChildQuery {
 
     private Long resourceSeq;
     private Integer userSeq;
@@ -17,5 +16,4 @@ public class ResourceRestoreChildQuery{
     private String newFullPathSeq;
     private Integer updateUserSeq;
     private Instant updateDate;
-    
 }

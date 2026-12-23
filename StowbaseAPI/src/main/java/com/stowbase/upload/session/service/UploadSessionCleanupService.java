@@ -3,11 +3,10 @@ package com.stowbase.upload.session.service;
 import com.stowbase.upload.session.data.UploadSessionCleanupTarget;
 import com.stowbase.upload.session.properties.UploadSessionProperty;
 import com.stowbase.upload.session.repository.UploadSessionRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 /**
  * 세션 정리 한 묶음씩(트랜잭션 하나) — 상태 변경과 정리 등록을 같은 트랜잭션으로 묶는다.
@@ -24,7 +23,8 @@ public class UploadSessionCleanupService {
     /** TTL 지난 PENDING → FAILED(EXPIRED) + ABORT(단일 요청이면 DELETE) 등록. @return 처리한 세션 수 */
     @Transactional
     public int expirePendingBatch() {
-        List<UploadSessionCleanupTarget> targets = uploadSessionRepository.expirePending(property.sessionTtl(), property.cleanupBatchSize());
+        List<UploadSessionCleanupTarget> targets =
+                uploadSessionRepository.expirePending(property.sessionTtl(), property.cleanupBatchSize());
         targets.forEach(uploadSessionStorageCleanup::registerBeforeAssemble);
         return targets.size();
     }
@@ -32,7 +32,8 @@ public class UploadSessionCleanupService {
     /** 시간 초과 COMPLETING → FAILED(COMPLETING_TIMEOUT) + ABORT·DELETE 등록(COMPLETING = 미반영이 보장되므로 안전). @return 처리한 세션 수 */
     @Transactional
     public int failStaleCompletingBatch() {
-        List<UploadSessionCleanupTarget> targets = uploadSessionRepository.failStaleCompleting(property.completingTimeout(), property.cleanupBatchSize());
+        List<UploadSessionCleanupTarget> targets =
+                uploadSessionRepository.failStaleCompleting(property.completingTimeout(), property.cleanupBatchSize());
         targets.forEach(uploadSessionStorageCleanup::registerAmbiguous);
         return targets.size();
     }

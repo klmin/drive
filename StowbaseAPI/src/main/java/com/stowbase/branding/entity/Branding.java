@@ -9,12 +9,10 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
-import lombok.experimental.SuperBuilder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
 import org.hibernate.type.YesNoConverter;
-
-import java.time.Instant;
 
 /**
  * tb_branding — 테넌트별 브랜딩(탭 제목·서비스명·이미지 4종 bytea). 테넌트당 1행(UNIQUE tenant_seq), 쓰기는 전부 upsert.
@@ -35,11 +33,14 @@ public class Branding extends BaseAuditEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer brandingSeq;
+
     private Integer tenantSeq;
     private String tabTitle;
     private String serviceName;
+
     @Convert(converter = YesNoConverter.class)
     private Boolean useDefault;
+
     private byte[] faviconData;
     private String faviconContentType;
     private byte[] logoIconData;

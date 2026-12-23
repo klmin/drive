@@ -4,17 +4,16 @@ import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.signup.exception.SignupErrorCode;
 import com.stowbase.signup.service.SignupService;
 import com.stowbase.user.enums.SignupType;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 @Slf4j
 @Component
 public class SignupRegistry {
-    
+
     private final Map<SignupType, SignupService> services = new EnumMap<>(SignupType.class);
 
     public SignupRegistry(List<SignupService> serviceList) {

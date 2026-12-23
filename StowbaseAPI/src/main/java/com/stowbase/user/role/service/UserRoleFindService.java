@@ -1,7 +1,6 @@
 package com.stowbase.user.role.service;
 
 import com.stowbase.user.enums.RoleType;
-
 import java.util.Collection;
 import java.util.Map;
 import java.util.Set;

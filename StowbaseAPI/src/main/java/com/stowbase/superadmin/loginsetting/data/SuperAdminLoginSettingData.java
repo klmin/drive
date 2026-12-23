@@ -1,7 +1,6 @@
 package com.stowbase.superadmin.loginsetting.data;
 
 import com.stowbase.api.v1.auth.enums.LoginType;
-
 import java.time.Instant;
 
 /**
@@ -15,12 +14,24 @@ public record SuperAdminLoginSettingData(
         Integer registerUserSeq,
         Instant registerDate,
         Integer updateUserSeq,
-        Instant updateDate
-) {
+        Instant updateDate) {
 
     /** JPQL 생성자 식용 — 엔티티의 Boolean(YesNoConverter) is_enforced 를 원시 boolean 으로(NOT NULL 컬럼, null 이면 false — 구 변환과 같음). */
-    public SuperAdminLoginSettingData(Integer superAdminLoginSettingSeq, LoginType loginType, Boolean isEnforced,
-                                      Integer registerUserSeq, Instant registerDate, Integer updateUserSeq, Instant updateDate) {
-        this(superAdminLoginSettingSeq, loginType, Boolean.TRUE.equals(isEnforced), registerUserSeq, registerDate, updateUserSeq, updateDate);
+    public SuperAdminLoginSettingData(
+            Integer superAdminLoginSettingSeq,
+            LoginType loginType,
+            Boolean isEnforced,
+            Integer registerUserSeq,
+            Instant registerDate,
+            Integer updateUserSeq,
+            Instant updateDate) {
+        this(
+                superAdminLoginSettingSeq,
+                loginType,
+                Boolean.TRUE.equals(isEnforced),
+                registerUserSeq,
+                registerDate,
+                updateUserSeq,
+                updateDate);
     }
 }

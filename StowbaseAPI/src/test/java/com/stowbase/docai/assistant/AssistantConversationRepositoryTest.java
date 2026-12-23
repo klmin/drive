@@ -1,7 +1,10 @@
 package com.stowbase.docai.assistant;
 
-import com.stowbase.common.StowbaseFixtures;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.tuple;
+
 import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.StowbaseFixtures;
 import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.docai.assistant.search.FileHit;
@@ -12,22 +15,18 @@ import com.stowbase.docai.llm.LlmUsage;
 import com.stowbase.docai.qa.QaSource;
 import com.stowbase.docai.qa.QaStatus;
 import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.RoleType;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-
-import java.time.Instant;
-import java.time.temporal.ChronoUnit;
-import com.stowbase.resource.enums.ResourceSortField;
-import com.stowbase.resource.enums.ResourceType;
-import java.time.LocalDate;
-import java.util.List;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.tuple;
 
 @DisplayName("AssistantConversationRepository — PostgreSQL Testcontainers")
 class AssistantConversationRepositoryTest extends RepositoryTest {
@@ -36,6 +35,7 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
 
     @Autowired
     private AssistantConversationRepository repository;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -56,13 +56,25 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
         long trashed = fixtures.file(me, null, "버린.txt");
         jdbc.update("UPDATE tb_resource SET is_delete = 'Y' WHERE user_seq = ? AND resource_seq = ?", me, trashed);
 
-        var items = repository.findScopeItems(List.of(new PartitionKey(me, folder), new PartitionKey(other, file), new PartitionKey(me, trashed),
-                                                      new PartitionKey(me, file)));   // 소유자가 다르면 다른 리소스
+        var items = repository.findScopeItems(List.of(
+                new PartitionKey(me, folder),
+                new PartitionKey(other, file),
+                new PartitionKey(me, trashed),
+                new PartitionKey(me, file))); // 소유자가 다르면 다른 리소스
 
-        assertThat(items).containsExactlyInAnyOrder(new ScopeItem(me, folder, "영업팀", true), new ScopeItem(other, file, "계약서.pdf", false));
+        assertThat(items)
+                .containsExactlyInAnyOrder(
+                        new ScopeItem(me, folder, "영업팀", true), new ScopeItem(other, file, "계약서.pdf", false));
     }
 
-    private static Turn answered(String question, String searchQuestion, QaStatus status, String answer, List<QaSource> sources, String model, Instant at) {
+    private static Turn answered(
+            String question,
+            String searchQuestion,
+            QaStatus status,
+            String answer,
+            List<QaSource> sources,
+            String model,
+            Instant at) {
         return new Turn(0, question, searchQuestion, status, answer, sources, model, null, List.of(), at);
     }
 
@@ -72,8 +84,14 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
         long seq = repository.insertConversation(me, StowbaseFixtures.DEFAULT_TENANT, "첫 질문", scope, T0);
         var source = new QaSource(1, other, 20, "a.pdf", 3, "앞부분");
 
-        repository.insertTurn(seq, answered("첫 질문", "첫 질문", QaStatus.ANSWERED, "답 [1]", List.of(source), "m", T0.plusSeconds(1)), new LlmUsage(10, 5));
-        repository.insertTurn(seq, answered("그거?", "A 납기?", QaStatus.NO_SOURCES, null, List.of(), null, T0.plusSeconds(2)), LlmUsage.NONE);
+        repository.insertTurn(
+                seq,
+                answered("첫 질문", "첫 질문", QaStatus.ANSWERED, "답 [1]", List.of(source), "m", T0.plusSeconds(1)),
+                new LlmUsage(10, 5));
+        repository.insertTurn(
+                seq,
+                answered("그거?", "A 납기?", QaStatus.NO_SOURCES, null, List.of(), null, T0.plusSeconds(2)),
+                LlmUsage.NONE);
 
         Conversation c = repository.find(seq, me).orElseThrow();
         assertThat(c.scope()).isEqualTo(scope);
@@ -81,19 +99,36 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
         assertThat(c.updatedAt()).isEqualTo(T0.plusSeconds(2));
         assertThat(repository.findTurns(seq)).extracting(Turn::question).containsExactly("첫 질문", "그거?");
         assertThat(repository.findTurns(seq).getFirst().sources()).containsExactly(source);
-        assertThat(repository.findRecentTurns(seq, 1)).extracting(Turn::searchQuestion, Turn::status).containsExactly(tuple("A 납기?", QaStatus.NO_SOURCES));
-        assertThat(jdbc.queryForObject("SELECT input_tokens FROM tb_ai_turn WHERE conversation_seq = ? ORDER BY turn_seq LIMIT 1", Integer.class, seq)).isEqualTo(10);
+        assertThat(repository.findRecentTurns(seq, 1))
+                .extracting(Turn::searchQuestion, Turn::status)
+                .containsExactly(tuple("A 납기?", QaStatus.NO_SOURCES));
+        assertThat(jdbc.queryForObject(
+                        "SELECT input_tokens FROM tb_ai_turn WHERE conversation_seq = ? ORDER BY turn_seq LIMIT 1",
+                        Integer.class,
+                        seq))
+                .isEqualTo(10);
     }
 
     @Test
     void 찾기_턴의_조건과_결과가_그대로_돌아온다() {
         long seq = repository.insertConversation(me, StowbaseFixtures.DEFAULT_TENANT, "견적서", List.of(), T0);
-        var criteria = new FileSearchCriteria("견적서", FileType.PDF, null, "김철수", List.of(new Owner("cs.kim@acme.com", "김철수")), Period.LAST_MONTH,
-                                              LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), ResourceSortField.UPDATE, SortOrder.DESC);
+        var criteria = new FileSearchCriteria(
+                "견적서",
+                FileType.PDF,
+                null,
+                "김철수",
+                List.of(new Owner("cs.kim@acme.com", "김철수")),
+                Period.LAST_MONTH,
+                LocalDate.of(2026, 11, 1),
+                LocalDate.of(2026, 11, 30),
+                ResourceSortField.UPDATE,
+                SortOrder.DESC);
         var hit = new FileHit(other, 20, "견적서.pdf", ResourceType.FILE, "pdf", "김철수", 1234L, T0, "<em>견적서</em>");
 
-        Turn saved = repository.insertTurn(seq, new Turn(0, "견적서 찾아줘", "견적서", QaStatus.FILES, null, List.of(), "router", criteria, List.of(hit), T0),
-                                           new LlmUsage(90, 20));
+        Turn saved = repository.insertTurn(
+                seq,
+                new Turn(0, "견적서 찾아줘", "견적서", QaStatus.FILES, null, List.of(), "router", criteria, List.of(hit), T0),
+                new LlmUsage(90, 20));
 
         assertThat(saved.turnSeq()).isPositive();
         assertThat(repository.findTurns(seq)).singleElement().isEqualTo(saved);
@@ -112,9 +147,12 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
     void 목록은_마지막_턴_순이고_커서로_이어진다() {
         long a = repository.insertConversation(me, null, "a", List.of(), T0);
         long b = repository.insertConversation(me, null, "b", List.of(), T0.plusSeconds(10));
-        long c = repository.insertConversation(me, null, "c", List.of(), T0.plusSeconds(10));   // b 와 같은 시각 — seq 로 가른다
+        long c = repository.insertConversation(me, null, "c", List.of(), T0.plusSeconds(10)); // b 와 같은 시각 — seq 로 가른다
         repository.insertConversation(other, null, "남의 것", List.of(), T0.plusSeconds(20));
-        repository.insertTurn(a, answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, T0.plusSeconds(30)), LlmUsage.NONE);   // a 를 다시 썼다
+        repository.insertTurn(
+                a,
+                answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, T0.plusSeconds(30)),
+                LlmUsage.NONE); // a 를 다시 썼다
 
         var first = repository.findPage(me, null, 2);
         assertThat(first).extracting(Conversation::conversationSeq).containsExactly(a, c);
@@ -127,17 +165,24 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
     void 사용자_삭제와_보존_기간_정리는_턴까지_지운다() {
         Instant now = Instant.now().truncatedTo(ChronoUnit.MILLIS);
         long old = repository.insertConversation(me, null, "old", List.of(), now.minus(100, ChronoUnit.DAYS));
-        repository.insertTurn(old, answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, now.minus(91, ChronoUnit.DAYS)), LlmUsage.NONE);
+        repository.insertTurn(
+                old,
+                answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, now.minus(91, ChronoUnit.DAYS)),
+                LlmUsage.NONE);
         long recent = repository.insertConversation(me, null, "recent", List.of(), now);
         long others = repository.insertConversation(other, null, "other", List.of(), now);
-        repository.insertTurn(others, answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, now), LlmUsage.NONE);
+        repository.insertTurn(
+                others, answered("q", "q", QaStatus.NO_SOURCES, null, List.of(), null, now), LlmUsage.NONE);
 
-        assertThat(repository.deleteUpdatedBefore(now.minus(90, ChronoUnit.DAYS))).isEqualTo(1);
+        assertThat(repository.deleteUpdatedBefore(now.minus(90, ChronoUnit.DAYS)))
+                .isEqualTo(1);
         assertThat(repository.find(old, me)).isEmpty();
         assertThat(repository.find(recent, me)).isPresent();
 
         assertThat(repository.deleteByUsers(List.of(other))).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_ai_turn WHERE conversation_seq IN (?, ?)", Long.class, old, others)).isZero();
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM tb_ai_turn WHERE conversation_seq IN (?, ?)", Long.class, old, others))
+                .isZero();
         assertThat(repository.find(recent, me)).isPresent();
     }
 }

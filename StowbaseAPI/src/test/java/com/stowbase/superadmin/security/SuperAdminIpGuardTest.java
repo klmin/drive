@@ -1,8 +1,14 @@
 package com.stowbase.superadmin.security;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.stowbase.access.exception.AccessErrorCode;
 import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.superadmin.properties.SuperAdminIpProperty;
+import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -10,13 +16,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-
-import java.util.List;
-import java.util.stream.Stream;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatNoException;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @DisplayName("SuperAdminIpGuard 단위 테스트")
 class SuperAdminIpGuardTest {
@@ -42,8 +41,8 @@ class SuperAdminIpGuardTest {
         void differentIp_throwsBlockedIp() {
             assertThatThrownBy(() -> guard.checkAllowed("10.0.0.2"))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
-                            .isEqualTo(AccessErrorCode.BLOCKED_IP));
+                    .satisfies(ex ->
+                            assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(AccessErrorCode.BLOCKED_IP));
         }
     }
 
@@ -59,8 +58,7 @@ class SuperAdminIpGuardTest {
                     Arguments.of("192.168.0.0", "네트워크 주소"),
                     Arguments.of("192.168.0.1", "범위 첫 호스트"),
                     Arguments.of("192.168.0.100", "범위 중간"),
-                    Arguments.of("192.168.0.255", "범위 마지막")
-            );
+                    Arguments.of("192.168.0.255", "범위 마지막"));
         }
 
         Stream<Arguments> outOfRange() {
@@ -68,8 +66,7 @@ class SuperAdminIpGuardTest {
                     Arguments.of("192.168.1.0", "다음 서브넷"),
                     Arguments.of("192.168.1.1", "다른 대역"),
                     Arguments.of("10.0.0.1", "완전 다른 IP"),
-                    Arguments.of("172.16.0.1", "다른 사설")
-            );
+                    Arguments.of("172.16.0.1", "다른 사설"));
         }
 
         @ParameterizedTest(name = "[{index}] {0} ({1}) → 통과")
@@ -85,8 +82,8 @@ class SuperAdminIpGuardTest {
         void outsideCidr_throwsBlockedIp(String ip, String description) {
             assertThatThrownBy(() -> guard.checkAllowed(ip))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
-                            .isEqualTo(AccessErrorCode.BLOCKED_IP));
+                    .satisfies(ex ->
+                            assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(AccessErrorCode.BLOCKED_IP));
         }
     }
 
@@ -101,8 +98,7 @@ class SuperAdminIpGuardTest {
             return Stream.of(
                     Arguments.of("10.0.0.1", "단일 IP 정확 일치"),
                     Arguments.of("192.168.0.50", "CIDR 대역 내"),
-                    Arguments.of("172.16.5.5", "두 번째 단일 IP")
-            );
+                    Arguments.of("172.16.5.5", "두 번째 단일 IP"));
         }
 
         @ParameterizedTest(name = "[{index}] {0} ({1}) → 통과")
@@ -117,8 +113,8 @@ class SuperAdminIpGuardTest {
         void noneMatch_throwsBlockedIp() {
             assertThatThrownBy(() -> guard.checkAllowed("8.8.8.8"))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
-                            .isEqualTo(AccessErrorCode.BLOCKED_IP));
+                    .satisfies(ex ->
+                            assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(AccessErrorCode.BLOCKED_IP));
         }
     }
 
@@ -133,8 +129,8 @@ class SuperAdminIpGuardTest {
         void nullClientIp_throwsBlockedIp() {
             assertThatThrownBy(() -> guard.checkAllowed(null))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
-                            .isEqualTo(AccessErrorCode.BLOCKED_IP));
+                    .satisfies(ex ->
+                            assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(AccessErrorCode.BLOCKED_IP));
         }
 
         @Test
@@ -142,8 +138,8 @@ class SuperAdminIpGuardTest {
         void blankClientIp_throwsBlockedIp() {
             assertThatThrownBy(() -> guard.checkAllowed(""))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
-                            .isEqualTo(AccessErrorCode.BLOCKED_IP));
+                    .satisfies(ex ->
+                            assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(AccessErrorCode.BLOCKED_IP));
         }
 
         @Test
@@ -151,8 +147,8 @@ class SuperAdminIpGuardTest {
         void invalidIpFormat_throwsBlockedIp() {
             assertThatThrownBy(() -> guard.checkAllowed("not-an-ip"))
                     .isInstanceOf(ApiRuntimeException.class)
-                    .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
-                            .isEqualTo(AccessErrorCode.BLOCKED_IP));
+                    .satisfies(ex ->
+                            assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(AccessErrorCode.BLOCKED_IP));
         }
     }
 }
