@@ -82,8 +82,10 @@ class AdminToolsUserNameLengthTest {
 
     private static void verify(Object useCase, Function<String, McpToolResult<?>> tool) {
         assertThat(tool.apply("가".repeat(51)).error()).contains("최대 50자");
+        assertThat(tool.apply("😀".repeat(51)).error()).contains("최대 50자입니다: 51자");
         verifyNoInteractions(useCase);
         assertThat(tool.apply("가".repeat(50)).error()).isNull();
+        assertThat(tool.apply("😀".repeat(50)).error()).isNull();
         assertThat(mockingDetails(useCase).getInvocations()).isNotEmpty();
     }
 }
