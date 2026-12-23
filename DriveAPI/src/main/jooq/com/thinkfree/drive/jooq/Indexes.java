@@ -134,5 +134,6 @@ public class Indexes {
     public static final Index IDX_USER_SSO_IDENTITY_USER_SEQ = Internal.createIndex(DSL.name("idx_user_sso_identity_user_seq"), TbUserSsoIdentity.TB_USER_SSO_IDENTITY, new OrderField[] { TbUserSsoIdentity.TB_USER_SSO_IDENTITY.USER_SEQ }, false);
     public static final Index IDX_USER_STATUS = Internal.createIndex(DSL.name("idx_user_status"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.STATUS }, false);
     public static final Index IDX_USER_TENANT = Internal.createIndex(DSL.name("idx_user_tenant"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.TENANT_SEQ }, false);
+    public static final Index IDX_USER_USER_ID = Internal.createIndex(DSL.name("idx_user_user_id"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.USER_ID }, false);
     public static final Index IDX_USER_USER_NAME = Internal.createIndex(DSL.name("idx_user_user_name"), TbUser.TB_USER, new OrderField[] { TbUser.TB_USER.USER_NAME }, false);
 }

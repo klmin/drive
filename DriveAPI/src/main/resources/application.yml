@@ -10,6 +10,11 @@ spring:
     hikari:
       minimum-idle: 10
       maximum-pool-size: 50
+      # 쿼리 실행 계획을 연결마다 한 번만 만들어 재사용한다 — 조인·파티션이 많은 목록·권한 쿼리는 실행보다 계획이 훨씬 오래 걸린다.
+      #   두 설정이 함께 있어야 한다: plan_cache_mode 는 준비된 쿼리에만 듣고, 드라이버 기본값(5)은 연결마다 5번 실행한 뒤에야 준비된 쿼리로 바꾼다
+      connection-init-sql: SET plan_cache_mode = ${DRIVE_DATABASE_PLAN_CACHE_MODE:force_generic_plan}
+      data-source-properties:
+        prepareThreshold: 1
   jackson:
     time-zone: ${drive.time-zone}
   # @Scheduled 실행 스레드 수 — 기본 1 이면 오래 걸리는 작업(삭제 대기열·휴지통 정리·라이선스 인증)이 다른 작업(매분 잠금 정리 등)을 밀어낸다.

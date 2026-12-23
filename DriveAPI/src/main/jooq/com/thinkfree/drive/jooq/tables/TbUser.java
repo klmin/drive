@@ -301,7 +301,7 @@ public class TbUser extends TableImpl<TbUserRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_USER_DELETE_SCHEDULE_TIME, Indexes.IDX_USER_PENDING_DELETE_SORT, Indexes.IDX_USER_STATUS, Indexes.IDX_USER_TENANT, Indexes.IDX_USER_USER_NAME);
+        return Arrays.asList(Indexes.IDX_USER_DELETE_SCHEDULE_TIME, Indexes.IDX_USER_PENDING_DELETE_SORT, Indexes.IDX_USER_STATUS, Indexes.IDX_USER_TENANT, Indexes.IDX_USER_USER_ID, Indexes.IDX_USER_USER_NAME);
     }
 
     @Override
