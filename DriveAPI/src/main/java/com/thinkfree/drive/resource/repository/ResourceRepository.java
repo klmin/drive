@@ -5,7 +5,6 @@ import com.thinkfree.drive.resource.data.ResourceCopyNumbers;
 import com.thinkfree.drive.resource.data.ResourceDetailData;
 import com.thinkfree.drive.resource.entity.Resource;
 import com.thinkfree.drive.resource.query.*;
-
 import java.util.List;
 
 /**
@@ -34,17 +33,25 @@ public interface ResourceRepository {
     List<Long> lockSubtree(int userSeq, String fullPathSeq);
     /** 행 FOR UPDATE 잠금만 — 없는 행이면 아무것도 안 잠김(존재 확인은 호출부) */
     void lockRow(int userSeq, long resourceSeq);
+
     int delete(ResourceDeleteQuery query);
     /** 폴더 삭제 — full_path_seq 하위 전체 + 자기 자신(UPDATE … FROM) */
     int updateIsDeleteByFullPathSeq(ResourceDeleteStateQuery query);
+
     int updateFullPathForChildFolders(ResourcePathUpdateQuery query);
+
     int restoreChildResources(ResourceRestoreChildQuery query);
+
     int deleteByResourceSeqList(ResourceDeleteSeqListQuery query);
+
     int updateUserSeqForResources(ResourcesUserUpdateQuery query);
     /** 덮어쓰기(업로드 세션 커밋) — 저장 key 를 baseKey 일 때만 newKey 로 바꾸고 크기·수정 감사 갱신(낙관적 비교). 쓴 감사 값, 0행(없음·그 사이 내용 바뀜)이면 null */
     UpdateStamp overwrite(int userSeq, long resourceSeq, long sizeByte, String newKey, String baseKey);
+
     int revertOverwrite(ResourceRevertOverWriteQuery query);
+
     int deleteByUserSeqList(List<Integer> userSeqList);
+
     int updateExpiredLocks(ResourceLockExpireQuery query);
     /** 공유 링크 토큰 — 토큰이 없을 때만 대입(동시 발급이면 먼저 쓴 쪽이 이김), 수정 감사 그대로. 반영 행 수(0 = 이미 있음·없는 행) */
     int applyShareTokenIfAbsent(int userSeq, long resourceSeq, String shareToken);

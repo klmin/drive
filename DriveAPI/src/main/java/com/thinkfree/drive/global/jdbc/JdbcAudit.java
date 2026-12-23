@@ -2,7 +2,6 @@ package com.thinkfree.drive.global.jdbc;
 
 import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
 import com.thinkfree.drive.util.SecurityUtil;
-
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
@@ -18,8 +17,7 @@ import java.time.temporal.ChronoUnit;
  */
 public final class JdbcAudit {
 
-    private JdbcAudit() {
-    }
+    private JdbcAudit() {}
 
     /** 감사 사용자 — 시큐리티 사용자, 없으면 선언 값. */
     public static Integer userSeqOr(Integer declared) {
