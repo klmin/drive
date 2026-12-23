@@ -40,7 +40,7 @@ public class DocumentSummaryService {
     public SummaryView find(int userSeq, long resourceSeq) {
         DocumentSource source = liveFileFinder.require(userSeq, resourceSeq);
         Optional<DocumentIndexState> state =
-                documentRepository.findIndex(userSeq, resourceSeq).filter(s -> s.processed(source.storageKey()));
+                documentRepository.findIndex(userSeq, resourceSeq).filter(s -> settled(s, source));
         Optional<SummaryView> unavailable = state.flatMap(DocumentSummaryService::unavailable);
         if (unavailable.isPresent()) {
             return unavailable.get();
@@ -105,16 +105,21 @@ public class DocumentSummaryService {
     private DocumentIndexState extractedState(DocumentSource source) {
         var state = documentRepository
                 .findIndex(source.userSeq(), source.resourceSeq())
-                .filter(s -> s.processed(source.storageKey()));
+                .filter(s -> settled(s, source));
         if (state.isPresent()) {
             return state.get();
         }
         extractionService.extract(source.userSeq(), source.resourceSeq(), Instant.now());
         return documentRepository
                 .findIndex(source.userSeq(), source.resourceSeq())
-                .filter(s -> s.processed(source.storageKey()))
+                .filter(s -> settled(s, source))
                 // 추출 중 내용이 또 바뀌었다 — 다시 누르면 된다
                 .orElseThrow(() -> ApiRuntimeException.type(DocumentAiErrorCode.SUMMARY_FAILED));
+    }
+
+    /** 더 추출할 것이 없다 — 끝났거나, OCR 을 요청해 두고 기다린다 */
+    private static boolean settled(DocumentIndexState state, DocumentSource source) {
+        return state.processed(source.storageKey()) || state.awaitingOcr(source.storageKey());
     }
 
     private static Optional<SummaryView> unavailable(DocumentIndexState state) {
@@ -122,7 +127,8 @@ public class DocumentSummaryService {
             case UNSUPPORTED -> Optional.of(SummaryView.of(SummaryStatus.UNSUPPORTED));
             case TOO_LARGE -> Optional.of(SummaryView.of(SummaryStatus.TOO_LARGE));
             case FAILED -> Optional.of(SummaryView.of(SummaryStatus.EXTRACTION_FAILED));
-            case PENDING, EXTRACTED, INDEXED -> Optional.empty();
+            case PENDING -> Optional.of(SummaryView.of(SummaryStatus.RECOGNIZING));
+            case EXTRACTED, INDEXED -> Optional.empty();
         };
     }
 

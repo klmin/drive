@@ -4587,10 +4587,10 @@ export interface components {
         ResourceSummaryResponse: {
             /**
              * Status
-             * @description READY: summary is available. NOT_GENERATED: request one with POST. UNSUPPORTED, TOO_LARGE, EXTRACTION_FAILED: the file's text cannot be summarized.
+             * @description READY: summary is available. NOT_GENERATED: request one with POST. RECOGNIZING: text in the image or scanned document is still being read; request again later. UNSUPPORTED, TOO_LARGE, EXTRACTION_FAILED: the file's text cannot be summarized.
              * @enum {string|null}
              */
-            status: "READY" | "NOT_GENERATED" | "UNSUPPORTED" | "TOO_LARGE" | "EXTRACTION_FAILED" | null;
+            status: "READY" | "NOT_GENERATED" | "RECOGNIZING" | "UNSUPPORTED" | "TOO_LARGE" | "EXTRACTION_FAILED" | null;
             /**
              * Summary
              * @description Summary text (plain text with '- ' bullet lines). Present only when status is READY.

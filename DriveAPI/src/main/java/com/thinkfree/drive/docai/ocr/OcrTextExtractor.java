@@ -1,0 +1,146 @@
+package com.thinkfree.drive.docai.ocr;
+
+import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.thinkfree.drive.docai.extract.ExtractedText;
+import com.thinkfree.drive.docai.extract.ExtractionException;
+import com.thinkfree.drive.docai.extract.ExtractionException.Reason;
+import com.thinkfree.drive.docai.extract.TextExtractor;
+import com.thinkfree.drive.render.PageFormat;
+import com.thinkfree.drive.render.PageRenderer;
+import com.thinkfree.drive.render.RenderException;
+import com.thinkfree.drive.render.RenderLimits;
+import com.thinkfree.drive.render.RenderProcessException;
+import com.thinkfree.drive.render.RenderSpec;
+import com.thinkfree.drive.render.RenderedPages;
+import com.thinkfree.drive.render.WorkDirectory;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * 그림 속 글자 읽기 — 원본을 쪽 그림으로 풀고(격리 프로세스) 쪽마다 tesseract 로 읽는다.
+ * 쪽 수·시간·글자 수 상한에 걸리면 실패가 아니라 거기까지 읽은 것을 잘림(truncated)으로 돌려준다.
+ */
+@Slf4j
+public class OcrTextExtractor implements TextExtractor {
+
+    private final DocumentAiProperty.Ocr property;
+    private final int writeLimit;
+    private final Tesseract engine;
+    private final PageRenderer renderer;
+    private final RenderSpec spec;
+    private final boolean available;
+
+    public OcrTextExtractor(DocumentAiProperty.Ocr property, int writeLimit) {
+        this.property = property;
+        this.writeLimit = writeLimit;
+        this.engine = new Tesseract(property);
+        this.renderer = new PageRenderer(
+                new RenderLimits(property.maxPixels(), property.renderTimeout(), property.renderMaxHeap()));
+        this.spec = new RenderSpec(PageFormat.PNG, property.maxEdge(), property.maxPages());
+        this.available = property.enabled() && engine.available();
+        if (property.enabled() && !available) {
+            log.warn(
+                    "[Ocr] '{}' with languages '{}' not found — scanned documents and images stay unsearchable",
+                    property.command(),
+                    property.languages());
+        }
+    }
+
+    /** 이 서버가 이 형식의 그림 속 글자를 읽을 수 있는지 */
+    public boolean supports(String ext) {
+        return available && renderer.supports(ext);
+    }
+
+    /** 켰는데 엔진이 없는 서버인지 */
+    boolean missing() {
+        return property.enabled() && !available;
+    }
+
+    @Override
+    public ExtractedText extract(Path file, String ext) throws ExtractionException {
+        long deadline = System.nanoTime() + property.timeout().toNanos();
+        try (var work = WorkDirectory.create("ocr-")) {
+            return read(renderer.render(file, ext, spec, work.path()), deadline);
+        } catch (RenderException e) {
+            throw unreadable(e);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
+    private ExtractedText read(RenderedPages pages, long deadline) throws IOException, ExtractionException {
+        var text = new StringBuilder();
+        List<Integer> pageStarts = new ArrayList<>();
+        boolean truncated = pages.truncated();
+        RenderProcessException crash = null;
+        ExtractionException timeout = null;
+        for (Path page : pages.files()) {
+            Optional<String> recognized;
+            try {
+                recognized = recognize(page, deadline);
+            } catch (RenderProcessException e) { // 다시 해도 죽는다 — 그 쪽만 건너뛴다
+                log.warn("[Ocr] page skipped: {}", page.getFileName(), e);
+                crash = e;
+                truncated = true;
+                pageStarts.add(text.length());
+                continue;
+            }
+            if (recognized.isEmpty()) {
+                timeout = new ExtractionException(Reason.TIMEOUT, "exceeded " + property.timeout(), null);
+                truncated = true;
+                break;
+            }
+            pageStarts.add(text.length());
+            text.append(recognized.get()).append('\n');
+            if (text.length() > writeLimit) {
+                text.setLength(writeLimit);
+                truncated = true;
+                break;
+            }
+        }
+        if (text.toString().isBlank()) { // 다 읽어 보지 못했으면 "글자가 없다"고 할 수 없다
+            if (crash != null) {
+                throw crash;
+            }
+            if (timeout != null) {
+                throw timeout;
+            }
+            if (pages.failure() != null) {
+                throw unreadable(pages.failure());
+            }
+        }
+        return new ExtractedText(text.toString(), pageStarts, truncated);
+    }
+
+    /** 죽으면 한 번 더 읽는다 — 서버가 잠깐 바빠 죽은 것이면 살아난다 */
+    private Optional<String> recognize(Path page, long deadline) throws IOException {
+        try {
+            return engine.recognize(page, remaining(deadline));
+        } catch (RenderProcessException e) {
+            log.info("[Ocr] page crashed, reading once more: {}, {}", page.getFileName(), e.getMessage());
+            return engine.recognize(page, remaining(deadline));
+        }
+    }
+
+    private static Duration remaining(long deadline) {
+        return Duration.ofNanos(Math.max(1, deadline - System.nanoTime()));
+    }
+
+    private static ExtractionException unreadable(RenderException e) {
+        return new ExtractionException(reasonOf(e), e.getMessage(), e);
+    }
+
+    private static Reason reasonOf(RenderException e) {
+        return switch (e.getMessage()) {
+            case "TIMEOUT" -> Reason.TIMEOUT;
+            case "ENCRYPTED" -> Reason.ENCRYPTED;
+            default -> Reason.PARSE_ERROR;
+        };
+    }
+}

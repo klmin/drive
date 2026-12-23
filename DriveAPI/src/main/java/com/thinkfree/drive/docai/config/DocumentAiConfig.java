@@ -3,7 +3,6 @@ package com.thinkfree.drive.docai.config;
 import com.thinkfree.drive.application.file.properties.FileContentProperty;
 import com.thinkfree.drive.docai.extract.Chunker;
 import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.extract.TextExtractor;
 import com.thinkfree.drive.docai.extract.TikaTextExtractor;
 import com.thinkfree.drive.docai.index.DocumentIndexingService;
 import com.thinkfree.drive.docai.index.Embedder;
@@ -14,6 +13,9 @@ import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SpringAiEmbedder;
 import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.thinkfree.drive.docai.ocr.OcrQueue;
+import com.thinkfree.drive.docai.ocr.OcrTextExtractor;
+import com.thinkfree.drive.docai.ocr.OcrWorker;
 import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
 import com.thinkfree.drive.docai.qa.ResourcePermissionAccessGuard;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
@@ -42,7 +44,7 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * 문서 파이프라인 빈 — 본문 추출·색인·키워드 검색. 포트(TextExtractor·Embedder·SearchIndex) 구현을 여기서 고른다.
  * LLM 이 필요한 기능(요약·유사 문서·Q&A·어시스턴트)은 {@link DocumentLlmConfig}.
- * 컨슈머(DocumentEventListener)는 워커 토글이 켜진 프로세스에만 — 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 끈다.
+ * 컨슈머(DocumentEventListener)와 OCR 워커(OcrWorker)는 워커 토글이 켜진 프로세스에만 — 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 끈다.
  */
 @Slf4j
 @Configuration(proxyBeanMethods = false)
@@ -56,6 +58,11 @@ public class DocumentAiConfig {
     @Bean(destroyMethod = "close")
     TikaTextExtractor textExtractor(DocumentAiProperty property, FileContentProperty fileContentProperty) {
         return new TikaTextExtractor(property.extract(), fileContentProperty);
+    }
+
+    @Bean
+    OcrTextExtractor ocrTextExtractor(DocumentAiProperty property) {
+        return new OcrTextExtractor(property.ocr(), property.extract().writeLimit());
     }
 
     @Bean
@@ -102,7 +109,8 @@ public class DocumentAiConfig {
             DocumentRepository documentRepository,
             DocumentAiTenantPolicy tenantPolicy,
             StorageService storageService,
-            TextExtractor textExtractor,
+            TikaTextExtractor textExtractor,
+            OcrTextExtractor ocr,
             OutboxAppender outboxAppender,
             TransactionTemplate tx,
             DocumentAiProperty property,
@@ -113,6 +121,7 @@ public class DocumentAiConfig {
                 tenantPolicy,
                 storageService,
                 textExtractor,
+                ocr,
                 Chunker.of(property.chunk()),
                 outboxAppender,
                 tx,
@@ -181,5 +190,16 @@ public class DocumentAiConfig {
             DocumentIndexingService indexingService,
             DocumentMetadataService metadataService) {
         return new DocumentEventListener(jsonMapper, extractionService, indexingService, metadataService);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "drive.document.worker.enabled", havingValue = "true", matchIfMissing = true)
+    OcrWorker ocrWorker(
+            OcrQueue queue,
+            DocumentExtractionService extractionService,
+            OcrTextExtractor engine,
+            TransactionTemplate tx,
+            DocumentAiProperty property) {
+        return new OcrWorker(queue, extractionService, engine, tx, property.ocr());
     }
 }

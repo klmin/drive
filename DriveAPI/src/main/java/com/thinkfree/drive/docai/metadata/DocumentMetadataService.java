@@ -132,7 +132,7 @@ public class DocumentMetadataService {
     }
 
     /**
-     * 다시 처리할 이벤트 — 청크가 있으면 색인 단계(extracted), 없으면 추출부터(내용 변경).
+     * 다시 처리할 이벤트 — 청크가 있으면 색인 단계(extracted), 처리한 적이 없으면 추출부터(내용 변경). OCR 대기(PENDING)는 대기열에 그대로 있다.
      *
      * @param includeIndexed 이미 색인된 파일도 다시 색인할지(복원: 휴지통 때 색인에서 지웠다)
      */

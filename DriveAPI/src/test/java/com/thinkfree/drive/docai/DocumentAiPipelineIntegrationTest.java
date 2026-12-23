@@ -22,6 +22,7 @@ import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SimilarFile;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.thinkfree.drive.docai.ocr.OcrFixtures;
 import com.thinkfree.drive.docai.qa.DocumentQaService;
 import com.thinkfree.drive.docai.qa.QaAnswer;
 import com.thinkfree.drive.docai.qa.QaSource;
@@ -40,6 +41,7 @@ import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.partition.PartitionKey;
+import com.thinkfree.drive.pii.backfill.PiiBackfillService;
 import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.resource.service.ResourceService;
 import com.thinkfree.drive.storage.service.StorageService;
@@ -121,6 +123,7 @@ class DocumentAiPipelineIntegrationTest {
         registry.add("drive.document.topic.retry-attempts", () -> "1");
         registry.add("drive.document.topic.retry-initial-interval", () -> "100ms");
         registry.add("drive.outbox.relay-interval", () -> "200ms");
+        registry.add("drive.document.ocr.enabled", () -> "true");
         registry.add("drive.document.search.enabled", () -> "true");
         registry.add("drive.document.assistant.search.enabled", () -> "true");
     }
@@ -163,6 +166,9 @@ class DocumentAiPipelineIntegrationTest {
 
     @Autowired
     DocumentAiTenantPolicy tenantPolicy;
+
+    @Autowired
+    PiiBackfillService piiBackfillService;
 
     @Autowired
     DocumentRepository documentRepository;
@@ -211,6 +217,7 @@ class DocumentAiPipelineIntegrationTest {
                         "tb_document_chunk",
                         "tb_document_summary",
                         "tb_document_index",
+                        "tb_ocr_turn",
                         "tb_ai_conversation",
                         "tb_resource",
                         "tb_user_role",
@@ -347,7 +354,7 @@ class DocumentAiPipelineIntegrationTest {
 
     @Test
     void 지원하지_않는_형식과_빈_본문은_상태로_남는다() {
-        long image = commit(f -> f.file(user, null, "photo.png"));
+        long image = commit(f -> f.file(user, null, "archive.zip"));
         attachContent(image, "not a document");
         long empty = commit(f -> f.file(user, null, "empty.txt"));
         attachContent(empty, "   ");
@@ -357,6 +364,36 @@ class DocumentAiPipelineIntegrationTest {
 
         awaitStatus(image, "UNSUPPORTED");
         awaitStatus(empty, "FAILED");
+    }
+
+    @Test
+    void 스캔한_이미지는_OCR_로_읽어_색인한다() throws Exception {
+        OcrFixtures.assumeEngine();
+        long image = commit(f -> f.file(user, null, "scan.png"));
+        attachContent(user, image, OcrFixtures.png("Zephyr Contract Scan"));
+
+        // 파이프라인보다 먼저 요약을 누르면 기다리라고 한다
+        assertThat(summaryService.generate(user, image, user).status()).isEqualTo(SummaryStatus.RECOGNIZING);
+
+        awaitStatus(image, "INDEXED");
+        assertThat(summaryService.generate(user, image, user).summary()).contains("Zephyr Contract Scan");
+    }
+
+    @Test
+    void 탐지만_켠_테넌트가_OCR_이_없던_때_올린_이미지는_백필로_읽어_검사한다() throws Exception {
+        OcrFixtures.assumeEngine();
+        long image = commit(f -> f.file(piiUser, null, "old-scan.png"));
+        attachContent(piiUser, image, OcrFixtures.png("RRN 900101-1234568"));
+        commitSql(
+                "INSERT INTO tb_document_index (user_seq, resource_seq, version_number, content_key, status, update_date) "
+                        + "SELECT user_seq, resource_seq, 1, resource_save_name, 'UNSUPPORTED', now() FROM tb_resource "
+                        + "WHERE user_seq = " + piiUser + " AND resource_seq = " + image);
+
+        piiBackfillService.enqueueTenant(piiTenant);
+
+        await().atMost(WAIT).untilAsserted(() -> assertThat(piiScan(image)).hasSize(1));
+        awaitStatus(piiUser, image, "EXTRACTED");
+        assertThat(ocrTurns(piiUser)).isEqualTo(1);
     }
 
     @Test
@@ -379,7 +416,7 @@ class DocumentAiPipelineIntegrationTest {
         assertThat(summaryService.find(user, file).status()).isEqualTo(SummaryStatus.NOT_GENERATED);
         assertThat(summaryService.generate(user, file, user).summary()).contains("완전히 다른 내용");
 
-        long image = commit(f -> f.file(user, null, "photo.png"));
+        long image = commit(f -> f.file(user, null, "archive.zip"));
         attachContent(image, "binary");
         assertThat(summaryService.generate(user, image, user).status()).isEqualTo(SummaryStatus.UNSUPPORTED);
     }
@@ -746,7 +783,10 @@ class DocumentAiPipelineIntegrationTest {
     }
 
     private void attachContent(int owner, long resourceSeq, String text) {
-        byte[] bytes = text.getBytes(StandardCharsets.UTF_8);
+        attachContent(owner, resourceSeq, text.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void attachContent(int owner, long resourceSeq, byte[] bytes) {
         String key = "docai-it/" + UUID.randomUUID();
         storageService.upload(new FileData("text/plain", new ByteArrayInputStream(bytes), bytes.length), key);
         storageKeys.add(key);
@@ -770,6 +810,10 @@ class DocumentAiPipelineIntegrationTest {
                                 owner,
                                 resourceSeq))
                         .containsExactly(status));
+    }
+
+    private int ocrTurns(int owner) {
+        return jdbc.queryForObject("SELECT count(*) FROM tb_ocr_turn WHERE user_seq = ?", Integer.class, owner);
     }
 
     private List<String> piiScan(long resourceSeq) {

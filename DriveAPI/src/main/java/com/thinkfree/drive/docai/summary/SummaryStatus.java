@@ -6,6 +6,8 @@ public enum SummaryStatus {
     READY,
     /** 아직 만들지 않았다 — 요청하면 만든다 */
     NOT_GENERATED,
+    /** 이미지·스캔본의 글자를 읽는 중 — 끝난 뒤 다시 요청하면 만든다 */
+    RECOGNIZING,
     /** 지원하지 않는 형식 */
     UNSUPPORTED,
     /** 크기 상한 초과 */

@@ -1,12 +1,50 @@
 package com.thinkfree.drive.docai.summary;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import com.thinkfree.drive.docai.extract.DocumentChunk;
+import com.thinkfree.drive.docai.extract.DocumentExtractionService;
+import com.thinkfree.drive.docai.model.DocumentIndexState;
+import com.thinkfree.drive.docai.model.DocumentIndexStatus;
+import com.thinkfree.drive.docai.repository.DocumentRepository;
+import com.thinkfree.drive.docai.source.DocumentSource;
+import com.thinkfree.drive.docai.source.DocumentSourceReader;
+import com.thinkfree.drive.docai.source.LiveFileFinder;
+import com.thinkfree.drive.resource.enums.ResourceType;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
+import org.springframework.transaction.support.TransactionTemplate;
 
 class DocumentSummaryServiceTest {
+
+    @Test
+    void OCR_을_기다리는_파일은_본문을_다시_꺼내지_않고_읽는_중이라고_알린다() {
+        var source = new DocumentSource(
+                1, 2, 1, ResourceType.FILE, "a.png", "png", "image/png", 10, "key", 1, false, List.of(), Instant.now());
+        var finder = mock(LiveFileFinder.class);
+        var repository = mock(DocumentRepository.class);
+        var extraction = mock(DocumentExtractionService.class);
+        when(finder.require(1, 2)).thenReturn(source);
+        when(repository.findIndex(1, 2))
+                .thenReturn(Optional.of(new DocumentIndexState(
+                        1, 2, 1, "key", DocumentIndexStatus.PENDING, 0, 0, false, null, null, 1)));
+        var service = new DocumentSummaryService(
+                mock(DocumentSourceReader.class),
+                finder,
+                repository,
+                extraction,
+                mock(DocumentSummarizer.class),
+                mock(TransactionTemplate.class));
+
+        assertThat(service.find(1, 2).status()).isEqualTo(SummaryStatus.RECOGNIZING);
+        assertThat(service.generate(1, 2, 1).status()).isEqualTo(SummaryStatus.RECOGNIZING);
+        verifyNoInteractions(extraction);
+    }
 
     @Test
     void 청크_겹침을_걷어_낸다() {

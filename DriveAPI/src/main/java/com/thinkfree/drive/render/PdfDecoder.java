@@ -1,6 +1,5 @@
-package com.thinkfree.drive.thumbnail.render;
+package com.thinkfree.drive.render;
 
-import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Set;
@@ -15,7 +14,7 @@ import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.rendering.PageDrawer;
 import org.apache.pdfbox.rendering.PageDrawerParameters;
 
-/** PDF — 첫 쪽만 */
+/** PDF — 쪽마다 하나 */
 @Slf4j
 @RequiredArgsConstructor
 class PdfDecoder implements SourceDecoder {
@@ -28,21 +27,25 @@ class PdfDecoder implements SourceDecoder {
     }
 
     @Override
-    public BufferedImage decode(Path file, int edge) throws Exception {
+    public int decode(Path file, int edge, int maxPages, PageSink sink) throws Exception {
         try (PDDocument document = Loader.loadPDF(file.toFile())) {
-            if (document.getNumberOfPages() == 0) {
-                throw new ThumbnailRenderException("EMPTY");
-            }
-            var box = document.getPage(0).getCropBox();
-            float longest = Math.max(box.getWidth(), box.getHeight());
-            if (!(longest > 0)) {
-                throw new ThumbnailRenderException("EMPTY");
+            int total = document.getNumberOfPages();
+            if (total == 0) {
+                throw new RenderException("EMPTY");
             }
             var renderer = new BoundedRenderer(document);
             renderer.setSubsamplingAllowed(true);
-            return renderer.renderImage(0, edge / longest, ImageType.RGB);
+            for (int page = 0; page < Math.min(total, maxPages); page++) {
+                var box = document.getPage(page).getCropBox();
+                float longest = Math.max(box.getWidth(), box.getHeight());
+                if (!(longest > 0)) {
+                    throw new RenderException("EMPTY");
+                }
+                sink.accept(renderer.renderImage(page, edge / longest, ImageType.RGB));
+            }
+            return total;
         } catch (InvalidPasswordException e) {
-            throw new ThumbnailRenderException("ENCRYPTED", e);
+            throw new RenderException("ENCRYPTED", e);
         }
     }
 
@@ -59,7 +62,7 @@ class PdfDecoder implements SourceDecoder {
                 @Override
                 public void drawImage(PDImage image) throws IOException {
                     if ((long) image.getWidth() * image.getHeight() > maxPixels) {
-                        log.debug("[Thumbnail] oversized image in pdf skipped");
+                        log.debug("[Render] oversized image in pdf skipped");
                         return;
                     }
                     super.drawImage(image);

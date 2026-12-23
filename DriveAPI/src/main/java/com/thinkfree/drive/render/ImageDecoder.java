@@ -1,10 +1,11 @@
-package com.thinkfree.drive.thumbnail.render;
+package com.thinkfree.drive.render;
 
 import com.drew.imaging.ImageMetadataReader;
 import com.drew.metadata.exif.ExifIFD0Directory;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Set;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
@@ -14,6 +15,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class ImageDecoder implements SourceDecoder {
 
+    /** 여러 장이 쪽인 형식(팩스·스캔). GIF 의 여러 장은 움직임이라 첫 장만 쓴다 */
+    private static final Set<String> MULTI_PAGE = Set.of("tif", "tiff");
+
     private final long maxPixels;
 
     @Override
@@ -22,33 +26,40 @@ class ImageDecoder implements SourceDecoder {
     }
 
     @Override
-    public BufferedImage decode(Path file, int edge) throws Exception {
-        return upright(read(file, edge), orientation(file));
-    }
-
-    private BufferedImage read(Path file, int edge) throws Exception {
+    public int decode(Path file, int edge, int maxPages, PageSink sink) throws Exception {
+        int orientation = orientation(file);
         try (var input = ImageIO.createImageInputStream(file.toFile())) {
             var readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) {
-                throw new ThumbnailRenderException("UNKNOWN_FORMAT");
+                throw new RenderException("UNKNOWN_FORMAT");
             }
             ImageReader reader = readers.next();
             try {
-                reader.setInput(input, true, true);
-                int width = reader.getWidth(0);
-                int height = reader.getHeight(0);
-                if ((long) width * height > maxPixels) {
-                    throw new ThumbnailRenderException("TOO_MANY_PIXELS");
+                boolean multiPage = maxPages > 1
+                        && MULTI_PAGE.contains(reader.getFormatName().toLowerCase(Locale.ROOT));
+                reader.setInput(input, !multiPage, true);
+                int total = multiPage ? reader.getNumImages(true) : 1;
+                for (int page = 0; page < Math.min(total, maxPages); page++) {
+                    sink.accept(upright(read(reader, page, edge), orientation));
                 }
-                // 최종 크기의 두 배까지만 건너뛰며 읽고, 나머지는 부드럽게 줄인다
-                int step = Math.max(1, Math.max(width, height) / (edge * 2));
-                var param = reader.getDefaultReadParam();
-                param.setSourceSubsampling(step, step, 0, 0);
-                return reader.read(0, param);
+                return total;
             } finally {
                 reader.dispose();
             }
         }
+    }
+
+    private BufferedImage read(ImageReader reader, int page, int edge) throws Exception {
+        int width = reader.getWidth(page);
+        int height = reader.getHeight(page);
+        if ((long) width * height > maxPixels) {
+            throw new RenderException("TOO_MANY_PIXELS");
+        }
+        // 최종 크기의 두 배까지만 건너뛰며 읽고, 나머지는 부드럽게 줄인다
+        int step = Math.max(1, Math.max(width, height) / (edge * 2));
+        var param = reader.getDefaultReadParam();
+        param.setSourceSubsampling(step, step, 0, 0);
+        return reader.read(page, param);
     }
 
     /** EXIF 방향(1~8). 없거나 읽지 못하면 그대로 */

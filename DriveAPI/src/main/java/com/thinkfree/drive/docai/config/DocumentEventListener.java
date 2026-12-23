@@ -13,7 +13,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 세 토픽의 컨슈머 — 메시지(outbox 행 JSON)를 풀어 단계별 서비스에 넘기기만 한다.
+ * 문서 토픽들의 컨슈머 — 메시지(outbox 행 JSON)를 풀어 단계별 서비스에 넘기기만 한다.
  * 컨슈머 그룹을 단계마다 나눠 랙을 따로 본다. 워커 토글(drive.document.worker.enabled)이 꺼진 WAS 에는 이 빈이 없다.
  */
 @Slf4j

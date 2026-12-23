@@ -3,16 +3,19 @@ package com.thinkfree.drive.docai.repository;
 import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_CHUNK;
 import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
 import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_SUMMARY;
+import static com.thinkfree.drive.jooq.Tables.TB_OCR_TURN;
 import static com.thinkfree.drive.jooq.Tables.TB_SHARE;
 import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
 import static com.thinkfree.drive.jooq.Tables.TB_USER;
 
 import com.thinkfree.drive.docai.extract.DocumentChunk;
+import com.thinkfree.drive.docai.extract.ExtractedText;
 import com.thinkfree.drive.docai.model.DocumentIndexState;
 import com.thinkfree.drive.docai.model.DocumentIndexStatus;
 import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.summary.DocumentSummary;
 import com.thinkfree.drive.global.jooq.JooqBatches;
+import com.thinkfree.drive.jooq.tables.records.TbDocumentIndexRecord;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.EnumMap;
@@ -22,6 +25,7 @@ import java.util.Optional;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
+import org.jooq.SelectConditionStep;
 import org.jooq.impl.DSL;
 import org.springframework.stereotype.Repository;
 
@@ -33,26 +37,36 @@ public class DefaultDocumentRepository implements DocumentRepository {
 
     @Override
     public Optional<DocumentIndexState> findIndex(int userSeq, long resourceSeq) {
-        var i = TB_DOCUMENT_INDEX;
-        return dsl.selectFrom(i)
-                .where(i.USER_SEQ.eq(userSeq).and(i.RESOURCE_SEQ.eq(resourceSeq)))
-                .fetchOptional(r -> new DocumentIndexState(
-                        r.getUserSeq(),
-                        r.getResourceSeq(),
-                        r.getVersionNumber(),
-                        r.getContentKey(),
-                        r.getStatus(),
-                        r.getTextLength(),
-                        r.getChunkCount(),
-                        r.getTruncated(),
-                        r.getEmbeddingModel(),
-                        r.getFailReason(),
-                        r.getAttempt()));
+        return index(userSeq, resourceSeq).fetchOptional(DefaultDocumentRepository::toState);
     }
 
     @Override
-    public void saveExtracted(
-            DocumentSource source, List<DocumentChunk> chunks, int textLength, boolean truncated, int attempt) {
+    public Optional<DocumentIndexState> lockIndex(int userSeq, long resourceSeq) {
+        return index(userSeq, resourceSeq).forUpdate().fetchOptional(DefaultDocumentRepository::toState);
+    }
+
+    private SelectConditionStep<TbDocumentIndexRecord> index(int userSeq, long resourceSeq) {
+        var i = TB_DOCUMENT_INDEX;
+        return dsl.selectFrom(i).where(i.USER_SEQ.eq(userSeq).and(i.RESOURCE_SEQ.eq(resourceSeq)));
+    }
+
+    private static DocumentIndexState toState(TbDocumentIndexRecord r) {
+        return new DocumentIndexState(
+                r.getUserSeq(),
+                r.getResourceSeq(),
+                r.getVersionNumber(),
+                r.getContentKey(),
+                r.getStatus(),
+                r.getTextLength(),
+                r.getChunkCount(),
+                r.getTruncated(),
+                r.getEmbeddingModel(),
+                r.getFailReason(),
+                r.getAttempt());
+    }
+
+    @Override
+    public void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text, int attempt) {
         deleteChunks(source.userSeq(), List.of(source.resourceSeq()));
         JooqBatches.insert(dsl, chunks, c -> {
             var record = dsl.newRecord(TB_DOCUMENT_CHUNK);
@@ -67,7 +81,14 @@ public class DefaultDocumentRepository implements DocumentRepository {
             record.setTokenCount(c.tokenCount());
             return record;
         });
-        upsertIndex(source, DocumentIndexStatus.EXTRACTED, textLength, chunks.size(), truncated, null, attempt);
+        upsertIndex(
+                source,
+                DocumentIndexStatus.EXTRACTED,
+                text.text().length(),
+                chunks.size(),
+                text.truncated(),
+                null,
+                attempt);
     }
 
     @Override
@@ -98,6 +119,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 .setNull(i.EMBEDDING_MODEL)
                 .set(i.FAIL_REASON, failReason)
                 .set(i.ATTEMPT, attempt)
+                .setNull(i.CLAIMED_UNTIL)
                 .set(i.UPDATE_DATE, now)
                 .onConflict(i.USER_SEQ, i.RESOURCE_SEQ)
                 .doUpdate()
@@ -110,6 +132,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
                 .setNull(i.EMBEDDING_MODEL)
                 .set(i.FAIL_REASON, failReason)
                 .set(i.ATTEMPT, attempt)
+                .setNull(i.CLAIMED_UNTIL)
                 .set(i.UPDATE_DATE, now)
                 .execute();
     }
@@ -243,6 +266,7 @@ public class DefaultDocumentRepository implements DocumentRepository {
         dsl.deleteFrom(TB_DOCUMENT_INDEX)
                 .where(TB_DOCUMENT_INDEX.USER_SEQ.eq(userSeq))
                 .execute();
+        dsl.deleteFrom(TB_OCR_TURN).where(TB_OCR_TURN.USER_SEQ.eq(userSeq)).execute();
     }
 
     @Override

@@ -112,14 +112,21 @@ public class TbDocumentIndex extends TableImpl<TbDocumentIndexRecord> {
     public final TableField<TbDocumentIndexRecord, String> FAIL_REASON = createField(DSL.name("fail_reason"), SQLDataType.VARCHAR(1000).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "실패 사유");
 
     /**
-     * The column <code>tb_document_index.attempt</code>. 추출 시도 횟수
+     * The column <code>tb_document_index.attempt</code>. 추출 시도 횟수. PENDING 이면
+     * 시작했지만 끝을 보지 못한 OCR 시도 수 — 읽다 WAS 가 죽기를 되풀이하는 파일을 멈춘다
      */
-    public final TableField<TbDocumentIndexRecord, Integer> ATTEMPT = createField(DSL.name("attempt"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "추출 시도 횟수");
+    public final TableField<TbDocumentIndexRecord, Integer> ATTEMPT = createField(DSL.name("attempt"), SQLDataType.INTEGER.nullable(false).defaultValue(DSL.field(DSL.raw("0"), SQLDataType.INTEGER)), this, "추출 시도 횟수. PENDING 이면 시작했지만 끝을 보지 못한 OCR 시도 수 — 읽다 WAS 가 죽기를 되풀이하는 파일을 멈춘다");
 
     /**
      * The column <code>tb_document_index.update_date</code>. 상태 변경 시각
      */
     public final TableField<TbDocumentIndexRecord, Instant> UPDATE_DATE = createField(DSL.name("update_date"), SQLDataType.INSTANT.nullable(false), this, "상태 변경 시각");
+
+    /**
+     * The column <code>tb_document_index.claimed_until</code>. PENDING 일 때 이
+     * 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중
+     */
+    public final TableField<TbDocumentIndexRecord, Instant> CLAIMED_UNTIL = createField(DSL.name("claimed_until"), SQLDataType.INSTANT, this, "PENDING 일 때 이 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중");
 
     private TbDocumentIndex(Name alias, Table<TbDocumentIndexRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);

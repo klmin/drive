@@ -14,6 +14,7 @@ type SummaryEnvelope = Schemas['ApiResponseResourceSummaryResponse'];
 
 /** 요약을 만들 수 없는 상태 → 안내 문구 키 */
 const UNAVAILABLE_MESSAGE = {
+    RECOGNIZING: 'aiSummary.recognizing',
     UNSUPPORTED: 'aiSummary.unsupported',
     TOO_LARGE: 'aiSummary.tooLarge',
     EXTRACTION_FAILED: 'aiSummary.extractionFailed',
@@ -41,7 +42,7 @@ type AiSummaryProps = {
 
 /**
  * 상세 패널 "AI 요약" 탭 — 저장된 요약을 보여 주고, 없으면 사용자가 눌렀을 때만 만든다(본문이 외부 AI 로 나가므로 자동 생성하지 않는다).
- * 상태: loading(조회 중) · idle(요약 없음) · generating(생성 중) · ready · unavailable(형식·크기·추출 실패) · error
+ * 상태: loading(조회 중) · idle(요약 없음) · generating(생성 중) · ready · unavailable(글자 읽는 중·형식·크기·추출 실패) · error
  */
 export default function AiSummary({ selectedDrive }: AiSummaryProps) {
     const t = useTranslations();

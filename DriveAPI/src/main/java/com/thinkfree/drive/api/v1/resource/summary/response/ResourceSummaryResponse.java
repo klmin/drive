@@ -9,7 +9,7 @@ public record ResourceSummaryResponse(
         @Schema(
                 title = "Status",
                 description =
-                        "READY: summary is available. NOT_GENERATED: request one with POST. UNSUPPORTED, TOO_LARGE, EXTRACTION_FAILED: the file's text cannot be summarized.")
+                        "READY: summary is available. NOT_GENERATED: request one with POST. RECOGNIZING: text in the image or scanned document is still being read; request again later. UNSUPPORTED, TOO_LARGE, EXTRACTION_FAILED: the file's text cannot be summarized.")
         SummaryStatus status,
 
         @Schema(

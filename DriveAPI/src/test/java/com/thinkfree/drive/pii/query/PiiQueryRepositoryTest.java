@@ -159,11 +159,43 @@ class PiiQueryRepositoryTest extends RepositoryTest {
                 .doesNotContain(key(unscanned), key(extracted));
     }
 
+    @Test
+    void 백필은_OCR_이면_읽을_수도_있는_그림을_다시_보낸다() {
+        long image = file("scan.PNG", "o-1", false); // OCR 이 없던 때 올린 이미지
+        long scannedPdf = file("scan.pdf", "o-2", false);
+        long crashed = file("fax.tif", "o-3", false);
+        long blank = file("photo.jpg", "o-4", false); // OCR 까지 했는데 글자가 없다
+        long waiting = file("wait.png", "o-5", false); // 대기열에 있다 — 읽히면 검사된다
+        long broken = file("broken.pdf", "o-6", false);
+        long video = file("movie.mp4", "o-7", false);
+        index(image, "o-1", "UNSUPPORTED");
+        index(scannedPdf, "o-2", "FAILED", "EMPTY_TEXT");
+        index(crashed, "o-3", "FAILED", "OCR_CRASHED");
+        index(blank, "o-4", "FAILED", "OCR_EMPTY");
+        index(waiting, "o-5", "PENDING");
+        index(broken, "o-6", "FAILED", "PARSE_ERROR: x");
+        index(video, "o-7", "UNSUPPORTED");
+
+        assertThat(repository.findUnscannedFilesOfTenant(TENANT, null, 10_000).stream()
+                        .filter(k -> k.sharedByUserSeq() == owner))
+                .containsExactly(key(image), key(scannedPdf), key(crashed));
+    }
+
     private long file(String name, String storageKey, boolean trashed) {
-        return jdbc.queryForObject("""
-                INSERT INTO tb_resource (user_seq, owner_seq, resource_type, parent_folder_seq, resource_name, resource_save_name, size_byte, is_delete, register_user_seq)
-                VALUES (?, ?, 'FILE', ?, ?, ?, 1, ?, ?) RETURNING resource_seq
-                """, Long.class, owner, owner, folder, name, storageKey, trashed ? "Y" : "N", owner);
+        return jdbc.queryForObject(
+                """
+                INSERT INTO tb_resource (user_seq, owner_seq, resource_type, parent_folder_seq, resource_name, ext, resource_save_name, size_byte, is_delete, register_user_seq)
+                VALUES (?, ?, 'FILE', ?, ?, ?, ?, 1, ?, ?) RETURNING resource_seq
+                """,
+                Long.class,
+                owner,
+                owner,
+                folder,
+                name,
+                name.substring(name.lastIndexOf('.') + 1),
+                storageKey,
+                trashed ? "Y" : "N",
+                owner);
     }
 
     private void scan(
@@ -191,10 +223,14 @@ class PiiQueryRepositoryTest extends RepositoryTest {
     }
 
     private void index(long resourceSeq, String contentKey, String status) {
+        index(resourceSeq, contentKey, status, null);
+    }
+
+    private void index(long resourceSeq, String contentKey, String status, String failReason) {
         jdbc.update("""
-                INSERT INTO tb_document_index (user_seq, resource_seq, version_number, content_key, status, attempt, update_date)
-                VALUES (?, ?, 1, ?, ?, 1, now())
-                """, owner, resourceSeq, contentKey, status);
+                INSERT INTO tb_document_index (user_seq, resource_seq, version_number, content_key, status, fail_reason, attempt, update_date)
+                VALUES (?, ?, 1, ?, ?, ?, 1, now())
+                """, owner, resourceSeq, contentKey, status, failReason);
     }
 
     private List<HighFile> mine(List<HighFile> files) {
