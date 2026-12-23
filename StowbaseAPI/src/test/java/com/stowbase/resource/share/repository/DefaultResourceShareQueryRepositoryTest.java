@@ -160,7 +160,10 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
             }
             ResourceSharedData last = rows.get(rows.size() - 1);
             page = CursorPaginationQuery.of(
-                    cursorValue(last, sortBy), last.getResourceSeq(), last.getResourceType(), ps);
+                    cursorValue(last, sortBy),
+                    last.getResourceSeq(),
+                    last.getResourceType().toCursorType(),
+                    ps);
         }
         return out;
     }

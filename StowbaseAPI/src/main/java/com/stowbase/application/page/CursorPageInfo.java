@@ -1,7 +1,7 @@
 package com.stowbase.application.page;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.global.time.StowbaseTime;
-import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.List;
 import java.util.function.Function;
@@ -11,7 +11,7 @@ public record CursorPageInfo<T>(
         int pageSize,
         Object nextCursorValue,
         Number nextCursor,
-        ResourceType nextCursorType,
+        CursorType nextCursorType,
         boolean hasNext) {
     /**
      * @param mapped 응답으로 내보낼 Info 목록
@@ -23,13 +23,13 @@ public record CursorPageInfo<T>(
             int pageSize,
             Function<S, ?> valueExtractor,
             Function<S, Number> idExtractor,
-            Function<S, ResourceType> typeExtractor) {
+            Function<S, CursorType> typeExtractor) {
         boolean hasNext = source.size() == pageSize;
         S lastItem = hasNext ? source.get(source.size() - 1) : null;
         Object nextCursorValue =
                 (hasNext && valueExtractor != null) ? toCursorValue(valueExtractor.apply(lastItem)) : null;
         Number nextCursor = (hasNext && idExtractor != null) ? idExtractor.apply(lastItem) : null;
-        ResourceType nextCursorType = (hasNext && typeExtractor != null) ? typeExtractor.apply(lastItem) : null;
+        CursorType nextCursorType = (hasNext && typeExtractor != null) ? typeExtractor.apply(lastItem) : null;
         return new CursorPageInfo<>(mapped, pageSize, nextCursorValue, nextCursor, nextCursorType, hasNext);
     }
 

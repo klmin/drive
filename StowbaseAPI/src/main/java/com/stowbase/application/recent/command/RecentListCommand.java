@@ -1,5 +1,6 @@
 package com.stowbase.application.recent.command;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.common.search.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.LocalDate;
@@ -18,5 +19,5 @@ public record RecentListCommand(
         FileType fileType,
         Object cursorValue,
         Long cursorId,
-        ResourceType cursorType,
+        CursorType cursorType,
         Integer pageSize) {}

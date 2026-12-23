@@ -1,6 +1,6 @@
 package com.stowbase.application.admin.user.command;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.api.page.CursorType;
 import lombok.Builder;
 
 /**
@@ -8,4 +8,4 @@ import lombok.Builder;
  * 커서는 userLogSeq 단일 기준이라 cursorValue/cursorType은 실사용되지 않지만 웹 페이징 계약 그대로 유지한다.
  */
 @Builder
-public record AdminUserLogListCommand(Object cursorValue, Long cursorId, ResourceType cursorType, Integer pageSize) {}
+public record AdminUserLogListCommand(Object cursorValue, Long cursorId, CursorType cursorType, Integer pageSize) {}

@@ -79,7 +79,7 @@ public class TrashUseCase {
                 command.pageSize(),
                 sortField.getExtractor()::apply,
                 TrashData::getResourceSeq,
-                TrashData::getResourceType);
+                TrashData::getCursorType);
     }
 
     /**

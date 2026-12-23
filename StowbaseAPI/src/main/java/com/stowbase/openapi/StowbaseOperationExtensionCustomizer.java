@@ -1,4 +1,4 @@
-package com.stowbase.global.config;
+package com.stowbase.openapi;
 
 import com.stowbase.global.annotation.AnonymousAccessible;
 import com.stowbase.global.annotation.ParameterDoc;

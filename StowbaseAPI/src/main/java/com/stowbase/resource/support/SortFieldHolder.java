@@ -1,5 +1,6 @@
-package com.stowbase.common.search.support;
+package com.stowbase.resource.support;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 
@@ -14,6 +15,10 @@ public interface SortFieldHolder {
     Instant getRecentUpdateDate();
 
     ResourceType getResourceType();
+
+    default CursorType getCursorType() {
+        return getResourceType().toCursorType();
+    }
 
     Instant getRegisterDate();
 

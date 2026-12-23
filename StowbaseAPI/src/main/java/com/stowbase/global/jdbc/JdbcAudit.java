@@ -1,7 +1,7 @@
 package com.stowbase.global.jdbc;
 
 import com.stowbase.global.jpa.audit.UpdateStamp;
-import com.stowbase.util.SecurityUtil;
+import com.stowbase.global.security.CurrentUser;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 
@@ -27,7 +27,7 @@ public final class JdbcAudit {
 
     /** 시큐리티 사용자({@code CustomUserDetails}) seq. 없으면 null. */
     public static Integer currentUserSeq() {
-        return SecurityUtil.getUserSeq();
+        return CurrentUser.seq();
     }
 
     public static Instant nowOr(Instant existing) {

@@ -6,8 +6,8 @@ import com.p6spy.engine.common.ResultSetInformation;
 import com.p6spy.engine.common.StatementInformation;
 import com.p6spy.engine.event.SimpleJdbcEventListener;
 import com.stowbase.global.jdbc.SqlRequestStats.Verb;
+import com.stowbase.global.security.CurrentUser;
 import com.stowbase.global.security.TenantContext;
-import com.stowbase.util.SecurityUtil;
 import java.sql.SQLException;
 import java.util.IdentityHashMap;
 import java.util.Locale;
@@ -293,7 +293,7 @@ public class SqlLogListener extends SimpleJdbcEventListener {
                     preparedSql,
                     caller.map(c -> c.label() + ":" + c.frame().getLineNumber()).orElse("?"),
                     nanos);
-            stats.identify(TenantContext.get(), SecurityUtil.getUserSeq());
+            stats.identify(TenantContext.get(), CurrentUser.seq());
         });
         StringBuilder message = new StringBuilder(head);
         if (e != null) {

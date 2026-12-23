@@ -1,6 +1,6 @@
 package com.stowbase.application.admin.user.command;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.api.page.CursorType;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import java.util.List;
@@ -18,5 +18,5 @@ public record AdminUserListCommand(
         List<RoleType> roles,
         Object cursorValue,
         Long cursorId,
-        ResourceType cursorType,
+        CursorType cursorType,
         Integer pageSize) {}

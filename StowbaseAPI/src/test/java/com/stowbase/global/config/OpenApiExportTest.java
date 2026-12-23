@@ -8,6 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.stowbase.global.config.externalapi.ExternalApiConfig;
 import com.stowbase.global.security.ExternalApiRoleRules;
 import com.stowbase.global.security.ExternalTestController;
+import com.stowbase.openapi.StowbaseOperationExtensionCustomizer;
+import com.stowbase.openapi.SwaggerConfig;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;

@@ -1,4 +1,4 @@
-package com.stowbase.global.config;
+package com.stowbase.sso.provider.config;
 
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import org.springframework.context.annotation.Configuration;
@@ -6,7 +6,7 @@ import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 @Configuration
-public class WebConfig implements WebMvcConfigurer {
+public class SsoProviderWebConfig implements WebMvcConfigurer {
 
     @Override
     public void addFormatters(FormatterRegistry registry) {

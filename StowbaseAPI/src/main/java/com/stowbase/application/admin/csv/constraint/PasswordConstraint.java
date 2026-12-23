@@ -1,4 +1,4 @@
-package com.stowbase.csv.validation.constraint;
+package com.stowbase.application.admin.csv.constraint;
 
 import com.stowbase.csv.exception.CsvErrorCode;
 import com.stowbase.csv.exception.CsvException;

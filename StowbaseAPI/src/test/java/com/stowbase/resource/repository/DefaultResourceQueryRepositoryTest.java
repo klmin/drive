@@ -791,7 +791,7 @@ class DefaultResourceQueryRepositoryTest extends RepositoryTest {
                 p -> query.findAll(b.page(p).build()),
                 d -> cursorValue(one.getSortBy(), d, localCursor),
                 ResourceData::getResourceSeq,
-                ResourceData::getResourceType,
+                ResourceData::getCursorType,
                 pageSize);
         assertThat(names(walked, ResourceData::getResourceName))
                 .as(label)

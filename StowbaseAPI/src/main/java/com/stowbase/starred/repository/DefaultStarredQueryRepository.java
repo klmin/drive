@@ -9,7 +9,6 @@ import static com.stowbase.jooq.Tables.TB_USER;
 import static org.jooq.impl.DSL.*;
 
 import com.stowbase.api.page.query.CursorPaginationQuery;
-import com.stowbase.common.search.enums.SortField;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbStarred;
@@ -19,6 +18,7 @@ import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceCursorJooq;
 import com.stowbase.resource.repository.ResourceJooq;
 import com.stowbase.starred.data.StarredData;
+import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.starred.query.StarredListQuery;
 import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
@@ -161,7 +161,7 @@ public class DefaultStarredQueryRepository implements StarredQueryRepository {
 
     /** starred-where 의 커서 게이트 — 정렬 컬럼은 항상 b.(둘 다 있을 때), 기본은 b.resource_name ASC(VARCHAR, {@code >}). 분기 = NAME 자연정렬 / SIZE(폴더 0 처리) / 일반. */
     private static Condition cursorGate(StarredListQuery q, CursorPaginationQuery page) {
-        SortField sortBy = q.getSortBy();
+        StarredSortField sortBy = q.getSortBy();
         SortOrder sortOrder = q.getSortOrder();
         if (sortBy == null) {
             // 기본 정렬 = 이름 자연정렬 ASC(방향 생략) + a.resource_seq {sortOrder} — orderBy 와 같은 키(10-30, 전엔 이름 원문 비교라 "2" 다음 "10"
@@ -173,21 +173,21 @@ public class DefaultStarredQueryRepository implements StarredQueryRepository {
         Field<?> sortColumn = explicit ? B.field(sortBy.getColumn()) : B.RESOURCE_NAME;
         DataType<?> cursorType = explicit ? ResourceCursorJooq.cursorType(sortBy.getColumn()) : SQLDataType.VARCHAR;
         ResourceCursorJooq cursor = ResourceCursorJooq.of(B, page, cursorType, explicit && sortOrder == SortOrder.DESC);
-        if (sortBy == SortField.NAME) {
+        if (sortBy == StarredSortField.NAME) {
             return cursor.name();
         }
-        if (sortBy == SortField.SIZE) {
+        if (sortBy == StarredSortField.SIZE) {
             return cursor.size(sortColumn);
         }
         return cursor.generic(sortColumn);
     }
 
     /** starred-order: 폴더 먼저, 정렬 필드(둘 다 있을 때 — NAME 자연정렬 3키, 나머지 b.컬럼), 기본 NAME 자연정렬(방향 생략), a.resource_seq tie-break(sortOrder 방향, 없으면 ASC). */
-    private static List<org.jooq.SortField<?>> orderBy(SortField sortBy, SortOrder sortOrder) {
+    private static List<org.jooq.SortField<?>> orderBy(StarredSortField sortBy, SortOrder sortOrder) {
         List<org.jooq.SortField<?>> order = new ArrayList<>();
         order.add(B.RESOURCE_TYPE.desc());
         if (sortBy != null && sortOrder != null) {
-            if (sortBy == SortField.NAME) {
+            if (sortBy == StarredSortField.NAME) {
                 order.addAll(ResourceCursorJooq.nameOrder(B, sortOrder));
             } else {
                 order.add(ResourceCursorJooq.direction(B.field(sortBy.getColumn()), sortOrder));

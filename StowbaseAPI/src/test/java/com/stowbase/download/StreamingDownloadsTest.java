@@ -1,4 +1,4 @@
-package com.stowbase.api.response;
+package com.stowbase.download;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

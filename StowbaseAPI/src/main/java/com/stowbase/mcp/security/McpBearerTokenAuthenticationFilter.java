@@ -168,7 +168,7 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
                     "Unsupported token algorithm: only RS256 OAuth2 tokens are accepted on /mcp");
         }
         String baseUrl = McpUrls.baseUrl(request);
-        return verifyOAuth2Token(signedJwt, baseUrl, baseUrl + McpConstants.MCP_ENDPOINT);
+        return verifyOAuth2Token(signedJwt, baseUrl, baseUrl + StowbaseConstants.MCP_ENDPOINT);
     }
 
     /** JWT(서명 JWS) 형태면 파싱 결과, 아니면 null — API Key(불투명 문자열) 판별 겸용. */

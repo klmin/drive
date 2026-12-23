@@ -1,5 +1,6 @@
 package com.stowbase.mcp.tool.response;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
 import java.util.List;
@@ -14,7 +15,7 @@ public record TrashListToolResponse(
         int pageSize,
         Number nextCursor,
         Object nextCursorValue,
-        ResourceType nextCursorType,
+        CursorType nextCursorType,
         boolean hasNext) {
     public record TrashItem(
             Long trashSeq,

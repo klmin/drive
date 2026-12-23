@@ -25,4 +25,9 @@ public enum QuotaErrorCode implements ErrorCode {
     private final HttpStatus status;
     private final String errorCode;
     private final String message;
+
+    @Override
+    public boolean isRetryable() {
+        return this != IS_FULL;
+    }
 }

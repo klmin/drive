@@ -86,7 +86,7 @@ public class ShareTargetUseCase {
                 command.pageSize(),
                 sortField.getExtractor()::apply,
                 ShareTargetResourceData::getResourceSeq,
-                ShareTargetResourceData::getResourceType);
+                ShareTargetResourceData::getCursorType);
     }
 
     @AuditLog

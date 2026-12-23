@@ -38,6 +38,8 @@ public class StowbaseConstants {
     public static final String API_V1_PREFIX = "/api/v1";
     /** 외부 API 경로 접두 — API Key(Bearer) 인증 필수, 무인증 경로 아님 */
     public static final String API_PUBLIC_V1_PREFIX = "/api/public/v1";
+    /** MCP 엔드포인트 (spring.ai.mcp.server.streamable-http.mcp-endpoint 와 일치) */
+    public static final String MCP_ENDPOINT = "/mcp";
 
     public static final String EMAIL = "email";
     public static final String NAME = "name";

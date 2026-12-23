@@ -1,4 +1,4 @@
-package com.stowbase.api.response;
+package com.stowbase.download;
 
 import com.stowbase.common.file.model.FileRange;
 import com.stowbase.common.file.model.FileRange.OnMismatch;

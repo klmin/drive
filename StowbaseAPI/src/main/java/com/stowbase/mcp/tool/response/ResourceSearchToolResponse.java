@@ -1,6 +1,7 @@
 package com.stowbase.mcp.tool.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
+import com.stowbase.api.page.CursorType;
 import com.stowbase.resource.enums.ResourceLocation;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.user.enums.UserStatus;
@@ -18,7 +19,7 @@ public record ResourceSearchToolResponse(
         int pageSize,
         Number nextCursor,
         Object nextCursorValue,
-        ResourceType nextCursorType,
+        CursorType nextCursorType,
         boolean hasNext) {
     public record ResourceItem(
             Long resourceSeq,

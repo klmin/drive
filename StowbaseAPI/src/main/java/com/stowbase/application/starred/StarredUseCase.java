@@ -6,10 +6,10 @@ import com.stowbase.application.starred.command.StarredSaveCommand;
 import com.stowbase.application.starred.converter.StarredCommandConverter;
 import com.stowbase.application.starred.converter.StarredInfoConverter;
 import com.stowbase.application.starred.info.StarredListInfo;
-import com.stowbase.common.search.enums.SortField;
 import com.stowbase.resource.converter.ResourceConverter;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.starred.data.StarredResourceShareData;
+import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.starred.service.StarredFindService;
 import com.stowbase.starred.service.StarredService;
 import com.stowbase.util.MapStructUtil;
@@ -37,14 +37,14 @@ public class StarredUseCase {
         var list = starredFindService.findAll(query);
 
         // SQL은 sortBy·sortOrder 미지정 시 NAME ASC로 정렬하므로 커서 값 추출도 같은 기본값을 따른다
-        SortField sortField = command.sortBy() != null ? command.sortBy() : SortField.NAME;
+        StarredSortField sortField = command.sortBy() != null ? command.sortBy() : StarredSortField.NAME;
         return CursorPageInfo.of(
                 starredInfoConverter.toListInfos(list),
                 list,
                 command.pageSize(),
                 sortField.getExtractor()::apply,
                 StarredResourceShareData::getResourceSeq,
-                StarredResourceShareData::getResourceType);
+                StarredResourceShareData::getCursorType);
     }
 
     /** @return 생성된 중요문서함 sequence — 등록 직후 목록 재조회 없이 해당 행만 갱신할 수 있도록 반환 */

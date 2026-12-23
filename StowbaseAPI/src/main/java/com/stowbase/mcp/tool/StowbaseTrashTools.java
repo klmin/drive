@@ -1,5 +1,6 @@
 package com.stowbase.mcp.tool;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.application.trash.TrashUseCase;
 import com.stowbase.application.trash.command.TrashListCommand;
 import com.stowbase.common.search.enums.FileType;
@@ -81,7 +82,7 @@ public class StowbaseTrashTools {
             @ToolParam(
                             description = "다음 페이지 커서 타입 — 직전 응답의 nextCursorType (마지막 항목의 resourceType). 첫 페이지면 생략",
                             required = false)
-                    ResourceType cursorType) {
+                    CursorType cursorType) {
 
         log.info(
                 "[MCP] stowbase_list_trash_resources called. resourceType : {}, deleteUserId : {}, startDate : {}, endDate : {}, "

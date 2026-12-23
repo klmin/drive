@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.CursorType;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.response.DownloadLinkResponse;
@@ -90,7 +91,7 @@ class ResourceControllerTest extends AbstractMvcTest {
         SortOrder so = null;
         Long ci = null;
         Object cv = null; // sb 기준에 맞춰서 리소스 값 저장 ex) UPDATE -> LocalDate.of(2025, 6, 12)
-        ResourceType ct = null;
+        CursorType ct = null;
         // var request = new ResourceListRequest(ss, sk, pfs, rt, st, oi, sd, ed, ft, sb, so);
         // var request = new ResourceListRequest(ss, null, pfs, rt, st, null, sd, ed, null, sb, so);
         var request = new ResourceListRequest(ss, sk, pfs, rt, st, oi, null, null, ft, null, null, sb, so);

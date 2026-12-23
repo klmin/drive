@@ -107,7 +107,7 @@ public class ResourceUseCase {
                         command.pageSize(),
                         sortField.getExtractor()::apply,
                         ResourceData::getResourceSeq,
-                        ResourceData::getResourceType);
+                        ResourceData::getCursorType);
             }
 
             var list = resourceShareFindService.findAll(requestUserSeq, query);
@@ -117,7 +117,7 @@ public class ResourceUseCase {
                     command.pageSize(),
                     sortField.getExtractor()::apply,
                     ResourceSharedListData::getResourceSeq,
-                    ResourceSharedListData::getResourceType);
+                    ResourceSharedListData::getCursorType);
         }
 
         var query = resourceCommandConverter.toListQuery(command, requestUserSeq);
@@ -145,7 +145,7 @@ public class ResourceUseCase {
                 command.pageSize(),
                 sortField.getExtractor()::apply,
                 ResourceGlobalListData::getResourceSeq,
-                ResourceGlobalListData::getResourceType);
+                ResourceGlobalListData::getCursorType);
     }
 
     /** 파일마다 지금 내용의 검사 결과(악성코드·민감정보)를 붙인다 — 종류마다 한 번의 조회, 순서는 그대로 */

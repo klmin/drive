@@ -141,7 +141,7 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
     }
 
     private static CursorPaginationQuery cursor(ResourceData last, Object value, int pageSize) {
-        return CursorPaginationQuery.of(value, last.getResourceSeq(), last.getResourceType(), pageSize);
+        return CursorPaginationQuery.of(value, last.getResourceSeq(), last.getCursorType(), pageSize);
     }
 
     // ================================================================== INSERT·단건

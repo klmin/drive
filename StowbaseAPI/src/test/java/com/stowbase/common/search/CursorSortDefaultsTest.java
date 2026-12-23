@@ -6,12 +6,12 @@ import com.stowbase.application.resource.command.ResourceSearchCommand;
 import com.stowbase.application.share.command.SharedListCommand;
 import com.stowbase.application.starred.command.StarredListCommand;
 import com.stowbase.application.trash.command.TrashListCommand;
-import com.stowbase.common.search.enums.SortField;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.resource.data.ResourceData;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.share.target.enums.ShareTargetSortField;
+import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.trash.enums.TrashSortField;
 import org.junit.jupiter.api.Test;
 
@@ -28,7 +28,7 @@ class CursorSortDefaultsTest {
                 .build();
 
         assertThat(ResourceSortField.SIZE.getExtractor().apply(folder)).isEqualTo(0L);
-        assertThat(SortField.SIZE.getExtractor().apply(folder)).isEqualTo(0L);
+        assertThat(StarredSortField.SIZE.getExtractor().apply(folder)).isEqualTo(0L);
         assertThat(ShareTargetSortField.SIZE.getExtractor().apply(folder)).isEqualTo(0L);
         assertThat(TrashSortField.SIZE.getExtractor().apply(folder)).isEqualTo(0L);
         assertThat(ResourceSortField.SIZE.getExtractor().apply(file)).isEqualTo(42L);
@@ -46,7 +46,10 @@ class CursorSortDefaultsTest {
                         .build()
                         .sortOrder())
                 .isEqualTo(SortOrder.ASC);
-        assertThat(StarredListCommand.builder().sortBy(SortField.UPDATE).build().sortOrder())
+        assertThat(StarredListCommand.builder()
+                        .sortBy(StarredSortField.UPDATE)
+                        .build()
+                        .sortOrder())
                 .isEqualTo(SortOrder.ASC);
         assertThat(TrashListCommand.builder()
                         .sortBy(TrashSortField.SIZE)

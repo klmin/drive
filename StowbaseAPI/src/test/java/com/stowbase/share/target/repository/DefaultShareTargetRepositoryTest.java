@@ -414,7 +414,10 @@ class DefaultShareTargetRepositoryTest extends RepositoryTest {
                     .userSeq(t1.getUserSeq())
                     .isDelete(false)
                     .page(CursorPaginationQuery.of(
-                            last.getShareDate(), last.getResourceSeq(), last.getResourceType(), 1))
+                            last.getShareDate(),
+                            last.getResourceSeq(),
+                            last.getResourceType().toCursorType(),
+                            1))
                     .build());
             assertThat(p2)
                     .extracting(ShareTargetData::getResourceName)
@@ -425,7 +428,10 @@ class DefaultShareTargetRepositoryTest extends RepositoryTest {
                     .userSeq(t1.getUserSeq())
                     .isDelete(false)
                     .page(CursorPaginationQuery.of(
-                            last2.getShareDate(), last2.getResourceSeq(), last2.getResourceType(), 1))
+                            last2.getShareDate(),
+                            last2.getResourceSeq(),
+                            last2.getResourceType().toCursorType(),
+                            1))
                     .build());
             assertThat(p3).extracting(ShareTargetData::getResourceName).containsExactly("beta.txt");
 
@@ -440,7 +446,11 @@ class DefaultShareTargetRepositoryTest extends RepositoryTest {
                     .isDelete(false)
                     .sortBy(ShareTargetSortField.NAME)
                     .sortOrder(SortOrder.ASC)
-                    .page(CursorPaginationQuery.of(nl.getResourceName(), nl.getResourceSeq(), nl.getResourceType(), 2))
+                    .page(CursorPaginationQuery.of(
+                            nl.getResourceName(),
+                            nl.getResourceSeq(),
+                            nl.getResourceType().toCursorType(),
+                            2))
                     .build());
             assertThat(name2).extracting(ShareTargetData::getResourceName).containsExactly("gamma.pdf");
 
@@ -455,7 +465,11 @@ class DefaultShareTargetRepositoryTest extends RepositoryTest {
                     .isDelete(false)
                     .sortBy(ShareTargetSortField.SIZE)
                     .sortOrder(SortOrder.DESC)
-                    .page(CursorPaginationQuery.of(sl.getSizeByte(), sl.getResourceSeq(), sl.getResourceType(), 2))
+                    .page(CursorPaginationQuery.of(
+                            sl.getSizeByte(),
+                            sl.getResourceSeq(),
+                            sl.getResourceType().toCursorType(),
+                            2))
                     .build());
             assertThat(size2).extracting(ShareTargetData::getResourceName).containsExactly("beta.txt");
         }

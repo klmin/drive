@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.starred.request;
 
 import com.stowbase.common.search.enums.FileType;
-import com.stowbase.common.search.enums.SortField;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.starred.enums.StarredSortField;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.LocalDate;
 import org.hibernate.validator.constraints.Length;
@@ -38,7 +38,7 @@ public record StarredListRequest(
         @Schema(
                 title = "Sort field",
                 description = "Field used to sort the result. Send so to choose ascending or descending order.")
-        SortField sb,
+        StarredSortField sb,
 
         @Schema(
                 title = "Sort order",

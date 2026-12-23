@@ -2,7 +2,7 @@ package com.stowbase.global.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.oauth2.constants.OAuth2Constants;
 import java.io.IOException;
 import java.lang.reflect.Method;
@@ -70,7 +70,7 @@ class NginxBackendPathsTest {
     @DisplayName("컨트롤러가 아닌 백엔드 경로(MCP·OAuth2 AS·메타데이터)도 백엔드로 간다")
     void frameworkEndpointsAreProxied() {
         assertThat(List.of(
-                        McpConstants.MCP_ENDPOINT,
+                        StowbaseConstants.MCP_ENDPOINT,
                         "/oauth2/authorize",
                         "/oauth2/token",
                         "/oauth2/jwks",

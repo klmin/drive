@@ -4,12 +4,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.CursorType;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.notification.request.NotificationListRequest;
 import com.stowbase.api.v1.starred.response.StarredListResponse;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.util.StringUtil;
 import java.util.List;
 import org.junit.jupiter.api.Assertions;
@@ -33,7 +33,7 @@ class NotificationControllerTest extends AbstractMvcTest {
         Boolean ir = null;
         Object cv = null;
         Long ci = null;
-        ResourceType ct = null;
+        CursorType ct = null;
         Integer ps = 10;
 
         var cursorPagingRequest = new CursorPagingRequest(cv, ci, ct, ps);

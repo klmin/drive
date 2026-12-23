@@ -1,11 +1,11 @@
 package com.stowbase.api.v1.resource.version.converter;
 
 import com.stowbase.api.response.DownloadLinkResponse;
-import com.stowbase.api.response.StreamingDownloads;
 import com.stowbase.api.v1.resource.version.response.ResourceVersionListResponse;
 import com.stowbase.application.file.info.FileStreamInfo;
 import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.application.version.info.VersionListInfo;
+import com.stowbase.download.StreamingDownloads;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;

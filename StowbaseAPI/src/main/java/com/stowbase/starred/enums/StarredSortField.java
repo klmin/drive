@@ -1,7 +1,7 @@
-package com.stowbase.common.search.enums;
+package com.stowbase.starred.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.stowbase.common.search.support.SortFieldHolder;
+import com.stowbase.resource.support.SortFieldHolder;
 import java.util.function.Function;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -9,7 +9,7 @@ import lombok.Getter;
 
 @Getter
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
-public enum SortField {
+public enum StarredSortField {
     NAME("resource_name", SortFieldHolder::getResourceName),
     SIZE("size_byte", SortFieldHolder::getSizeCursorValue),
     UPDATE("update_date", SortFieldHolder::getUpdateDate),
@@ -19,7 +19,7 @@ public enum SortField {
     private final Function<SortFieldHolder, Comparable<?>> extractor;
 
     @JsonCreator
-    public static SortField from(String value) {
+    public static StarredSortField from(String value) {
         return value == null ? null : valueOf(value.toUpperCase());
     }
 }

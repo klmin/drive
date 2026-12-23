@@ -1,10 +1,8 @@
 package com.stowbase.global.exception;
 
-import com.stowbase.api.response.StreamingDownloads;
+import com.stowbase.api.response.EntityHeaders;
 import com.stowbase.restclient.exception.ExternalApiException;
-import com.stowbase.storage.exception.StorageException;
 import com.stowbase.util.LogSafe;
-import com.stowbase.weboffice.exception.WebOfficeException;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -43,13 +41,6 @@ public class ApiGlobalExceptionHandler {
     private static final String INVALID_ENUM_VALUE_MSG = "Value is not allowed.";
 
     private static final String INVALID_FORMAT_MSG = "Invalid format.";
-
-    @ExceptionHandler(StorageException.class)
-    public ResponseEntity<ApiExceptionResponse> storageExceptionHandler(StorageException e) {
-        log.error("## storageExceptionHandler ##");
-        log.error("StorageException Message : {}", e.getMessage());
-        return ApiExceptionResponse.error(e.getCode());
-    }
 
     @ExceptionHandler(ApiException.class)
     public ResponseEntity<ApiExceptionResponse> apiExceptionHandler(ApiException e) {
@@ -230,7 +221,7 @@ public class ApiGlobalExceptionHandler {
     public ResponseEntity<ApiExceptionResponse> handleTaskRejectedException(
             TaskRejectedException e, HttpServletResponse response) {
         log.warn("# TaskRejectedException # {}", e.getMessage());
-        StreamingDownloads.clearEntityHeaders(response);
+        EntityHeaders.clear(response);
         return ApiExceptionResponse.error(GlobalErrorCode.SERVICE_UNAVAILABLE);
     }
 
@@ -241,11 +232,5 @@ public class ApiGlobalExceptionHandler {
     public ResponseEntity<ApiExceptionResponse> handleAnyException(RuntimeException e) {
         log.error("Unhandled exception occurred: ", e);
         return ApiExceptionResponse.error(GlobalErrorCode.INTERNAL_SERVER_ERROR);
-    }
-
-    @ExceptionHandler(WebOfficeException.class)
-    public ResponseEntity<String> handleWebOfficeException(WebOfficeException e) {
-        log.error("# webOfficeException : ", e);
-        return ResponseEntity.status(e.getStatus()).body(e.getMessage());
     }
 }

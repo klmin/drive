@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.CursorType;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.recent.request.RecentListRequest;
@@ -44,7 +45,7 @@ class RecentControllerTest extends AbstractMvcTest {
         FileType ft = null;
         Long ci = null;
         Object cv = null;
-        ResourceType ct = null;
+        CursorType ct = null;
 
         var cursorPagingRequest = new CursorPagingRequest(cv, ci, ct, ps);
         var request = new RecentListRequest(rt, oi, sd, ed, ft);

@@ -1,5 +1,6 @@
 package com.stowbase.share.target.service;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.StowbaseIntegrationTest;
 import com.stowbase.common.search.enums.FileType;
@@ -33,7 +34,7 @@ class ShareTargetFindServiceTest {
         Integer ps = 10;
         Long ci = null;
         Object cv = null; // sb 기준에 맞춰서 리소스 값 저장 ex) UPDATE -> LocalDate.of(2025, 6, 12)
-        ResourceType ct = null;
+        CursorType ct = null;
         CursorPaginationQuery page = CursorPaginationQuery.of(cv, ci, ct, ps);
 
         var query = ShareTargetListQuery.builder()

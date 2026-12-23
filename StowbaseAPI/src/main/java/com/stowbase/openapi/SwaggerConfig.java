@@ -1,4 +1,4 @@
-package com.stowbase.global.config;
+package com.stowbase.openapi;
 
 import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.global.security.ExternalApiRoleRules;

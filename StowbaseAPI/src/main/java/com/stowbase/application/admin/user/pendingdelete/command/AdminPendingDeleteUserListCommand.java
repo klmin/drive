@@ -1,6 +1,6 @@
 package com.stowbase.application.admin.user.pendingdelete.command;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.api.page.CursorType;
 import java.time.LocalDate;
 import lombok.Builder;
 
@@ -17,5 +17,5 @@ public record AdminPendingDeleteUserListCommand(
         LocalDate deleteScheduleEndDate,
         Object cursorValue,
         Long cursorId,
-        ResourceType cursorType,
+        CursorType cursorType,
         Integer pageSize) {}

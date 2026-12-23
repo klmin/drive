@@ -2,12 +2,12 @@ package com.stowbase.api.v1.user.controller;
 
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.response.StreamingDownloadResponse;
-import com.stowbase.api.response.StreamingDownloads;
 import com.stowbase.api.v1.user.request.*;
 import com.stowbase.api.v1.user.response.UserQuotaResponse;
 import com.stowbase.api.v1.user.response.UserResponse;
 import com.stowbase.api.v1.user.response.UserSearchResponse;
 import com.stowbase.api.v1.user.usecase.UserUseCase;
+import com.stowbase.download.StreamingDownloads;
 import com.stowbase.global.annotation.AnonymousAccessible;
 import com.stowbase.global.annotation.ParameterDoc;
 import com.stowbase.global.config.externalapi.ExternalApi;

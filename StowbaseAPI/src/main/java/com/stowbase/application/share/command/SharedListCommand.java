@@ -1,5 +1,6 @@
 package com.stowbase.application.share.command;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.resource.enums.ResourceType;
@@ -22,7 +23,7 @@ public record SharedListCommand(
         SortOrder sortOrder,
         Object cursorValue,
         Long cursorId,
-        ResourceType cursorType,
+        CursorType cursorType,
         Integer pageSize) {
     public SharedListCommand {
         sortOrder = SortOrder.withSortBy(sortBy, sortOrder);

@@ -8,7 +8,6 @@ import com.stowbase.csv.model.CsvFieldMeta;
 import com.stowbase.csv.properties.CsvProperty;
 import com.stowbase.csv.registry.CsvComponentRegistry;
 import com.stowbase.csv.validation.CsvRowRequiredTogetherRowConstraint;
-import com.stowbase.util.ResourceUtil;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -114,8 +113,7 @@ public class CsvValidator {
     }
 
     public void validateExtension(String fileName) {
-        String ext = ResourceUtil.generateExtension(ResourceUtil.getFileExtension(fileName));
-        if (!CsvConstants.CSV_EXTENSION.equals(ext)) {
+        if (!fileName.endsWith(CsvConstants.CSV_EXTENSION)) {
             throw new CsvException(CsvErrorCode.INVALID_FORMAT);
         }
     }

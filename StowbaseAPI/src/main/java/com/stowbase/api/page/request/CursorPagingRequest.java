@@ -1,6 +1,6 @@
 package com.stowbase.api.page.request;
 
-import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.api.page.CursorType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
@@ -21,7 +21,7 @@ public record CursorPagingRequest(
                 title = "Next-page cursor type",
                 description =
                         "Copy nextCursorType from the previous response together with ci and cv. Leave unset for the first page.")
-        ResourceType ct,
+        CursorType ct,
 
         @Schema(
                 title = "Page size",

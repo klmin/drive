@@ -2,8 +2,8 @@ package com.stowbase.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.api.page.query.CursorPaginationQuery;
-import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +25,7 @@ public final class CursorWalk {
             Function<CursorPaginationQuery, List<R>> call,
             Function<R, Object> cursorValue,
             Function<R, Long> cursorId,
-            Function<R, ResourceType> cursorType,
+            Function<R, CursorType> cursorType,
             int pageSize) {
         List<R> rows = new ArrayList<>();
         CursorPaginationQuery page = CursorPaginationQuery.of(null, null, null, pageSize);

@@ -312,7 +312,10 @@ class DefaultRecentRepositoryTest extends RepositoryTest {
                     .userSeq(ADMIN)
                     .isDelete(false)
                     .page(CursorPaginationQuery.of(
-                            last.getRecentUpdateDate(), last.getResourceSeq(), last.getResourceType(), 2))
+                            last.getRecentUpdateDate(),
+                            last.getResourceSeq(),
+                            last.getResourceType().toCursorType(),
+                            2))
                     .build());
             assertThat(p2).extracting(RecentData::getResourceName).containsExactly("alpha");
             open(ADMIN, gamma, D3);
@@ -322,7 +325,10 @@ class DefaultRecentRepositoryTest extends RepositoryTest {
                     .userSeq(ADMIN)
                     .isDelete(false)
                     .page(CursorPaginationQuery.of(
-                            tieLast.getRecentUpdateDate(), tieLast.getResourceSeq(), tieLast.getResourceType(), 1))
+                            tieLast.getRecentUpdateDate(),
+                            tieLast.getResourceSeq(),
+                            tieLast.getResourceType().toCursorType(),
+                            1))
                     .build());
             assertThat(tie2).as("같은 열람일은 resource_seq DESC tie-break").hasSize(1);
             assertThat(tie2.get(0).getResourceSeq()).isLessThan(tieLast.getResourceSeq());

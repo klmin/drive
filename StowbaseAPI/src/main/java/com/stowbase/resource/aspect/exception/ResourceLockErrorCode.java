@@ -15,4 +15,9 @@ public enum ResourceLockErrorCode implements ErrorCode {
     private final String errorCode;
 
     private final String message;
+
+    @Override
+    public boolean isRetryable() {
+        return this != RESOURCE_LOCKED;
+    }
 }

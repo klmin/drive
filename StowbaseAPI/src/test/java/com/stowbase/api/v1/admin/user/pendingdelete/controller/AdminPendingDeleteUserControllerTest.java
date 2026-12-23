@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.CursorType;
 import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeletePermanentRequest;
 import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeleteUserListRequest;
 import com.stowbase.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.util.StringUtil;
 import java.time.LocalDate;
 import java.util.List;
@@ -41,7 +41,7 @@ class AdminPendingDeleteUserControllerTest extends AbstractMvcTest {
         LocalDate ed = LocalDate.of(2025, 10, 8);
         Object cv = null;
         Long ci = null;
-        ResourceType ct = null;
+        CursorType ct = null;
         Integer ps = 5;
         var request = new AdminPendingDeleteUserListRequest(sd, ed, null, null);
 

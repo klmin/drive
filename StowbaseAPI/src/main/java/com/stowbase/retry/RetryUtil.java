@@ -1,10 +1,6 @@
 package com.stowbase.retry;
 
 import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.exception.ErrorCode;
-import com.stowbase.quota.exception.QuotaErrorCode;
-import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
-import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.retry.RetryContext;
@@ -25,17 +21,12 @@ public class RetryUtil {
         return RetrySynchronizationManager.getContext();
     }
 
-    /** 다시 해도 결과가 같은 오류 — 재시도하지 않는다(재시도마다 부수 효과가 쌓이는 것 포함, 예: 용량 초과 알림) */
-    // RESOURCE_LOCKED — 버전 복원의 잠김 확인이 버전 저장(prepareMeta, @ApiRetryable) 안으로 들어와서, 잠긴 파일이면 재시도 3회 뒤에야 423 이 나던 것
-    private static final Set<ErrorCode> NON_RETRYABLE =
-            Set.of(QuotaErrorCode.IS_FULL, ResourceLockErrorCode.RESOURCE_LOCKED);
-
     /**
      * {@link com.stowbase.common.annotation.ApiRetryable} 의 exceptionExpression 이 부르는 판정 —
      * 결정적 오류 코드(용량 부족 등)를 가진 {@link ApiRuntimeException} 이면 false.
      */
     public static boolean isRetryable(Throwable e) {
-        return !(e instanceof ApiRuntimeException api && NON_RETRYABLE.contains(api.getCode()));
+        return !(e instanceof ApiRuntimeException api && !api.getCode().isRetryable());
     }
 
     /** {@code @Retryable(exceptionExpression = ...)} 에 쓰는 {@link #isRetryableOutsideTransaction} 판정식 */

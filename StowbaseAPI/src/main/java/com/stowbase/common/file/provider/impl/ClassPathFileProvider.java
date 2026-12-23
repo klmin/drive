@@ -8,7 +8,6 @@ import com.stowbase.common.file.model.FileMetadata;
 import com.stowbase.common.file.provider.FileProvider;
 import com.stowbase.constants.StowbaseConstants;
 import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.util.ResourceUtil;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -43,7 +42,7 @@ public class ClassPathFileProvider implements FileProvider {
         var path = key.path();
         byte[] bytes = loadBytes(path);
 
-        if (StowbaseConstants.NOTE_EXTENSION.equals(ResourceUtil.getFileExtension(path))) {
+        if (path.endsWith("." + StowbaseConstants.NOTE_EXTENSION)) {
             return new CachedFile(bytes, MediaType.APPLICATION_OCTET_STREAM_VALUE, bytes.length);
         }
 

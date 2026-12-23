@@ -1,10 +1,10 @@
 package com.stowbase.mcp.tool;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.application.starred.StarredUseCase;
 import com.stowbase.application.starred.command.StarredListCommand;
 import com.stowbase.application.starred.command.StarredSaveCommand;
 import com.stowbase.common.search.enums.FileType;
-import com.stowbase.common.search.enums.SortField;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.mcp.security.McpToolRole;
@@ -19,6 +19,7 @@ import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
 import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
@@ -75,7 +76,7 @@ public class StowbaseStarredTools {
                             required = false)
                     FileType fileType,
             @ToolParam(description = "정렬 필드: NAME(이름), SIZE(크기), UPDATE(수정일). 미지정 시 기본 정렬(NAME)", required = false)
-                    SortField sortBy,
+                    StarredSortField sortBy,
             @ToolParam(description = "정렬 방향: ASC(오름차순), DESC(내림차순). sortBy만 지정하면 ASC로 정렬된다", required = false)
                     SortOrder sortOrder,
             @ToolParam(description = "페이지 크기 (1~100). 기본값 20", required = false) Integer pageSize,
@@ -88,7 +89,7 @@ public class StowbaseStarredTools {
             @ToolParam(
                             description = "다음 페이지 커서 타입 — 직전 응답의 nextCursorType (마지막 항목의 resourceType). 첫 페이지면 생략",
                             required = false)
-                    ResourceType cursorType) {
+                    CursorType cursorType) {
 
         log.info(
                 "[MCP] stowbase_list_starred_resources called. resourceType : {}, ownerId : {}, startDate : {}, endDate : {}, "
@@ -115,7 +116,7 @@ public class StowbaseStarredTools {
                     .endDate(McpToolParams.parseDate(endDate, "endDate"))
                     .fileType(fileType)
                     // 도메인은 sortBy·sortOrder가 둘 다 있어야 정렬을 적용 — 한쪽만 오면 짝을 기본값으로 채워 의도를 살린다
-                    .sortBy(sortBy == null && sortOrder != null ? SortField.NAME : sortBy)
+                    .sortBy(sortBy == null && sortOrder != null ? StarredSortField.NAME : sortBy)
                     .sortOrder(sortBy != null && sortOrder == null ? SortOrder.ASC : sortOrder)
                     .cursorValue(cursorValue)
                     .cursorId(cursorId)

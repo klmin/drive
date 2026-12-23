@@ -1,5 +1,6 @@
-package com.stowbase.api.response;
+package com.stowbase.download;
 
+import com.stowbase.api.response.EntityHeaders;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.model.FileOpener;
 import com.stowbase.common.file.model.FileRange;
@@ -12,11 +13,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -45,17 +41,6 @@ import software.amazon.awssdk.http.Abortable;
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class StreamingDownloads {
-
-    /** 다운로드 응답에서 본문을 설명하는 헤더 — 오류 JSON 에 남으면 길이·형식이 어긋나거나 오류가 파일로 저장된다 */
-    private static final Set<String> ENTITY_HEADERS = Set.of(
-            "content-length",
-            "content-type",
-            "content-disposition",
-            "content-range",
-            "content-encoding",
-            "accept-ranges",
-            "etag",
-            "last-modified");
 
     /** 파일 이름만 정해 둔 200 응답. 본문 스레드가 파일을 열어 타입·길이를 채우고 보낸다 */
     public static ResponseEntity<StreamingResponseBody> of(
@@ -98,7 +83,7 @@ public final class StreamingDownloads {
             in.transferTo(out);
         } catch (IOException | RuntimeException e) {
             abort(in);
-            clearEntityHeaders(response); // 버퍼가 아직 안 나갔으면(작은 파일·첫 read 실패) 부분 본문까지 비우고 오류 JSON 으로
+            EntityHeaders.clear(response); // 버퍼가 아직 안 나갔으면(작은 파일·첫 read 실패) 부분 본문까지 비우고 오류 JSON 으로
             log.error("[StreamingDownloads] transfer failed", e);
             throw ApiRuntimeException.type(ResourceUtilErrorCode.FILE_STREAM_TRANSFER_FAILED);
         } finally {
@@ -106,33 +91,15 @@ public final class StreamingDownloads {
         }
     }
 
-    /**
-     * 커밋 전이면 본문을 설명하는 헤더만 빼고 나머지(CORS 등 필터가 단 헤더)는 되살린다.
-     * 그대로 두면 오류 JSON 보다 큰 Content-Length 때문에 클라이언트가 오지 않을 바이트를 기다리거나, 작은 값이면 JSON 이 잘린다.
-     */
-    public static void clearEntityHeaders(HttpServletResponse response) {
-        if (response.isCommitted()) {
-            return;
-        }
-        Map<String, List<String>> kept = new LinkedHashMap<>();
-        for (String name : response.getHeaderNames()) {
-            if (!ENTITY_HEADERS.contains(name.toLowerCase(Locale.ROOT))) {
-                kept.putIfAbsent(name, List.copyOf(response.getHeaders(name)));
-            }
-        }
-        response.reset();
-        kept.forEach((name, values) -> values.forEach(value -> response.addHeader(name, value)));
-    }
-
     private static FileData open(FileOpener opener, FileRange range, HttpServletResponse response) {
         try {
             return opener.open(range);
         } catch (RangeNotSatisfiableException e) {
-            clearEntityHeaders(response);
+            EntityHeaders.clear(response);
             response.setHeader(HttpHeaders.CONTENT_RANGE, "bytes */" + e.getSize());
             throw e;
         } catch (RuntimeException e) {
-            clearEntityHeaders(response); // 첫 바이트 전 — 예외 처리기가 오류 JSON 을 쓸 수 있게
+            EntityHeaders.clear(response); // 첫 바이트 전 — 예외 처리기가 오류 JSON 을 쓸 수 있게
             throw e;
         }
     }

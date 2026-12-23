@@ -1,5 +1,6 @@
 package com.stowbase.mcp.tool;
 
+import com.stowbase.api.page.CursorType;
 import com.stowbase.application.share.ShareTargetUseCase;
 import com.stowbase.application.share.ShareUseCase;
 import com.stowbase.application.share.command.*;
@@ -155,7 +156,7 @@ public class StowbaseShareTools {
             @ToolParam(
                             description = "다음 페이지 커서 타입 — 직전 응답의 nextCursorType (마지막 항목의 resourceType). 첫 페이지면 생략",
                             required = false)
-                    ResourceType cursorType) {
+                    CursorType cursorType) {
 
         log.info(
                 "[MCP] stowbase_list_shared_resources called. resourceType : {}, ownerId : {}, startDate : {}, endDate : {}, "

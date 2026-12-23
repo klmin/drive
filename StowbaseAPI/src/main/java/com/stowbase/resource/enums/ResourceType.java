@@ -1,6 +1,7 @@
 package com.stowbase.resource.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.stowbase.api.page.CursorType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,6 +11,10 @@ import lombok.Getter;
 public enum ResourceType {
     FILE,
     FOLDER;
+
+    public CursorType toCursorType() {
+        return isFile() ? CursorType.FILE : CursorType.FOLDER;
+    }
 
     public boolean isFile() {
         return ResourceType.FILE == this;

@@ -3,8 +3,8 @@ package com.stowbase.api.response;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.stowbase.api.page.ApiPage;
 import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.page.CursorType;
 import com.stowbase.global.exception.ErrorCode;
-import com.stowbase.resource.enums.ResourceType;
 import java.util.Optional;
 import lombok.*;
 import org.springframework.http.HttpStatus;
@@ -30,7 +30,7 @@ public class ApiResponse<T> {
 
     private Number nextCursor;
     private Object nextCursorValue;
-    private ResourceType nextCursorType;
+    private CursorType nextCursorType;
     private Boolean hasNext;
 
     public static ResponseEntity<ApiResponse<Void>> created() {
