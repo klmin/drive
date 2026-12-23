@@ -1,21 +1,18 @@
 package com.thinkfree.drive.global.observation;
 
+import static com.thinkfree.drive.global.observation.HttpRequestDetailObservationFilter.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import io.micrometer.common.KeyValue;
 import io.micrometer.observation.Observation;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.http.server.observation.ServerRequestObservationContext;
-import org.springframework.mock.web.MockHttpServletRequest;
-import org.springframework.mock.web.MockHttpServletResponse;
-
 import java.util.Map;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
-
-import static com.thinkfree.drive.global.observation.HttpRequestDetailObservationFilter.*;
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.server.observation.ServerRequestObservationContext;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.mock.web.MockHttpServletResponse;
 
 class HttpRequestDetailObservationFilterTest {
 
@@ -64,28 +61,6 @@ class HttpRequestDetailObservationFilterTest {
         filter.map(context);
 
         assertThat(context.getHighCardinalityKeyValues()).isEmpty();
-    }
-
-    @Test
-    @DisplayName("민감 파라미터 값은 가리고 나머지와 원래 인코딩은 그대로 둔다")
-    void masksSensitiveValues() {
-        assertThat(maskQuery("t=abc&sk=%EB%B3%B4%EA%B3%A0%EC%84%9C&X-Amz-Signature=deadbeef&flag&ps="))
-                .isEqualTo("t=***&sk=%EB%B3%B4%EA%B3%A0%EC%84%9C&X-Amz-Signature=***&flag&ps=");
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"t", "T", "dt", "key", "code", "state", "ticket", "access_token", "id_token", "refresh_token",
-            "client_secret", "password", "X-Amz-Credential", "x-amz-security-token", "apiKey", "api_key", "access%5Ftoken"})
-    @DisplayName("토큰·키·서명 계열 이름은 민감으로 본다")
-    void sensitiveNames(String name) {
-        assertThat(isSensitive(name)).isTrue();
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = {"st", "ps", "pfs", "sk", "sort", "cursor", "keyword"})
-    @DisplayName("일반 조회 파라미터는 가리지 않는다")
-    void normalNames(String name) {
-        assertThat(isSensitive(name)).isFalse();
     }
 
     @Test

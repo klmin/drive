@@ -293,7 +293,7 @@ server:
       prefix: drive_access
       suffix: .log
       # 끝 두 칸: 요청 본문 크기(Content-Length, 업로드 크기), traceId(TraceIdRequestAttributeFilter — Grafana 에서 Tempo 트레이스로 이동).
-      #   observability/alloy 가 이 파일을 Loki({service_name="drive-api-access"})로 올리며 쿼리의 토큰·티켓 값을 가린다
+      #   observability/alloy 가 이 파일을 Loki({service_name="drive-api-access"})로 올린다. URL 의 토큰·티켓 값은 파일에 쓸 때 가린다(MaskingAccessLogValve, 패턴을 바꿔도 적용)
       pattern: ${DRIVE_WEB_LOG_PATTERN:[%{yyyy-MM-dd HH:mm:ss}t] | [%I] | %h | "%r" | %s | %b | %{ms}Tms | %{s}Tsec | "%{Referer}i" | "%{User-Agent}i" | %{Content-Length}i | %{traceId}r}
       rotate: true
       rename-on-rotate: true

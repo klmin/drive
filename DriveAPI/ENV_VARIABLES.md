@@ -242,7 +242,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_TOMCAT_CONNECTION_TIMEOUT` | `20s` | 톰캣이 요청 줄·본문 읽기 한 번을 기다리는 상한. 바이트를 멈춘 업로드 연결은 이 시간 뒤 끊기고 업로드 허가를 반납. 읽기 한 번 기준이라 조금씩 흘려 보내는 연결은 Apache 면 `mod_reqtimeout`(최소 속도)이 막는다. TFD nginx 의 `client_body_timeout`(60초)은 읽기 사이 간격만 보고 최소 속도는 없다 |
 | `DRIVE_WEB_LOG_ENABLED` | `true` | 톰캣 액세스 로그 |
 | `DRIVE_WEB_LOG_DIRECTORY` | `/log/drive/web` | 액세스 로그 폴더 |
-| `DRIVE_WEB_LOG_PATTERN` | `[%{yyyy-MM-dd HH:mm:ss}t] \| [%I] \| %h \| "%r" \| %s \| %b \| ...` | 액세스 로그 형식 |
+| `DRIVE_WEB_LOG_PATTERN` | `[%{yyyy-MM-dd HH:mm:ss}t] \| [%I] \| %h \| "%r" \| %s \| %b \| ...` | 액세스 로그 형식. URL 의 토큰·티켓·키 값은 형식과 상관없이 `***` 로 가린다 |
 | `DRIVE_WEB_LOG_MAX_DAYS` | `14` | 액세스 로그 보관 일수 |
 | `DRIVE_FILE_CONTENT_READ_MAX_SIZE` | `10MB` | MCP 파일 읽기 상한 |
 | `DRIVE_FILE_CONTENT_READ_MAX_CHARS` | `50000` | MCP 파일 읽기 글자 상한 |
