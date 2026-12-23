@@ -58,7 +58,7 @@
 - [ ] **관리자 용량 축소 시 진행 중 세션 중단**(단계 5 선택) — 축소 tx 에서 `확정 + 진행 중 > 새 한도` 면 PENDING 세션을 최근 순으로 `FAILED(QUOTA_EXCEEDED)` + ABORT
 - [ ] **presigned 직접 업로드 옵션**(단계 5 선택) — `upload.mode = PROXY | PRESIGNED`, 버킷 CORS `ExposeHeaders: ETag`
 - [ ] **대용량 복원·복사 비동기**(설계 §6.4) — 수 GB 이상은 세션 ID 를 바로 돌려주고 `GET /uploads/{id}` 로 확인. 기준 크기 결정
-- [ ] **다운로드 Range**(별건) — 206·`If-Range`·ETag, 다운로드 토큰 만료 연장
+- [x] **다운로드 Range**(별건) — 파일·버전 다운로드 링크에서 206·`If-Range`·`If-Match`·ETag. 링크 수명 6h(`DRIVE_DOWNLOAD_RESUMABLE_EXPIRE`), 쓸 때마다 권한 재확인. 미리보기(`/view`)·직접 다운로드(`/{id}/download`)·zip 은 대상 아님
 
 ## 테스트 환경 메모 (전체 테스트 돌릴 때)
 - 전체 실행 시 실패가 많이 보이는 기존 원인 — 이번 작업과 무관:

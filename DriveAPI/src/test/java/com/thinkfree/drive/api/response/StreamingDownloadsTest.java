@@ -12,12 +12,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.common.file.model.FileOpener;
+import com.thinkfree.drive.common.file.model.FileRange;
 import com.thinkfree.drive.global.exception.ApiGlobalExceptionHandler;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.storage.exception.RangeNotSatisfiableException;
 import com.thinkfree.drive.storage.exception.StorageErrorCode;
 import com.thinkfree.drive.storage.exception.StorageException;
 import com.thinkfree.drive.util.ResourceUtil;
 import com.thinkfree.drive.util.exception.ResourceUtilErrorCode;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -83,6 +86,11 @@ class StreamingDownloadsTest {
         ResponseEntity<StreamingResponseBody> file(HttpServletResponse response) {
             return StreamingDownloads.of(FILE_NAME, opener, response);
         }
+
+        @GetMapping("/resumable")
+        ResponseEntity<StreamingResponseBody> resumable(HttpServletRequest request, HttpServletResponse response) {
+            return StreamingDownloads.resumable(FILE_NAME, opener, request, response);
+        }
     }
 
     private final DownloadController controller = new DownloadController();
@@ -99,7 +107,7 @@ class StreamingDownloadsTest {
     @DisplayName("연 응답의 타입·길이와 파일 이름으로 헤더를 쓰고 본문을 보낸 뒤 닫는다(abort 없음)")
     void sendsWithOpenedHeaders() throws Exception {
         TrackingStream stored = new TrackingStream(BODY, null);
-        controller.opener = () -> new FileData("application/pdf", stored, BODY.length);
+        controller.opener = range -> new FileData("application/pdf", stored, BODY.length);
 
         mockMvc.perform(asyncDispatch(startDownload()))
                 .andExpect(status().isOk())
@@ -118,7 +126,7 @@ class StreamingDownloadsTest {
     void buildingResponseDoesNotOpen() {
         StreamingDownloads.of(
                 FILE_NAME,
-                () -> {
+                range -> {
                     throw new AssertionError("요청 스레드에서 열면 안 된다");
                 },
                 new MockHttpServletResponse());
@@ -127,7 +135,7 @@ class StreamingDownloadsTest {
     @Test
     @DisplayName("열다가 실패하면(객체 없음) 다운로드 헤더 없이 오류 JSON 을 쓴다")
     void openFailureWritesErrorJson() throws Exception {
-        controller.opener = () -> {
+        controller.opener = range -> {
             throw StorageException.type(StorageErrorCode.NO_SUCH_KEY);
         };
 
@@ -142,7 +150,7 @@ class StreamingDownloadsTest {
     @DisplayName("저장된 타입이 깨져 있어도 octet-stream 으로 보내고 스트림을 닫는다")
     void invalidStoredContentTypeFallsBackToOctetStream() throws Exception {
         TrackingStream stored = new TrackingStream(BODY, null);
-        controller.opener = () -> new FileData("not a media type", stored, BODY.length);
+        controller.opener = range -> new FileData("not a media type", stored, BODY.length);
 
         mockMvc.perform(asyncDispatch(startDownload()))
                 .andExpect(status().isOk())
@@ -158,7 +166,8 @@ class StreamingDownloadsTest {
         TrackingStream stored = new TrackingStream(BODY, new IOException("Broken pipe"));
 
         assertThatThrownBy(() -> StreamingDownloads.send(
-                        () -> new FileData("application/pdf", stored, BODY.length),
+                        range -> new FileData("application/pdf", stored, BODY.length),
+                        null,
                         new MockHttpServletResponse(),
                         new ByteArrayOutputStream()))
                 .isInstanceOf(ApiRuntimeException.class)
@@ -177,7 +186,8 @@ class StreamingDownloadsTest {
         TrackingStream stored = new TrackingStream(BODY, new IOException("read timeout"));
 
         assertThatThrownBy(() -> StreamingDownloads.send(
-                        () -> new FileData("application/pdf", stored, BODY.length),
+                        range -> new FileData("application/pdf", stored, BODY.length),
+                        null,
                         response,
                         response.getOutputStream()))
                 .isInstanceOf(ApiRuntimeException.class);
@@ -188,6 +198,60 @@ class StreamingDownloadsTest {
         assertThat(response.getContentType()).isNull();
         assertThat(response.getContentAsByteArray()).isEmpty();
         assertThat(response.getHeader("Vary")).isEqualTo("Origin");
+    }
+
+    @Test
+    @DisplayName("이어받기 — 구간만 열렸으면 206 + Content-Range·ETag")
+    void partialContent() throws Exception {
+        TrackingStream stored = new TrackingStream(BODY, null);
+        controller.opener = range -> {
+            assertThat(range).isEqualTo(new FileRange("bytes=7-", "\"abc\"", FileRange.OnMismatch.SEND_FULL));
+            return new FileData("application/pdf", stored, BODY.length, "\"abc\"", "bytes 7-9/10");
+        };
+
+        mockMvc.perform(asyncDispatch(startResumable("bytes=7-", "\"abc\"")))
+                .andExpect(status().isPartialContent())
+                .andExpect(header().string("Content-Range", "bytes 7-9/10"))
+                .andExpect(header().string("ETag", "\"abc\""))
+                .andExpect(header().string("Accept-Ranges", "bytes"))
+                .andExpect(header().longValue("Content-Length", BODY.length))
+                .andExpect(content().bytes(BODY));
+    }
+
+    @Test
+    @DisplayName("이어받기 — 스토리지가 전체를 열었으면(내용이 바뀜) 200 으로 처음부터 보낸다")
+    void changedContentSendsFull() throws Exception {
+        controller.opener =
+                range -> new FileData("application/pdf", new TrackingStream(BODY, null), BODY.length, "\"new\"", null);
+
+        mockMvc.perform(asyncDispatch(startResumable("bytes=2-", "\"old\"")))
+                .andExpect(status().isOk())
+                .andExpect(header().doesNotExist("Content-Range"))
+                .andExpect(header().string("ETag", "\"new\""))
+                .andExpect(content().bytes(BODY));
+    }
+
+    @Test
+    @DisplayName("이어받기 — 구간이 파일 밖이면 416 + 실제 크기, 파일 헤더 없는 오류 JSON")
+    void unsatisfiableRange() throws Exception {
+        controller.opener = range -> {
+            throw new RangeNotSatisfiableException(10);
+        };
+
+        mockMvc.perform(asyncDispatch(startResumable("bytes=10-", null)))
+                .andExpect(status().isRequestedRangeNotSatisfiable())
+                .andExpect(header().string("Content-Range", "bytes */10"))
+                .andExpect(header().doesNotExist("Content-Disposition"))
+                .andExpect(header().doesNotExist("Accept-Ranges"))
+                .andExpect(jsonPath("$.errorCode").value(StorageErrorCode.RANGE_NOT_SATISFIABLE.getErrorCode()));
+    }
+
+    private MvcResult startResumable(String range, String ifRange) throws Exception {
+        var request = get("/resumable").header("Range", range);
+        if (ifRange != null) {
+            request.header("If-Range", ifRange);
+        }
+        return mockMvc.perform(request).andExpect(request().asyncStarted()).andReturn();
     }
 
     private MvcResult startDownload() throws Exception {

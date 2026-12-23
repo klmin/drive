@@ -18,11 +18,13 @@ import com.thinkfree.drive.global.security.RequiredApiScope;
 import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermission;
 import com.thinkfree.drive.permission.aspect.enums.DeletePermissionMode;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
+import com.thinkfree.drive.util.IpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.enums.ParameterIn;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -76,7 +78,8 @@ public class ResourceVersionController {
     @ExternalApi
     @Operation(
             summary = "Download a file version by token",
-            description = "Streams the version identified by the signed token in the dt query parameter.")
+            description =
+                    "Streams the version identified by the signed token in the dt query parameter. To resume an interrupted download, send a single-range Range header with the received ETag in If-Range; the response is 206.")
     // {resourceSeq} comes from the class route and is not bound here; document its real type for API clients.
     @Parameter(
             name = "resourceSeq",
@@ -97,9 +100,10 @@ public class ResourceVersionController {
                                     "Token from the download-token response's linkUrl. Enter only the dt value, not the complete URL.")
                     @RequestParam("dt")
                     String token,
+            HttpServletRequest request,
             HttpServletResponse response) {
-        return resourceVersionResponseConverter.toStreamingResponse(
-                versionDownloadUseCase.downloadByToken(token), response);
+        return resourceVersionResponseConverter.toResumableResponse(
+                versionDownloadUseCase.downloadByToken(token, IpUtil.extractClientIp(request)), request, response);
     }
 
     @ExternalApi

@@ -2,30 +2,21 @@ package com.thinkfree.drive.storage.service;
 
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.common.file.model.FileMetadata;
+import com.thinkfree.drive.common.file.model.FileRange;
 import com.thinkfree.drive.storage.condition.ConditionalOnStorageType;
 import com.thinkfree.drive.storage.constants.StorageConstants;
 import com.thinkfree.drive.storage.enums.StorageType;
+import com.thinkfree.drive.storage.exception.RangeNotSatisfiableException;
 import com.thinkfree.drive.storage.exception.S3ConnectionPoolTimeout;
 import com.thinkfree.drive.storage.exception.StorageErrorCode;
 import com.thinkfree.drive.storage.exception.StorageException;
+import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
 import com.thinkfree.drive.storage.properties.StorageProperty;
 import com.thinkfree.drive.storage.result.StorageDeleteObjectsResult;
 import com.thinkfree.drive.storage.result.StorageDetailResult;
 import com.thinkfree.drive.storage.result.StoragePart;
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
 import com.thinkfree.drive.storage.util.StorageUtils;
 import com.thinkfree.drive.util.MaskingUtils;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import software.amazon.awssdk.core.ResponseInputStream;
-import software.amazon.awssdk.core.exception.SdkException;
-import software.amazon.awssdk.core.sync.RequestBody;
-import software.amazon.awssdk.services.s3.S3AsyncClient;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.model.*;
-
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,6 +31,16 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.ResponseInputStream;
+import software.amazon.awssdk.core.exception.SdkException;
+import software.amazon.awssdk.core.sync.RequestBody;
+import software.amazon.awssdk.services.s3.S3AsyncClient;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.*;
 
 /**
  * S3 프로토콜 스토리지(Ceph RGW, RustFS, AWS S3) 공용 구현.
@@ -59,30 +60,31 @@ public class S3StorageService implements StorageService {
     private final S3AsyncClient s3AsyncClient;
     private final S3ConnectionProperty connection;
     private final StorageProperty storageProperty;
-    
+
     @Override
     public long userTotalSize(String userSeqString) {
-        
+
         ListObjectsV2Request listReq = ListObjectsV2Request.builder()
-                                                           .bucket(connection.bucketName())
-                                                           .prefix(userSeqString + "/")
-                                                           .build();
-        
+                .bucket(connection.bucketName())
+                .prefix(userSeqString + "/")
+                .build();
+
         long totalSize = 0;
-        
+
         for (ListObjectsV2Response page : s3Client.listObjectsV2Paginator(listReq)) {
             long pageSize = page.contents().stream()
-                    .peek(r -> log.info("Storage Key: {}, LastModified: {}, Size: {}", r.key(), r.lastModified(), r.size()))
+                    .peek(r -> log.info(
+                            "Storage Key: {}, LastModified: {}, Size: {}", r.key(), r.lastModified(), r.size()))
                     .mapToLong(S3Object::size)
                     .sum();
             totalSize += pageSize;
         }
-        
+
         log.info("Storage userSeq : {}, total size : {} bytes", userSeqString, totalSize);
-        
+
         return totalSize;
     }
-    
+
     private FileData toFileData(MultipartFile file) {
         try {
             return new FileData(file.getContentType(), file.getInputStream(), file.getSize());
@@ -91,13 +93,13 @@ public class S3StorageService implements StorageService {
             throw StorageException.type(StorageErrorCode.UPLOAD_FAILED);
         }
     }
-    
+
     @Override
     public void upload(MultipartFile file, String key) {
         var fileData = toFileData(file);
         upload(fileData, key);
     }
-    
+
     @Override
     public void upload(FileData fileData, String key) {
         upload(fileData, key, Map.of());
@@ -109,80 +111,116 @@ public class S3StorageService implements StorageService {
 
             PutObjectResponse response = s3Client.putObject(
                     b -> b.bucket(connection.bucketName())
-                          .key(key)
-                          .contentType(fileData.contentType())
-                          .metadata(metadata),
-                    RequestBody.fromInputStream(in, fileData.contentLength())
-            );
-            
-            int statusCode = response.sdkHttpResponse()
-                                     .statusCode();
+                            .key(key)
+                            .contentType(fileData.contentType())
+                            .metadata(metadata),
+                    RequestBody.fromInputStream(in, fileData.contentLength()));
+
+            int statusCode = response.sdkHttpResponse().statusCode();
             log.info("[Storage upload] statusCode: {}", statusCode);
-            
+
             if (!response.sdkHttpResponse().isSuccessful()) {
                 log.error("[Storage upload failed] key: {}", key);
                 throw StorageException.type(StorageErrorCode.UPLOAD_FAILED);
             }
-        }catch(IOException e) {
+        } catch (IOException e) {
             log.error("[Storage upload IOException] key: {}", key, e);
             throw StorageException.type(StorageErrorCode.UPLOAD_FAILED);
-        }catch(Exception e){
+        } catch (Exception e) {
             throw mapAndLog("upload", key, e, StorageErrorCode.UPLOAD_FAILED);
         }
     }
-    
+
     @Override
     public FileMetadata ensureExistsAndGetMetadata(String key, Supplier<FileData> fileData) {
         try {
             return getFileMetadata(key);
-        }catch (StorageException e){
-            if(StorageErrorCode.NO_SUCH_KEY != e.getCode()){
+        } catch (StorageException e) {
+            if (StorageErrorCode.NO_SUCH_KEY != e.getCode()) {
                 throw e;
             }
             upload(fileData.get(), key);
             return getFileMetadata(key);
         }
     }
-    
+
     @Override
     public FileData getFileData(String key) {
         try {
-            
-            ResponseInputStream<GetObjectResponse> responseStream = s3Client.getObject(
-                    req -> req.bucket(connection.bucketName()).key(key)
-            );
-            
-            String contentType = responseStream.response().contentType();
-            long contentLength = responseStream.response().contentLength();
-
-            int statusCode = responseStream.response().sdkHttpResponse().statusCode();
-            log.info("[Storage getFileData] statusCode : {}", statusCode);
-
-            if (!responseStream.response().sdkHttpResponse().isSuccessful()) {
-                log.error("[Storage getFileData is fail] key : {}", key);
-                throw StorageException.type(StorageErrorCode.GET_FAILED);
-            }
-            
-            return new FileData(contentType, responseStream, contentLength);
-        }catch(Exception e){
+            return openObject(key, null);
+        } catch (Exception e) {
             throw mapAndLog("getFileData", key, e, StorageErrorCode.DOWNLOAD_FAILED);
         }
-        
+    }
+
+    @Override
+    public FileData getFileData(String key, FileRange range) {
+        if (range == null) {
+            return getFileData(key);
+        }
+        try {
+            return openObject(key, range);
+        } catch (S3Exception e) {
+            return switch (e.statusCode()) {
+                case 412 -> openChanged(key, range);
+                case 416 -> openUnsatisfiable(key, range);
+                default -> throw mapAndLog("getFileData range", key, e, StorageErrorCode.DOWNLOAD_FAILED);
+            };
+        } catch (Exception e) {
+            throw mapAndLog("getFileData range", key, e, StorageErrorCode.DOWNLOAD_FAILED);
+        }
+    }
+
+    private FileData openObject(String key, FileRange range) {
+        ResponseInputStream<GetObjectResponse> in = s3Client.getObject(req -> {
+            req.bucket(connection.bucketName()).key(key);
+            if (range != null) {
+                req.range(range.spec()).ifMatch(range.etag());
+            }
+        });
+        GetObjectResponse response = in.response();
+        return new FileData(
+                response.contentType(), in, response.contentLength(), response.eTag(), response.contentRange());
+    }
+
+    private FileData openChanged(String key, FileRange range) {
+        if (range.onMismatch() == FileRange.OnMismatch.REJECT) {
+            throw StorageException.type(StorageErrorCode.CONTENT_CHANGED);
+        }
+        return getFileData(key);
+    }
+
+    /**
+     * 구간이 객체 밖(416). 스토리지가 ETag 보다 구간을 먼저 봤을 수 있어 ETag 를 다시 비교한다 — 내용이 더 작게 바뀐 경우다.
+     * 0바이트 객체는 어떤 구간도 416 이라, 빈 파일 다운로드가 실패하지 않게 전체(빈 본문)를 연다.
+     */
+    private FileData openUnsatisfiable(String key, FileRange range) {
+        HeadObjectResponse head;
+        try {
+            head = s3Client.headObject(
+                    req -> req.bucket(connection.bucketName()).key(key));
+        } catch (Exception e) {
+            throw mapAndLog("getFileData range head", key, e, StorageErrorCode.DOWNLOAD_FAILED);
+        }
+        if (range.etag() != null && !range.etag().equals(head.eTag())) {
+            return openChanged(key, range);
+        }
+        if (head.contentLength() == 0) {
+            return getFileData(key);
+        }
+        throw new RangeNotSatisfiableException(head.contentLength());
     }
 
     @Override
     public FileMetadata getFileMetadata(String key) {
         try {
             HeadObjectResponse response = s3Client.headObject(
-                    req -> req.bucket(connection.bucketName())
-                              .key(key)
-            );
-            
-            int statusCode = response.sdkHttpResponse()
-                                     .statusCode();
+                    req -> req.bucket(connection.bucketName()).key(key));
+
+            int statusCode = response.sdkHttpResponse().statusCode();
             log.info("[Storage getFileMetadata] statusCode : {}", statusCode);
             return new FileMetadata(response.contentType(), response.contentLength());
-        }catch(Exception e){
+        } catch (Exception e) {
             throw mapAndLog("getFileMetadata", key, e, StorageErrorCode.GET_FAILED);
         }
     }
@@ -191,7 +229,8 @@ public class S3StorageService implements StorageService {
     @Override
     public Optional<Instant> findLastModified(String key) {
         try {
-            HeadObjectResponse response = s3Client.headObject(req -> req.bucket(connection.bucketName()).key(key));
+            HeadObjectResponse response = s3Client.headObject(
+                    req -> req.bucket(connection.bucketName()).key(key));
             return Optional.ofNullable(response.lastModified());
         } catch (NoSuchKeyException e) {
             return Optional.empty();
@@ -209,7 +248,8 @@ public class S3StorageService implements StorageService {
     public void delete(String key) {
         try {
 
-            DeleteObjectResponse response = s3Client.deleteObject(req -> req.bucket(connection.bucketName()).key(key));
+            DeleteObjectResponse response = s3Client.deleteObject(
+                    req -> req.bucket(connection.bucketName()).key(key));
 
             int statusCode = response.sdkHttpResponse().statusCode();
             log.info("[Storage delete] statusCode : {}", statusCode);
@@ -218,106 +258,124 @@ public class S3StorageService implements StorageService {
                 log.error("[Storage delete is fail] key : {}", key);
                 throw StorageException.type(StorageErrorCode.DELETE_FAILED);
             }
-        }catch(Exception e){
+        } catch (Exception e) {
             throw mapAndLog("delete", key, e, StorageErrorCode.DELETE_FAILED);
         }
     }
-    
+
     @Override
-    public CompletableFuture<Void> deleteAsync(String key){
-        return s3AsyncClient.deleteObject(req -> req.bucket(connection.bucketName()).key(key))
-                            .thenCompose(response -> {
-                                     int statusCode = response.sdkHttpResponse().statusCode();
-                                     log.info("[Storage deleteAsync] statusCode: {}", statusCode);
-                         
-                                     if (!response.sdkHttpResponse().isSuccessful()) {
-                                         log.error("[Storage deleteAsync is fail] key: {}", key);
-                                         return failedFuture(StorageException.type(StorageErrorCode.DELETE_FAILED));
-                                     }
-                                     return CompletableFuture.completedFuture(null);
-                             })
-                            .handle((ok, ex) ->{
-                                if (ex != null) {
-                                    Throwable cause = unwrapCompletionException(ex);
-                                    if (cause instanceof StorageException se0) {
-                                        throw new CompletionException(se0);
-                                    }
-                                    StorageException se = mapAndLog("deleteAsync", key, (Exception) cause, StorageErrorCode.DELETE_FAILED);
-                                    throw new CompletionException(se);
-                                }
-                                return null;
-                            });
+    public CompletableFuture<Void> deleteAsync(String key) {
+        return s3AsyncClient
+                .deleteObject(req -> req.bucket(connection.bucketName()).key(key))
+                .thenCompose(response -> {
+                    int statusCode = response.sdkHttpResponse().statusCode();
+                    log.info("[Storage deleteAsync] statusCode: {}", statusCode);
+
+                    if (!response.sdkHttpResponse().isSuccessful()) {
+                        log.error("[Storage deleteAsync is fail] key: {}", key);
+                        return failedFuture(StorageException.type(StorageErrorCode.DELETE_FAILED));
+                    }
+                    return CompletableFuture.completedFuture(null);
+                })
+                .handle((ok, ex) -> {
+                    if (ex != null) {
+                        Throwable cause = unwrapCompletionException(ex);
+                        if (cause instanceof StorageException se0) {
+                            throw new CompletionException(se0);
+                        }
+                        StorageException se =
+                                mapAndLog("deleteAsync", key, (Exception) cause, StorageErrorCode.DELETE_FAILED);
+                        throw new CompletionException(se);
+                    }
+                    return null;
+                });
     }
-    
+
     @Override
     public void deleteObjects(List<String> keys) {
-        
-        if (keys == null || keys.isEmpty()){
+
+        if (keys == null || keys.isEmpty()) {
             return;
         }
-        
+
         for (List<String> chunk : StorageUtils.partition(keys, StorageConstants.MAX_DELETE_BATCH_SIZE)) {
             try {
                 DeleteObjectsResponse response = s3Client.deleteObjects(
-                        req -> req.bucket(connection.bucketName()).delete(createDelete(chunk))
-                );
-                
+                        req -> req.bucket(connection.bucketName()).delete(createDelete(chunk)));
+
                 int statusCode = response.sdkHttpResponse().statusCode();
-                log.info("[Storage deleteObjects] statusCode: {}, deleted: {}", statusCode, response.deleted().size());
-    
+                log.info(
+                        "[Storage deleteObjects] statusCode: {}, deleted: {}",
+                        statusCode,
+                        response.deleted().size());
+
                 if (!response.sdkHttpResponse().isSuccessful() || response.hasErrors()) {
-                    log.error("[Storage deleteObjects failed] chunkSize: {}, errors: {}", chunk.size(), response.errors());
+                    log.error(
+                            "[Storage deleteObjects failed] chunkSize: {}, errors: {}",
+                            chunk.size(),
+                            response.errors());
                     deleteS3ErrorLog(response.errors());
                     throw StorageException.type(StorageErrorCode.DELETE_FAILED);
                 }
             } catch (Exception e) {
-                throw mapAndLog("deleteObjects", "(chunk size : " + chunk.size() + ")", e, StorageErrorCode.DELETE_FAILED);
+                throw mapAndLog(
+                        "deleteObjects", "(chunk size : " + chunk.size() + ")", e, StorageErrorCode.DELETE_FAILED);
             }
         }
     }
-    
+
     @Override
     public CompletableFuture<Void> deleteObjectsAsync(List<String> keys) {
-        
+
         if (keys == null || keys.isEmpty()) {
             return CompletableFuture.completedFuture(null);
         }
-        
+
         List<List<String>> chunks = StorageUtils.partition(keys, StorageConstants.MAX_DELETE_BATCH_SIZE);
         List<CompletableFuture<Void>> futures = new ArrayList<>(chunks.size());
-        
+
         for (List<String> chunk : chunks) {
-            
-            CompletableFuture<Void> f =
-                s3AsyncClient.deleteObjects(req -> req.bucket(connection.bucketName()).delete(createDelete(chunk)))
-                             .thenAccept(response -> {
-                                 int statusCode = response.sdkHttpResponse().statusCode();
-                                 log.info("[Storage deleteObjectsAsync] statusCode: {}, deleted: {}", statusCode, response.deleted().size());
-                                 
-                                 if (!response.sdkHttpResponse().isSuccessful() || response.hasErrors()) {
-                                     log.error("[Storage deleteObjectsAsync failed] size: {}, errors: {}", chunk.size(), response.errors());
-                                     deleteS3ErrorLog(response.errors());
-                                     throw StorageException.type(StorageErrorCode.DELETE_FAILED);
-                                 }
-                             })
-                             .exceptionally(ex -> {
-                                 Throwable cause = unwrapCompletionException(ex);
-                                 if (cause instanceof StorageException) {
-                                     throw (StorageException) cause;
-                                 }
-                                 StorageException storageException = mapAndLog("deleteAsync", "(chunk size : " + chunk.size() + ")", (Exception) cause, StorageErrorCode.DELETE_FAILED);
-                                 throw new CompletionException(storageException);
-                             });
+
+            CompletableFuture<Void> f = s3AsyncClient
+                    .deleteObjects(req -> req.bucket(connection.bucketName()).delete(createDelete(chunk)))
+                    .thenAccept(response -> {
+                        int statusCode = response.sdkHttpResponse().statusCode();
+                        log.info(
+                                "[Storage deleteObjectsAsync] statusCode: {}, deleted: {}",
+                                statusCode,
+                                response.deleted().size());
+
+                        if (!response.sdkHttpResponse().isSuccessful() || response.hasErrors()) {
+                            log.error(
+                                    "[Storage deleteObjectsAsync failed] size: {}, errors: {}",
+                                    chunk.size(),
+                                    response.errors());
+                            deleteS3ErrorLog(response.errors());
+                            throw StorageException.type(StorageErrorCode.DELETE_FAILED);
+                        }
+                    })
+                    .exceptionally(ex -> {
+                        Throwable cause = unwrapCompletionException(ex);
+                        if (cause instanceof StorageException) {
+                            throw (StorageException) cause;
+                        }
+                        StorageException storageException = mapAndLog(
+                                "deleteAsync",
+                                "(chunk size : " + chunk.size() + ")",
+                                (Exception) cause,
+                                StorageErrorCode.DELETE_FAILED);
+                        throw new CompletionException(storageException);
+                    });
 
             futures.add(f);
         }
-    
+
         return CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]));
     }
 
     @Override
     public StorageDeleteObjectsResult deleteObjectsReportingFailures(List<String> keys) {
-    
+
         Map<String, String> failedKeys = new LinkedHashMap<>();
         if (keys == null || keys.isEmpty()) {
             return new StorageDeleteObjectsResult(failedKeys);
@@ -326,8 +384,7 @@ public class S3StorageService implements StorageService {
         for (List<String> chunk : StorageUtils.partition(keys, StorageConstants.MAX_DELETE_BATCH_SIZE)) {
             try {
                 DeleteObjectsResponse response = s3Client.deleteObjects(
-                        req -> req.bucket(connection.bucketName()).delete(createDelete(chunk))
-                );
+                        req -> req.bucket(connection.bucketName()).delete(createDelete(chunk)));
 
                 if (!response.sdkHttpResponse().isSuccessful()) {
                     String reason = "HTTP " + response.sdkHttpResponse().statusCode();
@@ -359,35 +416,33 @@ public class S3StorageService implements StorageService {
     private void copy(String key, String newKey, UnaryOperator<CopyObjectRequest.Builder> options) {
         try {
 
-            CopyObjectResponse response = s3Client.copyObject(
-                    req -> options.apply(req
-                            .sourceBucket(connection.bucketName())
+            CopyObjectResponse response =
+                    s3Client.copyObject(req -> options.apply(req.sourceBucket(connection.bucketName())
                             .sourceKey(key)
                             .destinationBucket(connection.bucketName())
-                            .destinationKey(newKey))
-            );
-            
-            int statusCode = response.sdkHttpResponse()
-                                     .statusCode();
+                            .destinationKey(newKey)));
+
+            int statusCode = response.sdkHttpResponse().statusCode();
             log.info("[Storage copy] statusCode : {}", statusCode);
-            
+
             if (!response.sdkHttpResponse().isSuccessful()) {
                 log.error("[Storage copy is fail] from : {}, to : {}", key, newKey);
                 throw StorageException.type(StorageErrorCode.COPY_FAILED);
             }
-        }catch(Exception e){
+        } catch (Exception e) {
             log.error("[Storage copy Exception] from : {}, to : {}", key, newKey);
             throw mapAndLog("copy", key, e, StorageErrorCode.COPY_FAILED);
         }
     }
-    
+
     /**
      * 복사하면서 사용자 메타데이터를 저장 마커로 바꾼다 — REPLACE 는 Content-Type 도 새로 정해야 해서(안 주면 기본값) 원본의 것을 HEAD 로 읽어 넘긴다.
      */
     @Override
     public StorageDetailResult getStorageInfo() {
         var status = checkStorageHealth();
-        var accessKey = MaskingUtils.maskFrom(connection.accessKey(), StorageConstants.ACCESS_KEY_VISIBLE_LENGTH, StorageConstants.MASK_CHAR);
+        var accessKey = MaskingUtils.maskFrom(
+                connection.accessKey(), StorageConstants.ACCESS_KEY_VISIBLE_LENGTH, StorageConstants.MASK_CHAR);
         var secretKey = MaskingUtils.maskAll(connection.secretKey(), StorageConstants.MASK_CHAR);
         return new StorageDetailResult(
                 storageProperty.type(),
@@ -396,34 +451,32 @@ public class S3StorageService implements StorageService {
                 connection.bucketName(),
                 connection.region(),
                 connection.endpoint(),
-                status
-        );
+                status);
     }
-    
+
     public boolean checkStorageHealth() {
-        
+
         try {
             getFileMetadata(StorageConstants.HEALTH_PROBE_KEY);
             return true;
         } catch (StorageException e) {
-            
+
             if (StorageErrorCode.NO_SUCH_KEY != e.getCode()) {
                 return false;
             }
-            
+
             try {
-                
+
                 PutObjectResponse response = s3Client.putObject(
                         req -> req.bucket(connection.bucketName())
-                                  .contentType(StorageConstants.HEALTH_PROBE_CONTENT_TYPE)
-                                  .key(StorageConstants.HEALTH_PROBE_KEY),
-                        RequestBody.fromBytes(StorageConstants.HEALTH_PROBE_BYTES)
-                );
-                
+                                .contentType(StorageConstants.HEALTH_PROBE_CONTENT_TYPE)
+                                .key(StorageConstants.HEALTH_PROBE_KEY),
+                        RequestBody.fromBytes(StorageConstants.HEALTH_PROBE_BYTES));
+
                 if (!response.sdkHttpResponse().isSuccessful()) {
                     return false;
                 }
-                
+
             } catch (SdkException e1) {
                 log.error("[Storage checkStorageHealth SdkException]", e1);
                 return false;
@@ -451,7 +504,11 @@ public class S3StorageService implements StorageService {
         try {
             // 호출자의 스트림(서블릿 입력 등)을 SDK 가 닫거나 length 를 넘어 읽지 않게 감싼다
             UploadPartResponse response = s3Client.uploadPart(
-                    req -> req.bucket(connection.bucketName()).key(key).uploadId(uploadId).partNumber(partNumber).contentLength(length),
+                    req -> req.bucket(connection.bucketName())
+                            .key(key)
+                            .uploadId(uploadId)
+                            .partNumber(partNumber)
+                            .contentLength(length),
                     requestBody(in, length));
             return response.eTag();
         } catch (Exception e) {
@@ -480,10 +537,15 @@ public class S3StorageService implements StorageService {
     public void completeMultipartUpload(String key, String uploadId, List<StoragePart> parts) {
         try {
             List<CompletedPart> completedParts = parts.stream()
-                    .map(p -> CompletedPart.builder().partNumber(p.partNumber()).eTag(p.eTag()).build())
+                    .map(p -> CompletedPart.builder()
+                            .partNumber(p.partNumber())
+                            .eTag(p.eTag())
+                            .build())
                     .toList();
-            s3Client.completeMultipartUpload(req -> req.bucket(connection.bucketName()).key(key).uploadId(uploadId)
-                                                       .multipartUpload(m -> m.parts(completedParts)));
+            s3Client.completeMultipartUpload(req -> req.bucket(connection.bucketName())
+                    .key(key)
+                    .uploadId(uploadId)
+                    .multipartUpload(m -> m.parts(completedParts)));
             log.info("[Storage completeMultipartUpload] key: {}, parts: {}", key, parts.size());
         } catch (Exception e) {
             throw mapMultipartAndLog("completeMultipartUpload", key, uploadId, e);
@@ -493,7 +555,8 @@ public class S3StorageService implements StorageService {
     @Override
     public void abortMultipartUpload(String key, String uploadId) {
         try {
-            s3Client.abortMultipartUpload(req -> req.bucket(connection.bucketName()).key(key).uploadId(uploadId));
+            s3Client.abortMultipartUpload(
+                    req -> req.bucket(connection.bucketName()).key(key).uploadId(uploadId));
             log.info("[Storage abortMultipartUpload] key: {}", key);
         } catch (Exception e) {
             if (isNoSuchUpload(e)) {
@@ -506,9 +569,11 @@ public class S3StorageService implements StorageService {
     }
 
     @Override
-    public List<StoragePart> uploadPartsFromStream(String key, String uploadId, InputStream in, long length, long partSize) {
+    public List<StoragePart> uploadPartsFromStream(
+            String key, String uploadId, InputStream in, long length, long partSize) {
         if (length <= 0 || partSize <= 0) {
-            throw new IllegalArgumentException("length and partSize must be positive: length=" + length + ", partSize=" + partSize);
+            throw new IllegalArgumentException(
+                    "length and partSize must be positive: length=" + length + ", partSize=" + partSize);
         }
         long partCount = (length + partSize - 1) / partSize;
         if (partCount > StorageConstants.MAX_PART_COUNT) {
@@ -528,8 +593,12 @@ public class S3StorageService implements StorageService {
     @Override
     public void putObject(String key, String contentType, InputStream in, long length) {
         try {
-            s3Client.putObject(req -> req.bucket(connection.bucketName()).key(key).contentType(contentType).contentLength(length),
-                               requestBody(in, length));
+            s3Client.putObject(
+                    req -> req.bucket(connection.bucketName())
+                            .key(key)
+                            .contentType(contentType)
+                            .contentLength(length),
+                    requestBody(in, length));
             log.info("[Storage putObject] key: {}, length: {}", key, length);
         } catch (Exception e) {
             throw mapAndLog("putObject", key, e, StorageErrorCode.UPLOAD_FAILED);
@@ -539,7 +608,9 @@ public class S3StorageService implements StorageService {
     @Override
     public long headContentLength(String key) {
         try {
-            return s3Client.headObject(req -> req.bucket(connection.bucketName()).key(key)).contentLength();
+            return s3Client.headObject(
+                            req -> req.bucket(connection.bucketName()).key(key))
+                    .contentLength();
         } catch (Exception e) {
             throw mapAndLog("headContentLength", key, e, StorageErrorCode.GET_FAILED);
         }
@@ -566,14 +637,16 @@ public class S3StorageService implements StorageService {
 
     @Override
     public void copyObjectAnySize(String sourceKey, String targetKey) {
-        copyObjectAnySize(sourceKey, targetKey, StorageConstants.MAX_SINGLE_COPY_SIZE, StorageConstants.DEFAULT_COPY_PART_SIZE);
+        copyObjectAnySize(
+                sourceKey, targetKey, StorageConstants.MAX_SINGLE_COPY_SIZE, StorageConstants.DEFAULT_COPY_PART_SIZE);
     }
 
     /** singleCopyLimit 이하면 CopyObject, 넘으면 minCopyPartSize 이상 파트로 UploadPartCopy — 테스트가 작은 값으로 멀티파트 경로를 확인한다. */
     void copyObjectAnySize(String sourceKey, String targetKey, long singleCopyLimit, long minCopyPartSize) {
         HeadObjectResponse head;
         try {
-            head = s3Client.headObject(req -> req.bucket(connection.bucketName()).key(sourceKey));
+            head = s3Client.headObject(
+                    req -> req.bucket(connection.bucketName()).key(sourceKey));
         } catch (Exception e) {
             throw mapAndLog("copyObjectAnySize head", sourceKey, e, StorageErrorCode.COPY_FAILED);
         }
@@ -582,8 +655,8 @@ public class S3StorageService implements StorageService {
             copy(sourceKey, targetKey);
             return;
         }
-        long partSize = Math.max(minCopyPartSize,
-                                 (size + StorageConstants.MAX_PART_COUNT - 1) / StorageConstants.MAX_PART_COUNT);
+        long partSize = Math.max(
+                minCopyPartSize, (size + StorageConstants.MAX_PART_COUNT - 1) / StorageConstants.MAX_PART_COUNT);
         String uploadId = createMultipartUpload(targetKey, head.contentType());
         try {
             List<StoragePart> parts = new ArrayList<>();
@@ -595,7 +668,12 @@ public class S3StorageService implements StorageService {
                 offset = end + 1;
             }
             completeMultipartUpload(targetKey, uploadId, parts);
-            log.info("[Storage copyObjectAnySize multipart] from: {}, to: {}, size: {}, parts: {}", sourceKey, targetKey, size, parts.size());
+            log.info(
+                    "[Storage copyObjectAnySize multipart] from: {}, to: {}, size: {}, parts: {}",
+                    sourceKey,
+                    targetKey,
+                    size,
+                    parts.size());
         } catch (Exception e) {
             try {
                 abortMultipartUpload(targetKey, uploadId);
@@ -610,13 +688,17 @@ public class S3StorageService implements StorageService {
     }
 
     @Override
-    public String uploadPartCopy(String sourceKey, String targetKey, String uploadId, int partNumber, long start, long endInclusive) {
+    public String uploadPartCopy(
+            String sourceKey, String targetKey, String uploadId, int partNumber, long start, long endInclusive) {
         try {
             String range = "bytes=" + start + "-" + endInclusive;
-            UploadPartCopyResponse response = s3Client.uploadPartCopy(req -> req
-                    .sourceBucket(connection.bucketName()).sourceKey(sourceKey)
-                    .destinationBucket(connection.bucketName()).destinationKey(targetKey)
-                    .uploadId(uploadId).partNumber(partNumber).copySourceRange(range));
+            UploadPartCopyResponse response = s3Client.uploadPartCopy(req -> req.sourceBucket(connection.bucketName())
+                    .sourceKey(sourceKey)
+                    .destinationBucket(connection.bucketName())
+                    .destinationKey(targetKey)
+                    .uploadId(uploadId)
+                    .partNumber(partNumber)
+                    .copySourceRange(range));
             return response.copyPartResult().eTag();
         } catch (Exception e) {
             throw mapMultipartAndLog("uploadPartCopy", targetKey, uploadId, e);
@@ -637,7 +719,8 @@ public class S3StorageService implements StorageService {
             return true;
         }
         if (e instanceof S3Exception s3) {
-            return s3.awsErrorDetails() != null && "NoSuchUpload".equals(s3.awsErrorDetails().errorCode());
+            return s3.awsErrorDetails() != null
+                    && "NoSuchUpload".equals(s3.awsErrorDetails().errorCode());
         }
         return false;
     }
@@ -733,24 +816,30 @@ public class S3StorageService implements StorageService {
     }
 
     private Delete createDelete(List<String> keys) {
-        return Delete.builder().objects(keys.stream()
-                                            .map(key -> ObjectIdentifier.builder().key(key).build())
-                                            .toList()).build();
+        return Delete.builder()
+                .objects(keys.stream()
+                        .map(key -> ObjectIdentifier.builder().key(key).build())
+                        .toList())
+                .build();
     }
-    
+
     private void deleteS3ErrorLog(List<S3Error> s3Errors) {
         for (S3Error error : s3Errors) {
             log.error("key: {}, code: {}, message: {}", error.key(), error.code(), error.message());
         }
     }
-    
+
     private Throwable unwrapCompletionException(Throwable ex) {
         return ex instanceof CompletionException && ex.getCause() != null ? ex.getCause() : ex;
     }
-    
+
     private StorageException mapAndLog(String action, String key, Exception ex, StorageErrorCode defaultCode) {
         if (ex instanceof NoSuchKeyException) {
-            log.error("[Storage {} NoSuchKeyException] key: {}, requestId: {}", action, key, ((NoSuchKeyException) ex).requestId());
+            log.error(
+                    "[Storage {} NoSuchKeyException] key: {}, requestId: {}",
+                    action,
+                    key,
+                    ((NoSuchKeyException) ex).requestId());
             return StorageException.type(StorageErrorCode.NO_SUCH_KEY);
         }
         if (ex instanceof S3Exception e) {
@@ -758,10 +847,22 @@ public class S3StorageService implements StorageService {
             String requestId = e.requestId();
             String extendedRequestId = e.extendedRequestId();
             if (code == 404) {
-                log.error("[Storage {} 404 - S3Exception] key: {}, requestId: {}, extId: {}", action, key, requestId, extendedRequestId);
+                log.error(
+                        "[Storage {} 404 - S3Exception] key: {}, requestId: {}, extId: {}",
+                        action,
+                        key,
+                        requestId,
+                        extendedRequestId);
                 return StorageException.type(StorageErrorCode.NO_SUCH_KEY);
             }
-            log.error("[Storage {} S3Exception] status: {}, key: {}, requestId: {}, extId: {}", action, code, key, requestId, extendedRequestId, e);
+            log.error(
+                    "[Storage {} S3Exception] status: {}, key: {}, requestId: {}, extId: {}",
+                    action,
+                    code,
+                    key,
+                    requestId,
+                    extendedRequestId,
+                    e);
             return StorageException.type(defaultCode);
         }
         if (S3ConnectionPoolTimeout.isCause(ex)) {
@@ -776,12 +877,10 @@ public class S3StorageService implements StorageService {
         log.error("[Storage {} UnknownException] key: {}", action, key, ex);
         return StorageException.type(defaultCode);
     }
-    
+
     private <T> CompletableFuture<T> failedFuture(Throwable t) {
         CompletableFuture<T> f = new CompletableFuture<>();
         f.completeExceptionally(t);
         return f;
     }
-    
-    
 }

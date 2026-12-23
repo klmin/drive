@@ -4,6 +4,7 @@ import com.thinkfree.drive.application.file.info.FileStreamInfo;
 import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.thinkfree.drive.application.version.command.VersionDownloadCommand;
 import com.thinkfree.drive.application.version.converter.VersionCommandConverter;
+import com.thinkfree.drive.download.service.DownloadTokenAccessGuard;
 import com.thinkfree.drive.download.service.DownloadTokenService;
 import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.version.service.ResourceVersionFindService;
@@ -28,6 +29,7 @@ public class VersionDownloadUseCase {
     private final ResourceVersionFindService resourceVersionFindService;
     private final StorageService storageService;
     private final DownloadTokenService downloadTokenService;
+    private final DownloadTokenAccessGuard downloadTokenAccessGuard;
     private final MalwareGuard malwareGuard;
 
     public FileStreamInfo download(VersionDownloadCommand command, int requestUserSeq) {
@@ -36,11 +38,16 @@ public class VersionDownloadUseCase {
         var data = resourceVersionFindService.findResourceVersionWithResource(query);
         malwareGuard.checkDeliverable(userSeq, data.getVersionResourceSaveName(), data.getResourceName());
         String storageKey = data.getVersionResourceSaveName();
-        return new FileStreamInfo(data.getResourceName(), () -> storageService.getFileData(storageKey));
+        return new FileStreamInfo(data.getResourceName(), range -> storageService.getFileData(storageKey, range));
     }
 
-    public FileStreamInfo downloadByToken(String token) {
+    public FileStreamInfo downloadByToken(String token, String clientIp) {
         var payload = downloadTokenService.validateAndParseVersion(token);
+        downloadTokenAccessGuard.check(
+                payload.resourceSeq(),
+                payload.sharedByUserSeq(),
+                payload.requestUserSeq(),
+                Boolean.TRUE.equals(payload.ipExempt()) ? null : clientIp);
 
         var command = new VersionDownloadCommand(
                 payload.resourceSeq(), payload.resourceVersionSeq(), payload.sharedByUserSeq());

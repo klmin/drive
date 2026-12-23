@@ -22,6 +22,7 @@ import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermission;
 import com.thinkfree.drive.permission.aspect.enums.DeletePermissionMode;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
 import com.thinkfree.drive.util.IntellectRequestUtil;
+import com.thinkfree.drive.util.IpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -134,7 +135,8 @@ public class FileController {
     @ExternalApi
     @Operation(
             summary = "Download a file by token",
-            description = "Streams the file associated with the signed download token in the dt query parameter.")
+            description =
+                    "Streams the file associated with the signed download token in the dt query parameter. To resume an interrupted download, send a single-range Range header with the received ETag in If-Range; the response is 206.")
     @GetMapping("/download")
     public ResponseEntity<StreamingResponseBody> downloadByToken(
             @ParameterDoc(
@@ -143,8 +145,10 @@ public class FileController {
                                     "Token from the download-token response's linkUrl. Enter only the dt value, not the complete URL.")
                     @RequestParam("dt")
                     String token,
+            HttpServletRequest request,
             HttpServletResponse response) {
-        return fileResponseConverter.toStreamingResponse(fileDownloadUseCase.downloadByToken(token), response);
+        return fileResponseConverter.toResumableResponse(
+                fileDownloadUseCase.downloadByToken(token, IpUtil.extractClientIp(request)), request, response);
     }
 
     @ExternalApi

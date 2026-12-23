@@ -10,6 +10,7 @@ import com.thinkfree.drive.application.file.info.FileStreamInfo;
 import com.thinkfree.drive.application.file.info.FileUploadInfo;
 import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.thinkfree.drive.application.resource.info.ResourceRenameInfo;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.mapstruct.Mapper;
 import org.springframework.http.ResponseEntity;
@@ -35,5 +36,11 @@ public interface FileResponseConverter {
     default ResponseEntity<StreamingResponseBody> toStreamingResponse(
             FileStreamInfo info, HttpServletResponse response) {
         return StreamingDownloads.of(info.fileName(), info.opener(), response);
+    }
+
+    /** 이어받기(Range)까지 지원하는 응답 — 다운로드 링크(토큰)용 */
+    default ResponseEntity<StreamingResponseBody> toResumableResponse(
+            FileStreamInfo info, HttpServletRequest request, HttpServletResponse response) {
+        return StreamingDownloads.resumable(info.fileName(), info.opener(), request, response);
     }
 }

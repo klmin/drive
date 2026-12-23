@@ -7,6 +7,7 @@ import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
 import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.ResourceAuditService;
+import com.thinkfree.drive.download.service.DownloadTokenAccessGuard;
 import com.thinkfree.drive.download.service.DownloadTokenService;
 import com.thinkfree.drive.malware.guard.MalwareGuard;
 import com.thinkfree.drive.resource.service.ResourceFindService;
@@ -31,6 +32,7 @@ public class FileDownloadUseCase {
     private final ResourceFindService resourceFindService;
     private final StorageService storageService;
     private final DownloadTokenService downloadTokenService;
+    private final DownloadTokenAccessGuard downloadTokenAccessGuard;
     private final ResourceAuditService resourceAuditService;
     private final MalwareGuard malwareGuard;
 
@@ -38,8 +40,13 @@ public class FileDownloadUseCase {
         return streamInternal(command.resourceSeq(), command.sharedByUserSeq(), requestUserSeq, null);
     }
 
-    public FileStreamInfo downloadByToken(String token) {
+    public FileStreamInfo downloadByToken(String token, String clientIp) {
         var payload = downloadTokenService.validateAndParse(token);
+        downloadTokenAccessGuard.check(
+                payload.resourceSeq(),
+                payload.sharedByUserSeq(),
+                payload.requestUserSeq(),
+                Boolean.TRUE.equals(payload.ipExempt()) ? null : clientIp);
 
         var command = new FileDownloadCommand(payload.resourceSeq(), payload.sharedByUserSeq());
         return download(command, payload.requestUserSeq());
@@ -90,6 +97,6 @@ public class FileDownloadUseCase {
         }
 
         String storageKey = resource.getResourceSaveName();
-        return new FileStreamInfo(resource.getResourceName(), () -> storageService.getFileData(storageKey));
+        return new FileStreamInfo(resource.getResourceName(), range -> storageService.getFileData(storageKey, range));
     }
 }

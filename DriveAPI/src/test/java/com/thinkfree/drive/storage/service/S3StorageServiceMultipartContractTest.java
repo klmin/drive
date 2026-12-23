@@ -1,24 +1,19 @@
 package com.thinkfree.drive.storage.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.thinkfree.drive.common.TestS3Container;
+import com.thinkfree.drive.common.file.model.FileData;
+import com.thinkfree.drive.common.file.model.FileRange;
+import com.thinkfree.drive.common.file.model.FileRange.OnMismatch;
+import com.thinkfree.drive.storage.exception.RangeNotSatisfiableException;
 import com.thinkfree.drive.storage.exception.StorageErrorCode;
 import com.thinkfree.drive.storage.exception.StorageException;
 import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
 import com.thinkfree.drive.storage.properties.StorageProperty;
 import com.thinkfree.drive.storage.result.StoragePart;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
-import com.thinkfree.drive.common.TestS3Container;
-import org.testcontainers.containers.GenericContainer;
-import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
-import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
-import software.amazon.awssdk.regions.Region;
-import software.amazon.awssdk.services.s3.S3AsyncClient;
-import software.amazon.awssdk.services.s3.S3Client;
-import software.amazon.awssdk.services.s3.S3Configuration;
-
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URI;
@@ -27,10 +22,20 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatCode;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Mockito;
+import org.testcontainers.containers.GenericContainer;
+import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
+import software.amazon.awssdk.regions.Region;
+import software.amazon.awssdk.services.s3.S3AsyncClient;
+import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.S3Configuration;
 
 /**
  * 스토리지 계약 테스트(docs/design/upload-session-redesign.md 단계 1) — 업로드 세션이 기대는 S3 동작을 실제 S3 호환 스토리지(MinIO)로 확인한다:
@@ -58,14 +63,19 @@ class S3StorageServiceMultipartContractTest {
         MINIO.start();
         String endpoint = "http://" + MINIO.getHost() + ":" + MINIO.getMappedPort(9000);
         s3Client = S3Client.builder()
-                           .endpointOverride(URI.create(endpoint))
-                           .region(Region.US_EAST_1)
-                           .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(ACCESS_KEY, SECRET_KEY)))
-                           .serviceConfiguration(S3Configuration.builder().pathStyleAccessEnabled(true).build())
-                           .build();
+                .endpointOverride(URI.create(endpoint))
+                .region(Region.US_EAST_1)
+                .credentialsProvider(
+                        StaticCredentialsProvider.create(AwsBasicCredentials.create(ACCESS_KEY, SECRET_KEY)))
+                .serviceConfiguration(
+                        S3Configuration.builder().pathStyleAccessEnabled(true).build())
+                .build();
         s3Client.createBucket(b -> b.bucket(BUCKET));
-        storage = new S3StorageService(s3Client, Mockito.mock(S3AsyncClient.class),
-                new S3ConnectionProperty(endpoint, "us-east-1", ACCESS_KEY, SECRET_KEY, BUCKET), Mockito.mock(StorageProperty.class));
+        storage = new S3StorageService(
+                s3Client,
+                Mockito.mock(S3AsyncClient.class),
+                new S3ConnectionProperty(endpoint, "us-east-1", ACCESS_KEY, SECRET_KEY, BUCKET),
+                Mockito.mock(StorageProperty.class));
     }
 
     @AfterAll
@@ -137,7 +147,8 @@ class S3StorageServiceMultipartContractTest {
         byte[] data = randomBytes(PART * 2 + 7, 2);
         String uploadId = storage.createMultipartUpload(key, "application/octet-stream");
 
-        List<StoragePart> parts = storage.uploadPartsFromStream(key, uploadId, new ByteArrayInputStream(data), data.length, PART);
+        List<StoragePart> parts =
+                storage.uploadPartsFromStream(key, uploadId, new ByteArrayInputStream(data), data.length, PART);
         assertThat(parts).extracting(StoragePart::size).containsExactly((long) PART, (long) PART, 7L);
 
         storage.completeMultipartUpload(key, uploadId, parts);
@@ -155,15 +166,20 @@ class S3StorageServiceMultipartContractTest {
         assertThatCode(() -> storage.abortMultipartUpload(key, uploadId)).doesNotThrowAnyException();
 
         assertThatThrownBy(() -> storage.listParts(key, uploadId))
-                .isInstanceOfSatisfying(StorageException.class, e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.NO_SUCH_UPLOAD));
+                .isInstanceOfSatisfying(
+                        StorageException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.NO_SUCH_UPLOAD));
         assertThatThrownBy(() -> storage.uploadPart(key, uploadId, 2, new ByteArrayInputStream("y".getBytes()), 1))
-                .isInstanceOfSatisfying(StorageException.class, e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.NO_SUCH_UPLOAD));
+                .isInstanceOfSatisfying(
+                        StorageException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.NO_SUCH_UPLOAD));
     }
 
     @Test
     @DisplayName("없는 uploadId 의 abort 도 성공(멱등)")
     void abortUnknownUpload() {
-        assertThatCode(() -> storage.abortMultipartUpload(newKey(), "does-not-exist")).doesNotThrowAnyException();
+        assertThatCode(() -> storage.abortMultipartUpload(newKey(), "does-not-exist"))
+                .doesNotThrowAnyException();
     }
 
     @Test
@@ -197,31 +213,48 @@ class S3StorageServiceMultipartContractTest {
     @DisplayName("headContentLength — 없는 객체는 NO_SUCH_KEY")
     void headMissing() {
         assertThatThrownBy(() -> storage.headContentLength(newKey()))
-                .isInstanceOfSatisfying(StorageException.class, e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.NO_SUCH_KEY));
+                .isInstanceOfSatisfying(
+                        StorageException.class, e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.NO_SUCH_KEY));
     }
 
     @Test
     @DisplayName("버킷 lifecycle — MinIO 는 AbortIncompleteMultipartUpload 를 지원하지 않는다(400): 기동은 계속하고 기존 규칙은 건드리지 않는다")
     void bucketLifecycleRule() {
-        s3Client.putBucketLifecycleConfiguration(req -> req.bucket(BUCKET).lifecycleConfiguration(c -> c.rules(
-                software.amazon.awssdk.services.s3.model.LifecycleRule.builder()
+        s3Client.putBucketLifecycleConfiguration(req -> req.bucket(BUCKET)
+                .lifecycleConfiguration(c -> c.rules(software.amazon.awssdk.services.s3.model.LifecycleRule.builder()
                         .id("ops-rule")
                         .status(software.amazon.awssdk.services.s3.model.ExpirationStatus.ENABLED)
                         .filter(f -> f.prefix("tmp/"))
                         .expiration(e -> e.days(30))
                         .build())));
         var property = new com.thinkfree.drive.upload.session.properties.UploadSessionProperty(
-                Duration.ofHours(1), Duration.ofMinutes(30), Duration.ofDays(7), Duration.ofHours(24),
-                org.springframework.util.unit.DataSize.ofMegabytes(16), org.springframework.util.unit.DataSize.ofMegabytes(32),
-                org.springframework.util.unit.DataSize.ofTerabytes(5), 4, 50, 500, true, 1);
-        var initializer = new com.thinkfree.drive.storage.config.S3BucketInitializer(s3Client,
-                new S3ConnectionProperty("http://unused", "us-east-1", ACCESS_KEY, SECRET_KEY, BUCKET), Mockito.mock(StorageProperty.class), property);
+                Duration.ofHours(1),
+                Duration.ofMinutes(30),
+                Duration.ofDays(7),
+                Duration.ofHours(24),
+                org.springframework.util.unit.DataSize.ofMegabytes(16),
+                org.springframework.util.unit.DataSize.ofMegabytes(32),
+                org.springframework.util.unit.DataSize.ofTerabytes(5),
+                4,
+                50,
+                500,
+                true,
+                1);
+        var initializer = new com.thinkfree.drive.storage.config.S3BucketInitializer(
+                s3Client,
+                new S3ConnectionProperty("http://unused", "us-east-1", ACCESS_KEY, SECRET_KEY, BUCKET),
+                Mockito.mock(StorageProperty.class),
+                property);
 
         assertThatCode(initializer::init).doesNotThrowAnyException();
 
-        // MinIO 는 미완성 업로드를 자체 정리(stale_uploads_expiry, 기본 24h)하고 lifecycle 의 이 동작은 거부한다 — Ceph·AWS 에서는 규칙이 들어간다(병합 로직은 S3BucketInitializerTest)
-        var rules = s3Client.getBucketLifecycleConfiguration(req -> req.bucket(BUCKET)).rules();
-        assertThat(rules).extracting(software.amazon.awssdk.services.s3.model.LifecycleRule::id).contains("ops-rule");
+        // MinIO 는 미완성 업로드를 자체 정리(stale_uploads_expiry, 기본 24h)하고 lifecycle 의 이 동작은 거부한다 — Ceph·AWS 에서는 규칙이 들어간다(병합 로직은
+        // S3BucketInitializerTest)
+        var rules = s3Client.getBucketLifecycleConfiguration(req -> req.bucket(BUCKET))
+                .rules();
+        assertThat(rules)
+                .extracting(software.amazon.awssdk.services.s3.model.LifecycleRule::id)
+                .contains("ops-rule");
     }
 
     @Test
@@ -240,5 +273,92 @@ class S3StorageServiceMultipartContractTest {
         storage.copyObjectAnySize(source, multipart, PART, PART);
         assertThat(readAll(multipart)).isEqualTo(data);
         assertThat(storage.getFileMetadata(multipart).contentType()).isEqualTo("image/png");
+    }
+
+    @Test
+    @DisplayName("이어받기 — 구간만 열고 Content-Range·ETag 를 돌려준다. ETag 가 같으면 이어서 연다")
+    void openRange() throws Exception {
+        String key = newKey();
+        byte[] data = randomBytes(1000, 11);
+        put(key, data);
+        String etag = open(key, null, data);
+
+        assertThat(etag).startsWith("\"").endsWith("\"");
+        assertPartial(key, FileRange.of("bytes=100-199"), "bytes 100-199/1000", Arrays.copyOfRange(data, 100, 200));
+        assertPartial(key, FileRange.of("bytes=-50"), "bytes 950-999/1000", Arrays.copyOfRange(data, 950, 1000));
+        assertPartial(
+                key,
+                new FileRange("bytes=900-", etag, OnMismatch.SEND_FULL),
+                "bytes 900-999/1000",
+                Arrays.copyOfRange(data, 900, 1000));
+        assertPartial(
+                key,
+                new FileRange("bytes=900-", etag, OnMismatch.REJECT),
+                "bytes 900-999/1000",
+                Arrays.copyOfRange(data, 900, 1000));
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1000, 100})
+    @DisplayName("이어받기 — 그 사이 내용이 바뀌면(구간이 새 파일 밖이어도) If-Range 는 새 내용 전체, If-Match 는 CONTENT_CHANGED")
+    void openRangeAfterChange(int size) throws Exception {
+        String key = newKey();
+        byte[] before = randomBytes(1000, 12);
+        put(key, before);
+        String oldEtag = open(key, null, before);
+        byte[] after = randomBytes(size, 13);
+        put(key, after);
+
+        String newEtag = open(key, new FileRange("bytes=900-", oldEtag, OnMismatch.SEND_FULL), after);
+
+        assertThat(newEtag).isNotEqualTo(oldEtag);
+        assertThatThrownBy(() -> storage.getFileData(key, new FileRange("bytes=900-", oldEtag, OnMismatch.REJECT)))
+                .isInstanceOfSatisfying(
+                        StorageException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.CONTENT_CHANGED));
+    }
+
+    @Test
+    @DisplayName("이어받기 — 구간이 파일 밖이면 실제 크기를 담은 416, 빈 파일은 빈 본문 전체")
+    void openRangeOutside() throws Exception {
+        String key = newKey();
+        put(key, randomBytes(1000, 14));
+        assertThatThrownBy(() -> storage.getFileData(key, FileRange.of("bytes=1000-")))
+                .isInstanceOfSatisfying(
+                        RangeNotSatisfiableException.class,
+                        e -> assertThat(e.getSize()).isEqualTo(1000));
+
+        String empty = newKey();
+        put(empty, new byte[0]);
+        open(empty, FileRange.of("bytes=0-"), new byte[0]);
+
+        assertThatThrownBy(() -> storage.getFileData(newKey(), FileRange.of("bytes=0-")))
+                .isInstanceOfSatisfying(
+                        StorageException.class, e -> assertThat(e.getCode()).isEqualTo(StorageErrorCode.NO_SUCH_KEY));
+    }
+
+    private static void put(String key, byte[] data) {
+        storage.putObject(key, "application/pdf", new ByteArrayInputStream(data), data.length);
+    }
+
+    /** 전체가 열렸는지 확인하고 ETag 를 돌려준다 */
+    private static String open(String key, FileRange range, byte[] expected) throws Exception {
+        FileData file = storage.getFileData(key, range);
+        try (InputStream in = file.content()) {
+            assertThat(file.isPartial()).isFalse();
+            assertThat(file.contentLength()).isEqualTo(expected.length);
+            assertThat(in.readAllBytes()).isEqualTo(expected);
+        }
+        return file.etag();
+    }
+
+    private static void assertPartial(String key, FileRange range, String contentRange, byte[] expected)
+            throws Exception {
+        FileData file = storage.getFileData(key, range);
+        try (InputStream in = file.content()) {
+            assertThat(file.contentRange()).isEqualTo(contentRange);
+            assertThat(file.contentLength()).isEqualTo(expected.length);
+            assertThat(in.readAllBytes()).isEqualTo(expected);
+        }
     }
 }
