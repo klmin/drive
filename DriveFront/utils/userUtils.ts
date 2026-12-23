@@ -47,11 +47,11 @@ export const validatePassword = (password: string, t: Translate): void => {
     }
 };
 
-// 사용자 이름 - 서버 User.USER_NAME_MAX_LENGTH 와 같은 기준
+// 사용자 이름 - 서버 User.USER_NAME_MAX_LENGTH 와 같은 기준(이모지도 한 글자로 센다)
 const USER_NAME_MAX_LENGTH = 50;
 
 export const validateUserNameMaxLength = (userName: string, t: Translate): void => {
-    if (userName.length > USER_NAME_MAX_LENGTH) {
+    if ([...userName].length > USER_NAME_MAX_LENGTH) {
         throw new Error(t('common.validate.maxLengthUserName', { max: USER_NAME_MAX_LENGTH }));
     }
 };

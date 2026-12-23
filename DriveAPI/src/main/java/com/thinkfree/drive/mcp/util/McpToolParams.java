@@ -1,16 +1,15 @@
 package com.thinkfree.drive.mcp.util;
 
 import com.thinkfree.drive.constants.DriveConstants;
-import lombok.AccessLevel;
-import lombok.NoArgsConstructor;
-import org.springframework.util.StringUtils;
-
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.Collection;
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import org.springframework.util.StringUtils;
 
 /**
  * MCP 툴 입력 정규화 유틸 — 예상된 검증 실패는 IllegalArgumentException(친절 메시지)으로 던지고,
@@ -41,11 +40,14 @@ public final class McpToolParams {
         }
     }
 
-    // DB 컬럼 길이 등가 검증 — 웹은 화면 maxLength가 막지만 MCP 입력은 그대로 SQL까지 내려가 "Data too long" 예외가 난다(McpToolResult가 일반 메시지로 바꾸지만 LLM은 무엇을 고칠지 모름).
+    // DB 컬럼 길이 등가 검증 — 웹은 화면 maxLength가 막지만 MCP 입력은 그대로 SQL까지 내려가 "Data too long" 예외가 난다(McpToolResult가 일반 메시지로 바꾸지만
+    // LLM은 무엇을 고칠지 모름).
     // null·공백은 통과(필수 여부는 require/requireText가 담당).
     public static void requireMaxLength(String value, int maxLength, String name) {
-        if (value != null && value.length() > maxLength) {
-            throw new IllegalArgumentException(name + "은(는) 최대 " + maxLength + "자입니다: " + value.length() + "자");
+        if (value == null) return;
+        int length = value.codePointCount(0, value.length()); // varchar 와 같은 단위
+        if (length > maxLength) {
+            throw new IllegalArgumentException(name + "은(는) 최대 " + maxLength + "자입니다: " + length + "자");
         }
     }
 
@@ -106,11 +108,14 @@ public final class McpToolParams {
         }
     }
 
-    // 툴이 nextCursorValue로 내보내는 포맷(ToolDateTimeSupport와 동일). ISO_LOCAL_DATE_TIME은 'T' 구분자를 요구해 이 값을 못 파싱하므로 별도 포맷터가 필요하다.
-    private static final DateTimeFormatter CURSOR_DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern(DriveConstants.YYYY_MM_DD_HH_MM_SS_SSS);
+    // 툴이 nextCursorValue로 내보내는 포맷(ToolDateTimeSupport와 동일). ISO_LOCAL_DATE_TIME은 'T' 구분자를 요구해 이 값을 못 파싱하므로 별도 포맷터가
+    // 필요하다.
+    private static final DateTimeFormatter CURSOR_DATE_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern(DriveConstants.YYYY_MM_DD_HH_MM_SS_SSS);
 
     // 날짜형 커서 값(cursorValue) 정규화 — 커서는 서버가 직전 응답에 내보낸 값을 그대로 되돌리는 용도라 사람 친화적 해석(날짜만 → 자정/일말)을 하면 안 된다.
-    // 허용 = 툴 자기 출력 포맷(yyyy-MM-dd HH:mm:ss.SSS) + 웹 ISO(yyyy-MM-ddTHH:mm:ss — 웹 응답을 본 LLM이 되돌릴 수 있음). 날짜만·그 외 문자열은 인밴드 거부.
+    // 허용 = 툴 자기 출력 포맷(yyyy-MM-dd HH:mm:ss.SSS) + 웹 ISO(yyyy-MM-ddTHH:mm:ss — 웹 응답을 본 LLM이 되돌릴 수 있음). 날짜만·그 외 문자열은 인밴드
+    // 거부.
     // 정규화하지 않으면 문자열이 SQL DATETIME 비교까지 그대로 내려가 쓰레기 값은 SQL 예외(isError 노출), 날짜만은 자정 해석으로 당일 항목 조용한 누락.
     // 반환은 툴 출력 포맷 문자열 — 커서 왕복 E2E로 SQL 비교가 검증된 포맷.
     public static String normalizeCursorDateTime(String value, String paramName) {
@@ -130,5 +135,4 @@ public final class McpToolParams {
         }
         return parsed.format(CURSOR_DATE_TIME_FORMATTER);
     }
-
 }

@@ -1,6 +1,8 @@
 package com.thinkfree.drive.user.entity;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.thinkfree.drive.api.v1.admin.request.AdminUserUpdateRequest;
 import com.thinkfree.drive.api.v1.admin.request.UserRegisterRequest;
@@ -10,6 +12,9 @@ import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantCrea
 import com.thinkfree.drive.application.admin.csv.AdminUserCsvImportRow;
 import com.thinkfree.drive.common.DriveIntegrationTest;
 import com.thinkfree.drive.csv.annotation.CsvField;
+import com.thinkfree.drive.csv.exception.CsvException;
+import com.thinkfree.drive.csv.model.CsvFieldMeta;
+import com.thinkfree.drive.csv.validation.converter.CsvStringTypeHandler;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.util.List;
@@ -40,6 +45,32 @@ class UserNameLengthTest {
     void 컬럼_길이까지만_받는다(String field, Function<String, Object> request) {
         assertThat(violations(request.apply("가".repeat(COLUMN_LENGTH)))).doesNotContain(field);
         assertThat(violations(request.apply("가".repeat(COLUMN_LENGTH + 1)))).contains(field);
+    }
+
+    /** varchar 는 코드 포인트로 센다 — 이모지도 한 글자다 */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("requests")
+    void 이모지도_한_글자로_센다(String field, Function<String, Object> request) {
+        assertThat(violations(request.apply("😀".repeat(COLUMN_LENGTH)))).doesNotContain(field);
+        assertThat(violations(request.apply("😀".repeat(COLUMN_LENGTH + 1)))).contains(field);
+    }
+
+    @Test
+    void CSV_도_이모지를_한_글자로_센다() throws NoSuchFieldException {
+        var handler = new CsvStringTypeHandler();
+        var field = AdminUserCsvImportRow.class.getDeclaredField("userName");
+        var meta = new CsvFieldMeta(field, "Name", 2, String.class, field.getAnnotation(CsvField.class));
+
+        assertThatCode(() -> handler.validate("😀".repeat(COLUMN_LENGTH), meta)).doesNotThrowAnyException();
+        assertThatThrownBy(() -> handler.validate("😀".repeat(COLUMN_LENGTH + 1), meta))
+                .isInstanceOf(CsvException.class);
+    }
+
+    @Test
+    void 컬럼은_이모지를_한_글자로_센다() {
+        assertThat(jdbc.queryForObject(
+                        "select char_length(cast(? as varchar(50)))", Integer.class, "😀".repeat(COLUMN_LENGTH)))
+                .isEqualTo(COLUMN_LENGTH);
     }
 
     static Stream<Arguments> requests() {

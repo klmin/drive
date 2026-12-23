@@ -1,48 +1,48 @@
 package com.thinkfree.drive.util;
 
 import com.thinkfree.drive.constants.DriveConstants;
+import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
 
-import java.util.function.Supplier;
-
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public class StringUtil {
-    
+
     public static String nvl(String value, String defaultValue) {
         return StringUtils.hasText(value) ? value : defaultValue;
     }
+
     public static String toEmptyIfBlank(String value) {
         return nvl(value, DriveConstants.EMPTY_STRING);
     }
-    
+
     public static String buildUrl(Object... paths) {
         StringBuilder sb = new StringBuilder();
         for (Object path : paths) {
-            if(path == null){
+            if (path == null) {
                 continue;
             }
             sb.append("/").append(path.toString().replaceFirst("^/+", ""));
         }
         return sb.toString();
     }
-    
-    public static String append(Object... objs){
+
+    public static String append(Object... objs) {
         StringBuilder sb = new StringBuilder();
-        for(Object path : objs){
+        for (Object path : objs) {
             sb.append(path.toString());
         }
         return sb.toString();
     }
-    
+
     public static void requireRange(String v, long min, long max, Supplier<? extends RuntimeException> ex) {
-        int length = v.length();
+        int length = v.codePointCount(0, v.length()); // varchar 와 같은 단위 — 이모지도 한 글자
         if (length < min || length > max) {
             throw ex.get();
         }
     }
-    
+
     public static String normalizeCountryCode(String value) {
         return StringUtils.hasText(value) ? value.replaceAll("\\+", "") : value;
     }
@@ -60,20 +60,19 @@ public class StringUtil {
     }
 
     public static String buildUrl(String baseUrl, String... paths) {
-        if (baseUrl == null){
+        if (baseUrl == null) {
             return null;
         }
-        
+
         StringBuilder url = new StringBuilder(baseUrl.replaceAll("/+$", ""));
-    
+
         for (String path : paths) {
-            if (!StringUtils.hasText(path)){
+            if (!StringUtils.hasText(path)) {
                 continue;
             }
             url.append("/").append(path.replaceFirst("^/+", "").replaceAll("/+$", ""));
         }
-    
+
         return url.toString();
     }
-    
 }
