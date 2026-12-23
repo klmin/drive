@@ -44,10 +44,7 @@ public class VersionDownloadUseCase {
     public FileStreamInfo downloadByToken(String token, String clientIp) {
         var payload = downloadTokenService.validateAndParseVersion(token);
         downloadTokenAccessGuard.check(
-                payload.resourceSeq(),
-                payload.sharedByUserSeq(),
-                payload.requestUserSeq(),
-                Boolean.TRUE.equals(payload.ipExempt()) ? null : clientIp);
+                payload.resourceSeq(), payload.sharedByUserSeq(), payload.requestUserSeq(), payload.apiKey(), clientIp);
 
         var command = new VersionDownloadCommand(
                 payload.resourceSeq(), payload.resourceVersionSeq(), payload.sharedByUserSeq());

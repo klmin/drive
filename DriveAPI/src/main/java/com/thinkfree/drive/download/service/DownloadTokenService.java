@@ -1,5 +1,6 @@
 package com.thinkfree.drive.download.service;
 
+import com.thinkfree.drive.apikey.data.ApiKeyRef;
 import com.thinkfree.drive.download.token.DownloadPayload;
 import com.thinkfree.drive.download.token.MultiDownloadPayload;
 import com.thinkfree.drive.download.token.VersionDownloadPayload;
@@ -49,14 +50,14 @@ public class DownloadTokenService {
     /** 파일 링크 — 이어받기 동안 살아 있다 */
     public String createSignedUrl(Long resourceSeq, Integer userSeq, Integer sharedByUserSeq, int requestUserSeq) {
         return createToken(new DownloadPayload(
-                resourceSeq, userSeq, sharedByUserSeq, requestUserSeq, expiresAfter(resumableExpire), isIpExempt()));
+                resourceSeq, userSeq, sharedByUserSeq, requestUserSeq, expiresAfter(resumableExpire), issuerApiKey()));
     }
 
     /** 폴더 zip 링크 */
     public String createSignedUrlForFolder(
             Long resourceSeq, Integer userSeq, Integer sharedByUserSeq, int requestUserSeq) {
         return createToken(new DownloadPayload(
-                resourceSeq, userSeq, sharedByUserSeq, requestUserSeq, expiresAfter(expire), isIpExempt()));
+                resourceSeq, userSeq, sharedByUserSeq, requestUserSeq, expiresAfter(expire), issuerApiKey()));
     }
 
     /** 여러 항목 zip 링크 */
@@ -73,13 +74,13 @@ public class DownloadTokenService {
                 sharedByUserSeq,
                 requestUserSeq,
                 expiresAfter(resumableExpire),
-                isIpExempt()));
+                issuerApiKey()));
     }
 
-    /** 발급 요청이 IP 정책 대상이 아니면({@code IpAccessFilter}: API Key) 그 링크를 쓸 때도 검사하지 않는다 */
-    private static boolean isIpExempt() {
+    /** 링크를 쓸 때 키가 아직 유효한지 확인하도록({@link DownloadTokenAccessGuard}) 발급한 키를 함께 싣는다 */
+    private static ApiKeyRef issuerApiKey() {
         var issuer = SecurityUtil.getUserDetails();
-        return issuer != null && issuer.isExternalApi();
+        return issuer == null ? null : issuer.getApiKey();
     }
 
     private static long expiresAfter(Duration ttl) {

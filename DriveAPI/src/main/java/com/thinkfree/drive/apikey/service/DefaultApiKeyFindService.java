@@ -1,15 +1,15 @@
 package com.thinkfree.drive.apikey.service;
 
 import com.thinkfree.drive.apikey.data.ApiKeyData;
+import com.thinkfree.drive.apikey.data.ApiKeyRef;
 import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
 import com.thinkfree.drive.apikey.query.ApiKeyListQuery;
 import com.thinkfree.drive.apikey.repository.ApiKeyQueryRepository;
 import com.thinkfree.drive.valid.DriveAssert;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +36,12 @@ public class DefaultApiKeyFindService implements ApiKeyFindService {
     @Override
     public ApiKeyData findActiveByApiKey(String apiKey, Integer tenantSeq) {
         return apiKeyQueryRepository.findActiveByApiKey(apiKey, tenantSeq);
+    }
+
+    @Override
+    public boolean isUsable(ApiKeyRef ref) {
+        ApiKeyData active = apiKeyQueryRepository.findActiveById(ref.seq());
+        return active != null && ApiKeyRef.of(active).equals(ref);
     }
 
     @Override

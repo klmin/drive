@@ -11,6 +11,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import com.thinkfree.drive.access.dto.IpAccessCheckCommand;
 import com.thinkfree.drive.access.exception.AccessErrorCode;
 import com.thinkfree.drive.access.service.IpAccessControlService;
+import com.thinkfree.drive.apikey.data.ApiKeyRef;
+import com.thinkfree.drive.apikey.service.ApiKeyFindService;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.exception.GlobalErrorCode;
 import com.thinkfree.drive.global.security.TenantContext;
@@ -38,12 +40,14 @@ class DownloadTokenAccessGuardTest {
     private static final int REQUESTER = 7;
     private static final int TENANT = 2;
     private static final String IP = "203.0.113.7";
+    private static final ApiKeyRef KEY = new ApiKeyRef(5, "hash");
 
     private final UserFindService userFindService = mock(UserFindService.class);
     private final ResourcePermissionService permissionService = mock(ResourcePermissionService.class);
     private final IpAccessControlService ipAccessControlService = mock(IpAccessControlService.class);
+    private final ApiKeyFindService apiKeyFindService = mock(ApiKeyFindService.class);
     private final DownloadTokenAccessGuard guard =
-            new DownloadTokenAccessGuard(userFindService, permissionService, ipAccessControlService);
+            new DownloadTokenAccessGuard(userFindService, permissionService, ipAccessControlService, apiKeyFindService);
 
     @BeforeEach
     void setTenant() {
@@ -60,7 +64,7 @@ class DownloadTokenAccessGuardTest {
     void checksDownloadPermission() {
         requester(UserStatus.ACTIVE, RoleType.USER);
 
-        guard.check(FILE, OWNER, REQUESTER, IP);
+        guard.check(FILE, OWNER, REQUESTER, null, IP);
 
         verify(permissionService)
                 .checkPermission(SharePermissionType.DOWNLOAD, FILE, OWNER, RequestActor.user(REQUESTER), null);
@@ -71,7 +75,7 @@ class DownloadTokenAccessGuardTest {
     void anonymousRequester() {
         requester(UserStatus.ACTIVE, RoleType.ANONYMOUS);
 
-        guard.check(FILE, OWNER, REQUESTER, IP);
+        guard.check(FILE, OWNER, REQUESTER, null, IP);
 
         verify(permissionService)
                 .checkPermission(SharePermissionType.DOWNLOAD, FILE, OWNER, RequestActor.of(REQUESTER, true), null);
@@ -85,7 +89,7 @@ class DownloadTokenAccessGuardTest {
                 .given(permissionService)
                 .checkPermission(SharePermissionType.DOWNLOAD, FILE, OWNER, RequestActor.user(REQUESTER), null);
 
-        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, IP)).isInstanceOf(ApiRuntimeException.class);
+        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, null, IP)).isInstanceOf(ApiRuntimeException.class);
     }
 
     @Test
@@ -93,7 +97,7 @@ class DownloadTokenAccessGuardTest {
     void inactiveRequester() {
         requester(UserStatus.INACTIVE, RoleType.USER);
 
-        assertThatThrownBy(() -> guard.check(FILE, null, REQUESTER, IP))
+        assertThatThrownBy(() -> guard.check(FILE, null, REQUESTER, null, IP))
                 .isInstanceOfSatisfying(
                         ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(PermissionErrorCode.ACCESS_DENIED));
@@ -106,7 +110,7 @@ class DownloadTokenAccessGuardTest {
         requester(UserStatus.ACTIVE, RoleType.USER);
         TenantContext.set(TENANT + 1);
 
-        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, IP))
+        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, null, IP))
                 .isInstanceOfSatisfying(
                         ApiRuntimeException.class,
                         e -> assertThat(e.getCode()).isEqualTo(GlobalErrorCode.INVALID_USER));
@@ -124,20 +128,36 @@ class DownloadTokenAccessGuardTest {
                 .given(ipAccessControlService)
                 .checkAllowed(new IpAccessCheckCommand(IP, RoleType.USER, TENANT));
 
-        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, IP))
+        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, null, IP))
                 .isInstanceOfSatisfying(
                         ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(AccessErrorCode.BLOCKED_IP));
         verifyNoInteractions(permissionService);
     }
 
     @Test
-    @DisplayName("API Key 가 발급한 링크(IP 없음)는 IP 제한을 검사하지 않는다")
-    void ipExemptLink() {
+    @DisplayName("API Key 가 발급한 링크는 IP 제한은 검사하지 않고 권한은 확인한다")
+    void apiKeyLink() {
         requester(UserStatus.ACTIVE, RoleType.USER);
+        given(apiKeyFindService.isUsable(KEY)).willReturn(true);
 
-        guard.check(FILE, OWNER, REQUESTER, null);
+        guard.check(FILE, OWNER, REQUESTER, KEY, IP);
 
         verifyNoInteractions(ipAccessControlService);
+        verify(permissionService)
+                .checkPermission(SharePermissionType.DOWNLOAD, FILE, OWNER, RequestActor.user(REQUESTER), null);
+    }
+
+    @Test
+    @DisplayName("발급한 API Key 를 더 쓸 수 없으면 거절")
+    void unusableApiKey() {
+        requester(UserStatus.ACTIVE, RoleType.USER);
+        given(apiKeyFindService.isUsable(KEY)).willReturn(false);
+
+        assertThatThrownBy(() -> guard.check(FILE, OWNER, REQUESTER, KEY, IP))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(PermissionErrorCode.ACCESS_DENIED));
+        verifyNoInteractions(permissionService);
     }
 
     private void requester(UserStatus status, RoleType role) {

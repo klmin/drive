@@ -1,6 +1,7 @@
 package com.thinkfree.drive.global.security;
 
 import com.thinkfree.drive.apikey.data.ApiKeyData;
+import com.thinkfree.drive.apikey.data.ApiKeyRef;
 import com.thinkfree.drive.apikey.enums.ApiKeyScope;
 import com.thinkfree.drive.apikey.service.ApiKeyFindService;
 import com.thinkfree.drive.apikey.service.ApiKeyService;
@@ -18,6 +19,9 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.EnumSet;
+import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
@@ -27,10 +31,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
-
-import java.io.IOException;
-import java.util.EnumSet;
-import java.util.Objects;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -46,10 +46,14 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     private boolean superAdminKeyAllowed = true;
 
     /** 내부 체인용 — SUPER_ADMIN 역할 키는 인증하지 않는다(슈퍼관리자는 쿠키 로그인만) */
-    public static ApiKeyAuthenticationFilter rejectingSuperAdminKey(ApiKeyFindService apiKeyFindService, ApiKeyService apiKeyService,
-                                                                   UserFindService userFindService, SuperAdminExternalProperty superAdminExternalProperty,
-                                                                   ApiClientRateLimitGuard rateLimitGuard) {
-        ApiKeyAuthenticationFilter filter = new ApiKeyAuthenticationFilter(apiKeyFindService, apiKeyService, userFindService, superAdminExternalProperty, rateLimitGuard);
+    public static ApiKeyAuthenticationFilter rejectingSuperAdminKey(
+            ApiKeyFindService apiKeyFindService,
+            ApiKeyService apiKeyService,
+            UserFindService userFindService,
+            SuperAdminExternalProperty superAdminExternalProperty,
+            ApiClientRateLimitGuard rateLimitGuard) {
+        ApiKeyAuthenticationFilter filter = new ApiKeyAuthenticationFilter(
+                apiKeyFindService, apiKeyService, userFindService, superAdminExternalProperty, rateLimitGuard);
         filter.superAdminKeyAllowed = false;
         return filter;
     }
@@ -61,7 +65,8 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
+            throws ServletException, IOException {
 
         // 내부 체인에서 앞의 쿠키(JWT) 인증이 성공했으면 API Key 는 보지 않는다(쿠키 우선)
         if (SecurityContextHolder.getContext().getAuthentication() != null) {
@@ -78,18 +83,24 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
         try {
             UsernamePasswordAuthenticationToken authentication;
-            
+
             String apiKey = apiKeyOpt.get();
-            
-            if(superAdminExternalProperty.matches(apiKey)){
+
+            if (superAdminExternalProperty.matches(apiKey)) {
                 verifySuperAdminKeyAllowed();
                 verifyRoleHeader(request, RoleType.SUPER_ADMIN);
                 rateLimitGuard.checkStaticSuperAdminKey();
                 // SUPER_ADMIN 보유 계정 중 가장 오래된 1명(tb_user_role 기준) — 역할은 그 조회 조건 그대로
                 var superAdmin = userFindService.findEarliestActiveSuperAdmin();
-                authentication = createAuthentication(ApiKeyScope.join(EnumSet.allOf(ApiKeyScope.class)), RoleType.SUPER_ADMIN.getAuthority(), null, superAdmin.getUserSeq(), superAdmin.getUserId(), superAdmin.getUserName());
-            }else{
-                
+                authentication = createAuthentication(
+                        ApiKeyScope.join(EnumSet.allOf(ApiKeyScope.class)),
+                        RoleType.SUPER_ADMIN.getAuthority(),
+                        null,
+                        superAdmin.getUserSeq(),
+                        superAdmin.getUserId(),
+                        superAdmin.getUserName());
+            } else {
+
                 // TenantFilter 가 주소(Host/경로)에서 미리 주입한 tenantSeq 와 함께 lookup —
                 // 다른 테넌트의 키로는 절대 인증되지 않도록 lookup 단계에서 격리한다.
                 Integer requestTenantSeq = TenantContext.get();
@@ -115,14 +126,14 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
                 // 요청 수 제한 — 키를 확인한 뒤, 계정 조회·마지막 사용일 기록 전에(넘은 요청은 DB 를 더 쓰지 않음)
                 rateLimitGuard.checkApiKey(apiKeyData.getTenantSeq(), apiKeyData.getApiKeySeq());
-                
+
                 apiKeyService.updateLastUsedDate(apiKey, apiKeyData.getLastUsedDate());
-                
+
                 UserDetailData actor = resolveActor(apiKeyData);
-                
+
                 authentication = createUserAuthentication(apiKeyData, actor);
             }
-            
+
             applyAuthentication(authentication, request);
 
         } catch (AuthenticationException ex) {
@@ -149,7 +160,8 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         }
         RoleType headerRole = AuthCookieManager.resolveCookieRole(request).orElse(null);
         if (headerRole != keyRole) {
-            throw new AuthenticationException("X-Drive-Role mismatch - header : " + headerRole + ", key : " + keyRole) {};
+            throw new AuthenticationException(
+                    "X-Drive-Role mismatch - header : " + headerRole + ", key : " + keyRole) {};
         }
     }
 
@@ -172,11 +184,13 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
             // USER_SEQ = ? AND STATUS = 'ACTIVE' AND 키 역할 보유. 미존재·비활성·역할 회수면 예외
             actor = userFindService.findActiveDetailHoldingRole(apiKeyData.getUserSeq(), apiKeyData.getRoleType());
         } catch (ApiRuntimeException ex) {
-            throw new AuthenticationException("API Key target user is missing or inactive - userSeq : " + apiKeyData.getUserSeq()) {};
+            throw new AuthenticationException(
+                    "API Key target user is missing or inactive - userSeq : " + apiKeyData.getUserSeq()) {};
         }
 
         if (actor == null) {
-            throw new AuthenticationException("API Key target user not found - userSeq : " + apiKeyData.getUserSeq()) {};
+            throw new AuthenticationException(
+                    "API Key target user not found - userSeq : " + apiKeyData.getUserSeq()) {};
         }
 
         // 키 역할 = 대상 계정의 보유 역할(위 조회에서 확인)
@@ -199,7 +213,8 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
      * 실제 차단은 외부 체인의 {@code authorizeHttpRequests} 에서 하고 여기서는 주입만 한다 —
      * 같은 컨트롤러 메서드가 내부·외부 두 경로에 등록되어 있어 메서드 보안으로는 경로를 구분할 수 없다.
      */
-    private static UsernamePasswordAuthenticationToken createUserAuthentication(ApiKeyData apiKeyData, UserDetailData actor) {
+    private static UsernamePasswordAuthenticationToken createUserAuthentication(
+            ApiKeyData apiKeyData, UserDetailData actor) {
         UserDetailDto userDetailDto = new UserDetailDto(
                 actor.getUserSeq(),
                 actor.getUserId(),
@@ -207,8 +222,9 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
                 apiKeyData.getRoleType().getAuthority(),
                 AuthSource.EXTERNAL,
                 apiKeyData.getTenantSeq(),
-                ApiKeyScope.parse(apiKeyData.getScope())
-        );
+                ApiKeyScope.parse(apiKeyData.getScope()),
+                null,
+                ApiKeyRef.of(apiKeyData));
         return createAuthentication(userDetailDto);
     }
 
@@ -219,13 +235,14 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
 
     // NOTE: static-api-key 우회 분기 전용으로만 남은 얇은 위임 메서드.
     //       정상 경로는 createAuthentication(UserDetailDto)를 직접 쓴다. 우회 분기 정리 시 함께 제거 가능.
-    private static UsernamePasswordAuthenticationToken createAuthentication(String scope, String roleType, Integer tenantSeq, Integer userSeq, String userId, String userName) {
-        return createAuthentication(new UserDetailDto(userSeq, userId, userName, roleType, AuthSource.EXTERNAL, tenantSeq, ApiKeyScope.parse(scope)));
+    private static UsernamePasswordAuthenticationToken createAuthentication(
+            String scope, String roleType, Integer tenantSeq, Integer userSeq, String userId, String userName) {
+        return createAuthentication(new UserDetailDto(
+                userSeq, userId, userName, roleType, AuthSource.EXTERNAL, tenantSeq, ApiKeyScope.parse(scope)));
     }
-    
+
     private void applyAuthentication(AbstractAuthenticationToken authentication, HttpServletRequest request) {
         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
         SecurityContextHolder.getContext().setAuthentication(authentication);
     }
-    
 }
