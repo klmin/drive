@@ -1,41 +1,4 @@
 package com.thinkfree.drive.user.service.impl;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.common.AuditMockTest;
-
-import com.thinkfree.drive.user.dto.UserUpdateDto;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.user.converter.UserConverter;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserIdentity;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.repository.UserQueryRepository;
-import com.thinkfree.drive.user.repository.UserRepository;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.token.entity.PasswordResetToken;
-import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
-import com.thinkfree.drive.userlog.service.UserLogService;
-import jakarta.servlet.http.HttpServletRequest;
-import com.thinkfree.drive.user.entity.User;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.springframework.context.ApplicationEventPublisher;
-
-import java.time.Instant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -47,6 +10,41 @@ import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
+import com.thinkfree.drive.auditlog.enums.EventName;
+import com.thinkfree.drive.auditlog.service.UserAuditService;
+import com.thinkfree.drive.branding.service.BrandingMetaService;
+import com.thinkfree.drive.common.AuditMockTest;
+import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.global.security.TenantContext;
+import com.thinkfree.drive.license.service.LicenseService;
+import com.thinkfree.drive.storage.service.StorageService;
+import com.thinkfree.drive.tenant.policy.TenantPolicy;
+import com.thinkfree.drive.user.converter.UserConverter;
+import com.thinkfree.drive.user.data.UserAuthData;
+import com.thinkfree.drive.user.data.UserDetailData;
+import com.thinkfree.drive.user.data.UserIdentity;
+import com.thinkfree.drive.user.dto.UserUpdateDto;
+import com.thinkfree.drive.user.entity.Password;
+import com.thinkfree.drive.user.entity.User;
+import com.thinkfree.drive.user.enums.RoleType;
+import com.thinkfree.drive.user.exception.UserErrorCode;
+import com.thinkfree.drive.user.repository.UserQueryRepository;
+import com.thinkfree.drive.user.repository.UserRepository;
+import com.thinkfree.drive.user.role.service.UserRoleFindService;
+import com.thinkfree.drive.user.service.UserFindService;
+import com.thinkfree.drive.user.token.entity.PasswordResetToken;
+import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
+import com.thinkfree.drive.userlog.service.UserLogService;
+import jakarta.servlet.http.HttpServletRequest;
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.springframework.context.ApplicationEventPublisher;
+
 /**
  * 사용자 "본인"이 직접 수행하는 정보/비밀번호 변경 경로가 <b>UserAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
  * (관리자 경로는 AdminUseCaseAuditTest에서 별도 검증 — 여기선 UserController → UserService 직결 경로만 다룸)
@@ -57,19 +55,44 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
 
     private static final int TENANT = 1;
 
-    @Mock private UserRepository userRepository;
-    @Mock private UserQueryRepository userQueryRepository;
-    @Mock private UserFindService userFindService;
-    @Mock private tools.jackson.databind.ObjectMapper objectMapper;
-    @Mock private StorageService storageService;
-    @Mock private UserConverter userConverter;
-    @Mock private ApplicationEventPublisher publisher;
-    @Mock private PasswordResetTokenRepository passwordResetTokenRepository;
-    @Mock private UserLogService userLogService;
-    @Mock private LicenseService licenseService;
-    @Mock private BrandingMetaService brandingMetaService;
-    @Mock private UserAuditService userAuditService;
-    @Mock private UserRoleFindService userRoleFindService;
+    @Mock
+    private UserRepository userRepository;
+
+    @Mock
+    private UserQueryRepository userQueryRepository;
+
+    @Mock
+    private UserFindService userFindService;
+
+    @Mock
+    private tools.jackson.databind.ObjectMapper objectMapper;
+
+    @Mock
+    private StorageService storageService;
+
+    @Mock
+    private UserConverter userConverter;
+
+    @Mock
+    private ApplicationEventPublisher publisher;
+
+    @Mock
+    private PasswordResetTokenRepository passwordResetTokenRepository;
+
+    @Mock
+    private UserLogService userLogService;
+
+    @Mock
+    private LicenseService licenseService;
+
+    @Mock
+    private BrandingMetaService brandingMetaService;
+
+    @Mock
+    private UserAuditService userAuditService;
+
+    @Mock
+    private UserRoleFindService userRoleFindService;
 
     @Mock
     private TenantPolicy tenantPolicy;
@@ -80,7 +103,12 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
     /** 쓰기 리포 findById = 고칠 관리 엔티티(W7 — 비밀번호·본인 수정은 변경 감지) */
     @BeforeEach
     void stubManagedUser() {
-        lenient().when(userRepository.findById(anyInt())).thenAnswer(inv -> User.builder().userSeq(inv.getArgument(0)).build());
+        lenient()
+                .when(userRepository.findById(anyInt()))
+                .thenAnswer(inv -> User.builder().userSeq(inv.getArgument(0)).build());
+        lenient()
+                .when(userRepository.lockUser(anyInt()))
+                .thenAnswer(inv -> User.builder().userSeq(inv.getArgument(0)).build());
     }
 
     private <T extends UserIdentity> T userMock(Class<T> type, int seq, RoleType role) {
@@ -114,11 +142,12 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
         UserAuthData user = userMock(UserAuthData.class, 20, RoleType.USER);
         Password pwd = Mockito.mock(Password.class);
         given(user.getEncPwd()).willReturn(pwd);
-        given(pwd.isSamePassword(eq("curPw"), any())).willReturn(true);  // 현재 비번 일치
+        given(pwd.isSamePassword(eq("curPw"), any())).willReturn(true); // 현재 비번 일치
         given(pwd.isSamePassword(eq("NewPass1!"), any())).willReturn(false); // 새 비번은 다름
         given(userFindService.findAuthByUserSeq(20)).willReturn(user);
 
-        userService.updatePassword(20, "user20@thinkfree.com", "curPw", "NewPass1!", Mockito.mock(HttpServletRequest.class));
+        userService.updatePassword(
+                20, "user20@thinkfree.com", "curPw", "NewPass1!", Mockito.mock(HttpServletRequest.class));
 
         verify(userAuditService).record(EventName.USER_PASSWORD_CHANGE, user);
 
@@ -129,7 +158,8 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
         given(adminPwd.isSamePassword(eq("NewPass1!"), any())).willReturn(false);
         given(userFindService.findAuthByUserSeq(21)).willReturn(admin);
 
-        userService.updatePassword(21, "user21@thinkfree.com", "curPw", "NewPass1!", Mockito.mock(HttpServletRequest.class));
+        userService.updatePassword(
+                21, "user21@thinkfree.com", "curPw", "NewPass1!", Mockito.mock(HttpServletRequest.class));
         verify(userAuditService).record(EventName.ADMIN_PASSWORD_CHANGE, admin);
     }
 
@@ -196,11 +226,16 @@ class DefaultUserServiceAuditTest extends AuditMockTest {
         given(passwordResetTokenRepository.findByTokenHash(any())).willReturn(resetToken);
         given(userFindService.findDetailByUserSeq(20)).willReturn(user);
         given(passwordResetTokenRepository.deleteByTokenHash("hash")).willReturn(0);
+        User locked = Mockito.mock(User.class);
+        given(userRepository.lockUser(20)).willReturn(locked);
 
-        assertThatThrownBy(() -> userService.resetPasswordByToken("raw-token", "NewPass1!", Mockito.mock(HttpServletRequest.class)))
-                .isInstanceOfSatisfying(ApiRuntimeException.class, e -> assertThat(e.getCode()).isEqualTo(UserErrorCode.INVALID_PASSWORD_RESET_TOKEN));
+        assertThatThrownBy(() -> userService.resetPasswordByToken(
+                        "raw-token", "NewPass1!", Mockito.mock(HttpServletRequest.class)))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(UserErrorCode.INVALID_PASSWORD_RESET_TOKEN));
 
-        verify(userRepository, never()).findById(anyInt());
+        verify(locked, never()).changePassword(any());
         verify(userAuditService, never()).recordSelfActed(any(), any());
     }
 }

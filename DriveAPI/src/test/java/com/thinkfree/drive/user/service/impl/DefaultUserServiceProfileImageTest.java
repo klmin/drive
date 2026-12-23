@@ -9,10 +9,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.thinkfree.drive.auditlog.service.UserAuditService;
+import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.dto.UserUpdateDto;
 import com.thinkfree.drive.user.entity.User;
+import com.thinkfree.drive.user.enums.UserStatus;
+import com.thinkfree.drive.user.exception.UserErrorCode;
 import com.thinkfree.drive.user.repository.UserRepository;
 import com.thinkfree.drive.user.service.UserFindService;
 import java.util.Locale;
@@ -76,6 +79,7 @@ class DefaultUserServiceProfileImageTest {
         TransactionSynchronizationManager.initSynchronization();
         managed = User.builder().userSeq(USER_SEQ).build();
         given(userRepository.findById(USER_SEQ)).willReturn(managed);
+        given(userRepository.lockUser(USER_SEQ)).willReturn(managed);
     }
 
     @AfterEach
@@ -87,6 +91,7 @@ class DefaultUserServiceProfileImageTest {
     private void givenDbProfileKey(String key) {
         UserDetailData user = Mockito.mock(UserDetailData.class);
         given(user.getProfileImageKey()).willReturn(key);
+        managed.changeProfileImageKey(key);
         given(userFindService.findDetailByUserSeq(USER_SEQ)).willReturn(user);
     }
 
@@ -110,8 +115,30 @@ class DefaultUserServiceProfileImageTest {
 
     /** 변경 감지로 저장될 값 = 관리 엔티티의 키(changeProfile 이 불렸는지도 함께 — 로드 1회) */
     private String savedProfileKey() {
-        verify(userRepository).findById(USER_SEQ);
+        verify(userRepository).lockUser(USER_SEQ);
         return managed.getProfileImageKey();
+    }
+
+    @Test
+    @DisplayName("이미지를 올리는 사이 영구 삭제된 계정이면 USER_NOT_FOUND, 같은 키로 덮어쓴 객체도 롤백 때 지운다")
+    void upload_forDeletedUserIsRemoved() {
+        LocaleContextHolder.setLocale(java.util.Locale.KOREAN);
+        givenDbProfileKey(OWN_KEY);
+        managed = User.builder()
+                .userSeq(USER_SEQ)
+                .status(UserStatus.DELETED)
+                .profileImageKey(OWN_KEY)
+                .build();
+        given(userRepository.lockUser(USER_SEQ)).willReturn(managed);
+        var image = new MockMultipartFile("pif", "a.png", "image/png", PNG_BYTES);
+
+        assertThatThrownBy(() -> userService.updateCurrentUser(USER_SEQ, request(image, null, false)))
+                .isInstanceOfSatisfying(
+                        ApiRuntimeException.class,
+                        e -> assertThat(e.getCode()).isEqualTo(UserErrorCode.USER_NOT_FOUND));
+
+        rollback();
+        verify(storageService).delete(OWN_KEY);
     }
 
     @Test

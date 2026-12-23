@@ -3,7 +3,6 @@ package com.thinkfree.drive.user.repository;
 import com.thinkfree.drive.user.data.LoginAttempt;
 import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.query.*;
-
 import java.time.Instant;
 import java.util.List;
 
@@ -25,10 +24,10 @@ public interface UserRepository {
     User findById(int userSeq);
     /** 행 잠금(관리 엔티티) — 그 행의 첫 로드에서, 없으면 null */
     User lockUser(int userSeq);
-    /** 행 잠금(관리 엔티티 목록) — 없는 seq 는 빠진다 */
+    /** 행 잠금(관리 엔티티 목록), 번호 순 — 없는 seq 는 빠진다 */
     List<User> lockUsers(List<Integer> userSeqList);
 
-    /** 시트 검사 활성화. ACTIVE 가 아니면 ACTIVE 로, isSeat 면 테넌트 행 잠금 뒤 ACTIVE 수 < constrainValue 일 때만. 0건 = 없음·이미 ACTIVE·시트 초과 */
+    /** 시트 검사 활성화. ACTIVE 가 아니면 ACTIVE 로, isSeat 면 테넌트 행 잠금 뒤 ACTIVE 수 < constrainValue 일 때만. 0건 = 없음·이미 ACTIVE·DELETED·시트 초과 */
     int activateUser(Integer loginUserSeq, int userSeq, int tenantSeq, boolean isSeat, int constrainValue);
 
     /** 원자적 증감(delta 음수 = 감소) */
@@ -40,11 +39,14 @@ public interface UserRepository {
     LoginAttempt countLoginFailure(Integer userSeq, Instant now);
     /** 실패 횟수 0 — 이미 0 이면 쓰지 않는다(같은 계정 동시 로그인이 같은 행 UPDATE 로 줄 서지 않게) */
     void resetLoginFailureCount(Integer userSeq);
+
     int markUsersAsDeleted(UserDeleteMarkQuery query);
     /** 관리자 일괄 수정 배치 UPDATE(행마다 값이 다름) — 처리 건수 = 항목 수, 실패 시 UPDATE_FAIL */
     int updateAll(List<AdminUserBulkUpdateQuery> queries);
 
     int setupMfaTotp(UserMfaQuery query);
+
     int confirmMfaTotp(UserMfaQuery query);
+
     int clearPendingMfaTotp(UserMfaQuery query);
 }

@@ -1,19 +1,24 @@
 package com.thinkfree.drive.cleanup.user.service;
-import com.thinkfree.drive.common.AuditMockTest;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
 
 import com.thinkfree.drive.auditlog.enums.EventName;
 import com.thinkfree.drive.auditlog.service.UserAuditService;
 import com.thinkfree.drive.cleanup.user.converter.UserCleanUpConverter;
 import com.thinkfree.drive.cleanup.user.service.dto.UserCleanUpDto;
+import com.thinkfree.drive.common.AuditMockTest;
 import com.thinkfree.drive.resource.service.ResourceFindService;
 import com.thinkfree.drive.user.admin.service.AdminUserFindService;
 import com.thinkfree.drive.user.admin.service.AdminUserService;
+import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.data.UserPendingDeleteData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserDetailData;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.role.service.UserRoleFindService;
 import com.thinkfree.drive.user.service.UserFindService;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
@@ -21,13 +26,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.context.ApplicationEventPublisher;
-
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * UserPermanentDeletionService가 <b>UserAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
@@ -38,15 +36,35 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
 
     private static final int SUPER_ADMIN_SEQ = 1;
 
-    @Mock private UserCleanUpConverter userCleanUpConverter;
-    @Mock private AdminUserFindService adminUserFindService;
-    @Mock private AdminUserService adminUserService;
-    @Mock private ResourceFindService resourceFindService;
-    @Mock private UserCleanUpService userCleanUpService;
-    @Mock private UserFindService userFindService;
-    @Mock private ApplicationEventPublisher publisher;
-    @Mock private UserAuditService userAuditService;
-    @Mock private UserRoleFindService userRoleFindService;
+    @Mock
+    private UserCleanUpConverter userCleanUpConverter;
+
+    @Mock
+    private AdminUserFindService adminUserFindService;
+
+    @Mock
+    private AdminUserService adminUserService;
+
+    @Mock
+    private ResourceFindService resourceFindService;
+
+    @Mock
+    private UserCleanUpService userCleanUpService;
+
+    @Mock
+    private com.thinkfree.drive.user.service.UserService userService;
+
+    @Mock
+    private UserFindService userFindService;
+
+    @Mock
+    private ApplicationEventPublisher publisher;
+
+    @Mock
+    private UserAuditService userAuditService;
+
+    @Mock
+    private UserRoleFindService userRoleFindService;
 
     @InjectMocks
     private UserPermanentDeletionService userPermanentDeletionService;
