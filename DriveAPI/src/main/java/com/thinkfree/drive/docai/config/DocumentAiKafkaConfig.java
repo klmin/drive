@@ -6,7 +6,6 @@ import java.util.stream.Stream;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.config.TopicConfig;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.kafka.autoconfigure.ConcurrentKafkaListenerContainerFactoryConfigurer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -26,7 +25,6 @@ import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
  * DLQ 는 보관 기간·용량 상한을 둔다(설계 §9). 이미 있는 토픽에도 반영하려면 spring.kafka.admin.modify-topic-configs=true.
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(name = "drive.document.enabled", havingValue = "true")
 public class DocumentAiKafkaConfig {
 
     public static final String CONTENT_FACTORY = "docaiContentContainerFactory";

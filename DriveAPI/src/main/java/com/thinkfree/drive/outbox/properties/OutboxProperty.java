@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * outbox 설정(drive.outbox.*). 켜짐 여부는 이벤트를 쓰는 기능에 따른다({@link com.thinkfree.drive.outbox.OutboxActivation}).
+ * outbox 설정(drive.outbox.*).
  *
  * @param relayInterval  relay 실행 간격(직전 실행이 끝난 뒤부터)
  * @param relayBatchSize 한 번에 읽어 발행하는 행 수

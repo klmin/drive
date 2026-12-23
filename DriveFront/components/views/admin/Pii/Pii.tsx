@@ -21,7 +21,6 @@ const PAGE_SIZE = 20;
 
 /**
  * 관리자 "민감정보 탐지" — 테넌트 설정(탐지 기본 꺼짐·외부 공유 정책 기본 WARN), 등급별 파일 수, 기존 파일 검사(백필), 고위험 파일 목록.
- * 서버에서 꺼져 있으면(available=false) 안내만 보이고 설정은 막는다.
  */
 type PiiProps = {
     loading: boolean;
@@ -63,7 +62,7 @@ export default function Pii({ loading, setLoading }: PiiProps) {
             setScanEnabled(String(data?.scanEnabled === true));
             setSharePolicy(data?.sharePolicy ?? 'WARN');
             setLoading(!loading);
-            if (data?.available) await loadHighFiles(null);
+            if (data) await loadHighFiles(null);
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, []);
@@ -108,7 +107,7 @@ export default function Pii({ loading, setLoading }: PiiProps) {
             },
         });
 
-    const available = info?.available === true;
+    const loaded = info !== null;
 
     return (
         <Box
@@ -130,19 +129,13 @@ export default function Pii({ loading, setLoading }: PiiProps) {
                 {t('adminPii.description')}
             </Typography>
 
-            {info && !available && (
-                <Typography variant="body7" color="text_60" sx={{ pl: { md: 2 } }}>
-                    {t('adminPii.unavailable')}
-                </Typography>
-            )}
-
             <Box sx={card}>
                 <CardTitle title={t('adminPii.scan')} description={t('adminPii.scanDesc')} />
                 <OnOff
                     name="pii-scan"
                     value={scanEnabled}
                     onChange={setScanEnabled}
-                    disabled={!available}
+                    disabled={!loaded}
                 />
                 <Box sx={{ mt: 4 }}>
                     <CardTitle
@@ -153,7 +146,7 @@ export default function Pii({ loading, setLoading }: PiiProps) {
                         name="pii-share-policy"
                         value={sharePolicy}
                         onChange={setSharePolicy}
-                        disabled={!available || scanEnabled !== 'true'}
+                        disabled={!loaded || scanEnabled !== 'true'}
                         options={SHARE_POLICIES.map(policy => ({
                             value: policy,
                             label: t(`adminPii.policy.${policy}`),
@@ -164,7 +157,7 @@ export default function Pii({ loading, setLoading }: PiiProps) {
                     <StyledButton
                         color={'btn_point_bg'}
                         variant="contained"
-                        disabled={!available}
+                        disabled={!loaded}
                         onClick={save}
                         sx={{ px: { xs: '29.5px', md: 2 }, minWidth: 80 }}
                     >
@@ -175,7 +168,7 @@ export default function Pii({ loading, setLoading }: PiiProps) {
                 </Stack>
             </Box>
 
-            {available && (
+            {loaded && (
                 <Box sx={card}>
                     <CardTitle
                         title={t('adminPii.files')}
@@ -220,7 +213,7 @@ export default function Pii({ loading, setLoading }: PiiProps) {
                 </Box>
             )}
 
-            {available && (
+            {loaded && (
                 <Box sx={card}>
                     <CardTitle title={t('adminPii.high')} description={t('adminPii.highDesc')} />
                     {highFiles.length === 0 ? (

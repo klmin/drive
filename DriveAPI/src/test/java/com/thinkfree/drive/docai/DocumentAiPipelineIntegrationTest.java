@@ -17,13 +17,16 @@ import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
 import com.thinkfree.drive.docai.index.ChunkHit;
 import com.thinkfree.drive.docai.index.DocumentIndexingService;
 import com.thinkfree.drive.docai.index.IndexedFile;
+import com.thinkfree.drive.docai.index.NoEmbedder;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SimilarFile;
+import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.qa.DocumentQaService;
 import com.thinkfree.drive.docai.qa.QaAnswer;
 import com.thinkfree.drive.docai.qa.QaSource;
 import com.thinkfree.drive.docai.qa.QaStatus;
+import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.similar.DocumentSimilarityService;
 import com.thinkfree.drive.docai.similar.SimilarStatus;
 import com.thinkfree.drive.docai.similar.SimilarView;
@@ -32,6 +35,7 @@ import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.docai.summary.DocumentSummaryService;
 import com.thinkfree.drive.docai.summary.SummaryStatus;
 import com.thinkfree.drive.docai.summary.SummaryView;
+import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
@@ -98,7 +102,8 @@ class DocumentAiPipelineIntegrationTest {
         KAFKA.start();
         OPENSEARCH.start();
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
-        registry.add("drive.document.enabled", () -> "true");
+        registry.add("spring.kafka.admin.auto-create", () -> "true");
+        registry.add("drive.document.worker.enabled", () -> "true");
         registry.add("drive.document.embedding.provider", () -> "hash");
         registry.add("drive.document.embedding.dimensions", () -> "64");
         // 64차원 해시 벡터는 낱말이 달라도 슬롯이 겹쳐 유사도가 꽤 나온다 — 하한이 OpenSearch 에서 실제로 걸리는지만 보도록 높게
@@ -155,6 +160,15 @@ class DocumentAiPipelineIntegrationTest {
 
     @Autowired
     DocumentSourceReader sourceReader;
+
+    @Autowired
+    DocumentAiTenantPolicy tenantPolicy;
+
+    @Autowired
+    DocumentRepository documentRepository;
+
+    @Autowired
+    DocumentAiMetrics metrics;
 
     @Autowired
     ResourceUseCase resourceUseCase;
@@ -571,6 +585,32 @@ class DocumentAiPipelineIntegrationTest {
                         file))
                 .isEqualTo("local-hash-bigram#2");
         assertThat(countDocs(file)).isGreaterThan(1); // 청크는 그대로
+    }
+
+    @Test
+    void 제공자_없이_색인한_파일은_본문_검색만_되고_제공자를_넣은_뒤_백필하면_벡터가_생긴다() {
+        long file = commit(f -> f.file(user, null, "no-provider.txt"));
+        attachContent(file, "제공자없음확인 문서입니다.");
+        emit(OutboxEvent.contentChanged(user, file));
+        awaitStatus(file, "INDEXED");
+        var withoutProvider = new DocumentIndexingService(
+                sourceReader, tenantPolicy, documentRepository, new NoEmbedder(), searchIndex, tx, 64, metrics);
+
+        assertThat(withoutProvider.index(user, file, null, true)).isTrue();
+
+        assertThat(contentHits("제공자없음확인")).contains(String.valueOf(file));
+        assertThat(allDocs(file))
+                .allSatisfy(
+                        doc -> assertThat(doc.path("embedding").isMissingNode()).isTrue());
+        assertThat(similarityService.find(user, file, user).status()).isEqualTo(SimilarStatus.NOT_INDEXED);
+        assertThat(withoutProvider.index(user, file, null, false)).isFalse(); // 제공자가 그대로면 다시 하지 않는다
+
+        emit(OutboxEvent.contentChanged(user, file)); // 백필과 같은 이벤트
+
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(allDocs(file))
+                        .allSatisfy(
+                                doc -> assertThat(doc.path("embedding").size()).isEqualTo(64)));
     }
 
     @Test

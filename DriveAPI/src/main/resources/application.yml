@@ -421,10 +421,10 @@ drive:
       ticket-service-token: ${DRIVE_INITIAL_OFFICE_TICKET_SERVICE_TOKEN:}
       http-storage-request-jwt-secret: ${DRIVE_INITIAL_OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET:}
 
-  # 문서 AI — 본문 추출·요약·Q&A·전체 검색(docs/design/document-ai.md). 켜려면 DRIVE_DOCUMENT_ENABLED=true + Kafka·OpenSearch + 임베딩/LLM 제공자.
-  #   테넌트 opt-in(관리자 화면, 기본 꺼짐)과 별개의 전역 스위치. 기본값의 근거는 설계 §5(DocumentAiProperty)
+  # 문서 AI — 본문 추출·요약·Q&A·전체 검색(docs/design/document-ai.md). Kafka·OpenSearch 는 필수 구성요소다.
+  #   본문 추출·키워드 검색은 항상 돌고, 요약·의미 검색·Q&A 는 임베딩/LLM 제공자(DRIVE_DOCUMENT_AI_PROVIDER)를 넣은 서버에만 있다.
+  #   쓰는 단위는 테넌트 opt-in(관리자 화면, 기본 꺼짐). 기본값의 근거는 설계 §5(DocumentAiProperty)
   document:
-    enabled: ${DRIVE_DOCUMENT_ENABLED:false}
     worker:
       # 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 false(이벤트는 쌓고 처리는 워커가)
       enabled: ${DRIVE_DOCUMENT_WORKER_ENABLED:true}
@@ -474,7 +474,7 @@ drive:
         router-reasoning-effort: ${DRIVE_ASSISTANT_ROUTER_REASONING_EFFORT:}
     search:
       # 전체 검색(st=ALL)에 본문 매치를 더한다 — 끄면 기존 DB 이름 검색 그대로. 색인 장애 시에도 이름 검색으로 내려간다
-      enabled: ${DRIVE_DOCUMENT_SEARCH_ENABLED:false}
+      enabled: ${DRIVE_DOCUMENT_SEARCH_ENABLED:true}
       max-files: ${DRIVE_DOCUMENT_SEARCH_MAX_FILES:200}
     index:
       url: ${DRIVE_OPENSEARCH_URL:http://localhost:9200}
@@ -486,9 +486,8 @@ drive:
       replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
       dlq-retention: ${DRIVE_DOCUMENT_DLQ_RETENTION:3d}
       dlq-retention-bytes: ${DRIVE_DOCUMENT_DLQ_RETENTION_BYTES:256MB}
-  # 악성코드 검사(ClamAV clamd) — docs/design/malware-scan.md. 켜면 이벤트 버스(outbox·Kafka)도 켜진다
+  # 악성코드 검사(ClamAV clamd) — docs/design/malware-scan.md. clamd 는 필수 구성요소다. 테넌트별로 끌 수 있다(기본 켜짐)
   malware:
-    enabled: ${DRIVE_MALWARE_ENABLED:false}
     clamd:
       host: ${DRIVE_CLAMD_HOST:localhost}
       port: ${DRIVE_CLAMD_PORT:3310}
@@ -505,7 +504,7 @@ drive:
       replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
     retry:
       attempts: ${DRIVE_MALWARE_RETRY_ATTEMPTS:5}
-  # 민감정보 탐지 — docs/design/pii-detection.md. 문서 AI 파이프라인(drive.document.enabled)에 붙는다. 켜는 단위는 테넌트 설정(pii_scan_status, 기본 꺼짐)
+  # 민감정보 탐지 — docs/design/pii-detection.md. 문서 추출 파이프라인에 붙는다. 켜는 단위는 테넌트 설정(pii_scan_status, 기본 꺼짐)
   pii:
     # 휴대전화·이메일 합계가 이만큼 이상이면 LOW(연락처 명단 등)
     low-threshold: ${DRIVE_PII_LOW_THRESHOLD:20}

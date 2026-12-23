@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
-/** AI 어시스턴트 — 문서 AI 가 서버에서 꺼져 있으면(빈 없음) 503 */
+/** AI 어시스턴트 — 서버에 LLM 이 설정되지 않았으면(빈 없음) 503 */
 @Service
 @RequiredArgsConstructor
 public class AssistantUseCase {

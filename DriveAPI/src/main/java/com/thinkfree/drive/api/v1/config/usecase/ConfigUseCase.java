@@ -64,7 +64,7 @@ public class ConfigUseCase {
         var dto = systemConfigFindService.findClientConfig(tenantSeq, shareStatus);
         int tenantCount = tenantFindService.countActiveSelfManagedTenants();
         boolean documentAiStatus =
-                documentAiProperty.enabled() && systemConfigFindService.isDocumentAiEnabled(tenantSeq);
+                documentAiProperty.embedding().isConfigured() && systemConfigFindService.isDocumentAiEnabled(tenantSeq);
         boolean assistantSearchStatus =
                 documentAiStatus && documentAiProperty.assistant().search().enabled();
         return configResponseConverter.toClientConfigResponse(

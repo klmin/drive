@@ -27,11 +27,10 @@ import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 민감정보 탐지 — 문서 AI 파이프라인(drive.document.enabled)에 컨슈머 그룹 하나를 더 붙인다.
+ * 민감정보 탐지 — 문서 추출 파이프라인에 컨슈머 그룹 하나를 더 붙인다.
  * 재시도 설정은 문서 AI 토픽과 같게, DLQ 는 따로 둔다(문서 AI DLQ 를 다시 넣을 때 탐지가 섞이지 않게).
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(name = "drive.document.enabled", havingValue = "true")
 public class PiiConfig {
 
     public static final String CONTAINER_FACTORY = "piiContainerFactory";

@@ -205,7 +205,9 @@ public class OpenSearchIndex implements SearchIndex {
             doc.put("chunk_no", chunk.chunkNo());
             doc.put("page_no", chunk.pageNo());
             doc.put("content", chunk.content());
-            doc.put("embedding", chunk.embedding());
+            if (chunk.embedding() != null) {
+                doc.put("embedding", chunk.embedding());
+            }
             appendIndex(bulk, "c-" + file.resourceSeq() + "-" + file.versionNumber() + "-" + chunk.chunkNo(), doc);
         }
         JsonNode response = jsonMapper.readTree(client.post()

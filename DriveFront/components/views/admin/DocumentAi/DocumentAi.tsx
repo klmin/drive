@@ -16,7 +16,7 @@ const STATUSES = ['PENDING', 'EXTRACTED', 'INDEXED', 'FAILED', 'UNSUPPORTED', 'T
 
 /**
  * 관리자 "문서 AI" — 테넌트 opt-in(기본 꺼짐), 기존 파일 색인(백필), 상태별 파일 수.
- * 서버에서 꺼져 있으면(available=false) 안내만 보이고 설정은 막는다.
+ * 서버에 LLM 이 없으면(llmAvailable=false) 본문 검색만 된다고 안내한다.
  */
 type DocumentAiProps = {
     loading: boolean;
@@ -53,7 +53,9 @@ export default function DocumentAi({ loading, setLoading }: DocumentAiProps) {
             title: t('adminDocumentAi.saveConfirmTitle'),
             description: t(
                 enabled === 'true'
-                    ? 'adminDocumentAi.enableConfirm'
+                    ? info?.llmAvailable
+                        ? 'adminDocumentAi.enableConfirm'
+                        : 'adminDocumentAi.enableSearchOnlyConfirm'
                     : 'adminDocumentAi.disableConfirm'
             ),
             onClick: async () => {
@@ -83,7 +85,7 @@ export default function DocumentAi({ loading, setLoading }: DocumentAiProps) {
             },
         });
 
-    const available = info?.available === true;
+    const loaded = info !== null;
     const card = {
         border: `1px solid ${palette.control_border_normal}`,
         borderRadius: 2,
@@ -111,9 +113,9 @@ export default function DocumentAi({ loading, setLoading }: DocumentAiProps) {
                 {t('adminDocumentAi.description')}
             </Typography>
 
-            {info && !available && (
+            {info && !info.llmAvailable && (
                 <Typography variant="body7" color="text_60" sx={{ pl: { md: 2 } }}>
-                    {t('adminDocumentAi.unavailable')}
+                    {t('adminDocumentAi.searchOnly')}
                 </Typography>
             )}
 
@@ -126,7 +128,7 @@ export default function DocumentAi({ loading, setLoading }: DocumentAiProps) {
                         {t('adminDocumentAi.fieldDesc')}
                     </Typography>
                 </Stack>
-                <FormControl disabled={!available} sx={available ? undefined : { opacity: 0.6 }}>
+                <FormControl disabled={!loaded} sx={loaded ? undefined : { opacity: 0.6 }}>
                     <RadioGroup
                         name={'document-ai'}
                         value={enabled}
@@ -155,7 +157,7 @@ export default function DocumentAi({ loading, setLoading }: DocumentAiProps) {
                     <StyledButton
                         color={'btn_point_bg'}
                         variant="contained"
-                        disabled={!available}
+                        disabled={!loaded}
                         onClick={save}
                         sx={{ px: { xs: '29.5px', md: 2 }, minWidth: 80 }}
                     >
@@ -166,7 +168,7 @@ export default function DocumentAi({ loading, setLoading }: DocumentAiProps) {
                 </Stack>
             </Box>
 
-            {available && info?.enabled && (
+            {loaded && info?.enabled && (
                 <Box sx={card}>
                     <Stack spacing={0.5} sx={{ mb: 3 }}>
                         <Typography variant="body3" color="text_80">

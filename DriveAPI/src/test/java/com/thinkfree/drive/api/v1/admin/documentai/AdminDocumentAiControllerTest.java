@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 
-/** 기본 테스트 컨텍스트는 문서 AI 가 꺼져 있다(drive.document.enabled=false) — 설정 저장은 되고 백필은 거부된다 */
+/** 기본 테스트 컨텍스트에는 LLM 이 없다(DRIVE_DOCUMENT_AI_PROVIDER=none) — 설정·백필(본문 검색)은 되고 LLM 기능만 없다 */
 @WithMockUserCustom
 @Transactional
 class AdminDocumentAiControllerTest extends AbstractMvcTest {
@@ -26,7 +26,7 @@ class AdminDocumentAiControllerTest extends AbstractMvcTest {
     @Test
     void 테넌트_opt_in_은_기본_꺼짐이고_관리자가_켤_수_있다() {
         DocumentAiStatusResponse before = currentStatus();
-        assertThat(before.available()).isFalse();
+        assertThat(before.llmAvailable()).isFalse();
         assertThat(before.enabled()).isFalse();
 
         putForObject(
@@ -36,11 +36,10 @@ class AdminDocumentAiControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    void 서버에서_꺼져_있으면_백필은_503() {
-        ApiResponse<Void> response =
-                postForObject("backfill", new TypeReference<>() {}, status().isServiceUnavailable());
+    void 백필은_테넌트가_켜져_있어야_한다() {
+        ApiResponse<Void> response = postForObject("backfill", new TypeReference<>() {}, status().isForbidden());
 
-        assertThat(response.getCode()).isEqualTo(503);
+        assertThat(response.getCode()).isEqualTo(403);
     }
 
     @Test

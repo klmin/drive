@@ -10,12 +10,9 @@ import org.springframework.util.unit.DataSize;
 
 /**
  * 문서 AI 설정(drive.document.*, docs/design/document-ai.md §5). 기본값이 설계 확정값이다.
- *
- * @param enabled 전역 스위치 — 테넌트 opt-in(관리자 설정)과 별개. false 면 이벤트를 쌓지 않고 컨슈머·색인 클라이언트도 없다
  */
 @ConfigurationProperties("drive.document")
 public record DocumentAiProperty(
-        @DefaultValue("false") boolean enabled,
         @DefaultValue Worker worker,
         @DefaultValue Extract extract,
         @DefaultValue Chunk chunk,
@@ -71,7 +68,7 @@ public record DocumentAiProperty(
      * 임베딩.
      *
      * @param provider   openai = Spring AI EmbeddingModel(OPENAI_API_KEY), hash = 외부 호출 없는 로컬 해시 임베딩(개발·부하 측정 전용, 의미 검색 품질 없음),
-     *                   none = 미설정(문서 AI 를 켜면 기동 실패로 알린다)
+     *                   none = 미설정(본문 추출·키워드 검색·민감정보 탐지만 돌고 요약·의미 검색·Q&A 는 없다)
      * @param model      색인 상태(embedding_model)에 남길 모델 이름 — 바뀌면 재임베딩 대상
      * @param dimensions 벡터 차원(색인 매핑과 같아야 한다)
      * @param batchSize  한 번 호출에 보내는 청크 수
@@ -87,6 +84,11 @@ public record DocumentAiProperty(
 
         public boolean isOpenAi() {
             return "openai".equalsIgnoreCase(provider);
+        }
+
+        /** LLM·임베딩을 쓰는 기능(요약·유사 문서·Q&A·어시스턴트)이 있는 서버인가 — {@link ConditionalOnDocumentLlm} 과 같은 판정 */
+        public boolean isConfigured() {
+            return !provider.isBlank() && !"none".equalsIgnoreCase(provider.strip());
         }
     }
 

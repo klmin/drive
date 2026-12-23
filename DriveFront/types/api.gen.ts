@@ -8366,7 +8366,6 @@ export interface components {
             hasNext?: boolean;
         };
         PiiStatusResponse: {
-            available: boolean;
             scanEnabled: boolean;
             /** @enum {string|null} */
             sharePolicy: "OFF" | "WARN" | "BLOCK" | null;
@@ -8450,7 +8449,6 @@ export interface components {
             signatureDate: string | null;
         };
         MalwareStatusResponse: {
-            available: boolean;
             scanEnabled: boolean;
             blockUnscanned: boolean;
             /** @description File counts by the scan status of their current content: CLEAN, INFECTED, SKIPPED, FAILED, UNSCANNED. Files in the trash are not counted. */
@@ -8542,7 +8540,7 @@ export interface components {
             hasNext?: boolean;
         };
         DocumentAiStatusResponse: {
-            available: boolean;
+            llmAvailable: boolean;
             enabled: boolean;
             documents: {
                 [key: string]: number;

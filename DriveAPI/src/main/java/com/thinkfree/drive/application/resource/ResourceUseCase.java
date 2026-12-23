@@ -51,7 +51,6 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.ObjectUtils;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -82,9 +81,7 @@ public class ResourceUseCase {
     private final ShareService shareService;
     private final PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
     private final UserService userService;
-    /** 문서 AI 가 서버에서 꺼져 있으면 빈 없음 */
-    private final ObjectProvider<DocumentContentSearchService> contentSearchService;
-
+    private final DocumentContentSearchService contentSearchService;
     private final MalwareStatusLookup malwareStatusLookup;
     private final PiiStatusLookup piiStatusLookup;
 
@@ -165,8 +162,7 @@ public class ResourceUseCase {
     }
 
     private Map<Long, String> contentSearch(int requestUserSeq, String keyword) {
-        var service = contentSearchService.getIfAvailable();
-        return service == null ? Map.of() : service.search(requestUserSeq, keyword);
+        return contentSearchService.search(requestUserSeq, keyword);
     }
 
     public ResourceExistsInfo exists(ResourceExistsCommand command, int requestUserSeq) {
