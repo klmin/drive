@@ -10,9 +10,12 @@ import com.thinkfree.drive.application.file.info.FileStreamInfo;
 import com.thinkfree.drive.application.file.info.FileUploadInfo;
 import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
 import com.thinkfree.drive.application.resource.info.ResourceRenameInfo;
+import com.thinkfree.drive.thumbnail.model.Thumbnail;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.mapstruct.Mapper;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 
@@ -42,5 +45,19 @@ public interface FileResponseConverter {
     default ResponseEntity<StreamingResponseBody> toResumableResponse(
             FileStreamInfo info, HttpServletRequest request, HttpServletResponse response) {
         return StreamingDownloads.resumable(info.fileName(), info.opener(), request, response);
+    }
+
+    /** 브라우저가 매번 확인하게 한다(no-cache) — 권한을 잃으면 저장해 둔 것도 보이지 않는다 */
+    default ResponseEntity<byte[]> toThumbnailResponse(Thumbnail thumbnail) {
+        return switch (thumbnail.status()) {
+            case READY ->
+                ResponseEntity.ok()
+                        .contentType(MediaType.IMAGE_JPEG)
+                        .cacheControl(CacheControl.noCache().cachePrivate())
+                        .eTag(thumbnail.etag())
+                        .body(thumbnail.image());
+            case PENDING -> ResponseEntity.accepted().build();
+            case UNAVAILABLE -> ResponseEntity.noContent().build();
+        };
     }
 }

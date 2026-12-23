@@ -513,6 +513,19 @@ drive:
       replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
     retry:
       attempts: ${DRIVE_MALWARE_RETRY_ATTEMPTS:5}
+  # 썸네일(이미지·PDF 첫 쪽) — docs/design/thumbnail.md
+  thumbnail:
+    max-file-size: ${DRIVE_THUMBNAIL_MAX_FILE_SIZE:50MB}
+    # 이보다 픽셀이 많은 이미지는 풀지 않는다(메모리 보호)
+    max-pixels: ${DRIVE_THUMBNAIL_MAX_PIXELS:50000000}
+    # 파일마다 띄우는 프로세스의 힙 상한
+    max-heap: ${DRIVE_THUMBNAIL_MAX_HEAP:512MB}
+    worker:
+      enabled: ${DRIVE_THUMBNAIL_WORKER_ENABLED:true}
+      concurrency: ${DRIVE_THUMBNAIL_CONCURRENCY:1}
+    topic:
+      partitions: ${DRIVE_DOCUMENT_TOPIC_PARTITIONS:6}
+      replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
   # 메일·용량 경고 워커 — docs/design/mail-queue.md
   notification:
     worker:

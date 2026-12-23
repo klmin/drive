@@ -23,6 +23,7 @@ icu4j = "77.1"
 mapstruct = "1.5.5.Final"
 geoip2 = "4.0.0"
 commons-csv = "1.14.1"
+twelvemonkeys = "3.15.3"
 commons-io = "2.20.0"
 httpclient5 = "5.6.3"
 governance-sdk = "0.8.0"
@@ -95,6 +96,8 @@ mapstruct-core = { module = "org.mapstruct:mapstruct", version.ref = "mapstruct"
 mapstruct-processor = { module = "org.mapstruct:mapstruct-processor", version.ref = "mapstruct" }
 lombok = { module = "org.projectlombok:lombok" }
 geoip2 = { module = "com.maxmind.geoip2:geoip2", version.ref = "geoip2" }
+twelvemonkeys-imageio-jpeg = { module = "com.twelvemonkeys.imageio:imageio-jpeg", version.ref = "twelvemonkeys" }
+twelvemonkeys-imageio-webp = { module = "com.twelvemonkeys.imageio:imageio-webp", version.ref = "twelvemonkeys" }
 commons-csv = { module = "org.apache.commons:commons-csv", version.ref = "commons-csv" }
 commons-io = { module = "commons-io:commons-io", version.ref = "commons-io" }
 httpclient5 = { module = "org.apache.httpcomponents.client5:httpclient5", version.ref = "httpclient5" }

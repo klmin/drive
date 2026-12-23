@@ -1,6 +1,6 @@
 import type { Ok, Schemas } from '@/types/api';
 import api from '@/utils/api';
-import { isApiError } from '@/utils/apiResponse';
+import { isApiError, isAxiosResponse } from '@/utils/apiResponse';
 
 type ResourceDetail = '/api/v1/resources/{resourceSeq}';
 
@@ -26,6 +26,20 @@ export const getResourceDetail = async (
     } catch (e) {
         console.error('Failed to fetch resource detail', e);
     }
+};
+
+// 파일 썸네일 — 아직 만드는 중이면 'pending', 만들 수 없거나 실패하면 null
+export const getThumbnail = async (
+    resourceSeq: number,
+    ss?: number | string | null
+): Promise<Blob | 'pending' | null> => {
+    const res = await api.Get<Blob>(`files/${resourceSeq}/thumbnail`, {
+        params: { ss: ss || undefined },
+        responseType: 'blob',
+    });
+    if (!isAxiosResponse(res)) return null;
+    if (res.status === 202) return 'pending';
+    return res.status === 200 ? res.data : null;
 };
 
 // 현재 폴더의 부모 폴더 리스트

@@ -119,6 +119,7 @@
     },
     "dataDetail": {
         "title": "Detalles",
+        "thumbnail": "Vista previa",
         "fileInfo": "Detalles del archivo",
         "folderInfo": "Detalles de la carpeta",
         "path": "Ruta",

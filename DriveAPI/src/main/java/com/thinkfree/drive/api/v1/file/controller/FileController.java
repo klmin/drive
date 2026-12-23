@@ -10,6 +10,7 @@ import com.thinkfree.drive.api.v1.file.response.FileRenameResponse;
 import com.thinkfree.drive.api.v1.file.response.FileUploadResponse;
 import com.thinkfree.drive.apikey.enums.ApiKeyScope;
 import com.thinkfree.drive.application.file.FileDownloadUseCase;
+import com.thinkfree.drive.application.file.FileThumbnailUseCase;
 import com.thinkfree.drive.application.file.FileUseCase;
 import com.thinkfree.drive.application.resource.ResourceUseCase;
 import com.thinkfree.drive.application.trash.TrashUseCase;
@@ -46,6 +47,7 @@ public class FileController {
 
     private final FileUseCase fileUseCase;
     private final FileDownloadUseCase fileDownloadUseCase;
+    private final FileThumbnailUseCase fileThumbnailUseCase;
     private final TrashUseCase trashUseCase;
     private final ResourceUseCase resourceUseCase;
     private final FileRequestConverter fileRequestConverter;
@@ -163,6 +165,19 @@ public class FileController {
         return fileResponseConverter.toStreamingResponse(
                 fileDownloadUseCase.view(fileRequestConverter.toDownloadCommand(request), details.getUserSeq()),
                 response);
+    }
+
+    @Operation(
+            summary = "Get a file thumbnail",
+            description =
+                    "Returns a JPEG thumbnail of an image or the first page of a PDF. 202 means it is being generated, so retry shortly; 204 means the file has no thumbnail.")
+    @GetMapping("/{resourceSeq}/thumbnail")
+    @AnonymousAccessible
+    @CheckResourcePermission(value = SharePermissionType.VIEW, isDelete = DeletePermissionMode.ANY)
+    public ResponseEntity<byte[]> thumbnail(
+            FileViewRequest request, @AuthenticationPrincipal CustomUserDetails details) {
+        return fileResponseConverter.toThumbnailResponse(
+                fileThumbnailUseCase.find(fileRequestConverter.toDownloadCommand(request), details.getUserSeq()));
     }
 
     @ExternalApi

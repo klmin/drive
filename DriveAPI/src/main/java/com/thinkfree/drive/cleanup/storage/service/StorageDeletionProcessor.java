@@ -5,10 +5,6 @@ import com.thinkfree.drive.cleanup.storage.data.StorageDeletionData;
 import com.thinkfree.drive.cleanup.storage.query.StorageDeletionFailQuery;
 import com.thinkfree.drive.storage.result.StorageDeleteObjectsResult;
 import com.thinkfree.drive.storage.service.StorageService;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Component;
-
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -16,6 +12,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
 
 /**
  * 정리 대기열 처리 — 같은 스케줄러 작업 안에서 action 별로 경로를 나눈다.
@@ -57,14 +56,14 @@ public class StorageDeletionProcessor {
     }
 
     /** DELETE 처리 결과 — hasMore: 시간 예산에 걸려 멈춤(남은 행이 있을 수 있음). */
-    record DeleteRun(int processed, boolean hasMore) {
-    }
+    record DeleteRun(int processed, boolean hasMore) {}
 
     /** DELETE 행 처리 — deadline 까지. */
     DeleteRun processDueDeletes(Instant deadline) {
         int deletedCount = 0;
         while (Instant.now().isBefore(deadline)) {
-            List<StorageDeletionData> rows = storageDeletionService.findDue(Instant.now(), StorageDeletionConstants.MAX_ATTEMPT_COUNT, StorageDeletionConstants.BATCH_SIZE);
+            List<StorageDeletionData> rows = storageDeletionService.findDue(
+                    Instant.now(), StorageDeletionConstants.MAX_ATTEMPT_COUNT, StorageDeletionConstants.BATCH_SIZE);
             if (rows.isEmpty()) {
                 return new DeleteRun(deletedCount, false);
             }
@@ -80,7 +79,10 @@ public class StorageDeletionProcessor {
     int processDueAborts(Instant deadline) {
         int abortedCount = 0;
         while (Instant.now().isBefore(deadline)) {
-            List<StorageDeletionData> rows = storageDeletionService.findDueAborts(Instant.now(), StorageDeletionConstants.MAX_ATTEMPT_COUNT, StorageDeletionConstants.ABORT_BATCH_SIZE);
+            List<StorageDeletionData> rows = storageDeletionService.findDueAborts(
+                    Instant.now(),
+                    StorageDeletionConstants.MAX_ATTEMPT_COUNT,
+                    StorageDeletionConstants.ABORT_BATCH_SIZE);
             if (rows.isEmpty()) {
                 break;
             }
@@ -96,7 +98,9 @@ public class StorageDeletionProcessor {
         // 같은 키가 여러 행일 수 있다 — 스토리지에는 한 번만 보내고 결과는 그 키의 행 모두에 반영
         Map<String, List<StorageDeletionData>> rowsByKey = new LinkedHashMap<>();
         for (StorageDeletionData row : rows) {
-            rowsByKey.computeIfAbsent(row.getStorageKey(), k -> new ArrayList<>()).add(row);
+            rowsByKey
+                    .computeIfAbsent(row.getStorageKey(), k -> new ArrayList<>())
+                    .add(row);
         }
 
         Instant now = Instant.now();
@@ -120,18 +124,29 @@ public class StorageDeletionProcessor {
                 ? new StorageDeleteObjectsResult(Map.of())
                 : storageService.deleteObjectsReportingFailures(new ArrayList<>(rowsByKey.keySet()));
 
+        storageDeletionService.registerThumbnails(
+                rowsByKey.keySet().stream().filter(key -> !result.isFailed(key)).toList());
+
         for (var entry : rowsByKey.entrySet()) {
             String key = entry.getKey();
             if (!result.isFailed(key)) {
                 entry.getValue().forEach(row -> succeededSeqList.add(row.getStorageDeletionSeq()));
                 continue;
             }
-            addFailures(failQueries, entry.getValue(), key, truncate(result.failedKeys().get(key)), now);
+            addFailures(
+                    failQueries,
+                    entry.getValue(),
+                    key,
+                    truncate(result.failedKeys().get(key)),
+                    now);
         }
 
         storageDeletionService.applyResult(succeededSeqList, failQueries);
         if (!failQueries.isEmpty()) {
-            log.warn("[StorageDeletionProcessor processDeleteBatch] succeeded: {}, failed: {}", succeededSeqList.size(), failQueries.size());
+            log.warn(
+                    "[StorageDeletionProcessor processDeleteBatch] succeeded: {}, failed: {}",
+                    succeededSeqList.size(),
+                    failQueries.size());
         }
         return succeededSeqList.size();
     }
@@ -152,16 +167,31 @@ public class StorageDeletionProcessor {
         }
         storageDeletionService.applyResult(succeededSeqList, failQueries);
         if (!failQueries.isEmpty()) {
-            log.warn("[StorageDeletionProcessor processAbortBatch] succeeded: {}, failed: {}", succeededSeqList.size(), failQueries.size());
+            log.warn(
+                    "[StorageDeletionProcessor processAbortBatch] succeeded: {}, failed: {}",
+                    succeededSeqList.size(),
+                    failQueries.size());
         }
         return succeededSeqList.size();
     }
 
-    private static void addFailures(List<StorageDeletionFailQuery> failQueries, List<StorageDeletionData> rows, String key, String error, Instant now) {
+    private static void addFailures(
+            List<StorageDeletionFailQuery> failQueries,
+            List<StorageDeletionData> rows,
+            String key,
+            String error,
+            Instant now) {
         for (StorageDeletionData row : rows) {
-            failQueries.add(new StorageDeletionFailQuery(row.getStorageDeletionSeq(), now.plus(backoffMinutes(row.getAttemptCount()), ChronoUnit.MINUTES), error));
+            failQueries.add(new StorageDeletionFailQuery(
+                    row.getStorageDeletionSeq(),
+                    now.plus(backoffMinutes(row.getAttemptCount()), ChronoUnit.MINUTES),
+                    error));
             if (row.getAttemptCount() + 1 >= StorageDeletionConstants.MAX_ATTEMPT_COUNT) {
-                log.warn("[StorageDeletionProcessor exhausted] seq: {}, key: {}, error: {}", row.getStorageDeletionSeq(), key, error);
+                log.warn(
+                        "[StorageDeletionProcessor exhausted] seq: {}, key: {}, error: {}",
+                        row.getStorageDeletionSeq(),
+                        key,
+                        error);
             }
         }
     }
@@ -178,6 +208,8 @@ public class StorageDeletionProcessor {
         if (error == null) {
             return null;
         }
-        return error.length() <= StorageDeletionConstants.LAST_ERROR_MAX_LENGTH ? error : error.substring(0, StorageDeletionConstants.LAST_ERROR_MAX_LENGTH);
+        return error.length() <= StorageDeletionConstants.LAST_ERROR_MAX_LENGTH
+                ? error
+                : error.substring(0, StorageDeletionConstants.LAST_ERROR_MAX_LENGTH);
     }
 }

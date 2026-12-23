@@ -49,6 +49,7 @@ import com.thinkfree.drive.jooq.tables.TbSuperAdminLoginSetting;
 import com.thinkfree.drive.jooq.tables.TbSystemConfig;
 import com.thinkfree.drive.jooq.tables.TbTenant;
 import com.thinkfree.drive.jooq.tables.TbTenantAccessToken;
+import com.thinkfree.drive.jooq.tables.TbThumbnail;
 import com.thinkfree.drive.jooq.tables.TbTrash;
 import com.thinkfree.drive.jooq.tables.TbUploadSession;
 import com.thinkfree.drive.jooq.tables.TbUser;
@@ -287,6 +288,11 @@ public class Tables {
      * The table <code>tb_tenant_access_token</code>.
      */
     public static final TbTenantAccessToken TB_TENANT_ACCESS_TOKEN = TbTenantAccessToken.TB_TENANT_ACCESS_TOKEN;
+
+    /**
+     * 썸네일 상태 — 내용(스토리지 key) 단위
+     */
+    public static final TbThumbnail TB_THUMBNAIL = TbThumbnail.TB_THUMBNAIL;
 
     /**
      * 휴지통 테이블

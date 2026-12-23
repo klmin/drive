@@ -119,6 +119,7 @@
     },
     "dataDetail": {
         "title": "세부 정보",
+        "thumbnail": "미리보기",
         "fileInfo": "파일 세부 정보",
         "folderInfo": "폴더 세부 정보",
         "path": "경로",

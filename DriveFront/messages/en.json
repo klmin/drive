@@ -119,6 +119,7 @@
     },
     "dataDetail": {
         "title": "Details",
+        "thumbnail": "Preview",
         "fileInfo": "File details",
         "folderInfo": "Folder details",
         "path": "Path",
