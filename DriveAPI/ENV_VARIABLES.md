@@ -200,7 +200,8 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
-| `GOVERNANCE_AUDIT_ENABLED` | `false` | 감사 로그 Governance 전송. 끄면 기록은 앱 로그(`[AuditLog]`)에만 남고 관리자 화면의 감사 로그는 조회되지 않는다 |
+| `GOVERNANCE_AUDIT_ENABLED` | `false` | 감사 로그를 Governance 로 보낼지. 끄면 우리 DB(`tb_audit_log`)에 저장하고 관리자 화면·내보내기도 DB 를 읽는다. 바꿔도 이미 쌓인 기록은 옮겨지지 않는다 |
+| `DRIVE_AUDIT_LOG_RETENTION` | `365d` | DB 에 저장한 감사 로그의 보관 기간. 지난 기록은 배치가 매일 지운다. 단위를 빼면 일이고 1일보다 짧으면 기동하지 않는다. 개인정보를 5만 명 이상 다루면 접속기록을 2년 이상 보관해야 하므로 `730d` 이상으로 둔다 |
 | `GOVERNANCE_ORIGIN_INSTANCE_ID` | `tfd` | 감사 로그에 찍히는 설치 인스턴스 이름(origin.instanceId). **서버마다 설치처 이름을 넣기 권장**(안 넣으면 모든 서버가 `tfd` 로 찍힘). 로컬 `.env` 는 `tfd-local` |
 | `DRIVE_DATABASE_OPTIONS` | (빈 값) | JDBC URL 뒤에 붙일 옵션 (예: `?sslmode=require`) |
 | `DRIVE_DATABASE_PLAN_CACHE_MODE` | `force_generic_plan` | 쿼리 실행 계획 재사용 방식(PostgreSQL `plan_cache_mode`). 특정 쿼리가 느려지거나 DB 메모리가 모자라면(연결마다 계획을 들고 있는다) `auto` 로 되돌린다. 재사용은 드라이버의 준비된 쿼리(`prepareThreshold=1`, yml 고정)에만 적용된다. PgBouncer transaction 모드를 앞에 두면 연결별 `SET` 이 유지되지 않으므로 `ALTER ROLE … SET plan_cache_mode` 로 넣고, PgBouncer 는 `max_prepared_statements` 를 켠다 |

@@ -1,17 +1,12 @@
 package com.thinkfree.drive.global.config.externalapi;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.apikey.enums.ApiKeyScope;
 import com.thinkfree.drive.constants.DriveConstants;
 import com.thinkfree.drive.global.security.ApiScopeRegistry;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.core.io.ClassPathResource;
-import org.springframework.test.context.TestPropertySource;
-import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
-
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -22,9 +17,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
 /**
  * 외부로 열린 endpoint 집합과 요구 scope 가 {@code external-api-endpoints.txt} 목록과 일치하는지 검증.
@@ -37,12 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 목록은 {@code /api/v1} 경로로 적고 여기서 {@code /api/public/v1} 로 치환해 대조한다 —
  * Confluence 문서와 그대로 대조하기 위해서다. 이미 {@code /api/public/v1} 로 시작하는 줄은
  * 미러링이 아니라 직접 등록된 경로라 치환하지 않는다.
- * <p>
- * 설정으로 켜고 끄는 컨트롤러(감사 로그 — {@code governance.audit.enabled})는 여기서 켜 둔다 —
- * 목록은 기능이 켜졌을 때 열리는 전체 집합이라, 실행 환경 값에 따라 결과가 달라지지 않게 하기 위해서다.
  */
 @DisplayName("외부 개방 endpoint 커버리지")
-@TestPropertySource(properties = "governance.audit.enabled=true")
 class ExternalApiCoverageTest extends AbstractMvcTest {
 
     private static final String LIST_FILE = "external-api-endpoints.txt";
@@ -53,7 +47,6 @@ class ExternalApiCoverageTest extends AbstractMvcTest {
     private static final String ANY_METHOD = "ANY";
 
     /** 요구 scope 가 없다는 표기 — scope 검사 대상이 아니다 */
-
     @Autowired
     @Qualifier("requestMappingHandlerMapping")
     private RequestMappingHandlerMapping handlerMapping;
@@ -62,8 +55,7 @@ class ExternalApiCoverageTest extends AbstractMvcTest {
     private ApiScopeRegistry apiScopeRegistry;
 
     /** 목록 파일 한 줄 — {@code <HTTP method> <path> <scope>} */
-    private record Row(String key, String scope) {
-    }
+    private record Row(String key, String scope) {}
 
     private List<Row> rows() throws IOException {
         List<Row> rows = new java.util.ArrayList<>();
@@ -130,9 +122,9 @@ class ExternalApiCoverageTest extends AbstractMvcTest {
         Set<String> undeclared = new TreeSet<>(registered());
         undeclared.removeAll(declared());
 
-        assertTrue(undeclared.isEmpty(),
-                "목록에 없는데 외부로 열린 endpoint 가 있다 — @ExternalApi 를 빼거나 "
-                        + LIST_FILE + " 에 추가해야 한다: " + undeclared);
+        assertTrue(
+                undeclared.isEmpty(),
+                "목록에 없는데 외부로 열린 endpoint 가 있다 — @ExternalApi 를 빼거나 " + LIST_FILE + " 에 추가해야 한다: " + undeclared);
     }
 
     @Test
@@ -141,15 +133,16 @@ class ExternalApiCoverageTest extends AbstractMvcTest {
         Set<String> missing = new TreeSet<>(declared());
         missing.removeAll(registered());
 
-        assertTrue(missing.isEmpty(),
-                "목록에 있는데 외부로 열리지 않은 endpoint 가 있다 — @ExternalApi 가 빠졌다: " + missing);
+        assertTrue(missing.isEmpty(), "목록에 있는데 외부로 열리지 않은 endpoint 가 있다 — @ExternalApi 가 빠졌다: " + missing);
     }
 
     /** READ 행에 선언이 붙어 있어도 이 단언이 잡는다 — 기대값에 WRITE 만 들어 있기 때문 */
     @Test
     @DisplayName("목록의 WRITE 행과 @RequiredApiScope 선언이 일치한다")
     void declaredScopesMatchRegistry() throws IOException {
-        assertEquals(declaredScopes(), new TreeMap<>(apiScopeRegistry.declaredRules()),
+        assertEquals(
+                declaredScopes(),
+                new TreeMap<>(apiScopeRegistry.declaredRules()),
                 "목록의 WRITE 행과 @RequiredApiScope 선언이 다르다 — 둘 중 하나가 빠졌거나 값이 어긋난다");
     }
 }

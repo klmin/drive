@@ -1,10 +1,8 @@
 package com.thinkfree.drive.auditlog.config;
 
-import com.thinkfree.drive.auditlog.lookup.tenant.TenantNameResolver;
 import com.thinkfree.drive.auditlog.sender.AuditLogSender;
 import com.thinkfree.drive.auditlog.sender.impl.AuditLogPayloadToEventInMapper;
 import com.thinkfree.drive.auditlog.sender.impl.GovernanceSdkAuditLogSender;
-import com.thinkfree.drive.userlog.service.IpLocationService;
 import com.thinkfree.governance.sdk.auth.GovernanceCredentials;
 import com.thinkfree.governance.sdk.client.GovernanceClient;
 import com.thinkfree.governance.sdk.client.GovernanceClientSettings;
@@ -15,7 +13,6 @@ import java.time.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.task.support.ContextPropagatingTaskDecorator;
@@ -23,11 +20,10 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 /**
  * 감사 로그 Governance 전송 배선. {@code governance.audit.enabled=true}일 때만 활성화되어
- * {@link GovernanceClient}(싱글턴)·전송 전용 executor·매퍼·SDK sender를 등록한다.
- * enabled=false(기본)면 이 설정 자체가 로드되지 않고 기존 LoggingAuditLogSender가 유지된다.
+ * {@link GovernanceClient}(싱글턴)·전송 전용 executor·SDK sender를 등록한다.
+ * enabled=false(기본)면 이 설정 자체가 로드되지 않고 DB 에 저장하는 DbAuditLogSender 가 뜬다.
  */
 @Configuration
-@EnableConfigurationProperties(GovernanceSdkProperties.class)
 @ConditionalOnProperty(prefix = "governance.audit", name = "enabled", havingValue = "true")
 @Slf4j
 public class GovernanceSdkConfig {
@@ -69,15 +65,6 @@ public class GovernanceSdkConfig {
                 (r, e) -> log.warn("[AuditLog] governance send task rejected (queue full) - dropped"));
         executor.initialize();
         return executor;
-    }
-
-    @Bean
-    public AuditLogPayloadToEventInMapper auditLogPayloadToEventInMapper(
-            GovernanceSdkProperties properties,
-            TenantNameResolver tenantNameResolver,
-            IpLocationService ipLocationService) {
-        return new AuditLogPayloadToEventInMapper(
-                properties.getOrigin().getInstanceId(), tenantNameResolver, ipLocationService);
     }
 
     @Bean

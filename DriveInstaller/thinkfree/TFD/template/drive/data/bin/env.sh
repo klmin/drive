@@ -67,7 +67,7 @@ export DRIVE_JWT_SECRET_KEY=''
 export DRIVE_SMTP_AES_SECRET_KEY=''
 export DRIVE_DOWNLOAD_SECRET_KEY=''
 
-# 감사 로그 Governance 전송 (기본 꺼짐 — 기록은 앱 로그에만 남는다). 켜려면 "true" 로 바꾸고 SDK 4개를 모두 채운다 — 비어 있으면 기동 실패.
+# 감사 로그 Governance 전송 (기본 꺼짐 — DB 에 저장한다. 보관 기간은 DRIVE_AUDIT_LOG_RETENTION, 기본 365d). 켜려면 "true" 로 바꾸고 SDK 4개를 모두 채운다 — 비어 있으면 기동 실패.
 export GOVERNANCE_AUDIT_ENABLED="false"
 export GOVERNANCE_SDK_ENDPOINT=""
 export GOVERNANCE_SDK_TENANT_ID=""

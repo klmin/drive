@@ -530,6 +530,9 @@ drive:
     send-timeout: ${DRIVE_MAIL_SEND_TIMEOUT:3m}
     lane-concurrency: ${DRIVE_MAIL_LANE_CONCURRENCY:2}
     retention: ${DRIVE_MAIL_RETENTION:30d}
+  # DB 에 저장한 감사 로그(governance.audit.enabled=false)의 보관 기간
+  audit-log:
+    retention: ${DRIVE_AUDIT_LOG_RETENTION:365d}
   # 민감정보 탐지 — docs/design/pii-detection.md. 문서 추출 파이프라인에 붙는다. 켜는 단위는 테넌트 설정(pii_scan_status, 기본 꺼짐)
   pii:
     # 휴대전화·이메일 합계가 이만큼 이상이면 LOW(연락처 명단 등)
@@ -543,7 +546,7 @@ tenant:
   dev-default-tenant-seq: 1
   resolution-mode: PATH
 
-# 감사 로그 → Governance 서버 전송 (TFDRIVE-1612). 기본 OFF — 기록은 앱 로그에만 남고 관리자 화면에서 조회할 수 없다. 켜려면 GOVERNANCE_AUDIT_ENABLED=true 와 아래 SDK 값 4개(없으면 기동 실패)
+# 감사 로그 → Governance 서버 전송 (TFDRIVE-1612). 기본 OFF — 우리 DB(tb_audit_log)에 저장하고 관리자 화면도 DB 를 읽는다. 켜려면 GOVERNANCE_AUDIT_ENABLED=true 와 아래 SDK 값 4개(없으면 기동 실패)
 # HMAC 시크릿(base64-secret)을 기본값으로 두면 git 이력에 남는다(ceph/s3 키와 동일 성격).
 governance:
   audit:

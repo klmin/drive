@@ -38,14 +38,12 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
 /**
  * 관리자(ADMIN) 전용 MCP 툴 — 웹 AdminUserController(/api/v1/admins/users)와 1:1 대응,
  * application.admin.user 의 AdminUserUseCase·AdminUserQueryUseCase·AdminUserImportUseCase를 호출한다 (사용자 목록·검색·스토리지 사용량·상태 일괄 조회 + 즉시 완전 삭제·일괄 등록/수정).
- * 감사 로그(listUserLogs)만 예외로 웹 AuditLogController(/api/v1/admins/audit-logs, 거버넌스 프록시)와 대응하며 AuditLogQueryUseCase를 호출한다
- * — 그 유스케이스는 governance.audit.enabled=true일 때만 빈이 있어 ObjectProvider로 받는다(꺼져 있으면 인밴드 에러).
+ * 감사 로그(listUserLogs)만 예외로 웹 AuditLogController(/api/v1/admins/audit-logs)와 대응하며 AuditLogQueryUseCase를 호출한다.
  * 즉시 삭제(deleteUser)·상태 일괄 조회(getUsersStatus)·일괄 등록/수정(bulkUpsertUsers)은 웹 관리자 화면에는 없는 외부 연동용 API(@ExternalApi) 경로
  * — 삭제는 유예 없이 cascade 삭제 후 STATUS=DELETED, 일괄 등록/수정은 웹 계약과 완전 동형(role 가드 없음·수정은 전체 교체, 사용자 결정 09-10).
  * 접근 제어·테넌트·에러 규약은 {@link AdminTools} 클래스 주석과 동일.
@@ -60,7 +58,7 @@ public class AdminUserTools {
     private final AdminUserQueryUseCase adminUserQueryUseCase;
     private final AdminUserImportUseCase adminUserImportUseCase;
     private final AdminUserToolConverter adminUserToolConverter;
-    private final ObjectProvider<AuditLogQueryUseCase> auditLogQueryUseCaseProvider;
+    private final AuditLogQueryUseCase auditLogQueryUseCase;
 
     @Tool(
             name = "drive_admin_list_users",
@@ -142,7 +140,7 @@ public class AdminUserTools {
                             + "항목에는 eventId·occurredAt(발생 일시)·eventType·eventCategory·actorType·actorName·actorEmail·objectType(FILE/FOLDER/USER/SETTING)·objectName·objectEmail·"
                             + "objectPath·outcomeStatus·outcomeCode(실패 사유)·channel(WEB/API/MCP/SYSTEM)·clientIp·tenantSeq·tenantName·change(변경 전/후)·targets(공유 대상 등)가 포함된다. "
                             + "결과는 페이지 번호 방식이며 pageIndex×pageSize < totalCount면 pageIndex를 1 올려 다음 페이지를 받는다. "
-                            + "감사 로그 기능이 활성화되지 않은 환경에서는 error를, 감사 로그 서버 조회가 실패하면 error(AUDIT_LOG_001 — 잠시 후 재시도)를 반환한다. 이 툴은 조회 전용이다.")
+                            + "감사 로그 서버 조회가 실패하면 error(AUDIT_LOG_001 — 잠시 후 재시도)를 반환한다. 이 툴은 조회 전용이다.")
     public McpToolResult<AdminAuditLogListToolResponse> listUserLogs(
             @ToolParam(
                             description = "작업을 수행한 사용자의 이메일(userId), 대소문자 무시 부분 일치(한 사용자만 보려면 전체 이메일 지정). 미지정 시 전체 사용자",
@@ -182,11 +180,6 @@ public class AdminUserTools {
                 outcomeStatus,
                 pageIndex,
                 pageSize);
-
-        AuditLogQueryUseCase auditLogQueryUseCase = auditLogQueryUseCaseProvider.getIfAvailable();
-        if (auditLogQueryUseCase == null) {
-            return McpToolResult.error("감사 로그 연동이 활성화되어 있지 않아 감사 로그를 조회할 수 없습니다.");
-        }
 
         return McpToolResult.executeAuthed(details -> {
 

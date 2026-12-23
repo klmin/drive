@@ -12,6 +12,7 @@ import com.thinkfree.drive.jooq.tables.TbAccessAllowedIp;
 import com.thinkfree.drive.jooq.tables.TbAiConversation;
 import com.thinkfree.drive.jooq.tables.TbAiTurn;
 import com.thinkfree.drive.jooq.tables.TbApiKey;
+import com.thinkfree.drive.jooq.tables.TbAuditLog;
 import com.thinkfree.drive.jooq.tables.TbBaseDomain;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
 import com.thinkfree.drive.jooq.tables.TbBranding;
@@ -102,6 +103,11 @@ public class Tables {
      * API Key 테이블
      */
     public static final TbApiKey TB_API_KEY = TbApiKey.TB_API_KEY;
+
+    /**
+     * 감사 로그 — 이벤트 한 건에 한 행
+     */
+    public static final TbAuditLog TB_AUDIT_LOG = TbAuditLog.TB_AUDIT_LOG;
 
     /**
      * The table <code>tb_base_domain</code>.

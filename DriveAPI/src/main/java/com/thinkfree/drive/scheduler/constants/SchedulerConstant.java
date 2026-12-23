@@ -51,4 +51,8 @@ public class SchedulerConstant {
     public static final String LOCK_MAIL_WAKE = "mail_wake";
     public static final String CRON_MAIL_CLEANUP = "${drive.scheduler.mail-cleanup.cron:0 5/10 * * * *}";
     public static final String LOCK_MAIL_CLEANUP = "mail_cleanup";
+
+    // 감사 로그 보관 기간 정리 — 하루 한 번(drive.audit-log.retention)
+    public static final String CRON_AUDIT_LOG_RETENTION = "0 50 4 * * ?";
+    public static final String LOCK_AUDIT_LOG_RETENTION = "audit_log_retention";
 }

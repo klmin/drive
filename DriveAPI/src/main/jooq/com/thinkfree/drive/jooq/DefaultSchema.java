@@ -12,6 +12,7 @@ import com.thinkfree.drive.jooq.tables.TbAccessAllowedIp;
 import com.thinkfree.drive.jooq.tables.TbAiConversation;
 import com.thinkfree.drive.jooq.tables.TbAiTurn;
 import com.thinkfree.drive.jooq.tables.TbApiKey;
+import com.thinkfree.drive.jooq.tables.TbAuditLog;
 import com.thinkfree.drive.jooq.tables.TbBaseDomain;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
 import com.thinkfree.drive.jooq.tables.TbBranding;
@@ -117,6 +118,11 @@ public class DefaultSchema extends SchemaImpl {
      * API Key 테이블
      */
     public final TbApiKey TB_API_KEY = TbApiKey.TB_API_KEY;
+
+    /**
+     * 감사 로그 — 이벤트 한 건에 한 행
+     */
+    public final TbAuditLog TB_AUDIT_LOG = TbAuditLog.TB_AUDIT_LOG;
 
     /**
      * The table <code>tb_base_domain</code>.
@@ -357,6 +363,7 @@ public class DefaultSchema extends SchemaImpl {
             TbAiConversation.TB_AI_CONVERSATION,
             TbAiTurn.TB_AI_TURN,
             TbApiKey.TB_API_KEY,
+            TbAuditLog.TB_AUDIT_LOG,
             TbBaseDomain.TB_BASE_DOMAIN,
             TbBlacklistToken.TB_BLACKLIST_TOKEN,
             TbBranding.TB_BRANDING,

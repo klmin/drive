@@ -23,7 +23,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
@@ -35,7 +34,7 @@ class AdminToolsUserNameLengthTest {
     private final AdminUserImportUseCase importUseCase = mock();
     private final AdminUserQueryUseCase queryUseCase = mock();
     private final AdminUserToolConverter converter = mock();
-    private final ObjectProvider<AuditLogQueryUseCase> auditLogs = mock();
+    private final AuditLogQueryUseCase auditLogs = mock();
     private final AdminTools tools = new AdminTools(userUseCase, queryUseCase, converter);
     private final AdminUserTools userTools =
             new AdminUserTools(userUseCase, queryUseCase, importUseCase, converter, auditLogs);

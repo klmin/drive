@@ -1,8 +1,5 @@
 package com.thinkfree.drive.auditlog.sender.impl;
 
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
-import tools.jackson.databind.node.ObjectNode;
 import com.maxmind.geoip2.record.Country;
 import com.thinkfree.drive.auditlog.enums.AccessMethod;
 import com.thinkfree.drive.auditlog.enums.EventCategory;
@@ -20,10 +17,12 @@ import com.thinkfree.governance.sdk.model.Origin;
 import com.thinkfree.governance.sdk.model.Outcome;
 import com.thinkfree.governance.sdk.model.Scope;
 import com.thinkfree.governance.sdk.model.Target;
-
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * {@link AuditLogPayload}(TFD 감사 이벤트 1건)를 Governance {@link EventIn}으로 변환한다(TFD 연동 최종본 기준).
@@ -51,6 +50,7 @@ public class AuditLogPayloadToEventInMapper {
 
     /** 공유 범위 스냅샷(before/after) 안에서 공유 종류를 담고 있는 키. 나머지 키는 권한이다. */
     private static final String SHARE_TYPE_KEY = "shareType";
+
     private static final String SHARE_TYPE_PUBLIC_LINK = "PUBLIC_LINK";
     private static final String SHARE_TYPE_ORG_LINK = "ORG_LINK";
 
@@ -59,8 +59,8 @@ public class AuditLogPayloadToEventInMapper {
     private final TenantNameResolver tenantNameResolver;
     private final IpLocationService ipLocationService;
 
-    public AuditLogPayloadToEventInMapper(String originInstanceId, TenantNameResolver tenantNameResolver,
-                                           IpLocationService ipLocationService) {
+    public AuditLogPayloadToEventInMapper(
+            String originInstanceId, TenantNameResolver tenantNameResolver, IpLocationService ipLocationService) {
         this.originInstanceId = originInstanceId;
         this.tenantNameResolver = tenantNameResolver;
         this.ipLocationService = ipLocationService;
@@ -71,6 +71,11 @@ public class AuditLogPayloadToEventInMapper {
      * @throws RuntimeException change 값 직렬화 등 변환 실패 시(해당 이벤트 전송 실패로 드러남)
      */
     public EventIn toEventIn(AuditLogPayload p) {
+        return toEventIn(p, null);
+    }
+
+    /** @param scopeWithoutTenant 테넌트가 없는 이벤트(슈퍼관리자 로그인 등)에 넣을 scope — SDK 는 scope 가 없으면 이벤트를 만들지 못한다 */
+    public EventIn toEventIn(AuditLogPayload p, Scope scopeWithoutTenant) {
         EventName eventName = p.getEventName();
         if (eventName == null) {
             return null;
@@ -94,7 +99,7 @@ public class AuditLogPayloadToEventInMapper {
             builder.setOccurredAt(p.getEventRegisterDate().toString());
         }
 
-        Scope scope = buildScope(p);
+        Scope scope = p.getTenantSeq() == null ? scopeWithoutTenant : buildScope(p);
         if (scope != null) {
             builder.setScope(scope);
         }
@@ -154,9 +159,7 @@ public class AuditLogPayloadToEventInMapper {
     }
 
     private Origin buildOrigin() {
-        Origin.Builder origin = Origin.newBuilder()
-                .setSystem(ORIGIN_SYSTEM)
-                .setComponent(ORIGIN_COMPONENT);
+        Origin.Builder origin = Origin.newBuilder().setSystem(ORIGIN_SYSTEM).setComponent(ORIGIN_COMPONENT);
         setIfText(origin::setInstanceId, originInstanceId);
         return origin.build();
     }
@@ -164,27 +167,18 @@ public class AuditLogPayloadToEventInMapper {
     // 성공을 이름에 섞지 않는다: status는 SUCCESS/FAIL만. (실패 사유코드는 TFD payload에 없어 생략)
     private Outcome buildOutcome(AuditLogPayload p) {
         boolean success = p.getOutcomeStatus() == null || "SUCCESS".equalsIgnoreCase(p.getOutcomeStatus());
-        return Outcome.newBuilder()
-                .setStatus(success ? "SUCCESS" : "FAIL")
-                .build();
+        return Outcome.newBuilder().setStatus(success ? "SUCCESS" : "FAIL").build();
     }
 
     private Scope buildScope(AuditLogPayload p) {
-        if (p.getTenantSeq() == null) {
-            return null;
-        }
-        Scope.Builder scope = Scope.newBuilder()
-                .setType("TENANT")
-                .setId(String.valueOf(p.getTenantSeq()));
+        Scope.Builder scope = Scope.newBuilder().setType("TENANT").setId(String.valueOf(p.getTenantSeq()));
         setIfText(scope::setName, resolveTenantName(p));
         return scope.build();
     }
 
     /** 테넌트 이름: payload에 명시된 값(override) 우선, 없으면 tenantSeq로 조회(캐시). 요청/SYSTEM 경로 공통. */
     private String resolveTenantName(AuditLogPayload p) {
-        return hasText(p.getTenantName())
-                ? p.getTenantName()
-                : tenantNameResolver.resolve(p.getTenantSeq());
+        return hasText(p.getTenantName()) ? p.getTenantName() : tenantNameResolver.resolve(p.getTenantSeq());
     }
 
     // object.type을 eventName/category로 도출. 대상 정보(objectSeq/name/path)가 하나도 없으면 object 생략.
@@ -238,9 +232,8 @@ public class AuditLogPayloadToEventInMapper {
      * 대상자가 있으면 그 계정 1건, 없으면 공유 범위(링크 자체)를 대상으로 만든다. 둘 다 아니면 {@code null}.
      */
     private Target buildTarget(AuditLogPayload p) {
-        boolean hasTargetUser = p.getTargetUserSeq() != null
-                || hasText(p.getTargetUserId())
-                || hasText(p.getTargetUserName());
+        boolean hasTargetUser =
+                p.getTargetUserSeq() != null || hasText(p.getTargetUserId()) || hasText(p.getTargetUserName());
         if (hasTargetUser) {
             return buildAccountTarget(p);
         }
@@ -260,7 +253,8 @@ public class AuditLogPayloadToEventInMapper {
         setIfText(account::setName, p.getTargetUserName());
         setIfText(account::setEmail, p.getTargetUserId());
         if (isShareEvent(p)) {
-            Object permission = beforeAfter(parseJsonOrString(p.getBeforeValue()), parseJsonOrString(p.getAfterValue()));
+            Object permission =
+                    beforeAfter(parseJsonOrString(p.getBeforeValue()), parseJsonOrString(p.getAfterValue()));
             if (permission != null) {
                 account.setPermission(permission);
             }
@@ -274,9 +268,7 @@ public class AuditLogPayloadToEventInMapper {
                     .setEntityId(String.valueOf(p.getTargetTenantSeq()));
             setIfText(target::setEntityName, p.getTargetTenantName());
         } else {
-            target = Target.newBuilder()
-                    .setType("USER")
-                    .setSelection("ACCOUNTS");
+            target = Target.newBuilder().setType("USER").setSelection("ACCOUNTS");
         }
         target.addAccount(account.build());
         return target.build();
