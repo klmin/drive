@@ -1,4 +1,4 @@
-import { expect, test } from './support/app';
+import { expect, openMenu, test } from './support/app';
 import { stateOf, TENANT } from './support/accounts';
 import type { AccountName } from './support/accounts';
 
@@ -87,3 +87,19 @@ for (const { account, root, title: areaTitle, screens } of areas) {
         }
     });
 }
+
+test.describe('화면 이동 안내', () => {
+    test.use({ storageState: stateOf('alice') });
+    test('옮긴 화면 제목을 스크린리더에 알린다', async ({ page }) => {
+        const announcer = page.getByTestId('route-announcer');
+        await page.goto('/home/');
+        await expect(page).toHaveTitle('홈 - Drive');
+        await expect(announcer).toBeEmpty();
+        for (const menu of ['공유 문서함', '휴지통', '최근 문서함']) {
+            await openMenu(page, menu);
+            await expect(announcer).toHaveText(`${menu} - Drive`);
+        }
+        await page.goBack();
+        await expect(announcer).toHaveText('휴지통 - Drive');
+    });
+});
