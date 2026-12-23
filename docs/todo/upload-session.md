@@ -54,7 +54,7 @@
 - [x] **호출부 없는 코드 제거** — `ResourceRepository.revertOverwrite`(+JPQL·`ResourceRevertOverWriteQuery`·`OVERWRITE_REVERT_FAIL`·`DefaultResourceService.revertOverwrite`), `StorageService.uploadPartsFromStream`·`copyObjectAnySize`(계약 테스트만 사용 — 청크 API 에서 쓸지 보고 결정), `QuotaService.reserveQuota/reserveQuotaInTx`(다른 호출부 확인 후)
 - [x] **`FileWriteOrchestrator` 이름** — 지금은 크기 정책 확인 후 `UploadSessionWriter` 로 넘기기만 한다. 호출부 6곳을 `UploadSessionWriter`(또는 파사드)로 바꾸고 클래스 제거 검토 → 유지: 악성코드 검사·파일 크기 정책을 거치는 유일한 진입점이라 없애면 호출부마다 검사가 흩어진다
 - [x] **설계 문서 규칙 8 갱신**(PR #31) — "사용자 행(루트면)" → "사용자 행 항상 먼저"(PR #27). [as-built §4](../design/upload-session-as-built.md) 에는 반영됨
-- [ ] **교착 남은 조합 점검** — 사용자 행을 먼저 잡지 않으면서 리소스 행 뒤에 사용자 행을 잡는 경로가 새로 생기면 교착이 된다(PR #27 리뷰에서 3건). 새 쓰기 경로를 만들 때 as-built §4 순서를 지키고, 관리자 사용자 삭제(`UserPermanentDeletionService`)·테넌트 정리처럼 아직 검증 안 한 경로는 동시성 테스트로 확인
+- [x] **교착 남은 조합 점검**(PR #248) — 사용자 행을 먼저 잡지 않으면서 리소스 행 뒤에 사용자 행을 잡는 경로가 새로 생기면 교착이 된다(PR #27 리뷰에서 3건). 새 쓰기 경로를 만들 때 as-built §4 순서를 지키고, 관리자 사용자 삭제(`UserPermanentDeletionService`)·테넌트 정리처럼 아직 검증 안 한 경로는 동시성 테스트로 확인
 - [ ] **다른 사용자끼리의 연관 행 순서 맞추기** — A 의 파일 영구 삭제(공유 → 공유 대상 → 중요 → 최근)·공유 해제(중요 → 최근 → 고정)와 공유받은 B 의 영구 삭제(고정 → 최근 → 중요 → 공유 대상)는 서로 다른 사용자 행을 잠가 줄 서지 않는다. 겹치면 한쪽이 교착으로 롤백될 수 있다(코드로만 확인, 재현 안 함). MFA 대기 정리(`clearPendingMfa`)도 여러 사용자를 순서 없이 고친다
 - [ ] **관리자 용량 축소 시 진행 중 세션 중단**(단계 5 선택) — 축소 tx 에서 `확정 + 진행 중 > 새 한도` 면 PENDING 세션을 최근 순으로 `FAILED(QUOTA_EXCEEDED)` + ABORT
 - [ ] **presigned 직접 업로드 옵션**(단계 5 선택) — `upload.mode = PROXY | PRESIGNED`, 버킷 CORS `ExposeHeaders: ETag`
