@@ -9,16 +9,15 @@ import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.docai.source.LiveFileFinder;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.support.TransactionTemplate;
-
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 파일 요약 — PG 청크(본문)로 만들고 버전별로 캐시한다. S3 는 읽지 않는다(미추출이면 그 자리에서 추출 1회).
@@ -40,13 +39,15 @@ public class DocumentSummaryService {
     /** 있는 요약만 — 만들지 않는다 */
     public SummaryView find(int userSeq, long resourceSeq) {
         DocumentSource source = liveFileFinder.require(userSeq, resourceSeq);
-        Optional<DocumentIndexState> state = documentRepository.findIndex(userSeq, resourceSeq).filter(s -> s.processed(source.storageKey()));
+        Optional<DocumentIndexState> state =
+                documentRepository.findIndex(userSeq, resourceSeq).filter(s -> s.processed(source.storageKey()));
         Optional<SummaryView> unavailable = state.flatMap(DocumentSummaryService::unavailable);
         if (unavailable.isPresent()) {
             return unavailable.get();
         }
         return cached(source)
-                .map(summary -> SummaryView.ready(summary, state.map(DocumentIndexState::truncated).orElse(false)))
+                .map(summary -> SummaryView.ready(
+                        summary, state.map(DocumentIndexState::truncated).orElse(false)))
                 .orElse(SummaryView.of(SummaryStatus.NOT_GENERATED));
     }
 
@@ -71,9 +72,18 @@ public class DocumentSummaryService {
             log.warn("[DocumentSummary] summarize failed userSeq={} resourceSeq={}", userSeq, resourceSeq, e);
             throw ApiRuntimeException.type(DocumentAiErrorCode.SUMMARY_FAILED);
         }
-        var summary = new DocumentSummary(userSeq, resourceSeq, state.versionNumber(), state.contentKey(), result.summary(), result.model(),
-                                          summarizer.promptVersion(), result.inputTokens(), result.outputTokens(), requestUserSeq,
-                                          Instant.now().truncatedTo(ChronoUnit.MICROS));   // PG timestamptz 정밀도 — 응답과 캐시 값이 같게
+        var summary = new DocumentSummary(
+                userSeq,
+                resourceSeq,
+                state.versionNumber(),
+                state.contentKey(),
+                result.summary(),
+                result.model(),
+                summarizer.promptVersion(),
+                result.inputTokens(),
+                result.outputTokens(),
+                requestUserSeq,
+                Instant.now().truncatedTo(ChronoUnit.MICROS)); // PG timestamptz 정밀도 — 응답과 캐시 값이 같게
         // 요약하는 동안 내용이 바뀌었으면 저장하지 않는다(옛 내용 요약이 새 버전 캐시로 남지 않게) — 이번 응답으로만 돌려준다
         tx.executeWithoutResult(s -> {
             var current = sourceReader.find(userSeq, resourceSeq).orElse(null);
@@ -85,21 +95,26 @@ public class DocumentSummaryService {
     }
 
     private Optional<DocumentSummary> cached(DocumentSource source) {
-        return documentRepository.findSummary(source.userSeq(), source.resourceSeq(), source.versionNumber())
-                                 .filter(s -> s.contentKey().equals(source.storageKey()) && s.promptVersion().equals(summarizer.promptVersion()));
+        return documentRepository
+                .findSummary(source.userSeq(), source.resourceSeq(), source.versionNumber())
+                .filter(s -> s.contentKey().equals(source.storageKey())
+                        && s.promptVersion().equals(summarizer.promptVersion()));
     }
 
     /** 현재 내용을 처리한 상태 — 아직이면 지금 추출한다(파이프라인보다 먼저 요약을 누른 경우) */
     private DocumentIndexState extractedState(DocumentSource source) {
-        var state = documentRepository.findIndex(source.userSeq(), source.resourceSeq()).filter(s -> s.processed(source.storageKey()));
+        var state = documentRepository
+                .findIndex(source.userSeq(), source.resourceSeq())
+                .filter(s -> s.processed(source.storageKey()));
         if (state.isPresent()) {
             return state.get();
         }
         extractionService.extract(source.userSeq(), source.resourceSeq(), Instant.now());
-        return documentRepository.findIndex(source.userSeq(), source.resourceSeq())
-                                 .filter(s -> s.processed(source.storageKey()))
-                                 // 추출 중 내용이 또 바뀌었다 — 다시 누르면 된다
-                                 .orElseThrow(() -> ApiRuntimeException.type(DocumentAiErrorCode.SUMMARY_FAILED));
+        return documentRepository
+                .findIndex(source.userSeq(), source.resourceSeq())
+                .filter(s -> s.processed(source.storageKey()))
+                // 추출 중 내용이 또 바뀌었다 — 다시 누르면 된다
+                .orElseThrow(() -> ApiRuntimeException.type(DocumentAiErrorCode.SUMMARY_FAILED));
     }
 
     private static Optional<SummaryView> unavailable(DocumentIndexState state) {
@@ -118,7 +133,8 @@ public class DocumentSummaryService {
         for (DocumentChunk chunk : chunks) {
             int skip = Math.max(0, coveredUntil - chunk.charStart());
             String content = chunk.content();
-            String part = skip >= content.length() ? "" : content.substring(skip).strip();
+            String part =
+                    skip >= content.length() ? "" : content.substring(skip).strip();
             if (!part.isEmpty()) {
                 parts.add(part);
             }

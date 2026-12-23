@@ -1,5 +1,10 @@
 package com.thinkfree.drive.pii.query;
 
+import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
+import static com.thinkfree.drive.jooq.Tables.TB_PII_SCAN;
+import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
+import static com.thinkfree.drive.jooq.Tables.TB_USER;
+
 import com.thinkfree.drive.docai.model.DocumentIndexStatus;
 import com.thinkfree.drive.global.jooq.JooqCursors;
 import com.thinkfree.drive.partition.PartitionKey;
@@ -7,6 +12,12 @@ import com.thinkfree.drive.pii.detect.PiiDetector;
 import com.thinkfree.drive.pii.detect.PiiLevel;
 import com.thinkfree.drive.pii.detect.PiiType;
 import com.thinkfree.drive.resource.enums.ResourceType;
+import java.time.Instant;
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -17,18 +28,6 @@ import org.jooq.impl.SQLDataType;
 import org.springframework.stereotype.Repository;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
-
-import java.time.Instant;
-import java.util.Collection;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-
-import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
-import static com.thinkfree.drive.jooq.Tables.TB_PII_SCAN;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
 
 /**
  * 읽기 화면용 — 파일의 '지금 내용'(resource_save_name)에 붙은 결과를 본다. 옛 내용의 결과는 나오지 않는다.
@@ -44,7 +43,7 @@ public class PiiQueryRepository {
     /** 결과가 없는(검사 전) 파일의 집계 키 */
     public static final String UNSCANNED = "UNSCANNED";
 
-    private static final TypeReference<Map<PiiType, Integer>> COUNTS = new TypeReference<>() { };
+    private static final TypeReference<Map<PiiType, Integer>> COUNTS = new TypeReference<>() {};
 
     private final DSLContext dsl;
     private final JsonMapper jsonMapper;
@@ -56,12 +55,15 @@ public class PiiQueryRepository {
         }
         var r = TB_RESOURCE;
         var s = TB_PII_SCAN;
-        var keys = files.stream().map(k -> DSL.row(k.sharedByUserSeq(), k.resourceSeq())).toList();
+        var keys = files.stream()
+                .map(k -> DSL.row(k.sharedByUserSeq(), k.resourceSeq()))
+                .toList();
         return dsl.select(r.USER_SEQ, r.RESOURCE_SEQ, s.LEVEL)
-                  .from(r)
-                  .join(s).on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
-                  .where(DSL.row(r.USER_SEQ, r.RESOURCE_SEQ).in(keys))
-                  .fetchMap(t -> new PartitionKey(t.value1(), t.value2()), t -> t.value3());
+                .from(r)
+                .join(s)
+                .on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
+                .where(DSL.row(r.USER_SEQ, r.RESOURCE_SEQ).in(keys))
+                .fetchMap(t -> new PartitionKey(t.value1(), t.value2()), t -> t.value3());
     }
 
     /** 상세 — 유형별 건수·처음 찾은 쪽·일부만 검사 */
@@ -69,11 +71,13 @@ public class PiiQueryRepository {
         var r = TB_RESOURCE;
         var s = TB_PII_SCAN;
         return dsl.select(s.LEVEL, s.COUNTS, s.FIRST_PAGE, s.TRUNCATED, s.SCANNED_DATE)
-                  .from(r)
-                  .join(s).on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
-                  .where(r.USER_SEQ.eq(file.sharedByUserSeq()))
-                  .and(r.RESOURCE_SEQ.eq(file.resourceSeq()))
-                  .fetchOptional(t -> new Finding(t.value1(), counts(t.value2()), t.value3(), Boolean.TRUE.equals(t.value4()), t.value5()));
+                .from(r)
+                .join(s)
+                .on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
+                .where(r.USER_SEQ.eq(file.sharedByUserSeq()))
+                .and(r.RESOURCE_SEQ.eq(file.resourceSeq()))
+                .fetchOptional(t -> new Finding(
+                        t.value1(), counts(t.value2()), t.value3(), Boolean.TRUE.equals(t.value4()), t.value5()));
     }
 
     /** 테넌트의 휴지통 밖 파일 수 — 등급별, 결과가 없으면 {@link #UNSCANNED} */
@@ -83,13 +87,15 @@ public class PiiQueryRepository {
         Field<String> level = DSL.coalesce(s.LEVEL.cast(SQLDataType.VARCHAR), DSL.inline(UNSCANNED));
         Map<String, Long> counts = new LinkedHashMap<>();
         dsl.select(level, DSL.count())
-           .from(r)
-           .join(TB_USER).on(TB_USER.USER_SEQ.eq(r.USER_SEQ))
-           .leftJoin(s).on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
-           .where(liveFilesOf(tenantSeq))
-           .groupBy(level)
-           .orderBy(level)
-           .forEach(t -> counts.put(t.value1(), t.value2().longValue()));
+                .from(r)
+                .join(TB_USER)
+                .on(TB_USER.USER_SEQ.eq(r.USER_SEQ))
+                .leftJoin(s)
+                .on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
+                .where(liveFilesOf(tenantSeq))
+                .groupBy(level)
+                .orderBy(level)
+                .forEach(t -> counts.put(t.value1(), t.value2().longValue()));
         return counts;
     }
 
@@ -98,23 +104,49 @@ public class PiiQueryRepository {
         var r = TB_RESOURCE;
         var s = TB_PII_SCAN;
         var parent = TB_RESOURCE.as("parent");
-        Condition page = after == null ? DSL.noCondition()
-                : DSL.row(s.SCANNED_DATE, r.RESOURCE_SEQ).lt(
-                        DSL.field("CAST({0} AS TIMESTAMPTZ)", SQLDataType.INSTANT, DSL.val(JooqCursors.timestamp(after.scannedAt()))),
-                        DSL.val(after.resourceSeq()));
-        return dsl.select(r.USER_SEQ, TB_USER.USER_ID, TB_USER.USER_NAME, r.RESOURCE_SEQ, r.RESOURCE_NAME, parent.FULL_PATH,
-                          s.COUNTS, s.FIRST_PAGE, s.TRUNCATED, s.SCANNED_DATE)
-                  .from(r)
-                  .join(TB_USER).on(TB_USER.USER_SEQ.eq(r.USER_SEQ))
-                  .join(s).on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
-                  .leftJoin(parent).on(parent.USER_SEQ.eq(r.USER_SEQ)).and(parent.RESOURCE_SEQ.eq(r.PARENT_FOLDER_SEQ))
-                  .where(liveFilesOf(tenantSeq))
-                  .and(s.LEVEL.eq(PiiLevel.HIGH))
-                  .and(page)
-                  .orderBy(s.SCANNED_DATE.desc(), r.RESOURCE_SEQ.desc())
-                  .limit(limit)
-                  .fetch(t -> new HighFile(t.value1(), t.value2(), t.value3(), t.value4(), t.value5(), t.value6(), counts(t.value7()), t.value8(),
-                                           Boolean.TRUE.equals(t.value9()), t.value10()));
+        Condition page = after == null
+                ? DSL.noCondition()
+                : DSL.row(s.SCANNED_DATE, r.RESOURCE_SEQ)
+                        .lt(
+                                DSL.field(
+                                        "CAST({0} AS TIMESTAMPTZ)",
+                                        SQLDataType.INSTANT, DSL.val(JooqCursors.timestamp(after.scannedAt()))),
+                                DSL.val(after.resourceSeq()));
+        return dsl.select(
+                        r.USER_SEQ,
+                        TB_USER.USER_ID,
+                        TB_USER.USER_NAME,
+                        r.RESOURCE_SEQ,
+                        r.RESOURCE_NAME,
+                        parent.FULL_PATH,
+                        s.COUNTS,
+                        s.FIRST_PAGE,
+                        s.TRUNCATED,
+                        s.SCANNED_DATE)
+                .from(r)
+                .join(TB_USER)
+                .on(TB_USER.USER_SEQ.eq(r.USER_SEQ))
+                .join(s)
+                .on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
+                .leftJoin(parent)
+                .on(parent.USER_SEQ.eq(r.USER_SEQ))
+                .and(parent.RESOURCE_SEQ.eq(r.PARENT_FOLDER_SEQ))
+                .where(liveFilesOf(tenantSeq))
+                .and(s.LEVEL.eq(PiiLevel.HIGH))
+                .and(page)
+                .orderBy(s.SCANNED_DATE.desc(), r.RESOURCE_SEQ.desc())
+                .limit(limit)
+                .fetch(t -> new HighFile(
+                        t.value1(),
+                        t.value2(),
+                        t.value3(),
+                        t.value4(),
+                        t.value5(),
+                        t.value6(),
+                        counts(t.value7()),
+                        t.value8(),
+                        Boolean.TRUE.equals(t.value9()),
+                        t.value10()));
     }
 
     /**
@@ -125,27 +157,37 @@ public class PiiQueryRepository {
         var r = TB_RESOURCE;
         var s = TB_PII_SCAN;
         var d = TB_DOCUMENT_INDEX;
-        Condition page = after == null ? DSL.noCondition() : DSL.row(r.USER_SEQ, r.RESOURCE_SEQ).gt(after.sharedByUserSeq(), after.resourceSeq());
+        Condition page = after == null
+                ? DSL.noCondition()
+                : DSL.row(r.USER_SEQ, r.RESOURCE_SEQ).gt(after.sharedByUserSeq(), after.resourceSeq());
         return dsl.select(r.USER_SEQ, r.RESOURCE_SEQ)
-                  .from(r)
-                  .join(TB_USER).on(TB_USER.USER_SEQ.eq(r.USER_SEQ))
-                  .leftJoin(s).on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
-                  .leftJoin(d).on(d.USER_SEQ.eq(r.USER_SEQ)).and(d.RESOURCE_SEQ.eq(r.RESOURCE_SEQ))
-                  .where(liveFilesOf(tenantSeq))
-                  .and(s.CONTENT_KEY.isNull().or(s.DETECTOR_VERSION.lt(PiiDetector.VERSION)))
-                  .and(d.CONTENT_KEY.isNull().or(d.CONTENT_KEY.ne(r.RESOURCE_SAVE_NAME)).or(d.STATUS.in(DocumentIndexStatus.HAS_CHUNKS)))
-                  .and(page)
-                  .orderBy(r.USER_SEQ, r.RESOURCE_SEQ)
-                  .limit(limit)
-                  .fetch(t -> new PartitionKey(t.value1(), t.value2()));
+                .from(r)
+                .join(TB_USER)
+                .on(TB_USER.USER_SEQ.eq(r.USER_SEQ))
+                .leftJoin(s)
+                .on(s.CONTENT_KEY.eq(r.RESOURCE_SAVE_NAME))
+                .leftJoin(d)
+                .on(d.USER_SEQ.eq(r.USER_SEQ))
+                .and(d.RESOURCE_SEQ.eq(r.RESOURCE_SEQ))
+                .where(liveFilesOf(tenantSeq))
+                .and(s.CONTENT_KEY.isNull().or(s.DETECTOR_VERSION.lt(PiiDetector.VERSION)))
+                .and(d.CONTENT_KEY
+                        .isNull()
+                        .or(d.CONTENT_KEY.ne(r.RESOURCE_SAVE_NAME))
+                        .or(d.STATUS.in(DocumentIndexStatus.HAS_CHUNKS)))
+                .and(page)
+                .orderBy(r.USER_SEQ, r.RESOURCE_SEQ)
+                .limit(limit)
+                .fetch(t -> new PartitionKey(t.value1(), t.value2()));
     }
 
     private static Condition liveFilesOf(int tenantSeq) {
         var r = TB_RESOURCE;
-        return TB_USER.TENANT_SEQ.eq(tenantSeq)
-                                 .and(r.RESOURCE_TYPE.eq(ResourceType.FILE))
-                                 .and(r.IS_DELETE.isFalse())
-                                 .and(r.RESOURCE_SAVE_NAME.isNotNull());
+        return TB_USER.TENANT_SEQ
+                .eq(tenantSeq)
+                .and(r.RESOURCE_TYPE.eq(ResourceType.FILE))
+                .and(r.IS_DELETE.isFalse())
+                .and(r.RESOURCE_SAVE_NAME.isNotNull());
     }
 
     private Map<PiiType, Integer> counts(JSONB json) {
@@ -153,14 +195,21 @@ public class PiiQueryRepository {
     }
 
     /** 상세 패널 */
-    public record Finding(PiiLevel level, Map<PiiType, Integer> counts, Integer firstPage, boolean truncated, Instant scannedAt) {
-    }
+    public record Finding(
+            PiiLevel level, Map<PiiType, Integer> counts, Integer firstPage, boolean truncated, Instant scannedAt) {}
 
     /** 고위험 목록 커서 — 직전 페이지 마지막 행의 검사 시각(응답 그대로)과 파일 */
-    public record Cursor(Object scannedAt, long resourceSeq) {
-    }
+    public record Cursor(Object scannedAt, long resourceSeq) {}
 
-    public record HighFile(int userSeq, String userId, String userName, long resourceSeq, String fileName, String folderPath,
-                           Map<PiiType, Integer> counts, Integer firstPage, boolean truncated, Instant scannedAt) {
-    }
+    public record HighFile(
+            int userSeq,
+            String userId,
+            String userName,
+            long resourceSeq,
+            String fileName,
+            String folderPath,
+            Map<PiiType, Integer> counts,
+            Integer firstPage,
+            boolean truncated,
+            Instant scannedAt) {}
 }

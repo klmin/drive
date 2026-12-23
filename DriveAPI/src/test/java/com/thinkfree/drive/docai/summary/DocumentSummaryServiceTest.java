@@ -1,21 +1,22 @@
 package com.thinkfree.drive.docai.summary;
 
-import com.thinkfree.drive.docai.extract.DocumentChunk;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-
 import static org.assertj.core.api.Assertions.assertThat;
+
+import com.thinkfree.drive.docai.extract.DocumentChunk;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 class DocumentSummaryServiceTest {
 
     @Test
     void 청크_겹침을_걷어_낸다() {
         String text = "first sentence. second sentence. third sentence.";
-        var chunks = List.of(new DocumentChunk(0, text.substring(0, 32).strip(), 0, 32, null, 8),
-                             new DocumentChunk(1, text.substring(16).strip(), 16, text.length(), null, 8));
+        var chunks = List.of(
+                new DocumentChunk(0, text.substring(0, 32).strip(), 0, 32, null, 8),
+                new DocumentChunk(1, text.substring(16).strip(), 16, text.length(), null, 8));
 
-        assertThat(String.join(" ", DocumentSummaryService.withoutOverlap(chunks))).isEqualTo(text);
+        assertThat(String.join(" ", DocumentSummaryService.withoutOverlap(chunks)))
+                .isEqualTo(text);
     }
 
     @Test

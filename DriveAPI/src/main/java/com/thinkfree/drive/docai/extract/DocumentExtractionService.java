@@ -12,10 +12,6 @@ import com.thinkfree.drive.malware.exception.MalwareBlockedException;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.storage.service.StorageService;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.transaction.support.TransactionTemplate;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -28,6 +24,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.function.Consumer;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * 추출기(content 토픽) — S3 → Tika → 청크 → PG, 상태 EXTRACTED, extracted 이벤트(outbox, 같은 트랜잭션).
@@ -48,7 +47,12 @@ public class DocumentExtractionService {
     /** 악성코드 안전망에 막힌 파일의 실패 사유 */
     static final String MALWARE = "MALWARE";
 
-    public enum Outcome { EXTRACTED, REQUEUED, UNAVAILABLE, SKIPPED }
+    public enum Outcome {
+        EXTRACTED,
+        REQUEUED,
+        UNAVAILABLE,
+        SKIPPED
+    }
 
     private final DocumentSourceReader sourceReader;
     private final DocumentRepository documentRepository;
@@ -75,13 +79,18 @@ public class DocumentExtractionService {
         }
         var state = documentRepository.findIndex(userSeq, resourceSeq);
         if (state.map(s -> s.hasChunksOf(source.storageKey())).orElse(false)) {
-            boolean queued = commitIfCurrent(source, s -> outboxAppender.append(OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), sourceAt, false)));
+            boolean queued = commitIfCurrent(
+                    source,
+                    s -> outboxAppender.append(OutboxEvent.extracted(s.userSeq(), s.resourceSeq(), sourceAt, false)));
             return queued ? Outcome.REQUEUED : Outcome.SKIPPED;
         }
         if (state.map(s -> s.processed(source.storageKey())).orElse(false)) {
             return Outcome.SKIPPED;
         }
-        int attempt = state.filter(s -> s.contentKey().equals(source.storageKey())).map(DocumentIndexState::attempt).orElse(0) + 1;
+        int attempt = state.filter(s -> s.contentKey().equals(source.storageKey()))
+                        .map(DocumentIndexState::attempt)
+                        .orElse(0)
+                + 1;
 
         String ext = source.ext() == null ? null : source.ext().toLowerCase(Locale.ROOT);
         if (!limits.supports(ext)) {
@@ -94,13 +103,13 @@ public class DocumentExtractionService {
         Path file;
         try {
             file = download(source.storageKey());
-        } catch (MalwareBlockedException e) {   // 감염 파일은 파서(Tika)에 넣지 않는다 — 재시도 대상도 아니다
+        } catch (MalwareBlockedException e) { // 감염 파일은 파서(Tika)에 넣지 않는다 — 재시도 대상도 아니다
             return unavailable(source, DocumentIndexStatus.FAILED, MALWARE, attempt, ext, "malware");
         }
         long started = System.nanoTime();
         try {
             ExtractedText text = textExtractor.extract(file, ext);
-            if (text.isBlank()) {   // 스캔본 PDF 등 — 글자가 그림으로만 있다
+            if (text.isBlank()) { // 스캔본 PDF 등 — 글자가 그림으로만 있다
                 return unavailable(source, DocumentIndexStatus.FAILED, "EMPTY_TEXT", attempt, ext, "empty", started);
             }
             List<DocumentChunk> chunks = chunker.split(text);
@@ -111,18 +120,38 @@ public class DocumentExtractionService {
             });
             return saved ? Outcome.EXTRACTED : Outcome.SKIPPED;
         } catch (ExtractionException e) {
-            log.info("[DocumentExtraction] failed userSeq={} resourceSeq={} ext={} reason={}", userSeq, resourceSeq, ext, e.failReason());
-            return unavailable(source, DocumentIndexStatus.FAILED, e.failReason(), attempt, ext, e.getReason().name().toLowerCase(Locale.ROOT), started);
+            log.info(
+                    "[DocumentExtraction] failed userSeq={} resourceSeq={} ext={} reason={}",
+                    userSeq,
+                    resourceSeq,
+                    ext,
+                    e.failReason());
+            return unavailable(
+                    source,
+                    DocumentIndexStatus.FAILED,
+                    e.failReason(),
+                    attempt,
+                    ext,
+                    e.getReason().name().toLowerCase(Locale.ROOT),
+                    started);
         } finally {
             deleteQuietly(file);
         }
     }
 
-    private Outcome unavailable(DocumentSource source, DocumentIndexStatus status, String reason, int attempt, String ext, String outcome) {
+    private Outcome unavailable(
+            DocumentSource source, DocumentIndexStatus status, String reason, int attempt, String ext, String outcome) {
         return unavailable(source, status, reason, attempt, ext, outcome, System.nanoTime());
     }
 
-    private Outcome unavailable(DocumentSource source, DocumentIndexStatus status, String reason, int attempt, String ext, String outcome, long started) {
+    private Outcome unavailable(
+            DocumentSource source,
+            DocumentIndexStatus status,
+            String reason,
+            int attempt,
+            String ext,
+            String outcome,
+            long started) {
         metrics.extracted(ext, outcome, elapsed(started));
         commitIfCurrent(source, s -> documentRepository.saveUnavailable(s, status, reason, attempt));
         return Outcome.UNAVAILABLE;
@@ -131,8 +160,11 @@ public class DocumentExtractionService {
     /** 반영 직전에 내용이 그대로인지 확인 — 그 사이 새 내용이 올라왔으면 버린다(뒤따르는 내용 변경 이벤트가 처리) */
     private boolean commitIfCurrent(DocumentSource source, Consumer<DocumentSource> write) {
         return Boolean.TRUE.equals(tx.execute(status -> {
-            var current = sourceReader.find(source.userSeq(), source.resourceSeq()).orElse(null);
-            if (current == null || !current.isLiveFile() || !Objects.equals(current.storageKey(), source.storageKey())) {
+            var current =
+                    sourceReader.find(source.userSeq(), source.resourceSeq()).orElse(null);
+            if (current == null
+                    || !current.isLiveFile()
+                    || !Objects.equals(current.storageKey(), source.storageKey())) {
                 return false;
             }
             write.accept(source);

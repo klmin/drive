@@ -5,7 +5,6 @@ import com.thinkfree.drive.docai.model.DocumentIndexState;
 import com.thinkfree.drive.docai.model.DocumentIndexStatus;
 import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.summary.DocumentSummary;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +17,8 @@ public interface DocumentRepository {
     Optional<DocumentIndexState> findIndex(int userSeq, long resourceSeq);
 
     /** 추출 결과 반영 — 이전 청크를 지우고 새 청크를 넣고 상태를 EXTRACTED 로 */
-    void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, int textLength, boolean truncated, int attempt);
+    void saveExtracted(
+            DocumentSource source, List<DocumentChunk> chunks, int textLength, boolean truncated, int attempt);
 
     /** 추출하지 못한 상태(FAILED·UNSUPPORTED·TOO_LARGE) 반영 — 이전 청크는 지운다(옛 내용으로 답하지 않게) */
     void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt);

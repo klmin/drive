@@ -9,7 +9,11 @@ import lombok.Getter;
 @Getter
 public class ExtractionException extends Exception {
 
-    public enum Reason { TIMEOUT, PARSE_ERROR, ENCRYPTED }
+    public enum Reason {
+        TIMEOUT,
+        PARSE_ERROR,
+        ENCRYPTED
+    }
 
     private final Reason reason;
 
