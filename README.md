@@ -27,7 +27,7 @@ docs/openapi/    OpenAPI 스펙(JSON)
 
 ## 로컬 실행
 
-### 1. 인프라 (PostgreSQL + RustFS)
+### 1. 인프라 (PostgreSQL + Redis + RustFS)
 
 ```bash
 cd DriveAPI
@@ -38,7 +38,7 @@ docker compose -f docker-compose.local.yml up -d
 
 ```bash
 cd DriveAPI
-cp .env.example .env          # DB·스토리지·JWT 키 등 설정
+cp .env.example .env          # DB·Redis·스토리지·JWT 키 등 설정
 ./gradlew bootRun              # Windows: gradlew.bat bootRun
 ```
 

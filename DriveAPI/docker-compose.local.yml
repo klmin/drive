@@ -1,9 +1,9 @@
-# 로컬 개발 인프라 — PostgreSQL + RustFS(S3 호환 스토리지), 선택: 문서 AI(Kafka·OpenSearch), SSO(Keycloak). 공용 dev 서버 대신 이 PC 에 띄운다.
+# 로컬 개발 인프라 — PostgreSQL + Redis + RustFS(S3 호환 스토리지), 선택: 문서 AI(Kafka·OpenSearch), SSO(Keycloak). 공용 dev 서버 대신 이 PC 에 띄운다.
 #
 # 띄우기:  cd DriveAPI && docker compose -f docker-compose.local.yml up -d
 # 끄기:    docker compose -f docker-compose.local.yml down        (데이터 유지, 지우려면 -v)
 #
-# 접속 값은 .env.example 의 DB·스토리지 블록과 같다. 버킷은 앱 기동 시 S3BucketInitializer 가 만든다.
+# 접속 값은 .env.example 의 DB·Redis·스토리지 블록과 같다. 버킷은 앱 기동 시 S3BucketInitializer 가 만든다.
 # RustFS 콘솔: http://localhost:9001 (drive_local / drive_local_secret)
 name: drive-local
 
@@ -20,6 +20,19 @@ services:
       - pg-data:/var/lib/postgresql   # PG 18 이미지는 이 경로(하위 18/docker 에 데이터)
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U drive -d drive"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  # noeviction — 메모리가 차도 로그아웃 토큰이 밀려나지 않게(운영과 같은 설정)
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6379:6379"   # 비밀번호가 없어 이 PC 에서만
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
