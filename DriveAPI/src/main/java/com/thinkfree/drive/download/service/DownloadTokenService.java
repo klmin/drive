@@ -139,7 +139,8 @@ public class DownloadTokenService {
 
     /** 공통 토큰 파싱 & 서명 검증 */
     private String extractJsonAfterVerify(String token) {
-        String[] parts = token == null ? new String[0] : token.split("\\.");
+        // limit -1: 뒤쪽 빈 조각도 센다 — 버리면 "토큰." 도 통과해, 문자열로 세는 토큰별 사용 제한을 피할 수 있다
+        String[] parts = token == null ? new String[0] : token.split("\\.", -1);
         if (parts.length != 2) {
             throw invalidToken("format");
         }

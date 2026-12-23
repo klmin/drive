@@ -49,7 +49,8 @@ public class DownloadTokenAccessGuard {
         if (requester.getStatus() != UserStatus.ACTIVE) {
             throw ApiRuntimeException.type(PermissionErrorCode.ACCESS_DENIED);
         }
-        checkTenantAndIp(requester.getTenantSeq(), issuerKey == null ? clientIp : null);
+        checkTenant(requester.getTenantSeq());
+        checkIp(issuerKey == null ? clientIp : null);
         resourcePermissionService.checkPermission(
                 SharePermissionType.DOWNLOAD,
                 resourceSeq,
@@ -58,12 +59,21 @@ public class DownloadTokenAccessGuard {
                 DeletePermissionMode.ANY.toBoolean());
     }
 
-    /** 테넌트가 없는 요청자(공유 링크의 익명 사용자)는 요청 주소의 테넌트 정책을 따른다 — IpAccessFilter 와 같다 */
-    private void checkTenantAndIp(Integer requesterTenantSeq, String clientIp) {
-        Integer tenantSeq = TenantContext.get();
-        if (requesterTenantSeq != null && !requesterTenantSeq.equals(tenantSeq)) {
+    /** 여러 항목 zip 링크 — 링크를 발급받은 사용자의 테넌트 주소로 열었는지만 확인한다 */
+    public void checkTenantOf(int requestUserSeq) {
+        checkTenant(userFindService.findDetailByUserSeq(requestUserSeq).getTenantSeq());
+    }
+
+    /** 테넌트가 없는 요청자(공유 링크의 익명 사용자)는 어느 주소로든 열 수 있다 */
+    private static void checkTenant(Integer requesterTenantSeq) {
+        if (requesterTenantSeq != null && !requesterTenantSeq.equals(TenantContext.get())) {
             throw ApiRuntimeException.type(GlobalErrorCode.INVALID_USER);
         }
+    }
+
+    /** 요청 주소의 테넌트 정책을 따른다 — IpAccessFilter 와 같다 */
+    private void checkIp(String clientIp) {
+        Integer tenantSeq = TenantContext.get();
         if (clientIp != null && tenantSeq != null) {
             ipAccessControlService.checkAllowed(new IpAccessCheckCommand(clientIp, RoleType.USER, tenantSeq));
         }
