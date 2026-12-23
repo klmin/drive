@@ -4,6 +4,7 @@ import com.drew.imaging.ImageMetadataReader;
 import com.drew.metadata.exif.ExifIFD0Directory;
 import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Set;
@@ -35,17 +36,28 @@ class ImageDecoder implements SourceDecoder {
             }
             ImageReader reader = readers.next();
             try {
-                boolean multiPage = maxPages > 1
-                        && MULTI_PAGE.contains(reader.getFormatName().toLowerCase(Locale.ROOT));
+                boolean multiPage = MULTI_PAGE.contains(reader.getFormatName().toLowerCase(Locale.ROOT));
                 reader.setInput(input, !multiPage, true);
-                int total = multiPage ? reader.getNumImages(true) : 1;
-                for (int page = 0; page < Math.min(total, maxPages); page++) {
+                // 전체 쪽 수는 세지 않는다 — 쪽 연결이 순환하는 파일은 세기가 끝나지 않는다
+                int page = 0;
+                do {
                     sink.accept(upright(read(reader, page, edge), orientation));
-                }
-                return new DecodedSource(total, null);
+                    page++;
+                } while (page < maxPages && multiPage && exists(reader, page));
+                return new DecodedSource(multiPage && exists(reader, page), null);
             } finally {
                 reader.dispose();
             }
+        }
+    }
+
+    /** 있지만 깨져서 못 읽는 쪽은 예외로 알린다 */
+    private static boolean exists(ImageReader reader, int page) throws IOException {
+        try {
+            reader.getWidth(page);
+            return true;
+        } catch (IndexOutOfBoundsException e) {
+            return false;
         }
     }
 

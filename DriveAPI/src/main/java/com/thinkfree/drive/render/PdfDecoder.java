@@ -41,7 +41,7 @@ class PdfDecoder implements SourceDecoder {
                 }
                 sink.accept(renderer.renderImage(page, edge / longest, ImageType.RGB));
             }
-            return new DecodedSource(total, renderer.skipped ? RenderException.TOO_MANY_PIXELS : null);
+            return new DecodedSource(total > maxPages, renderer.skipped ? RenderException.TOO_MANY_PIXELS : null);
         } catch (InvalidPasswordException e) {
             throw new RenderException("ENCRYPTED", e);
         }

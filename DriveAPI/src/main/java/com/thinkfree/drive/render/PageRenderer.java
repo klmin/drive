@@ -60,7 +60,7 @@ public class PageRenderer {
             DecodedSource source = run(file, ext, spec, directory);
             return new RenderedPages(
                     completed(directory, spec),
-                    source.pages() > spec.maxPages() || source.skipped() != null,
+                    source.morePages() || source.skipped() != null,
                     source.skipped() == null ? null : new RenderException(source.skipped()));
         } catch (RenderException e) {
             List<Path> completed = completed(directory, spec);

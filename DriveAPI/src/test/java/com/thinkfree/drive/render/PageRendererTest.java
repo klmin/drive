@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.thinkfree.drive.docai.ocr.OcrFixtures;
 import java.awt.image.BufferedImage;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -34,6 +36,28 @@ class PageRendererTest {
     void 상한까지만_만들면_잘림이다() throws Exception {
         var pages = render(2, page(50), page(50), page(50));
         assertThat(pages.files()).hasSize(2);
+        assertThat(pages.truncated()).isTrue();
+        assertThat(pages.failure()).isNull();
+    }
+
+    @Test
+    void 한_쪽만_만들어도_뒤에_쪽이_더_있으면_잘림이다() throws Exception {
+        assertThat(render(1, page(50), page(50), page(50)).truncated()).isTrue();
+        assertThat(render(1, page(50)).truncated()).isFalse();
+    }
+
+    /** 마지막 쪽이 첫 쪽을 다시 가리키는 파일 — 전체 쪽 수를 세면 끝나지 않는다 */
+    @Test
+    void 쪽_연결이_순환하는_TIFF_도_상한까지_만든다() throws Exception {
+        byte[] tiff = OcrFixtures.tiff(page(50));
+        var buffer = ByteBuffer.wrap(tiff).order(tiff[0] == 'I' ? ByteOrder.LITTLE_ENDIAN : ByteOrder.BIG_ENDIAN);
+        int directory = buffer.getInt(4);
+        buffer.putInt(directory + 2 + buffer.getShort(directory) * 12, directory);
+
+        var pages = renderer.render(
+                Files.write(source.resolve("source"), tiff), "tiff", new RenderSpec(PageFormat.PNG, 100, 1), output);
+
+        assertThat(pages.files()).hasSize(1);
         assertThat(pages.truncated()).isTrue();
         assertThat(pages.failure()).isNull();
     }

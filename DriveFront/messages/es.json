@@ -2077,7 +2077,7 @@
         "generating": "Resumiendo. Los documentos largos pueden tardar alrededor de un minuto.",
         "notice": "Al crear un resumen, el texto del archivo se envía al servicio de IA configurado por su organización.",
         "failed": "No se pudo crear el resumen.",
-        "recognizing": "Se está leyendo el texto de la imagen. Vuelva a comprobarlo en unos minutos.",
+        "recognizing": "Leyendo el texto de la imagen. Se actualizará automáticamente al terminar.",
         "unsupported": "El resumen con IA no está disponible para este tipo de archivo.",
         "tooLarge": "El archivo es demasiado grande para resumirlo.",
         "extractionFailed": "No se pudo leer el texto del archivo. Puede estar protegido con contraseña, dañado o ser una imagen escaneada.",

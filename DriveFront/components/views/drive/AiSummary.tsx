@@ -20,6 +20,9 @@ const UNAVAILABLE_MESSAGE = {
     EXTRACTION_FAILED: 'aiSummary.extractionFailed',
 } as const;
 
+/** 글자를 읽는 중(OCR)일 때 다시 묻는 간격 — 오래 걸리면 점점 늘린다 */
+const RECOGNIZING_POLL_MS = { first: 10_000, max: 60_000 };
+
 type UnavailableStatus = keyof typeof UNAVAILABLE_MESSAGE;
 
 const isUnavailable = (status: Summary['status'] | undefined): status is UnavailableStatus =>
@@ -35,6 +38,10 @@ type SummaryState =
 
 /** 실패 본문·성공 본문 모두 code·message·data 를 같은 자리에 둔다 */
 type SummaryBody = { code?: number; message?: string; data?: Summary | null } | null | undefined;
+
+/** 잠깐의 실패 — 응답 없음·프록시 오류 화면·서버 오류·요청 수 제한 */
+const isTransient = (envelope: SummaryBody): boolean =>
+    envelope?.code == null || envelope.code >= 500 || envelope.code === 429;
 
 type AiSummaryProps = {
     selectedDrive: DriveRow;
@@ -65,16 +72,45 @@ export default function AiSummary({ selectedDrive }: AiSummaryProps) {
         else setState({ phase: 'idle' });
     }, []);
 
+    const load = useCallback(
+        () =>
+            api
+                .Get<SummaryEnvelope>(`resources/${resourceSeq}/summary`, { params: { ss } })
+                // 성공은 axios 응답, 실패는 응답 본문이 온다
+                .then(res => body(res)),
+        [resourceSeq, ss]
+    );
+
     useEffect(() => {
         if (!resourceSeq) return;
         const key = `${resourceSeq}:${ss}`;
         requestKey.current = key;
         setState({ phase: 'loading' });
-        api.Get<SummaryEnvelope>(`resources/${resourceSeq}/summary`, { params: { ss } }).then(res =>
-            // 성공은 axios 응답, 실패는 응답 본문이 온다
-            apply(key, body(res))
-        );
-    }, [resourceSeq, ss, apply]);
+        load().then(envelope => apply(key, envelope));
+    }, [resourceSeq, ss, load, apply]);
+
+    // 글자를 다 읽으면 요약 버튼이 나오게 다시 묻는다. 잠깐의 실패는 넘기고 다음에 또 묻는다
+    const recognizing = state.phase === 'unavailable' && state.status === 'RECOGNIZING';
+    useEffect(() => {
+        if (!recognizing) return;
+        const key = requestKey.current;
+        let active = true;
+        let timer: ReturnType<typeof setTimeout>;
+        const askAfter = (delay: number) => {
+            timer = setTimeout(async () => {
+                if (document.hidden) return askAfter(RECOGNIZING_POLL_MS.first);
+                const envelope = await load();
+                if (!active) return;
+                if (!isTransient(envelope)) apply(key, envelope);
+                askAfter(Math.min(delay * 1.5, RECOGNIZING_POLL_MS.max));
+            }, delay);
+        };
+        askAfter(RECOGNIZING_POLL_MS.first);
+        return () => {
+            active = false;
+            clearTimeout(timer);
+        };
+    }, [recognizing, load, apply]);
 
     const generate = async () => {
         const key = requestKey.current;
