@@ -12,6 +12,7 @@ import { ROUTES } from '@/constants/routes';
 import { safeRedirectPath } from '@/utils/safeRedirect';
 import { isAxiosResponse } from '@/utils/apiResponse';
 import type { Schemas } from '@/types/api';
+import PageHead from '@/components/common/PageHead';
 
 // 진입 차단 안내 i18n 키 (사용자 로그인 화면과 동일)
 const LICENSE_BLOCK_MESSAGE: Partial<Record<LicenseBlockStatus, ApiKeyEntryFailure>> = {
@@ -89,5 +90,10 @@ export default function ApiKeyLogin() {
         enter();
     }, [router.isReady]);
 
-    return <ApiKeyEntryStatus failure={failure} />;
+    return (
+        <>
+            <PageHead section="common" />
+            <ApiKeyEntryStatus failure={failure} />
+        </>
+    );
 }

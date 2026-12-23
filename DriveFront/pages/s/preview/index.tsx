@@ -8,6 +8,7 @@ import type { OfficeItem } from '@/apis/webOfficeApi';
 import type { Schemas } from '@/types/api';
 import { getIntellectUrl } from '@/apis/intellectApi';
 import { useUser } from '@/context/UserContext';
+import PageHead from '@/components/common/PageHead';
 
 type ResourceDetail = Schemas['ResourceDetailResponse'];
 
@@ -54,9 +55,17 @@ export default function SharePreview() {
         })();
     }, [router.isReady, router.query.rs]);
 
-    if (!previewItem) return null;
-
     return (
-        <PreviewDialog onClose={() => {}} hideClose={true} previewItem={previewItem} user={user} />
+        <>
+            <PageHead section="preview" />
+            {previewItem && (
+                <PreviewDialog
+                    onClose={() => {}}
+                    hideClose={true}
+                    previewItem={previewItem}
+                    user={user}
+                />
+            )}
+        </>
     );
 }

@@ -473,7 +473,13 @@
         "common": "{tabTitle}",
         "admin": "Portal de administración - {tabTitle}",
         "superAdmin": "Portal de superadministrador - {tabTitle}",
-        "assistant": "Asistente de IA - {tabTitle}"
+        "assistant": "Asistente de IA - {tabTitle}",
+        "loginError": "Error al iniciar sesión - {tabTitle}",
+        "resetPassword": "Restablecer contraseña - {tabTitle}",
+        "linkError": "Enlace no disponible - {tabTitle}",
+        "notFound": "Página no encontrada - {tabTitle}",
+        "sharedFolder": "Carpeta compartida - {tabTitle}",
+        "preview": "Vista previa - {tabTitle}"
     },
     "version": {
         "delete": {

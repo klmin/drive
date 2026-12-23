@@ -22,6 +22,7 @@ import { body, isApiError } from '@/utils/apiResponse';
 import { useRouter } from '@/hooks/useRouter';
 import { ROUTES } from '@/constants/routes';
 import type { Schemas } from '@/types/api';
+import PageHead from '@/components/common/PageHead';
 
 type PasswordField = 'new' | 'confirm';
 
@@ -115,6 +116,26 @@ export default function ResetPasswordPage() {
     // 토큰 검사 중
     if (tokenValid === null) {
         return (
+            <>
+                <PageHead section="resetPassword" />
+                <Box
+                    sx={{
+                        width: '100vw',
+                        height: '100vh',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                    }}
+                >
+                    <CircularProgress />
+                </Box>
+            </>
+        );
+    }
+
+    return (
+        <>
+            <PageHead section="resetPassword" />
             <Box
                 sx={{
                     width: '100vw',
@@ -122,160 +143,146 @@ export default function ResetPasswordPage() {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
+                    backgroundColor: 'background.default',
                 }}
             >
-                <CircularProgress />
-            </Box>
-        );
-    }
-
-    return (
-        <Box
-            sx={{
-                width: '100vw',
-                height: '100vh',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: 'background.default',
-            }}
-        >
-            <Dialog
-                open
-                hideBackdrop
-                PaperProps={{
-                    sx: {
-                        borderRadius: 4,
-                        p: 8,
-                        margin: 0,
-                        maxWidth: '480px !important',
-                        width: '100%',
-                    },
-                }}
-            >
-                {tokenValid === false ? (
-                    // 토큰 만료 / 무효
-                    <DialogContent sx={{ p: 0 }}>
-                        <Typography variant="body1" color="text_80">
-                            {t('changePasswordDialog.expiredTitle')}
-                        </Typography>
-                    </DialogContent>
-                ) : (
-                    // 토큰 유효 → isAdmin 형태와 동일 (현재 비밀번호 입력 없음)
-                    <>
-                        <DialogTitle
-                            sx={{
-                                p: 0,
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                            }}
-                        >
-                            <Typography variant="body1">
-                                {t('common.title.changePassword')}
+                <Dialog
+                    open
+                    hideBackdrop
+                    PaperProps={{
+                        sx: {
+                            borderRadius: 4,
+                            p: 8,
+                            margin: 0,
+                            maxWidth: '480px !important',
+                            width: '100%',
+                        },
+                    }}
+                >
+                    {tokenValid === false ? (
+                        // 토큰 만료 / 무효
+                        <DialogContent sx={{ p: 0 }}>
+                            <Typography variant="body1" color="text_80">
+                                {t('changePasswordDialog.expiredTitle')}
                             </Typography>
-                        </DialogTitle>
-                        <DialogContent sx={{ p: 0, mt: '16px', overflow: 'visible' }}>
-                            <Stack direction={'column'} spacing={'16px'}>
-                                {/* 새 비밀번호 */}
-                                <StyledTextField
-                                    type={showNewPassword ? 'text' : 'password'}
-                                    placeholder={t('changePasswordDialog.newPassword')}
-                                    size="small"
-                                    variant="outlined"
-                                    sx={{ width: '100%' }}
-                                    height={40}
-                                    value={newPassword}
-                                    error={!!errorNewPassword}
-                                    errorMessage={errorNewPassword}
-                                    onChange={e => {
-                                        setNewPassword(e.target.value);
-                                        checkPassword(e.target.value, 'new');
-                                    }}
-                                    InputProps={{
-                                        endAdornment: (
-                                            <InputAdornment position="end">
-                                                <IconButton
-                                                    onClick={() =>
-                                                        setShowNewPassword(prev => !prev)
-                                                    }
-                                                    sx={{ p: 0 }}
-                                                >
-                                                    {showNewPassword ? (
-                                                        <VisibilityOutlinedIcon
-                                                            fontSize={'small'}
-                                                            style={{ opacity: 0.8 }}
-                                                        />
-                                                    ) : (
-                                                        <VisibilityOffOutlinedIcon
-                                                            fontSize={'small'}
-                                                            style={{ opacity: 0.8 }}
-                                                        />
-                                                    )}
-                                                </IconButton>
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                />
-                                {/* 새 비밀번호 확인 */}
-                                <StyledTextField
-                                    type={showConfirmPassword ? 'text' : 'password'}
-                                    placeholder={t('changePasswordDialog.ConfirmPassword')}
-                                    size="small"
-                                    variant="outlined"
-                                    sx={{ width: '100%' }}
-                                    height={40}
-                                    value={confirmPassword}
-                                    error={!!errorConfirmPassword}
-                                    errorMessage={errorConfirmPassword}
-                                    onChange={e => {
-                                        setConfirmPassword(e.target.value);
-                                        checkPassword(e.target.value, 'confirm');
-                                    }}
-                                    InputProps={{
-                                        endAdornment: (
-                                            <InputAdornment position="end">
-                                                <IconButton
-                                                    onClick={() =>
-                                                        setShowConfirmPassword(prev => !prev)
-                                                    }
-                                                    sx={{ p: 0 }}
-                                                >
-                                                    {showConfirmPassword ? (
-                                                        <VisibilityOutlinedIcon
-                                                            fontSize={'small'}
-                                                            style={{ opacity: 0.8 }}
-                                                        />
-                                                    ) : (
-                                                        <VisibilityOffOutlinedIcon
-                                                            fontSize={'small'}
-                                                            style={{ opacity: 0.8 }}
-                                                        />
-                                                    )}
-                                                </IconButton>
-                                            </InputAdornment>
-                                        ),
-                                    }}
-                                />
-                            </Stack>
                         </DialogContent>
-                        <DialogActions>
-                            <StyledButton
-                                color={'btn_point_bg'}
-                                variant="contained"
-                                sx={{ minWidth: { xs: '100%', tablet: 80 }, height: 40 }}
-                                size="small"
-                                onClick={handleSubmit}
-                                disabled={isDisabled}
+                    ) : (
+                        // 토큰 유효 → isAdmin 형태와 동일 (현재 비밀번호 입력 없음)
+                        <>
+                            <DialogTitle
+                                sx={{
+                                    p: 0,
+                                    display: 'flex',
+                                    justifyContent: 'space-between',
+                                    alignItems: 'center',
+                                }}
                             >
-                                <Typography variant={'body5'} color={'white'}>
-                                    {t('common.button.change')}
+                                <Typography variant="body1">
+                                    {t('common.title.changePassword')}
                                 </Typography>
-                            </StyledButton>
-                        </DialogActions>
-                    </>
-                )}
-            </Dialog>
-        </Box>
+                            </DialogTitle>
+                            <DialogContent sx={{ p: 0, mt: '16px', overflow: 'visible' }}>
+                                <Stack direction={'column'} spacing={'16px'}>
+                                    {/* 새 비밀번호 */}
+                                    <StyledTextField
+                                        type={showNewPassword ? 'text' : 'password'}
+                                        placeholder={t('changePasswordDialog.newPassword')}
+                                        size="small"
+                                        variant="outlined"
+                                        sx={{ width: '100%' }}
+                                        height={40}
+                                        value={newPassword}
+                                        error={!!errorNewPassword}
+                                        errorMessage={errorNewPassword}
+                                        onChange={e => {
+                                            setNewPassword(e.target.value);
+                                            checkPassword(e.target.value, 'new');
+                                        }}
+                                        InputProps={{
+                                            endAdornment: (
+                                                <InputAdornment position="end">
+                                                    <IconButton
+                                                        onClick={() =>
+                                                            setShowNewPassword(prev => !prev)
+                                                        }
+                                                        sx={{ p: 0 }}
+                                                    >
+                                                        {showNewPassword ? (
+                                                            <VisibilityOutlinedIcon
+                                                                fontSize={'small'}
+                                                                style={{ opacity: 0.8 }}
+                                                            />
+                                                        ) : (
+                                                            <VisibilityOffOutlinedIcon
+                                                                fontSize={'small'}
+                                                                style={{ opacity: 0.8 }}
+                                                            />
+                                                        )}
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            ),
+                                        }}
+                                    />
+                                    {/* 새 비밀번호 확인 */}
+                                    <StyledTextField
+                                        type={showConfirmPassword ? 'text' : 'password'}
+                                        placeholder={t('changePasswordDialog.ConfirmPassword')}
+                                        size="small"
+                                        variant="outlined"
+                                        sx={{ width: '100%' }}
+                                        height={40}
+                                        value={confirmPassword}
+                                        error={!!errorConfirmPassword}
+                                        errorMessage={errorConfirmPassword}
+                                        onChange={e => {
+                                            setConfirmPassword(e.target.value);
+                                            checkPassword(e.target.value, 'confirm');
+                                        }}
+                                        InputProps={{
+                                            endAdornment: (
+                                                <InputAdornment position="end">
+                                                    <IconButton
+                                                        onClick={() =>
+                                                            setShowConfirmPassword(prev => !prev)
+                                                        }
+                                                        sx={{ p: 0 }}
+                                                    >
+                                                        {showConfirmPassword ? (
+                                                            <VisibilityOutlinedIcon
+                                                                fontSize={'small'}
+                                                                style={{ opacity: 0.8 }}
+                                                            />
+                                                        ) : (
+                                                            <VisibilityOffOutlinedIcon
+                                                                fontSize={'small'}
+                                                                style={{ opacity: 0.8 }}
+                                                            />
+                                                        )}
+                                                    </IconButton>
+                                                </InputAdornment>
+                                            ),
+                                        }}
+                                    />
+                                </Stack>
+                            </DialogContent>
+                            <DialogActions>
+                                <StyledButton
+                                    color={'btn_point_bg'}
+                                    variant="contained"
+                                    sx={{ minWidth: { xs: '100%', tablet: 80 }, height: 40 }}
+                                    size="small"
+                                    onClick={handleSubmit}
+                                    disabled={isDisabled}
+                                >
+                                    <Typography variant={'body5'} color={'white'}>
+                                        {t('common.button.change')}
+                                    </Typography>
+                                </StyledButton>
+                            </DialogActions>
+                        </>
+                    )}
+                </Dialog>
+            </Box>
+        </>
     );
 }

@@ -15,7 +15,7 @@ const visuallyHidden = {
 /**
  * 화면을 옮기면 새 화면 제목을 스크린리더에 읽어 준다 — 문서를 새로 열지 않는 이동은 브라우저가 알리지 않는다.
  * 제목은 주소보다 늦게 바뀌므로(PageHead) 제목이 바뀌는 때를 본다. 처음 연 화면은 스크린리더가 스스로 읽는다.
- * 제목이 없는 화면(PageHead 를 쓰지 않는 로그인 오류·비밀번호 재설정 등)과 앞 화면과 제목이 같은 화면은 알리지 않는다.
+ * 앞 화면과 제목이 같은 화면은 알리지 않는다.
  */
 export default function RouteAnnouncer() {
     const [title, setTitle] = useState('');
