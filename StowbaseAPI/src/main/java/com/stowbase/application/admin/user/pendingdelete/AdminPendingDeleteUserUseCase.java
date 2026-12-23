@@ -5,14 +5,14 @@ import com.stowbase.application.admin.user.pendingdelete.command.AdminPendingDel
 import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserCommandConverter;
 import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserInfoConverter;
 import com.stowbase.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
 import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
 import com.stowbase.cleanup.user.service.dto.UserCleanUpDto;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.tenant.TenantValidator;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantFeatureRequired;

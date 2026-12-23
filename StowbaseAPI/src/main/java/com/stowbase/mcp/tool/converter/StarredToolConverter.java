@@ -1,7 +1,7 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.starred.info.StarredListInfo;
+import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.mcp.tool.response.StarredListToolResponse;
 import com.stowbase.mcp.util.McpUrls;
 import java.util.List;

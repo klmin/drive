@@ -1,11 +1,11 @@
 package com.stowbase.application.apikey.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.apikey.dto.ApiKeyIssueDto;
 import com.stowbase.apikey.query.ApiKeyListQuery;
 import com.stowbase.application.apikey.ApiKeyActor;
 import com.stowbase.application.apikey.command.ApiKeyIssueCommand;
 import com.stowbase.application.apikey.command.ApiKeyListCommand;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

@@ -1,8 +1,8 @@
 package com.stowbase.application.starred.command;
 
-import com.stowbase.api.page.CursorType;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.starred.enums.StarredSortField;
 import java.time.LocalDate;

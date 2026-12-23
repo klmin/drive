@@ -1,6 +1,5 @@
 package com.stowbase.application.admin.user;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.application.admin.converter.AdminInfoConverter;
 import com.stowbase.application.admin.info.AdminUserDetailInfo;
 import com.stowbase.application.admin.user.command.AdminUserBulkStatusCommand;
@@ -14,9 +13,10 @@ import com.stowbase.application.admin.user.info.AdminUserListInfo;
 import com.stowbase.application.admin.user.info.AdminUserLogInfo;
 import com.stowbase.application.admin.user.info.AdminUserSearchInfo;
 import com.stowbase.application.admin.user.info.AdminUserStorageUsageInfo;
-import com.stowbase.application.page.CursorPageInfo;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.metrics.user.service.UserMetricsService;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantFeatureRequired;

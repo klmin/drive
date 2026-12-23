@@ -1,6 +1,6 @@
 package com.stowbase.oauth2.connection.service;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
 import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
 import com.stowbase.oauth2.connection.repository.OAuth2AuthorizationRevokeRepository;

@@ -4,13 +4,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.page.request.PagingRequest;
-import com.stowbase.api.response.ApiResponse;
-import com.stowbase.api.response.DownloadLinkResponse;
 import com.stowbase.api.v1.resource.response.ResourceListResponse;
 import com.stowbase.api.v1.resource.version.request.ResourceVersionListRequest;
+import com.stowbase.common.page.request.PagingRequest;
+import com.stowbase.common.response.ApiResponse;
+import com.stowbase.common.response.DownloadLinkResponse;
+import com.stowbase.common.util.StringUtil;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.util.StringUtil;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.file.Files;

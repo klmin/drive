@@ -3,7 +3,7 @@ package com.stowbase.sso.protocol.jwt.repository;
 import static com.stowbase.jooq.Tables.TB_SSO_JWT_CONFIG;
 import static org.jooq.impl.DSL.excluded;
 
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

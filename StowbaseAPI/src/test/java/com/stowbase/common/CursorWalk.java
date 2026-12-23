@@ -2,8 +2,8 @@ package com.stowbase.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.api.page.CursorType;
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.CursorType;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,6 @@
 package com.stowbase.sso.exception;
 
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ErrorCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

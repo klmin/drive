@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.user.response;
 
-import com.stowbase.global.time.StowbaseIsoLocalDateTimeFormat;
+import com.stowbase.common.time.StowbaseIsoLocalDateTimeFormat;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;

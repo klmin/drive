@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.admin.user.converter;
 
-import com.stowbase.api.page.CursorApiPage;
 import com.stowbase.api.v1.admin.user.response.AdminUserBulkStatusResponse;
 import com.stowbase.api.v1.admin.user.response.AdminUserBulkUpsertResponse;
 import com.stowbase.api.v1.admin.user.response.AdminUserListResponse;
@@ -13,7 +12,8 @@ import com.stowbase.application.admin.user.info.AdminUserListInfo;
 import com.stowbase.application.admin.user.info.AdminUserLogInfo;
 import com.stowbase.application.admin.user.info.AdminUserSearchInfo;
 import com.stowbase.application.admin.user.info.AdminUserStorageUsageInfo;
-import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.common.page.CursorApiPage;
+import com.stowbase.common.page.info.CursorPageInfo;
 import java.util.List;
 import org.mapstruct.Mapper;
 

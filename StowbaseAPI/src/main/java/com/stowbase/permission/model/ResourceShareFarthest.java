@@ -1,9 +1,9 @@
 package com.stowbase.permission.model;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.util.ObjectUtil;
 import com.stowbase.partition.PartitionKeyProvider;
 import com.stowbase.permission.data.ResourceShareChainItem;
-import com.stowbase.util.ObjectUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;

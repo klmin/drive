@@ -3,7 +3,7 @@ package com.stowbase.docai.source;
 import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_USER;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.resource.enums.ResourceType;
 import java.util.Arrays;

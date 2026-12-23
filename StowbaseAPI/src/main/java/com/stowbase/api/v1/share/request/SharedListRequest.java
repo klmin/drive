@@ -1,7 +1,7 @@
 package com.stowbase.api.v1.share.request;
 
-import com.stowbase.common.search.enums.FileType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.share.target.enums.ShareTargetSortField;
 import io.swagger.v3.oas.annotations.media.Schema;

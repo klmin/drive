@@ -1,6 +1,6 @@
 package com.stowbase.sso.provider.query;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import lombok.Builder;
 import lombok.Getter;

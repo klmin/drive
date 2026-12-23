@@ -1,8 +1,8 @@
 package com.stowbase.application.trash.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.application.trash.command.TrashListCommand;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.resource.query.ResourceDeleteStateQuery;
 import com.stowbase.trash.query.TrashDeleteQuery;
 import com.stowbase.trash.query.TrashListQuery;

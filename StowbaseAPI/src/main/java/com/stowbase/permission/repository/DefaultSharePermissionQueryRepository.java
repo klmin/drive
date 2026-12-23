@@ -1,6 +1,6 @@
 package com.stowbase.permission.repository;
 
-import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.common.jooq.JooqConditions.eq;
 import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_SHARE;
 import static org.jooq.impl.DSL.*;

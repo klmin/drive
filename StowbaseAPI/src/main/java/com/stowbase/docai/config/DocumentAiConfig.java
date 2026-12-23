@@ -1,6 +1,7 @@
 package com.stowbase.docai.config;
 
 import com.stowbase.application.file.properties.FileContentProperty;
+import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.docai.extract.Chunker;
 import com.stowbase.docai.extract.DocumentExtractionService;
 import com.stowbase.docai.extract.TikaTextExtractor;
@@ -24,7 +25,6 @@ import com.stowbase.docai.search.DocumentContentSearchService;
 import com.stowbase.docai.source.DocumentSourceReader;
 import com.stowbase.docai.source.LiveFileFinder;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.outbox.service.OutboxAppender;
 import com.stowbase.permission.service.ResourcePermissionFindService;
 import com.stowbase.storage.service.StorageService;
 import io.micrometer.core.instrument.MeterRegistry;

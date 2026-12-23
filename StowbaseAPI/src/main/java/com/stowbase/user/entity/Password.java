@@ -1,6 +1,6 @@
 package com.stowbase.user.entity;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.user.exception.UserErrorCode;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;

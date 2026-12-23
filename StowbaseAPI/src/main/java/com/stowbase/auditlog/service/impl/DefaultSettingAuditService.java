@@ -4,7 +4,7 @@ import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.auditlog.support.ListDeltaAuditSupport;
 import com.stowbase.auditlog.support.SettingAuditSupport;
-import com.stowbase.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.common.objectmapper.util.ObjectMapperUtil;
 import com.stowbase.tenant.service.TenantFindService;
 import java.util.List;
 import java.util.Map;

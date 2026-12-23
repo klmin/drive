@@ -10,7 +10,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;

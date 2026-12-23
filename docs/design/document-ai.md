@@ -163,7 +163,7 @@ stowbase:
 기존 `document` 패키지(웹오피스 문서 생성)와 겹치지 않게 `docai`로 둔다.
 
 ```
-com.stowbase.outbox          OutboxEvent, OutboxAppender, OutboxRelay, OutboxPublisher(port), KafkaOutboxPublisher
+com.stowbase.common.outbox          OutboxEvent, OutboxAppender, OutboxRelay, OutboxPublisher(port), KafkaOutboxPublisher
 com.stowbase.docai.extract   TextExtractor(port), TikaTextExtractor, Chunker, ContentConsumer
 com.stowbase.docai.index     Embedder(port), SearchIndex(port), OpenSearchIndex, ExtractedConsumer, MetadataConsumer
 com.stowbase.docai.summary   DocumentSummarizer(port), ChatClientSummarizer, SummaryController

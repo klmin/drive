@@ -1,15 +1,15 @@
 package com.stowbase.tenant.addressing;
 
-import com.stowbase.app.properties.AppFrontProperty;
 import com.stowbase.basedomain.address.BaseDomainAddress;
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.service.BaseDomainFindService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.app.properties.AppFrontProperty;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.util.RequestHostUtil;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.resolver.TenantSeqResolver;
 import com.stowbase.tenant.resolver.TenantSeqResolver.Lookup;
-import com.stowbase.util.RequestHostUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

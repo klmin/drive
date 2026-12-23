@@ -1,6 +1,6 @@
 package com.stowbase.quota.exception;
 
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ErrorCode;
 import lombok.Getter;
 
 @Getter

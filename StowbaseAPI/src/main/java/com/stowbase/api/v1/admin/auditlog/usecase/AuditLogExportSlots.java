@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.auditlog.usecase;
 
-import com.stowbase.global.exception.ApiException;
+import com.stowbase.common.exception.ApiException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Semaphore;

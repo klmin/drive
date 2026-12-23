@@ -1,6 +1,6 @@
 package com.stowbase.tenant.query;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.tenant.enums.TenantType;
 import lombok.Builder;
 import lombok.Getter;

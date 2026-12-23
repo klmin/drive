@@ -15,7 +15,7 @@ import com.stowbase.basedomain.entity.BaseDomain;
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.basedomain.repository.BaseDomainRepository;
 import com.stowbase.basedomain.result.BaseDomainUpsertResult;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

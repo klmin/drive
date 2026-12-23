@@ -1,10 +1,10 @@
 package com.stowbase.api.v1.starred.converter;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.v1.starred.request.StarredListRequest;
 import com.stowbase.api.v1.starred.request.StarredSaveRequest;
 import com.stowbase.application.starred.command.StarredListCommand;
 import com.stowbase.application.starred.command.StarredSaveCommand;
+import com.stowbase.common.page.request.CursorPagingRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

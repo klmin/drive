@@ -13,7 +13,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.docai.assistant.route.AssistantRouter;
 import com.stowbase.docai.assistant.route.Route;
@@ -35,8 +35,8 @@ import com.stowbase.docai.qa.QaQuery;
 import com.stowbase.docai.qa.QaSource;
 import com.stowbase.docai.qa.QaStatus;
 import com.stowbase.docai.qa.QaTurn;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.Clock;

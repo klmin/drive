@@ -7,7 +7,7 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
 import com.hancom.weboffice.common.license.model.LicenseInfos;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.license.Constants;
 import com.stowbase.license.auth.service.LicenseAuthService;
 import com.stowbase.license.data.LicenseVersion;

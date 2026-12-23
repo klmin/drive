@@ -1,13 +1,13 @@
 package com.stowbase.superadmin.token.service.impl;
 
 import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.common.util.Base62TokenGenerator;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.superadmin.exception.SuperAdminErrorCode;
 import com.stowbase.superadmin.token.entity.TenantAccessToken;
 import com.stowbase.superadmin.token.repository.TenantAccessTokenRepository;
 import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
 import com.stowbase.superadmin.token.service.TenantAccessTokenService;
-import com.stowbase.util.Base62TokenGenerator;
-import com.stowbase.valid.StowbaseAssert;
 import java.time.Duration;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;

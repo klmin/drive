@@ -10,9 +10,9 @@ import com.stowbase.branding.result.BrandingImageResult;
 import com.stowbase.branding.service.BrandingFindService;
 import com.stowbase.branding.service.BrandingMetaService;
 import com.stowbase.branding.service.BrandingService;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.license.service.LicenseService;
-import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

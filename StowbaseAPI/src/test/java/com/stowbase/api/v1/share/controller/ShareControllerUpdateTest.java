@@ -6,9 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.share.request.ShareUpdateRequest;
 import com.stowbase.api.v1.share.target.request.ShareTargetRequestItem;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.config.security.WithMockUserCustom;
 import com.stowbase.share.enums.ShareType;
 import java.util.List;

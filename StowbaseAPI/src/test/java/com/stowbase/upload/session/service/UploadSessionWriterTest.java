@@ -14,8 +14,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.model.FileData;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.service.QuotaService;
 import com.stowbase.resource.dto.file.FileContentSource;

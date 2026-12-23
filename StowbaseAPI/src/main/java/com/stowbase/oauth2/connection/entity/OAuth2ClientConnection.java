@@ -1,6 +1,6 @@
 package com.stowbase.oauth2.connection.entity;
 
-import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
+import com.stowbase.common.jpa.audit.BaseRegisterTimeEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

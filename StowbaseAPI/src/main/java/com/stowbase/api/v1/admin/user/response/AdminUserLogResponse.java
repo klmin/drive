@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.user.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import java.time.Instant;
 
 public record AdminUserLogResponse(

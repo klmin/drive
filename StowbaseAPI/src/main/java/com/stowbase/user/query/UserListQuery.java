@@ -1,6 +1,6 @@
 package com.stowbase.user.query;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import java.util.List;

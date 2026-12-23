@@ -9,7 +9,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 import com.stowbase.auditlog.service.UserAuditService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.dto.UserUpdateDto;
@@ -258,9 +258,9 @@ class DefaultUserServiceProfileImageTest {
     @DisplayName("익명 프로필 이미지 — animal·color 가 1~30 밖이면 배열 인덱스 예외(500) 대신 VALIDATION_ERROR(400)")
     void anonymousProfileImageRejectsOutOfRange(int animal, int color) {
         assertThatThrownBy(() -> userService.downloadAnonymousProfileImage(animal, color))
-                .isInstanceOf(com.stowbase.global.exception.ApiRuntimeException.class)
-                .satisfies(e -> assertThat(((com.stowbase.global.exception.ApiRuntimeException) e).getCode())
-                        .isEqualTo(com.stowbase.global.exception.GlobalErrorCode.VALIDATION_ERROR));
+                .isInstanceOf(com.stowbase.common.exception.ApiRuntimeException.class)
+                .satisfies(e -> assertThat(((com.stowbase.common.exception.ApiRuntimeException) e).getCode())
+                        .isEqualTo(com.stowbase.common.exception.GlobalErrorCode.VALIDATION_ERROR));
     }
 
     @org.junit.jupiter.params.ParameterizedTest

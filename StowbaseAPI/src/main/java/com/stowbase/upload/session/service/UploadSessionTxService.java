@@ -1,7 +1,7 @@
 package com.stowbase.upload.session.service;
 
 import com.stowbase.cleanup.storage.service.StorageDeletionService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.upload.session.data.UploadSessionCleanupTarget;
 import com.stowbase.upload.session.data.UploadSessionData;

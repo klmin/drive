@@ -1,6 +1,6 @@
 package com.stowbase.share.target.entity;
 
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

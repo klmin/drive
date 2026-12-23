@@ -1,8 +1,8 @@
 package com.stowbase.docai.source;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.docai.exception.DocumentAiErrorCode;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import lombok.RequiredArgsConstructor;
 

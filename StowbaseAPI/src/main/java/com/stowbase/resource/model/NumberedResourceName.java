@@ -1,6 +1,6 @@
 package com.stowbase.resource.model;
 
-import com.stowbase.util.ResourceUtil;
+import com.stowbase.resource.util.ResourceUtil;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

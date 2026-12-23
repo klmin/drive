@@ -1,10 +1,10 @@
 package com.stowbase.api.v1.resource.version.converter;
 
-import com.stowbase.api.page.request.PagingRequest;
 import com.stowbase.api.v1.resource.version.request.ResourceVersionDownloadRequest;
 import com.stowbase.api.v1.resource.version.request.ResourceVersionListRequest;
 import com.stowbase.application.version.command.VersionDownloadCommand;
 import com.stowbase.application.version.command.VersionListCommand;
+import com.stowbase.common.page.request.PagingRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

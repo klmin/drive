@@ -1,9 +1,9 @@
 package com.stowbase.auditlog.support;
 
 import com.stowbase.auditlog.enums.AccessMethod;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.util.RequestPathUtil;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.util.RequestPathUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

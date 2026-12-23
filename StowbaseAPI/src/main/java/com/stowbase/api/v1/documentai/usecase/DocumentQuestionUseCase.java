@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.documentai.usecase;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.docai.exception.DocumentAiErrorCode;
 import com.stowbase.docai.qa.DocumentQaService;
 import com.stowbase.docai.qa.QaAnswer;
-import com.stowbase.global.exception.ApiRuntimeException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;

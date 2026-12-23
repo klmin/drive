@@ -1,6 +1,6 @@
 package com.stowbase.application.file;
 
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_COPY_SUFFIX;
+import static com.stowbase.common.messagesource.keys.MessageKeys.FILE_COPY_SUFFIX;
 
 import com.stowbase.application.file.command.FileCopyCommand;
 import com.stowbase.application.file.command.FileUploadCommand;
@@ -10,9 +10,11 @@ import com.stowbase.application.file.info.FileUploadInfo;
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.messagesource.service.MessageSourceService;
+import com.stowbase.common.util.MapStructUtil;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.messagesource.service.MessageSourceService;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
@@ -21,9 +23,7 @@ import com.stowbase.resource.dto.file.FileContentSource;
 import com.stowbase.resource.enums.ResourceSaveType;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.resource.service.ResourceFindService;
-import com.stowbase.util.MapStructUtil;
-import com.stowbase.util.ResourceUtil;
-import com.stowbase.valid.StowbaseAssert;
+import com.stowbase.resource.util.ResourceUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

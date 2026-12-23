@@ -8,7 +8,7 @@ import com.stowbase.auditlog.context.AuditLogContext;
 import com.stowbase.auditlog.context.AuditLogContextHolder;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.common.objectmapper.util.ObjectMapperUtil;
 import com.stowbase.tenant.service.TenantFindService;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;

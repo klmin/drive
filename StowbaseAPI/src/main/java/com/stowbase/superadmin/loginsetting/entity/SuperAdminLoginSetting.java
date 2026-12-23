@@ -1,7 +1,7 @@
 package com.stowbase.superadmin.loginsetting.entity;
 
 import com.stowbase.api.v1.auth.enums.LoginType;
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

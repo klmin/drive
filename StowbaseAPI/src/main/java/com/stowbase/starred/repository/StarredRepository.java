@@ -1,7 +1,11 @@
 package com.stowbase.starred.repository;
 
 import com.stowbase.starred.entity.Starred;
-import com.stowbase.starred.query.*;
+import com.stowbase.starred.query.StarredDeleteQuery;
+import com.stowbase.starred.query.StarredDeleteResourceQuery;
+import com.stowbase.starred.query.StarredDeleteResourcesQuery;
+import com.stowbase.starred.query.StarredDeleteShareTargetsQuery;
+import com.stowbase.starred.query.StarredDeleteUserResourcesQuery;
 import java.util.List;
 
 /**

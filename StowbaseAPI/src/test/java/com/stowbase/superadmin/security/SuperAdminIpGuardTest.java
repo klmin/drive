@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.stowbase.access.exception.AccessErrorCode;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.superadmin.properties.SuperAdminIpProperty;
 import java.util.List;
 import java.util.stream.Stream;

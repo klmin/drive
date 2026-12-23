@@ -1,13 +1,13 @@
 package com.stowbase.api.v1.notification.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.notification.request.NotificationListRequest;
 import com.stowbase.api.v1.notification.response.NotificationListResponse;
 import com.stowbase.api.v1.notification.response.NotificationReadResponse;
 import com.stowbase.api.v1.notification.usecase.NotificationUseCase;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

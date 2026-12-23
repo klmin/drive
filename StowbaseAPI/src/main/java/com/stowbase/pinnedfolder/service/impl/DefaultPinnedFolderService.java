@@ -1,5 +1,6 @@
 package com.stowbase.pinnedfolder.service.impl;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.partition.UserResourceGroup;
 import com.stowbase.pinnedfolder.converter.PinnedFolderConverter;
 import com.stowbase.pinnedfolder.dto.PinnedFolderSaveDto;
@@ -11,7 +12,6 @@ import com.stowbase.pinnedfolder.query.PinnedFolderDeleteUserResourcesQuery;
 import com.stowbase.pinnedfolder.repository.PinnedFolderRepository;
 import com.stowbase.pinnedfolder.service.PinnedFolderFindService;
 import com.stowbase.pinnedfolder.service.PinnedFolderService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.Collection;
 import java.util.List;
 import lombok.RequiredArgsConstructor;

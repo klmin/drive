@@ -1,8 +1,8 @@
 package com.stowbase.application.share.command;
 
-import com.stowbase.api.page.CursorType;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.share.target.enums.ShareTargetSortField;
 import java.time.LocalDate;

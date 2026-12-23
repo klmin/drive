@@ -1,12 +1,12 @@
 package com.stowbase.resource.entity;
 
-import static com.stowbase.constants.StowbaseConstants.DEFAULT_VERSION_NUMBER;
-import static com.stowbase.constants.StowbaseConstants.PATH_SEPARATOR;
+import static com.stowbase.common.constants.StowbaseConstants.DEFAULT_VERSION_NUMBER;
+import static com.stowbase.common.constants.StowbaseConstants.PATH_SEPARATOR;
 
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
+import com.stowbase.common.util.StringUtil;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.resource.enums.ResourceType;
-import com.stowbase.util.StringUtil;
-import com.stowbase.valid.StowbaseAssert;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;

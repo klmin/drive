@@ -4,14 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.page.CursorType;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.recent.request.RecentListRequest;
 import com.stowbase.api.v1.recent.request.RecentSaveRequest;
 import com.stowbase.api.v1.starred.response.StarredListResponse;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.LocalDate;
 import java.util.List;

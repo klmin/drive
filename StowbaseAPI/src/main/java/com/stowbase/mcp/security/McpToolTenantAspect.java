@@ -2,7 +2,7 @@ package com.stowbase.mcp.security;
 
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
 import com.stowbase.apikey.service.ApiKeyFindService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.global.security.tenant.TenantBoundarySupport;
 import com.stowbase.global.security.tenant.TenantResolver;
 import com.stowbase.mcp.support.McpToolResult;

@@ -1,6 +1,6 @@
 package com.stowbase.notification.event.entity;
 
-import com.stowbase.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.common.jpa.audit.BaseRegisterEntity;
 import com.stowbase.notification.event.enums.ActionType;
 import jakarta.persistence.*;
 import java.time.Instant;

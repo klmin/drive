@@ -1,7 +1,7 @@
 package com.stowbase.smtpconfig.entity;
 
+import com.stowbase.common.jpa.audit.BaseAuditEntity;
 import com.stowbase.global.jpa.SmtpPasswordConverter;
-import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import com.stowbase.smtpconfig.enums.AuthType;
 import com.stowbase.smtpconfig.enums.EncryptionType;
 import com.stowbase.smtpconfig.enums.SmtpPassword;

@@ -2,7 +2,7 @@ package com.stowbase.apikey.support;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.util.MaskingUtils;
+import com.stowbase.common.util.MaskingUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

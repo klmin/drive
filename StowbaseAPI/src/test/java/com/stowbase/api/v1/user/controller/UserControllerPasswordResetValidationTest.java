@@ -33,7 +33,7 @@ class UserControllerPasswordResetValidationTest {
         mockMvc = MockMvcBuilders.standaloneSetup(new UserController(
                         mock(UserUseCase.class),
                         userService,
-                        mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class)))
+                        mock(com.stowbase.auth.ratelimit.LoginRateLimitGuard.class)))
                 .build();
     }
 

@@ -1,8 +1,8 @@
 package com.stowbase.application.admin.user.pendingdelete.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.application.admin.user.pendingdelete.command.AdminPendingDeleteUserListCommand;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.user.query.UserPendingDeleteListQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

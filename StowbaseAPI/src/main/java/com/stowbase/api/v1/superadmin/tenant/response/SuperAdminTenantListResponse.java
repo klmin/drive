@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.superadmin.tenant.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.enums.TenantUserMode;
 import java.time.Instant;

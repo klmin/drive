@@ -4,9 +4,9 @@
 package com.stowbase.jooq.tables;
 
 
+import com.stowbase.common.jooq.YnBooleanConverter;
 import com.stowbase.global.jooq.DefaultLandingPageJooqConverter;
 import com.stowbase.global.jooq.UserLanguageJooqConverter;
-import com.stowbase.global.jooq.YnBooleanConverter;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;

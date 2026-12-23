@@ -13,8 +13,8 @@ import static org.mockito.Mockito.when;
 
 import com.stowbase.api.v1.auth.sso.converter.SsoResponseConverter;
 import com.stowbase.auth.utils.JwtProvider;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.sso.exception.SsoErrorCode;
 import com.stowbase.sso.provider.data.SsoProviderData;
 import com.stowbase.sso.provider.data.SsoProviderDetailData;

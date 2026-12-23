@@ -1,7 +1,8 @@
 package com.stowbase.application.share.validation;
 
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ErrorCode;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.share.data.SharedResourceNearestData;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.exception.ShareErrorCode;
@@ -9,7 +10,6 @@ import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.user.data.UserData;
 import com.stowbase.user.service.UserFindService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;

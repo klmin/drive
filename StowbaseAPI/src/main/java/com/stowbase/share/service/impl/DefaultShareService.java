@@ -1,5 +1,6 @@
 package com.stowbase.share.service.impl;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.support.PermissionHolder;
 import com.stowbase.resource.enums.ResourceType;
@@ -27,7 +28,6 @@ import com.stowbase.share.target.converter.ShareTargetConverter;
 import com.stowbase.share.target.dto.ShareTargetUpsertDto;
 import com.stowbase.share.target.service.ShareTargetService;
 import com.stowbase.share.validation.SharePermissionValidator;
-import com.stowbase.valid.StowbaseAssert;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;

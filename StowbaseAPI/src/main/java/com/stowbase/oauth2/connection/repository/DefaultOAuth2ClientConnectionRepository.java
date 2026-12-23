@@ -3,7 +3,7 @@ package com.stowbase.oauth2.connection.repository;
 import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
 import static org.jooq.impl.DSL.excluded;
 
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
 import java.time.Instant;
 import java.util.List;

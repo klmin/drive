@@ -1,11 +1,11 @@
 package com.stowbase.mcp.tool;
 
-import com.stowbase.api.page.CursorType;
 import com.stowbase.application.starred.StarredUseCase;
 import com.stowbase.application.starred.command.StarredListCommand;
 import com.stowbase.application.starred.command.StarredSaveCommand;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.security.McpToolScope;
@@ -18,10 +18,10 @@ import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.user.enums.RoleType;
-import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;

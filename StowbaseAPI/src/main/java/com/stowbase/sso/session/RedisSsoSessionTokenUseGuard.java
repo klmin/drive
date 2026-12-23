@@ -1,6 +1,6 @@
 package com.stowbase.sso.session;
 
-import com.stowbase.global.redis.StowbaseRedisProperty;
+import com.stowbase.common.redis.StowbaseRedisProperty;
 import java.time.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

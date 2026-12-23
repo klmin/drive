@@ -11,8 +11,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ErrorCode;
 import com.stowbase.license.service.LicenseService.SeatPolicy;
 import com.stowbase.storage.service.StorageService;
 import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;

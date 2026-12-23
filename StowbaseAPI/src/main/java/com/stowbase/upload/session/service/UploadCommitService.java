@@ -1,9 +1,9 @@
 package com.stowbase.upload.session.service;
 
 import com.stowbase.cleanup.storage.service.StorageDeletionService;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;

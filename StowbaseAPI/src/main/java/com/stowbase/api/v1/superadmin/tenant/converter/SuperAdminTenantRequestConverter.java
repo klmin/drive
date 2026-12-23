@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.superadmin.tenant.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
-import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
 import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.tenant.dto.TenantSaveDto;
 import com.stowbase.tenant.dto.TenantUpdateDto;
 import com.stowbase.tenant.enums.TenantType;

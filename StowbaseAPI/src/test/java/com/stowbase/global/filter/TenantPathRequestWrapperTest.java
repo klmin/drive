@@ -2,7 +2,7 @@ package com.stowbase.global.filter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.util.RequestPathUtil;
+import com.stowbase.common.util.RequestPathUtil;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.server.RequestPath;

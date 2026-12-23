@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.pii.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.pii.detect.PiiType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;

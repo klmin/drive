@@ -1,9 +1,9 @@
 package com.stowbase.docai.backfill;
 
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.docai.source.DocumentSourceReader;
 import com.stowbase.docai.source.FileRef;
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.service.OutboxAppender;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

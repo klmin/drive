@@ -7,8 +7,8 @@ import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
 
-import com.stowbase.global.jooq.JooqBatches;
-import com.stowbase.outbox.model.AggregateType;
+import com.stowbase.common.jooq.JooqBatches;
+import com.stowbase.common.outbox.model.AggregateType;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

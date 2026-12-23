@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.resource.activitylog.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.resource.activitylog.request.ResourceActivityLogListRequest;
 import com.stowbase.api.v1.resource.activitylog.response.ResourceActivityLogListResponse;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

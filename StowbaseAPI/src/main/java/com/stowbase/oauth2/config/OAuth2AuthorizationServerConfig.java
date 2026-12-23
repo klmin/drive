@@ -2,7 +2,7 @@ package com.stowbase.oauth2.config;
 
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.oauth2.OAuth2UserPrincipal;
 import com.stowbase.oauth2.connection.service.ConnectionRecordingAuthorizationService;
 import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;

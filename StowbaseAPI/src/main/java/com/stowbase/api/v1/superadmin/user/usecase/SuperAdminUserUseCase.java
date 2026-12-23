@@ -3,7 +3,7 @@ package com.stowbase.api.v1.superadmin.user.usecase;
 import com.stowbase.api.v1.superadmin.user.converter.SuperAdminUserResponseConverter;
 import com.stowbase.api.v1.superadmin.user.request.SuperAdminUserSearchRequest;
 import com.stowbase.api.v1.superadmin.user.response.SuperAdminUserSearchResponse;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.service.TenantFindService;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;

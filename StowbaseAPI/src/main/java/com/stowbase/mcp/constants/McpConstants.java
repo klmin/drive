@@ -1,6 +1,6 @@
 package com.stowbase.mcp.constants;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

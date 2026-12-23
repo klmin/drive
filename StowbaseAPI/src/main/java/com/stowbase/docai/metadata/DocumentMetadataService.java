@@ -1,5 +1,8 @@
 package com.stowbase.docai.metadata;
 
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.model.OutboxMessage;
+import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.docai.index.IndexedFile;
 import com.stowbase.docai.index.SearchIndex;
 import com.stowbase.docai.label.DocumentLabelLookup;
@@ -8,9 +11,6 @@ import com.stowbase.docai.model.DocumentIndexState;
 import com.stowbase.docai.repository.DocumentRepository;
 import com.stowbase.docai.source.DocumentSource;
 import com.stowbase.docai.source.DocumentSourceReader;
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.model.OutboxMessage;
-import com.stowbase.outbox.service.OutboxAppender;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;

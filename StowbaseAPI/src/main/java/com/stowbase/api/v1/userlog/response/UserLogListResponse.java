@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.userlog.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.userlog.data.UserLogData;
 import java.time.Instant;
 import lombok.AllArgsConstructor;

@@ -1,6 +1,6 @@
 package com.stowbase.sso.protocol.factory;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.sso.protocol.converter.SsoProtocolConverter;
 import com.stowbase.sso.protocol.exception.SsoProtocolErrorCode;
 import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;

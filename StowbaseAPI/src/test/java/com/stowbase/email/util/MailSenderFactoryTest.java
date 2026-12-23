@@ -5,8 +5,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.httpclient.guard.OutboundAddressGuard;
-import com.stowbase.httpclient.guard.OutboundGuardProperties;
+import com.stowbase.common.httpclient.guard.OutboundAddressGuard;
+import com.stowbase.common.httpclient.guard.OutboundGuardProperties;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.enums.AuthType;
 import com.stowbase.smtpconfig.enums.EncryptionType;

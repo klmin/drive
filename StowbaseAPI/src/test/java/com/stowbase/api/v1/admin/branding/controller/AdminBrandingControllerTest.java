@@ -4,14 +4,14 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.branding.request.BrandingImageRequest;
 import com.stowbase.api.v1.admin.branding.request.BrandingUpsertRequest;
 import com.stowbase.api.v1.admin.branding.response.BrandingSettingResponse;
 import com.stowbase.branding.enums.BrandingImageSource;
 import com.stowbase.branding.enums.BrandingImageType;
+import com.stowbase.common.response.ApiResponse;
+import com.stowbase.common.util.StringUtil;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.util.StringUtil;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.file.Files;

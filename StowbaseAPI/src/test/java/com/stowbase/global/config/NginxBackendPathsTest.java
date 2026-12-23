@@ -2,7 +2,7 @@ package com.stowbase.global.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.oauth2.constants.OAuth2Constants;
 import java.io.IOException;
 import java.lang.reflect.Method;

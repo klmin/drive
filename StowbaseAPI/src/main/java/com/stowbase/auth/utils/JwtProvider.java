@@ -5,7 +5,7 @@ import com.stowbase.auth.model.LoginTokenClaims;
 import com.stowbase.auth.model.SsoSignupClaims;
 import com.stowbase.auth.model.SsoStateClaims;
 import com.stowbase.auth.properties.JwtProperty;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.user.enums.RoleType;
 import io.jsonwebtoken.Claims;

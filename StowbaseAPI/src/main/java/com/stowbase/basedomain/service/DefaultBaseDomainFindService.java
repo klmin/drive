@@ -3,7 +3,7 @@ package com.stowbase.basedomain.service;
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.basedomain.repository.BaseDomainQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
+import com.stowbase.common.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

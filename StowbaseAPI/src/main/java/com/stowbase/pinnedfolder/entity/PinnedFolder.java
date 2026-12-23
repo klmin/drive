@@ -1,6 +1,6 @@
 package com.stowbase.pinnedfolder.entity;
 
-import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
+import com.stowbase.common.jpa.audit.BaseRegisterTimeEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

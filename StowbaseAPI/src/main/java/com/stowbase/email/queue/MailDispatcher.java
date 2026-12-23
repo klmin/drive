@@ -1,14 +1,14 @@
 package com.stowbase.email.queue;
 
-import com.stowbase.app.properties.AppFrontProperty;
 import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.common.app.properties.AppFrontProperty;
+import com.stowbase.common.util.StringUtil;
 import com.stowbase.email.dto.ShareTargetAddedEmailDto;
 import com.stowbase.email.dto.UserCsvRegisteredEmailDto;
 import com.stowbase.email.dto.UserPasswordResetEmailDto;
 import com.stowbase.email.service.EmailService;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.user.token.repository.PasswordResetTokenRepository;
-import com.stowbase.util.StringUtil;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

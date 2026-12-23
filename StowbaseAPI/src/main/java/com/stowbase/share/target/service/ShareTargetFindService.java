@@ -1,6 +1,11 @@
 package com.stowbase.share.target.service;
 
-import com.stowbase.share.target.data.*;
+import com.stowbase.share.target.data.ShareTargetNearestData;
+import com.stowbase.share.target.data.ShareTargetPartitionKeyData;
+import com.stowbase.share.target.data.ShareTargetResourceData;
+import com.stowbase.share.target.data.ShareTargetResourceUsersData;
+import com.stowbase.share.target.data.ShareTargetUserData;
+import com.stowbase.share.target.data.UnsharedTargetsData;
 import com.stowbase.share.target.query.ShareTargetListQuery;
 import java.util.Collection;
 import java.util.List;

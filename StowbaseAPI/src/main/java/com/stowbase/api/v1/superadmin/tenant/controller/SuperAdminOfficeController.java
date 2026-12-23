@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.superadmin.tenant.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantFindService;

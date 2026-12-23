@@ -5,7 +5,7 @@ package com.stowbase.jooq.tables;
 
 
 import com.stowbase.apikey.enums.ApiKeyStatus;
-import com.stowbase.global.jooq.YnBooleanConverter;
+import com.stowbase.common.jooq.YnBooleanConverter;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;

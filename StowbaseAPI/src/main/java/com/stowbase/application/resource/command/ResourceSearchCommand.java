@@ -1,11 +1,11 @@
 package com.stowbase.application.resource.command;
 
-import com.stowbase.api.page.CursorType;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.docai.label.DocumentTag;
 import com.stowbase.docai.label.DocumentType;
 import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSearchType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;

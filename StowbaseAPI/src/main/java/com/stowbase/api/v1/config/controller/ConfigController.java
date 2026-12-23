@@ -2,14 +2,14 @@ package com.stowbase.api.v1.config.controller;
 
 import com.hancom.weboffice.common.license.exception.LicenseException;
 import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.config.response.ClientConfigResponse;
 import com.stowbase.api.v1.config.response.FileSizeLimitResponse;
 import com.stowbase.api.v1.config.response.OfficeResponse;
 import com.stowbase.api.v1.config.response.TenantConfigResponse;
 import com.stowbase.api.v1.config.usecase.ConfigUseCase;
-import com.stowbase.global.annotation.AnonymousAccessible;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.AnonymousAccessible;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.license.dto.LicenseErrorResponse;
 import com.stowbase.license.exception.ResultCode;
 import io.swagger.v3.oas.annotations.Operation;

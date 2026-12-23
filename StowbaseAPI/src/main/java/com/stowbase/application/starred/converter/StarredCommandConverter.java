@@ -1,9 +1,9 @@
 package com.stowbase.application.starred.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.application.starred.command.StarredListCommand;
 import com.stowbase.application.starred.command.StarredSaveCommand;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.starred.dto.StarredSaveDto;
 import com.stowbase.starred.query.StarredListQuery;
 import org.mapstruct.Mapper;

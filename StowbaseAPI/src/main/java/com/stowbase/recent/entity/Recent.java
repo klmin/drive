@@ -1,6 +1,6 @@
 package com.stowbase.recent.entity;
 
-import com.stowbase.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.common.jpa.audit.BaseRegisterEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

@@ -1,8 +1,8 @@
 package com.stowbase.openapi;
 
-import com.stowbase.global.annotation.AnonymousAccessible;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.AnonymousAccessible;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
 import com.stowbase.global.security.RequiredApiScope;
 import com.stowbase.tenant.policy.DefaultTenantPolicy;
 import com.stowbase.tenant.policy.TenantFeature;

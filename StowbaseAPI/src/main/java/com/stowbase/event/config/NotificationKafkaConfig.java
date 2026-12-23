@@ -1,7 +1,7 @@
 package com.stowbase.event.config;
 
+import com.stowbase.common.outbox.model.OutboxTopics;
 import com.stowbase.email.queue.MailWorker;
-import com.stowbase.outbox.model.OutboxTopics;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestrator;
 import java.util.stream.Stream;
 import org.apache.kafka.clients.admin.NewTopic;

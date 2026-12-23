@@ -8,7 +8,7 @@ import com.stowbase.api.v1.superadmin.loginsetting.response.SuperAdminLoginSetti
 import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
 import com.stowbase.auditlog.service.SettingAuditService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.sso.protocol.exception.SsoProtocolErrorCode;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.service.SsoProviderFindService;

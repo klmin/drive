@@ -5,9 +5,9 @@ import static com.stowbase.jooq.Tables.TB_PII_SCAN;
 import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_USER;
 
+import com.stowbase.common.jooq.JooqCursors;
 import com.stowbase.docai.model.DocumentIndexState;
 import com.stowbase.docai.model.DocumentIndexStatus;
-import com.stowbase.global.jooq.JooqCursors;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.pii.detect.PiiDetector;
 import com.stowbase.pii.detect.PiiLevel;

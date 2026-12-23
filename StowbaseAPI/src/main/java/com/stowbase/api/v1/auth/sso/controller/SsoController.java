@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.auth.sso.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.auth.sso.request.SsoJwtLoginRequest;
 import com.stowbase.api.v1.auth.sso.request.SsoOidcCallbackRequest;
 import com.stowbase.api.v1.auth.sso.request.SsoSignupRequest;
@@ -11,6 +10,7 @@ import com.stowbase.api.v1.auth.sso.usecase.SsoUseCase;
 import com.stowbase.auth.cookie.AuthCookieManager;
 import com.stowbase.auth.cookie.AuthCookieProperty;
 import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.sso.constants.SsoConstants;
 import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.Operation;

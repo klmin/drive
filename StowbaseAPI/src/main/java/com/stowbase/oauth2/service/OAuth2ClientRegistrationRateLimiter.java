@@ -2,8 +2,8 @@ package com.stowbase.oauth2.service;
 
 import static com.stowbase.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
 
-import com.stowbase.global.ratelimit.RateLimitRule;
-import com.stowbase.global.ratelimit.RateLimiter;
+import com.stowbase.common.ratelimit.RateLimitRule;
+import com.stowbase.common.ratelimit.RateLimiter;
 import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;

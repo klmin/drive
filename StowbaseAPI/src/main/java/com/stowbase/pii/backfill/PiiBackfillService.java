@@ -1,7 +1,7 @@
 package com.stowbase.pii.backfill;
 
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.pii.query.PiiQueryRepository;
 import java.util.List;

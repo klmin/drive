@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.starred.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.starred.converter.StarredRequestConverter;
 import com.stowbase.api.v1.starred.converter.StarredResponseConverter;
 import com.stowbase.api.v1.starred.request.StarredListRequest;
@@ -10,8 +8,10 @@ import com.stowbase.api.v1.starred.response.StarredListResponse;
 import com.stowbase.api.v1.starred.response.StarredSaveResponse;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.application.starred.StarredUseCase;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.RequiredApiScope;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;

@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.user.apikey.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.user.apikey.converter.UserApiKeyRequestConverter;
 import com.stowbase.api.v1.user.apikey.converter.UserApiKeyResponseConverter;
 import com.stowbase.api.v1.user.apikey.request.UserApiKeyCreateRequest;
@@ -12,8 +10,10 @@ import com.stowbase.api.v1.user.apikey.response.ApiKeyReissueResponse;
 import com.stowbase.application.apikey.ApiKeyActor;
 import com.stowbase.application.apikey.ApiKeyScope;
 import com.stowbase.application.apikey.ApiKeyUseCase;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantRestriction;

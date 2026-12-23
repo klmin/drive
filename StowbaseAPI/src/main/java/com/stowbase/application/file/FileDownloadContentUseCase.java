@@ -1,6 +1,6 @@
 package com.stowbase.application.file;
 
-import static com.stowbase.messagesource.keys.MessageKeys.FILE_DOWNLOAD_SIZE_EXCEEDED;
+import static com.stowbase.common.messagesource.keys.MessageKeys.FILE_DOWNLOAD_SIZE_EXCEEDED;
 
 import com.stowbase.application.file.command.FileDownloadCommand;
 import com.stowbase.application.file.converter.FileCommandConverter;
@@ -10,12 +10,12 @@ import com.stowbase.auditlog.aspect.annotation.AuditLog;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.messagesource.service.MessageSourceService;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.malware.guard.MalwareGuard;
-import com.stowbase.messagesource.service.MessageSourceService;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.storage.service.StorageService;
-import com.stowbase.util.MapStructUtil;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Base64;

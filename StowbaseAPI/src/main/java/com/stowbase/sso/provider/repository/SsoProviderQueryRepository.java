@@ -1,7 +1,14 @@
 package com.stowbase.sso.provider.repository;
 
 import com.stowbase.sso.provider.data.SsoProviderData;
-import com.stowbase.sso.provider.query.*;
+import com.stowbase.sso.provider.query.SsoProviderActiveCheckQuery;
+import com.stowbase.sso.provider.query.SsoProviderByProtocolQuery;
+import com.stowbase.sso.provider.query.SsoProviderDisplayNameCheckQuery;
+import com.stowbase.sso.provider.query.SsoProviderFindQuery;
+import com.stowbase.sso.provider.query.SsoProviderGlobalActiveCheckQuery;
+import com.stowbase.sso.provider.query.SsoProviderGlobalByProtocolQuery;
+import com.stowbase.sso.provider.query.SsoProviderGlobalListQuery;
+import com.stowbase.sso.provider.query.SsoProviderListQuery;
 import java.util.List;
 
 /**

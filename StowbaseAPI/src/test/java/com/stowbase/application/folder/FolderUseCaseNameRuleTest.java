@@ -10,7 +10,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import com.stowbase.application.folder.command.FolderCreateCommand;
 import com.stowbase.application.folder.converter.FolderCommandConverter;
 import com.stowbase.auditlog.service.ResourceAuditService;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.resource.service.ResourceRetryService;
 import org.junit.jupiter.api.DisplayName;

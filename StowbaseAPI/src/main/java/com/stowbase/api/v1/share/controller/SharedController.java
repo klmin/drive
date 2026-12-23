@@ -1,13 +1,13 @@
 package com.stowbase.api.v1.share.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.share.converter.SharedRequestConverter;
 import com.stowbase.api.v1.share.converter.SharedResponseConverter;
 import com.stowbase.api.v1.share.request.SharedListRequest;
 import com.stowbase.api.v1.share.response.SharedListResponse;
 import com.stowbase.application.share.ShareTargetUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantRestriction;

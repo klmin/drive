@@ -1,5 +1,6 @@
 package com.stowbase.share.target.converter;
 
+import com.stowbase.global.security.SecurityUtil;
 import com.stowbase.partition.ShareTargetPartitionKey;
 import com.stowbase.permission.model.Permissions;
 import com.stowbase.permission.model.ResourcePermissionWithFarthest;
@@ -15,8 +16,13 @@ import com.stowbase.share.target.dto.ShareTargetUpsertDto;
 import com.stowbase.share.target.dto.ShareTargetsSaveDto;
 import com.stowbase.share.target.entity.ShareTarget;
 import com.stowbase.share.target.key.ShareTargetDeleteKey;
-import com.stowbase.share.target.query.*;
-import com.stowbase.util.SecurityUtil;
+import com.stowbase.share.target.query.ShareTargetDeleteKeysQuery;
+import com.stowbase.share.target.query.ShareTargetDeleteResourceQuery;
+import com.stowbase.share.target.query.ShareTargetDeleteResourcesQuery;
+import com.stowbase.share.target.query.ShareTargetFindQuery;
+import com.stowbase.share.target.query.ShareTargetResourceUsersQuery;
+import com.stowbase.share.target.query.ShareTargetUsersQuery;
+import com.stowbase.share.target.query.UnsharedTargetsFindQuery;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;

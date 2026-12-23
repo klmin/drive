@@ -1,6 +1,6 @@
 package com.stowbase.email.util;
 
-import com.stowbase.httpclient.guard.OutboundAddressGuard;
+import com.stowbase.common.httpclient.guard.OutboundAddressGuard;
 import com.stowbase.smtpconfig.auth.OAuth2Authenticator;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.enums.AuthType;

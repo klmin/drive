@@ -13,6 +13,8 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.service.OutboxAppender;
 import com.stowbase.docai.config.DocumentAiProperty;
 import com.stowbase.docai.extract.DocumentExtractionService.Outcome;
 import com.stowbase.docai.metrics.DocumentAiMetrics;
@@ -25,8 +27,6 @@ import com.stowbase.docai.source.DocumentSource;
 import com.stowbase.docai.source.DocumentSourceReader;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
 import com.stowbase.malware.exception.MalwareBlockedException;
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.service.OutboxAppender;
 import com.stowbase.render.RenderProcessException;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.storage.exception.StorageErrorCode;

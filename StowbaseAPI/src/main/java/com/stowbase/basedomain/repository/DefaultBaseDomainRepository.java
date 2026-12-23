@@ -4,7 +4,7 @@ import static com.stowbase.jooq.Tables.TB_BASE_DOMAIN;
 import static org.jooq.impl.DSL.excluded;
 
 import com.stowbase.basedomain.entity.BaseDomain;
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;

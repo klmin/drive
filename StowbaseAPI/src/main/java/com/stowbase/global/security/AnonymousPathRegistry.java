@@ -1,6 +1,6 @@
 package com.stowbase.global.security;
 
-import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.common.annotation.AnonymousAccessible;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;

@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.stowbase.access.exception.AccessErrorCode;
 import com.stowbase.accessrestriction.repository.AccessAllowedIpRepository;
 import com.stowbase.common.StowbaseIntegrationTest;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.user.enums.RoleType;
 import java.util.List;
 import java.util.stream.Stream;

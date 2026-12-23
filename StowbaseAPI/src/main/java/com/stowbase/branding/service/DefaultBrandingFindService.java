@@ -6,7 +6,7 @@ import com.stowbase.branding.data.BrandingMetaData;
 import com.stowbase.branding.enums.BrandingImageType;
 import com.stowbase.branding.exception.BrandingErrorCode;
 import com.stowbase.branding.repository.BrandingQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
+import com.stowbase.common.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

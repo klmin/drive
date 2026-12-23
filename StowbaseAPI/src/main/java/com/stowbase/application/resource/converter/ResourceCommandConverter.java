@@ -1,10 +1,11 @@
 package com.stowbase.application.resource.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.application.resource.command.ResourceExistsCommand;
 import com.stowbase.application.resource.command.ResourceRenameCommand;
 import com.stowbase.application.resource.command.ResourceSearchCommand;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.time.StowbaseTime;
+import com.stowbase.common.util.SqlUtil;
 import com.stowbase.resource.dto.ResourceMoveDto;
 import com.stowbase.resource.dto.ResourceRenameDto;
 import com.stowbase.resource.enums.NameConflictPolicy;
@@ -13,9 +14,8 @@ import com.stowbase.resource.query.ResourceExistsQuery;
 import com.stowbase.resource.query.ResourceFindQuery;
 import com.stowbase.resource.query.ResourceHierarchyQuery;
 import com.stowbase.resource.query.ResourceListQuery;
-import com.stowbase.util.ResourceUtil;
-import com.stowbase.util.SqlUtil;
-import com.stowbase.util.file.FileExtractResult;
+import com.stowbase.resource.util.ResourceUtil;
+import com.stowbase.resource.util.file.FileExtractResult;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

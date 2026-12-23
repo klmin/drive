@@ -7,7 +7,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.systemconfig.data.OfficeData;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.tenant.exception.TenantErrorCode;

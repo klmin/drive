@@ -1,7 +1,7 @@
 package com.stowbase.tenant.addressing;
 
-import com.stowbase.app.properties.AppFrontProperty;
-import com.stowbase.util.RequestHostUtil;
+import com.stowbase.common.app.properties.AppFrontProperty;
+import com.stowbase.common.util.RequestHostUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;
 import lombok.AccessLevel;

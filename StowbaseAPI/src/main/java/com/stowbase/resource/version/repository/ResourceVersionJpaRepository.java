@@ -1,6 +1,6 @@
 package com.stowbase.resource.version.repository;
 
-import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.common.jpa.audit.UpdateStamp;
 import com.stowbase.resource.data.ResourceStorageKeyData;
 import com.stowbase.resource.version.data.ResourceVersionKeyData;
 import com.stowbase.resource.version.data.ResourceVersionRowData;

@@ -1,6 +1,6 @@
 package com.stowbase.signup.registry;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.signup.exception.SignupErrorCode;
 import com.stowbase.signup.service.SignupService;
 import com.stowbase.user.enums.SignupType;

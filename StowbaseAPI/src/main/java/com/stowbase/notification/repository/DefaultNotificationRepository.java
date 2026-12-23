@@ -2,10 +2,10 @@ package com.stowbase.notification.repository;
 
 import static com.stowbase.jooq.Tables.TB_NOTIFICATION;
 
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.jdbc.JdbcAudit;
-import com.stowbase.global.jooq.JooqBatches;
-import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.jdbc.JdbcAudit;
+import com.stowbase.common.jooq.JooqBatches;
+import com.stowbase.common.jpa.audit.UpdateStamp;
 import com.stowbase.jooq.tables.records.TbNotificationRecord;
 import com.stowbase.notification.command.NotificationWithEventBatchCommand;
 import com.stowbase.notification.entity.Notification;

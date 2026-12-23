@@ -1,11 +1,11 @@
 package com.stowbase.docai.config;
 
+import com.stowbase.common.outbox.model.OutboxEvent;
+import com.stowbase.common.outbox.model.OutboxMessage;
+import com.stowbase.common.outbox.model.OutboxTopics;
 import com.stowbase.docai.extract.DocumentExtractionService;
 import com.stowbase.docai.index.DocumentIndexingService;
 import com.stowbase.docai.metadata.DocumentMetadataService;
-import com.stowbase.outbox.model.OutboxEvent;
-import com.stowbase.outbox.model.OutboxMessage;
-import com.stowbase.outbox.model.OutboxTopics;
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,7 +1,7 @@
 package com.stowbase.global.security;
 
 import com.stowbase.apikey.enums.ApiKeyScope;
-import com.stowbase.util.LogSafe;
+import com.stowbase.common.util.LogSafe;
 import java.util.function.Supplier;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

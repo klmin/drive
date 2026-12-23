@@ -3,12 +3,12 @@ package com.stowbase.application.admin.csv;
 import com.stowbase.application.admin.csv.constraint.CountryCodeConstraint;
 import com.stowbase.application.admin.csv.constraint.EmailConstraint;
 import com.stowbase.application.admin.csv.constraint.PasswordConstraint;
-import com.stowbase.csv.annotation.CsvField;
-import com.stowbase.csv.annotation.CsvHeader;
-import com.stowbase.csv.annotation.CsvModel;
-import com.stowbase.csv.annotation.CsvRequiredTogether;
-import com.stowbase.csv.validation.normalizer.CountryCodeNormalizer;
-import com.stowbase.csv.validation.normalizer.PhoneNumberNormalizer;
+import com.stowbase.common.csv.annotation.CsvField;
+import com.stowbase.common.csv.annotation.CsvHeader;
+import com.stowbase.common.csv.annotation.CsvModel;
+import com.stowbase.common.csv.annotation.CsvRequiredTogether;
+import com.stowbase.common.csv.validation.normalizer.CountryCodeNormalizer;
+import com.stowbase.common.csv.validation.normalizer.PhoneNumberNormalizer;
 import com.stowbase.user.entity.User;
 import lombok.Getter;
 

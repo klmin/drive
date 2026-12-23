@@ -1,8 +1,8 @@
 package com.stowbase.global.service;
 
-import static com.stowbase.constants.StowbaseConstants.*;
+import static com.stowbase.common.constants.StowbaseConstants.*;
 
-import com.stowbase.app.properties.AppFrontProperty;
+import com.stowbase.common.app.properties.AppFrontProperty;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.service.TenantFindService;

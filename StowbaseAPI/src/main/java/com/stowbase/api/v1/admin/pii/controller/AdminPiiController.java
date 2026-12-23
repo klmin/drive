@@ -1,12 +1,12 @@
 package com.stowbase.api.v1.admin.pii.controller;
 
-import com.stowbase.api.page.CursorApiPage;
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.pii.request.PiiSettingRequest;
 import com.stowbase.api.v1.admin.pii.response.PiiHighFileResponse;
 import com.stowbase.api.v1.admin.pii.response.PiiStatusResponse;
 import com.stowbase.api.v1.admin.pii.usecase.AdminPiiUseCase;
+import com.stowbase.common.page.CursorApiPage;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

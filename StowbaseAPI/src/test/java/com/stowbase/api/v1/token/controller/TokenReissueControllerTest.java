@@ -3,9 +3,9 @@ package com.stowbase.api.v1.token.controller;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.token.response.TokenResponse;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.response.ApiResponse;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;

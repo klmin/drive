@@ -5,7 +5,7 @@ import com.stowbase.accessrestriction.cache.AccessPolicyCache;
 import com.stowbase.accessrestriction.entity.AccessAllowedIp;
 import com.stowbase.accessrestriction.repository.AccessAllowedIpQueryRepository;
 import com.stowbase.accessrestriction.repository.AccessAllowedIpRepository;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.user.enums.RoleType;
 import java.net.Inet4Address;
 import java.net.InetAddress;

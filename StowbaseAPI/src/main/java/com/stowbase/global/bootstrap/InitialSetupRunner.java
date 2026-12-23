@@ -1,7 +1,7 @@
 package com.stowbase.global.bootstrap;
 
 import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.license.repository.LicenseQueryRepository;
 import com.stowbase.license.service.LicenseService;
 import com.stowbase.systemconfig.enums.SystemConfigKey;

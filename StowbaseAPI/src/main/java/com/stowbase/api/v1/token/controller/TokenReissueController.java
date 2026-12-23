@@ -1,12 +1,12 @@
 package com.stowbase.api.v1.token.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.token.response.TokenResponse;
 import com.stowbase.api.v1.token.usecase.TokenReissueUseCase;
 import com.stowbase.auth.cookie.AuthCookieManager;
 import com.stowbase.auth.exception.AuthErrorCode;
-import com.stowbase.global.annotation.AnonymousAccessible;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.annotation.AnonymousAccessible;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.Operation;

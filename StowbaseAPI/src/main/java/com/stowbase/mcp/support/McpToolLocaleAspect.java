@@ -1,9 +1,9 @@
 package com.stowbase.mcp.support;
 
+import com.stowbase.global.security.SecurityUtil;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.UserLanguage;
 import com.stowbase.user.repository.UserQueryRepository;
-import com.stowbase.util.SecurityUtil;
 import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.ProceedingJoinPoint;

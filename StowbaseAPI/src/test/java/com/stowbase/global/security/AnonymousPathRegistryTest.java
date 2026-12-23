@@ -3,7 +3,7 @@ package com.stowbase.global.security;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.common.annotation.AnonymousAccessible;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

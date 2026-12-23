@@ -1,18 +1,18 @@
 package com.stowbase.application.starred;
 
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.starred.command.StarredListCommand;
 import com.stowbase.application.starred.command.StarredSaveCommand;
 import com.stowbase.application.starred.converter.StarredCommandConverter;
 import com.stowbase.application.starred.converter.StarredInfoConverter;
 import com.stowbase.application.starred.info.StarredListInfo;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.resource.converter.ResourceConverter;
 import com.stowbase.resource.service.ResourceFindService;
 import com.stowbase.starred.data.StarredResourceShareData;
 import com.stowbase.starred.enums.StarredSortField;
 import com.stowbase.starred.service.StarredFindService;
 import com.stowbase.starred.service.StarredService;
-import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

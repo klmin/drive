@@ -1,6 +1,5 @@
 package com.stowbase.api.v1.resource.converter;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.v1.resource.request.ResourceDownloadRequest;
 import com.stowbase.api.v1.resource.request.ResourceExistsRequest;
 import com.stowbase.api.v1.resource.request.ResourceFindRequest;
@@ -9,6 +8,7 @@ import com.stowbase.application.resource.command.ResourceDownloadCommand;
 import com.stowbase.application.resource.command.ResourceExistsCommand;
 import com.stowbase.application.resource.command.ResourceFindCommand;
 import com.stowbase.application.resource.command.ResourceSearchCommand;
+import com.stowbase.common.page.request.CursorPagingRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

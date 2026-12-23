@@ -1,6 +1,6 @@
 package com.stowbase.branding.enums;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.Set;

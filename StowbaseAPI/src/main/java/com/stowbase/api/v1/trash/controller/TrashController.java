@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.trash.controller;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.trash.converter.TrashRequestConverter;
 import com.stowbase.api.v1.trash.converter.TrashResponseConverter;
 import com.stowbase.api.v1.trash.request.TrashFileRestoreRequest;
@@ -10,8 +8,10 @@ import com.stowbase.api.v1.trash.request.TrashListRequest;
 import com.stowbase.api.v1.trash.response.TrashListResponse;
 import com.stowbase.apikey.enums.ApiKeyScope;
 import com.stowbase.application.trash.TrashUseCase;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.page.request.CursorPagingRequest;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.global.security.RequiredApiScope;
 import io.swagger.v3.oas.annotations.Operation;

@@ -1,6 +1,6 @@
 package com.stowbase.resource.support;
 
-import com.stowbase.api.page.CursorType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 

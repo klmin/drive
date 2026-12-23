@@ -2,10 +2,10 @@ package com.stowbase.user.repository;
 
 import static com.stowbase.jooq.Tables.TB_USER;
 
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.jdbc.JdbcAudit;
-import com.stowbase.global.jooq.JooqBatches;
-import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.jdbc.JdbcAudit;
+import com.stowbase.common.jooq.JooqBatches;
+import com.stowbase.common.jpa.audit.UpdateStamp;
 import com.stowbase.jooq.tables.records.TbUserRecord;
 import com.stowbase.user.data.LoginAttempt;
 import com.stowbase.user.entity.User;
@@ -13,7 +13,9 @@ import com.stowbase.user.enums.MfaMethod;
 import com.stowbase.user.enums.MfaStatus;
 import com.stowbase.user.enums.UserStatus;
 import com.stowbase.user.exception.UserErrorCode;
-import com.stowbase.user.query.*;
+import com.stowbase.user.query.AdminUserBulkUpdateQuery;
+import com.stowbase.user.query.UserDeleteMarkQuery;
+import com.stowbase.user.query.UserMfaQuery;
 import com.stowbase.user.util.LoginLockPolicy;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;

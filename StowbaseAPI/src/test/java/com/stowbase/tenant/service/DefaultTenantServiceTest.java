@@ -8,7 +8,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 import com.stowbase.api.v1.auth.enums.LoginType;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.cache.HostTenantCache;
 import com.stowbase.tenant.converter.TenantConverter;

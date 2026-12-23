@@ -1,10 +1,10 @@
 package com.stowbase.external.ceph.dashboard.config;
 
+import com.stowbase.common.restclient.config.RestClientFactory;
 import com.stowbase.external.ceph.dashboard.auth.CephTokenManager;
 import com.stowbase.external.ceph.dashboard.client.CephDashboardAuthClient;
 import com.stowbase.external.ceph.dashboard.client.CephDashboardClient;
 import com.stowbase.external.ceph.dashboard.interceptor.CephDashboardAuthInterceptor;
-import com.stowbase.restclient.config.RestClientFactory;
 import com.stowbase.storage.condition.ConditionalOnStorageType;
 import com.stowbase.storage.enums.StorageType;
 import com.stowbase.storage.properties.StorageAdminProperty;

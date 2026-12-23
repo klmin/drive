@@ -1,10 +1,10 @@
 package com.stowbase.tenant.service;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.query.TenantListQuery;
 import com.stowbase.tenant.repository.TenantQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

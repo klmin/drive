@@ -1,6 +1,6 @@
 package com.stowbase.notification.repository;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.notification.data.NotificationData;
 import com.stowbase.notification.data.NotificationReadStateData;
 import com.stowbase.notification.query.NotificationListQuery;

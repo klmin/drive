@@ -1,12 +1,12 @@
 package com.stowbase.application.folder.converter;
 
 import com.stowbase.application.folder.command.FolderCreateCommand;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.resource.dto.folder.FolderUploadDto;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.query.ResourceHierarchyQuery;
-import com.stowbase.util.MapStructUtil;
-import com.stowbase.util.ResourceUtil;
-import com.stowbase.util.file.FileExtractResult;
+import com.stowbase.resource.util.ResourceUtil;
+import com.stowbase.resource.util.file.FileExtractResult;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

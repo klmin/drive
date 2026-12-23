@@ -2,9 +2,9 @@ package com.stowbase.resource.repository;
 
 import static org.jooq.impl.DSL.*;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.jooq.JooqCursors;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
-import com.stowbase.global.jooq.JooqCursors;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;

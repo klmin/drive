@@ -1,5 +1,6 @@
 package com.stowbase.user.role.service.impl;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.exception.UserErrorCode;
@@ -9,7 +10,6 @@ import com.stowbase.user.role.entity.UserRole;
 import com.stowbase.user.role.repository.UserRoleQueryRepository;
 import com.stowbase.user.role.repository.UserRoleRepository;
 import com.stowbase.user.role.service.UserRoleService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;

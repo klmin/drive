@@ -1,8 +1,8 @@
 package com.stowbase.tenant.addressing;
 
 import com.stowbase.basedomain.data.BaseDomainData;
-import com.stowbase.common.validation.DomainValidator;
 import com.stowbase.tenant.data.TenantData;
+import com.stowbase.user.validation.DomainValidator;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**

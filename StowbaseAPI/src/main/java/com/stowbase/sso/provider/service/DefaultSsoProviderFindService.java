@@ -1,5 +1,6 @@
 package com.stowbase.sso.provider.service;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.sso.protocol.data.SsoLoginConfigData;
 import com.stowbase.sso.protocol.data.SsoProtocolData;
 import com.stowbase.sso.protocol.factory.SsoProtocolQueryFactory;
@@ -13,7 +14,6 @@ import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
 import com.stowbase.sso.provider.query.SsoProviderListQuery;
 import com.stowbase.sso.provider.repository.SsoProviderQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import java.util.function.Function;
 import java.util.stream.Collectors;

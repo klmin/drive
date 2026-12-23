@@ -1,10 +1,10 @@
 package com.stowbase.weboffice.httpstorage;
 
-import com.stowbase.api.response.ApiResponse;
-import com.stowbase.global.annotation.AnonymousAccessible;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.annotation.AnonymousAccessible;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.response.ApiResponse;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
@@ -67,7 +67,7 @@ public class HttpStorageSessionController {
 
     public record OpenResponse(String url, Long expiresAt) {}
 
-    @com.stowbase.global.config.externalapi.ExternalApi
+    @com.stowbase.common.config.externalapi.ExternalApi
     @com.stowbase.global.security.RequiredApiScope(com.stowbase.apikey.enums.ApiKeyScope.WRITE)
     @PostMapping("/api/v1/office/client-sessions")
     @AnonymousAccessible

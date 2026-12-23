@@ -1,9 +1,8 @@
 package com.stowbase.mcp.tool;
 
-import com.stowbase.api.page.CursorType;
 import com.stowbase.application.trash.TrashUseCase;
 import com.stowbase.application.trash.command.TrashListCommand;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.security.McpToolScope;
@@ -12,6 +11,7 @@ import com.stowbase.mcp.tool.converter.TrashToolConverter;
 import com.stowbase.mcp.tool.response.TrashListToolResponse;
 import com.stowbase.mcp.util.McpToolParams;
 import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.trash.enums.TrashSortField;
 import com.stowbase.user.enums.RoleType;

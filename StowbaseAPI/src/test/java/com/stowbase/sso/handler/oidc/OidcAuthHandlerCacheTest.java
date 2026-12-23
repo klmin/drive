@@ -7,7 +7,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.github.benmanes.caffeine.cache.Ticker;
-import com.stowbase.restclient.config.RestClientFactory;
+import com.stowbase.common.restclient.config.RestClientFactory;
 import com.stowbase.sso.handler.params.OidcCallbackParams;
 import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
 import com.sun.net.httpserver.HttpServer;

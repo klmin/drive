@@ -2,6 +2,7 @@ package com.stowbase.user.admin.service.impl;
 
 import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.license.service.LicenseService.SeatPolicy;
 import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
 import com.stowbase.user.admin.dto.AdminUserSaveDto;
@@ -17,7 +18,6 @@ import com.stowbase.user.query.UserDeleteMarkQuery;
 import com.stowbase.user.repository.UserRepository;
 import com.stowbase.user.role.dto.UserRoleAssignmentDto;
 import com.stowbase.user.role.service.UserRoleService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;

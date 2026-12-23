@@ -1,5 +1,6 @@
 package com.stowbase.sso.protocol.oidc.service;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.sso.protocol.data.SsoLoginConfigData;
 import com.stowbase.sso.protocol.data.SsoProtocolData;
 import com.stowbase.sso.protocol.oidc.converter.OidcConfigConverter;
@@ -9,7 +10,6 @@ import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
 import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
 import com.stowbase.sso.protocol.service.SsoProtocolFindService;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

@@ -1,7 +1,7 @@
 package com.stowbase.api.v1.auth.mfa.response;
 
 import com.stowbase.auth.result.LoginMfaSetupResult;
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import java.time.Instant;
 
 public record MfaSetupResponse(

@@ -8,13 +8,13 @@ import static com.stowbase.jooq.Tables.TB_SHARE;
 import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
 import static com.stowbase.jooq.Tables.TB_USER;
 
+import com.stowbase.common.jooq.JooqBatches;
 import com.stowbase.docai.extract.DocumentChunk;
 import com.stowbase.docai.extract.ExtractedText;
 import com.stowbase.docai.model.DocumentIndexState;
 import com.stowbase.docai.model.DocumentIndexStatus;
 import com.stowbase.docai.source.DocumentSource;
 import com.stowbase.docai.summary.DocumentSummary;
-import com.stowbase.global.jooq.JooqBatches;
 import com.stowbase.jooq.tables.records.TbDocumentIndexRecord;
 import java.time.Instant;
 import java.util.Collection;

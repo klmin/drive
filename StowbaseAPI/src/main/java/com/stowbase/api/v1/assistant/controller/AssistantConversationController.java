@@ -1,7 +1,5 @@
 package com.stowbase.api.v1.assistant.controller;
 
-import com.stowbase.api.page.CursorApiPage;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.assistant.request.ConversationListRequest;
 import com.stowbase.api.v1.assistant.request.ConversationReplyRequest;
 import com.stowbase.api.v1.assistant.request.ConversationStartRequest;
@@ -10,6 +8,8 @@ import com.stowbase.api.v1.assistant.response.AssistantConversationSummaryRespon
 import com.stowbase.api.v1.assistant.response.AssistantStartResponse;
 import com.stowbase.api.v1.assistant.response.AssistantTurnResponse;
 import com.stowbase.api.v1.assistant.usecase.AssistantUseCase;
+import com.stowbase.common.page.CursorApiPage;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.docai.assistant.Conversation;
 import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;

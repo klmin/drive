@@ -7,10 +7,10 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
+import com.stowbase.common.messagesource.service.MessageSourceService;
 import com.stowbase.email.dto.ShareTargetAddedEmailDto;
 import com.stowbase.email.template.service.EmailTemplateFindService;
 import com.stowbase.email.util.MailSenderFactory;
-import com.stowbase.messagesource.service.MessageSourceService;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.service.SmtpConfigFindService;

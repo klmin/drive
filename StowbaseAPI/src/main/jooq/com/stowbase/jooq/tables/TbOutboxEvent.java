@@ -4,12 +4,12 @@
 package com.stowbase.jooq.tables;
 
 
+import com.stowbase.common.outbox.model.AggregateType;
+import com.stowbase.common.outbox.model.OutboxEventType;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Indexes;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbOutboxEventRecord;
-import com.stowbase.outbox.model.AggregateType;
-import com.stowbase.outbox.model.OutboxEventType;
 
 import java.time.Instant;
 import java.util.Arrays;

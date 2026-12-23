@@ -2,7 +2,7 @@ package com.stowbase.user.quota.alert.state.repository;
 
 import static com.stowbase.jooq.Tables.TB_USER_QUOTA_ALERT_STATE;
 
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
 import java.time.Instant;
 import java.util.List;

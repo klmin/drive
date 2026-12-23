@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.user.pendingdelete.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;

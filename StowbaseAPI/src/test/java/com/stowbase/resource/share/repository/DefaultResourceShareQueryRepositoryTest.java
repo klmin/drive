@@ -3,12 +3,12 @@ package com.stowbase.resource.share.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceSortField;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.query.ResourceListQuery;

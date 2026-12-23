@@ -5,8 +5,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.stowbase.abstracts.AbstractMvcTest;
 import com.stowbase.api.v1.build.response.BuildResponse;
+import com.stowbase.common.util.DateUtil;
 import com.stowbase.config.security.WithMockUserCustom;
-import com.stowbase.util.DateUtil;
 import java.time.LocalDateTime;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;

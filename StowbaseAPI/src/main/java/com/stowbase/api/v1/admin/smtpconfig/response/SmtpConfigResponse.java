@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.admin.smtpconfig.response;
 
-import com.stowbase.global.time.StowbaseIsoLocalDateTimeFormat;
+import com.stowbase.common.time.StowbaseIsoLocalDateTimeFormat;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.enums.AuthType;
 import com.stowbase.smtpconfig.enums.EncryptionType;

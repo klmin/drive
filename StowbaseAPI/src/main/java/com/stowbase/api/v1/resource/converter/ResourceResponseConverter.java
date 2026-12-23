@@ -1,14 +1,10 @@
 package com.stowbase.api.v1.resource.converter;
 
-import com.stowbase.api.page.CursorApiPage;
-import com.stowbase.api.response.DownloadLinkResponse;
-import com.stowbase.api.response.StreamingDownloadResponse;
 import com.stowbase.api.v1.resource.response.ResourceDetailResponse;
 import com.stowbase.api.v1.resource.response.ResourceExistsResponse;
 import com.stowbase.api.v1.resource.response.ResourceListResponse;
 import com.stowbase.api.v1.resource.response.ResourceShareLinkResponse;
 import com.stowbase.api.v1.resource.response.ResourceTreeResponse;
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.resource.info.ResourceDetailInfo;
 import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.application.resource.info.ResourceExistsInfo;
@@ -16,8 +12,12 @@ import com.stowbase.application.resource.info.ResourceListInfo;
 import com.stowbase.application.resource.info.ResourceShareLinkInfo;
 import com.stowbase.application.resource.info.ResourceTreeInfo;
 import com.stowbase.application.resource.info.ResourceZipStreamInfo;
-import com.stowbase.constants.StowbaseConstants;
-import com.stowbase.util.ResourceUtil;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.page.CursorApiPage;
+import com.stowbase.common.page.info.CursorPageInfo;
+import com.stowbase.common.response.DownloadLinkResponse;
+import com.stowbase.common.response.StreamingDownloadResponse;
+import com.stowbase.resource.util.ResourceUtil;
 import java.util.List;
 import org.mapstruct.Mapper;
 

@@ -3,9 +3,9 @@ package com.stowbase.tenant.addressing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
-import com.stowbase.app.properties.AppFrontProperty;
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.common.app.properties.AppFrontProperty;
 import com.stowbase.tenant.cache.HostTenantCache;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.enums.TenantStatus;

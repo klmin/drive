@@ -1,10 +1,23 @@
 package com.stowbase.api.v1.admin.systemconfig.controller;
 
-import com.stowbase.api.response.ApiResponse;
-import com.stowbase.api.v1.admin.systemconfig.request.*;
-import com.stowbase.api.v1.admin.systemconfig.response.*;
+import com.stowbase.api.v1.admin.systemconfig.request.AccessRestrictionUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.request.FileSizeLimitUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.request.GeneralUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.request.IntellectUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.request.MfaStatusUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.response.AccessRestrictionResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.FileSizeLimitResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.GeneralResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.IntellectResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.MfaStatusResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.OfficeResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.ShareExistsResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.StorageQuotaResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.StorageResponse;
 import com.stowbase.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantRestriction;

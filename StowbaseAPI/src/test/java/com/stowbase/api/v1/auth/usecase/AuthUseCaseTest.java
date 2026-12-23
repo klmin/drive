@@ -8,7 +8,7 @@ import com.stowbase.api.v1.auth.response.LoginConfigResponse;
 import com.stowbase.auth.result.LoginConfigResult;
 import com.stowbase.auth.service.AuthService;
 import com.stowbase.auth.service.LoginConfigService;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
 import org.junit.jupiter.api.AfterEach;

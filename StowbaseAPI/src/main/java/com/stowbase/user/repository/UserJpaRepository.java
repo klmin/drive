@@ -1,6 +1,6 @@
 package com.stowbase.user.repository;
 
-import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.common.jpa.audit.UpdateStamp;
 import com.stowbase.user.data.UserAuthData;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.data.UserQuotaData;

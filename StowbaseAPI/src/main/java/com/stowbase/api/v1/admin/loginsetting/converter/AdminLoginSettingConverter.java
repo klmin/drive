@@ -7,7 +7,7 @@ import com.stowbase.api.v1.common.loginsetting.request.ProviderItemRequest;
 import com.stowbase.api.v1.common.loginsetting.response.JwtConfigResponse;
 import com.stowbase.api.v1.common.loginsetting.response.OidcConfigResponse;
 import com.stowbase.api.v1.common.loginsetting.response.SsoProtocolConfigResponse;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.sso.protocol.dto.SsoProtocolUpsertDto;
 import com.stowbase.sso.protocol.exception.SsoProtocolErrorCode;
 import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;

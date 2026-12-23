@@ -3,7 +3,7 @@ package com.stowbase.cleanup.storage.service;
 import com.stowbase.cleanup.storage.data.StorageDeletionData;
 import com.stowbase.cleanup.storage.query.StorageDeletionFailQuery;
 import com.stowbase.cleanup.storage.repository.StorageDeletionRepository;
-import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.common.jdbc.JdbcAudit;
 import com.stowbase.thumbnail.repository.ThumbnailRepository;
 import com.stowbase.thumbnail.service.ThumbnailStorage;
 import java.time.Duration;

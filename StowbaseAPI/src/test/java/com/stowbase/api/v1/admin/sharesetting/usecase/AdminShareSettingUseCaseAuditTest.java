@@ -9,7 +9,7 @@ import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveReque
 import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.result.EffectiveShareSetting;
 import com.stowbase.share.setting.result.ResolvedShareSetting;

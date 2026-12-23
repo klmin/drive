@@ -5,8 +5,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
-import com.stowbase.global.ratelimit.LocalRateLimiter;
-import com.stowbase.global.ratelimit.RateLimiter;
+import com.stowbase.common.ratelimit.LocalRateLimiter;
+import com.stowbase.common.ratelimit.RateLimiter;
 import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;

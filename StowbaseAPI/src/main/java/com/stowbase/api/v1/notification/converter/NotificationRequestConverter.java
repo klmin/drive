@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.notification.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
-import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.v1.notification.request.NotificationListRequest;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.request.CursorPagingRequest;
 import com.stowbase.notification.dto.NotificationAllReadDto;
 import com.stowbase.notification.dto.NotificationReadDto;
 import com.stowbase.notification.query.NotificationListQuery;

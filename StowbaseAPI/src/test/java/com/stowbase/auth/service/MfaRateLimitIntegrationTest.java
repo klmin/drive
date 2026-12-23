@@ -5,9 +5,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.stowbase.auth.utils.JwtProvider;
 import com.stowbase.common.ServiceTest;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.ratelimit.RateLimitExceededException;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.ratelimit.RateLimitExceededException;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.user.entity.Password;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.RoleType;

@@ -6,7 +6,7 @@ import com.stowbase.auditlog.enums.EventCategory;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.lookup.tenant.TenantNameResolver;
 import com.stowbase.auditlog.payload.AuditLogPayload;
-import com.stowbase.userlog.service.IpLocationService;
+import com.stowbase.common.geoip.IpLocationService;
 import com.thinkfree.governance.sdk.model.Account;
 import com.thinkfree.governance.sdk.model.Actor;
 import com.thinkfree.governance.sdk.model.Change;

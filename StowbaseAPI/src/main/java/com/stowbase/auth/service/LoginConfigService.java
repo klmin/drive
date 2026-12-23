@@ -3,7 +3,7 @@ package com.stowbase.auth.service;
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.result.LoginConfigResult;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.sso.protocol.data.SsoLoginConfigData;
 import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import com.stowbase.sso.provider.service.SsoProviderFindService;

@@ -9,7 +9,7 @@ import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.auditlog.support.UserInfoUpdateAuditSupport;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.common.objectmapper.util.ObjectMapperUtil;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.data.UserPendingDeleteData;
 import com.stowbase.user.enums.RoleType;

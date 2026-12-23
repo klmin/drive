@@ -1,8 +1,8 @@
 package com.stowbase.api.v1.resource.response;
 
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import com.stowbase.docai.label.DocumentTag;
 import com.stowbase.docai.label.DocumentType;
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import com.stowbase.malware.model.MalwareScanStatus;
 import com.stowbase.pii.detect.PiiLevel;
 import com.stowbase.pii.detect.PiiType;

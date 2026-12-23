@@ -1,5 +1,6 @@
 package com.stowbase.user.service.impl;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.user.converter.UserConverter;
 import com.stowbase.user.data.UserAuthData;
 import com.stowbase.user.data.UserBulkStatusData;
@@ -16,7 +17,6 @@ import com.stowbase.user.query.UserBulkStatusQuery;
 import com.stowbase.user.query.UserListQuery;
 import com.stowbase.user.repository.UserQueryRepository;
 import com.stowbase.user.service.UserFindService;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;

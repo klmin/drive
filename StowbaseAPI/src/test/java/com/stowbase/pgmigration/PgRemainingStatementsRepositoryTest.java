@@ -3,7 +3,6 @@ package com.stowbase.pgmigration;
 import static com.stowbase.fixture.UserFixture.TEST_USER_01;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.branding.entity.Branding;
 import com.stowbase.branding.repository.BrandingQueryRepository;
@@ -12,6 +11,7 @@ import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
 import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
 import com.stowbase.cleanup.trash.repository.TrashCleanUpQueryRepository;
 import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.oauth2.connection.repository.OAuth2ClientConnectionRepository;
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;

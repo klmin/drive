@@ -5,7 +5,7 @@ package com.stowbase.jooq.tables;
 
 
 import com.stowbase.api.v1.auth.enums.LoginType;
-import com.stowbase.global.jooq.YnBooleanConverter;
+import com.stowbase.common.jooq.YnBooleanConverter;
 import com.stowbase.jooq.DefaultSchema;
 import com.stowbase.jooq.Keys;
 import com.stowbase.jooq.tables.records.TbSuperAdminLoginSettingRecord;

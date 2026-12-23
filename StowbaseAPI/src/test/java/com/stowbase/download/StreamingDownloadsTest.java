@@ -10,16 +10,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.stowbase.common.exception.ApiGlobalExceptionHandler;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.common.file.model.FileOpener;
 import com.stowbase.common.file.model.FileRange;
-import com.stowbase.global.exception.ApiGlobalExceptionHandler;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.resource.util.ResourceUtil;
+import com.stowbase.resource.util.exception.ResourceUtilErrorCode;
 import com.stowbase.storage.exception.RangeNotSatisfiableException;
 import com.stowbase.storage.exception.StorageErrorCode;
 import com.stowbase.storage.exception.StorageException;
-import com.stowbase.util.ResourceUtil;
-import com.stowbase.util.exception.ResourceUtilErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.ByteArrayInputStream;

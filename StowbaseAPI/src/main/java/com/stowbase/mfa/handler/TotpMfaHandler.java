@@ -1,6 +1,7 @@
 package com.stowbase.mfa.handler;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.mfa.exception.MfaErrorCode;
 import com.stowbase.mfa.properties.MfaProperty;
 import com.stowbase.mfa.result.MfaSetupResult;
@@ -9,7 +10,6 @@ import com.stowbase.user.data.UserAuthData;
 import com.stowbase.user.enums.MfaMethod;
 import com.stowbase.user.service.UserFindService;
 import com.stowbase.user.service.UserService;
-import com.stowbase.valid.StowbaseAssert;
 import dev.samstevens.totp.code.CodeVerifier;
 import dev.samstevens.totp.code.HashingAlgorithm;
 import dev.samstevens.totp.secret.SecretGenerator;

@@ -6,7 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 import static org.mockito.BDDMockito.given;
 
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.entity.Resource;

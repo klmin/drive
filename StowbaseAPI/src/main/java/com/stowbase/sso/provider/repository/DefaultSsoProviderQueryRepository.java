@@ -1,10 +1,17 @@
 package com.stowbase.sso.provider.repository;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.sso.provider.data.SsoProviderData;
 import com.stowbase.sso.provider.enums.SsoProviderScope;
 import com.stowbase.sso.provider.enums.SsoProviderStatus;
-import com.stowbase.sso.provider.query.*;
+import com.stowbase.sso.provider.query.SsoProviderActiveCheckQuery;
+import com.stowbase.sso.provider.query.SsoProviderByProtocolQuery;
+import com.stowbase.sso.provider.query.SsoProviderDisplayNameCheckQuery;
+import com.stowbase.sso.provider.query.SsoProviderFindQuery;
+import com.stowbase.sso.provider.query.SsoProviderGlobalActiveCheckQuery;
+import com.stowbase.sso.provider.query.SsoProviderGlobalByProtocolQuery;
+import com.stowbase.sso.provider.query.SsoProviderGlobalListQuery;
+import com.stowbase.sso.provider.query.SsoProviderListQuery;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;

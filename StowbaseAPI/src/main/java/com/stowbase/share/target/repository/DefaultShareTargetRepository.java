@@ -4,9 +4,9 @@ import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
 import static org.jooq.impl.DSL.excluded;
 import static org.jooq.impl.DSL.row;
 
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.global.jdbc.JdbcAudit;
-import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.jdbc.JdbcAudit;
+import com.stowbase.common.jooq.JooqBatches;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.target.entity.ShareTarget;
 import com.stowbase.share.target.exception.ShareTargetErrorCode;

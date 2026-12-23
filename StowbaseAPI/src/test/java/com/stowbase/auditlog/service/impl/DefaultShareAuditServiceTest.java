@@ -9,7 +9,7 @@ import com.stowbase.auditlog.context.AuditLogContextHolder;
 import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.support.ShareAuditSupport;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.common.objectmapper.util.ObjectMapperUtil;
 import com.stowbase.share.data.ShareWithTargetsData;
 import com.stowbase.share.target.dto.ShareTargetUpsertDto;
 import com.stowbase.user.data.UserData;

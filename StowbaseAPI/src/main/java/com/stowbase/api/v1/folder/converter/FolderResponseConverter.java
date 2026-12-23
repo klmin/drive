@@ -1,13 +1,13 @@
 package com.stowbase.api.v1.folder.converter;
 
-import com.stowbase.api.response.DownloadLinkResponse;
-import com.stowbase.api.response.StreamingDownloadResponse;
 import com.stowbase.api.v1.folder.response.FolderUploadResponse;
 import com.stowbase.application.folder.info.FolderCreateInfo;
 import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
 import com.stowbase.application.resource.info.ResourceZipStreamInfo;
-import com.stowbase.constants.StowbaseConstants;
-import com.stowbase.util.ResourceUtil;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.response.DownloadLinkResponse;
+import com.stowbase.common.response.StreamingDownloadResponse;
+import com.stowbase.resource.util.ResourceUtil;
 import org.mapstruct.Mapper;
 
 /**

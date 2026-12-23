@@ -1,6 +1,6 @@
 package com.stowbase.api.v1.user.response;
 
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.DefaultLandingPage;
 import com.stowbase.user.enums.RoleType;

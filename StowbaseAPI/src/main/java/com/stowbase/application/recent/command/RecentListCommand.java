@@ -1,7 +1,7 @@
 package com.stowbase.application.recent.command;
 
-import com.stowbase.api.page.CursorType;
-import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.page.CursorType;
+import com.stowbase.resource.enums.FileType;
 import com.stowbase.resource.enums.ResourceType;
 import java.time.LocalDate;
 import lombok.Builder;

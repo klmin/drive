@@ -1,9 +1,9 @@
 package com.stowbase.smtpconfig.service;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.exception.SmtpConfigErrorCode;
 import com.stowbase.smtpconfig.repository.SmtpConfigQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

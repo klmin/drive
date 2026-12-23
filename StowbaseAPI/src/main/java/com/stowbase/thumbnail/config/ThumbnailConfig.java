@@ -1,6 +1,6 @@
 package com.stowbase.thumbnail.config;
 
-import com.stowbase.outbox.model.OutboxTopics;
+import com.stowbase.common.outbox.model.OutboxTopics;
 import com.stowbase.thumbnail.service.ThumbnailGenerator;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.config.TopicConfig;

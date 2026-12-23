@@ -1,6 +1,6 @@
 package com.stowbase.oauth2.connection.response;
 
-import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.common.annotation.StowbaseDateTimeFormat;
 import java.time.Instant;
 import java.util.List;
 

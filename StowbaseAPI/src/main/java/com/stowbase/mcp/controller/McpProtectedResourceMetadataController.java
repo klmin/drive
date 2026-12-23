@@ -1,11 +1,11 @@
 package com.stowbase.mcp.controller;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.util.LogSafe;
 import com.stowbase.mcp.constants.McpConstants;
 import com.stowbase.mcp.response.McpProtectedResourceMetadataResponse;
 import com.stowbase.mcp.util.McpUrls;
 import com.stowbase.oauth2.enums.OAuth2Scope;
-import com.stowbase.util.LogSafe;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;

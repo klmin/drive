@@ -1,6 +1,6 @@
 package com.stowbase.resource.repository;
 
-import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.common.jpa.audit.UpdateStamp;
 import com.stowbase.resource.data.ResourceDetailData;
 import com.stowbase.resource.data.ResourceLinkTokenData;
 import com.stowbase.resource.data.ResourcePathData;

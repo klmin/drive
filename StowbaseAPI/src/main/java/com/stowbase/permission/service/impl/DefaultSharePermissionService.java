@@ -1,10 +1,10 @@
 package com.stowbase.permission.service.impl;
 
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.SharePermissionFindService;
 import com.stowbase.permission.service.SharePermissionService;
-import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

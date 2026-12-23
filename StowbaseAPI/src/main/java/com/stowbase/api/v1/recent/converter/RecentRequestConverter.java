@@ -1,10 +1,10 @@
 package com.stowbase.api.v1.recent.converter;
 
-import com.stowbase.api.page.request.CursorPagingRequest;
 import com.stowbase.api.v1.recent.request.RecentListRequest;
 import com.stowbase.api.v1.recent.request.RecentSaveRequest;
 import com.stowbase.application.recent.command.RecentListCommand;
 import com.stowbase.application.recent.command.RecentSaveCommand;
+import com.stowbase.common.page.request.CursorPagingRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

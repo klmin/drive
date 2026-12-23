@@ -1,7 +1,7 @@
 package com.stowbase.upload.session.service;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.file.model.FileData;
-import com.stowbase.global.exception.ApiRuntimeException;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.support.RequestActor;
 import com.stowbase.quota.exception.QuotaErrorCode;

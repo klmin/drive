@@ -2,8 +2,8 @@ package com.stowbase.mcp.config;
 
 import com.stowbase.apikey.service.ApiKeyFindService;
 import com.stowbase.apikey.service.ApiKeyService;
-import com.stowbase.constants.StowbaseConstants;
-import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.common.constants.StowbaseConstants;
+import com.stowbase.common.ratelimit.ApiClientRateLimitGuard;
 import com.stowbase.global.security.CustomUserDetailsService;
 import com.stowbase.global.security.TenantBoundaryFilter;
 import com.stowbase.mcp.security.McpAuthenticationEntryPoint;

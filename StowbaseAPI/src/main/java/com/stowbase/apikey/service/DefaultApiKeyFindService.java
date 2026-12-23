@@ -5,7 +5,7 @@ import com.stowbase.apikey.data.ApiKeyRef;
 import com.stowbase.apikey.exception.ApiKeyErrorCode;
 import com.stowbase.apikey.query.ApiKeyListQuery;
 import com.stowbase.apikey.repository.ApiKeyQueryRepository;
-import com.stowbase.valid.StowbaseAssert;
+import com.stowbase.common.valid.StowbaseAssert;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

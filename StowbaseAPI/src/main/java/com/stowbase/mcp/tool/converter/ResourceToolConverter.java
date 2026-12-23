@@ -1,8 +1,8 @@
 package com.stowbase.mcp.tool.converter;
 
-import com.stowbase.application.page.CursorPageInfo;
 import com.stowbase.application.resource.info.ResourceDetailInfo;
 import com.stowbase.application.resource.info.ResourceListInfo;
+import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.mcp.tool.response.ResourceDetailToolResponse;
 import com.stowbase.mcp.tool.response.ResourceSearchToolResponse;
 import com.stowbase.mcp.util.McpUrls;

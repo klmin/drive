@@ -29,7 +29,7 @@ public class HttpStorageRequestVerifier {
             Map<String, Object> candidate = jwt.getJWTClaimsSet().getJSONObjectClaim("request");
             require(candidate != null && candidate.get("adapter") instanceof String);
             String adapter = (String) candidate.get("adapter");
-            Integer tenant = com.stowbase.global.security.TenantContext.get();
+            Integer tenant = com.stowbase.common.security.TenantContext.get();
             require(tenant != null);
             var configuration = officeSettings.findOfficeConfig(tenant);
             require(configuration != null && adapter.equals(configuration.getOfficeHttpStorageAdapterName()));

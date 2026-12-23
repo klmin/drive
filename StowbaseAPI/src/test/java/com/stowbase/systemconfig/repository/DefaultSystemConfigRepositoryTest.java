@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.stowbase.common.JdbcStatementCounter;
 import com.stowbase.common.RepositoryTest;
-import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.common.jooq.JooqBatches;
 import com.stowbase.systemconfig.data.SystemConfigValueData;
 import com.stowbase.systemconfig.entity.SystemConfig;
 import com.stowbase.systemconfig.enums.SystemConfigKey;

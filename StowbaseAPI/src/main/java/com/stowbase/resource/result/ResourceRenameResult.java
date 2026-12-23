@@ -1,6 +1,6 @@
 package com.stowbase.resource.result;
 
-import com.stowbase.util.ResourceUtil;
+import com.stowbase.resource.util.ResourceUtil;
 
 public record ResourceRenameResult(String name, String ext, String fullName) {
     /** 확장자는 이름이 아니라 ext 기준 */

@@ -1,11 +1,11 @@
 package com.stowbase.api.v1.pinnedfolder.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
 import com.stowbase.api.v1.pinnedfolder.response.PinnedFolderListResponse;
 import com.stowbase.api.v1.pinnedfolder.usecase.PinnedFolderUseCase;
-import com.stowbase.global.annotation.ParameterDoc;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.annotation.ParameterDoc;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
 import com.stowbase.permission.enums.SharePermissionType;

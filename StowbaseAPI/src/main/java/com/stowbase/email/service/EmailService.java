@@ -1,5 +1,7 @@
 package com.stowbase.email.service;
 
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.messagesource.service.MessageSourceService;
 import com.stowbase.email.dto.ShareTargetAddedEmailDto;
 import com.stowbase.email.dto.UserCsvRegisteredEmailDto;
 import com.stowbase.email.dto.UserPasswordResetEmailDto;
@@ -11,8 +13,6 @@ import com.stowbase.email.template.enums.EmailTemplateKey;
 import com.stowbase.email.template.service.EmailTemplateFindService;
 import com.stowbase.email.util.MailSenderFactory;
 import com.stowbase.email.util.SendTimeLimit;
-import com.stowbase.global.exception.ApiRuntimeException;
-import com.stowbase.messagesource.service.MessageSourceService;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.smtpconfig.data.SmtpConfigData;
 import com.stowbase.smtpconfig.exception.SmtpConfigErrorCode;

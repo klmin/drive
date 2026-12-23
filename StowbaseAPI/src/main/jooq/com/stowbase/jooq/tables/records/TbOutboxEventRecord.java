@@ -4,9 +4,9 @@
 package com.stowbase.jooq.tables.records;
 
 
+import com.stowbase.common.outbox.model.AggregateType;
+import com.stowbase.common.outbox.model.OutboxEventType;
 import com.stowbase.jooq.tables.TbOutboxEvent;
-import com.stowbase.outbox.model.AggregateType;
-import com.stowbase.outbox.model.OutboxEventType;
 
 import java.time.Instant;
 

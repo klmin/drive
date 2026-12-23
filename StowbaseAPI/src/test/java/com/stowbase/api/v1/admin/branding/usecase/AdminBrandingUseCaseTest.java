@@ -12,7 +12,7 @@ import com.stowbase.branding.exception.BrandingErrorCode;
 import com.stowbase.branding.service.BrandingFindService;
 import com.stowbase.branding.service.BrandingMetaService;
 import com.stowbase.branding.service.BrandingService;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.license.service.LicenseService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

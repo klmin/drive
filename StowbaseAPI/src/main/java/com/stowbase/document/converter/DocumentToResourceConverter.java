@@ -3,8 +3,8 @@ package com.stowbase.document.converter;
 import com.stowbase.document.dto.DocumentCreateDto;
 import com.stowbase.resource.dto.file.FileUploadDto;
 import com.stowbase.resource.enums.ResourceSaveType;
-import com.stowbase.util.ResourceUtil;
-import com.stowbase.util.file.FileExtractResult;
+import com.stowbase.resource.util.ResourceUtil;
+import com.stowbase.resource.util.file.FileExtractResult;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

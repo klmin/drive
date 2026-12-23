@@ -3,9 +3,9 @@ package com.stowbase.api.v1.admin.sharesetting.controller;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.stowbase.abstracts.AbstractMvcTest;
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
 import com.stowbase.api.v1.admin.sharesetting.response.AdminShareSettingResponse;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;

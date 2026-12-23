@@ -116,7 +116,7 @@ class DefaultAccessAllowedCountryRepositoryTest extends RepositoryTest {
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         AccessAllowedCountry e = AccessAllowedCountry.create(TENANT_A, "FR", ADMIN);
         java.lang.reflect.Field f =
-                com.stowbase.global.jpa.audit.BaseRegisterTimeEntity.class.getDeclaredField("registerDate");
+                com.stowbase.common.jpa.audit.BaseRegisterTimeEntity.class.getDeclaredField("registerDate");
         f.setAccessible(true);
         f.set(e, null);
         repository.insertAll(List.of(e));

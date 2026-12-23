@@ -7,7 +7,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.resource.version.converter.ResourceVersionConverter;
 import com.stowbase.resource.version.data.ResourceVersionRowData;
 import com.stowbase.resource.version.enums.ResourceVersionStatus;

@@ -1,6 +1,6 @@
 package com.stowbase.license.auth.client;
 
-import com.stowbase.restclient.config.RestClientFactory;
+import com.stowbase.common.restclient.config.RestClientFactory;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import lombok.RequiredArgsConstructor;

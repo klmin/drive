@@ -1,8 +1,8 @@
 package com.stowbase.tenant.service;
 
 import com.stowbase.api.v1.auth.enums.LoginType;
-import com.stowbase.common.validation.DomainComposer;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.cache.HostTenantCache;
 import com.stowbase.tenant.converter.TenantConverter;
@@ -12,7 +12,7 @@ import com.stowbase.tenant.entity.Tenant;
 import com.stowbase.tenant.enums.TenantType;
 import com.stowbase.tenant.exception.TenantErrorCode;
 import com.stowbase.tenant.repository.TenantRepository;
-import com.stowbase.valid.StowbaseAssert;
+import com.stowbase.user.validation.DomainComposer;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

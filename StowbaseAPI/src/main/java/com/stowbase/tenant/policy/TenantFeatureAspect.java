@@ -1,6 +1,6 @@
 package com.stowbase.tenant.policy;
 
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;

@@ -1,6 +1,6 @@
 package com.stowbase.trash.entity;
 
-import com.stowbase.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.common.jpa.audit.BaseRegisterEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

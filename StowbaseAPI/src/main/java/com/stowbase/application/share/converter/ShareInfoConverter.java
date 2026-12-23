@@ -3,7 +3,7 @@ package com.stowbase.application.share.converter;
 import com.stowbase.application.share.info.ShareDetailInfo;
 import com.stowbase.application.share.info.ShareSaveInfo;
 import com.stowbase.application.share.info.ShareUserInfo;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.share.data.ShareUserData;
 import com.stowbase.share.data.ShareWithTargetsData;
 import com.stowbase.share.result.ShareSaveResult;

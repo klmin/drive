@@ -11,7 +11,7 @@ import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
 import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.common.AuditMockTest;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.tenant.TenantValidator;
 import com.stowbase.license.service.LicenseService;
 import com.stowbase.license.service.SeatLicenseService;

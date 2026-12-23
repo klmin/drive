@@ -1,9 +1,9 @@
 package com.stowbase.api.v1.admin.documentai.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.admin.documentai.request.DocumentAiSettingRequest;
 import com.stowbase.api.v1.admin.documentai.response.DocumentAiStatusResponse;
 import com.stowbase.api.v1.admin.documentai.usecase.AdminDocumentAiUseCase;
+import com.stowbase.common.response.ApiResponse;
 import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

@@ -11,7 +11,7 @@ import com.stowbase.application.apikey.command.ApiKeyListCommand;
 import com.stowbase.application.apikey.converter.ApiKeyCommandConverter;
 import com.stowbase.application.apikey.converter.ApiKeyInfoConverter;
 import com.stowbase.application.apikey.info.ApiKeyListInfo;
-import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.common.page.info.CursorPageInfo;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
 import com.stowbase.user.enums.RoleType;

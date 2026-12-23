@@ -1,6 +1,6 @@
 package com.stowbase.user.enums;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import java.util.Locale;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

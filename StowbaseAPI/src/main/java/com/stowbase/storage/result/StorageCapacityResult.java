@@ -1,6 +1,6 @@
 package com.stowbase.storage.result;
 
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.storage.enums.CapacityMode;
 
 public record StorageCapacityResult(

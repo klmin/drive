@@ -1,7 +1,7 @@
 package com.stowbase.mcp.tool.response;
 
-import com.stowbase.api.page.CursorType;
 import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.common.page.CursorType;
 import com.stowbase.user.enums.RoleType;
 import java.util.List;
 

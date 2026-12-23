@@ -8,7 +8,7 @@ import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
 import com.stowbase.api.v1.auth.enums.LoginType;
 import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
 import com.stowbase.auditlog.service.SettingAuditService;
-import com.stowbase.global.security.TenantContext;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.service.ClientDomainService;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.sso.provider.service.SsoProviderService;

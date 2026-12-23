@@ -11,7 +11,7 @@ import com.stowbase.auditlog.enums.EventName;
 import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.common.ServiceTest;
-import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.common.constants.StowbaseConstants;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;

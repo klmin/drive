@@ -1,6 +1,6 @@
 package com.stowbase.application.admin.user.pendingdelete.command;
 
-import com.stowbase.api.page.CursorType;
+import com.stowbase.common.page.CursorType;
 import java.time.LocalDate;
 import lombok.Builder;
 

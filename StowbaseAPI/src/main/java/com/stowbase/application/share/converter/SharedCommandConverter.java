@@ -1,8 +1,8 @@
 package com.stowbase.application.share.converter;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.application.share.command.SharedListCommand;
-import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.page.query.CursorPaginationQuery;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.share.target.query.ShareTargetListQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

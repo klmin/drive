@@ -1,6 +1,6 @@
 package com.stowbase.weboffice.support;
 
-import com.stowbase.global.exception.ApiException;
+import com.stowbase.common.exception.ApiException;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.http.HttpStatus;

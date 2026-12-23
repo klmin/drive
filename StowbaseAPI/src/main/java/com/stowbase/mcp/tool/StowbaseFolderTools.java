@@ -2,6 +2,7 @@ package com.stowbase.mcp.tool;
 
 import com.stowbase.application.folder.FolderUseCase;
 import com.stowbase.application.folder.command.FolderCreateCommand;
+import com.stowbase.common.util.MapStructUtil;
 import com.stowbase.mcp.security.McpToolRole;
 import com.stowbase.mcp.security.McpToolScope;
 import com.stowbase.mcp.support.McpToolResult;
@@ -13,7 +14,6 @@ import com.stowbase.permission.enums.SharePermissionType;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
 import com.stowbase.user.enums.RoleType;
-import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;

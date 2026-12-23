@@ -1,13 +1,13 @@
 package com.stowbase.permission.aspect;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.SecurityUtil;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
 import com.stowbase.permission.aspect.annotation.CheckResourcePermissions;
 import com.stowbase.permission.aspect.exception.PermissionAspectErrorCode;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
-import com.stowbase.util.SecurityUtil;
 import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.JoinPoint;

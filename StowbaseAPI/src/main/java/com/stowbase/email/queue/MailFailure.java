@@ -1,7 +1,7 @@
 package com.stowbase.email.queue;
 
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.email.exception.EmailSendException;
-import com.stowbase.global.exception.ApiRuntimeException;
 import jakarta.mail.MessagingException;
 import java.util.Objects;
 import java.util.regex.Pattern;

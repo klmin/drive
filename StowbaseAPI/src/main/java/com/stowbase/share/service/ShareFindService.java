@@ -1,6 +1,10 @@
 package com.stowbase.share.service;
 
-import com.stowbase.share.data.*;
+import com.stowbase.share.data.ShareUserData;
+import com.stowbase.share.data.ShareWithTargetsData;
+import com.stowbase.share.data.SharedResourceData;
+import com.stowbase.share.data.SharedResourceNearestData;
+import com.stowbase.share.data.UnsharedResourceData;
 import com.stowbase.share.query.SharedResourceNearestFindQuery;
 import java.util.List;
 

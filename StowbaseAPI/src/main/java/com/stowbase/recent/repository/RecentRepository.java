@@ -1,7 +1,10 @@
 package com.stowbase.recent.repository;
 
 import com.stowbase.recent.entity.Recent;
-import com.stowbase.recent.query.*;
+import com.stowbase.recent.query.RecentDeleteResourceQuery;
+import com.stowbase.recent.query.RecentDeleteResourcesQuery;
+import com.stowbase.recent.query.RecentDeleteShareTargetsQuery;
+import com.stowbase.recent.query.RecentDeleteUserResourcesQuery;
 import java.util.List;
 
 /**

@@ -1,7 +1,7 @@
 package com.stowbase.trash.repository;
 
-import static com.stowbase.global.jooq.JooqConditions.eq;
-import static com.stowbase.global.jooq.JooqConditions.present;
+import static com.stowbase.common.jooq.JooqConditions.eq;
+import static com.stowbase.common.jooq.JooqConditions.present;
 import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static com.stowbase.jooq.Tables.TB_TENANT;
 import static com.stowbase.jooq.Tables.TB_TRASH;
@@ -11,7 +11,7 @@ import static com.stowbase.resource.repository.ResourceCursorJooq.direction;
 import static com.stowbase.resource.repository.ResourceCursorJooq.same;
 import static org.jooq.impl.DSL.*;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
 import com.stowbase.jooq.tables.TbResource;
 import com.stowbase.jooq.tables.TbTenant;

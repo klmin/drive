@@ -1,8 +1,8 @@
 package com.stowbase.docai.label;
 
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.docai.config.DocumentAiProperty;
 import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.malware.guard.MalwarePolicy;
 import com.stowbase.partition.PartitionKey;
 import java.util.Collection;

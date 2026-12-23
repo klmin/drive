@@ -1,11 +1,11 @@
 package com.stowbase.api.v1.superadmin.loginsetting.controller;
 
-import com.stowbase.api.response.ApiResponse;
 import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingRequest;
 import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
 import com.stowbase.api.v1.superadmin.loginsetting.response.SuperAdminLoginSettingResponse;
 import com.stowbase.api.v1.superadmin.loginsetting.usecase.SuperAdminLoginSettingUseCase;
-import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.common.config.externalapi.ExternalApi;
+import com.stowbase.common.response.ApiResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

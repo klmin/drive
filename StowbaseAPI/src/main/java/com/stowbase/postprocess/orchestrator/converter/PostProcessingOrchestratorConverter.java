@@ -1,9 +1,17 @@
 package com.stowbase.postprocess.orchestrator.converter;
 
-import com.stowbase.postprocess.orchestrator.dto.*;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessMoveDto;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessShareDto;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessShareTargetChangeDto;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessTrashDto;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessUnshareDto;
 import com.stowbase.postprocess.quota.dto.QuotaStateChangeNotifyDto;
 import com.stowbase.postprocess.quota.dto.QuotaStateTransferDto;
-import com.stowbase.postprocess.share.service.dto.*;
+import com.stowbase.postprocess.share.service.dto.DeletedUnshareNotifyDto;
+import com.stowbase.postprocess.share.service.dto.ShareNotifyDto;
+import com.stowbase.postprocess.share.service.dto.ShareTargetChangeNotifyDto;
+import com.stowbase.postprocess.share.service.dto.UnshareLookupNotifyDto;
+import com.stowbase.postprocess.share.service.dto.UnshareNotifyDto;
 import com.stowbase.postprocess.upload.dto.SharingUploadNotifyDto;
 import java.time.Instant;
 import org.mapstruct.Mapper;

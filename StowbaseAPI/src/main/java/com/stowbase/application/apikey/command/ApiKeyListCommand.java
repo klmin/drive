@@ -1,6 +1,6 @@
 package com.stowbase.application.apikey.command;
 
-import com.stowbase.api.page.CursorType;
+import com.stowbase.common.page.CursorType;
 import lombok.Builder;
 
 /**

@@ -11,9 +11,9 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.security.TenantContext;
 import com.stowbase.notification.service.NotificationRetryService;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestrator;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;

@@ -1,7 +1,7 @@
 package com.stowbase.resource.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.stowbase.api.page.CursorType;
+import com.stowbase.common.page.CursorType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

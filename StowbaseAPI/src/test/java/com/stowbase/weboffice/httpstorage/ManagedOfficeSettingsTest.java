@@ -7,8 +7,9 @@ import com.stowbase.api.v1.admin.systemconfig.converter.SystemConfigResponseConv
 import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
 import com.stowbase.api.v1.admin.systemconfig.response.OfficeResponse;
 import com.stowbase.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
-import com.stowbase.global.security.TenantContext;
-import com.stowbase.systemconfig.service.*;
+import com.stowbase.common.security.TenantContext;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
@@ -59,7 +60,7 @@ class ManagedOfficeSettingsTest {
     void managedSettingsCannotBeChangedByTenantAdministrator() {
         when(find.isOfficeServiceManaged(42)).thenReturn(true);
         assertThrows(
-                com.stowbase.global.exception.ApiRuntimeException.class,
+                com.stowbase.common.exception.ApiRuntimeException.class,
                 () -> usecase.putOffice(new OfficeUpdateRequest(null, null, null, null, "none"), 3));
         verifyNoInteractions(settings);
     }

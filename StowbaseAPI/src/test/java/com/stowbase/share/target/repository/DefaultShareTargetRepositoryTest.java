@@ -3,11 +3,11 @@ package com.stowbase.share.target.repository;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.stowbase.api.page.query.CursorPaginationQuery;
 import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.page.query.CursorPaginationQuery;
 import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.common.time.StowbaseTime;
 import com.stowbase.global.security.CustomUserDetails;
-import com.stowbase.global.time.StowbaseTime;
 import com.stowbase.resource.entity.Resource;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.repository.ResourceRepository;
@@ -15,11 +15,23 @@ import com.stowbase.share.entity.Share;
 import com.stowbase.share.enums.ShareType;
 import com.stowbase.share.query.ShareTargetNearestFindQuery;
 import com.stowbase.share.repository.ShareRepository;
-import com.stowbase.share.target.data.*;
+import com.stowbase.share.target.data.ShareTargetData;
+import com.stowbase.share.target.data.ShareTargetNearestData;
+import com.stowbase.share.target.data.ShareTargetPartitionKeyData;
+import com.stowbase.share.target.data.ShareTargetResourceUsersData;
+import com.stowbase.share.target.data.ShareTargetUserData;
+import com.stowbase.share.target.data.UnsharedTargetsData;
 import com.stowbase.share.target.entity.ShareTarget;
 import com.stowbase.share.target.enums.ShareTargetSortField;
 import com.stowbase.share.target.key.ShareTargetDeleteKey;
-import com.stowbase.share.target.query.*;
+import com.stowbase.share.target.query.ShareTargetDeleteKeysQuery;
+import com.stowbase.share.target.query.ShareTargetDeleteResourceQuery;
+import com.stowbase.share.target.query.ShareTargetDeleteResourcesQuery;
+import com.stowbase.share.target.query.ShareTargetFindQuery;
+import com.stowbase.share.target.query.ShareTargetListQuery;
+import com.stowbase.share.target.query.ShareTargetResourceUsersQuery;
+import com.stowbase.share.target.query.ShareTargetUsersQuery;
+import com.stowbase.share.target.query.UnsharedTargetsFindQuery;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.SignupType;
 import com.stowbase.user.enums.UserStatus;
@@ -368,7 +380,7 @@ class DefaultShareTargetRepositoryTest extends RepositoryTest {
                     .extracting(ShareTargetData::getResourceName)
                     .containsExactly("alpha");
             assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10)
-                            .fileType(com.stowbase.common.search.enums.FileType.PDF)
+                            .fileType(com.stowbase.resource.enums.FileType.PDF)
                             .build()))
                     .extracting(ShareTargetData::getResourceName)
                     .containsExactly("gamma.pdf");

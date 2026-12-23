@@ -1,15 +1,15 @@
 package com.stowbase.tenant.addressing;
 
-import com.stowbase.app.properties.AppFrontProperty;
 import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.service.BaseDomainFindService;
-import com.stowbase.common.validation.DomainComposer;
-import com.stowbase.common.validation.DomainValidator;
+import com.stowbase.common.app.properties.AppFrontProperty;
+import com.stowbase.common.util.RequestPathUtil;
 import com.stowbase.global.filter.TenantPathRequestWrapper;
 import com.stowbase.tenant.data.TenantData;
 import com.stowbase.tenant.resolver.TenantSeqResolver;
 import com.stowbase.tenant.resolver.TenantSeqResolver.Lookup;
-import com.stowbase.util.RequestPathUtil;
+import com.stowbase.user.validation.DomainComposer;
+import com.stowbase.user.validation.DomainValidator;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

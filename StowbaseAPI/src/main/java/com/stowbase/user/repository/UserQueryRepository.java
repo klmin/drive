@@ -11,7 +11,13 @@ import com.stowbase.user.data.UserQuotaData;
 import com.stowbase.user.data.UserSearchData;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.enums.UserStatus;
-import com.stowbase.user.query.*;
+import com.stowbase.user.query.UserBulkStatusQuery;
+import com.stowbase.user.query.UserListQuery;
+import com.stowbase.user.query.UserPendingDeleteListQuery;
+import com.stowbase.user.query.UserPendingDeleteTargetQuery;
+import com.stowbase.user.query.UserSearchQuery;
+import com.stowbase.user.query.UserTenantSearchQuery;
+import com.stowbase.user.query.UserVisibleQuery;
 import java.util.List;
 import java.util.Set;
 

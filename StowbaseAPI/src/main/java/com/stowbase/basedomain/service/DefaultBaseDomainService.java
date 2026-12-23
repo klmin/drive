@@ -5,7 +5,7 @@ import com.stowbase.basedomain.converter.BaseDomainConverter;
 import com.stowbase.basedomain.exception.BaseDomainErrorCode;
 import com.stowbase.basedomain.repository.BaseDomainRepository;
 import com.stowbase.basedomain.result.BaseDomainUpsertResult;
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

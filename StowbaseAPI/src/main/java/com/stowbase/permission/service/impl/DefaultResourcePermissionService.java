@@ -1,6 +1,7 @@
 package com.stowbase.permission.service.impl;
 
-import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.common.exception.ApiRuntimeException;
+import com.stowbase.common.valid.StowbaseAssert;
 import com.stowbase.partition.PartitionKey;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.permission.enums.SharePermissionType;
@@ -10,7 +11,6 @@ import com.stowbase.permission.service.ResourcePermissionFindService;
 import com.stowbase.permission.service.ResourcePermissionService;
 import com.stowbase.permission.support.RequestActor;
 import com.stowbase.share.enums.ShareType;
-import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
