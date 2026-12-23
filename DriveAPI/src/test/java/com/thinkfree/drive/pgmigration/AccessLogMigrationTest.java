@@ -79,9 +79,15 @@ class AccessLogMigrationTest {
     }
 
     @Test
-    void 감사_로그에_이미_있는_기간은_다시_옮기지_않고_주인만_채운다() {
+    void 감사_로그에_같은_기록이_있으면_다시_옮기지_않고_주인만_채운다() {
         userLog(2, "LOGIN", "USER", "2026-01-01");
-        userLog(2, "LOGIN", "USER", "2026-01-05");
+        // 감사 로그를 저장하기 직전의 로그인 — 짝이 없으니 옮겨야 한다
+        userLog(2, "LOGIN", "USER", "2026-01-04 23:59:30");
+        userLog(2, "LOGIN", "USER", "2026-01-05 00:00:01");
+        // 시각은 같아도 다른 계정·다른 활동이면 짝이 아니다
+        userLog(3, "LOGIN", "USER", "2026-01-05 00:00:01");
+        userLog(2, "LOGOUT", "USER", "2026-01-05 00:00:01");
+        userLog(3, "CHANGE_PASSWORD", "USER", "2026-01-05 00:00:01");
         auditLog("LOGIN", "SUCCESS", "2", null);
         auditLog("LOGIN", "FAIL", "2", null);
         auditLog("USER_PASSWORD_CHANGE", "SUCCESS", "2", "3");
@@ -90,11 +96,17 @@ class AccessLogMigrationTest {
         migrateTo("21");
 
         assertThat(jdbc.queryForList(
-                        "SELECT account_seq || ':' || occurred_date::date FROM tb_audit_log WHERE account_seq IS NOT NULL ORDER BY audit_log_seq",
+                        "SELECT account_seq || ':' || event_type || ':' || to_char(occurred_date, 'MM-DD HH24:MI:SS') FROM tb_audit_log WHERE account_seq IS NOT NULL ORDER BY audit_log_seq",
                         String.class))
-                .containsExactly("2:2026-01-05", "3:2026-01-05", "2:2026-01-01");
+                .containsExactly(
+                        "2:LOGIN:01-05 00:00:00",
+                        "3:USER_PASSWORD_CHANGE:01-05 00:00:00",
+                        "2:LOGIN:01-01 00:00:00",
+                        "2:LOGIN:01-04 23:59:30",
+                        "3:LOGIN:01-05 00:00:01",
+                        "2:LOGOUT:01-05 00:00:01");
         assertThat(jdbc.queryForObject("SELECT count(*) FROM tb_audit_log", Integer.class))
-                .isEqualTo(5);
+                .isEqualTo(8);
     }
 
     private void migrateTo(String version) {

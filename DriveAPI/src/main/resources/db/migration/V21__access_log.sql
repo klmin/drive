@@ -24,7 +24,10 @@ UPDATE tb_audit_log
  WHERE event_type IN ('LOGIN', 'LOGOUT', 'USER_PASSWORD_CHANGE', 'ADMIN_PASSWORD_CHANGE')
    AND outcome_status = 'SUCCESS';
 
--- 감사 로그를 저장하기 전의 접속 기록만 옮긴다 — 그 뒤 것은 두 곳에 함께 쌓였다(같은 로그인의 두 시각이 조금 달라 1분을 뺀다).
+CREATE INDEX idx_audit_log_account ON tb_audit_log (account_seq, audit_log_seq DESC)
+ WHERE account_seq IS NOT NULL;
+
+-- 감사 로그에 같은 기록이 없는 것만 옮긴다 — V20 뒤로는 두 곳에 함께 쌓였다(한 요청에서 따로 찍어 시각이 조금 다르다).
 -- V20 만 먼저 적용한 개발 DB 에서는 옮긴 기록이 seq 로는 뒤라 접속 기록 화면에서 앞에 나온다. V20·V21 을 함께 올리면 순서가 맞다
 INSERT INTO tb_audit_log (tenant_seq, tenant_name, occurred_date, event_type, event_category, actor_type,
                           actor_id, actor_name, actor_email, object_type, object_id, object_name, object_email,
@@ -47,10 +50,11 @@ SELECT u.tenant_seq, t.tenant_name, l.register_date,
   FROM tb_user_log l
   JOIN tb_user u ON u.user_seq = l.user_seq
   LEFT JOIN tb_tenant t ON t.tenant_seq = u.tenant_seq
- WHERE l.register_date < COALESCE((SELECT min(occurred_date) - interval '1 minute' FROM tb_audit_log), 'infinity')
+ WHERE NOT EXISTS (SELECT 1
+                     FROM tb_audit_log a
+                    WHERE a.account_seq = l.user_seq
+                      AND l.activity_type = CASE WHEN a.event_type IN ('LOGIN', 'LOGOUT') THEN a.event_type ELSE 'CHANGE_PASSWORD' END
+                      AND a.occurred_date BETWEEN l.register_date - interval '5 seconds' AND l.register_date + interval '5 seconds')
  ORDER BY l.register_date, l.user_log_seq;
-
-CREATE INDEX idx_audit_log_account ON tb_audit_log (account_seq, audit_log_seq DESC)
- WHERE account_seq IS NOT NULL;
 
 DROP TABLE tb_user_log;
