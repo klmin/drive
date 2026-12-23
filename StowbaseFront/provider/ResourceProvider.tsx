@@ -26,7 +26,7 @@ export function ResourcesProvider({ children }: { children: ReactNode }) {
 
     const [isFetched, setIsFetched] = useState(false);
 
-    useWindowMessage(() => getResources(), WINDOW_MESSAGE.DRIVE_RELOAD);
+    useWindowMessage(() => getResources(), WINDOW_MESSAGE.STOWBASE_RELOAD);
 
     useEffect(() => {
         if (userSeq !== user?.userSeq) setIsFetched(false);

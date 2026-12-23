@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.open.branding.converter;
+package com.stowbase.api.open.branding.converter;
 
-import com.thinkfree.drive.api.open.branding.response.BrandingImageResponse;
-import com.thinkfree.drive.branding.result.BrandingImageResult;
+import com.stowbase.api.open.branding.response.BrandingImageResponse;
+import com.stowbase.branding.result.BrandingImageResult;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

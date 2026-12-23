@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
 import tools.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
@@ -28,7 +28,7 @@ class McpRequestLoggingFilterTest {
 
     /** 앞에 JSON-RPC 머리, 뒤에 긴 인자 — 업로드 툴 같은 큰 요청 */
     private static byte[] largeToolCall(int payloadBytes) {
-        String head = "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"drive_upload_file\",\"arguments\":{\"content\":\"";
+        String head = "{\"jsonrpc\":\"2.0\",\"id\":7,\"method\":\"tools/call\",\"params\":{\"name\":\"stowbase_upload_file\",\"arguments\":{\"content\":\"";
         return (head + "A".repeat(payloadBytes) + "\"}}}").getBytes(StandardCharsets.UTF_8);
     }
 
@@ -49,7 +49,7 @@ class McpRequestLoggingFilterTest {
         assertThat(wrapper.get().capturedBody()).hasSize(McpRequestLoggingFilter.MAX_REQUEST_CAPTURE_BYTES);
         assertThat(wrapper.get().isTruncated()).isTrue();
         assertThat(filter.summarizeJsonRpc(wrapper.get().capturedBody(), true))
-                .isEqualTo("method=tools/call id=7 tool=drive_upload_file");
+                .isEqualTo("method=tools/call id=7 tool=stowbase_upload_file");
     }
 
     @Test
@@ -93,9 +93,9 @@ class McpRequestLoggingFilterTest {
     @Test
     @DisplayName("JSON-RPC 요약 — 온전한 본문·잘린 본문·깨진 본문")
     void summarize() {
-        byte[] full = "{\"jsonrpc\":\"2.0\",\"id\":\"a1\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"x\":[1,2]},\"name\":\"drive_search\"}}"
+        byte[] full = "{\"jsonrpc\":\"2.0\",\"id\":\"a1\",\"method\":\"tools/call\",\"params\":{\"arguments\":{\"x\":[1,2]},\"name\":\"stowbase_search\"}}"
                 .getBytes(StandardCharsets.UTF_8);
-        assertThat(filter.summarizeJsonRpc(full, false)).isEqualTo("method=tools/call id=a1 tool=drive_search");
+        assertThat(filter.summarizeJsonRpc(full, false)).isEqualTo("method=tools/call id=a1 tool=stowbase_search");
 
         byte[] notification = "{\"jsonrpc\":\"2.0\",\"method\":\"notifications/initialized\"}".getBytes(StandardCharsets.UTF_8);
         assertThat(filter.summarizeJsonRpc(notification, false)).isEqualTo("method=notifications/initialized id=-");

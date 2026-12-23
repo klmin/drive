@@ -1,9 +1,9 @@
-package com.thinkfree.drive.storage.config;
+package com.stowbase.storage.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.sun.net.httpserver.HttpServer;
-import com.thinkfree.drive.storage.properties.S3HttpClientProperty;
+import com.stowbase.storage.properties.S3HttpClientProperty;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
@@ -118,7 +118,7 @@ class S3ResponseStreamDrainTest {
 
     private ResponseInputStream<GetObjectResponse> openAndReadPart() throws IOException {
         ResponseInputStream<GetObjectResponse> in =
-                s3.getObject(r -> r.bucket("drive").key("big.bin"));
+                s3.getObject(r -> r.bucket("stowbase").key("big.bin"));
         assertThat(in.response().contentLength()).as("본문을 읽기 전에 길이를 안다").isEqualTo(OBJECT_SIZE);
         assertThat(in.readNBytes(READ_BEFORE_STOP)).hasSize(READ_BEFORE_STOP);
         return in;

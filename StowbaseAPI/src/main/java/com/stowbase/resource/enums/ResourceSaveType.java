@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.enums;
+package com.stowbase.resource.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AccessLevel;

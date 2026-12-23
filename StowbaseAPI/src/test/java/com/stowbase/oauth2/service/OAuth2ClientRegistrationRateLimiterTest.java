@@ -1,8 +1,8 @@
-package com.thinkfree.drive.oauth2.service;
+package com.stowbase.oauth2.service;
 
-import com.thinkfree.drive.global.ratelimit.LocalRateLimiter;
-import com.thinkfree.drive.global.ratelimit.RateLimiter;
-import com.thinkfree.drive.oauth2.properties.OAuth2RegistrationProperty;
+import com.stowbase.global.ratelimit.LocalRateLimiter;
+import com.stowbase.global.ratelimit.RateLimiter;
+import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -56,7 +56,7 @@ class OAuth2ClientRegistrationRateLimiterTest {
         Duration wait = limiter.tryAcquire("10.0.0.1");
         assertThat(wait).as("1시간에 3개 → 토큰 하나 약 20분").isBetween(Duration.ofMinutes(19), Duration.ofMinutes(21));
         assertThat(limiter.tryAcquire("10.0.0.2")).isZero();
-        assertThat(meters.counter("drive.rate.limit.rejected", "rule", "dcr-ip").count()).isEqualTo(1);
+        assertThat(meters.counter("stowbase.rate.limit.rejected", "rule", "dcr-ip").count()).isEqualTo(1);
     }
 
     @Test

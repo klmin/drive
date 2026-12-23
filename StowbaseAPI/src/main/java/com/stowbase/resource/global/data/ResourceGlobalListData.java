@@ -1,11 +1,11 @@
-package com.thinkfree.drive.resource.global.data;
+package com.stowbase.resource.global.data;
 
-import com.thinkfree.drive.common.search.support.SortFieldHolder;
-import com.thinkfree.drive.partition.PartitionKeyProvider;
-import com.thinkfree.drive.resource.enums.ResourceLocation;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.common.search.support.SortFieldHolder;
+import com.stowbase.partition.PartitionKeyProvider;
+import com.stowbase.resource.enums.ResourceLocation;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.user.enums.UserStatus;
 import lombok.*;
 
 import java.time.Instant;

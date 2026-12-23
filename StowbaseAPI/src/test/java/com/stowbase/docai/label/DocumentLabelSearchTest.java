@@ -1,17 +1,17 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveFixtures.Perm;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseFixtures.Perm;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.user.enums.RoleType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
@@ -30,12 +30,12 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /** 분류 표시·검색 필터의 권한 — HTTP 로 상세와 전체 검색을 부른다. 분류 값은 저장소로 넣는다(파이프라인은 DocumentLabelPipelineIntegrationTest) */
-@WithMockUserCustom(userSeq = DriveFixtures.ADMIN, roles = "ROLE_USER")
-@TestPropertySource(properties = "drive.document.embedding.provider=hash")
+@WithMockUserCustom(userSeq = StowbaseFixtures.ADMIN, roles = "ROLE_USER")
+@TestPropertySource(properties = "stowbase.document.embedding.provider=hash")
 @Transactional
 class DocumentLabelSearchTest extends AbstractMvcTest {
 
-    private static final int ME = DriveFixtures.ADMIN;
+    private static final int ME = StowbaseFixtures.ADMIN;
     private static final DocumentLabels CONTRACT =
             new DocumentLabels(DocumentType.CONTRACT, List.of(DocumentTag.LEGAL, DocumentTag.SALES));
 
@@ -54,7 +54,7 @@ class DocumentLabelSearchTest extends AbstractMvcTest {
     @Autowired
     HostTenantCache hostTenantCache;
 
-    private DriveFixtures fixtures;
+    private StowbaseFixtures fixtures;
     private int owner;
 
     @BeforeAll
@@ -64,14 +64,14 @@ class DocumentLabelSearchTest extends AbstractMvcTest {
 
     @BeforeEach
     void enable() {
-        fixtures = DriveFixtures.of(jdbc, hostTenantCache);
-        owner = fixtures.user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "label-owner");
+        fixtures = StowbaseFixtures.of(jdbc, hostTenantCache);
+        owner = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "label-owner");
         documentAi(true);
     }
 
     @AfterEach
     void evict() {
-        tenantPolicy.evict(DriveFixtures.DEFAULT_TENANT);
+        tenantPolicy.evict(StowbaseFixtures.DEFAULT_TENANT);
     }
 
     @Test
@@ -225,7 +225,7 @@ class DocumentLabelSearchTest extends AbstractMvcTest {
         assertThat(search("dt", "CONTRACT")).containsExactlyInAnyOrder(clean, unscanned);
         assertThat(detailType(ME, infected)).isNull();
 
-        systemConfig.upsertMalwareSettings(DriveFixtures.DEFAULT_TENANT, true, true, ME);
+        systemConfig.upsertMalwareSettings(StowbaseFixtures.DEFAULT_TENANT, true, true, ME);
         assertThat(search("dt", "CONTRACT")).containsExactly(clean);
         assertThat(detailType(ME, unscanned)).isNull();
     }
@@ -243,8 +243,8 @@ class DocumentLabelSearchTest extends AbstractMvcTest {
     // ---------------------------------------------------------------- helpers
 
     private void documentAi(boolean enabled) {
-        systemConfig.upsertDocumentAiStatus(DriveFixtures.DEFAULT_TENANT, enabled, ME);
-        tenantPolicy.evict(DriveFixtures.DEFAULT_TENANT);
+        systemConfig.upsertDocumentAiStatus(StowbaseFixtures.DEFAULT_TENANT, enabled, ME);
+        tenantPolicy.evict(StowbaseFixtures.DEFAULT_TENANT);
     }
 
     private long labelled(int user, Long folder, DocumentLabels labels) {

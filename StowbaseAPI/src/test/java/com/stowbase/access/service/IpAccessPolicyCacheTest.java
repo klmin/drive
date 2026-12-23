@@ -1,15 +1,15 @@
-package com.thinkfree.drive.access.service;
+package com.stowbase.access.service;
 
-import com.thinkfree.drive.access.dto.IpAccessCheckCommand;
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.accessrestriction.cache.AccessPolicyCache;
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedCountryService;
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedIpService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.systemconfig.data.AccessRestrictionData;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.userlog.service.IpLocationService;
+import com.stowbase.access.dto.IpAccessCheckCommand;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.accessrestriction.cache.AccessPolicyCache;
+import com.stowbase.accessrestriction.service.AccessAllowedCountryService;
+import com.stowbase.accessrestriction.service.AccessAllowedIpService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.systemconfig.data.AccessRestrictionData;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.userlog.service.IpLocationService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

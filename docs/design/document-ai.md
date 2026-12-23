@@ -11,7 +11,7 @@
 | Q&A | "내 드라이브에 물어보기" → 답변 + 근거 파일·위치 | O (하이브리드 검색 → 근거 청크 → 답변) |
 | 전체 검색 | 기존 검색창이 파일명 + **본문**까지, 하이라이트 | X |
 
-별도 앱이 아니라 기존 DriveFront에 붙인다. 외부 API로 본문이 나가므로 **테넌트 opt-in(기본 꺼짐)**.
+별도 앱이 아니라 기존 StowbaseFront에 붙인다. 외부 API로 본문이 나가므로 **테넌트 opt-in(기본 꺼짐)**.
 
 ## 1. 전체 흐름
 
@@ -20,15 +20,15 @@
         │  같은 트랜잭션
         ▼
   tb_outbox_event ──(relay, ShedLock 폴링)──▶ Kafka
-                                              ├─ drive.resource.content   (CONTENT_CHANGED)
+                                              ├─ stowbase.resource.content   (CONTENT_CHANGED)
                                               │      ▼
                                               │  [추출기] S3 → Tika → PG(tb_document_chunk), status=EXTRACTED
                                               │      ▼ publish
-                                              │  drive.document.extracted
+                                              │  stowbase.document.extracted
                                               │      ▼
                                               │  [색인기] PG 청크 → 임베딩 → OpenSearch, status=INDEXED
                                               │
-                                              └─ drive.resource.metadata  (RENAMED/MOVED/TRASHED/RESTORED/PURGED)
+                                              └─ stowbase.resource.metadata  (RENAMED/MOVED/TRASHED/RESTORED/PURGED)
                                                      ▼
                                                  [메타 갱신기] OpenSearch 부분 갱신/삭제
 
@@ -72,9 +72,9 @@ create index idx_outbox_unpublished on tb_outbox_event (outbox_seq) where publis
 
 | 토픽 | 이벤트 | 컨슈머 | 비고 |
 |---|---|---|---|
-| `drive.resource.content` | CONTENT_CHANGED | 추출기 | 무거움 |
-| `drive.resource.metadata` | RENAMED, MOVED, TRASHED, RESTORED, PURGED | 메타 갱신기 | 가벼움. 큰 파일 추출에 막히지 않게 분리(삭제 지연 = 보안 문제) |
-| `drive.document.extracted` | EXTRACTED | 색인기, 민감정보 검사, 분류(docs/design/auto-tag.md) | 임베딩 재시도·모델 교체 시 Tika 재실행 없이 여기만 재투입 |
+| `stowbase.resource.content` | CONTENT_CHANGED | 추출기 | 무거움 |
+| `stowbase.resource.metadata` | RENAMED, MOVED, TRASHED, RESTORED, PURGED | 메타 갱신기 | 가벼움. 큰 파일 추출에 막히지 않게 분리(삭제 지연 = 보안 문제) |
+| `stowbase.document.extracted` | EXTRACTED | 색인기, 민감정보 검사, 분류(docs/design/auto-tag.md) | 임베딩 재시도·모델 교체 시 Tika 재실행 없이 여기만 재투입 |
 | `*.dlq` | 위 각각 | - | 재시도 초과분 |
 
 - key = `resource_seq` → 같은 파일 이벤트는 같은 파티션에서 순서대로.
@@ -106,7 +106,7 @@ PK (user_seq, resource_seq, version_number) / summary / model / prompt_version /
 ## 4. OpenSearch
 
 ### 4-1. 인덱스
-`drive-docs` alias → `drive-docs-v1`. 매핑 변경은 v2 생성 → PG에서 재색인 → alias 교체.
+`stowbase-docs` alias → `stowbase-docs-v1`. 매핑 변경은 v2 생성 → PG에서 재색인 → alias 교체.
 
 | 문서 | id | 필드 |
 |---|---|---|
@@ -134,12 +134,12 @@ filter: tenant_seq = T AND (drive_user_seq = me OR resource_seq ∈ S OR ancesto
 |---|---|---|---|
 | ① | 토픽 content / metadata 분리 | **한다** | - |
 | ② | 추출 / 색인 2단계 | **한다** | - |
-| ③ | 워커 프로세스 분리 | `drive.document.worker.enabled` 토글만. 한 프로세스에서 같이 실행 | SaaS: 같은 이미지로 워커 Deployment 분리(WAS는 토글 off) |
+| ③ | 워커 프로세스 분리 | `stowbase.document.worker.enabled` 토글만. 한 프로세스에서 같이 실행 | SaaS: 같은 이미지로 워커 Deployment 분리(WAS는 토글 off) |
 | ④ | Tika 격리 | in-process + 크기 상한·writeLimit·파일당 타임아웃 | `TextExtractor` 구현만 Tika Server(HTTP)로 교체 |
 
 ### 기본 제한값(설정으로 노출)
 ```yaml
-drive:
+stowbase:
   document:
     worker:
       enabled: true
@@ -163,12 +163,12 @@ drive:
 기존 `document` 패키지(웹오피스 문서 생성)와 겹치지 않게 `docai`로 둔다.
 
 ```
-com.thinkfree.drive.outbox          OutboxEvent, OutboxAppender, OutboxRelay, OutboxPublisher(port), KafkaOutboxPublisher
-com.thinkfree.drive.docai.extract   TextExtractor(port), TikaTextExtractor, Chunker, ContentConsumer
-com.thinkfree.drive.docai.index     Embedder(port), SearchIndex(port), OpenSearchIndex, ExtractedConsumer, MetadataConsumer
-com.thinkfree.drive.docai.summary   DocumentSummarizer(port), ChatClientSummarizer, SummaryController
-com.thinkfree.drive.docai.qa        DocumentQa, QaController
-com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검색 API 대체 시점에 연결)
+com.stowbase.outbox          OutboxEvent, OutboxAppender, OutboxRelay, OutboxPublisher(port), KafkaOutboxPublisher
+com.stowbase.docai.extract   TextExtractor(port), TikaTextExtractor, Chunker, ContentConsumer
+com.stowbase.docai.index     Embedder(port), SearchIndex(port), OpenSearchIndex, ExtractedConsumer, MetadataConsumer
+com.stowbase.docai.summary   DocumentSummarizer(port), ChatClientSummarizer, SummaryController
+com.stowbase.docai.qa        DocumentQa, QaController
+com.stowbase.docai.search    FullTextSearch, SearchController (기존 검색 API 대체 시점에 연결)
 ```
 - LLM·임베딩: Spring AI `spring-ai-starter-model-openai` (`ChatClient`, `EmbeddingModel`). Boot 4.2 호환 버전 확인 후 추가.
 - 키는 환경변수 `OPENAI_API_KEY`로만. **커밋 금지.**
@@ -185,27 +185,27 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 - [x] 색인기: 임베딩 배치, OpenSearch bulk, 상태 INDEXED
 - [x] 메타 갱신기
 - [x] 백필: 기존 파일을 outbox에 CONTENT_CHANGED로 일괄 투입 — `POST /api/v1/admins/document-ai/backfill`(테넌트 단위, 비동기)
-- [x] 지표: §8 (`drive.outbox.*`, `drive.docai.*` — 컨슈머 랙은 Kafka 클라이언트 지표 `kafka.consumer.fetch.manager.records.lag`)
+- [x] 지표: §8 (`stowbase.outbox.*`, `stowbase.docai.*` — 컨슈머 랙은 Kafka 클라이언트 지표 `kafka.consumer.fetch.manager.records.lag`)
 
 ### Phase 2 — 요약
 - [x] `GET/POST /api/v1/resources/{seq}/summary` (권한 = 보기 권한) — GET 은 조회만, POST 가 생성(본문이 외부로 나가므로 사용자가 누를 때만)
-- [x] 미추출이면 그 자리에서 추출 1회 후 요약, 결과 버전별 캐시(덮어쓰기는 버전 번호가 같아 내용 key 로 구분) — 입력 상한 초과 시 map-reduce. 설정은 `drive.document.summary.*`
+- [x] 미추출이면 그 자리에서 추출 1회 후 요약, 결과 버전별 캐시(덮어쓰기는 버전 번호가 같아 내용 key 로 구분) — 입력 상한 초과 시 map-reduce. 설정은 `stowbase.document.summary.*`
 - [x] 프론트: 상세 패널 "AI 요약" 탭(로딩·실패·미지원 형식 상태) — `/config` 의 `documentAiStatus` 가 true 일 때만 보인다
 
 ### Phase 3 — Q&A
 - [x] 하이브리드 검색(BM25 + kNN, 점수 결합) + 권한 필터 — 점수 척도가 달라 순위 결합(RRF, k=60)을 앱에서 한다(search pipeline 불필요). kNN 은 lucene 엔진 필터로 탐색 중에 거른다. 공유 루트 S 는 보기 권한·만료 전 대상 공유만. 결과는 리소스 화면과 같은 권한 조회로 한 번 더 거른다(휴지통 포함)
-- [x] 근거 청크 상위 k개 → 프롬프트 → 답변 + 출처(파일·페이지) — `POST /api/v1/document-ai/questions`. 근거가 없으면 LLM 을 부르지 않는다. 설정은 `drive.document.qa.*`
+- [x] 근거 청크 상위 k개 → 프롬프트 → 답변 + 출처(파일·페이지) — `POST /api/v1/document-ai/questions`. 근거가 없으면 LLM 을 부르지 않는다. 설정은 `stowbase.document.qa.*`
   - 근거 품질 가드(E2E 점검 후 추가): ① 한 파일은 근거 `max-chunks-per-file`(2)개까지 — 같은 낱말이 반복되는 큰 파일이 두 검색 모두 상위를 차지해(RRF 가산) 키워드 1위 정답 파일을 밀어내던 문제 ② kNN 은 관련 없어도 가장 가까운 청크를 돌려주므로 코사인 유사도 하한 `min-similarity`(0.2, OpenSearch `min_score`) — 이것이 없으면 '근거 없음'이 성립하지 않는다. 0.2 는 text-embedding-3-small 실측값([측정 문서](document-ai-measurement.md#실제-openai-품질-측정)) ③ 키워드 후보는 질문 낱말의 `min-term-match-percent`(60%, 올림) 이상 포함 — 흔한 낱말 하나('일정')만 겹친 문서 배제 ④ 출처는 답변이 `[n]` 으로 인용한 근거만 — '자료에 없음' 답변에 무관한 파일이 출처로 붙지 않게
 - [x] 프론트: 질문 패널, 출처 클릭 시 파일 열기 — 검색 결과 위 "AI 에게 묻기"(검색어를 질문으로, 누를 때만 전송)
 - 후속: 범위 지정·이어 묻기·대화 저장(AI 어시스턴트 화면) — [ai-assistant.md](ai-assistant.md). 검색 결과 위 버튼은 어시스턴트로 질문을 넘긴다
 
 ### Phase 4 — 전체 검색 전환
 - [x] 파일명 + 본문 검색, 파일 단위 collapse, 하이라이트 — 본문은 OpenSearch(낱말 모두 포함, `collapse: resource_seq`, HTML 이스케이프 + `<em>`), 파일명은 기존 LIKE. 응답 항목에 `contentHighlight`
-- [x] 기존 검색 API 뒤에 토글로 연결(off면 기존 DB 검색) — `GET /api/v1/resources?st=ALL&sk=` 그대로. 본문 매치 파일을 기존 쿼리에 `이름 LIKE OR resource_seq IN (본문 매치)` 로 넘겨 권한·필터·정렬·커서는 기존 쿼리가 맡는다. 토글 `drive.document.search.enabled`(+ 테넌트 opt-in), 색인 장애 시 이름 검색으로 내려간다. 본문 매치는 점수 상위 `max-files`(200)개까지
+- [x] 기존 검색 API 뒤에 토글로 연결(off면 기존 DB 검색) — `GET /api/v1/resources?st=ALL&sk=` 그대로. 본문 매치 파일을 기존 쿼리에 `이름 LIKE OR resource_seq IN (본문 매치)` 로 넘겨 권한·필터·정렬·커서는 기존 쿼리가 맡는다. 토글 `stowbase.document.search.enabled`(+ 테넌트 opt-in), 색인 장애 시 이름 검색으로 내려간다. 본문 매치는 점수 상위 `max-files`(200)개까지
 
 ### Phase 5 — 유사 문서
 - [x] 파일 대표 벡터 — 색인할 때 청크 벡터 평균(centroid)을 길이 1로 맞춰 FILE 문서 `embedding` 에 둔다(매핑 변경 없음 — 필드는 있었고 비어 있었다). 청크별 비교 후 합치기보다 질의가 kNN 한 번이고 색인은 파일 수만큼만 는다. 대신 주제가 여럿인 긴 문서는 평균이 흐려진다 — '전체적으로 비슷한 문서' 기능이라 받아들인다
-- [x] `GET /api/v1/resources/{resourceSeq}/similar` — 기준 파일 보기 권한. 대표 벡터로 FILE 문서 kNN(요청자 권한 필터, 기준 파일 제외는 탐색 중에, 유사도 하한 `min_score`) → PG 권한 재확인 → 상위 `size`(5). 외부 AI 호출 없음(벡터는 색인 때 만들었다). 설정 `drive.document.similar.*`
+- [x] `GET /api/v1/resources/{resourceSeq}/similar` — 기준 파일 보기 권한. 대표 벡터로 FILE 문서 kNN(요청자 권한 필터, 기준 파일 제외는 탐색 중에, 유사도 하한 `min_score`) → PG 권한 재확인 → 상위 `size`(5). 외부 AI 호출 없음(벡터는 색인 때 만들었다). 설정 `stowbase.document.similar.*`
 - [x] 기존 색인 이전 — 색인 상태 `embedding_model` 에 색인 형식 판(`#2`)을 함께 남기고, 판이 다르면 색인기가 다시 색인한다. 추출기는 청크가 있는 파일(EXTRACTED·INDEXED)에 extracted 이벤트만 다시 쌓으므로 관리자 '기존 파일 색인'(백필) 한 번으로 채워진다(Tika 재실행 없음, 임베딩은 다시 계산 — text-embedding-3-small 기준 100만 토큰 $0.02). 채워지기 전 파일은 `NOT_INDEXED`
 - [x] 프론트: 상세 패널 "유사 문서" 탭(요약 탭 옆) — 열면 바로 조회, 누르면 파일 열기, 0.99 이상은 '같은 내용'
 - [x] 유사도 하한 `min-similarity` 0.45 — text-embedding-3-small 실측(같은 주제 쌍 0.47~0.82, 다른 주제 쌍 최고 0.45, [측정 문서](document-ai-measurement.md#유사-문서-유사도-분포))
@@ -264,9 +264,9 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 | 지표 | 경고 | 의미 |
 |---|---|---|
 | 노드 디스크 사용률(볼륨별) | 80% 경고, 85% 긴급 | OpenSearch low watermark에 닿기 전에 알린다 |
-| `drive_outbox_unpublished` | 5분 이상 증가 | Kafka 발행 실패(브로커 장애) |
+| `stowbase_outbox_unpublished` | 5분 이상 증가 | Kafka 발행 실패(브로커 장애) |
 | `*.dlq` 토픽 log-end-offset | 0보다 커짐 | 재시도를 다 쓴 처리가 생김(인프라 장애 신호) |
-| `drive_docai_documents{status="EXTRACTED"}` | 30분 이상 0이 아님 | 색인 단계 정체(OpenSearch 차단 등) |
+| `stowbase_docai_documents{status="EXTRACTED"}` | 30분 이상 0이 아님 | 색인 단계 정체(OpenSearch 차단 등) |
 | docai 컨슈머 랙 | 계속 증가 | 처리 중단 또는 처리량 부족 |
 
 ### 9-3. 복구 순서
@@ -283,9 +283,9 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
    - 공간이 급하면 DLQ부터 보관 기한을 줄인다. DLQ의 원인은 PG 상태로 다시 만들 수 있으므로 메시지 자체는 필요 없다.
      ```bash
      kafka-configs.sh --bootstrap-server <broker> --alter --entity-type topics \
-       --entity-name drive.document.extracted.dlq --add-config retention.ms=86400000
+       --entity-name stowbase.document.extracted.dlq --add-config retention.ms=86400000
      ```
-   - 재시작하면 relay가 쌓인 outbox를 자동으로 발행한다. `drive_outbox_unpublished`가 0으로 줄어드는지 확인한다.
+   - 재시작하면 relay가 쌓인 outbox를 자동으로 발행한다. `stowbase_outbox_unpublished`가 0으로 줄어드는지 확인한다.
 3. **OpenSearch 공간을 확보하고 차단이 풀렸는지 확인한다.**
    - 사용률이 watermark 아래로 내려가면 차단은 자동으로 풀리는 것이 기본 동작이다.
    - 풀리지 않았으면 직접 해제한다.
@@ -293,11 +293,11 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
      curl -s localhost:9200/_cluster/settings?flat_settings=true      # 차단 확인
      curl -s -XPUT localhost:9200/_cluster/settings -H 'Content-Type: application/json' \
        -d '{"persistent":{"cluster.blocks.create_index":null}}'
-     curl -s -XPUT localhost:9200/drive-docs-v1/_settings -H 'Content-Type: application/json' \
+     curl -s -XPUT localhost:9200/stowbase-docs-v1/_settings -H 'Content-Type: application/json' \
        -d '{"index.blocks.read_only_allow_delete":null}'
      ```
    - **공간을 확보하지 못한 채 watermark를 올리거나 차단만 풀지 않는다.** 곧바로 flood stage에 닿는다.
-   - 최후의 수단이 있다. OpenSearch 인덱스는 파생물이므로 `drive-docs-v1`을 지우고 백필로 다시 만들 수 있다. 그동안 본문 검색과 Q&A는 비어 있다. 용량 추정은 §4-4를 참고한다.
+   - 최후의 수단이 있다. OpenSearch 인덱스는 파생물이므로 `stowbase-docs-v1`을 지우고 백필로 다시 만들 수 있다. 그동안 본문 검색과 Q&A는 비어 있다. 용량 추정은 §4-4를 참고한다.
 4. **백필로 정체된 문서를 되살린다.** 관리자 > 문서 AI > 백필을 누른다.
    - 이미 처리한 파일은 건너뛴다. 추출만 되고 색인되지 않은(EXTRACTED) 문서는 색인만 다시 한다.
    - 여러 번 돌려도 안전하다. 측정에서 13,780건 재실행은 대부분 건너뛰기로 즉시 끝났다.
@@ -311,8 +311,8 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
   - 한 볼륨을 공유하면 다른 컴포넌트의 사용량 때문에 OpenSearch watermark가 먼저 걸린다. 측정 환경에서 실제로 그랬다. 호스트 디스크 사용률이 94%라서 인덱스가 작아도 차단됐다.
 - **Kafka 보관 기한.**
   - 본 토픽은 이벤트가 ID만 담으므로 브로커 기본값(보통 7일)으로 둔다.
-  - DLQ는 코드에서 보관 기간과 용량 상한을 지정한다. 기본값은 `DRIVE_DOCUMENT_DLQ_RETENTION=3d`, `DRIVE_DOCUMENT_DLQ_RETENTION_BYTES=256MB`(파티션당)다. 원인 확인용이고 복구는 백필로 하므로 길게 둘 필요가 없다.
+  - DLQ는 코드에서 보관 기간과 용량 상한을 지정한다. 기본값은 `STOWBASE_DOCUMENT_DLQ_RETENTION=3d`, `STOWBASE_DOCUMENT_DLQ_RETENTION_BYTES=256MB`(파티션당)다. 원인 확인용이고 복구는 백필로 하므로 길게 둘 필요가 없다.
   - `spring.kafka.admin.modify-topic-configs=true`라서 이미 있는 DLQ에도 기동할 때 반영된다. 9-3의 `kafka-configs.sh`는 기동 전에 급히 비울 때만 쓴다.
-- **outbox 정리.** 발행된 행은 `drive.outbox.retention`(기본 3일)이 지나면 매일 04:40 배치가 지운다. Kafka 장애가 길어지면 미발행 행이 PG에 쌓이므로 PG 볼륨에 여유를 둔다.
+- **outbox 정리.** 발행된 행은 `stowbase.outbox.retention`(기본 3일)이 지나면 매일 04:40 배치가 지운다. Kafka 장애가 길어지면 미발행 행이 PG에 쌓이므로 PG 볼륨에 여유를 둔다.
 - **앱 임시 디렉터리.** `java.io.tmpdir` 볼륨은 `max-file-size × extract-concurrency`의 몇 배 이상으로 잡는다.
 - **OpenSearch 용량 계획.** 청크 수 × 약 6KB(1536차원) + HNSW 그래프 + replica만큼 잡는다(§4-4). 쓰기 한도(`write-limit`)가 큰 파일 하나가 청크 2,000개 수준까지 될 수 있다.

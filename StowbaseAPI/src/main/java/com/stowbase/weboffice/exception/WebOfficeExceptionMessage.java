@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.exception;
+package com.stowbase.weboffice.exception;
 
 public class WebOfficeExceptionMessage {
 

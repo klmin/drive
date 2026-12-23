@@ -1,4 +1,4 @@
-package com.thinkfree.drive.queryrepository;
+package com.stowbase.queryrepository;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;

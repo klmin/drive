@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.usecase;
+package com.stowbase.api.v1.admin.auditlog.usecase;
 
 import java.io.IOException;
 import java.io.OutputStream;

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.assistant;
+package com.stowbase.docai.assistant;
 
-import com.thinkfree.drive.docai.assistant.search.FileHit;
-import com.thinkfree.drive.docai.qa.QaSource;
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.docai.assistant.search.FileHit;
+import com.stowbase.docai.qa.QaSource;
+import com.stowbase.partition.PartitionKey;
 
 import java.util.List;
 import java.util.Set;

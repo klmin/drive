@@ -1,4 +1,4 @@
-package com.thinkfree.drive.accessrestriction.repository;
+package com.stowbase.accessrestriction.repository;
 
 import java.util.List;
 

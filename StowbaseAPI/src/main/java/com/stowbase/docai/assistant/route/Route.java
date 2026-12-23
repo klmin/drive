@@ -1,7 +1,7 @@
-package com.thinkfree.drive.docai.assistant.route;
+package com.stowbase.docai.assistant.route;
 
-import com.thinkfree.drive.docai.assistant.search.SearchFilesArgs;
-import com.thinkfree.drive.docai.llm.LlmUsage;
+import com.stowbase.docai.assistant.search.SearchFilesArgs;
+import com.stowbase.docai.llm.LlmUsage;
 
 /** 라우터가 고른 일 — 찾기(파일 목록) 또는 묻기(근거로 답변). 실행은 서버가 한다 */
 public sealed interface Route {

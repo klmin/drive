@@ -1,16 +1,16 @@
-package com.thinkfree.drive.application.file;
+package com.stowbase.application.file;
 
-import com.thinkfree.drive.application.file.command.FileContentUploadCommand;
-import com.thinkfree.drive.application.file.converter.FileCommandConverter;
-import com.thinkfree.drive.application.file.info.FileContentUploadInfo;
-import com.thinkfree.drive.application.file.properties.FileContentProperty;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.common.file.multipart.CustomMultipartFile;
-import com.thinkfree.drive.file.write.orchestrator.FileWriteOrchestrator;
-import com.thinkfree.drive.messagesource.service.MessageSourceService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.file.command.FileContentUploadCommand;
+import com.stowbase.application.file.converter.FileCommandConverter;
+import com.stowbase.application.file.info.FileContentUploadInfo;
+import com.stowbase.application.file.properties.FileContentProperty;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.file.multipart.CustomMultipartFile;
+import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
+import com.stowbase.messagesource.service.MessageSourceService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.Tika;
@@ -25,12 +25,12 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_WRITE_CONTENT_REQUIRED;
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_WRITE_INVALID_BASE64;
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_WRITE_SIZE_EXCEEDED;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_CONTENT_REQUIRED;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_INVALID_BASE64;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_WRITE_SIZE_EXCEEDED;
 
 /**
- * 진입점 공용 파일 내용 업로드 usecase — LLM이 넘긴 내용(평문 또는 base64)을 새 파일로 저장한다(drive_upload_file).
+ * 진입점 공용 파일 내용 업로드 usecase — LLM이 넘긴 내용(평문 또는 base64)을 새 파일로 저장한다(stowbase_upload_file).
  * 상한은 디코딩 후 바이트 단일 게이트(file.content.write-max-size) — 내용이 모델 출력 토큰(≤128K)을 통과해야
  * 도착하므로 문자 수 게이트는 두지 않는다(모델 출력이 먼저 잘린다). contentType은 확장자 기반 서버 판정
  * (Tika detect(파일명) — 내용 감지가 아니라 확장자 사전 조회. 웹 업로드의 브라우저 유래 값과 일관되고,

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.tenant.query;
+package com.stowbase.tenant.query;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.tenant.enums.TenantType;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.tenant.enums.TenantType;
 import lombok.Builder;
 import lombok.Getter;
 

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.build.controller;
+package com.stowbase.api.v1.build.controller;
 
-import com.thinkfree.drive.api.v1.build.response.BuildInfoResponse;
-import com.thinkfree.drive.api.v1.build.response.BuildResponse;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.util.DateUtil;
+import com.stowbase.api.v1.build.response.BuildInfoResponse;
+import com.stowbase.api.v1.build.response.BuildResponse;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.util.DateUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +27,7 @@ public class BuildController {
 
     @ExternalApi
     @Operation(summary = "Get detailed build information",
-            description = "Returns metadata for the running Drive build, including its version and build time.")
+            description = "Returns metadata for the running Stowbase build, including its version and build time.")
     @GetMapping
     public ResponseEntity<BuildResponse> info(){
         
@@ -46,7 +46,7 @@ public class BuildController {
 
     @ExternalApi
     @Operation(summary = "Get the build summary",
-            description = "Returns a compact version and build time summary for the running Drive server.")
+            description = "Returns a compact version and build time summary for the running Stowbase server.")
     @GetMapping("/summary")
     public ResponseEntity<BuildInfoResponse> summary(){
 

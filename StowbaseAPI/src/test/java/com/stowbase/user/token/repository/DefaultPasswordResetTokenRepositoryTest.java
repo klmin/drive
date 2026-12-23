@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.token.repository;
+package com.stowbase.user.token.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.user.token.entity.PasswordResetToken;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.user.token.entity.PasswordResetToken;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

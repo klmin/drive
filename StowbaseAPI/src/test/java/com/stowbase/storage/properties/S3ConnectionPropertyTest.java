@@ -1,11 +1,11 @@
-package com.thinkfree.drive.storage.properties;
+package com.stowbase.storage.properties;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @Slf4j
 class S3ConnectionPropertyTest {
 

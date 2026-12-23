@@ -1,12 +1,12 @@
-package com.thinkfree.drive.auditlog.service.impl;
+package com.stowbase.auditlog.service.impl;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.auditlog.support.UserAuditSupport;
-import com.thinkfree.drive.auditlog.support.UserInfoUpdateAuditSupport;
-import com.thinkfree.drive.user.data.UserPendingDeleteData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserIdentity;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.auditlog.support.UserAuditSupport;
+import com.stowbase.auditlog.support.UserInfoUpdateAuditSupport;
+import com.stowbase.user.data.UserPendingDeleteData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserIdentity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.security.tenant;
+package com.stowbase.global.security.tenant;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ErrorCode;
 
 import java.util.function.Function;
 

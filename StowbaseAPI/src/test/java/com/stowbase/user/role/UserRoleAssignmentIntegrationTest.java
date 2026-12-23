@@ -1,22 +1,22 @@
-package com.thinkfree.drive.user.role;
+package com.stowbase.user.role;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.license.service.LicenseService.SeatPolicy;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.sso.protocol.oidc.dto.OidcSignupDto;
-import com.thinkfree.drive.sso.protocol.oidc.service.OidcSignupService;
-import com.thinkfree.drive.user.admin.dto.AdminUserBulkUpdateDto;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.admin.result.AdminUserInsertResult;
-import com.thinkfree.drive.user.admin.service.AdminUserService;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.role.repository.UserRoleQueryRepository;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.license.service.LicenseService.SeatPolicy;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.sso.protocol.oidc.dto.OidcSignupDto;
+import com.stowbase.sso.protocol.oidc.service.OidcSignupService;
+import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.admin.result.AdminUserInsertResult;
+import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.role.repository.UserRoleQueryRepository;
+import com.stowbase.user.service.UserService;
 import jakarta.persistence.EntityManager;
 import java.util.List;
 import java.util.Set;

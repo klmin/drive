@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.role.entity;
+package com.stowbase.user.role.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseRegisterEntity;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.user.enums.RoleType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

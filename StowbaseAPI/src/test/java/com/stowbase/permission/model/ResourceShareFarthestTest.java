@@ -1,6 +1,6 @@
-package com.thinkfree.drive.permission.model;
+package com.stowbase.permission.model;
 
-import com.thinkfree.drive.permission.data.ResourceShareChainItem;
+import com.stowbase.permission.data.ResourceShareChainItem;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

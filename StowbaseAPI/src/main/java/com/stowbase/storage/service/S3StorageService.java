@@ -1,22 +1,22 @@
-package com.thinkfree.drive.storage.service;
+package com.stowbase.storage.service;
 
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.common.file.model.FileMetadata;
-import com.thinkfree.drive.common.file.model.FileRange;
-import com.thinkfree.drive.storage.condition.ConditionalOnStorageType;
-import com.thinkfree.drive.storage.constants.StorageConstants;
-import com.thinkfree.drive.storage.enums.StorageType;
-import com.thinkfree.drive.storage.exception.RangeNotSatisfiableException;
-import com.thinkfree.drive.storage.exception.S3ConnectionPoolTimeout;
-import com.thinkfree.drive.storage.exception.StorageErrorCode;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
-import com.thinkfree.drive.storage.properties.StorageProperty;
-import com.thinkfree.drive.storage.result.StorageDeleteObjectsResult;
-import com.thinkfree.drive.storage.result.StorageDetailResult;
-import com.thinkfree.drive.storage.result.StoragePart;
-import com.thinkfree.drive.storage.util.StorageUtils;
-import com.thinkfree.drive.util.MaskingUtils;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.file.model.FileMetadata;
+import com.stowbase.common.file.model.FileRange;
+import com.stowbase.storage.condition.ConditionalOnStorageType;
+import com.stowbase.storage.constants.StorageConstants;
+import com.stowbase.storage.enums.StorageType;
+import com.stowbase.storage.exception.RangeNotSatisfiableException;
+import com.stowbase.storage.exception.S3ConnectionPoolTimeout;
+import com.stowbase.storage.exception.StorageErrorCode;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.properties.S3ConnectionProperty;
+import com.stowbase.storage.properties.StorageProperty;
+import com.stowbase.storage.result.StorageDeleteObjectsResult;
+import com.stowbase.storage.result.StorageDetailResult;
+import com.stowbase.storage.result.StoragePart;
+import com.stowbase.storage.util.StorageUtils;
+import com.stowbase.util.MaskingUtils;
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -657,7 +657,7 @@ public class S3StorageService implements StorageService {
      * 스토리지가 첫 시도에 응답하지 않으면(socket-timeout) SDK 가 본문 스트림을 mark 위치로 되감고 다시 보낸다.
      * 되감기를 지원하지 않는 스트림은 이미 읽은 만큼 비어 있어 "fewer bytes than the specified content-length" 로 실패했다.
      * <ul>
-     *   <li>원본이 mark 를 지원하면(메모리 버퍼, {@link com.thinkfree.drive.storage.util.ReopenableInputStream}) 원본 위치로 되감는다 — 크기 제한 없음</li>
+     *   <li>원본이 mark 를 지원하면(메모리 버퍼, {@link com.stowbase.storage.util.ReopenableInputStream}) 원본 위치로 되감는다 — 크기 제한 없음</li>
      *   <li>지원하지 않으면(서블릿 입력처럼 한 번만 읽히는 스트림) {@link #RETRY_BUFFER_BYTES} 까지만 메모리에 두고 되감는다.
      *       그보다 큰 본문은 되감기가 실패해 재시도 없이 오류로 끝난다 — 본문 전체를 메모리에 두지 않는다</li>
      * </ul>
@@ -792,7 +792,7 @@ public class S3StorageService implements StorageService {
             return StorageException.type(defaultCode);
         }
         if (S3ConnectionPoolTimeout.isCause(ex)) {
-            // 과부하 상태라 건마다 스택을 남기지 않는다 — 건수는 drive.s3.http.acquire.timeout 지표
+            // 과부하 상태라 건마다 스택을 남기지 않는다 — 건수는 stowbase.s3.http.acquire.timeout 지표
             log.warn("[Storage {} connection pool timeout] key: {}, {}", action, key, ex.getMessage());
             return StorageException.type(StorageErrorCode.CONNECTION_POOL_EXHAUSTED);
         }

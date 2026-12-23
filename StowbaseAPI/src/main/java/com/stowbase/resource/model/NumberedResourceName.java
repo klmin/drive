@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.model;
+package com.stowbase.resource.model;
 
-import com.thinkfree.drive.util.ResourceUtil;
+import com.stowbase.util.ResourceUtil;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

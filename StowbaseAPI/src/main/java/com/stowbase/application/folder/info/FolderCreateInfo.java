@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.folder.info;
+package com.stowbase.application.folder.info;
 
 public record FolderCreateInfo
 (

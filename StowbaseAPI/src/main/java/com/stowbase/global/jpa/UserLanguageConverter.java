@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.jpa;
+package com.stowbase.global.jpa;
 
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.user.enums.UserLanguage;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

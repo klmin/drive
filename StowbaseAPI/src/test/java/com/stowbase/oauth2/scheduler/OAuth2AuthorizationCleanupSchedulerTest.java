@@ -1,7 +1,7 @@
-package com.thinkfree.drive.oauth2.scheduler;
+package com.stowbase.oauth2.scheduler;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.oauth2.properties.OAuth2RegistrationProperty;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
 import java.time.Duration;
 import org.jooq.DSLContext;
 import org.junit.jupiter.api.DisplayName;

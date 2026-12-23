@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
 import java.util.List;
 

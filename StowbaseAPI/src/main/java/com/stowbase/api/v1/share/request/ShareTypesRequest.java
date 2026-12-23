@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.share.request;
+package com.stowbase.api.v1.share.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.web.bind.annotation.PathVariable;

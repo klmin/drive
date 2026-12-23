@@ -1,20 +1,20 @@
-package com.thinkfree.drive.api.v1.trash.controller;
+package com.stowbase.api.v1.trash.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.starred.response.StarredListResponse;
-import com.thinkfree.drive.api.v1.trash.request.TrashFileRestoreRequest;
-import com.thinkfree.drive.api.v1.trash.request.TrashFolderRestoreRequest;
-import com.thinkfree.drive.api.v1.trash.request.TrashListRequest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.trash.enums.TrashSortField;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.starred.response.StarredListResponse;
+import com.stowbase.api.v1.trash.request.TrashFileRestoreRequest;
+import com.stowbase.api.v1.trash.request.TrashFolderRestoreRequest;
+import com.stowbase.api.v1.trash.request.TrashListRequest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.trash.enums.TrashSortField;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -37,7 +37,7 @@ class TrashControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq = 859)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void listWithCursor() {
 
         Integer ps = 5;
@@ -68,7 +68,7 @@ class TrashControllerTest extends AbstractMvcTest {
 
     @Test
     @WithMockUserCustom(userSeq = 668)
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void restoreFile(){
         Long resourceSeq = 25162L;
         String url = StringUtil.buildUrl("files", resourceSeq, "restore");
@@ -80,7 +80,7 @@ class TrashControllerTest extends AbstractMvcTest {
 
     @Test
     @WithMockUserCustom(userSeq = 1)
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void restoreFolder(){
         Long resourceSeq = 22366L;
         String url = StringUtil.buildUrl("folders", resourceSeq, "restore");
@@ -93,7 +93,7 @@ class TrashControllerTest extends AbstractMvcTest {
     @Test
     @WithMockUserCustom(userSeq = 859)
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void deleteFile() throws InterruptedException {
         Long resourceSeq = 40052L;
         String url = StringUtil.buildUrl("files", resourceSeq);
@@ -108,7 +108,7 @@ class TrashControllerTest extends AbstractMvcTest {
     @Test
     //@Transactional
     @WithMockUserCustom(userSeq = 1)
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void deleteFolder() throws InterruptedException {
         Long resourceSeq = 23776L;
         String url = StringUtil.buildUrl("folders", resourceSeq);

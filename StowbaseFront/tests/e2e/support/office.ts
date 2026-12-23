@@ -19,7 +19,7 @@ export const test = base.extend<{ office: void }>({
                     officeConnectionType: 'onPremise',
                     officeDomain: OFFICE_URL,
                     officeAuthMode: 'ticket',
-                    officeHttpStorageAdapterName: 'drive-e2e',
+                    officeHttpStorageAdapterName: 'stowbase-e2e',
                     officeTicketServiceToken: 'e2e-office-ticket-service-token-0001',
                     officeHttpStorageRequestJwtSecret: 'e2e-http-storage-request-secret-0123456789',
                 },
@@ -46,7 +46,7 @@ export async function openEditor(page: Page, open: () => Promise<void>): Promise
 
 /** 드라이브에서 내려받은 docx·xlsx·pptx(zip) 안의 글. 받지 못하면 상태 코드를 돌려줘 다시 시도하게 한다 */
 export async function savedText(page: Page, url: string, testInfo: TestInfo): Promise<string> {
-    const res = await page.request.get(url, { headers: { 'X-Drive-Role': 'USER' } });
+    const res = await page.request.get(url, { headers: { 'X-Stowbase-Role': 'USER' } });
     if (!res.ok()) return `HTTP ${res.status()}`;
     const file = testInfo.outputPath('saved.zip');
     writeFileSync(file, await res.body());

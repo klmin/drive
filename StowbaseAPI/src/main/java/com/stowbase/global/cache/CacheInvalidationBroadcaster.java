@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.cache;
+package com.stowbase.global.cache;
 
 /**
  * 다른 WAS 에 "이 캐시 항목을 비워라" 를 알린다 — docs/design/scaling-strategy.md §3-1.

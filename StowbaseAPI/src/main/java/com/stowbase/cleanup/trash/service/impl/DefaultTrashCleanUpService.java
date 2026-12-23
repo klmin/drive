@@ -1,44 +1,44 @@
-package com.thinkfree.drive.cleanup.trash.service.impl;
+package com.stowbase.cleanup.trash.service.impl;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByDateQuery;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.cleanup.trash.data.TrashCleanUpTargetsData;
-import com.thinkfree.drive.cleanup.trash.entity.TrashCleanUpEntity;
-import com.thinkfree.drive.cleanup.trash.exception.TrashCleanUpErrorCode;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByUserQuery;
-import com.thinkfree.drive.cleanup.trash.repository.TrashCleanUpQueryRepository;
-import com.thinkfree.drive.cleanup.trash.service.TrashCleanUpService;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.event.resource.ResourceDeletedEvent;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessTrashDto;
-import com.thinkfree.drive.recent.repository.RecentRepository;
-import com.thinkfree.drive.recent.query.RecentDeleteResourcesQuery;
-import com.thinkfree.drive.resource.contract.ResourceBrief;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceNamingLockRepository;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.resource.query.ResourceDeleteSeqListQuery;
-import com.thinkfree.drive.resource.version.repository.ResourceVersionRepository;
-import com.thinkfree.drive.resource.version.query.ResourceVersionDeleteSeqListQuery;
-import com.thinkfree.drive.share.repository.ShareRepository;
-import com.thinkfree.drive.share.query.ShareDeleteResourcesQuery;
-import com.thinkfree.drive.share.target.repository.ShareTargetRepository;
-import com.thinkfree.drive.share.target.query.ShareTargetDeleteResourcesQuery;
-import com.thinkfree.drive.starred.repository.StarredRepository;
-import com.thinkfree.drive.starred.query.StarredDeleteResourcesQuery;
-import com.thinkfree.drive.trash.query.TrashDeleteResourcesQuery;
-import com.thinkfree.drive.trash.repository.TrashRepository;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
+import com.stowbase.cleanup.trash.entity.TrashCleanUpEntity;
+import com.stowbase.cleanup.trash.exception.TrashCleanUpErrorCode;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
+import com.stowbase.cleanup.trash.repository.TrashCleanUpQueryRepository;
+import com.stowbase.cleanup.trash.service.TrashCleanUpService;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.event.resource.ResourceDeletedEvent;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessTrashDto;
+import com.stowbase.recent.repository.RecentRepository;
+import com.stowbase.recent.query.RecentDeleteResourcesQuery;
+import com.stowbase.resource.contract.ResourceBrief;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceNamingLockRepository;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.resource.query.ResourceDeleteSeqListQuery;
+import com.stowbase.resource.version.repository.ResourceVersionRepository;
+import com.stowbase.resource.version.query.ResourceVersionDeleteSeqListQuery;
+import com.stowbase.share.repository.ShareRepository;
+import com.stowbase.share.query.ShareDeleteResourcesQuery;
+import com.stowbase.share.target.repository.ShareTargetRepository;
+import com.stowbase.share.target.query.ShareTargetDeleteResourcesQuery;
+import com.stowbase.starred.repository.StarredRepository;
+import com.stowbase.starred.query.StarredDeleteResourcesQuery;
+import com.stowbase.trash.query.TrashDeleteResourcesQuery;
+import com.stowbase.trash.repository.TrashRepository;
+import com.stowbase.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -84,7 +84,7 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
      */
     @Override
     public void cleanUpResourcesByDate() {
-        int intervalDay = DriveConstants.DEFAULT_TRASH_CLEAN_UP_INTERVAL_DAY;
+        int intervalDay = StowbaseConstants.DEFAULT_TRASH_CLEAN_UP_INTERVAL_DAY;
         Instant threshold = Instant.now().minus(intervalDay, ChronoUnit.DAYS);
         List<Integer> userSeqs = trashCleanUpQueryRepository.findTrashUserSeqs(threshold);
         if (userSeqs.isEmpty()) {
@@ -105,7 +105,7 @@ public class DefaultTrashCleanUpService implements TrashCleanUpService {
         if (targets == null || targets.isEmpty()) {
             return;
         }
-        UserDetailData actor = userAuditLookupService.findUser(DriveConstants.SUPER_ADMIN_USER_SEQ);
+        UserDetailData actor = userAuditLookupService.findUser(StowbaseConstants.SUPER_ADMIN_USER_SEQ);
         for (var data : targets) {
             for (var resource : data.getResourceTargets()) {
                 EventName eventName = resource.getResourceType().isFile()

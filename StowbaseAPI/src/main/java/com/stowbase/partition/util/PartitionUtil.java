@@ -1,7 +1,7 @@
-package com.thinkfree.drive.partition.util;
+package com.stowbase.partition.util;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.PartitionKeyProvider;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.PartitionKeyProvider;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;

@@ -1,10 +1,10 @@
-package com.thinkfree.drive.auditlog.recorder;
+package com.stowbase.auditlog.recorder;
 
-import com.thinkfree.drive.auditlog.context.AuditLogContext;
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
-import com.thinkfree.drive.auditlog.payload.AuditLogPayloads;
-import com.thinkfree.drive.auditlog.sender.AuditLogSender;
-import com.thinkfree.drive.auditlog.validator.AuditLogPayloadValidator;
+import com.stowbase.auditlog.context.AuditLogContext;
+import com.stowbase.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.payload.AuditLogPayloads;
+import com.stowbase.auditlog.sender.AuditLogSender;
+import com.stowbase.auditlog.validator.AuditLogPayloadValidator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

@@ -1,19 +1,19 @@
-package com.thinkfree.drive.mcp.config;
+package com.stowbase.mcp.config;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.global.ratelimit.ApiClientRateLimitGuard;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.global.security.CustomUserDetailsService;
-import com.thinkfree.drive.global.security.TenantBoundaryFilter;
-import com.thinkfree.drive.mcp.constants.McpConstants;
-import com.thinkfree.drive.mcp.security.McpAuthenticationEntryPoint;
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.oauth2.jwk.OAuth2KeyManager;
-import com.thinkfree.drive.mcp.security.McpBearerTokenAuthenticationFilter;
-import com.thinkfree.drive.mcp.security.McpRequestLoggingFilter;
-import com.thinkfree.drive.oauth2.connection.service.OAuth2ClientConnectionService;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.global.security.CustomUserDetailsService;
+import com.stowbase.global.security.TenantBoundaryFilter;
+import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.mcp.security.McpAuthenticationEntryPoint;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.oauth2.jwk.OAuth2KeyManager;
+import com.stowbase.mcp.security.McpBearerTokenAuthenticationFilter;
+import com.stowbase.mcp.security.McpRequestLoggingFilter;
+import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
+import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -53,7 +53,7 @@ public class McpSecurityConfig {
 
     /**
      * MCP 엔드포인트 체인 — Bearer 토큰(MCP OAuth RS256 / API Key) 인증.
-     * 기존 Drive 로그인 JWT(HS256)는 /mcp에서 받지 않는다.
+     * 기존 Stowbase 로그인 JWT(HS256)는 /mcp에서 받지 않는다.
      * 인증 실패 시 McpAuthenticationEntryPoint가 401 + WWW-Authenticate 헤더로
      * MCP 클라이언트의 OAuth 자동 발견을 트리거한다.
      * MCP 세션은 Mcp-Session-Id 헤더로 SDK가 관리하므로 서블릿 세션은 STATELESS.

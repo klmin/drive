@@ -1,8 +1,8 @@
-package com.thinkfree.drive.tenant.service;
+package com.stowbase.tenant.service;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.tenant.dto.TenantSaveDto;
-import com.thinkfree.drive.tenant.dto.TenantUpdateDto;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.dto.TenantSaveDto;
+import com.stowbase.tenant.dto.TenantUpdateDto;
 
 public interface TenantService {
 

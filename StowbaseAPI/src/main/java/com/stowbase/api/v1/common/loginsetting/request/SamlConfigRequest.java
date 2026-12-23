@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.common.loginsetting.request;
+package com.stowbase.api.v1.common.loginsetting.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import jakarta.validation.constraints.NotNull;
 
 public record SamlConfigRequest

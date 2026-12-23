@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auth.token.blacklist.repository;
+package com.stowbase.auth.token.blacklist.repository;
 
-import com.thinkfree.drive.auth.token.blacklist.entity.BlacklistToken;
+import com.stowbase.auth.token.blacklist.entity.BlacklistToken;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

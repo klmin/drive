@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.page;
+package com.stowbase.api.page;
 
-import com.thinkfree.drive.resource.data.ResourceData;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.data.ResourceData;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

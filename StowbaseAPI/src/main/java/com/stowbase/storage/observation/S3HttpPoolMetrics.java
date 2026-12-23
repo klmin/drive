@@ -1,6 +1,6 @@
-package com.thinkfree.drive.storage.observation;
+package com.stowbase.storage.observation;
 
-import com.thinkfree.drive.storage.exception.S3ConnectionPoolTimeout;
+import com.stowbase.storage.exception.S3ConnectionPoolTimeout;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.Gauge;
@@ -16,25 +16,25 @@ import software.amazon.awssdk.metrics.MetricPublisher;
 import java.time.Duration;
 
 /**
- * S3 동기 클라이언트 HTTP 커넥션 풀 지표({@code drive.s3.http.*}).
+ * S3 동기 클라이언트 HTTP 커넥션 풀 지표({@code stowbase.s3.http.*}).
  * <ul>
- *   <li>{@code drive.s3.http.acquire} 타이머(히스토그램) — 풀에서 연결을 빌리는 데 걸린 시간. <b>주 지표</b>: 대기가 생기면 바로 오른다</li>
- *   <li>{@code drive.s3.http.acquire.timeout} 카운터 — 연결을 못 빌려 실패한 API 호출 수(재시도하지 않으므로 = 503 수). <b>주 지표</b></li>
- *   <li>{@code drive.s3.http.leased}, {@code drive.s3.http.pending} 분포 — 시도마다 그 순간 빌려 간 연결 수·대기 중인 요청 수.
+ *   <li>{@code stowbase.s3.http.acquire} 타이머(히스토그램) — 풀에서 연결을 빌리는 데 걸린 시간. <b>주 지표</b>: 대기가 생기면 바로 오른다</li>
+ *   <li>{@code stowbase.s3.http.acquire.timeout} 카운터 — 연결을 못 빌려 실패한 API 호출 수(재시도하지 않으므로 = 503 수). <b>주 지표</b></li>
+ *   <li>{@code stowbase.s3.http.leased}, {@code stowbase.s3.http.pending} 분포 — 시도마다 그 순간 빌려 간 연결 수·대기 중인 요청 수.
  *       게이지로 두면 요청이 끝날 때만 갱신돼 부하가 끝나도 마지막 값에 멈추고 동시 요청끼리 덮어쓰므로 분포로 남긴다
  *       (패널은 {@code max_over_time(..._max[1m])})</li>
- *   <li>{@code drive.s3.http.max.connections} 게이지 — 설정한 풀 크기</li>
+ *   <li>{@code stowbase.s3.http.max.connections} 게이지 — 설정한 풀 크기</li>
  * </ul>
  * 값은 SDK 가 API 호출마다 넘기는 {@link MetricCollection}(ApiCall → ApiCallAttempt → HttpClient)에서 읽는다.
  * 대기 초과는 지표 묶음에 오류 종류가 남지 않아 실패 인터셉터로 센다.
  */
 public class S3HttpPoolMetrics implements MetricPublisher, ExecutionInterceptor {
 
-    public static final String ACQUIRE = "drive.s3.http.acquire";
-    public static final String ACQUIRE_TIMEOUT = "drive.s3.http.acquire.timeout";
-    public static final String LEASED = "drive.s3.http.leased";
-    public static final String PENDING = "drive.s3.http.pending";
-    public static final String MAX_CONNECTIONS = "drive.s3.http.max.connections";
+    public static final String ACQUIRE = "stowbase.s3.http.acquire";
+    public static final String ACQUIRE_TIMEOUT = "stowbase.s3.http.acquire.timeout";
+    public static final String LEASED = "stowbase.s3.http.leased";
+    public static final String PENDING = "stowbase.s3.http.pending";
+    public static final String MAX_CONNECTIONS = "stowbase.s3.http.max.connections";
 
     private static final String ATTEMPT = "ApiCallAttempt";
     private static final String HTTP_CLIENT = "HttpClient";

@@ -1,40 +1,40 @@
 # 공통 설정 — 서버(운영·설치본·쿠버네티스) 기준값. 프로필 없이 뜨고, 서버마다 다른 값은 환경변수로 주입한다.
 # 기본값 없는 ${...}(DB·프론트 주소 등)는 주입하지 않으면 기동에 실패한다.
-# 로컬은 DriveAPI/.env(DriveAPI/.env.example 복사)가 덮는다 — yml 은 import 하지 않고, 실행 구성(.run/DriveAPI.run.xml)의 VM 옵션이 읽는다. 테스트는 application-test.yml(test 프로필).
+# 로컬은 StowbaseAPI/.env(StowbaseAPI/.env.example 복사)가 덮는다 — yml 은 import 하지 않고, 실행 구성(.run/StowbaseAPI.run.xml)의 VM 옵션이 읽는다. 테스트는 application-test.yml(test 프로필).
 spring:
   datasource:
-    url: jdbc:postgresql://${DRIVE_DATABASE_HOST}:${DRIVE_DATABASE_PORT}/${DRIVE_DATABASE_NAME}${DRIVE_DATABASE_OPTIONS:}
-    username: ${DRIVE_DATABASE_USERNAME}
-    password: ${DRIVE_DATABASE_PASSWORD}
+    url: jdbc:postgresql://${STOWBASE_DATABASE_HOST}:${STOWBASE_DATABASE_PORT}/${STOWBASE_DATABASE_NAME}${STOWBASE_DATABASE_OPTIONS:}
+    username: ${STOWBASE_DATABASE_USERNAME}
+    password: ${STOWBASE_DATABASE_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       minimum-idle: 10
       maximum-pool-size: 50
       # 쿼리 실행 계획을 연결마다 한 번만 만들어 재사용한다 — 조인·파티션이 많은 목록·권한 쿼리는 실행보다 계획이 훨씬 오래 걸린다.
       #   두 설정이 함께 있어야 한다: plan_cache_mode 는 준비된 쿼리에만 듣고, 드라이버 기본값(5)은 연결마다 5번 실행한 뒤에야 준비된 쿼리로 바꾼다
-      connection-init-sql: SET plan_cache_mode = ${DRIVE_DATABASE_PLAN_CACHE_MODE:force_generic_plan}
+      connection-init-sql: SET plan_cache_mode = ${STOWBASE_DATABASE_PLAN_CACHE_MODE:force_generic_plan}
       data-source-properties:
         prepareThreshold: 1
   jackson:
-    time-zone: ${drive.time-zone}
+    time-zone: ${stowbase.time-zone}
   # @Scheduled 실행 스레드 수 — 기본 1 이면 오래 걸리는 작업(삭제 대기열·휴지통 정리·라이선스 인증)이 다른 작업(매분 잠금 정리 등)을 밀어낸다.
   #   오래 걸리는 작업 2 + 짧은 작업 1 + 여유 1. 같은 작업의 중복 실행은 스레드 수와 무관하게 없다(이전 실행 종료 후 다음 예약, WAS 간은 ShedLock).
   task:
     scheduling:
       pool:
         size: 4
-  # Flyway — 기동 시 스키마·기초 데이터 마이그레이션. 정본 = classpath:db/migration (V1__init.sql = 구 DriveInstaller initialize.sql)
+  # Flyway — 기동 시 스키마·기초 데이터 마이그레이션. 정본 = classpath:db/migration (V1__init.sql = 구 StowbaseInstaller initialize.sql)
   #   DB·계정·권한은 Flyway 가 만들지 않는다(설치기·DBA 가 먼저 만든다).
   #   빈 DB 는 V1 부터 실행, 이력(flyway_schema_history)이 있는 DB 는 남은 V 만 실행한다.
   #   테이블은 있는데 이력이 없는 DB(예전 initialize.sql 로 만든 DB):
-  #     DRIVE_FLYWAY_BASELINE_ON_MIGRATE=false(기본) → 기동 실패(설치 잔재 등 애매한 DB 를 조용히 넘기지 않는다)
-  #     DRIVE_FLYWAY_BASELINE_ON_MIGRATE=true        → V1 을 실행하지 않고 "V1 적용됨"(baseline)만 기록한 뒤 V2 부터 적용.
+  #     STOWBASE_FLYWAY_BASELINE_ON_MIGRATE=false(기본) → 기동 실패(설치 잔재 등 애매한 DB 를 조용히 넘기지 않는다)
+  #     STOWBASE_FLYWAY_BASELINE_ON_MIGRATE=true        → V1 을 실행하지 않고 "V1 적용됨"(baseline)만 기록한 뒤 V2 부터 적용.
   #       스키마가 V1 과 같은지는 검사하지 않으므로 맞춰 둔 DB 에만 켠다. baseline 이 한 번 기록되면 이 값은 더는 의미 없다.
   #   적용 이력 = DB 의 flyway_schema_history. 이미 적용된 V 파일은 고치지 않는다(checksum 불일치로 기동 실패) — 변경은 새 V 파일로.
   flyway:
-    enabled: ${DRIVE_FLYWAY_ENABLED:true}
+    enabled: ${STOWBASE_FLYWAY_ENABLED:true}
     locations: classpath:db/migration
-    baseline-on-migrate: ${DRIVE_FLYWAY_BASELINE_ON_MIGRATE:false}
+    baseline-on-migrate: ${STOWBASE_FLYWAY_BASELINE_ON_MIGRATE:false}
     # baseline 할 때만 쓰인다(= 기존 DB 를 V1 상태로 인정). Flyway 기본값도 1 이지만 의도를 드러내려고 적는다
     baseline-version: 1
     validate-on-migrate: true
@@ -60,7 +60,7 @@ spring:
   ai:
     mcp:
       server:
-        name: drive-mcp
+        name: stowbase-mcp
         version: 1.0.0
         protocol: STATELESS
         streamable-http:
@@ -68,19 +68,19 @@ spring:
         capabilities:
           tool: true
     # 문서 AI(docs/design/document-ai.md) — LLM·임베딩(OpenAI). 키는 환경변수 OPENAI_API_KEY 로만 넣는다(커밋 금지).
-    #   제공자 하나(DRIVE_DOCUMENT_AI_PROVIDER = none | openai | hash)가 chat·embedding 자동 설정과 문서 AI 임베더를 같이 고른다.
+    #   제공자 하나(STOWBASE_DOCUMENT_AI_PROVIDER = none | openai | hash)가 chat·embedding 자동 설정과 문서 AI 임베더를 같이 고른다.
     #   기본 none — AI 를 안 쓰는 설치처는 OpenAI 빈을 만들지 않는다. 나머지 모델 종류는 쓰지 않으므로 항상 끈다
     openai:
       api-key: ${OPENAI_API_KEY:}
       chat:
         options:
-          model: ${DRIVE_DOCUMENT_CHAT_MODEL:gpt-4.1-mini}
+          model: ${STOWBASE_DOCUMENT_CHAT_MODEL:gpt-4.1-mini}
           # 추론 강도 — gpt-4.x 는 비워 둔다(받지 않는다). gpt-5.x 는 none 을 권장한다: 요약·Q&A·라우팅에 추론이 필요 없고,
           # none 이어야 temperature 를 받으며 추론 토큰이 출력 상한(max_completion_tokens)을 먹지 않는다(ChatCallOptions)
-          reasoning-effort: ${DRIVE_DOCUMENT_CHAT_REASONING_EFFORT:}
+          reasoning-effort: ${STOWBASE_DOCUMENT_CHAT_REASONING_EFFORT:}
     model:
-      chat: ${DRIVE_DOCUMENT_AI_PROVIDER:none}
-      embedding: ${DRIVE_DOCUMENT_AI_PROVIDER:none}
+      chat: ${STOWBASE_DOCUMENT_AI_PROVIDER:none}
+      embedding: ${STOWBASE_DOCUMENT_AI_PROVIDER:none}
       image: none
       decision: none
       audio:
@@ -90,7 +90,7 @@ spring:
 
   # 이벤트 버스(필수 구성요소) — 문서 추출·색인·민감정보 탐지·악성코드 검사. 브로커가 없어도 기동은 되고 이벤트는 outbox 에 쌓인다
   kafka:
-    bootstrap-servers: ${DRIVE_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    bootstrap-servers: ${STOWBASE_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     admin:
       # 코드에 선언한 토픽 설정(DLQ 보관 기간 등)을 이미 있는 토픽에도 맞춘다. 설정을 선언한 토픽만 바뀐다
       modify-topic-configs: true
@@ -107,10 +107,10 @@ spring:
     consumer:
       auto-offset-reset: earliest
       enable-auto-commit: false
-      max-poll-records: ${DRIVE_KAFKA_MAX_POLL_RECORDS:20}
+      max-poll-records: ${STOWBASE_KAFKA_MAX_POLL_RECORDS:20}
       properties:
         # 큰 파일 추출(최대 60s) × 묶음 — 넘으면 리밸런스
-        max.poll.interval.ms: ${DRIVE_KAFKA_MAX_POLL_INTERVAL_MS:1800000}
+        max.poll.interval.ms: ${STOWBASE_KAFKA_MAX_POLL_INTERVAL_MS:1800000}
         # 늦게 만들어진 토픽을 1분 안에 알아채게(기본 5분)
         metadata.max.age.ms: 60000
         # 컨슈머가 먼저 붙어 브로커 기본값(복제 1)으로 토픽이 생기지 않게 — 토픽은 KafkaAdmin 만 만든다
@@ -135,14 +135,14 @@ spring:
   #   timeout 은 짧게 — Redis 가 느리거나 죽었을 때 요청이 오래 붙잡히지 않고 각 기능의 장애 시 동작(DB·통과)으로 빨리 넘어가게
   data:
     redis:
-      host: ${DRIVE_REDIS_HOST:localhost}
-      port: ${DRIVE_REDIS_PORT:6379}
-      password: ${DRIVE_REDIS_PASSWORD:}
-      database: ${DRIVE_REDIS_DATABASE:0}
+      host: ${STOWBASE_REDIS_HOST:localhost}
+      port: ${STOWBASE_REDIS_PORT:6379}
+      password: ${STOWBASE_REDIS_PASSWORD:}
+      database: ${STOWBASE_REDIS_DATABASE:0}
       ssl:
-        enabled: ${DRIVE_REDIS_SSL_ENABLED:false}
-      timeout: ${DRIVE_REDIS_TIMEOUT:500ms}
-      connect-timeout: ${DRIVE_REDIS_CONNECT_TIMEOUT:1s}
+        enabled: ${STOWBASE_REDIS_SSL_ENABLED:false}
+      timeout: ${STOWBASE_REDIS_TIMEOUT:500ms}
+      connect-timeout: ${STOWBASE_REDIS_CONNECT_TIMEOUT:1s}
       # @RedisHash 저장소는 쓰지 않는다 — JPA 저장소와 섞여 기동 로그에 경고가 나지 않게 끈다
       repositories:
         enabled: false
@@ -152,7 +152,7 @@ spring:
       # MVC 비동기 응답 시간 제한 — 이 앱에서 비동기 응답은 StreamingResponseBody 다운로드뿐이다(StreamingAsyncConfig).
       # 다운로드는 크기·회선에 따라 얼마든지 길어지므로 제한하지 않는다(-1). 값을 두면 그 시간에 전송이 끊기는데,
       # Tomcat 비동기 타임아웃은 이미 보내기 시작한 응답의 연결을 닫지 못해 클라이언트가 받다 만 채로 멈춘다.
-      # 멈춘 클라이언트는 Tomcat 쓰기 타임아웃이 끊고, 동시 전송 수는 drive.download.stream.max-threads 가 막는다
+      # 멈춘 클라이언트는 Tomcat 쓰기 타임아웃이 끊고, 동시 전송 수는 stowbase.download.stream.max-threads 가 막는다
       request-timeout: -1
   web:
     resources:
@@ -169,19 +169,19 @@ logging:
 #   로그: 로그 파일에 [traceId,spanId] 가 찍히고(log4j2 패턴, agent 가 MDC 에 넣는다), Alloy 가 파일을 읽는다
 management:
   server:
-    port: ${DRIVE_MANAGEMENT_PORT:8091}
+    port: ${STOWBASE_MANAGEMENT_PORT:8091}
   endpoints:
     web:
       exposure:
         include: health,info,prometheus
   health:
     # 끈다 — 켜면 Redis 장애 때 health 가 DOWN 이 되어 LB·k8s 가 WAS 를 빼 버린다(Redis 장애가 전체 장애가 되면 안 됨).
-    #   연결 상태는 지표 drive_redis_up(RedisConnectionMonitor)으로 본다
+    #   연결 상태는 지표 stowbase_redis_up(RedisConnectionMonitor)으로 본다
     redis:
       enabled: false
   metrics:
     tags:
-      application: drive-api
+      application: stowbase-api
     distribution:
       # 응답 시간 분포(histogram) — Grafana 에서 p95·p99 계산, 점(exemplar)에서 트레이스로 이동
       percentiles-histogram:
@@ -193,7 +193,7 @@ management:
       maximum-expected-value:
         aws.s3.client: 2m
       # SLO 경계 — 기본 히스토그램 구간에는 1초가 없어(가장 가까운 0.984초) "1초 안에 끝난 비율" 을 정확히 셀 수 없다.
-      #   le="0.3"·le="1.0"·le="3.0" 구간을 더한다(Grafana SLO 패널·알림 drive-slo-*)
+      #   le="0.3"·le="1.0"·le="3.0" 구간을 더한다(Grafana SLO 패널·알림 stowbase-slo-*)
       slo:
         http.server.requests: 300ms,1s,3s
   observations:
@@ -207,7 +207,7 @@ decorator:
   datasource:
     enabled: false
 
-# TFO HTTP Storage — 티켓 최초 열기 마감·Drive 문서 세션 수명(원격 09dee78c9 의 application-common.yml 에서 옮김)
+# TFO HTTP Storage — 티켓 최초 열기 마감·Stowbase 문서 세션 수명(원격 09dee78c9 의 application-common.yml 에서 옮김)
 tfo:
   storage:
     open-ttl: ${TFO_TICKET_OPEN_TTL:60s}
@@ -218,7 +218,7 @@ springdoc:
   swagger-ui:
     enabled: true
     groups-order: ASC
-    urls-primary-name: drive
+    urls-primary-name: stowbase
     tags-sorter: alpha
     operations-sorter: method
     disable-swagger-default-url: true
@@ -235,40 +235,40 @@ springdoc:
   model-and-view-allowed: true
 
 storage:
-  type: ${DRIVE_STORAGE_TYPE:}
+  type: ${STOWBASE_STORAGE_TYPE:}
   connection:
-    endpoint: ${DRIVE_STORAGE_ENDPOINT:}
-    region: ${DRIVE_STORAGE_REGION:}
-    access-key: ${DRIVE_STORAGE_ACCESS_KEY:}
-    secret-key: ${DRIVE_STORAGE_SECRET_KEY:}
-    bucket-name: ${DRIVE_STORAGE_BUCKET_NAME:}
+    endpoint: ${STOWBASE_STORAGE_ENDPOINT:}
+    region: ${STOWBASE_STORAGE_REGION:}
+    access-key: ${STOWBASE_STORAGE_ACCESS_KEY:}
+    secret-key: ${STOWBASE_STORAGE_SECRET_KEY:}
+    bucket-name: ${STOWBASE_STORAGE_BUCKET_NAME:}
   # S3 동기 클라이언트(업로드·다운로드·삭제)의 HTTP 커넥션 풀 — S3HttpClientProperty.
   #   동기 SDK 는 커넥션 풀만 있다: 다운로드 1건은 전송 끝까지, 업로드 파트 1건은 파트 전송 동안 연결 1개를 점유한다.
-  #   동시 수 제한은 입구(drive.download.stream.max-threads, 기본 100)에서 하고 이 풀은 그보다 크게 잡은 안전망이다 — 두 값은 항상 같이 정한다.
-  #   권장: 다운로드 상한 + 업로드 본문 상한(drive.upload.max-concurrent-bodies, 기본 50) + 제어용(complete·삭제·head, 약 20) 이상.
+  #   동시 수 제한은 입구(stowbase.download.stream.max-threads, 기본 100)에서 하고 이 풀은 그보다 크게 잡은 안전망이다 — 두 값은 항상 같이 정한다.
+  #   권장: 다운로드 상한 + 업로드 본문 상한(stowbase.upload.max-concurrent-bodies, 기본 50) + 제어용(complete·삭제·head, 약 20) 이상.
   #   풀은 WAS 인스턴스마다 따로라 스토리지가 받는 연결 수는 max-connections × WAS 대수.
-  #   연결을 못 빌리면 connection-acquisition-timeout 뒤 재시도 없이 503(STORAGE_009). 지표 drive_s3_http_*
+  #   연결을 못 빌리면 connection-acquisition-timeout 뒤 재시도 없이 503(STORAGE_009). 지표 stowbase_s3_http_*
   http:
     # 다운로드 스트림 100 + 업로드 파트 50 + 제어용 20 = 170 에 여유 (SDK 기본 50)
-    max-connections: ${DRIVE_STORAGE_HTTP_MAX_CONNECTIONS:200}
+    max-connections: ${STOWBASE_STORAGE_HTTP_MAX_CONNECTIONS:200}
     # SDK 기본 10s × 재시도 3회 → 막히면 빨리 실패
-    connection-acquisition-timeout: ${DRIVE_STORAGE_HTTP_ACQUISITION_TIMEOUT:2s}
-    connection-timeout: ${DRIVE_STORAGE_HTTP_CONNECTION_TIMEOUT:2s}
-    socket-timeout: ${DRIVE_STORAGE_HTTP_SOCKET_TIMEOUT:30s}
+    connection-acquisition-timeout: ${STOWBASE_STORAGE_HTTP_ACQUISITION_TIMEOUT:2s}
+    connection-timeout: ${STOWBASE_STORAGE_HTTP_CONNECTION_TIMEOUT:2s}
+    socket-timeout: ${STOWBASE_STORAGE_HTTP_SOCKET_TIMEOUT:30s}
     tcp-keep-alive: true
   admin:
-    url: ${DRIVE_STORAGE_ADMIN_URL:}
-    username: ${DRIVE_STORAGE_ADMIN_USERNAME:}
-    password: ${DRIVE_STORAGE_ADMIN_PASSWORD:}
+    url: ${STOWBASE_STORAGE_ADMIN_URL:}
+    username: ${STOWBASE_STORAGE_ADMIN_USERNAME:}
+    password: ${STOWBASE_STORAGE_ADMIN_PASSWORD:}
     refresh-threshold: 1m
 
 app:
   front:
-    base-url: ${DRIVE_FRONT_BASE_URL:}
+    base-url: ${STOWBASE_FRONT_BASE_URL:}
     login-path: /login
 
 share:
-  context-path: ${DRIVE_SHARE_CONTEXT_PATH:/s/}
+  context-path: ${STOWBASE_SHARE_CONTEXT_PATH:/s/}
 
 csv:
   upload:
@@ -278,15 +278,15 @@ resource:
   versions:
     limit: 99
 
-# MCP 파일 내용 상한 (drive_read_file / drive_download_file / drive_upload_file) — LLM 컨텍스트 보호 및 서버 안전판.
+# MCP 파일 내용 상한 (stowbase_read_file / stowbase_download_file / stowbase_upload_file) — LLM 컨텍스트 보호 및 서버 안전판.
 # 읽기·다운로드 기본값은 구글 드라이브 커넥터 실측 동형(다운로드 10MB 하드 리밋). FileContentProperty 참조
 file:
   content:
-    read-max-size: ${DRIVE_FILE_CONTENT_READ_MAX_SIZE:10MB}
-    read-max-chars: ${DRIVE_FILE_CONTENT_READ_MAX_CHARS:50000}
-    download-max-size: ${DRIVE_FILE_CONTENT_DOWNLOAD_MAX_SIZE:10MB}
-    write-max-size: ${DRIVE_FILE_CONTENT_WRITE_MAX_SIZE:512KB}   # drive_upload_file 내용 상한(디코딩 후 바이트) — 모델 출력 한계와 같은 선의 안전판
-    charset-confidence-threshold: ${DRIVE_FILE_CONTENT_CHARSET_CONFIDENCE_THRESHOLD:80}  # 평문 인코딩 감지(ICU) 신뢰도 문턱 — 미만이면 MS949 기본값
+    read-max-size: ${STOWBASE_FILE_CONTENT_READ_MAX_SIZE:10MB}
+    read-max-chars: ${STOWBASE_FILE_CONTENT_READ_MAX_CHARS:50000}
+    download-max-size: ${STOWBASE_FILE_CONTENT_DOWNLOAD_MAX_SIZE:10MB}
+    write-max-size: ${STOWBASE_FILE_CONTENT_WRITE_MAX_SIZE:512KB}   # stowbase_upload_file 내용 상한(디코딩 후 바이트) — 모델 출력 한계와 같은 선의 안전판
+    charset-confidence-threshold: ${STOWBASE_FILE_CONTENT_CHARSET_CONFIDENCE_THRESHOLD:80}  # 평문 인코딩 감지(ICU) 신뢰도 문턱 — 미만이면 MS949 기본값
 
 server:
   # 프록시의 X-Forwarded-* 를 Tomcat RemoteIpValve 가 반영 (Boot 4.2 에서 forward-headers-strategy: native 를 대체한 키)
@@ -297,37 +297,37 @@ server:
   tomcat:
     # 연결 뒤 요청 줄을 기다리는 시간이자 본문 읽기 한 번의 대기 상한(소켓 읽기 타임아웃) — 바이트를 멈춘 연결이 업로드 허가·스레드를 잡고 있지 않게.
     # 읽기 한 번 기준이라 느린 회선이라도 바이트가 오는 동안은 끊지 않는다. 조금씩 흘려 보내는 연결은 Apache 면 mod_reqtimeout(최소 속도)이 막는다(nginx client_body_timeout 은 읽기 간격만 본다). keep-alive 유휴 연결도 이 시간 뒤 닫힘
-    connection-timeout: ${DRIVE_TOMCAT_CONNECTION_TIMEOUT:20s}
+    connection-timeout: ${STOWBASE_TOMCAT_CONNECTION_TIMEOUT:20s}
     # Tomcat 요청 스레드 지표(tomcat_threads_busy/current/config_max) — 기본은 꺼져 있다. CPU 여유가 있는데 처리량이 안 오를 때 스레드 고갈인지 가린다
     mbeanregistry:
       enabled: true
     accesslog:
-      enabled: ${DRIVE_WEB_LOG_ENABLED:true}
-      directory: ${DRIVE_WEB_LOG_DIRECTORY:/log/drive/web}
-      prefix: drive_access
+      enabled: ${STOWBASE_WEB_LOG_ENABLED:true}
+      directory: ${STOWBASE_WEB_LOG_DIRECTORY:/log/stowbase/web}
+      prefix: stowbase_access
       suffix: .log
       # 끝 두 칸: 요청 본문 크기(Content-Length, 업로드 크기), traceId(TraceIdRequestAttributeFilter — Grafana 에서 Tempo 트레이스로 이동).
-      #   observability/alloy 가 이 파일을 Loki({service_name="drive-api-access"})로 올린다. URL 의 토큰·티켓 값은 파일에 쓸 때 가린다(MaskingAccessLogValve, 패턴을 바꿔도 적용)
-      pattern: ${DRIVE_WEB_LOG_PATTERN:[%{yyyy-MM-dd HH:mm:ss}t] | [%I] | %h | "%r" | %s | %b | %{ms}Tms | %{s}Tsec | "%{Referer}i" | "%{User-Agent}i" | %{Content-Length}i | %{traceId}r}
+      #   observability/alloy 가 이 파일을 Loki({service_name="stowbase-api-access"})로 올린다. URL 의 토큰·티켓 값은 파일에 쓸 때 가린다(MaskingAccessLogValve, 패턴을 바꿔도 적용)
+      pattern: ${STOWBASE_WEB_LOG_PATTERN:[%{yyyy-MM-dd HH:mm:ss}t] | [%I] | %h | "%r" | %s | %b | %{ms}Tms | %{s}Tsec | "%{Referer}i" | "%{User-Agent}i" | %{Content-Length}i | %{traceId}r}
       rotate: true
       rename-on-rotate: true
       request-attributes-enabled: true
-      max-days: ${DRIVE_WEB_LOG_MAX_DAYS:14}
+      max-days: ${STOWBASE_WEB_LOG_MAX_DAYS:14}
       check-exists: true
 
 # 쿠키로 인증하는 내부 API 를 다른 origin 에서 부를 수 있게 할 목록(쉼표 구분). 같은 origin 배포는 비워 둠.
 # 외부 API·MCP 는 API Key·OAuth 토큰이라 이 목록과 무관하게 모든 origin 허용(CorsConfigSourceFactory)
 cors:
-  allowed-origins: ${DRIVE_CORS_ALLOWED_ORIGINS:}
+  allowed-origins: ${STOWBASE_CORS_ALLOWED_ORIGINS:}
 
-# Drive 를 iframe 으로 넣을 수 있는 origin(developers 등, 쉼표 구분) — frame-ancestors. 비우면 같은 origin 만 허용
+# Stowbase 를 iframe 으로 넣을 수 있는 origin(developers 등, 쉼표 구분) — frame-ancestors. 비우면 같은 origin 만 허용
 embed:
-  allowed-origins: ${DRIVE_EMBED_ALLOWED_ORIGINS:*}
+  allowed-origins: ${STOWBASE_EMBED_ALLOWED_ORIGINS:*}
 
 # 로그인 토큰 서명 키·만료(JwtProperty). 쿠키 Max-Age 에도 같은 만료를 쓴다. 키는 환경변수로 주입(설치처마다 다른 값 권장)
 jwt:
   secret:
-    key: ${DRIVE_JWT_SECRET_KEY}
+    key: ${STOWBASE_JWT_SECRET_KEY}
   accessExp: 1h
   refreshExp: 7d
 
@@ -338,8 +338,8 @@ auth:
     tenant-access-expiry: 5m
   # 로그인 토큰 쿠키(AuthCookieProperty). Max-Age 는 jwt.accessExp·refreshExp(JwtProperty), HttpOnly·Domain 은 코드에서 고정
   cookie:
-    secure: ${DRIVE_AUTH_COOKIE_SECURE:false}        # 기본 false(HTTP 서비스 기준). HTTPS 로 서비스하는 곳(앞단 TLS 프록시 등)은 true 주입
-    same-site: ${DRIVE_AUTH_COOKIE_SAME_SITE:Lax}  # FE·BE 를 서로 다른 사이트로 배포하면 None(+secure)
+    secure: ${STOWBASE_AUTH_COOKIE_SECURE:false}        # 기본 false(HTTP 서비스 기준). HTTPS 로 서비스하는 곳(앞단 TLS 프록시 등)은 true 주입
+    same-site: ${STOWBASE_AUTH_COOKIE_SAME_SITE:Lax}  # FE·BE 를 서로 다른 사이트로 배포하면 None(+secure)
 
 # OAuth2 AS(MCP 연동) 발급 토큰 수명 — DCR 등록 시 클라이언트 행(TokenSettings)에 저장됨.
 # 변경해도 이미 등록된 클라이언트에는 소급되지 않는다 (OAuth2TokenProperty 참조)
@@ -349,8 +349,8 @@ oauth2:
     refresh-token-ttl: 30d
   # 익명 DCR(/connect/register) 남용 방지 (OAuth2RegistrationProperty). 초과 시 429
   registration:
-    per-ip-limit: ${DRIVE_OAUTH2_REGISTRATION_PER_IP_LIMIT:10}    # IP 하나가 window 안에 등록할 수 있는 수(WAS 끼리 합산, Redis 장애 중엔 WAS 별)
-    global-limit: ${DRIVE_OAUTH2_REGISTRATION_GLOBAL_LIMIT:500}   # window 안 전체 등록 수(DB 기준)
+    per-ip-limit: ${STOWBASE_OAUTH2_REGISTRATION_PER_IP_LIMIT:10}    # IP 하나가 window 안에 등록할 수 있는 수(WAS 끼리 합산, Redis 장애 중엔 WAS 별)
+    global-limit: ${STOWBASE_OAUTH2_REGISTRATION_GLOBAL_LIMIT:500}   # window 안 전체 등록 수(DB 기준)
     window: 1h
     unused-ttl: 7d   # 인가·연결 이력이 없는 등록 클라이언트를 정리하기까지의 유예
 
@@ -358,215 +358,215 @@ oauth2:
 smtp:
   aes:
     secret:
-      key: ${DRIVE_SMTP_AES_SECRET_KEY}
+      key: ${STOWBASE_SMTP_AES_SECRET_KEY}
 
-drive:
-  # Redis 키 설정(DriveRedisProperty). Redis 는 필수 — 연결 정보는 위 spring.data.redis(DRIVE_REDIS_HOST 등).
+stowbase:
+  # Redis 키 설정(StowbaseRedisProperty). Redis 는 필수 — 연결 정보는 위 spring.data.redis(STOWBASE_REDIS_HOST 등).
   #   Redis 는 maxmemory-policy noeviction 으로 둔다(docs/design/scaling-strategy.md §3-2)
   redis:
     # 여러 설치가 Redis 하나를 같이 쓸 때 키가 섞이지 않게 설치마다 다르게
-    key-prefix: ${DRIVE_REDIS_KEY_PREFIX:drive:}
+    key-prefix: ${STOWBASE_REDIS_KEY_PREFIX:stowbase:}
   # 로그인 전 화면 요청 수 제한(RateLimitProperty, 분당) — 넘으면 429 + Retry-After. WAS 끼리 합산(Redis), Redis 장애 중엔 WAS 마다
   rate-limit:
-    enabled: ${DRIVE_RATE_LIMIT_ENABLED:true}
-    login-per-account: ${DRIVE_RATE_LIMIT_LOGIN_PER_ACCOUNT:10}
-    login-per-ip: ${DRIVE_RATE_LIMIT_LOGIN_PER_IP:100}
-    anonymous-login-per-ip: ${DRIVE_RATE_LIMIT_ANONYMOUS_LOGIN_PER_IP:30}
-    mfa-per-user: ${DRIVE_RATE_LIMIT_MFA_PER_USER:5}
-    password-reset-link-per-account: ${DRIVE_RATE_LIMIT_PASSWORD_RESET_LINK_PER_ACCOUNT:3}   # 15분당
-    password-reset-link-per-ip: ${DRIVE_RATE_LIMIT_PASSWORD_RESET_LINK_PER_IP:20}
-    api-key-per-key: ${DRIVE_RATE_LIMIT_API_KEY_PER_KEY:600}   # API Key·MCP 연동 하나당 분당
-    share-link-access: ${DRIVE_RATE_LIMIT_SHARE_LINK_ACCESS:60}   # 공유 링크 열기 — IP(로그인 시 사용자) 분당
-    search-per-user: ${DRIVE_RATE_LIMIT_SEARCH_PER_USER:60}   # 전체 검색 — 사용자(익명은 IP) 분당
-    zip-download-per-user: ${DRIVE_RATE_LIMIT_ZIP_DOWNLOAD_PER_USER:10}   # zip 다운로드 링크 발급 — 사용자(익명은 IP) 분당
-    heavy-api-per-tenant: ${DRIVE_RATE_LIMIT_HEAVY_API_PER_TENANT:3000}   # 테넌트 하나의 전체 검색 + zip 다운로드 합계 분당
-  # 시간대 — 요청 날짜 해석·년월일 검색 경계·응답 시각 표시의 기준(JVM 기본 시간대는 쓰지 않는다). 설치처에서 DRIVE_TIME_ZONE 으로 변경
-  time-zone: ${DRIVE_TIME_ZONE:Asia/Seoul}
+    enabled: ${STOWBASE_RATE_LIMIT_ENABLED:true}
+    login-per-account: ${STOWBASE_RATE_LIMIT_LOGIN_PER_ACCOUNT:10}
+    login-per-ip: ${STOWBASE_RATE_LIMIT_LOGIN_PER_IP:100}
+    anonymous-login-per-ip: ${STOWBASE_RATE_LIMIT_ANONYMOUS_LOGIN_PER_IP:30}
+    mfa-per-user: ${STOWBASE_RATE_LIMIT_MFA_PER_USER:5}
+    password-reset-link-per-account: ${STOWBASE_RATE_LIMIT_PASSWORD_RESET_LINK_PER_ACCOUNT:3}   # 15분당
+    password-reset-link-per-ip: ${STOWBASE_RATE_LIMIT_PASSWORD_RESET_LINK_PER_IP:20}
+    api-key-per-key: ${STOWBASE_RATE_LIMIT_API_KEY_PER_KEY:600}   # API Key·MCP 연동 하나당 분당
+    share-link-access: ${STOWBASE_RATE_LIMIT_SHARE_LINK_ACCESS:60}   # 공유 링크 열기 — IP(로그인 시 사용자) 분당
+    search-per-user: ${STOWBASE_RATE_LIMIT_SEARCH_PER_USER:60}   # 전체 검색 — 사용자(익명은 IP) 분당
+    zip-download-per-user: ${STOWBASE_RATE_LIMIT_ZIP_DOWNLOAD_PER_USER:10}   # zip 다운로드 링크 발급 — 사용자(익명은 IP) 분당
+    heavy-api-per-tenant: ${STOWBASE_RATE_LIMIT_HEAVY_API_PER_TENANT:3000}   # 테넌트 하나의 전체 검색 + zip 다운로드 합계 분당
+  # 시간대 — 요청 날짜 해석·년월일 검색 경계·응답 시각 표시의 기준(JVM 기본 시간대는 쓰지 않는다). 설치처에서 STOWBASE_TIME_ZONE 으로 변경
+  time-zone: ${STOWBASE_TIME_ZONE:Asia/Seoul}
   license:
     # 라이선스 검사(기본 OFF) — true 면 등록·유효한 라이선스가 없을 때 사용자 로그인을 막는다. LicenseEnforcementProperty
-    enforcement-enabled: ${DRIVE_LICENSE_ENFORCEMENT_ENABLED:false}
+    enforcement-enabled: ${STOWBASE_LICENSE_ENFORCEMENT_ENABLED:false}
   super-admin:
-    allowed-ips: ${DRIVE_SUPER_ADMIN_ALLOWED_IPS:}
+    allowed-ips: ${STOWBASE_SUPER_ADMIN_ALLOWED_IPS:}
     external:
-      static-api-key: ${DRIVE_SUPER_ADMIN_EXTERNAL_API_KEY:}
+      static-api-key: ${STOWBASE_SUPER_ADMIN_EXTERNAL_API_KEY:}
   scheduler:
     batch:
       # 공유 DB 배치 스케줄러(@ConditionalOnBatchScheduler) — k8s 에서 배치 담당 Deployment 만 true
-      enabled: ${DRIVE_SCHEDULER_BATCH_ENABLED:true}
+      enabled: ${STOWBASE_SCHEDULER_BATCH_ENABLED:true}
   rest-client:
     # 외부 호출 요청·응답 본문까지 로그(본문 버퍼링) — 운영 false, dev·로컬은 true 주입
-    trace-enabled: ${DRIVE_REST_CLIENT_TRACE_ENABLED:false}
+    trace-enabled: ${STOWBASE_REST_CLIENT_TRACE_ENABLED:false}
   # 테넌트 관리자가 입력한 주소(OIDC issuer·JWT JWKS·SMTP host)로 나가는 요청의 내부망 가드(SSRF 방지).
   #   공인 IP 는 항상 통과. 169.254.0.0/16(클라우드 메타데이터)·fe80::/10·fd00:ec2::254(AWS IPv6 메타데이터)·100.100.100.200(Alibaba 메타데이터)은 설정과 상관없이 항상 차단, OIDC·JWKS 는 리다이렉트를 따라가지 않는다.
   #   enabled=true 면 loopback·사설망(10/8·172.16/12·192.168/16)·100.64/10·fc00::/7 도 차단 — 여러 고객사가 한 서버를 쓰는 배포는 켠다.
   #   사내 IdP·메일 서버를 쓰는 설치처는 그 대역을 allowed-cidrs 에 쉼표로 넣는다(예: 10.20.0.0/16,192.168.10.5/32).
   outbound-guard:
-    enabled: ${DRIVE_OUTBOUND_GUARD_ENABLED:false}
-    allowed-cidrs: ${DRIVE_OUTBOUND_GUARD_ALLOWED_CIDRS:}
+    enabled: ${STOWBASE_OUTBOUND_GUARD_ENABLED:false}
+    allowed-cidrs: ${STOWBASE_OUTBOUND_GUARD_ALLOWED_CIDRS:}
   # 다운로드 본문 전송 스레드 풀(StreamingAsyncConfig) — 상한 = 동시 다운로드 수, 넘치면 바로 503.
   #   정하는 기준: WAS 회선 대역폭 ÷ 1인당 최소 속도(스토리지 읽기 속도가 더 낮으면 그 기준). 1Gbps(약 125MB/s)·1인당 1MB/s → 약 100.
   #   스레드는 대부분 I/O 대기라 CPU 코어 수와는 관계가 약하다. 바꾸면 storage.http.max-connections 도 같이 정한다(상한 + 70 이상)
   download:
     stream:
-      core-threads: ${DRIVE_DOWNLOAD_STREAM_CORE_THREADS:8}
-      max-threads: ${DRIVE_DOWNLOAD_STREAM_MAX_THREADS:100}
+      core-threads: ${STOWBASE_DOWNLOAD_STREAM_CORE_THREADS:8}
+      max-threads: ${STOWBASE_DOWNLOAD_STREAM_MAX_THREADS:100}
   # 업로드 본문(청크 파트 PUT·단일 업로드 POST /files) 동시 상한(UploadConcurrencyLimitFilter) — WAS 마다 따로, 넘치면 본문을 읽기 전에 503 + Retry-After.
   #   업로드가 Tomcat 요청 스레드(200)를 다 쓰지 못하게 막는다. 바꾸면 storage.http.max-connections 도 같이 정한다(다운로드 상한 + 이 값 + 20 이상)
   upload:
-    max-concurrent-bodies: ${DRIVE_UPLOAD_MAX_CONCURRENT_BODIES:50}
+    max-concurrent-bodies: ${STOWBASE_UPLOAD_MAX_CONCURRENT_BODIES:50}
   # 설치 직후 초기 설정(InitialSetupRunner) — Flyway 뒤 기동 시, 값이 주입됐고 DB 에 아직 없을 때만 넣는다(이미 있으면 유지).
   # 대상 테넌트 = 활성 자체관리(SELF_MANAGED) 테넌트가 하나뿐일 때 그 테넌트(첫 설치면 1). 여러 개면 건너뛴다.
   initial-setup:
     # 라이선스 파일(.tfl) 경로 — 대상 테넌트에 라이선스가 없을 때만 업로드 API 와 같은 검증으로 등록.
     #   검증용 공개키는 라이선스 라이브러리가 ~/weboffice/license/thinkfree.public.key(또는 $WEBOFFICE_HOME/license/) 에서 읽는다.
-    license-file: ${DRIVE_INITIAL_LICENSE_FILE:}
+    license-file: ${STOWBASE_INITIAL_LICENSE_FILE:}
     # office(TFO) 연결 — 대상 테넌트에 office 설정이 없을 때만, 관리자 화면과 같은 검증을 통과하면 통째로 저장(하나라도 빠지면 저장 안 함)
     office:
-      domain: ${DRIVE_INITIAL_OFFICE_DOMAIN:}
-      adapter-name: ${DRIVE_INITIAL_OFFICE_ADAPTER_NAME:}
-      auth-mode: ${DRIVE_INITIAL_OFFICE_AUTH_MODE:ticket}
+      domain: ${STOWBASE_INITIAL_OFFICE_DOMAIN:}
+      adapter-name: ${STOWBASE_INITIAL_OFFICE_ADAPTER_NAME:}
+      auth-mode: ${STOWBASE_INITIAL_OFFICE_AUTH_MODE:ticket}
       # 연결 방식(onPremise | none) — 허용값 검증·저장 규칙은 관리자 화면 저장과 같다
-      connection-type: ${DRIVE_INITIAL_OFFICE_CONNECTION_TYPE:onPremise}
-      ticket-service-token: ${DRIVE_INITIAL_OFFICE_TICKET_SERVICE_TOKEN:}
-      http-storage-request-jwt-secret: ${DRIVE_INITIAL_OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET:}
+      connection-type: ${STOWBASE_INITIAL_OFFICE_CONNECTION_TYPE:onPremise}
+      ticket-service-token: ${STOWBASE_INITIAL_OFFICE_TICKET_SERVICE_TOKEN:}
+      http-storage-request-jwt-secret: ${STOWBASE_INITIAL_OFFICE_HTTP_STORAGE_REQUEST_JWT_SECRET:}
 
   # 문서 AI — 본문 추출·요약·Q&A·전체 검색(docs/design/document-ai.md). Kafka·OpenSearch 는 필수 구성요소다.
-  #   본문 추출·키워드 검색은 항상 돌고, 요약·의미 검색·Q&A 는 임베딩/LLM 제공자(DRIVE_DOCUMENT_AI_PROVIDER)를 넣은 서버에만 있다.
+  #   본문 추출·키워드 검색은 항상 돌고, 요약·의미 검색·Q&A 는 임베딩/LLM 제공자(STOWBASE_DOCUMENT_AI_PROVIDER)를 넣은 서버에만 있다.
   #   쓰는 단위는 테넌트 opt-in(관리자 화면, 기본 꺼짐). 기본값의 근거는 설계 §5(DocumentAiProperty)
   document:
     worker:
       # 같은 이미지로 워커 Deployment 를 따로 띄울 때 WAS 는 false(이벤트는 쌓고 처리는 워커가)
-      enabled: ${DRIVE_DOCUMENT_WORKER_ENABLED:true}
-      extract-concurrency: ${DRIVE_DOCUMENT_EXTRACT_CONCURRENCY:2}
-      index-concurrency: ${DRIVE_DOCUMENT_INDEX_CONCURRENCY:4}
-      metadata-concurrency: ${DRIVE_DOCUMENT_METADATA_CONCURRENCY:2}
+      enabled: ${STOWBASE_DOCUMENT_WORKER_ENABLED:true}
+      extract-concurrency: ${STOWBASE_DOCUMENT_EXTRACT_CONCURRENCY:2}
+      index-concurrency: ${STOWBASE_DOCUMENT_INDEX_CONCURRENCY:4}
+      metadata-concurrency: ${STOWBASE_DOCUMENT_METADATA_CONCURRENCY:2}
     extract:
-      max-file-size: ${DRIVE_DOCUMENT_EXTRACT_MAX_FILE_SIZE:50MB}
-      write-limit: ${DRIVE_DOCUMENT_EXTRACT_WRITE_LIMIT:2000000}
-      timeout: ${DRIVE_DOCUMENT_EXTRACT_TIMEOUT:60s}
+      max-file-size: ${STOWBASE_DOCUMENT_EXTRACT_MAX_FILE_SIZE:50MB}
+      write-limit: ${STOWBASE_DOCUMENT_EXTRACT_WRITE_LIMIT:2000000}
+      timeout: ${STOWBASE_DOCUMENT_EXTRACT_TIMEOUT:60s}
     # 이미지·스캔 PDF 의 글자 읽기(tesseract). 명령이나 언어 팩이 없는 서버면 경고만 남기고 쓰지 않는다
     ocr:
-      enabled: ${DRIVE_DOCUMENT_OCR_ENABLED:true}
-      languages: ${DRIVE_DOCUMENT_OCR_LANGUAGES:kor+eng}
-      max-pages: ${DRIVE_DOCUMENT_OCR_MAX_PAGES:30}
-      timeout: ${DRIVE_DOCUMENT_OCR_TIMEOUT:5m}
-      concurrency: ${DRIVE_DOCUMENT_OCR_CONCURRENCY:1}
+      enabled: ${STOWBASE_DOCUMENT_OCR_ENABLED:true}
+      languages: ${STOWBASE_DOCUMENT_OCR_LANGUAGES:kor+eng}
+      max-pages: ${STOWBASE_DOCUMENT_OCR_MAX_PAGES:30}
+      timeout: ${STOWBASE_DOCUMENT_OCR_TIMEOUT:5m}
+      concurrency: ${STOWBASE_DOCUMENT_OCR_CONCURRENCY:1}
     chunk:
       size-tokens: 800
       overlap-tokens: 100
     embedding:
       # openai | hash(외부 호출 없는 측정·개발용, 의미 검색 품질 없음) — 위 spring.ai.model 과 같은 값
-      provider: ${DRIVE_DOCUMENT_AI_PROVIDER:none}
-      model: ${DRIVE_DOCUMENT_EMBEDDING_MODEL:text-embedding-3-small}
-      dimensions: ${DRIVE_DOCUMENT_EMBEDDING_DIMENSIONS:1536}
-      batch-size: ${DRIVE_DOCUMENT_EMBEDDING_BATCH_SIZE:64}
+      provider: ${STOWBASE_DOCUMENT_AI_PROVIDER:none}
+      model: ${STOWBASE_DOCUMENT_EMBEDDING_MODEL:text-embedding-3-small}
+      dimensions: ${STOWBASE_DOCUMENT_EMBEDDING_DIMENSIONS:1536}
+      batch-size: ${STOWBASE_DOCUMENT_EMBEDDING_BATCH_SIZE:64}
     summary:
-      # 한 번에 LLM 에 넣는 입력 토큰 상한(넘으면 map-reduce)·출력 상한. 모델은 DRIVE_DOCUMENT_CHAT_MODEL
-      max-input-tokens: ${DRIVE_DOCUMENT_SUMMARY_MAX_INPUT_TOKENS:100000}
-      max-output-tokens: ${DRIVE_DOCUMENT_SUMMARY_MAX_OUTPUT_TOKENS:1000}
+      # 한 번에 LLM 에 넣는 입력 토큰 상한(넘으면 map-reduce)·출력 상한. 모델은 STOWBASE_DOCUMENT_CHAT_MODEL
+      max-input-tokens: ${STOWBASE_DOCUMENT_SUMMARY_MAX_INPUT_TOKENS:100000}
+      max-output-tokens: ${STOWBASE_DOCUMENT_SUMMARY_MAX_OUTPUT_TOKENS:1000}
     qa:
       # 검색 방식(BM25·kNN)별 후보 수 → 순위 결합(RRF) → PG 권한 재확인 → 근거 상위 evidences 개를 LLM 에
-      candidates: ${DRIVE_DOCUMENT_QA_CANDIDATES:30}
-      evidences: ${DRIVE_DOCUMENT_QA_EVIDENCES:6}
+      candidates: ${STOWBASE_DOCUMENT_QA_CANDIDATES:30}
+      evidences: ${STOWBASE_DOCUMENT_QA_EVIDENCES:6}
       # 근거 중 한 파일의 청크 수 상한 · 벡터 후보의 코사인 유사도 하한(이 아래뿐이면 '근거 없음'. 0.2 = text-embedding-3-small 실측, 모델을 바꾸면 다시 잰다)
-      max-chunks-per-file: ${DRIVE_DOCUMENT_QA_MAX_CHUNKS_PER_FILE:2}
-      min-similarity: ${DRIVE_DOCUMENT_QA_MIN_SIMILARITY:0.2}
+      max-chunks-per-file: ${STOWBASE_DOCUMENT_QA_MAX_CHUNKS_PER_FILE:2}
+      min-similarity: ${STOWBASE_DOCUMENT_QA_MIN_SIMILARITY:0.2}
       # 키워드 후보가 포함해야 하는 질문 낱말 비율(%) — 낱말 2개 이하는 모두
-      min-term-match-percent: ${DRIVE_DOCUMENT_QA_MIN_TERM_MATCH_PERCENT:60}
-      max-question-length: ${DRIVE_DOCUMENT_QA_MAX_QUESTION_LENGTH:1000}
-      max-output-tokens: ${DRIVE_DOCUMENT_QA_MAX_OUTPUT_TOKENS:1000}
+      min-term-match-percent: ${STOWBASE_DOCUMENT_QA_MIN_TERM_MATCH_PERCENT:60}
+      max-question-length: ${STOWBASE_DOCUMENT_QA_MAX_QUESTION_LENGTH:1000}
+      max-output-tokens: ${STOWBASE_DOCUMENT_QA_MAX_OUTPUT_TOKENS:1000}
     similar:
       # 유사 문서 — 파일 대표 벡터(청크 평균) kNN. 보여 줄 수 · 권한 재확인 전 후보 수 · 코사인 유사도 하한(0.45 = text-embedding-3-small 실측, 모델을 바꾸면 다시 잰다)
-      size: ${DRIVE_DOCUMENT_SIMILAR_SIZE:5}
-      candidates: ${DRIVE_DOCUMENT_SIMILAR_CANDIDATES:20}
-      min-similarity: ${DRIVE_DOCUMENT_SIMILAR_MIN_SIMILARITY:0.45}
+      size: ${STOWBASE_DOCUMENT_SIMILAR_SIZE:5}
+      candidates: ${STOWBASE_DOCUMENT_SIMILAR_CANDIDATES:20}
+      min-similarity: ${STOWBASE_DOCUMENT_SIMILAR_MIN_SIMILARITY:0.45}
     label:
       # 자동 분류·태그 — 출력 상한(추론 토큰 포함) · 컨슈머 수(백필이 요약·Q&A 와 LLM 요청 한도를 다투지 않게 작게)
-      max-output-tokens: ${DRIVE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS:1000}
-      concurrency: ${DRIVE_DOCUMENT_LABEL_CONCURRENCY:1}
+      max-output-tokens: ${STOWBASE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS:1000}
+      concurrency: ${STOWBASE_DOCUMENT_LABEL_CONCURRENCY:1}
     assistant:
       search:
         # AI 어시스턴트 자연어 검색 — 켜면 질문마다 라우터(LLM 1회)가 찾기/묻기를 고른다. 끄면 모든 질문이 묻기
-        enabled: ${DRIVE_ASSISTANT_SEARCH_ENABLED:false}
+        enabled: ${STOWBASE_ASSISTANT_SEARCH_ENABLED:false}
         # 비우면 Q&A 와 같은 모델
-        router-model: ${DRIVE_ASSISTANT_ROUTER_MODEL:}
+        router-model: ${STOWBASE_ASSISTANT_ROUTER_MODEL:}
         # router-model 을 정했을 때 그 모델의 추론 강도 — gpt-4.x 는 비우고 gpt-5.x 는 none
-        router-reasoning-effort: ${DRIVE_ASSISTANT_ROUTER_REASONING_EFFORT:}
+        router-reasoning-effort: ${STOWBASE_ASSISTANT_ROUTER_REASONING_EFFORT:}
     search:
       # 전체 검색(st=ALL)에 본문 매치를 더한다 — 끄면 기존 DB 이름 검색 그대로. 색인 장애 시에도 이름 검색으로 내려간다
-      enabled: ${DRIVE_DOCUMENT_SEARCH_ENABLED:true}
-      max-files: ${DRIVE_DOCUMENT_SEARCH_MAX_FILES:200}
+      enabled: ${STOWBASE_DOCUMENT_SEARCH_ENABLED:true}
+      max-files: ${STOWBASE_DOCUMENT_SEARCH_MAX_FILES:200}
     index:
-      url: ${DRIVE_OPENSEARCH_URL:http://localhost:9200}
-      username: ${DRIVE_OPENSEARCH_USERNAME:}
-      password: ${DRIVE_OPENSEARCH_PASSWORD:}
-      replicas: ${DRIVE_OPENSEARCH_REPLICAS:0}
+      url: ${STOWBASE_OPENSEARCH_URL:http://localhost:9200}
+      username: ${STOWBASE_OPENSEARCH_USERNAME:}
+      password: ${STOWBASE_OPENSEARCH_PASSWORD:}
+      replicas: ${STOWBASE_OPENSEARCH_REPLICAS:0}
     topic:
-      partitions: ${DRIVE_DOCUMENT_TOPIC_PARTITIONS:6}
-      replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
-      dlq-retention: ${DRIVE_DOCUMENT_DLQ_RETENTION:3d}
-      dlq-retention-bytes: ${DRIVE_DOCUMENT_DLQ_RETENTION_BYTES:256MB}
+      partitions: ${STOWBASE_DOCUMENT_TOPIC_PARTITIONS:6}
+      replicas: ${STOWBASE_DOCUMENT_TOPIC_REPLICAS:1}
+      dlq-retention: ${STOWBASE_DOCUMENT_DLQ_RETENTION:3d}
+      dlq-retention-bytes: ${STOWBASE_DOCUMENT_DLQ_RETENTION_BYTES:256MB}
   # 악성코드 검사(ClamAV clamd) — docs/design/malware-scan.md. clamd 는 필수 구성요소다. 테넌트별로 끌 수 있다(기본 켜짐)
   malware:
     clamd:
-      host: ${DRIVE_CLAMD_HOST:localhost}
-      port: ${DRIVE_CLAMD_PORT:3310}
-      connect-timeout: ${DRIVE_CLAMD_CONNECT_TIMEOUT:3s}
-      read-timeout: ${DRIVE_CLAMD_READ_TIMEOUT:120s}
+      host: ${STOWBASE_CLAMD_HOST:localhost}
+      port: ${STOWBASE_CLAMD_PORT:3310}
+      connect-timeout: ${STOWBASE_CLAMD_CONNECT_TIMEOUT:3s}
+      read-timeout: ${STOWBASE_CLAMD_READ_TIMEOUT:120s}
     # 이보다 크면 검사하지 않고 SKIPPED — clamd 의 StreamMaxLength·MaxFileSize 와 같거나 작게(넘으면 clamd 가 연결을 끊어 재시도 끝에 FAILED)
-    max-file-size: ${DRIVE_MALWARE_MAX_FILE_SIZE:100MB}
+    max-file-size: ${STOWBASE_MALWARE_MAX_FILE_SIZE:100MB}
     worker:
-      enabled: ${DRIVE_MALWARE_WORKER_ENABLED:true}
-      concurrency: ${DRIVE_MALWARE_CONCURRENCY:2}
+      enabled: ${STOWBASE_MALWARE_WORKER_ENABLED:true}
+      concurrency: ${STOWBASE_MALWARE_CONCURRENCY:2}
     # 내용 변경 토픽을 문서 AI 와 함께 쓴다 — 같은 값
     topic:
-      partitions: ${DRIVE_DOCUMENT_TOPIC_PARTITIONS:6}
-      replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
+      partitions: ${STOWBASE_DOCUMENT_TOPIC_PARTITIONS:6}
+      replicas: ${STOWBASE_DOCUMENT_TOPIC_REPLICAS:1}
     retry:
-      attempts: ${DRIVE_MALWARE_RETRY_ATTEMPTS:5}
+      attempts: ${STOWBASE_MALWARE_RETRY_ATTEMPTS:5}
   # 썸네일(이미지·PDF 첫 쪽) — docs/design/thumbnail.md
   thumbnail:
-    max-file-size: ${DRIVE_THUMBNAIL_MAX_FILE_SIZE:50MB}
+    max-file-size: ${STOWBASE_THUMBNAIL_MAX_FILE_SIZE:50MB}
     # 이보다 픽셀이 많은 이미지는 풀지 않는다(메모리 보호)
-    max-pixels: ${DRIVE_THUMBNAIL_MAX_PIXELS:50000000}
+    max-pixels: ${STOWBASE_THUMBNAIL_MAX_PIXELS:50000000}
     # 파일마다 띄우는 프로세스의 힙 상한
-    max-heap: ${DRIVE_THUMBNAIL_MAX_HEAP:512MB}
+    max-heap: ${STOWBASE_THUMBNAIL_MAX_HEAP:512MB}
     worker:
-      enabled: ${DRIVE_THUMBNAIL_WORKER_ENABLED:true}
-      concurrency: ${DRIVE_THUMBNAIL_CONCURRENCY:1}
+      enabled: ${STOWBASE_THUMBNAIL_WORKER_ENABLED:true}
+      concurrency: ${STOWBASE_THUMBNAIL_CONCURRENCY:1}
     topic:
-      partitions: ${DRIVE_DOCUMENT_TOPIC_PARTITIONS:6}
-      replicas: ${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}
+      partitions: ${STOWBASE_DOCUMENT_TOPIC_PARTITIONS:6}
+      replicas: ${STOWBASE_DOCUMENT_TOPIC_REPLICAS:1}
   # 메일·용량 경고 워커 — docs/design/mail-queue.md
   notification:
     worker:
-      enabled: ${DRIVE_NOTIFICATION_WORKER_ENABLED:true}
-      concurrency: ${DRIVE_NOTIFICATION_CONCURRENCY:3}
+      enabled: ${STOWBASE_NOTIFICATION_WORKER_ENABLED:true}
+      concurrency: ${STOWBASE_NOTIFICATION_CONCURRENCY:3}
     topic:
-      partitions: ${DRIVE_NOTIFICATION_TOPIC_PARTITIONS:6}
-      replicas: ${DRIVE_NOTIFICATION_TOPIC_REPLICAS:${DRIVE_DOCUMENT_TOPIC_REPLICAS:1}}
+      partitions: ${STOWBASE_NOTIFICATION_TOPIC_PARTITIONS:6}
+      replicas: ${STOWBASE_NOTIFICATION_TOPIC_REPLICAS:${STOWBASE_DOCUMENT_TOPIC_REPLICAS:1}}
   # 메일 대기열(tb_mail). 못 보내면 간격을 두 배씩 늘려 다시 보낸다
   mail:
-    expiry: ${DRIVE_MAIL_EXPIRY:24h}
-    max-attempts: ${DRIVE_MAIL_MAX_ATTEMPTS:10}
-    retry-interval: ${DRIVE_MAIL_RETRY_INTERVAL:1m}
+    expiry: ${STOWBASE_MAIL_EXPIRY:24h}
+    max-attempts: ${STOWBASE_MAIL_MAX_ATTEMPTS:10}
+    retry-interval: ${STOWBASE_MAIL_RETRY_INTERVAL:1m}
     # 한 건 전체 시간 상한 / 테넌트·메일 종류마다 동시 발송 수(WAS 당)
-    send-timeout: ${DRIVE_MAIL_SEND_TIMEOUT:3m}
-    lane-concurrency: ${DRIVE_MAIL_LANE_CONCURRENCY:2}
-    retention: ${DRIVE_MAIL_RETENTION:30d}
+    send-timeout: ${STOWBASE_MAIL_SEND_TIMEOUT:3m}
+    lane-concurrency: ${STOWBASE_MAIL_LANE_CONCURRENCY:2}
+    retention: ${STOWBASE_MAIL_RETENTION:30d}
   # DB 에 저장한 감사 로그(governance.audit.enabled=false)의 보관 기간
   audit-log:
-    retention: ${DRIVE_AUDIT_LOG_RETENTION:365d}
+    retention: ${STOWBASE_AUDIT_LOG_RETENTION:365d}
   # 민감정보 탐지 — docs/design/pii-detection.md. 문서 추출 파이프라인에 붙는다. 켜는 단위는 테넌트 설정(pii_scan_status, 기본 꺼짐)
   pii:
     # 휴대전화·이메일 합계가 이만큼 이상이면 LOW(연락처 명단 등)
-    low-threshold: ${DRIVE_PII_LOW_THRESHOLD:20}
-    concurrency: ${DRIVE_PII_CONCURRENCY:2}
+    low-threshold: ${STOWBASE_PII_LOW_THRESHOLD:20}
+    concurrency: ${STOWBASE_PII_CONCURRENCY:2}
 
 tenant:
   cache-ttl-seconds: 30
   cache-max-size: 1000
-  dev-fallback-enabled: ${DRIVE_TENANT_DEV_FALLBACK_ENABLED:false}   # dev 서버는 true 주입(운영은 반드시 false)
+  dev-fallback-enabled: ${STOWBASE_TENANT_DEV_FALLBACK_ENABLED:false}   # dev 서버는 true 주입(운영은 반드시 false)
   dev-default-tenant-seq: 1
   resolution-mode: PATH
 
@@ -587,23 +587,23 @@ governance:
 # 다운로드 링크 토큰 서명 키(DownloadTokenService). 키는 환경변수로 주입
 download:
   secret:
-    key: ${DRIVE_DOWNLOAD_SECRET_KEY}
+    key: ${STOWBASE_DOWNLOAD_SECRET_KEY}
   # zip(폴더·여러 항목) 링크 — 이어받기가 없어 시작할 때 한 번만 쓴다
   expire: 1m
   # 파일·버전 링크 — 끊긴 다운로드를 같은 링크로 이어받는 동안 유효해야 한다. 쓸 때마다 권한을 다시 확인한다(DownloadTokenAccessGuard)
-  resumable-expire: ${DRIVE_DOWNLOAD_RESUMABLE_EXPIRE:6h}
+  resumable-expire: ${STOWBASE_DOWNLOAD_RESUMABLE_EXPIRE:6h}
 
 sso:
-  frontend-callback-path: ${DRIVE_SSO_CALLBACK_PATH:/sso/callback}
+  frontend-callback-path: ${STOWBASE_SSO_CALLBACK_PATH:/sso/callback}
 
 branding:
   defaults:
-    tab-title: ${DRIVE_BRANDING_TAB_TITLE:Drive}
-    service-name: ${DRIVE_BRANDING_SERVICE_NAME:Drive}
+    tab-title: ${STOWBASE_BRANDING_TAB_TITLE:Stowbase}
+    service-name: ${STOWBASE_BRANDING_SERVICE_NAME:Stowbase}
 
 mfa:
   totp:
-    issuer: ${DRIVE_MFA_TOTP_ISSUER:Drive}
+    issuer: ${STOWBASE_MFA_TOTP_ISSUER:Stowbase}
     period: 30s
     allowed-skew-steps: 1
     digits: 6

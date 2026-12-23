@@ -1,9 +1,9 @@
-package com.thinkfree.drive.auditlog.service.impl;
+package com.stowbase.auditlog.service.impl;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auditlog.support.UserAuditSupport;
-import com.thinkfree.drive.user.data.UserIdentity;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auditlog.support.UserAuditSupport;
+import com.stowbase.user.data.UserIdentity;
 import org.springframework.stereotype.Service;
 
 @Service

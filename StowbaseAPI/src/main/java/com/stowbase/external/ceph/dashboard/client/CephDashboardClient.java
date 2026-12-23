@@ -1,7 +1,7 @@
-package com.thinkfree.drive.external.ceph.dashboard.client;
+package com.stowbase.external.ceph.dashboard.client;
 
-import com.thinkfree.drive.external.ceph.dashboard.client.base.CephDashboardBaseExchange;
-import com.thinkfree.drive.external.ceph.dashboard.response.CephCapacityResponse;
+import com.stowbase.external.ceph.dashboard.client.base.CephDashboardBaseExchange;
+import com.stowbase.external.ceph.dashboard.response.CephCapacityResponse;
 import org.springframework.web.service.annotation.GetExchange;
 
 

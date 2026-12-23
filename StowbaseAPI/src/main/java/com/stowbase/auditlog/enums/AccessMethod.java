@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.enums;
+package com.stowbase.auditlog.enums;
 
 // 이벤트가 발생한 요청 경로
 /**

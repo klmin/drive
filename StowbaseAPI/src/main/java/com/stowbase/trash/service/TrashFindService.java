@@ -1,7 +1,7 @@
-package com.thinkfree.drive.trash.service;
+package com.stowbase.trash.service;
 
-import com.thinkfree.drive.trash.data.TrashData;
-import com.thinkfree.drive.trash.query.TrashListQuery;
+import com.stowbase.trash.data.TrashData;
+import com.stowbase.trash.query.TrashListQuery;
 
 import java.util.List;
 

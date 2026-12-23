@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.version.data;
+package com.stowbase.resource.version.data;
 
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
 import lombok.*;
 
 import java.time.Instant;

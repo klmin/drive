@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.starred.converter;
+package com.stowbase.api.v1.starred.converter;
 
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.v1.starred.response.StarredListResponse;
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.application.starred.info.StarredListInfo;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.v1.starred.response.StarredListResponse;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.application.starred.info.StarredListInfo;
 import org.mapstruct.Mapper;
 
 import java.util.List;

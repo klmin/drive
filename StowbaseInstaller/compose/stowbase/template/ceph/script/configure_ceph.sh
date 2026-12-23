@@ -150,25 +150,25 @@ func_rgw_user_create(){
     echo "[OK] RGW admin user created and key saved at ${FILE_PATH}"
 
     echo "[INFO] Updating env.sh with new Ceph keys..."
-    ENV_FILE="${BASE_DIR}/template/drive/data/bin/env.sh"
+    ENV_FILE="${BASE_DIR}/template/stowbase/data/bin/env.sh"
     ACCESS_KEY=$(grep access_key "${FILE_PATH}" | cut -d'=' -f2)
     SECRET_KEY=$(grep secret_key "${FILE_PATH}" | cut -d'=' -f2)
 
-    # application.yml 의 DRIVE_STORAGE_*. type=ceph 는 endpoint 필수(S3ClientConfig 기동 검증), admin = Ceph 대시보드(용량 조회)
+    # application.yml 의 STOWBASE_STORAGE_*. type=ceph 는 endpoint 필수(S3ClientConfig 기동 검증), admin = Ceph 대시보드(용량 조회)
     # → 이전 스토리지 설정(구 STORAGE_TYPE/CEPH_*/S3_* 이름 포함)을 지우고 블록을 새로 쓴다
-    sed -i -E "/^export (DRIVE_STORAGE_|STORAGE_TYPE=|CEPH_|S3_)/d" "${ENV_FILE}"
+    sed -i -E "/^export (STOWBASE_STORAGE_|STORAGE_TYPE=|CEPH_|S3_)/d" "${ENV_FILE}"
     STORAGE_BLOCK="$(mktemp)"
     {
-        echo "export DRIVE_STORAGE_TYPE=\"ceph\""
-        echo "export DRIVE_STORAGE_ENDPOINT=\"http://${main_host_ip}:${main_host_port}\""
-        echo "export DRIVE_STORAGE_ACCESS_KEY=\"${ACCESS_KEY}\""
-        echo "export DRIVE_STORAGE_SECRET_KEY=\"${SECRET_KEY}\""
-        echo "export DRIVE_STORAGE_BUCKET_NAME=\"${ceph_bucket_name}\""
-        echo "export DRIVE_STORAGE_ADMIN_URL=\"http://${main_host_ip}:9090\""
-        echo "export DRIVE_STORAGE_ADMIN_USERNAME=\"admin\""
-        echo "export DRIVE_STORAGE_ADMIN_PASSWORD=\"admin123\""
+        echo "export STOWBASE_STORAGE_TYPE=\"ceph\""
+        echo "export STOWBASE_STORAGE_ENDPOINT=\"http://${main_host_ip}:${main_host_port}\""
+        echo "export STOWBASE_STORAGE_ACCESS_KEY=\"${ACCESS_KEY}\""
+        echo "export STOWBASE_STORAGE_SECRET_KEY=\"${SECRET_KEY}\""
+        echo "export STOWBASE_STORAGE_BUCKET_NAME=\"${ceph_bucket_name}\""
+        echo "export STOWBASE_STORAGE_ADMIN_URL=\"http://${main_host_ip}:9090\""
+        echo "export STOWBASE_STORAGE_ADMIN_USERNAME=\"admin\""
+        echo "export STOWBASE_STORAGE_ADMIN_PASSWORD=\"admin123\""
     } > "${STORAGE_BLOCK}"
-    sed -i "/^export DRIVE_DATABASE_PASSWORD=/r ${STORAGE_BLOCK}" "${ENV_FILE}"
+    sed -i "/^export STOWBASE_DATABASE_PASSWORD=/r ${STORAGE_BLOCK}" "${ENV_FILE}"
     rm -f "${STORAGE_BLOCK}"
 
     echo "[OK] env.sh updated successfully with Ceph configuration"

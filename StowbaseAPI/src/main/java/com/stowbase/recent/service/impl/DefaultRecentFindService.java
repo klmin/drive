@@ -1,11 +1,11 @@
-package com.thinkfree.drive.recent.service.impl;
+package com.stowbase.recent.service.impl;
 
-import com.thinkfree.drive.permission.service.PermissionAggregationService;
-import com.thinkfree.drive.recent.converter.RecentConverter;
-import com.thinkfree.drive.recent.data.RecentResourceShareData;
-import com.thinkfree.drive.recent.query.RecentListQuery;
-import com.thinkfree.drive.recent.repository.RecentQueryRepository;
-import com.thinkfree.drive.recent.service.RecentFindService;
+import com.stowbase.permission.service.PermissionAggregationService;
+import com.stowbase.recent.converter.RecentConverter;
+import com.stowbase.recent.data.RecentResourceShareData;
+import com.stowbase.recent.query.RecentListQuery;
+import com.stowbase.recent.repository.RecentQueryRepository;
+import com.stowbase.recent.service.RecentFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

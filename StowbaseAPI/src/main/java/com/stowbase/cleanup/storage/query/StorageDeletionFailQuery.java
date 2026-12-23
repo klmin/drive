@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.storage.query;
+package com.stowbase.cleanup.storage.query;
 
 import java.time.Instant;
 

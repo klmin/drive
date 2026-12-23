@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.admin.user.controller;
+package com.stowbase.api.v1.admin.user.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.user.response.AdminUserSearchResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.user.response.AdminUserSearchResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -56,7 +56,7 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void search_byUserId() {
         var params = searchParams(USER_ID_KEYWORD, null, null);
 
@@ -68,7 +68,7 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void search_byUserName() {
         var params = searchParams(USER_NAME_KEYWORD, null, null);
 
@@ -90,7 +90,7 @@ class AdminUserSearchControllerTest extends AbstractMvcTest {
 
     /** rt·st 미지정 시 기본값 — API Key 발급 화면이 기대하는 범위다 */
     @Test
-    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void search_whenRoleAndStatusOmitted_returnsOnlyActiveUserRole() {
         var params = searchParams(USER_ID_KEYWORD, null, null);
 

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.application.share.converter;
+package com.stowbase.application.share.converter;
 
-import com.thinkfree.drive.application.share.command.ShareTargetItemCommand;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.target.dto.ShareTargetSaveDto;
-import com.thinkfree.drive.share.target.dto.ShareTargetUpsertDto;
-import com.thinkfree.drive.share.target.dto.ShareTargetsReplaceDto;
+import com.stowbase.application.share.command.ShareTargetItemCommand;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.target.dto.ShareTargetSaveDto;
+import com.stowbase.share.target.dto.ShareTargetUpsertDto;
+import com.stowbase.share.target.dto.ShareTargetsReplaceDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

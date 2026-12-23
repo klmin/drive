@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.documentai;
+package com.stowbase.api.v1.documentai;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 /**
  * 질의응답 API — 기본 테스트 컨텍스트는 문서 AI 가 꺼져 있어(빈 없음) 503. 검색·권한 필터·답변은 DocumentAiPipelineIntegrationTest 가 본다.
  */
-@WithMockUserCustom(userSeq = DriveFixtures.ADMIN, roles = "ROLE_USER")
+@WithMockUserCustom(userSeq = StowbaseFixtures.ADMIN, roles = "ROLE_USER")
 class DocumentQuestionControllerTest extends AbstractMvcTest {
 
     @BeforeAll

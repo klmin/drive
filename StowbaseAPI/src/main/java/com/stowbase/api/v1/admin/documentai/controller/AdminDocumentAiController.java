@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.admin.documentai.controller;
+package com.stowbase.api.v1.admin.documentai.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.documentai.request.DocumentAiSettingRequest;
-import com.thinkfree.drive.api.v1.admin.documentai.response.DocumentAiStatusResponse;
-import com.thinkfree.drive.api.v1.admin.documentai.usecase.AdminDocumentAiUseCase;
-import com.thinkfree.drive.global.security.CustomUserDetails;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.documentai.request.DocumentAiSettingRequest;
+import com.stowbase.api.v1.admin.documentai.response.DocumentAiStatusResponse;
+import com.stowbase.api.v1.admin.documentai.usecase.AdminDocumentAiUseCase;
+import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

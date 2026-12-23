@@ -1,4 +1,4 @@
-package com.thinkfree.drive.httpclient.guard;
+package com.stowbase.httpclient.guard;
 
 import lombok.RequiredArgsConstructor;
 import org.apache.hc.client5.http.DnsResolver;

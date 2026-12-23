@@ -1,11 +1,11 @@
-package com.thinkfree.drive.outbox;
+package com.stowbase.outbox;
 
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.properties.OutboxProperty;
-import com.thinkfree.drive.outbox.publisher.OutboxPublisher;
-import com.thinkfree.drive.outbox.repository.OutboxRepository;
-import com.thinkfree.drive.outbox.service.OutboxRelay;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.properties.OutboxProperty;
+import com.stowbase.outbox.publisher.OutboxPublisher;
+import com.stowbase.outbox.repository.OutboxRepository;
+import com.stowbase.outbox.service.OutboxRelay;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.AbstractPlatformTransactionManager;

@@ -1,23 +1,23 @@
-package com.thinkfree.drive.api.v1.admin.user.controller;
+package com.stowbase.api.v1.admin.user.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserBulkStatusRequest;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserBulkUpsertRequest;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserBulkUpsertRequest.UserItem;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserListRequest;
-import com.thinkfree.drive.api.v1.admin.user.response.AdminUserBulkStatusResponse;
-import com.thinkfree.drive.api.v1.admin.user.response.AdminUserBulkUpsertResponse;
-import com.thinkfree.drive.api.v1.admin.user.response.AdminUserListResponse;
-import com.thinkfree.drive.api.v1.admin.user.response.AdminUserStorageUsageResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.user.request.AdminUserBulkStatusRequest;
+import com.stowbase.api.v1.admin.user.request.AdminUserBulkUpsertRequest;
+import com.stowbase.api.v1.admin.user.request.AdminUserBulkUpsertRequest.UserItem;
+import com.stowbase.api.v1.admin.user.request.AdminUserListRequest;
+import com.stowbase.api.v1.admin.user.response.AdminUserBulkStatusResponse;
+import com.stowbase.api.v1.admin.user.response.AdminUserBulkUpsertResponse;
+import com.stowbase.api.v1.admin.user.response.AdminUserListResponse;
+import com.stowbase.api.v1.admin.user.response.AdminUserStorageUsageResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -42,7 +42,7 @@ class ExternalAdminUserControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void findDisplayableUsersPaginated() {
 
         Object cv = null;
@@ -64,7 +64,7 @@ class ExternalAdminUserControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void storageUsage() {
 
         Integer userSeq = 721;
@@ -79,7 +79,7 @@ class ExternalAdminUserControllerTest extends AbstractMvcTest {
     void findUserStatusByUserIds() {
 
         var request = new AdminUserBulkStatusRequest(
-                List.of("user1@thinkfree.com", "testuser1@thinkfree.com", "test11", "freefreethink@example.com", "test6000@example.com")
+                List.of("user1@example.com", "testuser1@example.com", "test11", "freefreethink@example.com", "test6000@example.com")
         );
 
         String url = StringUtil.buildUrl("bulk-status");
@@ -100,7 +100,7 @@ class ExternalAdminUserControllerTest extends AbstractMvcTest {
 
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void deleteUser() {
         Integer userSeq = 722;
         String url = StringUtil.buildUrl(userSeq);
@@ -111,7 +111,7 @@ class ExternalAdminUserControllerTest extends AbstractMvcTest {
 
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(QUOTA_004) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(QUOTA_004) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void bulkUpsert_insertOnly() {
         var request = new AdminUserBulkUpsertRequest(List.of(
                 new UserItem(null, "testbulk1@test.com", "Test1234!", "테스트1", 1073741824L, List.of(RoleType.USER), null, null),
@@ -128,7 +128,7 @@ class ExternalAdminUserControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void bulkUpsert_updateOnly() {
         var request = new AdminUserBulkUpsertRequest(List.of(
                 new UserItem(772, null, null, "수정유저1", 2L, null, "+82", "010-1234-5675"),
@@ -144,7 +144,7 @@ class ExternalAdminUserControllerTest extends AbstractMvcTest {
 
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void bulkUpsert_mixed() {
         var request = new AdminUserBulkUpsertRequest(List.of(
                 new UserItem(null, "bulkmixed@test.com", "Test1234!", "신규유저", 1073741824L, List.of(RoleType.USER), null, null),

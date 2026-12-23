@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.service.ResourcePermissionFindService;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.service.ResourcePermissionFindService;
 import lombok.RequiredArgsConstructor;
 
 import java.util.Collection;

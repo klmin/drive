@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

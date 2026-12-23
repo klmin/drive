@@ -1,24 +1,24 @@
-package com.thinkfree.drive.mcp.tool.converter;
+package com.stowbase.mcp.tool.converter;
 
-import com.thinkfree.drive.api.page.ApiPage;
-import com.thinkfree.drive.api.page.response.PaginationResponse;
-import com.thinkfree.drive.api.v1.admin.auditlog.response.AuditLogItemResponse;
-import com.thinkfree.drive.application.admin.info.AdminUserDetailInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserBulkStatusInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserBulkUpsertInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserListInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserSearchInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserStorageUsageInfo;
-import com.thinkfree.drive.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.mcp.tool.response.AdminAuditLogListToolResponse;
-import com.thinkfree.drive.mcp.tool.response.AdminPendingDeleteUserListToolResponse;
-import com.thinkfree.drive.mcp.tool.response.AdminUserBulkStatusToolResponse;
-import com.thinkfree.drive.mcp.tool.response.AdminUserBulkUpsertToolResponse;
-import com.thinkfree.drive.mcp.tool.response.AdminUserDetailToolResponse;
-import com.thinkfree.drive.mcp.tool.response.AdminUserListToolResponse;
-import com.thinkfree.drive.mcp.tool.response.AdminUserSearchToolResponse;
-import com.thinkfree.drive.mcp.tool.response.AdminUserStorageUsageToolResponse;
+import com.stowbase.api.page.ApiPage;
+import com.stowbase.api.page.response.PaginationResponse;
+import com.stowbase.api.v1.admin.auditlog.response.AuditLogItemResponse;
+import com.stowbase.application.admin.info.AdminUserDetailInfo;
+import com.stowbase.application.admin.user.info.AdminUserBulkStatusInfo;
+import com.stowbase.application.admin.user.info.AdminUserBulkUpsertInfo;
+import com.stowbase.application.admin.user.info.AdminUserListInfo;
+import com.stowbase.application.admin.user.info.AdminUserSearchInfo;
+import com.stowbase.application.admin.user.info.AdminUserStorageUsageInfo;
+import com.stowbase.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.mcp.tool.response.AdminAuditLogListToolResponse;
+import com.stowbase.mcp.tool.response.AdminPendingDeleteUserListToolResponse;
+import com.stowbase.mcp.tool.response.AdminUserBulkStatusToolResponse;
+import com.stowbase.mcp.tool.response.AdminUserBulkUpsertToolResponse;
+import com.stowbase.mcp.tool.response.AdminUserDetailToolResponse;
+import com.stowbase.mcp.tool.response.AdminUserListToolResponse;
+import com.stowbase.mcp.tool.response.AdminUserSearchToolResponse;
+import com.stowbase.mcp.tool.response.AdminUserStorageUsageToolResponse;
 import org.mapstruct.Mapper;
 
 import java.util.List;
@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * application Info → MCP 툴 응답 변환 전담 — 웹 어댑터의 AdminUserResponseConverter 등가물.
  * 항목 필드는 AdminUserListInfo와 이름이 전부 동일해 명시 매핑이 없다 (내부 API 명세 동형 계약).
- * 날짜 String 변환은 ToolDateTimeSupport 공용 (웹 @DriveDateTimeFormat 동일 포맷).
+ * 날짜 String 변환은 ToolDateTimeSupport 공용 (웹 @StowbaseDateTimeFormat 동일 포맷).
  */
 @Mapper(componentModel = "spring")
 public interface AdminUserToolConverter extends ToolDateTimeSupport {

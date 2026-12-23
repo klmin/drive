@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.model;
+package com.stowbase.email.model;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

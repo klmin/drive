@@ -1,6 +1,6 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 import java.util.Locale;
 
 /**

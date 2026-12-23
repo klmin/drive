@@ -1,7 +1,7 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -22,7 +22,7 @@ public record TenantRestrictionCondition(TenantType tenantType, TenantUserMode u
                 && (!protectedAccount || isProtected);
     }
 
-    /** OpenAPI {@code x-drive} 용 — 상관없는 항목은 뺀다 */
+    /** OpenAPI {@code x-stowbase} 용 — 상관없는 항목은 뺀다 */
     public Map<String, Object> toMap() {
         Map<String, Object> map = new LinkedHashMap<>();
         if (tenantType != null) {

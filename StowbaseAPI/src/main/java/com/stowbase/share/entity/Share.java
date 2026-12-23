@@ -1,9 +1,9 @@
-package com.thinkfree.drive.share.entity;
+package com.stowbase.share.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.global.jpa.audit.*;
-import com.thinkfree.drive.permission.support.PermissionHolder;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.global.jpa.audit.*;
+import com.stowbase.permission.support.PermissionHolder;
+import com.stowbase.share.enums.ShareType;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

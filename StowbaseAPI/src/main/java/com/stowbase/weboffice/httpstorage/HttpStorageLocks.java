@@ -1,9 +1,9 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.resource.service.ResourceLockUnlockService;
-import com.thinkfree.drive.resource.query.ResourceFindQuery;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.resource.service.ResourceLockUnlockService;
+import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -24,7 +24,7 @@ public class HttpStorageLocks {
         return new Lock(Boolean.TRUE.equals(resource.getIsLocked()), null);
     }
 
-    // TFO coordinates editing connections. Drive retains its existing file-level lock behavior.
+    // TFO coordinates editing connections. Stowbase retains its existing file-level lock behavior.
     public void lockDocument(HttpStorageSession session, String connection) {
         locks.lockResource(session.resourceSeq(), session.ownerUserSeq(), session.userSeq(), Instant.now());
     }

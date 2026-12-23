@@ -1,18 +1,18 @@
-package com.thinkfree.drive.application.starred;
+package com.stowbase.application.starred;
 
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.application.starred.command.StarredListCommand;
-import com.thinkfree.drive.application.starred.command.StarredSaveCommand;
-import com.thinkfree.drive.application.starred.converter.StarredCommandConverter;
-import com.thinkfree.drive.application.starred.converter.StarredInfoConverter;
-import com.thinkfree.drive.application.starred.info.StarredListInfo;
-import com.thinkfree.drive.common.search.enums.SortField;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.starred.data.StarredResourceShareData;
-import com.thinkfree.drive.starred.service.StarredFindService;
-import com.thinkfree.drive.starred.service.StarredService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.application.starred.command.StarredListCommand;
+import com.stowbase.application.starred.command.StarredSaveCommand;
+import com.stowbase.application.starred.converter.StarredCommandConverter;
+import com.stowbase.application.starred.converter.StarredInfoConverter;
+import com.stowbase.application.starred.info.StarredListInfo;
+import com.stowbase.common.search.enums.SortField;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.starred.data.StarredResourceShareData;
+import com.stowbase.starred.service.StarredFindService;
+import com.stowbase.starred.service.StarredService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

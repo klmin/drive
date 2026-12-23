@@ -7,9 +7,9 @@ from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument('--namespace', required=True)
 args = parser.parse_args()
-source = Path(__file__).resolve().parents[1] / 'thinkfree/TFD/template/database/postgres/init/initialize.sql'
+source = Path(__file__).resolve().parents[1] / 'compose/stowbase/template/database/postgres/init/initialize.sql'
 raw = source.read_bytes()
-name = 'drive-initialize-sql-' + hashlib.sha256(raw).hexdigest()[:16]
+name = 'stowbase-initialize-sql-' + hashlib.sha256(raw).hexdigest()[:16]
 print(json.dumps({
  'apiVersion': 'v1', 'kind': 'ConfigMap',
  'metadata': {'name': name, 'namespace': args.namespace},

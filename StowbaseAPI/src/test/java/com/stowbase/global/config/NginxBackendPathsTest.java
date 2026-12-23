@@ -1,9 +1,9 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.thinkfree.drive.mcp.constants.McpConstants;
-import com.thinkfree.drive.oauth2.constants.OAuth2Constants;
+import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.oauth2.constants.OAuth2Constants;
 import java.io.IOException;
 import java.lang.reflect.Method;
 import java.nio.file.Files;
@@ -26,14 +26,14 @@ import org.springframework.util.ClassUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
- * 설치본 nginx(DriveInstaller …/template/nginx/conf.d/drive.conf)는 정해진 백엔드 경로만 프록시하고 나머지는 정적 화면으로 본다
+ * 설치본 nginx(StowbaseInstaller …/template/nginx/conf.d/stowbase.conf)는 정해진 백엔드 경로만 프록시하고 나머지는 정적 화면으로 본다
  * (docs/design/front-separation.md §2). {@code /api} 밖에서 응답하는 컨트롤러가 새로 생겼는데 nginx 정규식에 없으면
  * 운영에서만 404 화면이 나온다 — 컨트롤러 매핑을 모아 정규식과 대조한다.
  */
 @DisplayName("nginx 백엔드 경로 — /api 밖 컨트롤러 매핑이 nginx 프록시 규칙에 들어 있다")
 class NginxBackendPathsTest {
 
-    private static final Path NGINX_CONF = Path.of("../DriveInstaller/thinkfree/TFD/template/nginx/conf.d/drive.conf");
+    private static final Path NGINX_CONF = Path.of("../StowbaseInstaller/compose/stowbase/template/nginx/conf.d/stowbase.conf");
     private static final Pattern BACKEND_LOCATION =
             Pattern.compile("location ~ (\\^\\(/t/[^)]+\\)\\?/\\(.+?\\)\\(/\\|\\$\\)) \\{");
     private static final Pattern PATH_VARIABLE = Pattern.compile("\\{[^}]+}");
@@ -45,7 +45,7 @@ class NginxBackendPathsTest {
     @BeforeAll
     static void readNginxRule() throws IOException {
         Matcher m = BACKEND_LOCATION.matcher(Files.readString(NGINX_CONF));
-        assertThat(m.find()).as("drive.conf 에서 백엔드 location 정규식을 찾지 못함").isTrue();
+        assertThat(m.find()).as("stowbase.conf 에서 백엔드 location 정규식을 찾지 못함").isTrue();
         backend = Pattern.compile(m.group(1));
     }
 
@@ -104,7 +104,7 @@ class NginxBackendPathsTest {
         ClassPathScanningCandidateComponentProvider scanner = new ClassPathScanningCandidateComponentProvider(false);
         scanner.addIncludeFilter(new AnnotationTypeFilter(Controller.class));
         Set<String> paths = new TreeSet<>();
-        for (BeanDefinition bd : scanner.findCandidateComponents("com.thinkfree.drive")) {
+        for (BeanDefinition bd : scanner.findCandidateComponents("com.stowbase")) {
             Class<?> type =
                     ClassUtils.resolveClassName(bd.getBeanClassName(), NginxBackendPathsTest.class.getClassLoader());
             if (isTestClass(type)) {

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.outbox.publisher;
+package com.stowbase.outbox.publisher;
 
-import com.thinkfree.drive.outbox.model.OutboxMessage;
+import com.stowbase.outbox.model.OutboxMessage;
 
 import java.util.List;
 

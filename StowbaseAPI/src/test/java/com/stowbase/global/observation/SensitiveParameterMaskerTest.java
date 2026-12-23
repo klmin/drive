@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.observation;
+package com.stowbase.global.observation;
 
-import static com.thinkfree.drive.global.observation.SensitiveParameterMasker.isSensitive;
-import static com.thinkfree.drive.global.observation.SensitiveParameterMasker.mask;
+import static com.stowbase.global.observation.SensitiveParameterMasker.isSensitive;
+import static com.stowbase.global.observation.SensitiveParameterMasker.mask;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 

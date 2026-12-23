@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.common.loginsetting.request;
+package com.stowbase.api.v1.common.loginsetting.request;
 
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -49,7 +49,7 @@ public record JwtConfigRequest(
         @Schema(
                 title = "Sign-in error URL",
                 description =
-                        "Absolute http or https URL used when the external sign-in flow fails. Leave empty to use Drive's error page.")
+                        "Absolute http or https URL used when the external sign-in flow fails. Leave empty to use Stowbase's error page.")
         @Pattern(regexp = "^$|^[hH][tT][tT][pP][sS]?://\\S+$", message = "errorRedirectUrl 은 http 또는 https URL 이어야 합니다")
         String errorRedirectUrl)
         implements SsoProtocolConfigRequest {}

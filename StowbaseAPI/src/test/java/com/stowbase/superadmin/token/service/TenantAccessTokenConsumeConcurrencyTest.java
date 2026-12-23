@@ -1,11 +1,11 @@
-package com.thinkfree.drive.superadmin.token.service;
+package com.stowbase.superadmin.token.service;
 
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.superadmin.exception.SuperAdminErrorCode;
-import com.thinkfree.drive.superadmin.token.entity.TenantAccessToken;
-import com.thinkfree.drive.superadmin.token.repository.TenantAccessTokenRepository;
-import com.thinkfree.drive.superadmin.token.result.TenantAccessTokenConsumeResult;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.superadmin.exception.SuperAdminErrorCode;
+import com.stowbase.superadmin.token.entity.TenantAccessToken;
+import com.stowbase.superadmin.token.repository.TenantAccessTokenRepository;
+import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

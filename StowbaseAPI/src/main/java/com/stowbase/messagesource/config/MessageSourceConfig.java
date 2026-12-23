@@ -1,4 +1,4 @@
-package com.thinkfree.drive.messagesource.config;
+package com.stowbase.messagesource.config;
 
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;

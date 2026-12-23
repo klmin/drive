@@ -1,4 +1,4 @@
-package com.thinkfree.drive.storage.observation;
+package com.stowbase.storage.observation;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.observation.Observation;
@@ -29,7 +29,7 @@ public class S3ObservationInterceptor implements ExecutionInterceptor {
 
     public static final String OBSERVATION_NAME = "aws.s3.client";
 
-    private static final ExecutionAttribute<Observation> OBSERVATION = new ExecutionAttribute<>("drive.s3.observation");
+    private static final ExecutionAttribute<Observation> OBSERVATION = new ExecutionAttribute<>("stowbase.s3.observation");
     private static final int NOT_FOUND = 404;
 
     private final Supplier<ObservationRegistry> registry;

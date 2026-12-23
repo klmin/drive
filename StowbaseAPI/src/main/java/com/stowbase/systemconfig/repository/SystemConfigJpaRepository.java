@@ -1,8 +1,8 @@
-package com.thinkfree.drive.systemconfig.repository;
+package com.stowbase.systemconfig.repository;
 
 import org.springframework.data.jpa.repository.Modifying;
-import com.thinkfree.drive.systemconfig.data.SystemConfigValueData;
-import com.thinkfree.drive.systemconfig.entity.SystemConfig;
+import com.stowbase.systemconfig.data.SystemConfigValueData;
+import com.stowbase.systemconfig.entity.SystemConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -18,7 +18,7 @@ import java.util.Optional;
  */
 interface SystemConfigJpaRepository extends JpaRepository<SystemConfig, Integer> {
 
-    String SELECT_VALUE = "select new com.thinkfree.drive.systemconfig.data.SystemConfigValueData(c.settingKey, c.valueText) from SystemConfig c ";
+    String SELECT_VALUE = "select new com.stowbase.systemconfig.data.SystemConfigValueData(c.settingKey, c.valueText) from SystemConfig c ";
 
     @Transactional(readOnly = true)
     @Query("select count(c) from SystemConfig c where c.tenantSeq = :tenantSeq and c.settingKey in :keys")

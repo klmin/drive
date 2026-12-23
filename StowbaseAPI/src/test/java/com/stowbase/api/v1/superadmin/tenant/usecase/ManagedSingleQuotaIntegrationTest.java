@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.usecase;
+package com.stowbase.api.v1.superadmin.tenant.usecase;
 
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.global.security.*;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.global.security.*;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,8 +33,8 @@ class ManagedSingleQuotaIntegrationTest {
     @MockitoBean QuotaService capacity;
     @MockitoBean BaseDomainFindService domains;
     @MockitoBean StorageService storage;
-    @MockitoBean com.thinkfree.drive.storage.config.S3BucketInitializer bucketInitializer;
-    @MockitoBean com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry postprocessing;
+    @MockitoBean com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
+    @MockitoBean com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry postprocessing;
 
     // 테넌트 1·사용자 2·용량 설정은 다른 테스트와 같은 DB 를 쓰는 공용 픽스처 — 바꾼 값을 커밋하므로 끝나면 되돌린다
     private Map<String,Object> savedTenant;

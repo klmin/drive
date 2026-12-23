@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.usecase;
+package com.stowbase.api.v1.superadmin.tenant.usecase;
 
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
-import com.thinkfree.drive.storage.enums.CapacityMode;
-import com.thinkfree.drive.storage.result.StorageCapacityResult;
-import com.thinkfree.drive.storage.service.StorageAdminService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.storage.enums.CapacityMode;
+import com.stowbase.storage.result.StorageCapacityResult;
+import com.stowbase.storage.service.StorageAdminService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,7 +62,7 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
     @Test
     @DisplayName("수정 + Ceph — 테넌트 총 용량·할당 합계 포함")
     void update_ceph() {
-        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.thinkfree.drive.tenant.data.TenantData.builder().build());
+        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(200L);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(150L);
         when(storageAdminService.getStorageCapacity())
@@ -79,7 +79,7 @@ class SuperAdminTenantUseCaseQuotaCapacityTest {
     @Test
     @DisplayName("수정 — 총 용량 키 누락이면 tenantTotalQuotaByte 만 null")
     void update_missingTotalQuotaKey() {
-        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.thinkfree.drive.tenant.data.TenantData.builder().build());
+        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(null);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(0L);
         when(storageAdminService.getStorageCapacity()).thenReturn(StorageCapacityResult.unlimited());

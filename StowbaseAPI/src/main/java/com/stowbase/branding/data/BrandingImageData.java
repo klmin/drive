@@ -1,4 +1,4 @@
-package com.thinkfree.drive.branding.data;
+package com.stowbase.branding.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

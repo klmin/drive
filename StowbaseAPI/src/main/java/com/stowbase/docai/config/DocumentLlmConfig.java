@@ -1,38 +1,38 @@
-package com.thinkfree.drive.docai.config;
+package com.stowbase.docai.config;
 
-import com.thinkfree.drive.docai.assistant.AssistantConversationRepository;
-import com.thinkfree.drive.docai.assistant.AssistantService;
-import com.thinkfree.drive.docai.assistant.route.AssistantRouter;
-import com.thinkfree.drive.docai.assistant.route.ChatModelAssistantRouter;
-import com.thinkfree.drive.docai.assistant.search.AssistantUserDirectory;
-import com.thinkfree.drive.docai.assistant.search.CriteriaResolver;
-import com.thinkfree.drive.docai.assistant.search.FileSearchPort;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.index.Embedder;
-import com.thinkfree.drive.docai.index.SearchIndex;
-import com.thinkfree.drive.docai.label.ChatModelClassifier;
-import com.thinkfree.drive.docai.label.DocumentClassifier;
-import com.thinkfree.drive.docai.label.DocumentLabelListener;
-import com.thinkfree.drive.docai.label.DocumentLabelRepository;
-import com.thinkfree.drive.docai.label.DocumentLabelService;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
-import com.thinkfree.drive.docai.qa.ChatModelAnswerer;
-import com.thinkfree.drive.docai.qa.ChatModelQuestionCondenser;
-import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
-import com.thinkfree.drive.docai.qa.DocumentAnswerer;
-import com.thinkfree.drive.docai.qa.DocumentQaService;
-import com.thinkfree.drive.docai.qa.ExtractiveAnswerer;
-import com.thinkfree.drive.docai.qa.QuestionCondenser;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.similar.DocumentSimilarityService;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.source.LiveFileFinder;
-import com.thinkfree.drive.docai.summary.ChatModelSummarizer;
-import com.thinkfree.drive.docai.summary.DocumentSummarizer;
-import com.thinkfree.drive.docai.summary.DocumentSummaryService;
-import com.thinkfree.drive.docai.summary.ExtractiveSummarizer;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
+import com.stowbase.docai.assistant.AssistantConversationRepository;
+import com.stowbase.docai.assistant.AssistantService;
+import com.stowbase.docai.assistant.route.AssistantRouter;
+import com.stowbase.docai.assistant.route.ChatModelAssistantRouter;
+import com.stowbase.docai.assistant.search.AssistantUserDirectory;
+import com.stowbase.docai.assistant.search.CriteriaResolver;
+import com.stowbase.docai.assistant.search.FileSearchPort;
+import com.stowbase.docai.extract.DocumentExtractionService;
+import com.stowbase.docai.index.Embedder;
+import com.stowbase.docai.index.SearchIndex;
+import com.stowbase.docai.label.ChatModelClassifier;
+import com.stowbase.docai.label.DocumentClassifier;
+import com.stowbase.docai.label.DocumentLabelListener;
+import com.stowbase.docai.label.DocumentLabelRepository;
+import com.stowbase.docai.label.DocumentLabelService;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.qa.ChatModelAnswerer;
+import com.stowbase.docai.qa.ChatModelQuestionCondenser;
+import com.stowbase.docai.qa.DocumentAccessGuard;
+import com.stowbase.docai.qa.DocumentAnswerer;
+import com.stowbase.docai.qa.DocumentQaService;
+import com.stowbase.docai.qa.ExtractiveAnswerer;
+import com.stowbase.docai.qa.QuestionCondenser;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.similar.DocumentSimilarityService;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.source.LiveFileFinder;
+import com.stowbase.docai.summary.ChatModelSummarizer;
+import com.stowbase.docai.summary.DocumentSummarizer;
+import com.stowbase.docai.summary.DocumentSummaryService;
+import com.stowbase.docai.summary.ExtractiveSummarizer;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.malware.guard.MalwareGuard;
 import java.time.Clock;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.ObjectProvider;
@@ -57,7 +57,7 @@ public class DocumentLlmConfig {
         var model = chatModel.getIfAvailable();
         if (model == null) {
             throw new IllegalStateException(
-                    "document AI summary needs a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+                    "document AI summary needs a chat model: set STOWBASE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
         }
         return new ChatModelSummarizer(model, property.summary(), metrics);
     }
@@ -84,7 +84,7 @@ public class DocumentLlmConfig {
         var model = chatModel.getIfAvailable();
         if (model == null) {
             throw new IllegalStateException(
-                    "document AI labels need a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+                    "document AI labels need a chat model: set STOWBASE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
         }
         return new ChatModelClassifier(model, property.label(), metrics);
     }
@@ -102,7 +102,7 @@ public class DocumentLlmConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "drive.document.worker.enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(name = "stowbase.document.worker.enabled", havingValue = "true", matchIfMissing = true)
     DocumentLabelListener documentLabelListener(JsonMapper jsonMapper, DocumentLabelService labelService) {
         return new DocumentLabelListener(jsonMapper, labelService);
     }
@@ -128,7 +128,7 @@ public class DocumentLlmConfig {
         var model = chatModel.getIfAvailable();
         if (model == null) {
             throw new IllegalStateException(
-                    "document AI Q&A needs a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+                    "document AI Q&A needs a chat model: set STOWBASE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
         }
         return new ChatModelAnswerer(model, property.qa(), metrics);
     }
@@ -143,7 +143,7 @@ public class DocumentLlmConfig {
         var model = chatModel.getIfAvailable();
         if (model == null) {
             throw new IllegalStateException(
-                    "document AI Q&A needs a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+                    "document AI Q&A needs a chat model: set STOWBASE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
         }
         return new ChatModelQuestionCondenser(model, property.qa(), metrics);
     }
@@ -182,7 +182,7 @@ public class DocumentLlmConfig {
         var model = chatModel.getIfAvailable();
         if (model == null) {
             throw new IllegalStateException(
-                    "document AI assistant needs a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+                    "document AI assistant needs a chat model: set STOWBASE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
         }
         var search = property.assistant().search();
         return new ChatModelAssistantRouter(

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.data;
+package com.stowbase.resource.data;
 
 /**
  * 리소스 식별 값(읽기 전용) — 감사 기록의 대상 인자 타입. 감사는 이 값들(seq·이름·부모 폴더·경로)만 읽는다(10-12 단계 4 — 감사 인자를 엔티티에서 분리).

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.pinnedfolder.query;
+package com.stowbase.pinnedfolder.query;
 
 public record PinnedFolderDeleteResourceQuery
 (

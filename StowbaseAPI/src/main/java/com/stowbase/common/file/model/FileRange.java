@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common.file.model;
+package com.stowbase.common.file.model;
 
 /**
  * 파일의 일부만 읽는 요청(다운로드 이어받기) — 구간 하나와, 받던 파일이 그대로인지 확인할 ETag.

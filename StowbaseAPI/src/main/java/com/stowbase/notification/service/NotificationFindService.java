@@ -1,9 +1,9 @@
-package com.thinkfree.drive.notification.service;
+package com.stowbase.notification.service;
 
-import com.thinkfree.drive.notification.data.NotificationData;
-import com.thinkfree.drive.notification.data.NotificationReadStateData;
-import com.thinkfree.drive.notification.query.NotificationListQuery;
-import com.thinkfree.drive.notification.query.NotificationReadStateFindQuery;
+import com.stowbase.notification.data.NotificationData;
+import com.stowbase.notification.data.NotificationReadStateData;
+import com.stowbase.notification.query.NotificationListQuery;
+import com.stowbase.notification.query.NotificationReadStateFindQuery;
 
 import java.util.List;
 

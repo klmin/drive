@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.jwk.data;
+package com.stowbase.oauth2.jwk.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.email.util;
+package com.stowbase.email.util;
 
-import com.thinkfree.drive.httpclient.guard.OutboundAddressGuard;
-import com.thinkfree.drive.httpclient.guard.OutboundGuardProperties;
+import com.stowbase.httpclient.guard.OutboundAddressGuard;
+import com.stowbase.httpclient.guard.OutboundGuardProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.mail.MailSendException;
 import org.springframework.mail.SimpleMailMessage;

@@ -1,25 +1,25 @@
-package com.thinkfree.drive.upload.session.service;
+package com.stowbase.upload.session.service;
 
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.resource.dto.file.FileContentSource;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
-import com.thinkfree.drive.resource.result.ResourceSaveResult;
-import com.thinkfree.drive.storage.exception.StorageErrorCode;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.storage.result.StoragePart;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.upload.session.data.UploadSessionData;
-import com.thinkfree.drive.upload.session.enums.UploadSaveType;
-import com.thinkfree.drive.upload.session.enums.UploadSessionFailReason;
-import com.thinkfree.drive.upload.session.enums.UploadSessionStatus;
-import com.thinkfree.drive.upload.session.exception.UploadSessionErrorCode;
-import com.thinkfree.drive.upload.session.properties.UploadSessionProperty;
-import com.thinkfree.drive.upload.session.service.UploadSessionTxService.CleanupPhase;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.resource.dto.file.FileContentSource;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.enums.ResourceSaveType;
+import com.stowbase.resource.result.ResourceSaveResult;
+import com.stowbase.storage.exception.StorageErrorCode;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.result.StoragePart;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.upload.session.data.UploadSessionData;
+import com.stowbase.upload.session.enums.UploadSaveType;
+import com.stowbase.upload.session.enums.UploadSessionFailReason;
+import com.stowbase.upload.session.enums.UploadSessionStatus;
+import com.stowbase.upload.session.exception.UploadSessionErrorCode;
+import com.stowbase.upload.session.properties.UploadSessionProperty;
+import com.stowbase.upload.session.service.UploadSessionTxService.CleanupPhase;
+import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -65,8 +65,8 @@ class UploadSessionWriterTest {
     private final QuotaService quotaService = Mockito.mock(QuotaService.class);
     private final UploadSessionProperty property = new UploadSessionProperty(Duration.ofHours(1), Duration.ofMinutes(30), Duration.ofDays(7),
             Duration.ofHours(24), DataSize.ofMegabytes(16), DataSize.ofMegabytes(32), DataSize.ofTerabytes(5), 4, 50, 500, true, 1);
-    private final com.thinkfree.drive.upload.session.repository.UploadLockRepository locks = Mockito.mock(com.thinkfree.drive.upload.session.repository.UploadLockRepository.class);
-    private final UploadSessionWriter writer = new UploadSessionWriter(tx, commit, storage, userFindService, quotaService, locks, Mockito.mock(com.thinkfree.drive.resource.service.ResourceLockUnlockService.class), property, inspector);
+    private final com.stowbase.upload.session.repository.UploadLockRepository locks = Mockito.mock(com.stowbase.upload.session.repository.UploadLockRepository.class);
+    private final UploadSessionWriter writer = new UploadSessionWriter(tx, commit, storage, userFindService, quotaService, locks, Mockito.mock(com.stowbase.resource.service.ResourceLockUnlockService.class), property, inspector);
 
     private final ResourceSaveResult saved = new ResourceSaveResult(100L, USER, null, null, null, "a.docx", KEY, null, null, null,
             null, null, null, null, null, null, null, null, null);
@@ -140,7 +140,7 @@ class UploadSessionWriterTest {
     void stopsWhenSessionEndedDuringTransfer() {
         given(storage.createMultipartUpload(eq(KEY), anyString())).willReturn("up-1");
         given(storage.uploadPart(any(), any(), anyInt(), any(), anyLong())).willReturn("e");
-        willThrow(ApiRuntimeException.type(com.thinkfree.drive.upload.session.exception.UploadSessionErrorCode.UPLOAD_SESSION_FAILED))
+        willThrow(ApiRuntimeException.type(com.stowbase.upload.session.exception.UploadSessionErrorCode.UPLOAD_SESSION_FAILED))
                 .given(tx).touch(ID);
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(false);
 
@@ -357,12 +357,12 @@ class UploadSessionWriterTest {
     void commitPermissionDenied() {
         given(storage.headContentLength(KEY)).willReturn(10L);
         given(commit.commitDuplicate(any(), any(), any(), anyInt(), any()))
-                .willThrow(ApiRuntimeException.type(com.thinkfree.drive.permission.enums.PermissionErrorCode.ACCESS_DENIED));
+                .willThrow(ApiRuntimeException.type(com.stowbase.permission.enums.PermissionErrorCode.ACCESS_DENIED));
         given(tx.fail(any(), any(), any(), any(), any())).willReturn(true);
 
         assertThatThrownBy(() -> writer.write(streamDto(10), USER))
                 .isInstanceOfSatisfying(ApiRuntimeException.class,
-                        e -> assertThat(e.getCode()).isEqualTo(com.thinkfree.drive.permission.enums.PermissionErrorCode.ACCESS_DENIED));
+                        e -> assertThat(e.getCode()).isEqualTo(com.stowbase.permission.enums.PermissionErrorCode.ACCESS_DENIED));
 
         verify(tx).fail(eq(ID), eq(UploadSessionStatus.COMPLETING), eq(UploadSessionFailReason.PERMISSION_DENIED), anyString(),
                 eq(CleanupPhase.AFTER_ASSEMBLE));
@@ -403,7 +403,7 @@ class UploadSessionWriterTest {
     @Test
     @DisplayName("OVERWRITE — 세션 시작 시 대상의 현재 key 를 base key 로 남기고, 커밋은 그 key 로 낙관적 비교")
     void overwriteRecordsBaseKey() {
-        given(locks.findFileBase(USER, 55L)).willReturn(Optional.of(new com.thinkfree.drive.upload.session.repository.UploadLockRepository.FileBase("3/base", 4L)));
+        given(locks.findFileBase(USER, 55L)).willReturn(Optional.of(new com.stowbase.upload.session.repository.UploadLockRepository.FileBase("3/base", 4L)));
         given(storage.headContentLength(KEY)).willReturn(10L);
         given(commit.commitOverwrite(any(), any(), any(), any(), anyInt(), any())).willReturn(saved);
 
@@ -422,7 +422,7 @@ class UploadSessionWriterTest {
         assertThatThrownBy(() -> writer.write(typed(ResourceSaveType.OVERWRITE,
                 new FileContentSource.Stream(new FileData("text/plain", new ByteArrayInputStream(new byte[10]), 10)), 10), USER))
                 .isInstanceOfSatisfying(ApiRuntimeException.class,
-                        e -> assertThat(e.getCode()).isEqualTo(com.thinkfree.drive.resource.exception.ResourceErrorCode.NOT_FOUND));
+                        e -> assertThat(e.getCode()).isEqualTo(com.stowbase.resource.exception.ResourceErrorCode.NOT_FOUND));
         verify(tx, never()).create(any());
     }
 
@@ -434,7 +434,7 @@ class UploadSessionWriterTest {
 
         assertThatThrownBy(() -> writer.write(dto, USER))
                 .isInstanceOfSatisfying(ApiRuntimeException.class,
-                        e -> assertThat(e.getCode()).isEqualTo(com.thinkfree.drive.resource.exception.ResourceErrorCode.NOT_FOUND));
+                        e -> assertThat(e.getCode()).isEqualTo(com.stowbase.resource.exception.ResourceErrorCode.NOT_FOUND));
         verify(tx, never()).create(any());
         Mockito.verifyNoInteractions(storage, quotaService);
     }

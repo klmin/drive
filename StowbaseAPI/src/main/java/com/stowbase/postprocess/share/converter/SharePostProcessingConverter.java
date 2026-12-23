@@ -1,8 +1,8 @@
-package com.thinkfree.drive.postprocess.share.converter;
+package com.stowbase.postprocess.share.converter;
 
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.event.enums.ActionType;
-import com.thinkfree.drive.postprocess.share.service.dto.*;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.event.enums.ActionType;
+import com.stowbase.postprocess.share.service.dto.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

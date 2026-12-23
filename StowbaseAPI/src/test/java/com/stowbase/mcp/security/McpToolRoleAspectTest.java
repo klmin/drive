@@ -1,9 +1,9 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.user.enums.RoleType;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.junit.jupiter.api.AfterEach;

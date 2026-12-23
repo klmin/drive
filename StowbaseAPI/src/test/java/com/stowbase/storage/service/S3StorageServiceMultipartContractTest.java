@@ -1,19 +1,19 @@
-package com.thinkfree.drive.storage.service;
+package com.stowbase.storage.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.common.TestS3Container;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.common.file.model.FileRange;
-import com.thinkfree.drive.common.file.model.FileRange.OnMismatch;
-import com.thinkfree.drive.storage.exception.RangeNotSatisfiableException;
-import com.thinkfree.drive.storage.exception.StorageErrorCode;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
-import com.thinkfree.drive.storage.properties.StorageProperty;
-import com.thinkfree.drive.storage.result.StoragePart;
+import com.stowbase.common.TestS3Container;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.file.model.FileRange;
+import com.stowbase.common.file.model.FileRange.OnMismatch;
+import com.stowbase.storage.exception.RangeNotSatisfiableException;
+import com.stowbase.storage.exception.StorageErrorCode;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.properties.S3ConnectionProperty;
+import com.stowbase.storage.properties.StorageProperty;
+import com.stowbase.storage.result.StoragePart;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.net.URI;
@@ -233,7 +233,7 @@ class S3StorageServiceMultipartContractTest {
                         .filter(f -> f.prefix("tmp/"))
                         .expiration(e -> e.days(30))
                         .build())));
-        var property = new com.thinkfree.drive.upload.session.properties.UploadSessionProperty(
+        var property = new com.stowbase.upload.session.properties.UploadSessionProperty(
                 Duration.ofHours(1),
                 Duration.ofMinutes(30),
                 Duration.ofDays(7),
@@ -246,7 +246,7 @@ class S3StorageServiceMultipartContractTest {
                 500,
                 true,
                 1);
-        var initializer = new com.thinkfree.drive.storage.config.S3BucketInitializer(
+        var initializer = new com.stowbase.storage.config.S3BucketInitializer(
                 s3Client,
                 new S3ConnectionProperty("http://unused", "us-east-1", ACCESS_KEY, SECRET_KEY, BUCKET),
                 Mockito.mock(StorageProperty.class),

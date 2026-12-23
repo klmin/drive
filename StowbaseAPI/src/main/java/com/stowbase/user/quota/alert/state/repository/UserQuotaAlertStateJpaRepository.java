@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.quota.alert.state.repository;
+package com.stowbase.user.quota.alert.state.repository;
 
-import com.thinkfree.drive.user.quota.alert.state.entity.UserQuotaAlertState;
+import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.service;
+package com.stowbase.oauth2.service;
 
 import java.util.List;
 

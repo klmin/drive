@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.geoip.controller;
+package com.stowbase.api.v1.geoip.controller;
 
-import com.thinkfree.drive.global.annotation.ParameterDoc;
+import com.stowbase.global.annotation.ParameterDoc;
 import com.maxmind.geoip2.record.Country;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.geoip.response.GeoIpResponse;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.userlog.service.IpLocationService;
-import com.thinkfree.drive.util.IpUtil;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.geoip.response.GeoIpResponse;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.userlog.service.IpLocationService;
+import com.stowbase.util.IpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;

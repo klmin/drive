@@ -1,12 +1,12 @@
-package com.thinkfree.drive.docai.assistant;
+package com.stowbase.docai.assistant;
 
-import com.thinkfree.drive.docai.assistant.route.AssistantRouter;
-import com.thinkfree.drive.docai.assistant.search.FileHit;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
-import com.thinkfree.drive.docai.qa.QaAnswer;
-import com.thinkfree.drive.docai.qa.QaSource;
-import com.thinkfree.drive.docai.qa.QaStatus;
-import com.thinkfree.drive.docai.qa.QaTurn;
+import com.stowbase.docai.assistant.route.AssistantRouter;
+import com.stowbase.docai.assistant.search.FileHit;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.docai.qa.QaAnswer;
+import com.stowbase.docai.qa.QaSource;
+import com.stowbase.docai.qa.QaStatus;
+import com.stowbase.docai.qa.QaTurn;
 import java.time.Instant;
 import java.util.List;
 

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.resource;
+package com.stowbase.application.resource;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.resource.exception.ResourceErrorCode;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

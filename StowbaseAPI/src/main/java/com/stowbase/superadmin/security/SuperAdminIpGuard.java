@@ -1,10 +1,10 @@
-package com.thinkfree.drive.superadmin.security;
+package com.stowbase.superadmin.security;
 
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.util.LogSafe;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.superadmin.properties.SuperAdminIpProperty;
-import com.thinkfree.drive.util.IpMatcherUtil;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.util.LogSafe;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.superadmin.properties.SuperAdminIpProperty;
+import com.stowbase.util.IpMatcherUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.web.util.matcher.IpAddressMatcher;
 import org.springframework.stereotype.Component;

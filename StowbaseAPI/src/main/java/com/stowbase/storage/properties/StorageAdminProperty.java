@@ -1,4 +1,4 @@
-package com.thinkfree.drive.storage.properties;
+package com.stowbase.storage.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

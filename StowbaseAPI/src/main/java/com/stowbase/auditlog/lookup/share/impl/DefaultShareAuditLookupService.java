@@ -1,11 +1,11 @@
-package com.thinkfree.drive.auditlog.lookup.share.impl;
+package com.stowbase.auditlog.lookup.share.impl;
 
-import com.thinkfree.drive.auditlog.lookup.share.ShareAuditLookupService;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.resource.query.ResourceFindQuery;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.share.data.ShareWithTargetsData;
-import com.thinkfree.drive.share.service.ShareFindService;
+import com.stowbase.auditlog.lookup.share.ShareAuditLookupService;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.share.data.ShareWithTargetsData;
+import com.stowbase.share.service.ShareFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

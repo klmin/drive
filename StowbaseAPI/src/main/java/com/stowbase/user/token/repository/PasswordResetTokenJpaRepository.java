@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.token.repository;
+package com.stowbase.user.token.repository;
 
 import java.util.Collection;
-import com.thinkfree.drive.user.token.entity.PasswordResetToken;
+import com.stowbase.user.token.entity.PasswordResetToken;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

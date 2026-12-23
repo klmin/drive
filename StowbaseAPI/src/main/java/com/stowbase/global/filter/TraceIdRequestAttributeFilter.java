@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.filter;
+package com.stowbase.global.filter;
 
-import com.thinkfree.drive.global.observation.HttpRequestDetailObservationFilter;
+import com.stowbase.global.observation.HttpRequestDetailObservationFilter;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;
 import jakarta.servlet.FilterChain;

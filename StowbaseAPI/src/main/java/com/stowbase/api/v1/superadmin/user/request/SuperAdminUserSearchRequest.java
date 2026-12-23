@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.superadmin.user.request;
+package com.stowbase.api.v1.superadmin.user.request;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 import jakarta.validation.constraints.NotBlank;
 
 public record SuperAdminUserSearchRequest(

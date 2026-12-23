@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.auth.sso.usecase;
+package com.stowbase.api.v1.auth.sso.usecase;
 
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoOidcCallbackRequest;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.registry.SsoServiceRegistry;
-import com.thinkfree.drive.sso.service.SsoService;
+import com.stowbase.api.v1.auth.sso.request.SsoOidcCallbackRequest;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.registry.SsoServiceRegistry;
+import com.stowbase.sso.service.SsoService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 @DisplayName("SsoUseCase — OIDC 콜백 실패도 항상 리다이렉트")
 class SsoUseCaseOidcCallbackTest {
 
-    private static final String FRONT = "https://drive.test/sso/callback";
+    private static final String FRONT = "https://stowbase.test/sso/callback";
 
     @Mock
     private SsoServiceRegistry ssoServiceRegistry;

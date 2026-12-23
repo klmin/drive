@@ -1,20 +1,20 @@
-package com.thinkfree.drive.user.entity;
+package com.stowbase.user.entity;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.api.v1.admin.request.AdminUserUpdateRequest;
-import com.thinkfree.drive.api.v1.admin.request.UserRegisterRequest;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserBulkUpsertRequest;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoSignupRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
-import com.thinkfree.drive.application.admin.csv.AdminUserCsvImportRow;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.csv.annotation.CsvField;
-import com.thinkfree.drive.csv.exception.CsvException;
-import com.thinkfree.drive.csv.model.CsvFieldMeta;
-import com.thinkfree.drive.csv.validation.converter.CsvStringTypeHandler;
+import com.stowbase.api.v1.admin.request.AdminUserUpdateRequest;
+import com.stowbase.api.v1.admin.request.UserRegisterRequest;
+import com.stowbase.api.v1.admin.user.request.AdminUserBulkUpsertRequest;
+import com.stowbase.api.v1.auth.sso.request.SsoSignupRequest;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
+import com.stowbase.application.admin.csv.AdminUserCsvImportRow;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.csv.annotation.CsvField;
+import com.stowbase.csv.exception.CsvException;
+import com.stowbase.csv.model.CsvFieldMeta;
+import com.stowbase.csv.validation.converter.CsvStringTypeHandler;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import java.util.List;
@@ -29,7 +29,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /** 이름이 컬럼보다 길면 DB 오류(500)가 나므로 이름을 받는 입력이 모두 컬럼 길이까지만 받는지 본다 */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @DisplayName("사용자 이름 길이")
 class UserNameLengthTest {
 

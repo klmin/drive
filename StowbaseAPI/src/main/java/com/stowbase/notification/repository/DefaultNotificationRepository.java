@@ -1,14 +1,14 @@
-package com.thinkfree.drive.notification.repository;
+package com.stowbase.notification.repository;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.jooq.tables.records.TbNotificationRecord;
-import com.thinkfree.drive.notification.command.NotificationWithEventBatchCommand;
-import com.thinkfree.drive.notification.entity.Notification;
-import com.thinkfree.drive.notification.event.repository.NotificationEventRepository;
-import com.thinkfree.drive.notification.exception.NotificationErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.jooq.tables.records.TbNotificationRecord;
+import com.stowbase.notification.command.NotificationWithEventBatchCommand;
+import com.stowbase.notification.entity.Notification;
+import com.stowbase.notification.event.repository.NotificationEventRepository;
+import com.stowbase.notification.exception.NotificationErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Repository;
 import java.time.Instant;
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_NOTIFICATION;
+import static com.stowbase.jooq.Tables.TB_NOTIFICATION;
 
 /**
  * tb_notification 쓰기 — JPA + JDBC 배치(§1 v2, 구 NotificationMapper.xml 의 save·updateAllReadState·updateReadState·deleteByUserSeqList + MyBatis 배치 2곳). 읽기는 {@link DefaultNotificationQueryRepository}.

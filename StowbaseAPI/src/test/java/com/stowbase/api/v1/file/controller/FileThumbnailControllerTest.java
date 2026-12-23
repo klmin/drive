@@ -1,17 +1,17 @@
-package com.thinkfree.drive.api.v1.file.controller;
+package com.stowbase.api.v1.file.controller;
 
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.thumbnail.model.ThumbnailStatus;
-import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository;
-import com.thinkfree.drive.thumbnail.service.ThumbnailStorage;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.thumbnail.model.ThumbnailStatus;
+import com.stowbase.thumbnail.repository.ThumbnailRepository;
+import com.stowbase.thumbnail.service.ThumbnailStorage;
+import com.stowbase.user.enums.RoleType;
 import java.io.ByteArrayInputStream;
 import java.time.Instant;
 import java.util.UUID;
@@ -26,7 +26,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
 /** 썸네일 API — 권한과 상태별 응답. 만들기는 ThumbnailIntegrationTest 가 본다 */
-@WithMockUserCustom(userSeq = DriveFixtures.ADMIN, roles = "ROLE_USER")
+@WithMockUserCustom(userSeq = StowbaseFixtures.ADMIN, roles = "ROLE_USER")
 @Transactional
 class FileThumbnailControllerTest extends AbstractMvcTest {
 
@@ -55,7 +55,7 @@ class FileThumbnailControllerTest extends AbstractMvcTest {
 
     @Test
     void 만들어진_썸네일은_이미지로_주고_바뀌지_않았으면_304() throws Exception {
-        long file = image(DriveFixtures.ADMIN);
+        long file = image(StowbaseFixtures.ADMIN);
         ready();
 
         String etag = mockMvcPerform(withHost(thumbnail(file)))
@@ -73,19 +73,19 @@ class FileThumbnailControllerTest extends AbstractMvcTest {
 
     @Test
     void 아직_없으면_202_만들_수_없는_형식이면_204() throws Exception {
-        long text = DriveFixtures.of(jdbc).file(DriveFixtures.ADMIN, null, "memo.txt");
+        long text = StowbaseFixtures.of(jdbc).file(StowbaseFixtures.ADMIN, null, "memo.txt");
 
-        mockMvcPerform(withHost(thumbnail(image(DriveFixtures.ADMIN)))).andExpect(status().isAccepted());
+        mockMvcPerform(withHost(thumbnail(image(StowbaseFixtures.ADMIN)))).andExpect(status().isAccepted());
         mockMvcPerform(withHost(thumbnail(text))).andExpect(status().isNoContent());
     }
 
     @Test
     void 보기_공유를_받은_파일은_볼_수_있다() throws Exception {
-        var fixtures = DriveFixtures.of(jdbc);
-        int owner = fixtures.user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "owner");
+        var fixtures = StowbaseFixtures.of(jdbc);
+        int owner = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "owner");
         long file = image(owner);
         ready();
-        fixtures.shareWith(owner, file, DriveFixtures.ADMIN, DriveFixtures.Perm.VIEW);
+        fixtures.shareWith(owner, file, StowbaseFixtures.ADMIN, StowbaseFixtures.Perm.VIEW);
 
         mockMvcPerform(withHost(thumbnail(file).param("ss", String.valueOf(owner))))
                 .andExpect(status().isOk());
@@ -93,7 +93,7 @@ class FileThumbnailControllerTest extends AbstractMvcTest {
 
     @Test
     void 공유받지_않은_남의_파일은_만들어져_있어도_거부한다() throws Exception {
-        int owner = DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "owner");
+        int owner = StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "owner");
         long file = image(owner);
         ready();
 
@@ -106,7 +106,7 @@ class FileThumbnailControllerTest extends AbstractMvcTest {
     }
 
     private long image(int owner) {
-        long file = DriveFixtures.of(jdbc).file(owner, null, "photo.png");
+        long file = StowbaseFixtures.of(jdbc).file(owner, null, "photo.png");
         jdbc.update(
                 "UPDATE tb_resource SET resource_save_name = ?, ext = 'png' WHERE user_seq = ? AND resource_seq = ?",
                 storageKey,

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.cleanup.storage;
+package com.stowbase.cleanup.storage;
 
-import com.thinkfree.drive.cleanup.storage.service.StorageDeletionProcessor;
-import com.thinkfree.drive.event.resource.ResourceDeletedEvent;
+import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
+import com.stowbase.event.resource.ResourceDeletedEvent;
 import org.awaitility.Awaitility;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +17,7 @@ import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
-import com.thinkfree.drive.common.TestS3Container;
+import com.stowbase.common.TestS3Container;
 import org.testcontainers.containers.GenericContainer;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
@@ -41,7 +41,7 @@ import static org.mockito.Mockito.doAnswer;
  * 소량(10개)·대량(3,000개) 등록 뒤 다음 회차(최대 30초) 안에 스토리지·대기열이 비는지, 회차가 매분 0·30초에 빠짐없이 도는지(최소 잠금 10초가 회차를 건너뛰지 않는지) 본다.
  * 약 1분 30초 걸린다.
  */
-@SpringBootTest(properties = "drive.scheduler.storage-deletion.cron=*/30 * * * * *")
+@SpringBootTest(properties = "stowbase.scheduler.storage-deletion.cron=*/30 * * * * *")
 @ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 @DisplayName("스토리지 삭제 스케줄 — 30초 회차·ShedLock 실제 동작(MinIO)")

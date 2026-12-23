@@ -1,16 +1,16 @@
-package com.thinkfree.drive.oauth2.config;
+package com.stowbase.oauth2.config;
 
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.jsontype.BasicPolymorphicTypeValidator;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
-import com.thinkfree.drive.mcp.constants.McpConstants;
-import com.thinkfree.drive.oauth2.OAuth2UserPrincipal;
-import com.thinkfree.drive.oauth2.connection.service.ConnectionRecordingAuthorizationService;
-import com.thinkfree.drive.oauth2.connection.service.OAuth2ClientConnectionService;
-import com.thinkfree.drive.oauth2.constants.OAuth2Constants;
-import com.thinkfree.drive.oauth2.jwk.OAuth2KeyManager;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.oauth2.OAuth2UserPrincipal;
+import com.stowbase.oauth2.connection.service.ConnectionRecordingAuthorizationService;
+import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
+import com.stowbase.oauth2.constants.OAuth2Constants;
+import com.stowbase.oauth2.jwk.OAuth2KeyManager;
+import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -42,7 +42,7 @@ import java.util.List;
 /**
  * OAuth2 인가 서버(AS) 설정 — Spring Authorization Server (MCP_OAUTH_FLOW.md §7).
  *
- * Drive 서버가 AS 역할(authorize/token/jwks/revoke + AS 메타데이터)을 겸임한다.
+ * Stowbase 서버가 AS 역할(authorize/token/jwks/revoke + AS 메타데이터)을 겸임한다.
  * 현재 소비자(RS)는 MCP(/mcp) 하나 — RS 검증은 mcp 패키지의 mcpFilterChain
  * (McpBearerTokenAuthenticationFilter)이 담당한다. 서명 키는 OAuth2KeyManager의
  * RS256 키쌍을 공유 — AS가 서명하고 RS 필터가 같은 키로 검증한다.
@@ -199,7 +199,7 @@ public class OAuth2AuthorizationServerConfig {
     }
 
     /**
-     * access 토큰 클레임 — subject = Drive userSeq, role = 브리지가 정한 동작 역할(principal 값 그대로 옮김, 여기서 정하지 않음).
+     * access 토큰 클레임 — subject = Stowbase userSeq, role = 브리지가 정한 동작 역할(principal 값 그대로 옮김, 여기서 정하지 않음).
      * RS 필터(McpBearerTokenAuthenticationFilter)의 RS256 경로가 subject 로 유저를 식별하고 role 보유를 DB 로 확인한다.
      * refresh 재발급도 저장된 인가 행의 principal 로 여기를 다시 거친다 — USER 고정 이전 행(역할 여러 개)은 role 을 넣지 않고,
      * 필터가 role 없는 토큰을 USER 로 본다.

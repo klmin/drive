@@ -1,9 +1,9 @@
-package com.thinkfree.drive.docai.source;
+package com.stowbase.docai.source;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.docai.exception.DocumentAiErrorCode;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.resource.exception.ResourceErrorCode;
 import lombok.RequiredArgsConstructor;
 
 /**

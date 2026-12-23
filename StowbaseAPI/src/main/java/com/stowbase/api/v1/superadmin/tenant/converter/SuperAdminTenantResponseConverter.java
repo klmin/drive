@@ -1,17 +1,17 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.converter;
+package com.stowbase.api.v1.superadmin.tenant.converter;
 
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.license.result.LicenseSummary;
-import com.thinkfree.drive.tenant.data.TenantData;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.license.result.LicenseSummary;
+import com.stowbase.tenant.data.TenantData;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", imports = {DriveConstants.class})
+@Mapper(componentModel = "spring", imports = {StowbaseConstants.class})
 public interface SuperAdminTenantResponseConverter {
 
     @Mapping(target = "license", expression = "java(toLicenseInfo(summary))")

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
 import org.springframework.jdbc.datasource.DataSourceUtils;
 import org.springframework.jdbc.datasource.DelegatingDataSource;

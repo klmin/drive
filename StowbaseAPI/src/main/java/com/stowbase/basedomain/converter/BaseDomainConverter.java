@@ -1,6 +1,6 @@
-package com.thinkfree.drive.basedomain.converter;
+package com.stowbase.basedomain.converter;
 
-import com.thinkfree.drive.basedomain.entity.BaseDomain;
+import com.stowbase.basedomain.entity.BaseDomain;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

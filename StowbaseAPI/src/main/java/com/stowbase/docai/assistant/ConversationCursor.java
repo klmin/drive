@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.assistant;
+package com.stowbase.docai.assistant;
 
 import java.time.Instant;
 

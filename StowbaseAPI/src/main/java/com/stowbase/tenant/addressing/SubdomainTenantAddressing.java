@@ -1,14 +1,14 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
-import com.thinkfree.drive.app.properties.AppFrontProperty;
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.resolver.TenantSeqResolver;
-import com.thinkfree.drive.tenant.resolver.TenantSeqResolver.Lookup;
-import com.thinkfree.drive.util.RequestHostUtil;
+import com.stowbase.app.properties.AppFrontProperty;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.resolver.TenantSeqResolver;
+import com.stowbase.tenant.resolver.TenantSeqResolver.Lookup;
+import com.stowbase.util.RequestHostUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

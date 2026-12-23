@@ -1,5 +1,5 @@
 {
-    "name": "drive_front",
+    "name": "stowbase_front",
     "version": "0.1.0",
     "private": true,
     "engines": {
@@ -12,7 +12,7 @@
         "lint": "eslint .",
         "e2e": "playwright test",
         "typecheck": "tsc --noEmit",
-        "api:types": "openapi-typescript ../docs/openapi/drive-api.json -o types/api.gen.ts && openapi-typescript ../docs/openapi/drive-public-api.json -o types/public-api.gen.ts",
+        "api:types": "openapi-typescript ../docs/openapi/stowbase-api.json -o types/api.gen.ts && openapi-typescript ../docs/openapi/stowbase-public-api.json -o types/public-api.gen.ts",
         "perf:dev": "cross-env VITE_PERF_MODE=1 vite",
         "perf:start": "cross-env VITE_PERF_MODE=1 vite build && vite preview"
     },

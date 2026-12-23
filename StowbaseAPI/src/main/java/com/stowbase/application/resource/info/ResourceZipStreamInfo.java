@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.resource.info;
+package com.stowbase.application.resource.info;
 
 import java.io.IOException;
 import java.io.OutputStream;

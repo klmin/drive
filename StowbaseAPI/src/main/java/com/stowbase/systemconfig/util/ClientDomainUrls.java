@@ -1,11 +1,11 @@
-package com.thinkfree.drive.systemconfig.util;
+package com.stowbase.systemconfig.util;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
 
 /**
- * 관리자가 입력한 클라이언트 도메인 문자열("https://drive.example.com" 또는 "drive.example.com")에서
+ * 관리자가 입력한 클라이언트 도메인 문자열("https://stowbase.example.com" 또는 "stowbase.example.com")에서
  * 스킴/경로를 떼고 호스트만 추출하는 유틸. tb_tenant.domain 에는 스킴 없는 호스트만 저장한다.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

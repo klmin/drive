@@ -1,7 +1,7 @@
-package com.thinkfree.drive.share.repository;
+package com.stowbase.share.repository;
 
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbShare;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbShare;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
 import org.jooq.DataType;
@@ -10,9 +10,9 @@ import org.jooq.Record;
 import org.jooq.Table;
 import org.jooq.impl.SQLDataType;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_SHARE;
 import static org.jooq.impl.DSL.*;
 
 /**

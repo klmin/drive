@@ -1,7 +1,7 @@
-package com.thinkfree.drive.basedomain.address;
+package com.stowbase.basedomain.address;
 
-import com.thinkfree.drive.basedomain.exception.BaseDomainErrorCode;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.stowbase.basedomain.exception.BaseDomainErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
 import org.springframework.util.StringUtils;
 
 import java.util.Locale;

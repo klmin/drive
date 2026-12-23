@@ -1,4 +1,4 @@
-package com.thinkfree.drive.partition;
+package com.stowbase.partition;
 
 public record PartitionKey
 (

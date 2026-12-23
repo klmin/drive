@@ -1,6 +1,6 @@
-package com.thinkfree.drive.tenant.cache;
+package com.stowbase.tenant.cache;
 
-import com.thinkfree.drive.tenant.properties.TenantProperty;
+import com.stowbase.tenant.properties.TenantProperty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -12,8 +12,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 @DisplayName("HostTenantCache 단위 테스트")
 class HostTenantCacheTest {
 
-    private static final String HOST_A = "a.drive.thinkfree.com";
-    private static final String HOST_B = "b.drive.thinkfree.com";
+    private static final String HOST_A = "a.stowbase.example.com";
+    private static final String HOST_B = "b.stowbase.example.com";
 
     private HostTenantCache cache(long ttlSeconds, int maxSize) {
         TenantProperty property = new TenantProperty(ttlSeconds, maxSize, false, null);
@@ -158,10 +158,10 @@ class HostTenantCacheTest {
             HostTenantCache cache = cache(300L, 2);
             cache.put(HOST_A, 1);
             cache.put(HOST_B, 2);
-            cache.put("c.drive.thinkfree.com", 3);
+            cache.put("c.stowbase.example.com", 3);
 
             // Caffeine 은 비동기 maintenance 라 즉시 반영 X — 마지막 put 은 항상 살아있음
-            assertThat(cache.get("c.drive.thinkfree.com")).isEqualTo(3);
+            assertThat(cache.get("c.stowbase.example.com")).isEqualTo(3);
             // A/B 중 어느 쪽이 evict 됐는지는 W-TinyLFU 정책에 의존 → 개수만 검증하지 않고
             // 마지막 entry 가 정상 저장됐는지만 확인한다.
         }

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.protocol.jwt.enums;
+package com.stowbase.sso.protocol.jwt.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;

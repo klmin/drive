@@ -1,13 +1,13 @@
-package com.thinkfree.drive.auditlog.service.impl;
+package com.stowbase.auditlog.service.impl;
 
-import com.thinkfree.drive.application.share.validation.ShareTargetValidationItem;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ShareAuditService;
-import com.thinkfree.drive.auditlog.support.ShareAuditSupport;
-import com.thinkfree.drive.objectmapper.util.ObjectMapperUtil;
-import com.thinkfree.drive.share.data.ShareWithTargetsData;
-import com.thinkfree.drive.share.target.dto.ShareTargetUpsertDto;
-import com.thinkfree.drive.user.data.UserData;
+import com.stowbase.application.share.validation.ShareTargetValidationItem;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ShareAuditService;
+import com.stowbase.auditlog.support.ShareAuditSupport;
+import com.stowbase.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.share.data.ShareWithTargetsData;
+import com.stowbase.share.target.dto.ShareTargetUpsertDto;
+import com.stowbase.user.data.UserData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

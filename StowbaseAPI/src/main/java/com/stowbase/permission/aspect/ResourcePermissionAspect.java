@@ -1,13 +1,13 @@
-package com.thinkfree.drive.permission.aspect;
+package com.stowbase.permission.aspect;
 
-import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermission;
-import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermissions;
-import com.thinkfree.drive.permission.aspect.exception.PermissionAspectErrorCode;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.util.SecurityUtil;
+import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
+import com.stowbase.permission.aspect.annotation.CheckResourcePermissions;
+import com.stowbase.permission.aspect.exception.PermissionAspectErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.util.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;

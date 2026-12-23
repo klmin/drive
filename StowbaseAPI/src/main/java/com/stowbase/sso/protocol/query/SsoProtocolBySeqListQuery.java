@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.protocol.query;
+package com.stowbase.sso.protocol.query;
 
 import lombok.Builder;
 import lombok.Getter;

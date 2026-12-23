@@ -1,15 +1,15 @@
-package com.thinkfree.drive.resource.service;
+package com.stowbase.resource.service;
 
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.dto.ResourceMoveDto;
-import com.thinkfree.drive.resource.dto.ResourceRenameDto;
-import com.thinkfree.drive.resource.dto.ResourceRestoreDto;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.ResourceDeleteSeqListQuery;
-import com.thinkfree.drive.resource.query.ResourceDeleteStateQuery;
-import com.thinkfree.drive.resource.result.*;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.dto.ResourceMoveDto;
+import com.stowbase.resource.dto.ResourceRenameDto;
+import com.stowbase.resource.dto.ResourceRestoreDto;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceDeleteSeqListQuery;
+import com.stowbase.resource.query.ResourceDeleteStateQuery;
+import com.stowbase.resource.result.*;
 import java.util.List;
 
 public interface ResourceService {

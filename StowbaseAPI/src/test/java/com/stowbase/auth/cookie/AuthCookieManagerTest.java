@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auth.cookie;
+package com.stowbase.auth.cookie;
 
-import com.thinkfree.drive.auth.properties.JwtProperty;
-import com.thinkfree.drive.global.filter.TenantPathRequestWrapper;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auth.properties.JwtProperty;
+import com.stowbase.global.filter.TenantPathRequestWrapper;
+import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,11 +62,11 @@ class AuthCookieManagerTest {
 
             assertThat(setCookies()).hasSize(2);
             assertThat(setCookies().get(0))
-                    .startsWith("DRIVE_AT_USER=at;")
+                    .startsWith("STOWBASE_AT_USER=at;")
                     .contains("Path=/t/acme/;", "Max-Age=3600;", "Secure", "HttpOnly", "SameSite=Lax")
                     .doesNotContain("Domain");
             assertThat(setCookies().get(1))
-                    .startsWith("DRIVE_RT_USER=rt;")
+                    .startsWith("STOWBASE_RT_USER=rt;")
                     .contains("Path=/t/acme/api/v1/token/reissue;", "Max-Age=604800;", "Secure", "HttpOnly")
                     .doesNotContain("Domain");
         }
@@ -76,8 +76,8 @@ class AuthCookieManagerTest {
         void subdomainMode() {
             manager.issue(plainRequest(), response, RoleType.ADMIN, "at", "rt");
 
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ADMIN=at;").contains("Path=/;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_ADMIN=rt;").contains("Path=/api/v1/token/reissue;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_ADMIN=at;").contains("Path=/;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_ADMIN=rt;").contains("Path=/api/v1/token/reissue;");
         }
 
         @Test
@@ -85,8 +85,8 @@ class AuthCookieManagerTest {
         void superAdminIgnoresTenantPrefix() {
             manager.issue(pathModeRequest(), response, RoleType.SUPER_ADMIN, "at", "rt");
 
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_SUPER=at;").contains("Path=/;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_SUPER=rt;").contains("Path=/api/v1/token/reissue;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_SUPER=at;").contains("Path=/;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_SUPER=rt;").contains("Path=/api/v1/token/reissue;");
         }
 
         @Test
@@ -94,18 +94,18 @@ class AuthCookieManagerTest {
         void superAdminEntryUsesAdminCookie() {
             manager.issue(pathModeRequest(), response, RoleType.ADMIN, "super-admin-at", "super-admin-rt");
 
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ADMIN=super-admin-at;").contains("Path=/t/acme/;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_ADMIN=super-admin-rt;")
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_ADMIN=super-admin-at;").contains("Path=/t/acme/;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_ADMIN=super-admin-rt;")
                     .contains("Path=/t/acme/api/v1/token/reissue;");
         }
 
         @Test
-        @DisplayName("익명 — DRIVE_AT_ANON")
+        @DisplayName("익명 — STOWBASE_AT_ANON")
         void anonymous() {
             manager.issue(pathModeRequest(), response, RoleType.ANONYMOUS, "at", "rt");
 
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ANON=at;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_ANON=rt;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_ANON=at;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_ANON=rt;");
         }
 
         @Test
@@ -125,13 +125,13 @@ class AuthCookieManagerTest {
         manager.expire(pathModeRequest(), response, RoleType.USER);
 
         assertThat(setCookies()).hasSize(2);
-        assertThat(setCookies().get(0)).startsWith("DRIVE_AT_USER=;").contains("Path=/t/acme/;", "Max-Age=0;");
-        assertThat(setCookies().get(1)).startsWith("DRIVE_RT_USER=;")
+        assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_USER=;").contains("Path=/t/acme/;", "Max-Age=0;");
+        assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_USER=;")
                 .contains("Path=/t/acme/api/v1/token/reissue;", "Max-Age=0;");
     }
 
     @Nested
-    @DisplayName("쿠키 역할 판별(X-Drive-Role)")
+    @DisplayName("쿠키 역할 판별(X-Stowbase-Role)")
     class ResolveCookieRole {
 
         @ParameterizedTest
@@ -169,10 +169,10 @@ class AuthCookieManagerTest {
         void picksCookieOfRole() {
             MockHttpServletRequest request = new MockHttpServletRequest();
             request.setCookies(
-                    new Cookie("DRIVE_AT_USER", "user-at"),
-                    new Cookie("DRIVE_AT_ADMIN", "admin-at"),
-                    new Cookie("DRIVE_AT_SUPER", "super-at"),
-                    new Cookie("DRIVE_RT_ADMIN", "admin-rt"));
+                    new Cookie("STOWBASE_AT_USER", "user-at"),
+                    new Cookie("STOWBASE_AT_ADMIN", "admin-at"),
+                    new Cookie("STOWBASE_AT_SUPER", "super-at"),
+                    new Cookie("STOWBASE_RT_ADMIN", "admin-rt"));
 
             assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER)).contains("user-at");
             assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.ADMIN)).contains("admin-at");
@@ -186,7 +186,7 @@ class AuthCookieManagerTest {
             MockHttpServletRequest request = new MockHttpServletRequest();
             assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER)).isEmpty();
 
-            request.setCookies(new Cookie("DRIVE_AT_USER", ""));
+            request.setCookies(new Cookie("STOWBASE_AT_USER", ""));
             assertThat(AuthCookieManager.resolveAccessToken(request, RoleType.USER)).isEmpty();
             assertThat(AuthCookieManager.resolveRefreshToken(request, RoleType.USER)).isEmpty();
         }

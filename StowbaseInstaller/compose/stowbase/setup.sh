@@ -64,7 +64,7 @@ func_ceph() {
 # 서명·암호화 키 3개 — generate_secret_keys.sh 가 env.sh 의 빈 키만 채운다(값이 있으면 유지, 규칙은 그 스크립트 머리말).
 # 기존 DB(postgres data 폴더가 비어 있지 않음)면 --existing-db — SMTP AES 를 새로 만들지 않는다. 값은 로그에 남기지 않는다(--quiet).
 func_secret_keys() {
-    local args=("${BASE_DIR}/template/drive/data/bin/env.sh" --quiet)
+    local args=("${BASE_DIR}/template/stowbase/data/bin/env.sh" --quiet)
     local pg_data="${BASE_DIR}/template/database/postgres/data"
     if [ -d "$pg_data" ] && [ -n "$(ls -A "$pg_data" 2>/dev/null)" ]; then
         args+=(--existing-db)
@@ -128,19 +128,19 @@ func_s3() {
 
 	    echo "[OK] S3 configuration updated in $S3_CONF_FILE"	
 	    
-            ENV_FILE="${BASE_DIR}/template/drive/data/bin/env.sh"
-            # s3.conf 키 → application.yml 의 DRIVE_STORAGE_*. type=s3 는 AWS S3 라 region 필수·endpoint 금지(S3ClientConfig 기동 검증)
+            ENV_FILE="${BASE_DIR}/template/stowbase/data/bin/env.sh"
+            # s3.conf 키 → application.yml 의 STOWBASE_STORAGE_*. type=s3 는 AWS S3 라 region 필수·endpoint 금지(S3ClientConfig 기동 검증)
             # → 이전 스토리지 설정(ceph endpoint·admin 포함, 구 STORAGE_TYPE/CEPH_*/S3_* 이름)을 지우고 블록을 새로 쓴다
-            sed -i -E "/^export (DRIVE_STORAGE_|STORAGE_TYPE=|CEPH_|S3_)/d" "${ENV_FILE}"
+            sed -i -E "/^export (STOWBASE_STORAGE_|STORAGE_TYPE=|CEPH_|S3_)/d" "${ENV_FILE}"
             STORAGE_BLOCK="$(mktemp)"
             {
-                echo "export DRIVE_STORAGE_TYPE=\"s3\""
-                echo "export DRIVE_STORAGE_REGION=\"${new_values[S3_REGION]}\""
-                echo "export DRIVE_STORAGE_ACCESS_KEY=\"${new_values[S3_ACCESS_KEY]}\""
-                echo "export DRIVE_STORAGE_SECRET_KEY=\"${new_values[S3_SECRET_KEY]}\""
-                echo "export DRIVE_STORAGE_BUCKET_NAME=\"${new_values[S3_BUCKET_NAME]}\""
+                echo "export STOWBASE_STORAGE_TYPE=\"s3\""
+                echo "export STOWBASE_STORAGE_REGION=\"${new_values[S3_REGION]}\""
+                echo "export STOWBASE_STORAGE_ACCESS_KEY=\"${new_values[S3_ACCESS_KEY]}\""
+                echo "export STOWBASE_STORAGE_SECRET_KEY=\"${new_values[S3_SECRET_KEY]}\""
+                echo "export STOWBASE_STORAGE_BUCKET_NAME=\"${new_values[S3_BUCKET_NAME]}\""
             } > "${STORAGE_BLOCK}"
-            sed -i "/^export DRIVE_DATABASE_PASSWORD=/r ${STORAGE_BLOCK}" "${ENV_FILE}"
+            sed -i "/^export STOWBASE_DATABASE_PASSWORD=/r ${STORAGE_BLOCK}" "${ENV_FILE}"
             rm -f "${STORAGE_BLOCK}"
 
 	    echo "[OK] S3 exports updated in ${ENV_FILE}"
@@ -153,7 +153,7 @@ func_s3() {
 }
 
 echo ""
-echo -e " ${YELLOW}▶ Starting Thinkfree Drive Installation${RESET}"
+echo -e " ${YELLOW}▶ Starting Stowbase Installation${RESET}"
 echo
 echo -e " ${TITLE}[[ Select Storage Type ]]${RESET}"
 echo "  1: Ceph Storage(default)"

@@ -1,10 +1,10 @@
-package com.thinkfree.drive.permission.aspect;
+package com.stowbase.permission.aspect;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.permission.aspect.annotation.CheckSharePermission;
-import com.thinkfree.drive.permission.aspect.exception.PermissionAspectErrorCode;
-import com.thinkfree.drive.permission.service.SharePermissionService;
-import com.thinkfree.drive.util.SecurityUtil;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.permission.aspect.annotation.CheckSharePermission;
+import com.stowbase.permission.aspect.exception.PermissionAspectErrorCode;
+import com.stowbase.permission.service.SharePermissionService;
+import com.stowbase.util.SecurityUtil;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;

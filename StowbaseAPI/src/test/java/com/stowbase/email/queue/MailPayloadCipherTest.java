@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,7 +10,7 @@ import tools.jackson.databind.json.JsonMapper;
 class MailPayloadCipherTest {
 
     private static final MailMessage RESET =
-            new MailMessage.PasswordReset(1, Locale.KOREAN, "a@example.com", "사용자", "Drive", "reset-token");
+            new MailMessage.PasswordReset(1, Locale.KOREAN, "a@example.com", "사용자", "Stowbase", "reset-token");
 
     private final MailPayloadCipher cipher = cipher("test-download-secret-key-0123456789");
 
@@ -43,7 +43,7 @@ class MailPayloadCipherTest {
 
     @Test
     void 비밀값이_든_메일은_문자열로_찍어도_값이_나오지_않는다() {
-        var registered = new MailMessage.UserRegistered(1, Locale.KOREAN, "a@example.com", "Drive", "initial-pw");
+        var registered = new MailMessage.UserRegistered(1, Locale.KOREAN, "a@example.com", "Stowbase", "initial-pw");
 
         assertThat(RESET.toString()).doesNotContain("reset-token", "a@example.com");
         assertThat(registered.toString()).doesNotContain("initial-pw", "a@example.com");

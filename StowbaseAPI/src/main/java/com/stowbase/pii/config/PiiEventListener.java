@@ -1,8 +1,8 @@
-package com.thinkfree.drive.pii.config;
+package com.stowbase.pii.config;
 
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.model.OutboxTopics;
-import com.thinkfree.drive.pii.scan.PiiScanService;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.model.OutboxTopics;
+import com.stowbase.pii.scan.PiiScanService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -16,7 +16,7 @@ public class PiiEventListener {
     private final JsonMapper jsonMapper;
     private final PiiScanService scanService;
 
-    @KafkaListener(id = "pii-scan", groupId = "drive-pii-scan", topics = OutboxTopics.DOCUMENT_EXTRACTED,
+    @KafkaListener(id = "pii-scan", groupId = "stowbase-pii-scan", topics = OutboxTopics.DOCUMENT_EXTRACTED,
                    containerFactory = PiiConfig.CONTAINER_FACTORY)
     public void onExtracted(String value) {
         OutboxMessage message = jsonMapper.readValue(value, OutboxMessage.class);

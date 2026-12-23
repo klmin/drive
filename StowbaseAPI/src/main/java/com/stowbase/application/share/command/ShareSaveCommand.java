@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.share.command;
+package com.stowbase.application.share.command;
 
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.application.share.validation.ShareValidationRequest;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.application.share.validation.ShareValidationRequest;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.protocol.oidc.entity;
+package com.stowbase.sso.protocol.oidc.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

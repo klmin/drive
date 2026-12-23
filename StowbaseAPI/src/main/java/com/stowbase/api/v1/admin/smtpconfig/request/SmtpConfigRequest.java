@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.admin.smtpconfig.request;
+package com.stowbase.api.v1.admin.smtpconfig.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.smtpconfig.enums.AuthType;
-import com.thinkfree.drive.smtpconfig.enums.EncryptionType;
+import com.stowbase.smtpconfig.enums.AuthType;
+import com.stowbase.smtpconfig.enums.EncryptionType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -19,7 +19,7 @@ public class SmtpConfigRequest {
     @Schema(title = "SMTP configuration name", description = "Customer or organization name identifying this SMTP configuration.")
     private String clientName; // 고객사명
     @NotBlank
-    @Schema(title = "SMTP host", description = "Hostname of the mail server that sends Drive emails.")
+    @Schema(title = "SMTP host", description = "Hostname of the mail server that sends Stowbase emails.")
     private String host;           // SMTP 서버 주소
     @NotNull
     @Schema(title = "SMTP port", description = "Port number accepted by the mail server for the selected encryption mode.")
@@ -41,7 +41,7 @@ public class SmtpConfigRequest {
     private String oauthInfo;      // OAuth 정보 (선택)
 
     @NotBlank
-    @Schema(title = "Sender email", description = "Email address shown as the sender of Drive messages.")
+    @Schema(title = "Sender email", description = "Email address shown as the sender of Stowbase messages.")
     private String fromAddress;    // 발신자 이메일
     @NotBlank
     @Schema(title = "Test recipient email", description = "Email address that receives the SMTP test message.")

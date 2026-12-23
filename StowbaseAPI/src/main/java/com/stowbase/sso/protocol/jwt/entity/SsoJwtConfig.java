@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.protocol.jwt.entity;
+package com.stowbase.sso.protocol.jwt.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

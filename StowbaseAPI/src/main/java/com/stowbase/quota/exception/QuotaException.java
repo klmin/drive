@@ -1,6 +1,6 @@
-package com.thinkfree.drive.quota.exception;
+package com.stowbase.quota.exception;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ErrorCode;
 import lombok.Getter;
 
 

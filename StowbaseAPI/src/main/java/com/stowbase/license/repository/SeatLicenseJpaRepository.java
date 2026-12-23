@@ -1,7 +1,7 @@
-package com.thinkfree.drive.license.repository;
+package com.stowbase.license.repository;
 
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.UserStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;

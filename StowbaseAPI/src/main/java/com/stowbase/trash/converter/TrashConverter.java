@@ -1,7 +1,7 @@
-package com.thinkfree.drive.trash.converter;
+package com.stowbase.trash.converter;
 
-import com.thinkfree.drive.trash.dto.TrashSaveDto;
-import com.thinkfree.drive.trash.entity.Trash;
+import com.stowbase.trash.dto.TrashSaveDto;
+import com.stowbase.trash.entity.Trash;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

@@ -1,15 +1,15 @@
-package com.thinkfree.drive.basedomain;
+package com.stowbase.basedomain;
 
-import com.thinkfree.drive.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
-import com.thinkfree.drive.api.v1.superadmin.basedomain.usecase.SuperAdminBaseDomainUseCase;
-import com.thinkfree.drive.basedomain.exception.BaseDomainErrorCode;
-import com.thinkfree.drive.common.ServiceTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.tenant.addressing.SubdomainTenantAddressing;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
-import com.thinkfree.drive.tenant.addressing.TenantMatch;
+import com.stowbase.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
+import com.stowbase.api.v1.superadmin.basedomain.usecase.SuperAdminBaseDomainUseCase;
+import com.stowbase.basedomain.exception.BaseDomainErrorCode;
+import com.stowbase.common.ServiceTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.tenant.addressing.SubdomainTenantAddressing;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.tenant.addressing.TenantMatch;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -100,13 +100,13 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
     @Test
     @DisplayName("스킴·도메인·포트 베이스 — tenant.domain 은 포트 없는 slug.호스트, 인바운드는 포트를 떼고 매칭, 아웃바운드는 입력 스킴·포트")
     void domainWithSchemeAndPort() {
-        saveBase("https://drive.example.com:8443");
-        int acme = insertBoundTenant("acme", "drive.example.com");
+        saveBase("https://stowbase.example.com:8443");
+        int acme = insertBoundTenant("acme", "stowbase.example.com");
 
-        assertThat(tenantRow(acme).get("domain")).isEqualTo("acme.drive.example.com");
-        assertThat(resolveHost("acme.drive.example.com:8443").tenantSeq()).isEqualTo(acme);
-        assertThat(resolveHost("acme.drive.example.com").tenantSeq()).as("포트 없이 와도 같은 테넌트").isEqualTo(acme);
-        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://acme.drive.example.com:8443");
+        assertThat(tenantRow(acme).get("domain")).isEqualTo("acme.stowbase.example.com");
+        assertThat(resolveHost("acme.stowbase.example.com:8443").tenantSeq()).isEqualTo(acme);
+        assertThat(resolveHost("acme.stowbase.example.com").tenantSeq()).as("포트 없이 와도 같은 테넌트").isEqualTo(acme);
+        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://acme.stowbase.example.com:8443");
     }
 
     @Test
@@ -136,20 +136,20 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
         int acme = insertBoundTenant("acme", "192.168.0.10");
         assertThat(resolveHost("acme.192.168.0.10").isMatched()).as("DB 에는 있어도 의미 없는 Host").isTrue();
 
-        saveBase("https://drive.example.com");
+        saveBase("https://stowbase.example.com");
 
         Map<String, Object> row = tenantRow(acme);
         assertThat(row.get("subdomain")).isEqualTo("acme");
-        assertThat(row.get("domain")).isEqualTo("acme.drive.example.com");
-        assertThat(resolveHost("acme.drive.example.com").tenantSeq()).isEqualTo(acme);
+        assertThat(row.get("domain")).isEqualTo("acme.stowbase.example.com");
+        assertThat(resolveHost("acme.stowbase.example.com").tenantSeq()).isEqualTo(acme);
         assertThat(resolveHost("acme.192.168.0.10").isMatched()).as("옛 domain 은 더 이상 매칭 안 됨").isFalse();
-        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://acme.drive.example.com");
+        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://acme.stowbase.example.com");
     }
 
     @Test
     @DisplayName("베이스에 묶이지 않은 테넌트(일반 설정으로 넣은 domain)는 베이스 스킴·포트를 쓰지 않는다")
     void unboundTenant() {
-        saveBase("http://drive.example.com:8080");
+        saveBase("http://stowbase.example.com:8080");
         jdbc.update("UPDATE tb_tenant SET domain = 'legacy.example.org' WHERE tenant_seq = 1");
 
         assertThat(clientDomainService.getDomain(1)).as("요청 없음 → https, 포트 생략").isEqualTo("https://legacy.example.org");

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService.Outcome;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.extract.DocumentExtractionService;
+import com.stowbase.docai.extract.DocumentExtractionService.Outcome;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -13,7 +13,7 @@ import org.springframework.context.SmartLifecycle;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
- * 대기열에서 한 파일씩 꺼내 읽는다. 스레드마다 한 파일(동시 수 = drive.document.ocr.concurrency).
+ * 대기열에서 한 파일씩 꺼내 읽는다. 스레드마다 한 파일(동시 수 = stowbase.document.ocr.concurrency).
  * 워커가 죽으면 점유 시간이 지난 뒤 다른 워커가 이어받는다.
  */
 @Slf4j

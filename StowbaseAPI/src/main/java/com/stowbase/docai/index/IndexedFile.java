@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.index;
+package com.stowbase.docai.index;
 
-import com.thinkfree.drive.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSource;
 
 import java.time.Instant;
 import java.util.List;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.similar;
+package com.stowbase.docai.similar;
 
-import com.thinkfree.drive.docai.index.SimilarFile;
+import com.stowbase.docai.index.SimilarFile;
 
 import java.util.List;
 

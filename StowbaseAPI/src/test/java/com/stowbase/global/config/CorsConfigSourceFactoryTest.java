@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,10 +27,10 @@ class CorsConfigSourceFactoryTest {
     /** 브라우저가 다른 origin 에서 보내는 사전 요청(preflight)을 처리한 응답 */
     private MockHttpServletResponse preflight(String path, String origin) throws IOException {
         MockHttpServletRequest request = new MockHttpServletRequest("OPTIONS", path);
-        request.setServerName("drive.example.com");
+        request.setServerName("stowbase.example.com");
         request.addHeader(HttpHeaders.ORIGIN, origin);
         request.addHeader(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST");
-        request.addHeader(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "X-Drive-Role");
+        request.addHeader(HttpHeaders.ACCESS_CONTROL_REQUEST_HEADERS, "X-Stowbase-Role");
         MockHttpServletResponse response = new MockHttpServletResponse();
         CorsConfiguration config = source.getCorsConfiguration(request);
         new DefaultCorsProcessor().processRequest(config, request, response);
@@ -75,7 +75,7 @@ class CorsConfigSourceFactoryTest {
     void emptyListRejectsAll() throws IOException {
         CorsConfigurationSource empty = CorsConfigSourceFactory.create(null);
         MockHttpServletRequest request = new MockHttpServletRequest("OPTIONS", "/api/v1/users");
-        request.setServerName("drive.example.com");
+        request.setServerName("stowbase.example.com");
         request.addHeader(HttpHeaders.ORIGIN, ALLOWED);
         request.addHeader(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET");
         MockHttpServletResponse response = new MockHttpServletResponse();

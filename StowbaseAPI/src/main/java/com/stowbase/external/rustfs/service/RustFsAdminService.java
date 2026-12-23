@@ -1,10 +1,10 @@
-package com.thinkfree.drive.external.rustfs.service;
+package com.stowbase.external.rustfs.service;
 
-import com.thinkfree.drive.storage.result.StorageCapacityResult;
-import com.thinkfree.drive.storage.service.StorageAdminService;
+import com.stowbase.storage.result.StorageCapacityResult;
+import com.stowbase.storage.service.StorageAdminService;
 import lombok.RequiredArgsConstructor;
-import com.thinkfree.drive.storage.condition.ConditionalOnStorageType;
-import com.thinkfree.drive.storage.enums.StorageType;
+import com.stowbase.storage.condition.ConditionalOnStorageType;
+import com.stowbase.storage.enums.StorageType;
 import org.springframework.stereotype.Service;
 
 /**

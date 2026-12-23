@@ -1,6 +1,6 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
-import com.thinkfree.drive.resource.result.ResourceRenameResult;
+import com.stowbase.resource.result.ResourceRenameResult;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

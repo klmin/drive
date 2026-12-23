@@ -1,9 +1,9 @@
-package com.thinkfree.drive.weboffice.converter;
+package com.stowbase.weboffice.converter;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.weboffice.dto.WebOfficeGetResult;
-import com.thinkfree.drive.weboffice.dto.WebOfficeInfoResult;
-import com.thinkfree.drive.weboffice.dto.WebOfficeSaveResult;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.weboffice.dto.WebOfficeGetResult;
+import com.stowbase.weboffice.dto.WebOfficeInfoResult;
+import com.stowbase.weboffice.dto.WebOfficeSaveResult;
 import org.mapstruct.Mapper;
 
 import java.io.InputStream;

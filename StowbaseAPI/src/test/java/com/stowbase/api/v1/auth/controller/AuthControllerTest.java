@@ -1,15 +1,15 @@
-package com.thinkfree.drive.api.v1.auth.controller;
+package com.stowbase.api.v1.auth.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.auth.request.AnonymousLoginRequest;
-import com.thinkfree.drive.api.v1.auth.request.LoginRequest;
-import com.thinkfree.drive.api.v1.auth.response.AnonymousLoginResponse;
-import com.thinkfree.drive.api.v1.auth.response.LoginConfigResponse;
-import com.thinkfree.drive.api.v1.auth.response.LoginResponse;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.auth.request.AnonymousLoginRequest;
+import com.stowbase.api.v1.auth.request.LoginRequest;
+import com.stowbase.api.v1.auth.response.AnonymousLoginResponse;
+import com.stowbase.api.v1.auth.response.LoginConfigResponse;
+import com.stowbase.api.v1.auth.response.LoginResponse;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -26,10 +26,10 @@ class AuthControllerTest extends AbstractMvcTest {
     private static final String baseUrl = "/api/v1/auth";
     
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void login() {
         
-        String userId = "user1@thinkfree.com";
+        String userId = "user1@example.com";
         String encPwd = "User1234!";
         String url = StringUtil.buildUrl(baseUrl, "login");
         var request = new LoginRequest(userId, encPwd);
@@ -48,10 +48,10 @@ class AuthControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void adminLogin() {
 
-        String userId = "admin@thinkfree.com";
+        String userId = "admin@example.com";
         String encPwd = "Admin1234!";
         String url = StringUtil.buildUrl(baseUrl, "admin/login");
         var request = new LoginRequest(userId, encPwd);
@@ -71,7 +71,7 @@ class AuthControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_010) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_010) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void anonymousLogin() {
         String url = StringUtil.buildUrl(baseUrl, "anonymous/login");
         var request = new AnonymousLoginRequest("Ndme8K5PkjsNCuNB"); // 전체 공유한 리소스 공유링크토큰

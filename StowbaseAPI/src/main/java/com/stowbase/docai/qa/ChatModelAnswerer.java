@@ -1,9 +1,9 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.llm.ChatCallOptions;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.llm.ChatCallOptions;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,7 +23,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 public class ChatModelAnswerer implements DocumentAnswerer {
 
     private static final String SYSTEM = """
-            You answer questions about files in the user's cloud drive.
+            You answer questions about files in the user's cloud stowbase.
             Answer only from the numbered sources in the latest message. Cite every claim with the source number in square brackets, like [1] or [2][3].
             If the sources do not contain the answer, say so briefly instead of guessing.
             Earlier turns of the conversation are context for resolving references such as "it" or "that file"; they are not sources.

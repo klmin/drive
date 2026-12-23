@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.enums;
+package com.stowbase.weboffice.enums;
 
 import java.util.Arrays;
 import java.util.Locale;

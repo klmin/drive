@@ -1,4 +1,4 @@
-package com.thinkfree.drive.render;
+package com.stowbase.render;
 
 import java.io.File;
 import java.io.IOException;
@@ -143,7 +143,7 @@ public class PageRenderer {
                 java);
     }
 
-    /** 작업 폴더가 다르므로 상대 경로(java -jar drive.jar)를 절대 경로로 */
+    /** 작업 폴더가 다르므로 상대 경로(java -jar stowbase.jar)를 절대 경로로 */
     private static String absolute(String classPath) {
         return String.join(
                 File.pathSeparator,

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.file.write.orchestrator;
+package com.stowbase.file.write.orchestrator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,21 +10,21 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.application.file.FileUseCase;
-import com.thinkfree.drive.application.file.command.FileUploadCommand;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.notification.service.NotificationRetryService;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.storage.exception.StorageErrorCode;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.storage.service.StorageService;
+import com.stowbase.application.file.FileUseCase;
+import com.stowbase.application.file.command.FileUploadCommand;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.notification.service.NotificationRetryService;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceSaveType;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.storage.exception.StorageErrorCode;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.service.StorageService;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +59,7 @@ class UploadWriteIntegrationTest {
     private FileUseCase fileUseCase;
 
     @Autowired
-    private com.thinkfree.drive.application.version.VersionUseCase versionUseCase;
+    private com.stowbase.application.version.VersionUseCase versionUseCase;
 
     @Autowired
     private ResourceRepository resourceRepository;
@@ -271,7 +271,7 @@ class UploadWriteIntegrationTest {
                         ApiRuntimeException.class,
                         e -> assertThat(e.getCode())
                                 .isEqualTo(
-                                        com.thinkfree.drive.upload.session.exception.UploadSessionErrorCode
+                                        com.stowbase.upload.session.exception.UploadSessionErrorCode
                                                 .UPLOAD_SIZE_MISMATCH));
 
         Map<String, Object> session = lastSession();
@@ -471,7 +471,7 @@ class UploadWriteIntegrationTest {
                         ApiRuntimeException.class,
                         e -> assertThat(e.getCode())
                                 .isEqualTo(
-                                        com.thinkfree.drive.upload.session.exception.UploadSessionErrorCode
+                                        com.stowbase.upload.session.exception.UploadSessionErrorCode
                                                 .UPLOAD_CONTENT_MISMATCH));
 
         assertThat(snapshot(r.getResourceSeq())).isEqualTo(before);

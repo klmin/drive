@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
 import java.util.Arrays;
 import lombok.NoArgsConstructor;
@@ -34,7 +34,7 @@ import org.springframework.util.AntPathMatcher;
  * <h3>주요 상수</h3>
  * <ul>
  *   <li>{@link #SYSTEM_PUBLIC} — {@code SecurityConfig.webSecurityCustomizer()} 와
- *       {@link com.thinkfree.drive.global.filter.TenantFilter#shouldNotFilter} 에서 사용</li>
+ *       {@link com.stowbase.global.filter.TenantFilter#shouldNotFilter} 에서 사용</li>
  *   <li>{@link #SUPER_ADMIN_API} / {@link #isSuperAdminApi} — TenantFilter 의 {@code shouldNotFilter}(접두 없는 요청만 해당)</li>
  *   <li>{@link #TENANT_OPTIONAL} / {@link #isTenantOptional} — TenantFilter 가 매치·fallback 실패 시 404 대신 tenant-less 로 통과시키는 경로</li>
  *   <li>{@link #AUTH_WHITELIST} / {@link #AUTH_WHITELIST_MATCHER} —

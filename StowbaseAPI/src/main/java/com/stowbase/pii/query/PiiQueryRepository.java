@@ -1,19 +1,19 @@
-package com.thinkfree.drive.pii.query;
+package com.stowbase.pii.query;
 
-import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
-import static com.thinkfree.drive.jooq.Tables.TB_PII_SCAN;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.jooq.Tables.TB_DOCUMENT_INDEX;
+import static com.stowbase.jooq.Tables.TB_PII_SCAN;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_USER;
 
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.model.DocumentIndexStatus;
-import com.thinkfree.drive.global.jooq.JooqCursors;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.pii.detect.PiiDetector;
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.pii.detect.PiiType;
-import com.thinkfree.drive.render.PageRenderer;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.global.jooq.JooqCursors;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.pii.detect.PiiDetector;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.pii.detect.PiiType;
+import com.stowbase.render.PageRenderer;
+import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.LinkedHashMap;

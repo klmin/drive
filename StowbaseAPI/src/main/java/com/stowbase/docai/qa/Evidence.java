@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
 /**
  * 답변 근거 — 프롬프트에서 [no] 로 인용한다.

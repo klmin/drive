@@ -1,10 +1,10 @@
-package com.thinkfree.drive.notification.event.converter;
+package com.stowbase.notification.event.converter;
 
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.event.dto.NotificationEventSaveDto;
-import com.thinkfree.drive.notification.event.entity.NotificationEvent;
-import com.thinkfree.drive.notification.payload.NotificationPayload;
-import com.thinkfree.drive.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.event.dto.NotificationEventSaveDto;
+import com.stowbase.notification.event.entity.NotificationEvent;
+import com.stowbase.notification.payload.NotificationPayload;
+import com.stowbase.objectmapper.util.ObjectMapperUtil;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

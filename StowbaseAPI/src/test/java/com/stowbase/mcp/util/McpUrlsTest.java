@@ -1,6 +1,6 @@
-package com.thinkfree.drive.mcp.util;
+package com.stowbase.mcp.util;
 
-import com.thinkfree.drive.mcp.constants.McpConstants;
+import com.stowbase.mcp.constants.McpConstants;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.web.MockHttpServletRequest;
@@ -15,10 +15,10 @@ class McpUrlsTest {
     void defaultPortNoContext() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setScheme("https");
-        request.setServerName("default.drive.thinkfree.com");
+        request.setServerName("default.stowbase.example.com");
         request.setServerPort(443);
 
-        assertThat(McpUrls.baseUrl(request)).isEqualTo("https://default.drive.thinkfree.com");
+        assertThat(McpUrls.baseUrl(request)).isEqualTo("https://default.stowbase.example.com");
     }
 
     @Test
@@ -37,13 +37,13 @@ class McpUrlsTest {
     void appendsContextPath() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.setScheme("https");
-        request.setServerName("drive.thinkfree.com");
+        request.setServerName("stowbase.example.com");
         request.setServerPort(443);
         request.setContextPath("/t/acme");
 
-        assertThat(McpUrls.baseUrl(request)).isEqualTo("https://drive.thinkfree.com/t/acme");
+        assertThat(McpUrls.baseUrl(request)).isEqualTo("https://stowbase.example.com/t/acme");
         assertThat(McpUrls.protectedResourceMetadataUrl(request))
-                .isEqualTo("https://drive.thinkfree.com/t/acme" + McpConstants.PROTECTED_RESOURCE_METADATA_MCP_PATH);
+                .isEqualTo("https://stowbase.example.com/t/acme" + McpConstants.PROTECTED_RESOURCE_METADATA_MCP_PATH);
     }
 
     @Test
@@ -53,10 +53,10 @@ class McpUrlsTest {
         request.setScheme("http");
         request.setServerName("10.0.0.5");
         request.setServerPort(8080);
-        request.addHeader("X-Forwarded-Host", "drive.thinkfree.com, internal");
+        request.addHeader("X-Forwarded-Host", "stowbase.example.com, internal");
         request.addHeader("X-Forwarded-Proto", "https");
         request.setContextPath("/acme");
 
-        assertThat(McpUrls.baseUrl(request)).isEqualTo("https://drive.thinkfree.com/acme");
+        assertThat(McpUrls.baseUrl(request)).isEqualTo("https://stowbase.example.com/acme");
     }
 }

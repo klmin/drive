@@ -1,19 +1,19 @@
-package com.thinkfree.drive.pii.query;
+package com.stowbase.pii.query;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.pii.detect.PiiDetector;
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.pii.detect.PiiType;
-import com.thinkfree.drive.pii.query.PiiQueryRepository.Cursor;
-import com.thinkfree.drive.pii.query.PiiQueryRepository.HighFile;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.pii.detect.PiiDetector;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.pii.detect.PiiType;
+import com.stowbase.pii.query.PiiQueryRepository.Cursor;
+import com.stowbase.pii.query.PiiQueryRepository.HighFile;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;

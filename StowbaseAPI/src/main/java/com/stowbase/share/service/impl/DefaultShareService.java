@@ -1,33 +1,33 @@
-package com.thinkfree.drive.share.service.impl;
+package com.stowbase.share.service.impl;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.support.PermissionHolder;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.context.ShareDeletionContext;
-import com.thinkfree.drive.share.converter.ShareConverter;
-import com.thinkfree.drive.share.converter.ShareResultConverter;
-import com.thinkfree.drive.share.dto.ShareMoveImpactDto;
-import com.thinkfree.drive.share.dto.ShareSaveDto;
-import com.thinkfree.drive.share.dto.ShareUpdateDto;
-import com.thinkfree.drive.share.data.SharedResourceData;
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.enums.ShareCleanupAction;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.exception.ShareErrorCode;
-import com.thinkfree.drive.share.repository.ShareRepository;
-import com.thinkfree.drive.share.result.ShareDeleteResult;
-import com.thinkfree.drive.share.result.ShareExternalShrinkResult;
-import com.thinkfree.drive.share.result.ShareMoveImpactResult;
-import com.thinkfree.drive.share.result.ShareSaveResult;
-import com.thinkfree.drive.share.result.ShareUnshareResult;
-import com.thinkfree.drive.share.result.ShareUpdateResult;
-import com.thinkfree.drive.share.service.ShareFindService;
-import com.thinkfree.drive.share.service.ShareService;
-import com.thinkfree.drive.share.target.converter.ShareTargetConverter;
-import com.thinkfree.drive.share.target.dto.ShareTargetUpsertDto;
-import com.thinkfree.drive.share.target.service.ShareTargetService;
-import com.thinkfree.drive.share.validation.SharePermissionValidator;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.support.PermissionHolder;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.context.ShareDeletionContext;
+import com.stowbase.share.converter.ShareConverter;
+import com.stowbase.share.converter.ShareResultConverter;
+import com.stowbase.share.dto.ShareMoveImpactDto;
+import com.stowbase.share.dto.ShareSaveDto;
+import com.stowbase.share.dto.ShareUpdateDto;
+import com.stowbase.share.data.SharedResourceData;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.enums.ShareCleanupAction;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.exception.ShareErrorCode;
+import com.stowbase.share.repository.ShareRepository;
+import com.stowbase.share.result.ShareDeleteResult;
+import com.stowbase.share.result.ShareExternalShrinkResult;
+import com.stowbase.share.result.ShareMoveImpactResult;
+import com.stowbase.share.result.ShareSaveResult;
+import com.stowbase.share.result.ShareUnshareResult;
+import com.stowbase.share.result.ShareUpdateResult;
+import com.stowbase.share.service.ShareFindService;
+import com.stowbase.share.service.ShareService;
+import com.stowbase.share.target.converter.ShareTargetConverter;
+import com.stowbase.share.target.dto.ShareTargetUpsertDto;
+import com.stowbase.share.target.service.ShareTargetService;
+import com.stowbase.share.validation.SharePermissionValidator;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -167,14 +167,14 @@ public class DefaultShareService implements ShareService {
      */
     private void update(ShareUpdateDto dto){
         var entity = shareRepository.findByUserSeqAndShareSeq(dto.getUserSeq(), dto.getShareSeq());
-        DriveAssert.throwIfNull(entity, ShareErrorCode.UPDATE_FAIL);
+        StowbaseAssert.throwIfNull(entity, ShareErrorCode.UPDATE_FAIL);
         entity.changeShare(dto.getShareType(), dto);
     }
     
     private void delete(long shareSeq, int userSeq){
         var shareDeleteQuery = shareConverter.toShareDeleteQuery(shareSeq, userSeq);
         var result = shareRepository.delete(shareDeleteQuery);
-        DriveAssert.throwIfZero(result, ShareErrorCode.DELETE_FAILED);
+        StowbaseAssert.throwIfZero(result, ShareErrorCode.DELETE_FAILED);
     }
     
     @Override

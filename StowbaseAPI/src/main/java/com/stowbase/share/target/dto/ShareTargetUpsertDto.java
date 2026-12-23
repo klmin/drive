@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.target.dto;
+package com.stowbase.share.target.dto;
 
-import com.thinkfree.drive.permission.support.PermissionHolder;
+import com.stowbase.permission.support.PermissionHolder;
 import lombok.Builder;
 import lombok.Getter;
 

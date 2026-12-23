@@ -1,8 +1,8 @@
-package com.thinkfree.drive.storage.config;
+package com.stowbase.storage.config;
 
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
-import com.thinkfree.drive.storage.properties.StorageProperty;
-import com.thinkfree.drive.upload.session.properties.UploadSessionProperty;
+import com.stowbase.storage.properties.S3ConnectionProperty;
+import com.stowbase.storage.properties.StorageProperty;
+import com.stowbase.upload.session.properties.UploadSessionProperty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

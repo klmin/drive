@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.global.exception.ApiExceptionResponse;
-import com.thinkfree.drive.global.exception.GlobalErrorCode;
+import com.stowbase.global.exception.ApiExceptionResponse;
+import com.stowbase.global.exception.GlobalErrorCode;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -21,7 +21,7 @@ import java.time.Duration;
  *   <li>키는 서명 검증·DB 조회로 확인한 값만 쓴다(요청 헤더 원문을 키로 쓰지 않음) — 아무 문자열로 버킷을 만들어 내지 못하게</li>
  * </ul>
  * 필터는 DispatcherServlet 앞이라 전역 예외 처리기를 거치지 않으므로 429 응답은 {@link #writeRejected} 로 직접 쓴다.
- * 지표 {@code drive_rate_limit_rejected_total{rule}}.
+ * 지표 {@code stowbase_rate_limit_rejected_total{rule}}.
  */
 @Slf4j
 @Component
@@ -82,7 +82,7 @@ public class ApiClientRateLimitGuard {
     private void consume(RateLimitRule rule, String key) {
         Duration wait = rateLimiter.tryConsume(key, rule);
         if (!wait.isZero()) {
-            meterRegistry.counter("drive.rate.limit.rejected", "rule", rule.name()).increment();
+            meterRegistry.counter("stowbase.rate.limit.rejected", "rule", rule.name()).increment();
             throw new RateLimitExceededException(rule.name(), wait);
         }
     }

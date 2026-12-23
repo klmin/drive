@@ -1,6 +1,6 @@
-package com.thinkfree.drive.oauth2.usecase;
+package com.stowbase.oauth2.usecase;
 
-import com.thinkfree.drive.global.filter.TenantPathRequestWrapper;
+import com.stowbase.global.filter.TenantPathRequestWrapper;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

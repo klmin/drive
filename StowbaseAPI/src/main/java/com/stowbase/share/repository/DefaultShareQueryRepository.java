@@ -1,15 +1,15 @@
-package com.thinkfree.drive.share.repository;
+package com.stowbase.share.repository;
 
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbShare;
-import com.thinkfree.drive.jooq.tables.TbShareTarget;
-import com.thinkfree.drive.jooq.tables.TbTenant;
-import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.data.*;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.query.*;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbShare;
+import com.stowbase.jooq.tables.TbShareTarget;
+import com.stowbase.jooq.tables.TbTenant;
+import com.stowbase.jooq.tables.TbUser;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.data.*;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.query.*;
+import com.stowbase.user.enums.UserStatus;
 import lombok.RequiredArgsConstructor;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
@@ -24,11 +24,11 @@ import org.springframework.stereotype.Repository;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.global.jooq.JooqConditions.ne;
-import static com.thinkfree.drive.jooq.Tables.*;
-import static com.thinkfree.drive.share.repository.ShareTreeJooq.RESOURCE_RECURSIVE;
-import static com.thinkfree.drive.share.repository.ShareTreeJooq.col;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.ne;
+import static com.stowbase.jooq.Tables.*;
+import static com.stowbase.share.repository.ShareTreeJooq.RESOURCE_RECURSIVE;
+import static com.stowbase.share.repository.ShareTreeJooq.col;
 import static org.jooq.impl.DSL.*;
 
 /**

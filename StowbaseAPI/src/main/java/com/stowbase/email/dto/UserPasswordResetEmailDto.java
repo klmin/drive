@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.dto;
+package com.stowbase.email.dto;
 
 import lombok.Builder;
 import lombok.Getter;

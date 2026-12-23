@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.admin.pii.response;
+package com.stowbase.api.v1.admin.pii.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.pii.detect.PiiType;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.pii.detect.PiiType;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
@@ -17,6 +17,6 @@ public record PiiHighFileResponse(
         @Schema(description = "Number of matches by type. The values themselves are never stored.") Map<PiiType, Integer> counts,
         @Schema(description = "Page where high-risk data was first found. Null for formats without pages.") Integer firstPage,
         @Schema(description = "Only the beginning of a long text was scanned.") boolean truncated,
-        @DriveDateTimeFormat Instant scannedAt
+        @StowbaseDateTimeFormat Instant scannedAt
 ) {
 }

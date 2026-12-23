@@ -1,10 +1,10 @@
-package com.thinkfree.drive.user.admin.service.impl;
+package com.stowbase.user.admin.service.impl;
 
-import com.thinkfree.drive.user.admin.service.AdminUserFindService;
-import com.thinkfree.drive.user.data.UserPendingDeleteData;
-import com.thinkfree.drive.user.query.UserPendingDeleteListQuery;
-import com.thinkfree.drive.user.query.UserPendingDeleteTargetQuery;
-import com.thinkfree.drive.user.repository.UserQueryRepository;
+import com.stowbase.user.admin.service.AdminUserFindService;
+import com.stowbase.user.data.UserPendingDeleteData;
+import com.stowbase.user.query.UserPendingDeleteListQuery;
+import com.stowbase.user.query.UserPendingDeleteTargetQuery;
+import com.stowbase.user.repository.UserQueryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

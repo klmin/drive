@@ -1,6 +1,6 @@
-package com.thinkfree.drive.cleanup.storage.constants;
+package com.stowbase.cleanup.storage.constants;
 
-import com.thinkfree.drive.storage.constants.StorageConstants;
+import com.stowbase.storage.constants.StorageConstants;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

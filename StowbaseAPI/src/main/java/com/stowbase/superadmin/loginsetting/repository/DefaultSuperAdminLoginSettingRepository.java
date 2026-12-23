@@ -1,12 +1,12 @@
-package com.thinkfree.drive.superadmin.loginsetting.repository;
+package com.stowbase.superadmin.loginsetting.repository;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.superadmin.loginsetting.entity.SuperAdminLoginSetting;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
-import static com.thinkfree.drive.jooq.Tables.TB_SUPER_ADMIN_LOGIN_SETTING;
+import static com.stowbase.jooq.Tables.TB_SUPER_ADMIN_LOGIN_SETTING;
 import static org.jooq.impl.DSL.excluded;
 
 /**

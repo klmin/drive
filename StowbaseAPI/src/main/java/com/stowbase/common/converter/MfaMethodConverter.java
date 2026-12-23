@@ -1,6 +1,6 @@
-package com.thinkfree.drive.common.converter;
+package com.stowbase.common.converter;
 
-import com.thinkfree.drive.user.enums.MfaMethod;
+import com.stowbase.user.enums.MfaMethod;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 

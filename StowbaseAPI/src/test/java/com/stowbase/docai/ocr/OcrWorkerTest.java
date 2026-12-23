@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -15,8 +15,8 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService.Outcome;
+import com.stowbase.docai.extract.DocumentExtractionService;
+import com.stowbase.docai.extract.DocumentExtractionService.Outcome;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;

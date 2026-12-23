@@ -1,9 +1,9 @@
-package com.thinkfree.drive.notification.event.service.impl;
+package com.stowbase.notification.event.service.impl;
 
-import com.thinkfree.drive.notification.event.converter.NotificationEventConverter;
-import com.thinkfree.drive.notification.event.dto.NotificationEventSaveDto;
-import com.thinkfree.drive.notification.event.repository.NotificationEventRepository;
-import com.thinkfree.drive.notification.event.service.NotificationEventService;
+import com.stowbase.notification.event.converter.NotificationEventConverter;
+import com.stowbase.notification.event.dto.NotificationEventSaveDto;
+import com.stowbase.notification.event.repository.NotificationEventRepository;
+import com.stowbase.notification.event.service.NotificationEventService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

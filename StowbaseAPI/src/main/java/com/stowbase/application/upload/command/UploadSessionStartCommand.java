@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.upload.command;
+package com.stowbase.application.upload.command;
 
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
+import com.stowbase.resource.enums.ResourceSaveType;
 
 /**
  * 청크 업로드 세션 생성.

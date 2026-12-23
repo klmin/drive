@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.share.response;
+package com.stowbase.api.v1.share.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateFormat;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.annotation.StowbaseDateFormat;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -20,7 +20,7 @@ public record ShareDetailResponse
     Boolean canShare,
     String password,
     Boolean isPasswordEnabled,
-    @DriveDateFormat
+    @StowbaseDateFormat
     LocalDate expireDate,
     Boolean modifiable,
     List<ShareTargetItem> targets

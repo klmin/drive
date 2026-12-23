@@ -1,18 +1,18 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
-import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
-import static com.thinkfree.drive.jooq.Tables.TB_MALWARE_SCAN;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.jooq.Tables.TB_DOCUMENT_INDEX;
+import static com.stowbase.jooq.Tables.TB_MALWARE_SCAN;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_USER;
 import static org.jooq.impl.DSL.exists;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
 
-import com.thinkfree.drive.jooq.tables.TbDocumentIndex;
-import com.thinkfree.drive.jooq.tables.TbMalwareScan;
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.malware.model.MalwareScanStatus;
+import com.stowbase.jooq.tables.TbDocumentIndex;
+import com.stowbase.jooq.tables.TbMalwareScan;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbUser;
+import com.stowbase.malware.model.MalwareScanStatus;
 import org.jooq.Condition;
 import org.jooq.Field;
 

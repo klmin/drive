@@ -1,10 +1,10 @@
-package com.thinkfree.drive.pii.share;
+package com.stowbase.pii.share;
 
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.event.enums.ActionType;
-import com.thinkfree.drive.notification.service.NotificationService;
-import com.thinkfree.drive.pii.policy.PiiSharePolicy;
-import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.event.enums.ActionType;
+import com.stowbase.notification.service.NotificationService;
+import com.stowbase.pii.policy.PiiSharePolicy;
+import com.stowbase.pii.policy.PiiTenantPolicy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;

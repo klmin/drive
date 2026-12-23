@@ -1,30 +1,30 @@
-package com.thinkfree.drive.sso.protocol.oidc.service;
+package com.stowbase.sso.protocol.oidc.service;
 
-import com.thinkfree.drive.auth.result.LoginTokenResult;
-import com.thinkfree.drive.auth.service.LoginTokenIssuer;
-import com.thinkfree.drive.common.validation.EmailValidator;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.signup.dto.SignupDto;
-import com.thinkfree.drive.signup.result.SignupResult;
-import com.thinkfree.drive.signup.service.SignupService;
-import com.thinkfree.drive.sso.identity.dto.UserSsoIdentitySaveDto;
-import com.thinkfree.drive.sso.identity.service.UserSsoIdentityService;
-import com.thinkfree.drive.sso.protocol.oidc.converter.OidcSignupConverter;
-import com.thinkfree.drive.sso.protocol.oidc.dto.OidcSignupDto;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.*;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.repository.UserRepository;
-import com.thinkfree.drive.user.role.dto.UserRoleAssignmentDto;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.auth.result.LoginTokenResult;
+import com.stowbase.auth.service.LoginTokenIssuer;
+import com.stowbase.common.validation.EmailValidator;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.signup.dto.SignupDto;
+import com.stowbase.signup.result.SignupResult;
+import com.stowbase.signup.service.SignupService;
+import com.stowbase.sso.identity.dto.UserSsoIdentitySaveDto;
+import com.stowbase.sso.identity.service.UserSsoIdentityService;
+import com.stowbase.sso.protocol.oidc.converter.OidcSignupConverter;
+import com.stowbase.sso.protocol.oidc.dto.OidcSignupDto;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.*;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.repository.UserRepository;
+import com.stowbase.user.role.dto.UserRoleAssignmentDto;
+import com.stowbase.user.role.service.UserRoleService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -71,7 +71,7 @@ public class OidcSignupService implements SignupService {
         EmailValidator.validateOrThrow(userId);
         userService.exists(signupDto.tenantSeq(), userId);
 
-        long totalQuotaByte = DriveConstants.DEFAULT_USER_QUOTA_BYTE; // 정책: 사용자 기본 할당량 1GB
+        long totalQuotaByte = StowbaseConstants.DEFAULT_USER_QUOTA_BYTE; // 정책: 사용자 기본 할당량 1GB
         quotaService.ensureCanAssignQuotaIncrease(totalQuotaByte);
 
         User user = User.createUser(
@@ -82,7 +82,7 @@ public class OidcSignupService implements SignupService {
                 userName,
                 UserStatus.ACTIVE,
                 totalQuotaByte,
-                DriveConstants.SUPER_ADMIN_USER_SEQ,
+                StowbaseConstants.SUPER_ADMIN_USER_SEQ,
                 null,
                 null,
                 null);

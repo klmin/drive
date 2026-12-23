@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.starred.request;
+package com.stowbase.api.v1.starred.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortField;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.ResourceType;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.Length;
 

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.external.ceph.dashboard.auth;
+package com.stowbase.external.ceph.dashboard.auth;
 
 import org.springframework.transaction.annotation.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import org.springframework.security.concurrent.DelegatingSecurityContextExecutor;
 import org.springframework.test.context.junit.jupiter.EnabledIf;
 
@@ -17,7 +17,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @EnabledIf(expression = "#{environment['storage.type'] == 'ceph'}", loadContext = true)
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @Slf4j
 @Transactional
 @Disabled("실제 Ceph 대시보드 API 를 호출한다(외부 시스템) — CephDashboard 클라이언트를 Mock 으로 바꿀 때 다시 켠다. getBearerTokenConcurrent 는 예외를 삼켜 단언이 없다")

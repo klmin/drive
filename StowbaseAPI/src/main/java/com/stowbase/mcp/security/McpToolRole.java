@@ -1,6 +1,6 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

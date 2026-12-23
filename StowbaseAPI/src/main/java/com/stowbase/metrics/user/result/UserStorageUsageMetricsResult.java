@@ -1,4 +1,4 @@
-package com.thinkfree.drive.metrics.user.result;
+package com.stowbase.metrics.user.result;
 
 public record UserStorageUsageMetricsResult
 (

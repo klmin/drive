@@ -1,8 +1,8 @@
-package com.thinkfree.drive.upload.session.data;
+package com.stowbase.upload.session.data;
 
-import com.thinkfree.drive.upload.session.enums.UploadSaveType;
-import com.thinkfree.drive.upload.session.enums.UploadSessionFailReason;
-import com.thinkfree.drive.upload.session.enums.UploadSessionStatus;
+import com.stowbase.upload.session.enums.UploadSaveType;
+import com.stowbase.upload.session.enums.UploadSessionFailReason;
+import com.stowbase.upload.session.enums.UploadSessionStatus;
 
 import java.time.Instant;
 import java.util.UUID;

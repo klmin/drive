@@ -1,20 +1,20 @@
-package com.thinkfree.drive.auditlog.service.impl;
+package com.stowbase.auditlog.service.impl;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.objectmapper.util.ObjectMapperUtil;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.model.ResourceShareFarthest;
-import com.thinkfree.drive.permission.service.ResourcePermissionFindService;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.data.ResourceHierarchyData;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.query.ResourceFindQuery;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.user.data.UserDetailData;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.model.ResourceShareFarthest;
+import com.stowbase.permission.service.ResourcePermissionFindService;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.data.ResourceHierarchyData;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.user.data.UserDetailData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -38,7 +38,7 @@ import static org.mockito.Mockito.verify;
 
 /**
  * 감사 경로 조회 분기와 기록 내용 테스트.
- * 경로 절단 규칙 자체는 {@link com.thinkfree.drive.permission.model.ResourceShareFarthest}가 담당하므로
+ * 경로 절단 규칙 자체는 {@link com.stowbase.permission.model.ResourceShareFarthest}가 담당하므로
  * 여기서는 어느 조회를 타는지·결과를 어떻게 기록하는지만 검증한다.
  */
 @DisplayName("DefaultResourceAuditService(감사 경로 조회·기록) 테스트")
@@ -79,7 +79,7 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
     private UserDetailData actorMock() {
         UserDetailData actor = Mockito.mock(UserDetailData.class);
         given(actor.getUserSeq()).willReturn(ACTOR);
-        given(actor.getUserId()).willReturn("actor@thinkfree.com");
+        given(actor.getUserId()).willReturn("actor@example.com");
         given(actor.getUserName()).willReturn("행위자");
         return actor;
     }
@@ -292,7 +292,7 @@ class DefaultResourceAuditServiceTest extends AuditMockTest {
         var context = AuditLogContextHolder.getAll().get(0);
         assertThat(context.getEventName()).isEqualTo(EventName.FILE_OPEN);
         assertThat(context.getActorUserSeq()).isEqualTo(ACTOR);
-        assertThat(context.getActorUserId()).isEqualTo("actor@thinkfree.com");
+        assertThat(context.getActorUserId()).isEqualTo("actor@example.com");
         assertThat(context.getActorUserName()).isEqualTo("행위자");
         // 넘겨받은 actor 기준으로 경로를 잡으므로 소유자와 다르면 SHARE 루트가 붙는다
         assertThat(context.getResourcePath()).isEqualTo("SHARE/2026/제안서");

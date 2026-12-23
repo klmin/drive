@@ -1,22 +1,22 @@
-package com.thinkfree.drive.queryrepository;
+package com.stowbase.queryrepository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.query.ResourcePermissionQuery;
-import com.thinkfree.drive.permission.query.ResourcesPermissionQuery;
-import com.thinkfree.drive.permission.query.SharePermissionQuery;
-import com.thinkfree.drive.permission.repository.ResourcePermissionQueryRepository;
-import com.thinkfree.drive.permission.repository.SharePermissionQueryRepository;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.share.query.*;
-import com.thinkfree.drive.share.repository.ShareQueryRepository;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.query.ResourcePermissionQuery;
+import com.stowbase.permission.query.ResourcesPermissionQuery;
+import com.stowbase.permission.query.SharePermissionQuery;
+import com.stowbase.permission.repository.ResourcePermissionQueryRepository;
+import com.stowbase.permission.repository.SharePermissionQueryRepository;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.share.query.*;
+import com.stowbase.share.repository.ShareQueryRepository;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -537,7 +537,7 @@ class ShareChainQueryRepositoryTest extends RepositoryTest {
         Resource r = Resource.builder().userSeq(userSeq).ownerSeq(userSeq).latestOwnerSeq(userSeq).resourceType(ResourceType.FILE)
                 .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
                 .copyNumber(0).ext("txt").contentType("text/plain").sizeByte(10L)
-                .versionRegisterDate(DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
+                .versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
         resourceRepository.save(r);
         r.initResourceSaveName();
         resourceRepository.flush();

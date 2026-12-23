@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.share.global.plan;
+package com.stowbase.cleanup.share.global.plan;
 
 import java.util.Set;
 

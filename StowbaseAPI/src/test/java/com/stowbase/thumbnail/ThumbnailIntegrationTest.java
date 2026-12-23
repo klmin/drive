@@ -1,4 +1,4 @@
-package com.thinkfree.drive.thumbnail;
+package com.stowbase.thumbnail;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -11,27 +11,27 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.application.file.FileThumbnailUseCase;
-import com.thinkfree.drive.application.file.command.FileDownloadCommand;
-import com.thinkfree.drive.cleanup.storage.service.StorageDeletionProcessor;
-import com.thinkfree.drive.cleanup.storage.service.StorageDeletionService;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.common.TestKafkaContainer;
-import com.thinkfree.drive.malware.model.MalwareScan;
-import com.thinkfree.drive.malware.model.MalwareScanStatus;
-import com.thinkfree.drive.malware.repository.MalwareScanRepository;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.render.RenderProcessException;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.thumbnail.model.Thumbnail;
-import com.thinkfree.drive.thumbnail.model.ThumbnailStatus;
-import com.thinkfree.drive.thumbnail.render.ThumbnailRenderer;
-import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository;
-import com.thinkfree.drive.thumbnail.service.ThumbnailGenerator;
-import com.thinkfree.drive.thumbnail.service.ThumbnailStorage;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.application.file.FileThumbnailUseCase;
+import com.stowbase.application.file.command.FileDownloadCommand;
+import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
+import com.stowbase.cleanup.storage.service.StorageDeletionService;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.common.TestKafkaContainer;
+import com.stowbase.malware.model.MalwareScan;
+import com.stowbase.malware.model.MalwareScanStatus;
+import com.stowbase.malware.repository.MalwareScanRepository;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.render.RenderProcessException;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.thumbnail.model.Thumbnail;
+import com.stowbase.thumbnail.model.ThumbnailStatus;
+import com.stowbase.thumbnail.render.ThumbnailRenderer;
+import com.stowbase.thumbnail.repository.ThumbnailRepository;
+import com.stowbase.thumbnail.service.ThumbnailGenerator;
+import com.stowbase.thumbnail.service.ThumbnailStorage;
+import com.stowbase.user.enums.RoleType;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -55,7 +55,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.kafka.KafkaContainer;
 
 /** 썸네일 E2E — 업로드·조회 → outbox → relay → Kafka → 스토리지. 삭제 대기열과의 짝도 본다 */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class ThumbnailIntegrationTest {
 
@@ -68,9 +68,9 @@ class ThumbnailIntegrationTest {
         KAFKA.start();
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
         registry.add("spring.kafka.admin.auto-create", () -> "true");
-        registry.add("drive.thumbnail.worker.enabled", () -> "true");
-        registry.add("drive.thumbnail.topic.partitions", () -> "1");
-        registry.add("drive.outbox.relay-interval", () -> "200ms");
+        registry.add("stowbase.thumbnail.worker.enabled", () -> "true");
+        registry.add("stowbase.thumbnail.topic.partitions", () -> "1");
+        registry.add("stowbase.outbox.relay-interval", () -> "200ms");
     }
 
     @Autowired
@@ -111,7 +111,7 @@ class ThumbnailIntegrationTest {
 
     @BeforeAll
     void setUp() {
-        user = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "thumbnail"));
+        user = tx.execute(s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "thumbnail"));
     }
 
     @AfterAll
@@ -420,7 +420,7 @@ class ThumbnailIntegrationTest {
         storageKeys.add(key);
         storageService.putObject(key, "application/octet-stream", new ByteArrayInputStream(content), content.length);
         long seq = tx.execute(s -> {
-            long created = DriveFixtures.of(jdbc).file(user, null, name);
+            long created = StowbaseFixtures.of(jdbc).file(user, null, name);
             jdbc.update(
                     "UPDATE tb_resource SET resource_save_name = ?, ext = ?, size_byte = ? WHERE user_seq = ? AND resource_seq = ?",
                     key,

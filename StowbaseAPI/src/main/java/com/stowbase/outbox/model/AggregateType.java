@@ -1,4 +1,4 @@
-package com.thinkfree.drive.outbox.model;
+package com.stowbase.outbox.model;
 
 /** outbox 이벤트 대상 종류 — aggregate_seq 가 무엇의 seq 인지 */
 public enum AggregateType {

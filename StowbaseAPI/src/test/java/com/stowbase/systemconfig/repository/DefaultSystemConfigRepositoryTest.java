@@ -1,11 +1,11 @@
-package com.thinkfree.drive.systemconfig.repository;
+package com.stowbase.systemconfig.repository;
 
-import com.thinkfree.drive.common.JdbcStatementCounter;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.systemconfig.data.SystemConfigValueData;
-import com.thinkfree.drive.systemconfig.entity.SystemConfig;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
+import com.stowbase.common.JdbcStatementCounter;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.systemconfig.data.SystemConfigValueData;
+import com.stowbase.systemconfig.entity.SystemConfig;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;

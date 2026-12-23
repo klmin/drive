@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.apikey.command;
+package com.stowbase.application.apikey.command;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 import lombok.Builder;
 
 import java.time.Instant;
@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * 발급 요청 중 클라이언트가 보낸 값만 담는다.
- * 로그인 사용자 정보는 {@link com.thinkfree.drive.application.apikey.ApiKeyActor} 로 따로 받는다.
+ * 로그인 사용자 정보는 {@link com.stowbase.application.apikey.ApiKeyActor} 로 따로 받는다.
  */
 @Builder
 public record ApiKeyIssueCommand

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.storage.exception;
+package com.stowbase.storage.exception;
 
 import lombok.Getter;
 

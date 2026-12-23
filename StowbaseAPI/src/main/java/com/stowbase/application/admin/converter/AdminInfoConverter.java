@@ -1,8 +1,8 @@
-package com.thinkfree.drive.application.admin.converter;
+package com.stowbase.application.admin.converter;
 
-import com.thinkfree.drive.application.admin.info.AdminUserDetailInfo;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.application.admin.info.AdminUserDetailInfo;
+import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.enums.RoleType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.upload.session.repository;
+package com.stowbase.upload.session.repository;
 
-import com.thinkfree.drive.upload.session.data.UploadSessionActiveUsage;
-import com.thinkfree.drive.upload.session.data.UploadSessionCleanupTarget;
-import com.thinkfree.drive.upload.session.data.UploadSessionData;
-import com.thinkfree.drive.upload.session.enums.UploadSessionFailReason;
-import com.thinkfree.drive.upload.session.enums.UploadSessionStatus;
-import com.thinkfree.drive.upload.session.query.UploadSessionCreateQuery;
+import com.stowbase.upload.session.data.UploadSessionActiveUsage;
+import com.stowbase.upload.session.data.UploadSessionCleanupTarget;
+import com.stowbase.upload.session.data.UploadSessionData;
+import com.stowbase.upload.session.enums.UploadSessionFailReason;
+import com.stowbase.upload.session.enums.UploadSessionStatus;
+import com.stowbase.upload.session.query.UploadSessionCreateQuery;
 
 import java.time.Duration;
 import java.util.List;

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.tenant.data;
+package com.stowbase.tenant.data;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

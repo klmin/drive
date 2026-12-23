@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

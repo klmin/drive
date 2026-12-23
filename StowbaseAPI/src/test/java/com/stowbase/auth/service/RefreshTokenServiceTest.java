@@ -1,14 +1,14 @@
-package com.thinkfree.drive.auth.service;
+package com.stowbase.auth.service;
 
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
-import com.thinkfree.drive.auth.token.refresh.entity.RefreshToken;
-import com.thinkfree.drive.auth.token.refresh.result.RefreshTokenReissueResult;
-import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.auth.utils.UuidV7Generator;
-import com.thinkfree.drive.common.ServiceTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.auth.exception.AuthErrorCode;
+import com.stowbase.auth.token.refresh.entity.RefreshToken;
+import com.stowbase.auth.token.refresh.result.RefreshTokenReissueResult;
+import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.auth.utils.UuidV7Generator;
+import com.stowbase.common.ServiceTest;
+import com.stowbase.global.exception.ApiRuntimeException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

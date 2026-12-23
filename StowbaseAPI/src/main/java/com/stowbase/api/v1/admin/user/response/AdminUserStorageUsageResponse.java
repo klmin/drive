@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.user.response;
+package com.stowbase.api.v1.admin.user.response;
 
 public record AdminUserStorageUsageResponse
 (

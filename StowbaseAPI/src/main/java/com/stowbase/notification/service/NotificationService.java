@@ -1,9 +1,9 @@
-package com.thinkfree.drive.notification.service;
+package com.stowbase.notification.service;
 
-import com.thinkfree.drive.notification.dto.NotificationAllReadDto;
-import com.thinkfree.drive.notification.dto.NotificationReadDto;
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.result.NotificationUnreadResult;
+import com.stowbase.notification.dto.NotificationAllReadDto;
+import com.stowbase.notification.dto.NotificationReadDto;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.result.NotificationUnreadResult;
 
 import java.util.List;
 

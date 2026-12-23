@@ -1,6 +1,6 @@
-// Drive 내부 API(/api/v1) 공용 함수 — 로그인·요청 헤더·응답 검사
+// Stowbase 내부 API(/api/v1) 공용 함수 — 로그인·요청 헤더·응답 검사
 //
-// 인증: 로그인하면 토큰이 쿠키(DRIVE_AT_USER·DRIVE_AT_ADMIN)로 온다. 이후 요청은 쿠키 + "X-Drive-Role" 헤더가 있어야
+// 인증: 로그인하면 토큰이 쿠키(STOWBASE_AT_USER·STOWBASE_AT_ADMIN)로 온다. 이후 요청은 쿠키 + "X-Stowbase-Role" 헤더가 있어야
 //   서버가 그 역할의 쿠키를 읽는다(헤더가 없으면 401). k6 는 VU 마다 쿠키 저장소를 따로 가져 자동으로 보낸다.
 // 주의: 틀린 비밀번호 5번이면 계정이 잠긴다 — 비밀번호를 바꾸면 seed 부터 다시.
 import http from 'k6/http';
@@ -17,7 +17,7 @@ export function userId(index) {
 }
 
 export function roleHeaders(role, extra = {}) {
-  return Object.assign({ 'X-Drive-Role': role }, extra);
+  return Object.assign({ 'X-Stowbase-Role': role }, extra);
 }
 
 export function login(role, id) {
@@ -62,7 +62,7 @@ export function loginAsVuUser(vu) {
 
 // k6 는 파일이 없는 객체 본문을 form-urlencoded 로 보낸다 — multipart 가 필요한 API(사용자 등록)용으로 직접 만든다
 export function multipart(fields) {
-  const boundary = `----k6drive${Date.now()}${Math.floor(Math.random() * 1e6)}`;
+  const boundary = `----k6stowbase${Date.now()}${Math.floor(Math.random() * 1e6)}`;
   let body = '';
   for (const [name, value] of Object.entries(fields)) {
     body += `--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`;

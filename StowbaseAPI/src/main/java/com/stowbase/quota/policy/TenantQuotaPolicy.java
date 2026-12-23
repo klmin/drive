@@ -1,9 +1,9 @@
-package com.thinkfree.drive.quota.policy;
+package com.stowbase.quota.policy;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

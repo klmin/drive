@@ -1,7 +1,7 @@
-package com.thinkfree.drive.resource.global.service;
+package com.stowbase.resource.global.service;
 
-import com.thinkfree.drive.resource.global.data.ResourceGlobalListData;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
+import com.stowbase.resource.global.data.ResourceGlobalListData;
+import com.stowbase.resource.query.ResourceListQuery;
 
 import java.util.List;
 

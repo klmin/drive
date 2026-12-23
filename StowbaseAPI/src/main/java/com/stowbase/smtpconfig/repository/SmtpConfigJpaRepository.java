@@ -1,9 +1,9 @@
-package com.thinkfree.drive.smtpconfig.repository;
+package com.stowbase.smtpconfig.repository;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.jpa.repository.Modifying;
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
-import com.thinkfree.drive.smtpconfig.entity.SmtpConfig;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.entity.SmtpConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;
@@ -17,7 +17,7 @@ import java.util.Optional;
 interface SmtpConfigJpaRepository extends JpaRepository<SmtpConfig, Integer> {
 
     /** 전 컬럼 DTO 선택 머리 — encPwd 는 {@code SmtpPasswordConverter} 가 적용된 값 */
-    String SELECT_DATA = "select new com.thinkfree.drive.smtpconfig.data.SmtpConfigData(s.smtpConfigSeq, s.tenantSeq, s.clientName, s.host, s.port, "
+    String SELECT_DATA = "select new com.stowbase.smtpconfig.data.SmtpConfigData(s.smtpConfigSeq, s.tenantSeq, s.clientName, s.host, s.port, "
             + "s.encryptionType, s.authType, s.username, s.encPwd, s.oauthInfo, s.fromAddress, s.testReceiverEmail, "
             + "s.registerUserSeq, s.registerDate, s.updateUserSeq, s.updateDate) from SmtpConfig s ";
 

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;

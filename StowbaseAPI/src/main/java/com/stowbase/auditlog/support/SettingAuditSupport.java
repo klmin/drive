@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auditlog.support;
+package com.stowbase.auditlog.support;
 
-import com.thinkfree.drive.auditlog.context.AuditLogContext;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auditlog.enums.EventName;
+import com.stowbase.auditlog.context.AuditLogContext;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.auditlog.enums.EventName;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

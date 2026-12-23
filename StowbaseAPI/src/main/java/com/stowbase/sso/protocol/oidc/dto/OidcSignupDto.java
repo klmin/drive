@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.protocol.oidc.dto;
+package com.stowbase.sso.protocol.oidc.dto;
 
-import com.thinkfree.drive.signup.dto.SignupDto;
+import com.stowbase.signup.dto.SignupDto;
 
 public record OidcSignupDto
 (

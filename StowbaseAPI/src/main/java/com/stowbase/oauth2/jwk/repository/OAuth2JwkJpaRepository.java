@@ -1,7 +1,7 @@
-package com.thinkfree.drive.oauth2.jwk.repository;
+package com.stowbase.oauth2.jwk.repository;
 
-import com.thinkfree.drive.oauth2.jwk.data.OAuth2JwkData;
-import com.thinkfree.drive.oauth2.jwk.entity.OAuth2Jwk;
+import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
+import com.stowbase.oauth2.jwk.entity.OAuth2Jwk;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -18,7 +18,7 @@ import java.util.List;
 interface OAuth2JwkJpaRepository extends JpaRepository<OAuth2Jwk, String> {
 
     /** 검증 유효한 키 전부(현역 + 유예기간 중 구 키), 최신 우선 — 동시 기동으로 현역이 2개여도 모든 인스턴스가 같은 서명 키로 수렴하는 결정적 정렬 */
-    @Query("select new com.thinkfree.drive.oauth2.jwk.data.OAuth2JwkData(j.kid, j.jwkJson, j.expirationDate) from OAuth2Jwk j "
+    @Query("select new com.stowbase.oauth2.jwk.data.OAuth2JwkData(j.kid, j.jwkJson, j.expirationDate) from OAuth2Jwk j "
             + "where j.expirationDate is null or j.expirationDate > :now order by j.registerDate desc, j.kid desc")
     List<OAuth2JwkData> findAllValid(@Param("now") Instant now);
 

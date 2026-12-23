@@ -1,6 +1,6 @@
-package com.thinkfree.drive.basedomain.entity;
+package com.stowbase.basedomain.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;

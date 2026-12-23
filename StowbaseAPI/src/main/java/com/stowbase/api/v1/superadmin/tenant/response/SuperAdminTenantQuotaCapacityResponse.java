@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.response;
+package com.stowbase.api.v1.superadmin.tenant.response;
 
 /**
  * 슈퍼어드민 테넌트 등록·수정 모달의 총 용량 입력 검증용 — 화면 진입 시 1회 조회, 입력 판정은 프론트.

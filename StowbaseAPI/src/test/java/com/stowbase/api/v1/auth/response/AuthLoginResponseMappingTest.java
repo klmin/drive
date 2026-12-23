@@ -1,23 +1,23 @@
-package com.thinkfree.drive.api.v1.auth.response;
+package com.stowbase.api.v1.auth.response;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.thinkfree.drive.api.v1.auth.mfa.response.MfaChallengeResponse;
-import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupChallengeResponse;
-import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupResponse;
-import com.thinkfree.drive.auth.result.AnonymousLoginResult;
-import com.thinkfree.drive.auth.result.AuthLoginResult;
-import com.thinkfree.drive.auth.result.LoginMfaSetupResult;
-import com.thinkfree.drive.auth.result.LoginResult;
-import com.thinkfree.drive.mfa.enums.MfaChallengeType;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.MfaMethod;
-import com.thinkfree.drive.user.enums.MfaStatus;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserLanguage;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.api.v1.auth.mfa.response.MfaChallengeResponse;
+import com.stowbase.api.v1.auth.mfa.response.MfaSetupChallengeResponse;
+import com.stowbase.api.v1.auth.mfa.response.MfaSetupResponse;
+import com.stowbase.auth.result.AnonymousLoginResult;
+import com.stowbase.auth.result.AuthLoginResult;
+import com.stowbase.auth.result.LoginMfaSetupResult;
+import com.stowbase.auth.result.LoginResult;
+import com.stowbase.mfa.enums.MfaChallengeType;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.MfaMethod;
+import com.stowbase.user.enums.MfaStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserLanguage;
+import com.stowbase.user.enums.UserStatus;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +36,7 @@ import tools.jackson.databind.json.JsonMapper;
 @DisplayName("AuthLoginResponse.from — 로그인 결과 → 웹 응답 JSON 동일성")
 class AuthLoginResponseMappingTest {
 
-    /** 앱처럼 시간대를 지정(spring.jackson.time-zone) — @DriveDateTimeFormat 패턴이 Instant 를 벽시계로 출력 */
+    /** 앱처럼 시간대를 지정(spring.jackson.time-zone) — @StowbaseDateTimeFormat 패턴이 Instant 를 벽시계로 출력 */
     private final ObjectMapper objectMapper = JsonMapper.builder()
             .defaultTimeZone(TimeZone.getTimeZone("Asia/Seoul"))
             .build();
@@ -45,7 +45,7 @@ class AuthLoginResponseMappingTest {
         Instant t = Instant.parse("2026-10-14T01:02:03Z");
         return new UserAuthData(
                 7,
-                "user7@thinkfree.com",
+                "user7@example.com",
                 "사용자7",
                 UserStatus.ACTIVE,
                 1000L,
@@ -105,7 +105,7 @@ class AuthLoginResponseMappingTest {
     void adminLogin_allFieldsIdentical() throws Exception {
         UserAuthData u = authUser();
         AuthLoginResult result =
-                LoginResult.of(u, List.of(RoleType.ADMIN), "access", "refresh", true, "drive.example.com", false);
+                LoginResult.of(u, List.of(RoleType.ADMIN), "access", "refresh", true, "stowbase.example.com", false);
 
         AuthLoginResponse response = AuthLoginResponse.from(result);
 
@@ -113,7 +113,7 @@ class AuthLoginResponseMappingTest {
         assertThat(response.httpStatus()).isEqualTo(HttpStatus.OK);
         JsonNode actual = json(response);
         assertThat(actual)
-                .isEqualTo(json(legacyLoginResponse(u, "access", "refresh", true, "drive.example.com", false)));
+                .isEqualTo(json(legacyLoginResponse(u, "access", "refresh", true, "stowbase.example.com", false)));
         assertThat(fieldNames(actual)).hasSize(11);
         assertThat(fieldNames(actual)).contains("roles").doesNotContain("roleType", "accessToken", "refreshToken");
         actual.properties()
@@ -196,7 +196,7 @@ class AuthLoginResponseMappingTest {
                 MfaStatus.DISABLED);
 
         AnonymousLoginResponse response =
-                AnonymousLoginResponse.from(AnonymousLoginResult.of(u, "access", "refresh", "drive.example.com"));
+                AnonymousLoginResponse.from(AnonymousLoginResult.of(u, "access", "refresh", "stowbase.example.com"));
 
         AnonymousLoginResponse legacy = AnonymousLoginResponse.builder()
                 .userSeq(u.getUserSeq())
@@ -206,7 +206,7 @@ class AuthLoginResponseMappingTest {
                 .userLanguage(u.getUserLanguage())
                 .accessToken("access")
                 .refreshToken("refresh")
-                .baseDomain("drive.example.com")
+                .baseDomain("stowbase.example.com")
                 .build();
         JsonNode actual = json(response);
         assertThat(actual).isEqualTo(json(legacy));

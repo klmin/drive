@@ -1,23 +1,23 @@
-package com.thinkfree.drive.user.admin.service.impl;
+package com.stowbase.user.admin.service.impl;
 
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 
-import com.thinkfree.drive.license.service.LicenseService.SeatPolicy;
-import com.thinkfree.drive.user.admin.dto.AdminUserBulkUpdateDto;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.admin.exception.exception.AdminUserErrorCode;
-import com.thinkfree.drive.user.admin.result.AdminUserInsertResult;
-import com.thinkfree.drive.user.admin.service.AdminUserService;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.query.AdminUserBulkUpdateQuery;
-import com.thinkfree.drive.user.query.UserDeleteMarkQuery;
-import com.thinkfree.drive.user.repository.UserRepository;
-import com.thinkfree.drive.user.role.dto.UserRoleAssignmentDto;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.license.service.LicenseService.SeatPolicy;
+import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.admin.exception.exception.AdminUserErrorCode;
+import com.stowbase.user.admin.result.AdminUserInsertResult;
+import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.query.AdminUserBulkUpdateQuery;
+import com.stowbase.user.query.UserDeleteMarkQuery;
+import com.stowbase.user.repository.UserRepository;
+import com.stowbase.user.role.dto.UserRoleAssignmentDto;
+import com.stowbase.user.role.service.UserRoleService;
+import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import java.util.stream.IntStream;
 import lombok.RequiredArgsConstructor;
@@ -106,14 +106,14 @@ public class DefaultAdminUserService implements AdminUserService {
     /** 없거나 PENDING_DELETE 가 아니면 실패(구 JPQL 0행과 같음). 잠근 뒤 판정 — 영구 삭제와 겹치면 옛 상태를 보고 삭제된 계정을 되살린다. 수정자·수정일은 Auditing */
     public void restoreUser(int userSeq) {
         User user = userRepository.lockUser(userSeq);
-        DriveAssert.throwIfFalse(user != null && user.restore(), AdminUserErrorCode.RESTORE_FAILED);
+        StowbaseAssert.throwIfFalse(user != null && user.restore(), AdminUserErrorCode.RESTORE_FAILED);
     }
 
     @Override
     public void markUsersAsDeleted(UserDeleteMarkQuery query) {
         var result = userRepository.markUsersAsDeleted(query);
         if (query.getUserSeqList() != null) {
-            DriveAssert.throwIfTrue(
+            StowbaseAssert.throwIfTrue(
                     result != query.getUserSeqList().size(), AdminUserErrorCode.MARK_USERS_AS_DELETED_MISMATCH);
         }
     }

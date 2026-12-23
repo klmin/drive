@@ -1,4 +1,4 @@
-package com.thinkfree.drive.branding.enums;
+package com.stowbase.branding.enums;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

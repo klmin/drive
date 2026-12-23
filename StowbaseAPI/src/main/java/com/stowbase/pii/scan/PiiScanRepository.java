@@ -1,6 +1,6 @@
-package com.thinkfree.drive.pii.scan;
+package com.stowbase.pii.scan;
 
-import com.thinkfree.drive.pii.detect.PiiType;
+import com.stowbase.pii.detect.PiiType;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
@@ -13,7 +13,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 
-import static com.thinkfree.drive.jooq.Tables.TB_PII_SCAN;
+import static com.stowbase.jooq.Tables.TB_PII_SCAN;
 
 @Repository
 @RequiredArgsConstructor

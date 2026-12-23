@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.config.converter;
+package com.stowbase.api.v1.config.converter;
 
-import com.thinkfree.drive.api.v1.config.response.ClientConfigResponse;
-import com.thinkfree.drive.api.v1.config.response.FileSizeLimitResponse;
-import com.thinkfree.drive.api.v1.config.response.OfficeResponse;
-import com.thinkfree.drive.systemconfig.data.ClientConfigData;
-import com.thinkfree.drive.systemconfig.data.FileSizeLimitData;
-import com.thinkfree.drive.systemconfig.data.OfficeData;
+import com.stowbase.api.v1.config.response.ClientConfigResponse;
+import com.stowbase.api.v1.config.response.FileSizeLimitResponse;
+import com.stowbase.api.v1.config.response.OfficeResponse;
+import com.stowbase.systemconfig.data.ClientConfigData;
+import com.stowbase.systemconfig.data.FileSizeLimitData;
+import com.stowbase.systemconfig.data.OfficeData;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

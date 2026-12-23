@@ -1,6 +1,6 @@
-package com.thinkfree.drive.oauth2.jwk.service;
+package com.stowbase.oauth2.jwk.service;
 
-import com.thinkfree.drive.oauth2.jwk.entity.OAuth2Jwk;
+import com.stowbase.oauth2.jwk.entity.OAuth2Jwk;
 
 import java.time.Instant;
 

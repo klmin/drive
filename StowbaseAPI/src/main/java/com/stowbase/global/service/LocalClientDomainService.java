@@ -1,9 +1,9 @@
-package com.thinkfree.drive.global.service;
+package com.stowbase.global.service;
 
-import com.thinkfree.drive.app.properties.AppFrontProperty;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.app.properties.AppFrontProperty;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.service.TenantFindService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -12,10 +12,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import static com.thinkfree.drive.constants.DriveConstants.*;
+import static com.stowbase.constants.StowbaseConstants.*;
 
 /**
- * 로컬용 ClientDomainService ({@code drive.client-domain.mode=local}, DriveAPI/.env).
+ * 로컬용 ClientDomainService ({@code stowbase.client-domain.mode=local}, StowbaseAPI/.env).
  * 현재 요청의 scheme 을 기반으로 테넌트별 도메인을 동적으로 구성한다.
  *
  * 동작 규칙
@@ -33,7 +33,7 @@ import static com.thinkfree.drive.constants.DriveConstants.*;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "drive.client-domain.mode", havingValue = "local")
+@ConditionalOnProperty(name = "stowbase.client-domain.mode", havingValue = "local")
 public class LocalClientDomainService implements ClientDomainService {
 
     private final TenantFindService tenantFindService;

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.trash.service.impl;
+package com.stowbase.trash.service.impl;
 
-import com.thinkfree.drive.trash.data.TrashData;
-import com.thinkfree.drive.trash.query.TrashListQuery;
-import com.thinkfree.drive.trash.repository.TrashQueryRepository;
-import com.thinkfree.drive.trash.service.TrashFindService;
+import com.stowbase.trash.data.TrashData;
+import com.stowbase.trash.query.TrashListQuery;
+import com.stowbase.trash.repository.TrashQueryRepository;
+import com.stowbase.trash.service.TrashFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.document.dto;
+package com.stowbase.document.dto;
 
-import com.thinkfree.drive.document.enums.DocumentTemplateType;
+import com.stowbase.document.enums.DocumentTemplateType;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.web.multipart.MultipartFile;

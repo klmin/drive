@@ -1,4 +1,4 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
 /**
  * 테넌트 유형·사용자 모드별 기능 제한 판정. 기능 위반은 SYSTEM_MANAGED_RESTRICTED.

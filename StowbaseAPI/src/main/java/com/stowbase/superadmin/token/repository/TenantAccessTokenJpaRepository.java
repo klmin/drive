@@ -1,6 +1,6 @@
-package com.thinkfree.drive.superadmin.token.repository;
+package com.stowbase.superadmin.token.repository;
 
-import com.thinkfree.drive.superadmin.token.entity.TenantAccessToken;
+import com.stowbase.superadmin.token.entity.TenantAccessToken;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

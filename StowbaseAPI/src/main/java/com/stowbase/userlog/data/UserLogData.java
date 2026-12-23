@@ -1,7 +1,7 @@
-package com.thinkfree.drive.userlog.data;
+package com.stowbase.userlog.data;
 
-import com.thinkfree.drive.userlog.enums.ActivityType;
-import com.thinkfree.drive.userlog.enums.ActorType;
+import com.stowbase.userlog.enums.ActivityType;
+import com.stowbase.userlog.enums.ActorType;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 

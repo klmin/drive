@@ -1,6 +1,6 @@
-package com.thinkfree.drive.notification.dto;
+package com.stowbase.notification.dto;
 
-import com.thinkfree.drive.notification.event.enums.ActionType;
+import com.stowbase.notification.event.enums.ActionType;
 import lombok.Builder;
 import lombok.Getter;
 

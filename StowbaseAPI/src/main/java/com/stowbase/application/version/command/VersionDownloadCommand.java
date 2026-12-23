@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.version.command;
+package com.stowbase.application.version.command;
 
 public record VersionDownloadCommand
 (

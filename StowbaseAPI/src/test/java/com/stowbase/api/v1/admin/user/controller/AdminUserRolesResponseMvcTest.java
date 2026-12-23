@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.admin.user.controller;
+package com.stowbase.api.v1.admin.user.controller;
 
 import com.jayway.jsonpath.JsonPath;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

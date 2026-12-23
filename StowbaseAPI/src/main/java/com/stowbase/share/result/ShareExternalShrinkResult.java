@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.result;
+package com.stowbase.share.result;
 
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.partition.PartitionKey;
 
 import java.util.List;
 import java.util.Set;

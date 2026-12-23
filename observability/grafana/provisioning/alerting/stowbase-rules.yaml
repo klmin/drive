@@ -6,24 +6,24 @@ apiVersion: 1
 
 groups:
   - orgId: 1
-    name: drive-availability
-    folder: Drive
+    name: stowbase-availability
+    folder: Stowbase
     interval: 1m
     rules:
-      - uid: drive-scrape-down
-        title: Drive 메트릭 수집 끊김
+      - uid: stowbase-scrape-down
+        title: Stowbase 메트릭 수집 끊김
         condition: C
         for: 2m
         noDataState: Alerting       # 대상 자체가 사라져도 알림
         execErrState: Error
         labels: { severity: critical }
         annotations:
-          summary: "Drive {{ $labels.instance }} 의 /actuator/prometheus 를 2분 넘게 못 가져옴 — 앱 다운 또는 관리 포트 차단"
+          summary: "Stowbase {{ $labels.instance }} 의 /actuator/prometheus 를 2분 넘게 못 가져옴 — 앱 다운 또는 관리 포트 차단"
         data:
           - refId: A
             relativeTimeRange: { from: 300, to: 0 }
             datasourceUid: prometheus
-            model: { refId: A, instant: true, expr: 'up{job="drive-api"}' }
+            model: { refId: A, instant: true, expr: 'up{job="stowbase-api"}' }
           - refId: C
             datasourceUid: __expr__
             model:
@@ -32,7 +32,7 @@ groups:
               expression: A
               conditions: [{ evaluator: { type: lt, params: [1] } }]
 
-      - uid: drive-postgres-down
+      - uid: stowbase-postgres-down
         title: PostgreSQL 접속 불가
         condition: C
         for: 2m
@@ -55,12 +55,12 @@ groups:
               conditions: [{ evaluator: { type: lt, params: [1] } }]
 
   - orgId: 1
-    name: drive-performance
-    folder: Drive
+    name: stowbase-performance
+    folder: Stowbase
     interval: 1m
     rules:
-      - uid: drive-5xx-ratio
-        title: Drive 5xx 비율 5% 초과
+      - uid: stowbase-5xx-ratio
+        title: Stowbase 5xx 비율 5% 초과
         condition: C
         for: 5m
         noDataState: OK             # 요청이 없으면 정상
@@ -76,8 +76,8 @@ groups:
               refId: A
               instant: true
               expr: >-
-                sum(rate(http_server_requests_seconds_count{job="drive-api", status=~"5.."}[5m]))
-                / sum(rate(http_server_requests_seconds_count{job="drive-api"}[5m]))
+                sum(rate(http_server_requests_seconds_count{job="stowbase-api", status=~"5.."}[5m]))
+                / sum(rate(http_server_requests_seconds_count{job="stowbase-api"}[5m]))
           - refId: C
             datasourceUid: __expr__
             model:
@@ -86,8 +86,8 @@ groups:
               expression: A
               conditions: [{ evaluator: { type: gt, params: [0.05] } }]
 
-      - uid: drive-p95-latency
-        title: Drive 응답 시간 p95 3초 초과
+      - uid: stowbase-p95-latency
+        title: Stowbase 응답 시간 p95 3초 초과
         condition: C
         for: 10m
         noDataState: OK
@@ -102,7 +102,7 @@ groups:
             model:
               refId: A
               instant: true
-              expr: 'histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="drive-api"}[5m])))'
+              expr: 'histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job="stowbase-api"}[5m])))'
           - refId: C
             datasourceUid: __expr__
             model:
@@ -117,7 +117,7 @@ groups:
       #   le="1.0" 구간은 application.yml management.metrics.distribution.slo 가 만든다.
       #   분자는 "or vector(0)" — 처음부터 5xx 만 나면 성공 시계열이 아예 없어 빈 값이 되고, 그러면 식 전체가 no data(=OK)로 위반을 놓친다
       #   (Actuator 수집 요청은 관측하지 않아 성공 시계열을 만들어 주지 않는다)
-      - uid: drive-slo-latency
+      - uid: stowbase-slo-latency
         title: "SLO: 1초 안 성공 비율 99% 미만"
         condition: C
         for: 15m
@@ -135,10 +135,10 @@ groups:
               instant: true
               expr: >-
                 (
-                  (sum(rate(http_server_requests_seconds_bucket{job="drive-api", le="1.0", outcome!="SERVER_ERROR", uri!~".+/parts/.+|.+/download|.+/view"}[30m])) or vector(0))
-                  / sum(rate(http_server_requests_seconds_count{job="drive-api", uri!~".+/parts/.+|.+/download|.+/view"}[30m]))
+                  (sum(rate(http_server_requests_seconds_bucket{job="stowbase-api", le="1.0", outcome!="SERVER_ERROR", uri!~".+/parts/.+|.+/download|.+/view"}[30m])) or vector(0))
+                  / sum(rate(http_server_requests_seconds_count{job="stowbase-api", uri!~".+/parts/.+|.+/download|.+/view"}[30m]))
                 )
-                and on() (sum(rate(http_server_requests_seconds_count{job="drive-api", uri!~".+/parts/.+|.+/download|.+/view"}[30m])) > 0.05)
+                and on() (sum(rate(http_server_requests_seconds_count{job="stowbase-api", uri!~".+/parts/.+|.+/download|.+/view"}[30m])) > 0.05)
           - refId: C
             datasourceUid: __expr__
             model:
@@ -147,7 +147,7 @@ groups:
               expression: A
               conditions: [{ evaluator: { type: lt, params: [0.99] } }]
 
-      - uid: drive-db-pool-pending
+      - uid: stowbase-db-pool-pending
         title: DB 커넥션 대기 발생
         condition: C
         for: 5m
@@ -160,7 +160,7 @@ groups:
           - refId: A
             relativeTimeRange: { from: 300, to: 0 }
             datasourceUid: prometheus
-            model: { refId: A, instant: true, expr: 'sum by (instance) (hikaricp_connections_pending{job="drive-api"})' }
+            model: { refId: A, instant: true, expr: 'sum by (instance) (hikaricp_connections_pending{job="stowbase-api"})' }
           - refId: C
             datasourceUid: __expr__
             model:
@@ -169,7 +169,7 @@ groups:
               expression: A
               conditions: [{ evaluator: { type: gt, params: [0] } }]
 
-      - uid: drive-s3-pool-pending
+      - uid: stowbase-s3-pool-pending
         title: S3 커넥션 대기 발생
         condition: C
         for: 5m
@@ -183,7 +183,7 @@ groups:
             relativeTimeRange: { from: 300, to: 0 }
             datasourceUid: prometheus
             # 분포의 구간 최대 — SDK 가 시도 끝에만 알려 주므로 게이지가 없다(S3HttpPoolMetrics)
-            model: { refId: A, instant: true, expr: 'max by (instance) (max_over_time(drive_s3_http_pending_max{job="drive-api"}[1m]))' }
+            model: { refId: A, instant: true, expr: 'max by (instance) (max_over_time(stowbase_s3_http_pending_max{job="stowbase-api"}[1m]))' }
           - refId: C
             datasourceUid: __expr__
             model:
@@ -193,11 +193,11 @@ groups:
               conditions: [{ evaluator: { type: gt, params: [0] } }]
 
   - orgId: 1
-    name: drive-resources
-    folder: Drive
+    name: stowbase-resources
+    folder: Stowbase
     interval: 1m
     rules:
-      - uid: drive-heap-pressure
+      - uid: stowbase-heap-pressure
         title: JVM 힙 부족(GC 후 90% 초과)
         condition: C
         for: 10m
@@ -213,7 +213,7 @@ groups:
             model:
               refId: A
               instant: true
-              expr: 'jvm_gc_live_data_size_bytes{job="drive-api"} / jvm_gc_max_data_size_bytes{job="drive-api"}'
+              expr: 'jvm_gc_live_data_size_bytes{job="stowbase-api"} / jvm_gc_max_data_size_bytes{job="stowbase-api"}'
           - refId: C
             datasourceUid: __expr__
             model:
@@ -222,7 +222,7 @@ groups:
               expression: A
               conditions: [{ evaluator: { type: gt, params: [0.9] } }]
 
-      - uid: drive-host-memory
+      - uid: stowbase-host-memory
         title: 호스트 메모리 90% 초과
         condition: C
         for: 10m
@@ -250,11 +250,11 @@ groups:
   # 정리 스케줄러(ShedLock 배치)가 제 할 일을 하는지 — DB 상태(alloy/pg-queries.yaml)로 본다.
   # 오래 남은 행이 모두 문제는 아니다(교체된 key 24시간 유예, 실패 백오프). "지울 시각이 지났는데 안 지워짐"·"시도 포기"·"TTL 지난 세션"만 알린다.
   - orgId: 1
-    name: drive-cleanup
-    folder: Drive
+    name: stowbase-cleanup
+    folder: Stowbase
     interval: 1m
     rules:
-      - uid: drive-storage-deletion-overdue
+      - uid: stowbase-storage-deletion-overdue
         title: 스토리지 정리 밀림
         condition: C
         for: 15m
@@ -267,7 +267,7 @@ groups:
           - refId: A
             relativeTimeRange: { from: 300, to: 0 }
             datasourceUid: prometheus
-            model: { refId: A, instant: true, expr: 'sum by (action) (drive_storage_deletion_overdue{job="postgres"})' }
+            model: { refId: A, instant: true, expr: 'sum by (action) (stowbase_storage_deletion_overdue{job="postgres"})' }
           - refId: C
             datasourceUid: __expr__
             model:
@@ -276,7 +276,7 @@ groups:
               expression: A
               conditions: [{ evaluator: { type: gt, params: [0] } }]
 
-      - uid: drive-storage-deletion-exhausted
+      - uid: stowbase-storage-deletion-exhausted
         title: 스토리지 정리 포기 행 있음
         condition: C
         for: 5m
@@ -289,7 +289,7 @@ groups:
           - refId: A
             relativeTimeRange: { from: 300, to: 0 }
             datasourceUid: prometheus
-            model: { refId: A, instant: true, expr: 'sum by (action) (drive_storage_deletion_exhausted{job="postgres"})' }
+            model: { refId: A, instant: true, expr: 'sum by (action) (stowbase_storage_deletion_exhausted{job="postgres"})' }
           - refId: C
             datasourceUid: __expr__
             model:
@@ -298,7 +298,7 @@ groups:
               expression: A
               conditions: [{ evaluator: { type: gt, params: [0] } }]
 
-      - uid: drive-upload-session-stale
+      - uid: stowbase-upload-session-stale
         title: 업로드 세션 정리 안 됨
         condition: C
         for: 10m
@@ -311,7 +311,7 @@ groups:
           - refId: A
             relativeTimeRange: { from: 300, to: 0 }
             datasourceUid: prometheus
-            model: { refId: A, instant: true, expr: 'max(drive_upload_active_oldest_idle_seconds{job="postgres", status="PENDING"})' }
+            model: { refId: A, instant: true, expr: 'max(stowbase_upload_active_oldest_idle_seconds{job="postgres", status="PENDING"})' }
           - refId: C
             datasourceUid: __expr__
             model:
@@ -320,14 +320,14 @@ groups:
               expression: A
               conditions: [{ evaluator: { type: gt, params: [4500] } }]   # 75분 = TTL 1시간 + 세션 정리 주기(10분) + 여유 5분
 
-      # complete(조립·커밋)가 시간 제한(drive.upload.completing-timeout, 기본 30분)을 넘겨 정리 스케줄러가 실패 처리했다.
+      # complete(조립·커밋)가 시간 제한(stowbase.upload.completing-timeout, 기본 30분)을 넘겨 정리 스케줄러가 실패 처리했다.
       # 정상이면 생기지 않는다 — 조립이 너무 오래 걸림(큰 파일·느린 스토리지), complete 처리 중 서버 재시작, 커밋 결과 불명확.
       # 사용자는 410 을 받고 처음부터 다시 올려야 한다. 반복되면 1GB 이상 조립 시간을 재서 시간 제한을 다시 정한다.
-      - uid: drive-upload-completing-timeout
+      - uid: stowbase-upload-completing-timeout
         title: 업로드 완료 처리 시간 초과
         condition: C
         for: 0s
-        noDataState: OK             # 앱 지표가 없으면(수집 끊김) drive-scrape-down 이 알린다
+        noDataState: OK             # 앱 지표가 없으면(수집 끊김) stowbase-scrape-down 이 알린다
         execErrState: Error
         labels: { severity: warning }
         annotations:
@@ -340,7 +340,7 @@ groups:
               refId: A
               instant: true
               expr: >-
-                sum(increase(drive_upload_session_ended_total{job="drive-api", result="failed", reason="completing_timeout"}[15m]))
+                sum(increase(stowbase_upload_session_ended_total{job="stowbase-api", result="failed", reason="completing_timeout"}[15m]))
           - refId: C
             datasourceUid: __expr__
             model:
@@ -350,7 +350,7 @@ groups:
               conditions: [{ evaluator: { type: gt, params: [0.5] } }]   # increase 는 보간값이라 1 이 조금 덜 나올 수 있다
 
       # 시간 제한을 넘긴 COMPLETING 이 그대로 남아 있다 — 정리 스케줄러가 돌지 않음(위 알림도 오지 않는다)
-      - uid: drive-upload-completing-stale
+      - uid: stowbase-upload-completing-stale
         title: 업로드 완료 처리 정리 안 됨
         condition: C
         for: 10m
@@ -363,7 +363,7 @@ groups:
           - refId: A
             relativeTimeRange: { from: 300, to: 0 }
             datasourceUid: prometheus
-            model: { refId: A, instant: true, expr: 'max(drive_upload_active_oldest_completing_seconds{job="postgres", status="COMPLETING"})' }
+            model: { refId: A, instant: true, expr: 'max(stowbase_upload_active_oldest_completing_seconds{job="postgres", status="COMPLETING"})' }
           - refId: C
             datasourceUid: __expr__
             model:

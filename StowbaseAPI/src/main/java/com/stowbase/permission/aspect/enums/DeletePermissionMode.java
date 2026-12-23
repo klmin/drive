@@ -1,4 +1,4 @@
-package com.thinkfree.drive.permission.aspect.enums;
+package com.stowbase.permission.aspect.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

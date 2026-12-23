@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.tool.response;
+package com.stowbase.mcp.tool.response;
 
 /**
  * 이름변경 결과 — 실제 저장된 이름 전체(파일은 확장자 포함, AUTO 번호 반영). 웹 파일 응답(FileRenameResponse{name})은

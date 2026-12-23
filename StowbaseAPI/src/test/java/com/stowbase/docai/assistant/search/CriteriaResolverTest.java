@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.assistant.search;
+package com.stowbase.docai.assistant.search;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -9,11 +9,11 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria.Owner;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.docai.assistant.search.FileSearchCriteria.Owner;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -28,7 +28,7 @@ class CriteriaResolverTest {
 
     private static final int ME = 10;
     private static final int TENANT = 1;
-    /** 서울 2026-12-13(일) 00:30 — UTC 로는 아직 12일. 오늘은 drive.time-zone 기준이어야 한다 */
+    /** 서울 2026-12-13(일) 00:30 — UTC 로는 아직 12일. 오늘은 stowbase.time-zone 기준이어야 한다 */
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-12-12T15:30:00Z"), ZoneOffset.UTC);
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 13);

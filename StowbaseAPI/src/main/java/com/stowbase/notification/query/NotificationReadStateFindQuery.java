@@ -1,4 +1,4 @@
-package com.thinkfree.drive.notification.query;
+package com.stowbase.notification.query;
 
 import lombok.Builder;
 import lombok.Getter;

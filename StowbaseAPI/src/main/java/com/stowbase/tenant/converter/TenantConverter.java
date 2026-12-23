@@ -1,9 +1,9 @@
-package com.thinkfree.drive.tenant.converter;
+package com.stowbase.tenant.converter;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.tenant.dto.TenantSaveDto;
-import com.thinkfree.drive.tenant.entity.Tenant;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.tenant.dto.TenantSaveDto;
+import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.TenantStatus;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

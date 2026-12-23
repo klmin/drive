@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.dto;
+package com.stowbase.share.dto;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 public record ShareMoveImpactDto
 (

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.smtpconfig.enums;
+package com.stowbase.smtpconfig.enums;
 
 public enum AuthType {
     IDPW, OAUTH

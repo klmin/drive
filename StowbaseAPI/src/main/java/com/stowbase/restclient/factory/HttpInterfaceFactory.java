@@ -1,4 +1,4 @@
-package com.thinkfree.drive.restclient.factory;
+package com.stowbase.restclient.factory;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;

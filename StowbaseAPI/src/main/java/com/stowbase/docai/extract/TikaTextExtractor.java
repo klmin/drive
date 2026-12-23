@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.extract;
+package com.stowbase.docai.extract;
 
-import com.thinkfree.drive.application.file.PlainTextDecoder;
-import com.thinkfree.drive.application.file.properties.FileContentProperty;
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.stowbase.application.file.PlainTextDecoder;
+import com.stowbase.application.file.properties.FileContentProperty;
+import com.stowbase.docai.config.DocumentAiProperty;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -32,7 +32,7 @@ import org.xml.sax.helpers.DefaultHandler;
 /**
  * in-process Tika 추출 — 제한값(설계 §5): 글자 수 상한(writeLimit, 넘으면 거기까지 + truncated), 파일당 시간 상한(timeout).
  * <ul>
- *   <li>평문 계열(txt·md·csv·tsv·log)은 파서 없이 디코딩(MCP drive_read_file 과 같은 다국어 3단 디코더)</li>
+ *   <li>평문 계열(txt·md·csv·tsv·log)은 파서 없이 디코딩(MCP stowbase_read_file 과 같은 다국어 3단 디코더)</li>
  *   <li>나머지는 AutoDetectParser 의 XHTML 이벤트를 받아 블록 경계에 줄바꿈을 넣고, page·slide 경계 글자 위치를 남긴다(청크의 page_no)</li>
  *   <li>시간 초과는 파싱 스레드를 interrupt 하고 실패로 돌려준다. 파서가 interrupt 를 무시하면 스레드가 끝날 때까지 CPU 를 쓴다 —
  *       이게 잦으면 구현을 Tika Server(HTTP, 프로세스 격리)로 바꾼다(설계 §5 ④)</li>

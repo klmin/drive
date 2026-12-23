@@ -1,7 +1,7 @@
-package com.thinkfree.drive.common.validation;
+package com.stowbase.common.validation;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.exception.TenantErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,13 +21,13 @@ class DomainValidatorTest {
 
         @ParameterizedTest
         @ValueSource(strings = {
-                "drive.com",
-                "thinkfree.com",
-                "aaaa.thinkfree.com",
-                "aaaa.bbbbb.thinkfree.com",
-                "www.drive.com",
-                "add.drive.com",
-                "add.thinkfree.com",
+                "stowbase.com",
+                "example.com",
+                "aaaa.example.com",
+                "aaaa.bbbbb.example.com",
+                "www.stowbase.com",
+                "add.stowbase.com",
+                "add.example.com",
                 "tenanta.company.co.kr",
                 "a-b.c-d.com",
                 "a1.b2.com",
@@ -42,22 +42,22 @@ class DomainValidatorTest {
 
         @ParameterizedTest
         @ValueSource(strings = {
-                "drive",                  // TLD 없음
-                "drive.c",                // TLD 1자
-                ".drive.com",             // 앞에 점
-                "drive.com.",             // 뒤에 점
-                "drive..com",             // 연속 점
-                "-drive.com",             // 라벨이 하이픈으로 시작
-                "drive-.com",             // 라벨이 하이픈으로 끝
-                "drive.-com",             // TLD 가 하이픈으로 시작
-                "Drive.com",              // 대문자
-                "DRIVE.COM",              // 전부 대문자
-                "drive_a.com",            // 언더스코어
-                "drive!.com",             // 특수문자
-                "drive .com",             // 공백
-                "drive.com/path",         // 경로 포함
-                "http://drive.com",       // 프로토콜 포함
-                "drive.com:8080",         // 포트 포함
+                "stowbase",                  // TLD 없음
+                "stowbase.c",                // TLD 1자
+                ".stowbase.com",             // 앞에 점
+                "stowbase.com.",             // 뒤에 점
+                "stowbase..com",             // 연속 점
+                "-stowbase.com",             // 라벨이 하이픈으로 시작
+                "stowbase-.com",             // 라벨이 하이픈으로 끝
+                "stowbase.-com",             // TLD 가 하이픈으로 시작
+                "Stowbase.com",              // 대문자
+                "STOWBASE.COM",              // 전부 대문자
+                "stowbase_a.com",            // 언더스코어
+                "stowbase!.com",             // 특수문자
+                "stowbase .com",             // 공백
+                "stowbase.com/path",         // 경로 포함
+                "http://stowbase.com",       // 프로토콜 포함
+                "stowbase.com:8080",         // 포트 포함
                 "한글.com"                  // 비ASCII
         })
         @DisplayName("형식 잘못된 도메인은 false 를 반환한다")
@@ -109,7 +109,7 @@ class DomainValidatorTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"drive.thinkfree.com", "add.thinkfree.com", "192.168.0.10"})
+        @ValueSource(strings = {"stowbase.example.com", "add.example.com", "192.168.0.10"})
         @DisplayName("isValidDomainOrIpv4: 도메인 또는 IPv4 어느 쪽이든 통과")
         void domainOrIpv4(String host) {
             assertThat(DomainValidator.isValidDomainOrIpv4(host)).isTrue();
@@ -117,7 +117,7 @@ class DomainValidatorTest {
 
         @ParameterizedTest
         @NullAndEmptySource
-        @ValueSource(strings = {"localhost", "Drive.Thinkfree.com", "256.1.1.1", "drive", "-a.com"})
+        @ValueSource(strings = {"localhost", "Stowbase.Example.com", "256.1.1.1", "stowbase", "-a.com"})
         @DisplayName("isValidDomainOrIpv4: 둘 다 아니면 거부(점 없는 호스트명·대문자·잘못된 IP)")
         void neitherDomainNorIpv4(String host) {
             assertThat(DomainValidator.isValidDomainOrIpv4(host)).isFalse();
@@ -139,7 +139,7 @@ class DomainValidatorTest {
         @ParameterizedTest
         @NullAndEmptySource
         @ValueSource(strings = {"192.168.0.10", "acme.256.1.1.1", "Acme.192.168.0.10", "-acme.192.168.0.10", "acme..192.168.0.10",
-                "acme.192.168.0", "acme.drive.thinkfree.com"})
+                "acme.192.168.0", "acme.stowbase.example.com"})
         @DisplayName("isValidLabelsOnIpv4: 순수 IPv4·잘못된 옥텟·라벨 규칙 위반·도메인 TLD 는 아니다")
         void rejectsNonLabelsOnIpv4(String host) {
             assertThat(DomainValidator.isValidLabelsOnIpv4(host)).isFalse();
@@ -163,16 +163,16 @@ class DomainValidatorTest {
         @Test
         @DisplayName("정상 도메인은 예외를 던지지 않는다")
         void doesNotThrowForValid() {
-            assertDoesNotThrow(() -> DomainValidator.validateOrThrow("tenanta.thinkfree.com", TenantErrorCode.INVALID_TENANT_DOMAIN));
+            assertDoesNotThrow(() -> DomainValidator.validateOrThrow("tenanta.example.com", TenantErrorCode.INVALID_TENANT_DOMAIN));
         }
 
         @ParameterizedTest
         @ValueSource(strings = {
-                "drive",
-                "Drive.com",
-                "drive_a.com",
-                "drive..com",
-                "-drive.com"
+                "stowbase",
+                "Stowbase.com",
+                "stowbase_a.com",
+                "stowbase..com",
+                "-stowbase.com"
         })
         @DisplayName("형식 잘못된 도메인은 INVALID_TENANT_DOMAIN 예외를 던진다")
         void throwsForInvalid(String domain) {

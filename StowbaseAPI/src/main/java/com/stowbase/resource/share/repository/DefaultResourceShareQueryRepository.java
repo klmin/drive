@@ -1,8 +1,8 @@
-package com.thinkfree.drive.resource.share.repository;
+package com.stowbase.resource.share.repository;
 
-import com.thinkfree.drive.resource.query.ResourceListQuery;
-import com.thinkfree.drive.resource.repository.ResourceJooq;
-import com.thinkfree.drive.resource.share.data.ResourceSharedData;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.resource.repository.ResourceJooq;
+import com.stowbase.resource.share.data.ResourceSharedData;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.impl.SQLDataType;
@@ -10,8 +10,8 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.resource.repository.ResourceJooq.*;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.resource.repository.ResourceJooq.*;
 import static org.jooq.impl.DSL.val;
 
 /**

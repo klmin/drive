@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.exception;
+package com.stowbase.sso.exception;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ErrorCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,7 +23,7 @@ public enum SsoErrorCode implements ErrorCode {
     INVALID_SSO_SESSION_TOKEN(HttpStatus.BAD_REQUEST,         "SSO_012", "유효하지 않은 토큰입니다."),
     INTERNAL_ERROR          (HttpStatus.INTERNAL_SERVER_ERROR,"SSO_013", "SSO 처리 중 오류가 발생했습니다."),
     JWT_INVALID_TOKEN       (HttpStatus.UNAUTHORIZED,         "SSO_014", "JWT 토큰 검증에 실패했습니다."),
-    JWT_USER_NOT_FOUND      (HttpStatus.NOT_FOUND,            "SSO_015", "Drive에 등록되지 않은 사용자입니다."),
+    JWT_USER_NOT_FOUND      (HttpStatus.NOT_FOUND,            "SSO_015", "Stowbase에 등록되지 않은 사용자입니다."),
     JWT_CONFIG_NOT_FOUND    (HttpStatus.BAD_REQUEST,          "SSO_016", "요청한 issuer에 해당하는 JWT SSO 설정이 없습니다."),
     JWT_USER_CONFLICT       (HttpStatus.CONFLICT,             "SSO_017", "현재 로그인된 사용자와 다른 사용자의 토큰입니다."),
     OIDC_USER_NOT_FOUND       (HttpStatus.NOT_FOUND,             "SSO_018", "유저를 찾을 수 없습니다."),

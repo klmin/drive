@@ -1,27 +1,27 @@
-package com.thinkfree.drive.resource.repository;
+package com.stowbase.resource.repository;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.CursorWalk;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.data.ResourceData;
-import com.thinkfree.drive.resource.data.ResourceDeleteParentData;
-import com.thinkfree.drive.resource.data.ResourceHierarchyData;
-import com.thinkfree.drive.resource.data.ResourceTokenAccessData;
-import com.thinkfree.drive.resource.data.ResourceTreeData;
-import com.thinkfree.drive.resource.data.ResourceUsageSummaryData;
-import com.thinkfree.drive.resource.data.ResourceVersionHierarchyData;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.*;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.CursorWalk;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.data.ResourceData;
+import com.stowbase.resource.data.ResourceDeleteParentData;
+import com.stowbase.resource.data.ResourceHierarchyData;
+import com.stowbase.resource.data.ResourceTokenAccessData;
+import com.stowbase.resource.data.ResourceTreeData;
+import com.stowbase.resource.data.ResourceUsageSummaryData;
+import com.stowbase.resource.data.ResourceVersionHierarchyData;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.*;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -303,7 +303,7 @@ class DefaultResourceQueryRepositoryTest extends RepositoryTest {
     @Test
     @DisplayName("findAll — 필터(확장자·타입·소유자 아이디·수정일 범위)·삭제 목록")
     void findAllFilters() {
-        LocalDate today = LocalDate.now(DriveTime.zone());
+        LocalDate today = LocalDate.now(StowbaseTime.zone());
         List<String> all = List.of("2", "10", "a", "b", "sub", "2a.txt", "2b.txt", "c.pdf", "m.docx", "same1.txt", "z.txt");
         List<String> top2 = List.of("root", "top.txt");
         List<String> none = List.of();
@@ -317,11 +317,11 @@ class DefaultResourceQueryRepositoryTest extends RepositoryTest {
                 new FilterCase("admin", b -> b.userId("admin"), all, top2, none),
                 new FilterCase("nobody", b -> b.userId("nobody"), none, none, none),
                 new FilterCase("빈 아이디", b -> b.userId(""), all, top2, none),
-                new FilterCase("오늘", b -> b.from(DriveTime.startOfDay(today.minusDays(1))).to(DriveTime.endExclusive(today.plusDays(1))),
+                new FilterCase("오늘", b -> b.from(StowbaseTime.startOfDay(today.minusDays(1))).to(StowbaseTime.endExclusive(today.plusDays(1))),
                         List.of("2", "10", "sub", "2a.txt", "2b.txt", "c.pdf"), top2, none),
-                new FilterCase("2029~2030", b -> b.from(DriveTime.startOfDay(LocalDate.of(2029, 1, 1))).to(DriveTime.endExclusive(LocalDate.of(2030, 12, 31))),
+                new FilterCase("2029~2030", b -> b.from(StowbaseTime.startOfDay(LocalDate.of(2029, 1, 1))).to(StowbaseTime.endExclusive(LocalDate.of(2030, 12, 31))),
                         List.of("a", "b", "m.docx", "same1.txt", "z.txt"), none, none),
-                new FilterCase("from 만(to 없음 → 범위 조건 없음)", b -> b.from(DriveTime.startOfDay(today)), all, top2, none),
+                new FilterCase("from 만(to 없음 → 범위 조건 없음)", b -> b.from(StowbaseTime.startOfDay(today)), all, top2, none),
                 new FilterCase("삭제", b -> b.isDelete(true), List.of("gone.txt"), List.of("trash-root"), List.of("trash-child")),
                 new FilterCase("삭제 null", b -> b.isDelete(null), none, none, none));
 
@@ -444,10 +444,10 @@ class DefaultResourceQueryRepositoryTest extends RepositoryTest {
         }
         return switch (sort) {
             case SIZE -> last.getSizeCursorValue();
-            case UPDATE -> local ? LocalDateTime.ofInstant(last.getUpdateDate(), DriveTime.zone()).format(LOCAL_CURSOR) : last.getUpdateDate();
+            case UPDATE -> local ? LocalDateTime.ofInstant(last.getUpdateDate(), StowbaseTime.zone()).format(LOCAL_CURSOR) : last.getUpdateDate();
             case OPEN -> {
                 java.time.Instant at = last.getRecentUpdateDate() != null ? last.getRecentUpdateDate() : last.getUpdateDate();
-                yield local ? LocalDateTime.ofInstant(at, DriveTime.zone()).format(LOCAL_CURSOR) : at;
+                yield local ? LocalDateTime.ofInstant(at, StowbaseTime.zone()).format(LOCAL_CURSOR) : at;
             }
             default -> throw new IllegalStateException();
         };
@@ -489,7 +489,7 @@ class DefaultResourceQueryRepositoryTest extends RepositoryTest {
         Resource r = Resource.builder().userSeq(userSeq).ownerSeq(userSeq).latestOwnerSeq(userSeq).resourceType(ResourceType.FILE)
                 .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
                 .copyNumber(0).ext(ext).contentType("application/octet-stream").sizeByte(size)
-                .versionRegisterDate(DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
+                .versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
         repository.save(r);
         r.initResourceSaveName();
         repository.flush();

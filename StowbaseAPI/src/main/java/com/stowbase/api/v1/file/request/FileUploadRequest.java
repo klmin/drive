@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.file.request;
+package com.stowbase.api.v1.file.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
+import com.stowbase.resource.enums.ResourceSaveType;
 import jakarta.validation.constraints.NotNull;
 import org.springframework.web.multipart.MultipartFile;
 

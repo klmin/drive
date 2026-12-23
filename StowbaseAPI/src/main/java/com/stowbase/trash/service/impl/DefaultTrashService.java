@@ -1,12 +1,12 @@
-package com.thinkfree.drive.trash.service.impl;
+package com.stowbase.trash.service.impl;
 
-import com.thinkfree.drive.trash.converter.TrashConverter;
-import com.thinkfree.drive.trash.dto.TrashSaveDto;
-import com.thinkfree.drive.trash.exception.TrashErrorCode;
-import com.thinkfree.drive.trash.query.TrashDeleteQuery;
-import com.thinkfree.drive.trash.repository.TrashRepository;
-import com.thinkfree.drive.trash.service.TrashService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.trash.converter.TrashConverter;
+import com.stowbase.trash.dto.TrashSaveDto;
+import com.stowbase.trash.exception.TrashErrorCode;
+import com.stowbase.trash.query.TrashDeleteQuery;
+import com.stowbase.trash.repository.TrashRepository;
+import com.stowbase.trash.service.TrashService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,7 +32,7 @@ public class DefaultTrashService implements TrashService {
     @Override
     public void delete(TrashDeleteQuery query) {
         var result = trashRepository.delete(query);
-        DriveAssert.throwIfZero(result, TrashErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfZero(result, TrashErrorCode.DELETE_FAIL);
     }
     
     @Override

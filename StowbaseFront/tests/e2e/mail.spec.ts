@@ -47,7 +47,7 @@ test('비밀번호 재설정 — 메일의 링크로 바꾸고, 링크는 한 �
     const link = HTML.match(/href="([^"]*reset-password[^"]*)"/)?.[1].replaceAll('&amp;', '&');
     expect(link).toContain(prefix);
     await page.goto(link!);
-    await expect(page).toHaveTitle('비밀번호 재설정 - Drive');
+    await expect(page).toHaveTitle('비밀번호 재설정 - Stowbase');
     await page.getByPlaceholder('새 비밀번호', { exact: true }).fill(newPassword);
     await page.getByPlaceholder('새 비밀번호 확인').fill(newPassword);
     await page.getByRole('dialog').getByRole('button').last().click();

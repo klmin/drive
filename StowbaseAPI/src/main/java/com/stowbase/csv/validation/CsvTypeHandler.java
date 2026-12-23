@@ -1,6 +1,6 @@
-package com.thinkfree.drive.csv.validation;
+package com.stowbase.csv.validation;
 
-import com.thinkfree.drive.csv.model.CsvFieldMeta;
+import com.stowbase.csv.model.CsvFieldMeta;
 
 public interface CsvTypeHandler<T> {
     T convert(String value);

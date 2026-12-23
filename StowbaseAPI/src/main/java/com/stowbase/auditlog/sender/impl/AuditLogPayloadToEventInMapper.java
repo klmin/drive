@@ -1,12 +1,12 @@
-package com.thinkfree.drive.auditlog.sender.impl;
+package com.stowbase.auditlog.sender.impl;
 
 import com.maxmind.geoip2.record.Country;
-import com.thinkfree.drive.auditlog.enums.AccessMethod;
-import com.thinkfree.drive.auditlog.enums.EventCategory;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.tenant.TenantNameResolver;
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
-import com.thinkfree.drive.userlog.service.IpLocationService;
+import com.stowbase.auditlog.enums.AccessMethod;
+import com.stowbase.auditlog.enums.EventCategory;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.lookup.tenant.TenantNameResolver;
+import com.stowbase.auditlog.payload.AuditLogPayload;
+import com.stowbase.userlog.service.IpLocationService;
 import com.thinkfree.governance.sdk.model.Account;
 import com.thinkfree.governance.sdk.model.Actor;
 import com.thinkfree.governance.sdk.model.Change;
@@ -25,18 +25,18 @@ import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * {@link AuditLogPayload}(TFD 감사 이벤트 1건)를 Governance {@link EventIn}으로 변환한다(TFD 연동 최종본 기준).
+ * {@link AuditLogPayload}(Stowbase 감사 이벤트 1건)를 Governance {@link EventIn}으로 변환한다(Stowbase 연동 최종본 기준).
  * <p>
  * 매핑 요지(자세한 근거는 연동 문서):
  * <ul>
- *   <li>eventType: TFD eventName과 동일명. 단 LOGIN_SUCCESS/LOGIN_FAILED만 {@code LOGIN}으로 합침(성공/실패는 outcome.status).
+ *   <li>eventType: Stowbase eventName과 동일명. 단 LOGIN_SUCCESS/LOGIN_FAILED만 {@code LOGIN}으로 합침(성공/실패는 outcome.status).
  *       LOGOUT은 별개 eventType(로그인 조회에 안 섞임). 원본 이름은 sourceEventType에 보존.</li>
  *   <li>before/after: {@code change.before}/{@code change.after}. JSON 문자열은 객체로 파싱, 단일값은 문자열 그대로.
  *       단 공유 권한·범위 변경은 {@code change}가 아니라 {@code targets}가 담는다.</li>
- *   <li>eventCategory: 최상위 {@code sourceEventCategory}(서버 조회 필터가 읽는 자리). TFD 고유값은 {@code sourceMetadata.tfd}.</li>
+ *   <li>eventCategory: 최상위 {@code sourceEventCategory}(서버 조회 필터가 읽는 자리). Stowbase 고유값은 {@code sourceMetadata.tfd}.</li>
  *   <li>sourceMetadata.tfd.countryCode/countryName: ip를 GeoIP mmdb로 조회해 판별되면 기록(추후 대비, 조회 미사용).
  *       사설 IP 등 판별 불가 시 생략.</li>
- *   <li>object.type: FILE/FOLDER/USER/SETTING(eventName·category로 도출), storage=TFD. USER면 email도 채운다.</li>
+ *   <li>object.type: FILE/FOLDER/USER/SETTING(eventName·category로 도출), storage=Stowbase. USER면 email도 채운다.</li>
  *   <li>outcome.status: SUCCESS/FAIL(성공은 이름에 안 섞음).</li>
  * </ul>
  * schemaVersion·eventId는 SDK 클라이언트가 생성하므로 여기서 설정하지 않는다.
@@ -135,7 +135,7 @@ public class AuditLogPayloadToEventInMapper {
         return builder.build();
     }
 
-    // TFD eventName → eventType. 로그인 시도(성공/실패)는 LOGIN 하나로 통일하고 성공/실패는 outcome.status로 구분.
+    // Stowbase eventName → eventType. 로그인 시도(성공/실패)는 LOGIN 하나로 통일하고 성공/실패는 outcome.status로 구분.
     // LOGOUT은 로그인과 별개 행위라 독립 eventType(거버넌스 분류 기준 — LOGIN 조회에 LOGOUT 미포함). 나머지는 동일명.
     // (eventType·sourceEventType 둘 다 이 값을 쓴다 — 원본명을 따로 보존하지 않음)
     private String resolveEventType(EventName eventName) {
@@ -164,7 +164,7 @@ public class AuditLogPayloadToEventInMapper {
         return origin.build();
     }
 
-    // 성공을 이름에 섞지 않는다: status는 SUCCESS/FAIL만. (실패 사유코드는 TFD payload에 없어 생략)
+    // 성공을 이름에 섞지 않는다: status는 SUCCESS/FAIL만. (실패 사유코드는 Stowbase payload에 없어 생략)
     private Outcome buildOutcome(AuditLogPayload p) {
         boolean success = p.getOutcomeStatus() == null || "SUCCESS".equalsIgnoreCase(p.getOutcomeStatus());
         return Outcome.newBuilder().setStatus(success ? "SUCCESS" : "FAIL").build();
@@ -418,7 +418,7 @@ public class AuditLogPayloadToEventInMapper {
     }
 
     /**
-     * sourceMetadata.tfd — 표준 자리가 없는 TFD 고유값만. eventCategory는 최상위 sourceEventCategory로 올라갔다.
+     * sourceMetadata.tfd — 표준 자리가 없는 Stowbase 고유값만. eventCategory는 최상위 sourceEventCategory로 올라갔다.
      * objectUserId는 예전엔 여기 담았지만, 대상이 계정(USER)이면 항상 object.email로 실리므로(현재 objectUserId를
      * 채우는 모든 호출 경로가 USER 타입) 더 이상 중복해서 담지 않는다.
      */

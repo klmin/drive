@@ -1,4 +1,4 @@
-package com.thinkfree.drive.external.ceph.dashboard.response;
+package com.stowbase.external.ceph.dashboard.response;
 
 public record CephAuthResponse
 (

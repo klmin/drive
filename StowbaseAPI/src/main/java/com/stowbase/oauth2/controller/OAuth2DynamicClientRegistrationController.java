@@ -1,12 +1,12 @@
-package com.thinkfree.drive.oauth2.controller;
+package com.stowbase.oauth2.controller;
 
-import com.thinkfree.drive.oauth2.constants.OAuth2Constants;
-import com.thinkfree.drive.oauth2.exception.InvalidClientRegistrationException;
-import com.thinkfree.drive.oauth2.request.OAuth2ClientRegistrationRequest;
-import com.thinkfree.drive.oauth2.response.OAuth2ClientRegistrationResponse;
-import com.thinkfree.drive.oauth2.response.OAuth2RegistrationErrorResponse;
-import com.thinkfree.drive.oauth2.service.OAuth2ClientRegistrationRateLimiter;
-import com.thinkfree.drive.oauth2.usecase.OAuth2ClientRegistrationUseCase;
+import com.stowbase.oauth2.constants.OAuth2Constants;
+import com.stowbase.oauth2.exception.InvalidClientRegistrationException;
+import com.stowbase.oauth2.request.OAuth2ClientRegistrationRequest;
+import com.stowbase.oauth2.response.OAuth2ClientRegistrationResponse;
+import com.stowbase.oauth2.response.OAuth2RegistrationErrorResponse;
+import com.stowbase.oauth2.service.OAuth2ClientRegistrationRateLimiter;
+import com.stowbase.oauth2.usecase.OAuth2ClientRegistrationUseCase;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpHeaders;

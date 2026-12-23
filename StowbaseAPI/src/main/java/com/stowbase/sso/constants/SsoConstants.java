@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.constants;
+package com.stowbase.sso.constants;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

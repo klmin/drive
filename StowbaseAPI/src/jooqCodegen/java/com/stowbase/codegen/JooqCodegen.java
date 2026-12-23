@@ -1,4 +1,4 @@
-package com.thinkfree.drive.codegen;
+package com.stowbase.codegen;
 
 import org.flywaydb.core.Flyway;
 import org.jooq.codegen.GenerationTool;

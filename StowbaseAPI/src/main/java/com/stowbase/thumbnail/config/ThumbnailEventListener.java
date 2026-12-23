@@ -1,8 +1,8 @@
-package com.thinkfree.drive.thumbnail.config;
+package com.stowbase.thumbnail.config;
 
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.model.OutboxTopics;
-import com.thinkfree.drive.thumbnail.service.ThumbnailGenerator;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.model.OutboxTopics;
+import com.stowbase.thumbnail.service.ThumbnailGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -20,7 +20,7 @@ public class ThumbnailEventListener {
 
     @KafkaListener(
             id = "thumbnail-content",
-            groupId = "drive-thumbnail-content",
+            groupId = "stowbase-thumbnail-content",
             topics = OutboxTopics.RESOURCE_CONTENT,
             containerFactory = ThumbnailConfig.CONTAINER_FACTORY)
     public void onContent(String value) {
@@ -29,7 +29,7 @@ public class ThumbnailEventListener {
 
     @KafkaListener(
             id = "thumbnail-request",
-            groupId = "drive-thumbnail-request",
+            groupId = "stowbase-thumbnail-request",
             topics = OutboxTopics.THUMBNAIL,
             containerFactory = ThumbnailConfig.CONTAINER_FACTORY)
     public void onRequest(String value) {

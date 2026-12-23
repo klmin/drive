@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.auth.mfa.controller;
+package com.stowbase.api.v1.auth.mfa.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.auth.mfa.request.MfaConfirmRequest;
-import com.thinkfree.drive.api.v1.auth.mfa.request.MfaSetupRequest;
-import com.thinkfree.drive.api.v1.auth.mfa.request.MfaVerifyRequest;
-import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupResponse;
-import com.thinkfree.drive.api.v1.auth.mfa.usecase.AuthMfaUseCase;
-import com.thinkfree.drive.api.v1.auth.response.LoginResponse;
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.auth.mfa.request.MfaConfirmRequest;
+import com.stowbase.api.v1.auth.mfa.request.MfaSetupRequest;
+import com.stowbase.api.v1.auth.mfa.request.MfaVerifyRequest;
+import com.stowbase.api.v1.auth.mfa.response.MfaSetupResponse;
+import com.stowbase.api.v1.auth.mfa.usecase.AuthMfaUseCase;
+import com.stowbase.api.v1.auth.response.LoginResponse;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;

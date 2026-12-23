@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.tool.response;
+package com.stowbase.mcp.tool.response;
 
 import java.util.List;
 import java.util.Map;

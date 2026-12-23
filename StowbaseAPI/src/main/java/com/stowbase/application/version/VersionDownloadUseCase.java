@@ -1,15 +1,15 @@
-package com.thinkfree.drive.application.version;
+package com.stowbase.application.version;
 
-import com.thinkfree.drive.application.file.info.FileStreamInfo;
-import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
-import com.thinkfree.drive.application.version.command.VersionDownloadCommand;
-import com.thinkfree.drive.application.version.converter.VersionCommandConverter;
-import com.thinkfree.drive.download.service.DownloadTokenAccessGuard;
-import com.thinkfree.drive.download.service.DownloadTokenService;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.resource.version.service.ResourceVersionFindService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.file.info.FileStreamInfo;
+import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
+import com.stowbase.application.version.command.VersionDownloadCommand;
+import com.stowbase.application.version.converter.VersionCommandConverter;
+import com.stowbase.download.service.DownloadTokenAccessGuard;
+import com.stowbase.download.service.DownloadTokenService;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.resource.version.service.ResourceVersionFindService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

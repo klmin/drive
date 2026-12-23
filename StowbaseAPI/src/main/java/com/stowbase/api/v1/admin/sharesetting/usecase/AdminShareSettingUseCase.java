@@ -1,21 +1,21 @@
-package com.thinkfree.drive.api.v1.admin.sharesetting.usecase;
+package com.stowbase.api.v1.admin.sharesetting.usecase;
 
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
-import com.thinkfree.drive.api.v1.admin.sharesetting.converter.AdminShareSettingRequestConverter;
-import com.thinkfree.drive.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
-import com.thinkfree.drive.api.v1.admin.sharesetting.response.AdminShareSettingResponse;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.cleanup.share.global.service.GlobalShareReconcileService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.share.exception.ShareErrorCode;
-import com.thinkfree.drive.share.setting.facade.ShareSettingFacade;
-import com.thinkfree.drive.share.setting.result.EffectiveShareSetting;
-import com.thinkfree.drive.share.setting.service.ShareSettingService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.util.SecurityUtil;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.api.v1.admin.sharesetting.converter.AdminShareSettingRequestConverter;
+import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
+import com.stowbase.api.v1.admin.sharesetting.response.AdminShareSettingResponse;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.share.exception.ShareErrorCode;
+import com.stowbase.share.setting.facade.ShareSettingFacade;
+import com.stowbase.share.setting.result.EffectiveShareSetting;
+import com.stowbase.share.setting.service.ShareSettingService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.util.SecurityUtil;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -67,7 +67,7 @@ public class AdminShareSettingUseCase {
         int tenantSeq = TenantContext.getOrThrow();
         var resolved = shareSettingFacade.resolveWithEnforced(tenantSeq);
 
-        DriveAssert.throwIfTrue(resolved.enforced(), ShareErrorCode.SUPER_ADMIN_SHARE_ENFORCED);
+        StowbaseAssert.throwIfTrue(resolved.enforced(), ShareErrorCode.SUPER_ADMIN_SHARE_ENFORCED);
 
         EffectiveShareSetting old = resolved.effective();
 

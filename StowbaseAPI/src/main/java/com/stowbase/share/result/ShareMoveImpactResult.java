@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.result;
+package com.stowbase.share.result;
 
-import com.thinkfree.drive.share.enums.ShareCleanupAction;
+import com.stowbase.share.enums.ShareCleanupAction;
 
 public record ShareMoveImpactResult
 (

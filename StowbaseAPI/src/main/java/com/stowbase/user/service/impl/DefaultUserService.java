@@ -1,54 +1,54 @@
-package com.thinkfree.drive.user.service.impl;
+package com.stowbase.user.service.impl;
 
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.common.validation.EmailValidator;
-import com.thinkfree.drive.common.validation.ProfileImageValidator;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.event.user.UserPasswordResetRequestedEvent;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.GlobalErrorCode;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.security.TenantGuard;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.admin.dto.AdminUserUpdateDto;
-import com.thinkfree.drive.user.converter.UserConverter;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.dto.*;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.ProfileType;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.repository.UserQueryRepository;
-import com.thinkfree.drive.user.repository.UserRepository;
-import com.thinkfree.drive.user.role.dto.UserRoleAssignmentDto;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.user.token.entity.PasswordResetToken;
-import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
-import com.thinkfree.drive.util.Base62TokenGenerator;
-import com.thinkfree.drive.valid.DriveAssert;
-import com.thinkfree.drive.weboffice.support.CursorColors;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.branding.service.BrandingMetaService;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.validation.EmailValidator;
+import com.stowbase.common.validation.ProfileImageValidator;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.event.user.UserPasswordResetRequestedEvent;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.GlobalErrorCode;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.security.TenantGuard;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.admin.dto.AdminUserUpdateDto;
+import com.stowbase.user.converter.UserConverter;
+import com.stowbase.user.data.LoginAttempt;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.dto.*;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.ProfileType;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.repository.UserQueryRepository;
+import com.stowbase.user.repository.UserRepository;
+import com.stowbase.user.role.dto.UserRoleAssignmentDto;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.role.service.UserRoleService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.user.token.entity.PasswordResetToken;
+import com.stowbase.user.token.repository.PasswordResetTokenRepository;
+import com.stowbase.util.Base62TokenGenerator;
+import com.stowbase.valid.StowbaseAssert;
+import com.stowbase.weboffice.support.CursorColors;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -212,19 +212,19 @@ public class DefaultUserService implements UserService {
     @Transactional
     public void increaseUseQuotaByte(Long additionalBytes, int userSeq) {
         var result = userRepository.addUseQuotaByte(userSeq, additionalBytes);
-        DriveAssert.throwIfZero(result, QuotaErrorCode.UPDATE_FAIL);
+        StowbaseAssert.throwIfZero(result, QuotaErrorCode.UPDATE_FAIL);
     }
 
     @Transactional
     public void decreaseUseQuotaByte(Long additionalBytes, int userSeq) {
         var result = userRepository.addUseQuotaByte(userSeq, additionalBytes == null ? null : -additionalBytes);
-        DriveAssert.throwIfZero(result, QuotaErrorCode.DECREASE_FAIL);
+        StowbaseAssert.throwIfZero(result, QuotaErrorCode.DECREASE_FAIL);
     }
 
     /** 고칠 행(관리 엔티티) — 없으면 USER_NOT_FOUND */
     private User requireUser(Integer userSeq) {
         User user = userSeq == null ? null : userRepository.findById(userSeq);
-        DriveAssert.throwIfNull(user, UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfNull(user, UserErrorCode.USER_NOT_FOUND);
         return user;
     }
 
@@ -367,7 +367,7 @@ public class DefaultUserService implements UserService {
         String fileName = "user-" + userSeq + ".png";
         return storageKey.equals(ProfileType.PROFILE.buildStoragePath(null, fileName))
                 || (storageKey.startsWith(ProfileType.PROFILE.buildStoragePath(null, ""))
-                        && storageKey.endsWith(DriveConstants.PATH_SEPARATOR + fileName));
+                        && storageKey.endsWith(StowbaseConstants.PATH_SEPARATOR + fileName));
     }
 
     /** 롤백되면 방금 올린 객체를 지운다 — DB 에 키가 남지 않으므로 고아가 된다. */
@@ -405,7 +405,7 @@ public class DefaultUserService implements UserService {
 
     public ProfileImageResult downloadAnonymousProfileImage(int animal, int color) {
         // 비로그인 경로 — 범위를 벗어나면 배열 인덱스 예외(500) 대신 400
-        DriveAssert.throwIfTrue(
+        StowbaseAssert.throwIfTrue(
                 animal < 1 || animal > ANONYMOUS_ANIMAL_FILE_NAMES.length || color < 1 || color > CursorColors.count(),
                 GlobalErrorCode.VALIDATION_ERROR);
         String classpath =
@@ -446,12 +446,12 @@ public class DefaultUserService implements UserService {
 
         // currentPwd와 현재 유저 비밀번호 일치하는지 검증 -> 일치하지않으면 실패
         if (currentPwd != null && !findUser.getEncPwd().isSamePassword(currentPwd, ENCODER)) {
-            DriveAssert.throwIfFalse(false, UserErrorCode.PASSWORD_NOT_MATCH);
+            StowbaseAssert.throwIfFalse(false, UserErrorCode.PASSWORD_NOT_MATCH);
         }
 
         // newPwd와 현재 유저 비밀번호가 일치하는지 검증 -> 일치하면 실패
         if (findUser.getEncPwd().isSamePassword(newPwd, ENCODER)) {
-            DriveAssert.throwIfFalse(false, UserErrorCode.NEW_PASSWORD_SAME_AS_OLD);
+            StowbaseAssert.throwIfFalse(false, UserErrorCode.NEW_PASSWORD_SAME_AS_OLD);
         }
 
         // 판정·감사용 DTO(findUser)와 별도로 고칠 행을 로드 — 비밀번호 + 실패 횟수 초기화(ACTIVE 일 때)를 변경 감지로
@@ -515,7 +515,7 @@ public class DefaultUserService implements UserService {
                 isSeat,
                 constrainValue,
                 updated);
-        DriveAssert.throwIfFalse(updated > 0, UserErrorCode.ACTIVATE_FAIL);
+        StowbaseAssert.throwIfFalse(updated > 0, UserErrorCode.ACTIVATE_FAIL);
 
         log.info("{ UserService } : 사용자 활성화 완료");
     }
@@ -524,13 +524,13 @@ public class DefaultUserService implements UserService {
     public void deactivateUser(Integer loginUserSeq, Integer userSeq) {
         log.info("{ UserService } : 사용자 비활성화 ");
 
-        if (Objects.equals(loginUserSeq, userSeq) || userSeq == DriveConstants.SUPER_ADMIN_USER_SEQ) {
+        if (Objects.equals(loginUserSeq, userSeq) || userSeq == StowbaseConstants.SUPER_ADMIN_USER_SEQ) {
             throw ApiRuntimeException.type(UserErrorCode.CANNOT_DEACTIVATE_SELF_OR_DEFAULT_ADMIN);
         }
 
         // 없거나 이미 INACTIVE·DELETED 면 실패. 잠근 뒤 판정 — 영구 삭제와 겹치면 옛 상태를 보고 삭제된 계정을 되살린다. 수정자·수정일은 Auditing
         User user = userSeq == null ? null : userRepository.lockUser(userSeq);
-        DriveAssert.throwIfFalse(user != null && user.deactivate(), UserErrorCode.INACTIVATE_FAIL);
+        StowbaseAssert.throwIfFalse(user != null && user.deactivate(), UserErrorCode.INACTIVATE_FAIL);
 
         log.info("{ UserService } : 사용자 비활성화 완료");
     }
@@ -539,7 +539,7 @@ public class DefaultUserService implements UserService {
     @Transactional
     public void withdraw(int userSeq, Instant pendingDeleteDate, Instant deleteScheduleTime) {
         User user = userRepository.lockUser(userSeq);
-        DriveAssert.throwIfFalse(
+        StowbaseAssert.throwIfFalse(
                 user != null && user.withdraw(pendingDeleteDate, deleteScheduleTime),
                 UserErrorCode.WITHDRAW_PENDING_FAIL);
     }
@@ -549,7 +549,7 @@ public class DefaultUserService implements UserService {
     public void setupMfaTotp(int userSeq, String mfaSecretKey) {
         var query = userConverter.toSetupMfaQuery(userSeq, mfaSecretKey);
         var result = userRepository.setupMfaTotp(query);
-        DriveAssert.throwIfZero(result, UserErrorCode.MFA_SETUP_FAIL);
+        StowbaseAssert.throwIfZero(result, UserErrorCode.MFA_SETUP_FAIL);
     }
 
     @Transactional
@@ -557,7 +557,7 @@ public class DefaultUserService implements UserService {
     public void confirmMfaTotp(int userSeq, Instant mfaConfirmDate, Instant cutoffAt) {
         var query = userConverter.toConfirmMfaQuery(userSeq, mfaConfirmDate, cutoffAt);
         var result = userRepository.confirmMfaTotp(query);
-        DriveAssert.throwIfZero(result, UserErrorCode.MFA_CONFIRM_FAIL);
+        StowbaseAssert.throwIfZero(result, UserErrorCode.MFA_CONFIRM_FAIL);
     }
 
     @Transactional
@@ -572,7 +572,7 @@ public class DefaultUserService implements UserService {
     public void cancelMfa(int userSeq, int tenantSeq) {
         // 없거나 사용 중(ENABLED)이 아니거나 다른 테넌트면 실패(구 JPQL 0행과 같음). 수정자·수정일은 Auditing
         User user = userRepository.findById(userSeq);
-        DriveAssert.throwIfFalse(user != null && user.cancelMfa(tenantSeq), UserErrorCode.MFA_CANCEL_FAIL);
+        StowbaseAssert.throwIfFalse(user != null && user.cancelMfa(tenantSeq), UserErrorCode.MFA_CANCEL_FAIL);
     }
 
     @Transactional
@@ -589,7 +589,7 @@ public class DefaultUserService implements UserService {
     }
 
     private void sendPasswordResetLink(UserDetailData user) {
-        DriveAssert.throwIfNull(user, UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfNull(user, UserErrorCode.USER_NOT_FOUND);
         TenantGuard.verifyOwnership(user.getTenantSeq(), UserErrorCode.USER_NOT_FOUND);
         // SYSTEM_MANAGED 보호 계정 비밀번호는 프로비저닝이 정한 비공개 값 — 재설정 메일도 보내지 않는다(SELF_MANAGED 보호 계정은 본인 재설정 허용)
         tenantPolicy.requireSelfPasswordChangeable(user.getUserSeq());
@@ -637,7 +637,7 @@ public class DefaultUserService implements UserService {
         User user = lockUserBySeq(resetContext.passwordResetToken().getUserSeq());
 
         // 1회용 보장 — 토큰을 먼저 소비(삭제 0행 = 이미 소비, 동시 요청 포함)하고 나서 비밀번호를 바꾼다
-        DriveAssert.throwIfZero(
+        StowbaseAssert.throwIfZero(
                 passwordResetTokenRepository.deleteByTokenHash(
                         resetContext.passwordResetToken().getTokenHash()),
                 UserErrorCode.INVALID_PASSWORD_RESET_TOKEN);
@@ -659,8 +659,8 @@ public class DefaultUserService implements UserService {
     private ResetContext resolveValidResetToken(String token) {
         String tokenHash = TokenHasher.hash(token);
         PasswordResetToken resetToken = passwordResetTokenRepository.findByTokenHash(tokenHash);
-        DriveAssert.throwIfNull(resetToken, UserErrorCode.INVALID_PASSWORD_RESET_TOKEN);
-        DriveAssert.throwIfTrue(
+        StowbaseAssert.throwIfNull(resetToken, UserErrorCode.INVALID_PASSWORD_RESET_TOKEN);
+        StowbaseAssert.throwIfTrue(
                 Instant.now().isAfter(resetToken.getExpirationDate()), UserErrorCode.EXPIRED_PASSWORD_RESET_TOKEN);
 
         UserDetailData user = userFindService.findDetailByUserSeq(resetToken.getUserSeq());

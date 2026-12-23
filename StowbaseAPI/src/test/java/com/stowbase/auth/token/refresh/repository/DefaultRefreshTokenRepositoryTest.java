@@ -1,7 +1,7 @@
-package com.thinkfree.drive.auth.token.refresh.repository;
+package com.stowbase.auth.token.refresh.repository;
 
-import com.thinkfree.drive.auth.token.refresh.entity.RefreshToken;
-import com.thinkfree.drive.common.RepositoryTest;
+import com.stowbase.auth.token.refresh.entity.RefreshToken;
+import com.stowbase.common.RepositoryTest;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

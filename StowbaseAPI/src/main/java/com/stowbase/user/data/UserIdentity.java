@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.data;
+package com.stowbase.user.data;
 
 /**
  * 계정 식별 값(읽기 전용) — 감사 기록의 대상·행위자 인자 타입. {@link UserDetailData}·{@link UserAuthData} 가 구현한다.

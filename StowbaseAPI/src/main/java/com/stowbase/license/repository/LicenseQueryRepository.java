@@ -1,7 +1,7 @@
-package com.thinkfree.drive.license.repository;
+package com.stowbase.license.repository;
 
-import com.thinkfree.drive.license.data.LicenseAuthStateData;
-import com.thinkfree.drive.license.data.LicenseVersion;
+import com.stowbase.license.data.LicenseAuthStateData;
+import com.stowbase.license.data.LicenseVersion;
 
 import java.time.Instant;
 import java.util.List;

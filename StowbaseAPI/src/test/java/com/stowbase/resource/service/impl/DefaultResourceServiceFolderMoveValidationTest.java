@@ -1,14 +1,14 @@
-package com.thinkfree.drive.resource.service.impl;
+package com.stowbase.resource.service.impl;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.resource.dto.ResourceMoveDto;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.resource.service.ResourceService;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.resource.dto.ResourceMoveDto;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.resource.service.ResourceService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

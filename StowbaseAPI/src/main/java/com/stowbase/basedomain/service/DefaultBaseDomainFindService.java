@@ -1,9 +1,9 @@
-package com.thinkfree.drive.basedomain.service;
+package com.stowbase.basedomain.service;
 
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.basedomain.exception.BaseDomainErrorCode;
-import com.thinkfree.drive.basedomain.repository.BaseDomainQueryRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.exception.BaseDomainErrorCode;
+import com.stowbase.basedomain.repository.BaseDomainQueryRepository;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,14 +23,14 @@ public class DefaultBaseDomainFindService implements BaseDomainFindService {
     @Override
     public BaseDomainData findCurrentOrThrow() {
         BaseDomainData current = baseDomainQueryRepository.findCurrent();
-        DriveAssert.throwIfNull(current, BaseDomainErrorCode.BASE_DOMAIN_NOT_FOUND);
+        StowbaseAssert.throwIfNull(current, BaseDomainErrorCode.BASE_DOMAIN_NOT_FOUND);
         return current;
     }
 
     @Override
     public BaseDomainData findByBaseDomainSeqOrThrow(Integer baseDomainSeq) {
         BaseDomainData base = baseDomainQueryRepository.findByBaseDomainSeq(baseDomainSeq);
-        DriveAssert.throwIfNull(base, BaseDomainErrorCode.BASE_DOMAIN_NOT_FOUND);
+        StowbaseAssert.throwIfNull(base, BaseDomainErrorCode.BASE_DOMAIN_NOT_FOUND);
         return base;
     }
 }

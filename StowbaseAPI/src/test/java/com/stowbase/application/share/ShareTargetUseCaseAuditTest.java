@@ -1,26 +1,26 @@
-package com.thinkfree.drive.application.share;
+package com.stowbase.application.share;
 
-import com.thinkfree.drive.application.share.command.ShareTargetItemCommand;
-import com.thinkfree.drive.application.share.command.ShareTargetReplaceCommand;
-import com.thinkfree.drive.application.share.validation.ShareWriteValidator;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.share.ShareAuditLookupService;
-import com.thinkfree.drive.auditlog.service.ShareAuditService;
-import com.thinkfree.drive.auditlog.support.ShareAuditSupport;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.data.ShareWithTargetsData;
-import com.thinkfree.drive.share.data.SharedResourceData;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.service.ShareFindService;
-import com.thinkfree.drive.share.target.dto.ShareTargetUpsertDto;
-import com.thinkfree.drive.share.target.key.ShareTargetDeleteKey;
-import com.thinkfree.drive.share.target.result.ShareTargetDeletionResult;
-import com.thinkfree.drive.share.target.result.ShareTargetReplaceResult;
-import com.thinkfree.drive.share.target.service.ShareTargetService;
-import com.thinkfree.drive.user.data.UserData;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.application.share.command.ShareTargetItemCommand;
+import com.stowbase.application.share.command.ShareTargetReplaceCommand;
+import com.stowbase.application.share.validation.ShareWriteValidator;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.lookup.share.ShareAuditLookupService;
+import com.stowbase.auditlog.service.ShareAuditService;
+import com.stowbase.auditlog.support.ShareAuditSupport;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.data.ShareWithTargetsData;
+import com.stowbase.share.data.SharedResourceData;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.service.ShareFindService;
+import com.stowbase.share.target.dto.ShareTargetUpsertDto;
+import com.stowbase.share.target.key.ShareTargetDeleteKey;
+import com.stowbase.share.target.result.ShareTargetDeletionResult;
+import com.stowbase.share.target.result.ShareTargetReplaceResult;
+import com.stowbase.share.target.service.ShareTargetService;
+import com.stowbase.user.data.UserData;
+import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -49,7 +49,7 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
 
     private static final int ACTOR_TENANT = 1;
     private static final int ACTOR_USER_SEQ = 10;
-    private static final String ACTOR_USER_ID = "user10@thinkfree.com";
+    private static final String ACTOR_USER_ID = "user10@example.com";
     private static final String ACTOR_USER_NAME = "사용자10";
     private static final long SHARE_SEQ = 1L;
     private static final long RESOURCE_SEQ = 100L;
@@ -60,17 +60,17 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
     @Mock private ShareAuditLookupService shareAuditLookupService;
     @Mock private ShareAuditService shareAuditService;
     @Mock private UserFindService userFindService;
-    @Mock private com.thinkfree.drive.application.share.converter.ShareTargetCommandConverter shareTargetCommandConverter;
+    @Mock private com.stowbase.application.share.converter.ShareTargetCommandConverter shareTargetCommandConverter;
 
     // 나머지 협력자는 감사 로그와 무관 - 기본 mock으로 주입만 됨
-    @Mock private com.thinkfree.drive.application.share.converter.SharedCommandConverter sharedCommandConverter;
-    @Mock private com.thinkfree.drive.application.share.converter.SharedInfoConverter sharedInfoConverter;
-    @Mock private com.thinkfree.drive.share.target.service.ShareTargetFindService shareTargetFindService;
-    @Mock private com.thinkfree.drive.cleanup.share.service.ShareCleanUpService shareCleanUpService;
-    @Mock private com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
+    @Mock private com.stowbase.application.share.converter.SharedCommandConverter sharedCommandConverter;
+    @Mock private com.stowbase.application.share.converter.SharedInfoConverter sharedInfoConverter;
+    @Mock private com.stowbase.share.target.service.ShareTargetFindService shareTargetFindService;
+    @Mock private com.stowbase.cleanup.share.service.ShareCleanUpService shareCleanUpService;
+    @Mock private com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry postProcessingOrchestratorRetry;
     @Mock private org.springframework.context.ApplicationEventPublisher publisher;
 
-    @Mock private com.thinkfree.drive.pii.share.PiiShareGuard piiShareGuard;
+    @Mock private com.stowbase.pii.share.PiiShareGuard piiShareGuard;
 
     @InjectMocks
     private ShareTargetUseCase shareTargetUseCase;
@@ -78,7 +78,7 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
     private UserData userData(int userSeq, int tenantSeq, String tenantName) {
         UserData u = Mockito.mock(UserData.class);
         given(u.getUserSeq()).willReturn(userSeq);
-        given(u.getUserId()).willReturn("user" + userSeq + "@thinkfree.com");
+        given(u.getUserId()).willReturn("user" + userSeq + "@example.com");
         given(u.getUserName()).willReturn("사용자" + userSeq);
         given(u.getTenantSeq()).willReturn(tenantSeq);
         given(u.getTenantName()).willReturn(tenantName);
@@ -139,7 +139,7 @@ class ShareTargetUseCaseAuditTest extends AuditMockTest {
         given(shareTargetService.replaceShareTargets(any()))
                 .willReturn(new ShareTargetReplaceResult(ACTOR_USER_SEQ, Set.of(22), deletionResult, Instant.now()));
 
-        var permissionChange = new ShareAuditSupport.TargetPermissionChange(20, "user20@thinkfree.com", "사용자20", "before20", "after20");
+        var permissionChange = new ShareAuditSupport.TargetPermissionChange(20, "user20@example.com", "사용자20", "before20", "after20");
         given(shareAuditService.targetPermissionChanges(beforeTargets, replacedTargets)).willReturn(List.of(permissionChange));
 
         var targets = List.of(

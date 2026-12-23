@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.apikey;
+package com.stowbase.application.apikey;
 
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.user.enums.RoleType;
 
 /**
  * 발급을 요청한 로그인 사용자. 발급 검증(권한 상한·대상·테넌트)의 기준이 된다.

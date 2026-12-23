@@ -1,8 +1,8 @@
-package com.thinkfree.drive.sso.identity.service;
+package com.stowbase.sso.identity.service;
 
-import com.thinkfree.drive.sso.identity.converter.UserSsoIdentityConverter;
-import com.thinkfree.drive.sso.identity.data.UserSsoIdentityData;
-import com.thinkfree.drive.sso.identity.repository.UserSsoIdentityQueryRepository;
+import com.stowbase.sso.identity.converter.UserSsoIdentityConverter;
+import com.stowbase.sso.identity.data.UserSsoIdentityData;
+import com.stowbase.sso.identity.repository.UserSsoIdentityQueryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

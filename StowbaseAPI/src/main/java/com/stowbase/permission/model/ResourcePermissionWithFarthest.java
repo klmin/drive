@@ -1,6 +1,6 @@
-package com.thinkfree.drive.permission.model;
+package com.stowbase.permission.model;
 
-import com.thinkfree.drive.partition.PartitionKeyProvider;
+import com.stowbase.partition.PartitionKeyProvider;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;

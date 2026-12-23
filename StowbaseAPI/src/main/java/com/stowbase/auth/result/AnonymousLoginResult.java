@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auth.result;
+package com.stowbase.auth.result;
 
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserLanguage;
 
 import java.util.List;
 

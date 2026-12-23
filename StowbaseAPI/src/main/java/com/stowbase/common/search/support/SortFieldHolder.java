@@ -1,6 +1,6 @@
-package com.thinkfree.drive.common.search.support;
+package com.stowbase.common.search.support;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 import java.time.Instant;
 

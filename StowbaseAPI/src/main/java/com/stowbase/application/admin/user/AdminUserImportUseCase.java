@@ -1,60 +1,60 @@
-package com.thinkfree.drive.application.admin.user;
+package com.stowbase.application.admin.user;
 
-import com.thinkfree.drive.api.response.ByteDownloadResponse;
-import com.thinkfree.drive.api.response.StreamingDownloadResponse;
-import com.thinkfree.drive.application.admin.command.AdminImportCsvCommand;
-import com.thinkfree.drive.application.admin.converter.AdminCommandConverter;
-import com.thinkfree.drive.application.admin.csv.AdminUserCsvImportRow;
-import com.thinkfree.drive.application.admin.info.AdminImportCsvInfo;
-import com.thinkfree.drive.application.admin.user.command.AdminUserBulkUpsertCommand;
-import com.thinkfree.drive.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
-import com.thinkfree.drive.application.admin.user.converter.AdminUserCommandConverter;
-import com.thinkfree.drive.application.admin.user.converter.AdminUserInfoConverter;
-import com.thinkfree.drive.application.admin.user.info.AdminUserBulkUpsertInfo;
-import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.common.file.domain.FileKey;
-import com.thinkfree.drive.common.file.provider.FileProvider;
-import com.thinkfree.drive.common.validation.EmailValidator;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.csv.constans.CsvConstants;
-import com.thinkfree.drive.csv.exception.CsvErrorCode;
-import com.thinkfree.drive.csv.service.CsvParsingService;
-import com.thinkfree.drive.csv.support.CsvWriter;
-import com.thinkfree.drive.event.user.UserCsvRegisteredEvent;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.security.tenant.TenantValidator;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.license.service.SeatLicenseService;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.quota.policy.TenantQuotaPolicy;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.admin.enums.AdminFileTemplateType;
-import com.thinkfree.drive.user.admin.result.AdminUserInsertResult;
-import com.thinkfree.drive.user.admin.service.AdminUserService;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.role.dto.UserRoleChangeDto;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.util.DateUtil;
-import com.thinkfree.drive.util.ResourceUtil;
-import com.thinkfree.drive.util.StringUtil;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.api.response.ByteDownloadResponse;
+import com.stowbase.api.response.StreamingDownloadResponse;
+import com.stowbase.application.admin.command.AdminImportCsvCommand;
+import com.stowbase.application.admin.converter.AdminCommandConverter;
+import com.stowbase.application.admin.csv.AdminUserCsvImportRow;
+import com.stowbase.application.admin.info.AdminImportCsvInfo;
+import com.stowbase.application.admin.user.command.AdminUserBulkUpsertCommand;
+import com.stowbase.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
+import com.stowbase.application.admin.user.converter.AdminUserCommandConverter;
+import com.stowbase.application.admin.user.converter.AdminUserInfoConverter;
+import com.stowbase.application.admin.user.info.AdminUserBulkUpsertInfo;
+import com.stowbase.application.quota.TenantUserQuotaGuard;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.branding.service.BrandingMetaService;
+import com.stowbase.common.file.domain.FileKey;
+import com.stowbase.common.file.provider.FileProvider;
+import com.stowbase.common.validation.EmailValidator;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.csv.constans.CsvConstants;
+import com.stowbase.csv.exception.CsvErrorCode;
+import com.stowbase.csv.service.CsvParsingService;
+import com.stowbase.csv.support.CsvWriter;
+import com.stowbase.event.user.UserCsvRegisteredEvent;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.security.tenant.TenantValidator;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.license.service.SeatLicenseService;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.quota.policy.TenantQuotaPolicy;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.admin.enums.AdminFileTemplateType;
+import com.stowbase.user.admin.result.AdminUserInsertResult;
+import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.role.dto.UserRoleChangeDto;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.role.service.UserRoleService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.util.DateUtil;
+import com.stowbase.util.ResourceUtil;
+import com.stowbase.util.StringUtil;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
@@ -138,7 +138,7 @@ public class AdminUserImportUseCase {
             Password.validatePasswordPattern(item.encPwd());
 
             // 역할 먼저(USER/ADMIN 1개 이상 — 단건 등록과 같은 규칙), 그 역할로 할당량 확정(USER 보유면 필수·0 보다 큼, ADMIN 만이면 0·생략 시 0)
-            DriveAssert.throwIfFalse(RoleType.isAssignable(item.roles()), UserErrorCode.INVALID_ROLE_PARAM);
+            StowbaseAssert.throwIfFalse(RoleType.isAssignable(item.roles()), UserErrorCode.INVALID_ROLE_PARAM);
             UserItemCommand resolved = item.withTotalQuotaByte(TenantQuotaPolicy.resolveUserQuota(item.roles(), item.totalQuotaByte()));
             resolvedInserts.add(resolved);
             insertQuotaSum = TenantQuotaPolicy.addQuota(insertQuotaSum, resolved.totalQuotaByte());
@@ -148,7 +148,7 @@ public class AdminUserImportUseCase {
 
         if (!insertUserIds.isEmpty()) {
             // 한 요청 안의 같은 userId 도 중복 — DB 대조만으로는 통과해 INSERT 유니크 위반이 된다
-            DriveAssert.throwIfFalse(duplicatesOf(insertUserIds).isEmpty(), UserErrorCode.DUPLICATE_EMAIL);
+            StowbaseAssert.throwIfFalse(duplicatesOf(insertUserIds).isEmpty(), UserErrorCode.DUPLICATE_EMAIL);
             Set<String> existing = userFindService.findExistingUserIds(tenantSeq, insertUserIds);
             if (!existing.isEmpty()) {
                 throw ApiRuntimeException.type(UserErrorCode.DUPLICATE_EMAIL);
@@ -176,7 +176,7 @@ public class AdminUserImportUseCase {
                     throw ApiRuntimeException.type(UserErrorCode.BULK_UPSERT_USER_NOT_FOUND);
                 }
                 // roles 생략 = 역할 유지, 지정하면 USER/ADMIN 1개 이상
-                DriveAssert.throwIfTrue(item.roles() != null && !RoleType.isAssignable(item.roles()), UserErrorCode.INVALID_ROLE_PARAM);
+                StowbaseAssert.throwIfTrue(item.roles() != null && !RoleType.isAssignable(item.roles()), UserErrorCode.INVALID_ROLE_PARAM);
                 // 보호 계정 역할 변경은 스토리지 확인·잠금 전에 거부(같은 역할 재전송은 변경 아님) — 잠금 뒤 replaceRoles 가 같은 규칙으로 최종 판정
                 if (item.roles() != null && !item.roles().equals(roles)) {
                     tenantPolicy.requireManageableUser(item.userSeq());
@@ -442,8 +442,8 @@ public class AdminUserImportUseCase {
     }
 
     private ByteDownloadResponse createByteDownloadResponse(byte[] bytes){
-        var now = DateUtil.format(Instant.now(), DriveConstants.YYYYMMDD_HHMMSS);
-        var fileName = StringUtil.append(CsvConstants.FAILURE_CSV_NAME, DriveConstants.HYPHEN, now, CsvConstants.CSV_EXTENSION);
+        var now = DateUtil.format(Instant.now(), StowbaseConstants.YYYYMMDD_HHMMSS);
+        var fileName = StringUtil.append(CsvConstants.FAILURE_CSV_NAME, StowbaseConstants.HYPHEN, now, CsvConstants.CSV_EXTENSION);
         var contentDisposition = ResourceUtil.createContentDisposition(fileName);
         return new ByteDownloadResponse(contentDisposition, (long) bytes.length, CsvConstants.TEXT_CSV_UTF8, bytes);
     }

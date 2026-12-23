@@ -1,9 +1,9 @@
-package com.thinkfree.drive.render;
+package com.stowbase.render;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.docai.ocr.OcrFixtures;
+import com.stowbase.docai.ocr.OcrFixtures;
 import java.awt.image.BufferedImage;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;

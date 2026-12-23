@@ -1,7 +1,7 @@
-package com.thinkfree.drive.thumbnail.service;
+package com.stowbase.thumbnail.service;
 
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.thumbnail.render.ThumbnailRenderer;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.thumbnail.render.ThumbnailRenderer;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;

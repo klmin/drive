@@ -1,10 +1,10 @@
-package com.thinkfree.drive.sso.provider.repository;
+package com.stowbase.sso.provider.repository;
 
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.entity.SsoProvider;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.entity.SsoProvider;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -25,7 +25,7 @@ interface SsoProviderJpaRepository extends JpaRepository<SsoProvider, Integer> {
     // ------------------------------------------------------------------ 조인 DTO(구 JdbcClient 4종, 5차 패스 C)
 
     /** FULL 17컬럼 중 tenant_name 앞까지 — 뒤에 테넌트 이름 식 + {@link #FULL_TAIL} */
-    String FULL_HEAD = "select new com.thinkfree.drive.sso.provider.data.SsoProviderData(a.ssoProviderSeq, a.tenantSeq, a.displayName, ";
+    String FULL_HEAD = "select new com.stowbase.sso.provider.data.SsoProviderData(a.ssoProviderSeq, a.tenantSeq, a.displayName, ";
     /** tenant_name 뒤 — 등록자(INNER)·수정자(LEFT) 사용자 조인 */
     String FULL_TAIL = ", a.iconImageKey, a.protocolType, a.status, a.scope, a.sortOrder, "
             + "a.registerUserSeq, c.userName, c.userId, a.registerDate, a.updateUserSeq, d.userName, d.userId, a.updateDate) from SsoProvider a ";
@@ -52,7 +52,7 @@ interface SsoProviderJpaRepository extends JpaRepository<SsoProvider, Integer> {
 
     /** 로그인 경로 — 테넌트의 활성 공급자(BASIC 9컬럼, 테넌트 INNER JOIN) */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.sso.provider.data.SsoProviderData(a.ssoProviderSeq, a.tenantSeq, a.displayName, b.tenantName, a.iconImageKey, "
+    @Query("select new com.stowbase.sso.provider.data.SsoProviderData(a.ssoProviderSeq, a.tenantSeq, a.displayName, b.tenantName, a.iconImageKey, "
             + "a.protocolType, a.status, a.scope, a.sortOrder) from SsoProvider a join Tenant b on b.tenantSeq = a.tenantSeq "
             + "where a.scope = :scope and a.tenantSeq = :tenantSeq and a.protocolType = :protocolType and a.status = :status")
     Optional<SsoProviderData> findBasicByTenantAndProtocol(@Param("scope") SsoProviderScope scope, @Param("tenantSeq") Integer tenantSeq,
@@ -89,7 +89,7 @@ interface SsoProviderJpaRepository extends JpaRepository<SsoProvider, Integer> {
 
     /** GLOBAL 범위의 지정 프로토콜·상태 공급자(BASIC 9컬럼, tenant_name NULL) — 단일 활성 규칙상 0/1건, 여럿이면 seq 가 가장 작은 것 */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.sso.provider.data.SsoProviderData(a.ssoProviderSeq, a.tenantSeq, a.displayName, cast(null as String), a.iconImageKey, "
+    @Query("select new com.stowbase.sso.provider.data.SsoProviderData(a.ssoProviderSeq, a.tenantSeq, a.displayName, cast(null as String), a.iconImageKey, "
             + "a.protocolType, a.status, a.scope, a.sortOrder) from SsoProvider a "
             + "where a.scope = :scope and a.protocolType = :protocolType and a.status = :status order by a.ssoProviderSeq")
     List<SsoProviderData> findBasicByScopeAndProtocol(@Param("scope") SsoProviderScope scope, @Param("protocolType") SsoProviderProtocolType protocolType,

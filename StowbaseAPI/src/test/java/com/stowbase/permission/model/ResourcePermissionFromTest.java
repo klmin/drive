@@ -1,8 +1,8 @@
-package com.thinkfree.drive.permission.model;
+package com.stowbase.permission.model;
 
-import com.thinkfree.drive.permission.data.ResourcePermissionData;
-import com.thinkfree.drive.resource.enums.ResourceLocation;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.permission.data.ResourcePermissionData;
+import com.stowbase.resource.enums.ResourceLocation;
+import com.stowbase.share.enums.ShareType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

@@ -1,13 +1,13 @@
-package com.thinkfree.drive.auditlog.service;
+package com.stowbase.auditlog.service;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.auth.enums.LoginType;
 import java.util.List;
 
 /**
- * SETTING 카테고리 감사 로그 기록의 단일 진입점. 호출부는 {@link com.thinkfree.drive.auditlog.support.SettingAuditSupport}를
+ * SETTING 카테고리 감사 로그 기록의 단일 진입점. 호출부는 {@link com.stowbase.auditlog.support.SettingAuditSupport}를
  * 직접 부르지 않고 이 서비스만 의존한다(Support는 내부 구현).
  *
- * <p>변경 전 값은 뮤테이션 전에 조회해야 하므로 호출부가 {@link com.thinkfree.drive.auditlog.lookup.setting.SettingAuditLookupService}
+ * <p>변경 전 값은 뮤테이션 전에 조회해야 하므로 호출부가 {@link com.stowbase.auditlog.lookup.setting.SettingAuditLookupService}
  * 등으로 미리 캡처해서 before로 넘긴다. 각 메서드는 before/after가 같으면 기록하지 않는다.
  */
 public interface SettingAuditService {

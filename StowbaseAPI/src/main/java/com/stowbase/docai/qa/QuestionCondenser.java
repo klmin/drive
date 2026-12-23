@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
-import com.thinkfree.drive.docai.llm.LlmUsage;
+import com.stowbase.docai.llm.LlmUsage;
 
 import java.util.List;
 

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global;
+package com.stowbase.global;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.global.exception.ApiExceptionResponse;
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ApiExceptionResponse;
+import com.stowbase.global.exception.ErrorCode;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.postprocess.quota.service.impl;
+package com.stowbase.postprocess.quota.service.impl;
 
-import com.thinkfree.drive.notification.service.NotificationService;
-import com.thinkfree.drive.postprocess.quota.converter.QuotaPostProcessingConverter;
-import com.thinkfree.drive.postprocess.quota.dto.QuotaStateChangeNotifyDto;
-import com.thinkfree.drive.postprocess.quota.dto.QuotaStateTransferDto;
-import com.thinkfree.drive.postprocess.quota.service.QuotaPostProcessingService;
-import com.thinkfree.drive.user.quota.alert.state.converter.UserQuotaAlertStateConverter;
-import com.thinkfree.drive.user.quota.alert.state.service.UserQuotaAlertStateService;
+import com.stowbase.notification.service.NotificationService;
+import com.stowbase.postprocess.quota.converter.QuotaPostProcessingConverter;
+import com.stowbase.postprocess.quota.dto.QuotaStateChangeNotifyDto;
+import com.stowbase.postprocess.quota.dto.QuotaStateTransferDto;
+import com.stowbase.postprocess.quota.service.QuotaPostProcessingService;
+import com.stowbase.user.quota.alert.state.converter.UserQuotaAlertStateConverter;
+import com.stowbase.user.quota.alert.state.service.UserQuotaAlertStateService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

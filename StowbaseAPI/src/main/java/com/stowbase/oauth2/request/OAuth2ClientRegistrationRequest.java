@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.request;
+package com.stowbase.oauth2.request;
 
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.annotation.JsonNaming;

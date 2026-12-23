@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.auth.response;
+package com.stowbase.api.v1.auth.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.thinkfree.drive.auth.result.AnonymousLoginResult;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.auth.result.AnonymousLoginResult;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserLanguage;
 import lombok.Builder;
 import lombok.Getter;
 

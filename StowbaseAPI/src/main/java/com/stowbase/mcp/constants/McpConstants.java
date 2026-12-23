@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.constants;
+package com.stowbase.mcp.constants;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

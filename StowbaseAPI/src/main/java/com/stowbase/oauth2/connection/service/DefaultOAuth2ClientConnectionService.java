@@ -1,12 +1,12 @@
-package com.thinkfree.drive.oauth2.connection.service;
+package com.stowbase.oauth2.connection.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.oauth2.connection.dto.OAuth2ClientConnectionData;
-import com.thinkfree.drive.oauth2.connection.entity.OAuth2ClientConnection;
-import com.thinkfree.drive.oauth2.connection.repository.OAuth2AuthorizationRevokeRepository;
-import com.thinkfree.drive.oauth2.connection.repository.OAuth2ClientConnectionRepository;
-import com.thinkfree.drive.oauth2.connection.repository.OAuth2ClientConnectionQueryRepository;
-import com.thinkfree.drive.oauth2.exception.OAuth2ErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
+import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
+import com.stowbase.oauth2.connection.repository.OAuth2AuthorizationRevokeRepository;
+import com.stowbase.oauth2.connection.repository.OAuth2ClientConnectionRepository;
+import com.stowbase.oauth2.connection.repository.OAuth2ClientConnectionQueryRepository;
+import com.stowbase.oauth2.exception.OAuth2ErrorCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;

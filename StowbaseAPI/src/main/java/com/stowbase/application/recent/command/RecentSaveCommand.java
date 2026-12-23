@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.recent.command;
+package com.stowbase.application.recent.command;
 
 public record RecentSaveCommand
 (

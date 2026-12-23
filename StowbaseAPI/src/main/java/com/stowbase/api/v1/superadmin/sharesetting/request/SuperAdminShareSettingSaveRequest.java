@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.sharesetting.request;
+package com.stowbase.api.v1.superadmin.sharesetting.request;
 
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.setting.dto;
+package com.stowbase.share.setting.dto;
 
 import lombok.Builder;
 import lombok.Getter;

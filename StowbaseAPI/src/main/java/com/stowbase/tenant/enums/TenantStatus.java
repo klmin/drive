@@ -1,4 +1,4 @@
-package com.thinkfree.drive.tenant.enums;
+package com.stowbase.tenant.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

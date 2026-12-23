@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.identity.repository;
+package com.stowbase.sso.identity.repository;
 
-import com.thinkfree.drive.sso.identity.entity.UserSsoIdentity;
+import com.stowbase.sso.identity.entity.UserSsoIdentity;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

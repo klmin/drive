@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.document.info;
+package com.stowbase.application.document.info;
 
 /**
  * 새 문서 생성 결과 — ownerUserSeq는 생성된 문서의 접근 스코프 사용자다

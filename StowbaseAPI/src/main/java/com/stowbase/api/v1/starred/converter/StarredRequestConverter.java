@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.starred.converter;
+package com.stowbase.api.v1.starred.converter;
 
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.v1.starred.request.StarredListRequest;
-import com.thinkfree.drive.api.v1.starred.request.StarredSaveRequest;
-import com.thinkfree.drive.application.starred.command.StarredListCommand;
-import com.thinkfree.drive.application.starred.command.StarredSaveCommand;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.v1.starred.request.StarredListRequest;
+import com.stowbase.api.v1.starred.request.StarredSaveRequest;
+import com.stowbase.application.starred.command.StarredListCommand;
+import com.stowbase.application.starred.command.StarredSaveCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

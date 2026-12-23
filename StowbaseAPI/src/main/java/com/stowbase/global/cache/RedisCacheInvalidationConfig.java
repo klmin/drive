@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.cache;
+package com.stowbase.global.cache;
 
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import com.stowbase.global.redis.StowbaseRedisProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -35,7 +35,7 @@ public class RedisCacheInvalidationConfig {
     @Bean
     RedisMessageListenerContainer redisMessageListenerContainer(RedisConnectionFactory connectionFactory,
                                                                 RedisCacheInvalidationListener listener,
-                                                                DriveRedisProperty property) {
+                                                                StowbaseRedisProperty property) {
         RedisMessageListenerContainer container = new RedisMessageListenerContainer() {
             @Override
             public boolean isAutoStartup() {

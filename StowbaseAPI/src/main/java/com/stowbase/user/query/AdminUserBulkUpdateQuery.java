@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.query;
+package com.stowbase.user.query;
 
-import com.thinkfree.drive.user.admin.dto.AdminUserBulkUpdateDto;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
+import com.stowbase.user.enums.RoleType;
 
 /**
  * 관리자 일괄 수정 배치 UPDATE 한 행의 파라미터 — {@code UserRepository#updateAll}.

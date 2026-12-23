@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.basedomain.response;
+package com.stowbase.api.v1.superadmin.basedomain.response;
 
 /**
  * @param baseDomain 호스트만(포트 없음) — 테넌트 도메인 조합 재료

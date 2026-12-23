@@ -1,8 +1,8 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -15,7 +15,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Stateless, document-scoped authorization created by Drive, not by browser-supplied TFO parameters. */
+/** Stateless, document-scoped authorization created by Stowbase, not by browser-supplied TFO parameters. */
 @Service
 @RequiredArgsConstructor
 public class HttpStorageAccessGrant {
@@ -66,8 +66,8 @@ public class HttpStorageAccessGrant {
             if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) throw HttpStorageException.unauthorized();
             Mac mac = Mac.getInstance("HmacSHA256");
             mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            // Domain separation: TFO callback JWTs cannot be reused as Drive access-grant proofs.
-            mac.update("drive-http-storage-access-v1\n".getBytes(StandardCharsets.UTF_8));
+            // Domain separation: TFO callback JWTs cannot be reused as Stowbase access-grant proofs.
+            mac.update("stowbase-http-storage-access-v1\n".getBytes(StandardCharsets.UTF_8));
             return mac.doFinal(mapper.writeValueAsBytes(java.util.List.of(session.tenantSeq(), session.userSeq(),
                     session.ownerUserSeq(), session.resourceSeq(), session.adapter(), session.path(), session.app().name(), session.expiresAt())));
         } catch (HttpStorageException exception) { throw exception; }

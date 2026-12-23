@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.quota.alert.state.result;
+package com.stowbase.user.quota.alert.state.result;
 
 import java.time.Instant;
 

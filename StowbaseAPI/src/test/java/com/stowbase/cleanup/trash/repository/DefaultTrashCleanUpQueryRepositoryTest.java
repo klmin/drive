@@ -1,15 +1,15 @@
-package com.thinkfree.drive.cleanup.trash.repository;
+package com.stowbase.cleanup.trash.repository;
 
-import com.thinkfree.drive.cleanup.trash.data.TrashCleanUpTargetsData;
-import com.thinkfree.drive.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResourceItem;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByDateQuery;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByUserQuery;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
+import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResourceItem;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

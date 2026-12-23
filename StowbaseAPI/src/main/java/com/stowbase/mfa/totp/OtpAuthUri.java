@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mfa.totp;
+package com.stowbase.mfa.totp;
 
 import dev.samstevens.totp.code.HashingAlgorithm;
 import org.springframework.web.util.UriComponentsBuilder;

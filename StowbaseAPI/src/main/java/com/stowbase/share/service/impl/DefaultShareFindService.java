@@ -1,13 +1,13 @@
-package com.thinkfree.drive.share.service.impl;
+package com.stowbase.share.service.impl;
 
-import com.thinkfree.drive.share.converter.ShareConverter;
-import com.thinkfree.drive.share.data.*;
-import com.thinkfree.drive.share.exception.ShareErrorCode;
-import com.thinkfree.drive.share.query.SharedResourceNearestFindQuery;
-import com.thinkfree.drive.share.repository.ShareQueryRepository;
-import com.thinkfree.drive.share.service.ShareFindService;
-import com.thinkfree.drive.share.target.service.ShareTargetFindService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.share.converter.ShareConverter;
+import com.stowbase.share.data.*;
+import com.stowbase.share.exception.ShareErrorCode;
+import com.stowbase.share.query.SharedResourceNearestFindQuery;
+import com.stowbase.share.repository.ShareQueryRepository;
+import com.stowbase.share.service.ShareFindService;
+import com.stowbase.share.target.service.ShareTargetFindService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,7 +29,7 @@ public class DefaultShareFindService implements ShareFindService {
     public SharedResourceData findSharedResourceByShare(Long shareSeq, int userSeq, boolean isDelete) {
         var sharedResourceQuery = shareConverter.toSharedResourceFindQuery(shareSeq, null, userSeq, isDelete);
         var sharedResourceData = shareQueryRepository.findSharedResourceByShare(sharedResourceQuery);
-        DriveAssert.throwIfNull(sharedResourceData, ShareErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfNull(sharedResourceData, ShareErrorCode.NOT_FOUND);
         return sharedResourceData;
     }
     
@@ -37,7 +37,7 @@ public class DefaultShareFindService implements ShareFindService {
     public ShareWithTargetsData findShareWithTargets(long shareSeq, int userSeq, boolean isDelete) {
         var shareWithTargetsFindQuery = shareConverter.toShareWithTargetsFindQuery(shareSeq, userSeq, isDelete);
         var shareWithTargetsData = shareQueryRepository.findShareWithTargets(shareWithTargetsFindQuery);
-        DriveAssert.throwIfNull(shareWithTargetsData, ShareErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfNull(shareWithTargetsData, ShareErrorCode.NOT_FOUND);
         return shareWithTargetsData;
     }
     
@@ -52,7 +52,7 @@ public class DefaultShareFindService implements ShareFindService {
         var sharedResourceNearestAncestorFindQuery = shareConverter.toShareNearestAncestorFindQuery(resourceSeq, null, userSeq, isDelete);
         var nearestAncestor = shareQueryRepository.findNearestAncestorShareByResource(sharedResourceNearestAncestorFindQuery);
         
-        DriveAssert.throwIfNull(nearestAncestor, ShareErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfNull(nearestAncestor, ShareErrorCode.NOT_FOUND);
         
         if(nearestAncestor.getResourceType().isFile()){
             return null;
@@ -68,7 +68,7 @@ public class DefaultShareFindService implements ShareFindService {
     @Override
     public SharedResourceNearestData findNearestSelfOrAncestorShareByResource(SharedResourceNearestFindQuery query){
         var nearestAncestorSharedData = shareQueryRepository.findNearestSelfOrAncestorShareByResource(query);
-        DriveAssert.throwIfNull(nearestAncestorSharedData, ShareErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfNull(nearestAncestorSharedData, ShareErrorCode.NOT_FOUND);
         return nearestAncestorSharedData;
     }
     
@@ -107,7 +107,7 @@ public class DefaultShareFindService implements ShareFindService {
     public SharedResourceNearestData findNearestShareByShare(long shareSeq, int userSeq, boolean isDelete) {
         var nearestAncestor = findNearestAncestorShareAndRootByShare(shareSeq, userSeq, isDelete);
         
-        DriveAssert.throwIfNull(nearestAncestor, ShareErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfNull(nearestAncestor, ShareErrorCode.NOT_FOUND);
         
         if(nearestAncestor.getResourceType().isFile()){
             return null;

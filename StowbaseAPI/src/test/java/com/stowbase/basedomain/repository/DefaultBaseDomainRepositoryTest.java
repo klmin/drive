@@ -1,9 +1,9 @@
-package com.thinkfree.drive.basedomain.repository;
+package com.stowbase.basedomain.repository;
 
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.basedomain.entity.BaseDomain;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.entity.BaseDomain;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -87,12 +87,12 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     @DisplayName("upsert 2회 — 행 1개, base_domain 갱신, register_* 는 첫 등록자 보존, update_* 는 첫 INSERT 때 NULL → 두 번째 사용자")
     void upsert_twice_singletonRowUpdated() {
         loginAs(SUPER_ADMIN);
-        repository.upsert(domain(SINGLE_SEQ, "drive.thinkfree.com"));
+        repository.upsert(domain(SINGLE_SEQ, "stowbase.example.com"));
 
         BaseDomainData first = queryRepository.findCurrent();
         assertThat(first).isNotNull();
         assertThat(first.getBaseDomainSeq()).isEqualTo(SINGLE_SEQ);
-        assertThat(first.getBaseDomain()).isEqualTo("drive.thinkfree.com");
+        assertThat(first.getBaseDomain()).isEqualTo("stowbase.example.com");
         Map<String, Object> firstAudit = audit();
         assertThat(firstAudit.get("register_user_seq")).isEqualTo(SUPER_ADMIN);
         assertThat(firstAudit.get("register_date")).isNotNull();
@@ -100,24 +100,24 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
         assertThat(firstAudit.get("update_date")).isNull();
 
         loginAs(ADMIN);
-        repository.upsert(domain(SINGLE_SEQ, "drive.example.com"));
+        repository.upsert(domain(SINGLE_SEQ, "stowbase.example.com"));
 
         assertThat(rows()).isEqualTo(1);
-        assertThat(queryRepository.findCurrent().getBaseDomain()).as("같은 트랜잭션의 upsert 뒤에도 DB 현재 값").isEqualTo("drive.example.com");
+        assertThat(queryRepository.findCurrent().getBaseDomain()).as("같은 트랜잭션의 upsert 뒤에도 DB 현재 값").isEqualTo("stowbase.example.com");
         Map<String, Object> secondAudit = audit();
         assertThat(secondAudit.get("register_user_seq")).as("register 보존").isEqualTo(SUPER_ADMIN);
         assertThat(secondAudit.get("register_date")).isEqualTo(firstAudit.get("register_date"));
         assertThat(secondAudit.get("update_user_seq")).as("update 는 현재 사용자").isEqualTo(ADMIN);
         assertThat(instant(secondAudit.get("update_date"))).isNotNull().isAfterOrEqualTo(instant(firstAudit.get("register_date")));
 
-        assertThat(queryRepository.findByBaseDomainSeq(SINGLE_SEQ).getBaseDomain()).isEqualTo("drive.example.com");
+        assertThat(queryRepository.findByBaseDomainSeq(SINGLE_SEQ).getBaseDomain()).isEqualTo("stowbase.example.com");
     }
 
     @Test
     @DisplayName("엔티티 seq 무시 — seq 5 로 넘겨도 항상 1 행(XML 의 고정 1 과 동일), CHECK singleton 위반 없음")
     void upsert_ignoresEntitySeq() {
         loginAs(SUPER_ADMIN);
-        repository.upsert(domain(5, "drive.thinkfree.com"));
+        repository.upsert(domain(5, "stowbase.example.com"));
 
         assertThat(rows()).isEqualTo(1);
         assertThat(queryRepository.findCurrent().getBaseDomainSeq()).isEqualTo(SINGLE_SEQ);
@@ -151,7 +151,7 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     void audit_fallbacks() {
         loginAs(ADMIN);
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        repository.upsert(domain(SINGLE_SEQ, "drive.thinkfree.com"));
+        repository.upsert(domain(SINGLE_SEQ, "stowbase.example.com"));
 
         Map<String, Object> d = audit();
         assertThat(instant(d.get("register_date"))).isAfterOrEqualTo(before);
@@ -174,19 +174,19 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
         assertThat(saved.getPort()).isEqualTo(8080);
         assertThat(saved.getAddress()).isEqualTo("http://192.168.0.10:8080");
 
-        repository.upsert(domain(SINGLE_SEQ, "drive.example.com"));
+        repository.upsert(domain(SINGLE_SEQ, "stowbase.example.com"));
 
         BaseDomainData cleared = queryRepository.findCurrent();
         assertThat(cleared.getScheme()).isNull();
         assertThat(cleared.getPort()).isNull();
-        assertThat(cleared.getAddress()).isEqualTo("drive.example.com");
+        assertThat(cleared.getAddress()).isEqualTo("stowbase.example.com");
     }
 
     @Test
     @DisplayName("DB CHECK 전파 — scheme 은 http·https 만, port 는 1~65535 만")
     void upsert_schemePortRejectedByCheck() {
         loginAs(SUPER_ADMIN);
-        assertThatThrownBy(() -> repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("drive.example.com").scheme("ftp").build()))
+        assertThatThrownBy(() -> repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("stowbase.example.com").scheme("ftp").build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -194,7 +194,7 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     @DisplayName("DB CHECK 전파 — port 범위 밖(0)은 chk_base_domain_port 위반")
     void upsert_portOutOfRangeRejectedByCheck() {
         loginAs(SUPER_ADMIN);
-        assertThatThrownBy(() -> repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("drive.example.com").port(0).build()))
+        assertThatThrownBy(() -> repository.upsert(BaseDomain.builder().baseDomainSeq(SINGLE_SEQ).baseDomain("stowbase.example.com").port(0).build()))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
@@ -202,7 +202,7 @@ class DefaultBaseDomainRepositoryTest extends RepositoryTest {
     @DisplayName("DB CHECK 전파 — 대문자 도메인은 chk_base_domain_lowercase 위반(서비스 검증과 별개로 DB 가 마지막 방어)")
     void upsert_uppercaseRejectedByCheck() {
         loginAs(SUPER_ADMIN);
-        assertThatThrownBy(() -> repository.upsert(domain(SINGLE_SEQ, "Drive.Example.com")))
+        assertThatThrownBy(() -> repository.upsert(domain(SINGLE_SEQ, "Stowbase.Example.com")))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

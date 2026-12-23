@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.quota.alert.state.repository;
+package com.stowbase.user.quota.alert.state.repository;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.user.quota.alert.state.entity.UserQuotaAlertState;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 import java.time.Instant;
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_USER_QUOTA_ALERT_STATE;
+import static com.stowbase.jooq.Tables.TB_USER_QUOTA_ALERT_STATE;
 
 /**
  * tb_user_quota_alert_state 쓰기 + 쓰기 흐름 안의 잠금 조회 — 구 UserQuotaAlertStateMapper.xml 의 3 statement(§1 v2 "JPA 우선"). FindService 가 없고 소비자는 {@code DefaultUserQuotaAlertStateService}(@Transactional) 하나라 리포도 하나.

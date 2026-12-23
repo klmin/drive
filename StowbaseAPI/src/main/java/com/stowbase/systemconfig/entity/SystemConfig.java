@@ -1,6 +1,6 @@
-package com.thinkfree.drive.systemconfig.entity;
+package com.stowbase.systemconfig.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

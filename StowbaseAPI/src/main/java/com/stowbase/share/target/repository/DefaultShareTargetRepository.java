@@ -1,15 +1,15 @@
-package com.thinkfree.drive.share.target.repository;
+package com.stowbase.share.target.repository;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.target.entity.ShareTarget;
-import com.thinkfree.drive.share.target.exception.ShareTargetErrorCode;
-import com.thinkfree.drive.share.target.key.ShareTargetDeleteKey;
-import com.thinkfree.drive.share.target.query.ShareTargetDeleteKeysQuery;
-import com.thinkfree.drive.share.target.query.ShareTargetDeleteResourceQuery;
-import com.thinkfree.drive.share.target.query.ShareTargetDeleteResourcesQuery;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.target.entity.ShareTarget;
+import com.stowbase.share.target.exception.ShareTargetErrorCode;
+import com.stowbase.share.target.key.ShareTargetDeleteKey;
+import com.stowbase.share.target.query.ShareTargetDeleteKeysQuery;
+import com.stowbase.share.target.query.ShareTargetDeleteResourceQuery;
+import com.stowbase.share.target.query.ShareTargetDeleteResourcesQuery;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
@@ -18,7 +18,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
+import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
 import static org.jooq.impl.DSL.excluded;
 import static org.jooq.impl.DSL.row;
 

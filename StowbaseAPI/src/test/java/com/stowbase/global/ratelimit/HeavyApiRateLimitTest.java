@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
@@ -10,28 +10,28 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.api.v1.resource.controller.ResourceController;
-import com.thinkfree.drive.api.v1.resource.converter.ResourceRequestConverter;
-import com.thinkfree.drive.api.v1.resource.converter.ResourceResponseConverter;
-import com.thinkfree.drive.api.v1.resource.request.ResourceListRequest;
-import com.thinkfree.drive.application.folder.FolderDownloadUseCase;
-import com.thinkfree.drive.application.folder.converter.FolderCommandConverter;
-import com.thinkfree.drive.application.resource.ResourceDownloadUseCase;
-import com.thinkfree.drive.application.resource.ResourceUseCase;
-import com.thinkfree.drive.application.resource.converter.ResourceToZipEntryConverter;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.download.service.DownloadTokenAccessGuard;
-import com.thinkfree.drive.download.service.DownloadTokenService;
-import com.thinkfree.drive.download.token.DownloadPayload;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.resource.enums.ResourceSearchType;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.v1.resource.controller.ResourceController;
+import com.stowbase.api.v1.resource.converter.ResourceRequestConverter;
+import com.stowbase.api.v1.resource.converter.ResourceResponseConverter;
+import com.stowbase.api.v1.resource.request.ResourceListRequest;
+import com.stowbase.application.folder.FolderDownloadUseCase;
+import com.stowbase.application.folder.converter.FolderCommandConverter;
+import com.stowbase.application.resource.ResourceDownloadUseCase;
+import com.stowbase.application.resource.ResourceUseCase;
+import com.stowbase.application.resource.converter.ResourceToZipEntryConverter;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.download.service.DownloadTokenAccessGuard;
+import com.stowbase.download.service.DownloadTokenService;
+import com.stowbase.download.token.DownloadPayload;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.resource.enums.ResourceSearchType;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.user.enums.RoleType;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -96,7 +96,7 @@ class HeavyApiRateLimitTest {
                 .extracting("rule")
                 .isEqualTo("search-user");
         assertThatNoException().isThrownBy(() -> guard.checkSearch(8, from("10.0.0.1")));
-        assertThat(meters.counter("drive.rate.limit.rejected", "rule", "search-user")
+        assertThat(meters.counter("stowbase.rate.limit.rejected", "rule", "search-user")
                         .count())
                 .isEqualTo(1.0);
     }

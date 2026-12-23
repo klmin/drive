@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.version.enums;
+package com.stowbase.resource.version.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

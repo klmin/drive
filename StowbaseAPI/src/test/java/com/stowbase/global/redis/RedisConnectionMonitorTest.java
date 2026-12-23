@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.redis;
+package com.stowbase.global.redis;
 
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
@@ -26,7 +26,7 @@ import static org.mockito.Mockito.mock;
 class RedisConnectionMonitorTest {
 
     @Configuration
-    @EnableConfigurationProperties(DriveRedisProperty.class)
+    @EnableConfigurationProperties(StowbaseRedisProperty.class)
     @Import(RedisConnectionMonitor.class)
     static class Config {
         static final RedisConnectionFactory FACTORY = mock(RedisConnectionFactory.class);
@@ -50,7 +50,7 @@ class RedisConnectionMonitorTest {
     }
 
     @Test
-    @DisplayName("스위치 없이 항상 모니터가 등록되고 drive_redis_up 이 PING 결과를 따른다")
+    @DisplayName("스위치 없이 항상 모니터가 등록되고 stowbase_redis_up 이 PING 결과를 따른다")
     void monitorAlwaysRegistered() {
         RedisConnection connection = mock(RedisConnection.class);
         given(Config.FACTORY.getConnection()).willReturn(connection);
@@ -94,12 +94,12 @@ class RedisConnectionMonitorTest {
     }
 
     @Test
-    @DisplayName("키 접두어 — 기본 drive:, 빈 값이면 기본으로")
+    @DisplayName("키 접두어 — 기본 stowbase:, 빈 값이면 기본으로")
     void keyPrefix() {
-        assertThat(new DriveRedisProperty("drive:").key("bl", "abc")).isEqualTo("drive:bl:abc");
-        assertThat(new DriveRedisProperty("site-a:").key("cache-invalidate")).isEqualTo("site-a:cache-invalidate");
-        assertThat(new DriveRedisProperty(" ").keyPrefix()).isEqualTo("drive:");
-        runner.withPropertyValues("drive.redis.key-prefix=site-b:")
-                .run(ctx -> assertThat(ctx.getBean(DriveRedisProperty.class).key("x")).isEqualTo("site-b:x"));
+        assertThat(new StowbaseRedisProperty("stowbase:").key("bl", "abc")).isEqualTo("stowbase:bl:abc");
+        assertThat(new StowbaseRedisProperty("site-a:").key("cache-invalidate")).isEqualTo("site-a:cache-invalidate");
+        assertThat(new StowbaseRedisProperty(" ").keyPrefix()).isEqualTo("stowbase:");
+        runner.withPropertyValues("stowbase.redis.key-prefix=site-b:")
+                .run(ctx -> assertThat(ctx.getBean(StowbaseRedisProperty.class).key("x")).isEqualTo("site-b:x"));
     }
 }

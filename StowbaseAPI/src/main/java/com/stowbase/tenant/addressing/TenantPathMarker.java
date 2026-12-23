@@ -1,6 +1,6 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
-import com.thinkfree.drive.util.RequestPathUtil;
+import com.stowbase.util.RequestPathUtil;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -16,7 +16,7 @@ import lombok.NoArgsConstructor;
  * AS 메타데이터를 {@code /.well-known/oauth-authorization-server/t/acme} 로 조회한다(마커가 셋째 세그먼트).
  * {@link #slugOfWellKnownInsertion} 이 이 형식에서 슬러그를 꺼낸다.
  * <p>
- * 프론트 상수 {@code DriveFront/utils/tenantPrefix.js} 의 {@code TENANT_PATH_MARKER} 와 값이 일치해야 한다.
+ * 프론트 상수 {@code StowbaseFront/utils/tenantPrefix.js} 의 {@code TENANT_PATH_MARKER} 와 값이 일치해야 한다.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class TenantPathMarker {

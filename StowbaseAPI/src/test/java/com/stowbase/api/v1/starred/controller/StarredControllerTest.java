@@ -1,19 +1,19 @@
-package com.thinkfree.drive.api.v1.starred.controller;
+package com.stowbase.api.v1.starred.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.page.request.PagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.starred.request.StarredListRequest;
-import com.thinkfree.drive.api.v1.starred.request.StarredSaveRequest;
-import com.thinkfree.drive.api.v1.starred.response.StarredListResponse;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortField;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.page.request.PagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.starred.request.StarredListRequest;
+import com.stowbase.api.v1.starred.request.StarredSaveRequest;
+import com.stowbase.api.v1.starred.response.StarredListResponse;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.ResourceType;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -37,7 +37,7 @@ class StarredControllerTest extends AbstractMvcTest {
 
     @Test
     @WithMockUserCustom(userSeq = 859)
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void list(){
         
         Integer pi = 1;
@@ -64,7 +64,7 @@ class StarredControllerTest extends AbstractMvcTest {
 
     @Test
     @WithMockUserCustom(userSeq = 669)
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void listWithCursor(){
 
         Integer ps = 20;
@@ -95,7 +95,7 @@ class StarredControllerTest extends AbstractMvcTest {
 
     @Test
     @WithMockUserCustom(userSeq = 21)
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void save() {
         
         performStarredSave(25251L, 21);
@@ -119,7 +119,7 @@ class StarredControllerTest extends AbstractMvcTest {
 
     @Test
     @WithMockUserCustom(userSeq = 1)
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void delete(){
         Long starredSeq = 92L;
         ApiResponse<Void> response = deleteForObject(String.valueOf(starredSeq), null, new TypeReference<>(){}, status().isOk());

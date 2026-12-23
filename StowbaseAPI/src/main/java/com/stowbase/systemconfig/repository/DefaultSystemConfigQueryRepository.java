@@ -1,7 +1,7 @@
-package com.thinkfree.drive.systemconfig.repository;
+package com.stowbase.systemconfig.repository;
 
-import com.thinkfree.drive.systemconfig.data.SystemConfigValueData;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
+import com.stowbase.systemconfig.data.SystemConfigValueData;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

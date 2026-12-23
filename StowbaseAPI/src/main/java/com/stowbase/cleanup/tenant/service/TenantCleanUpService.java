@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.tenant.service;
+package com.stowbase.cleanup.tenant.service;
 
 /** 테넌트 삭제 — 테넌트 범위 데이터 정리. 사용자·사용자 연관 행은 사용자 영구 삭제가 먼저 정리한다 */
 public interface TenantCleanUpService {

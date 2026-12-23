@@ -1,4 +1,4 @@
-package com.thinkfree.drive.storage.properties;
+package com.stowbase.storage.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -10,7 +10,7 @@ import java.time.Duration;
  * 동기 SDK 는 스레드 풀이 없고 커넥션 풀만 있다 — 부른 스레드가 직접 통신하고 연결만 풀에서 빌린다.
  * 다운로드 1건은 본문 전송이 끝날 때까지, 업로드 파트 1건은 파트 전송 동안 연결 1개를 점유한다.
  * <ul>
- *   <li>동시 수 제한은 입구(다운로드 스트림 풀 {@code drive.download.stream.max-threads} 등)에서 하고,
+ *   <li>동시 수 제한은 입구(다운로드 스트림 풀 {@code stowbase.download.stream.max-threads} 등)에서 하고,
  *       이 풀은 그보다 크게 잡은 안전망이다. 다운로드 상한을 바꾸면 이 값도 같이 정한다</li>
  *   <li>풀은 WAS 인스턴스마다 따로라, 스토리지가 받는 연결 수는 {@code maxConnections × WAS 대수}</li>
  *   <li>연결을 못 빌리면 {@code connectionAcquisitionTimeout} 뒤 재시도 없이 503(STORAGE_009)</li>

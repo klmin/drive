@@ -1,14 +1,14 @@
-package com.thinkfree.drive.global.bootstrap;
+package com.stowbase.global.bootstrap;
 
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.license.repository.LicenseQueryRepository;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigRepository;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.license.repository.LicenseQueryRepository;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
+import com.stowbase.systemconfig.repository.SystemConfigRepository;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.service.TenantFindService;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import lombok.RequiredArgsConstructor;
@@ -135,7 +135,7 @@ public class InitialSetupRunner implements ApplicationRunner {
             log.warn("[ InitialSetupRunner ] office 어댑터 이름이 없어 기본값(테넌트 번호 {})으로 저장 — TFO 의 어댑터 이름과 다르면 관리자 화면에서 고치세요.", tenantSeq);
         }
 
-        systemConfigService.upsertOffice(tenantSeq, DriveConstants.SUPER_ADMIN_USER_SEQ, request);
+        systemConfigService.upsertOffice(tenantSeq, StowbaseConstants.SUPER_ADMIN_USER_SEQ, request);
         log.info("[ InitialSetupRunner ] office 초기 설정 완료. tenantSeq : {}, {}", tenantSeq, office);
     }
 

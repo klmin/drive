@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.share.response;
+package com.stowbase.api.v1.share.response;
 
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.UserStatus;
 
 import java.util.List;
 

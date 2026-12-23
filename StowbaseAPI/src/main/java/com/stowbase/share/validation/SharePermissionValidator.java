@@ -1,11 +1,11 @@
-package com.thinkfree.drive.share.validation;
+package com.stowbase.share.validation;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.permission.enums.Permission;
-import com.thinkfree.drive.permission.enums.PermissionErrorCode;
-import com.thinkfree.drive.permission.model.Permissions;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.permission.enums.Permission;
+import com.stowbase.permission.enums.PermissionErrorCode;
+import com.stowbase.permission.model.Permissions;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
 import org.springframework.stereotype.Component;
 
 import java.util.EnumSet;

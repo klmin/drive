@@ -1,7 +1,7 @@
-package com.thinkfree.drive.notification.command;
+package com.stowbase.notification.command;
 
-import com.thinkfree.drive.notification.entity.Notification;
-import com.thinkfree.drive.notification.event.entity.NotificationEvent;
+import com.stowbase.notification.entity.Notification;
+import com.stowbase.notification.event.entity.NotificationEvent;
 
 import java.util.List;
 

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.objectmapper.util;
+package com.stowbase.objectmapper.util;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.objectmapper.exception.JsonProcessingRuntimeException;
+import com.stowbase.objectmapper.exception.JsonProcessingRuntimeException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.mapstruct.Named;

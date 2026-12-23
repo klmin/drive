@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.common.loginsetting.request;
+package com.stowbase.api.v1.common.loginsetting.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
@@ -13,10 +13,10 @@ public record OidcConfigRequest
     @Schema(title = "OIDC issuer URL", description = "Issuer URL published by the OpenID Connect provider.")
     @NotBlank
     String issuerUrl,
-    @Schema(title = "OIDC client ID", description = "Client identifier assigned by the identity provider to this Drive integration.")
+    @Schema(title = "OIDC client ID", description = "Client identifier assigned by the identity provider to this Stowbase integration.")
     @NotBlank
     String clientId,
-    @Schema(title = "OIDC client secret", description = "Client secret assigned by the identity provider to this Drive integration.")
+    @Schema(title = "OIDC client secret", description = "Client secret assigned by the identity provider to this Stowbase integration.")
     @NotBlank
     String clientSecret
 )

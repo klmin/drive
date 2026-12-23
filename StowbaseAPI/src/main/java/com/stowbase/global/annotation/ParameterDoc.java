@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.annotation;
+package com.stowbase.global.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -11,7 +11,7 @@ import java.lang.annotation.Target;
  * <p>
  * swagger {@code @Parameter} 를 쓰지 않는 이유: springdoc(2.8.17)은 {@code @Parameter} 가 붙으면 description 만 있어도
  * 추론 타입을 버리고 정수 파라미터를 {@code type: string, default: ""} 로 내보낸다. 이 어노테이션은
- * {@code DriveOperationExtensionCustomizer} 가 springdoc 이 만든 파라미터에 title·description 만 더하므로 타입이 그대로다.
+ * {@code StowbaseOperationExtensionCustomizer} 가 springdoc 이 만든 파라미터에 title·description 만 더하므로 타입이 그대로다.
  */
 @Target(ElementType.PARAMETER)
 @Retention(RetentionPolicy.RUNTIME)

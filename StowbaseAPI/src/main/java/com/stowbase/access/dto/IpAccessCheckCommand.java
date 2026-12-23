@@ -1,6 +1,6 @@
-package com.thinkfree.drive.access.dto;
+package com.stowbase.access.dto;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 
 public record IpAccessCheckCommand
 (

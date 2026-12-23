@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.result;
+package com.stowbase.license.result;
 
 /**
  * 라이선스 표시용 요약.

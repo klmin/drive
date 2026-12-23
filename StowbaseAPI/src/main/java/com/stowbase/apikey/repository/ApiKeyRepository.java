@@ -1,6 +1,6 @@
-package com.thinkfree.drive.apikey.repository;
+package com.stowbase.apikey.repository;
 
-import com.thinkfree.drive.apikey.entity.ApiKey;
+import com.stowbase.apikey.entity.ApiKey;
 
 import java.time.Instant;
 import java.util.List;

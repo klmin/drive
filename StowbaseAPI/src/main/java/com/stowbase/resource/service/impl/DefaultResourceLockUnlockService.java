@@ -1,14 +1,14 @@
-package com.thinkfree.drive.resource.service.impl;
+package com.stowbase.resource.service.impl;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.resource.aspect.exception.ResourceLockErrorCode;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.query.ResourceLockExpireQuery;
-import com.thinkfree.drive.resource.repository.ResourceQueryRepository;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.resource.service.ResourceLockUnlockService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.query.ResourceLockExpireQuery;
+import com.stowbase.resource.repository.ResourceQueryRepository;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.resource.service.ResourceLockUnlockService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,7 +33,7 @@ public class DefaultResourceLockUnlockService implements ResourceLockUnlockServi
     @Override
     public void lockResource(long resourceSeq, int userSeq, int loginUserSeq, Instant updateDate) {
         var resource = resourceRepository.findByUserSeqAndResourceSeq(userSeq, resourceSeq);
-        DriveAssert.throwIfNull(resource, ResourceErrorCode.LOCK_FAIL);
+        StowbaseAssert.throwIfNull(resource, ResourceErrorCode.LOCK_FAIL);
         resource.applyLockState(Boolean.TRUE, Instant.now(), updaterWithoutSecurity(loginUserSeq));
     }
 
@@ -41,7 +41,7 @@ public class DefaultResourceLockUnlockService implements ResourceLockUnlockServi
     @Override
     public void unlockResource(long resourceSeq, int userSeq, int loginUserSeq, Instant updateDate) {
         var resource = resourceRepository.findByUserSeqAndResourceSeq(userSeq, resourceSeq);
-        DriveAssert.throwIfNull(resource, ResourceErrorCode.UNLOCK_FAIL);
+        StowbaseAssert.throwIfNull(resource, ResourceErrorCode.UNLOCK_FAIL);
         resource.applyLockState(Boolean.FALSE, null, updaterWithoutSecurity(loginUserSeq));
     }
 
@@ -54,7 +54,7 @@ public class DefaultResourceLockUnlockService implements ResourceLockUnlockServi
     public void checkLockedResource(long resourceSeq, int userSeq) {
         var query = resourceConverter.toResourceLockUnlockQuery(resourceSeq, userSeq, null, null, null, true);
         var isLocked = resourceQueryRepository.isLockedResource(query);
-        DriveAssert.throwIfTrue(isLocked, ResourceLockErrorCode.RESOURCE_LOCKED);
+        StowbaseAssert.throwIfTrue(isLocked, ResourceLockErrorCode.RESOURCE_LOCKED);
     }
     
     @Override

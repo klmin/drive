@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.converter;
+package com.stowbase.api.v1.admin.systemconfig.converter;
 
-import com.thinkfree.drive.api.v1.admin.systemconfig.response.*;
-import com.thinkfree.drive.storage.result.StorageDetailResult;
-import com.thinkfree.drive.systemconfig.data.*;
+import com.stowbase.api.v1.admin.systemconfig.response.*;
+import com.stowbase.storage.result.StorageDetailResult;
+import com.stowbase.systemconfig.data.*;
 import org.mapstruct.Mapper;
 
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.enums;
+package com.stowbase.auditlog.enums;
 
 /**
  * eventName별 수집 항목(공통 필드 외 추가로 채워야 하는 AuditLogContext 필드) 조합.

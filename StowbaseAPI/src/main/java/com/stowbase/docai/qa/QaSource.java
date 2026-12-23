@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
 /**
  * 답변 출처 — 답변의 [no] 와 번호가 같다.

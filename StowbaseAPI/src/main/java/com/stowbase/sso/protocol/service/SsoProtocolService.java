@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.protocol.service;
+package com.stowbase.sso.protocol.service;
 
-import com.thinkfree.drive.sso.protocol.dto.SsoProtocolUpsertDto;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.protocol.dto.SsoProtocolUpsertDto;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 
 import java.util.List;
 

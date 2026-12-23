@@ -1,7 +1,7 @@
-package com.thinkfree.drive.oauth2.controller;
+package com.stowbase.oauth2.controller;
 
-import com.thinkfree.drive.oauth2.constants.OAuth2Constants;
-import com.thinkfree.drive.oauth2.response.OAuth2ConsentInfoResponse;
+import com.stowbase.oauth2.constants.OAuth2Constants;
+import com.stowbase.oauth2.response.OAuth2ConsentInfoResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * 동의 화면 데이터 제공 — 커스텀 동의 페이지(DriveFront pages/oauth2-consent)가
+ * 동의 화면 데이터 제공 — 커스텀 동의 페이지(StowbaseFront pages/oauth2-consent)가
  * client_id로 클라이언트 표시명과 redirect 목적지를 조회한다. 요청하는 scope 목록은 SAS가 동의
  * 리다이렉트 쿼리로 이미 전달하므로 여기서는 보강하지 않는다.
  *

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.application.folder;
+package com.stowbase.application.folder;
 
-import com.thinkfree.drive.application.folder.command.FolderCreateCommand;
-import com.thinkfree.drive.application.folder.converter.FolderCommandConverter;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.service.ResourceRetryService;
+import com.stowbase.application.folder.command.FolderCreateCommand;
+import com.stowbase.application.folder.converter.FolderCommandConverter;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.service.ResourceRetryService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.github.bucket4j.ConsumptionProbe;
 import io.github.bucket4j.distributed.ExpirationAfterWriteStrategy;
 import io.github.bucket4j.distributed.proxy.ProxyManager;
@@ -53,17 +53,17 @@ public class RedisRateLimiter implements RateLimiter {
 
     @Autowired
     public RedisRateLimiter(RedisConnectionFactory connectionFactory, LocalRateLimiter fallback,
-                            DriveRedisProperty property, MeterRegistry meterRegistry) {
+                            StowbaseRedisProperty property, MeterRegistry meterRegistry) {
         this(() -> connect(connectionFactory), fallback, property, meterRegistry, Clock.systemUTC());
     }
 
     RedisRateLimiter(Supplier<StatefulRedisConnection<String, byte[]>> connector, LocalRateLimiter fallback,
-                     DriveRedisProperty property, MeterRegistry meterRegistry, Clock clock) {
+                     StowbaseRedisProperty property, MeterRegistry meterRegistry, Clock clock) {
         this.connector = connector;
         this.fallback = fallback;
         this.keyPrefix = property.key("rl") + ":";
         this.clock = clock;
-        this.fallbacks = Counter.builder("drive.rate.limit.redis.fallback")
+        this.fallbacks = Counter.builder("stowbase.rate.limit.redis.fallback")
                 .description("Redis 버킷으로 판정하지 못해 WAS 메모리 버킷으로 판정한 횟수")
                 .register(meterRegistry);
     }

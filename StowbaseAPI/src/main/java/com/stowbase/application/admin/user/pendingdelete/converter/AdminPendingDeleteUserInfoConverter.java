@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.admin.user.pendingdelete.converter;
+package com.stowbase.application.admin.user.pendingdelete.converter;
 
-import com.thinkfree.drive.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
-import com.thinkfree.drive.user.data.UserPendingDeleteData;
+import com.stowbase.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
+import com.stowbase.user.data.UserPendingDeleteData;
 import org.mapstruct.Mapper;
 
 import java.util.List;

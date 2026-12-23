@@ -1,4 +1,4 @@
-package com.thinkfree.drive.scheduler.config;
+package com.stowbase.scheduler.config;
 
 import net.javacrumbs.shedlock.core.LockProvider;
 import net.javacrumbs.shedlock.provider.jdbctemplate.JdbcTemplateLockProvider;

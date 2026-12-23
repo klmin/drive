@@ -1,14 +1,14 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
-import com.thinkfree.drive.app.properties.AppFrontProperty;
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.properties.TenantProperty;
-import com.thinkfree.drive.tenant.resolver.TenantSeqResolver;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.app.properties.AppFrontProperty;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.properties.TenantProperty;
+import com.stowbase.tenant.resolver.TenantSeqResolver;
+import com.stowbase.tenant.service.TenantFindService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.web.context.request.RequestContextHolder;
@@ -29,8 +29,8 @@ import static org.mockito.Mockito.*;
 @DisplayName("SubdomainTenantAddressing — Host 기반 매치·origin")
 class SubdomainTenantAddressingTest {
 
-    private static final String ADMIN_DOMAIN = "admin.drive.thinkfree.com";
-    private static final String GOOGLE_DOMAIN = "google.drive.thinkfree.com";
+    private static final String ADMIN_DOMAIN = "admin.stowbase.example.com";
+    private static final String GOOGLE_DOMAIN = "google.drive.example.com";
     private static final int ADMIN_SEQ = 1;
     private static final int GOOGLE_SEQ = 4;
 
@@ -115,7 +115,7 @@ class SubdomainTenantAddressingTest {
         }
 
         @ParameterizedTest
-        @ValueSource(strings = {"ADMIN.DRIVE.THINKFREE.COM", "Admin.Drive.Thinkfree.Com", "admin.drive.thinkfree.com:8080"})
+        @ValueSource(strings = {"ADMIN.STOWBASE.EXAMPLE.COM", "Admin.Stowbase.Example.Com", "admin.stowbase.example.com:8080"})
         @DisplayName("소문자 정규화·포트 제거 후 매치")
         void normalizesHost(String host) {
             when(tenantFindService.findByDomain(ADMIN_DOMAIN)).thenReturn(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN));
@@ -133,10 +133,10 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("미등록 → NONE(fallback 은 필터 몫), 존재하되 비활성 → INACTIVE(즉시 404 대상)")
         void unknownVsInactive() {
-            when(tenantFindService.findByDomain("unknown.drive.thinkfree.com")).thenReturn(null);
+            when(tenantFindService.findByDomain("unknown.stowbase.example.com")).thenReturn(null);
             when(tenantFindService.findByDomain(GOOGLE_DOMAIN)).thenReturn(tenant(GOOGLE_SEQ, TenantStatus.INACTIVE, GOOGLE_DOMAIN));
 
-            assertThat(addressing.resolve(requestWithHost("unknown.drive.thinkfree.com")).status()).isEqualTo(TenantMatch.Status.NONE);
+            assertThat(addressing.resolve(requestWithHost("unknown.stowbase.example.com")).status()).isEqualTo(TenantMatch.Status.NONE);
             assertThat(addressing.resolve(requestWithHost(GOOGLE_DOMAIN)).status()).isEqualTo(TenantMatch.Status.INACTIVE);
             verify(tenantFindService, never()).findSingleActiveSelfManagedTenantSeq();
         }
@@ -144,15 +144,15 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("미등록·비활성 결과도 캐시된다 (테넌트 CRUD 시 invalidateAll)")
         void cachesMissAndInactive() {
-            when(tenantFindService.findByDomain("unknown.drive.thinkfree.com")).thenReturn(null);
+            when(tenantFindService.findByDomain("unknown.stowbase.example.com")).thenReturn(null);
             when(tenantFindService.findByDomain(GOOGLE_DOMAIN)).thenReturn(tenant(GOOGLE_SEQ, TenantStatus.INACTIVE, GOOGLE_DOMAIN));
 
-            addressing.resolve(requestWithHost("unknown.drive.thinkfree.com"));
-            addressing.resolve(requestWithHost("unknown.drive.thinkfree.com"));
+            addressing.resolve(requestWithHost("unknown.stowbase.example.com"));
+            addressing.resolve(requestWithHost("unknown.stowbase.example.com"));
             addressing.resolve(requestWithHost(GOOGLE_DOMAIN));
             assertThat(addressing.resolve(requestWithHost(GOOGLE_DOMAIN)).status()).isEqualTo(TenantMatch.Status.INACTIVE);
 
-            verify(tenantFindService, times(1)).findByDomain("unknown.drive.thinkfree.com");
+            verify(tenantFindService, times(1)).findByDomain("unknown.stowbase.example.com");
             verify(tenantFindService, times(1)).findByDomain(GOOGLE_DOMAIN);
         }
 
@@ -179,14 +179,14 @@ class SubdomainTenantAddressingTest {
         @DisplayName("scheme://tenant.domain, 포트 null 이면 생략")
         void tenantDomain() {
             assertThat(addressing.origin(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN), "https", null))
-                    .isEqualTo("https://admin.drive.thinkfree.com");
+                    .isEqualTo("https://admin.stowbase.example.com");
         }
 
         @Test
         @DisplayName("포트가 있으면 :port")
         void withPort() {
             assertThat(addressing.origin(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN), "http", 3000))
-                    .isEqualTo("http://admin.drive.thinkfree.com:3000");
+                    .isEqualTo("http://admin.stowbase.example.com:3000");
         }
 
         @Test
@@ -209,41 +209,41 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("베이스에 묶인 테넌트 — 베이스에 입력한 스킴·포트가 호출부 값보다 우선")
         void baseSchemeAndPortWin() {
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "drive.thinkfree.com", "http", 8443));
+            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", "http", 8443));
             TenantData bound = tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN);
             ReflectionTestUtils.setField(bound, "baseDomainSeq", 1);
 
-            assertThat(addressing.origin(bound, "https", null)).isEqualTo("http://admin.drive.thinkfree.com:8443");
-            assertThat(addressing.origin(bound, "https", 3000)).isEqualTo("http://admin.drive.thinkfree.com:8443");
+            assertThat(addressing.origin(bound, "https", null)).isEqualTo("http://admin.stowbase.example.com:8443");
+            assertThat(addressing.origin(bound, "https", 3000)).isEqualTo("http://admin.stowbase.example.com:8443");
         }
 
         @Test
         @DisplayName("베이스에 포트만 입력 — 스킴은 호출부(요청) 값")
         void basePortOnly() {
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "drive.thinkfree.com", null, 8443));
+            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", null, 8443));
             TenantData bound = tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN);
             ReflectionTestUtils.setField(bound, "baseDomainSeq", 1);
 
-            assertThat(addressing.origin(bound, "https", null)).isEqualTo("https://admin.drive.thinkfree.com:8443");
+            assertThat(addressing.origin(bound, "https", null)).isEqualTo("https://admin.stowbase.example.com:8443");
         }
 
         @Test
         @DisplayName("베이스에 스킴만 입력 — 포트는 생략(호출부 포트 무시)")
         void baseSchemeOnly() {
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "drive.thinkfree.com", "https", null));
+            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", "https", null));
             TenantData bound = tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN);
             ReflectionTestUtils.setField(bound, "baseDomainSeq", 1);
 
-            assertThat(addressing.origin(bound, "http", 3000)).isEqualTo("https://admin.drive.thinkfree.com");
+            assertThat(addressing.origin(bound, "http", 3000)).isEqualTo("https://admin.stowbase.example.com");
         }
 
         @Test
         @DisplayName("베이스에 묶이지 않은 테넌트(base_domain_seq null) — 베이스 스킴·포트를 적용하지 않음")
         void unboundTenantIgnoresBase() {
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "drive.thinkfree.com", "http", 8443));
+            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", "http", 8443));
 
             assertThat(addressing.origin(tenant(ADMIN_SEQ, TenantStatus.ACTIVE, ADMIN_DOMAIN), "https", null))
-                    .isEqualTo("https://admin.drive.thinkfree.com");
+                    .isEqualTo("https://admin.stowbase.example.com");
             verify(baseDomainFindService, never()).findCurrent();
         }
     }
@@ -255,7 +255,7 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("도메인·localhost 는 허용, IPv4·점 없는 다른 호스트명·빈 값은 거부")
         void domainOrLocalhost() {
-            assertThat(addressing.isAcceptableBaseDomain("drive.thinkfree.com")).isTrue();
+            assertThat(addressing.isAcceptableBaseDomain("stowbase.example.com")).isTrue();
             assertThat(addressing.isAcceptableBaseDomain("localhost")).isTrue();
             assertThat(addressing.isAcceptableBaseDomain("192.168.0.10")).isFalse();
             assertThat(addressing.isAcceptableBaseDomain("intranet")).isFalse();
@@ -266,8 +266,8 @@ class SubdomainTenantAddressingTest {
         @Test
         @DisplayName("isAcceptableTenantDomain: 합성 domain 이 실제 Host 라 도메인(acme.localhost 포함)·localhost 만 — IPv4 계열은 거부")
         void tenantDomainIsDomainOnly() {
-            assertThat(addressing.isAcceptableTenantDomain("acme.drive.thinkfree.com")).isTrue();
-            assertThat(addressing.isAcceptableTenantDomain("drive.thinkfree.com")).isTrue();
+            assertThat(addressing.isAcceptableTenantDomain("acme.stowbase.example.com")).isTrue();
+            assertThat(addressing.isAcceptableTenantDomain("stowbase.example.com")).isTrue();
             assertThat(addressing.isAcceptableTenantDomain("acme.localhost")).isTrue();
             assertThat(addressing.isAcceptableTenantDomain("localhost")).isTrue();
             assertThat(addressing.isAcceptableTenantDomain("acme.192.168.0.10")).isFalse();

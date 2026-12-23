@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.observation;
+package com.stowbase.global.observation;
 
 import io.micrometer.common.KeyValue;
 import io.micrometer.observation.Observation;
@@ -30,7 +30,7 @@ public class HttpRequestDetailObservationFilter implements ObservationFilter {
     static final String RESPONSE_SIZE_KEY = "http.response.body.size";
     static final String USER_AGENT_KEY = "user_agent.original";
     static final String CLIENT_ADDRESS_KEY = "client.address";
-    static final String DRIVE_ROLE_KEY = "http.request.header.x-drive-role";
+    static final String STOWBASE_ROLE_KEY = "http.request.header.x-stowbase-role";
 
     /** agent 의 요청 span 을 request 에 둘 때 쓰는 attribute 이름 — {@link #tagRequestSpan} 이 둔다 */
     public static final String REQUEST_SPAN_ATTRIBUTE = HttpRequestDetailObservationFilter.class.getName() + ".span";
@@ -38,7 +38,7 @@ public class HttpRequestDetailObservationFilter implements ObservationFilter {
     static final int MAX_QUERY_LENGTH = 1024;
     static final int MAX_HEADER_LENGTH = 256;
 
-    private static final String DRIVE_ROLE_HEADER = "X-Drive-Role";
+    private static final String STOWBASE_ROLE_HEADER = "X-Stowbase-Role";
 
     @Override
     public Observation.Context map(Observation.Context context) {
@@ -95,7 +95,7 @@ public class HttpRequestDetailObservationFilter implements ObservationFilter {
         if (clientAddress != null && !clientAddress.isEmpty()) {
             add.accept(CLIENT_ADDRESS_KEY, clientAddress);
         }
-        addHeader(request, DRIVE_ROLE_HEADER, DRIVE_ROLE_KEY, add);
+        addHeader(request, STOWBASE_ROLE_HEADER, STOWBASE_ROLE_KEY, add);
     }
 
     private static void addHeader(

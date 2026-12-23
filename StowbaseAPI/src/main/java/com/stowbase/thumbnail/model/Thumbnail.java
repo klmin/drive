@@ -1,4 +1,4 @@
-package com.thinkfree.drive.thumbnail.model;
+package com.stowbase.thumbnail.model;
 
 /**
  * 썸네일 조회 결과.

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.controller;
+package com.stowbase.api.v1.admin.systemconfig.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.*;
-import com.thinkfree.drive.api.v1.admin.systemconfig.response.*;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.systemconfig.request.*;
+import com.stowbase.api.v1.admin.systemconfig.response.*;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -21,8 +21,8 @@ class SystemConfigControllerTest extends AbstractMvcTest {
     @BeforeAll
     static void setUp() {
         initBaseUrl("/api/v1/admins/system-config");
-        //setTestHost("test-11.thinkfree.com");
-       // setTestHost("default-add.drive.thinkfree.com");
+        //setTestHost("test-11.example.com");
+       // setTestHost("default-add.stowbase.example.com");
     }
     
     @Test
@@ -36,7 +36,7 @@ class SystemConfigControllerTest extends AbstractMvcTest {
     @Test
     void putGeneral() {
         
-        String clientDomain = "https://drive-dev.local.thinkfree.com";
+        String clientDomain = "https://stowbase-dev.local.example.com";
         var request = new GeneralUpdateRequest(clientDomain);
         ApiResponse<Void> response = putForObject("general", request, new TypeReference<>() {}, status().isOk());
         
@@ -54,8 +54,8 @@ class SystemConfigControllerTest extends AbstractMvcTest {
     @Test
     void putOffice() {
         
-        String officeDomain = "https://drive-tfo.local.thinkfree.com";
-        String officeAdapterName = "new-drive-dev";
+        String officeDomain = "https://stowbase-tfo.local.example.com";
+        String officeAdapterName = "new-stowbase-dev";
         var request = new OfficeUpdateRequest(officeDomain, "ticket", "test-office-service-token", "test-office-storage-key-minimum-32-bytes");
         ApiResponse<Void> response = putForObject("office", request, new TypeReference<>() {}, status().isOk());
         
@@ -156,7 +156,7 @@ class SystemConfigControllerTest extends AbstractMvcTest {
 
     //@Transactional
     @Test
-    @Disabled("dev DB 고정 데이터 의존(ACCESS_003) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(ACCESS_003) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void putAccessRestrictionStatus() {
         var request = new AccessRestrictionUpdateRequest(true);
         ApiResponse<Void> response = putForObject("access-restriction-status", request, new TypeReference<>() {}, status().isOk());

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.repository;
+package com.stowbase.user.repository;
 
-import com.thinkfree.drive.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
-import com.thinkfree.drive.user.entity.User;
+import com.stowbase.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
+import com.stowbase.user.entity.User;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

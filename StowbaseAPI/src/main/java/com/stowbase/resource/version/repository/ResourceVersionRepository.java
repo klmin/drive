@@ -1,8 +1,8 @@
-package com.thinkfree.drive.resource.version.repository;
+package com.stowbase.resource.version.repository;
 
-import com.thinkfree.drive.resource.version.data.ResourceVersionRowData;
-import com.thinkfree.drive.resource.version.entity.ResourceVersion;
-import com.thinkfree.drive.resource.version.query.*;
+import com.stowbase.resource.version.data.ResourceVersionRowData;
+import com.stowbase.resource.version.entity.ResourceVersion;
+import com.stowbase.resource.version.query.*;
 
 import java.util.List;
 

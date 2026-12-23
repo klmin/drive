@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auditlog.config;
+package com.stowbase.auditlog.config;
 
-import com.thinkfree.drive.auditlog.lookup.tenant.TenantNameResolver;
-import com.thinkfree.drive.auditlog.sender.impl.AuditLogPayloadToEventInMapper;
-import com.thinkfree.drive.userlog.service.IpLocationService;
+import com.stowbase.auditlog.lookup.tenant.TenantNameResolver;
+import com.stowbase.auditlog.sender.impl.AuditLogPayloadToEventInMapper;
+import com.stowbase.userlog.service.IpLocationService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

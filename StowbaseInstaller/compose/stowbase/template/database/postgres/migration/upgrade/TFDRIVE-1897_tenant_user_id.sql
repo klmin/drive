@@ -1,7 +1,7 @@
 -- =====================================================================================
--- 테넌트별 user_id 유니크 — 이미 PostgreSQL 로 운영 중인 DB 업데이트 (t_drive DB 에 t_drive_user 로 실행)
---   psql -h 127.0.0.1 -U t_drive_user -d t_drive -v ON_ERROR_STOP=1 -f TFDRIVE-1897_tenant_user_id.sql
--- 자동으로 실행되지 않는다 — Flyway 도입(2026-11) 전 DB 를 V1 상태로 맞추는 수동 스크립트. 실행 뒤 앱 첫 기동은 DRIVE_FLYWAY_BASELINE_ON_MIGRATE=true(../README.md).
+-- 테넌트별 user_id 유니크 — 이미 PostgreSQL 로 운영 중인 DB 업데이트 (t_stowbase DB 에 t_stowbase_user 로 실행)
+--   psql -h 127.0.0.1 -U t_stowbase_user -d t_stowbase -v ON_ERROR_STOP=1 -f TFDRIVE-1897_tenant_user_id.sql
+-- 자동으로 실행되지 않는다 — Flyway 도입(2026-11) 전 DB 를 V1 상태로 맞추는 수동 스크립트. 실행 뒤 앱 첫 기동은 STOWBASE_FLYWAY_BASELINE_ON_MIGRATE=true(../README.md).
 -- 1) tb_user: user_id 유일 범위를 전체 → 테넌트 안으로 바꾼다(다른 테넌트에는 같은 이메일 허용). tenant_seq NULL(슈퍼관리자·익명)끼리는 계속 유일.
 --    기존 데이터는 전체에서 유일하므로 새 인덱스도 그대로 만족한다 — 데이터 이관 없음.
 -- 2) tb_user_sso_identity: tenant_seq 를 추가해 연결된 사용자의 테넌트로 채우고, (sso_provider_seq, subject) 유니크를 테넌트 안으로 바꾼다

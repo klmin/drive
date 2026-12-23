@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.sharesetting.response;
+package com.stowbase.api.v1.admin.sharesetting.response;
 
 /**
  * 테넌트 어드민 공유 설정 조회 응답. (슈퍼어드민과 유사한 약자 필드)

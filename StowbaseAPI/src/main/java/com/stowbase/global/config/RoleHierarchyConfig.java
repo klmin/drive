@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

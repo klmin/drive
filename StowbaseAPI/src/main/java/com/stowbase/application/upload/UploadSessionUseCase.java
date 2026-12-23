@@ -1,19 +1,19 @@
-package com.thinkfree.drive.application.upload;
+package com.stowbase.application.upload;
 
-import com.thinkfree.drive.application.upload.command.UploadSessionStartCommand;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.upload.session.data.UploadSessionData;
-import com.thinkfree.drive.upload.session.enums.UploadSessionStatus;
-import com.thinkfree.drive.upload.session.service.UploadChunkService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.upload.command.UploadSessionStartCommand;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.resource.enums.ResourceSaveType;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.upload.session.data.UploadSessionData;
+import com.stowbase.upload.session.enums.UploadSessionStatus;
+import com.stowbase.upload.session.service.UploadChunkService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -64,7 +64,7 @@ public class UploadSessionUseCase {
         UploadSessionData session = uploadChunkService.find(sessionId, requestUserSeq);
         if (session.status() == UploadSessionStatus.PENDING) {
             // 업로드 중 공유 해제·권한 변경 — 선점 전에 다시 본다(실패하면 세션은 PENDING 그대로, 사용자가 취소하거나 TTL 뒤 정리)
-            boolean duplicate = session.saveType() == com.thinkfree.drive.upload.session.enums.UploadSaveType.DUPLICATE;
+            boolean duplicate = session.saveType() == com.stowbase.upload.session.enums.UploadSaveType.DUPLICATE;
             checkPermission(duplicate, session.parentFolderSeq(), session.resourceSeq(), session.userSeq(), requestUserSeq);
         }
         var completed = uploadChunkService.complete(sessionId, requestUserSeq);

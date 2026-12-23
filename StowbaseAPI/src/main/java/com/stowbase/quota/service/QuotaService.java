@@ -1,14 +1,14 @@
-package com.thinkfree.drive.quota.service;
+package com.stowbase.quota.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.notification.dto.NotificationQuotaExceededDto;
-import com.thinkfree.drive.notification.service.NotificationRetryService;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.quota.exception.QuotaException;
-import com.thinkfree.drive.storage.result.StorageCapacityResult;
-import com.thinkfree.drive.storage.service.StorageAdminService;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.notification.dto.NotificationQuotaExceededDto;
+import com.stowbase.notification.service.NotificationRetryService;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.quota.exception.QuotaException;
+import com.stowbase.storage.result.StorageCapacityResult;
+import com.stowbase.storage.service.StorageAdminService;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.service.UserService;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

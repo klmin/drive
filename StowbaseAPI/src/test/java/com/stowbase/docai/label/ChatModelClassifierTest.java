@@ -1,11 +1,11 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.llm.LlmOutputTruncatedException;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.llm.LlmOutputTruncatedException;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.ArrayList;
 import java.util.List;
@@ -89,7 +89,7 @@ class ChatModelClassifierTest {
         assertThatThrownBy(() -> classifier.classify("a.docx", "본문"))
                 .isInstanceOf(LlmOutputTruncatedException.class)
                 .hasMessageContaining("max-output-tokens=700")
-                .hasMessageContaining("DRIVE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS");
+                .hasMessageContaining("STOWBASE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS");
     }
 
     @ParameterizedTest

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.user.response;
+package com.stowbase.api.v1.user.response;
 
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.UserStatus;
 
 public record UserSearchResponse
 (

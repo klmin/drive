@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.exception;
+package com.stowbase.weboffice.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

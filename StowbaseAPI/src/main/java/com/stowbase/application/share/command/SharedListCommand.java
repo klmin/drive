@@ -1,9 +1,9 @@
-package com.thinkfree.drive.application.share.command;
+package com.stowbase.application.share.command;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.target.enums.ShareTargetSortField;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.target.enums.ShareTargetSortField;
 import lombok.Builder;
 
 import java.time.LocalDate;

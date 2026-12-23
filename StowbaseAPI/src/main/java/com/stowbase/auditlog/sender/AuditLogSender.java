@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auditlog.sender;
+package com.stowbase.auditlog.sender;
 
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.payload.AuditLogPayload;
 import java.util.List;
 
 /**

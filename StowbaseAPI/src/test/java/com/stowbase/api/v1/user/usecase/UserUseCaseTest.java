@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.user.usecase;
+package com.stowbase.api.v1.user.usecase;
 
-import com.thinkfree.drive.api.v1.user.converter.UserResponseConverter;
-import com.thinkfree.drive.api.v1.user.response.UserResponse;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.upload.session.service.UploadSessionTxService;
-import com.thinkfree.drive.user.data.UserQuotaData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.api.v1.user.converter.UserResponseConverter;
+import com.stowbase.api.v1.user.response.UserResponse;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.upload.session.service.UploadSessionTxService;
+import com.stowbase.user.data.UserQuotaData;
+import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

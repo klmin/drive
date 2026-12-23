@@ -1,19 +1,19 @@
-package com.thinkfree.drive.auditlog.service;
+package com.stowbase.auditlog.service;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.resource.data.ResourceHierarchyData;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.data.ResourceIdentity;
-import com.thinkfree.drive.user.data.UserIdentity;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.resource.data.ResourceHierarchyData;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.data.ResourceIdentity;
+import com.stowbase.user.data.UserIdentity;
 
 import java.util.List;
 import java.util.function.Function;
 
 /**
- * FILE_FOLDER 카테고리 감사 로그 기록의 단일 진입점. 호출부는 {@link com.thinkfree.drive.auditlog.support.ResourceAuditSupport}를
+ * FILE_FOLDER 카테고리 감사 로그 기록의 단일 진입점. 호출부는 {@link com.stowbase.auditlog.support.ResourceAuditSupport}를
  * 직접 부르지 않고 이 서비스만 의존한다(Support는 내부 구현).
  *
- * <p>경로가 필요한 이벤트는 소유자가 아닌 행위자({@link com.thinkfree.drive.util.SecurityUtil}) 기준으로 경로를 조회해 기록한다.
+ * <p>경로가 필요한 이벤트는 소유자가 아닌 행위자({@link com.stowbase.util.SecurityUtil}) 기준으로 경로를 조회해 기록한다.
  * 경로가 없는 영구 삭제는 {@link #recordPermanentDelete}로 조회 없이 기록한다.
  */
 public interface ResourceAuditService {

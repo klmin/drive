@@ -1,4 +1,4 @@
-package com.thinkfree.drive.notification.command;
+package com.stowbase.notification.command;
 
 import java.util.List;
 

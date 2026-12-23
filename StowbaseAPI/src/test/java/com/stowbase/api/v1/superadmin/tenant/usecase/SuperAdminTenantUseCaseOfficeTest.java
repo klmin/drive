@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.usecase;
+package com.stowbase.api.v1.superadmin.tenant.usecase;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.systemconfig.data.OfficeData;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.systemconfig.data.OfficeData;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.service.TenantFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

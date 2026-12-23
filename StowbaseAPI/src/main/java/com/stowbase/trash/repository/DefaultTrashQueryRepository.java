@@ -1,17 +1,17 @@
-package com.thinkfree.drive.trash.repository;
+package com.stowbase.trash.repository;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbTenant;
-import com.thinkfree.drive.jooq.tables.TbTrash;
-import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceCursorJooq;
-import com.thinkfree.drive.trash.data.TrashData;
-import com.thinkfree.drive.trash.enums.TrashSortField;
-import com.thinkfree.drive.trash.query.TrashListQuery;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbTenant;
+import com.stowbase.jooq.tables.TbTrash;
+import com.stowbase.jooq.tables.TbUser;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceCursorJooq;
+import com.stowbase.trash.data.TrashData;
+import com.stowbase.trash.enums.TrashSortField;
+import com.stowbase.trash.query.TrashListQuery;
+import com.stowbase.user.enums.UserStatus;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -24,15 +24,15 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.global.jooq.JooqConditions.present;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_TENANT;
-import static com.thinkfree.drive.jooq.Tables.TB_TRASH;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
-import static com.thinkfree.drive.resource.repository.ResourceCursorJooq.after;
-import static com.thinkfree.drive.resource.repository.ResourceCursorJooq.direction;
-import static com.thinkfree.drive.resource.repository.ResourceCursorJooq.same;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.present;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_TENANT;
+import static com.stowbase.jooq.Tables.TB_TRASH;
+import static com.stowbase.jooq.Tables.TB_USER;
+import static com.stowbase.resource.repository.ResourceCursorJooq.after;
+import static com.stowbase.resource.repository.ResourceCursorJooq.direction;
+import static com.stowbase.resource.repository.ResourceCursorJooq.same;
 import static org.jooq.impl.DSL.*;
 
 /**

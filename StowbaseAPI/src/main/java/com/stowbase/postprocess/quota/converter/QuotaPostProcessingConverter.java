@@ -1,8 +1,8 @@
-package com.thinkfree.drive.postprocess.quota.converter;
+package com.stowbase.postprocess.quota.converter;
 
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.event.enums.ActionType;
-import com.thinkfree.drive.postprocess.quota.dto.QuotaStateChangeNotifyDto;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.event.enums.ActionType;
+import com.stowbase.postprocess.quota.dto.QuotaStateChangeNotifyDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

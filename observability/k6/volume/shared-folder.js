@@ -3,7 +3,7 @@
 // env: MODE(shared|own), SPLIT=1(공유 폴더 안에 사람마다 하위 폴더 — 부모 폴더 잠금을 빼고 사용자 행 잠금만 남긴다), THINK(쉬는 초, 기본 0.2), VUS(기본 15), DUR
 // 만든 폴더는 모두 실행용 작업 폴더 아래에 두고, 끝나면(teardown) 작업 폴더를 영구 삭제한다 — 폴더가 쌓여 트리 등 다른 테스트가 느려지지 않게.
 import { sleep } from 'k6';
-import { login, request, data, userId } from '../lib/drive.js';
+import { login, request, data, userId } from '../lib/stowbase.js';
 
 const MODE = __ENV.MODE || 'shared';
 const VUS = parseInt(__ENV.VUS || '15');

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.oauth2.connection.repository;
+package com.stowbase.oauth2.connection.repository;
 
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
-import static com.thinkfree.drive.jooq.Tables.OAUTH2_AUTHORIZATION;
-import static com.thinkfree.drive.jooq.Tables.OAUTH2_AUTHORIZATION_CONSENT;
+import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION;
+import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION_CONSENT;
 
 /** SAS 소유 테이블(oauth2_authorization·consent)의 연결 해제 삭제 — SAS 서비스에 (principal, client) 벌크 삭제 API 가 없어 jOOQ 로 직접 DELETE. */
 @Repository

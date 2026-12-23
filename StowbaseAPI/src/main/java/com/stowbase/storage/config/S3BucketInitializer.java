@@ -1,10 +1,10 @@
-package com.thinkfree.drive.storage.config;
+package com.stowbase.storage.config;
 
-import com.thinkfree.drive.storage.condition.ConditionalOnStorageType;
-import com.thinkfree.drive.storage.enums.StorageType;
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
-import com.thinkfree.drive.storage.properties.StorageProperty;
-import com.thinkfree.drive.upload.session.properties.UploadSessionProperty;
+import com.stowbase.storage.condition.ConditionalOnStorageType;
+import com.stowbase.storage.enums.StorageType;
+import com.stowbase.storage.properties.S3ConnectionProperty;
+import com.stowbase.storage.properties.StorageProperty;
+import com.stowbase.upload.session.properties.UploadSessionProperty;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -34,9 +34,9 @@ import java.util.List;
  * <ul>
  *   <li>운영자가 버킷 전체에 같거나 더 짧은 AbortIncompleteMultipartUpload 규칙을 이미 두었으면 우리 규칙을 더하지 않는다</li>
  *   <li>예전 형식(규칙 바로 아래 Prefix) 규칙은 같은 뜻의 Filter 형식으로 바꿔 다시 쓴다 — 두 형식이 섞이면 PUT 이 거절될 수 있다</li>
- *   <li>객체를 만료(삭제)하는 규칙이 있으면 경고만 한다 — Drive 객체에 걸리면 사용자 파일이 지워진다</li>
+ *   <li>객체를 만료(삭제)하는 규칙이 있으면 경고만 한다 — Stowbase 객체에 걸리면 사용자 파일이 지워진다</li>
  * </ul>
- * 수동 설정 안내: DriveInstaller/docs/storage-bucket-lifecycle.md
+ * 수동 설정 안내: StowbaseInstaller/docs/storage-bucket-lifecycle.md
  */
 @ConditionalOnStorageType({StorageType.CEPH, StorageType.S3, StorageType.RUSTFS})
 @Component
@@ -44,7 +44,7 @@ import java.util.List;
 @Slf4j
 public class S3BucketInitializer {
 
-    static final String ABORT_RULE_ID = "drive-abort-incomplete-multipart";
+    static final String ABORT_RULE_ID = "stowbase-abort-incomplete-multipart";
 
     private final S3Client s3Client;
     private final S3ConnectionProperty connection;
@@ -134,14 +134,14 @@ public class S3BucketInitializer {
     }
 
     /**
-     * 객체를 만료(삭제)하는 규칙이 켜져 있으면 경고한다 — Drive 객체 key 에 걸리면 사용자 파일이 지워진다(DB 행은 남아 다운로드 실패).
+     * 객체를 만료(삭제)하는 규칙이 켜져 있으면 경고한다 — Stowbase 객체 key 에 걸리면 사용자 파일이 지워진다(DB 행은 남아 다운로드 실패).
      * 고치지는 않는다: 다른 용도(다른 prefix)일 수 있어 운영자가 판단한다. 이전 버전 만료(Noncurrent*)·삭제 마커 정리는 현재 객체를 지우지 않아 제외.
      */
     private void warnObjectExpiration(String bucket, List<LifecycleRule> rules) {
         for (LifecycleRule r : rules) {
             if (r.status() == ExpirationStatus.ENABLED && r.expiration() != null
                     && (r.expiration().days() != null || r.expiration().date() != null)) {
-                log.warn("[Storage init] lifecycle rule expires objects — if it matches Drive object keys, user files will be deleted. "
+                log.warn("[Storage init] lifecycle rule expires objects — if it matches Stowbase object keys, user files will be deleted. "
                                  + "bucket: {}, rule: {}, scope: {}, days: {}, date: {}",
                          bucket, r.id(), coversWholeBucket(r) ? "whole bucket" : describeFilter(r), r.expiration().days(), r.expiration().date());
             }

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog;
+package com.stowbase.auditlog;
 
 import com.thinkfree.governance.sdk.auth.GovernanceCredentials;
 import com.thinkfree.governance.sdk.client.GovernanceClient;
@@ -22,7 +22,7 @@ import java.time.Instant;
 import java.util.Map;
 
 /**
- * 로컬 수동 스모크 테스트 — Drive 앱/공유 흐름 없이 SDK로 샘플 이벤트 1건을 로컬 Governance 서버로 직접 전송하고
+ * 로컬 수동 스모크 테스트 — Stowbase 앱/공유 흐름 없이 SDK로 샘플 이벤트 1건을 로컬 Governance 서버로 직접 전송하고
  * receipt가 STORED가 될 때까지 폴링해서 출력한다. IntelliJ에서 main 우클릭 → Run.
  * <p>
  * ⚠️ 커밋 금지: 로컬 자격증명이 박혀 있는 일회성 검증용. (env로 덮어쓸 수 있음)

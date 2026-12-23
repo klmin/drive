@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mfa.result;
+package com.stowbase.mfa.result;
 
 public record MfaChallengeResult(
         String challengeToken,

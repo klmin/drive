@@ -1,9 +1,9 @@
-package com.thinkfree.drive.sso.protocol.jwt.repository;
+package com.stowbase.sso.protocol.jwt.repository;
 
-import com.thinkfree.drive.sso.protocol.jwt.data.SsoJwtConfigData;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolBySeqListQuery;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolFindQuery;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;
+import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
+import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

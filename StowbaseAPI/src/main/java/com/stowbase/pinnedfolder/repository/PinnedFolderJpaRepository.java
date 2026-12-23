@@ -1,9 +1,9 @@
-package com.thinkfree.drive.pinnedfolder.repository;
+package com.stowbase.pinnedfolder.repository;
 
-import com.thinkfree.drive.pinnedfolder.data.PinnedFolderData;
-import com.thinkfree.drive.pinnedfolder.entity.PinnedFolder;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.user.entity.User;
+import com.stowbase.pinnedfolder.data.PinnedFolderData;
+import com.stowbase.pinnedfolder.entity.PinnedFolder;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.user.entity.User;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -25,7 +25,7 @@ interface PinnedFolderJpaRepository extends JpaRepository<PinnedFolder, Long> {
 
     /** 고정 폴더 목록 — 리소스는 공유자(shared_by_user_seq) 파티션으로 조인, 등록일·seq 순(구 JdbcClient, 5차 패스 C) */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.pinnedfolder.data.PinnedFolderData(p.pinnedFolderSeq, p.resourceSeq, p.sharedByUserSeq, r.resourceName, r.resourceType) "
+    @Query("select new com.stowbase.pinnedfolder.data.PinnedFolderData(p.pinnedFolderSeq, p.resourceSeq, p.sharedByUserSeq, r.resourceName, r.resourceType) "
             + "from PinnedFolder p join Resource r on r.userSeq = p.sharedByUserSeq and r.resourceSeq = p.resourceSeq "
             + "where p.userSeq = :userSeq order by p.registerDate, p.pinnedFolderSeq")
     List<PinnedFolderData> findPinnedFolders(@Param("userSeq") Integer userSeq);

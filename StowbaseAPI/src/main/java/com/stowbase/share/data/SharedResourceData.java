@@ -1,7 +1,7 @@
-package com.thinkfree.drive.share.data;
+package com.stowbase.share.data;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
 import lombok.*;
 
 

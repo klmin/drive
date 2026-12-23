@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -22,7 +22,7 @@ class RedisRateLimiterTest {
 
     static GenericContainer<?> redis;
     static LettuceConnectionFactory factory;
-    final DriveRedisProperty property = new DriveRedisProperty("rlt:");
+    final StowbaseRedisProperty property = new StowbaseRedisProperty("rlt:");
 
     @BeforeAll
     static void start() {

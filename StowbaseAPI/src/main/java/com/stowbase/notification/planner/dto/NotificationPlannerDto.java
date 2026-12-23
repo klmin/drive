@@ -1,4 +1,4 @@
-package com.thinkfree.drive.notification.planner.dto;
+package com.stowbase.notification.planner.dto;
 
 import lombok.Builder;
 import lombok.Getter;

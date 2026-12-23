@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.apikey.response;
+package com.stowbase.api.v1.superadmin.apikey.response;
 
 public record ApiKeyCreateResponse(
         String apiKey

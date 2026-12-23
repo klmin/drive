@@ -1,7 +1,7 @@
-package com.thinkfree.drive.systemconfig.repository;
+package com.stowbase.systemconfig.repository;
 
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.systemconfig.entity.SystemConfig;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.systemconfig.entity.SystemConfig;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_SYSTEM_CONFIG;
+import static com.stowbase.jooq.Tables.TB_SYSTEM_CONFIG;
 import static org.jooq.impl.DSL.excluded;
 
 /**

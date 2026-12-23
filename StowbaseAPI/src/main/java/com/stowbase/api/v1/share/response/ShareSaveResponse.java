@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.share.response;
+package com.stowbase.api.v1.share.response;
 
 public record ShareSaveResponse
 (

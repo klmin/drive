@@ -1,8 +1,8 @@
-package com.thinkfree.drive.resource.global.converter;
+package com.stowbase.resource.global.converter;
 
-import com.thinkfree.drive.permission.model.ResourcePermissionWithFarthest;
-import com.thinkfree.drive.resource.global.data.ResourceGlobalData;
-import com.thinkfree.drive.resource.global.data.ResourceGlobalListData;
+import com.stowbase.permission.model.ResourcePermissionWithFarthest;
+import com.stowbase.resource.global.data.ResourceGlobalData;
+import com.stowbase.resource.global.data.ResourceGlobalListData;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

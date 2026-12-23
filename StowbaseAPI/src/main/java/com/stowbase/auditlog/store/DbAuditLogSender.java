@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auditlog.store;
+package com.stowbase.auditlog.store;
 
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
-import com.thinkfree.drive.auditlog.sender.AuditLogSendException;
-import com.thinkfree.drive.auditlog.sender.AuditLogSender;
+import com.stowbase.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.sender.AuditLogSendException;
+import com.stowbase.auditlog.sender.AuditLogSender;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.DisposableBean;

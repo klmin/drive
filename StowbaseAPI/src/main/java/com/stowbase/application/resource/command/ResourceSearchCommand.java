@@ -1,13 +1,13 @@
-package com.thinkfree.drive.application.resource.command;
+package com.stowbase.application.resource.command;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.docai.label.DocumentTag;
-import com.thinkfree.drive.docai.label.DocumentType;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.enums.ResourceSearchType;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.docai.label.DocumentTag;
+import com.stowbase.docai.label.DocumentType;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.ResourceSearchType;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;

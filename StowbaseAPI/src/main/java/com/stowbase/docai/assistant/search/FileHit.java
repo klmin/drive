@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.assistant.search;
+package com.stowbase.docai.assistant.search;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 import java.time.Instant;
 

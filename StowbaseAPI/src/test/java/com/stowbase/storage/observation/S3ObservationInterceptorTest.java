@@ -1,4 +1,4 @@
-package com.thinkfree.drive.storage.observation;
+package com.stowbase.storage.observation;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -94,7 +94,7 @@ class S3ObservationInterceptorTest {
         nextStatus = 200;
         Observation request = Observation.start("request", registry);
         try (Observation.Scope ignored = request.openScope()) {
-            s3.headObject(r -> r.bucket("drive-bucket").key("a/b.docx"));
+            s3.headObject(r -> r.bucket("stowbase-bucket").key("a/b.docx"));
         } finally {
             request.stop();
         }
@@ -106,7 +106,7 @@ class S3ObservationInterceptorTest {
         assertThat(s3Call.getContextualName()).isEqualTo("s3 headObject");
         assertThat(s3Call.getLowCardinalityKeyValue("rpc.method").getValue()).isEqualTo("HeadObject");
         assertThat(s3Call.getParentObservation()).isSameAs(request);
-        assertThat(s3Call.getLowCardinalityKeyValue("aws.s3.bucket").getValue()).isEqualTo("drive-bucket");
+        assertThat(s3Call.getLowCardinalityKeyValue("aws.s3.bucket").getValue()).isEqualTo("stowbase-bucket");
         assertThat(s3Call.getLowCardinalityKeyValue("http.status_code").getValue())
                 .isEqualTo("200");
         assertThat(s3Call.getError()).isNull();
@@ -119,7 +119,7 @@ class S3ObservationInterceptorTest {
     @DisplayName("404(객체 없음)는 오류로 표시하지 않는다")
     void notFoundIsNotAnError() {
         nextStatus = 404;
-        assertThatThrownBy(() -> s3.headObject(r -> r.bucket("drive-bucket").key("missing")))
+        assertThatThrownBy(() -> s3.headObject(r -> r.bucket("stowbase-bucket").key("missing")))
                 .isInstanceOf(S3Exception.class);
 
         Observation.Context s3Call = stopped.get(0);
@@ -132,7 +132,7 @@ class S3ObservationInterceptorTest {
     @DisplayName("5xx 는 오류로 표시한다")
     void serverErrorIsAnError() {
         nextStatus = 500;
-        assertThatThrownBy(() -> s3.headObject(r -> r.bucket("drive-bucket").key("k")))
+        assertThatThrownBy(() -> s3.headObject(r -> r.bucket("stowbase-bucket").key("k")))
                 .isInstanceOf(S3Exception.class);
 
         Observation.Context s3Call = stopped.get(0);

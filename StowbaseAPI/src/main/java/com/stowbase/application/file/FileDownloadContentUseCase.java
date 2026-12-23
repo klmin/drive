@@ -1,19 +1,19 @@
-package com.thinkfree.drive.application.file;
+package com.stowbase.application.file;
 
-import com.thinkfree.drive.application.file.command.FileDownloadCommand;
-import com.thinkfree.drive.application.file.converter.FileCommandConverter;
-import com.thinkfree.drive.application.file.info.FileDownloadContentInfo;
-import com.thinkfree.drive.application.file.properties.FileContentProperty;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.messagesource.service.MessageSourceService;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.file.command.FileDownloadCommand;
+import com.stowbase.application.file.converter.FileCommandConverter;
+import com.stowbase.application.file.info.FileDownloadContentInfo;
+import com.stowbase.application.file.properties.FileContentProperty;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.messagesource.service.MessageSourceService;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -22,7 +22,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Base64;
 
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_DOWNLOAD_SIZE_EXCEEDED;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_DOWNLOAD_SIZE_EXCEEDED;
 
 /**
  * 진입점 공용 파일 내용 다운로드 usecase — 파일 원본 바이트를 base64 텍스트로 반환한다(LLM 경유 전달용).

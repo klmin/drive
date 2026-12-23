@@ -1,4 +1,4 @@
-package com.thinkfree.drive.thumbnail.config;
+package com.stowbase.thumbnail.config;
 
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.util.unit.DataSize;
 
 /**
- * 썸네일 설정(drive.thumbnail.*, docs/design/thumbnail.md).
+ * 썸네일 설정(stowbase.thumbnail.*, docs/design/thumbnail.md).
  *
  * @param maxEdge     긴 변 픽셀
  * @param maxFileSize 이보다 큰 원본은 만들지 않는다
@@ -14,7 +14,7 @@ import org.springframework.util.unit.DataSize;
  * @param timeout     파일당 시간 상한 — 넘으면 프로세스를 끝낸다
  * @param maxHeap     파일 하나를 푸는 프로세스의 힙 상한
  */
-@ConfigurationProperties("drive.thumbnail")
+@ConfigurationProperties("stowbase.thumbnail")
 public record ThumbnailProperty(
         @DefaultValue("512") int maxEdge,
         @DefaultValue("50MB") DataSize maxFileSize,

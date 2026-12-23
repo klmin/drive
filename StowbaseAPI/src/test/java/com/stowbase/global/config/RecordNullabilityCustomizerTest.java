@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

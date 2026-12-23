@@ -1,14 +1,14 @@
-package com.thinkfree.drive.pii.scan;
+package com.stowbase.pii.scan;
 
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.pii.detect.PiiDetector;
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.pii.detect.TextSegment;
-import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
-import com.thinkfree.drive.pii.share.PiiExposureAlerts;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.pii.detect.PiiDetector;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.pii.detect.TextSegment;
+import com.stowbase.pii.policy.PiiTenantPolicy;
+import com.stowbase.pii.share.PiiExposureAlerts;
 import lombok.RequiredArgsConstructor;
 
 import java.time.Duration;

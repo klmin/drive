@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.folder.converter;
+package com.stowbase.api.v1.folder.converter;
 
-import com.thinkfree.drive.api.v1.folder.request.FolderDownloadRequest;
-import com.thinkfree.drive.api.v1.folder.request.FolderMoveRequest;
-import com.thinkfree.drive.api.v1.folder.request.FolderRenameRequest;
-import com.thinkfree.drive.api.v1.folder.request.FolderUploadRequest;
-import com.thinkfree.drive.application.folder.command.FolderCreateCommand;
-import com.thinkfree.drive.application.folder.command.FolderDownloadCommand;
-import com.thinkfree.drive.application.resource.command.ResourceMoveCommand;
-import com.thinkfree.drive.application.resource.command.ResourceRenameCommand;
+import com.stowbase.api.v1.folder.request.FolderDownloadRequest;
+import com.stowbase.api.v1.folder.request.FolderMoveRequest;
+import com.stowbase.api.v1.folder.request.FolderRenameRequest;
+import com.stowbase.api.v1.folder.request.FolderUploadRequest;
+import com.stowbase.application.folder.command.FolderCreateCommand;
+import com.stowbase.application.folder.command.FolderDownloadCommand;
+import com.stowbase.application.resource.command.ResourceMoveCommand;
+import com.stowbase.application.resource.command.ResourceRenameCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

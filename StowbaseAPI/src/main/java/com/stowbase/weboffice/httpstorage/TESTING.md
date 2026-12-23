@@ -4,7 +4,7 @@
 
 ## 이전 구현의 브라우저 검증 환경
 
-- Drive: 이 변경의 BE와 프로덕션 빌드한 FE, PostgreSQL 및 Redis 테스트 인스턴스.
+- Stowbase: 이 변경의 BE와 프로덕션 빌드한 FE, PostgreSQL 및 Redis 테스트 인스턴스.
 - TFO: `thinkfree/office-single-node-trial:17.1.1-20261103-008`.
 - 서로 다른 두 PATH 테넌트, 사용자, HTTP Storage 어댑터와 서명키를 사용했다.
 - 테넌트별 문서를 업로드하고 같은 Chromium 브라우저의 두 탭에서 각각 열었다.
@@ -45,9 +45,9 @@
 
 ## 확인 중 수정한 안내
 
-TFO의 Provider Base URL에는 `https://drive.example.com/t/acme/api/v1`을 입력한다.
+TFO의 Provider Base URL에는 `https://stowbase.example.com/t/acme/api/v1`을 입력한다.
 TFO가 `/tfo-http-storage/v1`과 작업 경로를 붙이므로 이 접미사를 설정값에 중복 입력하지 않는다.
-Drive FE의 한국어·영어·스페인어 안내와 README를 이 규칙으로 수정했다.
+Stowbase FE의 한국어·영어·스페인어 안내와 README를 이 규칙으로 수정했다.
 
 ## 재실행
 
@@ -62,7 +62,7 @@ BE에서 다음 테스트를 실행한다. TFO 계약 테스트를 생략하지 
 ```
 
 FE: `node --test tests/scripts/office-settings.test.cjs tests/scripts/web-office-ticket.test.cjs` 및 `npm run build`.
-실제 연동은 별도 테스트 테넌트와 문서로 위 표를 재실행하고, 저장 응답뿐 아니라 Drive에서 다운로드한 파일 내용까지 비교한다.
+실제 연동은 별도 테스트 테넌트와 문서로 위 표를 재실행하고, 저장 응답뿐 아니라 Stowbase에서 다운로드한 파일 내용까지 비교한다.
 서명키, 서비스 토큰, 로그인 쿠키와 실제 문서 열기 URL은 테스트 보고서나 Git에 저장하지 않는다.
 
 ## Redis 제거 이후 검증 (2026-11-04)

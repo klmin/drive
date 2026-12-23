@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.assistant.search;
+package com.stowbase.docai.assistant.search;
 
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria.Owner;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.util.SqlUtil;
+import com.stowbase.docai.assistant.search.FileSearchCriteria.Owner;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.util.SqlUtil;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -13,7 +13,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.jooq.Tables.TB_USER;
 
 /**
  * 소유자 이름 → 사용자 — 같은 테넌트의 표시 가능한 계정(ACTIVE·INACTIVE)만. 공유 대화상자의 사용자 검색과 같은 범위다.

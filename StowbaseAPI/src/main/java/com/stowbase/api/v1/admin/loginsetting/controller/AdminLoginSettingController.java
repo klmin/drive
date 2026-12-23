@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.admin.loginsetting.controller;
+package com.stowbase.api.v1.admin.loginsetting.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.loginsetting.request.LoginSettingRequest;
-import com.thinkfree.drive.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
-import com.thinkfree.drive.api.v1.admin.loginsetting.response.LoginSettingResponse;
-import com.thinkfree.drive.api.v1.admin.loginsetting.usecase.AdminLoginSettingUseCase;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantRestriction;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
+import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
+import com.stowbase.api.v1.admin.loginsetting.response.LoginSettingResponse;
+import com.stowbase.api.v1.admin.loginsetting.usecase.AdminLoginSettingUseCase;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

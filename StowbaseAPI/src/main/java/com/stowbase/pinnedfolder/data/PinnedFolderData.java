@@ -1,6 +1,6 @@
-package com.thinkfree.drive.pinnedfolder.data;
+package com.stowbase.pinnedfolder.data;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.*;
 
 @Getter

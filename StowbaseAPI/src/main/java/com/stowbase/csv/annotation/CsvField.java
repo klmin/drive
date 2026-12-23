@@ -1,7 +1,7 @@
-package com.thinkfree.drive.csv.annotation;
+package com.stowbase.csv.annotation;
 
-import com.thinkfree.drive.csv.validation.CsvConstraint;
-import com.thinkfree.drive.csv.validation.CsvNormalizer;
+import com.stowbase.csv.validation.CsvConstraint;
+import com.stowbase.csv.validation.CsvNormalizer;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

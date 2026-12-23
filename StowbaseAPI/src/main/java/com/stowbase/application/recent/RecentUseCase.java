@@ -1,17 +1,17 @@
-package com.thinkfree.drive.application.recent;
+package com.stowbase.application.recent;
 
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.application.recent.command.RecentListCommand;
-import com.thinkfree.drive.application.recent.command.RecentSaveCommand;
-import com.thinkfree.drive.application.recent.converter.RecentCommandConverter;
-import com.thinkfree.drive.application.recent.converter.RecentInfoConverter;
-import com.thinkfree.drive.application.recent.info.RecentListInfo;
-import com.thinkfree.drive.recent.data.RecentResourceShareData;
-import com.thinkfree.drive.recent.service.RecentFindService;
-import com.thinkfree.drive.recent.service.RecentService;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.application.recent.command.RecentListCommand;
+import com.stowbase.application.recent.command.RecentSaveCommand;
+import com.stowbase.application.recent.converter.RecentCommandConverter;
+import com.stowbase.application.recent.converter.RecentInfoConverter;
+import com.stowbase.application.recent.info.RecentListInfo;
+import com.stowbase.recent.data.RecentResourceShareData;
+import com.stowbase.recent.service.RecentFindService;
+import com.stowbase.recent.service.RecentService;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

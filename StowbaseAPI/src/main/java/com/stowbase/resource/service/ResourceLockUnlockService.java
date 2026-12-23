@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.service;
+package com.stowbase.resource.service;
 
-import com.thinkfree.drive.resource.query.ResourceLockExpireQuery;
+import com.stowbase.resource.query.ResourceLockExpireQuery;
 
 import java.time.Instant;
 

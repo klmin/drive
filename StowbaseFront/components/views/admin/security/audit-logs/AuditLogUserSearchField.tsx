@@ -32,7 +32,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 const SEARCH_ROLE_TYPES = 'ADMIN,USER';
 const SEARCH_USER_STATUSES = 'ACTIVE,INACTIVE,PENDING_DELETE,DELETED';
 
-/** 시안 표기 — 이영희(younghee.lee@thinkfree.com) */
+/** 시안 표기 — 이영희(younghee.lee@example.com) */
 type SearchUser = Schemas['AdminUserSearchResponse'];
 
 const optionLabelOf = (user: SearchUser) => `${user.userName}(${user.userId})`;

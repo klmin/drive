@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -8,8 +8,8 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.email.queue.MailRepository.PendingMail;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
+import com.stowbase.email.queue.MailRepository.PendingMail;
+import com.stowbase.outbox.service.OutboxAppender;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import java.time.Instant;

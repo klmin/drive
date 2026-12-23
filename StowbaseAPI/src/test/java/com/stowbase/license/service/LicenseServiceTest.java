@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.service;
+package com.stowbase.license.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,15 +7,15 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
 import com.hancom.weboffice.common.license.model.LicenseInfos;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.license.Constants;
-import com.thinkfree.drive.license.auth.service.LicenseAuthService;
-import com.thinkfree.drive.license.data.LicenseVersion;
-import com.thinkfree.drive.license.exception.ResultCode;
-import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
-import com.thinkfree.drive.license.repository.LicenseQueryRepository;
-import com.thinkfree.drive.license.repository.LicenseRepository;
-import com.thinkfree.drive.license.result.LicensePlanResult;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.license.Constants;
+import com.stowbase.license.auth.service.LicenseAuthService;
+import com.stowbase.license.data.LicenseVersion;
+import com.stowbase.license.exception.ResultCode;
+import com.stowbase.license.properties.LicenseEnforcementProperty;
+import com.stowbase.license.repository.LicenseQueryRepository;
+import com.stowbase.license.repository.LicenseRepository;
+import com.stowbase.license.result.LicensePlanResult;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Date;

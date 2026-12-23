@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.query;
+package com.stowbase.resource.query;
 
 public record ResourcePathQuery
 (

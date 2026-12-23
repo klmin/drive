@@ -1,19 +1,19 @@
-package com.thinkfree.drive.auth.service;
+package com.stowbase.auth.service;
 
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.thinkfree.drive.auth.dto.LoginDto;
-import com.thinkfree.drive.auth.result.AuthLoginResult;
-import com.thinkfree.drive.auth.result.LoginResult;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.repository.UserRepository;
-import com.thinkfree.drive.user.role.entity.UserRole;
-import com.thinkfree.drive.user.role.repository.UserRoleRepository;
+import com.stowbase.auth.dto.LoginDto;
+import com.stowbase.auth.result.AuthLoginResult;
+import com.stowbase.auth.result.LoginResult;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.repository.UserRepository;
+import com.stowbase.user.role.entity.UserRole;
+import com.stowbase.user.role.repository.UserRoleRepository;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;

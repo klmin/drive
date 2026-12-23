@@ -1,19 +1,19 @@
-package com.thinkfree.drive.smtpconfig.service;
+package com.stowbase.smtpconfig.service;
 
-import com.thinkfree.drive.email.service.EmailService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
-import com.thinkfree.drive.smtpconfig.dto.SmtpConfigSaveDto;
-import com.thinkfree.drive.smtpconfig.entity.SmtpConfig;
-import com.thinkfree.drive.smtpconfig.enums.SmtpPassword;
-import com.thinkfree.drive.smtpconfig.exception.SmtpConfigErrorCode;
-import com.thinkfree.drive.smtpconfig.repository.SmtpConfigRepository;
-import com.thinkfree.drive.smtpconfig.result.SmtpConfigDetailResult;
-import com.thinkfree.drive.smtpconfig.util.SmtpPasswordEncryptor;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.util.MaskingUtils;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.email.service.EmailService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.dto.SmtpConfigSaveDto;
+import com.stowbase.smtpconfig.entity.SmtpConfig;
+import com.stowbase.smtpconfig.enums.SmtpPassword;
+import com.stowbase.smtpconfig.exception.SmtpConfigErrorCode;
+import com.stowbase.smtpconfig.repository.SmtpConfigRepository;
+import com.stowbase.smtpconfig.result.SmtpConfigDetailResult;
+import com.stowbase.smtpconfig.util.SmtpPasswordEncryptor;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.util.MaskingUtils;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -40,7 +40,7 @@ public class SmtpConfigService {
                 ? SmtpConfig.create(tenantSeq, loginUserSeq)
                 : smtpConfigRepository.findById(saveDto.smtpConfigSeq());
         // 없는 행·다른 테넌트 행은 같은 NOT_FOUND(테넌트 판정은 Java — 10-13)
-        DriveAssert.throwIfTrue(
+        StowbaseAssert.throwIfTrue(
                 smtpConfig == null || !tenantSeq.equals(smtpConfig.getTenantSeq()),
                 SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND);
 

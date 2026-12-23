@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.auth.result;
+package com.stowbase.license.auth.result;
 
 import java.util.HashMap;
 import java.util.Map;

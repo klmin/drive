@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.share.service;
+package com.stowbase.resource.share.service;
 
 public interface ResourceShareTokenService {
 

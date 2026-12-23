@@ -1,10 +1,10 @@
-package com.thinkfree.drive.global.exception;
+package com.stowbase.global.exception;
 
-import com.thinkfree.drive.api.response.StreamingDownloads;
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.util.LogSafe;
-import com.thinkfree.drive.weboffice.exception.WebOfficeException;
+import com.stowbase.api.response.StreamingDownloads;
+import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.util.LogSafe;
+import com.stowbase.weboffice.exception.WebOfficeException;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -66,9 +66,9 @@ public class ApiGlobalExceptionHandler {
     }
 
     /** 요청 수 제한 초과 — 429 + Retry-After(초). 흔한 일이라 스택 없이 WARN 한 줄 */
-    @ExceptionHandler(com.thinkfree.drive.global.ratelimit.RateLimitExceededException.class)
+    @ExceptionHandler(com.stowbase.global.ratelimit.RateLimitExceededException.class)
     public ResponseEntity<ApiExceptionResponse> rateLimitExceeded(
-            com.thinkfree.drive.global.ratelimit.RateLimitExceededException e) {
+            com.stowbase.global.ratelimit.RateLimitExceededException e) {
         log.warn("rate limit exceeded: rule={}, retryAfter={}s", e.getRule(), e.getRetryAfterSeconds());
         return ResponseEntity.status(GlobalErrorCode.TOO_MANY_REQUESTS.getStatus())
                 .header("Retry-After", String.valueOf(e.getRetryAfterSeconds()))
@@ -125,7 +125,7 @@ public class ApiGlobalExceptionHandler {
     }
 
     /**
-     * 값 변환 실패(typeMismatch) 필드의 메시지. 기본 메시지는 "Failed to convert ... to required type 'com.thinkfree...'" 라
+     * 값 변환 실패(typeMismatch) 필드의 메시지. 기본 메시지는 "Failed to convert ... to required type 'com.stowbase...'" 라
      * 내부 클래스 경로가 드러나므로 고정 문구로 바꾼다.
      */
     private String bindingFailureMessage(FieldError err) {

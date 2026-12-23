@@ -89,10 +89,10 @@ export default function OAuth2Login() {
     const { showSnackbar } = useSnackbarContext();
 
     /**
-     * Drive 사용자 로그인 → 백엔드 AS 세션 교환 후 원본 authorize URL로 이동.
+     * Stowbase 사용자 로그인 → 백엔드 AS 세션 교환 후 원본 authorize URL로 이동.
      * withCredentials 필수 — 사용자 로그인 쿠키와 authorize 302 때 발급된 백엔드 세션 쿠키를 실어야
      * 저장된 authorize 요청을 찾고, 응답으로 확립된 로그인 세션 쿠키를 받는다.
-     * 서버는 X-Drive-Role: USER 일 때만 사용자 로그인 쿠키를 읽는다.
+     * 서버는 X-Stowbase-Role: USER 일 때만 사용자 로그인 쿠키를 읽는다.
      */
     const bridge = useCallback(async () => {
         try {
@@ -100,7 +100,7 @@ export default function OAuth2Login() {
                 `${getDomain()}/oauth2/session`,
                 null,
                 {
-                    headers: { 'X-Drive-Role': 'USER' },
+                    headers: { 'X-Stowbase-Role': 'USER' },
                     withCredentials: true,
                 }
             );

@@ -1,15 +1,15 @@
-package com.thinkfree.drive.branding.repository;
+package com.stowbase.branding.repository;
 
-import com.thinkfree.drive.branding.entity.Branding;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.jooq.tables.records.TbBrandingRecord;
+import com.stowbase.branding.entity.Branding;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.jooq.tables.records.TbBrandingRecord;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 
-import static com.thinkfree.drive.jooq.Tables.TB_BRANDING;
+import static com.stowbase.jooq.Tables.TB_BRANDING;
 
 /**
  * tb_branding 쓰기 — 구 BrandingMapper.xml 의 upsertWithImages·upsertTextOnly 를 jOOQ 로({@code ON CONFLICT (tenant_seq) DO UPDATE} 는 JPQL 로 표현 불가). 읽기는 {@link DefaultBrandingQueryRepository}.

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.global.jooq;
+package com.stowbase.global.jooq;
 
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.user.enums.UserLanguage;
 import org.jooq.impl.AbstractConverter;
 
 /**
  * jOOQ 생성 코드의 tb_user.user_language ↔ {@link UserLanguage} 변환 — {@code jooq-codegen.xml} 의 forcedType 이 참조한다.
- * 규칙은 JPA {@link com.thinkfree.drive.global.jpa.UserLanguageConverter} 와 같다(name() 이 아니라 language 값, NULL 은 그대로 null).
+ * 규칙은 JPA {@link com.stowbase.global.jpa.UserLanguageConverter} 와 같다(name() 이 아니라 language 값, NULL 은 그대로 null).
  */
 public final class UserLanguageJooqConverter extends AbstractConverter<String, UserLanguage> {
 

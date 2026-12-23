@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.upload.response;
+package com.stowbase.api.v1.upload.response;
 
 import java.time.Instant;
 import java.util.List;

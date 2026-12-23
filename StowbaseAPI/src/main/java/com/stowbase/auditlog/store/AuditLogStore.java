@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auditlog.store;
+package com.stowbase.auditlog.store;
 
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.payload.AuditLogPayload;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;

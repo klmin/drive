@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.response;
+package com.stowbase.oauth2.response;
 
 import java.util.List;
 

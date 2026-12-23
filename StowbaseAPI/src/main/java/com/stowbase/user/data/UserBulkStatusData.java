@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.data;
+package com.stowbase.user.data;
 
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.UserStatus;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

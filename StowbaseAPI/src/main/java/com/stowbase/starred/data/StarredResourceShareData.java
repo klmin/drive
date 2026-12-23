@@ -1,9 +1,9 @@
-package com.thinkfree.drive.starred.data;
+package com.stowbase.starred.data;
 
-import com.thinkfree.drive.common.search.support.SortFieldHolder;
-import com.thinkfree.drive.resource.enums.ResourceLocation;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.common.search.support.SortFieldHolder;
+import com.stowbase.resource.enums.ResourceLocation;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 import lombok.Builder;
 import lombok.Getter;
 

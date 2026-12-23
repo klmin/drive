@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.resource.request;
+package com.stowbase.api.v1.resource.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 

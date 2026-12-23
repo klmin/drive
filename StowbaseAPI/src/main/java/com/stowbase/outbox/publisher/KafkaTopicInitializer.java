@@ -1,6 +1,6 @@
-package com.thinkfree.drive.outbox.publisher;
+package com.stowbase.outbox.publisher;
 
-import com.thinkfree.drive.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.quota.alert.state.repository;
+package com.stowbase.user.quota.alert.state.repository;
 
-import com.thinkfree.drive.user.quota.alert.state.entity.UserQuotaAlertState;
+import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
 
 import java.util.List;
 

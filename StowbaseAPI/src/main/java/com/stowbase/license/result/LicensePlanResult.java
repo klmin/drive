@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.result;
+package com.stowbase.license.result;
 
 /**
  * 라이선스 플랜 속성 스냅샷 (브랜딩 메타 등 표시용).

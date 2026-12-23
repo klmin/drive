@@ -1,8 +1,8 @@
-package com.thinkfree.drive.user.admin.service;
+package com.stowbase.user.admin.service;
 
-import com.thinkfree.drive.user.data.UserPendingDeleteData;
-import com.thinkfree.drive.user.query.UserPendingDeleteListQuery;
-import com.thinkfree.drive.user.query.UserPendingDeleteTargetQuery;
+import com.stowbase.user.data.UserPendingDeleteData;
+import com.stowbase.user.query.UserPendingDeleteListQuery;
+import com.stowbase.user.query.UserPendingDeleteTargetQuery;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class MailPayloadCipher {
 
     private static final String TRANSFORMATION = "AES/GCM/NoPadding";
-    private static final String KEY_PURPOSE = "drive-mail-queue-v1";
+    private static final String KEY_PURPOSE = "stowbase-mail-queue-v1";
     private static final int NONCE_BYTES = 12;
     private static final int TAG_BITS = 128;
 

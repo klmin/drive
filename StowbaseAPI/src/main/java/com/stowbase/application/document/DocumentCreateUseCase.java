@@ -1,10 +1,10 @@
-package com.thinkfree.drive.application.document;
+package com.stowbase.application.document;
 
-import com.thinkfree.drive.application.document.command.DocumentCreateCommand;
-import com.thinkfree.drive.application.document.converter.DocumentCommandConverter;
-import com.thinkfree.drive.application.document.info.DocumentCreateInfo;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.document.service.DocumentService;
+import com.stowbase.application.document.command.DocumentCreateCommand;
+import com.stowbase.application.document.converter.DocumentCommandConverter;
+import com.stowbase.application.document.info.DocumentCreateInfo;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.document.service.DocumentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

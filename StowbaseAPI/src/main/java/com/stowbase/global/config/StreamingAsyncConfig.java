@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -25,7 +25,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  *       요청 스레드에서 S3 를 새로 열지 않는다(열면 거절될 요청도 연결을 잡아 이 상한이 깨진다)</li>
  *   <li>trace·로그 traceId 는 OTel agent 가 실행기 제출 때 넘긴다. {@code ContextPropagatingTaskDecorator} 는
  *       Micrometer 현재 관측(Boot 의 http.server.requests 등)을 넘긴다 — 브리지가 없어 메트릭의 부모로만 쓰인다</li>
- *   <li>지표: 빈으로 등록돼 Boot 가 {@code executor_*{name="driveStreamExecutor"}} 를 낸다. 거절은 별도 카운터</li>
+ *   <li>지표: 빈으로 등록돼 Boot 가 {@code executor_*{name="stowbaseStreamExecutor"}} 를 낸다. 거절은 별도 카운터</li>
  * </ul>
  * 전송 시간 제한은 {@code spring.mvc.async.request-timeout}(application.yml) — 다운로드는 크기·회선에 따라 얼마든지 길어질 수 있어 두지 않는다.
  * 멈춘 클라이언트는 Tomcat 쓰기 타임아웃이 끊고, 동시 전송 수는 이 풀의 상한이 막는다.
@@ -34,20 +34,20 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 @Configuration
 public class StreamingAsyncConfig implements WebMvcConfigurer {
 
-    public static final String THREAD_NAME_PREFIX = "DriveStream-";
-    static final String REJECTED_METRIC = "drive.download.stream.rejected";
+    public static final String THREAD_NAME_PREFIX = "StowbaseStream-";
+    static final String REJECTED_METRIC = "stowbase.download.stream.rejected";
 
     private final AsyncTaskExecutor streamExecutor;
 
     public StreamingAsyncConfig(
-            @Value("${drive.download.stream.core-threads:8}") int coreThreads,
-            @Value("${drive.download.stream.max-threads:100}") int maxThreads,
+            @Value("${stowbase.download.stream.core-threads:8}") int coreThreads,
+            @Value("${stowbase.download.stream.max-threads:100}") int maxThreads,
             MeterRegistry meterRegistry) {
         this.streamExecutor = createExecutor(coreThreads, maxThreads, meterRegistry);
     }
 
     @Bean
-    public AsyncTaskExecutor driveStreamExecutor() {
+    public AsyncTaskExecutor stowbaseStreamExecutor() {
         return streamExecutor;
     }
 

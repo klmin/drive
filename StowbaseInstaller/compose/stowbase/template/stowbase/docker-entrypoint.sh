@@ -3,7 +3,7 @@ set -e
 
 BIN_DIR="/root/bin"
 SERVICE_DIR="/root/service"
-LOG_DIR="/var/log/drive"
+LOG_DIR="/var/log/stowbase"
 
 mkdir -p "${LOG_DIR}/error"
 
@@ -14,10 +14,10 @@ source "${BIN_DIR}/env.sh"
 export RUN_MODE=container
 BACKEND_PORT="${BACKEND_PORT:-8080}"
 
-echo "[INFO] Starting Thinkfree Drive service on port ${BACKEND_PORT}..."
+echo "[INFO] Starting Stowbase service on port ${BACKEND_PORT}..."
 
-# 단일 서비스 실행 (jar 또는 drive.sh 통해 실행)
-"${BIN_DIR}/drive.sh" start \
+# 단일 서비스 실행 (jar 또는 stowbase.sh 통해 실행)
+"${BIN_DIR}/stowbase.sh" start \
   >> "${LOG_DIR}/service.log" \
   2>> "${LOG_DIR}/error/service-error.log" &
 
@@ -25,7 +25,7 @@ APP_PID=$!
 
 # 종료 신호 처리
 term() {
-  echo "[INFO] Stopping Thinkfree Drive service (PID ${APP_PID})..."
+  echo "[INFO] Stopping Stowbase service (PID ${APP_PID})..."
   kill -TERM "${APP_PID}" 2>/dev/null || true
   wait "${APP_PID}" 2>/dev/null || true
 }

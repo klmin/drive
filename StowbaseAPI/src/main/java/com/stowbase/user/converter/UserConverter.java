@@ -1,8 +1,8 @@
-package com.thinkfree.drive.user.converter;
+package com.stowbase.user.converter;
 
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.query.*;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.query.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

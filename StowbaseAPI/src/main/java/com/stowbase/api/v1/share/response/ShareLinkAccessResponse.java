@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.share.response;
+package com.stowbase.api.v1.share.response;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 public record ShareLinkAccessResponse
 (

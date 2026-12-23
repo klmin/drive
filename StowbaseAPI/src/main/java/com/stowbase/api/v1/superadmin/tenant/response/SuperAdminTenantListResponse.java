@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.response;
+package com.stowbase.api.v1.superadmin.tenant.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
 
 import java.time.Instant;
 
@@ -18,7 +18,7 @@ public record SuperAdminTenantListResponse(
         TenantUserMode userMode,
         String domain,
         String clientUrl,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant registerDate,
         LicenseInfo license,
         /* Office 연결 요약 — 행 메뉴가 등록/수정을 고르고 목록에 연결 상태를 보이는 데 쓴다(값 전체는 GET /{tenantSeq}/office) */

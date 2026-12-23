@@ -1,7 +1,7 @@
-package com.thinkfree.drive.notification.entity;
+package com.stowbase.notification.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.global.jpa.audit.*;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.global.jpa.audit.*;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

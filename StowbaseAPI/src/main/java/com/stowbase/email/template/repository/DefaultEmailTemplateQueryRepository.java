@@ -1,7 +1,7 @@
-package com.thinkfree.drive.email.template.repository;
+package com.stowbase.email.template.repository;
 
-import com.thinkfree.drive.email.template.data.EmailTemplateData;
-import com.thinkfree.drive.email.template.query.EmailTemplateFindQuery;
+import com.stowbase.email.template.data.EmailTemplateData;
+import com.stowbase.email.template.query.EmailTemplateFindQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

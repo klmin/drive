@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common.file.multipart;
+package com.stowbase.common.file.multipart;
 
 import lombok.AllArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;

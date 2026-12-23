@@ -1,14 +1,14 @@
-package com.thinkfree.drive.application.apikey;
+package com.stowbase.application.apikey;
 
-import com.thinkfree.drive.application.apikey.command.ApiKeyIssueCommand;
-import com.thinkfree.drive.application.apikey.converter.ApiKeyCommandConverter;
-import com.thinkfree.drive.apikey.service.ApiKeyIssuer;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.application.apikey.command.ApiKeyIssueCommand;
+import com.stowbase.application.apikey.converter.ApiKeyCommandConverter;
+import com.stowbase.apikey.service.ApiKeyIssuer;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

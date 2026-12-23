@@ -1,4 +1,4 @@
-package com.thinkfree.drive.postprocess.quota.dto;
+package com.stowbase.postprocess.quota.dto;
 
 import lombok.Builder;
 import lombok.Getter;

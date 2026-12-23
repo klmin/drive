@@ -1,10 +1,10 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.docai.extract.ExtractionException;
-import com.thinkfree.drive.render.RenderProcessException;
+import com.stowbase.docai.extract.ExtractionException;
+import com.stowbase.render.RenderProcessException;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;

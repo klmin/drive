@@ -1,8 +1,8 @@
-package com.thinkfree.drive.sso.protocol.jwt.repository;
+package com.stowbase.sso.protocol.jwt.repository;
 
-import com.thinkfree.drive.sso.protocol.jwt.data.SsoJwtConfigData;
-import com.thinkfree.drive.sso.protocol.jwt.entity.SsoJwtConfig;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;
+import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -19,7 +19,7 @@ import java.util.Optional;
  */
 interface SsoJwtConfigJpaRepository extends JpaRepository<SsoJwtConfig, Integer> {
 
-    String SELECT_DATA = "select new com.thinkfree.drive.sso.protocol.jwt.data.SsoJwtConfigData("
+    String SELECT_DATA = "select new com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData("
             + "j.ssoProviderSeq, j.issuer, j.audience, j.keySourceType, j.publicKey, j.jwksUri, j.emailClaimName, j.errorRedirectUrl) from SsoJwtConfig j ";
 
     @Transactional(readOnly = true)

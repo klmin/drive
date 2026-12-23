@@ -1,8 +1,8 @@
-package com.thinkfree.drive.oauth2.service;
+package com.stowbase.oauth2.service;
 
-import com.thinkfree.drive.global.ratelimit.RateLimitRule;
-import com.thinkfree.drive.global.ratelimit.RateLimiter;
-import com.thinkfree.drive.oauth2.properties.OAuth2RegistrationProperty;
+import com.stowbase.global.ratelimit.RateLimitRule;
+import com.stowbase.global.ratelimit.RateLimiter;
+import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
@@ -11,7 +11,7 @@ import org.springframework.stereotype.Component;
 import java.time.Duration;
 import java.time.Instant;
 
-import static com.thinkfree.drive.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
+import static com.stowbase.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
 
 /**
  * 익명 DCR 등록 횟수 제한 — 공개 엔드포인트라 무제한이면 oauth2_registered_client 를 반복 등록으로 채울 수 있다.
@@ -54,14 +54,14 @@ public class OAuth2ClientRegistrationRateLimiter {
         String key = clientIp == null ? "unknown" : clientIp;
         Duration wait = rateLimiter.tryConsume(key, perIp);
         if (!wait.isZero()) {
-            meterRegistry.counter("drive.rate.limit.rejected", "rule", RULE_NAME).increment();
+            meterRegistry.counter("stowbase.rate.limit.rejected", "rule", RULE_NAME).increment();
             log.warn("[OAuth2 DCR] per-IP registration limit exceeded. ip : {} limit : {}", key, property.perIpLimit());
             return wait;
         }
         int recent = dsl.fetchCount(OAUTH2_REGISTERED_CLIENT,
                 OAUTH2_REGISTERED_CLIENT.CLIENT_ID_ISSUED_AT.gt(Instant.now().minus(property.window())));
         if (recent >= property.globalLimit()) {
-            meterRegistry.counter("drive.rate.limit.rejected", "rule", "dcr-global").increment();
+            meterRegistry.counter("stowbase.rate.limit.rejected", "rule", "dcr-global").increment();
             log.warn("[OAuth2 DCR] global registration limit exceeded. recent : {} limit : {}", recent, property.globalLimit());
             return property.window();
         }

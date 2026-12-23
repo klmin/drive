@@ -1,8 +1,8 @@
-package com.thinkfree.drive.resource.version.entity;
+package com.stowbase.resource.version.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.valid.StowbaseAssert;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -21,7 +21,7 @@ import org.hibernate.annotations.PartitionKey;
 
 import java.time.Instant;
 
-import static com.thinkfree.drive.constants.DriveConstants.PATH_SEPARATOR;
+import static com.stowbase.constants.StowbaseConstants.PATH_SEPARATOR;
 
 /**
  * tb_resource_version — 리소스 버전(HASH(user_seq) 파티션, PK (user_seq, resource_version_seq)). resource_version_seq 는 identity 라 단독 {@code @Id}(tb_share 와 같은 매핑).
@@ -57,7 +57,7 @@ public class ResourceVersion extends BaseAuditEntity {
 
     /** 저장 이름 확정(원본 키 + "/" + PK) — save 직후 관리 엔티티에 호출, 커밋 때 변경 감지 UPDATE(W8) */
     public void initResourceSaveName() {
-        DriveAssert.throwIfNoText("resourceSaveName is null", resourceSaveName);
+        StowbaseAssert.throwIfNoText("resourceSaveName is null", resourceSaveName);
         this.resourceSaveName += PATH_SEPARATOR + resourceVersionSeq;
     }
 
@@ -66,7 +66,7 @@ public class ResourceVersion extends BaseAuditEntity {
      * 저장 전 엔티티의 이 필드는 비워 둬야 한다(insertable=false 라 INSERT 에 안 들어가고, 같은 값이면 변경으로 안 잡힌다).
      */
     public void applyResourceSaveName(String storageKey) {
-        DriveAssert.throwIfNoText("storageKey is null", storageKey);
+        StowbaseAssert.throwIfNoText("storageKey is null", storageKey);
         this.resourceSaveName = storageKey;
     }
 

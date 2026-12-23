@@ -1,4 +1,4 @@
-package com.thinkfree.drive.outbox.model;
+package com.stowbase.outbox.model;
 
 /**
  * Kafka 토픽 이름(docs/design/document-ai.md §2-2).
@@ -7,13 +7,13 @@ package com.thinkfree.drive.outbox.model;
  */
 public final class OutboxTopics {
 
-    public static final String RESOURCE_CONTENT = "drive.resource.content";
-    public static final String RESOURCE_METADATA = "drive.resource.metadata";
-    public static final String DOCUMENT_EXTRACTED = "drive.document.extracted";
+    public static final String RESOURCE_CONTENT = "stowbase.resource.content";
+    public static final String RESOURCE_METADATA = "stowbase.resource.metadata";
+    public static final String DOCUMENT_EXTRACTED = "stowbase.document.extracted";
 
-    public static final String USER_QUOTA = "drive.user.quota";
-    public static final String MAIL = "drive.mail";
-    public static final String THUMBNAIL = "drive.thumbnail";
+    public static final String USER_QUOTA = "stowbase.user.quota";
+    public static final String MAIL = "stowbase.mail";
+    public static final String THUMBNAIL = "stowbase.thumbnail";
 
     /** 재시도를 넘긴 메시지가 가는 토픽 — 원 토픽 + 이 접미사 */
     public static final String DLQ_SUFFIX = ".dlq";

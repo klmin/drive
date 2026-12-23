@@ -1,7 +1,7 @@
-package com.thinkfree.drive.auth.model;
+package com.stowbase.auth.model;
 
 
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 
 public record SsoSignupClaims
 (

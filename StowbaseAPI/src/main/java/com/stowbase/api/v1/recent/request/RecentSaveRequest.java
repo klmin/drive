@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.recent.request;
+package com.stowbase.api.v1.recent.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.permission.aspect.PermissionAwareResource;
+import com.stowbase.permission.aspect.PermissionAwareResource;
 import jakarta.validation.constraints.NotNull;
 
 public record RecentSaveRequest

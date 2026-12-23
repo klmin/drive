@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.resource.response;
+package com.stowbase.api.v1.resource.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.malware.model.MalwareScanStatus;
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.resource.enums.ResourceLocation;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.malware.model.MalwareScanStatus;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.resource.enums.ResourceLocation;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 
@@ -44,14 +44,14 @@ public record ResourceListResponse
     String resourceRegisterUserId,
     String resourceRegisterUserName,
     UserStatus resourceRegisterUserStatus,
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     Instant resourceRegisterDate,
     String resourceUpdateUserId,
     String resourceUpdateUserName,
     UserStatus resourceUpdateUserStatus,
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     Instant resourceUpdateDate,
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     Instant recentUpdateDate,
     ResourceLocation resourceLocation,
     @Schema(title = "Content highlight", description = "Full search (st=ALL) with content search on: the matching part of the file's text. Text is HTML-escaped and matched words are wrapped in <em></em>. Null when the item matched by name only.")

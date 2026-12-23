@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global.service;
+package com.stowbase.global.service;
 
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.service.TenantFindService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import static com.thinkfree.drive.constants.DriveConstants.HTTPS_SCHEME;
+import static com.stowbase.constants.StowbaseConstants.HTTPS_SCHEME;
 
 /**
  * 운영/개발 서버용 ClientDomainService.
@@ -24,7 +24,7 @@ import static com.thinkfree.drive.constants.DriveConstants.HTTPS_SCHEME;
  */
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "drive.client-domain.mode", havingValue = "default", matchIfMissing = true)
+@ConditionalOnProperty(name = "stowbase.client-domain.mode", havingValue = "default", matchIfMissing = true)
 public class DefaultClientDomainService implements ClientDomainService {
 
     private final TenantFindService tenantFindService;

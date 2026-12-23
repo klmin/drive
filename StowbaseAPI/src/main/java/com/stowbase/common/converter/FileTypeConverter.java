@@ -1,6 +1,6 @@
-package com.thinkfree.drive.common.converter;
+package com.stowbase.common.converter;
 
-import com.thinkfree.drive.common.search.enums.FileType;
+import com.stowbase.common.search.enums.FileType;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 

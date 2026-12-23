@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.config;
+package com.stowbase.auditlog.config;
 
 import lombok.Getter;
 import lombok.Setter;

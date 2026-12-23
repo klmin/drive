@@ -1,8 +1,8 @@
-package com.thinkfree.drive.share.repository;
+package com.stowbase.share.repository;
 
-import com.thinkfree.drive.share.data.SharedResourceData;
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.share.data.SharedResourceData;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.enums.ShareType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -26,7 +26,7 @@ interface ShareJpaRepository extends JpaRepository<Share, Long> {
     String SHARE_RESOURCE_OWNER_JOIN = "from Share s join Resource r on r.resourceSeq = s.resourceSeq and r.userSeq = s.userSeq "
             + "join User u on u.userSeq = s.userSeq ";
 
-    String SELECT_SHARED_RESOURCE = "select new com.thinkfree.drive.share.data.SharedResourceData("
+    String SELECT_SHARED_RESOURCE = "select new com.stowbase.share.data.SharedResourceData("
             + "s.shareSeq, s.resourceSeq, s.userSeq, u.tenantSeq, s.shareType, r.resourceType, r.resourceName) " + SHARE_RESOURCE_OWNER_JOIN;
 
     /** 공유 seq 기준 — 공유 + 리소스 타입·이름 + 소유자 테넌트 */

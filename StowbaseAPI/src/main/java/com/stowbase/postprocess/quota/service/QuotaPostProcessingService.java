@@ -1,8 +1,8 @@
-package com.thinkfree.drive.postprocess.quota.service;
+package com.stowbase.postprocess.quota.service;
 
 
-import com.thinkfree.drive.postprocess.quota.dto.QuotaStateChangeNotifyDto;
-import com.thinkfree.drive.postprocess.quota.dto.QuotaStateTransferDto;
+import com.stowbase.postprocess.quota.dto.QuotaStateChangeNotifyDto;
+import com.stowbase.postprocess.quota.dto.QuotaStateTransferDto;
 
 public interface QuotaPostProcessingService {
     void processQuotaIncreaseAndNotify(QuotaStateChangeNotifyDto dto);

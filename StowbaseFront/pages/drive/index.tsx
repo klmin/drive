@@ -437,7 +437,7 @@ export default function Drive() {
 
     useVvh();
 
-    useWindowMessage(() => getResources(true), 'drive_reload');
+    useWindowMessage(() => getResources(true), 'stowbase_reload');
 
     return (
         <>

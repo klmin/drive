@@ -1,15 +1,15 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.resource.data.ResourceData;
-import com.thinkfree.drive.resource.data.ResourceExistsData;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.resource.query.ResourceExistsQuery;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.resource.data.ResourceData;
+import com.stowbase.resource.data.ResourceExistsData;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.resource.query.ResourceExistsQuery;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -30,7 +30,7 @@ class HttpStorageListTest {
 
     @BeforeEach void setup() {
         fixture = new HttpStorageContractTest(); fixture.setup();
-        fixture.remember(SESSION_ID, new HttpStorageSession(10, 4, 4, 123L, "10", "documents/4-123/report.docx", com.thinkfree.drive.weboffice.enums.WebOfficeType.WRITE_EDITOR, Instant.now().plusSeconds(3600).getEpochSecond()));
+        fixture.remember(SESSION_ID, new HttpStorageSession(10, 4, 4, 123L, "10", "documents/4-123/report.docx", com.stowbase.weboffice.enums.WebOfficeType.WRITE_EDITOR, Instant.now().plusSeconds(3600).getEpochSecond()));
         tree = List.of(row(10, null, "내 문서 +", ResourceType.FOLDER, 0), row(11, 10L, "하위", ResourceType.FOLDER, 0),
                 row(12, 11L, "보고서.docx", ResourceType.FILE, 42), row(13, 10L, "빈 폴더", ResourceType.FOLDER, 0),
                 row(14, null, "root.docx", ResourceType.FILE, 15));
@@ -45,7 +45,7 @@ class HttpStorageListTest {
                     .findFirst().orElse(null);
         });
         when(fixture.resources.findAll(any())).thenAnswer(call -> {
-            com.thinkfree.drive.resource.query.ResourceListQuery query = call.getArgument(0);
+            com.stowbase.resource.query.ResourceListQuery query = call.getArgument(0);
             assertEquals(4, query.getUserSeq()); assertEquals(4, query.getRequestUserSeq());
             assertFalse(query.getIsDelete()); assertEquals(10_001, query.getPage().getPageSize());
             return tree.stream().filter(row -> Objects.equals(row.getParentFolderSeq(), query.getParentFolderSeq())).toList();

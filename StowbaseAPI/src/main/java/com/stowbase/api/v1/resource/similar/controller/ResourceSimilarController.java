@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.resource.similar.controller;
+package com.stowbase.api.v1.resource.similar.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.resource.similar.request.ResourceSimilarRequest;
-import com.thinkfree.drive.api.v1.resource.similar.response.ResourceSimilarResponse;
-import com.thinkfree.drive.api.v1.resource.similar.usecase.ResourceSimilarUseCase;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermission;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.resource.similar.request.ResourceSimilarRequest;
+import com.stowbase.api.v1.resource.similar.response.ResourceSimilarResponse;
+import com.stowbase.api.v1.resource.similar.usecase.ResourceSimilarUseCase;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
+import com.stowbase.permission.enums.SharePermissionType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

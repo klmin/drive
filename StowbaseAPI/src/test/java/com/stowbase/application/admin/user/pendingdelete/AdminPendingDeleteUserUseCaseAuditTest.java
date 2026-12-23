@@ -1,18 +1,18 @@
-package com.thinkfree.drive.application.admin.user.pendingdelete;
-import com.thinkfree.drive.common.AuditMockTest;
+package com.stowbase.application.admin.user.pendingdelete;
+import com.stowbase.common.AuditMockTest;
 
-import com.thinkfree.drive.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserCommandConverter;
-import com.thinkfree.drive.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserInfoConverter;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.cleanup.user.service.UserPermanentDeletionService;
-import com.thinkfree.drive.global.security.tenant.TenantValidator;
-import com.thinkfree.drive.user.admin.service.AdminUserFindService;
-import com.thinkfree.drive.user.admin.service.AdminUserService;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
+import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserCommandConverter;
+import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserInfoConverter;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
+import com.stowbase.global.security.tenant.TenantValidator;
+import com.stowbase.user.admin.service.AdminUserFindService;
+import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.service.UserRoleFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -61,7 +61,7 @@ class AdminPendingDeleteUserUseCaseAuditTest extends AuditMockTest {
     private UserDetailData userMock(int seq, RoleType role) {
         UserDetailData u = Mockito.mock(UserDetailData.class);
         given(u.getUserSeq()).willReturn(seq);
-        given(u.getUserId()).willReturn("user" + seq + "@thinkfree.com");
+        given(u.getUserId()).willReturn("user" + seq + "@example.com");
         given(u.getUserName()).willReturn("사용자" + seq);
         // ADMIN_/USER_ 분기 = 대상의 ADMIN 역할 보유(tb_user_role)
         Mockito.lenient().when(userRoleFindService.holds(seq, RoleType.ADMIN)).thenReturn(role == RoleType.ADMIN);

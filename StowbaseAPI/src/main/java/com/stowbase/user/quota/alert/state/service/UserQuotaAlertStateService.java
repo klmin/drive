@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.quota.alert.state.service;
+package com.stowbase.user.quota.alert.state.service;
 
-import com.thinkfree.drive.user.quota.alert.state.dto.UserQuotaAlertStateEvaluateDto;
-import com.thinkfree.drive.user.quota.alert.state.result.UserQuotaAlertStateUpsertResult;
+import com.stowbase.user.quota.alert.state.dto.UserQuotaAlertStateEvaluateDto;
+import com.stowbase.user.quota.alert.state.result.UserQuotaAlertStateUpsertResult;
 
 import java.util.List;
 

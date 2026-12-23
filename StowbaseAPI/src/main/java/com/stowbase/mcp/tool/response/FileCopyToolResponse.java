@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.tool.response;
+package com.stowbase.mcp.tool.response;
 
 /**
  * 내부 파일 복제 API 명세와 동형 계약 — 필드는 웹 응답(FileCopyResponse)과 동일.

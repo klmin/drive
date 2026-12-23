@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.branding.controller;
+package com.stowbase.api.v1.branding.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.v1.branding.response.BrandingMetaResponse;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.v1.branding.response.BrandingMetaResponse;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;

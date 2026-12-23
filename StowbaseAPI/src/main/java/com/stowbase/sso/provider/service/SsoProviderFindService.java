@@ -1,11 +1,11 @@
-package com.thinkfree.drive.sso.provider.service;
+package com.stowbase.sso.provider.service;
 
-import com.thinkfree.drive.sso.protocol.data.SsoLoginConfigData;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.query.SsoProviderListQuery;
+import com.stowbase.sso.protocol.data.SsoLoginConfigData;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.data.SsoProviderDetailData;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.query.SsoProviderListQuery;
 
 import java.util.List;
 

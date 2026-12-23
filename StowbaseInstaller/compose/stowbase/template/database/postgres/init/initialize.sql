@@ -1,28 +1,28 @@
 -- =============================================================================
--- ⚠️ 2026-11 Flyway 도입: 스키마 정본은 DriveAPI/src/main/resources/db/migration 이다.
+-- ⚠️ 2026-11 Flyway 도입: 스키마 정본은 StowbaseAPI/src/main/resources/db/migration 이다.
 --    이 파일은 고정(k8s bootstrap 호환용) — 더 이상 고치지 않는다. V1__init.sql 과의 차이는 office 빈 행 2개(V1 에서 제거)와 BEGIN/COMMIT 뿐.
 --    이 파일로 만든 DB 는 앱 기동 시 Flyway 가 baseline(V1) 으로 기록하고 V2 부터 적용한다.
--- Kubernetes 운영 시 주의: 이 파일은 빈 Drive DB의 최초 초기화 원본입니다.
+-- Kubernetes 운영 시 주의: 이 파일은 빈 Stowbase DB의 최초 초기화 원본입니다.
 -- 기존 DB에는 재실행하지 마세요. BEGIN/COMMIT과 실행 구문은 유지합니다.
--- DriveInstaller/kubernetes/bootstrap.sql이 같은 DB 연결에서 잠금을 잡고,
+-- StowbaseInstaller/kubernetes/bootstrap.sql이 같은 DB 연결에서 잠금을 잡고,
 -- 기본 테이블이 모두 있는 DB에서는 이 파일의 실행을 생략합니다.
 -- Developers 배포에서는 infra/kubernetes/helm/cloud-drive의 initContainer가
 -- ConfigMap으로 제공된 스크립트/SQL과 기존 DB Secret을 사용합니다.
 -- 이 파일을 수정한 뒤에는 Developers의 sync-drive-bootstrap.py로 chart 파일을
 -- 동기화하고 bootstrap 테스트 및 helm lint/template 검증을 다시 수행하세요.
--- 상세 절차: 이 디렉터리의 README.md 및 DriveInstaller/kubernetes/README.md
+-- 상세 절차: 이 디렉터리의 README.md 및 StowbaseInstaller/kubernetes/README.md
 -- =============================================================================
 
 -- =====================================================================================
--- Thinkfree Drive - PostgreSQL 18 initialize script
+-- Stowbase - PostgreSQL 18 initialize script
 -- MySQL 8.4 `mysql/init/initialize.sql` 을 PostgreSQL 용으로 변환한 정본.
 --
 -- 실행 순서
 --   1) 슈퍼유저(postgres)로 DB·계정 생성 (이미 만들었으면 생략)
---        CREATE ROLE t_drive_user LOGIN PASSWORD '<password>';
---        CREATE DATABASE t_drive OWNER t_drive_user ENCODING 'UTF8';
---   2) t_drive DB 에 t_drive_user 로 접속해 이 파일 실행
---        psql -h <host> -U t_drive_user -d t_drive -v ON_ERROR_STOP=1 -f initialize.sql
+--        CREATE ROLE t_stowbase_user LOGIN PASSWORD '<password>';
+--        CREATE DATABASE t_stowbase OWNER t_stowbase_user ENCODING 'UTF8';
+--   2) t_stowbase DB 에 t_stowbase_user 로 접속해 이 파일 실행
+--        psql -h <host> -U t_stowbase_user -d t_stowbase -v ON_ERROR_STOP=1 -f initialize.sql
 --
 -- MySQL → PostgreSQL 변환 규칙
 --   datetime / timestamp            → timestamptz (세션 timezone = Asia/Seoul 전제)
@@ -1071,7 +1071,7 @@ COMMENT ON COLUMN tb_tenant.tenant_type       IS '테넌트 유형. SELF_MANAGED
 COMMENT ON COLUMN tb_tenant.user_mode         IS '사용자 모드. SINGLE=보호 계정 하나 | MULTI=여러 계정. SELF_MANAGED 는 MULTI 고정, 생성 후 변경 불가';
 COMMENT ON COLUMN tb_tenant.status            IS '테넌트 상태. ACTIVE | INACTIVE';
 COMMENT ON COLUMN tb_tenant.login_type        IS '로그인 유형 (LOCAL, OIDC, JWT)';
-COMMENT ON COLUMN tb_tenant.domain            IS '풀 도메인 (예: drive.example.com)';
+COMMENT ON COLUMN tb_tenant.domain            IS '풀 도메인 (예: stowbase.example.com)';
 COMMENT ON COLUMN tb_tenant.register_user_seq IS '등록자 user_seq';
 COMMENT ON COLUMN tb_tenant.register_date     IS '등록일시';
 COMMENT ON COLUMN tb_tenant.update_user_seq   IS '최종 수정자 user_seq';

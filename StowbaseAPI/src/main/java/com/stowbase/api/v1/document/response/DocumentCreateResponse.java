@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.document.response;
+package com.stowbase.api.v1.document.response;
 
 public record DocumentCreateResponse
 (

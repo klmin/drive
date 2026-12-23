@@ -1,8 +1,8 @@
-package com.thinkfree.drive.recent.data;
+package com.stowbase.recent.data;
 
-import com.thinkfree.drive.resource.enums.ResourceLocation;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.resource.enums.ResourceLocation;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 import lombok.*;
 
 import java.time.Instant;

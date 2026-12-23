@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.provider.repository;
+package com.stowbase.sso.provider.repository;
 
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.query.*;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.query.*;
 
 import java.util.List;
 

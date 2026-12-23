@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.token.response;
+package com.stowbase.api.v1.token.response;
 
 import lombok.Builder;
 import lombok.Getter;

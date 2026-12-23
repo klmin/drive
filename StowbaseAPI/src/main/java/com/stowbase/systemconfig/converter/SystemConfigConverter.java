@@ -1,9 +1,9 @@
-package com.thinkfree.drive.systemconfig.converter;
+package com.stowbase.systemconfig.converter;
 
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.*;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.systemconfig.entity.SystemConfig;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
+import com.stowbase.api.v1.admin.systemconfig.request.*;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.systemconfig.entity.SystemConfig;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
@@ -11,7 +11,7 @@ public class SystemConfigConverter {
 
     public SystemConfig toUpsertFileSizeLimitSystemConfig(FileSizeLimitUpdateRequest request, Integer tenantSeq, Integer loginUserSeq) {
         Long maxFileUploadSize = request.maxFileUploadSize();
-        String stored = (maxFileUploadSize == null) ? String.valueOf(DriveConstants.SIZE_LIMIT_UNLIMITED) : maxFileUploadSize.toString();
+        String stored = (maxFileUploadSize == null) ? String.valueOf(StowbaseConstants.SIZE_LIMIT_UNLIMITED) : maxFileUploadSize.toString();
         return SystemConfig.createSystemConfig(tenantSeq, SystemConfigKey.MAX_FILE_UPLOAD_SIZE.getDbKey(), stored, loginUserSeq);
     }
 

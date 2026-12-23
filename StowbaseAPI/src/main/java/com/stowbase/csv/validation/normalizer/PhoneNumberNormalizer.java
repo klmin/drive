@@ -1,6 +1,6 @@
-package com.thinkfree.drive.csv.validation.normalizer;
+package com.stowbase.csv.validation.normalizer;
 
-import com.thinkfree.drive.csv.validation.CsvNormalizer;
+import com.stowbase.csv.validation.CsvNormalizer;
 import org.springframework.stereotype.Component;
 
 @Component

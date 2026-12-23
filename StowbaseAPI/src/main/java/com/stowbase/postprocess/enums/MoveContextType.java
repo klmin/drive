@@ -1,4 +1,4 @@
-package com.thinkfree.drive.postprocess.enums;
+package com.stowbase.postprocess.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

@@ -1,6 +1,6 @@
 {
-  "uid": "drive-min-spec",
-  "title": "Drive 최소사양 측정",
+  "uid": "stowbase-min-spec",
+  "title": "Stowbase 최소사양 측정",
   "timezone": "browser",
   "refresh": "5s",
   "time": {
@@ -34,7 +34,7 @@
           "type": "prometheus",
           "uid": "prometheus"
         },
-        "query": "label_values(up{job=\"drive-api\"}, env)",
+        "query": "label_values(up{job=\"stowbase-api\"}, env)",
         "refresh": 2,
         "includeAll": false,
         "multi": false,
@@ -47,10 +47,10 @@
         "name": "db",
         "label": "DB",
         "type": "custom",
-        "query": "drive_load,drive_perf,drive",
+        "query": "stowbase_load,stowbase_perf,stowbase",
         "current": {
-          "text": "drive_load",
-          "value": "drive_load"
+          "text": "stowbase_load",
+          "value": "stowbase_load"
         },
         "options": []
       }
@@ -341,7 +341,7 @@
       },
       "targets": [
         {
-          "expr": "sum(rate(process_cpu_time_ns_total{job=\"drive-api\", env=~\"$env\"}[30s])) / 1e9 / max(system_cpu_count{job=\"drive-api\", env=~\"$env\"})",
+          "expr": "sum(rate(process_cpu_time_ns_total{job=\"stowbase-api\", env=~\"$env\"}[30s])) / 1e9 / max(system_cpu_count{job=\"stowbase-api\", env=~\"$env\"})",
           "legendFormat": "CPU"
         }
       ],
@@ -368,11 +368,11 @@
       },
       "targets": [
         {
-          "expr": "sum(jvm_memory_used_bytes{job=\"drive-api\", env=~\"$env\", area=\"heap\"})",
+          "expr": "sum(jvm_memory_used_bytes{job=\"stowbase-api\", env=~\"$env\", area=\"heap\"})",
           "legendFormat": "used"
         },
         {
-          "expr": "sum(jvm_memory_max_bytes{job=\"drive-api\", env=~\"$env\", area=\"heap\"})",
+          "expr": "sum(jvm_memory_max_bytes{job=\"stowbase-api\", env=~\"$env\", area=\"heap\"})",
           "legendFormat": "max"
         }
       ],
@@ -397,7 +397,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (gc) (rate(jvm_gc_pause_seconds_sum{job=\"drive-api\", env=~\"$env\"}[1m]))",
+          "expr": "sum by (gc) (rate(jvm_gc_pause_seconds_sum{job=\"stowbase-api\", env=~\"$env\"}[1m]))",
           "legendFormat": "{{gc}}"
         }
       ],
@@ -422,15 +422,15 @@
       },
       "targets": [
         {
-          "expr": "max(hikaricp_connections_active{job=\"drive-api\", env=~\"$env\"})",
+          "expr": "max(hikaricp_connections_active{job=\"stowbase-api\", env=~\"$env\"})",
           "legendFormat": "active"
         },
         {
-          "expr": "max(hikaricp_connections_pending{job=\"drive-api\", env=~\"$env\"})",
+          "expr": "max(hikaricp_connections_pending{job=\"stowbase-api\", env=~\"$env\"})",
           "legendFormat": "pending(대기)"
         },
         {
-          "expr": "max(hikaricp_connections_max{job=\"drive-api\", env=~\"$env\"})",
+          "expr": "max(hikaricp_connections_max{job=\"stowbase-api\", env=~\"$env\"})",
           "legendFormat": "max"
         }
       ],
@@ -453,7 +453,7 @@
       },
       "targets": [
         {
-          "expr": "histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", uri!~\"/actuator.*\"}[1m])))",
+          "expr": "histogram_quantile(0.95, sum by (le, uri) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", uri!~\"/actuator.*\"}[1m])))",
           "legendFormat": "{{uri}}"
         }
       ],
@@ -478,11 +478,11 @@
       },
       "targets": [
         {
-          "expr": "max(tomcat_threads_busy_threads{job=\"drive-api\", env=~\"$env\"})",
+          "expr": "max(tomcat_threads_busy_threads{job=\"stowbase-api\", env=~\"$env\"})",
           "legendFormat": "tomcat busy"
         },
         {
-          "expr": "max(jvm_threads_live_threads{job=\"drive-api\", env=~\"$env\"})",
+          "expr": "max(jvm_threads_live_threads{job=\"stowbase-api\", env=~\"$env\"})",
           "legendFormat": "jvm live"
         }
       ],
@@ -543,7 +543,7 @@
       },
       "targets": [
         {
-          "expr": "sum by (level) (count_over_time({service_name=\"drive-api\", env=~\"$env\"}[1m]))",
+          "expr": "sum by (level) (count_over_time({service_name=\"stowbase-api\", env=~\"$env\"}[1m]))",
           "legendFormat": "{{level}}"
         }
       ]
@@ -563,7 +563,7 @@
       },
       "targets": [
         {
-          "expr": "{service_name=\"drive-api\", env=~\"$env\", level=~\"WARN|ERROR\"}"
+          "expr": "{service_name=\"stowbase-api\", env=~\"$env\", level=~\"WARN|ERROR\"}"
         }
       ],
       "options": {
@@ -588,7 +588,7 @@
       "targets": [
         {
           "queryType": "traceql",
-          "query": "{ resource.service.name = \"drive-api\" && resource.deployment.environment =~ \"$env\" }",
+          "query": "{ resource.service.name = \"stowbase-api\" && resource.deployment.environment =~ \"$env\" }",
           "limit": 50,
           "tableType": "traces"
         }

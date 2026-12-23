@@ -1,12 +1,12 @@
-package com.thinkfree.drive.file.write.orchestrator;
+package com.stowbase.file.write.orchestrator;
 
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.resource.dto.file.FileContentSource;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.result.ResourceSaveResult;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.upload.session.service.UploadSessionWriter;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.resource.dto.file.FileContentSource;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.result.ResourceSaveResult;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.upload.session.service.UploadSessionWriter;
+import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
+import com.stowbase.oauth2.enums.OAuth2Scope;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

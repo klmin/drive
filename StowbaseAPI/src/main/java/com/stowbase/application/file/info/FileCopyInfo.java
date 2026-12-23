@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.file.info;
+package com.stowbase.application.file.info;
 
 public record FileCopyInfo
 (

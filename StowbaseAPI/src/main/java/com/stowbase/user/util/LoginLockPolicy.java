@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.util;
+package com.stowbase.user.util;
 
 import java.time.Duration;
 import java.time.Instant;

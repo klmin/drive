@@ -1,31 +1,31 @@
-package com.thinkfree.drive.starred.repository;
+package com.stowbase.starred.repository;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.JdbcStatementCounter;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortField;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.repository.ShareRepository;
-import com.thinkfree.drive.starred.data.StarredData;
-import com.thinkfree.drive.starred.entity.Starred;
-import com.thinkfree.drive.starred.query.*;
-import com.thinkfree.drive.starred.dto.StarredSaveDto;
-import com.thinkfree.drive.starred.exception.StarredErrorCode;
-import com.thinkfree.drive.starred.service.StarredService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.JdbcStatementCounter;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.repository.ShareRepository;
+import com.stowbase.starred.data.StarredData;
+import com.stowbase.starred.entity.Starred;
+import com.stowbase.starred.query.*;
+import com.stowbase.starred.dto.StarredSaveDto;
+import com.stowbase.starred.exception.StarredErrorCode;
+import com.stowbase.starred.service.StarredService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -113,7 +113,7 @@ class DefaultStarredRepositoryTest extends RepositoryTest {
     private Resource file(String name, Resource parent, long size, String ext) {
         Resource r = Resource.builder().userSeq(ADMIN).ownerSeq(ADMIN).latestOwnerSeq(ADMIN).resourceType(ResourceType.FILE)
                 .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
-                .copyNumber(0).ext(ext).contentType("text/plain").sizeByte(size).versionRegisterDate(DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(ADMIN).build();
+                .copyNumber(0).ext(ext).contentType("text/plain").sizeByte(size).versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(ADMIN).build();
         resourceRepository.save(r);
         r.initResourceSaveName();
         resourceRepository.flush();
@@ -201,8 +201,8 @@ class DefaultStarredRepositoryTest extends RepositoryTest {
             assertThat(queryRepository.findAll(list(ADMIN, 10).fileType(FileType.PDF).build())).extracting(StarredData::getResourceName).containsExactly("gamma.pdf");
             assertThat(queryRepository.findAll(list(ADMIN, 10).userId("admin").build())).hasSize(3);
             assertThat(queryRepository.findAll(list(ADMIN, 10).userId("nobody").build())).isEmpty();
-            assertThat(queryRepository.findAll(list(ADMIN, 10).from(DriveTime.startOfDay(LocalDate.now(DriveTime.zone()))).to(DriveTime.endExclusive(LocalDate.now(DriveTime.zone()))).build())).as("리소스 수정일 = 오늘").hasSize(3);
-            assertThat(queryRepository.findAll(list(ADMIN, 10).from(DriveTime.startOfDay(LocalDate.of(2000, 1, 1))).to(DriveTime.endExclusive(LocalDate.of(2000, 1, 2))).build())).isEmpty();
+            assertThat(queryRepository.findAll(list(ADMIN, 10).from(StowbaseTime.startOfDay(LocalDate.now(StowbaseTime.zone()))).to(StowbaseTime.endExclusive(LocalDate.now(StowbaseTime.zone()))).build())).as("리소스 수정일 = 오늘").hasSize(3);
+            assertThat(queryRepository.findAll(list(ADMIN, 10).from(StowbaseTime.startOfDay(LocalDate.of(2000, 1, 1))).to(StowbaseTime.endExclusive(LocalDate.of(2000, 1, 2))).build())).isEmpty();
             assertThat(queryRepository.findAll(StarredListQuery.builder().userSeq(ADMIN).isDelete(true).page(CursorPaginationQuery.of(null, null, null, 10)).build())).as("휴지통 기준").isEmpty();
 
             jdbc.update("UPDATE tb_user SET status = 'DELETED' WHERE user_seq = ?", ADMIN);

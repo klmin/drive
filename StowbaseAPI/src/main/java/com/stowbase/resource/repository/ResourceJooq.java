@@ -1,16 +1,16 @@
-package com.thinkfree.drive.resource.repository;
+package com.stowbase.resource.repository;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.jooq.tables.TbRecent;
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbStarred;
-import com.thinkfree.drive.jooq.tables.TbTenant;
-import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.jooq.tables.TbRecent;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbStarred;
+import com.stowbase.jooq.tables.TbTenant;
+import com.stowbase.jooq.tables.TbUser;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.user.enums.UserStatus;
 import org.jooq.Condition;
 import org.jooq.DataType;
 import org.jooq.Field;
@@ -24,13 +24,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.global.jooq.JooqConditions.present;
-import static com.thinkfree.drive.jooq.Tables.TB_RECENT;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_STARRED;
-import static com.thinkfree.drive.jooq.Tables.TB_TENANT;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.present;
+import static com.stowbase.jooq.Tables.TB_RECENT;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_STARRED;
+import static com.stowbase.jooq.Tables.TB_TENANT;
+import static com.stowbase.jooq.Tables.TB_USER;
 import static org.jooq.impl.DSL.*;
 
 /**

@@ -1,21 +1,21 @@
-package com.thinkfree.drive.api.v1.file.controller;
+package com.stowbase.api.v1.file.controller;
 
 import org.junit.jupiter.api.BeforeEach;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.tenant.cache.HostTenantCache;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.file.request.FileCopyRequest;
-import com.thinkfree.drive.api.v1.file.request.FileMoveRequest;
-import com.thinkfree.drive.api.v1.file.request.FileRenameRequest;
-import com.thinkfree.drive.api.v1.file.request.FileUploadRequest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.resource.enums.NameConflictPolicy;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.file.request.FileCopyRequest;
+import com.stowbase.api.v1.file.request.FileMoveRequest;
+import com.stowbase.api.v1.file.request.FileRenameRequest;
+import com.stowbase.api.v1.file.request.FileUploadRequest;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.NameConflictPolicy;
+import com.stowbase.resource.enums.ResourceSaveType;
+import com.stowbase.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -57,7 +57,7 @@ class FileControllerTest extends AbstractMvcTest {
     /** setTestSlug("default") 가 가리킬 테넌트 주소 — 테스트 트랜잭션으로 되돌린다 */
     @BeforeEach
     void tenantAddresses() {
-        DriveFixtures.of(fixtureJdbc, hostTenantCache).tenantAddresses();
+        StowbaseFixtures.of(fixtureJdbc, hostTenantCache).tenantAddresses();
     }
    
     @BeforeAll
@@ -69,7 +69,7 @@ class FileControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq=859, tenantSeq = 1)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void download() throws Exception {
         
         Long resourceSeq = 99039043L;
@@ -103,7 +103,7 @@ class FileControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq=669)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void view() throws Exception {
         
         Long resourceSeq = 25187L;
@@ -138,7 +138,7 @@ class FileControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq=859, tenantSeq = 1)
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void upload() throws Exception {
         
         //var resource = new ClassPathResource("files/new.tfi");
@@ -249,7 +249,7 @@ class FileControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq=859)
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void delete(){
         
         Long resourceSeq = 40052L;
@@ -265,7 +265,7 @@ class FileControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq=669)
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void rename() {
         
         Long resourceSeq = 25292L;
@@ -286,7 +286,7 @@ class FileControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq=914)
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void move() {
         //21 - 394(ORG_LINK) ->
         //1 - > 367(ORG_LINK) -> 656(version), 613(no version)
@@ -315,7 +315,7 @@ class FileControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq=21)
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void copy(){
 
         Long resourceSeq = 25247L;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.page;
+package com.stowbase.application.page;
 
 import java.util.List;
 

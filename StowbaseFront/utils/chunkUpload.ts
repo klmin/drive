@@ -26,7 +26,7 @@ const RETRY_BASE_MS = 1000;
 const RETRY_MAX_MS = 15000;
 const COMPLETE_POLL_MS = 2000;
 const COMPLETE_POLL_LIMIT = 150; // 2초 × 150 = 5분
-const STORE_KEY = 'drive.chunkUploads';
+const STORE_KEY = 'stowbase.chunkUploads';
 const STORE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 /** api 유틸 응답 — validateStatus 로 받은 오류도 응답 전체, 그 밖의 실패는 오류 본문·undefined */

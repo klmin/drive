@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.documentai.response;
+package com.stowbase.api.v1.documentai.response;
 
-import com.thinkfree.drive.docai.qa.QaAnswer;
-import com.thinkfree.drive.docai.qa.QaSource;
-import com.thinkfree.drive.docai.qa.QaStatus;
+import com.stowbase.docai.qa.QaAnswer;
+import com.stowbase.docai.qa.QaSource;
+import com.stowbase.docai.qa.QaStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
@@ -26,7 +26,7 @@ public record DocumentAnswerResponse(
             int no,
             @Schema(title = "Resource seq")
             long resourceSeq,
-            @Schema(title = "Shared by user seq (ss)", description = "Owner of the drive the file is in. Pass as ss when opening the file.")
+            @Schema(title = "Shared by user seq (ss)", description = "Owner of the stowbase the file is in. Pass as ss when opening the file.")
             int ss,
             @Schema(title = "File name")
             String name,

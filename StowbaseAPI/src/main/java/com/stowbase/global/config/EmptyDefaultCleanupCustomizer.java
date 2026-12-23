@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import tools.jackson.databind.JsonNode;
 import io.swagger.v3.oas.models.OpenAPI;

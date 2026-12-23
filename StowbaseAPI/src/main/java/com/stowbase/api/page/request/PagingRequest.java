@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.page.request;
+package com.stowbase.api.page.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;

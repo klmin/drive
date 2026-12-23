@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.resource.version.controller;
+package com.stowbase.api.v1.resource.version.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.PagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.response.DownloadLinkResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceListResponse;
-import com.thinkfree.drive.api.v1.resource.version.request.ResourceVersionListRequest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.PagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.response.DownloadLinkResponse;
+import com.stowbase.api.v1.resource.response.ResourceListResponse;
+import com.stowbase.api.v1.resource.version.request.ResourceVersionListRequest;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

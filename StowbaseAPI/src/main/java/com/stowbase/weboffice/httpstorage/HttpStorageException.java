@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import org.springframework.http.HttpStatus;
 

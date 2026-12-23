@@ -1,15 +1,15 @@
-package com.thinkfree.drive.api.v1.admin.documentai.usecase;
+package com.stowbase.api.v1.admin.documentai.usecase;
 
-import com.thinkfree.drive.api.v1.admin.documentai.response.DocumentAiStatusResponse;
-import com.thinkfree.drive.docai.backfill.DocumentBackfillService;
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
+import com.stowbase.api.v1.admin.documentai.response.DocumentAiStatusResponse;
+import com.stowbase.docai.backfill.DocumentBackfillService;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.exception.DocumentAiErrorCode;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

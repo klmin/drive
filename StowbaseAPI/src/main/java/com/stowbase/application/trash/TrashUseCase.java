@@ -1,36 +1,36 @@
-package com.thinkfree.drive.application.trash;
+package com.stowbase.application.trash;
 
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.application.trash.command.TrashListCommand;
-import com.thinkfree.drive.application.trash.converter.TrashCommandConverter;
-import com.thinkfree.drive.application.trash.converter.TrashInfoConverter;
-import com.thinkfree.drive.application.trash.info.TrashListInfo;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.cleanup.resource.service.ResourceCleanUpService;
-import com.thinkfree.drive.cleanup.trash.service.TrashCleanUpService;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.event.resource.ResourceDeletedEvent;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessTrashDto;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.converter.TrashToResourceConverter;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.data.ResourcePathData;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.ResourcePathQuery;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.resource.service.ResourceService;
-import com.thinkfree.drive.trash.converter.ResourceToTrashConverter;
-import com.thinkfree.drive.trash.data.TrashData;
-import com.thinkfree.drive.trash.enums.TrashSortField;
-import com.thinkfree.drive.trash.exception.TrashErrorCode;
-import com.thinkfree.drive.trash.service.TrashFindService;
-import com.thinkfree.drive.trash.service.TrashService;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.application.trash.command.TrashListCommand;
+import com.stowbase.application.trash.converter.TrashCommandConverter;
+import com.stowbase.application.trash.converter.TrashInfoConverter;
+import com.stowbase.application.trash.info.TrashListInfo;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.cleanup.resource.service.ResourceCleanUpService;
+import com.stowbase.cleanup.trash.service.TrashCleanUpService;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.event.resource.ResourceDeletedEvent;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessTrashDto;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.converter.TrashToResourceConverter;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.data.ResourcePathData;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourcePathQuery;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.resource.service.ResourceService;
+import com.stowbase.trash.converter.ResourceToTrashConverter;
+import com.stowbase.trash.data.TrashData;
+import com.stowbase.trash.enums.TrashSortField;
+import com.stowbase.trash.exception.TrashErrorCode;
+import com.stowbase.trash.service.TrashFindService;
+import com.stowbase.trash.service.TrashService;
+import com.stowbase.user.service.UserService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -341,7 +341,7 @@ public class TrashUseCase {
     }
 
     /**
-     * 휴지통 비우기 — 루트 {@link DriveConstants#EMPTY_TRASH_ROOT_BATCH_SIZE} 개씩 나눠, 묶음마다 별도 트랜잭션으로 지운다.
+     * 휴지통 비우기 — 루트 {@link StowbaseConstants#EMPTY_TRASH_ROOT_BATCH_SIZE} 개씩 나눠, 묶음마다 별도 트랜잭션으로 지운다.
      * <p>
      * 한 트랜잭션으로 지우면 처음에 줄이는 사용자 용량(tb_user 행)이 끝까지 잠겨, 그동안 같은 사용자의 다른 쓰기가 모두 기다린다
      * (부하 테스트: 5만 건 4.6초, 같은 사용자 쓰기 최대 3.2초 대기). 묶음마다 커밋하면 잠금이 묶음 길이만큼만 잡힌다.
@@ -356,7 +356,7 @@ public class TrashUseCase {
     @AuditLog
     public void emptyTrash(int userSeq) {
         List<Long> trashSeqs = trashCleanUpService.findTrashSeqsByUser(userSeq);
-        int batchSize = DriveConstants.EMPTY_TRASH_ROOT_BATCH_SIZE;
+        int batchSize = StowbaseConstants.EMPTY_TRASH_ROOT_BATCH_SIZE;
         int batches = 0;
         int deleted = 0;
         for (int from = 0; from < trashSeqs.size(); from += batchSize) {

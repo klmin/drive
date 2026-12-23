@@ -1,4 +1,4 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -14,12 +14,12 @@ class RequestHostUtilTest {
 
     @ParameterizedTest
     @CsvSource({
-            "acme.drive.example.com,            acme.drive.example.com",
-            "acme.drive.example.com:8080,       acme.drive.example.com",
-            "acme.drive.example.com:443,        acme.drive.example.com",
-            "ACME.Drive.Example.COM:8443,       acme.drive.example.com",
-            "' acme.drive.example.com:8080 ',   acme.drive.example.com",
-            "'acme.drive.example.com:8080, b.example.com:9090', acme.drive.example.com"})
+            "acme.stowbase.example.com,            acme.stowbase.example.com",
+            "acme.stowbase.example.com:8080,       acme.stowbase.example.com",
+            "acme.stowbase.example.com:443,        acme.stowbase.example.com",
+            "ACME.Stowbase.Example.COM:8443,       acme.stowbase.example.com",
+            "' acme.stowbase.example.com:8080 ',   acme.stowbase.example.com",
+            "'acme.stowbase.example.com:8080, b.example.com:9090', acme.stowbase.example.com"})
     @DisplayName("Host 의 포트는 제거되고 소문자 host 만 남는다 (다중 값은 첫 값)")
     void stripsPortFromHost(String hostHeader, String expected) {
         MockHttpServletRequest request = new MockHttpServletRequest();
@@ -33,9 +33,9 @@ class RequestHostUtilTest {
     void prefersForwardedHostAndStripsPort() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader(HttpHeaders.HOST, "localhost:8080");
-        request.addHeader("X-Forwarded-Host", "acme.drive.example.com:8443");
+        request.addHeader("X-Forwarded-Host", "acme.stowbase.example.com:8443");
 
-        assertThat(RequestHostUtil.hostName(request)).isEqualTo("acme.drive.example.com");
+        assertThat(RequestHostUtil.hostName(request)).isEqualTo("acme.stowbase.example.com");
     }
 
     @Test

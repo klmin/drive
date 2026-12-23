@@ -1,10 +1,10 @@
-package com.thinkfree.drive.email.template.service.impl;
+package com.stowbase.email.template.service.impl;
 
-import com.thinkfree.drive.email.template.converter.EmailTemplateConverter;
-import com.thinkfree.drive.email.template.data.EmailTemplateData;
-import com.thinkfree.drive.email.template.enums.EmailTemplateKey;
-import com.thinkfree.drive.email.template.repository.EmailTemplateQueryRepository;
-import com.thinkfree.drive.email.template.service.EmailTemplateFindService;
+import com.stowbase.email.template.converter.EmailTemplateConverter;
+import com.stowbase.email.template.data.EmailTemplateData;
+import com.stowbase.email.template.enums.EmailTemplateKey;
+import com.stowbase.email.template.repository.EmailTemplateQueryRepository;
+import com.stowbase.email.template.service.EmailTemplateFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

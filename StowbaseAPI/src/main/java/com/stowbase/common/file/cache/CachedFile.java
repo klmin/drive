@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common.file.cache;
+package com.stowbase.common.file.cache;
 
 public record CachedFile
 (

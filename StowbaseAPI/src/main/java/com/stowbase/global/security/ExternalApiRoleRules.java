@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 import org.springframework.http.server.PathContainer;
 import org.springframework.web.util.pattern.PathPattern;
 import org.springframework.web.util.pattern.PathPatternParser;
@@ -12,7 +12,7 @@ import java.util.List;
  * <ul>
  *   <li>{@code SecurityConfig.externalApiFilterChain}: 위에서부터 {@code requestMatchers(경로).hasAnyRole(role)} 로 등록하고,
  *       어느 규칙에도 맞지 않으면 {@link #DEFAULT_ROLES}(USER 키만 — ADMIN 키는 403)</li>
- *   <li>공개 OpenAPI 문서: operation 마다 {@code x-drive.roles} 로 내보낸다 — Developers 플레이그라운드가 User·Admin 탭을 나눈다</li>
+ *   <li>공개 OpenAPI 문서: operation 마다 {@code x-stowbase.roles} 로 내보낸다 — Developers 플레이그라운드가 User·Admin 탭을 나눈다</li>
  * </ul>
  * 규칙은 위에서부터 처음 맞는 것이 이긴다(Spring Security 와 같은 순서). 규칙을 바꾸면 인가와 문서가 함께 바뀐다.
  * role 이름은 {@code ROLE_} 접두사 없이 쓴다. {@code hasAnyRole} 은 RoleHierarchy(SUPER_ADMIN &gt; ADMIN)를 따르므로
@@ -67,6 +67,6 @@ public final class ExternalApiRoleRules {
     }
 
     private static String publicPath(String path) {
-        return DriveConstants.API_PUBLIC_V1_PREFIX + path;
+        return StowbaseConstants.API_PUBLIC_V1_PREFIX + path;
     }
 }

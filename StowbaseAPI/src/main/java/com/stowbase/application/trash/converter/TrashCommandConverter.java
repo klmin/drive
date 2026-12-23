@@ -1,20 +1,20 @@
-package com.thinkfree.drive.application.trash.converter;
+package com.stowbase.application.trash.converter;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.application.trash.command.TrashListCommand;
-import com.thinkfree.drive.resource.query.ResourceDeleteStateQuery;
-import com.thinkfree.drive.trash.query.TrashDeleteQuery;
-import com.thinkfree.drive.trash.query.TrashListQuery;
-import com.thinkfree.drive.global.time.DriveTime;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.application.trash.command.TrashListCommand;
+import com.stowbase.resource.query.ResourceDeleteStateQuery;
+import com.stowbase.trash.query.TrashDeleteQuery;
+import com.stowbase.trash.query.TrashListQuery;
+import com.stowbase.global.time.StowbaseTime;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(componentModel = "spring", imports = {DriveTime.class, CursorPaginationQuery.class})
+@Mapper(componentModel = "spring", imports = {StowbaseTime.class, CursorPaginationQuery.class})
 public interface TrashCommandConverter {
 
     @Mapping(target = "page", expression = "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
-    @Mapping(target = "from", expression = "java(DriveTime.startOfDay(command.startDate()))")
-    @Mapping(target = "to", expression = "java(DriveTime.endExclusive(command.endDate()))")
+    @Mapping(target = "from", expression = "java(StowbaseTime.startOfDay(command.startDate()))")
+    @Mapping(target = "to", expression = "java(StowbaseTime.endExclusive(command.endDate()))")
     TrashListQuery toListQuery(TrashListCommand command, int userSeq);
 
     TrashDeleteQuery toDeleteQuery(Long resourceSeq, int userSeq);

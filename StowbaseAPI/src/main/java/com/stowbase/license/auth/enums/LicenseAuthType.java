@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.auth.enums;
+package com.stowbase.license.auth.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

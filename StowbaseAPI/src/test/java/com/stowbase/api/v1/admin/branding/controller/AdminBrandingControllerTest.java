@@ -1,16 +1,16 @@
-package com.thinkfree.drive.api.v1.admin.branding.controller;
+package com.stowbase.api.v1.admin.branding.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.branding.request.BrandingImageRequest;
-import com.thinkfree.drive.api.v1.admin.branding.request.BrandingUpsertRequest;
-import com.thinkfree.drive.api.v1.admin.branding.response.BrandingSettingResponse;
-import com.thinkfree.drive.branding.enums.BrandingImageSource;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.branding.request.BrandingImageRequest;
+import com.stowbase.api.v1.admin.branding.request.BrandingUpsertRequest;
+import com.stowbase.api.v1.admin.branding.response.BrandingSettingResponse;
+import com.stowbase.branding.enums.BrandingImageSource;
+import com.stowbase.branding.enums.BrandingImageType;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -37,9 +37,9 @@ class AdminBrandingControllerTest extends AbstractMvcTest {
 
     @WithMockUserCustom(tenantSeq = 3)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void find() {
-        setTestHost("test5.drive.thinkfree.com");
+        setTestHost("test5.stowbase.example.com");
         ApiResponse<BrandingSettingResponse> response = getForObject(null, null, new TypeReference<>() {}, status().isOk());
         assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
@@ -47,7 +47,7 @@ class AdminBrandingControllerTest extends AbstractMvcTest {
 
     @WithMockUserCustom(tenantSeq = 3)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void upsertWithDefaultImages() {
         changeTestHost();
         String tabTile = "My Drive3";
@@ -61,11 +61,11 @@ class AdminBrandingControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(tenantSeq = 3)
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void upsertWithCustomImages() {
         changeTestHost();
-        String tabTile = "Thinkfree Drive5";
-        String serviceName = "Thinkfree Drive5";
+        String tabTile = "Stowbase5";
+        String serviceName = "Stowbase5";
         Boolean useDefault = false;
         var request = new BrandingUpsertRequest(tabTile, serviceName, useDefault, null, null, null, null);
         

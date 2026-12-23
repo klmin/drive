@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
 public enum QaStatus {
     /** 근거를 찾아 답했다 */

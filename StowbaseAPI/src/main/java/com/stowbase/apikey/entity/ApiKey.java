@@ -1,10 +1,10 @@
-package com.thinkfree.drive.apikey.entity;
+package com.stowbase.apikey.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.global.jpa.audit.*;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.global.jpa.audit.*;
+import com.stowbase.user.enums.RoleType;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

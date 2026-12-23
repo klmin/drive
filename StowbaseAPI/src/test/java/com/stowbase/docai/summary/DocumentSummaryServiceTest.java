@@ -1,19 +1,19 @@
-package com.thinkfree.drive.docai.summary;
+package com.stowbase.docai.summary;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.docai.extract.DocumentChunk;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.model.DocumentIndexStatus;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.source.LiveFileFinder;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.docai.extract.DocumentChunk;
+import com.stowbase.docai.extract.DocumentExtractionService;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.source.LiveFileFinder;
+import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.userlog.response;
+package com.stowbase.api.v1.userlog.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.userlog.data.UserLogData;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.userlog.data.UserLogData;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -20,7 +20,7 @@ public class UserLogListResponse {
     private String activityType;
     private String actorType;
 
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     private Instant registerDate;
 
     public static UserLogListResponse from(UserLogData data) {

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.common.converter;
+package com.stowbase.common.converter;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.auth.enums.LoginType;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 

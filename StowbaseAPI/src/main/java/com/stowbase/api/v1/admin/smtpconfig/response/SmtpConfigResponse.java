@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.admin.smtpconfig.response;
+package com.stowbase.api.v1.admin.smtpconfig.response;
 
-import com.thinkfree.drive.global.time.DriveIsoLocalDateTimeFormat;
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
-import com.thinkfree.drive.smtpconfig.enums.AuthType;
-import com.thinkfree.drive.smtpconfig.enums.EncryptionType;
+import com.stowbase.global.time.StowbaseIsoLocalDateTimeFormat;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.enums.AuthType;
+import com.stowbase.smtpconfig.enums.EncryptionType;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -27,10 +27,10 @@ public class SmtpConfigResponse {
     private String fromAddress;
     private String testReceiverAddress;
     private Integer registerUserSeq; // 생성자
-    @DriveIsoLocalDateTimeFormat
+    @StowbaseIsoLocalDateTimeFormat
     private Instant registerDate;
     private Integer updateUserSeq;   // 수정자
-    @DriveIsoLocalDateTimeFormat
+    @StowbaseIsoLocalDateTimeFormat
     private Instant updateDate;
 
     public static SmtpConfigResponse of(SmtpConfigData entity, boolean hasPassword, boolean hasOauthInfo) {

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.upload.session.model;
+package com.stowbase.upload.session.model;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

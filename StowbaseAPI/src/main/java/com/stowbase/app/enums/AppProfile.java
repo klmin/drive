@@ -1,7 +1,7 @@
-package com.thinkfree.drive.app.enums;
+package com.stowbase.app.enums;
 
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.thinkfree.drive.app.constants.ProfileConstants;
+import com.stowbase.app.constants.ProfileConstants;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

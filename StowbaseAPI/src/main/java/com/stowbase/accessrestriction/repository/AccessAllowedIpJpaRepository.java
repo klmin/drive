@@ -1,8 +1,8 @@
-package com.thinkfree.drive.accessrestriction.repository;
+package com.stowbase.accessrestriction.repository;
 
-import com.thinkfree.drive.accessrestriction.data.AccessAllowedIpData;
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedIp;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.accessrestriction.data.AccessAllowedIpData;
+import com.stowbase.accessrestriction.entity.AccessAllowedIp;
+import com.stowbase.user.enums.RoleType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -17,7 +17,7 @@ import java.util.List;
  */
 interface AccessAllowedIpJpaRepository extends JpaRepository<AccessAllowedIp, Integer> {
 
-    @Query("select new com.thinkfree.drive.accessrestriction.data.AccessAllowedIpData(i.ipAddress, i.cidrPrefix) from AccessAllowedIp i "
+    @Query("select new com.stowbase.accessrestriction.data.AccessAllowedIpData(i.ipAddress, i.cidrPrefix) from AccessAllowedIp i "
             + "where i.tenantSeq = :tenantSeq and i.roleType = :roleType order by i.ipAddress asc, i.cidrPrefix asc")
     List<AccessAllowedIpData> findAllByTenantSeqAndRoleType(@Param("tenantSeq") Integer tenantSeq, @Param("roleType") RoleType roleType);
 

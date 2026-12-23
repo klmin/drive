@@ -1,11 +1,11 @@
-package com.thinkfree.drive.tenant.entity;
+package com.stowbase.tenant.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.global.jpa.audit.*;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.global.jpa.audit.*;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

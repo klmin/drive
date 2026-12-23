@@ -1,7 +1,7 @@
-package com.thinkfree.drive.email.template.repository;
+package com.stowbase.email.template.repository;
 
-import com.thinkfree.drive.email.template.data.EmailTemplateData;
-import com.thinkfree.drive.email.template.query.EmailTemplateFindQuery;
+import com.stowbase.email.template.data.EmailTemplateData;
+import com.stowbase.email.template.query.EmailTemplateFindQuery;
 
 /**
  * 이메일 템플릿 읽기(구 EmailTemplateMapper.xml findByTemplateKeyAndLocale) — {@code DefaultEmailTemplateFindService} 가 주입. 쓰기 없음. JPA(JPQL).

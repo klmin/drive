@@ -1,17 +1,17 @@
-package com.thinkfree.drive.application.admin.user.converter;
+package com.stowbase.application.admin.user.converter;
 
-import com.thinkfree.drive.application.admin.user.info.AdminUserBulkStatusInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserBulkUpsertInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserListInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserLogInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserSearchInfo;
-import com.thinkfree.drive.application.admin.user.info.AdminUserStorageUsageInfo;
-import com.thinkfree.drive.metrics.user.result.UserStorageUsageMetricsResult;
-import com.thinkfree.drive.user.data.UserBulkStatusData;
-import com.thinkfree.drive.user.data.UserListData;
-import com.thinkfree.drive.user.data.UserSearchData;
-import com.thinkfree.drive.user.admin.result.AdminUserInsertResult;
-import com.thinkfree.drive.userlog.data.UserLogData;
+import com.stowbase.application.admin.user.info.AdminUserBulkStatusInfo;
+import com.stowbase.application.admin.user.info.AdminUserBulkUpsertInfo;
+import com.stowbase.application.admin.user.info.AdminUserListInfo;
+import com.stowbase.application.admin.user.info.AdminUserLogInfo;
+import com.stowbase.application.admin.user.info.AdminUserSearchInfo;
+import com.stowbase.application.admin.user.info.AdminUserStorageUsageInfo;
+import com.stowbase.metrics.user.result.UserStorageUsageMetricsResult;
+import com.stowbase.user.data.UserBulkStatusData;
+import com.stowbase.user.data.UserListData;
+import com.stowbase.user.data.UserSearchData;
+import com.stowbase.user.admin.result.AdminUserInsertResult;
+import com.stowbase.userlog.data.UserLogData;
 import org.mapstruct.Mapper;
 
 import java.util.List;

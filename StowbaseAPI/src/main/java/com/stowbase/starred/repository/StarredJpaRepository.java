@@ -1,7 +1,7 @@
-package com.thinkfree.drive.starred.repository;
+package com.stowbase.starred.repository;
 
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.starred.entity.Starred;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.starred.entity.Starred;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

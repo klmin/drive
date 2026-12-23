@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.share.response;
+package com.stowbase.api.v1.share.response;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
 
 import java.util.List;
 import java.util.Set;

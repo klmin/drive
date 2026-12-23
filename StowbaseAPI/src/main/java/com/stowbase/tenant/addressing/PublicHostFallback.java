@@ -1,7 +1,7 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
-import com.thinkfree.drive.app.properties.AppFrontProperty;
-import com.thinkfree.drive.util.RequestHostUtil;
+import com.stowbase.app.properties.AppFrontProperty;
+import com.stowbase.util.RequestHostUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

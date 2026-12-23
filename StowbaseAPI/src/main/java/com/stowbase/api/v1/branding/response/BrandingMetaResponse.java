@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.branding.response;
+package com.stowbase.api.v1.branding.response;
 
 public record BrandingMetaResponse
 (

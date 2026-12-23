@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auditlog.aspect.annotation;
+package com.stowbase.auditlog.aspect.annotation;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
+import com.stowbase.auditlog.enums.EventName;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -8,8 +8,8 @@ import java.lang.annotation.Target;
 
 /**
  * 이 어노테이션이 적용된 메서드 실행이 완료되면
- * {@link com.thinkfree.drive.auditlog.aspect.AuditLogAspect}가
- * {@link com.thinkfree.drive.auditlog.context.AuditLogContextHolder}의 이벤트를 조회하여
+ * {@link com.stowbase.auditlog.aspect.AuditLogAspect}가
+ * {@link com.stowbase.auditlog.context.AuditLogContextHolder}의 이벤트를 조회하여
  * 공통 필드와 병합한 뒤 감사 로그를 전송한다.
  *
  * <p>

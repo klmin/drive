@@ -1,4 +1,4 @@
-package com.thinkfree.drive.signup.dto;
+package com.stowbase.signup.dto;
 
 public interface SignupDto {
     String email();

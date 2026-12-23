@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.admin.controller;
+package com.stowbase.api.v1.admin.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -22,12 +22,12 @@ class AdminLicenseControllerTest extends AbstractMvcTest {
     @BeforeAll
     static void setUp() {
         initBaseUrl("/api/v1/admins");
-        setTestHost("test8.drive.thinkfree.com");
+        setTestHost("test8.stowbase.example.com");
     }
 
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void registerLicense() {
 
         String url = StringUtil.buildUrl("license");
@@ -40,7 +40,7 @@ class AdminLicenseControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void getLicense() {
 
         String url = StringUtil.buildUrl("license");

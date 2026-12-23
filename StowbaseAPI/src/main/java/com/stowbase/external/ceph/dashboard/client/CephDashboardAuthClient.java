@@ -1,8 +1,8 @@
-package com.thinkfree.drive.external.ceph.dashboard.client;
+package com.stowbase.external.ceph.dashboard.client;
 
-import com.thinkfree.drive.external.ceph.dashboard.client.base.CephDashboardBaseExchange;
-import com.thinkfree.drive.external.ceph.dashboard.request.CephAuthRequest;
-import com.thinkfree.drive.external.ceph.dashboard.response.CephAuthResponse;
+import com.stowbase.external.ceph.dashboard.client.base.CephDashboardBaseExchange;
+import com.stowbase.external.ceph.dashboard.request.CephAuthRequest;
+import com.stowbase.external.ceph.dashboard.response.CephAuthResponse;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.service.annotation.PostExchange;
 

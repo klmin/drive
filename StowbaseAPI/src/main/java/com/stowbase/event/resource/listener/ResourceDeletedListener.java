@@ -1,7 +1,7 @@
-package com.thinkfree.drive.event.resource.listener;
+package com.stowbase.event.resource.listener;
 
-import com.thinkfree.drive.cleanup.storage.service.StorageDeletionService;
-import com.thinkfree.drive.event.resource.ResourceDeletedEvent;
+import com.stowbase.cleanup.storage.service.StorageDeletionService;
+import com.stowbase.event.resource.ResourceDeletedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionPhase;

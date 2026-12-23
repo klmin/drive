@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.support;
+package com.stowbase.auditlog.support;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

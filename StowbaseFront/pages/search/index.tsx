@@ -289,7 +289,7 @@ export default function Search() {
 
     useVvh();
 
-    useWindowMessage(() => getResources(true), 'drive_reload');
+    useWindowMessage(() => getResources(true), 'stowbase_reload');
 
     return (
         <>

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common.file.model;
+package com.stowbase.common.file.model;
 
 /**
  * 아직 열지 않은 파일 본문 — 연 쪽이 {@link FileData#content()} 를 닫는다.

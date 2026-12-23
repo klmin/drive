@@ -1,8 +1,8 @@
-package com.thinkfree.drive.oauth2.service;
+package com.stowbase.oauth2.service;
 
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.oauth2.exception.InvalidClientRegistrationException;
-import com.thinkfree.drive.oauth2.properties.OAuth2TokenProperty;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.oauth2.exception.InvalidClientRegistrationException;
+import com.stowbase.oauth2.properties.OAuth2TokenProperty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.crypto.password.PasswordEncoder;

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.restclient.config;
+package com.stowbase.restclient.config;
 
-import com.thinkfree.drive.app.enums.AppProfile;
-import com.thinkfree.drive.httpclient.guard.GuardedHttpClient;
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
-import com.thinkfree.drive.restclient.factory.HttpInterfaceFactory;
-import com.thinkfree.drive.restclient.interceptor.RestRequestInterceptor;
-import com.thinkfree.drive.restclient.properties.RestClientProperty;
+import com.stowbase.app.enums.AppProfile;
+import com.stowbase.httpclient.guard.GuardedHttpClient;
+import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.restclient.factory.HttpInterfaceFactory;
+import com.stowbase.restclient.interceptor.RestRequestInterceptor;
+import com.stowbase.restclient.properties.RestClientProperty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.hc.client5.http.classic.HttpClient;
@@ -57,7 +57,7 @@ public class RestClientFactory {
     }
 
     /**
-     * 사용자·테넌트 관리자가 입력한 주소(OIDC issuer 등)용 — 내부망 가드({@code drive.outbound-guard})를 거치고 리다이렉트를 따라가지 않는다.
+     * 사용자·테넌트 관리자가 입력한 주소(OIDC issuer 등)용 — 내부망 가드({@code stowbase.outbound-guard})를 거치고 리다이렉트를 따라가지 않는다.
      * 본문은 trace 설정과 상관없이 남기지 않는다 — OIDC 토큰 응답의 id_token·access_token, 요청의 code·code_verifier 가 실린다.
      */
     public RestClient createGuardedRestClient(String baseUrl) {

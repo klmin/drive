@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.data;
+package com.stowbase.license.data;
 
 import java.time.Instant;
 

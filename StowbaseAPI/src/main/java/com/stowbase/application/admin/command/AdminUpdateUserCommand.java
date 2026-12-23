@@ -1,9 +1,9 @@
-package com.thinkfree.drive.application.admin.command;
+package com.stowbase.application.admin.command;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.util.StringUtil;
 import lombok.Builder;
 import org.springframework.web.multipart.MultipartFile;
 

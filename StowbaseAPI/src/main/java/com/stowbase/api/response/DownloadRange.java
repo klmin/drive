@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.response;
+package com.stowbase.api.response;
 
-import com.thinkfree.drive.common.file.model.FileRange;
-import com.thinkfree.drive.common.file.model.FileRange.OnMismatch;
+import com.stowbase.common.file.model.FileRange;
+import com.stowbase.common.file.model.FileRange.OnMismatch;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.regex.Pattern;
 import lombok.AccessLevel;

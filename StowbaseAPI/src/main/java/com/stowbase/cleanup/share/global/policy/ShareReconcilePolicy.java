@@ -1,8 +1,8 @@
-package com.thinkfree.drive.cleanup.share.global.policy;
+package com.stowbase.cleanup.share.global.policy;
 
-import com.thinkfree.drive.cleanup.share.global.plan.ShareAccessScope;
-import com.thinkfree.drive.cleanup.share.global.plan.ShareCleanupPlan;
-import com.thinkfree.drive.share.setting.result.EffectiveShareSetting;
+import com.stowbase.cleanup.share.global.plan.ShareAccessScope;
+import com.stowbase.cleanup.share.global.plan.ShareCleanupPlan;
+import com.stowbase.share.setting.result.EffectiveShareSetting;
 import org.springframework.stereotype.Component;
 
 import java.util.EnumSet;

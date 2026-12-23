@@ -1,17 +1,17 @@
-package com.thinkfree.drive.auditlog.service.impl;
+package com.stowbase.auditlog.service.impl;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.auditlog.context.AuditLogContext;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.auditlog.support.UserInfoUpdateAuditSupport;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.objectmapper.util.ObjectMapperUtil;
-import com.thinkfree.drive.user.data.UserPendingDeleteData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
+import com.stowbase.auditlog.context.AuditLogContext;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.auditlog.support.UserInfoUpdateAuditSupport;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.user.data.UserPendingDeleteData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.service.UserRoleFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -33,7 +33,7 @@ class DefaultUserAuditServiceTest extends AuditMockTest {
     private UserDetailData userMock(int seq, RoleType role) {
         UserDetailData u = Mockito.mock(UserDetailData.class);
         given(u.getUserSeq()).willReturn(seq);
-        given(u.getUserId()).willReturn("user" + seq + "@thinkfree.com");
+        given(u.getUserId()).willReturn("user" + seq + "@example.com");
         given(u.getUserName()).willReturn("사용자" + seq);
         // ADMIN_/USER_ 분기 = 대상의 ADMIN 역할 보유(tb_user_role)
         given(userRoleFindService.holds(seq, RoleType.ADMIN)).willReturn(role == RoleType.ADMIN);
@@ -51,7 +51,7 @@ class DefaultUserAuditServiceTest extends AuditMockTest {
         AuditLogContext ctx = c.get(0);
         assertThat(ctx.getEventName()).isEqualTo(EventName.USER_TWOFACTOR_RESET);
         assertThat(ctx.getObjectSeq()).isEqualTo(20L);
-        assertThat(ctx.getObjectUserId()).isEqualTo("user20@thinkfree.com");
+        assertThat(ctx.getObjectUserId()).isEqualTo("user20@example.com");
         assertThat(ctx.getObjectName()).isEqualTo("사용자20");
         assertThat(ctx.getBeforeValue()).isNull();
         assertThat(ctx.getAfterValue()).isNull();
@@ -84,7 +84,7 @@ class DefaultUserAuditServiceTest extends AuditMockTest {
         assertThat(ctx.getBeforeValue()).isNull();
         assertThat(ctx.getAfterValue()).isNull();
         assertThat(ctx.getActorUserSeq()).isEqualTo(20);
-        assertThat(ctx.getActorUserId()).isEqualTo("user20@thinkfree.com");
+        assertThat(ctx.getActorUserId()).isEqualTo("user20@example.com");
         assertThat(ctx.getActorUserName()).isEqualTo("사용자20");
     }
 
@@ -94,7 +94,7 @@ class DefaultUserAuditServiceTest extends AuditMockTest {
     void record_pendingDeleteTarget_writesContextWithActorOverride() {
         var target = Mockito.mock(UserPendingDeleteData.class);
         given(target.getUserSeq()).willReturn(20);
-        given(target.getUserId()).willReturn("user20@thinkfree.com");
+        given(target.getUserId()).willReturn("user20@example.com");
         given(target.getUserName()).willReturn("사용자20");
 
         UserDetailData actor = userMock(1, RoleType.ADMIN);
@@ -108,21 +108,21 @@ class DefaultUserAuditServiceTest extends AuditMockTest {
         assertThat(ctx.getObjectSeq()).isEqualTo(20L);
         assertThat(ctx.getTenantSeq()).isEqualTo(5);
         assertThat(ctx.getActorUserSeq()).isEqualTo(1);
-        assertThat(ctx.getActorUserId()).isEqualTo("user1@thinkfree.com");
+        assertThat(ctx.getActorUserId()).isEqualTo("user1@example.com");
     }
 
     // EventName: USER_CREATE/ADMIN_CREATE (단건 등록 - User 엔티티 없이 스칼라 값)
     @Test
     @DisplayName("record(eventName, objectSeq, objectUserId, objectName) - 스칼라 값만으로 기록한다")
     void record_scalarValues_writesContext() {
-        userAuditService.record(EventName.USER_CREATE, 100L, "new@thinkfree.com", "새사용자");
+        userAuditService.record(EventName.USER_CREATE, 100L, "new@example.com", "새사용자");
 
         var c = AuditLogContextHolder.getAll();
         assertThat(c).hasSize(1);
         AuditLogContext ctx = c.get(0);
         assertThat(ctx.getEventName()).isEqualTo(EventName.USER_CREATE);
         assertThat(ctx.getObjectSeq()).isEqualTo(100L);
-        assertThat(ctx.getObjectUserId()).isEqualTo("new@thinkfree.com");
+        assertThat(ctx.getObjectUserId()).isEqualTo("new@example.com");
         assertThat(ctx.getObjectName()).isEqualTo("새사용자");
     }
 

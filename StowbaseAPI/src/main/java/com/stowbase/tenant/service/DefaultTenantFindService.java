@@ -1,10 +1,10 @@
-package com.thinkfree.drive.tenant.service;
+package com.stowbase.tenant.service;
 
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.query.TenantListQuery;
-import com.thinkfree.drive.tenant.repository.TenantQueryRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.query.TenantListQuery;
+import com.stowbase.tenant.repository.TenantQueryRepository;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +21,7 @@ public class DefaultTenantFindService implements TenantFindService {
     @Override
     public TenantData findByTenantSeq(int tenantSeq) {
         TenantData data = tenantQueryRepository.findByTenantSeq(tenantSeq);
-        DriveAssert.throwIfNull(data, TenantErrorCode.TENANT_NOT_FOUND);
+        StowbaseAssert.throwIfNull(data, TenantErrorCode.TENANT_NOT_FOUND);
         return data;
     }
 

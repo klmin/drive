@@ -1,4 +1,4 @@
-package com.thinkfree.drive.branding.enums;
+package com.stowbase.branding.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AccessLevel;

@@ -1,39 +1,39 @@
-package com.thinkfree.drive.application.admin.user;
+package com.stowbase.application.admin.user;
 
-import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
-import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
-import com.thinkfree.drive.application.admin.converter.AdminCommandConverter;
-import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.cleanup.user.service.UserPermanentDeletionService;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.license.service.SeatLicenseService;
-import com.thinkfree.drive.mfa.service.MfaService;
-import com.thinkfree.drive.quota.policy.TenantQuotaPolicy;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.role.dto.UserRoleChangeDto;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.user.util.LoginLockPolicy;
-import com.thinkfree.drive.util.DateUtil;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.application.admin.command.AdminRegisterUserCommand;
+import com.stowbase.application.admin.command.AdminUpdateUserCommand;
+import com.stowbase.application.admin.converter.AdminCommandConverter;
+import com.stowbase.application.quota.TenantUserQuotaGuard;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.license.service.SeatLicenseService;
+import com.stowbase.mfa.service.MfaService;
+import com.stowbase.quota.policy.TenantQuotaPolicy;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.role.dto.UserRoleChangeDto;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.role.service.UserRoleService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.user.util.LoginLockPolicy;
+import com.stowbase.util.DateUtil;
+import com.stowbase.valid.StowbaseAssert;
 import java.time.Instant;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
@@ -79,7 +79,7 @@ public class AdminUserUseCase {
             TenantFeature.USER_REGISTER) // SYSTEM_MANAGED + SINGLE 은 계정 하나(테넌트 생성 때 만든 보호 계정)만 — 좌석·용량 판정 전에 거부
     public int registerUser(AdminRegisterUserCommand command, int loginUserSeq) {
         // role 상한(채널 무관): USER/ADMIN 1개 이상 — roles 는 enum 바인딩이라 SUPER_ADMIN·ANONYMOUS 도 커맨드까지 도달할 수 있다
-        DriveAssert.throwIfFalse(RoleType.isAssignable(command.roles()), UserErrorCode.INVALID_ROLE_PARAM);
+        StowbaseAssert.throwIfFalse(RoleType.isAssignable(command.roles()), UserErrorCode.INVALID_ROLE_PARAM);
 
         // 보유 역할별 할당량 확정 — USER 보유면 필수·0 보다 커야 하고, ADMIN 만이면 0(생략 시 0)
         command = command.withTotalQuotaByte(
@@ -111,7 +111,7 @@ public class AdminUserUseCase {
         command.validatePhoneFields();
         // roles 생략 = 역할 유지. 지정하면 USER/ADMIN 1개 이상
         boolean changesRoles = command.roles() != null;
-        DriveAssert.throwIfTrue(
+        StowbaseAssert.throwIfTrue(
                 changesRoles && !RoleType.isAssignable(command.roles()), UserErrorCode.INVALID_ROLE_PARAM);
 
         // 스토리지(Ceph) 가용량은 잠금 전에 — 외부 호출이 느려도 테넌트 잠금을 쥐지 않게 한다.
@@ -213,7 +213,7 @@ public class AdminUserUseCase {
     @AuditLog
     public void withdraw(int loginUserSeq, int userSeq) {
 
-        if (loginUserSeq == userSeq || userSeq == DriveConstants.SUPER_ADMIN_USER_SEQ) {
+        if (loginUserSeq == userSeq || userSeq == StowbaseConstants.SUPER_ADMIN_USER_SEQ) {
             throw ApiRuntimeException.type(UserErrorCode.CANNOT_DELETE_SELF_OR_DEFAULT_ADMIN);
         }
         tenantPolicy.requireManageableUser(userSeq);
@@ -221,7 +221,7 @@ public class AdminUserUseCase {
         var user = userAuditLookupService.findUser(userSeq);
 
         var now = Instant.now();
-        var deleteScheduleTime = DateUtil.calcStartDay(now, DriveConstants.USER_PENDING_RETENTION);
+        var deleteScheduleTime = DateUtil.calcStartDay(now, StowbaseConstants.USER_PENDING_RETENTION);
         userService.withdraw(userSeq, now, deleteScheduleTime);
 
         EventName eventName = userRoleFindService.holds(user.getUserSeq(), RoleType.ADMIN)
@@ -248,6 +248,6 @@ public class AdminUserUseCase {
 
     // 수정 대상은 보유 역할이 전부 등록 가능한 역할(USER/ADMIN)인 계정만 — SUPER_ADMIN·ANONYMOUS 는 설치 시 만들어지는 단독 역할 계정이라 관리자 수정 대상이 아니다
     private static void validateUpdatableTarget(Set<RoleType> roles) {
-        DriveAssert.throwIfFalse(RoleType.isAssignable(roles), UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfFalse(RoleType.isAssignable(roles), UserErrorCode.USER_NOT_FOUND);
     }
 }

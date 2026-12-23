@@ -1,10 +1,10 @@
-package com.thinkfree.drive.superadmin.loginsetting.repository;
+package com.stowbase.superadmin.loginsetting.repository;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.superadmin.loginsetting.data.SuperAdminLoginSettingData;
-import com.thinkfree.drive.superadmin.loginsetting.entity.SuperAdminLoginSetting;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
+import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

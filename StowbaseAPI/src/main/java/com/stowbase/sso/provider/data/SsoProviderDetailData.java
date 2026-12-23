@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.provider.data;
+package com.stowbase.sso.provider.data;
 
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
 import lombok.Builder;
 import lombok.Getter;
 

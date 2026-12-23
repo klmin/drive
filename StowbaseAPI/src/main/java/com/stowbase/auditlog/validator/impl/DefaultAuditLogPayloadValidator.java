@@ -1,7 +1,7 @@
-package com.thinkfree.drive.auditlog.validator.impl;
+package com.stowbase.auditlog.validator.impl;
 
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
-import com.thinkfree.drive.auditlog.validator.AuditLogPayloadValidator;
+import com.stowbase.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.validator.AuditLogPayloadValidator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
@@ -18,7 +18,7 @@ import java.util.List;
  * <ul>
  *   <li>공통 필수 필드(DDL NOT NULL): eventRegisterDate, tenantSeq, userSeq, userId, eventCategory, eventName, accessMethod.
  *       (tenantName/userName/ipAddress는 nullable이라 필수 아님 - 특히 ipAddress는 SYSTEM 이벤트에서 정당하게 null)</li>
- *   <li>eventName의 {@link com.thinkfree.drive.auditlog.enums.CollectionShape}별 추가 필수 필드.</li>
+ *   <li>eventName의 {@link com.stowbase.auditlog.enums.CollectionShape}별 추가 필수 필드.</li>
  * </ul>
  * <p>
  * resourcePath는 필수에서 제외한다 - 스펙 4-1상 루트 리소스는 경로가 없어(괄호 생략) 정당하게 null일 수 있다.

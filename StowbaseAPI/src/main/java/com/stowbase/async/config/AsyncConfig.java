@@ -1,6 +1,6 @@
-package com.thinkfree.drive.async.config;
+package com.stowbase.async.config;
 
-import com.thinkfree.drive.async.exception.AsyncExceptionHandler;
+import com.stowbase.async.exception.AsyncExceptionHandler;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -19,7 +19,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 @Slf4j
 public class AsyncConfig implements AsyncConfigurer {
 
-    private static final String ASYNC_TASK_BEAN_NAME = "DriveAsyncExecutor-";
+    private static final String ASYNC_TASK_BEAN_NAME = "StowbaseAsyncExecutor-";
     private static final int CPU_COUNT = Runtime.getRuntime().availableProcessors();
     /** 포화 시 큐 자리를 기다리는 최대 시간 */
     private static final long QUEUE_OFFER_TIMEOUT_SECONDS = 30;

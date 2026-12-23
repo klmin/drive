@@ -1,19 +1,19 @@
-package com.thinkfree.drive.api.v1.admin.documentai;
+package com.stowbase.api.v1.admin.documentai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.documentai.request.DocumentAiSettingRequest;
-import com.thinkfree.drive.api.v1.admin.documentai.response.DocumentAiStatusResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.documentai.request.DocumentAiSettingRequest;
+import com.stowbase.api.v1.admin.documentai.response.DocumentAiStatusResponse;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 
-/** 기본 테스트 컨텍스트에는 LLM 이 없다(DRIVE_DOCUMENT_AI_PROVIDER=none) — 설정·백필(본문 검색)은 되고 LLM 기능만 없다 */
+/** 기본 테스트 컨텍스트에는 LLM 이 없다(STOWBASE_DOCUMENT_AI_PROVIDER=none) — 설정·백필(본문 검색)은 되고 LLM 기능만 없다 */
 @WithMockUserCustom
 @Transactional
 class AdminDocumentAiControllerTest extends AbstractMvcTest {

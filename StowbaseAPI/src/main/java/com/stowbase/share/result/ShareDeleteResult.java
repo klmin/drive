@@ -1,9 +1,9 @@
-package com.thinkfree.drive.share.result;
+package com.stowbase.share.result;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
 
 import java.time.Instant;
 import java.util.List;

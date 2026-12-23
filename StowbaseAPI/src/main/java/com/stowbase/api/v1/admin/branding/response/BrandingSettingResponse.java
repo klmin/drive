@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.branding.response;
+package com.stowbase.api.v1.admin.branding.response;
 
 public record BrandingSettingResponse
 (

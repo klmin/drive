@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.folder.request;
+package com.stowbase.api.v1.folder.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.permission.aspect.PermissionAwareResource;
+import com.stowbase.permission.aspect.PermissionAwareResource;
 import org.springframework.web.bind.annotation.PathVariable;
 
 public record FolderDownloadRequest

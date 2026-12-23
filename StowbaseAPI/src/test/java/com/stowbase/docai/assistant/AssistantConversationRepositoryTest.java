@@ -1,18 +1,18 @@
-package com.thinkfree.drive.docai.assistant;
+package com.stowbase.docai.assistant;
 
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.docai.assistant.search.FileHit;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria.Owner;
-import com.thinkfree.drive.docai.assistant.search.Period;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.qa.QaSource;
-import com.thinkfree.drive.docai.qa.QaStatus;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.docai.assistant.search.FileHit;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.docai.assistant.search.FileSearchCriteria.Owner;
+import com.stowbase.docai.assistant.search.Period;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.qa.QaSource;
+import com.stowbase.docai.qa.QaStatus;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,8 +21,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -44,13 +44,13 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
 
     @BeforeEach
     void setUp() {
-        me = DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "assistant-me");
-        other = DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "assistant-other");
+        me = StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "assistant-me");
+        other = StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "assistant-other");
     }
 
     @Test
     void 범위_리소스는_살아_있는_것만_이름과_폴더_여부를_가져온다() {
-        var fixtures = DriveFixtures.of(jdbc);
+        var fixtures = StowbaseFixtures.of(jdbc);
         long folder = fixtures.folder(me, null, "영업팀");
         long file = fixtures.file(other, null, "계약서.pdf");
         long trashed = fixtures.file(me, null, "버린.txt");
@@ -69,7 +69,7 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
     @Test
     void 턴을_쓰면_대화의_턴_수와_마지막_시각이_오르고_출처가_그대로_돌아온다() {
         var scope = List.of(new ScopeItem(me, 10, "영업팀", true));
-        long seq = repository.insertConversation(me, DriveFixtures.DEFAULT_TENANT, "첫 질문", scope, T0);
+        long seq = repository.insertConversation(me, StowbaseFixtures.DEFAULT_TENANT, "첫 질문", scope, T0);
         var source = new QaSource(1, other, 20, "a.pdf", 3, "앞부분");
 
         repository.insertTurn(seq, answered("첫 질문", "첫 질문", QaStatus.ANSWERED, "답 [1]", List.of(source), "m", T0.plusSeconds(1)), new LlmUsage(10, 5));
@@ -87,7 +87,7 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
 
     @Test
     void 찾기_턴의_조건과_결과가_그대로_돌아온다() {
-        long seq = repository.insertConversation(me, DriveFixtures.DEFAULT_TENANT, "견적서", List.of(), T0);
+        long seq = repository.insertConversation(me, StowbaseFixtures.DEFAULT_TENANT, "견적서", List.of(), T0);
         var criteria = new FileSearchCriteria("견적서", FileType.PDF, null, "김철수", List.of(new Owner("cs.kim@acme.com", "김철수")), Period.LAST_MONTH,
                                               LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30), ResourceSortField.UPDATE, SortOrder.DESC);
         var hit = new FileHit(other, 20, "견적서.pdf", ResourceType.FILE, "pdf", "김철수", 1234L, T0, "<em>견적서</em>");
@@ -101,7 +101,7 @@ class AssistantConversationRepositoryTest extends RepositoryTest {
 
     @Test
     void 남의_대화는_찾지도_지우지도_못한다() {
-        long seq = repository.insertConversation(other, DriveFixtures.DEFAULT_TENANT, "남의 것", List.of(), T0);
+        long seq = repository.insertConversation(other, StowbaseFixtures.DEFAULT_TENANT, "남의 것", List.of(), T0);
 
         assertThat(repository.find(seq, me)).isEmpty();
         assertThat(repository.delete(seq, me)).isFalse();

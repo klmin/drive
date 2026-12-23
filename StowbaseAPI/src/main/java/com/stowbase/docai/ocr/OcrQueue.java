@@ -1,10 +1,10 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
-import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
-import static com.thinkfree.drive.jooq.Tables.TB_OCR_TURN;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.jooq.Tables.TB_DOCUMENT_INDEX;
+import static com.stowbase.jooq.Tables.TB_OCR_TURN;
+import static com.stowbase.jooq.Tables.TB_USER;
 
-import com.thinkfree.drive.docai.model.DocumentIndexStatus;
+import com.stowbase.docai.model.DocumentIndexStatus;
 import java.time.Instant;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;

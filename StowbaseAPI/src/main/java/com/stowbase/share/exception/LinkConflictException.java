@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.exception;
+package com.stowbase.share.exception;
 
 public class LinkConflictException extends RuntimeException{
 

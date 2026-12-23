@@ -1,7 +1,7 @@
-package com.thinkfree.drive.permission.model;
+package com.stowbase.permission.model;
 
-import com.thinkfree.drive.permission.enums.Permission;
-import com.thinkfree.drive.permission.support.PermissionHolder;
+import com.stowbase.permission.enums.Permission;
+import com.stowbase.permission.support.PermissionHolder;
 import lombok.Builder;
 import lombok.Getter;
 

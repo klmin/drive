@@ -1,16 +1,16 @@
-package com.thinkfree.drive.tenant.service;
+package com.stowbase.tenant.service;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.tenant.converter.TenantConverter;
-import com.thinkfree.drive.tenant.dto.TenantSaveDto;
-import com.thinkfree.drive.tenant.dto.TenantUpdateDto;
-import com.thinkfree.drive.tenant.entity.Tenant;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.repository.TenantRepository;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.tenant.converter.TenantConverter;
+import com.stowbase.tenant.dto.TenantSaveDto;
+import com.stowbase.tenant.dto.TenantUpdateDto;
+import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.repository.TenantRepository;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.junit.jupiter.api.AfterEach;
@@ -101,13 +101,13 @@ class DefaultTenantServiceTest {
         @Test
         @DisplayName("형식은 통과했지만 이미 쓰는 도메인이면 TENANT_DOMAIN_ALREADY_EXISTS — 형식 검사가 중복 검사보다 먼저")
         void rejectsDuplicateAfterFormatCheck() {
-            when(strategy.isAcceptableTenantDomain("acme.drive.thinkfree.com")).thenReturn(true);
+            when(strategy.isAcceptableTenantDomain("acme.stowbase.example.com")).thenReturn(true);
             when(findService.existsByDomain(anyString(), any())).thenReturn(true);
 
-            assertThatThrownBy(() -> service.save(TenantSaveDto.builder().tenantName("acme").domain("acme.drive.thinkfree.com").subdomain("acme").build()))
+            assertThatThrownBy(() -> service.save(TenantSaveDto.builder().tenantName("acme").domain("acme.stowbase.example.com").subdomain("acme").build()))
                     .isInstanceOf(ApiRuntimeException.class)
                     .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(TenantErrorCode.TENANT_DOMAIN_ALREADY_EXISTS));
-            verify(strategy).isAcceptableTenantDomain("acme.drive.thinkfree.com");
+            verify(strategy).isAcceptableTenantDomain("acme.stowbase.example.com");
             verify(repository, never()).insert(any());
         }
 
@@ -220,13 +220,13 @@ class DefaultTenantServiceTest {
             Tenant root = tenant(12, "r", "localhost", null, null);
             when(repository.findByTenantTypeAndDomainIsNotNull(TenantType.SELF_MANAGED)).thenReturn(List.of(a, root));
 
-            service.rebindToBaseDomain(5, "drive.test", true);
+            service.rebindToBaseDomain(5, "stowbase.test", true);
 
             assertThat(a.getSubdomain()).isEqualTo("acme");
-            assertThat(a.getDomain()).isEqualTo("acme.drive.test");
+            assertThat(a.getDomain()).isEqualTo("acme.stowbase.test");
             assertThat(a.getBaseDomainSeq()).isEqualTo(5);
             assertThat(root.getSubdomain()).isNull();
-            assertThat(root.getDomain()).isEqualTo("drive.test");
+            assertThat(root.getDomain()).isEqualTo("stowbase.test");
             verify(repository, never()).findByBaseDomainSeq(anyInt());
             verify(cache, never()).invalidateAll();
         }

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.docai.index;
+package com.stowbase.docai.index;
 
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.model.DocumentIndexStatus;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.support.TransactionTemplate;

@@ -1,18 +1,18 @@
-package com.thinkfree.drive.auth.service;
+package com.stowbase.auth.service;
 
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.common.ServiceTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.ratelimit.RateLimitExceededException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.common.ServiceTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.ratelimit.RateLimitExceededException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import java.time.Duration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,7 +25,7 @@ import org.springframework.test.context.TestPropertySource;
  * MFA 코드 확인 요청 수 제한 — 실제 AuthService·JwtProvider·DB. 서명 검증한 챌린지 토큰의 사용자 기준으로,
  * 한도를 넘으면 코드를 비교하기 전에 429(RateLimitExceededException).
  */
-@TestPropertySource(properties = {"drive.rate-limit.enabled=true", "drive.rate-limit.mfa-per-user=2"})
+@TestPropertySource(properties = {"stowbase.rate-limit.enabled=true", "stowbase.rate-limit.mfa-per-user=2"})
 @DisplayName("MFA 코드 확인 요청 수 제한 — 사용자별")
 class MfaRateLimitIntegrationTest extends ServiceTest {
 

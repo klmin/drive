@@ -1,12 +1,12 @@
-package com.thinkfree.drive.basedomain.service;
+package com.stowbase.basedomain.service;
 
-import com.thinkfree.drive.basedomain.address.BaseDomainAddress;
-import com.thinkfree.drive.basedomain.converter.BaseDomainConverter;
-import com.thinkfree.drive.basedomain.result.BaseDomainUpsertResult;
-import com.thinkfree.drive.basedomain.exception.BaseDomainErrorCode;
-import com.thinkfree.drive.basedomain.repository.BaseDomainRepository;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.basedomain.address.BaseDomainAddress;
+import com.stowbase.basedomain.converter.BaseDomainConverter;
+import com.stowbase.basedomain.result.BaseDomainUpsertResult;
+import com.stowbase.basedomain.exception.BaseDomainErrorCode;
+import com.stowbase.basedomain.repository.BaseDomainRepository;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

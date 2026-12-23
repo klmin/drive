@@ -1,4 +1,4 @@
-package com.thinkfree.drive.httpclient.guard;
+package com.stowbase.httpclient.guard;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -12,7 +12,7 @@ import java.util.List;
  * </ul>
  * 링크로컬(169.254.0.0/16 클라우드 메타데이터, fe80::/10)과 링크로컬 밖의 메타데이터 주소(fd00:ec2::254, 100.100.100.200)는 설정과 상관없이 항상 차단한다.
  */
-@ConfigurationProperties("drive.outbound-guard")
+@ConfigurationProperties("stowbase.outbound-guard")
 public record OutboundGuardProperties(
         boolean enabled,
         List<String> allowedCidrs

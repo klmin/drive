@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.metadata;
+package com.stowbase.docai.metadata;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -12,19 +12,19 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.docai.index.SearchIndex;
-import com.thinkfree.drive.docai.label.DocumentLabelLookup;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.model.DocumentIndexStatus;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.model.OutboxEventType;
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.docai.index.SearchIndex;
+import com.stowbase.docai.label.DocumentLabelLookup;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.model.OutboxEventType;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;

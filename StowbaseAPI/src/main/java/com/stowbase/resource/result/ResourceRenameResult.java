@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.result;
+package com.stowbase.resource.result;
 
-import com.thinkfree.drive.util.ResourceUtil;
+import com.stowbase.util.ResourceUtil;
 
 public record ResourceRenameResult
 (

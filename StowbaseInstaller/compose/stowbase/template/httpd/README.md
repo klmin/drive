@@ -1,6 +1,6 @@
 # 앞단 프록시 설정 — 큰 파일 업로드
 
-> TFD 설치본의 앞단은 이제 nginx 다([../nginx/README.md](../nginx/README.md)). 이 폴더는 Apache 를 쓰는 설치처의 참고용이다. **jar 에는 화면이 없어서 이 설정(전체 프록시)만으로는 화면이 나오지 않는다** — nginx 로 옮기거나, 화면 파일 서빙과 백엔드 경로 분리를 Apache 에 직접 넣는다. 아래 필요한 값·확인 방법은 프록시 종류와 관계없이 같다.
+> Stowbase 설치본의 앞단은 이제 nginx 다([../nginx/README.md](../nginx/README.md)). 이 폴더는 Apache 를 쓰는 설치처의 참고용이다. **jar 에는 화면이 없어서 이 설정(전체 프록시)만으로는 화면이 나오지 않는다** — nginx 로 옮기거나, 화면 파일 서빙과 백엔드 경로 분리를 Apache 에 직접 넣는다. 아래 필요한 값·확인 방법은 프록시 종류와 관계없이 같다.
 
 웹 화면은 32MB 이상 파일을 **청크 업로드**(`/api/v1/uploads`)로 보낸다. 파일을 파트로 잘라 파트마다 `PUT` 요청 하나를 보내므로, 백엔드 앞의 프록시가 **파트 하나 크기의 요청 본문**을 통과시켜야 한다. 막히면 화면에는 "업로드에 실패했습니다"만 보이고 프록시 로그에 `413`이 남는다.
 
@@ -15,10 +15,10 @@
 | 요청 본문 버퍼링 | 끄기 권장(nginx) | 켜져 있으면 프록시가 파트를 디스크에 다 받은 뒤 넘겨 느리고 디스크를 쓴다 |
 | 본문 수신 최소 속도 | 기본값 유지 | 느린 회선에서도 파트 하나는 수십 초 안에 끝난다 |
 
-- 파트 크기·단일 요청 기준은 백엔드 설정 `drive.upload.min-part-size`(16MB)·`drive.upload.single-request-threshold`(32MB)·`drive.upload.absolute-max-size`(5TB)로 바꿀 수 있다. 바꾸면 위 상한도 다시 계산한다.
+- 파트 크기·단일 요청 기준은 백엔드 설정 `stowbase.upload.min-part-size`(16MB)·`stowbase.upload.single-request-threshold`(32MB)·`stowbase.upload.absolute-max-size`(5TB)로 바꿀 수 있다. 바꾸면 위 상한도 다시 계산한다.
 - 백엔드(Tomcat·Spring)에는 본문 상한이 없다(`spring.servlet.multipart.max-file-size: -1`). 크기 제한은 테넌트 업로드 정책과 절대 상한으로 백엔드가 판단한다.
 
-## 이 설치본(TFD)의 Apache — 적용됨
+## 이 설치본(Stowbase)의 Apache — 적용됨
 
 `vhosts.conf`:
 
@@ -42,7 +42,7 @@ location /api/ {
     proxy_request_buffering off;   # 파트를 디스크에 모았다 넘기지 않게
     proxy_read_timeout 300s;
     proxy_send_timeout 300s;
-    proxy_pass http://drive-backend;
+    proxy_pass http://stowbase-backend;
 }
 ```
 

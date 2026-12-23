@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
 import java.util.Set;
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.user.response;
+package com.stowbase.api.v1.user.response;
 
-import com.thinkfree.drive.user.data.UserQuotaData;
+import com.stowbase.user.data.UserQuotaData;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /**

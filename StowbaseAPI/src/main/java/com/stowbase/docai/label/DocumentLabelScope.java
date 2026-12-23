@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
 /**
  * 분류를 보여 줘도 되는 범위 — 표시와 검색 필터가 같은 조건({@link DocumentLabelJooq#visible})을 쓴다.

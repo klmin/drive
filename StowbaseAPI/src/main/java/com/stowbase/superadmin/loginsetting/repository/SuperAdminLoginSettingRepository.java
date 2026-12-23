@@ -1,6 +1,6 @@
-package com.thinkfree.drive.superadmin.loginsetting.repository;
+package com.stowbase.superadmin.loginsetting.repository;
 
-import com.thinkfree.drive.superadmin.loginsetting.entity.SuperAdminLoginSetting;
+import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
 
 /** 쓰기(Service 가 주입). 읽기는 {@link SuperAdminLoginSettingQueryRepository}. */
 public interface SuperAdminLoginSettingRepository {

@@ -1,25 +1,25 @@
-package com.thinkfree.drive.api.v1.admin.controller;
+package com.stowbase.api.v1.admin.controller;
 
 import org.junit.jupiter.api.BeforeEach;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.tenant.cache.HostTenantCache;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.request.AdminImportCsvRequest;
-import com.thinkfree.drive.api.v1.admin.request.AdminUserUpdateRequest;
-import com.thinkfree.drive.api.v1.admin.request.UserRegisterRequest;
-import com.thinkfree.drive.api.v1.admin.response.AdminImportCsvResponse;
-import com.thinkfree.drive.api.v1.admin.response.AdminResponse;
-import com.thinkfree.drive.api.v1.user.request.PasswordUpdateRequest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.request.AdminImportCsvRequest;
+import com.stowbase.api.v1.admin.request.AdminUserUpdateRequest;
+import com.stowbase.api.v1.admin.request.UserRegisterRequest;
+import com.stowbase.api.v1.admin.response.AdminImportCsvResponse;
+import com.stowbase.api.v1.admin.response.AdminResponse;
+import com.stowbase.api.v1.user.request.PasswordUpdateRequest;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ class AdminControllerTest extends AbstractMvcTest {
     /** setTestSlug("default") 가 가리킬 테넌트 주소 — 테스트 트랜잭션으로 되돌린다 */
     @BeforeEach
     void tenantAddresses() {
-        DriveFixtures.of(fixtureJdbc, hostTenantCache).tenantAddresses();
+        StowbaseFixtures.of(fixtureJdbc, hostTenantCache).tenantAddresses();
     }
     
     @BeforeAll
@@ -65,7 +65,7 @@ class AdminControllerTest extends AbstractMvcTest {
     
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void registerUser(){
         
         String userId = "user";
@@ -96,7 +96,7 @@ class AdminControllerTest extends AbstractMvcTest {
     }
     
     @Test
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void getUser(){
         
         int userSeq = 1;
@@ -110,7 +110,7 @@ class AdminControllerTest extends AbstractMvcTest {
     
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void updateUserByAdmin(){
         
         Integer userSeq = 675;
@@ -142,11 +142,11 @@ class AdminControllerTest extends AbstractMvcTest {
     @WithMockUserCustom//(tenantSeq = 3)
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void updatePassword(){
         
         
-        //setTestHost("default-add.drive.thinkfree.com");
+        //setTestHost("default-add.stowbase.example.com");
         Integer userSeq = 21;
         String url = StringUtil.buildUrl("users", userSeq, "password");
         String currentPwd = null;
@@ -162,7 +162,7 @@ class AdminControllerTest extends AbstractMvcTest {
     
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void activateUser(){
         Integer userSeq = 21;
         String url = StringUtil.buildUrl("users", userSeq, "activate");
@@ -175,9 +175,9 @@ class AdminControllerTest extends AbstractMvcTest {
     
     @Test
     @WithMockUserCustom(tenantSeq = 3)
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void deactivateUser(){
-        setTestHost("default-add.drive.thinkfree.com");
+        setTestHost("default-add.stowbase.example.com");
         Integer userSeq = 675;
         String url = StringUtil.buildUrl("users", userSeq, "deactivate");
         
@@ -189,7 +189,7 @@ class AdminControllerTest extends AbstractMvcTest {
     
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void withdraw(){
         
         Integer userSeq = 675;

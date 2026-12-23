@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.tool.response;
+package com.stowbase.mcp.tool.response;
 
 /**
  * 새 문서 생성 결과 — 내부 새 문서 생성 API 명세(resourceSeq) + webViewUrl(웹오피스 편집 진입 링크).

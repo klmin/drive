@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.admin.dto;
+package com.stowbase.user.admin.dto;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 
 /**
  * 관리자 일괄 수정(bulkUpsert 의 update 행) service 입력 — AdminUserService.upsertAll.

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.protocol.oidc.repository;
+package com.stowbase.sso.protocol.oidc.repository;
 
-import com.thinkfree.drive.sso.protocol.oidc.entity.SsoOidcConfig;
+import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
 
 import java.util.List;
 

@@ -1,14 +1,14 @@
-package com.thinkfree.drive.pii.config;
+package com.stowbase.pii.config;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.pii.detect.PiiDetector;
-import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
-import com.thinkfree.drive.pii.scan.PiiMetrics;
-import com.thinkfree.drive.pii.scan.PiiScanRepository;
-import com.thinkfree.drive.pii.scan.PiiScanService;
-import com.thinkfree.drive.pii.share.PiiExposureAlerts;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.pii.detect.PiiDetector;
+import com.stowbase.pii.policy.PiiTenantPolicy;
+import com.stowbase.pii.scan.PiiMetrics;
+import com.stowbase.pii.scan.PiiScanRepository;
+import com.stowbase.pii.scan.PiiScanService;
+import com.stowbase.pii.share.PiiExposureAlerts;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.config.TopicConfig;
@@ -34,7 +34,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class PiiConfig {
 
     public static final String CONTAINER_FACTORY = "piiContainerFactory";
-    public static final String DLQ_TOPIC = "drive.pii.scan.dlq";
+    public static final String DLQ_TOPIC = "stowbase.pii.scan.dlq";
 
     @Bean
     PiiDetector piiDetector() {
@@ -102,7 +102,7 @@ public class PiiConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "drive.document.worker.enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(name = "stowbase.document.worker.enabled", havingValue = "true", matchIfMissing = true)
     PiiEventListener piiEventListener(JsonMapper jsonMapper, PiiScanService scanService) {
         return new PiiEventListener(jsonMapper, scanService);
     }

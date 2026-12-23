@@ -67,7 +67,7 @@ export default [
                     ],
                 },
             ],
-            // 예외는 이유를 적은 eslint-disable-next-line 으로 표시한다(DriveFront/AGENTS.md)
+            // 예외는 이유를 적은 eslint-disable-next-line 으로 표시한다(StowbaseFront/AGENTS.md)
             'no-restricted-syntax': [
                 'error',
                 {

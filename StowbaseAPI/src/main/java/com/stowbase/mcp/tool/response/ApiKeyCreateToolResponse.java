@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.tool.response;
+package com.stowbase.mcp.tool.response;
 
 /**
  * API Key 발급 툴 응답 — 웹 ApiKeyCreateResponse 동형.

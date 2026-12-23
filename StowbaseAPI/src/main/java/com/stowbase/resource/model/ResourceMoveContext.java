@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.model;
+package com.stowbase.resource.model;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

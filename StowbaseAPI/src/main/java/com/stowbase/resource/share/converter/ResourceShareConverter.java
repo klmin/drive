@@ -1,8 +1,8 @@
-package com.thinkfree.drive.resource.share.converter;
+package com.stowbase.resource.share.converter;
 
-import com.thinkfree.drive.permission.model.ResourcePermissionWithFarthest;
-import com.thinkfree.drive.resource.share.data.ResourceSharedData;
-import com.thinkfree.drive.resource.share.data.ResourceSharedListData;
+import com.stowbase.permission.model.ResourcePermissionWithFarthest;
+import com.stowbase.resource.share.data.ResourceSharedData;
+import com.stowbase.resource.share.data.ResourceSharedListData;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

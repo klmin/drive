@@ -1,10 +1,10 @@
-package com.thinkfree.drive.httpclient.config;
+package com.stowbase.httpclient.config;
 
 
-import com.thinkfree.drive.httpclient.HttpClientProperties;
-import com.thinkfree.drive.httpclient.guard.GuardedDnsResolver;
-import com.thinkfree.drive.httpclient.guard.GuardedHttpClient;
-import com.thinkfree.drive.httpclient.guard.OutboundAddressGuard;
+import com.stowbase.httpclient.HttpClientProperties;
+import com.stowbase.httpclient.guard.GuardedDnsResolver;
+import com.stowbase.httpclient.guard.GuardedHttpClient;
+import com.stowbase.httpclient.guard.OutboundAddressGuard;
 import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.config.ConnectionConfig;
 import org.apache.hc.client5.http.config.RequestConfig;

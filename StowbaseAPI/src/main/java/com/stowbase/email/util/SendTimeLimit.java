@@ -1,6 +1,6 @@
-package com.thinkfree.drive.email.util;
+package com.stowbase.email.util;
 
-import com.thinkfree.drive.email.exception.EmailSendException;
+import com.stowbase.email.exception.EmailSendException;
 import java.time.Duration;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;

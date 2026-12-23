@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.auth.sso.response;
+package com.stowbase.api.v1.auth.sso.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.mfa.enums.MfaChallengeType;
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.mfa.enums.MfaChallengeType;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserLanguage;
 import org.springframework.http.HttpStatus;
 
 import java.util.List;
@@ -39,7 +39,7 @@ public sealed interface SsoJwtLoginResponse
         MfaChallengeType mfaChallengeType,
         String token,
         Integer expiresIn,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant expiresAt,
         String challengeType
     )
@@ -56,7 +56,7 @@ public sealed interface SsoJwtLoginResponse
         MfaChallengeType mfaChallengeType,
         String token,
         Integer expiresIn,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant expiresAt
     )
         implements SsoJwtLoginResponse

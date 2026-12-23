@@ -1,6 +1,6 @@
-package com.thinkfree.drive.weboffice.support;
+package com.stowbase.weboffice.support;
 
-import com.thinkfree.drive.global.exception.ApiException;
+import com.stowbase.global.exception.ApiException;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.http.HttpStatus;

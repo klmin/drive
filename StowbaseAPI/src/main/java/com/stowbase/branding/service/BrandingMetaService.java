@@ -1,8 +1,8 @@
-package com.thinkfree.drive.branding.service;
+package com.stowbase.branding.service;
 
-import com.thinkfree.drive.branding.enums.BrandingImageSource;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
-import com.thinkfree.drive.branding.result.BrandingImageResult;
+import com.stowbase.branding.enums.BrandingImageSource;
+import com.stowbase.branding.enums.BrandingImageType;
+import com.stowbase.branding.result.BrandingImageResult;
 
 public interface BrandingMetaService {
 

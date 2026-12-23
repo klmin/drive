@@ -1,9 +1,9 @@
-package com.thinkfree.drive.docai.config;
+package com.stowbase.docai.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
-import com.thinkfree.drive.outbox.model.OutboxTopics;
+import com.stowbase.outbox.model.OutboxTopics;
 import java.time.Duration;
 import java.util.Map;
 import java.util.function.Function;

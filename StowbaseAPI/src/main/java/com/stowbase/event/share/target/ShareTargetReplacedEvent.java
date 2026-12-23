@@ -1,6 +1,6 @@
-package com.thinkfree.drive.event.share.target;
+package com.stowbase.event.share.target;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 import java.util.List;
 import java.util.Locale;

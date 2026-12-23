@@ -1,4 +1,4 @@
-package com.thinkfree.drive.trash.query;
+package com.stowbase.trash.query;
 
 import lombok.Builder;
 import lombok.Getter;

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.sso.result;
+package com.stowbase.sso.result;
 
-import com.thinkfree.drive.mfa.enums.MfaChallengeType;
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.mfa.enums.MfaChallengeType;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserLanguage;
 
 import java.util.List;
 

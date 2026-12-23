@@ -1,28 +1,28 @@
-package com.thinkfree.drive.application.resource.converter;
+package com.stowbase.application.resource.converter;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.application.resource.command.ResourceExistsCommand;
-import com.thinkfree.drive.application.resource.command.ResourceRenameCommand;
-import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.resource.dto.ResourceMoveDto;
-import com.thinkfree.drive.resource.dto.ResourceRenameDto;
-import com.thinkfree.drive.resource.enums.NameConflictPolicy;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.ResourceExistsQuery;
-import com.thinkfree.drive.resource.query.ResourceFindQuery;
-import com.thinkfree.drive.resource.query.ResourceHierarchyQuery;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
-import com.thinkfree.drive.util.ResourceUtil;
-import com.thinkfree.drive.util.SqlUtil;
-import com.thinkfree.drive.util.file.FileExtractResult;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.application.resource.command.ResourceExistsCommand;
+import com.stowbase.application.resource.command.ResourceRenameCommand;
+import com.stowbase.application.resource.command.ResourceSearchCommand;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.resource.dto.ResourceMoveDto;
+import com.stowbase.resource.dto.ResourceRenameDto;
+import com.stowbase.resource.enums.NameConflictPolicy;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceExistsQuery;
+import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.resource.query.ResourceHierarchyQuery;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.util.ResourceUtil;
+import com.stowbase.util.SqlUtil;
+import com.stowbase.util.file.FileExtractResult;
 import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 @Mapper(
         componentModel = "spring",
-        imports = {DriveTime.class, CursorPaginationQuery.class, SqlUtil.class, ResourceType.class})
+        imports = {StowbaseTime.class, CursorPaginationQuery.class, SqlUtil.class, ResourceType.class})
 public interface ResourceCommandConverter {
 
     @Mapping(
@@ -33,8 +33,8 @@ public interface ResourceCommandConverter {
     @Mapping(target = "userId", source = "command.ownerId")
     @Mapping(target = "userIds", source = "command.ownerIds")
     @Mapping(target = "isDelete", constant = "false")
-    @Mapping(target = "from", expression = "java(DriveTime.startOfDay(command.startDate()))")
-    @Mapping(target = "to", expression = "java(DriveTime.endExclusive(command.endDate()))")
+    @Mapping(target = "from", expression = "java(StowbaseTime.startOfDay(command.startDate()))")
+    @Mapping(target = "to", expression = "java(StowbaseTime.endExclusive(command.endDate()))")
     @Mapping(target = "contentMatchSeqs", ignore = true)
     @Mapping(target = "labelFilter", ignore = true)
     ResourceListQuery toListQuery(ResourceSearchCommand command, int userSeq);

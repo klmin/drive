@@ -1,7 +1,7 @@
-package com.thinkfree.drive.notification.repository;
+package com.stowbase.notification.repository;
 
-import com.thinkfree.drive.notification.command.NotificationWithEventBatchCommand;
-import com.thinkfree.drive.notification.entity.Notification;
+import com.stowbase.notification.command.NotificationWithEventBatchCommand;
+import com.stowbase.notification.entity.Notification;
 
 import java.time.Instant;
 import java.util.List;

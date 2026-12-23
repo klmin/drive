@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.setting.repository;
+package com.stowbase.share.setting.repository;
 
-import com.thinkfree.drive.share.setting.entity.ShareSetting;
+import com.stowbase.share.setting.entity.ShareSetting;
 
 /** 쓰기(Service 가 주입). 읽기는 {@link ShareSettingQueryRepository}. */
 public interface ShareSettingRepository {

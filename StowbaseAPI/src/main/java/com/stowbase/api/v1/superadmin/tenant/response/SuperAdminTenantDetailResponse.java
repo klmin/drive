@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.response;
+package com.stowbase.api.v1.superadmin.tenant.response;
 
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
 
 import java.util.List;
 

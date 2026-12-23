@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.data;
+package com.stowbase.share.data;
 
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.UserStatus;
 import lombok.*;
 
 import java.time.Instant;

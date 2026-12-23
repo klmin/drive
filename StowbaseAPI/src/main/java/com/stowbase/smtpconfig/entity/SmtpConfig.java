@@ -1,10 +1,10 @@
-package com.thinkfree.drive.smtpconfig.entity;
+package com.stowbase.smtpconfig.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.global.jpa.SmtpPasswordConverter;
-import com.thinkfree.drive.smtpconfig.enums.AuthType;
-import com.thinkfree.drive.smtpconfig.enums.EncryptionType;
-import com.thinkfree.drive.smtpconfig.enums.SmtpPassword;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.global.jpa.SmtpPasswordConverter;
+import com.stowbase.smtpconfig.enums.AuthType;
+import com.stowbase.smtpconfig.enums.EncryptionType;
+import com.stowbase.smtpconfig.enums.SmtpPassword;
 import jakarta.persistence.AttributeOverride;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;

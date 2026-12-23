@@ -1,4 +1,4 @@
-package com.thinkfree.drive.locale.enums;
+package com.stowbase.locale.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

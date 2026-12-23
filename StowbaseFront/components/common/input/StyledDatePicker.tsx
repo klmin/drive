@@ -76,7 +76,7 @@ export default function StyledDatePicker({
     const device = checkDevice();
     const isPhone = device?.isPhone;
     const [open, setOpen] = useState(false);
-    // 달력 언어는 앱 언어(driveLanguage_<role> → IntlProvider locale)를 따른다
+    // 달력 언어는 앱 언어(stowbaseLanguage_<role> → IntlProvider locale)를 따른다
     const locale = useLocale();
 
     // 태블릿도 pc와 동일한 스타일로

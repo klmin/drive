@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.resource.request;
+package com.stowbase.api.v1.resource.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.partition.PartitionKeyProvider;
+import com.stowbase.partition.PartitionKeyProvider;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;

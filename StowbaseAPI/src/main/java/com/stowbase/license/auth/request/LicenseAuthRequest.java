@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.auth.request;
+package com.stowbase.license.auth.request;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 

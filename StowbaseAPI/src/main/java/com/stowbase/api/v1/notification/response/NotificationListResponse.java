@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.notification.response;
+package com.stowbase.api.v1.notification.response;
 
 import com.fasterxml.jackson.annotation.JsonRawValue;
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.notification.event.enums.ActionType;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.notification.event.enums.ActionType;
+import com.stowbase.resource.enums.ResourceType;
 
 import java.time.Instant;
 
@@ -21,7 +21,7 @@ public record NotificationListResponse
     String description,
     Boolean isRead,
     Integer registerUserSeq,
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     Instant registerDate
 )
 {

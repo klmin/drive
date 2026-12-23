@@ -1,12 +1,12 @@
-package com.thinkfree.drive.accessrestriction.service;
+package com.stowbase.accessrestriction.service;
 
-import com.thinkfree.drive.accessrestriction.cache.AccessPolicyCache;
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedIp;
-import com.thinkfree.drive.accessrestriction.repository.AccessAllowedIpRepository;
-import com.thinkfree.drive.accessrestriction.repository.AccessAllowedIpQueryRepository;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.accessrestriction.cache.AccessPolicyCache;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.accessrestriction.entity.AccessAllowedIp;
+import com.stowbase.accessrestriction.repository.AccessAllowedIpRepository;
+import com.stowbase.accessrestriction.repository.AccessAllowedIpQueryRepository;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

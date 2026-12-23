@@ -1,10 +1,10 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import tools.jackson.core.StreamReadFeature;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.global.exception.ApiException;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ApiException;
+import com.stowbase.global.exception.ApiRuntimeException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.io.InputStreamResource;

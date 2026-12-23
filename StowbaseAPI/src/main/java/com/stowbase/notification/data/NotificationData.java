@@ -1,7 +1,7 @@
-package com.thinkfree.drive.notification.data;
+package com.stowbase.notification.data;
 
-import com.thinkfree.drive.notification.event.enums.ActionType;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.notification.event.enums.ActionType;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

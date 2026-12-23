@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.dto.file;
+package com.stowbase.resource.dto.file;
 
-import com.thinkfree.drive.common.file.model.FileData;
+import com.stowbase.common.file.model.FileData;
 import org.springframework.web.multipart.MultipartFile;
 
 /**

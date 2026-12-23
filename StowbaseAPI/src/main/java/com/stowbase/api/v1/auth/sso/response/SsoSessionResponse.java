@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.auth.sso.response;
+package com.stowbase.api.v1.auth.sso.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.sso.enums.SsoSessionStatus;
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.sso.enums.SsoSessionStatus;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserLanguage;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
@@ -43,7 +43,7 @@ public sealed interface SsoSessionResponse
     record Mfa(
             String token,
             Integer expiresIn,
-            @DriveDateTimeFormat Instant expiresAt,
+            @StowbaseDateTimeFormat Instant expiresAt,
             String challengeType) implements SsoSessionResponse {
         @Override
         public SsoSessionStatus status() {
@@ -55,7 +55,7 @@ public sealed interface SsoSessionResponse
     record MfaSetup(
             String token,
             Integer expiresIn,
-            @DriveDateTimeFormat Instant expiresAt) implements SsoSessionResponse {
+            @StowbaseDateTimeFormat Instant expiresAt) implements SsoSessionResponse {
         @Override
         public SsoSessionStatus status() {
             return SsoSessionStatus.MFA_SETUP;

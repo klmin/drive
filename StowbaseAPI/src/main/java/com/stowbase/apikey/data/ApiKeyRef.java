@@ -1,6 +1,6 @@
-package com.thinkfree.drive.apikey.data;
+package com.stowbase.apikey.data;
 
-import com.thinkfree.drive.auth.utils.TokenHasher;
+import com.stowbase.auth.utils.TokenHasher;
 
 /**
  * 요청을 인증한 API Key 를 가리키는 값 — 키가 만든 링크처럼 요청이 끝난 뒤에도 남는 것이 "그 키가 아직 유효한지" 확인할 때 쓴다.

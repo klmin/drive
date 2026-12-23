@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.cache;
+package com.stowbase.global.cache;
 
 /**
  * 다른 WAS 에서 온 무효화 메시지로 비울 수 있는 로컬 캐시. 구독자가 {@link #cacheName()} 으로 찾아 {@link #evictLocal(String)} 을 부른다.

@@ -1,30 +1,30 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import tools.jackson.databind.ObjectMapper;
 import com.nimbusds.jose.*;
 import com.nimbusds.jose.crypto.MACSigner;
 import com.nimbusds.jwt.*;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.enums.*;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.weboffice.dto.WebOfficeSaveDto;
-import com.thinkfree.drive.weboffice.enums.*;
-import com.thinkfree.drive.weboffice.service.WebOfficeService;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.enums.*;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.weboffice.dto.WebOfficeSaveDto;
+import com.stowbase.weboffice.enums.*;
+import com.stowbase.weboffice.service.WebOfficeService;
 import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -50,7 +50,7 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
-/** Real JWTs, controller binding, body staging, H2 locks and Drive service dispatch. Only infrastructure is substituted. */
+/** Real JWTs, controller binding, body staging, H2 locks and Stowbase service dispatch. Only infrastructure is substituted. */
 class HttpStorageContractTest {
     static final String SECRET = "test-only-http-storage-secret-32-bytes";
     static final String ID = "A".repeat(43);
@@ -58,11 +58,11 @@ class HttpStorageContractTest {
     static final String URL = HttpStorageController.BASE + "/" + PATH;
     ObjectMapper mapper = new ObjectMapper();
     HttpStorageProperties properties;
-    com.thinkfree.drive.systemconfig.service.SystemConfigFindService settings;
+    com.stowbase.systemconfig.service.SystemConfigFindService settings;
     HttpStorageAccessGrant grants;
     Map<String, HttpStorageSession> sessions = new HashMap<>();
     Map<String, Map<String, Object>> proofs = new HashMap<>();
-    com.thinkfree.drive.resource.service.ResourceLockUnlockService fileLocks;
+    com.stowbase.resource.service.ResourceLockUnlockService fileLocks;
     HttpStorageService service;
     HttpStorageLocks locks;
     JdbcTemplate jdbc;
@@ -80,8 +80,8 @@ class HttpStorageContractTest {
     void setup() {
         TenantContext.set(10);
         properties = new HttpStorageProperties();
-        settings = mock(com.thinkfree.drive.systemconfig.service.SystemConfigFindService.class);
-        when(settings.findOfficeConfig(10)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder()
+        settings = mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        when(settings.findOfficeConfig(10)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
                 .officeDomain("https://office.example.test")
                 .officeHttpStorageAdapterName("10").officeHttpStorageRequestJwtSecret(SECRET)
                 .officeTicketServiceToken("tenant-test-token").build());
@@ -91,7 +91,7 @@ class HttpStorageContractTest {
         jdbc.execute("CREATE TABLE TB_RESOURCE(user_seq INT, resource_seq BIGINT, is_locked CHAR(1), locked_date TIMESTAMP(0), update_user_seq INT, update_date TIMESTAMP, PRIMARY KEY(user_seq, resource_seq))");
         jdbc.update("INSERT INTO TB_RESOURCE(user_seq,resource_seq,is_locked) VALUES (4,123,'N')");
         resources = mock(ResourceFindService.class); users = mock(UserFindService.class);
-        fileLocks = mock(com.thinkfree.drive.resource.service.ResourceLockUnlockService.class);
+        fileLocks = mock(com.stowbase.resource.service.ResourceLockUnlockService.class);
         doAnswer(call -> { jdbc.update("UPDATE TB_RESOURCE SET is_locked='Y' WHERE user_seq=? AND resource_seq=?", call.getArgument(1, Integer.class), call.getArgument(0, Long.class)); return null; })
                 .when(fileLocks).lockResource(anyLong(), anyInt(), anyInt(), any());
         doAnswer(call -> { jdbc.update("UPDATE TB_RESOURCE SET is_locked='N' WHERE user_seq=? AND resource_seq=?", call.getArgument(1, Integer.class), call.getArgument(0, Long.class)); return null; })
@@ -132,7 +132,7 @@ class HttpStorageContractTest {
     @Test
     void configuredStorageIdReplacesTenantNumberWithoutGrace() throws Exception {
         String adapter = "330e50fe-2c9e-4dbd-bea7-da552046ccf9";
-        when(settings.findOfficeConfig(10)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder()
+        when(settings.findOfficeConfig(10)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
                 .officeDomain("https://office.example.test").officeHttpStorageAdapterName(adapter)
                 .officeHttpStorageRequestJwtSecret(SECRET).officeTicketServiceToken("tenant-test-token").build());
         assertEquals(401, signed("GET", URL + "/info", new byte[0]).getResponse().getStatus());
@@ -214,7 +214,7 @@ class HttpStorageContractTest {
 
     @Test void rotatingTenantSigningKeyInvalidatesPreviouslyIssuedAccessGrant() {
         var metadata = metadata(10, 4, ID);
-        when(settings.findOfficeConfig(10)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder()
+        when(settings.findOfficeConfig(10)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
                 .officeHttpStorageAdapterName("10").officeHttpStorageRequestJwtSecret("replacement-test-only-secret-32-bytes").build());
         assertEquals(HttpStatus.UNAUTHORIZED, assertThrows(HttpStorageException.class, () -> grants.verify(metadata)).status());
     }
@@ -329,7 +329,7 @@ class HttpStorageContractTest {
     @Test void tenantAdaptersPreserveActorAndOwner() throws Exception {
         assertEquals(200, signed("GET", URL + "/get", new byte[0]).getResponse().getStatus());
         TenantContext.set(11);
-        when(settings.findOfficeConfig(11)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder().officeHttpStorageAdapterName("11")
+        when(settings.findOfficeConfig(11)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder().officeHttpStorageAdapterName("11")
             .officeHttpStorageRequestJwtSecret(SECRET).build());
         TenantData tenant = mock(TenantData.class); when(tenant.getStatus()).thenReturn(TenantStatus.ACTIVE);
         when(tenants.findByTenantSeq(11)).thenReturn(tenant);
@@ -407,7 +407,7 @@ class HttpStorageContractTest {
 
 
 
-    @Test void lockAndUnlockDelegateToExistingDriveFileLock() throws Exception {
+    @Test void lockAndUnlockDelegateToExistingStowbaseFileLock() throws Exception {
         byte[] body = "{\"owner\":\"connection-1\"}".getBytes(StandardCharsets.UTF_8);
         assertEquals(204, signed("POST", URL + "/lock", body).getResponse().getStatus());
         verify(fileLocks).lockResource(eq(123L), eq(4), eq(4), any());
@@ -484,7 +484,7 @@ class HttpStorageContractTest {
 
 
     @Test void disabledLaunchesDoNotInvalidateExistingDocumentCallbacks() throws Exception {
-        when(settings.findOfficeConfig(10)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder()
+        when(settings.findOfficeConfig(10)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
                 .officeConnectionType("none").officeHttpStorageAdapterName("10").officeHttpStorageRequestJwtSecret(SECRET).build());
         assertEquals(200, signed("GET", URL + "/info", new byte[0]).getResponse().getStatus());
         assertEquals(200, signed("PUT", URL + "/put", "retained session save".getBytes(StandardCharsets.UTF_8)).getResponse().getStatus());
@@ -506,18 +506,18 @@ class HttpStorageContractTest {
     }
 
     @Test void disabledOfficeRejectsUrlIssuanceBeforeLoadingDocumentOrCallingTfo() {
-        var configuration = mock(com.thinkfree.drive.systemconfig.service.SystemConfigFindService.class);
-        when(configuration.findOfficeConfig(10)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder().officeConnectionType("none").build());
+        var configuration = mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        when(configuration.findOfficeConfig(10)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder().officeConnectionType("none").build());
         var tickets = mock(OfficeTicketClient.class);
         var controller = new HttpStorageSessionController(properties, grants, service, configuration, permissions, mapper, tickets);
-        var principal = mock(com.thinkfree.drive.global.security.CustomUserDetails.class);
+        var principal = mock(com.stowbase.global.security.CustomUserDetails.class);
         when(principal.getTenantSeq()).thenReturn(10);
         assertThrows(HttpStorageException.class, () -> controller.open(new HttpStorageSessionController.OpenRequest(4, 123L, WebOfficeType.WRITE_EDITOR, "ko_KR"), principal));
         verifyNoInteractions(tickets);
     }
     @Test void sessionIssuerUsesTenantHttpStorageSettings() throws Exception {
-        var configuration = mock(com.thinkfree.drive.systemconfig.service.SystemConfigFindService.class);
-        when(configuration.findOfficeConfig(10)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder()
+        var configuration = mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        when(configuration.findOfficeConfig(10)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
                 .officeDomain("https://office.example.test")
                 .officeHttpStorageAdapterName("10").officeHttpStorageRequestJwtSecret(SECRET)
                 .officeTicketServiceToken("tenant-test-token").build());
@@ -526,7 +526,7 @@ class HttpStorageContractTest {
         when(tickets.issue(anyString(), anyString(), anyString(), anyMap(), anyMap(), anyString(), anyString()))
                 .thenReturn(new OfficeTicketClient.Issued("https://office.example.test/cloud-office/api/open-document?ticket=test", Instant.now().plusSeconds(60).getEpochSecond()));
         var controller = new HttpStorageSessionController(properties, grants, service, configuration, permissions, mapper, tickets);
-        var principal = mock(com.thinkfree.drive.global.security.CustomUserDetails.class);
+        var principal = mock(com.stowbase.global.security.CustomUserDetails.class);
         when(principal.getUserSeq()).thenReturn(4); when(principal.getTenantSeq()).thenReturn(10);
         when(principal.getUsername()).thenReturn("Test user & 한글");
         var response = controller.open(new HttpStorageSessionController.OpenRequest(4, 123L, WebOfficeType.WRITE_EDITOR, "ko_KR"), principal);
@@ -537,7 +537,7 @@ class HttpStorageContractTest {
         var identity = org.mockito.ArgumentCaptor.forClass(Map.class);
         verify(tickets).issue(eq("https://office.example.test/cloud-office"), eq("10"), eq(PATH), params.capture(), identity.capture(), anyString(), eq("tenant-test-token"));
         assertEquals("4", identity.getValue().get("userId"));
-        assertEquals("drive:10", identity.getValue().get("tenantId"));
+        assertEquals("stowbase:10", identity.getValue().get("tenantId"));
         assertEquals("Test user & 한글", identity.getValue().get("displayName"));
         assertEquals("WORD_EDITOR", params.getValue().get("app"));
         String metadata = (String) params.getValue().get("__tfo_adapter_http_storage_client_metadata");
@@ -550,20 +550,20 @@ class HttpStorageContractTest {
         assertThrows(HttpStorageException.class, () -> controller.open(
                 new HttpStorageSessionController.OpenRequest(4, 123L, WebOfficeType.WRITE_EDITOR, "en_US"), null));
         // The browser entry point must never inherit the callback's login bypass.
-        assertFalse(com.thinkfree.drive.global.security.SecurityPaths.AUTH_WHITELIST_MATCHER.matches(
+        assertFalse(com.stowbase.global.security.SecurityPaths.AUTH_WHITELIST_MATCHER.matches(
                 request(org.springframework.http.HttpMethod.POST, "/api/v1/office/client-sessions").buildRequest(null)));
     }
 
     @Test void legacyDoesNotCallTicketIssuerAndEscapesDisplayName() throws Exception {
-        var configuration = mock(com.thinkfree.drive.systemconfig.service.SystemConfigFindService.class);
-        when(configuration.findOfficeConfig(10)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder()
+        var configuration = mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        when(configuration.findOfficeConfig(10)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder()
                 .officeDomain("https://office.example.test")
                 .officeHttpStorageAdapterName("10").officeHttpStorageRequestJwtSecret(SECRET)
                 .officeTicketServiceToken("tenant-test-token").build());
 
         var tickets = mock(OfficeTicketClient.class);
         var controller = new HttpStorageSessionController(properties, grants, service, configuration, permissions, mapper, tickets);
-        var principal = mock(com.thinkfree.drive.global.security.CustomUserDetails.class);
+        var principal = mock(com.stowbase.global.security.CustomUserDetails.class);
         when(principal.getUserSeq()).thenReturn(4); when(principal.getTenantSeq()).thenReturn(10);
         when(principal.getUsername()).thenReturn("Name & 한글");
         var result = controller.open(new HttpStorageSessionController.OpenRequest(4,123L,WebOfficeType.WRITE_EDITOR,"ko_KR",
@@ -606,7 +606,7 @@ class HttpStorageContractTest {
     @Test
     @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "tfo.http.storage.classes", matches = ".+")
     void actualTfoAdapterInteroperatesOverHttp() throws Exception {
-        // Optional inter-repository contract test. No TFO binary or private dependency is added to Drive.
+        // Optional inter-repository contract test. No TFO binary or private dependency is added to Stowbase.
         var urls = new ArrayList<java.net.URL>();
         urls.add(java.nio.file.Path.of(System.getProperty("tfo.http.storage.classes")).toUri().toURL());
         for (String jar : java.nio.file.Files.readString(java.nio.file.Path.of(System.getProperty("tfo.http.storage.classpath"))).trim().split(":")) {
@@ -646,15 +646,15 @@ class HttpStorageContractTest {
             putParam.invoke(param, "__tfo_adapter_http_storage_endpoint_url", "http://127.0.0.1:" + server.getAddress().getPort() + "/api/v1");
             putParam.invoke(param, "__tfo_adapter_http_storage_request_jwt_secret", SECRET);
             String browseId = "B".repeat(43);
-            remember(browseId, new HttpStorageSession(10, 4, 4, 123L, "10", "documents/4-123/report.docx", com.thinkfree.drive.weboffice.enums.WebOfficeType.WRITE_EDITOR, Instant.now().plusSeconds(3600).getEpochSecond()));
+            remember(browseId, new HttpStorageSession(10, 4, 4, 123L, "10", "documents/4-123/report.docx", com.stowbase.weboffice.enums.WebOfficeType.WRITE_EDITOR, Instant.now().plusSeconds(3600).getEpochSecond()));
             var folder = mapper.convertValue(Map.of("resourceSeq", 55, "userSeq", 4, "resourceType", "FOLDER", "resourceName", "한글 +"),
-                    com.thinkfree.drive.resource.data.ResourceData.class);
+                    com.stowbase.resource.data.ResourceData.class);
             var child = mapper.convertValue(Map.of("resourceSeq", 56, "userSeq", 4, "parentFolderSeq", 55, "resourceType", "FILE",
-                    "resourceName", "목록.docx", "sizeByte", 42), com.thinkfree.drive.resource.data.ResourceData.class);
-            when(resources.findAll(any())).thenAnswer(call -> ((com.thinkfree.drive.resource.query.ResourceListQuery) call.getArgument(0))
+                    "resourceName", "목록.docx", "sizeByte", 42), com.stowbase.resource.data.ResourceData.class);
+            when(resources.findAll(any())).thenAnswer(call -> ((com.stowbase.resource.query.ResourceListQuery) call.getArgument(0))
                     .getParentFolderSeq() == null ? List.of(folder) : List.of(child));
             when(resources.findResourceByExists(any())).thenReturn(mapper.convertValue(Map.of("resourceSeq", 55),
-                    com.thinkfree.drive.resource.data.ResourceExistsData.class));
+                    com.stowbase.resource.data.ResourceExistsData.class));
             putParam.invoke(param, "__tfo_adapter_http_storage_client_metadata", mapper.writeValueAsString(metadata(10, 4, browseId)));
             Object rootList = adapterClass.getMethod("list", String.class, paramClass).invoke(adapter, "", param);
             assertEquals(1, rootList.getClass().getMethod("getCount").invoke(rootList));

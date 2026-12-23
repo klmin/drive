@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.response;
+package com.stowbase.api.v1.admin.auditlog.response;
 
 /**
  * 감사 로그 CSV 내보내기 결과 — 거버넌스가 준 CSV(원본 44열)를 조각으로 받아 그대로 흘려보낸다.

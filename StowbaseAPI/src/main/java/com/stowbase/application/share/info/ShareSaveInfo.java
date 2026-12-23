@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.share.info;
+package com.stowbase.application.share.info;
 
 public record ShareSaveInfo
 (

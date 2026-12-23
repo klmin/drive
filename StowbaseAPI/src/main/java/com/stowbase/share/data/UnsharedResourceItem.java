@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.data;
+package com.stowbase.share.data;
 
 import lombok.*;
 

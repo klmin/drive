@@ -1,15 +1,15 @@
-package com.thinkfree.drive.mcp.tool.converter;
+package com.stowbase.mcp.tool.converter;
 
-import com.thinkfree.drive.application.document.info.DocumentCreateInfo;
-import com.thinkfree.drive.application.file.info.FileContentUploadInfo;
-import com.thinkfree.drive.application.file.info.FileCopyInfo;
-import com.thinkfree.drive.application.file.info.FileDownloadContentInfo;
-import com.thinkfree.drive.application.file.info.FileReadInfo;
-import com.thinkfree.drive.mcp.tool.response.FileCopyToolResponse;
-import com.thinkfree.drive.mcp.tool.response.FileCreateToolResponse;
-import com.thinkfree.drive.mcp.tool.response.FileDownloadToolResponse;
-import com.thinkfree.drive.mcp.tool.response.FileReadToolResponse;
-import com.thinkfree.drive.mcp.tool.response.FileUploadToolResponse;
+import com.stowbase.application.document.info.DocumentCreateInfo;
+import com.stowbase.application.file.info.FileContentUploadInfo;
+import com.stowbase.application.file.info.FileCopyInfo;
+import com.stowbase.application.file.info.FileDownloadContentInfo;
+import com.stowbase.application.file.info.FileReadInfo;
+import com.stowbase.mcp.tool.response.FileCopyToolResponse;
+import com.stowbase.mcp.tool.response.FileCreateToolResponse;
+import com.stowbase.mcp.tool.response.FileDownloadToolResponse;
+import com.stowbase.mcp.tool.response.FileReadToolResponse;
+import com.stowbase.mcp.tool.response.FileUploadToolResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

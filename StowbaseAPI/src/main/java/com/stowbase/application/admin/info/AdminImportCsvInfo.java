@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.admin.info;
+package com.stowbase.application.admin.info;
 
-import com.thinkfree.drive.api.response.ByteDownloadResponse;
+import com.stowbase.api.response.ByteDownloadResponse;
 
 /**
  * CSV 사용자 일괄 등록 결과 — 웹 응답(AdminImportCsvResponse)과 동형의 성공/실패 합타입.

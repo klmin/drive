@@ -1,8 +1,8 @@
-package com.thinkfree.drive.upload.session.service;
+package com.stowbase.upload.session.service;
 
-import com.thinkfree.drive.upload.session.data.UploadSessionCleanupTarget;
-import com.thinkfree.drive.upload.session.properties.UploadSessionProperty;
-import com.thinkfree.drive.upload.session.repository.UploadSessionRepository;
+import com.stowbase.upload.session.data.UploadSessionCleanupTarget;
+import com.stowbase.upload.session.properties.UploadSessionProperty;
+import com.stowbase.upload.session.repository.UploadSessionRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.csv.model;
+package com.stowbase.csv.model;
 
-import com.thinkfree.drive.csv.annotation.CsvField;
+import com.stowbase.csv.annotation.CsvField;
 
 import java.lang.reflect.Field;
 

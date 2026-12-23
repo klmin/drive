@@ -1,4 +1,4 @@
-package com.thinkfree.drive.util.file;
+package com.stowbase.util.file;
 
 public record FileNameParts
 (

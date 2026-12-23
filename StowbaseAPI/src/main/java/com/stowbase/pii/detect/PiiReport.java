@@ -1,4 +1,4 @@
-package com.thinkfree.drive.pii.detect;
+package com.stowbase.pii.detect;
 
 import java.util.Collections;
 import java.util.EnumMap;

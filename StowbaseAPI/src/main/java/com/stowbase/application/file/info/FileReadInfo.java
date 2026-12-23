@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.file.info;
+package com.stowbase.application.file.info;
 
 /**
  * 파일 읽기 결과 — 본문(text)과 추출 불가 사유(textUnavailableReason)는 상호배타.

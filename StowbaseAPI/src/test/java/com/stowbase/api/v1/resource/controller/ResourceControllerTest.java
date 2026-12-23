@@ -1,24 +1,24 @@
-package com.thinkfree.drive.api.v1.resource.controller;
+package com.stowbase.api.v1.resource.controller;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.response.DownloadLinkResponse;
-import com.thinkfree.drive.api.v1.resource.request.*;
-import com.thinkfree.drive.api.v1.resource.response.ResourceDetailResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceListResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceShareLinkResponse;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.resource.enums.ResourceSearchType;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.response.DownloadLinkResponse;
+import com.stowbase.api.v1.resource.request.*;
+import com.stowbase.api.v1.resource.response.ResourceDetailResponse;
+import com.stowbase.api.v1.resource.response.ResourceListResponse;
+import com.stowbase.api.v1.resource.response.ResourceShareLinkResponse;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.ResourceSearchType;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.util.StringUtil;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.time.LocalDate;
@@ -51,7 +51,7 @@ class ResourceControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존 — user 914 의 리소스 필요. DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존 — user 914 의 리소스 필요. StowbaseFixtures 로 옮길 때 다시 켠다")
     @WithMockUserCustom(roles = "ROLE_USER", userSeq = 914)
     void findById() {
 
@@ -130,7 +130,7 @@ class ResourceControllerTest extends AbstractMvcTest {
             "dev DB 데이터 의존 — AbstractMvcTest·@SpringBootTest 가 local 프로필(공유 dev PG)에 붙음. 938(tenant 3) 이 859 의 40101·40109·40105·40098 을 공유받은 데이터 없음(PERMISSION_002)")
     @Test
     void downloadToken() {
-        setTestHost("default-add.drive.thinkfree.com");
+        setTestHost("default-add.stowbase.example.com");
         String url = StringUtil.buildUrl("download-token");
 
         LinkedHashSet<ResourceDownloadRequest.FileDownloadItem> item = new LinkedHashSet<>();
@@ -192,13 +192,13 @@ class ResourceControllerTest extends AbstractMvcTest {
     }
 
     /** 소유자(V1 시드 admin)가 자기 잠긴 파일을 푼다(ss 없음 = 내 리소스). 테스트 트랜잭션으로 되돌린다 */
-    @WithMockUserCustom(roles = "ROLE_USER", userSeq = DriveFixtures.ADMIN, tenantSeq = DriveFixtures.DEFAULT_TENANT)
+    @WithMockUserCustom(roles = "ROLE_USER", userSeq = StowbaseFixtures.ADMIN, tenantSeq = StowbaseFixtures.DEFAULT_TENANT)
     @Test
     @Transactional
     void unlock() {
-        var fixtures = DriveFixtures.of(jdbc);
-        long resourceSeq = fixtures.file(DriveFixtures.ADMIN, null, "locked.txt");
-        fixtures.lock(DriveFixtures.ADMIN, resourceSeq);
+        var fixtures = StowbaseFixtures.of(jdbc);
+        long resourceSeq = fixtures.file(StowbaseFixtures.ADMIN, null, "locked.txt");
+        fixtures.lock(StowbaseFixtures.ADMIN, resourceSeq);
 
         Integer ss = null;
         var request = new ResourceSharedByUserRequest(resourceSeq, ss);
@@ -215,7 +215,7 @@ class ResourceControllerTest extends AbstractMvcTest {
                 jdbc.queryForObject(
                         "SELECT is_locked FROM tb_resource WHERE user_seq = ? AND resource_seq = ?",
                         String.class,
-                        DriveFixtures.ADMIN,
+                        StowbaseFixtures.ADMIN,
                         resourceSeq));
     }
 
@@ -224,7 +224,7 @@ class ResourceControllerTest extends AbstractMvcTest {
             "dev DB 데이터 의존 — AbstractMvcTest·@SpringBootTest 가 local 프로필(공유 dev PG)에 붙음. 876 이 902 의 40059 를 공유받은 데이터 없음(PERMISSION_002)")
     @Test
     void copyShareLink() {
-        setTestHost("test5.drive.thinkfree.com");
+        setTestHost("test5.stowbase.example.com");
         Long resourceSeq = 40059L;
         Integer ss = 902;
         var request = new ResourceSharedByUserRequest(resourceSeq, ss);

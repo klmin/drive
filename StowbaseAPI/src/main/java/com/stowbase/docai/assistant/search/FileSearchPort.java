@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.assistant.search;
+package com.stowbase.docai.assistant.search;
 
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.partition.PartitionKey;
 
 import java.util.Collection;
 import java.util.List;

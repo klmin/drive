@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.enums;
+package com.stowbase.sso.enums;
 
 
 import com.fasterxml.jackson.annotation.JsonValue;

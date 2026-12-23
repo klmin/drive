@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.provider.repository;
+package com.stowbase.sso.provider.repository;
 
-import com.thinkfree.drive.sso.provider.entity.SsoProvider;
+import com.stowbase.sso.provider.entity.SsoProvider;
 
 import java.util.List;
 

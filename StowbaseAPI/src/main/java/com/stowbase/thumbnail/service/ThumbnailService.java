@@ -1,11 +1,11 @@
-package com.thinkfree.drive.thumbnail.service;
+package com.stowbase.thumbnail.service;
 
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.thumbnail.model.Thumbnail;
-import com.thinkfree.drive.thumbnail.model.ThumbnailStatus;
-import com.thinkfree.drive.thumbnail.render.ThumbnailRenderer;
-import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.thumbnail.model.Thumbnail;
+import com.stowbase.thumbnail.model.ThumbnailStatus;
+import com.stowbase.thumbnail.render.ThumbnailRenderer;
+import com.stowbase.thumbnail.repository.ThumbnailRepository;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;

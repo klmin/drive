@@ -1,10 +1,10 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.malware.guard.MalwarePolicy;
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.malware.guard.MalwarePolicy;
+import com.stowbase.partition.PartitionKey;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.Set;

@@ -26,7 +26,7 @@ const mkFile = (mb, name) => new File([new Uint8Array(mb * MB)], name, { lastMod
 const target = { parentFolderSeq: 10 };
 const puts = () => server.calls.filter(c => c[0] === 'PUT').map(c => c[1]);
 const starts = () => server.calls.filter(c => c[0] === 'POST' && c[1] === 'uploads').length;
-const saved = () => Object.keys(JSON.parse(store.get('drive.chunkUploads') || '{}')).length;
+const saved = () => Object.keys(JSON.parse(store.get('stowbase.chunkUploads') || '{}')).length;
 
 beforeEach(() => {
     server.calls = [];

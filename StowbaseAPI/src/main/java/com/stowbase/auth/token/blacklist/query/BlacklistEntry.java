@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auth.token.blacklist.query;
+package com.stowbase.auth.token.blacklist.query;
 
 import java.time.Instant;
 

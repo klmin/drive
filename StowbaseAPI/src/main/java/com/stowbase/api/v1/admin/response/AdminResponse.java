@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.admin.response;
+package com.stowbase.api.v1.admin.response;
 
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
 import lombok.Builder;
 import lombok.Getter;
 

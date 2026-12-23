@@ -1,12 +1,12 @@
-package com.thinkfree.drive.basedomain.repository;
+package com.stowbase.basedomain.repository;
 
-import com.thinkfree.drive.basedomain.entity.BaseDomain;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
+import com.stowbase.basedomain.entity.BaseDomain;
+import com.stowbase.global.jdbc.JdbcAudit;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
-import static com.thinkfree.drive.jooq.Tables.TB_BASE_DOMAIN;
+import static com.stowbase.jooq.Tables.TB_BASE_DOMAIN;
 import static org.jooq.impl.DSL.excluded;
 
 /**

@@ -1,18 +1,18 @@
-package com.thinkfree.drive.api.v1.auth.sso.controller;
+package com.stowbase.api.v1.auth.sso.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoJwtLoginRequest;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoOidcCallbackRequest;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoSignupRequest;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoJwtLoginResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSessionResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSignupResponse;
-import com.thinkfree.drive.api.v1.auth.sso.usecase.SsoUseCase;
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.auth.cookie.AuthCookieProperty;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.sso.constants.SsoConstants;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.auth.sso.request.SsoJwtLoginRequest;
+import com.stowbase.api.v1.auth.sso.request.SsoOidcCallbackRequest;
+import com.stowbase.api.v1.auth.sso.request.SsoSignupRequest;
+import com.stowbase.api.v1.auth.sso.response.SsoJwtLoginResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoSessionResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoSignupResponse;
+import com.stowbase.api.v1.auth.sso.usecase.SsoUseCase;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.auth.cookie.AuthCookieProperty;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.sso.constants.SsoConstants;
+import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.Cookie;
@@ -64,7 +64,7 @@ public class SsoController {
     @Operation(
             summary = "Handle the OIDC callback",
             description =
-                    "Processes the identity provider's response, stores a short-lived session cookie, and redirects back to Drive.")
+                    "Processes the identity provider's response, stores a short-lived session cookie, and redirects back to Stowbase.")
     @GetMapping(SsoConstants.Oidc.OIDC_CALLBACK_SUFFIX)
     public void callback(
             @ModelAttribute @Valid SsoOidcCallbackRequest request,
@@ -115,9 +115,9 @@ public class SsoController {
             HttpServletRequest httpRequest,
             HttpServletResponse httpResponse) {
         // "이미 로그인" 판단용 — SSO 는 사용자 로그인이라 사용자 쿠키만 본다
-        String driveAccessToken =
+        String stowbaseAccessToken =
                 AuthCookieManager.resolveAccessToken(httpRequest, RoleType.USER).orElse(null);
-        SsoJwtLoginResponse response = ssoUseCase.jwtLogin(request.token(), driveAccessToken);
+        SsoJwtLoginResponse response = ssoUseCase.jwtLogin(request.token(), stowbaseAccessToken);
         if (response instanceof SsoJwtLoginResponse.Login login) {
             authCookieManager.issue(
                     httpRequest, httpResponse, RoleType.USER, login.accessToken(), login.refreshToken());

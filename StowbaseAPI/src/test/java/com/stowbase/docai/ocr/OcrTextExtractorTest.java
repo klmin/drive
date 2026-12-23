@@ -1,10 +1,10 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.extract.ExtractionException;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.extract.ExtractionException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;

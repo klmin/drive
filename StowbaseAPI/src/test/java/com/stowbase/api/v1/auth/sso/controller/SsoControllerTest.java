@@ -1,20 +1,20 @@
-package com.thinkfree.drive.api.v1.auth.sso.controller;
+package com.stowbase.api.v1.auth.sso.controller;
 
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoJwtLoginRequest;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoOidcCallbackRequest;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoSignupRequest;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSessionResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSignupResponse;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.fixture.ExternalJwtTestHelper;
-import com.thinkfree.drive.fixture.RsaKeyTestHelper;
-import com.thinkfree.drive.sso.constants.SsoConstants;
-import com.thinkfree.drive.sso.enums.SsoSessionStatus;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.auth.sso.request.SsoJwtLoginRequest;
+import com.stowbase.api.v1.auth.sso.request.SsoOidcCallbackRequest;
+import com.stowbase.api.v1.auth.sso.request.SsoSignupRequest;
+import com.stowbase.api.v1.auth.sso.response.SsoSessionResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoSignupResponse;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.fixture.ExternalJwtTestHelper;
+import com.stowbase.fixture.RsaKeyTestHelper;
+import com.stowbase.sso.constants.SsoConstants;
+import com.stowbase.sso.enums.SsoSessionStatus;
+import com.stowbase.util.StringUtil;
 import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.Cookie;
 import lombok.extern.slf4j.Slf4j;
@@ -140,7 +140,7 @@ class SsoControllerTest extends AbstractMvcTest {
         String issuer     = "https://superadmin.example.com";
         String audience   = "";
         String subject    = "2026070777";
-        String email      = "qaqa1@thinkfree.com";
+        String email      = "qaqa1@example.com";
         String emailTest  = "";
         Map<String, Object> claimsMap = Map.of("email", email, "email_test", emailTest);
 
@@ -161,17 +161,17 @@ class SsoControllerTest extends AbstractMvcTest {
 
         Assertions.assertEquals(issuer,  claims.getIssuer());
         Assertions.assertEquals(subject, claims.getSubject());
-        Assertions.assertEquals(email,   claims.get(DriveConstants.EMAIL));
+        Assertions.assertEquals(email,   claims.get(StowbaseConstants.EMAIL));
     }
     
     @Test
     @DisplayName("공개키로 검증")
     void jwtLoginPublicKey() {
        
-        setTestHost("test5.drive.thinkfree.com");
+        setTestHost("test5.stowbase.example.com");
        
-        //String driveAccessToken = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX3NlcSI6Njk2LCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzc0MTc1MTEwLCJleHAiOjE3NzQxNzg3MTB9.EzGr4moLyKqdL2XycLTu_uCp2drKojds2lMT3FtWgzM";
-        String driveAccessToken = null;
+        //String stowbaseAccessToken = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX3NlcSI6Njk2LCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzc0MTc1MTEwLCJleHAiOjE3NzQxNzg3MTB9.EzGr4moLyKqdL2XycLTu_uCp2drKojds2lMT3FtWgzM";
+        String stowbaseAccessToken = null;
         
         String externalToken = buildPublicKeyToken();
         log.info("externalToken : {}", externalToken);
@@ -184,8 +184,8 @@ class SsoControllerTest extends AbstractMvcTest {
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content(writeValueAsString(requestBody));
 
-        if (driveAccessToken != null && !driveAccessToken.isBlank()) {
-            requestBuilder.header(HttpHeaders.AUTHORIZATION, driveAccessToken);
+        if (stowbaseAccessToken != null && !stowbaseAccessToken.isBlank()) {
+            requestBuilder.header(HttpHeaders.AUTHORIZATION, stowbaseAccessToken);
         }
 
         ApiResponse<JsonNode> response = readValue(
@@ -201,8 +201,8 @@ class SsoControllerTest extends AbstractMvcTest {
     @DisplayName("JWKS_URL로 검증")
     void jwtLoginJwks() {
        
-        //String driveAccessToken = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX3NlcSI6Njk2LCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzc0MTc1MTEwLCJleHAiOjE3NzQxNzg3MTB9.EzGr4moLyKqdL2XycLTu_uCp2drKojds2lMT3FtWgzM";
-        String driveAccessToken = null;
+        //String stowbaseAccessToken = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX3NlcSI6Njk2LCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzc0MTc1MTEwLCJleHAiOjE3NzQxNzg3MTB9.EzGr4moLyKqdL2XycLTu_uCp2drKojds2lMT3FtWgzM";
+        String stowbaseAccessToken = null;
         
         String externalToken = buildJwksToken();
         log.info("externalToken : {}", externalToken);
@@ -215,8 +215,8 @@ class SsoControllerTest extends AbstractMvcTest {
                 .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                 .content(writeValueAsString(requestBody));
 
-        if (driveAccessToken != null && !driveAccessToken.isBlank()) {
-            requestBuilder.header(HttpHeaders.AUTHORIZATION, driveAccessToken);
+        if (stowbaseAccessToken != null && !stowbaseAccessToken.isBlank()) {
+            requestBuilder.header(HttpHeaders.AUTHORIZATION, stowbaseAccessToken);
         }
 
         ApiResponse<JsonNode> response = readValue(

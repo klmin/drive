@@ -1,23 +1,23 @@
-package com.thinkfree.drive.resource.repository;
+package com.stowbase.resource.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.data.*;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.*;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.data.*;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.*;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -109,7 +109,7 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
                 .ext(ext)
                 .contentType("application/octet-stream")
                 .sizeByte(size)
-                .versionRegisterDate(DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0)))
+                .versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0)))
                 .registerUserSeq(userSeq)
                 .build();
         repository.save(r);
@@ -188,7 +188,7 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
             assertThat(found.getResourceSaveName()).isEqualTo(ADMIN + "/" + f.getResourceSeq());
             assertThat(found.getCurrentVersionNumber()).isEqualTo(1);
             assertThat(found.getVersionRegisterDate())
-                    .isEqualTo(DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0)));
+                    .isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0)));
             assertThat(found.getCopyNumber()).isZero();
             assertThat(found.getIsDelete()).isFalse();
             assertThat(found.getExt()).isEqualTo("txt");
@@ -462,7 +462,7 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
                     .build());
             assertThat(seqs(open).get(4)).as("열람 기록 있는 파일이 먼저").isEqualTo(zTxt.getResourceSeq());
             assertThat(open.get(4).getRecentUpdateDate())
-                    .isEqualTo(DriveTime.toInstant(LocalDateTime.of(2026, 6, 1, 0, 0, 0)));
+                    .isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 6, 1, 0, 0, 0)));
             ResourceData opened = open.get(4);
             List<ResourceData> afterOpened = queryRepository.findAll(list(ADMIN, root.getResourceSeq(), 10)
                     .sortBy(ResourceSortField.OPEN)
@@ -494,15 +494,15 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
                             .build())))
                     .isEmpty();
             assertThat(seqs(queryRepository.findAll(list(ADMIN, root.getResourceSeq(), 10)
-                            .from(DriveTime.startOfDay(
-                                    LocalDate.now(DriveTime.zone()).minusDays(1)))
-                            .to(DriveTime.endExclusive(
-                                    LocalDate.now(DriveTime.zone()).plusDays(1)))
+                            .from(StowbaseTime.startOfDay(
+                                    LocalDate.now(StowbaseTime.zone()).minusDays(1)))
+                            .to(StowbaseTime.endExclusive(
+                                    LocalDate.now(StowbaseTime.zone()).plusDays(1)))
                             .build())))
                     .hasSize(7);
             assertThat(seqs(queryRepository.findAll(list(ADMIN, root.getResourceSeq(), 10)
-                            .from(DriveTime.startOfDay(LocalDate.of(2000, 1, 1)))
-                            .to(DriveTime.endExclusive(LocalDate.of(2000, 1, 2)))
+                            .from(StowbaseTime.startOfDay(LocalDate.of(2000, 1, 1)))
+                            .to(StowbaseTime.endExclusive(LocalDate.of(2000, 1, 2)))
                             .build())))
                     .isEmpty();
             assertThat(seqs(queryRepository.findAll(list(ADMIN, null, 10).build())))
@@ -746,7 +746,7 @@ class DefaultResourceRepositoryTest extends RepositoryTest {
         @DisplayName("버전 — 버전 갱신·현재 버전(관리 엔티티 변경 감지, W10)·overwrite(낙관적 조건)")
         void versions() {
             Resource f = file(ADMIN, "ver.txt", null, 10L, "txt");
-            Instant vDate = DriveTime.toInstant(LocalDateTime.of(2026, 2, 2, 2, 2, 2));
+            Instant vDate = StowbaseTime.toInstant(LocalDateTime.of(2026, 2, 2, 2, 2, 2));
             f.applyVersionUpdate(false, SUPER_ADMIN, 20L, SUPER_ADMIN, vDate);
             repository.flush();
             assertThat(col(f.getResourceSeq(), "current_version_number", Integer.class))

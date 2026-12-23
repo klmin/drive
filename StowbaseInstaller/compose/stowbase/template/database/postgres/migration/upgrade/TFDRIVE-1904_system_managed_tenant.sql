@@ -1,7 +1,7 @@
 -- =====================================================================================
--- TFDRIVE-1904 SYSTEM_MANAGED 테넌트 — 이미 PostgreSQL 로 운영 중인 DB 업데이트 (t_drive DB 에 t_drive_user 로 실행)
---   psql -h 127.0.0.1 -U t_drive_user -d t_drive -v ON_ERROR_STOP=1 -f TFDRIVE-1904_system_managed_tenant.sql
--- 자동으로 실행되지 않는다 — Flyway 도입(2026-11) 전 DB 를 V1 상태로 맞추는 수동 스크립트. 실행 뒤 앱 첫 기동은 DRIVE_FLYWAY_BASELINE_ON_MIGRATE=true(../README.md).
+-- TFDRIVE-1904 SYSTEM_MANAGED 테넌트 — 이미 PostgreSQL 로 운영 중인 DB 업데이트 (t_stowbase DB 에 t_stowbase_user 로 실행)
+--   psql -h 127.0.0.1 -U t_stowbase_user -d t_stowbase -v ON_ERROR_STOP=1 -f TFDRIVE-1904_system_managed_tenant.sql
+-- 자동으로 실행되지 않는다 — Flyway 도입(2026-11) 전 DB 를 V1 상태로 맞추는 수동 스크립트. 실행 뒤 앱 첫 기동은 STOWBASE_FLYWAY_BASELINE_ON_MIGRATE=true(../README.md).
 -- 1) tb_tenant.tenant_type: ORGANIZATION → SELF_MANAGED(값 변환 + 기본값), SYSTEM_MANAGED 는 새 값(변환 대상 없음)
 -- 2) tb_tenant.user_mode 추가: SINGLE | MULTI, 기존 테넌트는 MULTI
 -- 3) tb_user.is_protected 추가: 기존 계정은 'N', 설치 시드 계정(superadmin·admin·anonymous)만 'Y'(나중에 보호 표시하는 API 없음 — 그 외 보호 계정은 테넌트 생성 때만 생긴다)

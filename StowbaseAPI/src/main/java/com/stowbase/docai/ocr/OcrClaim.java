@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
 import java.time.Instant;
 

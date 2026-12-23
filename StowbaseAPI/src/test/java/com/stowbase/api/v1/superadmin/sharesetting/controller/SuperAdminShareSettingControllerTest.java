@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.superadmin.sharesetting.controller;
+package com.stowbase.api.v1.superadmin.sharesetting.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.systemconfig.response.ShareExistsResponse;
-import com.thinkfree.drive.api.v1.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
-import com.thinkfree.drive.api.v1.superadmin.sharesetting.response.SuperAdminShareSettingResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.ShareExistsResponse;
+import com.stowbase.api.v1.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
+import com.stowbase.api.v1.superadmin.sharesetting.response.SuperAdminShareSettingResponse;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;

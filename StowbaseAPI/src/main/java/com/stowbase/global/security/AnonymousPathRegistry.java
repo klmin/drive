@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
+import com.stowbase.global.annotation.AnonymousAccessible;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;

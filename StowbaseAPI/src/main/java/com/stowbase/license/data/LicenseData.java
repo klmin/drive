@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.data;
+package com.stowbase.license.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.permission.aspect.annotation;
+package com.stowbase.permission.aspect.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

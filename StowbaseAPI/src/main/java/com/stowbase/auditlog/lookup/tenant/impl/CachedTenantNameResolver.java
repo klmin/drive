@@ -1,11 +1,11 @@
-package com.thinkfree.drive.auditlog.lookup.tenant.impl;
+package com.stowbase.auditlog.lookup.tenant.impl;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Ticker;
-import com.thinkfree.drive.auditlog.lookup.tenant.TenantNameResolver;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.repository.TenantQueryRepository;
+import com.stowbase.auditlog.lookup.tenant.TenantNameResolver;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.repository.TenantQueryRepository;
 import java.time.Duration;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;

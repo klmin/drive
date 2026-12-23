@@ -1,19 +1,19 @@
-package com.thinkfree.drive.mcp.tool;
+package com.stowbase.mcp.tool;
 
-import com.thinkfree.drive.application.trash.TrashUseCase;
-import com.thinkfree.drive.application.trash.command.TrashListCommand;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.mcp.support.McpToolResult;
-import com.thinkfree.drive.mcp.tool.converter.TrashToolConverter;
-import com.thinkfree.drive.mcp.tool.response.TrashListToolResponse;
-import com.thinkfree.drive.mcp.util.McpToolParams;
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.trash.enums.TrashSortField;
-import com.thinkfree.drive.mcp.security.McpToolRole;
-import com.thinkfree.drive.mcp.security.McpToolScope;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.application.trash.TrashUseCase;
+import com.stowbase.application.trash.command.TrashListCommand;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.mcp.support.McpToolResult;
+import com.stowbase.mcp.tool.converter.TrashToolConverter;
+import com.stowbase.mcp.tool.response.TrashListToolResponse;
+import com.stowbase.mcp.util.McpToolParams;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.trash.enums.TrashSortField;
+import com.stowbase.mcp.security.McpToolRole;
+import com.stowbase.mcp.security.McpToolScope;
+import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
@@ -34,16 +34,16 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @McpToolRole(RoleType.USER)
-public class DriveTrashTools {
+public class StowbaseTrashTools {
 
     private final TrashUseCase trashUseCase;
     private final TrashToolConverter trashToolConverter;
 
-    @Tool(name = "drive_list_trash_resources",
+    @Tool(name = "stowbase_list_trash_resources",
             description = "휴지통에 있는(삭제된) 파일/폴더 목록을 조회한다. "
                     + "'휴지통', '삭제한 파일', '지운 문서'처럼 사용자가 삭제해 둔 리소스가 필요할 때 사용한다. 조회 전용이며 "
-                    + "복원이나 완전삭제는 하지 않는다. 삭제되지 않은 리소스 검색은 drive_search_resources를, "
-                    + "중요문서함은 drive_list_starred_resources를 사용한다. "
+                    + "복원이나 완전삭제는 하지 않는다. 삭제되지 않은 리소스 검색은 stowbase_search_resources를, "
+                    + "중요문서함은 stowbase_list_starred_resources를 사용한다. "
                     + "각 항목에는 삭제한 사용자(deleteUserId·deleteUserName)와 삭제 일시(deleteDate)가 포함된다. "
                     + "리소스 종류·파일 형식·삭제일 범위·삭제한 사용자로 필터링하고 이름/크기/삭제일로 정렬할 수 있다 (기본: 삭제일 내림차순 — 최근 삭제가 먼저). "
                     + "항목의 ext는 파일 형식(점 제외, 업로드 때 정해지고 이름 변경으로 바뀌지 않음, 폴더·확장자 없는 파일은 빈 값)이다 — 형식은 이름 끝이 아니라 ext로 판단한다. "
@@ -56,7 +56,7 @@ public class DriveTrashTools {
             @ToolParam(description = "삭제일 검색 종료일 (yyyy-MM-dd, 해당 일 포함). startDate와 함께 지정해야 필터가 적용된다", required = false) String endDate,
             @ToolParam(description = "파일 형식 필터: DOCUMENT(doc, docx, hwp, hwpx, txt, rtf, odt, md, pages), "
                     + "SPREADSHEET(xls, xlsx, csv, tsv, ods, numbers), PRESENTATION(ppt, pptx, odp, key), PDF(pdf), "
-                    + "IMAGE(jpg, jpeg, png, gif, bmp, webp, svg, tiff, tif, heic), NOTE(tfi — Thinkfree 노트). 이름 끝이 아니라 ext 기준. 미지정 시 전체", required = false) FileType fileType,
+                    + "IMAGE(jpg, jpeg, png, gif, bmp, webp, svg, tiff, tif, heic), NOTE(tfi — Stowbase 노트). 이름 끝이 아니라 ext 기준. 미지정 시 전체", required = false) FileType fileType,
             @ToolParam(description = "정렬 필드: NAME(이름), SIZE(크기), REGISTER(삭제일). 미지정 시 기본 정렬(삭제일 내림차순)", required = false) TrashSortField sortBy,
             @ToolParam(description = "정렬 방향: ASC(오름차순), DESC(내림차순). sortBy만 지정하면 ASC로 정렬된다", required = false) SortOrder sortOrder,
             @ToolParam(description = "페이지 크기 (1~100). 기본값 20", required = false) Integer pageSize,
@@ -64,7 +64,7 @@ public class DriveTrashTools {
             @ToolParam(description = "다음 페이지 커서 값 — 직전 응답의 nextCursorValue (마지막 항목의 정렬 기준 값). 첫 페이지면 생략", required = false) String cursorValue,
             @ToolParam(description = "다음 페이지 커서 타입 — 직전 응답의 nextCursorType (마지막 항목의 resourceType). 첫 페이지면 생략", required = false) ResourceType cursorType) {
 
-        log.info("[MCP] drive_list_trash_resources called. resourceType : {}, deleteUserId : {}, startDate : {}, endDate : {}, "
+        log.info("[MCP] stowbase_list_trash_resources called. resourceType : {}, deleteUserId : {}, startDate : {}, endDate : {}, "
                         + "fileType : {}, sortBy : {}, sortOrder : {}, pageSize : {}, cursorId : {}, cursorValue : {}, cursorType : {}",
                 resourceType, deleteUserId, startDate, endDate, fileType, sortBy, sortOrder, pageSize, cursorId, cursorValue, cursorType);
 
@@ -92,18 +92,18 @@ public class DriveTrashTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_delete_resource",
-            description = "파일/폴더를 삭제한다 — 휴지통으로 이동하며, drive_restore_trash_resource로 복원할 수 있다. "
-                    + "완전삭제(영구 삭제)가 아니다 — 휴지통에 있는 것을 영구히 지우려면 drive_delete_trash_resource_permanently를 사용한다. "
+    @Tool(name = "stowbase_delete_resource",
+            description = "파일/폴더를 삭제한다 — 휴지통으로 이동하며, stowbase_restore_trash_resource로 복원할 수 있다. "
+                    + "완전삭제(영구 삭제)가 아니다 — 휴지통에 있는 것을 영구히 지우려면 stowbase_delete_trash_resource_permanently를 사용한다. "
                     + "파일/폴더 구분 없이 대상의 resourceSeq 하나만 넘기면 서버가 종류를 판별한다 — resourceSeq는 "
-                    + "drive_search_resources 등 목록 툴 결과 항목에서 얻는다. 폴더를 삭제하면 하위 파일/폴더 전체가 함께 휴지통으로 이동한다. "
+                    + "stowbase_search_resources 등 목록 툴 결과 항목에서 얻는다. 폴더를 삭제하면 하위 파일/폴더 전체가 함께 휴지통으로 이동한다. "
                     + "본인 소유 리소스만 삭제할 수 있다(공유받은 리소스 불가) — 본인 소유가 아니거나 이미 휴지통에 있는 resourceSeq면 "
                     + "에러(RESOURCE_005), 잠긴(사용 중) 리소스면 에러가 반환된다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> deleteResource(
-            @ToolParam(description = "삭제(휴지통 이동)할 리소스의 resourceSeq (drive_search_resources 등 목록 툴 결과 항목의 resourceSeq)") Long resourceSeq) {
+            @ToolParam(description = "삭제(휴지통 이동)할 리소스의 resourceSeq (stowbase_search_resources 등 목록 툴 결과 항목의 resourceSeq)") Long resourceSeq) {
 
-        log.info("[MCP] drive_delete_resource called. resourceSeq : {}", resourceSeq);
+        log.info("[MCP] stowbase_delete_resource called. resourceSeq : {}", resourceSeq);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();
@@ -118,19 +118,19 @@ public class DriveTrashTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_restore_trash_resource",
+    @Tool(name = "stowbase_restore_trash_resource",
             description = "휴지통에 있는(삭제된) 파일/폴더를 복원한다. 파일/폴더 구분 없이 대상의 resourceSeq 하나만 넘기면 "
-                    + "서버가 종류를 판별한다 — resourceSeq는 drive_list_trash_resources 결과 항목에서 얻는다. "
+                    + "서버가 종류를 판별한다 — resourceSeq는 stowbase_list_trash_resources 결과 항목에서 얻는다. "
                     + "원래 있던 폴더로 복원되며, 그 폴더가 이미 삭제된 경우에는 내 드라이브 최상위(루트)로 복원된다. "
                     + "복원 위치에 같은 이름의 리소스가 이미 있어도 복원은 진행되며 이름에 구분 번호가 자동으로 붙는다. "
                     + "본인 휴지통의 항목만 복원할 수 있다 — 휴지통에 없는(삭제되지 않았거나 남의) resourceSeq면 "
-                    + "에러(RESOURCE_005)가 반환된다. 복원만 하며 삭제(drive_delete_resource)나 "
-                    + "완전삭제(drive_delete_trash_resource_permanently), 휴지통 비우기는 하지 않는다. "
+                    + "에러(RESOURCE_005)가 반환된다. 복원만 하며 삭제(stowbase_delete_resource)나 "
+                    + "완전삭제(stowbase_delete_trash_resource_permanently), 휴지통 비우기는 하지 않는다. "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> restoreTrashResource(
-            @ToolParam(description = "복원할 리소스의 resourceSeq (drive_list_trash_resources 결과 항목의 resourceSeq)") Long resourceSeq) {
+            @ToolParam(description = "복원할 리소스의 resourceSeq (stowbase_list_trash_resources 결과 항목의 resourceSeq)") Long resourceSeq) {
 
-        log.info("[MCP] drive_restore_trash_resource called. resourceSeq : {}", resourceSeq);
+        log.info("[MCP] stowbase_restore_trash_resource called. resourceSeq : {}", resourceSeq);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();
@@ -144,22 +144,22 @@ public class DriveTrashTools {
     }
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_delete_trash_resource_permanently",
+    @Tool(name = "stowbase_delete_trash_resource_permanently",
             description = "휴지통에 있는(삭제된) 파일/폴더를 완전삭제한다. 되돌릴 수 없는 영구 삭제다 — "
                     + "휴지통에서도 사라져 복원이 불가능해지고, 파일은 버전 이력까지, 폴더는 하위 파일/폴더 전체가 함께 삭제된다. "
                     + "사용자가 '완전삭제', '영구 삭제', '휴지통에서 완전히 지워줘'처럼 명시적으로 요청한 경우에만 사용하고, "
                     + "실행 전에 대상의 이름과 종류를 사용자에게 확인받는 것이 안전하다. "
-                    + "일반적인 '삭제'(휴지통 이동)는 drive_delete_resource를, 복원은 drive_restore_trash_resource를 사용한다. "
+                    + "일반적인 '삭제'(휴지통 이동)는 stowbase_delete_resource를, 복원은 stowbase_restore_trash_resource를 사용한다. "
                     + "파일/폴더 구분 없이 대상의 resourceSeq 하나만 넘기면 서버가 종류를 판별한다 — "
-                    + "resourceSeq는 drive_list_trash_resources 결과 항목에서 얻는다. "
+                    + "resourceSeq는 stowbase_list_trash_resources 결과 항목에서 얻는다. "
                     + "삭제된 만큼 저장 용량(쿼터)은 반환된다. 본인 휴지통의 항목만 삭제할 수 있다 — "
                     + "휴지통에 없는(삭제되지 않았거나 남의) resourceSeq면 에러(RESOURCE_005)가 반환된다. "
                     + "휴지통 전체 비우기는 지원하지 않는다(항목별로 호출). "
                     + "성공 판정 기준은 응답에 error 필드가 없는 것이다(성공 시 본문 없음).")
     public McpToolResult<Void> deleteTrashResourcePermanently(
-            @ToolParam(description = "완전삭제할 리소스의 resourceSeq (drive_list_trash_resources 결과 항목의 resourceSeq)") Long resourceSeq) {
+            @ToolParam(description = "완전삭제할 리소스의 resourceSeq (stowbase_list_trash_resources 결과 항목의 resourceSeq)") Long resourceSeq) {
 
-        log.info("[MCP] drive_delete_trash_resource_permanently called. resourceSeq : {}", resourceSeq);
+        log.info("[MCP] stowbase_delete_trash_resource_permanently called. resourceSeq : {}", resourceSeq);
 
         return McpToolResult.executeAuthed(details -> {
             int requestUserSeq = details.getUserSeq();

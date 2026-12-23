@@ -1,7 +1,7 @@
 // 흐름: 드라이브 둘러보기 — 내 드라이브 목록 → 폴더 열기 → 파일 상세 → 검색 → 최근·즐겨찾기·트리·용량
 // 실행 파일(read.js·이후 mixed.js)이 import 해서 시나리오의 exec 로 쓴다.
 import { group, sleep } from 'k6';
-import { loginAsVuUser, request, data, userId } from '../lib/drive.js';
+import { loginAsVuUser, request, data, userId } from '../lib/stowbase.js';
 
 const KEYWORDS = ['report', 'budget', 'plan', 'design', 'meeting', 'contract', 'memo', 'draft', 'invoice', 'roadmap'];
 

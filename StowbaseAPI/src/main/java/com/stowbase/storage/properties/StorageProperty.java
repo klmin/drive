@@ -1,6 +1,6 @@
-package com.thinkfree.drive.storage.properties;
+package com.stowbase.storage.properties;
 
-import com.thinkfree.drive.storage.enums.StorageType;
+import com.stowbase.storage.enums.StorageType;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 @ConfigurationProperties("storage")

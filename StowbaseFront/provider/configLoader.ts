@@ -29,7 +29,7 @@ export async function loadConfig(): Promise<AppConfig> {
 
 /**
  * developers iframe — API 주소를 부모 창이 넘긴 developers BE 주소(prefix) 기준으로 바꾼다.
- * 경로는 그대로(`{prefix}/{slug}/api/v1/...`)이고 developers BE 가 prefix 를 떼고 Drive BE 로 넘긴다.
+ * 경로는 그대로(`{prefix}/{slug}/api/v1/...`)이고 developers BE 가 prefix 를 떼고 Stowbase BE 로 넘긴다.
  * API 래퍼·다운로드·프로필·브랜딩 이미지 주소가 함께 따라간다.
  */
 export function applyApiPrefix(prefix: string): AppConfig {

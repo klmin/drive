@@ -1,17 +1,17 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
-import com.thinkfree.drive.docai.index.ChunkHit;
-import com.thinkfree.drive.docai.index.Embedder;
-import com.thinkfree.drive.docai.index.SearchIndex;
-import com.thinkfree.drive.docai.index.SearchScope;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.qa.QuestionCondenser.Condensed;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.exception.DocumentAiErrorCode;
+import com.stowbase.docai.index.ChunkHit;
+import com.stowbase.docai.index.Embedder;
+import com.stowbase.docai.index.SearchIndex;
+import com.stowbase.docai.index.SearchScope;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.qa.QuestionCondenser.Condensed;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.partition.PartitionKey;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 

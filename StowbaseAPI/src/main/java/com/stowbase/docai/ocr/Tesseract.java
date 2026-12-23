@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.render.LimitedCommand;
-import com.thinkfree.drive.render.RenderProcessException;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.render.LimitedCommand;
+import com.stowbase.render.RenderProcessException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

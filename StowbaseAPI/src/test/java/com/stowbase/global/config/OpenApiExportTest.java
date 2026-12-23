@@ -1,13 +1,13 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.global.config.externalapi.ExternalApiConfig;
-import com.thinkfree.drive.global.security.ExternalApiRoleRules;
-import com.thinkfree.drive.global.security.ExternalTestController;
+import com.stowbase.global.config.externalapi.ExternalApiConfig;
+import com.stowbase.global.security.ExternalApiRoleRules;
+import com.stowbase.global.security.ExternalTestController;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -56,8 +56,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * OpenAPI 문서를 JSON 파일로 내보낸다 — DB·Redis 등에 붙지 않고 컨트롤러 스캔만으로, springdoc 이 만든 문서를 내용 가공 없이 쓴다(파일 포맷만 {@link #format} 으로 고정).
  * <ul>
- *   <li>{@code drive-api.json}: drive 그룹 문서 {@code /api-docs/drive}({@code /api/v1} 경로, {@link SwaggerConfig#driveApi()})</li>
- *   <li>{@code drive-public-api.json}: public 그룹 문서 {@code /api-docs/public}({@code /api/public/v1} 경로, {@link SwaggerConfig#publicApi()})
+ *   <li>{@code stowbase-api.json}: stowbase 그룹 문서 {@code /api-docs/stowbase}({@code /api/v1} 경로, {@link SwaggerConfig#stowbaseApi()})</li>
+ *   <li>{@code stowbase-public-api.json}: public 그룹 문서 {@code /api-docs/public}({@code /api/public/v1} 경로, {@link SwaggerConfig#publicApi()})
  *       — Developers 플레이그라운드가 그대로 가져다 쓴다</li>
  * </ul>
  * {@code /api/public/v1} 경로는 {@link ExternalApiConfig} 의 핸들러 매핑이 등록하므로 함께 올린다.
@@ -70,7 +70,7 @@ import tools.jackson.databind.json.JsonMapper;
  *       문서를 다시 내보내지 않으면 실패한다</li>
  *   <li>{@code ./gradlew openapiExport}({@code openapi.export=true}): 파일을 쓴다</li>
  * </ul>
- * 파일은 기본 리포 루트의 {@code docs/openapi/} 에 있다. 경로는 테스트 작업 디렉터리(DriveAPI 모듈) 기준이며 {@code -Dopenapi.export.dir} 로 바꿀 수 있다.
+ * 파일은 기본 리포 루트의 {@code docs/openapi/} 에 있다. 경로는 테스트 작업 디렉터리(StowbaseAPI 모듈) 기준이며 {@code -Dopenapi.export.dir} 로 바꿀 수 있다.
  */
 @DisplayName("OpenAPI 문서 내보내기·최신 여부")
 // ExternalTestController 는 테스트 소스의 고정 경로(/api/public/v1/test/**) 컨트롤러라 문서에서 뺀다
@@ -90,7 +90,7 @@ import tools.jackson.databind.json.JsonMapper;
 })
 @Import({
     SwaggerConfig.class,
-    DriveOperationExtensionCustomizer.class,
+    StowbaseOperationExtensionCustomizer.class,
     QueryObjectParameterCustomizer.class,
     EmptyDefaultCleanupCustomizer.class,
     RecordNullabilityCustomizer.class,
@@ -99,7 +99,7 @@ import tools.jackson.databind.json.JsonMapper;
 @ContextConfiguration(initializers = OpenApiExportTest.AutoMock.class)
 class OpenApiExportTest {
 
-    /** DriveAPI 모듈에서 실행되므로 한 단계 위가 리포 루트다 */
+    /** StowbaseAPI 모듈에서 실행되므로 한 단계 위가 리포 루트다 */
     private static final String DEFAULT_DIR = "../docs/openapi";
 
     private static final Pattern TEMPLATE_VARIABLE = Pattern.compile("\\{([^}/]+)}");
@@ -114,12 +114,12 @@ class OpenApiExportTest {
     private RecordNullabilityCustomizer recordNullability;
 
     @Test
-    @DisplayName("drive·public 그룹 문서를 각각 파일로 쓰거나, 커밋된 파일과 같은지 본다")
+    @DisplayName("stowbase·public 그룹 문서를 각각 파일로 쓰거나, 커밋된 파일과 같은지 본다")
     void export() throws Exception {
         Path dir = Path.of(System.getProperty("openapi.export.dir", DEFAULT_DIR));
         Files.createDirectories(dir);
-        export("/api-docs/" + SwaggerConfig.DRIVE_GROUP, dir.resolve("drive-api.json"));
-        export("/api-docs/" + SwaggerConfig.PUBLIC_GROUP, dir.resolve("drive-public-api.json"));
+        export("/api-docs/" + SwaggerConfig.STOWBASE_GROUP, dir.resolve("stowbase-api.json"));
+        export("/api-docs/" + SwaggerConfig.PUBLIC_GROUP, dir.resolve("stowbase-public-api.json"));
         // 단순 이름이 같은 record 는 한 스키마로 합쳐져 한쪽 필드·required 가 다른 쪽 응답에 붙는다 — @Schema(name = ...) 로 나눈다
         assertEquals(Map.of(), recordNullability.duplicateSchemaNames(), "스키마 이름이 겹치는 record");
     }
@@ -141,7 +141,7 @@ class OpenApiExportTest {
                         .find(),
                 url + " 빈 문자열·null default 가 남아 있다");
         if (url.endsWith("/" + SwaggerConfig.PUBLIC_GROUP)) {
-            assertEquals(List.of(), roleViolations(doc), url + " x-drive.roles 누락·불일치");
+            assertEquals(List.of(), roleViolations(doc), url + " x-stowbase.roles 누락·불일치");
         }
         String formatted = format(json);
         if (Boolean.getBoolean("openapi.export")) {
@@ -170,7 +170,7 @@ class OpenApiExportTest {
     }
 
     /**
-     * 공개 문서의 모든 operation 에 {@code x-drive.roles} 가 있고, 외부 체인 인가 규칙({@link ExternalApiRoleRules})과 같은지 —
+     * 공개 문서의 모든 operation 에 {@code x-stowbase.roles} 가 있고, 외부 체인 인가 규칙({@link ExternalApiRoleRules})과 같은지 —
      * Developers 플레이그라운드가 이 값으로 User·Admin 탭을 나누므로 빠지면 안 된다. 공개 문서에는 USER·ADMIN 만 나온다.
      */
     private static List<String> roleViolations(JsonNode doc) {
@@ -178,7 +178,7 @@ class OpenApiExportTest {
         doc.path("paths")
                 .properties()
                 .forEach(path -> path.getValue().properties().forEach(operation -> {
-                    JsonNode roles = operation.getValue().path("x-drive").path("roles");
+                    JsonNode roles = operation.getValue().path("x-stowbase").path("roles");
                     List<String> actual = new ArrayList<>();
                     roles.forEach(role -> actual.add(role.asString()));
                     String where = operation.getKey().toUpperCase() + " " + path.getKey();

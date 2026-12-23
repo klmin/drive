@@ -1,9 +1,9 @@
-package com.thinkfree.drive.sso.identity.repository;
+package com.stowbase.sso.identity.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.sso.identity.data.UserSsoIdentityData;
-import com.thinkfree.drive.sso.identity.entity.UserSsoIdentity;
-import com.thinkfree.drive.sso.identity.query.UserSsoIdentityFindQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.sso.identity.data.UserSsoIdentityData;
+import com.stowbase.sso.identity.entity.UserSsoIdentity;
+import com.stowbase.sso.identity.query.UserSsoIdentityFindQuery;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

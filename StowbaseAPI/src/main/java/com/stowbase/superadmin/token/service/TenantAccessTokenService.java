@@ -1,6 +1,6 @@
-package com.thinkfree.drive.superadmin.token.service;
+package com.stowbase.superadmin.token.service;
 
-import com.thinkfree.drive.superadmin.token.result.TenantAccessTokenConsumeResult;
+import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
 
 public interface TenantAccessTokenService {
     String issue(Integer superAdminUserSeq, Integer tenantSeq);

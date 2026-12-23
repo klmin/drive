@@ -1,6 +1,6 @@
-package com.thinkfree.drive.pinnedfolder.entity;
+package com.stowbase.pinnedfolder.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseRegisterTimeEntity;
+import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

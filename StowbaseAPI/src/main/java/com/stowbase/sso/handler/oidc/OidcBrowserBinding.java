@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.handler.oidc;
+package com.stowbase.sso.handler.oidc;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;

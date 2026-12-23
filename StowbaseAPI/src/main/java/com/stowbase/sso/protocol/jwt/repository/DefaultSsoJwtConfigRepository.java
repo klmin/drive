@@ -1,14 +1,14 @@
-package com.thinkfree.drive.sso.protocol.jwt.repository;
+package com.stowbase.sso.protocol.jwt.repository;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.sso.protocol.jwt.entity.SsoJwtConfig;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_SSO_JWT_CONFIG;
+import static com.stowbase.jooq.Tables.TB_SSO_JWT_CONFIG;
 import static org.jooq.impl.DSL.excluded;
 
 /**

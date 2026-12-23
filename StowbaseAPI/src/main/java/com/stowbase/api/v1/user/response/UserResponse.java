@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.user.response;
+package com.stowbase.api.v1.user.response;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.UserLanguage;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.UserLanguage;
+import com.stowbase.user.enums.UserStatus;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -62,6 +62,6 @@ public class UserResponse {
 
     private static String formatDate(Instant date) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy. M. d. HH:mm");
-        return date != null ? DriveTime.toLocal(date).format(formatter) : null;
+        return date != null ? StowbaseTime.toLocal(date).format(formatter) : null;
     }
 }

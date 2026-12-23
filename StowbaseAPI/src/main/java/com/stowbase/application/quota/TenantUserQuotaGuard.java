@@ -1,11 +1,11 @@
-package com.thinkfree.drive.application.quota;
+package com.stowbase.application.quota;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.quota.policy.TenantQuotaPolicy;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.tenant.service.TenantService;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.quota.policy.TenantQuotaPolicy;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.service.TenantService;
+import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.application.quota;
+package com.stowbase.application.quota;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.systemconfig.exception.SystemConfigErrorCode;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.tenant.service.TenantService;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.systemconfig.exception.SystemConfigErrorCode;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.service.TenantService;
+import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

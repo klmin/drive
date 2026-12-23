@@ -1,11 +1,11 @@
-package com.thinkfree.drive.branding.repository;
+package com.stowbase.branding.repository;
 
-import com.thinkfree.drive.branding.data.BrandingImageData;
-import com.thinkfree.drive.branding.data.BrandingMetaData;
-import com.thinkfree.drive.branding.entity.Branding;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
-import com.thinkfree.drive.branding.query.BrandingImageFindQuery;
-import com.thinkfree.drive.common.RepositoryTest;
+import com.stowbase.branding.data.BrandingImageData;
+import com.stowbase.branding.data.BrandingMetaData;
+import com.stowbase.branding.entity.Branding;
+import com.stowbase.branding.enums.BrandingImageType;
+import com.stowbase.branding.query.BrandingImageFindQuery;
+import com.stowbase.common.RepositoryTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

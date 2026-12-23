@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.security.tenant;
+package com.stowbase.global.security.tenant;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.reflect.MethodSignature;
 

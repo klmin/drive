@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.role.service;
+package com.stowbase.user.role.service;
 
-import com.thinkfree.drive.user.role.dto.UserRoleAssignmentDto;
-import com.thinkfree.drive.user.role.dto.UserRoleChangeDto;
+import com.stowbase.user.role.dto.UserRoleAssignmentDto;
+import com.stowbase.user.role.dto.UserRoleChangeDto;
 
 import java.util.List;
 

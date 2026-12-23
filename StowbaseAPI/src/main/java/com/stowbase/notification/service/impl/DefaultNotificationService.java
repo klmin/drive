@@ -1,22 +1,22 @@
-package com.thinkfree.drive.notification.service.impl;
+package com.stowbase.notification.service.impl;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.notification.command.EventWithNotifications;
-import com.thinkfree.drive.notification.command.NotificationWithEventBatchCommand;
-import com.thinkfree.drive.notification.converter.NotificationConverter;
-import com.thinkfree.drive.notification.dto.NotificationAllReadDto;
-import com.thinkfree.drive.notification.dto.NotificationReadDto;
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.entity.Notification;
-import com.thinkfree.drive.notification.event.converter.NotificationEventConverter;
-import com.thinkfree.drive.notification.event.service.NotificationEventService;
-import com.thinkfree.drive.notification.exception.NotificationErrorCode;
-import com.thinkfree.drive.notification.planner.NotificationPlannerRegistry;
-import com.thinkfree.drive.notification.repository.NotificationRepository;
-import com.thinkfree.drive.notification.result.NotificationUnreadResult;
-import com.thinkfree.drive.notification.service.NotificationFindService;
-import com.thinkfree.drive.notification.service.NotificationService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.notification.command.EventWithNotifications;
+import com.stowbase.notification.command.NotificationWithEventBatchCommand;
+import com.stowbase.notification.converter.NotificationConverter;
+import com.stowbase.notification.dto.NotificationAllReadDto;
+import com.stowbase.notification.dto.NotificationReadDto;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.entity.Notification;
+import com.stowbase.notification.event.converter.NotificationEventConverter;
+import com.stowbase.notification.event.service.NotificationEventService;
+import com.stowbase.notification.exception.NotificationErrorCode;
+import com.stowbase.notification.planner.NotificationPlannerRegistry;
+import com.stowbase.notification.repository.NotificationRepository;
+import com.stowbase.notification.result.NotificationUnreadResult;
+import com.stowbase.notification.service.NotificationFindService;
+import com.stowbase.notification.service.NotificationService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -114,7 +114,7 @@ public class DefaultNotificationService implements NotificationService {
     /** 관리 엔티티를 고쳐 커밋 때 변경 감지 — 바로 뒤의 안 읽은 수 count(JPQL)는 실행 직전 자동 flush 로 바뀐 값을 센다 */
     private void updateReadState(NotificationReadDto dto, ErrorCode errorCode){
         var notification = notificationRepository.findByUserSeqAndNotificationSeq(dto.getUserSeq(), dto.getNotificationSeq());
-        DriveAssert.throwIfNull(notification, errorCode);
+        StowbaseAssert.throwIfNull(notification, errorCode);
         notification.changeReadState(dto.getIsRead(), dto.getReadDatetime());
     }
     

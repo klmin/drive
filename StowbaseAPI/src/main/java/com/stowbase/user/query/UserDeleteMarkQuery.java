@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.query;
+package com.stowbase.user.query;
 
 import lombok.Builder;
 import lombok.Getter;

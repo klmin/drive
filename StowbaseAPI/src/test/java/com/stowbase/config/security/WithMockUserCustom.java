@@ -1,7 +1,7 @@
-package com.thinkfree.drive.config.security;
+package com.stowbase.config.security;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.global.enums.AuthSource;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.global.enums.AuthSource;
 import org.springframework.security.test.context.support.WithSecurityContext;
 
 import java.lang.annotation.Retention;
@@ -12,7 +12,7 @@ import java.lang.annotation.RetentionPolicy;
 public @interface WithMockUserCustom {
 
     int userSeq() default 1;
-    String userId() default "admin@thinkfree.com";
+    String userId() default "admin@example.com";
     String userName() default "관리자";
     String roles() default "ROLE_ADMIN";
     AuthSource authSource() default AuthSource.INTERNAL;

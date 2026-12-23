@@ -1,15 +1,15 @@
-package com.thinkfree.drive.sso.provider.converter;
+package com.stowbase.sso.provider.converter;
 
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolBySeqListQuery;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
-import com.thinkfree.drive.sso.provider.dto.SsoProviderUpsertDto;
-import com.thinkfree.drive.sso.provider.entity.SsoProvider;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
-import com.thinkfree.drive.sso.provider.query.*;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.data.SsoProviderDetailData;
+import com.stowbase.sso.provider.dto.SsoProviderUpsertDto;
+import com.stowbase.sso.provider.entity.SsoProvider;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.provider.query.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

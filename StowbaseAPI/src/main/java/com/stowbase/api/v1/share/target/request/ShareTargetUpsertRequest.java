@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.share.target.request;
+package com.stowbase.api.v1.share.target.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;

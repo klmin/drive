@@ -1,8 +1,8 @@
-package com.thinkfree.drive.share.setting.repository;
+package com.stowbase.share.setting.repository;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.jooq.tables.records.TbShareSettingRecord;
-import com.thinkfree.drive.share.setting.entity.ShareSetting;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.jooq.tables.records.TbShareSettingRecord;
+import com.stowbase.share.setting.entity.ShareSetting;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -13,7 +13,7 @@ import org.springframework.stereotype.Repository;
 import java.time.Instant;
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE_SETTING;
+import static com.stowbase.jooq.Tables.TB_SHARE_SETTING;
 import static org.jooq.impl.DSL.excluded;
 
 /**

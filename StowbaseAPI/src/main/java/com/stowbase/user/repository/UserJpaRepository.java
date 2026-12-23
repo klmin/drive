@@ -1,14 +1,14 @@
-package com.thinkfree.drive.user.repository;
+package com.stowbase.user.repository;
 
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserQuotaData;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.MfaMethod;
-import com.thinkfree.drive.user.enums.MfaStatus;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserQuotaData;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.MfaMethod;
+import com.stowbase.user.enums.MfaStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
@@ -41,11 +41,11 @@ interface UserJpaRepository extends JpaRepository<User, Integer> {
 
     /** 계정 값 DTO 선택 머리(비밀값 제외) */
     String SELECT_DETAIL =
-            "select new com.thinkfree.drive.user.data.UserDetailData(u.userSeq, u.userId, u.userName, u.status, u.totalQuotaByte, u.useQuotaByte, "
+            "select new com.stowbase.user.data.UserDetailData(u.userSeq, u.userId, u.userName, u.status, u.totalQuotaByte, u.useQuotaByte, "
                     + "u.registerUserSeq, u.registerDate, u.updateUserSeq, u.updateDate, u.userLanguage, u.countryCode, u.phoneNumber, u.defaultLandingPage, u.profileImageKey, u.tenantSeq, u.mfaStatus) from User u ";
     /** 인증 DTO 선택 머리 = 계정 값 + encPwd(Password 컨버터)·loginFailureCount·loginFailedAt·mfaMethod·mfaSecretKey */
     String SELECT_AUTH =
-            "select new com.thinkfree.drive.user.data.UserAuthData(u.userSeq, u.userId, u.userName, u.status, u.totalQuotaByte, u.useQuotaByte, "
+            "select new com.stowbase.user.data.UserAuthData(u.userSeq, u.userId, u.userName, u.status, u.totalQuotaByte, u.useQuotaByte, "
                     + "u.registerUserSeq, u.registerDate, u.updateUserSeq, u.updateDate, u.userLanguage, u.countryCode, u.phoneNumber, u.defaultLandingPage, u.profileImageKey, u.tenantSeq, u.mfaStatus, "
                     + "u.encPwd, u.loginFailureCount, u.loginFailedAt, u.mfaMethod, u.mfaSecretKey, u.lastLoginDate, u.passwordChangeDate) from User u ";
 
@@ -140,7 +140,7 @@ interface UserJpaRepository extends JpaRepository<User, Integer> {
 
     @Transactional(readOnly = true)
     @Query(
-            "select new com.thinkfree.drive.user.data.UserQuotaData(u.totalQuotaByte, u.useQuotaByte) from User u where u.userSeq = :userSeq and u.status = :status")
+            "select new com.stowbase.user.data.UserQuotaData(u.totalQuotaByte, u.useQuotaByte) from User u where u.userSeq = :userSeq and u.status = :status")
     Optional<UserQuotaData> findQuotaByUserSeqAndStatus(
             @Param("userSeq") Integer userSeq, @Param("status") UserStatus status);
 
@@ -194,7 +194,7 @@ interface UserJpaRepository extends JpaRepository<User, Integer> {
     /** 활성화 공통 — ACTIVE·DELETED 가 아닌 행만 ACTIVE 로. SEAT 버전은 뒤에 좌석 조건만 덧붙인다. 파라미터 :userSeq·:active·:stamp */
     String ACTIVATE =
             "update User u set u.status = :active, u.updateUserSeq = :#{#stamp.userSeq}, u.updateDate = :#{#stamp.date} "
-                    + "where u.userSeq = :userSeq and u.status not in (:active, com.thinkfree.drive.user.enums.UserStatus.DELETED)";
+                    + "where u.userSeq = :userSeq and u.status not in (:active, com.stowbase.user.enums.UserStatus.DELETED)";
 
     /** 활성화 — ACTIVE 가 아닌 행만 */
     @Transactional

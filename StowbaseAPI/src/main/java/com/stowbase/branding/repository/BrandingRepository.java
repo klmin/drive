@@ -1,6 +1,6 @@
-package com.thinkfree.drive.branding.repository;
+package com.stowbase.branding.repository;
 
-import com.thinkfree.drive.branding.entity.Branding;
+import com.stowbase.branding.entity.Branding;
 
 /**
  * tb_branding 쓰기 — {@code DefaultBrandingService.upsert}(관리자 브랜딩 저장) 가 주입. 읽기는 {@link BrandingQueryRepository}.

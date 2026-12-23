@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.quota.alert.state.enums;
+package com.stowbase.user.quota.alert.state.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

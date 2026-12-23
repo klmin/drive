@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.token.controller;
+package com.stowbase.api.v1.token.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.token.response.TokenResponse;
-import com.thinkfree.drive.api.v1.token.usecase.TokenReissueUseCase;
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.token.response.TokenResponse;
+import com.stowbase.api.v1.token.usecase.TokenReissueUseCase;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.auth.exception.AuthErrorCode;
+import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -28,9 +28,9 @@ public class TokenReissueController {
     private final TokenReissueUseCase tokenReissueUseCase;
     private final AuthCookieManager authCookieManager;
 
-    /** {@code X-Drive-Role} 로 고른 refresh 쿠키로 재발급하고(필터가 이미 검증), 같은 이름의 쿠키로 다시 내려준다 */
+    /** {@code X-Stowbase-Role} 로 고른 refresh 쿠키로 재발급하고(필터가 이미 검증), 같은 이름의 쿠키로 다시 내려준다 */
     @Operation(summary = "Refresh tokens",
-            description = "Reissues tokens using the refresh cookie for the role selected by the X-Drive-Role header.")
+            description = "Reissues tokens using the refresh cookie for the role selected by the X-Stowbase-Role header.")
     @AnonymousAccessible
     @PostMapping
     public ResponseEntity<ApiResponse<Void>> reissueTokens(@AuthenticationPrincipal CustomUserDetails userDetails,

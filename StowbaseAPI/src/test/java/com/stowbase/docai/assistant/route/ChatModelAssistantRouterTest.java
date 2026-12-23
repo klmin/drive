@@ -1,14 +1,14 @@
-package com.thinkfree.drive.docai.assistant.route;
+package com.stowbase.docai.assistant.route;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.docai.assistant.search.Period;
-import com.thinkfree.drive.docai.assistant.search.SearchFilesArgs;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
-import com.thinkfree.drive.docai.qa.QaTurn;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.docai.assistant.search.Period;
+import com.stowbase.docai.assistant.search.SearchFilesArgs;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.qa.QaTurn;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Clock;
 import java.time.Instant;

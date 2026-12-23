@@ -1,12 +1,12 @@
-package com.thinkfree.drive.application.apikey;
+package com.stowbase.application.apikey;
 
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.application.apikey.command.ApiKeyListCommand;
-import com.thinkfree.drive.application.apikey.converter.ApiKeyCommandConverter;
-import com.thinkfree.drive.application.apikey.converter.ApiKeyInfoConverter;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.application.apikey.command.ApiKeyListCommand;
+import com.stowbase.application.apikey.converter.ApiKeyCommandConverter;
+import com.stowbase.application.apikey.converter.ApiKeyInfoConverter;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

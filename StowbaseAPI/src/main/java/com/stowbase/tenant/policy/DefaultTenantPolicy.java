@@ -1,13 +1,13 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -97,17 +97,17 @@ public class DefaultTenantPolicy implements TenantPolicy {
 
     @Override
     public void require(Integer tenantSeq, TenantFeature feature) {
-        DriveAssert.throwIfFalse(allows(tenantSeq, feature), TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
+        StowbaseAssert.throwIfFalse(allows(tenantSeq, feature), TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
     }
 
     @Override
     public void requireManageableUser(int userSeq) {
-        DriveAssert.throwIfTrue(userFindService.findTenantSeqIfProtected(userSeq) != null, UserErrorCode.PROTECTED_USER);
+        StowbaseAssert.throwIfTrue(userFindService.findTenantSeqIfProtected(userSeq) != null, UserErrorCode.PROTECTED_USER);
     }
 
     @Override
     public void requireSelfPasswordChangeable(int userSeq) {
-        DriveAssert.throwIfFalse(isSelfPasswordChangeable(userSeq), TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
+        StowbaseAssert.throwIfFalse(isSelfPasswordChangeable(userSeq), TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
     }
 
     @Override
@@ -117,7 +117,7 @@ public class DefaultTenantPolicy implements TenantPolicy {
 
     @Override
     public void requireUpdatableUser(int userSeq) {
-        DriveAssert.throwIfTrue(isSystemManagedProtected(userSeq), TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
+        StowbaseAssert.throwIfTrue(isSystemManagedProtected(userSeq), TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
     }
 
     /** SYSTEM_MANAGED 테넌트의 보호 계정 — 값(비밀번호·계정 정보)을 외부 시스템이 정하는 계정 */

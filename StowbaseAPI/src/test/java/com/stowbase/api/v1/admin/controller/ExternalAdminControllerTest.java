@@ -1,16 +1,16 @@
-package com.thinkfree.drive.api.v1.admin.controller;
+package com.stowbase.api.v1.admin.controller;
 
 import tools.jackson.core.type.TypeReference;
 import java.util.List;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.request.AdminUserUpdateRequest;
-import com.thinkfree.drive.api.v1.admin.request.UserRegisterRequest;
-import com.thinkfree.drive.api.v1.admin.response.AdminResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.request.AdminUserUpdateRequest;
+import com.stowbase.api.v1.admin.request.UserRegisterRequest;
+import com.stowbase.api.v1.admin.response.AdminResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class ExternalAdminControllerTest extends AbstractMvcTest {
 
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void registerUser() {
 
         String userId = "test600112@example.com";
@@ -63,7 +63,7 @@ class ExternalAdminControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void getUser() {
 
         int userSeq = 715;
@@ -77,7 +77,7 @@ class ExternalAdminControllerTest extends AbstractMvcTest {
 
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void updateUserByAdmin() {
 
         Integer userSeq = 715;
@@ -107,7 +107,7 @@ class ExternalAdminControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void activateUser() {
         Integer userSeq = 723;
         String url = StringUtil.buildUrl(userSeq, "activate");
@@ -119,7 +119,7 @@ class ExternalAdminControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void deactivateUser() {
         Integer userSeq = 723;
         String url = StringUtil.buildUrl(userSeq, "deactivate");

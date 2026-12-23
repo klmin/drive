@@ -1,7 +1,7 @@
-package com.thinkfree.drive.accessrestriction.repository;
+package com.stowbase.accessrestriction.repository;
 
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedCountry;
-import com.thinkfree.drive.common.RepositoryTest;
+import com.stowbase.accessrestriction.entity.AccessAllowedCountry;
+import com.stowbase.common.RepositoryTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -98,7 +98,7 @@ class DefaultAccessAllowedCountryRepositoryTest extends RepositoryTest {
     void auditFallback() throws Exception {
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         AccessAllowedCountry e = AccessAllowedCountry.create(TENANT_A, "FR", ADMIN);
-        java.lang.reflect.Field f = com.thinkfree.drive.global.jpa.audit.BaseRegisterTimeEntity.class.getDeclaredField("registerDate");
+        java.lang.reflect.Field f = com.stowbase.global.jpa.audit.BaseRegisterTimeEntity.class.getDeclaredField("registerDate");
         f.setAccessible(true);
         f.set(e, null);
         repository.insertAll(List.of(e));

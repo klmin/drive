@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.source;
+package com.stowbase.docai.source;
 
 import org.junit.jupiter.api.Test;
 

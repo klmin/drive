@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.document.request;
+package com.stowbase.api.v1.document.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.document.enums.DocumentTemplateType;
+import com.stowbase.document.enums.DocumentTemplateType;
 import jakarta.validation.constraints.NotNull;
 
 public record DocumentCreateRequest

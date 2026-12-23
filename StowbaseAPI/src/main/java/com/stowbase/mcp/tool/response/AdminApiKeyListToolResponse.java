@@ -1,9 +1,9 @@
-package com.thinkfree.drive.mcp.tool.response;
+package com.stowbase.mcp.tool.response;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.RoleType;
 
 import java.util.List;
 

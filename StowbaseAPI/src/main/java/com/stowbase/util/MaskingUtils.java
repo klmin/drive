@@ -1,4 +1,4 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

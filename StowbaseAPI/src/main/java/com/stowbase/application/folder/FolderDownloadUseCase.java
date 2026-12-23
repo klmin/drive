@@ -1,24 +1,24 @@
-package com.thinkfree.drive.application.folder;
+package com.stowbase.application.folder;
 
-import com.thinkfree.drive.application.folder.command.FolderDownloadCommand;
-import com.thinkfree.drive.application.folder.converter.FolderCommandConverter;
-import com.thinkfree.drive.application.resource.converter.ResourceToZipEntryConverter;
-import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
-import com.thinkfree.drive.application.resource.info.ResourceZipStreamInfo;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.download.service.DownloadTokenAccessGuard;
-import com.thinkfree.drive.download.service.DownloadTokenService;
-import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.util.DateUtil;
-import com.thinkfree.drive.util.MapStructUtil;
-import com.thinkfree.drive.util.ResourceUtil;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.application.folder.command.FolderDownloadCommand;
+import com.stowbase.application.folder.converter.FolderCommandConverter;
+import com.stowbase.application.resource.converter.ResourceToZipEntryConverter;
+import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
+import com.stowbase.application.resource.info.ResourceZipStreamInfo;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.download.service.DownloadTokenAccessGuard;
+import com.stowbase.download.service.DownloadTokenService;
+import com.stowbase.global.ratelimit.HeavyApiRateLimitGuard;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.util.DateUtil;
+import com.stowbase.util.MapStructUtil;
+import com.stowbase.util.ResourceUtil;
+import com.stowbase.util.StringUtil;
 import java.time.Instant;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -54,9 +54,9 @@ public class FolderDownloadUseCase {
         var list = resourceFindService.findResourceHierarchy(query);
         malwareGuard.checkDeliverable(userSeq, MalwareGuard.Content.files(list));
 
-        var now = DateUtil.format(Instant.now(), DriveConstants.YYYYMMDD_HHMMSS);
+        var now = DateUtil.format(Instant.now(), StowbaseConstants.YYYYMMDD_HHMMSS);
         var zipName = StringUtil.append(
-                list.get(0).getResourceName(), DriveConstants.HYPHEN, now, DriveConstants.ZIP_EXTENSION);
+                list.get(0).getResourceName(), StowbaseConstants.HYPHEN, now, StowbaseConstants.ZIP_EXTENSION);
 
         var entries = resourceToZipEntryConverter.toDownloadZipEntries(list);
         var zipStream = ResourceUtil.createZipStream(entries, storageService::getFileData);

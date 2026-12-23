@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.assistant.request;
+package com.stowbase.api.v1.assistant.request;
 
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.partition.PartitionKey;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 public record ConversationStartRequest(
-        @Schema(title = "Question", description = "First question or request, e.g. to find files (max length: drive.document.qa.max-question-length). "
+        @Schema(title = "Question", description = "First question or request, e.g. to find files (max length: stowbase.document.qa.max-question-length). "
                                                      + "Optional with criteria.",
                 example = "이번 분기 영업 목표가 뭐야?")
         String question,
@@ -17,7 +17,7 @@ public record ConversationStartRequest(
                                                + "Fixed for the conversation; you need view permission on each.")
         @Valid List<Scope> scope,
         @Schema(title = "Criteria", description = "Search directly with these conditions instead of a question (editing a previous turn's chips). "
-                                                  + "Needs drive.document.assistant.search.enabled.")
+                                                  + "Needs stowbase.document.assistant.search.enabled.")
         SearchCriteriaRequest criteria
 ) {
 
@@ -30,7 +30,7 @@ public record ConversationStartRequest(
     }
 
     public record Scope(
-            @Schema(title = "Shared by user seq (ss)", description = "Owner of the drive the resource is in, as in the file list.")
+            @Schema(title = "Shared by user seq (ss)", description = "Owner of the stowbase the resource is in, as in the file list.")
             @NotNull Integer ss,
             @Schema(title = "Resource seq")
             @NotNull Long resourceSeq

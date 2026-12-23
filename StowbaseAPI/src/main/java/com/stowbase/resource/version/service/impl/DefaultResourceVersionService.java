@@ -1,21 +1,21 @@
-package com.thinkfree.drive.resource.version.service.impl;
+package com.stowbase.resource.version.service.impl;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.resource.version.converter.ResourceVersionConverter;
-import com.thinkfree.drive.resource.version.data.ResourceVersionRowData;
-import com.thinkfree.drive.resource.version.dto.ResourceVersionSaveDto;
-import com.thinkfree.drive.resource.version.entity.ResourceVersion;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
-import com.thinkfree.drive.resource.version.exception.ResourceVersionErrorCode;
-import com.thinkfree.drive.resource.version.properties.ResourceVersionProperty;
-import com.thinkfree.drive.resource.version.query.ResourceVersionDeleteQuery;
-import com.thinkfree.drive.resource.version.query.ResourceVersionNumberQuery;
-import com.thinkfree.drive.resource.version.repository.ResourceVersionRepository;
-import com.thinkfree.drive.resource.version.result.*;
-import com.thinkfree.drive.resource.version.service.ResourceVersionFindService;
-import com.thinkfree.drive.resource.version.service.ResourceVersionService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.resource.version.converter.ResourceVersionConverter;
+import com.stowbase.resource.version.data.ResourceVersionRowData;
+import com.stowbase.resource.version.dto.ResourceVersionSaveDto;
+import com.stowbase.resource.version.entity.ResourceVersion;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.resource.version.exception.ResourceVersionErrorCode;
+import com.stowbase.resource.version.properties.ResourceVersionProperty;
+import com.stowbase.resource.version.query.ResourceVersionDeleteQuery;
+import com.stowbase.resource.version.query.ResourceVersionNumberQuery;
+import com.stowbase.resource.version.repository.ResourceVersionRepository;
+import com.stowbase.resource.version.result.*;
+import com.stowbase.resource.version.service.ResourceVersionFindService;
+import com.stowbase.resource.version.service.ResourceVersionService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,7 +39,7 @@ public class DefaultResourceVersionService implements ResourceVersionService {
     
     private void delete(ResourceVersionDeleteQuery query){
         var result = resourceVersionRepository.delete(query);
-        DriveAssert.throwIfZero(result, ResourceVersionErrorCode.UPDATE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceVersionErrorCode.UPDATE_FAIL);
     }
     
     @Override
@@ -87,7 +87,7 @@ public class DefaultResourceVersionService implements ResourceVersionService {
         var query = resourceVersionConverter.toDeleteResourceVersionQuery(null, resourceSeq, userSeq);
         var result = resourceVersionRepository.deleteByResource(query);
         log.info("[deleteByResource] Delete Versions : {}", result);
-        DriveAssert.throwIfZero(result, ResourceVersionErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceVersionErrorCode.DELETE_FAIL);
     }
     
     @Override
@@ -95,7 +95,7 @@ public class DefaultResourceVersionService implements ResourceVersionService {
         var query = resourceVersionConverter.toResourceVersionDeleteSeqListQuery(resourceSeqList, userSeq);
         var result = resourceVersionRepository.deleteByResourceSeqList(query);
         log.info("[deleteByResourceSeqList] Delete Versions : {}", result);
-        DriveAssert.throwIfZero(result, ResourceVersionErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceVersionErrorCode.DELETE_FAIL);
     }
     
     /** 리소스의 모든 버전 행 잠금 — 값만 받는다(엔티티를 컨텍스트에 안 올림, W8) */
@@ -110,7 +110,7 @@ public class DefaultResourceVersionService implements ResourceVersionService {
     }
     private void decreaseAllVersionNumbersWithThrow(ResourceVersionNumberQuery query){
         var result = decreaseAllVersionNumbers(query);
-        DriveAssert.throwIfZero(result, ResourceVersionErrorCode.UPDATE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceVersionErrorCode.UPDATE_FAIL);
     }
     
     /**
@@ -120,7 +120,7 @@ public class DefaultResourceVersionService implements ResourceVersionService {
      */
     @Override
     public ResourceVersionPushResult pushCurrentAsVersion(ResourceVersionSaveDto current) {
-        DriveAssert.throwIfNoText("current resourceSaveName is null", current.getResourceSaveName());
+        StowbaseAssert.throwIfNoText("current resourceSaveName is null", current.getResourceSaveName());
 
         List<ResourceVersionRowData> successVersions = lockAllVersionsByResource(current.getUserSeq(), current.getResourceSeq()).stream()
                 .filter(v -> ResourceVersionStatus.SUCCESS == v.getStatus())
@@ -171,14 +171,14 @@ public class DefaultResourceVersionService implements ResourceVersionService {
     public void updateUserSeqForResource(long resourceSeq, int userSeq, int changeUserSeq) {
         var query = resourceVersionConverter.toResourceVersionUserUpdateQuery(resourceSeq, userSeq, changeUserSeq);
         var result = resourceVersionRepository.updateUserSeqForResource(query);
-        DriveAssert.throwIfZero(result, ResourceVersionErrorCode.UPDATE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceVersionErrorCode.UPDATE_FAIL);
     }
     
     @Override
     public void updateUserSeqForResources(Collection<Long> resourceSeqList, int userSeq, int changeUserSeq) {
         var query = resourceVersionConverter.toResourcesVersionUserUpdateQuery(resourceSeqList, userSeq, changeUserSeq);
         int result = resourceVersionRepository.updateUserSeqForResources(query);
-        DriveAssert.throwIfZero(result, ResourceVersionErrorCode.UPDATE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceVersionErrorCode.UPDATE_FAIL);
     }
     
     @Override

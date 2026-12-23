@@ -1,8 +1,8 @@
-package com.thinkfree.drive.oauth2.connection.repository;
+package com.stowbase.oauth2.connection.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.oauth2.connection.dto.OAuth2ClientConnectionData;
-import com.thinkfree.drive.oauth2.connection.entity.OAuth2ClientConnection;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
+import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

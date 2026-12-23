@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auth.model;
+package com.stowbase.auth.model;
 
 
 public record SsoStateClaims

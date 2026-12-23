@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.dto;
+package com.stowbase.user.dto;
 
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.UserLanguage;
 import org.springframework.web.multipart.MultipartFile;
 
 /**

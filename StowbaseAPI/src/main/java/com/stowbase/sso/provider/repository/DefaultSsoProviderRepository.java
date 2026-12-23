@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.provider.repository;
+package com.stowbase.sso.provider.repository;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.sso.provider.entity.SsoProvider;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.sso.provider.entity.SsoProvider;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.Field;
@@ -9,7 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_SSO_PROVIDER;
+import static com.stowbase.jooq.Tables.TB_SSO_PROVIDER;
 import static org.jooq.impl.DSL.defaultValue;
 import static org.jooq.impl.DSL.excluded;
 import static org.jooq.impl.DSL.val;

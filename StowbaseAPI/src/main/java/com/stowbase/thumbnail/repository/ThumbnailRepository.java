@@ -1,10 +1,10 @@
-package com.thinkfree.drive.thumbnail.repository;
+package com.stowbase.thumbnail.repository;
 
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_THUMBNAIL;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_THUMBNAIL;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.thumbnail.model.ThumbnailStatus;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.thumbnail.model.ThumbnailStatus;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.llm;
+package com.stowbase.docai.llm;
 
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;

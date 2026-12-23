@@ -1,9 +1,9 @@
-package com.thinkfree.drive.docai.assistant.search;
+package com.stowbase.docai.assistant.search;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;

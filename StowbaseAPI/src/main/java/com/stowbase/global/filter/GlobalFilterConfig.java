@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global.filter;
+package com.stowbase.global.filter;
 
-import com.thinkfree.drive.global.security.properties.EmbedProperty;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
-import com.thinkfree.drive.tenant.resolver.TenantSeqResolver;
+import com.stowbase.global.security.properties.EmbedProperty;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.tenant.resolver.TenantSeqResolver;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -34,7 +34,7 @@ public class GlobalFilterConfig {
      */
     @Bean
     public FilterRegistrationBean<UploadConcurrencyLimitFilter> uploadConcurrencyLimitFilterRegistration(
-            @Value("${drive.upload.max-concurrent-bodies:50}") int maxConcurrentBodies,
+            @Value("${stowbase.upload.max-concurrent-bodies:50}") int maxConcurrentBodies,
             ObjectMapper objectMapper,
             MeterRegistry meterRegistry) {
         FilterRegistrationBean<UploadConcurrencyLimitFilter> registration = new FilterRegistrationBean<>(

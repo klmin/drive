@@ -1,50 +1,50 @@
-package com.thinkfree.drive.auth.service;
+package com.stowbase.auth.service;
 
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auth.dto.LoginDto;
-import com.thinkfree.drive.auth.enums.JwtType;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
-import com.thinkfree.drive.auth.result.AnonymousLoginResult;
-import com.thinkfree.drive.auth.result.AuthLoginResult;
-import com.thinkfree.drive.auth.result.LoginMfaSetupResult;
-import com.thinkfree.drive.auth.result.LoginResult;
-import com.thinkfree.drive.auth.result.LoginTokenResult;
-import com.thinkfree.drive.auth.token.blacklist.query.BlacklistFindQuery;
-import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenFindService;
-import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenService;
-import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard;
-import com.thinkfree.drive.global.security.TenantGuard;
-import com.thinkfree.drive.mfa.result.MfaLoginSetupResult;
-import com.thinkfree.drive.mfa.result.MfaSetupChallengeResult;
-import com.thinkfree.drive.mfa.service.MfaService;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.service.ShareFindService;
-import com.thinkfree.drive.superadmin.token.result.TenantAccessTokenConsumeResult;
-import com.thinkfree.drive.superadmin.token.service.TenantAccessTokenService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.MfaMethod;
-import com.thinkfree.drive.user.enums.MfaStatus;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.user.util.LoginLockPolicy;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.dto.LoginDto;
+import com.stowbase.auth.enums.JwtType;
+import com.stowbase.auth.exception.AuthErrorCode;
+import com.stowbase.auth.result.AnonymousLoginResult;
+import com.stowbase.auth.result.AuthLoginResult;
+import com.stowbase.auth.result.LoginMfaSetupResult;
+import com.stowbase.auth.result.LoginResult;
+import com.stowbase.auth.result.LoginTokenResult;
+import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
+import com.stowbase.auth.token.blacklist.service.BlacklistTokenFindService;
+import com.stowbase.auth.token.blacklist.service.BlacklistTokenService;
+import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.ratelimit.LoginRateLimitGuard;
+import com.stowbase.global.security.TenantGuard;
+import com.stowbase.mfa.result.MfaLoginSetupResult;
+import com.stowbase.mfa.result.MfaSetupChallengeResult;
+import com.stowbase.mfa.service.MfaService;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.service.ShareFindService;
+import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
+import com.stowbase.superadmin.token.service.TenantAccessTokenService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.data.LoginAttempt;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.MfaMethod;
+import com.stowbase.user.enums.MfaStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.user.util.LoginLockPolicy;
+import com.stowbase.valid.StowbaseAssert;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -142,11 +142,11 @@ public class AuthService {
     @Transactional
     public AnonymousLoginResult anonymousLogin(String linkToken) {
         var data = resourceFindService.findResourceByShareToken(linkToken, false);
-        DriveAssert.throwIfNull(data, AuthErrorCode.INVALID_TOKEN);
+        StowbaseAssert.throwIfNull(data, AuthErrorCode.INVALID_TOKEN);
 
         var shareData =
                 shareFindService.findNearestSelfOrShareByResource(data.getResourceSeq(), data.getUserSeq(), false);
-        DriveAssert.throwIfFalse(
+        StowbaseAssert.throwIfFalse(
                 shareData != null && shareData.getShareType() == ShareType.PUBLIC_LINK, AuthErrorCode.INVALID_TOKEN);
 
         TenantGuard.verifyOwnership(data.getTenantSeq(), AuthErrorCode.INVALID_TOKEN);
@@ -181,7 +181,7 @@ public class AuthService {
 
     /**
      * OAuth2 AS 세션 무효화 — 세션 브리지(OAuth2SessionBridgeUseCase)가 확립한 세션은
-     * Drive JWT와 수명이 별개라, 남겨두면 로그아웃 후에도 같은 브라우저에서
+     * Stowbase JWT와 수명이 별개라, 남겨두면 로그아웃 후에도 같은 브라우저에서
      * /oauth2/authorize 진입 시 재로그인 없이 인가 코드가 발급된다 (공용 PC 위험).
      * 요청에 세션 쿠키가 없으면(브리지 미사용 사용자) 아무 일도 하지 않는다.
      */

@@ -1,26 +1,26 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.usecase;
+package com.stowbase.api.v1.admin.systemconfig.usecase;
 
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedCountryService;
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedIpService;
-import com.thinkfree.drive.api.v1.admin.systemconfig.converter.SystemConfigResponseConverter;
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.AccessRestrictionUpdateRequest;
-import com.thinkfree.drive.api.v1.admin.systemconfig.response.OfficeResponse;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.storage.enums.StorageType;
-import com.thinkfree.drive.storage.result.StorageDetailResult;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.util.MaskingUtils;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.accessrestriction.service.AccessAllowedCountryService;
+import com.stowbase.accessrestriction.service.AccessAllowedIpService;
+import com.stowbase.api.v1.admin.systemconfig.converter.SystemConfigResponseConverter;
+import com.stowbase.api.v1.admin.systemconfig.request.AccessRestrictionUpdateRequest;
+import com.stowbase.api.v1.admin.systemconfig.response.OfficeResponse;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.storage.enums.StorageType;
+import com.stowbase.storage.result.StorageDetailResult;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.util.MaskingUtils;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -204,7 +204,7 @@ class AdminSystemConfigUseCaseUnitTest {
     class GetStorageInfo {
 
         private final StorageDetailResult stored = new StorageDetailResult(StorageType.CEPH, "OC8Q****", "********",
-                "t-drive-demo", "us-east-1", "http://172.17.163.141:9000", true);
+                "t-stowbase-demo", "us-east-1", "http://172.17.163.141:9000", true);
 
         private StorageDetailResult converted() {
             ArgumentCaptor<StorageDetailResult> captor = ArgumentCaptor.forClass(StorageDetailResult.class);
@@ -246,7 +246,7 @@ class AdminSystemConfigUseCaseUnitTest {
     @DisplayName("getGeneralConfig() - 도메인 주소 마스킹")
     class GetGeneralConfig {
 
-        private static final String DOMAIN = "https://drive.example.com/t/acme";
+        private static final String DOMAIN = "https://stowbase.example.com/t/acme";
 
         private void tenantWithDomain(String domain) {
             given(tenantFindService.findByTenantSeq(TENANT)).willReturn(TenantData.builder().tenantSeq(TENANT).domain(domain).build());
@@ -255,7 +255,7 @@ class AdminSystemConfigUseCaseUnitTest {
         @Test
         @DisplayName("조회 허용(SELF_MANAGED) → 도메인 그대로")
         void allowed_asIs() {
-            tenantWithDomain("acme.drive.example.com");
+            tenantWithDomain("acme.stowbase.example.com");
             given(clientDomainService.getDomain(TENANT)).willReturn(DOMAIN);
             given(tenantPolicy.allows(TENANT, TenantFeature.SYSTEM_INFO_VIEW)).willReturn(true);
 
@@ -265,7 +265,7 @@ class AdminSystemConfigUseCaseUnitTest {
         @Test
         @DisplayName("조회 차단(SYSTEM_MANAGED) → 도메인을 __MASKED__ 로")
         void blocked_masked() {
-            tenantWithDomain("acme.drive.example.com");
+            tenantWithDomain("acme.stowbase.example.com");
             given(clientDomainService.getDomain(TENANT)).willReturn(DOMAIN);
             given(tenantPolicy.allows(TENANT, TenantFeature.SYSTEM_INFO_VIEW)).willReturn(false);
 
@@ -287,7 +287,7 @@ class AdminSystemConfigUseCaseUnitTest {
     class GetOfficeConfig {
 
         private final OfficeResponse stored = new OfficeResponse("onPremise", "https://office.test", "ticket",
-                "private-token", "drive-adapter", "private-key");
+                "private-token", "stowbase-adapter", "private-key");
 
         @Test
         @DisplayName("조회 허용 → 변환 결과 그대로")

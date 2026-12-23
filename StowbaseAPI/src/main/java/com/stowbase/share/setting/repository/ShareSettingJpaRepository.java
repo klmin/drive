@@ -1,8 +1,8 @@
-package com.thinkfree.drive.share.setting.repository;
+package com.stowbase.share.setting.repository;
 
 import org.springframework.data.jpa.repository.Modifying;
-import com.thinkfree.drive.share.setting.data.ShareSettingData;
-import com.thinkfree.drive.share.setting.entity.ShareSetting;
+import com.stowbase.share.setting.data.ShareSettingData;
+import com.stowbase.share.setting.entity.ShareSetting;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -17,7 +17,7 @@ import java.util.Optional;
 interface ShareSettingJpaRepository extends JpaRepository<ShareSetting, Integer> {
 
     /** 전 컬럼 DTO 선택 머리 — Boolean 플래그는 {@link ShareSettingData} 의 JPQL 생성자 식용 생성자가 Y/N 으로 바꾼다 */
-    String SELECT_DATA = "select new com.thinkfree.drive.share.setting.data.ShareSettingData(s.shareSettingSeq, s.tenantSeq, "
+    String SELECT_DATA = "select new com.stowbase.share.setting.data.ShareSettingData(s.shareSettingSeq, s.tenantSeq, "
             + "s.isEnforced, s.isExternalShareAllowed, s.isSpecificUsersAllowed, s.isOrgLinkAllowed, s.isPublicAllowed, "
             + "s.registerUserSeq, s.registerDate, s.updateUserSeq, s.updateDate) from ShareSetting s ";
 

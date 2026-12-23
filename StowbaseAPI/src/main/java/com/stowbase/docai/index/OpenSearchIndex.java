@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.index;
+package com.stowbase.docai.index;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.stowbase.docai.config.DocumentAiProperty;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -21,7 +21,7 @@ import tools.jackson.databind.json.JsonMapper;
  * OpenSearch 색인(REST + Jackson 3). opensearch-java 대신 직접 부르는 이유: 그 클라이언트의 기본 매퍼가 Jackson 2 라
  * 앱 코드는 Jackson 3 만 쓴다는 빌드 방침(컴파일 클래스패스에서 Jackson 2 제외)과 맞지 않고, 쓰는 API(bulk·by-query·search)가 몇 개 안 된다.
  * <p>
- * 인덱스: alias(drive-docs) → drive-docs-v1. 매핑 변경은 v2 생성 → PG 에서 재색인 → alias 교체.
+ * 인덱스: alias(stowbase-docs) → stowbase-docs-v1. 매핑 변경은 v2 생성 → PG 에서 재색인 → alias 교체.
  * 분석기: auto 면 nori 플러그인이 있을 때 nori(형태소, 조사 제거), 없으면 cjk(바이그램) — 플러그인 없는 설치처에서도 기동은 되게.
  * 상위 경로(ancestor_seqs)는 keyword 문자열 — 질의 필터(terms)와 이동 스크립트에서 숫자 타입이 섞이지 않게.
  */

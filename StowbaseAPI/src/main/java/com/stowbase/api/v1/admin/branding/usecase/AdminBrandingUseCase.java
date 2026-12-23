@@ -1,18 +1,18 @@
-package com.thinkfree.drive.api.v1.admin.branding.usecase;
+package com.stowbase.api.v1.admin.branding.usecase;
 
-import com.thinkfree.drive.api.v1.admin.branding.converter.AdminBrandingConverter;
-import com.thinkfree.drive.api.v1.admin.branding.request.BrandingImageRequest;
-import com.thinkfree.drive.api.v1.admin.branding.request.BrandingUpsertRequest;
-import com.thinkfree.drive.api.v1.admin.branding.response.BrandingSettingResponse;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
-import com.thinkfree.drive.branding.exception.BrandingErrorCode;
-import com.thinkfree.drive.branding.result.BrandingImageResult;
-import com.thinkfree.drive.branding.service.BrandingFindService;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.branding.service.BrandingService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.api.v1.admin.branding.converter.AdminBrandingConverter;
+import com.stowbase.api.v1.admin.branding.request.BrandingImageRequest;
+import com.stowbase.api.v1.admin.branding.request.BrandingUpsertRequest;
+import com.stowbase.api.v1.admin.branding.response.BrandingSettingResponse;
+import com.stowbase.branding.enums.BrandingImageType;
+import com.stowbase.branding.exception.BrandingErrorCode;
+import com.stowbase.branding.result.BrandingImageResult;
+import com.stowbase.branding.service.BrandingFindService;
+import com.stowbase.branding.service.BrandingMetaService;
+import com.stowbase.branding.service.BrandingService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -33,7 +33,7 @@ public class AdminBrandingUseCase {
 
     public void upsert(BrandingUpsertRequest request) {
         int tenantSeq = TenantContext.getOrThrow();
-        DriveAssert.throwIfFalse(licenseService.isPaidWhiteLabel(tenantSeq), BrandingErrorCode.WHITE_LABEL_NOT_LICENSED);
+        StowbaseAssert.throwIfFalse(licenseService.isPaidWhiteLabel(tenantSeq), BrandingErrorCode.WHITE_LABEL_NOT_LICENSED);
         var dto = adminBrandingConverter.toUpsertDto(tenantSeq, request);
         brandingService.upsert(dto);
     }

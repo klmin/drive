@@ -1,24 +1,24 @@
-package com.thinkfree.drive.application.recent.converter;
+package com.stowbase.application.recent.converter;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.application.recent.command.RecentListCommand;
-import com.thinkfree.drive.application.recent.command.RecentSaveCommand;
-import com.thinkfree.drive.recent.dto.RecentSaveDto;
-import com.thinkfree.drive.recent.query.RecentListQuery;
-import com.thinkfree.drive.global.time.DriveTime;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.application.recent.command.RecentListCommand;
+import com.stowbase.application.recent.command.RecentSaveCommand;
+import com.stowbase.recent.dto.RecentSaveDto;
+import com.stowbase.recent.query.RecentListQuery;
+import com.stowbase.global.time.StowbaseTime;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
 import java.time.Instant;
 
-@Mapper(componentModel = "spring", imports = {DriveTime.class, Instant.class, CursorPaginationQuery.class})
+@Mapper(componentModel = "spring", imports = {StowbaseTime.class, Instant.class, CursorPaginationQuery.class})
 public interface RecentCommandConverter {
 
     @Mapping(target = "page", expression = "java(CursorPaginationQuery.of(command.cursorValue(), command.cursorId(), command.cursorType(), command.pageSize()))")
     @Mapping(target = "userId", source = "command.ownerId")
     @Mapping(target = "isDelete", constant = "false")
-    @Mapping(target = "from", expression = "java(DriveTime.startOfDay(command.startDate()))")
-    @Mapping(target = "to", expression = "java(DriveTime.endExclusive(command.endDate()))")
+    @Mapping(target = "from", expression = "java(StowbaseTime.startOfDay(command.startDate()))")
+    @Mapping(target = "to", expression = "java(StowbaseTime.endExclusive(command.endDate()))")
     RecentListQuery toListQuery(RecentListCommand command, int userSeq);
 
     @Mapping(target = "userSeq", source = "requestUserSeq")

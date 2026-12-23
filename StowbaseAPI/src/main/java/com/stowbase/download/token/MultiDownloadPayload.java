@@ -1,7 +1,7 @@
-package com.thinkfree.drive.download.token;
+package com.stowbase.download.token;
 
-import com.thinkfree.drive.apikey.data.ApiKeyRef;
-import com.thinkfree.drive.partition.PartitionKeyProvider;
+import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.partition.PartitionKeyProvider;
 import java.util.LinkedHashSet;
 
 /**

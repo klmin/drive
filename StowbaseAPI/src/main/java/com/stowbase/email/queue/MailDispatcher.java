@@ -1,14 +1,14 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
-import com.thinkfree.drive.app.properties.AppFrontProperty;
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.email.dto.ShareTargetAddedEmailDto;
-import com.thinkfree.drive.email.dto.UserCsvRegisteredEmailDto;
-import com.thinkfree.drive.email.dto.UserPasswordResetEmailDto;
-import com.thinkfree.drive.email.service.EmailService;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.app.properties.AppFrontProperty;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.email.dto.ShareTargetAddedEmailDto;
+import com.stowbase.email.dto.UserCsvRegisteredEmailDto;
+import com.stowbase.email.dto.UserPasswordResetEmailDto;
+import com.stowbase.email.service.EmailService;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.user.token.repository.PasswordResetTokenRepository;
+import com.stowbase.util.StringUtil;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

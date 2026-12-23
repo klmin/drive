@@ -1,7 +1,7 @@
-package com.thinkfree.drive.share.repository;
+package com.stowbase.share.repository;
 
-import com.thinkfree.drive.share.data.*;
-import com.thinkfree.drive.share.query.*;
+import com.stowbase.share.data.*;
+import com.stowbase.share.query.*;
 
 import java.util.List;
 

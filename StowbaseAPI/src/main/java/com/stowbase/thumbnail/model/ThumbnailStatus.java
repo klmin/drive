@@ -1,4 +1,4 @@
-package com.thinkfree.drive.thumbnail.model;
+package com.stowbase.thumbnail.model;
 
 /** 썸네일 상태(tb_thumbnail.status). 행이 없으면 아직 요청 전 */
 public enum ThumbnailStatus {

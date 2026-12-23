@@ -1,13 +1,13 @@
-package com.thinkfree.drive.auth.utils;
+package com.stowbase.auth.utils;
 
-import com.thinkfree.drive.auth.enums.JwtType;
-import com.thinkfree.drive.auth.model.LoginTokenClaims;
-import com.thinkfree.drive.auth.model.SsoSignupClaims;
-import com.thinkfree.drive.auth.model.SsoStateClaims;
-import com.thinkfree.drive.auth.properties.JwtProperty;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auth.enums.JwtType;
+import com.stowbase.auth.model.LoginTokenClaims;
+import com.stowbase.auth.model.SsoSignupClaims;
+import com.stowbase.auth.model.SsoStateClaims;
+import com.stowbase.auth.properties.JwtProperty;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.user.enums.RoleType;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.JwtException;
@@ -110,10 +110,10 @@ public class JwtProvider {
         claims.put(CLAIMS_TENANT_SEQ, tenantSeq);
         
         if (StringUtils.hasText(email)){
-            claims.put(DriveConstants.EMAIL, email);
+            claims.put(StowbaseConstants.EMAIL, email);
         }
         if (StringUtils.hasText(name)){
-            claims.put(DriveConstants.NAME,  name);
+            claims.put(StowbaseConstants.NAME,  name);
         }
         
         return createSsoToken(claims, JwtType.SIGN_UP, subject, SsoProviderProtocolType.OIDC,  Duration.ofMinutes(15));
@@ -289,8 +289,8 @@ public class JwtProvider {
                 claims.get(CLAIMS_TENANT_SEQ, Integer.class),
                 claims.get(CLAIMS_SSO_PROVIDER_SEQ, Integer.class),
                 claims.getSubject(),
-                claims.get(DriveConstants.EMAIL, String.class),
-                claims.get(DriveConstants.NAME, String.class)
+                claims.get(StowbaseConstants.EMAIL, String.class),
+                claims.get(StowbaseConstants.NAME, String.class)
         );
     }
     

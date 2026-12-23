@@ -1,6 +1,6 @@
-package com.thinkfree.drive.notification.planner;
+package com.stowbase.notification.planner;
 
-import com.thinkfree.drive.notification.event.enums.ActionType;
+import com.stowbase.notification.event.enums.ActionType;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;

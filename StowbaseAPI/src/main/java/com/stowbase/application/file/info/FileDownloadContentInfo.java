@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.file.info;
+package com.stowbase.application.file.info;
 
 /**
  * 파일 내용 다운로드 결과 — base64Content(원본 바이트의 base64)와

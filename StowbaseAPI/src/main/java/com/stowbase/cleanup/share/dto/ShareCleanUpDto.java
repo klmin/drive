@@ -1,8 +1,8 @@
-package com.thinkfree.drive.cleanup.share.dto;
+package com.stowbase.cleanup.share.dto;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.share.enums.ShareType;
 
 import java.util.List;
 import java.util.Set;

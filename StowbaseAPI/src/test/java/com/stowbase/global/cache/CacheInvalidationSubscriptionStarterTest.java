@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.cache;
+package com.stowbase.global.cache;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

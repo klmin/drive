@@ -1,9 +1,9 @@
-package com.thinkfree.drive.pii.measure;
+package com.stowbase.pii.measure;
 
-import com.thinkfree.drive.pii.detect.PiiDetector;
-import com.thinkfree.drive.pii.detect.TextSegment;
-import com.thinkfree.drive.pii.measure.PiiCorpus.Expect;
-import com.thinkfree.drive.pii.measure.PiiCorpus.Scenario;
+import com.stowbase.pii.detect.PiiDetector;
+import com.stowbase.pii.detect.TextSegment;
+import com.stowbase.pii.measure.PiiCorpus.Expect;
+import com.stowbase.pii.measure.PiiCorpus.Scenario;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.TestFactory;
 

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.permission.support;
+package com.stowbase.permission.support;
 
 /**
  * 권한 검증 대상이 되는 "요청 주체".

@@ -403,7 +403,7 @@ export default function UpdateTenantDialog({
                             }}
                         >
                             <Typography variant="body3" color="text_80">
-                                {tenantAddressPrefix(baseDomain || 'thinkfree.com')}
+                                {tenantAddressPrefix(baseDomain || 'example.com')}
                             </Typography>
                         </Box>
                         <StyledTextField

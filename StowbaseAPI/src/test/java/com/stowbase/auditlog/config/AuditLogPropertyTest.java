@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.config;
+package com.stowbase.auditlog.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -18,13 +18,13 @@ class AuditLogPropertyTest {
     @ParameterizedTest
     @CsvSource({"730, 730", "730d, 730", "48h, 2"})
     void 단위를_빼면_일로_읽는다(String value, int days) {
-        assertThat(bind(Map.of("drive.audit-log.retention", value)).retention()).isEqualTo(Duration.ofDays(days));
+        assertThat(bind(Map.of("stowbase.audit-log.retention", value)).retention()).isEqualTo(Duration.ofDays(days));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"0", "-1", "730ms", "23h"})
     void 하루보다_짧으면_기동을_막는다(String value) {
-        assertThatThrownBy(() -> bind(Map.of("drive.audit-log.retention", value)))
+        assertThatThrownBy(() -> bind(Map.of("stowbase.audit-log.retention", value)))
                 .isInstanceOf(BindException.class)
                 .hasRootCauseInstanceOf(IllegalArgumentException.class);
     }
@@ -36,6 +36,6 @@ class AuditLogPropertyTest {
 
     private static AuditLogProperty bind(Map<String, String> properties) {
         return new Binder(new MapConfigurationPropertySource(properties))
-                .bindOrCreate("drive.audit-log", AuditLogProperty.class);
+                .bindOrCreate("stowbase.audit-log", AuditLogProperty.class);
     }
 }

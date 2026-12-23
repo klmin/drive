@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.apikey.info;
+package com.stowbase.application.apikey.info;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.user.enums.RoleType;
 
 import java.time.Instant;
 import java.util.List;

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.license.auth.result;
+package com.stowbase.license.auth.result;
 
-import com.thinkfree.drive.license.auth.enums.LicenseAuthStatus;
-import com.thinkfree.drive.license.data.LicenseAuthResultData;
+import com.stowbase.license.auth.enums.LicenseAuthStatus;
+import com.stowbase.license.data.LicenseAuthResultData;
 
 import java.time.Instant;
 

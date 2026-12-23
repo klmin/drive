@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.assistant.route;
+package com.stowbase.docai.assistant.route;
 
 import org.springframework.ai.tool.annotation.ToolParam;
 

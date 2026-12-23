@@ -1,4 +1,4 @@
-package com.thinkfree.drive.pinnedfolder.dto;
+package com.stowbase.pinnedfolder.dto;
 
 import lombok.Builder;
 import lombok.Getter;

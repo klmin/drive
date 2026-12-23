@@ -1,12 +1,12 @@
-package com.thinkfree.drive.docai.assistant;
+package com.stowbase.docai.assistant;
 
-import com.thinkfree.drive.docai.assistant.search.FileHit;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.qa.QaSource;
-import com.thinkfree.drive.docai.qa.QaStatus;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.docai.assistant.search.FileHit;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.qa.QaSource;
+import com.stowbase.docai.qa.QaStatus;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -22,9 +22,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
-import static com.thinkfree.drive.jooq.Tables.TB_AI_CONVERSATION;
-import static com.thinkfree.drive.jooq.Tables.TB_AI_TURN;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_AI_CONVERSATION;
+import static com.stowbase.jooq.Tables.TB_AI_TURN;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
 
 /**
  * AI 어시스턴트 대화 저장소(tb_ai_conversation · tb_ai_turn).

@@ -1,16 +1,16 @@
-package com.thinkfree.drive.permission.repository;
+package com.stowbase.permission.repository;
 
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbShare;
-import com.thinkfree.drive.jooq.tables.TbShareTarget;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.data.ResourcePermissionData;
-import com.thinkfree.drive.permission.data.ResourceShareChainData;
-import com.thinkfree.drive.permission.data.ResourceShareChainItem;
-import com.thinkfree.drive.permission.query.ResourcePermissionQuery;
-import com.thinkfree.drive.permission.query.ResourcesPermissionQuery;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceJooq;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbShare;
+import com.stowbase.jooq.tables.TbShareTarget;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.data.ResourcePermissionData;
+import com.stowbase.permission.data.ResourceShareChainData;
+import com.stowbase.permission.data.ResourceShareChainItem;
+import com.stowbase.permission.query.ResourcePermissionQuery;
+import com.stowbase.permission.query.ResourcesPermissionQuery;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceJooq;
 import lombok.RequiredArgsConstructor;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
@@ -28,12 +28,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE;
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
-import static com.thinkfree.drive.permission.repository.PermissionJooq.RESOURCE_RECURSIVE;
-import static com.thinkfree.drive.permission.repository.PermissionJooq.col;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_SHARE;
+import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
+import static com.stowbase.permission.repository.PermissionJooq.RESOURCE_RECURSIVE;
+import static com.stowbase.permission.repository.PermissionJooq.col;
 import static org.jooq.impl.DSL.*;
 
 /**

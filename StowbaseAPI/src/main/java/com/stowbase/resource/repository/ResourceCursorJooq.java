@@ -1,10 +1,10 @@
-package com.thinkfree.drive.resource.repository;
+package com.stowbase.resource.repository;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.global.jooq.JooqCursors;
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.global.jooq.JooqCursors;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.resource.enums.ResourceType;
 import org.jooq.Condition;
 import org.jooq.DataType;
 import org.jooq.Field;

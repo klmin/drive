@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.share.request;
+package com.stowbase.api.v1.share.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.application.share.validation.ShareTargetValidationItem;
-import com.thinkfree.drive.application.share.validation.ShareValidationRequest;
-import com.thinkfree.drive.api.v1.share.target.request.ShareTargetRequestItem;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.application.share.validation.ShareTargetValidationItem;
+import com.stowbase.application.share.validation.ShareValidationRequest;
+import com.stowbase.api.v1.share.target.request.ShareTargetRequestItem;
+import com.stowbase.share.enums.ShareType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 

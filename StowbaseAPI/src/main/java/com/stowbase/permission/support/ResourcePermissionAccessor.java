@@ -1,6 +1,6 @@
-package com.thinkfree.drive.permission.support;
+package com.stowbase.permission.support;
 
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.share.enums.ShareType;
 
 public interface ResourcePermissionAccessor {
     

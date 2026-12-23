@@ -1,10 +1,10 @@
-package com.thinkfree.drive.sso.provider.repository;
+package com.stowbase.sso.provider.repository;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
-import com.thinkfree.drive.sso.provider.query.*;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.provider.query.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;

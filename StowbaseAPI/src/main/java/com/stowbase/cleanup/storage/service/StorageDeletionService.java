@@ -1,11 +1,11 @@
-package com.thinkfree.drive.cleanup.storage.service;
+package com.stowbase.cleanup.storage.service;
 
-import com.thinkfree.drive.cleanup.storage.data.StorageDeletionData;
-import com.thinkfree.drive.cleanup.storage.query.StorageDeletionFailQuery;
-import com.thinkfree.drive.cleanup.storage.repository.StorageDeletionRepository;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository;
-import com.thinkfree.drive.thumbnail.service.ThumbnailStorage;
+import com.stowbase.cleanup.storage.data.StorageDeletionData;
+import com.stowbase.cleanup.storage.query.StorageDeletionFailQuery;
+import com.stowbase.cleanup.storage.repository.StorageDeletionRepository;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.thumbnail.repository.ThumbnailRepository;
+import com.stowbase.thumbnail.service.ThumbnailStorage;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;

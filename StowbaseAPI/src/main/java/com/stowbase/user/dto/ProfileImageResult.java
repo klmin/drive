@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.dto;
+package com.stowbase.user.dto;
 
-import com.thinkfree.drive.common.file.model.FileOpener;
+import com.stowbase.common.file.model.FileOpener;
 
 /**
  * 프로필 이미지 다운로드 결과 — 전송 중립(파일 이름·아직 열지 않은 본문).

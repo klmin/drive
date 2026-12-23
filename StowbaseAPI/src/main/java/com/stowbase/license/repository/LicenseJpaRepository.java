@@ -1,9 +1,9 @@
-package com.thinkfree.drive.license.repository;
+package com.stowbase.license.repository;
 
-import com.thinkfree.drive.license.data.LicenseAuthStateData;
-import com.thinkfree.drive.license.data.LicenseData;
-import com.thinkfree.drive.license.data.LicenseVersion;
-import com.thinkfree.drive.license.entity.License;
+import com.stowbase.license.data.LicenseAuthStateData;
+import com.stowbase.license.data.LicenseData;
+import com.stowbase.license.data.LicenseVersion;
+import com.stowbase.license.entity.License;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -22,7 +22,7 @@ import java.util.Optional;
 interface LicenseJpaRepository extends JpaRepository<License, Integer> {
 
     /** 구 selectLicense — tenant_seq, data, created_at, updated_at. 생성자 식이라 엔티티를 영속 컨텍스트에 올리지 않는다. */
-    @Query("select new com.thinkfree.drive.license.data.LicenseData(l.tenantSeq, l.data, l.createdAt, l.updatedAt) from License l where l.tenantSeq = :tenantSeq")
+    @Query("select new com.stowbase.license.data.LicenseData(l.tenantSeq, l.data, l.createdAt, l.updatedAt) from License l where l.tenantSeq = :tenantSeq")
     Optional<LicenseData> findDataByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 
     /** 구 selectUpdatedAt(LIMIT 1 — UNIQUE 라 불필요). 행은 있으나 updated_at 이 NULL 이면 empty. */
@@ -30,11 +30,11 @@ interface LicenseJpaRepository extends JpaRepository<License, Integer> {
     Optional<Instant> findUpdatedAtByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 
     /** 캐시가 최신인지 판단하는 값 — 파일 수정 시각과 온라인 인증 시각. */
-    @Query("select new com.thinkfree.drive.license.data.LicenseVersion(l.updatedAt, l.authCheckedAt) from License l where l.tenantSeq = :tenantSeq")
+    @Query("select new com.stowbase.license.data.LicenseVersion(l.updatedAt, l.authCheckedAt) from License l where l.tenantSeq = :tenantSeq")
     Optional<LicenseVersion> findVersionByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 
     /** 라이선스 파일과 저장된 온라인 인증 결과. */
-    @Query("select new com.thinkfree.drive.license.data.LicenseAuthStateData(l.data, l.authStatus, l.authFailCount, l.authCheckedAt, l.authInitAt, l.authSuccessAt, l.authSignedData, l.updatedAt) "
+    @Query("select new com.stowbase.license.data.LicenseAuthStateData(l.data, l.authStatus, l.authFailCount, l.authCheckedAt, l.authInitAt, l.authSuccessAt, l.authSignedData, l.updatedAt) "
             + "from License l where l.tenantSeq = :tenantSeq")
     Optional<LicenseAuthStateData> findAuthStateByTenantSeq(@Param("tenantSeq") Integer tenantSeq);
 

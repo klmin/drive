@@ -1,7 +1,7 @@
-package com.thinkfree.drive.resource.query;
+package com.stowbase.resource.query;
 
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 import lombok.Getter;
 

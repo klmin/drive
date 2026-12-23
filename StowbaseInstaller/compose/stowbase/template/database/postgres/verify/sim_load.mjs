@@ -1,6 +1,6 @@
 import { PGlite } from '@electric-sql/pglite';
 import fs from 'node:fs';
-const R='C:/intelliJProject/gerrit/drive/DriveInstaller/thinkfree/TFD/template/database/postgres/';
+const R='C:/intelliJProject/gerrit/stowbase/StowbaseInstaller/compose/stowbase/template/database/postgres/';
 const rd=(p)=>fs.readFileSync(R+p,'utf8').replace(/\r\n/g,'\n');
 
 // pgloader data only 흉내: 자식 먼저, 명시 PK, MySQL datetime 문자열,
@@ -17,7 +17,7 @@ const FAKE_PGLOADER = `
  insert into tb_user_log(user_log_seq,user_seq,region,ip_address,register_date,activity_type,actor_type) values (500,1000013,'Unknown','127.0.0.1','2026-09-28 15:00:00','LOGIN','USER');
  insert into tb_system_config(config_seq,tenant_seq,setting_key,value_text,register_date,register_user_seq,update_date,update_user_seq) values (7,1,'office_domain','x','2026-01-01 09:00:00',1,'2026-01-01 09:00:00',1);
  insert into tb_tenant(tenant_seq,tenant_name,register_user_seq,register_date) values (1,'기본 테넌트',1,'2026-03-05 10:17:01');
- insert into tb_user(user_seq,user_id,user_name,register_user_seq,register_date) values (1,'superadmin','슈퍼어드민',1,'2026-01-01 00:00:00'),(1000013,'aa@thinkfree.com','임경민',1,'2026-05-01 12:34:56');
+ insert into tb_user(user_seq,user_id,user_name,register_user_seq,register_date) values (1,'superadmin','슈퍼어드민',1,'2026-01-01 00:00:00'),(1000013,'aa@example.com','임경민',1,'2026-05-01 12:34:56');
  insert into tb_resource_stage${RESOURCE_COLS} values ${RESOURCE_ROWS};
  insert into tb_email_template(email_template_seq,template_key,locale_tag,subject_template,body_template,register_user_seq) values (21,'X','ko-KR','s','b',1);
  insert into tb_recent(recent_seq,user_seq,resource_seq,shared_by_user_seq,register_user_seq) values (1,1,99,1,1),(2,1,100,NULL,1);

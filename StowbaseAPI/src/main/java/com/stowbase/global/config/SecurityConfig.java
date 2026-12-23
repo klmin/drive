@@ -1,18 +1,18 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.access.service.IpAccessControlService;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenFindService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.global.ratelimit.ApiClientRateLimitGuard;
-import com.thinkfree.drive.global.security.*;
-import com.thinkfree.drive.global.security.properties.CorsProperty;
-import com.thinkfree.drive.superadmin.properties.SuperAdminExternalProperty;
-import com.thinkfree.drive.superadmin.security.SuperAdminIpGuard;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.access.service.IpAccessControlService;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.auth.token.blacklist.service.BlacklistTokenFindService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.global.security.*;
+import com.stowbase.global.security.properties.CorsProperty;
+import com.stowbase.superadmin.properties.SuperAdminExternalProperty;
+import com.stowbase.superadmin.security.SuperAdminIpGuard;
+import com.stowbase.user.service.UserFindService;
 import jakarta.servlet.DispatcherType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -123,7 +123,7 @@ public class SecurityConfig {
             // 외부 규칙엔 ANONYMOUS 가 없어 결과는 같다(인증 없음 → entry point 401)
             .anonymous(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(authRequest -> {
-                    // role 경로 규칙은 ExternalApiRoleRules 한 곳에 있다 — 공개 OpenAPI 의 x-drive.roles 도 같은 표에서 나온다.
+                    // role 경로 규칙은 ExternalApiRoleRules 한 곳에 있다 — 공개 OpenAPI 의 x-stowbase.roles 도 같은 표에서 나온다.
                     // 내부 체인의 role 경로 규칙과 동형. hasAnyRole("ADMIN") 은 RoleHierarchy(SUPER_ADMIN > ADMIN) 로 슈퍼관리자도 통과한다
                     ExternalApiRoleRules.RULES.forEach(rule ->
                             authRequest.requestMatchers(rule.pattern()).hasAnyRole(rule.roleArray()));

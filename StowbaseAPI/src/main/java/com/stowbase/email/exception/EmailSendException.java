@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.exception;
+package com.stowbase.email.exception;
 
 public class EmailSendException extends RuntimeException {
 

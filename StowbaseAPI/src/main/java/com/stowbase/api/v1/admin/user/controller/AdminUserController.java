@@ -1,36 +1,36 @@
-package com.thinkfree.drive.api.v1.admin.user.controller;
+package com.stowbase.api.v1.admin.user.controller;
 
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.converter.AdminRequestConverter;
-import com.thinkfree.drive.api.v1.admin.converter.AdminResponseConverter;
-import com.thinkfree.drive.api.v1.admin.request.AdminImportCsvRequest;
-import com.thinkfree.drive.api.v1.admin.request.AdminUserUpdateRequest;
-import com.thinkfree.drive.api.v1.admin.request.UserRegisterRequest;
-import com.thinkfree.drive.api.v1.admin.response.AdminImportCsvResponse;
-import com.thinkfree.drive.api.v1.admin.response.AdminResponse;
-import com.thinkfree.drive.api.v1.admin.response.AdminUserSaveResponse;
-import com.thinkfree.drive.api.v1.admin.user.converter.AdminUserRequestConverter;
-import com.thinkfree.drive.api.v1.admin.user.converter.AdminUserResponseConverter;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserBulkStatusRequest;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserBulkUpsertRequest;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserListRequest;
-import com.thinkfree.drive.api.v1.admin.user.request.AdminUserSearchRequest;
-import com.thinkfree.drive.api.v1.admin.user.response.*;
-import com.thinkfree.drive.api.v1.user.request.PasswordUpdateRequest;
-import com.thinkfree.drive.application.admin.info.AdminImportCsvInfo;
-import com.thinkfree.drive.application.admin.user.AdminUserImportUseCase;
-import com.thinkfree.drive.application.admin.user.AdminUserQueryUseCase;
-import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
-import com.thinkfree.drive.application.admin.user.command.AdminUserBulkStatusCommand;
-import com.thinkfree.drive.application.admin.user.command.AdminUserSearchCommand;
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.tenant.annotation.TenantUser;
-import com.thinkfree.drive.tenant.policy.ProtectedAccountRule;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantRestriction;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.converter.AdminRequestConverter;
+import com.stowbase.api.v1.admin.converter.AdminResponseConverter;
+import com.stowbase.api.v1.admin.request.AdminImportCsvRequest;
+import com.stowbase.api.v1.admin.request.AdminUserUpdateRequest;
+import com.stowbase.api.v1.admin.request.UserRegisterRequest;
+import com.stowbase.api.v1.admin.response.AdminImportCsvResponse;
+import com.stowbase.api.v1.admin.response.AdminResponse;
+import com.stowbase.api.v1.admin.response.AdminUserSaveResponse;
+import com.stowbase.api.v1.admin.user.converter.AdminUserRequestConverter;
+import com.stowbase.api.v1.admin.user.converter.AdminUserResponseConverter;
+import com.stowbase.api.v1.admin.user.request.AdminUserBulkStatusRequest;
+import com.stowbase.api.v1.admin.user.request.AdminUserBulkUpsertRequest;
+import com.stowbase.api.v1.admin.user.request.AdminUserListRequest;
+import com.stowbase.api.v1.admin.user.request.AdminUserSearchRequest;
+import com.stowbase.api.v1.admin.user.response.*;
+import com.stowbase.api.v1.user.request.PasswordUpdateRequest;
+import com.stowbase.application.admin.info.AdminImportCsvInfo;
+import com.stowbase.application.admin.user.AdminUserImportUseCase;
+import com.stowbase.application.admin.user.AdminUserQueryUseCase;
+import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.application.admin.user.command.AdminUserBulkStatusCommand;
+import com.stowbase.application.admin.user.command.AdminUserSearchCommand;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.tenant.annotation.TenantUser;
+import com.stowbase.tenant.policy.ProtectedAccountRule;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -84,7 +84,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable
                     Integer userSeq) {
         var info = adminUserQueryUseCase.storageUsage(userSeq);
@@ -102,7 +102,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable
                     Integer userSeq) {
         adminUserUseCase.resetMfa(userSeq);
@@ -148,7 +148,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable
                     Integer userSeq) {
         adminUserUseCase.deleteUser(userSeq, userDetails.getUserSeq());
@@ -165,7 +165,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq,
             @ModelAttribute @Valid CursorPagingRequest pagingRequest) {
@@ -215,7 +215,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq) {
         adminUserUseCase.withdraw(userDetails.getUserSeq(), userSeq);
@@ -232,7 +232,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq) {
         var info = adminUserQueryUseCase.getUser(userSeq);
@@ -252,7 +252,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq,
             @Valid @ModelAttribute AdminUserUpdateRequest request) {
@@ -272,7 +272,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq,
             @Valid @RequestBody PasswordUpdateRequest request) {
@@ -293,7 +293,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq) {
         adminUserUseCase.activateUser(userDetails.getUserSeq(), userSeq);
@@ -312,7 +312,7 @@ public class AdminUserController {
                     @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq) {
         adminUserUseCase.deactivateUser(userDetails.getUserSeq(), userSeq);

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.result;
+package com.stowbase.sso.result;
 
 /**
  * SSO 로그인 시작 결과.

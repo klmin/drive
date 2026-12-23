@@ -1,10 +1,10 @@
-package com.thinkfree.drive.email.util;
+package com.stowbase.email.util;
 
-import com.thinkfree.drive.httpclient.guard.OutboundAddressGuard;
-import com.thinkfree.drive.smtpconfig.auth.OAuth2Authenticator;
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
-import com.thinkfree.drive.smtpconfig.enums.AuthType;
-import com.thinkfree.drive.smtpconfig.util.SmtpPasswordEncryptor;
+import com.stowbase.httpclient.guard.OutboundAddressGuard;
+import com.stowbase.smtpconfig.auth.OAuth2Authenticator;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.enums.AuthType;
+import com.stowbase.smtpconfig.util.SmtpPasswordEncryptor;
 import jakarta.mail.MessagingException;
 import jakarta.mail.Session;
 import jakarta.mail.Transport;
@@ -83,7 +83,7 @@ public class MailSenderFactory {
     }
 
     /**
-     * SMTP host 는 테넌트 관리자 입력 — 연결 직전에 내부망 가드({@code drive.outbound-guard})로 검사한다.
+     * SMTP host 는 테넌트 관리자 입력 — 연결 직전에 내부망 가드({@code stowbase.outbound-guard})로 검사한다.
      * 차단이면 MessagingException(→ 호출부의 기존 발송 실패 처리). 조회 실패(없는 호스트)는 기존처럼 JavaMail 연결 단계에서 실패하게 둔다.
      * JavaMail 이 연결할 때 DNS 를 다시 조회하므로 HTTP 가드와 달리 검사·연결 사이 DNS 바꿔치기까지는 막지 못한다.
      */

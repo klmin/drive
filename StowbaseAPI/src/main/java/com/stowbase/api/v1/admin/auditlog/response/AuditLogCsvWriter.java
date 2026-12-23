@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.response;
+package com.stowbase.api.v1.admin.auditlog.response;
 
 import java.io.IOException;
 import java.io.OutputStream;

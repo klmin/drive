@@ -1,8 +1,8 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
-import com.thinkfree.drive.event.share.target.ShareTargetReplacedEvent;
-import com.thinkfree.drive.event.user.UserCsvRegisteredEvent;
-import com.thinkfree.drive.event.user.UserPasswordResetRequestedEvent;
+import com.stowbase.event.share.target.ShareTargetReplacedEvent;
+import com.stowbase.event.user.UserCsvRegisteredEvent;
+import com.stowbase.event.user.UserPasswordResetRequestedEvent;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.event.EventListener;

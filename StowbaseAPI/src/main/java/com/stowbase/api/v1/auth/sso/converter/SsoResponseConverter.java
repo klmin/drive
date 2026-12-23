@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.auth.sso.converter;
+package com.stowbase.api.v1.auth.sso.converter;
 
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoJwtLoginResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSessionResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSignupResponse;
-import com.thinkfree.drive.signup.result.SignupResult;
-import com.thinkfree.drive.sso.result.SsoJwtLoginResult;
-import com.thinkfree.drive.sso.result.SsoSessionTokenResult;
+import com.stowbase.api.v1.auth.sso.response.SsoJwtLoginResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoSessionResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoSignupResponse;
+import com.stowbase.signup.result.SignupResult;
+import com.stowbase.sso.result.SsoJwtLoginResult;
+import com.stowbase.sso.result.SsoSessionTokenResult;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

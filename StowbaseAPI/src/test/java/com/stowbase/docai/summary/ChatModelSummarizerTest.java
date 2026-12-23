@@ -1,10 +1,10 @@
-package com.thinkfree.drive.docai.summary;
+package com.stowbase.docai.summary;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.util.ArrayList;
 import java.util.List;

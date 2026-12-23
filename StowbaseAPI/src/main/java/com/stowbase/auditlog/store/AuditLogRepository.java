@@ -1,9 +1,9 @@
-package com.thinkfree.drive.auditlog.store;
+package com.stowbase.auditlog.store;
 
-import static com.thinkfree.drive.jooq.Tables.TB_AUDIT_LOG;
+import static com.stowbase.jooq.Tables.TB_AUDIT_LOG;
 
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.jooq.tables.records.TbAuditLogRecord;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.jooq.tables.records.TbAuditLogRecord;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;

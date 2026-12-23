@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.target.query;
+package com.stowbase.share.target.query;
 
 import lombok.Builder;
 import lombok.Getter;

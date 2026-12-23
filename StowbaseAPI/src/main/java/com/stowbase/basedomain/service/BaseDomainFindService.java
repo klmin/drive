@@ -1,6 +1,6 @@
-package com.thinkfree.drive.basedomain.service;
+package com.stowbase.basedomain.service;
 
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.data.BaseDomainData;
 
 public interface BaseDomainFindService {
 

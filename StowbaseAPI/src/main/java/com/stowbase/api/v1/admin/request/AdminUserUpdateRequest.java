@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.admin.request;
+package com.stowbase.api.v1.admin.request;
 
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -25,7 +25,7 @@ public class AdminUserUpdateRequest {
             message = "{jakarta.validation.constraints.Size.message}")
     @Schema(
             title = "Display name",
-            description = "Name that Drive displays for this user.",
+            description = "Name that Stowbase displays for this user.",
             maxLength = User.USER_NAME_MAX_LENGTH)
     private String un; // userName
 

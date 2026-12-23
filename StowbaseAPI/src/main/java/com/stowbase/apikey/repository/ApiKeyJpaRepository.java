@@ -1,9 +1,9 @@
-package com.thinkfree.drive.apikey.repository;
+package com.stowbase.apikey.repository;
 
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.entity.ApiKey;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.entity.ApiKey;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.user.enums.RoleType;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
@@ -24,7 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
  */
 interface ApiKeyJpaRepository extends JpaRepository<ApiKey, Integer> {
 
-    String SELECT_DATA = "select new com.thinkfree.drive.apikey.data.ApiKeyData("
+    String SELECT_DATA = "select new com.stowbase.apikey.data.ApiKeyData("
             + "k.apiKeySeq, k.tenantSeq, k.userSeq, k.keyName, k.keyPurpose, k.apiKey, k.roleType, k.scope, k.status, "
             + "k.expireDate, k.lastUsedDate, k.registerUserSeq, k.registerDate, k.isProtected) from ApiKey k ";
 
@@ -32,7 +32,7 @@ interface ApiKeyJpaRepository extends JpaRepository<ApiKey, Integer> {
     // api_key_seq DESC 커서(선택)
 
     /** 목록 공통 앞부분 — 뒤에 userId·userName·tenantName 식 + {@link #LIST_TAIL} */
-    String LIST_HEAD = "select new com.thinkfree.drive.apikey.data.ApiKeyData(k.apiKeySeq, k.tenantSeq, k.userSeq, ";
+    String LIST_HEAD = "select new com.stowbase.apikey.data.ApiKeyData(k.apiKeySeq, k.tenantSeq, k.userSeq, ";
     /** is_expired = 조회 시점 DB 시계(instant = PG CURRENT_TIMESTAMP, 구 NOW() 와 같음 — expire_date NOT NULL 이라 true/false) */
     String LIST_TAIL = ", k.keyName, k.keyPurpose, k.apiKey, k.roleType, k.scope, k.status, k.expireDate, "
             + "case when k.expireDate <= instant then true else false end, k.lastUsedDate, k.registerUserSeq, k.registerDate, k.isProtected) from ApiKey k ";

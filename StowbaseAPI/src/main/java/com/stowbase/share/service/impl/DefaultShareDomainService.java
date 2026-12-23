@@ -1,9 +1,9 @@
-package com.thinkfree.drive.share.service.impl;
+package com.stowbase.share.service.impl;
 
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.share.properties.ShareProperty;
-import com.thinkfree.drive.share.service.ShareDomainService;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.share.properties.ShareProperty;
+import com.stowbase.share.service.ShareDomainService;
+import com.stowbase.util.StringUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

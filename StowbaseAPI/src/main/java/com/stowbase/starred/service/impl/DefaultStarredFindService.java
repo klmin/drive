@@ -1,11 +1,11 @@
-package com.thinkfree.drive.starred.service.impl;
+package com.stowbase.starred.service.impl;
 
-import com.thinkfree.drive.permission.service.PermissionAggregationService;
-import com.thinkfree.drive.starred.converter.StarredConverter;
-import com.thinkfree.drive.starred.data.StarredResourceShareData;
-import com.thinkfree.drive.starred.query.StarredListQuery;
-import com.thinkfree.drive.starred.repository.StarredQueryRepository;
-import com.thinkfree.drive.starred.service.StarredFindService;
+import com.stowbase.permission.service.PermissionAggregationService;
+import com.stowbase.starred.converter.StarredConverter;
+import com.stowbase.starred.data.StarredResourceShareData;
+import com.stowbase.starred.query.StarredListQuery;
+import com.stowbase.starred.repository.StarredQueryRepository;
+import com.stowbase.starred.service.StarredFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

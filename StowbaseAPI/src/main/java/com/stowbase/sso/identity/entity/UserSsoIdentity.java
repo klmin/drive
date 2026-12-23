@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.identity.entity;
+package com.stowbase.sso.identity.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;

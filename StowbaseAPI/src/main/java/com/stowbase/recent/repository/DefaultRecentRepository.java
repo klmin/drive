@@ -1,13 +1,13 @@
-package com.thinkfree.drive.recent.repository;
+package com.stowbase.recent.repository;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.recent.entity.Recent;
-import com.thinkfree.drive.recent.exception.RecentErrorCode;
-import com.thinkfree.drive.recent.query.*;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.recent.entity.Recent;
+import com.stowbase.recent.exception.RecentErrorCode;
+import com.stowbase.recent.query.*;
+import com.stowbase.share.enums.ShareType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
@@ -17,7 +17,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_RECENT;
+import static com.stowbase.jooq.Tables.TB_RECENT;
 import static org.jooq.impl.DSL.excluded;
 import static org.jooq.impl.DSL.row;
 

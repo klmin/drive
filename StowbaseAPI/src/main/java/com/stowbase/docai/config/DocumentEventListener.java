@@ -1,11 +1,11 @@
-package com.thinkfree.drive.docai.config;
+package com.stowbase.docai.config;
 
-import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.index.DocumentIndexingService;
-import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.model.OutboxTopics;
+import com.stowbase.docai.extract.DocumentExtractionService;
+import com.stowbase.docai.index.DocumentIndexingService;
+import com.stowbase.docai.metadata.DocumentMetadataService;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.model.OutboxTopics;
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -14,7 +14,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * 문서 토픽들의 컨슈머 — 메시지(outbox 행 JSON)를 풀어 단계별 서비스에 넘기기만 한다.
- * 컨슈머 그룹을 단계마다 나눠 랙을 따로 본다. 워커 토글(drive.document.worker.enabled)이 꺼진 WAS 에는 이 빈이 없다.
+ * 컨슈머 그룹을 단계마다 나눠 랙을 따로 본다. 워커 토글(stowbase.document.worker.enabled)이 꺼진 WAS 에는 이 빈이 없다.
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -27,7 +27,7 @@ public class DocumentEventListener {
 
     @KafkaListener(
             id = "docai-extract",
-            groupId = "drive-docai-extract",
+            groupId = "stowbase-docai-extract",
             topics = OutboxTopics.RESOURCE_CONTENT,
             containerFactory = DocumentAiKafkaConfig.CONTENT_FACTORY)
     public void onContent(String value) {
@@ -36,7 +36,7 @@ public class DocumentEventListener {
 
     @KafkaListener(
             id = "docai-index",
-            groupId = "drive-docai-index",
+            groupId = "stowbase-docai-index",
             topics = OutboxTopics.DOCUMENT_EXTRACTED,
             containerFactory = DocumentAiKafkaConfig.EXTRACTED_FACTORY)
     public void onExtracted(String value) {
@@ -52,7 +52,7 @@ public class DocumentEventListener {
 
     @KafkaListener(
             id = "docai-metadata",
-            groupId = "drive-docai-metadata",
+            groupId = "stowbase-docai-metadata",
             topics = OutboxTopics.RESOURCE_METADATA,
             containerFactory = DocumentAiKafkaConfig.METADATA_FACTORY)
     public void onMetadata(String value) {

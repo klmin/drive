@@ -1,8 +1,8 @@
-package com.thinkfree.drive.sso.protocol.oidc.repository;
+package com.stowbase.sso.protocol.oidc.repository;
 
-import com.thinkfree.drive.sso.protocol.oidc.data.SsoOidcConfigData;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolBySeqListQuery;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolFindQuery;
+import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
+import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
+import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

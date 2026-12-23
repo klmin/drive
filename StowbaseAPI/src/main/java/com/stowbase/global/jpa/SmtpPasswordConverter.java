@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.jpa;
+package com.stowbase.global.jpa;
 
-import com.thinkfree.drive.smtpconfig.enums.SmtpPassword;
+import com.stowbase.smtpconfig.enums.SmtpPassword;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

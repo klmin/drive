@@ -1,4 +1,4 @@
-package com.thinkfree.drive.permission.data;
+package com.stowbase.permission.data;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

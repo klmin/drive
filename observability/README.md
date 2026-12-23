@@ -1,4 +1,4 @@
-# Drive 관측성 스택
+# Stowbase 관측성 스택
 
 Alloy(수집) → Prometheus(메트릭) · Loki(로그) · Tempo(트레이스) → Grafana(화면)
 
@@ -20,10 +20,10 @@ Alloy(수집) → Prometheus(메트릭) · Loki(로그) · Tempo(트레이스) �
 ## 데이터 흐름
 
 ```
-[Drive 앱]
+[Stowbase 앱]
  ├ Micrometer → Actuator  :8091/actuator/prometheus   ◀── Alloy 가 15초마다 가져감(pull)
  ├ OpenTelemetry Java agent ───── OTLP(push) ──────▶ Alloy :4318
- └ log4j2 → drive-server.log  [traceId,spanId] 포함    ◀── Alloy 가 따라 읽음(tail)
+ └ log4j2 → stowbase-server.log  [traceId,spanId] 포함    ◀── Alloy 가 따라 읽음(tail)
 
 [Alloy] ── remote_write ─▶ Prometheus :9090
         ── push API ─────▶ Loki :3100
@@ -45,7 +45,7 @@ docker compose up -d
 
 | 주소 | 용도 |
 |---|---|
-| http://localhost:3300 | Grafana (admin / admin) — 대시보드 Drive › Drive 개요 |
+| http://localhost:3300 | Grafana (admin / admin) — 대시보드 Stowbase › Stowbase 개요 |
 | http://localhost:12345 | Alloy 파이프라인 상태 |
 | http://localhost:9090 | Prometheus |
 
@@ -53,8 +53,8 @@ docker compose up -d
 
 | 변수 | 기본값 | 설명 |
 |---|---|---|
-| `DRIVE_MANAGEMENT_PORT` | 8091 | Actuator 관리 포트. 서비스 포트와 분리 — 외부에 열지 않는다 |
-| `drive.observability.s3-tracing.enabled` | true | S3 API 호출 `aws.s3.client` 메트릭 기록(S3 span 은 agent 가 만든다) |
+| `STOWBASE_MANAGEMENT_PORT` | 8091 | Actuator 관리 포트. 서비스 포트와 분리 — 외부에 열지 않는다 |
+| `stowbase.observability.s3-tracing.enabled` | true | S3 API 호출 `aws.s3.client` 메트릭 기록(S3 span 은 agent 가 만든다) |
 
 트레이스는 앱 설정이 아니라 **OpenTelemetry Java agent** 가 만든다 — JVM 옵션 `-javaagent:build/otel/opentelemetry-javaagent.jar` 와
 `OTEL_*` 환경변수(`OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318`, `OTEL_RESOURCE_ATTRIBUTES=deployment.environment=local` 등). 목록·설명은 [AGENT.md](AGENT.md).
@@ -75,8 +75,8 @@ agent 없이 띄우면 앱은 정상이고 트레이스(와 exemplar)만 없다.
 - 메트릭: S3 호출은 `aws_s3_client_seconds_*`(operation·status 별), 외부 HTTP 는 `http_client_requests_seconds_*`.
 
 로그를 Loki 로 보내려면 앱이 **파일로** 로그를 남겨야 한다(`log4j2-server.yml`, `LOG_PATH`).
-로컬 `.env` 는 콘솔 전용(`log4j2-local.yml`)이라, 쓰려면 `DriveAPI/.env.example` 의 관측성 절을 참고.
-`observability/.env` 의 `DRIVE_LOG_DIR` 은 `LOG_PATH` 의 상위 폴더로 맞춘다(그 아래 `**/drive-server.log` 를 읽는다).
+로컬 `.env` 는 콘솔 전용(`log4j2-local.yml`)이라, 쓰려면 `StowbaseAPI/.env.example` 의 관측성 절을 참고.
+`observability/.env` 의 `STOWBASE_LOG_DIR` 은 `LOG_PATH` 의 상위 폴더로 맞춘다(그 아래 `**/stowbase-server.log` 를 읽는다).
 
 ## 트레이스 샘플링
 
@@ -122,9 +122,9 @@ Alloy 의 `otelcol.processor.tail_sampling` 이 요청이 끝난 뒤 **요청(tr
 
 ## DB·호스트 지표
 
-Alloy 내장 exporter — 컨테이너 추가 없음. DB 접속 정보는 `observability/.env` 의 `DRIVE_PG_DSN`.
+Alloy 내장 exporter — 컨테이너 추가 없음. DB 접속 정보는 `observability/.env` 의 `STOWBASE_PG_DSN`.
 흐름: Alloy 가 PostgreSQL 에 접속해 `pg_stat_*` 를 읽음 → Prometheus 로 보냄 → Grafana 가 Prometheus 를 조회.
-(Drive 는 Redis 를 쓰지 않아 Redis 수집은 넣지 않았다)
+(Stowbase 는 Redis 를 쓰지 않아 Redis 수집은 넣지 않았다)
 
 | job | 내용 |
 |---|---|
@@ -142,8 +142,8 @@ Alloy 내장 exporter — 컨테이너 추가 없음. DB 접속 정보는 `obser
 PostgreSQL 수집기는 앱 계정으로 되는 것만 켠다(`enabled_collectors`) — `wal` 은 `pg_monitor` 권한이 필요하다.
 
 앱 테이블에서 읽는 "지금 상태" 지표는 커스텀 쿼리로 같이 모은다(`alloy/pg-queries.yaml`, 두 PG exporter 모두):
-`drive_upload_active_*{status}`(진행 중 업로드 세션 수·잡아 둔 용량·가장 오래 멈춘 시간·가장 오래된 COMPLETING 의 경과 시간), `drive_storage_deletion_*{action}`(스토리지 정리 대기열 — 대기·유예 중·기한 지남·포기. 교체된 key 는 24시간 유예, 실패는 백오프로 미뤄 등록되므로 "오래 남은 행" 이 아니라 "지울 시각이 지났는데 남은 행" 으로 본다),
-`drive_pg_lock_wait_*`(잠금을 기다리는 세션 수·가장 오래 기다린 시간).
+`stowbase_upload_active_*{status}`(진행 중 업로드 세션 수·잡아 둔 용량·가장 오래 멈춘 시간·가장 오래된 COMPLETING 의 경과 시간), `stowbase_storage_deletion_*{action}`(스토리지 정리 대기열 — 대기·유예 중·기한 지남·포기. 교체된 key 는 24시간 유예, 실패는 백오프로 미뤄 등록되므로 "오래 남은 행" 이 아니라 "지울 시각이 지났는데 남은 행" 으로 본다),
+`stowbase_pg_lock_wait_*`(잠금을 기다리는 세션 수·가장 오래 기다린 시간).
 커스텀 쿼리는 `SELECT /* exporter */ …` 로 표시한다 — 부하 테스트 DB 의 상위 쿼리 목록(`alloy/pg-statements.yaml`, `pg_stat_statements`)에서 빼기 위해서다.
 상위 쿼리 수집은 확장이 있는 부하 테스트 DB 에만 붙인다(compose `loadtest-db` 의 `shared_preload_libraries` + `k6/seed-admin.sql`).
 앱이 DB 를 조회해 Gauge 로 내면 수집 때마다 SQL 트레이스가 생기고 WAS 가 여럿이면 같은 값이 겹치므로, DB 상태는 exporter 가 센다.
@@ -151,32 +151,32 @@ PostgreSQL 수집기는 앱 계정으로 되는 것만 켠다(`enabled_collector
 
 ## 알림 (Grafana Alerting)
 
-`grafana/provisioning/alerting/drive-rules.yaml` — 파일로 관리(화면에서 수정 불가, 파일을 고치고 Grafana 재시작).
+`grafana/provisioning/alerting/stowbase-rules.yaml` — 파일로 관리(화면에서 수정 불가, 파일을 고치고 Grafana 재시작).
 
 | 규칙 | 조건 |
 |---|---|
-| Drive 메트릭 수집 끊김 | `up{job="drive-api"}` < 1 이 2분 (대상이 사라져도 발생) |
+| Stowbase 메트릭 수집 끊김 | `up{job="stowbase-api"}` < 1 이 2분 (대상이 사라져도 발생) |
 | PostgreSQL 접속 불가 | `pg_up` < 1 이 2분 |
-| Drive 5xx 비율 5% 초과 | 5분 비율 > 5% 가 5분 |
+| Stowbase 5xx 비율 5% 초과 | 5분 비율 > 5% 가 5분 |
 | 응답 시간 p95 3초 초과 | 전체 p95 > 3s 가 10분 (파일 업로드·다운로드가 많으면 기준 조정) |
 | SLO: 1초 안 성공 비율 99% 미만 | 최근 30분 API 요청(파일 전송 `/parts/`·`/download`·`/view` 제외) 중 1초 안에 5xx 없이 끝난 비율 < 99% 가 15분. 4xx 는 나쁜 요청으로 치지 않고, 초당 0.05 요청 미만이면 평가하지 않는다 |
 | DB 커넥션 대기 발생 | `hikaricp_connections_pending` > 0 이 5분 |
 | JVM 힙 부족 | GC 후 남은 객체 / 최대 힙 > 90% 가 10분 |
 | 호스트 메모리 90% 초과 | 10분 |
-| 스토리지 정리 밀림 | 지울 시각이 15분 넘게 지난 정리 행(`drive_storage_deletion_overdue`) > 0 이 15분 — 삭제 워커 정지·실패 |
-| 스토리지 정리 포기 행 있음 | 시도 상한(10회)에 닿은 행(`drive_storage_deletion_exhausted`) > 0 이 5분 — `last_error` 확인 후 수동 처리 |
+| 스토리지 정리 밀림 | 지울 시각이 15분 넘게 지난 정리 행(`stowbase_storage_deletion_overdue`) > 0 이 15분 — 삭제 워커 정지·실패 |
+| 스토리지 정리 포기 행 있음 | 시도 상한(10회)에 닿은 행(`stowbase_storage_deletion_exhausted`) > 0 이 5분 — `last_error` 확인 후 수동 처리 |
 | 업로드 세션 정리 안 됨 | PENDING 세션의 활동 없는 시간 > 75분(TTL 1시간 + 정리 주기 10분 + 여유)이 10분 — 세션 정리 스케줄러 확인 |
-| 업로드 완료 처리 시간 초과 | 최근 15분에 COMPLETING 시간 제한(30분)을 넘겨 실패 처리된 세션(`drive_upload_session_ended_total{reason="completing_timeout"}`)이 있으면 바로 — 조립 시간·스토리지 지연·complete 중 서버 재시작 확인 |
-| 업로드 완료 처리 정리 안 됨 | COMPLETING 이 complete 시작 뒤 45분(시간 제한 30분 + 정리 주기 10분 + 여유)을 넘긴 채 남음(`drive_upload_active_oldest_completing_seconds`)이 10분 — 세션 정리 스케줄러 확인 |
+| 업로드 완료 처리 시간 초과 | 최근 15분에 COMPLETING 시간 제한(30분)을 넘겨 실패 처리된 세션(`stowbase_upload_session_ended_total{reason="completing_timeout"}`)이 있으면 바로 — 조립 시간·스토리지 지연·complete 중 서버 재시작 확인 |
+| 업로드 완료 처리 정리 안 됨 | COMPLETING 이 complete 시작 뒤 45분(시간 제한 30분 + 정리 주기 10분 + 여유)을 넘긴 채 남음(`stowbase_upload_active_oldest_completing_seconds`)이 10분 — 세션 정리 스케줄러 확인 |
 
-정리 관련 알림은 `job="postgres"`(운영·dev DB) 기준이다("업로드 완료 처리 시간 초과" 만 앱 지표 `job="drive-api"`) — 부하 테스트 DB 는 배치 스케줄러를 꺼 두므로 대상이 아니다. 테이블이 없는 DB(V6 이전)는 지표가 없어 알림도 없다(`noDataState: OK`).
+정리 관련 알림은 `job="postgres"`(운영·dev DB) 기준이다("업로드 완료 처리 시간 초과" 만 앱 지표 `job="stowbase-api"`) — 부하 테스트 DB 는 배치 스케줄러를 꺼 두므로 대상이 아니다. 테이블이 없는 DB(V6 이전)는 지표가 없어 알림도 없다(`noDataState: OK`).
 
 **받는 곳(contact point)은 아직 없다** — 기본 이메일(SMTP 미설정)이라 아무 데도 안 간다.
 Grafana › Alerting › Contact points 에서 Slack·메일을 만들고 Notification policies 기본 정책에 연결한다.
 
 ## 부하 테스트 (k6)
 
-`k6/README.md` — 테스트 전용 PG·RustFS·k6 를 compose profile `loadtest` 로 띄우고, IntelliJ 실행 구성 "DriveAPI (loadtest)" 로 앱을 붙인다.
+`k6/README.md` — 테스트 전용 PG·RustFS·k6 를 compose profile `loadtest` 로 띄우고, IntelliJ 실행 구성 "StowbaseAPI (loadtest)" 로 앱을 붙인다.
 결과는 Grafana "k6 부하 테스트" 대시보드에서 서버 지표와 같이 본다.
 
 최소사양 측정(사용자 1,000명 시나리오)을 돌리고 그 구간을 고정 링크·스냅샷으로 남기는 순서는 `k6/PERF-TEST-RUNBOOK.md`(실행 스크립트 `k6/run-minspec.ps1`).

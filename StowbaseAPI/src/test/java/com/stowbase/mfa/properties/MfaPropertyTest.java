@@ -1,10 +1,10 @@
-package com.thinkfree.drive.mfa.properties;
+package com.stowbase.mfa.properties;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 class MfaPropertyTest {
     
     @Autowired

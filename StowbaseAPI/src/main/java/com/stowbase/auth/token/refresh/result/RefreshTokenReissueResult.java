@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auth.token.refresh.result;
+package com.stowbase.auth.token.refresh.result;
 
 public record RefreshTokenReissueResult
 (

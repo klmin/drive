@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -15,7 +15,7 @@ public final class TenantGuard {
     }
 
     public static void verifyOwnership(int tenantSeq, ErrorCode errorCode) {
-        DriveAssert.throwIfTrue(!isOwnedByCurrentTenant(tenantSeq), errorCode);
+        StowbaseAssert.throwIfTrue(!isOwnedByCurrentTenant(tenantSeq), errorCode);
     }
     
     public static void verifyOwnership(int tenantSeq, Supplier<? extends RuntimeException> exceptionSupplier) {

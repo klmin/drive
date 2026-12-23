@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.exception;
+package com.stowbase.global.exception;
 
 import org.apache.catalina.connector.ClientAbortException;
 import org.junit.jupiter.api.DisplayName;

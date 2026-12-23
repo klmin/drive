@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.superadmin.loginsetting.usecase;
-import com.thinkfree.drive.common.AuditMockTest;
+package com.stowbase.api.v1.superadmin.loginsetting.usecase;
+import com.stowbase.common.AuditMockTest;
 
-import com.thinkfree.drive.api.v1.superadmin.loginsetting.converter.SuperAdminLoginSettingRequestConverter;
-import com.thinkfree.drive.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
-import com.thinkfree.drive.auditlog.lookup.setting.SettingAuditLookupService;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
-import com.thinkfree.drive.sso.provider.service.SsoProviderService;
-import com.thinkfree.drive.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
-import com.thinkfree.drive.superadmin.loginsetting.service.SuperAdminLoginSettingService;
+import com.stowbase.api.v1.superadmin.loginsetting.converter.SuperAdminLoginSettingRequestConverter;
+import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
+import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.sso.provider.service.SsoProviderFindService;
+import com.stowbase.sso.provider.service.SsoProviderService;
+import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
+import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

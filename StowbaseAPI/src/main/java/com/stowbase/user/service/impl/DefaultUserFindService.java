@@ -1,22 +1,22 @@
-package com.thinkfree.drive.user.service.impl;
+package com.stowbase.user.service.impl;
 
-import com.thinkfree.drive.user.converter.UserConverter;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserBulkStatusData;
-import com.thinkfree.drive.user.data.UserData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.data.UserListData;
-import com.thinkfree.drive.user.data.UserQuotaData;
-import com.thinkfree.drive.user.data.UserSearchData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.query.UserBulkStatusQuery;
-import com.thinkfree.drive.user.query.UserListQuery;
-import com.thinkfree.drive.user.repository.UserQueryRepository;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.user.converter.UserConverter;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserBulkStatusData;
+import com.stowbase.user.data.UserData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.data.UserListData;
+import com.stowbase.user.data.UserQuotaData;
+import com.stowbase.user.data.UserSearchData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.query.UserBulkStatusQuery;
+import com.stowbase.user.query.UserListQuery;
+import com.stowbase.user.repository.UserQueryRepository;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +34,7 @@ public class DefaultUserFindService implements UserFindService {
 
     public Integer findTenantSeqByUserSeq(Integer userSeq) {
         Integer tenantSeq = userQueryRepository.findTenantSeqByUserSeq(userSeq);
-        DriveAssert.throwIfNull(tenantSeq, UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfNull(tenantSeq, UserErrorCode.USER_NOT_FOUND);
         return tenantSeq;
     }
 
@@ -121,23 +121,23 @@ public class DefaultUserFindService implements UserFindService {
     }
 
     private static <T> T requireFound(T found) {
-        DriveAssert.throwIfNull(found, UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfNull(found, UserErrorCode.USER_NOT_FOUND);
         return found;
     }
 
     /** 구 findByUserSeqAndIsActive(STATUS='ACTIVE') 와 같은 판정 — 비활성은 없는 계정과 같은 USER_NOT_FOUND */
     private static void requireActive(UserStatus status) {
-        DriveAssert.throwIfFalse(status == UserStatus.ACTIVE, UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfFalse(status == UserStatus.ACTIVE, UserErrorCode.USER_NOT_FOUND);
     }
 
     /** 구 엔티티판 verifyTenant 와 같은 판정(user.tenantSeq == tenantSeq — null 이면 NPE 도 같음) */
     private static void requireSameTenant(Integer userTenantSeq, int tenantSeq) {
-        DriveAssert.throwIfFalse(userTenantSeq == tenantSeq, UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfFalse(userTenantSeq == tenantSeq, UserErrorCode.USER_NOT_FOUND);
     }
 
     public UserQuotaData findUserQuotaByUserSeq(Integer userSeq) {
         UserQuotaData quotaData = userQueryRepository.findUserQuotaByUserSeq(userSeq);
-        DriveAssert.throwIfNull(quotaData, UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfNull(quotaData, UserErrorCode.USER_NOT_FOUND);
         return quotaData;
     }
 

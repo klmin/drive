@@ -1,4 +1,4 @@
-package com.thinkfree.drive.systemconfig.data;
+package com.stowbase.systemconfig.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

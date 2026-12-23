@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.stowbase.docai.config.DocumentAiProperty;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.RenderingHints;

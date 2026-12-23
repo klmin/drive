@@ -1,8 +1,9 @@
-package com.thinkfree.drive.license;
+package com.stowbase.license;
 
 public class Constants {
 
     public static class LICENSE {
+        /** 발급된 라이선스에 든 제품 코드 — 제품 이름이 바뀌어도 바꾸지 않는다 */
         public static final String PRODUCT_VALIDATOR_KEY = "tDrive";
         public static final String COMPANY = "company";
         public static final String STATE = "state";

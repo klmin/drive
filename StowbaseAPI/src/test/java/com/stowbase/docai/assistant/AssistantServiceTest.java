@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.assistant;
+package com.stowbase.docai.assistant;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -13,32 +13,32 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.docai.assistant.route.AssistantRouter;
-import com.thinkfree.drive.docai.assistant.route.Route;
-import com.thinkfree.drive.docai.assistant.search.AssistantUserDirectory;
-import com.thinkfree.drive.docai.assistant.search.CriteriaResolver;
-import com.thinkfree.drive.docai.assistant.search.FileHit;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria.Owner;
-import com.thinkfree.drive.docai.assistant.search.FileSearchPort;
-import com.thinkfree.drive.docai.assistant.search.Period;
-import com.thinkfree.drive.docai.assistant.search.SearchFilesArgs;
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
-import com.thinkfree.drive.docai.qa.DocumentQaService;
-import com.thinkfree.drive.docai.qa.QaAnswer;
-import com.thinkfree.drive.docai.qa.QaQuery;
-import com.thinkfree.drive.docai.qa.QaSource;
-import com.thinkfree.drive.docai.qa.QaStatus;
-import com.thinkfree.drive.docai.qa.QaTurn;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.docai.assistant.route.AssistantRouter;
+import com.stowbase.docai.assistant.route.Route;
+import com.stowbase.docai.assistant.search.AssistantUserDirectory;
+import com.stowbase.docai.assistant.search.CriteriaResolver;
+import com.stowbase.docai.assistant.search.FileHit;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.docai.assistant.search.FileSearchCriteria.Owner;
+import com.stowbase.docai.assistant.search.FileSearchPort;
+import com.stowbase.docai.assistant.search.Period;
+import com.stowbase.docai.assistant.search.SearchFilesArgs;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.exception.DocumentAiErrorCode;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.qa.DocumentAccessGuard;
+import com.stowbase.docai.qa.DocumentQaService;
+import com.stowbase.docai.qa.QaAnswer;
+import com.stowbase.docai.qa.QaQuery;
+import com.stowbase.docai.qa.QaSource;
+import com.stowbase.docai.qa.QaStatus;
+import com.stowbase.docai.qa.QaTurn;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -638,7 +638,7 @@ class AssistantServiceTest {
 
     private static DocumentAiProperty property(Map<String, String> values) {
         var source = new MapConfigurationPropertySource(values.entrySet().stream()
-                .collect(Collectors.toMap(e -> "drive.document." + e.getKey(), Map.Entry::getValue)));
-        return new Binder(source).bindOrCreate("drive.document", Bindable.of(DocumentAiProperty.class));
+                .collect(Collectors.toMap(e -> "stowbase.document." + e.getKey(), Map.Entry::getValue)));
+        return new Binder(source).bindOrCreate("stowbase.document", Bindable.of(DocumentAiProperty.class));
     }
 }

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.cleanup.share.service;
+package com.stowbase.cleanup.share.service;
 
-import com.thinkfree.drive.cleanup.share.dto.ShareCleanUpDto;
-import com.thinkfree.drive.cleanup.share.dto.ShareExternalCleanUpDto;
+import com.stowbase.cleanup.share.dto.ShareCleanUpDto;
+import com.stowbase.cleanup.share.dto.ShareExternalCleanUpDto;
 
 public interface ShareCleanUpService {
 

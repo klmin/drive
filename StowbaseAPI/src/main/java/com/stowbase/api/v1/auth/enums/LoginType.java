@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.auth.enums;
+package com.stowbase.api.v1.auth.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;

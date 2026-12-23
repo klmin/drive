@@ -1,19 +1,19 @@
-package com.thinkfree.drive.api.v1.trash.controller;
+package com.stowbase.api.v1.trash.controller;
 
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.trash.converter.TrashRequestConverter;
-import com.thinkfree.drive.api.v1.trash.converter.TrashResponseConverter;
-import com.thinkfree.drive.api.v1.trash.request.TrashFileRestoreRequest;
-import com.thinkfree.drive.api.v1.trash.request.TrashFolderRestoreRequest;
-import com.thinkfree.drive.api.v1.trash.request.TrashListRequest;
-import com.thinkfree.drive.api.v1.trash.response.TrashListResponse;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.application.trash.TrashUseCase;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.RequiredApiScope;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.trash.converter.TrashRequestConverter;
+import com.stowbase.api.v1.trash.converter.TrashResponseConverter;
+import com.stowbase.api.v1.trash.request.TrashFileRestoreRequest;
+import com.stowbase.api.v1.trash.request.TrashFolderRestoreRequest;
+import com.stowbase.api.v1.trash.request.TrashListRequest;
+import com.stowbase.api.v1.trash.response.TrashListResponse;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.application.trash.TrashUseCase;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.RequiredApiScope;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -50,7 +50,7 @@ public class TrashController {
 
     @ExternalApi
     @Operation(summary = "Restore a trashed file",
-            description = "Restores the selected file from Trash using Drive's restore rules.")
+            description = "Restores the selected file from Trash using Stowbase's restore rules.")
     @RequiredApiScope(ApiKeyScope.WRITE)
     @PatchMapping("/files/{resourceSeq}/restore")
     public ResponseEntity<ApiResponse<Void>> restoreFile(@ParameterDoc(title = "Resource ID", description = "Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list.") @PathVariable Long resourceSeq, @RequestBody @Valid TrashFileRestoreRequest request,
@@ -61,7 +61,7 @@ public class TrashController {
 
     @ExternalApi
     @Operation(summary = "Restore a trashed folder",
-            description = "Restores the selected folder from Trash using Drive's restore rules.")
+            description = "Restores the selected folder from Trash using Stowbase's restore rules.")
     @RequiredApiScope(ApiKeyScope.WRITE)
     @PatchMapping("/folders/{resourceSeq}/restore")
     public ResponseEntity<ApiResponse<Void>> restoreFolder(@ParameterDoc(title = "Resource ID", description = "Numeric resourceSeq of the file or folder to operate on. Copy it from the file and folder list.") @PathVariable Long resourceSeq, @RequestBody @Valid TrashFolderRestoreRequest request,

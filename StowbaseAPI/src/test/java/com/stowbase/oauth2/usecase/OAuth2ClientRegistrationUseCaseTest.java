@@ -1,9 +1,9 @@
-package com.thinkfree.drive.oauth2.usecase;
+package com.stowbase.oauth2.usecase;
 
-import com.thinkfree.drive.oauth2.exception.InvalidClientRegistrationException;
-import com.thinkfree.drive.oauth2.request.OAuth2ClientRegistrationRequest;
-import com.thinkfree.drive.oauth2.service.OAuth2ClientRegistrationResult;
-import com.thinkfree.drive.oauth2.service.OAuth2ClientRegistrationService;
+import com.stowbase.oauth2.exception.InvalidClientRegistrationException;
+import com.stowbase.oauth2.request.OAuth2ClientRegistrationRequest;
+import com.stowbase.oauth2.service.OAuth2ClientRegistrationResult;
+import com.stowbase.oauth2.service.OAuth2ClientRegistrationService;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;

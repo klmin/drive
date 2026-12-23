@@ -1,4 +1,4 @@
-package com.thinkfree.drive.permission.query;
+package com.stowbase.permission.query;
 
 import lombok.Builder;
 import lombok.Getter;

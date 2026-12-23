@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.jdbc;
+package com.stowbase.global.jdbc;
 
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.util.SecurityUtil;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.util.SecurityUtil;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 

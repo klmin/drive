@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.role.repository;
+package com.stowbase.user.role.repository;
 
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.entity.UserRole;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.entity.UserRole;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

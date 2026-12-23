@@ -1,10 +1,10 @@
-package com.thinkfree.drive.auth.token.blacklist.store;
+package com.stowbase.auth.token.blacklist.store;
 
-import com.thinkfree.drive.auth.token.blacklist.query.BlacklistEntry;
-import com.thinkfree.drive.auth.token.blacklist.query.BlacklistFindQuery;
-import com.thinkfree.drive.auth.token.blacklist.repository.BlacklistTokenQueryRepository;
-import com.thinkfree.drive.auth.token.blacklist.service.impl.DefaultBlacklistTokenFindService;
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import com.stowbase.auth.token.blacklist.query.BlacklistEntry;
+import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
+import com.stowbase.auth.token.blacklist.repository.BlacklistTokenQueryRepository;
+import com.stowbase.auth.token.blacklist.service.impl.DefaultBlacklistTokenFindService;
+import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -46,7 +46,7 @@ class RedisBlacklistStoreTest {
     static LettuceConnectionFactory connectionFactory;
     static StringRedisTemplate redis;
 
-    final DriveRedisProperty property = new DriveRedisProperty("bt:");
+    final StowbaseRedisProperty property = new StowbaseRedisProperty("bt:");
     final BlacklistTokenQueryRepository db = mock(BlacklistTokenQueryRepository.class);
     RedisBlacklistStore store;
     DefaultBlacklistTokenFindService findService;

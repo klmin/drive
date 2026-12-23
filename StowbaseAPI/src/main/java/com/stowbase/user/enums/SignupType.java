@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.enums;
+package com.stowbase.user.enums;
 
 public enum SignupType {
     LOCAL,

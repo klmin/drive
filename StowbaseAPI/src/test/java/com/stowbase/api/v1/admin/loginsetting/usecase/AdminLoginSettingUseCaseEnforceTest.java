@@ -1,21 +1,21 @@
-package com.thinkfree.drive.api.v1.admin.loginsetting.usecase;
+package com.stowbase.api.v1.admin.loginsetting.usecase;
 
-import com.thinkfree.drive.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
-import com.thinkfree.drive.api.v1.admin.loginsetting.request.LoginSettingRequest;
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.auditlog.lookup.setting.SettingAuditLookupService;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
-import com.thinkfree.drive.sso.provider.service.SsoProviderService;
-import com.thinkfree.drive.superadmin.loginsetting.data.SuperAdminLoginSettingData;
-import com.thinkfree.drive.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.tenant.service.TenantService;
+import com.stowbase.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
+import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.sso.provider.service.SsoProviderFindService;
+import com.stowbase.sso.provider.service.SsoProviderService;
+import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
+import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.tenant.service.TenantService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -98,7 +98,7 @@ class AdminLoginSettingUseCaseEnforceTest {
 
         assertThat(response.loginType()).isEqualTo(LoginType.OIDC);
         assertThat(response.redirectUri())
-                .isEqualTo("https://acme.example.com" + com.thinkfree.drive.sso.constants.SsoConstants.Oidc.OIDC_CALLBACK_PATH)
+                .isEqualTo("https://acme.example.com" + com.stowbase.sso.constants.SsoConstants.Oidc.OIDC_CALLBACK_PATH)
                 .endsWith("/api/v1/auth/sso/callback/oidc");
     }
 }

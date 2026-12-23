@@ -1,27 +1,27 @@
-package com.thinkfree.drive.api.v1.admin.apikey.controller;
+package com.stowbase.api.v1.admin.apikey.controller;
 
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.apikey.request.AdminApiKeyCreateRequest;
-import com.thinkfree.drive.api.v1.admin.apikey.request.AdminApiKeyExpireDateUpdateRequest;
-import com.thinkfree.drive.api.v1.admin.apikey.response.ApiKeyCreateResponse;
-import com.thinkfree.drive.api.v1.admin.apikey.response.ApiKeyListResponse;
-import com.thinkfree.drive.api.v1.admin.apikey.response.ApiKeyReissueResponse;
-import com.thinkfree.drive.api.v1.admin.apikey.converter.AdminApiKeyRequestConverter;
-import com.thinkfree.drive.api.v1.admin.apikey.converter.AdminApiKeyResponseConverter;
-import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
-import com.thinkfree.drive.application.apikey.ApiKeyActor;
-import com.thinkfree.drive.application.apikey.ApiKeyScope;
-import com.thinkfree.drive.application.apikey.ApiKeyUseCase;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.valid.DriveAssert;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.security.tenant.annotation.TenantApiKey;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantRestriction;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.apikey.request.AdminApiKeyCreateRequest;
+import com.stowbase.api.v1.admin.apikey.request.AdminApiKeyExpireDateUpdateRequest;
+import com.stowbase.api.v1.admin.apikey.response.ApiKeyCreateResponse;
+import com.stowbase.api.v1.admin.apikey.response.ApiKeyListResponse;
+import com.stowbase.api.v1.admin.apikey.response.ApiKeyReissueResponse;
+import com.stowbase.api.v1.admin.apikey.converter.AdminApiKeyRequestConverter;
+import com.stowbase.api.v1.admin.apikey.converter.AdminApiKeyResponseConverter;
+import com.stowbase.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.application.apikey.ApiKeyActor;
+import com.stowbase.application.apikey.ApiKeyScope;
+import com.stowbase.application.apikey.ApiKeyUseCase;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.valid.StowbaseAssert;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.security.tenant.annotation.TenantApiKey;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -73,7 +73,7 @@ public class AdminApiKeyController {
         var actor = ApiKeyActor.of(loginUser);
 
         // 경로별 규칙이라 세 경로 공용인 usecase 가 아니라 어댑터에 둔다
-        DriveAssert.throwIfTrue(RoleType.SUPER_ADMIN == actor.roleType(),
+        StowbaseAssert.throwIfTrue(RoleType.SUPER_ADMIN == actor.roleType(),
                 ApiKeyErrorCode.API_KEY_SUPER_ADMIN_PATH_REQUIRED);
 
         var command = adminApiKeyRequestConverter.toIssueCommand(request);

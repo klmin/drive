@@ -1,16 +1,16 @@
-package com.thinkfree.drive.oauth2.connection.repository;
+package com.stowbase.oauth2.connection.repository;
 
-import com.thinkfree.drive.jooq.tables.Oauth2RegisteredClient;
-import com.thinkfree.drive.jooq.tables.TbOauth2ClientConnection;
-import com.thinkfree.drive.oauth2.connection.dto.OAuth2ClientConnectionData;
+import com.stowbase.jooq.tables.Oauth2RegisteredClient;
+import com.stowbase.jooq.tables.TbOauth2ClientConnection;
+import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
-import static com.thinkfree.drive.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
+import static com.stowbase.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
+import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
 
 /**
  * tb_oauth2_client_connection 읽기 — jOOQ(구 OAuth2ClientConnectionMapper.xml 의 findAllWithClientNameByUserSeq, 10-30 작업 B P1-③ 에서 JdbcClient → jOOQ).

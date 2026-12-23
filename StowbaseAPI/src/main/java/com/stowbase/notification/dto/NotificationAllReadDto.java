@@ -1,4 +1,4 @@
-package com.thinkfree.drive.notification.dto;
+package com.stowbase.notification.dto;
 
 import lombok.Builder;
 import lombok.Getter;

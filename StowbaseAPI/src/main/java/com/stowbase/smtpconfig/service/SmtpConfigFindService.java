@@ -1,9 +1,9 @@
-package com.thinkfree.drive.smtpconfig.service;
+package com.stowbase.smtpconfig.service;
 
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
-import com.thinkfree.drive.smtpconfig.exception.SmtpConfigErrorCode;
-import com.thinkfree.drive.smtpconfig.repository.SmtpConfigQueryRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.exception.SmtpConfigErrorCode;
+import com.stowbase.smtpconfig.repository.SmtpConfigQueryRepository;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,13 +16,13 @@ public class SmtpConfigFindService {
 
     public SmtpConfigData findBySmtpConfigSeqDetail(Integer smtpConfigSeq, Integer tenantSeq) {
         var smtpConfig = smtpConfigQueryRepository.findBySmtpConfigSeq(smtpConfigSeq, tenantSeq);
-        DriveAssert.throwIfNull(smtpConfig, SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND);
+        StowbaseAssert.throwIfNull(smtpConfig, SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND);
         return smtpConfig;
     }
 
     public SmtpConfigData findCurrentSmtpConfig(Integer tenantSeq) {
         var smtpConfig = smtpConfigQueryRepository.findByTenant(tenantSeq);
-        DriveAssert.throwIfNull(smtpConfig, SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND);
+        StowbaseAssert.throwIfNull(smtpConfig, SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND);
         return smtpConfig;
     }
 }

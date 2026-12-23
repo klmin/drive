@@ -1,8 +1,8 @@
-package com.thinkfree.drive.user.service;
+package com.stowbase.user.service;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.util.LoginLockPolicy;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.user.data.LoginAttempt;
+import com.stowbase.user.util.LoginLockPolicy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -27,7 +27,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 읽고-더하고-쓰기로 세면 동시 실패가 서로의 갱신을 덮어 5번을 넘어도 잠기지 않는다.
  * 서비스 메서드가 새 트랜잭션(REQUIRES_NEW)이고 행이 커밋돼 있어야 해서 테스트 트랜잭션 없이 Flyway 시드 사용자(2)를 쓰고 끝에 값을 되돌린다.
  */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 class LoginAttemptConcurrencyIntegrationTest {
 
     static final int USER = 2;

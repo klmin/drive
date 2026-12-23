@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.admin.converter;
+package com.stowbase.api.v1.admin.converter;
 
-import com.thinkfree.drive.api.v1.admin.request.AdminImportCsvRequest;
-import com.thinkfree.drive.api.v1.admin.request.AdminUserUpdateRequest;
-import com.thinkfree.drive.api.v1.admin.request.UserRegisterRequest;
-import com.thinkfree.drive.application.admin.command.AdminImportCsvCommand;
-import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
-import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
+import com.stowbase.api.v1.admin.request.AdminImportCsvRequest;
+import com.stowbase.api.v1.admin.request.AdminUserUpdateRequest;
+import com.stowbase.api.v1.admin.request.UserRegisterRequest;
+import com.stowbase.application.admin.command.AdminImportCsvCommand;
+import com.stowbase.application.admin.command.AdminRegisterUserCommand;
+import com.stowbase.application.admin.command.AdminUpdateUserCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

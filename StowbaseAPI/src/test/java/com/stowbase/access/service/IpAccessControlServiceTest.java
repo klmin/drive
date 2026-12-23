@@ -1,31 +1,31 @@
 
-package com.thinkfree.drive.access.service;
-import com.thinkfree.drive.access.dto.IpAccessCheckCommand;
-import com.thinkfree.drive.accessrestriction.cache.AccessPolicyCache;
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedCountry;
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedIp;
-import com.thinkfree.drive.accessrestriction.repository.AccessAllowedCountryRepository;
-import com.thinkfree.drive.accessrestriction.repository.AccessAllowedIpRepository;
-import com.thinkfree.drive.fixture.IpFixtures;
-import com.thinkfree.drive.systemconfig.entity.SystemConfig;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigRepository;
+package com.stowbase.access.service;
+import com.stowbase.access.dto.IpAccessCheckCommand;
+import com.stowbase.accessrestriction.cache.AccessPolicyCache;
+import com.stowbase.accessrestriction.entity.AccessAllowedCountry;
+import com.stowbase.accessrestriction.entity.AccessAllowedIp;
+import com.stowbase.accessrestriction.repository.AccessAllowedCountryRepository;
+import com.stowbase.accessrestriction.repository.AccessAllowedIpRepository;
+import com.stowbase.fixture.IpFixtures;
+import com.stowbase.systemconfig.entity.SystemConfig;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
+import com.stowbase.systemconfig.repository.SystemConfigRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import java.util.List;
 import java.util.stream.Stream;
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.global.exception.ApiRuntimeException;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @DisplayName("IpAccessControlService 통합테스트")
 @Slf4j
 //@Disabled

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.recent.service.impl;
+package com.stowbase.recent.service.impl;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.recent.converter.RecentConverter;
-import com.thinkfree.drive.recent.dto.RecentSaveDto;
-import com.thinkfree.drive.recent.repository.RecentRepository;
-import com.thinkfree.drive.recent.service.RecentService;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.recent.converter.RecentConverter;
+import com.stowbase.recent.dto.RecentSaveDto;
+import com.stowbase.recent.repository.RecentRepository;
+import com.stowbase.recent.service.RecentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

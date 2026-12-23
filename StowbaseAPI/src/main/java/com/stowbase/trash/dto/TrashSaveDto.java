@@ -1,4 +1,4 @@
-package com.thinkfree.drive.trash.dto;
+package com.stowbase.trash.dto;
 
 import lombok.Builder;
 import lombok.Getter;

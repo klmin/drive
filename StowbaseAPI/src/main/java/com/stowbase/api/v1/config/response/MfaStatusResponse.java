@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.config.response;
+package com.stowbase.api.v1.config.response;
 
 public record MfaStatusResponse
 (

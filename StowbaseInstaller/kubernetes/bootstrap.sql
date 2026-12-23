@@ -24,28 +24,28 @@ SELECT NOT EXISTS (
 ) AS empty
 \gset
 \if :ready
- \echo '[drive-db-init] Existing tables found; preserving all accounts and data.'
+ \echo '[stowbase-db-init] Existing tables found; preserving all accounts and data.'
 \else
  \if :empty
-  \echo '[drive-db-init] Initializing empty database with original SQL.'
+  \echo '[stowbase-db-init] Initializing empty database with original SQL.'
   \ir /sql/initialize.sql
  \else
   DO $$ BEGIN
-   RAISE EXCEPTION 'DRIVE_DB_INIT_PARTIAL: public schema is not empty and required tables are missing. Inspect the database; no objects were removed.';
+   RAISE EXCEPTION 'STOWBASE_DB_INIT_PARTIAL: public schema is not empty and required tables are missing. Inspect the database; no objects were removed.';
   END $$;
  \endif
 \endif
 DO $$
 BEGIN
  IF NOT EXISTS (SELECT 1 FROM tb_user_role WHERE role_type = 'SUPER_ADMIN') THEN
-  RAISE EXCEPTION 'DRIVE_DB_INIT_ADMIN_MISSING: Super Admin role is missing. Restore the intended account manually.';
+  RAISE EXCEPTION 'STOWBASE_DB_INIT_ADMIN_MISSING: Super Admin role is missing. Restore the intended account manually.';
  END IF;
  IF NOT EXISTS (
   SELECT 1 FROM tb_user u JOIN tb_user_role r ON r.user_seq = u.user_seq
   WHERE r.role_type = 'SUPER_ADMIN' AND u.status = 'ACTIVE' AND u.tenant_seq IS NULL
  ) THEN
-  RAISE EXCEPTION 'DRIVE_DB_INIT_ADMIN_INACTIVE: No active global Super Admin account. Review account status; no account was changed.';
+  RAISE EXCEPTION 'STOWBASE_DB_INIT_ADMIN_INACTIVE: No active global Super Admin account. Review account status; no account was changed.';
  END IF;
 END $$;
 SELECT pg_advisory_unlock(73104, 1);
-\echo '[drive-db-init] Initialization check passed.'
+\echo '[stowbase-db-init] Initialization check passed.'

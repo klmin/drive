@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.share.converter;
+package com.stowbase.api.v1.share.converter;
 
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.v1.share.request.SharedListRequest;
-import com.thinkfree.drive.application.share.command.SharedListCommand;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.v1.share.request.SharedListRequest;
+import com.stowbase.application.share.command.SharedListCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

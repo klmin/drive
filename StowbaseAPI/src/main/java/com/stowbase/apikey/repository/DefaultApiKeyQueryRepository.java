@@ -1,9 +1,9 @@
-package com.thinkfree.drive.apikey.repository;
+package com.stowbase.apikey.repository;
 
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.apikey.query.ApiKeyListQuery;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.apikey.query.ApiKeyListQuery;
+import com.stowbase.user.enums.RoleType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;

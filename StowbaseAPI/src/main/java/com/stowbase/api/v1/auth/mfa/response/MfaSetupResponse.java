@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.auth.mfa.response;
+package com.stowbase.api.v1.auth.mfa.response;
 
-import com.thinkfree.drive.auth.result.LoginMfaSetupResult;
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
+import com.stowbase.auth.result.LoginMfaSetupResult;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 
 import java.time.Instant;
 
@@ -9,7 +9,7 @@ public record MfaSetupResponse(
         String otpAuthUri,
         String confirmToken,
         Integer expiresIn,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant expiresAt
 ) {
     public static MfaSetupResponse from(LoginMfaSetupResult result) {

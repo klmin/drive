@@ -1,11 +1,11 @@
-package com.thinkfree.drive.sso.protocol.oidc.repository;
+package com.stowbase.sso.protocol.oidc.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.sso.protocol.oidc.data.SsoOidcConfigData;
-import com.thinkfree.drive.sso.protocol.oidc.entity.SsoOidcConfig;
-import com.thinkfree.drive.sso.protocol.oidc.query.SsoOidcConfigQuery;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolBySeqListQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
+import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
+import com.stowbase.sso.protocol.oidc.query.SsoOidcConfigQuery;
+import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

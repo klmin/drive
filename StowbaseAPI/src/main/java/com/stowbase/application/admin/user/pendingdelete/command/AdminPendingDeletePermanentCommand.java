@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.admin.user.pendingdelete.command;
+package com.stowbase.application.admin.user.pendingdelete.command;
 
 import lombok.Builder;
 

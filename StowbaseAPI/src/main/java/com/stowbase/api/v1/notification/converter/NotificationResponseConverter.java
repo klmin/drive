@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.notification.converter;
+package com.stowbase.api.v1.notification.converter;
 
-import com.thinkfree.drive.api.v1.notification.response.NotificationListResponse;
-import com.thinkfree.drive.notification.data.NotificationData;
+import com.stowbase.api.v1.notification.response.NotificationListResponse;
+import com.stowbase.notification.data.NotificationData;
 import org.mapstruct.Mapper;
 
 import java.util.List;

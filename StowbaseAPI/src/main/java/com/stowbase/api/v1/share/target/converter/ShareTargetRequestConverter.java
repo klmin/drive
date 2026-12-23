@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.share.target.converter;
+package com.stowbase.api.v1.share.target.converter;
 
-import com.thinkfree.drive.api.v1.share.target.request.ShareTargetRequestItem;
-import com.thinkfree.drive.api.v1.share.target.request.ShareTargetUpsertRequest;
-import com.thinkfree.drive.application.share.command.ShareTargetItemCommand;
-import com.thinkfree.drive.application.share.command.ShareTargetReplaceCommand;
+import com.stowbase.api.v1.share.target.request.ShareTargetRequestItem;
+import com.stowbase.api.v1.share.target.request.ShareTargetUpsertRequest;
+import com.stowbase.application.share.command.ShareTargetItemCommand;
+import com.stowbase.application.share.command.ShareTargetReplaceCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auditlog.lookup.share;
+package com.stowbase.auditlog.lookup.share;
 
-import com.thinkfree.drive.share.data.ShareWithTargetsData;
+import com.stowbase.share.data.ShareWithTargetsData;
 
 /**
  * 감사 로그 기록에 필요하지만 기존 usecase 흐름에서 바로 얻을 수 없는 값(resourcePath, 공유 현재 상태)을

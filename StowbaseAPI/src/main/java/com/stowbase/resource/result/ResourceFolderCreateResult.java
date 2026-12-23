@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.result;
+package com.stowbase.resource.result;
 
-import com.thinkfree.drive.resource.data.ResourceIdentity;
+import com.stowbase.resource.data.ResourceIdentity;
 
 /**
  * 폴더 생성 결과 — 저장된 폴더의 식별 값(W10c). 감사 FOLDER_CREATE 인자로 그대로 넘기도록 {@link ResourceIdentity} 를 구현한다

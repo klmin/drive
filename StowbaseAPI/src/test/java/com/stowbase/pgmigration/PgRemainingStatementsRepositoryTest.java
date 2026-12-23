@@ -1,45 +1,45 @@
-package com.thinkfree.drive.pgmigration;
+package com.stowbase.pgmigration;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.branding.entity.Branding;
-import com.thinkfree.drive.branding.repository.BrandingRepository;
-import com.thinkfree.drive.branding.repository.BrandingQueryRepository;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByDateQuery;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByUserQuery;
-import com.thinkfree.drive.cleanup.trash.repository.TrashCleanUpQueryRepository;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.oauth2.connection.repository.OAuth2ClientConnectionRepository;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.query.SharedResourceFindQuery;
-import com.thinkfree.drive.share.repository.ShareRepository;
-import com.thinkfree.drive.share.repository.ShareQueryRepository;
-import com.thinkfree.drive.sso.protocol.jwt.entity.SsoJwtConfig;
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
-import com.thinkfree.drive.sso.protocol.jwt.repository.SsoJwtConfigRepository;
-import com.thinkfree.drive.sso.protocol.jwt.repository.SsoJwtConfigQueryRepository;
-import com.thinkfree.drive.sso.protocol.oidc.entity.SsoOidcConfig;
-import com.thinkfree.drive.sso.protocol.oidc.repository.SsoOidcConfigRepository;
-import com.thinkfree.drive.sso.provider.entity.SsoProvider;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
-import com.thinkfree.drive.sso.provider.query.SsoProviderDisplayNameCheckQuery;
-import com.thinkfree.drive.sso.provider.query.SsoProviderListQuery;
-import com.thinkfree.drive.sso.provider.repository.SsoProviderRepository;
-import com.thinkfree.drive.sso.provider.repository.SsoProviderQueryRepository;
-import com.thinkfree.drive.superadmin.loginsetting.entity.SuperAdminLoginSetting;
-import com.thinkfree.drive.superadmin.loginsetting.repository.SuperAdminLoginSettingQueryRepository;
-import com.thinkfree.drive.superadmin.loginsetting.repository.SuperAdminLoginSettingRepository;
-import com.thinkfree.drive.trash.entity.Trash;
-import com.thinkfree.drive.trash.repository.TrashRepository;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.quota.alert.state.entity.UserQuotaAlertState;
-import com.thinkfree.drive.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.branding.entity.Branding;
+import com.stowbase.branding.repository.BrandingRepository;
+import com.stowbase.branding.repository.BrandingQueryRepository;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
+import com.stowbase.cleanup.trash.repository.TrashCleanUpQueryRepository;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.oauth2.connection.repository.OAuth2ClientConnectionRepository;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.query.SharedResourceFindQuery;
+import com.stowbase.share.repository.ShareRepository;
+import com.stowbase.share.repository.ShareQueryRepository;
+import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.sso.protocol.jwt.repository.SsoJwtConfigRepository;
+import com.stowbase.sso.protocol.jwt.repository.SsoJwtConfigQueryRepository;
+import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
+import com.stowbase.sso.protocol.oidc.repository.SsoOidcConfigRepository;
+import com.stowbase.sso.provider.entity.SsoProvider;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.provider.query.SsoProviderDisplayNameCheckQuery;
+import com.stowbase.sso.provider.query.SsoProviderListQuery;
+import com.stowbase.sso.provider.repository.SsoProviderRepository;
+import com.stowbase.sso.provider.repository.SsoProviderQueryRepository;
+import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
+import com.stowbase.superadmin.loginsetting.repository.SuperAdminLoginSettingQueryRepository;
+import com.stowbase.superadmin.loginsetting.repository.SuperAdminLoginSettingRepository;
+import com.stowbase.trash.entity.Trash;
+import com.stowbase.trash.repository.TrashRepository;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
+import com.stowbase.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,7 +48,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import java.time.Instant;
 import java.util.List;
 
-import static com.thinkfree.drive.fixture.UserFixture.TEST_USER_01;
+import static com.stowbase.fixture.UserFixture.TEST_USER_01;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
@@ -145,12 +145,12 @@ class PgRemainingStatementsRepositoryTest extends RepositoryTest {
         String issuer2 = issuer1 + "/v2";
         ssoJwtConfigRepository.upsert(SsoJwtConfig.builder().ssoProviderSeq(seq).issuer(issuer1)
                 .keySourceType(KeySourceType.JWKS).jwksUri("https://idp.example.test/jwks").emailClaimName("email").registerUserSeq(ADMIN_SEQ).build());
-        ssoJwtConfigRepository.upsert(SsoJwtConfig.builder().ssoProviderSeq(seq).issuer(issuer2).audience("drive")
+        ssoJwtConfigRepository.upsert(SsoJwtConfig.builder().ssoProviderSeq(seq).issuer(issuer2).audience("stowbase")
                 .keySourceType(KeySourceType.JWKS).jwksUri("https://idp.example.test/jwks2").emailClaimName("mail").registerUserSeq(ADMIN_SEQ).build());
 
         assertThat(count("SELECT COUNT(*) FROM tb_sso_jwt_config WHERE sso_provider_seq = ?", seq)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT issuer FROM tb_sso_jwt_config WHERE sso_provider_seq = ?", String.class, seq)).isEqualTo(issuer2);
-        assertThat(jdbc.queryForObject("SELECT audience FROM tb_sso_jwt_config WHERE sso_provider_seq = ?", String.class, seq)).isEqualTo("drive");
+        assertThat(jdbc.queryForObject("SELECT audience FROM tb_sso_jwt_config WHERE sso_provider_seq = ?", String.class, seq)).isEqualTo("stowbase");
         assertThat(ssoJwtConfigQueryRepository.findByIssuer(issuer2)).isNotNull();
         assertThat(ssoJwtConfigQueryRepository.findByIssuer(issuer1)).isNull();
     }
@@ -185,21 +185,21 @@ class PgRemainingStatementsRepositoryTest extends RepositoryTest {
     @Test
     @DisplayName("BrandingMapper.upsertTextOnly / upsertWithImages — 테넌트 당 1행(ON CONFLICT (tenant_seq)), bytea 왕복")
     void branding_upsert() {
-        brandingRepository.upsertTextOnly(Branding.builder().tenantSeq(TENANT_SEQ).tabTitle("Drive").serviceName("Drive").useDefault(true).registerUserSeq(ADMIN_SEQ).build());
-        brandingRepository.upsertTextOnly(Branding.builder().tenantSeq(TENANT_SEQ).tabTitle("Drive2").serviceName("Drive2").useDefault(false).registerUserSeq(ADMIN_SEQ).build());
+        brandingRepository.upsertTextOnly(Branding.builder().tenantSeq(TENANT_SEQ).tabTitle("Stowbase").serviceName("Stowbase").useDefault(true).registerUserSeq(ADMIN_SEQ).build());
+        brandingRepository.upsertTextOnly(Branding.builder().tenantSeq(TENANT_SEQ).tabTitle("Stowbase2").serviceName("Stowbase2").useDefault(false).registerUserSeq(ADMIN_SEQ).build());
         assertThat(count("SELECT COUNT(*) FROM tb_branding WHERE tenant_seq = ?", TENANT_SEQ)).isEqualTo(1);
-        assertThat(jdbc.queryForObject("SELECT service_name FROM tb_branding WHERE tenant_seq = ?", String.class, TENANT_SEQ)).isEqualTo("Drive2");
+        assertThat(jdbc.queryForObject("SELECT service_name FROM tb_branding WHERE tenant_seq = ?", String.class, TENANT_SEQ)).isEqualTo("Stowbase2");
         assertThat(jdbc.queryForObject("SELECT use_default FROM tb_branding WHERE tenant_seq = ?", String.class, TENANT_SEQ)).isEqualTo("N");
 
         byte[] png = {(byte) 0x89, 'P', 'N', 'G', 0, 1, 2, 3};
-        brandingRepository.upsertWithImages(Branding.builder().tenantSeq(TENANT_SEQ).tabTitle("Drive3").serviceName("Drive3").useDefault(false)
+        brandingRepository.upsertWithImages(Branding.builder().tenantSeq(TENANT_SEQ).tabTitle("Stowbase3").serviceName("Stowbase3").useDefault(false)
                 .faviconData(png).faviconContentType("image/png").logoIconData(png).logoIconContentType("image/png")
                 .logoImageData(png).logoImageContentType("image/png").emailLogoData(png).emailLogoContentType("image/png")
                 .registerUserSeq(ADMIN_SEQ).build());
         assertThat(count("SELECT COUNT(*) FROM tb_branding WHERE tenant_seq = ?", TENANT_SEQ)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT favicon_data FROM tb_branding WHERE tenant_seq = ?", byte[].class, TENANT_SEQ)).isEqualTo(png);
         assertThat(jdbc.queryForObject("SELECT email_logo_content_type FROM tb_branding WHERE tenant_seq = ?", String.class, TENANT_SEQ)).isEqualTo("image/png");
-        assertThat(brandingQueryRepository.findMeta(TENANT_SEQ).getServiceName()).isEqualTo("Drive3");
+        assertThat(brandingQueryRepository.findMeta(TENANT_SEQ).getServiceName()).isEqualTo("Stowbase3");
     }
 
     @Test

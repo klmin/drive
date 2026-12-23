@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.resource.request;
+package com.stowbase.api.v1.resource.request;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.docai.label.DocumentTag;
-import com.thinkfree.drive.docai.label.DocumentType;
-import com.thinkfree.drive.resource.enums.ResourceSearchType;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.docai.label.DocumentTag;
+import com.stowbase.docai.label.DocumentType;
+import com.stowbase.resource.enums.ResourceSearchType;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
@@ -39,7 +39,7 @@ public record ResourceListRequest(
         @Schema(
                 title = "List scope",
                 description =
-                        "MY lists one user's Drive; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.")
+                        "MY lists one user's Stowbase; ALL searches all resources visible to you. Use MY with ss and pfs unset to list your own root.")
         @NotNull
         ResourceSearchType st,
 

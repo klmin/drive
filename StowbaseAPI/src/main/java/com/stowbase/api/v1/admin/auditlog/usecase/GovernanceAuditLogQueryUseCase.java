@@ -1,17 +1,17 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.usecase;
+package com.stowbase.api.v1.admin.auditlog.usecase;
 
-import com.thinkfree.drive.api.page.ApiPage;
-import com.thinkfree.drive.api.page.request.PagingRequest;
-import com.thinkfree.drive.api.page.response.PaginationResponse;
-import com.thinkfree.drive.api.v1.admin.auditlog.enums.AuditEventType;
-import com.thinkfree.drive.api.v1.admin.auditlog.exception.AuditLogQueryErrorCode;
-import com.thinkfree.drive.api.v1.admin.auditlog.request.AuditLogSearchRequest;
-import com.thinkfree.drive.api.v1.admin.auditlog.response.AuditLogCsvExport;
-import com.thinkfree.drive.api.v1.admin.auditlog.response.AuditLogCsvWriter;
-import com.thinkfree.drive.api.v1.admin.auditlog.response.AuditLogItemResponse;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.time.DriveTime;
+import com.stowbase.api.page.ApiPage;
+import com.stowbase.api.page.request.PagingRequest;
+import com.stowbase.api.page.response.PaginationResponse;
+import com.stowbase.api.v1.admin.auditlog.enums.AuditEventType;
+import com.stowbase.api.v1.admin.auditlog.exception.AuditLogQueryErrorCode;
+import com.stowbase.api.v1.admin.auditlog.request.AuditLogSearchRequest;
+import com.stowbase.api.v1.admin.auditlog.response.AuditLogCsvExport;
+import com.stowbase.api.v1.admin.auditlog.response.AuditLogCsvWriter;
+import com.stowbase.api.v1.admin.auditlog.response.AuditLogItemResponse;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.time.StowbaseTime;
 import com.thinkfree.governance.sdk.client.EventCsvExport;
 import com.thinkfree.governance.sdk.client.EventListPage;
 import com.thinkfree.governance.sdk.client.GovernanceApiException;
@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
 
 /**
  * 감사 로그(거버넌스 증적) 조회 유스케이스. 프론트 필터를 거버넌스 {@link EventQuery}로 변환해
- * SDK {@link GovernanceClient#listEvents}를 호출하고 Drive 응답 DTO로 변환한다(SDK가 HMAC 서명 처리).
+ * SDK {@link GovernanceClient#listEvents}를 호출하고 Stowbase 응답 DTO로 변환한다(SDK가 HMAC 서명 처리).
  * <p>
  * {@code governance.audit.enabled=true}(= GovernanceClient 빈 존재)일 때만 등록된다.
  */
@@ -300,16 +300,16 @@ public class GovernanceAuditLogQueryUseCase implements AuditLogQueryUseCase {
         if (hasText(req.outcomeStatus())) {
             q.setOutcomeStatus(req.outcomeStatus());
         }
-        // 기간: occurredFrom 이상, occurredTo 미만 → 종료일 포함되게 다음날 00:00(drive.time-zone)로 변환
+        // 기간: occurredFrom 이상, occurredTo 미만 → 종료일 포함되게 다음날 00:00(stowbase.time-zone)로 변환
         if (req.from() != null) {
-            q.setOccurredFrom(DriveTime.startOfDay(req.from()).toString());
+            q.setOccurredFrom(StowbaseTime.startOfDay(req.from()).toString());
         }
         if (req.to() != null) {
-            q.setOccurredTo(DriveTime.endExclusive(req.to()).toString());
+            q.setOccurredTo(StowbaseTime.endExclusive(req.to()).toString());
         }
 
-        // 테넌트 격리: 요청 관리자의 tenantSeq를 scope.id로 넣어 해당 Drive 테넌트 이벤트만 조회한다.
-        // (인입 시 scope.id에 tenantSeq를 String으로 실었으므로 동일 형식으로 필터. Drive가 서버에서 항상 주입하므로
+        // 테넌트 격리: 요청 관리자의 tenantSeq를 scope.id로 넣어 해당 Stowbase 테넌트 이벤트만 조회한다.
+        // (인입 시 scope.id에 tenantSeq를 String으로 실었으므로 동일 형식으로 필터. Stowbase가 서버에서 항상 주입하므로
         //  프론트가 우회할 수 없다 — 거버넌스 격리는 인증 키=거버넌스 테넌트 단위이고 scope는 그 안의 업무 필터다.)
         q.setScopeId(String.valueOf(TenantContext.getOrThrow()));
         return q;

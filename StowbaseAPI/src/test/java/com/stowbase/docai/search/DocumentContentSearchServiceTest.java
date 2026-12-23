@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.search;
+package com.stowbase.docai.search;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -9,13 +9,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.index.FileMatch;
-import com.thinkfree.drive.docai.index.SearchIndex;
-import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.index.FileMatch;
+import com.stowbase.docai.index.SearchIndex;
+import com.stowbase.docai.qa.DocumentAccessGuard;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.partition.PartitionKey;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;

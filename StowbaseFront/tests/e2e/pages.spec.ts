@@ -6,15 +6,15 @@ import type { AccountName } from './support/accounts';
 type Screen = [path: string, heading: string, title?: string];
 
 const USER: Screen[] = [
-    ['home', '최근 문서함', '홈 - Drive'],
-    ['drive', '내 드라이브', '내 드라이브 - Drive'],
-    ['recent', '최근 문서함', '최근 문서함 - Drive'],
-    ['starred', '중요 문서함', '중요 문서함 - Drive'],
-    ['shared', '공유 문서함', '공유 문서함 - Drive'],
-    ['trash', '휴지통 비우기', '휴지통 - Drive'],
-    ['search?q=e2e', '검색 결과', '검색 결과 - Drive'],
-    ['setting?menu=general', '사용자 계정', 'Drive'],
-    ['setting?menu=notifications', '모두 읽음으로 표시', 'Drive'],
+    ['home', '최근 문서함', '홈 - Stowbase'],
+    ['drive', '내 드라이브', '내 드라이브 - Stowbase'],
+    ['recent', '최근 문서함', '최근 문서함 - Stowbase'],
+    ['starred', '중요 문서함', '중요 문서함 - Stowbase'],
+    ['shared', '공유 문서함', '공유 문서함 - Stowbase'],
+    ['trash', '휴지통 비우기', '휴지통 - Stowbase'],
+    ['search?q=e2e', '검색 결과', '검색 결과 - Stowbase'],
+    ['setting?menu=general', '사용자 계정', 'Stowbase'],
+    ['setting?menu=notifications', '모두 읽음으로 표시', 'Stowbase'],
 ];
 const ADMIN: Screen[] = [
     ['account', '계정 설정'],
@@ -48,17 +48,17 @@ const SUPER_ADMIN: Screen[] = [
 const areas: { account: AccountName; root: string; title: string; screens: Screen[] }[] = [
     { account: 'alice', root: '', title: '', screens: USER },
     { account: 'acmeUser', root: `/t/${TENANT}`, title: '', screens: USER },
-    { account: 'admin', root: '/admin', title: 'Admin Portal - Drive', screens: ADMIN },
+    { account: 'admin', root: '/admin', title: 'Admin Portal - Stowbase', screens: ADMIN },
     {
         account: 'acmeAdmin',
         root: `/t/${TENANT}/admin`,
-        title: 'Admin Portal - Drive',
+        title: 'Admin Portal - Stowbase',
         screens: ADMIN,
     },
     {
         account: 'superAdmin',
         root: '/superadmin',
-        title: 'Super Admin Portal - Drive',
+        title: 'Super Admin Portal - Stowbase',
         screens: SUPER_ADMIN,
     },
 ];
@@ -93,13 +93,13 @@ test.describe('화면 이동 안내', () => {
     test('옮긴 화면 제목을 스크린리더에 알린다', async ({ page }) => {
         const announcer = page.getByTestId('route-announcer');
         await page.goto('/home/');
-        await expect(page).toHaveTitle('홈 - Drive');
+        await expect(page).toHaveTitle('홈 - Stowbase');
         await expect(announcer).toBeEmpty();
         for (const menu of ['공유 문서함', '휴지통', '최근 문서함']) {
             await openMenu(page, menu);
-            await expect(announcer).toHaveText(`${menu} - Drive`);
+            await expect(announcer).toHaveText(`${menu} - Stowbase`);
         }
         await page.goBack();
-        await expect(announcer).toHaveText('휴지통 - Drive');
+        await expect(announcer).toHaveText('휴지통 - Stowbase');
     });
 });

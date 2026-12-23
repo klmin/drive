@@ -1,4 +1,4 @@
-package com.thinkfree.drive.branding.dto;
+package com.stowbase.branding.dto;
 
 import lombok.Builder;
 import lombok.Getter;

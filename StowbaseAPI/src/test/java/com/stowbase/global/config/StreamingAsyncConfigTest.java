@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.DisplayName;
@@ -17,7 +17,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class StreamingAsyncConfigTest {
 
     @Test
-    @DisplayName("다운로드 본문은 DriveStream- 스레드에서 실행된다")
+    @DisplayName("다운로드 본문은 StowbaseStream- 스레드에서 실행된다")
     void runsOnStreamThread() throws InterruptedException {
         ThreadPoolTaskExecutor executor = StreamingAsyncConfig.createExecutor(1, 2, new SimpleMeterRegistry());
         try {

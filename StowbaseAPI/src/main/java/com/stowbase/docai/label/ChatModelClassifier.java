@@ -1,10 +1,10 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.llm.ChatCallOptions;
-import com.thinkfree.drive.docai.llm.LlmOutputTruncatedException;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.llm.ChatCallOptions;
+import com.stowbase.docai.llm.LlmOutputTruncatedException;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -36,7 +36,7 @@ public class ChatModelClassifier implements DocumentClassifier {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     private static final String SYSTEM = """
-            You classify documents stored in a company's cloud drive. Reply with JSON only.
+            You classify documents stored in a company's cloud stowbase. Reply with JSON only.
             documentType: the one type that best describes the whole document. Use OTHER when none fits.
             %s
             tags: up to %d topics the document is mainly about, most relevant first. Leave it empty when none clearly applies.
@@ -82,7 +82,7 @@ public class ChatModelClassifier implements DocumentClassifier {
         metrics.llmCalled(METRIC, usage.inputTokens(), usage.outputTokens());
         if (ChatCallOptions.truncated(response)) {
             throw new LlmOutputTruncatedException(
-                    "label response hit the output limit (max-output-tokens=%d, used=%d, model=%s): raise DRIVE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS or lower the reasoning effort"
+                    "label response hit the output limit (max-output-tokens=%d, used=%d, model=%s): raise STOWBASE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS or lower the reasoning effort"
                             .formatted(
                                     property.maxOutputTokens(),
                                     usage.outputTokens(),

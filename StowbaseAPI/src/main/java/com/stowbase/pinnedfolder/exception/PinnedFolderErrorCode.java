@@ -1,6 +1,6 @@
-package com.thinkfree.drive.pinnedfolder.exception;
+package com.stowbase.pinnedfolder.exception;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ErrorCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

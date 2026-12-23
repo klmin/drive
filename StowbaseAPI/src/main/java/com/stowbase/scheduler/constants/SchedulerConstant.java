@@ -1,4 +1,4 @@
-package com.thinkfree.drive.scheduler.constants;
+package com.stowbase.scheduler.constants;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -33,26 +33,26 @@ public class SchedulerConstant {
     // 스토리지 객체 삭제 대기열 — 30초마다(매분 0·30초). 프로퍼티는 테스트 전용 스위치("-" 이면 등록하지 않음 — 테스트가 대기열 행을 직접 확인할 때).
     // 한 실행은 최대 4분(StorageDeletionConstants.RUN_TIME_BUDGET)이라 최대 잠금은 그보다 길게.
     // 최소 잠금은 공통 기본(30초)이면 주기와 같아 한 회차씩 건너뛰므로 이 작업만 10초(WAS 간 시계 차이 대비로는 충분)
-    public static final String CRON_STORAGE_DELETION = "${drive.scheduler.storage-deletion.cron:*/30 * * * * *}";
+    public static final String CRON_STORAGE_DELETION = "${stowbase.scheduler.storage-deletion.cron:*/30 * * * * *}";
     public static final String LOCK_STORAGE_DELETION = "storage_deletion";
     public static final String LOCK_AT_MOST_STORAGE_DELETION = "PT5M";
     public static final String LOCK_AT_LEAST_STORAGE_DELETION = "PT10S";
 
     // 업로드 세션 정리 — 10분마다. 상태 변경 + 정리 등록만(S3 호출 없음). 프로퍼티는 테스트 전용 스위치("-" 이면 등록하지 않음)
     public static final String CRON_UPLOAD_SESSION_CLEANUP =
-            "${drive.scheduler.upload-session-cleanup.cron:0 */10 * * * *}";
+            "${stowbase.scheduler.upload-session-cleanup.cron:0 */10 * * * *}";
     public static final String LOCK_UPLOAD_SESSION_CLEANUP = "upload_session_cleanup";
 
-    // AI 어시스턴트 대화 보존 기간 정리 — 하루 한 번(drive.document.assistant.retention). 문서 AI 가 꺼져 있어도 남은 대화를 지운다
+    // AI 어시스턴트 대화 보존 기간 정리 — 하루 한 번(stowbase.document.assistant.retention). 문서 AI 가 꺼져 있어도 남은 대화를 지운다
     public static final String CRON_AI_CONVERSATION_RETENTION = "0 20 4 * * ?";
     public static final String LOCK_AI_CONVERSATION_RETENTION = "ai_conversation_retention";
 
-    // 메일 대기열 — 시각이 됐는데 남아 있는 메일이 있으면 일꾼을 깨우고(drive.mail.wake-interval), 만료·보관 기간이 지난 행을 10분마다 정리한다. 프로퍼티는 테스트 전용 스위치
+    // 메일 대기열 — 시각이 됐는데 남아 있는 메일이 있으면 일꾼을 깨우고(stowbase.mail.wake-interval), 만료·보관 기간이 지난 행을 10분마다 정리한다. 프로퍼티는 테스트 전용 스위치
     public static final String LOCK_MAIL_WAKE = "mail_wake";
-    public static final String CRON_MAIL_CLEANUP = "${drive.scheduler.mail-cleanup.cron:0 5/10 * * * *}";
+    public static final String CRON_MAIL_CLEANUP = "${stowbase.scheduler.mail-cleanup.cron:0 5/10 * * * *}";
     public static final String LOCK_MAIL_CLEANUP = "mail_cleanup";
 
-    // 감사 로그 보관 기간 정리 — 하루 한 번(drive.audit-log.retention)
+    // 감사 로그 보관 기간 정리 — 하루 한 번(stowbase.audit-log.retention)
     public static final String CRON_AUDIT_LOG_RETENTION = "0 50 4 * * ?";
     public static final String LOCK_AUDIT_LOG_RETENTION = "audit_log_retention";
 }

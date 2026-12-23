@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auditlog.store;
+package com.stowbase.auditlog.store;
 
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
-import com.thinkfree.drive.auditlog.sender.impl.AuditLogPayloadToEventInMapper;
-import com.thinkfree.drive.jooq.tables.records.TbAuditLogRecord;
+import com.stowbase.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.sender.impl.AuditLogPayloadToEventInMapper;
+import com.stowbase.jooq.tables.records.TbAuditLogRecord;
 import com.thinkfree.governance.sdk.json.jackson.JacksonJsonCodec;
 import com.thinkfree.governance.sdk.model.Scope;
 import java.io.IOException;

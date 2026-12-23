@@ -1,12 +1,12 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.util.exception.ResourceUtilErrorCode;
-import com.thinkfree.drive.util.file.FileExtractResult;
-import com.thinkfree.drive.util.file.FileNameParts;
-import com.thinkfree.drive.util.zip.DownloadZipEntry;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.util.exception.ResourceUtilErrorCode;
+import com.stowbase.util.file.FileExtractResult;
+import com.stowbase.util.file.FileNameParts;
+import com.stowbase.util.zip.DownloadZipEntry;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;

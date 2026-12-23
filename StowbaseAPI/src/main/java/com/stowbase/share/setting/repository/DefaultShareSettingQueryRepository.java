@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.setting.repository;
+package com.stowbase.share.setting.repository;
 
-import com.thinkfree.drive.share.setting.data.ShareSettingData;
+import com.stowbase.share.setting.data.ShareSettingData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;

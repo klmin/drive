@@ -1,7 +1,7 @@
-package com.thinkfree.drive.docai.assistant.route;
+package com.stowbase.docai.assistant.route;
 
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.qa.QaTurn;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.qa.QaTurn;
 import java.util.List;
 
 /**

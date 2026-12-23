@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.admin.loginsetting.request;
+package com.stowbase.api.v1.admin.loginsetting.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.ProviderItemRequest;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.common.loginsetting.request.ProviderItemRequest;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;

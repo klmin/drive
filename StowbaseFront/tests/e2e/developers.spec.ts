@@ -6,14 +6,14 @@ import { adminLogin, tenantWithUser } from './support/signIn';
 import { PASSWORD } from './support/accounts';
 import type { Page } from '@playwright/test';
 
-/** developers 처럼 Drive 를 iframe 으로 띄우고, 준비 신호를 받으면 API Key 를 넘기는 부모 창 */
+/** developers 처럼 Stowbase 를 iframe 으로 띄우고, 준비 신호를 받으면 API Key 를 넘기는 부모 창 */
 async function openEmbedded(page: Page, entry: string, apiKey: string) {
     const parent = createServer((_, res) => {
         res.setHeader('Content-Type', 'text/html');
         res.end(`<iframe src="${entry}" style="width:1300px;height:800px"></iframe><script>
             addEventListener('message', e => {
-                if (e.data?.type === 'drive:ready')
-                    e.source.postMessage({ type: 'drive:api-key', apiKey: ${JSON.stringify(apiKey)}, prefix: '' }, e.origin);
+                if (e.data?.type === 'stowbase:ready')
+                    e.source.postMessage({ type: 'stowbase:api-key', apiKey: ${JSON.stringify(apiKey)}, prefix: '' }, e.origin);
             });
         </script>`);
     }).listen(0, 'localhost');

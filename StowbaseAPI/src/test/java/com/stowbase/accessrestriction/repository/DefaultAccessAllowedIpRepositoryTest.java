@@ -1,9 +1,9 @@
-package com.thinkfree.drive.accessrestriction.repository;
+package com.stowbase.accessrestriction.repository;
 
-import com.thinkfree.drive.accessrestriction.data.AccessAllowedIpData;
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedIp;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.accessrestriction.data.AccessAllowedIpData;
+import com.stowbase.accessrestriction.entity.AccessAllowedIp;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -107,7 +107,7 @@ class DefaultAccessAllowedIpRepositoryTest extends RepositoryTest {
     void auditFallback() throws Exception {
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         AccessAllowedIp e = AccessAllowedIp.create(TENANT_A, RoleType.USER, "198.51.100.0", 24, ADMIN);
-        java.lang.reflect.Field f = com.thinkfree.drive.global.jpa.audit.BaseRegisterTimeEntity.class.getDeclaredField("registerDate");
+        java.lang.reflect.Field f = com.stowbase.global.jpa.audit.BaseRegisterTimeEntity.class.getDeclaredField("registerDate");
         f.setAccessible(true);
         f.set(e, null);
         repository.insertAll(List.of(e));

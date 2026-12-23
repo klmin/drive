@@ -1,16 +1,16 @@
-package com.thinkfree.drive.api.v1.file.converter;
+package com.stowbase.api.v1.file.converter;
 
-import com.thinkfree.drive.api.v1.file.request.FileCopyRequest;
-import com.thinkfree.drive.api.v1.file.request.FileDownloadRequest;
-import com.thinkfree.drive.api.v1.file.request.FileMoveRequest;
-import com.thinkfree.drive.api.v1.file.request.FileRenameRequest;
-import com.thinkfree.drive.api.v1.file.request.FileUploadRequest;
-import com.thinkfree.drive.api.v1.file.request.FileViewRequest;
-import com.thinkfree.drive.application.file.command.FileCopyCommand;
-import com.thinkfree.drive.application.file.command.FileDownloadCommand;
-import com.thinkfree.drive.application.resource.command.ResourceMoveCommand;
-import com.thinkfree.drive.application.resource.command.ResourceRenameCommand;
-import com.thinkfree.drive.application.file.command.FileUploadCommand;
+import com.stowbase.api.v1.file.request.FileCopyRequest;
+import com.stowbase.api.v1.file.request.FileDownloadRequest;
+import com.stowbase.api.v1.file.request.FileMoveRequest;
+import com.stowbase.api.v1.file.request.FileRenameRequest;
+import com.stowbase.api.v1.file.request.FileUploadRequest;
+import com.stowbase.api.v1.file.request.FileViewRequest;
+import com.stowbase.application.file.command.FileCopyCommand;
+import com.stowbase.application.file.command.FileDownloadCommand;
+import com.stowbase.application.resource.command.ResourceMoveCommand;
+import com.stowbase.application.resource.command.ResourceRenameCommand;
+import com.stowbase.application.file.command.FileUploadCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

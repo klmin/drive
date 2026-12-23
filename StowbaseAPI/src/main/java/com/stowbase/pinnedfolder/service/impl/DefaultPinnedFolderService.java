@@ -1,17 +1,17 @@
-package com.thinkfree.drive.pinnedfolder.service.impl;
+package com.stowbase.pinnedfolder.service.impl;
 
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.pinnedfolder.converter.PinnedFolderConverter;
-import com.thinkfree.drive.pinnedfolder.dto.PinnedFolderSaveDto;
-import com.thinkfree.drive.pinnedfolder.exception.PinnedFolderErrorCode;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteResourceQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteUserResourcesQuery;
-import com.thinkfree.drive.pinnedfolder.repository.PinnedFolderRepository;
-import com.thinkfree.drive.pinnedfolder.service.PinnedFolderFindService;
-import com.thinkfree.drive.pinnedfolder.service.PinnedFolderService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.pinnedfolder.converter.PinnedFolderConverter;
+import com.stowbase.pinnedfolder.dto.PinnedFolderSaveDto;
+import com.stowbase.pinnedfolder.exception.PinnedFolderErrorCode;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourceQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteUserResourcesQuery;
+import com.stowbase.pinnedfolder.repository.PinnedFolderRepository;
+import com.stowbase.pinnedfolder.service.PinnedFolderFindService;
+import com.stowbase.pinnedfolder.service.PinnedFolderService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -50,13 +50,13 @@ public class DefaultPinnedFolderService implements PinnedFolderService {
     private void lockAndCount(int userSeq){
         var pinnedFolderCountQuery = pinnedFolderConverter.toPinnedFolderCountQuery(userSeq);
         var count = pinnedFolderRepository.countByUserForUpdate(pinnedFolderCountQuery);
-        DriveAssert.throwIfGreaterOrEqual(count, MAX_PINNED_FOLDER_COUNT, PinnedFolderErrorCode.LIMIT_EXCEEDED);
+        StowbaseAssert.throwIfGreaterOrEqual(count, MAX_PINNED_FOLDER_COUNT, PinnedFolderErrorCode.LIMIT_EXCEEDED);
     }
     
     @Override
     public void unpinFolder(PinnedFolderDeleteQuery query) {
         var result = pinnedFolderRepository.deletePinnedFolder(query);
-        DriveAssert.throwIfZero(result, PinnedFolderErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfZero(result, PinnedFolderErrorCode.DELETE_FAIL);
     }
     
     @Override

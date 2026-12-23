@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.superadmin.basedomain.usecase;
+package com.stowbase.api.v1.superadmin.basedomain.usecase;
 
-import com.thinkfree.drive.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
-import com.thinkfree.drive.api.v1.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.basedomain.result.BaseDomainUpsertResult;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.basedomain.service.BaseDomainService;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.tenant.service.TenantService;
+import com.stowbase.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
+import com.stowbase.api.v1.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.result.BaseDomainUpsertResult;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.basedomain.service.BaseDomainService;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.tenant.service.TenantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

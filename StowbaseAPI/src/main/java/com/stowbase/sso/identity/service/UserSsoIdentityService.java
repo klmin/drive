@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.identity.service;
+package com.stowbase.sso.identity.service;
 
-import com.thinkfree.drive.sso.identity.dto.UserSsoIdentitySaveDto;
+import com.stowbase.sso.identity.dto.UserSsoIdentitySaveDto;
 
 import java.time.Instant;
 import java.util.List;

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.restclient.interceptor;
+package com.stowbase.restclient.interceptor;
 
-import com.thinkfree.drive.app.enums.AppProfile;
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.app.enums.AppProfile;
+import com.stowbase.constants.StowbaseConstants;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpRequest;
@@ -97,7 +97,7 @@ public class RestRequestInterceptor implements ClientHttpRequestInterceptor {
         
         return Stream.of(
                         MediaType.APPLICATION_JSON,
-                        MediaType.valueOf(DriveConstants.CEPH_API_MEDIA_TYPE)
+                        MediaType.valueOf(StowbaseConstants.CEPH_API_MEDIA_TYPE)
                      )
                      .anyMatch(headers.getContentType()::isCompatibleWith);
 

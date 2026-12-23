@@ -1,19 +1,19 @@
-package com.thinkfree.drive.resource.share.repository;
+package com.stowbase.resource.share.repository;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
-import com.thinkfree.drive.resource.share.data.ResourceSharedData;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.resource.share.data.ResourceSharedData;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -169,7 +169,7 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
         assertThat(a.getRegisterDate()).isNotNull();
         assertThat(a.getUpdateUserId()).isNull();
         assertThat(a.getUpdateUserStatus()).isNull();
-        assertThat(a.getUpdateDate()).isEqualTo(DriveTime.toInstant(LocalDateTime.of(2026, 1, 10, 0, 0)));
+        assertThat(a.getUpdateDate()).isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 10, 0, 0)));
         assertThat(a.getRecentUpdateDate()).isNull();
 
         ResourceSharedData b = rows.get(1);
@@ -179,7 +179,7 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
         ResourceSharedData c = rows.get(2);
         assertThat(c.getResourceType()).isEqualTo(ResourceType.FILE);
         assertThat(c.getSizeByte()).isEqualTo(30L);
-        assertThat(c.getRecentUpdateDate()).as("뷰어의 최근열람").isEqualTo(DriveTime.toInstant(LocalDateTime.of(2026, 6, 1, 0, 0)));
+        assertThat(c.getRecentUpdateDate()).as("뷰어의 최근열람").isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 6, 1, 0, 0)));
 
         assertThat(seqs(repository.findAllByShared(list(10).build()))).as("정렬 미지정 = 이름 순").containsExactly(alpha, beta, cTxt, dPdf);
         assertThat(seqs(repository.findAllByShared(list(2).build()))).as("LIMIT").containsExactly(alpha, beta);
@@ -216,8 +216,8 @@ class DefaultResourceShareQueryRepositoryTest extends RepositoryTest {
         assertThat(seqs(repository.findAllByShared(list(10).resourceType(ResourceType.FOLDER).build()))).containsExactly(alpha, beta);
         assertThat(seqs(repository.findAllByShared(list(10).userId("share-owner").build()))).hasSize(4);
         assertThat(seqs(repository.findAllByShared(list(10).userId("nobody").build()))).isEmpty();
-        assertThat(seqs(repository.findAllByShared(list(10).from(DriveTime.startOfDay(LocalDate.of(2026, 2, 1))).to(DriveTime.endExclusive(LocalDate.of(2026, 3, 1))).build()))).containsExactly(cTxt, dPdf);
-        assertThat(seqs(repository.findAllByShared(list(10).from(DriveTime.startOfDay(LocalDate.of(2026, 2, 1))).to(DriveTime.endExclusive(null)).build()))).as("둘 다 있어야 적용").hasSize(4);
+        assertThat(seqs(repository.findAllByShared(list(10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 2, 1))).to(StowbaseTime.endExclusive(LocalDate.of(2026, 3, 1))).build()))).containsExactly(cTxt, dPdf);
+        assertThat(seqs(repository.findAllByShared(list(10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 2, 1))).to(StowbaseTime.endExclusive(null)).build()))).as("둘 다 있어야 적용").hasSize(4);
 
         assertThat(repository.findAllByShared(list(10).parentFolderSeq(null).build())).as("parent_folder_seq = NULL → 0건(구 XML 동형)").isEmpty();
         assertThat(repository.findAllByShared(list(10).userSeq(viewer).build())).as("다른 소유자").isEmpty();

@@ -1,10 +1,10 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
-import static com.thinkfree.drive.docai.label.DocumentLabelJooq.D;
-import static com.thinkfree.drive.jooq.Tables.TB_DOCUMENT_INDEX;
+import static com.stowbase.docai.label.DocumentLabelJooq.D;
+import static com.stowbase.jooq.Tables.TB_DOCUMENT_INDEX;
 
-import com.thinkfree.drive.docai.model.DocumentIndexStatus;
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.partition.PartitionKey;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;

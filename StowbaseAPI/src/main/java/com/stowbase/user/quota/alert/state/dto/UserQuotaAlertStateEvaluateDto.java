@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.quota.alert.state.dto;
+package com.stowbase.user.quota.alert.state.dto;
 
 import lombok.Builder;
 import lombok.Getter;

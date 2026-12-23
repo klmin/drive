@@ -1,7 +1,7 @@
-package com.thinkfree.drive.resource.repository;
+package com.stowbase.resource.repository;
 
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

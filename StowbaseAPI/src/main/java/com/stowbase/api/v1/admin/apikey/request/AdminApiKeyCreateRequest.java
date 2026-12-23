@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.apikey.request;
+package com.stowbase.api.v1.admin.apikey.request;
 
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -17,9 +17,9 @@ import java.util.List;
  */
 public record AdminApiKeyCreateRequest(
         /* 미지정 시 본인. 지정 시 자기 테넌트에 속한 계정이어야 함 */
-        @Schema(title = "User ID", description = "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+        @Schema(title = "User ID", description = "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
         Integer userSeq,
-        @Schema(title = "API Key name", description = "Name used to identify this API Key in Drive.")
+        @Schema(title = "API Key name", description = "Name used to identify this API Key in Stowbase.")
         @NotBlank
         @Size(max = 100)
         String keyName,

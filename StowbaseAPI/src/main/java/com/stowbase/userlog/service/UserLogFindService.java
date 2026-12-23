@@ -1,13 +1,13 @@
-package com.thinkfree.drive.userlog.service;
+package com.stowbase.userlog.service;
 
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.page.response.CursorPaginationResponse;
-import com.thinkfree.drive.auditlog.store.AuditLogRepository;
-import com.thinkfree.drive.jooq.tables.records.TbAuditLogRecord;
-import com.thinkfree.drive.userlog.data.UserLogData;
-import com.thinkfree.drive.userlog.enums.ActivityType;
-import com.thinkfree.drive.userlog.enums.ActorType;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.page.response.CursorPaginationResponse;
+import com.stowbase.auditlog.store.AuditLogRepository;
+import com.stowbase.jooq.tables.records.TbAuditLogRecord;
+import com.stowbase.userlog.data.UserLogData;
+import com.stowbase.userlog.enums.ActivityType;
+import com.stowbase.userlog.enums.ActorType;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

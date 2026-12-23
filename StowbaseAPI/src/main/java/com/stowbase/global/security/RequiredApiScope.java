@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
+import com.stowbase.apikey.enums.ApiKeyScope;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

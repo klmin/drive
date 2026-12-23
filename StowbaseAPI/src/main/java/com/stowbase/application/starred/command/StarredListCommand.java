@@ -1,9 +1,9 @@
-package com.thinkfree.drive.application.starred.command;
+package com.stowbase.application.starred.command;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortField;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 
 import java.time.LocalDate;

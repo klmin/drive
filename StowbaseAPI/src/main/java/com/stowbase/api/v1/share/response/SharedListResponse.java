@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.share.response;
+package com.stowbase.api.v1.share.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 
@@ -30,7 +30,7 @@ public record SharedListResponse
         Boolean isLocked,
         Boolean isStarred,
         Long starredSeq,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant shareDate,
         Boolean canView,
         Boolean canEdit,
@@ -41,24 +41,24 @@ public record SharedListResponse
         String shareTargetRegisterUserId,
         String shareTargetRegisterUserName,
         UserStatus shareTargetRegisterUserStatus,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant shareTargetRegisterDate,
         String shareTargetUpdateUserId,
         String shareTargetUpdateUserName,
         UserStatus shareTargetUpdateUserStatus,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant shareTargetUpdateDate,
         String resourceRegisterUserId,
         String resourceRegisterUserName,
         UserStatus resourceRegisterUserStatus,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant resourceRegisterDate,
         String resourceUpdateUserId,
         String resourceUpdateUserName,
         UserStatus resourceUpdateUserStatus,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant resourceUpdateDate,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant recentUpdateDate
 )
 {

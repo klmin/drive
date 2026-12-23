@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.user.service;
+package com.stowbase.cleanup.user.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,32 +8,32 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.application.trash.TrashUseCase;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.cleanup.tenant.service.TenantDeletionService;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.resource.data.ResourceIdentity;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.service.ResourceService;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.upload.session.repository.UploadLockRepository;
-import com.thinkfree.drive.upload.session.service.UploadCommitService;
-import com.thinkfree.drive.user.admin.service.AdminUserService;
-import com.thinkfree.drive.user.dto.UserUpdateDto;
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserLanguage;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
+import com.stowbase.application.trash.TrashUseCase;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.cleanup.tenant.service.TenantDeletionService;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.resource.data.ResourceIdentity;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.service.ResourceService;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.upload.session.repository.UploadLockRepository;
+import com.stowbase.upload.session.service.UploadCommitService;
+import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.dto.UserUpdateDto;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserLanguage;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.service.UserService;
+import com.stowbase.user.token.repository.PasswordResetTokenRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -63,7 +63,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * 삭제가 파일 행부터 지우면 서로 기다려 교착이 되고, 모아 둔 스토리지 키에 없는 새 파일이 남는다.
  * 실제 커밋이 필요해 Testcontainers 에 커밋하고 끝에 지운다.
  */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @DisplayName("사용자·테넌트 삭제와 업로드 동시 실행")
 class UserDeletionConcurrencyIntegrationTest {
 
@@ -143,8 +143,8 @@ class UserDeletionConcurrencyIntegrationTest {
                     "INSERT INTO tb_tenant (tenant_name, tenant_type, user_mode, status, login_type, register_user_seq) "
                             + "VALUES ('삭제 동시성', 'SYSTEM_MANAGED', 'MULTI', 'ACTIVE', 'LOCAL', ?) RETURNING tenant_seq",
                     Integer.class,
-                    DriveFixtures.SUPER_ADMIN);
-            var fixtures = DriveFixtures.of(jdbc);
+                    StowbaseFixtures.SUPER_ADMIN);
+            var fixtures = StowbaseFixtures.of(jdbc);
             user = fixtures.user(tenant, RoleType.USER, "삭제될 사용자");
             jdbc.update("UPDATE tb_user SET total_quota_byte = 1000 WHERE user_seq = ?", user);
             file = fixtures.file(user, null, "before.txt");
@@ -188,7 +188,7 @@ class UserDeletionConcurrencyIntegrationTest {
         Future<?> deleting = tx.execute(status -> {
             uploadLocks.lockUser(user);
             Future<?> started = startAndAwaitBlocked(deletion);
-            long added = DriveFixtures.of(jdbc).file(user, null, "during.txt");
+            long added = StowbaseFixtures.of(jdbc).file(user, null, "during.txt");
             jdbc.update(
                     "UPDATE tb_resource SET resource_save_name = ? WHERE user_seq = ? AND resource_seq = ?",
                     key,
@@ -239,7 +239,7 @@ class UserDeletionConcurrencyIntegrationTest {
     @EnumSource(Deletion.class)
     @DisplayName("고정된 폴더를 휴지통으로 보내는 중에 삭제가 시작돼도 교착 없이 둘 다 끝난다")
     void noDeadlockWithFolderTrash(Deletion deletion) throws Exception {
-        long folder = tx.execute(status -> DriveFixtures.of(jdbc).folder(user, null, "pinned"));
+        long folder = tx.execute(status -> StowbaseFixtures.of(jdbc).folder(user, null, "pinned"));
         jdbc.update(
                 "INSERT INTO tb_pinned_folder (user_seq, resource_seq, shared_by_user_seq) VALUES (?, ?, ?)",
                 user,
@@ -267,7 +267,7 @@ class UserDeletionConcurrencyIntegrationTest {
         jdbc.update("UPDATE tb_user SET status = ? WHERE user_seq = ?", change.from, user);
 
         Future<?> changing = tx.execute(status -> {
-            userDeletion.deleteUserDirectly(user, DriveFixtures.SUPER_ADMIN);
+            userDeletion.deleteUserDirectly(user, StowbaseFixtures.SUPER_ADMIN);
             return startAndAwaitBlocked(() -> apply(change));
         });
 
@@ -294,7 +294,7 @@ class UserDeletionConcurrencyIntegrationTest {
     @Test
     @DisplayName("여러 사용자는 요청·저장 순서와 상관없이 번호 순으로 잠근다")
     void locksUsersInSeqOrder() throws Exception {
-        int later = tx.execute(status -> DriveFixtures.of(jdbc).user(tenant, RoleType.USER, "번호가 큰 사용자"));
+        int later = tx.execute(status -> StowbaseFixtures.of(jdbc).user(tenant, RoleType.USER, "번호가 큰 사용자"));
         // 번호가 작은 행을 다시 써서 저장 위치를 뒤로 보낸다 — ORDER BY 가 없으면 큰 번호부터 잠근다
         jdbc.update("UPDATE tb_user SET user_name = '뒤로' WHERE user_seq = ?", user);
         try {
@@ -314,7 +314,7 @@ class UserDeletionConcurrencyIntegrationTest {
     }
 
     private void apply(AccountChange change) {
-        int admin = DriveFixtures.SUPER_ADMIN;
+        int admin = StowbaseFixtures.SUPER_ADMIN;
         switch (change) {
             case RESTORE -> adminUsers.restoreUser(user);
             case WITHDRAW -> users.withdraw(user, Instant.now(), Instant.now());
@@ -350,7 +350,7 @@ class UserDeletionConcurrencyIntegrationTest {
     @Test
     @DisplayName("삭제가 끝난 사용자에게는 폴더를 만들지 않는다")
     void noFolderForDeletedUser() {
-        userDeletion.deleteUserDirectly(user, DriveFixtures.SUPER_ADMIN);
+        userDeletion.deleteUserDirectly(user, StowbaseFixtures.SUPER_ADMIN);
         var folder = FolderUploadDto.builder()
                 .userSeq(user)
                 .ownerSeq(user)
@@ -365,7 +365,7 @@ class UserDeletionConcurrencyIntegrationTest {
     @Test
     @DisplayName("삭제가 끝난 사용자에게는 업로드를 커밋하지 않는다")
     void noUploadForDeletedUser() {
-        userDeletion.deleteUserDirectly(user, DriveFixtures.SUPER_ADMIN);
+        userDeletion.deleteUserDirectly(user, StowbaseFixtures.SUPER_ADMIN);
         var upload = FileUploadDto.builder()
                 .userSeq(user)
                 .ownerSeq(user)
@@ -402,9 +402,9 @@ class UserDeletionConcurrencyIntegrationTest {
     private Future<?> startAndAwaitBlocked(Deletion deletion) {
         return startAndAwaitBlocked(() -> {
             if (deletion == Deletion.USER) {
-                userDeletion.deleteUserDirectly(user, DriveFixtures.SUPER_ADMIN);
+                userDeletion.deleteUserDirectly(user, StowbaseFixtures.SUPER_ADMIN);
             } else {
-                tenantDeletion.deleteTenant(tenant, DriveFixtures.SUPER_ADMIN);
+                tenantDeletion.deleteTenant(tenant, StowbaseFixtures.SUPER_ADMIN);
             }
         });
     }

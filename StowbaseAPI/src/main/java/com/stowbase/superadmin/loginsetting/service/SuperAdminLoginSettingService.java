@@ -1,6 +1,6 @@
-package com.thinkfree.drive.superadmin.loginsetting.service;
+package com.stowbase.superadmin.loginsetting.service;
 
-import com.thinkfree.drive.superadmin.loginsetting.dto.SuperAdminLoginSettingUpsertDto;
+import com.stowbase.superadmin.loginsetting.dto.SuperAdminLoginSettingUpsertDto;
 
 public interface SuperAdminLoginSettingService {
     void upsert(SuperAdminLoginSettingUpsertDto dto);

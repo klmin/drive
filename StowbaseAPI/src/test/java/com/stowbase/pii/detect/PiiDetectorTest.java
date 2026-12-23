@@ -1,4 +1,4 @@
-package com.thinkfree.drive.pii.detect;
+package com.stowbase.pii.detect;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

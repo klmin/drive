@@ -1,23 +1,23 @@
-package com.thinkfree.drive.auditlog.store;
+package com.stowbase.auditlog.store;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
-import com.thinkfree.drive.api.page.request.PagingRequest;
-import com.thinkfree.drive.api.v1.admin.auditlog.enums.AuditEventType;
-import com.thinkfree.drive.api.v1.admin.auditlog.request.AuditLogSearchRequest;
-import com.thinkfree.drive.api.v1.admin.auditlog.response.AuditLogItemResponse;
-import com.thinkfree.drive.api.v1.admin.auditlog.usecase.AuditLogQueryUseCase;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.config.AuditLogProperty;
-import com.thinkfree.drive.auditlog.context.AuditLogContext;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auditlog.enums.EventCategory;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.global.exception.ApiException;
-import com.thinkfree.drive.global.security.TenantContext;
+import com.stowbase.api.page.request.PagingRequest;
+import com.stowbase.api.v1.admin.auditlog.enums.AuditEventType;
+import com.stowbase.api.v1.admin.auditlog.request.AuditLogSearchRequest;
+import com.stowbase.api.v1.admin.auditlog.response.AuditLogItemResponse;
+import com.stowbase.api.v1.admin.auditlog.usecase.AuditLogQueryUseCase;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.config.AuditLogProperty;
+import com.stowbase.auditlog.context.AuditLogContext;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.auditlog.enums.EventCategory;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.global.exception.ApiException;
+import com.stowbase.global.security.TenantContext;
 import com.zaxxer.hikari.HikariDataSource;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -41,7 +41,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.transaction.annotation.Transactional;
 
 /** 감사 로그의 DB 저장 — 업무 트랜잭션과의 관계, 테넌트별 조회, 내보내기, 보관 기간 */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @TestPropertySource(properties = "governance.audit.enabled=false")
 @Import(AuditLogStoreIntegrationTest.Work.class)
 class AuditLogStoreIntegrationTest {

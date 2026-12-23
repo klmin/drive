@@ -1,15 +1,15 @@
-package com.thinkfree.drive.thumbnail.service;
+package com.stowbase.thumbnail.service;
 
-import com.thinkfree.drive.cleanup.storage.service.StorageDeletionService;
-import com.thinkfree.drive.malware.exception.MalwareBlockedException;
-import com.thinkfree.drive.render.RenderException;
-import com.thinkfree.drive.render.RenderProcessException;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.thumbnail.config.ThumbnailProperty;
-import com.thinkfree.drive.thumbnail.model.ThumbnailStatus;
-import com.thinkfree.drive.thumbnail.render.ThumbnailRenderer;
-import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository;
-import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository.Source;
+import com.stowbase.cleanup.storage.service.StorageDeletionService;
+import com.stowbase.malware.exception.MalwareBlockedException;
+import com.stowbase.render.RenderException;
+import com.stowbase.render.RenderProcessException;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.thumbnail.config.ThumbnailProperty;
+import com.stowbase.thumbnail.model.ThumbnailStatus;
+import com.stowbase.thumbnail.render.ThumbnailRenderer;
+import com.stowbase.thumbnail.repository.ThumbnailRepository;
+import com.stowbase.thumbnail.repository.ThumbnailRepository.Source;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -127,7 +127,7 @@ public class ThumbnailGenerator {
             repository.complete(key, status, reason, Instant.now());
         });
         meterRegistry
-                .counter("drive.thumbnail.generated", "result", status.name().toLowerCase(Locale.ROOT))
+                .counter("stowbase.thumbnail.generated", "result", status.name().toLowerCase(Locale.ROOT))
                 .increment();
     }
 

@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.superadmin.user.controller;
+package com.stowbase.api.v1.superadmin.user.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.superadmin.user.request.SuperAdminUserSearchRequest;
-import com.thinkfree.drive.api.v1.superadmin.user.response.SuperAdminUserSearchResponse;
-import com.thinkfree.drive.api.v1.superadmin.user.usecase.SuperAdminUserUseCase;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.superadmin.user.request.SuperAdminUserSearchRequest;
+import com.stowbase.api.v1.superadmin.user.response.SuperAdminUserSearchResponse;
+import com.stowbase.api.v1.superadmin.user.usecase.SuperAdminUserUseCase;
+import com.stowbase.global.config.externalapi.ExternalApi;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

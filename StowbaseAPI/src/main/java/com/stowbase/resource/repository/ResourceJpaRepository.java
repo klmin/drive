@@ -1,13 +1,13 @@
-package com.thinkfree.drive.resource.repository;
+package com.stowbase.resource.repository;
 
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.data.ResourceLinkTokenData;
-import com.thinkfree.drive.resource.data.ResourcePathData;
-import com.thinkfree.drive.resource.data.ResourceStorageKeyData;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.data.ResourceLinkTokenData;
+import com.stowbase.resource.data.ResourcePathData;
+import com.stowbase.resource.data.ResourceStorageKeyData;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
 import java.util.Collection;
@@ -55,7 +55,7 @@ interface ResourceJpaRepository extends JpaRepository<Resource, Long> {
 
     /** 리소스 한 행 DTO 선택 머리(공유 토큰 제외) — 영속 컨텍스트에 안 올림(10-12 단계 4) */
     String SELECT_DETAIL =
-            "select new com.thinkfree.drive.resource.data.ResourceDetailData(r.resourceSeq, r.userSeq, r.ownerSeq, r.latestOwnerSeq, r.resourceType, "
+            "select new com.stowbase.resource.data.ResourceDetailData(r.resourceSeq, r.userSeq, r.ownerSeq, r.latestOwnerSeq, r.resourceType, "
                     + "r.parentFolderSeq, r.deleteFolderSeq, r.resourceName, r.originalFileName, r.resourceSaveName, r.fullPathSeq, r.fullPath, r.currentVersionNumber, "
                     + "r.versionRegisterDate, r.copyNumber, r.isDelete, r.isLocked, r.lockedDate, r.ext, r.contentType, r.sizeByte, "
                     + "r.registerUserSeq, r.registerDate, r.updateUserSeq, r.updateDate) from Resource r ";
@@ -114,7 +114,7 @@ interface ResourceJpaRepository extends JpaRepository<Resource, Long> {
     /** 공유 링크 get-or-create — 리소스 토큰 + 소유자 테넌트(구 JdbcClient tb_user INNER JOIN, 5차 패스) */
     @Transactional(readOnly = true)
     @Query(
-            "select new com.thinkfree.drive.resource.data.ResourceLinkTokenData(r.shareToken, u.tenantSeq) from Resource r "
+            "select new com.stowbase.resource.data.ResourceLinkTokenData(r.shareToken, u.tenantSeq) from Resource r "
                     + "join User u on u.userSeq = r.userSeq where r.userSeq = :userSeq and r.resourceSeq = :resourceSeq and r.isDelete = :isDelete")
     Optional<ResourceLinkTokenData> findShareTokenForLink(
             @Param("userSeq") Integer userSeq,
@@ -125,7 +125,7 @@ interface ResourceJpaRepository extends JpaRepository<Resource, Long> {
 
     /** 폴더와 그 하위 전부(full_path_seq 접두 일치) — 파티션 키 user_seq 로 한 파티션만 */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.resource.data.ResourcePathData(r.resourceSeq, r.userSeq) from Resource r "
+    @Query("select new com.stowbase.resource.data.ResourcePathData(r.resourceSeq, r.userSeq) from Resource r "
             + "where r.userSeq = :userSeq and r.fullPathSeq like concat(:fullPathSeq, '%') and r.isDelete = :isDelete")
     List<ResourcePathData> findFolderAndDescendants(
             @Param("userSeq") Integer userSeq,
@@ -134,7 +134,7 @@ interface ResourceJpaRepository extends JpaRepository<Resource, Long> {
 
     /** 계정 완전 삭제 — 스토리지에서 지울 키(저장 이름이 아직 없는 행 제외) */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.resource.data.ResourceStorageKeyData(r.resourceSaveName) from Resource r "
+    @Query("select new com.stowbase.resource.data.ResourceStorageKeyData(r.resourceSaveName) from Resource r "
             + "where r.userSeq in :userSeqList and r.resourceSaveName is not null")
     List<ResourceStorageKeyData> findStorageKeysByUserSeqIn(@Param("userSeqList") Collection<Integer> userSeqList);
 

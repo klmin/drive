@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.provider.query;
+package com.stowbase.sso.provider.query;
 
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import lombok.Builder;
 import lombok.Getter;
 

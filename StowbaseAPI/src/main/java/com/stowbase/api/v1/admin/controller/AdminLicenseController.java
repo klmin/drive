@@ -1,22 +1,22 @@
-package com.thinkfree.drive.api.v1.admin.controller;
+package com.stowbase.api.v1.admin.controller;
 
-import com.thinkfree.drive.global.annotation.ParameterDoc;
+import com.stowbase.global.annotation.ParameterDoc;
 import com.hancom.weboffice.common.license.exception.LicenseException;
 import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.response.LicenseAuthResultResponse;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.license.auth.result.LicenseAuthResult;
-import com.thinkfree.drive.license.auth.service.LicenseAuthService;
-import com.thinkfree.drive.license.dto.LicenseErrorResponse;
-import com.thinkfree.drive.license.exception.ResultCode;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.license.service.SeatLicenseService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.response.LicenseAuthResultResponse;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.license.auth.result.LicenseAuthResult;
+import com.stowbase.license.auth.service.LicenseAuthService;
+import com.stowbase.license.dto.LicenseErrorResponse;
+import com.stowbase.license.exception.ResultCode;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.license.service.SeatLicenseService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -50,7 +50,7 @@ public class AdminLicenseController {
             description = "Uploads the license file for the current tenant. The tenant must allow license management.")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @TenantFeatureRequired(TenantFeature.LICENSE_MANAGE)
-    public ResponseEntity<ApiResponse<Void>> registerLicense(@ParameterDoc(title = "License file", description = "Choose the Drive license file to upload.") @RequestParam(value = "licenseFile") MultipartFile licenseFile) {
+    public ResponseEntity<ApiResponse<Void>> registerLicense(@ParameterDoc(title = "License file", description = "Choose the Stowbase license file to upload.") @RequestParam(value = "licenseFile") MultipartFile licenseFile) {
         byte[] licenseBlob;
         try {
             licenseBlob = licenseFile.getBytes();
@@ -71,7 +71,7 @@ public class AdminLicenseController {
         LicenseAuthResult authResult = licenseAuthService.authenticateManually(TenantContext.getOrThrow());
         return ApiResponse.success(new LicenseAuthResultResponse(
                 authResult.status().name(),
-                authResult.successAt() == null ? null : DriveTime.toLocal(authResult.successAt()).format(AUTH_TIME_FORMAT),
+                authResult.successAt() == null ? null : StowbaseTime.toLocal(authResult.successAt()).format(AUTH_TIME_FORMAT),
                 authResult.errorCode()));
     }
 

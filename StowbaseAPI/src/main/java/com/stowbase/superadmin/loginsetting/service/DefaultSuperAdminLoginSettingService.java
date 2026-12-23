@@ -1,8 +1,8 @@
-package com.thinkfree.drive.superadmin.loginsetting.service;
+package com.stowbase.superadmin.loginsetting.service;
 
-import com.thinkfree.drive.superadmin.loginsetting.converter.SuperAdminLoginSettingConverter;
-import com.thinkfree.drive.superadmin.loginsetting.dto.SuperAdminLoginSettingUpsertDto;
-import com.thinkfree.drive.superadmin.loginsetting.repository.SuperAdminLoginSettingRepository;
+import com.stowbase.superadmin.loginsetting.converter.SuperAdminLoginSettingConverter;
+import com.stowbase.superadmin.loginsetting.dto.SuperAdminLoginSettingUpsertDto;
+import com.stowbase.superadmin.loginsetting.repository.SuperAdminLoginSettingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

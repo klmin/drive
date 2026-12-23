@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.usecase;
+package com.stowbase.api.v1.admin.auditlog.usecase;
 
-import com.thinkfree.drive.global.exception.ApiException;
+import com.stowbase.global.exception.ApiException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Semaphore;

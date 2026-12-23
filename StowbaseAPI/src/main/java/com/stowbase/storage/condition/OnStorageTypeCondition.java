@@ -1,6 +1,6 @@
-package com.thinkfree.drive.storage.condition;
+package com.stowbase.storage.condition;
 
-import com.thinkfree.drive.storage.enums.StorageType;
+import com.stowbase.storage.enums.StorageType;
 import org.springframework.context.annotation.Condition;
 import org.springframework.context.annotation.ConditionContext;
 import org.springframework.core.type.AnnotatedTypeMetadata;

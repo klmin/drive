@@ -1,7 +1,7 @@
-package com.thinkfree.drive.license.repository;
+package com.stowbase.license.repository;
 
-import com.thinkfree.drive.jooq.tables.records.TbLicenseRecord;
-import com.thinkfree.drive.license.data.LicenseAuthResultData;
+import com.stowbase.jooq.tables.records.TbLicenseRecord;
+import com.stowbase.license.data.LicenseAuthResultData;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.InsertOnDuplicateSetMoreStep;
@@ -10,7 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 
-import static com.thinkfree.drive.jooq.Tables.TB_LICENSE;
+import static com.stowbase.jooq.Tables.TB_LICENSE;
 import static org.jooq.impl.DSL.currentInstant;
 import static org.jooq.impl.DSL.excluded;
 import static org.jooq.impl.DSL.val;

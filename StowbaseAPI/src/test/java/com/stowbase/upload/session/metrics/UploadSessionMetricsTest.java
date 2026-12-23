@@ -1,6 +1,6 @@
-package com.thinkfree.drive.upload.session.metrics;
+package com.stowbase.upload.session.metrics;
 
-import com.thinkfree.drive.upload.session.enums.UploadSessionFailReason;
+import com.stowbase.upload.session.enums.UploadSessionFailReason;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

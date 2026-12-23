@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.request;
+package com.stowbase.api.v1.superadmin.tenant.request;
 
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
-import com.thinkfree.drive.user.entity.User;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.user.entity.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

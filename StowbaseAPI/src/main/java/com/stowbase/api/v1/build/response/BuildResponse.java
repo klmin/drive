@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.build.response;
+package com.stowbase.api.v1.build.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 

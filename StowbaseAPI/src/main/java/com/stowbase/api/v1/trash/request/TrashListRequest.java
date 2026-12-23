@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.trash.request;
+package com.stowbase.api.v1.trash.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.trash.enums.TrashSortField;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.trash.enums.TrashSortField;
 import org.hibernate.validator.constraints.Length;
 
 import java.time.LocalDate;

@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.branding.usecase;
+package com.stowbase.api.v1.branding.usecase;
 
-import com.thinkfree.drive.api.v1.branding.response.BrandingMetaResponse;
-import com.thinkfree.drive.branding.exception.BrandingErrorCode;
-import com.thinkfree.drive.branding.properties.BrandingProperty;
-import com.thinkfree.drive.branding.service.BrandingFindService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.result.LicensePlanResult;
-import com.thinkfree.drive.license.service.LicenseService;
+import com.stowbase.api.v1.branding.response.BrandingMetaResponse;
+import com.stowbase.branding.exception.BrandingErrorCode;
+import com.stowbase.branding.properties.BrandingProperty;
+import com.stowbase.branding.service.BrandingFindService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.result.LicensePlanResult;
+import com.stowbase.license.service.LicenseService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

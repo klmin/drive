@@ -1,6 +1,6 @@
-package com.thinkfree.drive.common.converter;
+package com.stowbase.common.converter;
 
-import com.thinkfree.drive.trash.enums.TrashSortField;
+import com.stowbase.trash.enums.TrashSortField;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 

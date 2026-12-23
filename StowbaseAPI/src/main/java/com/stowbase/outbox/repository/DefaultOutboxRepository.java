@@ -1,8 +1,8 @@
-package com.thinkfree.drive.outbox.repository;
+package com.stowbase.outbox.repository;
 
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.model.OutboxMessage;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.model.OutboxMessage;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.JSONB;
@@ -16,7 +16,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 
-import static com.thinkfree.drive.jooq.Tables.TB_OUTBOX_EVENT;
+import static com.stowbase.jooq.Tables.TB_OUTBOX_EVENT;
 
 /**
  * tb_outbox_event(jOOQ). 전역 대기열이라 테넌트 조건이 없다 — 행 자체가 user_seq 를 싣고 컨슈머가 그 사용자 범위로만 처리한다.

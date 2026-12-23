@@ -1,12 +1,12 @@
-package com.thinkfree.drive.pii.share;
+package com.stowbase.pii.share;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.pii.detect.PiiType;
-import com.thinkfree.drive.pii.share.PiiExposureRepository.HighRiskFile;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.pii.detect.PiiType;
+import com.stowbase.pii.share.PiiExposureRepository.HighRiskFile;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -140,7 +140,7 @@ class PiiExposureRepositoryTest extends RepositoryTest {
     private int otherTenant() {
         String slug = "pii-partner-" + System.nanoTime();
         return jdbc.queryForObject("INSERT INTO tb_tenant (tenant_name, domain, subdomain, register_user_seq) VALUES (?, ?, ?, 1) RETURNING tenant_seq",
-                                   Integer.class, slug, slug + ".drive.test", slug);
+                                   Integer.class, slug, slug + ".stowbase.test", slug);
     }
 
     /** owner 의 리소스에 공유 하나(대상이 있으면 한 명) — expireSql 은 SQL 식(null 이면 만료 없음) */

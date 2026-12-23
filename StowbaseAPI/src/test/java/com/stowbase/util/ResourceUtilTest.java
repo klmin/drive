@@ -1,6 +1,6 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
-import com.thinkfree.drive.util.file.FileNameParts;
+import com.stowbase.util.file.FileNameParts;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 

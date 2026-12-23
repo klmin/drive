@@ -1,12 +1,12 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.auth.exception.AuthErrorCode;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.user.enums.RoleType;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -40,9 +40,9 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
 
     @BeforeEach
     void issueValidApiKey() {
-        var fixtures = DriveFixtures.of(jdbc);
-        int user = fixtures.user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "키 사용자");
-        validApiKey = fixtures.apiKey(DriveFixtures.DEFAULT_TENANT, user, RoleType.USER, EnumSet.of(ApiKeyScope.READ));
+        var fixtures = StowbaseFixtures.of(jdbc);
+        int user = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "키 사용자");
+        validApiKey = fixtures.apiKey(StowbaseFixtures.DEFAULT_TENANT, user, RoleType.USER, EnumSet.of(ApiKeyScope.READ));
     }
 
     @Nested
@@ -187,22 +187,22 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
 
         @Test
         @Transactional
-        @DisplayName("유효한 ApiKey + 키 역할과 같은 X-Drive-Role → 200")
+        @DisplayName("유효한 ApiKey + 키 역할과 같은 X-Stowbase-Role → 200")
         void protectedPath_validApiKeyWithSameRoleHeader_returns200() throws Exception {
             mockMvc.perform(withHost(MockMvcRequestBuilders.get("/api/v1/users"))
                             .header("Authorization", "Bearer " + validApiKey)
-                            .header("X-Drive-Role", "USER")
+                            .header("X-Stowbase-Role", "USER")
                             .contentType(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isOk());
         }
 
         @Test
-        @DisplayName("유효한 ApiKey + 키 역할과 다른 X-Drive-Role → 401 + API_KEY_INVALID")
+        @DisplayName("유효한 ApiKey + 키 역할과 다른 X-Stowbase-Role → 401 + API_KEY_INVALID")
         void protectedPath_validApiKeyWithOtherRoleHeader_returns401() throws Exception {
             mockMvc.perform(withHost(MockMvcRequestBuilders.get("/api/v1/users"))
                             .header("Authorization", "Bearer " + validApiKey)
-                            .header("X-Drive-Role", "ADMIN")
+                            .header("X-Stowbase-Role", "ADMIN")
                             .contentType(MediaType.APPLICATION_JSON))
                     .andDo(print())
                     .andExpect(status().isUnauthorized())
@@ -216,7 +216,7 @@ class ApiKeyAuthenticationFilterTest extends AbstractMvcTest {
         void protectedPath_validApiKeyOnOtherTenant_returns401() throws Exception {
             String slug = "apikey-other-" + System.nanoTime();
             jdbc.update("INSERT INTO tb_tenant (tenant_name, domain, subdomain, register_user_seq) VALUES (?, ?, ?, 1)",
-                    slug, slug + ".drive.thinkfree.com", slug);
+                    slug, slug + ".stowbase.example.com", slug);
 
             setTestTenant(slug);
             try {

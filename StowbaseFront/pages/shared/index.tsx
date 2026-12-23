@@ -445,7 +445,7 @@ export default function Shared() {
 
     useVvh();
 
-    useWindowMessage(() => getListItems(true), 'drive_reload');
+    useWindowMessage(() => getListItems(true), 'stowbase_reload');
 
     return (
         <>

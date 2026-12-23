@@ -1,8 +1,8 @@
-package com.thinkfree.drive.cleanup.tenant.service;
+package com.stowbase.cleanup.tenant.service;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.exception.TenantErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.admin.accessrestriction.usecase;
+package com.stowbase.api.v1.admin.accessrestriction.usecase;
 
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedIpService;
-import com.thinkfree.drive.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.accessrestriction.service.AccessAllowedIpService;
+import com.stowbase.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

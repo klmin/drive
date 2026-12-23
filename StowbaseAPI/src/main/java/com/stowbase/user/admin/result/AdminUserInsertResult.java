@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.admin.result;
+package com.stowbase.user.admin.result;
 
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.user.enums.RoleType;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
@@ -25,7 +25,7 @@ import java.util.Set;
  * MockMvc 요청은 같은 스레드·같은 트랜잭션에서 돌아 아직 커밋하지 않은 데이터를 본다.
  * seq 는 IDENTITY 로 받으므로 다른 테스트 데이터와 부딪히지 않는다.
  */
-public final class DriveFixtures {
+public final class StowbaseFixtures {
 
     /** 기본 테넌트(V1 시드, SELF_MANAGED). DOMAIN·SUBDOMAIN 은 비어 있다 — 주소가 필요하면 {@link #tenantAddresses()} */
     public static final int DEFAULT_TENANT = 1;
@@ -39,35 +39,35 @@ public final class DriveFixtures {
 
     /** {@link #tenantAddresses()} 가 기본 테넌트에 주는 주소 — AbstractMvcTest.DEFAULT_TEST_HOST 와 같다 */
     public static final String DEFAULT_SLUG = "default";
-    public static final String DEFAULT_DOMAIN = "default.drive.thinkfree.com";
+    public static final String DEFAULT_DOMAIN = "default.stowbase.example.com";
     /** {@link #tenantAddresses()} 가 만드는 두 번째 테넌트 — AbstractMvcTest.DEFAULT_ADD_TEST_HOST 와 같다 */
     public static final String DEFAULT_ADD_SLUG = "default-add";
-    public static final String DEFAULT_ADD_DOMAIN = "default-add.drive.thinkfree.com";
+    public static final String DEFAULT_ADD_DOMAIN = "default-add.stowbase.example.com";
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
     private final JdbcTemplate jdbc;
     private final HostTenantCache hostTenantCache;
 
-    private DriveFixtures(JdbcTemplate jdbc, HostTenantCache hostTenantCache) {
+    private StowbaseFixtures(JdbcTemplate jdbc, HostTenantCache hostTenantCache) {
         this.jdbc = jdbc;
         this.hostTenantCache = hostTenantCache;
     }
 
-    public static DriveFixtures of(JdbcTemplate jdbc) {
-        return new DriveFixtures(jdbc, null);
+    public static StowbaseFixtures of(JdbcTemplate jdbc) {
+        return new StowbaseFixtures(jdbc, null);
     }
 
     /** 테넌트 주소를 바꾸는 픽스처({@link #tenantAddresses()})를 쓸 때 — 주소 → 테넌트 캐시를 비워야 한다 */
-    public static DriveFixtures of(JdbcTemplate jdbc, HostTenantCache hostTenantCache) {
-        return new DriveFixtures(jdbc, hostTenantCache);
+    public static StowbaseFixtures of(JdbcTemplate jdbc, HostTenantCache hostTenantCache) {
+        return new StowbaseFixtures(jdbc, hostTenantCache);
     }
 
     // ---------------------------------------------------------------- 테넌트
 
     /**
-     * 기본 테넌트(1)에 SUBDOMAIN default·DOMAIN default.drive.thinkfree.com 을 주고,
-     * 두 번째 테넌트 default-add(DOMAIN default-add.drive.thinkfree.com)를 만든다. 두 번째 테넌트 seq 를 돌려준다.
+     * 기본 테넌트(1)에 SUBDOMAIN default·DOMAIN default.stowbase.example.com 을 주고,
+     * 두 번째 테넌트 default-add(DOMAIN default-add.stowbase.example.com)를 만든다. 두 번째 테넌트 seq 를 돌려준다.
      * <p>
      * 두 번째 테넌트는 SYSTEM_MANAGED 로 둔다: 주소가 맞지 않는 요청의 fallback 은 "활성 SELF_MANAGED 테넌트가 하나뿐일 때" 만
      * 동작하므로(TenantSeqResolver) SELF_MANAGED 를 하나 더 만들면 테스트 안의 fallback 요청이 달라진다.
@@ -78,7 +78,7 @@ public final class DriveFixtures {
     public int tenantAddresses() {
         requireTransaction();
         if (hostTenantCache == null) {
-            throw new IllegalStateException("tenantAddresses 는 DriveFixtures.of(jdbc, hostTenantCache) 로 만든다");
+            throw new IllegalStateException("tenantAddresses 는 StowbaseFixtures.of(jdbc, hostTenantCache) 로 만든다");
         }
         jdbc.update("UPDATE tb_tenant SET subdomain = ?, domain = ? WHERE tenant_seq = ?", DEFAULT_SLUG, DEFAULT_DOMAIN, DEFAULT_TENANT);
         Integer tenantSeq = jdbc.queryForObject(
@@ -96,7 +96,7 @@ public final class DriveFixtures {
         requireTransaction();
         Integer userSeq = jdbc.queryForObject(
                 "INSERT INTO tb_user (tenant_seq, user_id, user_name, status, register_user_seq) "
-                        + "VALUES (?, 'fixture-' || gen_random_uuid() || '@drive.test', ?, 'ACTIVE', ?) "
+                        + "VALUES (?, 'fixture-' || gen_random_uuid() || '@stowbase.test', ?, 'ACTIVE', ?) "
                         + "RETURNING user_seq",
                 Integer.class, tenantSeq, name, SUPER_ADMIN);
         jdbc.update("INSERT INTO tb_user_role (user_seq, role_type, register_user_seq) VALUES (?, ?, ?)",
@@ -228,7 +228,7 @@ public final class DriveFixtures {
     /** 공유 컨테이너에 테스트 데이터가 커밋돼 남지 않도록 트랜잭션 밖 호출을 막는다 */
     private static void requireTransaction() {
         if (!TransactionSynchronizationManager.isActualTransactionActive()) {
-            throw new IllegalStateException("DriveFixtures 는 테스트 트랜잭션(@Transactional) 안에서만 쓴다 — 롤백되지 않으면 공유 DB 에 남는다");
+            throw new IllegalStateException("StowbaseFixtures 는 테스트 트랜잭션(@Transactional) 안에서만 쓴다 — 롤백되지 않으면 공유 DB 에 남는다");
         }
     }
 }

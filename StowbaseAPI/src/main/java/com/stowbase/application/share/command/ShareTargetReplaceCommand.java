@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.share.command;
+package com.stowbase.application.share.command;
 
 import java.util.List;
 

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.upload.session.enums;
+package com.stowbase.upload.session.enums;
 
 /** FAILED 세션의 사유 — 성공 아닌 끝 상태는 정리 방식이 같아 상태 하나 + 사유로 구분한다. */
 public enum UploadSessionFailReason {

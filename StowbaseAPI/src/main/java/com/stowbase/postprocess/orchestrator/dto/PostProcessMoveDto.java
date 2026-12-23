@@ -1,8 +1,8 @@
-package com.thinkfree.drive.postprocess.orchestrator.dto;
+package com.stowbase.postprocess.orchestrator.dto;
 
-import com.thinkfree.drive.postprocess.enums.MoveContextType;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareCleanupAction;
+import com.stowbase.postprocess.enums.MoveContextType;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareCleanupAction;
 
 import java.time.Instant;
 import java.util.List;

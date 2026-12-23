@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.share.command;
+package com.stowbase.application.share.command;
 
-import com.thinkfree.drive.application.share.validation.ShareTargetValidationItem;
+import com.stowbase.application.share.validation.ShareTargetValidationItem;
 
 /**
  * 공유 대상 1건 (교체 커맨드 항목) — 웹 ShareTargetRequestItem(us/cv/...)의 application 등가물.

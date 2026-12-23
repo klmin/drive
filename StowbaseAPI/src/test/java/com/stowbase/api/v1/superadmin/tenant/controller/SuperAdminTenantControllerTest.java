@@ -1,16 +1,16 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.controller;
+package com.stowbase.api.v1.superadmin.tenant.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
     }
     
     @Test
-    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void list() {
 
         Integer ps = 20;
@@ -49,7 +49,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
     }
     
     @Test
-    @Disabled("dev DB 고정 데이터 의존(TENANT_001) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(TENANT_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void find() {
 
         Integer tenantSeq = 27;
@@ -77,13 +77,13 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
 
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(QUOTA_004) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(QUOTA_004) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create() {
         var request = new SuperAdminTenantCreateRequest(
                 "테스트 테넌트20111",
                 "test-2011",
                 1,
-                "admin-test2011@thinkfree.com",
+                "admin-test2011@example.com",
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
@@ -97,13 +97,13 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
 
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(QUOTA_004) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(QUOTA_004) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_withAllowedIps() {
         var request = new SuperAdminTenantCreateRequest(
                 "test16",
                 "test16",
                 2,
-                "admin-test556@thinkfree.com",
+                "admin-test556@example.com",
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
@@ -121,7 +121,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "  ",
                 "test-blank",
                 1,
-                "admin@thinkfree.com",
+                "admin@example.com",
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
@@ -139,7 +139,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "test-domain-blank",
                 "  ",
                 1,
-                "admin@thinkfree.com",
+                "admin@example.com",
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
@@ -159,7 +159,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "test-domain-invalid",
                 "Invalid_Domain!",
                 1,
-                "admin@thinkfree.com",
+                "admin@example.com",
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
@@ -196,7 +196,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
                 "test-ips-null",
                 "test-ips-null",
                 1,
-                "admin@thinkfree.com",
+                "admin@example.com",
                 "관리자",
                 "Test1234!",
                 1073741824L, // 1GB
@@ -210,7 +210,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
 
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(TENANT_001) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(TENANT_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void update() {
         Integer tenantSeq = 17;
         String url = StringUtil.buildUrl(tenantSeq);
@@ -230,7 +230,7 @@ class SuperAdminTenantControllerTest extends AbstractMvcTest {
 
     @Test
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(BASE_DOMAIN_001) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(BASE_DOMAIN_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void update_withAllowedIps() {
         Integer tenantSeq = 1;
         String url = StringUtil.buildUrl(tenantSeq);

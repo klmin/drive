@@ -1,43 +1,43 @@
-package com.thinkfree.drive.resource.service.impl;
+package com.stowbase.resource.service.impl;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.resource.contract.ResourceBrief;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.data.ResourceCopyNumbers;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.dto.NumberedNameRequestDto;
-import com.thinkfree.drive.resource.dto.ResourceMoveDto;
-import com.thinkfree.drive.resource.dto.ResourceRenameDto;
-import com.thinkfree.drive.resource.dto.ResourceRestoreDto;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.NameConflictPolicy;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.model.NumberedResourceName;
-import com.thinkfree.drive.resource.model.ResourceMoveContext;
-import com.thinkfree.drive.resource.model.ResourceVersionHierarchyStats;
-import com.thinkfree.drive.resource.query.*;
-import com.thinkfree.drive.resource.repository.ResourceNamingLockRepository;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.resource.result.*;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.resource.service.ResourceLockUnlockService;
-import com.thinkfree.drive.resource.service.ResourceService;
-import com.thinkfree.drive.resource.share.service.ResourceShareTokenService;
-import com.thinkfree.drive.resource.version.converter.ResourceVersionConverter;
-import com.thinkfree.drive.resource.version.service.ResourceVersionFindService;
-import com.thinkfree.drive.resource.version.service.ResourceVersionService;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.util.ResourceUtil;
-import com.thinkfree.drive.util.StringUtil;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.resource.contract.ResourceBrief;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.data.ResourceCopyNumbers;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.dto.NumberedNameRequestDto;
+import com.stowbase.resource.dto.ResourceMoveDto;
+import com.stowbase.resource.dto.ResourceRenameDto;
+import com.stowbase.resource.dto.ResourceRestoreDto;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.NameConflictPolicy;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.model.NumberedResourceName;
+import com.stowbase.resource.model.ResourceMoveContext;
+import com.stowbase.resource.model.ResourceVersionHierarchyStats;
+import com.stowbase.resource.query.*;
+import com.stowbase.resource.repository.ResourceNamingLockRepository;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.resource.result.*;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.resource.service.ResourceLockUnlockService;
+import com.stowbase.resource.service.ResourceService;
+import com.stowbase.resource.share.service.ResourceShareTokenService;
+import com.stowbase.resource.version.converter.ResourceVersionConverter;
+import com.stowbase.resource.version.service.ResourceVersionFindService;
+import com.stowbase.resource.version.service.ResourceVersionService;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.util.ResourceUtil;
+import com.stowbase.util.StringUtil;
+import com.stowbase.valid.StowbaseAssert;
 import java.time.Instant;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -67,7 +67,7 @@ public class DefaultResourceService implements ResourceService {
     @Override
     public ResourceDetailData lockResourceForVersioning(long resourceSeq, int userSeq) {
         var resource = resourcerepository.lockResourceForVersioning(resourceSeq, userSeq);
-        DriveAssert.throwIfNull(resource, ResourceErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfNull(resource, ResourceErrorCode.NOT_FOUND);
         return resource;
     }
 
@@ -79,7 +79,7 @@ public class DefaultResourceService implements ResourceService {
     public ResourceDetailData lockActiveUnlocked(long resourceSeq, int ownerSeq, ResourceType type) {
         var resource = resourcerepository.lockVisibleActiveDetail(ownerSeq, resourceSeq);
         var matched = resource != null && (type == null || type == resource.getResourceType()) ? resource : null;
-        DriveAssert.throwIfNull(matched, ResourceErrorCode.NOT_FOUND, Map.of("resourceSeq", resourceSeq));
+        StowbaseAssert.throwIfNull(matched, ResourceErrorCode.NOT_FOUND, Map.of("resourceSeq", resourceSeq));
         if (ResourceType.FOLDER == matched.getResourceType()) {
             resourcerepository.lockSubtree(ownerSeq, matched.getFullPathSeq());
         }
@@ -91,7 +91,7 @@ public class DefaultResourceService implements ResourceService {
     public void delete(long resourceSeq, int userSeq) {
         var deleteQuery = resourceConverter.toDeleteQuery(resourceSeq, userSeq);
         var result = resourcerepository.delete(deleteQuery);
-        DriveAssert.throwIfZero(result, ResourceErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceErrorCode.DELETE_FAIL);
     }
 
     @Override
@@ -101,8 +101,8 @@ public class DefaultResourceService implements ResourceService {
         var result = resourceVersionService.deleteAllVersions(resourceSeq, userSeq);
         // 현재 버전 = 기본값 — 관리 엔티티 변경 감지(W10, 구 메모리 엔티티 + 리포 재로드·flush·detach). 잠금은 위 DTO 잠금이 이미 쥠
         var resource = resourcerepository.findByUserSeqAndResourceSeq(userSeq, resourceSeq);
-        DriveAssert.throwIfNull(resource, ResourceErrorCode.UPDATE_FAIL);
-        resource.applyCurrentVersion(DriveConstants.DEFAULT_VERSION_NUMBER);
+        StowbaseAssert.throwIfNull(resource, ResourceErrorCode.UPDATE_FAIL);
+        resource.applyCurrentVersion(StowbaseConstants.DEFAULT_VERSION_NUMBER);
         // 이벤트 시각 = Service 가 정한 현재 시각(W10 H7·결정 X — 구 감사 write-back)
         var occurredDatetime = Instant.now();
         return new ResourceDeleteResult(
@@ -196,7 +196,7 @@ public class DefaultResourceService implements ResourceService {
     @Override
     public void updateIsDeleteByFile(long resourceSeq, int userSeq) {
         var resource = resourcerepository.findByUserSeqAndResourceSeq(userSeq, resourceSeq);
-        DriveAssert.throwIfNull(resource, ResourceErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfNull(resource, ResourceErrorCode.DELETE_FAIL);
         resource.applyDeleteState(Boolean.TRUE);
         outboxAppender.append(OutboxEvent.trashed(userSeq, resourceSeq));
     }
@@ -204,7 +204,7 @@ public class DefaultResourceService implements ResourceService {
     @Override
     public void updateIsDeleteByFullPathSeq(ResourceDeleteStateQuery query) {
         var result = resourcerepository.updateIsDeleteByFullPathSeq(query);
-        DriveAssert.throwIfZero(result, ResourceErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceErrorCode.DELETE_FAIL);
         outboxAppender.append(OutboxEvent.trashed(query.getUserSeq(), query.getResourceSeq()));
     }
 
@@ -257,7 +257,7 @@ public class DefaultResourceService implements ResourceService {
                 && (resourceType == null || resourceType == resource.getResourceType())
                 && (isDelete == null || isDelete.equals(resource.getIsDelete()));
         var matched = matches ? resource : null;
-        DriveAssert.throwIfNull(matched, ResourceErrorCode.NOT_FOUND, Map.of("resourceSeq", resourceSeq));
+        StowbaseAssert.throwIfNull(matched, ResourceErrorCode.NOT_FOUND, Map.of("resourceSeq", resourceSeq));
         return matched;
     }
 
@@ -296,7 +296,7 @@ public class DefaultResourceService implements ResourceService {
     @Override
     public void deleteByResourceSeqList(ResourceDeleteSeqListQuery query) {
         var result = resourcerepository.deleteByResourceSeqList(query);
-        DriveAssert.throwIfZero(result, ResourceErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfZero(result, ResourceErrorCode.DELETE_FAIL);
     }
 
     /** 저장(IDENTITY 즉시 INSERT·관리 상태) 뒤 저장 이름(원본 키 + PK) — 커밋 때 변경 감지 UPDATE(W10, 구 재로드 → flush → detach) */
@@ -319,7 +319,7 @@ public class DefaultResourceService implements ResourceService {
         var resourcesUserUpdateQuery =
                 resourceConverter.toResourcesUserUpdateQuery(userSeq, targetUserSeq, resourceSeqList);
         var updateResult = resourcerepository.updateUserSeqForResources(resourcesUserUpdateQuery);
-        DriveAssert.throwIfZero(updateResult, ResourceErrorCode.UPDATE_FAIL);
+        StowbaseAssert.throwIfZero(updateResult, ResourceErrorCode.UPDATE_FAIL);
     }
 
     private void applyCopyNameToResource(
@@ -381,7 +381,7 @@ public class DefaultResourceService implements ResourceService {
                 .filter(Objects::nonNull)
                 .distinct()
                 .sorted()
-                .forEach(seq -> DriveAssert.throwIfFalse(
+                .forEach(seq -> StowbaseAssert.throwIfFalse(
                         resourceNamingLockRepository.lockUser(seq), UserErrorCode.USER_NOT_FOUND));
     }
 
@@ -407,10 +407,10 @@ public class DefaultResourceService implements ResourceService {
      */
     private void lockNamingScope(Long parentFolderSeq, int userSeq) {
         if (parentFolderSeq == null) {
-            DriveAssert.throwIfFalse(resourceNamingLockRepository.lockUser(userSeq), UserErrorCode.USER_NOT_FOUND);
+            StowbaseAssert.throwIfFalse(resourceNamingLockRepository.lockUser(userSeq), UserErrorCode.USER_NOT_FOUND);
             return;
         }
-        DriveAssert.throwIfFalse(
+        StowbaseAssert.throwIfFalse(
                 resourceNamingLockRepository.lockLiveFolder(userSeq, parentFolderSeq), ResourceErrorCode.NOT_FOUND);
     }
 
@@ -782,8 +782,8 @@ public class DefaultResourceService implements ResourceService {
             parentFullPathSeq = parentResource.getFullPathSeq();
         }
 
-        var fullPath = parentFullPath + resource.getResourceName() + DriveConstants.PATH_SEPARATOR;
-        var fullPathSeq = parentFullPathSeq + resource.getResourceSeq() + DriveConstants.PATH_SEPARATOR;
+        var fullPath = parentFullPath + resource.getResourceName() + StowbaseConstants.PATH_SEPARATOR;
+        var fullPathSeq = parentFullPathSeq + resource.getResourceSeq() + StowbaseConstants.PATH_SEPARATOR;
 
         resource.changeFolderPath(fullPath, fullPathSeq);
 

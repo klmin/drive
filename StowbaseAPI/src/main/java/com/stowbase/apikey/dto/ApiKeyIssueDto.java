@@ -1,6 +1,6 @@
-package com.thinkfree.drive.apikey.dto;
+package com.stowbase.apikey.dto;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 import lombok.Builder;
 import lombok.Getter;
 

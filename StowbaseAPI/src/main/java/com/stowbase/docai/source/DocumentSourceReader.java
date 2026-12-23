@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.source;
+package com.stowbase.docai.source;
 
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -12,8 +12,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_USER;
 
 /**
  * 문서 AI 가 읽는 리소스 현재 상태(jOOQ, 읽기 전용). 모든 조회가 user_seq(파티션 키)로 범위를 좁힌다.
@@ -99,7 +99,7 @@ public class DocumentSourceReader {
         if (fullPathSeq == null || fullPathSeq.isBlank()) {
             return List.of();
         }
-        return Arrays.stream(fullPathSeq.split(DriveConstants.PATH_SEPARATOR))
+        return Arrays.stream(fullPathSeq.split(StowbaseConstants.PATH_SEPARATOR))
                      .filter(s -> !s.isBlank())
                      .map(Long::valueOf)
                      .toList();

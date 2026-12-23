@@ -1,6 +1,6 @@
-package com.thinkfree.drive.notification.event.service;
+package com.stowbase.notification.event.service;
 
-import com.thinkfree.drive.notification.event.dto.NotificationEventSaveDto;
+import com.stowbase.notification.event.dto.NotificationEventSaveDto;
 
 import java.util.List;
 

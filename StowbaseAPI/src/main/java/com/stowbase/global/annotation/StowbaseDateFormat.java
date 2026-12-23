@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global.annotation;
+package com.stowbase.global.annotation;
 
 import com.fasterxml.jackson.annotation.JacksonAnnotationsInside;
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 
 import java.lang.annotation.*;
 
@@ -10,6 +10,6 @@ import java.lang.annotation.*;
 @JacksonAnnotationsInside
 @Target({ ElementType.FIELD, ElementType.METHOD, ElementType.ANNOTATION_TYPE })
 @Retention(RetentionPolicy.RUNTIME)
-@JsonFormat(pattern = DriveConstants.YYYY_MM_DD)
-public @interface DriveDateFormat {
+@JsonFormat(pattern = StowbaseConstants.YYYY_MM_DD)
+public @interface StowbaseDateFormat {
 }

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.bootstrap;
+package com.stowbase.global.bootstrap;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
@@ -6,12 +6,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * 설치 직후 1회성 초기 설정(외부 주입) — {@link InitialSetupRunner} 가 Flyway 마이그레이션 뒤 기동 시 적용한다.
  * 값이 비어 있으면 해당 항목은 건너뛴다. 이미 값이 있는 DB 는 덮어쓰지 않는다(관리자가 화면에서 바꾼 값 보존).
  * 대상 테넌트는 고정하지 않고 활성 자체관리 테넌트가 하나뿐일 때 그 테넌트로 정한다(첫 설치면 1).
- * 기본값은 application.yml {@code drive.initial-setup} 에 둔다.
+ * 기본값은 application.yml {@code stowbase.initial-setup} 에 둔다.
  *
  * @param licenseFile 라이선스 파일(.tfl) 경로(설치기가 마운트) — 대상 테넌트에 라이선스가 없을 때만 등록
  * @param office office(TFO) 연결 — 대상 테넌트에 office 설정이 없을 때만 저장
  */
-@ConfigurationProperties("drive.initial-setup")
+@ConfigurationProperties("stowbase.initial-setup")
 public record InitialSetupProperty(
         String licenseFile,
         Office office

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.auth.model.LoginTokenClaims;
-import com.thinkfree.drive.auth.token.blacklist.query.BlacklistFindQuery;
-import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenFindService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.auth.model.LoginTokenClaims;
+import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
+import com.stowbase.auth.token.blacklist.service.BlacklistTokenFindService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.user.enums.RoleType;
 import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -39,7 +39,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        // 화면 역할(X-Drive-Role) 이름의 쿠키만 읽는다 — Authorization 헤더는 보지 않는다(API Key 용)
+        // 화면 역할(X-Stowbase-Role) 이름의 쿠키만 읽는다 — Authorization 헤더는 보지 않는다(API Key 용)
         // 재발급 경로는 refresh 쿠키, 그 외는 access 쿠키
         boolean reissue = SecurityPaths.TOKEN_REISSUE_MATCHER.matches(request);
         Optional<RoleType> cookieRoleOpt = AuthCookieManager.resolveCookieRole(request);

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.exception;
+package com.stowbase.global.exception;
 
-import com.thinkfree.drive.util.LogSafe;
+import com.stowbase.util.LogSafe;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;

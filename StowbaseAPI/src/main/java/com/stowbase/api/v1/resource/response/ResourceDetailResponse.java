@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.resource.response;
+package com.stowbase.api.v1.resource.response;
 
-import com.thinkfree.drive.docai.label.DocumentTag;
-import com.thinkfree.drive.docai.label.DocumentType;
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.malware.model.MalwareScanStatus;
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.pii.detect.PiiType;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.docai.label.DocumentTag;
+import com.stowbase.docai.label.DocumentType;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.malware.model.MalwareScanStatus;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.pii.detect.PiiType;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;
@@ -40,11 +40,11 @@ public record ResourceDetailResponse(
         String resourceRegisterUserId,
         String resourceRegisterUserName,
         UserStatus resourceRegisterUserStatus,
-        @DriveDateTimeFormat Instant resourceRegisterDate,
+        @StowbaseDateTimeFormat Instant resourceRegisterDate,
         String resourceUpdateUserId,
         String resourceUpdateUserName,
         UserStatus resourceUpdateUserStatus,
-        @DriveDateTimeFormat Instant resourceUpdateDate,
+        @StowbaseDateTimeFormat Instant resourceUpdateDate,
 
         @Schema(
                 title = "Malware scan status",

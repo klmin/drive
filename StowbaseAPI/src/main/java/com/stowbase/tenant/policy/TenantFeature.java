@@ -1,4 +1,4 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
 /**
  * 테넌트 유형·사용자 모드에 따라 막힐 수 있는 기능 — 호출부는 기능만 말하고, 어느 유형·모드에서 막는지는 {@link DefaultTenantPolicy} 규칙 표가 정한다.

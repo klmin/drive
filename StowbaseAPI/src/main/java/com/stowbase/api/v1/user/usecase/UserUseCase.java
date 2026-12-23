@@ -1,16 +1,16 @@
-package com.thinkfree.drive.api.v1.user.usecase;
+package com.stowbase.api.v1.user.usecase;
 
-import com.thinkfree.drive.api.v1.user.converter.UserResponseConverter;
-import com.thinkfree.drive.api.v1.user.request.UserSearchRequest;
-import com.thinkfree.drive.api.v1.user.response.UserQuotaResponse;
-import com.thinkfree.drive.api.v1.user.response.UserResponse;
-import com.thinkfree.drive.api.v1.user.response.UserSearchResponse;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.upload.session.service.UploadSessionTxService;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.api.v1.user.converter.UserResponseConverter;
+import com.stowbase.api.v1.user.request.UserSearchRequest;
+import com.stowbase.api.v1.user.response.UserQuotaResponse;
+import com.stowbase.api.v1.user.response.UserResponse;
+import com.stowbase.api.v1.user.response.UserSearchResponse;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.upload.session.service.UploadSessionTxService;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

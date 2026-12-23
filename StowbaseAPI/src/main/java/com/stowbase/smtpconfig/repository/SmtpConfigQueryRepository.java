@@ -1,6 +1,6 @@
-package com.thinkfree.drive.smtpconfig.repository;
+package com.stowbase.smtpconfig.repository;
 
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
 
 /**
  * tb_smtp_config 읽기 — {@code SmtpConfigFindService} 가 주입. 쓰기는 {@link SmtpConfigRepository}.

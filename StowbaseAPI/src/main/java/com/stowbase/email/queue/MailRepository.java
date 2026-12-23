@@ -1,14 +1,14 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
-import static com.thinkfree.drive.jooq.Tables.TB_MAIL;
-import static com.thinkfree.drive.jooq.Tables.TB_OUTBOX_EVENT;
+import static com.stowbase.jooq.Tables.TB_MAIL;
+import static com.stowbase.jooq.Tables.TB_OUTBOX_EVENT;
 import static org.jooq.impl.DSL.inline;
 import static org.jooq.impl.DSL.min;
 import static org.jooq.impl.DSL.notExists;
 import static org.jooq.impl.DSL.selectOne;
 
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.outbox.model.AggregateType;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.outbox.model.AggregateType;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.util.zip;
+package com.stowbase.util.zip;
 
 public record DownloadZipEntry
 (

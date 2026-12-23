@@ -1,6 +1,6 @@
-package com.thinkfree.drive.tenant.properties;
+package com.stowbase.tenant.properties;
 
-import com.thinkfree.drive.tenant.enums.TenantResolutionMode;
+import com.stowbase.tenant.enums.TenantResolutionMode;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.ConstructorBinding;
 

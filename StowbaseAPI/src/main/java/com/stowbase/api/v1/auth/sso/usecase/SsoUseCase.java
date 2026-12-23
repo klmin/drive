@@ -1,38 +1,38 @@
-package com.thinkfree.drive.api.v1.auth.sso.usecase;
+package com.stowbase.api.v1.auth.sso.usecase;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.api.v1.auth.sso.converter.SsoRequestConverter;
-import com.thinkfree.drive.api.v1.auth.sso.converter.SsoResponseConverter;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoOidcCallbackRequest;
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoSignupRequest;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoCallbackResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoJwtLoginResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoLoginStartResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSessionResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSignupResponse;
-import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auth.model.SsoSignupClaims;
-import com.thinkfree.drive.auth.service.LoginConfigService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.signup.registry.SignupRegistry;
-import com.thinkfree.drive.signup.service.SignupService;
-import com.thinkfree.drive.sso.exception.SsoErrorCode;
-import com.thinkfree.drive.sso.protocol.oidc.dto.OidcSignupDto;
-import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
-import com.thinkfree.drive.sso.registry.SsoServiceRegistry;
-import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
-import com.thinkfree.drive.sso.service.SsoJwtLoginService;
-import com.thinkfree.drive.sso.service.SsoOidcLoginGuard;
-import com.thinkfree.drive.sso.service.SsoService;
-import com.thinkfree.drive.sso.session.SsoSessionTokenUseGuard;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.util.LogSafe;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.auth.sso.converter.SsoRequestConverter;
+import com.stowbase.api.v1.auth.sso.converter.SsoResponseConverter;
+import com.stowbase.api.v1.auth.sso.request.SsoOidcCallbackRequest;
+import com.stowbase.api.v1.auth.sso.request.SsoSignupRequest;
+import com.stowbase.api.v1.auth.sso.response.SsoCallbackResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoJwtLoginResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoLoginStartResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoSessionResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoSignupResponse;
+import com.stowbase.application.quota.TenantUserQuotaGuard;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auth.model.SsoSignupClaims;
+import com.stowbase.auth.service.LoginConfigService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.signup.registry.SignupRegistry;
+import com.stowbase.signup.service.SignupService;
+import com.stowbase.sso.exception.SsoErrorCode;
+import com.stowbase.sso.protocol.oidc.dto.OidcSignupDto;
+import com.stowbase.sso.provider.data.SsoProviderDetailData;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.service.SsoProviderFindService;
+import com.stowbase.sso.registry.SsoServiceRegistry;
+import com.stowbase.sso.result.SsoAuthorizationStart;
+import com.stowbase.sso.service.SsoJwtLoginService;
+import com.stowbase.sso.service.SsoOidcLoginGuard;
+import com.stowbase.sso.service.SsoService;
+import com.stowbase.sso.session.SsoSessionTokenUseGuard;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.util.LogSafe;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import lombok.RequiredArgsConstructor;
@@ -142,7 +142,7 @@ public class SsoUseCase {
             var result = ssoService.resolveSessionToken(claims);
             log.info(
                     "[SSO] session 교환 결과 : {}",
-                    result.getClass().getSimpleName()); // 결과에 Drive access·refresh 토큰이 있어 타입만
+                    result.getClass().getSimpleName()); // 결과에 Stowbase access·refresh 토큰이 있어 타입만
             return ssoResponseConverter.toSsoSessionResponse(result);
         } catch (JwtException e) {
             log.error("[SSO] 유효하지 않은 ssoSessionToken", e);
@@ -182,7 +182,7 @@ public class SsoUseCase {
         SignupService signupService = signupRegistry.get(signupType);
         OidcSignupDto dto = ssoRequestConverter.toOidcSignupDto(ssoSignupClaims, request);
         // 가입 계정은 기본 할당량(1GB)으로 만들어진다 — 테넌트 총 용량 안에 들어가는지 먼저 본다
-        tenantUserQuotaGuard.ensureAssignable(dto.tenantSeq(), DriveConstants.DEFAULT_USER_QUOTA_BYTE);
+        tenantUserQuotaGuard.ensureAssignable(dto.tenantSeq(), StowbaseConstants.DEFAULT_USER_QUOTA_BYTE);
         var result = signupService.signup(dto);
         return ssoResponseConverter.toSsoSignupResponse(result);
     }
@@ -197,10 +197,10 @@ public class SsoUseCase {
     }
 
     @AuditLog
-    public SsoJwtLoginResponse jwtLogin(String externalToken, String driveAccessToken) {
+    public SsoJwtLoginResponse jwtLogin(String externalToken, String stowbaseAccessToken) {
         int tenantSeq = TenantContext.getOrThrow();
         loginConfigService.validateLoginType(tenantSeq, LoginType.JWT);
-        var result = ssoJwtLoginService.login(externalToken, driveAccessToken, tenantSeq);
+        var result = ssoJwtLoginService.login(externalToken, stowbaseAccessToken, tenantSeq);
         return ssoResponseConverter.toSsoJwtLoginResponse(result);
     }
 }

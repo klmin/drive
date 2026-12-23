@@ -1,7 +1,7 @@
-package com.thinkfree.drive.superadmin.loginsetting.repository;
+package com.stowbase.superadmin.loginsetting.repository;
 
-import com.thinkfree.drive.superadmin.loginsetting.data.SuperAdminLoginSettingData;
-import com.thinkfree.drive.superadmin.loginsetting.entity.SuperAdminLoginSetting;
+import com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData;
+import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,7 +15,7 @@ import java.util.Optional;
 interface SuperAdminLoginSettingJpaRepository extends JpaRepository<SuperAdminLoginSetting, Integer> {
 
     /** PK 한 행(싱글턴) — DTO 로 받아 엔티티를 영속 컨텍스트에 올리지 않는다 */
-    @Query("select new com.thinkfree.drive.superadmin.loginsetting.data.SuperAdminLoginSettingData(s.superAdminLoginSettingSeq, s.loginType, s.isEnforced, "
+    @Query("select new com.stowbase.superadmin.loginsetting.data.SuperAdminLoginSettingData(s.superAdminLoginSettingSeq, s.loginType, s.isEnforced, "
             + "s.registerUserSeq, s.registerDate, s.updateUserSeq, s.updateDate) from SuperAdminLoginSetting s where s.superAdminLoginSettingSeq = :seq")
     Optional<SuperAdminLoginSettingData> findData(@Param("seq") Integer seq);
 }

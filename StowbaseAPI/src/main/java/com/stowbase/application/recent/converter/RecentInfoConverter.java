@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.recent.converter;
+package com.stowbase.application.recent.converter;
 
-import com.thinkfree.drive.application.recent.info.RecentListInfo;
-import com.thinkfree.drive.recent.data.RecentResourceShareData;
+import com.stowbase.application.recent.info.RecentListInfo;
+import com.stowbase.recent.data.RecentResourceShareData;
 import org.mapstruct.Mapper;
 
 import java.util.List;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.postprocess.share.service;
+package com.stowbase.postprocess.share.service;
 
-import com.thinkfree.drive.postprocess.share.service.dto.*;
+import com.stowbase.postprocess.share.service.dto.*;
 
 public interface SharePostProcessingService {
     void processSharedAndNotify(ShareNotifyDto dto);

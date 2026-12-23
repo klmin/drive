@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.admin.info;
+package com.stowbase.application.admin.info;
 
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 import java.util.List;

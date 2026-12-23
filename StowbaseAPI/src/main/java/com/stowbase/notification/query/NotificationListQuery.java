@@ -1,6 +1,6 @@
-package com.thinkfree.drive.notification.query;
+package com.stowbase.notification.query;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
+import com.stowbase.api.page.query.CursorPaginationQuery;
 import lombok.Builder;
 import lombok.Getter;
 

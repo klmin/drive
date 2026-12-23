@@ -1,7 +1,7 @@
-package com.thinkfree.drive.pii.scan;
+package com.stowbase.pii.scan;
 
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.pii.detect.PiiType;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.pii.detect.PiiType;
 
 import java.time.Instant;
 import java.util.Map;

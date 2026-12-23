@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.auth.sso.request;
+package com.stowbase.api.v1.auth.sso.request;
 
 /**
  * OIDC 콜백 쿼리. 성공이면 {@code code}·{@code state}, IdP 가 거절·취소하면 {@code error}(+{@code state}) 로 돌아온다(OIDC Core §3.1.2.6).

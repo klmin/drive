@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.lookup.tenant;
+package com.stowbase.auditlog.lookup.tenant;
 
 /**
  * tenantSeq → 테넌트명 해석. 감사 로그 전송 시 거버넌스 {@code scope.name}을 채우기 위해 사용한다.

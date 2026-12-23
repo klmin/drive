@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.protocol.dto;
+package com.stowbase.sso.protocol.dto;
 
 public interface SsoProtocolUpsertDto {
 }

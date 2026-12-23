@@ -1,11 +1,11 @@
-package com.thinkfree.drive.apikey.service;
+package com.stowbase.apikey.service;
 
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.data.ApiKeyRef;
-import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
-import com.thinkfree.drive.apikey.query.ApiKeyListQuery;
-import com.thinkfree.drive.apikey.repository.ApiKeyQueryRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.apikey.query.ApiKeyListQuery;
+import com.stowbase.apikey.repository.ApiKeyQueryRepository;
+import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -48,7 +48,7 @@ public class DefaultApiKeyFindService implements ApiKeyFindService {
     public Integer findTenantSeqByApiKeySeq(int apiKeySeq) {
         ApiKeyData data = apiKeyQueryRepository.findById(apiKeySeq); // PK 단건 DTO + Java 판정(W5)
         Integer tenantSeq = data == null ? null : data.getTenantSeq();
-        DriveAssert.throwIfNull(tenantSeq, ApiKeyErrorCode.API_KEY_NOT_FOUND);
+        StowbaseAssert.throwIfNull(tenantSeq, ApiKeyErrorCode.API_KEY_NOT_FOUND);
         return tenantSeq;
     }
 }

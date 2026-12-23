@@ -1,8 +1,8 @@
-package com.thinkfree.drive.cleanup.trash.repository;
+package com.stowbase.cleanup.trash.repository;
 
-import com.thinkfree.drive.cleanup.trash.data.TrashCleanUpTargetsData;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByDateQuery;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByUserQuery;
+import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
 
 import java.time.Instant;
 import java.util.List;

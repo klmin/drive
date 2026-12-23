@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.support;
+package com.stowbase.weboffice.support;
 
 public record DocIdParserResult
 (

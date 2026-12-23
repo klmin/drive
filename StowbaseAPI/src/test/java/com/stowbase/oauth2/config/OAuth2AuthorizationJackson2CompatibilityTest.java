@@ -1,6 +1,6 @@
-package com.thinkfree.drive.oauth2.config;
+package com.stowbase.oauth2.config;
 
-import com.thinkfree.drive.oauth2.OAuth2UserPrincipal;
+import com.stowbase.oauth2.OAuth2UserPrincipal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -28,10 +28,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 class OAuth2AuthorizationJackson2CompatibilityTest {
 
     private static final String JACKSON2_ATTRIBUTES = """
-            {"@class":"java.util.Collections$UnmodifiableMap","java.security.Principal":{"@class":"org.springframework.security.authentication.UsernamePasswordAuthenticationToken","authorities":["java.util.Collections$UnmodifiableRandomAccessList",[{"@class":"org.springframework.security.core.authority.SimpleGrantedAuthority","authority":"ROLE_USER"}]],"details":null,"authenticated":true,"principal":{"@class":"com.thinkfree.drive.oauth2.OAuth2UserPrincipal","userSeq":10,"tenantSeq":1,"userId":"u@test.com","userName":"u","roles":["java.util.ArrayList",["ROLE_USER"]]},"credentials":null},"org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest":{"@class":"org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest","authorizationUri":"https://drive.example.com/oauth2/authorize","authorizationGrantType":{"value":"authorization_code"},"responseType":{"value":"code"},"clientId":"client-1","redirectUri":"https://client.example.com/callback","scopes":["java.util.Collections$UnmodifiableSet",["drive.read"]],"state":"state-1","additionalParameters":{"@class":"java.util.Collections$UnmodifiableMap","code_challenge":"abc","code_challenge_method":"S256"},"authorizationRequestUri":"https://drive.example.com/oauth2/authorize?response_type=code&client_id=client-1&scope=drive.read&state=state-1&redirect_uri=https://client.example.com/callback&code_challenge=abc&code_challenge_method=S256","attributes":{"@class":"java.util.Collections$UnmodifiableMap"}}}""";
+            {"@class":"java.util.Collections$UnmodifiableMap","java.security.Principal":{"@class":"org.springframework.security.authentication.UsernamePasswordAuthenticationToken","authorities":["java.util.Collections$UnmodifiableRandomAccessList",[{"@class":"org.springframework.security.core.authority.SimpleGrantedAuthority","authority":"ROLE_USER"}]],"details":null,"authenticated":true,"principal":{"@class":"com.stowbase.oauth2.OAuth2UserPrincipal","userSeq":10,"tenantSeq":1,"userId":"u@test.com","userName":"u","roles":["java.util.ArrayList",["ROLE_USER"]]},"credentials":null},"org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest":{"@class":"org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationRequest","authorizationUri":"https://stowbase.example.com/oauth2/authorize","authorizationGrantType":{"value":"authorization_code"},"responseType":{"value":"code"},"clientId":"client-1","redirectUri":"https://client.example.com/callback","scopes":["java.util.Collections$UnmodifiableSet",["stowbase.read"]],"state":"state-1","additionalParameters":{"@class":"java.util.Collections$UnmodifiableMap","code_challenge":"abc","code_challenge_method":"S256"},"authorizationRequestUri":"https://stowbase.example.com/oauth2/authorize?response_type=code&client_id=client-1&scope=stowbase.read&state=state-1&redirect_uri=https://client.example.com/callback&code_challenge=abc&code_challenge_method=S256","attributes":{"@class":"java.util.Collections$UnmodifiableMap"}}}""";
 
     private static final String JACKSON2_ACCESS_TOKEN_METADATA = """
-            {"@class":"java.util.Collections$UnmodifiableMap","metadata.token.claims":{"@class":"java.util.HashMap","sub":"u@test.com","aud":["java.util.ArrayList",["client-1","https://drive.example.com/mcp"]],"scope":["java.util.HashSet",["drive.read"]],"iss":"https://drive.example.com","exp":["java.time.Instant",1796086800.000000000],"iat":["java.time.Instant",1796083200.000000000],"client_id":"client-1","jti":"jti-1"},"metadata.token.invalidated":false}""";
+            {"@class":"java.util.Collections$UnmodifiableMap","metadata.token.claims":{"@class":"java.util.HashMap","sub":"u@test.com","aud":["java.util.ArrayList",["client-1","https://stowbase.example.com/mcp"]],"scope":["java.util.HashSet",["stowbase.read"]],"iss":"https://stowbase.example.com","exp":["java.time.Instant",1796086800.000000000],"iat":["java.time.Instant",1796083200.000000000],"client_id":"client-1","jti":"jti-1"},"metadata.token.invalidated":false}""";
 
     private final JsonMapper mapper = OAuth2AuthorizationServerConfig.authorizationJsonMapper();
 
@@ -49,7 +49,7 @@ class OAuth2AuthorizationJackson2CompatibilityTest {
 
         var request = (OAuth2AuthorizationRequest) attributes.get(OAuth2AuthorizationRequest.class.getName());
         assertThat(request.getClientId()).isEqualTo("client-1");
-        assertThat(request.getScopes()).containsExactly("drive.read");
+        assertThat(request.getScopes()).containsExactly("stowbase.read");
         assertThat(request.getAdditionalParameters()).containsEntry("code_challenge", "abc");
     }
 
@@ -60,8 +60,8 @@ class OAuth2AuthorizationJackson2CompatibilityTest {
 
         @SuppressWarnings("unchecked")
         var claims = (Map<String, Object>) metadata.get(OAuth2Authorization.Token.CLAIMS_METADATA_NAME);
-        assertThat(claims.get("aud")).isEqualTo(List.of("client-1", "https://drive.example.com/mcp"));
-        assertThat(claims.get("scope")).isEqualTo(Set.of("drive.read"));
+        assertThat(claims.get("aud")).isEqualTo(List.of("client-1", "https://stowbase.example.com/mcp"));
+        assertThat(claims.get("scope")).isEqualTo(Set.of("stowbase.read"));
         assertThat(claims.get("iat")).isEqualTo(Instant.parse("2026-12-01T00:00:00Z"));
         assertThat(metadata.get(OAuth2Authorization.Token.INVALIDATED_METADATA_NAME)).isEqualTo(false);
     }

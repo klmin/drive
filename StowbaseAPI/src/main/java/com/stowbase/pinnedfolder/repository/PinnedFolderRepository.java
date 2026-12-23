@@ -1,7 +1,7 @@
-package com.thinkfree.drive.pinnedfolder.repository;
+package com.stowbase.pinnedfolder.repository;
 
-import com.thinkfree.drive.pinnedfolder.entity.PinnedFolder;
-import com.thinkfree.drive.pinnedfolder.query.*;
+import com.stowbase.pinnedfolder.entity.PinnedFolder;
+import com.stowbase.pinnedfolder.query.*;
 
 import java.util.List;
 

@@ -1,26 +1,26 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.CustomUserDetailsService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.mcp.constants.McpConstants;
-import com.thinkfree.drive.oauth2.connection.service.OAuth2ClientConnectionService;
-import com.thinkfree.drive.oauth2.constants.OAuth2Constants;
-import com.thinkfree.drive.oauth2.jwk.OAuth2KeyManager;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.global.ratelimit.ApiClientRateLimitGuard;
-import com.thinkfree.drive.global.ratelimit.RateLimitExceededException;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.CustomUserDetailsService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
+import com.stowbase.oauth2.constants.OAuth2Constants;
+import com.stowbase.oauth2.jwk.OAuth2KeyManager;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.global.ratelimit.RateLimitExceededException;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -251,7 +251,7 @@ class McpBearerTokenAuthenticationFilterRoleTest {
     @Test
     @DisplayName("OAuth — iss 가 이 Host 의 issuer 가 아니거나 없으면 aud 가 맞아도 인증 없음")
     void oauthIssuerMismatch() throws Exception {
-        assertThat(run(request(oauthToken("https://b.drive.example.com", List.of(CLIENT_ID, RESOURCE), CLIENT_ID)))).isNull();
+        assertThat(run(request(oauthToken("https://b.stowbase.example.com", List.of(CLIENT_ID, RESOURCE), CLIENT_ID)))).isNull();
         assertThat(run(request(oauthToken(null, List.of(CLIENT_ID, RESOURCE), CLIENT_ID)))).isNull();
         verify(customUserDetailsService, never()).loadUserByUserSeq(any(), any(RoleType.class), any());
     }
@@ -267,7 +267,7 @@ class McpBearerTokenAuthenticationFilterRoleTest {
     @Test
     @DisplayName("OAuth — 다른 테넌트 Host 의 리소스로 발급된 토큰은 인증 없음")
     void oauthAudienceOtherTenantResource() throws Exception {
-        String otherTenant = oauthTokenWithAudience(List.of(CLIENT_ID, "https://b.drive.example.com/mcp"), CLIENT_ID);
+        String otherTenant = oauthTokenWithAudience(List.of(CLIENT_ID, "https://b.stowbase.example.com/mcp"), CLIENT_ID);
 
         assertThat(run(request(otherTenant))).isNull();
         verify(customUserDetailsService, never()).loadUserByUserSeq(any(), any(RoleType.class), any());
@@ -278,9 +278,9 @@ class McpBearerTokenAuthenticationFilterRoleTest {
     void oauthAudienceForwardedHost() throws Exception {
         given(customUserDetailsService.loadUserByUserSeq(USER_SEQ, RoleType.USER, AuthSource.EXTERNAL))
                 .willReturn(details(RoleType.USER));
-        MockHttpServletRequest request = request(oauthToken("https://a.drive.example.com",
-                List.of(CLIENT_ID, "https://a.drive.example.com/mcp"), CLIENT_ID));
-        request.addHeader("X-Forwarded-Host", "a.drive.example.com");
+        MockHttpServletRequest request = request(oauthToken("https://a.stowbase.example.com",
+                List.of(CLIENT_ID, "https://a.stowbase.example.com/mcp"), CLIENT_ID));
+        request.addHeader("X-Forwarded-Host", "a.stowbase.example.com");
         request.addHeader("X-Forwarded-Proto", "https");
 
         assertThat(run(request)).isNotNull();

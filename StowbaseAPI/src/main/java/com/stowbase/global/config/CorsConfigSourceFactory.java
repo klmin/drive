@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
-import com.thinkfree.drive.tenant.addressing.TenantPathMarker;
+import com.stowbase.tenant.addressing.TenantPathMarker;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.http.HttpHeaders;

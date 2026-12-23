@@ -15,7 +15,7 @@
 | 클라이언트 IP | `IpUtil` 이 `X-Forwarded-For` 등 헤더 10종을 **보낸 쪽과 무관하게 믿음** → 헤더 하나로 IP 접근 제한 우회·감사 로그 IP 위조 | 이 문서 작성 중 발견, PR #97 로 수정 |
 | Redis | 의존성만 있고 코드에서 안 씀(`management.health.redis.enabled=false`) | |
 | 요청 수 제한 | **없음** | |
-| 업로드 동시 상한 | **없음** — 비정상 클라이언트가 Tomcat 스레드 198/200 점유(k6) | 다운로드는 `drive.download.stream.max-threads=100` |
+| 업로드 동시 상한 | **없음** — 비정상 클라이언트가 Tomcat 스레드 198/200 점유(k6) | 다운로드는 `stowbase.download.stream.max-threads=100` |
 | 파일 바이트 경로 | 업로드·다운로드 모두 WAS 경유. 복사는 S3 서버측(`CopyObject`·`UploadPartCopy`) | presigned 없음. Range 는 파일·버전 다운로드 링크만 |
 
 요청 하나가 인증 단계에서 DB 를 여러 번 조회한다: JWT 블랙리스트(`existsByTokenHash`), 사용자(`loadUserByUserSeq`), IP 정책(`findAccessRestrictionStatusConfig` + CIDR·국가 목록). API Key 요청은 키 조회 SELECT 2번에 매번 `last_used_date` UPDATE 까지 한다. 코드 전체에 `@Cacheable` 이 없다.
@@ -50,7 +50,7 @@ DB 는 캐시가 아니라 **원본**이다. 캐시 "몇 겹"이 아니라 값�
 - rate limit 은 클라이언트 한 명의 사용량을 제한한다 → WAS 마다 버킷이면 실제 한도가 "설정값 × WAS 대수" 가 되고 오토스케일 때마다 바뀐다 → **Redis 공유**.
 
 ### 2-3. Redis 는 필수, 장애는 견딘다
-처음에는 설치 부담 때문에 선택 구성요소(`drive.redis.enabled`, 기본 끔)로 뒀다. 2026-12-02 에 필수로 바꾸고 스위치를 없앴다 — 모든 설치가 Redis 를 쓴다고 보고, 꺼진 경로(Noop·WAS 별 구현)를 따로 유지·시험하지 않는다. 대신 Redis 가 죽어도 서비스가 멈추지 않게 기능마다 장애 시 동작을 둔다.
+처음에는 설치 부담 때문에 선택 구성요소(`stowbase.redis.enabled`, 기본 끔)로 뒀다. 2026-12-02 에 필수로 바꾸고 스위치를 없앴다 — 모든 설치가 Redis 를 쓴다고 보고, 꺼진 경로(Noop·WAS 별 구현)를 따로 유지·시험하지 않는다. 대신 Redis 가 죽어도 서비스가 멈추지 않게 기능마다 장애 시 동작을 둔다.
 
 | 기능 | Redis 장애 시 |
 |---|---|
@@ -68,12 +68,12 @@ DB 는 캐시가 아니라 **원본**이다. 캐시 "몇 겹"이 아니라 값�
 ```
 CacheInvalidator.invalidate("ip-policy", "3")
   ├─ 내 WAS Caffeine 에서 즉시 삭제           ← 수정한 관리자가 바로 결과를 본다
-  └─ 커밋 후(afterCommit) PUBLISH drive:cache-invalidate "ip-policy:3"
+  └─ 커밋 후(afterCommit) PUBLISH stowbase:cache-invalidate "ip-policy:3"
 
 기동 시 구독(모든 WAS, RedisMessageListenerContainer)
   └─ 메시지 수신 → payload "종류:키" 를 보고 해당 캐시에서 삭제
 ```
-- **채널은 하나**(`drive:cache-invalidate`). payload 의 "종류" 로 어느 캐시를 비울지 정한다. 캐시 종류마다 채널을 만들지 않는다.
+- **채널은 하나**(`stowbase:cache-invalidate`). payload 의 "종류" 로 어느 캐시를 비울지 정한다. 캐시 종류마다 채널을 만들지 않는다.
 - 구독은 WAS 당 **연결 1개를 계속 열어 두고** Redis 가 메시지를 밀어 준다(push, 폴링 아님). 메시지는 관리자 설정 변경 때만 나가 양이 매우 적다.
 - **반드시 커밋 후 발행**한다. 커밋 전에 보내면 다른 WAS 가 아직 옛 값을 읽어 다시 캐시한다(`HostTenantCache.invalidateAll()` 이 `afterCompletion` 에서 한 번 더 비우는 것과 같은 이유).
 - pub/sub 는 저장하지 않는다 — 그 순간 끊겨 있던 WAS 는 메시지를 못 받는다. 그래서 **TTL(30초)을 안전망**으로 둔다. 놓치면 안 되는 메시지라면 Redis Streams(`XADD`/`XREADGROUP`) 를 쓰지만 캐시 무효화에는 필요 없다.
@@ -94,7 +94,7 @@ CacheInvalidator.invalidate("ip-policy", "3")
 | `OidcAuthHandler` 디스커버리·디코더 | 지금 만료 없음 → TTL 을 둔다(IdP 설정 변경이 재기동 전까지 반영 안 됨) |
 
 ### 3-2. JWT 블랙리스트 — DB 원본 + Redis 조회
-- 로그아웃: DB INSERT(원본) → 커밋 후 Redis `SET drive:bl:{tokenHash} 1 EX <토큰 남은 만료>`.
+- 로그아웃: DB INSERT(원본) → 커밋 후 Redis `SET stowbase:bl:{tokenHash} 1 EX <토큰 남은 만료>`.
 - 조회: Redis → 오류이거나 적재 완료 표시 키가 없으면 DB. 필터는 그대로, `BlacklistTokenFindService` 구현만 바꾼다.
 - Redis 에 "없음" 을 "블랙리스트 아님" 으로 믿으려면 Redis 가 DB 와 맞아야 한다. 어긋나는 경우와 대응:
 
@@ -105,7 +105,7 @@ CacheInvalidator.invalidate("ip-policy", "3")
 | SET 한 번 실패(순간 끊김) | 위와 같음 | 표시 키를 지워 재적재가 끝날 때까지 DB 로 확인 + 1분 주기(ShedLock) 재적재. 표시 키 삭제도 실패하면 다음 동기화까지 통과 창 |
 | 재적재가 DB 를 읽은 뒤 커밋된 로그아웃의 SET 실패 | 재적재가 표시 키를 다시 두면 위와 같음 | 세대 키(`bl-epoch`): 쓰기 실패 시 세대·표시 키를 `DEL` 한 번(메모리 부족 noeviction 에서도 허용), 재적재는 DB 읽기 전 본 세대가 그대로일 때만 표시(Lua) — PR #104 |
 
-- 재적재를 "재연결 이벤트" 에 걸 수 없다: Lettuce 는 끊기면 알아서 다시 붙어 앱은 Redis 가 재시작돼 비었는지 모른다. 그래서 **적재 완료 표시 키**(예: `drive:bl:loaded`, 만료 없음)를 두고, 조회 때 이 키가 없으면 Redis 를 믿지 않고 DB 로 본 뒤 재적재한다.
+- 재적재를 "재연결 이벤트" 에 걸 수 없다: Lettuce 는 끊기면 알아서 다시 붙어 앱은 Redis 가 재시작돼 비었는지 모른다. 그래서 **적재 완료 표시 키**(예: `stowbase:bl:loaded`, 만료 없음)를 두고, 조회 때 이 키가 없으면 Redis 를 믿지 않고 DB 로 본 뒤 재적재한다.
 - Redis `maxmemory-policy` 는 **`noeviction`** 으로 고정한다. `allkeys-lru` 등이면 메모리가 찰 때 블랙리스트 키가 밀려나 로그아웃 토큰이 통과한다(설치 문서·설치기에 명시).
 - Redis 만 두는 안은 버린다: 설치처마다 AOF·Sentinel 수준을 보장할 수 없다.
 
@@ -113,7 +113,7 @@ CacheInvalidator.invalidate("ip-policy", "3")
 - **서블릿 Filter** 하나로 `PUT /api/v1/uploads/{id}/parts/{n}`(octet-stream)·`POST /api/v1/files`(multipart) 두 경로를 막는다. multipart 는 `DispatcherServlet.checkMultipart` 가 컨트롤러·인터셉터보다 먼저 본문을 다 읽으므로 Filter 여야 "본문 읽기 전 거절" 이 된다.
 - `tryAcquire()` 로 즉시 판단 → 실패 시 **503 + `Retry-After`**, 성공 시 `finally` 에서 `release()`. **기다리게 하지 않는다**(대기도 Tomcat 스레드를 잡는다).
 - 상한 기본 50 안팎(WAS 당). 전체 상한 = 상한 × WAS 대수. `storage.http.max-connections`(200)·Tomcat 스레드(200)와 같이 정한다.
-- **구현(PR #96)**: `UploadConcurrencyLimitFilter`, `drive.upload.max-concurrent-bodies`(기본 50). 외부 API(`/api/public/v1/files`, 같은 핸들러)도 같은 상한. 거절 응답에 `Connection: close`(읽지 않은 본문이 다음 요청으로 읽히지 않게).
+- **구현(PR #96)**: `UploadConcurrencyLimitFilter`, `stowbase.upload.max-concurrent-bodies`(기본 50). 외부 API(`/api/public/v1/files`, 같은 핸들러)도 같은 상한. 거절 응답에 `Connection: close`(읽지 않은 본문이 다음 요청으로 읽히지 않게).
   - WebOffice 저장(`PUT /api/v1/tfo-http-storage/**`, 최대 300MiB)은 **뺐다** — 사용자 브라우저가 아니라 WebOffice 서버가 보내고, 503 을 받았을 때 다시 보내는지 확인되지 않아 막으면 문서 저장 실패가 된다.
   - 프론트: 청크 파트는 503·429 에 지터를 섞어 약 1분까지, `Retry-After` 보다 짧게 기다리지 않는다. 단일 업로드는 본문을 다 보낸 뒤 끊긴 경우 다시 보내지 않는다(서버가 이미 저장했을 수 있어 파일이 둘이 됨).
   - k6 재측정: Tomcat 바쁜 스레드 200 → 104, S3 연결 128 → 52. 다른 사용자의 목록 지연은 줄지 않음 — 같은 PC 의 네트워크 경로로 추정, 다른 머신에서 다시(§5).
@@ -138,7 +138,7 @@ CacheInvalidator.invalidate("ip-policy", "3")
 - 브라우저(쿠키·핑거프린트) 기준은 쓰지 않는다 — 클라이언트가 마음대로 바꾼다.
 
 ### 3-5. 로그인 실패 잠금 — DB 유지 (PR #98 로 반영)
-고치기 전 동작([AuthService.java](../../DriveAPI/src/main/java/com/thinkfree/drive/auth/service/AuthService.java) `validateAccountNotLocked`·`validatePassword`):
+고치기 전 동작([AuthService.java](../../StowbaseAPI/src/main/java/com/stowbase/auth/service/AuthService.java) `validateAccountNotLocked`·`validatePassword`):
 
 1. **관리자·슈퍼관리자 로그인 화면은 잠금이 없다**(`RoleType.USER != loginRole` 이면 횟수를 안 셈) → 관리자 계정 무제한 시도. 잠금을 걸면 공격자가 관리자를 잠글 수 있으므로 **rate limit(3-4)으로 막는다.** — 아직 남음
 2. **사용자 계정은 한 번 잠기면 시간으로 풀리지 않는다** → 아이디만 알면 5번 틀려서 영구 잠금(계정 잠금 DoS).

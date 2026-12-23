@@ -1,9 +1,9 @@
-package com.thinkfree.drive.docai.summary;
+package com.stowbase.docai.summary;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.extract.TokenEstimator;
-import com.thinkfree.drive.docai.llm.ChatCallOptions;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.extract.TokenEstimator;
+import com.stowbase.docai.llm.ChatCallOptions;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -22,7 +22,7 @@ public class ChatModelSummarizer implements DocumentSummarizer {
     static final String PROMPT_VERSION = "v1";
 
     private static final String SYSTEM = """
-            You summarize documents stored in a cloud drive for the file's owner.
+            You summarize documents stored in a cloud stowbase for the file's owner.
             Write the summary in the same language as the document (Korean documents get a Korean summary).
             Format: one overview sentence, then 3-7 bullet points with the key facts, numbers, decisions and dates.
             Use only information in the document. Do not add advice, greetings or a closing remark.

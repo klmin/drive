@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.resource.command;
+package com.stowbase.application.resource.command;
 
 public record ResourceFindCommand
 (

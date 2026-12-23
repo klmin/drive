@@ -1,15 +1,15 @@
-package com.thinkfree.drive.application.share.validation;
+package com.stowbase.application.share.validation;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.share.data.SharedResourceNearestData;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.exception.ShareErrorCode;
-import com.thinkfree.drive.share.setting.facade.ShareSettingFacade;
-import com.thinkfree.drive.share.setting.result.EffectiveShareSetting;
-import com.thinkfree.drive.user.data.UserData;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.share.data.SharedResourceNearestData;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.exception.ShareErrorCode;
+import com.stowbase.share.setting.facade.ShareSettingFacade;
+import com.stowbase.share.setting.result.EffectiveShareSetting;
+import com.stowbase.user.data.UserData;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -49,15 +49,15 @@ public class ShareWriteValidator {
         // 1. 전역(공유 설정): shareEnabled 를 가장 먼저 fail-fast, 그다음 공유유형 scope 허용 여부
         var resolved = shareSettingFacade.resolveByUserSeq(ownerUserSeq);
         var effective = resolved.effective();
-        DriveAssert.throwIfFalse(effective.shareEnabled(), ShareErrorCode.SHARE_DISABLED);
-        DriveAssert.throwIfFalse(isScopeAllowed(effective, shareType), ShareErrorCode.SHARE_TYPE_NOT_ALLOWED);
+        StowbaseAssert.throwIfFalse(effective.shareEnabled(), ShareErrorCode.SHARE_DISABLED);
+        StowbaseAssert.throwIfFalse(isScopeAllowed(effective, shareType), ShareErrorCode.SHARE_TYPE_NOT_ALLOWED);
 
         // 2. 상속 공유유형 고정 (상위/하위에 공유가 있으면 그 유형만 허용)
         validShareType(nearest, shareType);
 
         // 3. 링크 공유(org/public)는 공유 행(링크) 권한 플래그 필수
         if(shareType.isPublic()){
-            DriveAssert.throwIfAnyNull(errorCode, request.canView(), request.canEdit(), request.canDownload(), request.canUpload(), request.canShare());
+            StowbaseAssert.throwIfAnyNull(errorCode, request.canView(), request.canEdit(), request.canDownload(), request.canUpload(), request.canShare());
         }
 
         // 4. 대상 유저 (모든 유형에서 대상 없이 허용)
@@ -78,16 +78,16 @@ public class ShareWriteValidator {
                                               int ownerUserSeq, int ownerTenantSeq, EffectiveShareSetting effective, ErrorCode errorCode) {
 
         // 개별 대상을 얹으려면(모든 유형 공통) 제한됨(specific) 허용 필요 — scope이자 capability
-        DriveAssert.throwIfFalse(effective.specificUsersAllowed(), ShareErrorCode.SPECIFIC_USERS_NOT_ALLOWED);
+        StowbaseAssert.throwIfFalse(effective.specificUsersAllowed(), ShareErrorCode.SPECIFIC_USERS_NOT_ALLOWED);
 
         var userSeqList = targets.stream().map(item -> resolveValidTargetUserSeq(item.userSeq(), ownerUserSeq, errorCode)).toList();
         var userDataList = userFindService.findVisibleUsers(userSeqList);
-        DriveAssert.throwIfFalse(userSeqList.size() == userDataList.size(), errorCode);
+        StowbaseAssert.throwIfFalse(userSeqList.size() == userDataList.size(), errorCode);
 
         // 외부(다른 테넌트) 대상이 포함되면 external 허용 필요
         boolean hasExternalTarget = userDataList.stream().anyMatch(u -> !Objects.equals(u.getTenantSeq(), ownerTenantSeq));
         if(hasExternalTarget){
-            DriveAssert.throwIfFalse(effective.externalShareAllowed(), ShareErrorCode.EXTERNAL_SHARE_NOT_ALLOWED);
+            StowbaseAssert.throwIfFalse(effective.externalShareAllowed(), ShareErrorCode.EXTERNAL_SHARE_NOT_ALLOWED);
         }
 
         return userDataList;
@@ -110,8 +110,8 @@ public class ShareWriteValidator {
         // 1. 전역(공유 설정): shareEnabled → 기존 공유유형 scope 허용 여부 (설정이 좁혀졌으면 같은 유형 대상 수정도 차단)
         var resolved = shareSettingFacade.resolveByUserSeq(ownerUserSeq);
         var effective = resolved.effective();
-        DriveAssert.throwIfFalse(effective.shareEnabled(), ShareErrorCode.SHARE_DISABLED);
-        DriveAssert.throwIfFalse(isScopeAllowed(effective, shareType), ShareErrorCode.SHARE_TYPE_NOT_ALLOWED);
+        StowbaseAssert.throwIfFalse(effective.shareEnabled(), ShareErrorCode.SHARE_DISABLED);
+        StowbaseAssert.throwIfFalse(isScopeAllowed(effective, shareType), ShareErrorCode.SHARE_TYPE_NOT_ALLOWED);
 
         // 2. 대상 유저 (모든 유형에서 대상 없이 허용 — 빈 대상 = 기존 대상 전체 삭제)
         return resolveTargets(targets, ownerUserSeq, resolved.tenantSeq(), effective, errorCode);
@@ -148,7 +148,7 @@ public class ShareWriteValidator {
     }
 
     private int resolveValidTargetUserSeq(int userSeq, int shareUserSeq, ErrorCode errorCode) {
-        DriveAssert.throwIfTrue(userSeq == shareUserSeq, errorCode);
+        StowbaseAssert.throwIfTrue(userSeq == shareUserSeq, errorCode);
         return userSeq;
     }
 }

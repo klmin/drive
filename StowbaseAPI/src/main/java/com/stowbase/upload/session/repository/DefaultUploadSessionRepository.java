@@ -1,13 +1,13 @@
-package com.thinkfree.drive.upload.session.repository;
+package com.stowbase.upload.session.repository;
 
-import com.thinkfree.drive.jooq.tables.records.TbUploadSessionRecord;
-import com.thinkfree.drive.upload.session.data.UploadSessionActiveUsage;
-import com.thinkfree.drive.upload.session.data.UploadSessionCleanupTarget;
-import com.thinkfree.drive.upload.session.data.UploadSessionData;
-import com.thinkfree.drive.upload.session.enums.UploadSessionFailReason;
-import com.thinkfree.drive.upload.session.enums.UploadSessionStatus;
-import com.thinkfree.drive.upload.session.metrics.UploadSessionMetrics;
-import com.thinkfree.drive.upload.session.query.UploadSessionCreateQuery;
+import com.stowbase.jooq.tables.records.TbUploadSessionRecord;
+import com.stowbase.upload.session.data.UploadSessionActiveUsage;
+import com.stowbase.upload.session.data.UploadSessionCleanupTarget;
+import com.stowbase.upload.session.data.UploadSessionData;
+import com.stowbase.upload.session.enums.UploadSessionFailReason;
+import com.stowbase.upload.session.enums.UploadSessionStatus;
+import com.stowbase.upload.session.metrics.UploadSessionMetrics;
+import com.stowbase.upload.session.query.UploadSessionCreateQuery;
 import lombok.RequiredArgsConstructor;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.thinkfree.drive.jooq.Tables.TB_UPLOAD_SESSION;
+import static com.stowbase.jooq.Tables.TB_UPLOAD_SESSION;
 
 /**
  * tb_upload_session(jOOQ). 시각은 DB now() 하나로 통일한다.

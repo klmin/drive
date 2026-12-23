@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.index;
+package com.stowbase.docai.index;
 
 import org.junit.jupiter.api.Test;
 

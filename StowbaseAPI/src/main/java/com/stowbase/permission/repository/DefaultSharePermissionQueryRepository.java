@@ -1,19 +1,19 @@
-package com.thinkfree.drive.permission.repository;
+package com.stowbase.permission.repository;
 
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbShare;
-import com.thinkfree.drive.permission.data.SharePermissionData;
-import com.thinkfree.drive.permission.query.SharePermissionQuery;
-import com.thinkfree.drive.resource.repository.ResourceJooq;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbShare;
+import com.stowbase.permission.data.SharePermissionData;
+import com.stowbase.permission.query.SharePermissionQuery;
+import com.stowbase.resource.repository.ResourceJooq;
 import lombok.RequiredArgsConstructor;
 import org.jooq.CommonTableExpression;
 import org.jooq.DSLContext;
 import org.springframework.dao.support.DataAccessUtils;
 import org.springframework.stereotype.Repository;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_SHARE;
 import static org.jooq.impl.DSL.*;
 
 /**

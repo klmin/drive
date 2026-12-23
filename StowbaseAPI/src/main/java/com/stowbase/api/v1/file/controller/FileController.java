@@ -1,29 +1,29 @@
-package com.thinkfree.drive.api.v1.file.controller;
+package com.stowbase.api.v1.file.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.response.DownloadLinkResponse;
-import com.thinkfree.drive.api.v1.file.converter.FileRequestConverter;
-import com.thinkfree.drive.api.v1.file.converter.FileResponseConverter;
-import com.thinkfree.drive.api.v1.file.request.*;
-import com.thinkfree.drive.api.v1.file.response.FileCopyResponse;
-import com.thinkfree.drive.api.v1.file.response.FileRenameResponse;
-import com.thinkfree.drive.api.v1.file.response.FileUploadResponse;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.application.file.FileDownloadUseCase;
-import com.thinkfree.drive.application.file.FileThumbnailUseCase;
-import com.thinkfree.drive.application.file.FileUseCase;
-import com.thinkfree.drive.application.resource.ResourceUseCase;
-import com.thinkfree.drive.application.trash.TrashUseCase;
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.RequiredApiScope;
-import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermission;
-import com.thinkfree.drive.permission.aspect.enums.DeletePermissionMode;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.util.IntellectRequestUtil;
-import com.thinkfree.drive.util.IpUtil;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.response.DownloadLinkResponse;
+import com.stowbase.api.v1.file.converter.FileRequestConverter;
+import com.stowbase.api.v1.file.converter.FileResponseConverter;
+import com.stowbase.api.v1.file.request.*;
+import com.stowbase.api.v1.file.response.FileCopyResponse;
+import com.stowbase.api.v1.file.response.FileRenameResponse;
+import com.stowbase.api.v1.file.response.FileUploadResponse;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.application.file.FileDownloadUseCase;
+import com.stowbase.application.file.FileThumbnailUseCase;
+import com.stowbase.application.file.FileUseCase;
+import com.stowbase.application.resource.ResourceUseCase;
+import com.stowbase.application.trash.TrashUseCase;
+import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.RequiredApiScope;
+import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
+import com.stowbase.permission.aspect.enums.DeletePermissionMode;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.util.IntellectRequestUtil;
+import com.stowbase.util.IpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -73,7 +73,7 @@ public class FileController {
                 resourceSeq,
                 details.getUserSeq(),
                 details.getUsername(),
-                com.thinkfree.drive.resource.enums.ResourceType.FILE);
+                com.stowbase.resource.enums.ResourceType.FILE);
         return ApiResponse.success();
     }
 
@@ -103,7 +103,7 @@ public class FileController {
     @Operation(
             summary = "Download a file",
             description =
-                    "Streams the selected file with its content type, length, and download headers. Drive checks access to the resource.")
+                    "Streams the selected file with its content type, length, and download headers. Stowbase checks access to the resource.")
     @GetMapping("/{resourceSeq}/download")
     @AnonymousAccessible
     @CheckResourcePermission(value = SharePermissionType.VIEW, isDelete = DeletePermissionMode.ANY)

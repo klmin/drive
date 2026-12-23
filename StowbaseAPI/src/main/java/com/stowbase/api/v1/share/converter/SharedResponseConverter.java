@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.share.converter;
+package com.stowbase.api.v1.share.converter;
 
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.v1.share.response.SharedListResponse;
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.application.share.info.SharedListInfo;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.v1.share.response.SharedListResponse;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.application.share.info.SharedListInfo;
 import org.mapstruct.Mapper;
 
 import java.util.List;

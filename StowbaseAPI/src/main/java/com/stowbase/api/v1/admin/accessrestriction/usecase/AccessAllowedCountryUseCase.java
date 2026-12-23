@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.admin.accessrestriction.usecase;
+package com.stowbase.api.v1.admin.accessrestriction.usecase;
 
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedCountryService;
-import com.thinkfree.drive.api.v1.admin.accessrestriction.request.AllowedCountriesUpdateRequest;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
+import com.stowbase.accessrestriction.service.AccessAllowedCountryService;
+import com.stowbase.api.v1.admin.accessrestriction.request.AllowedCountriesUpdateRequest;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

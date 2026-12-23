@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.response;
+package com.stowbase.api.response;
 
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.common.file.model.FileOpener;
-import com.thinkfree.drive.common.file.model.FileRange;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.storage.exception.RangeNotSatisfiableException;
-import com.thinkfree.drive.util.ResourceUtil;
-import com.thinkfree.drive.util.exception.ResourceUtilErrorCode;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.file.model.FileOpener;
+import com.stowbase.common.file.model.FileRange;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.storage.exception.RangeNotSatisfiableException;
+import com.stowbase.util.ResourceUtil;
+import com.stowbase.util.exception.ResourceUtilErrorCode;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;

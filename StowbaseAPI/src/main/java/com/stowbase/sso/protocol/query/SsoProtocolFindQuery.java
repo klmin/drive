@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.protocol.query;
+package com.stowbase.sso.protocol.query;
 
 /**
  * 프로토콜별 설정 단건 조회 키 — 구현체({@code SsoJwtConfigQuery.Find}·{@code SsoOidcConfigQuery.Find})는 {@code @Getter} 로 충족.

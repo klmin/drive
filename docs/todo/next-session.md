@@ -35,7 +35,7 @@
 | #136 (머지 `d46fded`) | **Spring Boot 3.5.16 → 4.2.0**(Framework 7.1, Security 7.2, Hibernate 7.4, Flyway 12, jOOQ 3.21, Testcontainers 2), Jackson 2 → **3**, JDK 21 → **25**, Gradle 8.14.3 → 9.9.3. 업그레이드 직전 main 은 `b2f48b7`(백업 브랜치 `backup/boot-3.5.16`) |
 | #136·#137 | **청크 업로드 일시정지 / 재개(빠진 파트만) / 취소**와 단계 표시(준비 중·전송 n%·마무리 중·취소하는 중). complete 중 취소는 V11 `cancel_requested_at` — 커밋 전이면 롤백해 FAILED(CANCELED)·410 `UPLOAD_011`, 이미 커밋됐으면 COMPLETED 그대로 늦은 취소 안내. 재개·다시 올리기·취소는 **업로드를 시작한 화면**(ss·url·query)을 대상으로 한다(`13189d3`) |
 | #137 `d9d07aa` | **로그인 커넥션 풀 교착**: 트랜잭션을 연 채 시도 수 세기(REQUIRES_NEW)를 불러 요청 하나가 연결 2개를 잡았다(풀 50 에 동시 80건 중 28건 30초 뒤 500, 11-27 `cbfc545` 부터). 비밀번호 확인까지는 트랜잭션 밖, 확인 뒤만 `TransactionOperations` |
-| #137 `53bf3eb` | 설치 이미지(`DriveInstaller/thinkfree/TFD/template/drive/Dockerfile`) Rocky 8.9 + JDK 21 → **Rocky 9.9 + `java-25-openjdk-devel`**(Rocky 8 저장소에는 21 까지) |
+| #137 `53bf3eb` | 설치 이미지(`StowbaseInstaller/compose/stowbase/template/stowbase/Dockerfile`) Rocky 8.9 + JDK 21 → **Rocky 9.9 + `java-25-openjdk-devel`**(Rocky 8 저장소에는 21 까지) |
 | #137 `d9a42cb` | 동시 다운로드 전후 재측정(k6 README 결과 7): 수정 전 실패(S3 풀 대기 초과) 100명 18·150명 314·200명 767 → 수정 후 0, 넘치는 요청은 즉시 503 |
 | #138 | **로그인 실패는 틀렸을 때만 센다**(같은 계정 정상 동시 로그인이 `AUTH_008` 로 잠기던 문제, `scaling-strategy.md` §3-5). 잠금 판단은 요청 시작 때 읽은 값, 실패만 조건부 UPDATE 로 원자적으로. 동시 틀린 시도의 추가 비교는 계정당 요청 수 제한(분당 10회)이 상한 — `LoginLockConcurrencyTest` |
 | #138 | **다운로드 자리 먼저 잡기**(`DownloadStreamSlots`, 자리 = 스트림 상한 100): 단일 파일·버전·프로필 이미지가 S3 GetObject 를 열기 전에 자리를 잡고, 없으면 S3 를 부르지 않고 503. 측정(결과 7 "자리 먼저 잡기 전후"): 200명에서 S3 사용 중 연결 최대 188 → 100, GetObject 수 = 성공 수. Tomcat 바쁜 스레드는 줄지 않음(재시도 간격 없는 k6 가 즉시 거절을 더 자주 두드림) |
@@ -74,24 +74,24 @@
 | 공통 | 끝난 뒤 미완성 멀티파트·진행 중 세션 남지 않음 |
 
 - 판단: 로컬 RustFS 에서는 조립이 1초 미만이라 COMPLETING 30분·세션 TTL 1시간과 차이가 크다. 다만 로컬 디스크 숫자라 Ceph·AWS 에서는 더 걸릴 수 있어 숫자 변경 근거로는 쓰지 않는다(§3-1).
-- **브라우저(웹 화면) 1GB 이어 올리기**도 확인했다. 업로드 다이얼로그로 1GB 를 올리다 파트 8개 시점에 새로고침 → `localStorage`(`drive.chunkUploads`)에 세션이 남고 서버 세션 PENDING → 같은 파일(이름·크기·수정 시각 동일)을 다시 고르면 **새 세션 없이** `GET /uploads/{id}` → 빠진 파트(11~64)만 PUT → complete. 저장소 객체 SHA-256·사용량 일치, 진행 중 세션 0. (파일은 OS 선택 창 대신 페이지 안에서 만든 `File` 을 파일 입력에 넣었다. 로컬은 전송이 빨라 600MB 는 새로고침 전에 끝나므로 "파트 N개 완료 시 새로고침"을 스크립트로 걸었다.)
-- 라이선스 검사는 기본 꺼짐이라 로컬에 라이선스 파일이 없어도 웹 로그인이 된다(`DRIVE_LICENSE_ENFORCEMENT_ENABLED`, `DriveAPI/ENV_VARIABLES.md`).
+- **브라우저(웹 화면) 1GB 이어 올리기**도 확인했다. 업로드 다이얼로그로 1GB 를 올리다 파트 8개 시점에 새로고침 → `localStorage`(`stowbase.chunkUploads`)에 세션이 남고 서버 세션 PENDING → 같은 파일(이름·크기·수정 시각 동일)을 다시 고르면 **새 세션 없이** `GET /uploads/{id}` → 빠진 파트(11~64)만 PUT → complete. 저장소 객체 SHA-256·사용량 일치, 진행 중 세션 0. (파일은 OS 선택 창 대신 페이지 안에서 만든 `File` 을 파일 입력에 넣었다. 로컬은 전송이 빨라 600MB 는 새로고침 전에 끝나므로 "파트 N개 완료 시 새로고침"을 스크립트로 걸었다.)
+- 라이선스 검사는 기본 꺼짐이라 로컬에 라이선스 파일이 없어도 웹 로그인이 된다(`STOWBASE_LICENSE_ENFORCEMENT_ENABLED`, `StowbaseAPI/ENV_VARIABLES.md`).
 - 로컬에서 재현할 때: 테넌트 총 용량(10GB)이 테스트 사용자 할당량으로 차면 사용자 생성이 `QUOTA_007` 이다. 로컬 DB 에서 테스트 사용자 `total_quota_byte` 를 사용량만큼으로 줄이고 다시 한다.
 
 ### 2-1. 2026-11-20 이 세션에서 한 것
 
 | PR | 내용 |
 |---|---|
-| #64 | **다운로드 멈춤 수정**: 스트림 전용 풀 `DriveStream-`(대기열 없음, 포화 시 503), `spring.mvc.async.request-timeout` 해제, 커밋 후 실패 시 연결 끊기(`CommittedResponseExceptionResolver`). 리뷰 반영: 거절 시 이미 연 S3 응답을 `abort()` 후 닫기(`PendingDownloadStreams`), 503 전에 다운로드 헤더(Content-Length 등) 제거, 로그 값 `LogSafe`(CodeQL 2건) |
+| #64 | **다운로드 멈춤 수정**: 스트림 전용 풀 `StowbaseStream-`(대기열 없음, 포화 시 503), `spring.mvc.async.request-timeout` 해제, 커밋 후 실패 시 연결 끊기(`CommittedResponseExceptionResolver`). 리뷰 반영: 거절 시 이미 연 S3 응답을 `abort()` 후 닫기(`PendingDownloadStreams`), 503 전에 다운로드 헤더(Content-Length 등) 제거, 로그 값 `LogSafe`(CodeQL 2건) |
 | #66 | 문서: 지표·알림 항목을 실제 구현과 맞춤, #59·#64·#65 반영 |
 | #67 | **업로드 중 대상 삭제 조기 실패**: 파트 PUT 때 대상(신규는 부모 폴더, 버전·덮어쓰기는 대상 파일)이 휴지통·삭제면 FAILED(`TARGET_DELETED`) + ABORT + 409 `UPLOAD_001` |
-| #68 | **COMPLETING 시간 초과 알림**: 시간 초과 사유를 `COMMIT_ERROR` 에서 `COMPLETING_TIMEOUT` 으로 분리. 알림 `drive-upload-completing-timeout`(15분 안에 시간 초과 발생), `drive-upload-completing-stale`(45분 넘게 남음 = 정리 스케줄러 정지). PG 지표 `drive_upload_active_oldest_completing_seconds` |
-| #69 | **운영 버킷 lifecycle 점검**: 운영자의 버킷 전체 abort 규칙이 같거나 짧으면 겹치는 규칙을 더하지 않음, 예전 형식(Prefix) 규칙은 Filter 로 바꿔 다시 씀, 객체 만료 규칙은 경고. 수동 설정 문서 `DriveInstaller/docs/storage-bucket-lifecycle.md` |
+| #68 | **COMPLETING 시간 초과 알림**: 시간 초과 사유를 `COMMIT_ERROR` 에서 `COMPLETING_TIMEOUT` 으로 분리. 알림 `stowbase-upload-completing-timeout`(15분 안에 시간 초과 발생), `stowbase-upload-completing-stale`(45분 넘게 남음 = 정리 스케줄러 정지). PG 지표 `stowbase_upload_active_oldest_completing_seconds` |
+| #69 | **운영 버킷 lifecycle 점검**: 운영자의 버킷 전체 abort 규칙이 같거나 짧으면 겹치는 규칙을 더하지 않음, 예전 형식(Prefix) 규칙은 Filter 로 바꿔 다시 씀, 객체 만료 규칙은 경고. 수동 설정 문서 `StowbaseInstaller/docs/storage-bucket-lifecycle.md` |
 
-같은 날 다른 세션에서 머지된 것: #59(통합 테스트 test 프로필 고정 + 백엔드 테스트 CI `backend-test.yml`), #65(`DriveFixtures` 로 꺼 둔 16건 다시 켬).
+같은 날 다른 세션에서 머지된 것: #59(통합 테스트 test 프로필 고정 + 백엔드 테스트 CI `backend-test.yml`), #65(`StowbaseFixtures` 로 꺼 둔 16건 다시 켬).
 
 2026-11-23 다른 세션에서 머지된 것(테스트만, 기능 코드 변경 없음):
-- #84: 클래스 단위로 꺼져 있던 통합 테스트 40개 클래스를 다시 켬(클래스 `@Transactional`). 실행 테스트 2,332 → 2,490. 지금 테스트 DB 에서 실패하는 메서드는 `@Disabled("dev DB 고정 데이터 의존(<오류코드>) — ...")` 로 메서드 단위로 끔 — 약 148개, `DriveFixtures` 로 옮길 대상(AUTH_009·USER_005·REQUEST_006 가 대부분). `SsoControllerTest`(실제 IdP)·`CephTokenManagerTest`(실제 Ceph)는 외부 시스템이라 꺼 둠.
+- #84: 클래스 단위로 꺼져 있던 통합 테스트 40개 클래스를 다시 켬(클래스 `@Transactional`). 실행 테스트 2,332 → 2,490. 지금 테스트 DB 에서 실패하는 메서드는 `@Disabled("dev DB 고정 데이터 의존(<오류코드>) — ...")` 로 메서드 단위로 끔 — 약 148개, `StowbaseFixtures` 로 옮길 대상(AUTH_009·USER_005·REQUEST_006 가 대부분). `SsoControllerTest`(실제 IdP)·`CephTokenManagerTest`(실제 Ceph)는 외부 시스템이라 꺼 둠.
 - #85: 테스트가 아닌 정리·유틸 메서드 5개(`clearTestApiKeys` 3, `generateRsaKey`, `logout`)와 `SsoControllerTest` 주석 속 RSA 개인키 삭제.
 
 ### 2-2. 그 전까지 한 것
@@ -109,7 +109,7 @@
 | #43 | 덮어쓰기 세션은 사전 용량 검사에 증가분만(V7 `reserve_byte`) |
 | #45 | 프론트 청크 업로더(직접 구현 `utils/chunkUpload.js`, 32MB 이상만 청크, 이어 올리기·취소·진행 중 목록) |
 | #49 | 앞단 프록시 문서(본문 상한·타임아웃), 번들 Apache `ProxyTimeout 300` |
-| #50·#56 | 업로드 세션·삭제 대기열 DB 지표(`drive_upload_active_*`, `drive_storage_deletion_*`)와 정리 알림 |
+| #50·#56 | 업로드 세션·삭제 대기열 DB 지표(`stowbase_upload_active_*`, `stowbase_storage_deletion_*`)와 정리 알림 |
 | #51 | 커밋 tx 권한 재확인(청크 complete 만, 실패 = `PERMISSION_DENIED`) |
 | #53 | 매직바이트 검사(Tika, 실행 파일 차단, 415 `UPLOAD_010`) |
 | #55 | Content-Type 은 서버가 확장자로 결정 |
@@ -124,10 +124,10 @@
 
 ### 2-3. 만들었지만 실제 환경에서 확인하지 못한 것
 2026-11-20 작업 PC 에 Docker·Grafana·PostgreSQL·실제 버킷이 없어서, 단위 테스트와 PR CI 까지만 확인했다.
-- ~~**#68 알림 규칙·PG 쿼리**~~ → 2026-11-22 로컬 관측 스택(Grafana 12.1.1·Alloy v1.10.1·Prometheus v3.5.0)에서 확인. `drive-rules.yaml` 14개 규칙 모두 로드·평가 오류 없음, 업로드 두 규칙(완료 처리 시간 초과·정리 안 됨)은 inactive(멈춘 세션 없음). `drive_upload_active_oldest_completing_seconds{status=PENDING|COMPLETING}`·`drive_upload_session_ended_total{reason="completing_timeout"}` 수집됨. 실제로 울리는 것까지는 안 봄(오래된 COMPLETING 세션을 만들어야 함).
+- ~~**#68 알림 규칙·PG 쿼리**~~ → 2026-11-22 로컬 관측 스택(Grafana 12.1.1·Alloy v1.10.1·Prometheus v3.5.0)에서 확인. `stowbase-rules.yaml` 14개 규칙 모두 로드·평가 오류 없음, 업로드 두 규칙(완료 처리 시간 초과·정리 안 됨)은 inactive(멈춘 세션 없음). `stowbase_upload_active_oldest_completing_seconds{status=PENDING|COMPLETING}`·`stowbase_upload_session_ended_total{reason="completing_timeout"}` 수집됨. 실제로 울리는 것까지는 안 봄(오래된 COMPLETING 세션을 만들어야 함).
   - 관측 스택은 기동 때만 규칙·Alloy 설정을 읽는다 — 저장소를 갱신했으면 `docker compose up -d` 후 `docker compose restart grafana alloy`.
-  - 로컬 `observability/.env` 의 `DRIVE_METRICS_TARGETS` 가 부하 테스트 포트(8092)면 일반 로컬 앱(8091) 지표를 못 가져와 "Drive 메트릭 수집 끊김" 이 울린다. 확인할 때만 `DRIVE_METRICS_TARGETS=host.docker.internal:8091 docker compose up -d alloy`.
-  - 로컬 `.env` 가 `DRIVE_SCHEDULER_BATCH_ENABLED=false` 면 삭제 대기열이 처리되지 않아 "스토리지 정리 밀림" 이 대기·발생한다(규칙은 정상).
+  - 로컬 `observability/.env` 의 `STOWBASE_METRICS_TARGETS` 가 부하 테스트 포트(8092)면 일반 로컬 앱(8091) 지표를 못 가져와 "Stowbase 메트릭 수집 끊김" 이 울린다. 확인할 때만 `STOWBASE_METRICS_TARGETS=host.docker.internal:8091 docker compose up -d alloy`.
+  - 로컬 `.env` 가 `STOWBASE_SCHEDULER_BATCH_ENABLED=false` 면 삭제 대기열이 처리되지 않아 "스토리지 정리 밀림" 이 대기·발생한다(규칙은 정상).
 - **#69 lifecycle 병합**: 실제 AWS S3·Ceph RGW 버킷에서 기존 규칙과 합쳐 PUT 되는지. 특히 예전 형식(Prefix) 규칙 변환.
 - ~~**#64 다운로드 풀 포화**~~ → 2026-12-10·11 k6 동시 다운로드 측정(결과 7)에서 503·abort 확인.
 
@@ -136,7 +136,7 @@
 
 0. **지금 열린 것**(2026-12-15)
    - 열린 PR 없음. 다음 후보(사용자가 고른다):
-     - [ ] 하네스 [harness.md](harness.md) A1(steward 스킬) → A3(Codex 하네스 리뷰 기준) → A2(remind-openapi 훅) → A4(DriveFront 하위 지침). 항목마다 새 세션 명령이 있다
+     - [ ] 하네스 [harness.md](harness.md) A1(steward 스킬) → A3(Codex 하네스 리뷰 기준) → A2(remind-openapi 훅) → A4(StowbaseFront 하위 지침). 항목마다 새 세션 명령이 있다
      - [ ] TS 전환 [../design/typescript-migration.md](../design/typescript-migration.md) 0단계(도구·typecheck·테스트 하네스). A1·A3 을 먼저 하면 리뷰 라운드가 준다
    - 아래는 2026-12-11 기준 항목(남은 것은 그대로 유효):
    - [x] PR #138 머지(`2376c6b`, 2026-12-11).
@@ -149,13 +149,13 @@
    - [ ] k6 를 WAS 와 다른 머신에서 돌려 업로드 비정상 클라이언트의 피해 사용자 지연을 다시 본다(결과 8, [scaling.md](scaling.md) D). 한 머신 측정은 docker 네트워크 경로가 막혀 앱 쪽 효과가 안 보였다.
 
 1. **배포 시 확인 — 운영형 스토리지 조립 시간**(배포 전 필수 아님, 2026-11-22 결정)
-   - 첫 Ceph·AWS 설치처 배포 때 1GB 하나를 청크로 올려 complete 시간을 본다. COMPLETING 이 30분(`drive.upload.completing-timeout`)을 넘기면 정리 스케줄러가 FAILED(`COMPLETING_TIMEOUT`) + 객체 삭제를 한다.
-   - 필수에서 뺀 이유: 배포된 설치처가 없고, complete 는 올라간 파트를 서버측에서 잇는 작업이라 로컬 RustFS 1초 미만(§2-0) 대비 30분 제한 여유가 매우 크다. 넘기면 #68 알림(`drive-upload-completing-timeout`·`drive-upload-completing-stale`, 로드 확인됨 §2-3)이 잡는다.
+   - 첫 Ceph·AWS 설치처 배포 때 1GB 하나를 청크로 올려 complete 시간을 본다. COMPLETING 이 30분(`stowbase.upload.completing-timeout`)을 넘기면 정리 스케줄러가 FAILED(`COMPLETING_TIMEOUT`) + 객체 삭제를 한다.
+   - 필수에서 뺀 이유: 배포된 설치처가 없고, complete 는 올라간 파트를 서버측에서 잇는 작업이라 로컬 RustFS 1초 미만(§2-0) 대비 30분 제한 여유가 매우 크다. 넘기면 #68 알림(`stowbase-upload-completing-timeout`·`stowbase-upload-completing-stale`, 로드 확인됨 §2-3)이 잡는다.
    - 측정 결과로 정할 것: COMPLETING 30분과 세션 TTL 1시간을 그대로 둘지. 바꾸면 #68 알림 기준(45분)과 as-built 의 정리 표도 같이 고친다.
    - MinIO 는 공식 이미지(`minio/minio`·`quay.io/minio/minio`)를 더는 공개로 받을 수 없어(2026-11-22 확인, 테스트도 `fb06dd2` 에서 RustFS 로 교체) 측정 대상에서 뺀다. 남은 대상은 Ceph(사내망)·AWS S3.
 2. **배포 시 확인 — 청크 업로드를 여는 환경의 앞단 설정**
    - Developers 저장소 `infra/kubernetes/helm/cloud-drive` 는 **AWS ALB**(`ingressClassName: alb`)라 요청 본문 상한이 없다 → 원래 걱정한 nginx 기본 1MB(413) 문제는 해당 없음. 타임아웃은 ALB idle timeout(차트 설정값)이고 16MB 파트 PUT 은 수 초라 문제 없음.
-   - 그 환경의 Drive 프론트 nginx(`frontend.yaml`)는 `/api`·로그인 화면을 404 로 막은 플레이그라운드 구성이라 웹 화면 청크 업로드 경로가 열려 있지 않다. Drive API 가 그 환경에서 어느 경로로 나가는지는 확인 안 함 — 그곳에서 청크 업로드를 열 때 그 경로의 본문 상한·타임아웃만 본다.
+   - 그 환경의 Stowbase 프론트 nginx(`frontend.yaml`)는 `/api`·로그인 화면을 404 로 막은 플레이그라운드 구성이라 웹 화면 청크 업로드 경로가 열려 있지 않다. Stowbase API 가 그 환경에서 어느 경로로 나가는지는 확인 안 함 — 그곳에서 청크 업로드를 열 때 그 경로의 본문 상한·타임아웃만 본다.
    - nginx·ingress-nginx·번들 Apache 를 쓰는 설치처는 #49 문서(본문 상한 1GiB·응답 대기 300초)대로 맞춘다.
 3. **부하 관련 남은 일**([../../observability/k6/README.md](../../observability/k6/README.md) 결과 7 "남은 일")
    - ~~#77 수정 후 재측정~~ → 다운로드 2026-12-10(결과 7), 업로드 비정상 클라이언트 2026-11-27·정상 업로드 2026-12-11(결과 8). ~~업로드 파트 동시 상한~~ → PR #96.
@@ -173,10 +173,10 @@
      - `application-test.yml` 의 AWS 키(`S3_ACCESS_KEY`/`S3_SECRET_KEY`, `AKIA…`) — 파일에서는 자리표시로 바꿨지만 이력에 남아 있다. IAM 에서 비활성화·삭제 후 새 키로.
      - 예전 사내 Ceph 키(#59 에서 파일에서 지움), SsoControllerTest 주석의 RSA 개인키·"슈퍼어드민 jwt 설정 key"(#85 에서 지움) — 모두 이력에 남아 있다.
      - 운영 로그에 이미 남은 민감정보 정리, OIDC client secret 교체(#47 이전 로그).
-   - SaaS 에서 SSRF 가드 `DRIVE_OUTBOUND_GUARD_ENABLED=true` 를 켤지(#44, 기본 꺼짐).
+   - SaaS 에서 SSRF 가드 `STOWBASE_OUTBOUND_GUARD_ENABLED=true` 를 켤지(#44, 기본 꺼짐).
    - 개선 후보: JWT SSO 로그인이 요청마다 JWKS 를 가져온다 → 캐시.
    - 개선 후보: API 키가 `tb_api_key.api_key` 에 평문 저장·평문 일치 조회(DB 유출 시 키 노출) → 해시 저장 검토.
-   - 테스트: "dev DB 고정 데이터 의존(<오류코드>)" 사유로 꺼진 메서드 약 148개를 `DriveFixtures` 로 옮기기(AUTH_009·USER_005·REQUEST_006 가 대부분). SsoControllerTest·CephTokenManagerTest 는 외부 시스템이라 꺼 둔다.
+   - 테스트: "dev DB 고정 데이터 의존(<오류코드>)" 사유로 꺼진 메서드 약 148개를 `StowbaseFixtures` 로 옮기기(AUTH_009·USER_005·REQUEST_006 가 대부분). SsoControllerTest·CephTokenManagerTest 는 외부 시스템이라 꺼 둔다.
    - CI 가 안정되면 `dependabot.yml` 에 version updates 추가. Actions 시간 절약 후보: CodeQL 을 PR 마다가 아니라 main push·주간 실행으로만.
 
 6. **분산 환경·대용량 트래픽**(2026-11-27 정리) — [scaling.md](scaling.md). A 의 주요 항목은 PR #96~#101 로 올라갔고(업로드 세마포어·IP 위조·로그인 잠금·API Key·IP 정책 캐시·테넌트 이름 캐시), A 의 남은 3개(Tomcat 타임아웃·MCP 로깅 필터·OIDC 캐시) 다음 B(Redis) 차례. 결정 이유는 [../design/scaling-strategy.md](../design/scaling-strategy.md). §3-3 의 "업로드 파트 동시 상한" 은 PR #96 으로 반영됐다.
@@ -193,13 +193,13 @@
   - push 할 때마다 새 커밋을 다시 리뷰하고, 새 지적을 낼 수 있다(#64 는 수정 커밋에서 abort 지적이 하나 더 나왔다). 지적은 직접 고친다(`@codex address that feedback` 은 환경 미설정이라 안 된다).
   - 문서에 "PR #N 완료"라고 쓰면, #N 이 아직 main 에 없을 때 Codex 가 지적한다(#66). 코드 PR 을 먼저 머지하고 문서 브랜치를 그 위로 올린다.
 - **머지**: 사용자가 그 PR 에 대해 머지를 승인했을 때만 한다(PR 마다 따로 승인). "리뷰 통과하면 머지"로 승인받았으면 Codex 지적 0건 + CI 전부 성공일 때만 머지한다.
-- **CI 체크**: `ci.yml` 의 `backend`(DriveAPI 변경 시 `./gradlew test bootJar`)·`frontend`(DriveFront 변경 시 lint·`node --test`·build)·`ci-passed`(둘을 묶은 결과 — main Ruleset 필수 체크, PR 필수·직접 push 불가), `Analyze (java-kotlin)`·`Analyze (javascript-typescript)`(CodeQL), `request-review`(Codex 요청).
+- **CI 체크**: `ci.yml` 의 `backend`(StowbaseAPI 변경 시 `./gradlew test bootJar`)·`frontend`(StowbaseFront 변경 시 lint·`node --test`·build)·`ci-passed`(둘을 묶은 결과 — main Ruleset 필수 체크, PR 필수·직접 push 불가), `Analyze (java-kotlin)`·`Analyze (javascript-typescript)`(CodeQL), `request-review`(Codex 요청).
   - 저장소가 public 이라 표준 러너(`ubuntu-latest`)의 Actions 시간은 무료다. private 으로 바꾸면 월 무료 시간(2,000분) 한도가 생기고, 다 쓰면 CI 가 "recent account payments have failed or your spending limit needs to be increased" 로 1초 만에 실패한다(코드 문제 아님). 그때는 로컬에서 `./gradlew test jooqVerify` 를 직접 돌려 확인한다(pre-push 는 포맷·컴파일만 본다).
-- **CodeQL**: 미검토 발견이 1건이라도 있으면 체크가 실패한다. 검토를 마친 발견은 `.github/codeql-accepted.json` 에 규칙·파일·이유로 적으면 실패에서 빠진다(#90, 2026-11-23 검토한 7건 등록). PR 실행은 바뀐 줄의 발견만 보고, 전체는 main push·주간 실행에서 본다. 결과는 Actions 실행의 SARIF 아티팩트(`codeql-sarif-java-kotlin`)로 본다(`gh run download <run> -D <dir>`). 사용자 입력(헤더·URI·요청 값·예외 문자열)을 로그에 넣을 때는 `com.thinkfree.drive.util.LogSafe.of(...)` 로 감싼다. CSRF 규칙은 오탐이라 제외했다.
+- **CodeQL**: 미검토 발견이 1건이라도 있으면 체크가 실패한다. 검토를 마친 발견은 `.github/codeql-accepted.json` 에 규칙·파일·이유로 적으면 실패에서 빠진다(#90, 2026-11-23 검토한 7건 등록). PR 실행은 바뀐 줄의 발견만 보고, 전체는 main push·주간 실행에서 본다. 결과는 Actions 실행의 SARIF 아티팩트(`codeql-sarif-java-kotlin`)로 본다(`gh run download <run> -D <dir>`). 사용자 입력(헤더·URI·요청 값·예외 문자열)을 로그에 넣을 때는 `com.stowbase.util.LogSafe.of(...)` 로 감싼다. CSRF 규칙은 오탐이라 제외했다.
 - **프론트 오류 응답 모양**: `api.js` 는 오류 때 서버 본문(`ApiExceptionResponse`: `result, code, errorCode, message`)을 돌려준다. HTTP 상태는 `res.code` 로 보고, **`res.status` 는 없다**.
 - **잠금 순서 규칙**(쓰기 경로를 새로 만들면 반드시): 소유자 사용자 행 → 이름 정할 자리(부모 폴더) → 대상 → 하위. 리소스 행 뒤에 사용자 행을 잡으면 교착이 생긴다(PR #27). as-built §4.
 - **스토리지 호출은 트랜잭션 밖**(AGENTS·as-built 규칙).
-- **업로드 실패 사유**(`fail_reason`, varchar 라 값 추가에 마이그레이션 불필요): 지표 `drive_upload_session_ended_total{reason}` 은 enum 값을 모두 미리 만든다. 새 사유를 넣으면 as-built 의 목록도 고친다.
+- **업로드 실패 사유**(`fail_reason`, varchar 라 값 추가에 마이그레이션 불필요): 지표 `stowbase_upload_session_ended_total{reason}` 은 enum 값을 모두 미리 만든다. 새 사유를 넣으면 as-built 의 목록도 고친다.
 - **커밋·PR 서식**: 커밋 메시지 끝에 `Co-Authored-By` 줄, PR 본문 끝에 Claude Code 표시. 응답·리뷰는 한국어로 한다.
 - **로컬 stash**(Windows PC): `stash@{0}` 은 이미 main 에 머지된 PR #8(관측) 작업본 사본이다. 필요 없으면 `git stash drop`.
 
@@ -212,17 +212,17 @@
 - JDK 25 동시성 테스트는 `-XX:ActiveProcessorCount=2` 로 CI(2 vCPU) 상황을 재현할 수 있다.
 - 부하 테스트(결과 7·8 의 2026-12-10·11 측정):
   - PG `postgres:18.6-alpine`(15440)·RustFS `rustfs/rustfs:1.0.0`(19010)을 `docker run` 으로 띄우고 버킷은 `curl --aws-sigv4 "aws:amz:us-east-1:s3" --user <key>:<secret> -X PUT http://localhost:19010/<버킷>` 으로 만든다.
-  - 앱은 `bootJar` jar 를 `.run/DriveAPI (loadtest).run.xml` 의 프로그램 인자로 띄운다(트레이스 agent 없이). 필수 키 3개(`DRIVE_JWT_SECRET_KEY`·`DRIVE_SMTP_AES_SECRET_KEY`·`DRIVE_DOWNLOAD_SECRET_KEY`)는 측정용 임시 값을 환경변수로, `--DRIVE_LICENSE_ENFORCEMENT_ENABLED=false`.
+  - 앱은 `bootJar` jar 를 `.run/StowbaseAPI (loadtest).run.xml` 의 프로그램 인자로 띄운다(트레이스 agent 없이). 필수 키 3개(`STOWBASE_JWT_SECRET_KEY`·`STOWBASE_SMTP_AES_SECRET_KEY`·`STOWBASE_DOWNLOAD_SECRET_KEY`)는 측정용 임시 값을 환경변수로, `--STOWBASE_LICENSE_ENFORCEMENT_ENABLED=false`.
   - k6 는 v1.2.0 리눅스 바이너리(GitHub 릴리스). 실행 스크립트는 결과 폴더의 `run-dlc-linux.sh`(동시 다운로드 단계)·`run-k6-linux.sh`(한 번 + 2초 샘플).
   - seed 사용자 할당량은 100MB 라 128MB 다운로드 파일을 못 올린다 → `UPDATE tb_user SET total_quota_byte=2147483648 WHERE user_id LIKE 'lt-user-%'`.
-  - 업로드 측정은 배치 스케줄러를 끄고 돌려 지운 객체가 RustFS 에 쌓인다(stress 한 번에 약 30GB). 디스크가 차면 `--DRIVE_SCHEDULER_BATCH_ENABLED=true` 로 잠깐 띄워 삭제 대기열을 비운다.
+  - 업로드 측정은 배치 스케줄러를 끄고 돌려 지운 객체가 RustFS 에 쌓인다(stress 한 번에 약 30GB). 디스크가 차면 `--STOWBASE_SCHEDULER_BATCH_ENABLED=true` 로 잠깐 띄워 삭제 대기열을 비운다.
   - 측정 순서에 따라 먼저 돈 jar 가 예열이 덜 돼 처리량이 낮게 나온다 → smoke 로 예열하거나 처음 단계를 다시 잰다.
 
 ### 5-2. Windows PC
 **PC 마다 다르다.**
 - 두 번째 PC(2026-11-20 저녁 작업)
   - 기본 `java` 가 25 다. 프로젝트도 JDK 25 라 `JAVA_HOME` 을 따로 지정하지 않는다(예전엔 21 을 지정했다).
-  - 빌드는 Gradle Wrapper(`DriveAPI/gradlew.bat`)라 Maven·Gradle 설치가 필요 없다. 처음 한 번은 온라인으로 돌려 의존성을 받는다. 그 뒤로는 `--offline` 이 된다.
+  - 빌드는 Gradle Wrapper(`StowbaseAPI/gradlew.bat`)라 Maven·Gradle 설치가 필요 없다. 처음 한 번은 온라인으로 돌려 의존성을 받는다. 그 뒤로는 `--offline` 이 된다.
   - 예: `./gradlew --offline test --tests '*S3BucketInitializerTest'`
   - Docker·Python 이 없다. 통합 테스트는 PR CI 로, YAML 은 눈으로 확인했다.
 - 첫 번째 PC: 예: `./gradlew test --tests '*UploadChunkIntegrationTest'`
@@ -230,9 +230,9 @@
   - 백엔드: `UploadChunkIntegrationTest`, `UploadWriteIntegrationTest`, `UploadSessionWriterTest`, `UploadContentInspectorTest`, `DefaultUploadSessionRepositoryTest`
   - 다운로드: `ApiGlobalExceptionHandlerTaskRejectedTest`, `CommittedResponseExceptionResolverTest`, `StreamingAsyncConfigTest`(Docker 없이 돈다)
   - 스토리지 초기화: `S3BucketInitializerTest`(Docker 없이 돈다)
-  - 프론트: `DriveFront` 에서 `node --test tests/scripts/chunk-upload.test.mjs`(가짜 서버 22건)
+  - 프론트: `StowbaseFront` 에서 `node --test tests/scripts/chunk-upload.test.mjs`(가짜 서버 22건)
 - 통합 테스트는 Testcontainers(PG 18·RustFS `rustfs/rustfs:1.0.0`, `common/TestS3Container`)를 쓰므로 Docker 가 필요하다. 테스트 S3 는 test 프로필이 공용 RustFS 컨테이너를 띄워 `storage.connection.*` 를 덮어쓴다(사내 Ceph 에 닿지 않음). 전체 테스트는 PR CI(`ci.yml` 의 backend job, 리눅스, 약 15분)가 돌린다. 로컬 전체 실행은 약 20분(`./gradlew test`).
-  - 테스트 데이터는 `common/DriveFixtures` 로 `@Transactional` 테스트 안에서 만들고 롤백한다. 공용 기준 데이터(Flyway testdata)는 두지 않는다.
+  - 테스트 데이터는 `common/StowbaseFixtures` 로 `@Transactional` 테스트 안에서 만들고 롤백한다. 공용 기준 데이터(Flyway testdata)는 두지 않는다.
   - 예전에 전체 실행에서만 흔들리던 `StorageDeletionSchedulerTimingIntegrationTest` 는 CI 결과로 계속 지켜본다.
 - jOOQ 재생성: `./gradlew jooqCodegen`. 임시 PG 는 Testcontainers 가 띄우고 치우며, 생성기는 JDK 17 툴체인으로 돌아 `"this-escape"` 토큰이 생기지 않는다(Maven 시절의 docker-maven-plugin·토큰 수동 삭제는 필요 없다).
 - 동시성(교착) 회귀 테스트 패턴: `ResourceNamingLockConcurrencyIntegrationTest` 의 `race()`. 수정을 잠시 끄고 실패하는지 확인한 뒤 원복하는 식으로 검증해 왔다.

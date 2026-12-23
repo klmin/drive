@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.session;
+package com.stowbase.sso.session;
 
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import com.stowbase.global.redis.StowbaseRedisProperty;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -17,15 +17,15 @@ import java.time.Duration;
 public class RedisSsoSessionTokenUseGuard implements SsoSessionTokenUseGuard {
 
     private final StringRedisTemplate redis;
-    private final DriveRedisProperty property;
+    private final StowbaseRedisProperty property;
     private final SsoSessionTokenUseGuard fallback;
 
     @Autowired
-    public RedisSsoSessionTokenUseGuard(StringRedisTemplate redis, DriveRedisProperty property) {
+    public RedisSsoSessionTokenUseGuard(StringRedisTemplate redis, StowbaseRedisProperty property) {
         this(redis, property, new LocalSsoSessionTokenUseGuard());
     }
 
-    RedisSsoSessionTokenUseGuard(StringRedisTemplate redis, DriveRedisProperty property, SsoSessionTokenUseGuard fallback) {
+    RedisSsoSessionTokenUseGuard(StringRedisTemplate redis, StowbaseRedisProperty property, SsoSessionTokenUseGuard fallback) {
         this.redis = redis;
         this.property = property;
         this.fallback = fallback;

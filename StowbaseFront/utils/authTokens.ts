@@ -4,15 +4,15 @@ import { tenantCookiePath, stripTenantPrefix, getTenantSlug } from '@/utils/tena
 import { clearApiKeySession, hasApiKeySession } from '@/utils/apiKeySession';
 import { safeRedirectPath } from '@/utils/safeRedirect';
 
-/** 로그인 역할 — `X-Drive-Role` 값 */
+/** 로그인 역할 — `X-Stowbase-Role` 값 */
 export type Role = 'USER' | 'ADMIN' | 'SUPER_ADMIN' | 'ANONYMOUS';
 
 /** sessionStorage 키 — 로그인 흐름 중 화면 사이에 넘기는 값(토큰 외) */
 export const SESSION_KEY = {
-    CHALLENGE_TYPE: 'driveChallengeType',
-    MFA_SETUP_TOKEN: 'driveMfaSetupToken',
-    MFA_VERIFY_TOKEN: 'driveMfaVerifyToken',
-    PASSWORD_CHANGE_REQUIRED: 'drivePasswordChangeRequired',
+    CHALLENGE_TYPE: 'stowbaseChallengeType',
+    MFA_SETUP_TOKEN: 'stowbaseMfaSetupToken',
+    MFA_VERIFY_TOKEN: 'stowbaseMfaVerifyToken',
+    PASSWORD_CHANGE_REQUIRED: 'stowbasePasswordChangeRequired',
     LOGIN_REDIRECT: 'loginRedirect',
     LOGIN_SUCCESS: 'loginSuccess',
     LOGIN_SUCCESS_MESSAGE: 'loginSuccessMessage',
@@ -30,20 +30,20 @@ type RoleKeys = { role: string; lang: string };
 
 const KEY: Record<Role, RoleKeys> = {
     USER: {
-        role: 'driveRoleType_user', // 로그인 표시 ('USER' 저장)
-        lang: 'driveLanguage_user',
+        role: 'stowbaseRoleType_user', // 로그인 표시 ('USER' 저장)
+        lang: 'stowbaseLanguage_user',
     },
     ANONYMOUS: {
-        role: 'driveRoleType_anonymous',
-        lang: 'driveLanguage_anonymous',
+        role: 'stowbaseRoleType_anonymous',
+        lang: 'stowbaseLanguage_anonymous',
     },
     ADMIN: {
-        role: 'driveRoleType_admin', // 'ADMIN' 저장
-        lang: 'driveLanguage_admin',
+        role: 'stowbaseRoleType_admin', // 'ADMIN' 저장
+        lang: 'stowbaseLanguage_admin',
     },
     SUPER_ADMIN: {
-        role: 'driveRoleType_superadmin', // 'SUPER_ADMIN' 저장
-        lang: 'driveLanguage_superadmin',
+        role: 'stowbaseRoleType_superadmin', // 'SUPER_ADMIN' 저장
+        lang: 'stowbaseLanguage_superadmin',
     },
 };
 
@@ -74,7 +74,7 @@ export function isAdminArea(): boolean {
     return role === 'ADMIN' || role === 'SUPER_ADMIN';
 }
 
-/** role 없는 경우 경로 기반으로 선택 — 요청의 `X-Drive-Role` 헤더 값 */
+/** role 없는 경우 경로 기반으로 선택 — 요청의 `X-Stowbase-Role` 헤더 값 */
 export function normalizeRole(roleType?: string | null): Role {
     if (
         roleType === 'ADMIN' ||

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.config;
+package com.stowbase.docai.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -19,7 +19,7 @@ class ConditionalOnDocumentLlmTest {
 
         new ApplicationContextRunner()
                 .withUserConfiguration(LlmConfig.class)
-                .withPropertyValues("drive.document.embedding.provider=" + provider)
+                .withPropertyValues("stowbase.document.embedding.provider=" + provider)
                 .run(context -> assertThat(context.containsBean("llm")).isEqualTo(configured));
     }
 

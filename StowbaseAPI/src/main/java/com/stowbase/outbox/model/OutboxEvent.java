@@ -1,4 +1,4 @@
-package com.thinkfree.drive.outbox.model;
+package com.stowbase.outbox.model;
 
 import java.time.Instant;
 import java.util.Collection;

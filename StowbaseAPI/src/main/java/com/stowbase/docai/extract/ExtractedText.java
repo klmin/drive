@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.extract;
+package com.stowbase.docai.extract;
 
 import java.util.List;
 

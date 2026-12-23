@@ -10,7 +10,7 @@
 | 엔진 | **자체 Java 탐지기**(정규식 + 검증 규칙). 유형마다 `PiiPattern` 구현 하나 | 한국 형식(주민·외국인·운전면허·여권·계좌)과 검증 규칙(체크섬, 날짜, Luhn)을 직접 다뤄야 한다. 파일이 밖으로 나가지 않는다. 의존성이 없다 |
 | 대안 | Microsoft Presidio(Python 서비스, 한국 형식이 약함), Google Cloud DLP(본문이 밖으로 나감) | 둘 다 설치형 배포와 맞지 않는다. 필요하면 `PiiDetector` 포트 뒤에 붙인다 |
 | 입력 | 문서 AI의 추출 본문 `tb_document_chunk`(PG). 원본 파일을 다시 읽지 않는다 | Tika를 다시 돌리지 않는다. 형식 지원 범위·크기 상한은 문서 AI와 같다 |
-| 시점 | 비동기. `drive.document.extracted`를 새 컨슈머 그룹 `drive-pii-scan`으로 받는다 | 업로드를 늦추지 않는다. 색인기(임베딩)와 서로 막지 않는다 |
+| 시점 | 비동기. `stowbase.document.extracted`를 새 컨슈머 그룹 `stowbase-pii-scan`으로 받는다 | 업로드를 늦추지 않는다. 색인기(임베딩)와 서로 막지 않는다 |
 | 저장 | 유형별 **건수**와 등급만 남긴다. **찾은 값은 저장하지 않는다** | 탐지 결과 테이블이 그 자체로 개인정보 모음이 되면 안 된다 |
 | 쓰는 곳 | ① 목록·상세 '민감정보' 표시 ② 회사 밖으로 나가는 공유(전체 공개 링크, 다른 테넌트 사용자) 때 경고(또는 차단) ③ 관리자 화면 | 탐지만으로는 가치가 없다. 밖으로 나가는 순간에 쓴다 |
 | 켜는 단위 | **테넌트 설정(기본 꺼짐)**. 서버 스위치는 없다 | 켜면 모든 파일을 Tika로 추출하는 비용이 생긴다. 관리자가 켜고 기존 파일 검사를 누르는 방식 |
@@ -19,11 +19,11 @@
 ## 1. 전체 흐름
 
 ```
-업로드·새 버전·덮어쓰기·복사·복원 → outbox CONTENT_CHANGED → drive.resource.content
-  └ drive-docai-extract (기존) — 테넌트 조건: 문서 AI 켜짐 OR 민감정보 탐지 켜짐   ← 바뀜
-       └ tb_document_chunk 저장 → outbox EXTRACTED → drive.document.extracted
-            ├ drive-docai-index (기존) — 문서 AI 꺼진 테넌트면 건너뜀            ← 바뀜(가드 추가)
-            └ drive-pii-scan (신규) — PG 청크 → 탐지기 → tb_pii_scan
+업로드·새 버전·덮어쓰기·복사·복원 → outbox CONTENT_CHANGED → stowbase.resource.content
+  └ stowbase-docai-extract (기존) — 테넌트 조건: 문서 AI 켜짐 OR 민감정보 탐지 켜짐   ← 바뀜
+       └ tb_document_chunk 저장 → outbox EXTRACTED → stowbase.document.extracted
+            ├ stowbase-docai-index (기존) — 문서 AI 꺼진 테넌트면 건너뜀            ← 바뀜(가드 추가)
+            └ stowbase-pii-scan (신규) — PG 청크 → 탐지기 → tb_pii_scan
                                        └ HIGH → (선택) 파일 주인 알림
 
 공유 생성·변경(전체 공개 링크, 다른 테넌트 사용자 공유)
@@ -140,7 +140,7 @@
 - **현황은 '지금 내용' 기준**: 휴지통 밖 파일의 `resource_save_name`으로 `tb_pii_scan`을 잇는다. 내용이 바뀌어 새 검사가 아직 없으면 미검사로 센다.
 - **백필**(`PiiBackfillService`): 미검사이거나 탐지기 판이 낮은 파일에 `CONTENT_CHANGED`를 아웃박스로 1,000개씩 넣는다(비동기). 지금 내용의 추출이 이미 진행 중인 파일은 건너뛴다. 지원하지 않는 형식처럼 다시 해도 본문이 생기지 않는 파일은 빼되, OCR 이면 읽을 수도 있는 이미지·스캔 PDF(OCR 도입 전에 올렸거나 읽다가 죽은 것)는 넣는다. 추출된 청크가 있으면 추출기는 다시 뽑지 않고 추출 완료 이벤트만 다시 낸다. 서버가 문서 AI를 끄면 `PII_003`, 테넌트가 끄면 `PII_004`.
 - **목록·상세**: `PiiStatusLookup`이 서버·테넌트 모두 켜졌을 때만 지금 내용의 등급을 한 번에 조회한다(꺼졌으면 쿼리 없음). 목록은 `piiLevel`(NONE은 비움)로 HIGH에만 배지, 상세는 `pii{level, counts, firstPage, truncated}`. 목록 표시는 `ResourceUseCase`가 내는 목록(내 드라이브·공유·검색 등)에 한한다.
-- **LOW 기준**은 서버 설정(`drive.pii.low-threshold`)이라 화면에서는 보여 주기만 한다.
+- **LOW 기준**은 서버 설정(`stowbase.pii.low-threshold`)이라 화면에서는 보여 주기만 한다.
 - 관리자 설정 화면의 공통 조각(카드·켜기/끄기·선택)은 악성코드 화면과 함께 `admin/common/SettingControls`로 뺐다.
 
 ## 6. 포트와 패키지
@@ -161,8 +161,8 @@ pii/
 - [x] V14 `tb_pii_scan`, 테넌트 설정 `pii_scan_status`(기본 꺼짐)
 - [x] 문서 AI 변경: 추출 조건(문서 AI OR `TextDemand`), 색인기 테넌트 가드. 가드를 빼면 통합 테스트가 실패하는 것(INDEXED가 됨)까지 확인
 - [x] 탐지기 8개 유형 + 문맥어 + 청크 겹침 중복 제거. 유형별 양성·음성 단위 테스트(주문번호·ISBN·사업자번호·날짜·일반 전화가 잡히지 않는지)
-- [x] 컨슈머 `drive-pii-scan`(재시도는 문서 AI 토픽 설정, DLQ는 `drive.pii.scan.dlq`로 따로), 멱등(같은 content_key·같은 판이면 건너뜀)
-- [x] 지표: `drive.pii.scan{level}`(건수·시간), `drive.pii.found{type}`
+- [x] 컨슈머 `stowbase-pii-scan`(재시도는 문서 AI 토픽 설정, DLQ는 `stowbase.pii.scan.dlq`로 따로), 멱등(같은 content_key·같은 판이면 건너뜀)
+- [x] 지표: `stowbase.pii.scan{level}`(건수·시간), `stowbase.pii.found{type}`
 - [x] 통합 테스트: 문서 AI 꺼진 테넌트 + 탐지 켬 → 추출 → `tb_pii_scan` HIGH(RRN·PHONE·ACCOUNT 각 1)·NONE, 상태 EXTRACTED, OpenSearch 문서 0
 
 ### Phase 2 — 공유 경고·차단

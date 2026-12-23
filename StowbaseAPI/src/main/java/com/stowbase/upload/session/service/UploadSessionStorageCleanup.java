@@ -1,7 +1,7 @@
-package com.thinkfree.drive.upload.session.service;
+package com.stowbase.upload.session.service;
 
-import com.thinkfree.drive.cleanup.storage.service.StorageDeletionService;
-import com.thinkfree.drive.upload.session.data.UploadSessionCleanupTarget;
+import com.stowbase.cleanup.storage.service.StorageDeletionService;
+import com.stowbase.upload.session.data.UploadSessionCleanupTarget;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

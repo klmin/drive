@@ -1,30 +1,30 @@
-package com.thinkfree.drive.sso.service;
+package com.stowbase.sso.service;
 
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auth.model.SsoStateClaims;
-import com.thinkfree.drive.auth.service.AuthService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.mfa.service.MfaService;
-import com.thinkfree.drive.sso.converter.SsoConverter;
-import com.thinkfree.drive.sso.exception.SsoErrorCode;
-import com.thinkfree.drive.sso.handler.SsoAuthHandler;
-import com.thinkfree.drive.sso.handler.oidc.OidcBrowserBinding;
-import com.thinkfree.drive.sso.identity.service.UserSsoIdentityFindService;
-import com.thinkfree.drive.sso.identity.service.UserSsoIdentityService;
-import com.thinkfree.drive.sso.model.SsoUserInfo;
-import com.thinkfree.drive.sso.properties.SsoProperties;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
-import com.thinkfree.drive.sso.registry.SsoHandlerRegistry;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.model.SsoStateClaims;
+import com.stowbase.auth.service.AuthService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.mfa.service.MfaService;
+import com.stowbase.sso.converter.SsoConverter;
+import com.stowbase.sso.exception.SsoErrorCode;
+import com.stowbase.sso.handler.SsoAuthHandler;
+import com.stowbase.sso.handler.oidc.OidcBrowserBinding;
+import com.stowbase.sso.identity.service.UserSsoIdentityFindService;
+import com.stowbase.sso.identity.service.UserSsoIdentityService;
+import com.stowbase.sso.model.SsoUserInfo;
+import com.stowbase.sso.properties.SsoProperties;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.data.SsoProviderDetailData;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.service.SsoProviderFindService;
+import com.stowbase.sso.registry.SsoHandlerRegistry;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -112,7 +112,7 @@ class SsoOidcServiceIdentityTest {
     @DisplayName("연결이 없으면 기존대로 email 로 처음 연결한다")
     void notLinkedSavesNewIdentity() {
         when(userSsoIdentityFindService.isLinkedToProvider(USER, PROVIDER)).thenReturn(false);
-        when(systemConfigFindService.findMfaStatusConfig(TENANT)).thenReturn(com.thinkfree.drive.systemconfig.data.MfaStatusData.builder().enabled(false).build());
+        when(systemConfigFindService.findMfaStatusConfig(TENANT)).thenReturn(com.stowbase.systemconfig.data.MfaStatusData.builder().enabled(false).build());
         when(jwtProvider.createSsoLoginToken(USER, TENANT, SsoProviderProtocolType.OIDC)).thenReturn("login-token");
 
         assertThat(service.handleCallback("code", "state", binding.secret()).token()).isEqualTo("login-token");

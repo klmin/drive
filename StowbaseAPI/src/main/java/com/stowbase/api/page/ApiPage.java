@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.page;
+package com.stowbase.api.page;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

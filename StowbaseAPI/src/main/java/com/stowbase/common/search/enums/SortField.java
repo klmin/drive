@@ -1,7 +1,7 @@
-package com.thinkfree.drive.common.search.enums;
+package com.stowbase.common.search.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.thinkfree.drive.common.search.support.SortFieldHolder;
+import com.stowbase.common.search.support.SortFieldHolder;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

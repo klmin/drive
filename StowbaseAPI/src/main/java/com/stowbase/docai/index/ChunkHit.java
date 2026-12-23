@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.index;
+package com.stowbase.docai.index;
 
 /**
  * 청크 검색 결과 한 건.

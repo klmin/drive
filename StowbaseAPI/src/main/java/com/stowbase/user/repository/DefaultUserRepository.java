@@ -1,20 +1,20 @@
-package com.thinkfree.drive.user.repository;
+package com.stowbase.user.repository;
 
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.jooq.Tables.TB_USER;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.jooq.tables.records.TbUserRecord;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.MfaMethod;
-import com.thinkfree.drive.user.enums.MfaStatus;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.query.*;
-import com.thinkfree.drive.user.util.LoginLockPolicy;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.jooq.tables.records.TbUserRecord;
+import com.stowbase.user.data.LoginAttempt;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.MfaMethod;
+import com.stowbase.user.enums.MfaStatus;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.query.*;
+import com.stowbase.user.util.LoginLockPolicy;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;

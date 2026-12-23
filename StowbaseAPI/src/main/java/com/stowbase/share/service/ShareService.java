@@ -1,13 +1,13 @@
-package com.thinkfree.drive.share.service;
+package com.stowbase.share.service;
 
-import com.thinkfree.drive.share.data.SharedResourceData;
-import com.thinkfree.drive.share.dto.ShareMoveImpactDto;
-import com.thinkfree.drive.share.dto.ShareSaveDto;
-import com.thinkfree.drive.share.dto.ShareUpdateDto;
-import com.thinkfree.drive.share.result.ShareMoveImpactResult;
-import com.thinkfree.drive.share.result.ShareSaveResult;
-import com.thinkfree.drive.share.result.ShareUnshareResult;
-import com.thinkfree.drive.share.result.ShareUpdateResult;
+import com.stowbase.share.data.SharedResourceData;
+import com.stowbase.share.dto.ShareMoveImpactDto;
+import com.stowbase.share.dto.ShareSaveDto;
+import com.stowbase.share.dto.ShareUpdateDto;
+import com.stowbase.share.result.ShareMoveImpactResult;
+import com.stowbase.share.result.ShareSaveResult;
+import com.stowbase.share.result.ShareUnshareResult;
+import com.stowbase.share.result.ShareUpdateResult;
 
 import java.util.Collection;
 import java.util.List;

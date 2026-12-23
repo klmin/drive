@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.resource.command;
+package com.stowbase.application.resource.command;
 
-import com.thinkfree.drive.resource.enums.NameConflictPolicy;
+import com.stowbase.resource.enums.NameConflictPolicy;
 
 /**
  * 파일/폴더 공용 이름변경 command. 웹 파일 요청(ss/rn/ncp)의 superset —

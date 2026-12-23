@@ -1,9 +1,9 @@
-package com.thinkfree.drive.share.repository;
+package com.stowbase.share.repository;
 
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.query.ShareDeleteQuery;
-import com.thinkfree.drive.share.query.ShareDeleteResourceQuery;
-import com.thinkfree.drive.share.query.ShareDeleteResourcesQuery;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.query.ShareDeleteQuery;
+import com.stowbase.share.query.ShareDeleteResourceQuery;
+import com.stowbase.share.query.ShareDeleteResourcesQuery;
 
 import java.util.List;
 

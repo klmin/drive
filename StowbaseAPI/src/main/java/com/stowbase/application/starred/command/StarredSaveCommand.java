@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.starred.command;
+package com.stowbase.application.starred.command;
 
 import lombok.Builder;
 

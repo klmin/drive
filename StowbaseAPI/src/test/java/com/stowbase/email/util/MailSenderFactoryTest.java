@@ -1,12 +1,12 @@
-package com.thinkfree.drive.email.util;
+package com.stowbase.email.util;
 
-import com.thinkfree.drive.httpclient.guard.OutboundAddressGuard;
-import com.thinkfree.drive.httpclient.guard.OutboundGuardProperties;
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
-import com.thinkfree.drive.smtpconfig.enums.AuthType;
-import com.thinkfree.drive.smtpconfig.enums.EncryptionType;
-import com.thinkfree.drive.smtpconfig.enums.SmtpPassword;
-import com.thinkfree.drive.smtpconfig.util.SmtpPasswordEncryptor;
+import com.stowbase.httpclient.guard.OutboundAddressGuard;
+import com.stowbase.httpclient.guard.OutboundGuardProperties;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.enums.AuthType;
+import com.stowbase.smtpconfig.enums.EncryptionType;
+import com.stowbase.smtpconfig.enums.SmtpPassword;
+import com.stowbase.smtpconfig.util.SmtpPasswordEncryptor;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

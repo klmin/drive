@@ -1,13 +1,13 @@
-package com.thinkfree.drive.share.setting.facade;
+package com.stowbase.share.setting.facade;
 
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.share.setting.data.ShareSettingData;
-import com.thinkfree.drive.share.setting.result.EffectiveShareSetting;
-import com.thinkfree.drive.share.setting.result.ResolvedShareSetting;
-import com.thinkfree.drive.share.setting.service.ShareSettingFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.share.setting.data.ShareSettingData;
+import com.stowbase.share.setting.result.EffectiveShareSetting;
+import com.stowbase.share.setting.result.ResolvedShareSetting;
+import com.stowbase.share.setting.service.ShareSettingFindService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

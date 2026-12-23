@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.documentai.request;
+package com.stowbase.api.v1.admin.documentai.request;
 
 import jakarta.validation.constraints.NotNull;
 

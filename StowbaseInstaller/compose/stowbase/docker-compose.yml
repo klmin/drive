@@ -1,65 +1,65 @@
 services:
   postgres:
     image: docker.io/library/postgres:18
-    container_name: thinkfree-postgres
+    container_name: stowbase-postgres
     env_file: template/database/postgres/.env
     networks:
-      - thinkfree
+      - stowbase
     ports:
       - 5432:5432
     volumes:
       # PG 18 이미지는 데이터 디렉터리가 /var/lib/postgresql/18/docker — 상위 /var/lib/postgresql 를 마운트한다
       - ./template/database/postgres/data:/var/lib/postgresql
-      # 최초 기동(빈 데이터) 때만: docker-init 이 DB·계정만 만든다(테이블·기초 데이터는 drive 기동 시 Flyway)
+      # 최초 기동(빈 데이터) 때만: docker-init 이 DB·계정만 만든다(테이블·기초 데이터는 stowbase 기동 시 Flyway)
       - ./template/database/postgres/docker-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$DRIVE_DB_NAME"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$STOWBASE_DB_NAME"]
       interval: 10s
       timeout: 5s
       retries: 10
 
-  drive:
+  stowbase:
     build:
-      context: ./template/drive
-    image: drive:1.2.0
-    container_name: thinkfree-drive
+      context: ./template/stowbase
+    image: stowbase:1.2.0
+    container_name: stowbase
     depends_on:
       postgres:
         condition: service_healthy
     networks:
-      - thinkfree
+      - stowbase
     # 호스트에 포트를 열지 않는다 — 외부 요청은 nginx 를 거쳐야 경로 제한·X-Forwarded-For 정리가 적용된다(docs/design/front-separation.md §3)
     expose:
       - "8080"
     environment:
       BACKEND_PORT: "8080"
       # 화면을 iframe 으로 넣을 수 있는 origin(쉼표 구분) — nginx 와 같은 값을 쓴다
-      DRIVE_EMBED_ALLOWED_ORIGINS: "${DRIVE_EMBED_ALLOWED_ORIGINS:-*}"
+      STOWBASE_EMBED_ALLOWED_ORIGINS: "${STOWBASE_EMBED_ALLOWED_ORIGINS:-*}"
       TFO_TICKET_OPEN_TTL: "${TFO_TICKET_OPEN_TTL:-60s}"
       TFO_STORAGE_SESSION_TTL: "${TFO_STORAGE_SESSION_TTL:-24h}"
     volumes:
-      - ./template/logs/drive:/var/log/drive
+      - ./template/logs/stowbase:/var/log/stowbase
       # 라이선스 폴더(license.tfl + thinkfree.public.key) — 라이선스 라이브러리가 ~/weboffice/license/thinkfree.public.key 로 서명을 검증하고,
-      # 앱이 env.sh 의 DRIVE_INITIAL_LICENSE_FILE(/root/weboffice/license/license.tfl)을 첫 기동 때 등록한다(이미 있으면 유지)
+      # 앱이 env.sh 의 STOWBASE_INITIAL_LICENSE_FILE(/root/weboffice/license/license.tfl)을 첫 기동 때 등록한다(이미 있으면 유지)
       - ./template/license:/root/weboffice/license:ro
 
   # 화면(정적 파일)과 백엔드 프록시 — 이미지 빌드 전에 template/nginx/stage-web.sh 로 html/ 을 채운다(같은 폴더 README.md).
-  # jar 에는 화면이 없다 — 되돌릴 때는 drive·drive-web 이미지를 함께 이전 버전 태그로 바꾼다
+  # jar 에는 화면이 없다 — 되돌릴 때는 stowbase·stowbase-web 이미지를 함께 이전 버전 태그로 바꾼다
   nginx:
     build: ./template/nginx
-    image: drive-web:1.2.0
-    container_name: thinkfree-nginx
+    image: stowbase-web:1.2.0
+    container_name: stowbase-nginx
     ports:
       - 80:80
     environment:
-      DRIVE_EMBED_ALLOWED_ORIGINS: "${DRIVE_EMBED_ALLOWED_ORIGINS:-*}"
+      STOWBASE_EMBED_ALLOWED_ORIGINS: "${STOWBASE_EMBED_ALLOWED_ORIGINS:-*}"
     volumes:
       - ./template/logs/nginx:/var/log/nginx
     depends_on:
-      - drive
+      - stowbase
     networks:
-      - thinkfree
+      - stowbase
 
 networks:
-  thinkfree:
+  stowbase:
 

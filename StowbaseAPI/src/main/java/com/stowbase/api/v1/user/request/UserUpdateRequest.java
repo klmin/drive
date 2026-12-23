@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.user.request;
+package com.stowbase.api.v1.user.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.UserLanguage;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -15,7 +15,7 @@ public class UserUpdateRequest {
     @Schema(title = "Phone number", description = "User's phone number. Send it together with the country calling code ct. The value replaces the stored one; leaving it out clears the stored phone number.")
     private String pn;                            // phoneNumber
     @NotNull
-    @Schema(title = "Interface language", description = "Language used by Drive. auto follows the browser's language.")
+    @Schema(title = "Interface language", description = "Language used by Stowbase. auto follows the browser's language.")
     private UserLanguage ul;                      // userLanguage
     @Schema(title = "Profile image file", description = "Choose a local image to use as the user's profile picture.")
     private MultipartFile pif;                   // profileImageFile

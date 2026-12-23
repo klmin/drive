@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.provider.exception;
+package com.stowbase.sso.provider.exception;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ErrorCode;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

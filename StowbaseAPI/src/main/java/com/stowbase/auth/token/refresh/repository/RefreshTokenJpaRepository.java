@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auth.token.refresh.repository;
+package com.stowbase.auth.token.refresh.repository;
 
-import com.thinkfree.drive.auth.token.refresh.entity.RefreshToken;
+import com.stowbase.auth.token.refresh.entity.RefreshToken;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

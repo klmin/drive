@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auditlog.lookup.user;
+package com.stowbase.auditlog.lookup.user;
 
-import com.thinkfree.drive.user.data.UserDetailData;
+import com.stowbase.user.data.UserDetailData;
 
 /**
  * 감사 로그 기록에 필요하지만 비즈니스 로직상으로는 조회할 필요가 없는 User 정보를

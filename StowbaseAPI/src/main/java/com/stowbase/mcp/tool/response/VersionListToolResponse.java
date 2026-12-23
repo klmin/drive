@@ -1,7 +1,7 @@
-package com.thinkfree.drive.mcp.tool.response;
+package com.stowbase.mcp.tool.response;
 
-import com.thinkfree.drive.resource.version.enums.ResourceVersionType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.resource.version.enums.ResourceVersionType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.util.List;
 

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.recent.request;
+package com.stowbase.api.v1.recent.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.resource.enums.ResourceType;
 import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.Length;
 
@@ -15,7 +15,7 @@ public record RecentListRequest
         @Schema(title = "Owner account email", description = "Filter by the owner's sign-in account ID (email address).")
         @Length(max=254)
         String oi,
-        @Schema(title = "Last recorded from", description = "Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Drive web records an item when you open it; API callers record it with Record a recent item. Send ed as well.")
+        @Schema(title = "Last recorded from", description = "Start of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Stowbase web records an item when you open it; API callers record it with Record a recent item. Send ed as well.")
         LocalDate sd,
         @Schema(title = "Last recorded through", description = "End of the range of dates the item was last recorded as recent, in YYYY-MM-DD format. Send sd as well.")
         LocalDate ed,

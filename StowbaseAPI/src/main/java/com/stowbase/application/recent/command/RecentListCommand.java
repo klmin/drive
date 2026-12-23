@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.recent.command;
+package com.stowbase.application.recent.command;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 
 import java.time.LocalDate;

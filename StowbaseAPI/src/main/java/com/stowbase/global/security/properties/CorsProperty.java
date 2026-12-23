@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.security.properties;
+package com.stowbase.global.security.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

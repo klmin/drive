@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.enums;
+package com.stowbase.api.v1.admin.auditlog.enums;
 
-import com.thinkfree.drive.auditlog.enums.EventCategory;
-import com.thinkfree.drive.auditlog.enums.EventName;
+import com.stowbase.auditlog.enums.EventCategory;
+import com.stowbase.auditlog.enums.EventName;
 import lombok.Getter;
 
 import java.util.List;
 
 /**
  * 감사 로그 조회 필터의 이벤트 종류 = 거버넌스에 기록된 eventType 값.
- * Drive가 기록하는 {@link EventName}과 이름이 같고, 로그인 성공/실패(LOGIN_SUCCESS·LOGIN_FAILED)만 전송 시 LOGIN 하나로 합쳐진다
+ * Stowbase가 기록하는 {@link EventName}과 이름이 같고, 로그인 성공/실패(LOGIN_SUCCESS·LOGIN_FAILED)만 전송 시 LOGIN 하나로 합쳐진다
  * (AuditLogPayloadToEventInMapper.resolveEventType — 성공/실패는 outcomeStatus로 구분).
  * <p>
  * 감사 기록 쪽 enum은 고치지 않고 여기서 연결만 한다. EventName이 추가되면 이 enum에도 넣어야 하며,
@@ -68,7 +68,7 @@ public enum AuditEventType {
     SETTING_UPDATE(EventName.SETTING_UPDATE),
     SETTING_ALLOWED_IP_CHANGE(EventName.SETTING_ALLOWED_IP_CHANGE);
 
-    /** 이 eventType으로 기록되는 Drive 이벤트들 */
+    /** 이 eventType으로 기록되는 Stowbase 이벤트들 */
     private final List<EventName> sources;
     /** 상위 분류 — 연결된 EventName의 분류를 그대로 따른다 */
     private final EventCategory eventCategory;

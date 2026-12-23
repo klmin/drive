@@ -1,16 +1,16 @@
-package com.thinkfree.drive.permission;
+package com.stowbase.permission;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveFixtures.Perm;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseFixtures.Perm;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -23,7 +23,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.transaction.annotation.Transactional;
 
 @Transactional
-@WithMockUserCustom(userSeq = DriveFixtures.ANONYMOUS, roles = "ROLE_ANONYMOUS")
+@WithMockUserCustom(userSeq = StowbaseFixtures.ANONYMOUS, roles = "ROLE_ANONYMOUS")
 @DisplayName("익명 요청 — 전체 공개 항목도 주인의 테넌트 주소에서만 열린다(다른 테넌트의 IP 정책으로 검사받지 못하게)")
 class AnonymousTenantBoundaryMvcTest extends AbstractMvcTest {
 
@@ -38,9 +38,9 @@ class AnonymousTenantBoundaryMvcTest extends AbstractMvcTest {
 
     @BeforeEach
     void publicFileOfDefaultTenant() {
-        var fixtures = DriveFixtures.of(jdbc, hostTenantCache);
+        var fixtures = StowbaseFixtures.of(jdbc, hostTenantCache);
         fixtures.tenantAddresses();
-        owner = fixtures.user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "공개한 사람");
+        owner = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "공개한 사람");
         file = fixtures.file(owner, null, "public.txt");
         fixtures.share(owner, file, ShareType.PUBLIC_LINK, Perm.EDIT);
     }

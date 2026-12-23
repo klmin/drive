@@ -1,4 +1,4 @@
-package com.thinkfree.drive.external.ceph.dashboard.claims;
+package com.stowbase.external.ceph.dashboard.claims;
 
 public record CephJwtClaims(
         Long exp,

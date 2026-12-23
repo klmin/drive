@@ -1,11 +1,11 @@
-package com.thinkfree.drive.application.apikey.converter;
+package com.stowbase.application.apikey.converter;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.application.apikey.ApiKeyActor;
-import com.thinkfree.drive.application.apikey.command.ApiKeyIssueCommand;
-import com.thinkfree.drive.application.apikey.command.ApiKeyListCommand;
-import com.thinkfree.drive.apikey.dto.ApiKeyIssueDto;
-import com.thinkfree.drive.apikey.query.ApiKeyListQuery;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.application.apikey.ApiKeyActor;
+import com.stowbase.application.apikey.command.ApiKeyIssueCommand;
+import com.stowbase.application.apikey.command.ApiKeyListCommand;
+import com.stowbase.apikey.dto.ApiKeyIssueDto;
+import com.stowbase.apikey.query.ApiKeyListQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

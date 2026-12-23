@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.constants.StowbaseConstants;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.SmartInitializingSingleton;
@@ -45,7 +45,7 @@ public class ApiScopeRegistry implements SmartInitializingSingleton {
                 .flatMap(entry -> {
                     ApiKeyScope required = entry.getValue().getMethod().getAnnotation(RequiredApiScope.class).value();
                     List<String> patterns = entry.getKey().getPatternValues().stream()
-                            .filter(pattern -> pattern.startsWith(DriveConstants.API_PUBLIC_V1_PREFIX))
+                            .filter(pattern -> pattern.startsWith(StowbaseConstants.API_PUBLIC_V1_PREFIX))
                             .toList();
                     var methods = entry.getKey().getMethodsCondition().getMethods();
                     if (methods.isEmpty()) {
@@ -82,7 +82,7 @@ public class ApiScopeRegistry implements SmartInitializingSingleton {
         requestMappingHandlerMapping.getHandlerMethods().entrySet().stream()
                 .filter(entry -> entry.getValue().getMethod().isAnnotationPresent(RequiredApiScope.class))
                 .filter(entry -> entry.getKey().getPatternValues().stream()
-                        .noneMatch(pattern -> pattern.startsWith(DriveConstants.API_PUBLIC_V1_PREFIX)))
+                        .noneMatch(pattern -> pattern.startsWith(StowbaseConstants.API_PUBLIC_V1_PREFIX)))
                 .map(entry -> entry.getValue().getMethod())
                 .distinct()
                 .flatMap(method -> Stream.of(method.getDeclaringClass().getSimpleName() + "#" + method.getName()))

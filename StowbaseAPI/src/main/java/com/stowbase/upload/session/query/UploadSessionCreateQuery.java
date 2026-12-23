@@ -1,6 +1,6 @@
-package com.thinkfree.drive.upload.session.query;
+package com.stowbase.upload.session.query;
 
-import com.thinkfree.drive.upload.session.enums.UploadSaveType;
+import com.stowbase.upload.session.enums.UploadSaveType;
 
 /**
  * 세션 INSERT(PENDING, storage_key·upload_id 는 스토리지 준비 후 채움).

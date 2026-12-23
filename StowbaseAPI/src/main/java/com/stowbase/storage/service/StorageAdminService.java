@@ -1,6 +1,6 @@
-package com.thinkfree.drive.storage.service;
+package com.stowbase.storage.service;
 
-import com.thinkfree.drive.storage.result.StorageCapacityResult;
+import com.stowbase.storage.result.StorageCapacityResult;
 
 public interface StorageAdminService {
     

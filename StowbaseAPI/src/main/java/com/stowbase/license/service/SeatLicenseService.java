@@ -1,9 +1,9 @@
-package com.thinkfree.drive.license.service;
+package com.stowbase.license.service;
 
 import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
-import com.thinkfree.drive.license.Constants;
-import com.thinkfree.drive.license.exception.ResultCode;
-import com.thinkfree.drive.license.repository.SeatLicenseRepository;
+import com.stowbase.license.Constants;
+import com.stowbase.license.exception.ResultCode;
+import com.stowbase.license.repository.SeatLicenseRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
@@ -20,8 +20,8 @@ public final class TestS3Container {
     /** 프로젝트가 지원하는 S3 호환 스토리지(StorageType.RUSTFS) — docker-compose.local.yml 과 같은 이미지 */
     public static final String IMAGE = "rustfs/rustfs:1.0.0";
     public static final int PORT = 9000;
-    public static final String ACCESS_KEY = "drive-test-access";
-    public static final String SECRET_KEY = "drive-test-secret-key";
+    public static final String ACCESS_KEY = "stowbase-test-access";
+    public static final String SECRET_KEY = "stowbase-test-secret-key";
 
     private static GenericContainer<?> shared;
 

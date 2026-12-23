@@ -1,6 +1,6 @@
-package com.thinkfree.drive.permission.aspect.annotation;
+package com.stowbase.permission.aspect.annotation;
 
-import com.thinkfree.drive.permission.enums.SharePermissionType;
+import com.stowbase.permission.enums.SharePermissionType;
 
 import java.lang.annotation.*;
 

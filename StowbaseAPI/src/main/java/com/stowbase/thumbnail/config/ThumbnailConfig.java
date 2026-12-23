@@ -1,7 +1,7 @@
-package com.thinkfree.drive.thumbnail.config;
+package com.stowbase.thumbnail.config;
 
-import com.thinkfree.drive.outbox.model.OutboxTopics;
-import com.thinkfree.drive.thumbnail.service.ThumbnailGenerator;
+import com.stowbase.outbox.model.OutboxTopics;
+import com.stowbase.thumbnail.service.ThumbnailGenerator;
 import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.common.config.TopicConfig;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -68,7 +68,7 @@ public class ThumbnailConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "drive.thumbnail.worker.enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(name = "stowbase.thumbnail.worker.enabled", havingValue = "true", matchIfMissing = true)
     ThumbnailEventListener thumbnailEventListener(JsonMapper jsonMapper, ThumbnailGenerator generator) {
         return new ThumbnailEventListener(jsonMapper, generator);
     }

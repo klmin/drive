@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auth.token.blacklist.repository;
+package com.stowbase.auth.token.blacklist.repository;
 
-import com.thinkfree.drive.auth.token.blacklist.entity.BlacklistToken;
-import com.thinkfree.drive.auth.token.blacklist.query.BlacklistFindQuery;
-import com.thinkfree.drive.common.RepositoryTest;
+import com.stowbase.auth.token.blacklist.entity.BlacklistToken;
+import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
+import com.stowbase.common.RepositoryTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

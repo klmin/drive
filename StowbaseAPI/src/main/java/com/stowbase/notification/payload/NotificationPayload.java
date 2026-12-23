@@ -1,4 +1,4 @@
-package com.thinkfree.drive.notification.payload;
+package com.stowbase.notification.payload;
 
 public interface NotificationPayload {
 }

@@ -1,10 +1,10 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.global.enums.AuthSource;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.global.enums.AuthSource;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
 import java.time.Duration;
 import java.util.concurrent.ThreadLocalRandom;
@@ -6,7 +6,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
 /**
- * 메일 대기열 설정(drive.mail.*, docs/design/mail-queue.md).
+ * 메일 대기열 설정(stowbase.mail.*, docs/design/mail-queue.md).
  *
  * @param expiry        이 시간 안에 못 보내면 포기한다(재설정 메일은 링크 유효 시간이 더 짧으면 그쪽)
  * @param maxAttempts   발송 시도 상한 — 기본값이면 약 9~13시간에 걸쳐 시도한다
@@ -15,7 +15,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param laneConcurrency 테넌트·메일 종류마다 동시에 보내는 수(WAS 당)
  * @param retention     끝난 행 보관 기간(내용은 끝날 때 이미 지운다)
  */
-@ConfigurationProperties("drive.mail")
+@ConfigurationProperties("stowbase.mail")
 public record MailQueueProperty(
         @DefaultValue("24h") Duration expiry,
         @DefaultValue("10") int maxAttempts,

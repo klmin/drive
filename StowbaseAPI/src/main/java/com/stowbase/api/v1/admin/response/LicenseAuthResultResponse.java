@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.response;
+package com.stowbase.api.v1.admin.response;
 
 /**
  * 수동 인증 결과. 인증이 실패해도 요청 자체는 성공이므로 결과를 담아 돌려준다.

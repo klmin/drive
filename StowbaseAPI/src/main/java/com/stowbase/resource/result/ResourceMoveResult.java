@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.result;
+package com.stowbase.resource.result;
 
 import java.time.Instant;
 import java.util.Collection;

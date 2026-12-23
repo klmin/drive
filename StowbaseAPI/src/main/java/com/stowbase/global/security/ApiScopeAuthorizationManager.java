@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.util.LogSafe;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.util.LogSafe;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.authorization.AuthorizationDecision;

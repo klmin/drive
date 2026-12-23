@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.jpa;
+package com.stowbase.global.jpa;
 
-import com.thinkfree.drive.user.entity.Password;
+import com.stowbase.user.entity.Password;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

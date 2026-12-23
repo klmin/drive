@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.provider.service;
+package com.stowbase.sso.provider.service;
 
-import com.thinkfree.drive.sso.provider.dto.SsoProviderUpsertDto;
+import com.stowbase.sso.provider.dto.SsoProviderUpsertDto;
 
 import java.util.List;
 

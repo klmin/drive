@@ -1,8 +1,8 @@
-package com.thinkfree.drive.branding.service;
+package com.stowbase.branding.service;
 
-import com.thinkfree.drive.branding.data.BrandingImageData;
-import com.thinkfree.drive.branding.data.BrandingMetaData;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
+import com.stowbase.branding.data.BrandingImageData;
+import com.stowbase.branding.data.BrandingMetaData;
+import com.stowbase.branding.enums.BrandingImageType;
 
 public interface BrandingFindService {
     BrandingMetaData findMetaOrThrow(int tenantSeq);

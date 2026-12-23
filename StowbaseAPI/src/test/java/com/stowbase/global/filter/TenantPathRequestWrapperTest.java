@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.filter;
+package com.stowbase.global.filter;
 
-import com.thinkfree.drive.util.RequestPathUtil;
+import com.stowbase.util.RequestPathUtil;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.server.RequestPath;

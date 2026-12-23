@@ -1,8 +1,8 @@
-package com.thinkfree.drive.resource.service;
+package com.stowbase.resource.service;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.data.*;
-import com.thinkfree.drive.resource.query.*;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.data.*;
+import com.stowbase.resource.query.*;
 
 import java.util.List;
 

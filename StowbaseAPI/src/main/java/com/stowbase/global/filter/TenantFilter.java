@@ -1,14 +1,14 @@
-package com.thinkfree.drive.global.filter;
+package com.stowbase.global.filter;
 
-import com.thinkfree.drive.global.FilterResponseWriter;
-import com.thinkfree.drive.global.security.SecurityPaths;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
-import com.thinkfree.drive.tenant.addressing.TenantMatch;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.resolver.TenantSeqResolver;
-import com.thinkfree.drive.util.LogSafe;
-import com.thinkfree.drive.util.RequestPathUtil;
+import com.stowbase.global.FilterResponseWriter;
+import com.stowbase.global.security.SecurityPaths;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.tenant.addressing.TenantMatch;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.resolver.TenantSeqResolver;
+import com.stowbase.util.LogSafe;
+import com.stowbase.util.RequestPathUtil;
 import io.opentelemetry.api.trace.Span;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -50,7 +50,7 @@ import tools.jackson.databind.ObjectMapper;
 @RequiredArgsConstructor
 public class TenantFilter extends OncePerRequestFilter {
 
-    /** 테넌트 오류 에러 페이지 (DriveFront ROUTES.ERROR_PAGE_TENANT — '이전 페이지로 이동' 버튼 미표시) */
+    /** 테넌트 오류 에러 페이지 (StowbaseFront ROUTES.ERROR_PAGE_TENANT — '이전 페이지로 이동' 버튼 미표시) */
     private static final String ERROR_PAGE = "/error-page";
 
     private static final String TENANT_ERROR_PAGE = ERROR_PAGE + "?reason=tenant";

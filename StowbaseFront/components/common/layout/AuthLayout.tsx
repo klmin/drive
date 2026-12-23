@@ -342,7 +342,7 @@ const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
             const query = pfs ? `?pfs=${pfs}&ss=${ss}` : ``;
 
             router.push(`/${root}${query}`);
-            window.postMessage('drive_reload', '*');
+            window.postMessage('stowbase_reload', '*');
             window.postMessage('quota_reload', '*');
             showSnackbar(
                 t(isNote ? 'newIntellectCreate.success' : 'newOfficeCreate.success'),
@@ -797,7 +797,7 @@ const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
 
                                         openDialog('uploadFiles', {
                                             uploadItems: toFileUploadItems(files),
-                                            reload: () => window.postMessage('drive_reload', '*'),
+                                            reload: () => window.postMessage('stowbase_reload', '*'),
                                         });
 
                                         e.target.value = '';
@@ -837,7 +837,7 @@ const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
 
                                     openDialog('uploadFiles', {
                                         uploadItems: toFolderUploadTree(files),
-                                        reload: () => window.postMessage('drive_reload', '*'),
+                                        reload: () => window.postMessage('stowbase_reload', '*'),
                                     });
 
                                     e.target.value = '';
@@ -924,7 +924,7 @@ const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
                             >
                                 <Image
                                     src={'/watermark/img-watermark-powered-by.svg'}
-                                    alt={'Powered by Thinkfree'}
+                                    alt={'Powered by Stowbase'}
                                     width={129}
                                     height={18}
                                 />
@@ -1381,7 +1381,7 @@ const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
 
                                         openDialog('uploadFiles', {
                                             uploadItems: toFileUploadItems(files),
-                                            reload: () => window.postMessage('drive_reload', '*'),
+                                            reload: () => window.postMessage('stowbase_reload', '*'),
                                         });
 
                                         e.target.value = '';
@@ -1421,7 +1421,7 @@ const AuthLayout = ({ children, loading }: AuthLayoutProps) => {
 
                                     openDialog('uploadFiles', {
                                         uploadItems: toFolderUploadTree(files),
-                                        reload: () => window.postMessage('drive_reload', '*'),
+                                        reload: () => window.postMessage('stowbase_reload', '*'),
                                     });
 
                                     e.target.value = '';

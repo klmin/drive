@@ -1,19 +1,19 @@
-package com.thinkfree.drive.api.v1.config.controller;
+package com.stowbase.api.v1.config.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.config.response.ClientConfigResponse;
-import com.thinkfree.drive.api.v1.config.response.FileSizeLimitResponse;
-import com.thinkfree.drive.api.v1.config.response.OfficeResponse;
-import com.thinkfree.drive.api.v1.config.response.TenantConfigResponse;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.license.exception.ResultCode;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.config.response.ClientConfigResponse;
+import com.stowbase.api.v1.config.response.FileSizeLimitResponse;
+import com.stowbase.api.v1.config.response.OfficeResponse;
+import com.stowbase.api.v1.config.response.TenantConfigResponse;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.license.exception.ResultCode;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
@@ -82,9 +82,9 @@ class ConfigControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void getLicenseStatus() {
-        DriveFixtures.of(jdbc)
+        StowbaseFixtures.of(jdbc)
                 .license(
-                        DriveFixtures.DEFAULT_TENANT,
+                        StowbaseFixtures.DEFAULT_TENANT,
                         "files/TFD_Thinkfree_Production_SEAT1000-PWL-AUTH-STATS_20261017-20261029.tfl");
 
         Map<String, Object> response =

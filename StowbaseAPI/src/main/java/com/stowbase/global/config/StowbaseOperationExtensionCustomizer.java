@@ -1,14 +1,14 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.RequiredApiScope;
-import com.thinkfree.drive.tenant.policy.DefaultTenantPolicy;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
-import com.thinkfree.drive.tenant.policy.TenantRestriction;
-import com.thinkfree.drive.tenant.policy.TenantRestrictionCondition;
+import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.RequiredApiScope;
+import com.stowbase.tenant.policy.DefaultTenantPolicy;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.tenant.policy.TenantRestriction;
+import com.stowbase.tenant.policy.TenantRestrictionCondition;
 import io.swagger.v3.oas.models.Operation;
 import io.swagger.v3.oas.models.media.Schema;
 import org.springdoc.core.customizers.GlobalOperationCustomizer;
@@ -29,7 +29,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * OpenAPI 문서의 operation 마다 {@code x-drive} 확장 필드를 붙인다 — 문서를 읽는 쪽(Developers 플레이그라운드 등)이 쓴다.
+ * OpenAPI 문서의 operation 마다 {@code x-stowbase} 확장 필드를 붙인다 — 문서를 읽는 쪽(Developers 플레이그라운드 등)이 쓴다.
  * <ul>
  *   <li>{@code external}: {@code @ExternalApi} 여부 — true 면 {@code /api/public/v1} 로도 열린다</li>
  *   <li>{@code anonymous}: {@code @AnonymousAccessible} 여부({@code /api/v1} 기준)</li>
@@ -47,27 +47,27 @@ import java.util.Set;
  * 값은 컨트롤러 메서드의 어노테이션에서 읽으므로 코드와 문서가 어긋나지 않는다. API 동작에는 영향이 없다.
  */
 @Component
-public class DriveOperationExtensionCustomizer implements GlobalOperationCustomizer {
+public class StowbaseOperationExtensionCustomizer implements GlobalOperationCustomizer {
 
     /** operation 확장 필드 이름 — OpenAPI 확장은 x- 로 시작해야 한다 */
-    public static final String DRIVE_EXTENSION = "x-drive";
+    public static final String STOWBASE_EXTENSION = "x-stowbase";
     private static final DefaultParameterNameDiscoverer PARAMETER_NAMES = new DefaultParameterNameDiscoverer();
 
     @Override
     public Operation customize(Operation operation, HandlerMethod handlerMethod) {
-        Map<String, Object> drive = new LinkedHashMap<>();
-        drive.put("external", handlerMethod.hasMethodAnnotation(ExternalApi.class));
-        drive.put("anonymous", handlerMethod.hasMethodAnnotation(AnonymousAccessible.class));
+        Map<String, Object> stowbase = new LinkedHashMap<>();
+        stowbase.put("external", handlerMethod.hasMethodAnnotation(ExternalApi.class));
+        stowbase.put("anonymous", handlerMethod.hasMethodAnnotation(AnonymousAccessible.class));
         RequiredApiScope scope = handlerMethod.getMethodAnnotation(RequiredApiScope.class);
         if (scope != null) {
-            drive.put("apiScope", scope.value().getValue());
+            stowbase.put("apiScope", scope.value().getValue());
         }
         TenantRestriction restriction = handlerMethod.getMethodAnnotation(TenantRestriction.class);
         TenantFeatureRequired required = handlerMethod.getMethodAnnotation(TenantFeatureRequired.class);
         if (restriction != null || required != null) {
-            putRestriction(drive, restriction, required);
+            putRestriction(stowbase, restriction, required);
         }
-        operation.addExtension(DRIVE_EXTENSION, drive);
+        operation.addExtension(STOWBASE_EXTENSION, stowbase);
         applyParameterDocs(operation, handlerMethod);
         return operation;
     }
@@ -132,7 +132,7 @@ public class DriveOperationExtensionCustomizer implements GlobalOperationCustomi
      * 문서용 선언을 따로 달지 않아도 된다(UseCase 에 있는 판정은 보이지 않으므로 그때는 컨트롤러에 {@code @TenantRestriction}).
      * 거부 기능·보호 계정 판정은 restrictedWhen, 마스킹 기능은 maskedWhen — 분류는 {@link DefaultTenantPolicy#isMasked}.
      */
-    private static void putRestriction(Map<String, Object> drive, TenantRestriction restriction, TenantFeatureRequired required) {
+    private static void putRestriction(Map<String, Object> stowbase, TenantRestriction restriction, TenantFeatureRequired required) {
         Set<TenantFeature> features = new LinkedHashSet<>();
         if (restriction != null) {
             features.addAll(Arrays.asList(restriction.value()));
@@ -150,10 +150,10 @@ public class DriveOperationExtensionCustomizer implements GlobalOperationCustomi
         }
         Assert.state(!rejected.isEmpty() || !masked.isEmpty(), () -> "막히는 조건이 없는 테넌트 제한 선언: " + features);
         if (!rejected.isEmpty()) {
-            drive.put("restrictedWhen", simplify(rejected));
+            stowbase.put("restrictedWhen", simplify(rejected));
         }
         if (!masked.isEmpty()) {
-            drive.put("maskedWhen", simplify(masked));
+            stowbase.put("maskedWhen", simplify(masked));
         }
     }
 

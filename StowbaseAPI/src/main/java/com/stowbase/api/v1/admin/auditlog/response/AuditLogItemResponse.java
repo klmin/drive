@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.response;
+package com.stowbase.api.v1.admin.auditlog.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import com.thinkfree.governance.sdk.client.EventSummary;
 
 import java.time.DateTimeException;
@@ -15,26 +15,26 @@ import java.util.Map;
  */
 public record AuditLogItemResponse(
         String eventId,          // 이벤트 고유 ID (거버넌스 발급, 상세 조회 키)
-        // 이벤트 발생 시각. 거버넌스는 UTC(RFC 3339)로 주지만, Drive 표준 시간 포맷(KST yyyy-MM-dd HH:mm:ss.SSS)으로 내려준다.
-        @DriveDateTimeFormat Instant occurredAt,
+        // 이벤트 발생 시각. 거버넌스는 UTC(RFC 3339)로 주지만, Stowbase 표준 시간 포맷(KST yyyy-MM-dd HH:mm:ss.SSS)으로 내려준다.
+        @StowbaseDateTimeFormat Instant occurredAt,
         // eventType: 이벤트 종류 = 조회 필터(eventType 파라미터)가 매칭하는 값. 로그인 성공/실패는 LOGIN 하나로
-        //            합쳐지고(구분은 outcomeStatus), LOGOUT·그 외는 TFD 원본명과 동일.
+        //            합쳐지고(구분은 outcomeStatus), LOGOUT·그 외는 Stowbase 원본명과 동일.
         //            (전송 시 sourceEventType도 같은 값이라 응답에는 eventType만 노출)
         String eventType,        // 이벤트 종류 (조회 필터 기준값)
-        String eventCategory,    // TFD 상위 분류 (LOGIN / FILE_FOLDER / SHARE / USER_MANAGEMENT / SETTING)
+        String eventCategory,    // Stowbase 상위 분류 (LOGIN / FILE_FOLDER / SHARE / USER_MANAGEMENT / SETTING)
         String actorType,        // 행위자 유형 (예: HUMAN)
         String actorName,        // 행위자(수행자) 이름
-        String actorEmail,       // 행위자 이메일 (= Drive userId)
+        String actorEmail,       // 행위자 이메일 (= Stowbase userId)
         String objectType,       // 대상 리소스 유형 (FILE / FOLDER / USER / SETTING)
         String objectName,       // 대상 이름 (파일·폴더명, 사용자명 등)
-        String objectEmail,      // 대상 계정의 이메일 (= Drive userId. 대상이 계정인 이벤트에만)
+        String objectEmail,      // 대상 계정의 이메일 (= Stowbase userId. 대상이 계정인 이벤트에만)
         String objectPath,       // 대상 경로 (부모 폴더 fullPath. 루트 바로 아래면 빈값/null)
         String outcomeStatus,    // 처리 결과 (SUCCESS / FAIL)
         String outcomeCode,      // 실패 사유 코드 (실패 건에만, 없으면 null)
         String channel,          // 유입 경로 (WEB / API / MCP / SYSTEM)
         String clientIp,         // 요청 클라이언트 IP
-        // 아래 2개는 거버넌스 내부 용어(scopeId/scopeName)를 Drive 언어로 번역해 노출한다.
-        // scope.id에는 Drive의 tenantSeq를, scope.name에는 테넌트명을 실어 보내기 때문.
+        // 아래 2개는 거버넌스 내부 용어(scopeId/scopeName)를 Stowbase 언어로 번역해 노출한다.
+        // scope.id에는 Stowbase의 tenantSeq를, scope.name에는 테넌트명을 실어 보내기 때문.
         // 나머지 필드는 거버넌스 계약 필드명을 그대로 사용한다(스펙 대조 용이).
         String tenantSeq,        // 테넌트 식별자 (거버넌스 scopeId)
         String tenantName,       // 테넌트명 (거버넌스 scopeName)

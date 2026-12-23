@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.dto;
+package com.stowbase.resource.dto;
 
 import lombok.Builder;
 import lombok.Getter;

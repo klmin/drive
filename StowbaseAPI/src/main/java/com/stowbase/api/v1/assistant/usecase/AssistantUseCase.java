@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.assistant.usecase;
+package com.stowbase.api.v1.assistant.usecase;
 
-import com.thinkfree.drive.docai.assistant.AssistantService;
-import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.stowbase.docai.assistant.AssistantService;
+import com.stowbase.docai.exception.DocumentAiErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;

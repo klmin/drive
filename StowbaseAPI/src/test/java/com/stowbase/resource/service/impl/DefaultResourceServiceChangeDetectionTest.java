@@ -1,23 +1,23 @@
-package com.thinkfree.drive.resource.service.impl;
+package com.stowbase.resource.service.impl;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.resource.dto.ResourceMoveDto;
-import com.thinkfree.drive.resource.dto.ResourceRenameDto;
-import com.thinkfree.drive.resource.dto.ResourceRestoreDto;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.NameConflictPolicy;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.query.ResourceDeleteStateQuery;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.resource.service.ResourceLockUnlockService;
-import com.thinkfree.drive.resource.service.ResourceService;
-import com.thinkfree.drive.resource.share.service.ResourceShareLinkService;
-import com.thinkfree.drive.share.service.ShareDomainService;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.resource.dto.ResourceMoveDto;
+import com.stowbase.resource.dto.ResourceRenameDto;
+import com.stowbase.resource.dto.ResourceRestoreDto;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.NameConflictPolicy;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.query.ResourceDeleteStateQuery;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.resource.service.ResourceLockUnlockService;
+import com.stowbase.resource.service.ResourceService;
+import com.stowbase.resource.share.service.ResourceShareLinkService;
+import com.stowbase.share.service.ShareDomainService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -101,7 +101,7 @@ class DefaultResourceServiceChangeDetectionTest extends RepositoryTest {
         Resource r = Resource.builder().userSeq(userSeq).ownerSeq(userSeq).latestOwnerSeq(userSeq).resourceType(ResourceType.FILE)
                 .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
                 .copyNumber(0).ext("txt").contentType("text/plain").sizeByte(3L)
-                .versionRegisterDate(DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
+                .versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
         resourceRepository.save(r);
         r.initResourceSaveName();
         resourceRepository.flush();

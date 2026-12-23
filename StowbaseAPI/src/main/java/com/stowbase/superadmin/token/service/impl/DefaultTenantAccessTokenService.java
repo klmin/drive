@@ -1,13 +1,13 @@
-package com.thinkfree.drive.superadmin.token.service.impl;
+package com.stowbase.superadmin.token.service.impl;
 
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.superadmin.exception.SuperAdminErrorCode;
-import com.thinkfree.drive.superadmin.token.entity.TenantAccessToken;
-import com.thinkfree.drive.superadmin.token.repository.TenantAccessTokenRepository;
-import com.thinkfree.drive.superadmin.token.result.TenantAccessTokenConsumeResult;
-import com.thinkfree.drive.superadmin.token.service.TenantAccessTokenService;
-import com.thinkfree.drive.util.Base62TokenGenerator;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.superadmin.exception.SuperAdminErrorCode;
+import com.stowbase.superadmin.token.entity.TenantAccessToken;
+import com.stowbase.superadmin.token.repository.TenantAccessTokenRepository;
+import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
+import com.stowbase.superadmin.token.service.TenantAccessTokenService;
+import com.stowbase.util.Base62TokenGenerator;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -45,10 +45,10 @@ public class DefaultTenantAccessTokenService implements TenantAccessTokenService
     public TenantAccessTokenConsumeResult consumeAndGet(String token) {
         String tokenHash = TokenHasher.hash(token);
         TenantAccessToken accessToken = tenantAccessTokenRepository.findByTokenHash(tokenHash);
-        DriveAssert.throwIfNull(accessToken, SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN);
-        DriveAssert.throwIfTrue(Instant.now().isAfter(accessToken.getExpirationDate()), SuperAdminErrorCode.EXPIRED_TENANT_ACCESS_TOKEN);
+        StowbaseAssert.throwIfNull(accessToken, SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN);
+        StowbaseAssert.throwIfTrue(Instant.now().isAfter(accessToken.getExpirationDate()), SuperAdminErrorCode.EXPIRED_TENANT_ACCESS_TOKEN);
         // 1회용 보장 — 동시 소비에서 뒤 요청의 DELETE 는 앞 요청 커밋 뒤 0행(조회는 커밋 전이라 통과했어도 여기서 거부)
-        DriveAssert.throwIfZero(tenantAccessTokenRepository.deleteByTokenHash(tokenHash), SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN);
+        StowbaseAssert.throwIfZero(tenantAccessTokenRepository.deleteByTokenHash(tokenHash), SuperAdminErrorCode.INVALID_TENANT_ACCESS_TOKEN);
         return new TenantAccessTokenConsumeResult(accessToken.getSuperAdminUserSeq(), accessToken.getTenantSeq());
     }
     @Override

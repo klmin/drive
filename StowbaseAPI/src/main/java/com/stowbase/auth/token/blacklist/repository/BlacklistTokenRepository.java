@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auth.token.blacklist.repository;
+package com.stowbase.auth.token.blacklist.repository;
 
-import com.thinkfree.drive.auth.token.blacklist.entity.BlacklistToken;
+import com.stowbase.auth.token.blacklist.entity.BlacklistToken;
 
 import java.time.Instant;
 import java.util.List;

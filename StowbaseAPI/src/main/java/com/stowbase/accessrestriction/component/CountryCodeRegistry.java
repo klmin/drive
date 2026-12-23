@@ -1,4 +1,4 @@
-package com.thinkfree.drive.accessrestriction.component;
+package com.stowbase.accessrestriction.component;
 
 import jakarta.annotation.PostConstruct;
 import org.springframework.stereotype.Component;

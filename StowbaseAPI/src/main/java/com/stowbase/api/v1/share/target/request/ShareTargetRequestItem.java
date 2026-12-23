@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.share.target.request;
+package com.stowbase.api.v1.share.target.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.application.share.validation.ShareTargetValidationItem;
+import com.stowbase.application.share.validation.ShareTargetValidationItem;
 import jakarta.validation.constraints.NotNull;
 
 /**
@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
  */
 public record ShareTargetRequestItem
 (
-    @Schema(title = "User ID", description = "Numeric Drive userSeq of the target account, returned by the user list.")
+    @Schema(title = "User ID", description = "Numeric Stowbase userSeq of the target account, returned by the user list.")
     @NotNull
     Integer us,
 

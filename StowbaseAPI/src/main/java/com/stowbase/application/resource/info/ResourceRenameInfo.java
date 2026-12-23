@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.resource.info;
+package com.stowbase.application.resource.info;
 
 /**
  * 이름변경 결과 — 확정된 새 이름.

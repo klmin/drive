@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mfa.properties;
+package com.stowbase.mfa.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

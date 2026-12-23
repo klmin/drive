@@ -1,9 +1,9 @@
-package com.thinkfree.drive.permission.model;
+package com.stowbase.permission.model;
 
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.partition.PartitionKeyProvider;
-import com.thinkfree.drive.permission.data.ResourceShareChainItem;
-import com.thinkfree.drive.util.ObjectUtil;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.partition.PartitionKeyProvider;
+import com.stowbase.permission.data.ResourceShareChainItem;
+import com.stowbase.util.ObjectUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;
@@ -73,7 +73,7 @@ public class ResourceShareFarthest implements PartitionKeyProvider {
         if(path == null){
             return -1;
         }
-        String[] parts = path.split(DriveConstants.PATH_SEPARATOR);
+        String[] parts = path.split(StowbaseConstants.PATH_SEPARATOR);
         for(int i = 0; i < parts.length; i++){
             if(parts[i].equals(segment)){
                 return i;
@@ -87,13 +87,13 @@ public class ResourceShareFarthest implements PartitionKeyProvider {
         if(path == null || index < 0){
             return null;
         }
-        String[] parts = path.split(DriveConstants.PATH_SEPARATOR);
+        String[] parts = path.split(StowbaseConstants.PATH_SEPARATOR);
         if(index >= parts.length){
             return null;
         }
         StringBuilder sb = new StringBuilder();
         for(int i = index; i < parts.length; i++){
-            sb.append(parts[i]).append(DriveConstants.PATH_SEPARATOR);
+            sb.append(parts[i]).append(StowbaseConstants.PATH_SEPARATOR);
         }
         return sb.toString();
     }

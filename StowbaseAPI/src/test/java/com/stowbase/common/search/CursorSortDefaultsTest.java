@@ -1,16 +1,16 @@
-package com.thinkfree.drive.common.search;
+package com.stowbase.common.search;
 
-import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
-import com.thinkfree.drive.application.share.command.SharedListCommand;
-import com.thinkfree.drive.application.starred.command.StarredListCommand;
-import com.thinkfree.drive.application.trash.command.TrashListCommand;
-import com.thinkfree.drive.common.search.enums.SortField;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.data.ResourceData;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.target.enums.ShareTargetSortField;
-import com.thinkfree.drive.trash.enums.TrashSortField;
+import com.stowbase.application.resource.command.ResourceSearchCommand;
+import com.stowbase.application.share.command.SharedListCommand;
+import com.stowbase.application.starred.command.StarredListCommand;
+import com.stowbase.application.trash.command.TrashListCommand;
+import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.data.ResourceData;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.target.enums.ShareTargetSortField;
+import com.stowbase.trash.enums.TrashSortField;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

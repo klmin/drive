@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.quota.alert.state.model;
+package com.stowbase.user.quota.alert.state.model;
 
-import com.thinkfree.drive.user.quota.alert.state.enums.QuotaThreshold;
-import com.thinkfree.drive.util.ObjectUtil;
+import com.stowbase.user.quota.alert.state.enums.QuotaThreshold;
+import com.stowbase.util.ObjectUtil;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;

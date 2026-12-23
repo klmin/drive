@@ -1,12 +1,12 @@
-package com.thinkfree.drive.storage.config;
+package com.stowbase.storage.config;
 
-import com.thinkfree.drive.storage.condition.ConditionalOnStorageType;
-import com.thinkfree.drive.storage.enums.StorageType;
-import com.thinkfree.drive.storage.observation.S3HttpPoolMetrics;
-import com.thinkfree.drive.storage.observation.S3ObservationInterceptor;
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
-import com.thinkfree.drive.storage.properties.S3HttpClientProperty;
-import com.thinkfree.drive.storage.properties.StorageProperty;
+import com.stowbase.storage.condition.ConditionalOnStorageType;
+import com.stowbase.storage.enums.StorageType;
+import com.stowbase.storage.observation.S3HttpPoolMetrics;
+import com.stowbase.storage.observation.S3ObservationInterceptor;
+import com.stowbase.storage.properties.S3ConnectionProperty;
+import com.stowbase.storage.properties.S3HttpClientProperty;
+import com.stowbase.storage.properties.StorageProperty;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.observation.ObservationRegistry;
 import jakarta.annotation.PostConstruct;
@@ -58,16 +58,16 @@ public class S3ClientConfig {
             case S3 -> {
                 require(
                         !connection.isEndpointBased(),
-                        "storage.type=s3 는 AWS S3 접속이라 storage.connection.endpoint(DRIVE_STORAGE_ENDPOINT)를 지정하지 않습니다. S3 호환 서버는 type=ceph 또는 rustfs 를 사용하세요.");
+                        "storage.type=s3 는 AWS S3 접속이라 storage.connection.endpoint(STOWBASE_STORAGE_ENDPOINT)를 지정하지 않습니다. S3 호환 서버는 type=ceph 또는 rustfs 를 사용하세요.");
                 require(
                         connection.region() != null,
-                        "storage.type=s3 는 storage.connection.region(DRIVE_STORAGE_REGION)이 필요합니다.");
+                        "storage.type=s3 는 storage.connection.region(STOWBASE_STORAGE_REGION)이 필요합니다.");
             }
             case CEPH, RUSTFS ->
                 require(
                         connection.isEndpointBased(),
                         "storage.type=" + type.name().toLowerCase()
-                                + " 는 storage.connection.endpoint(DRIVE_STORAGE_ENDPOINT)가 필요합니다.");
+                                + " 는 storage.connection.endpoint(STOWBASE_STORAGE_ENDPOINT)가 필요합니다.");
         }
         log.info(
                 "[Storage] type: {}, endpoint: {}, region: {}, bucket: {}",
@@ -91,15 +91,15 @@ public class S3ClientConfig {
 
     /**
      * S3 호출을 메트릭({@code aws.s3.client})으로 남긴다. 트레이스 구간은 OTel agent 의 AWS SDK 계측이 만든다.
-     * 끄기: {@code drive.observability.s3-tracing.enabled=false} — 예전 이름을 그대로 쓴다(운영 설정 호환)
+     * 끄기: {@code stowbase.observability.s3-tracing.enabled=false} — 예전 이름을 그대로 쓴다(운영 설정 호환)
      */
     @Bean
-    @ConditionalOnProperty(name = "drive.observability.s3-tracing.enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(name = "stowbase.observability.s3-tracing.enabled", havingValue = "true", matchIfMissing = true)
     public S3ObservationInterceptor s3ObservationInterceptor(ObjectProvider<ObservationRegistry> observationRegistry) {
         return new S3ObservationInterceptor(() -> observationRegistry.getIfAvailable(() -> ObservationRegistry.NOOP));
     }
 
-    /** 동기 클라이언트 커넥션 풀 지표({@code drive.s3.http.*}) */
+    /** 동기 클라이언트 커넥션 풀 지표({@code stowbase.s3.http.*}) */
     @Bean
     public S3HttpPoolMetrics s3HttpPoolMetrics(MeterRegistry meterRegistry) {
         return new S3HttpPoolMetrics(meterRegistry, http.maxConnections());

@@ -1,14 +1,14 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.access.dto.IpAccessCheckCommand;
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.access.service.IpAccessControlService;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.superadmin.security.SuperAdminIpGuard;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.access.dto.IpAccessCheckCommand;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.access.service.IpAccessControlService;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.superadmin.security.SuperAdminIpGuard;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;

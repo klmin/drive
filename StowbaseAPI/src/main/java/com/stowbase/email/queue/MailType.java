@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
 import java.util.Arrays;
 import lombok.Getter;

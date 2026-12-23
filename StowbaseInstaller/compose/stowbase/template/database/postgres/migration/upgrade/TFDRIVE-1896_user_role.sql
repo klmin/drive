@@ -1,7 +1,7 @@
 -- =====================================================================================
--- TFDRIVE-1896 계정 다중 역할 — 이미 PostgreSQL 로 운영 중인 DB 업데이트 (t_drive DB 에 t_drive_user 로 실행)
---   psql -h 127.0.0.1 -U t_drive_user -d t_drive -v ON_ERROR_STOP=1 -f TFDRIVE-1896_user_role.sql
--- 자동으로 실행되지 않는다 — Flyway 도입(2026-11) 전 DB 를 V1 상태로 맞추는 수동 스크립트. 실행 뒤 앱 첫 기동은 DRIVE_FLYWAY_BASELINE_ON_MIGRATE=true(../README.md).
+-- TFDRIVE-1896 계정 다중 역할 — 이미 PostgreSQL 로 운영 중인 DB 업데이트 (t_stowbase DB 에 t_stowbase_user 로 실행)
+--   psql -h 127.0.0.1 -U t_stowbase_user -d t_stowbase -v ON_ERROR_STOP=1 -f TFDRIVE-1896_user_role.sql
+-- 자동으로 실행되지 않는다 — Flyway 도입(2026-11) 전 DB 를 V1 상태로 맞추는 수동 스크립트. 실행 뒤 앱 첫 기동은 STOWBASE_FLYWAY_BASELINE_ON_MIGRATE=true(../README.md).
 --   실행하지 않으면 tb_user_role 이 없거나 비어 있어 모든 계정의 로그인·API Key·MCP 인증이 실패한다.
 -- tb_user.role_type·is_active 컬럼을 지운다 — 되돌릴 수 없으므로 실행 전에 반드시 DB 를 백업한다.
 --   지운 뒤에는 이전 버전 애플리케이션이 tb_user 를 읽지 못한다(새 버전과 함께 배포).

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.quota.alert.state.converter;
+package com.stowbase.user.quota.alert.state.converter;
 
-import com.thinkfree.drive.user.quota.alert.state.dto.UserQuotaAlertStateEvaluateDto;
-import com.thinkfree.drive.user.quota.alert.state.entity.UserQuotaAlertState;
+import com.stowbase.user.quota.alert.state.dto.UserQuotaAlertStateEvaluateDto;
+import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
 import org.mapstruct.Mapper;
 
 import java.time.Instant;

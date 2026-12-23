@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.jooq;
+package com.stowbase.global.jooq;
 
 import org.jooq.Batch;
 import org.jooq.DSLContext;

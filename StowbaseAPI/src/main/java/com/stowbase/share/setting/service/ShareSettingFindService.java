@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.setting.service;
+package com.stowbase.share.setting.service;
 
-import com.thinkfree.drive.share.setting.data.ShareSettingData;
+import com.stowbase.share.setting.data.ShareSettingData;
 
 public interface ShareSettingFindService {
     ShareSettingData findGlobal();

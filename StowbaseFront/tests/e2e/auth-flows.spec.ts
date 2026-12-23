@@ -77,11 +77,11 @@ test('MCP OAuth — 연동 로그인과 동의를 거쳐 code 를 받는다', as
 
 test('비로그인 전용·오류 화면', async ({ page }) => {
     for (const [path, text, title] of [
-        ['/login/error/', '로그인에 실패했습니다', '로그인 실패 - Drive'],
-        ['/login/api-key/', '인증에 실패했습니다', 'Drive'],
-        ['/admin/login/api-key/', '인증에 실패했습니다', 'Admin Portal - Drive'],
-        ['/error-page/share/', '링크에 접근할 수 없습니다', '링크 접근 불가 - Drive'],
-        ['/error-page/', '페이지를 찾을 수 없습니다.', '페이지를 찾을 수 없음 - Drive'],
+        ['/login/error/', '로그인에 실패했습니다', '로그인 실패 - Stowbase'],
+        ['/login/api-key/', '인증에 실패했습니다', 'Stowbase'],
+        ['/admin/login/api-key/', '인증에 실패했습니다', 'Admin Portal - Stowbase'],
+        ['/error-page/share/', '링크에 접근할 수 없습니다', '링크 접근 불가 - Stowbase'],
+        ['/error-page/', '페이지를 찾을 수 없습니다.', '페이지를 찾을 수 없음 - Stowbase'],
     ]) {
         await page.goto(path);
         await expect(page.getByText(text)).toBeVisible();

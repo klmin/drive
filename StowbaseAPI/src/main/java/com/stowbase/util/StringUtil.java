@@ -1,6 +1,6 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 import java.util.function.Supplier;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -14,7 +14,7 @@ public class StringUtil {
     }
 
     public static String toEmptyIfBlank(String value) {
-        return nvl(value, DriveConstants.EMPTY_STRING);
+        return nvl(value, StowbaseConstants.EMPTY_STRING);
     }
 
     public static String buildUrl(Object... paths) {

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -7,7 +7,7 @@ import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.email.queue.MailRepository.PendingMail;
+import com.stowbase.email.queue.MailRepository.PendingMail;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;

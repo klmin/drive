@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.handler.params;
+package com.stowbase.sso.handler.params;
 
 public record SamlCallbackParams(
         String samlResponse,

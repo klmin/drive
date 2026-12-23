@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
 import io.github.bucket4j.BucketConfiguration;
 

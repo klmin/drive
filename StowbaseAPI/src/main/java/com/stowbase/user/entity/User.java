@@ -1,10 +1,10 @@
-package com.thinkfree.drive.user.entity;
+package com.stowbase.user.entity;
 
-import com.thinkfree.drive.global.jpa.DefaultLandingPageConverter;
-import com.thinkfree.drive.global.jpa.PasswordConverter;
-import com.thinkfree.drive.global.jpa.UserLanguageConverter;
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.user.enums.*;
+import com.stowbase.global.jpa.DefaultLandingPageConverter;
+import com.stowbase.global.jpa.PasswordConverter;
+import com.stowbase.global.jpa.UserLanguageConverter;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.user.enums.*;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;

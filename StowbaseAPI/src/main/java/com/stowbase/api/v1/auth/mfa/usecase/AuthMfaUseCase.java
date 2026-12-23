@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.auth.mfa.usecase;
+package com.stowbase.api.v1.auth.mfa.usecase;
 
-import com.thinkfree.drive.api.v1.auth.mfa.request.MfaConfirmRequest;
-import com.thinkfree.drive.api.v1.auth.mfa.request.MfaSetupRequest;
-import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupResponse;
-import com.thinkfree.drive.api.v1.auth.response.LoginResponse;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auth.service.AuthService;
+import com.stowbase.api.v1.auth.mfa.request.MfaConfirmRequest;
+import com.stowbase.api.v1.auth.mfa.request.MfaSetupRequest;
+import com.stowbase.api.v1.auth.mfa.response.MfaSetupResponse;
+import com.stowbase.api.v1.auth.response.LoginResponse;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auth.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

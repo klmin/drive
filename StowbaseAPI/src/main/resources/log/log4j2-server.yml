@@ -7,9 +7,9 @@ Configuration:
       - name: "charset-UTF-8"
         value: "UTF-8"
       - name: "infoLogFilePathName"
-        value: "${env:LOG_PATH:-/log/drive/backend/drive-server}"
+        value: "${env:LOG_PATH:-/log/stowbase/backend/stowbase-server}"
       - name: "errorLogFilePathName"
-        value: "${env:ERROR_LOG_PATH:-/log/drive/backend/error/drive-error}"
+        value: "${env:ERROR_LOG_PATH:-/log/stowbase/backend/error/stowbase-error}"
   Appenders:
     Console:
       name: Console

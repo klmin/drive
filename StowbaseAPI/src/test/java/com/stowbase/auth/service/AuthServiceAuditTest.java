@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auth.service;
+package com.stowbase.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -7,28 +7,28 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auth.dto.LoginDto;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
-import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenService;
-import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.mfa.service.MfaService;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.share.service.ShareFindService;
-import com.thinkfree.drive.superadmin.token.service.TenantAccessTokenService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.user.util.LoginLockPolicy;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.dto.LoginDto;
+import com.stowbase.auth.exception.AuthErrorCode;
+import com.stowbase.auth.token.blacklist.service.BlacklistTokenService;
+import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.mfa.service.MfaService;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.share.service.ShareFindService;
+import com.stowbase.superadmin.token.service.TenantAccessTokenService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.user.data.LoginAttempt;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.user.util.LoginLockPolicy;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -100,7 +100,7 @@ class AuthServiceAuditTest extends AuditMockTest {
     private UserAuthData userMock(int seq, RoleType role) {
         UserAuthData u = Mockito.mock(UserAuthData.class);
         given(u.getUserSeq()).willReturn(seq);
-        given(u.getUserId()).willReturn("user" + seq + "@thinkfree.com");
+        given(u.getUserId()).willReturn("user" + seq + "@example.com");
         given(u.getUserName()).willReturn("사용자" + seq);
         return u;
     }
@@ -115,7 +115,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         given(userService.countLoginFailure(20)).willReturn(LoginAttempt.counted(4)); // 이번이 4회째
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
 
-        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "wrong"), TENANT))
+        assertThatThrownBy(() -> authService.login(new LoginDto("user20@example.com", "wrong"), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.LOGIN_FAILURE_WARNING.getMessage());
 
@@ -133,7 +133,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         given(userService.countLoginFailure(20)).willReturn(LoginAttempt.counted(5)); // 이번이 5회째(잠김)
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
 
-        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "wrong"), TENANT))
+        assertThatThrownBy(() -> authService.login(new LoginDto("user20@example.com", "wrong"), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
 
@@ -151,7 +151,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         given(user.getLoginFailedAt()).willReturn(Instant.now().minusSeconds(60));
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
 
-        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "right"), TENANT))
+        assertThatThrownBy(() -> authService.login(new LoginDto("user20@example.com", "right"), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
 
@@ -172,7 +172,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         given(userService.countLoginFailure(20)).willReturn(LoginAttempt.locked());
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(user);
 
-        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "wrong"), TENANT))
+        assertThatThrownBy(() -> authService.login(new LoginDto("user20@example.com", "wrong"), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.ACCOUNT_LOCKED.getMessage());
 
@@ -194,7 +194,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         given(systemConfigFindService.findMfaStatusConfig(TENANT))
                 .willThrow(new IllegalStateException("mfa lookup failed"));
 
-        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "right"), TENANT))
+        assertThatThrownBy(() -> authService.login(new LoginDto("user20@example.com", "right"), TENANT))
                 .isInstanceOf(IllegalStateException.class);
 
         verify(userService, never()).countLoginFailure(any());
@@ -215,7 +215,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         given(userService.countLoginFailure(20)).willReturn(LoginAttempt.notFound());
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(recent);
 
-        assertThatThrownBy(() -> authService.login(new LoginDto("user20@thinkfree.com", "wrong"), TENANT))
+        assertThatThrownBy(() -> authService.login(new LoginDto("user20@example.com", "wrong"), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.LOGIN_FAILURE_WARNING.getMessage());
 
@@ -227,7 +227,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         given(userService.countLoginFailure(21)).willReturn(LoginAttempt.notFound());
         given(userFindService.findActiveAuthInTenant(any(), anyInt())).willReturn(expired);
 
-        assertThatThrownBy(() -> authService.login(new LoginDto("user21@thinkfree.com", "wrong"), TENANT))
+        assertThatThrownBy(() -> authService.login(new LoginDto("user21@example.com", "wrong"), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.LOGIN_FAILED.getMessage());
     }
@@ -241,7 +241,7 @@ class AuthServiceAuditTest extends AuditMockTest {
         given(pwd.isSamePassword(any(), any())).willReturn(false);
         given(userFindService.findActiveAdminAuthInTenant(any(), anyInt())).willReturn(admin);
 
-        assertThatThrownBy(() -> authService.adminLogin(new LoginDto("user21@thinkfree.com", "wrong"), TENANT))
+        assertThatThrownBy(() -> authService.adminLogin(new LoginDto("user21@example.com", "wrong"), TENANT))
                 .isInstanceOf(ApiRuntimeException.class)
                 .hasMessage(AuthErrorCode.LOGIN_FAILED.getMessage());
 

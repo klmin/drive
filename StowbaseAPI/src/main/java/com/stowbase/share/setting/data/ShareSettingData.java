@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.setting.data;
+package com.stowbase.share.setting.data;
 
 import java.time.Instant;
 

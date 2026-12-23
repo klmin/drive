@@ -1,13 +1,13 @@
-package com.thinkfree.drive.systemconfig.service;
+package com.stowbase.systemconfig.service;
 
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.pii.policy.PiiSharePolicy;
-import com.thinkfree.drive.systemconfig.data.*;
-import com.thinkfree.drive.systemconfig.data.SystemConfigValueData;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
-import com.thinkfree.drive.systemconfig.exception.SystemConfigErrorCode;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigQueryRepository;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.pii.policy.PiiSharePolicy;
+import com.stowbase.systemconfig.data.*;
+import com.stowbase.systemconfig.data.SystemConfigValueData;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
+import com.stowbase.systemconfig.exception.SystemConfigErrorCode;
+import com.stowbase.systemconfig.repository.SystemConfigQueryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -127,7 +127,7 @@ public class SystemConfigFindService {
 
     public void validateFileSizeLimit(Integer tenantSeq, long fileSizeBytes) {
         Long maxSize = findFileSizeLimitConfig(tenantSeq).getMaxFileUploadSize();
-        if (maxSize == null || maxSize == DriveConstants.SIZE_LIMIT_UNLIMITED) {
+        if (maxSize == null || maxSize == StowbaseConstants.SIZE_LIMIT_UNLIMITED) {
             return;
         }
         if (fileSizeBytes > maxSize) {
@@ -156,7 +156,7 @@ public class SystemConfigFindService {
             return null;
         }
         long value = Long.parseLong(config.getValueText());
-        return value == DriveConstants.SIZE_LIMIT_UNLIMITED ? null : value;
+        return value == StowbaseConstants.SIZE_LIMIT_UNLIMITED ? null : value;
     }
 
     public AccessRestrictionData findAccessRestrictionStatusConfig(Integer tenantSeq) {

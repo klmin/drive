@@ -1,7 +1,7 @@
-package com.thinkfree.drive.starred.service;
+package com.stowbase.starred.service;
 
-import com.thinkfree.drive.starred.data.StarredResourceShareData;
-import com.thinkfree.drive.starred.query.StarredListQuery;
+import com.stowbase.starred.data.StarredResourceShareData;
+import com.stowbase.starred.query.StarredListQuery;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.superadmin.loginsetting.dto;
+package com.stowbase.superadmin.loginsetting.dto;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.auth.enums.LoginType;
 import lombok.Builder;
 import lombok.Getter;
 

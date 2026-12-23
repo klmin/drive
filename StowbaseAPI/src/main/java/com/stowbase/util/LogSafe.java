@@ -1,4 +1,4 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
 /**
  * 로그에 사용자 입력(요청 경로·헤더·클라이언트 IP·본문 등)을 남길 때 줄바꿈을 지운다 — 로그 위조(log injection, CWE-117) 방지.

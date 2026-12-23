@@ -1,18 +1,18 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.superadmin.properties.SuperAdminExternalProperty;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.superadmin.properties.SuperAdminExternalProperty;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -97,7 +97,7 @@ class ApiKeyAuthenticationFilterRoleTest {
         return run(null);
     }
 
-    /** roleHeader 가 null 이면 X-Drive-Role 없이 */
+    /** roleHeader 가 null 이면 X-Stowbase-Role 없이 */
     private Authentication run(String roleHeader) throws Exception {
         return run(filter, roleHeader);
     }
@@ -160,7 +160,7 @@ class ApiKeyAuthenticationFilterRoleTest {
     }
 
     @Test
-    @DisplayName("X-Drive-Role 이 키 역할과 같음 — 인증")
+    @DisplayName("X-Stowbase-Role 이 키 역할과 같음 — 인증")
     void roleHeaderMatchesKeyRole() throws Exception {
         key(RoleType.ADMIN, TENANT);
         UserDetailData account = account(TENANT);
@@ -173,7 +173,7 @@ class ApiKeyAuthenticationFilterRoleTest {
     }
 
     @Test
-    @DisplayName("USER 키 + X-Drive-Role: ADMIN — 인증 없음, 마지막 사용일 갱신 안 함")
+    @DisplayName("USER 키 + X-Stowbase-Role: ADMIN — 인증 없음, 마지막 사용일 갱신 안 함")
     void userKeyWithAdminHeaderNotAuthenticated() throws Exception {
         key(RoleType.USER, TENANT);
         UserDetailData account = account(TENANT);
@@ -184,7 +184,7 @@ class ApiKeyAuthenticationFilterRoleTest {
     }
 
     @Test
-    @DisplayName("ADMIN 키 + X-Drive-Role: USER — 인증 없음")
+    @DisplayName("ADMIN 키 + X-Stowbase-Role: USER — 인증 없음")
     void adminKeyWithUserHeaderNotAuthenticated() throws Exception {
         key(RoleType.ADMIN, TENANT);
         UserDetailData account = account(TENANT);
@@ -194,7 +194,7 @@ class ApiKeyAuthenticationFilterRoleTest {
     }
 
     @Test
-    @DisplayName("X-Drive-Role 이 역할 이름이 아님 — 인증 없음")
+    @DisplayName("X-Stowbase-Role 이 역할 이름이 아님 — 인증 없음")
     void unknownRoleHeaderNotAuthenticated() throws Exception {
         key(RoleType.USER, TENANT);
         UserDetailData account = account(TENANT);

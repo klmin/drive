@@ -1,7 +1,7 @@
-package com.thinkfree.drive.resource.converter;
+package com.stowbase.resource.converter;
 
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.enums.ResourceSaveType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

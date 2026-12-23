@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.protocol.jwt.repository;
+package com.stowbase.sso.protocol.jwt.repository;
 
-import com.thinkfree.drive.sso.protocol.jwt.entity.SsoJwtConfig;
+import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
 
 import java.util.List;
 

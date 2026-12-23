@@ -1,9 +1,9 @@
-package com.thinkfree.drive.share.setting.repository;
+package com.stowbase.share.setting.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.share.setting.data.ShareSettingData;
-import com.thinkfree.drive.share.setting.entity.ShareSetting;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.share.setting.data.ShareSettingData;
+import com.stowbase.share.setting.entity.ShareSetting;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

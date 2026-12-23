@@ -1,8 +1,8 @@
-package com.thinkfree.drive.starred.service;
+package com.stowbase.starred.service;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.starred.dto.StarredSaveDto;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.starred.dto.StarredSaveDto;
 
 import java.util.Collection;
 import java.util.List;

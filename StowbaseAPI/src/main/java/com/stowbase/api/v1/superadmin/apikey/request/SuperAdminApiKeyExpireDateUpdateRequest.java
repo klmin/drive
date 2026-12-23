@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.apikey.request;
+package com.stowbase.api.v1.superadmin.apikey.request;
 
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotNull;

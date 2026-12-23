@@ -1,4 +1,4 @@
-package com.thinkfree.drive.smtpconfig.enums;
+package com.stowbase.smtpconfig.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.branding.service;
+package com.stowbase.branding.service;
 
-import com.thinkfree.drive.branding.converter.BrandingConverter;
-import com.thinkfree.drive.branding.dto.BrandingUpsertDto;
-import com.thinkfree.drive.branding.repository.BrandingRepository;
+import com.stowbase.branding.converter.BrandingConverter;
+import com.stowbase.branding.dto.BrandingUpsertDto;
+import com.stowbase.branding.repository.BrandingRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

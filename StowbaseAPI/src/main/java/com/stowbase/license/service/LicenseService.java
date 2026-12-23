@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.service;
+package com.stowbase.license.service;
 
 import com.hancom.weboffice.common.license.LicenseManager;
 import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
@@ -9,20 +9,20 @@ import com.hancom.weboffice.common.license.parser.AddFlagParser;
 import com.hancom.weboffice.common.license.v2.LicenseFormatDetector;
 import com.hancom.weboffice.common.license.validation.LicenseExpirationValidator;
 import com.nimbusds.jwt.SignedJWT;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.license.Constants;
-import com.thinkfree.drive.license.auth.enums.LicenseAuthStatus;
-import com.thinkfree.drive.license.auth.result.LicenseAuthResult;
-import com.thinkfree.drive.license.auth.result.SignedLicenseInfo;
-import com.thinkfree.drive.license.auth.service.LicenseAuthService;
-import com.thinkfree.drive.license.data.LicenseAuthStateData;
-import com.thinkfree.drive.license.data.LicenseVersion;
-import com.thinkfree.drive.license.exception.ResultCode;
-import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
-import com.thinkfree.drive.license.repository.LicenseQueryRepository;
-import com.thinkfree.drive.license.repository.LicenseRepository;
-import com.thinkfree.drive.license.result.LicensePlanResult;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.license.Constants;
+import com.stowbase.license.auth.enums.LicenseAuthStatus;
+import com.stowbase.license.auth.result.LicenseAuthResult;
+import com.stowbase.license.auth.result.SignedLicenseInfo;
+import com.stowbase.license.auth.service.LicenseAuthService;
+import com.stowbase.license.data.LicenseAuthStateData;
+import com.stowbase.license.data.LicenseVersion;
+import com.stowbase.license.exception.ResultCode;
+import com.stowbase.license.properties.LicenseEnforcementProperty;
+import com.stowbase.license.repository.LicenseQueryRepository;
+import com.stowbase.license.repository.LicenseRepository;
+import com.stowbase.license.result.LicensePlanResult;
 import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -239,7 +239,7 @@ public class LicenseService {
                 Constants.LICENSE.LAST_AUTH_AT,
                 authState.authSuccessAt() == null
                         ? null
-                        : DriveTime.toLocal(authState.authSuccessAt()).format(AUTH_TIME_FORMAT));
+                        : StowbaseTime.toLocal(authState.authSuccessAt()).format(AUTH_TIME_FORMAT));
 
         SignedLicenseInfo signed = parseSignedData(authState.authSignedData());
         if (signed == null || !String.valueOf(signed.licenseId()).equals(licenseValue.get(LicenseInfos.LICENSE_ID))) {
@@ -341,7 +341,7 @@ public class LicenseService {
 
         LicenseManager licenseManager = loadLicenseManager(licenseBlob);
 
-        if (!isDriveLicense(licenseManager)) {
+        if (!isStowbaseLicense(licenseManager)) {
             throw new LicenseValidatorException(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT.getCode());
         }
         return licenseManager;
@@ -363,9 +363,9 @@ public class LicenseService {
 
     /**
      * 서명 검증은 제품을 구분하지 않는다. 같은 키로 서명된 다른 제품의 라이선스도 통과하므로
-     * 제품명이 Drive 인지 직접 확인한다.
+     * 제품명이 Stowbase 인지 직접 확인한다.
      */
-    private boolean isDriveLicense(LicenseManager licenseManager) {
+    private boolean isStowbaseLicense(LicenseManager licenseManager) {
         String productName = licenseManager.getLicenseWrapper().getParams().getValue(LicenseInfos.PRODUCT_NAME);
         return Constants.LICENSE.PRODUCT_VALIDATOR_KEY.equals(productName);
     }
@@ -401,7 +401,7 @@ public class LicenseService {
                     .with("resultCode", e.getResultCode());
         }
 
-        if (!isDriveLicense(licenseManager)) {
+        if (!isStowbaseLicense(licenseManager)) {
             throw new ApiRuntimeException(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT)
                     .with("reason", "product mismatch")
                     .with(
@@ -654,7 +654,7 @@ public class LicenseService {
         }
         // 캐시 비교용 Instant 를 응답에는 설정 시간대 벽시계로 — 기존 LocalDateTime 시절 JSON 형식(yyyy-MM-ddTHH:mm:ss) 유지
         if (result.get(Constants.LICENSE.UPDATED_AT) instanceof Instant updatedAt) {
-            result.put(Constants.LICENSE.UPDATED_AT, DriveTime.toLocal(updatedAt));
+            result.put(Constants.LICENSE.UPDATED_AT, StowbaseTime.toLocal(updatedAt));
         }
         String licenseType = (String) result.get(LicenseInfos.LICENSE_TYPE);
 

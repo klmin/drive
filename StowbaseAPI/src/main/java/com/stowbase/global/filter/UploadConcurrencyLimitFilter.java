@@ -1,9 +1,9 @@
-package com.thinkfree.drive.global.filter;
+package com.stowbase.global.filter;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.global.FilterResponseWriter;
-import com.thinkfree.drive.global.exception.GlobalErrorCode;
-import com.thinkfree.drive.util.RequestPathUtil;
+import com.stowbase.global.FilterResponseWriter;
+import com.stowbase.global.exception.GlobalErrorCode;
+import com.stowbase.util.RequestPathUtil;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -35,14 +35,14 @@ import java.util.regex.Pattern;
  *   <li>그 WAS 의 스레드·S3 풀을 지키는 상한이라 WAS 마다 따로 센다. 전체 상한 = 상한 × WAS 대수.
  *       {@code storage.http.max-connections} ≥ 다운로드 상한 + 이 상한 + 20 으로 같이 정한다.</li>
  * </ul>
- * 지표: {@code drive_upload_body_active}(사용 중), {@code drive_upload_body_max}(상한), {@code drive_upload_body_rejected_total}(거절 수).
+ * 지표: {@code stowbase_upload_body_active}(사용 중), {@code stowbase_upload_body_max}(상한), {@code stowbase_upload_body_rejected_total}(거절 수).
  */
 @Slf4j
 public class UploadConcurrencyLimitFilter extends OncePerRequestFilter {
 
-    static final String ACTIVE_METRIC = "drive.upload.body.active";
-    static final String MAX_METRIC = "drive.upload.body.max";
-    static final String REJECTED_METRIC = "drive.upload.body.rejected";
+    static final String ACTIVE_METRIC = "stowbase.upload.body.active";
+    static final String MAX_METRIC = "stowbase.upload.body.max";
+    static final String REJECTED_METRIC = "stowbase.upload.body.rejected";
     static final String RETRY_AFTER_SECONDS = "1";
 
     // @ExternalApi 핸들러는 /api/public/v1 아래에도 같이 등록된다(ExternalApiHandlerMapping) — 단일 업로드가 그렇다. 같은 상한에 센다
@@ -56,7 +56,7 @@ public class UploadConcurrencyLimitFilter extends OncePerRequestFilter {
 
     public UploadConcurrencyLimitFilter(int maxConcurrent, ObjectMapper objectMapper, MeterRegistry meterRegistry) {
         if (maxConcurrent < 1) {
-            throw new IllegalArgumentException("drive.upload.max-concurrent-bodies must be >= 1: " + maxConcurrent);
+            throw new IllegalArgumentException("stowbase.upload.max-concurrent-bodies must be >= 1: " + maxConcurrent);
         }
         this.maxConcurrent = maxConcurrent;
         this.permits = new Semaphore(maxConcurrent);

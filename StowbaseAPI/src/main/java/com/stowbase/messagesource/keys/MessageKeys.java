@@ -1,4 +1,4 @@
-package com.thinkfree.drive.messagesource.keys;
+package com.stowbase.messagesource.keys;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

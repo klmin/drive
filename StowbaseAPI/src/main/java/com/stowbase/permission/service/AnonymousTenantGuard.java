@@ -1,9 +1,9 @@
-package com.thinkfree.drive.permission.service;
+package com.stowbase.permission.service;
 
-import com.thinkfree.drive.global.exception.GlobalErrorCode;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.exception.GlobalErrorCode;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +24,6 @@ public class AnonymousTenantGuard {
     public void check(List<Integer> ownerSeqs) {
         boolean allInTenant = userFindService.findDetailsByUserSeqs(ownerSeqs).stream()
                 .allMatch(owner -> Objects.equals(owner.getTenantSeq(), TenantContext.get()));
-        DriveAssert.throwIfFalse(allInTenant, GlobalErrorCode.INVALID_USER);
+        StowbaseAssert.throwIfFalse(allInTenant, GlobalErrorCode.INVALID_USER);
     }
 }

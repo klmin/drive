@@ -1,14 +1,14 @@
-package com.thinkfree.drive.abstracts;
+package com.stowbase.abstracts;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.tenant.addressing.TenantPathMarker;
-import com.thinkfree.drive.tenant.enums.TenantResolutionMode;
-import com.thinkfree.drive.tenant.properties.TenantProperty;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.tenant.addressing.TenantPathMarker;
+import com.stowbase.tenant.enums.TenantResolutionMode;
+import com.stowbase.tenant.properties.TenantProperty;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +39,7 @@ import java.util.Map;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @AutoConfigureMockMvc
 @Slf4j
 public abstract class AbstractMvcTest {
@@ -73,13 +73,13 @@ public abstract class AbstractMvcTest {
     //   - setTestSlug(slug)     : 주 선언의 static 판(@BeforeAll static 용). 슬러그만 저장하고 Host(DOMAIN)·존재 확인은
     //                             첫 요청 때 findBySubdomain(slug) 로 지연 수행 — 없는 슬러그는 그 첫 요청에서 즉시 실패.
     //   - setTestHost(fullDomain): 호환 경로(static). 첫 요청 때 findByDomain(host) 로 슬러그를 지연 파생.
-    //                             DOMAIN 에 없는 host(test-11.thinkfree.com 등)는 접두 없음 → 양 모드 모두 fallback.
+    //                             DOMAIN 에 없는 host(test-11.example.com 등)는 접두 없음 → 양 모드 모두 fallback.
     //   - setTenantLess()        : 주소로 테넌트를 지정하지 않는 요청(슈퍼어드민 등). 양 모드 모두 미매치·접두 없음 → fallback 테넌트.
     //   ⚠️ 필드가 static 이라 같은 클래스 안에서는 테스트 간 누수가 있다. 테넌트를 고정해야 하는 클래스는 @BeforeEach/@BeforeAll 에서 선언할 것.
     //      클래스 간 누수는 {@link #resetTenantDeclarationForClass()} 가 클래스마다 기본 선언으로 되돌려 차단한다.
     // ============================================================
-    protected static final String DEFAULT_TEST_HOST = "default.drive.thinkfree.com";
-    protected static final String DEFAULT_ADD_TEST_HOST = "default-add.drive.thinkfree.com";
+    protected static final String DEFAULT_TEST_HOST = "default.stowbase.example.com";
+    protected static final String DEFAULT_ADD_TEST_HOST = "default-add.stowbase.example.com";
     protected static final String ADMIN_TEST_HOST   = "admin.test.local";
     /** 어느 테넌트 DOMAIN 과도 일치하지 않는 중립 host. 주소로 테넌트를 지정하지 않는 요청(fallback)과 DOMAIN 없는 테넌트의 PATH 모드 요청에 쓴다. */
     protected static final String TENANT_LESS_HOST = "localhost";

@@ -1,10 +1,10 @@
-package com.thinkfree.drive.cleanup.storage.service;
+package com.stowbase.cleanup.storage.service;
 
-import com.thinkfree.drive.cleanup.storage.constants.StorageDeletionConstants;
-import com.thinkfree.drive.cleanup.storage.data.StorageDeletionData;
-import com.thinkfree.drive.cleanup.storage.query.StorageDeletionFailQuery;
-import com.thinkfree.drive.storage.result.StorageDeleteObjectsResult;
-import com.thinkfree.drive.storage.service.StorageService;
+import com.stowbase.cleanup.storage.constants.StorageDeletionConstants;
+import com.stowbase.cleanup.storage.data.StorageDeletionData;
+import com.stowbase.cleanup.storage.query.StorageDeletionFailQuery;
+import com.stowbase.storage.result.StorageDeleteObjectsResult;
+import com.stowbase.storage.service.StorageService;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;

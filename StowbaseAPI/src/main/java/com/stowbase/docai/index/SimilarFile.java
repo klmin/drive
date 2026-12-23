@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.index;
+package com.stowbase.docai.index;
 
 /**
  * 유사 문서 검색 결과 한 건(파일 단위).

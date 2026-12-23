@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.response;
+package com.stowbase.api.v1.admin.systemconfig.response;
 
-import com.thinkfree.drive.storage.enums.StorageType;
+import com.stowbase.storage.enums.StorageType;
 
 public record StorageResponse(
         StorageType storageType,

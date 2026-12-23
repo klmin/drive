@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.admin.user.pendingdelete.command;
+package com.stowbase.application.admin.user.pendingdelete.command;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 
 import java.time.LocalDate;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.auth.sso.request;
+package com.stowbase.api.v1.auth.sso.request;
 
 import jakarta.validation.constraints.NotBlank;
 

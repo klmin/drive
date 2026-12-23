@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auth.enums;
+package com.stowbase.auth.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

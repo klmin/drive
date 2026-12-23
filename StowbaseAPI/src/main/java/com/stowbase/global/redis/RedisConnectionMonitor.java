@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.redis;
+package com.stowbase.global.redis;
 
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 import java.util.Properties;
 
 /**
- * Redis 연결 상태 — 기동 시 확인 로그와 지표 {@code drive_redis_up}(1/0).
+ * Redis 연결 상태 — 기동 시 확인 로그와 지표 {@code stowbase_redis_up}(1/0).
  *
  * <p>Spring 의 Redis health 지표({@code management.health.redis})는 켜지 않는다. 켜면 Redis 가 죽었을 때 {@code /actuator/health} 가 DOWN 이 되어
  * 로드밸런서·k8s 가 WAS 를 빼 버린다 — Redis 장애가 전체 장애가 된다(설계 §2-3 과 반대). 상태는 이 지표로 보고 경보를 건다.
@@ -24,7 +24,7 @@ import java.util.Properties;
 @Component
 public class RedisConnectionMonitor {
 
-    static final String UP_METRIC = "drive.redis.up";
+    static final String UP_METRIC = "stowbase.redis.up";
     static final String REQUIRED_EVICTION_POLICY = "noeviction";
 
     private final RedisConnectionFactory connectionFactory;
@@ -39,7 +39,7 @@ public class RedisConnectionMonitor {
     @EventListener(ApplicationReadyEvent.class)
     public void checkOnStartup() {
         if (!ping()) {
-            log.warn("[Redis] 연결 실패 — Redis 에 닿지 않는다(DRIVE_REDIS_HOST 확인). Redis 를 쓰는 기능은 각자 장애 시 동작으로 계속한다");
+            log.warn("[Redis] 연결 실패 — Redis 에 닿지 않는다(STOWBASE_REDIS_HOST 확인). Redis 를 쓰는 기능은 각자 장애 시 동작으로 계속한다");
             return;
         }
         log.info("[Redis] 연결 확인");

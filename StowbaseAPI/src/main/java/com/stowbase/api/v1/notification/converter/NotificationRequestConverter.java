@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.notification.converter;
+package com.stowbase.api.v1.notification.converter;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.v1.notification.request.NotificationListRequest;
-import com.thinkfree.drive.notification.dto.NotificationAllReadDto;
-import com.thinkfree.drive.notification.dto.NotificationReadDto;
-import com.thinkfree.drive.notification.query.NotificationListQuery;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.v1.notification.request.NotificationListRequest;
+import com.stowbase.notification.dto.NotificationAllReadDto;
+import com.stowbase.notification.dto.NotificationReadDto;
+import com.stowbase.notification.query.NotificationListQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

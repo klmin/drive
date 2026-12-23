@@ -1,7 +1,7 @@
-package com.thinkfree.drive.auth.token.blacklist.converter;
+package com.stowbase.auth.token.blacklist.converter;
 
-import com.thinkfree.drive.auth.token.blacklist.entity.BlacklistToken;
-import com.thinkfree.drive.auth.model.LoginTokenClaims;
+import com.stowbase.auth.token.blacklist.entity.BlacklistToken;
+import com.stowbase.auth.model.LoginTokenClaims;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

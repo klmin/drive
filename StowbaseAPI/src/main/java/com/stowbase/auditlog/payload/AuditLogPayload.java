@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auditlog.payload;
+package com.stowbase.auditlog.payload;
 
-import com.thinkfree.drive.auditlog.enums.AccessMethod;
-import com.thinkfree.drive.auditlog.enums.EventCategory;
-import com.thinkfree.drive.auditlog.enums.EventName;
+import com.stowbase.auditlog.enums.AccessMethod;
+import com.stowbase.auditlog.enums.EventCategory;
+import com.stowbase.auditlog.enums.EventName;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.ToString;

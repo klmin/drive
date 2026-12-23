@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global.cache;
+package com.stowbase.global.cache;
 
-import com.thinkfree.drive.accessrestriction.cache.AccessPolicyCache;
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.accessrestriction.cache.AccessPolicyCache;
+import com.stowbase.global.redis.StowbaseRedisProperty;
+import com.stowbase.user.enums.RoleType;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterAll;
@@ -49,7 +49,7 @@ class CacheInvalidationRedisIntegrationTest {
     }
 
     @Configuration
-    @EnableConfigurationProperties(DriveRedisProperty.class)
+    @EnableConfigurationProperties(StowbaseRedisProperty.class)
     @Import({RedisCacheInvalidationConfig.class, RedisCacheInvalidationBroadcaster.class, AccessPolicyCache.class})
     static class Was {
         @Bean
@@ -63,7 +63,7 @@ class CacheInvalidationRedisIntegrationTest {
                 .withConfiguration(AutoConfigurations.of(DataRedisAutoConfiguration.class))
                 .withUserConfiguration(Was.class)
                 .withPropertyValues(
-                        "drive.redis.key-prefix=it:",
+                        "stowbase.redis.key-prefix=it:",
                         "spring.data.redis.host=" + host,
                         "spring.data.redis.port=" + port,
                         "spring.data.redis.timeout=500ms");

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.properties;
+package com.stowbase.license.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -12,6 +12,6 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  *
  * @param enforcementEnabled 라이선스 검사. 기본 false
  */
-@ConfigurationProperties("drive.license")
+@ConfigurationProperties("stowbase.license")
 public record LicenseEnforcementProperty(
         @DefaultValue("false") boolean enforcementEnabled) {}

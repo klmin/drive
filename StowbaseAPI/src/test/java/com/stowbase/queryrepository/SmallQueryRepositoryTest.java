@@ -1,19 +1,19 @@
-package com.thinkfree.drive.queryrepository;
+package com.stowbase.queryrepository;
 
-import com.thinkfree.drive.cleanup.trash.data.TrashCleanUpTargetsData;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByDateQuery;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByUserQuery;
-import com.thinkfree.drive.cleanup.trash.repository.TrashCleanUpQueryRepository;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.oauth2.connection.repository.OAuth2ClientConnectionQueryRepository;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
+import com.stowbase.cleanup.trash.repository.TrashCleanUpQueryRepository;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.oauth2.connection.repository.OAuth2ClientConnectionQueryRepository;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -149,8 +149,8 @@ class SmallQueryRepositoryTest extends RepositoryTest {
                     .map(c -> c.getClientId() + "/" + c.getClientName() + "/" + c.getScopes() + "/" + local(c.getRegisterDate()) + "/" + local(c.getLastUsedDate())).toList());
         }
         s.assertEquals("oauth2Connections", Map.ofEntries(
-                Map.entry("connections admin", "[cmp-client-b/클라이언트 B/drive/2030-01-02T00:00/null, cmp-client-gone/null/drive/2030-01-02T00:00/null, cmp-client-a/클라이언트 A/drive/2030-01-01T00:00/2030-01-05T00:00]"),
-                Map.entry("connections other", "[cmp-client-a/클라이언트 A/drive/2030-01-03T00:00/null]"),
+                Map.entry("connections admin", "[cmp-client-b/클라이언트 B/stowbase/2030-01-02T00:00/null, cmp-client-gone/null/stowbase/2030-01-02T00:00/null, cmp-client-a/클라이언트 A/stowbase/2030-01-01T00:00/2030-01-05T00:00]"),
+                Map.entry("connections other", "[cmp-client-a/클라이언트 A/stowbase/2030-01-03T00:00/null]"),
                 Map.entry("connections superadmin", "[]"),
                 Map.entry("connections 999999", "[]")));
     }
@@ -171,7 +171,7 @@ class SmallQueryRepositoryTest extends RepositoryTest {
     }
 
     private static String local(Instant t) {
-        return t == null ? null : DriveTime.toLocal(t).toString();
+        return t == null ? null : StowbaseTime.toLocal(t).toString();
     }
 
     private String who(Integer userSeq) {
@@ -208,7 +208,7 @@ class SmallQueryRepositoryTest extends RepositoryTest {
         Resource r = Resource.builder().userSeq(userSeq).ownerSeq(userSeq).latestOwnerSeq(userSeq).resourceType(ResourceType.FILE)
                 .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
                 .copyNumber(0).ext("txt").contentType("text/plain").sizeByte(size)
-                .versionRegisterDate(DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
+                .versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
         resourceRepository.save(r);
         r.initResourceSaveName();
         resourceRepository.flush();
@@ -226,11 +226,11 @@ class SmallQueryRepositoryTest extends RepositoryTest {
 
     private void client(String clientId, String name) {
         jdbc.update("INSERT INTO oauth2_registered_client (id, client_id, client_name, client_authentication_methods, authorization_grant_types, scopes, client_settings, token_settings) "
-                + "VALUES (?, ?, ?, 'none', 'authorization_code', 'drive', '{}', '{}')", clientId + "-id", clientId, name);
+                + "VALUES (?, ?, ?, 'none', 'authorization_code', 'stowbase', '{}', '{}')", clientId + "-id", clientId, name);
     }
 
     private void connection(int userSeq, String clientId, String registeredAt, String lastUsedAt) {
-        jdbc.update("INSERT INTO tb_oauth2_client_connection (user_seq, client_id, scopes, register_date, token_issued_date, last_used_date) VALUES (?, ?, 'drive', ?, ?, ?)",
+        jdbc.update("INSERT INTO tb_oauth2_client_connection (user_seq, client_id, scopes, register_date, token_issued_date, last_used_date) VALUES (?, ?, 'stowbase', ?, ?, ?)",
                 userSeq, clientId, Timestamp.valueOf(registeredAt), Timestamp.valueOf(registeredAt), lastUsedAt == null ? null : Timestamp.valueOf(lastUsedAt));
     }
 }

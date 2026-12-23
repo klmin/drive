@@ -1,9 +1,9 @@
-package com.thinkfree.drive.license.repository;
+package com.stowbase.license.repository;
 
-import com.thinkfree.drive.license.Constants;
-import com.thinkfree.drive.license.data.LicenseAuthStateData;
-import com.thinkfree.drive.license.data.LicenseData;
-import com.thinkfree.drive.license.data.LicenseVersion;
+import com.stowbase.license.Constants;
+import com.stowbase.license.data.LicenseAuthStateData;
+import com.stowbase.license.data.LicenseData;
+import com.stowbase.license.data.LicenseVersion;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.jooq.impl.SQLDataType;

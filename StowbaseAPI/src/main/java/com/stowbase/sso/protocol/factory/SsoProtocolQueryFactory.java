@@ -1,10 +1,10 @@
-package com.thinkfree.drive.sso.protocol.factory;
+package com.stowbase.sso.protocol.factory;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.sso.protocol.converter.SsoProtocolConverter;
-import com.thinkfree.drive.sso.protocol.exception.SsoProtocolErrorCode;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolFindQuery;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.sso.protocol.converter.SsoProtocolConverter;
+import com.stowbase.sso.protocol.exception.SsoProtocolErrorCode;
+import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

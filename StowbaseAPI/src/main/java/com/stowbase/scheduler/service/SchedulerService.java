@@ -1,19 +1,19 @@
-package com.thinkfree.drive.scheduler.service;
+package com.stowbase.scheduler.service;
 
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auth.token.service.TokenService;
-import com.thinkfree.drive.cleanup.storage.service.StorageDeletionProcessor;
-import com.thinkfree.drive.cleanup.trash.service.TrashCleanUpService;
-import com.thinkfree.drive.cleanup.user.service.UserPermanentDeletionService;
-import com.thinkfree.drive.cleanup.user.service.dto.UserCleanUpDto;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.license.auth.service.LicenseAuthService;
-import com.thinkfree.drive.mfa.service.MfaService;
-import com.thinkfree.drive.resource.query.ResourceLockExpireQuery;
-import com.thinkfree.drive.resource.service.ResourceLockUnlockService;
-import com.thinkfree.drive.scheduler.annotation.ConditionalOnBatchScheduler;
-import com.thinkfree.drive.scheduler.constants.SchedulerConstant;
-import com.thinkfree.drive.upload.session.service.UploadSessionCleanupProcessor;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auth.token.service.TokenService;
+import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
+import com.stowbase.cleanup.trash.service.TrashCleanUpService;
+import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
+import com.stowbase.cleanup.user.service.dto.UserCleanUpDto;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.license.auth.service.LicenseAuthService;
+import com.stowbase.mfa.service.MfaService;
+import com.stowbase.resource.query.ResourceLockExpireQuery;
+import com.stowbase.resource.service.ResourceLockUnlockService;
+import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.scheduler.constants.SchedulerConstant;
+import com.stowbase.upload.session.service.UploadSessionCleanupProcessor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
@@ -64,7 +64,7 @@ public class SchedulerService {
                 SchedulerConstant.LOCK_CLEANUP_PENDING_DELETE_USERS,
                 () -> {
                     var deleteDueAt = Instant.now();
-                    var userCleanUpDto = new UserCleanUpDto(null, deleteDueAt, DriveConstants.SUPER_ADMIN_USER_SEQ);
+                    var userCleanUpDto = new UserCleanUpDto(null, deleteDueAt, StowbaseConstants.SUPER_ADMIN_USER_SEQ);
                     userPermanentDeletionService.deletePermanentlyFromPending(userCleanUpDto);
                 }
         );
@@ -75,7 +75,7 @@ public class SchedulerService {
     public void cleanupResourceLocks(){
         Instant now = Instant.now();
         Instant threshold = now.minusSeconds(SchedulerConstant.RESOURCE_LOCK_TIMEOUT_SECONDS);
-        var resourceLockExpireQuery = new ResourceLockExpireQuery(threshold, DriveConstants.SUPER_ADMIN_USER_SEQ, now);
+        var resourceLockExpireQuery = new ResourceLockExpireQuery(threshold, StowbaseConstants.SUPER_ADMIN_USER_SEQ, now);
         var result = resourceLockUnlockService.updateExpiredLocks(resourceLockExpireQuery);
         if(result > 0){
             log.info("[SchedulerService cleanupResourcesLock count : {}]", result);

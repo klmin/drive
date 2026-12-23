@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.setting.result;
+package com.stowbase.share.setting.result;
 
 /**
  * 공유 설정 해소(resolve) 결과 + 출처 메타데이터 묶음.

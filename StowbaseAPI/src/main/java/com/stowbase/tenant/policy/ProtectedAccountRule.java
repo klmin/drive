@@ -1,4 +1,4 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
 /**
  * 보호 계정(테넌트 생성 때 만든 계정) 판정 종류 — {@link TenantPolicy} 의 보호 계정 메서드와 1:1.

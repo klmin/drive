@@ -1,21 +1,21 @@
-package com.thinkfree.drive.auth.service;
+package com.stowbase.auth.service;
 
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
-import com.thinkfree.drive.auth.dto.LoginDto;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
-import com.thinkfree.drive.auth.result.LoginResult;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.common.ServiceTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.role.entity.UserRole;
+import com.stowbase.auth.dto.LoginDto;
+import com.stowbase.auth.exception.AuthErrorCode;
+import com.stowbase.auth.result.LoginResult;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.common.ServiceTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.role.entity.UserRole;
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

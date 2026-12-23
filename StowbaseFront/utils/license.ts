@@ -2,9 +2,9 @@ import dayjs from 'dayjs';
 
 // 라이선스 플랜(SUB_CATEGORY) — 워터마크 노출 결정
 export const LICENSE_PLAN = {
-    TRIAL: 'TRIAL', // Thinkfree SDK · Trial
-    DEVELOPER: 'DEVELOPER', // Thinkfree SDK · Developer Use Only
-    FREE_COMMERCIAL: 'FREE_COMMERCIAL', // Powered by Thinkfree
+    TRIAL: 'TRIAL', // Stowbase SDK · Trial
+    DEVELOPER: 'DEVELOPER', // Stowbase SDK · Developer Use Only
+    FREE_COMMERCIAL: 'FREE_COMMERCIAL', // Powered by Stowbase
     COMMERCIAL: 'COMMERCIAL', // 미노출
     ENTERPRISE: 'ENTERPRISE', // 미노출
     OEM_REDISTRIBUTION: 'OEM_REDISTRIBUTION', // 미노출

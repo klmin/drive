@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.exception;
+package com.stowbase.global.exception;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -46,7 +46,7 @@ class ApiGlobalExceptionHandlerTaskRejectedTest {
         response.setContentType("application/octet-stream");
         response.setHeader("Content-Disposition", "attachment; filename=\"big.bin\"");
         response.addHeader("Vary", "Origin");
-        response.addHeader("Access-Control-Allow-Origin", "https://drive.example");
+        response.addHeader("Access-Control-Allow-Origin", "https://stowbase.example");
 
         new ApiGlobalExceptionHandler().handleTaskRejectedException(new TaskRejectedException("busy"), response);
 
@@ -54,6 +54,6 @@ class ApiGlobalExceptionHandlerTaskRejectedTest {
         assertThat(response.getHeader("Content-Disposition")).isNull();
         assertThat(response.getContentType()).isNull();
         assertThat(response.getHeader("Vary")).isEqualTo("Origin");
-        assertThat(response.getHeader("Access-Control-Allow-Origin")).isEqualTo("https://drive.example");
+        assertThat(response.getHeader("Access-Control-Allow-Origin")).isEqualTo("https://stowbase.example");
     }
 }

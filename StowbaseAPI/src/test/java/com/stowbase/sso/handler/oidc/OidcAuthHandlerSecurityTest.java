@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.handler.oidc;
+package com.stowbase.sso.handler.oidc;
 
 import com.github.benmanes.caffeine.cache.Ticker;
 import com.nimbusds.jose.JOSEObjectType;
@@ -17,12 +17,12 @@ import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.restclient.config.RestClientFactory;
-import com.thinkfree.drive.sso.exception.SsoErrorCode;
-import com.thinkfree.drive.sso.handler.params.OidcCallbackParams;
-import com.thinkfree.drive.sso.model.SsoUserInfo;
-import com.thinkfree.drive.sso.protocol.oidc.data.SsoOidcConfigData;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.restclient.config.RestClientFactory;
+import com.stowbase.sso.exception.SsoErrorCode;
+import com.stowbase.sso.handler.params.OidcCallbackParams;
+import com.stowbase.sso.model.SsoUserInfo;
+import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -55,8 +55,8 @@ import static org.mockito.Mockito.when;
 @DisplayName("OidcAuthHandler — PKCE·nonce·issuer·email_verified")
 class OidcAuthHandlerSecurityTest {
 
-    private static final String CLIENT_ID = "drive";
-    private static final String REDIRECT = "https://drive.test/callback";
+    private static final String CLIENT_ID = "stowbase";
+    private static final String REDIRECT = "https://stowbase.test/callback";
 
     private HttpServer idp;
     private String base;
@@ -292,22 +292,22 @@ class OidcAuthHandlerSecurityTest {
     @Test
     @DisplayName("Basic 인증 — client_id·secret 을 각각 form-urlencode 한 뒤 잇는다(RFC 6749 §2.3.1)")
     void basicAuthFormUrlEncodesCredentials() {
-        String header = OidcAuthHandler.buildBasicAuthHeader("urn:drive:client", "p@ss+w%rd ok");
+        String header = OidcAuthHandler.buildBasicAuthHeader("urn:stowbase:client", "p@ss+w%rd ok");
 
         String decoded = new String(Base64.getDecoder().decode(header.substring(header.indexOf(' ') + 1)), StandardCharsets.UTF_8);
-        assertThat(decoded).isEqualTo("urn%3Adrive%3Aclient:p%40ss%2Bw%25rd+ok");
+        assertThat(decoded).isEqualTo("urn%3Astowbase%3Aclient:p%40ss%2Bw%25rd+ok");
         // IdP 쪽에서 첫 ":" 로 나눠 디코드하면 원래 값이 된다
         String[] parts = decoded.split(":", 2);
-        assertThat(URLDecoder.decode(parts[0], StandardCharsets.UTF_8)).isEqualTo("urn:drive:client");
+        assertThat(URLDecoder.decode(parts[0], StandardCharsets.UTF_8)).isEqualTo("urn:stowbase:client");
         assertThat(URLDecoder.decode(parts[1], StandardCharsets.UTF_8)).isEqualTo("p@ss+w%rd ok");
     }
 
     @Test
     @DisplayName("Basic 인증 — 영숫자·-._ 만 쓰는 흔한 값은 인코딩 전과 같다")
     void basicAuthPlainCredentialsUnchanged() {
-        String header = OidcAuthHandler.buildBasicAuthHeader("drive-client", "s3cr3t_Value.1");
+        String header = OidcAuthHandler.buildBasicAuthHeader("stowbase-client", "s3cr3t_Value.1");
 
-        assertThat(header).endsWith(Base64.getEncoder().encodeToString("drive-client:s3cr3t_Value.1".getBytes(StandardCharsets.UTF_8)));
+        assertThat(header).endsWith(Base64.getEncoder().encodeToString("stowbase-client:s3cr3t_Value.1".getBytes(StandardCharsets.UTF_8)));
     }
 
     private static Map<String, String> parseForm(String body) {

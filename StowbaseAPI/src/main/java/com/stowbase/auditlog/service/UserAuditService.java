@@ -1,14 +1,14 @@
-package com.thinkfree.drive.auditlog.service;
+package com.stowbase.auditlog.service;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.support.UserAuditSupport;
-import com.thinkfree.drive.user.data.UserPendingDeleteData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserIdentity;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.support.UserAuditSupport;
+import com.stowbase.user.data.UserPendingDeleteData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserIdentity;
 
 /**
  * USER_MANAGEMENT 카테고리 감사 로그 기록의 단일 진입점. 호출부는 {@link UserAuditSupport}와
- * {@link com.thinkfree.drive.auditlog.support.UserInfoUpdateAuditSupport}를 직접 부르지 않고 이 서비스만 의존한다(Support는 내부 구현).
+ * {@link com.stowbase.auditlog.support.UserInfoUpdateAuditSupport}를 직접 부르지 않고 이 서비스만 의존한다(Support는 내부 구현).
  *
  * <p>LOGIN 카테고리의 ACCOUNT_LOCKED_STATUS_CHANGE(계정 잠금/해제)는 {@link LoginAuditService}가 담당한다 —
  * {@code UserAuditSupport}를 내부적으로 공유하지만 카테고리가 다르므로 이 서비스는 다루지 않는다.

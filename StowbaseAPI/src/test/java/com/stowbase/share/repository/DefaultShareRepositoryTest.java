@@ -1,20 +1,20 @@
-package com.thinkfree.drive.share.repository;
+package com.stowbase.share.repository;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.permission.model.Permissions;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.share.data.*;
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.query.*;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.permission.model.Permissions;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.share.data.*;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.query.*;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -90,7 +90,7 @@ class DefaultShareRepositoryTest extends RepositoryTest {
         Resource r = Resource.builder().userSeq(userSeq).ownerSeq(userSeq).latestOwnerSeq(userSeq).resourceType(ResourceType.FILE)
                 .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
                 .copyNumber(0).ext("txt").contentType("text/plain").sizeByte(1L)
-                .versionRegisterDate(DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
+                .versionRegisterDate(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
         resourceRepository.save(r);
         r.initResourceSaveName();
         resourceRepository.flush();
@@ -135,7 +135,7 @@ class DefaultShareRepositoryTest extends RepositoryTest {
         @DisplayName("save — identity 키(save 순간 INSERT), 리스너 감사(비면 컨텍스트·초 절삭), Y/N·password·expire_date 왕복, findSharedResourceBy* 매핑, 유니크(user, resource) 전파")
         void saveAndFind() {
             Resource f = file(ADMIN, "doc.txt", null);
-            Instant expire = DriveTime.toInstant(LocalDateTime.of(2026, 12, 31, 23, 59, 59));
+            Instant expire = StowbaseTime.toInstant(LocalDateTime.of(2026, 12, 31, 23, 59, 59));
             Share s = Share.builder().userSeq(ADMIN).resourceSeq(f.getResourceSeq()).shareType(ShareType.PUBLIC_LINK)
                     .canView(true).canEdit(false).canDownload(true).password("pw").isPasswordEnabled(true).expireDate(expire).build();
             Share saved = repository.save(s);

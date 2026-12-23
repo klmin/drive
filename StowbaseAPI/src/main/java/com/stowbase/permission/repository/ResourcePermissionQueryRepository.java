@@ -1,9 +1,9 @@
-package com.thinkfree.drive.permission.repository;
+package com.stowbase.permission.repository;
 
-import com.thinkfree.drive.permission.data.ResourcePermissionData;
-import com.thinkfree.drive.permission.data.ResourceShareChainData;
-import com.thinkfree.drive.permission.query.ResourcePermissionQuery;
-import com.thinkfree.drive.permission.query.ResourcesPermissionQuery;
+import com.stowbase.permission.data.ResourcePermissionData;
+import com.stowbase.permission.data.ResourceShareChainData;
+import com.stowbase.permission.query.ResourcePermissionQuery;
+import com.stowbase.permission.query.ResourcesPermissionQuery;
 
 import java.util.List;
 

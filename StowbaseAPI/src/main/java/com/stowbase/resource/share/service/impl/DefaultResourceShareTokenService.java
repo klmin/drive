@@ -1,11 +1,11 @@
-package com.thinkfree.drive.resource.share.service.impl;
+package com.stowbase.resource.share.service.impl;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.resource.share.service.ResourceShareTokenService;
-import com.thinkfree.drive.retry.RetryUtil;
-import com.thinkfree.drive.util.Base62TokenGenerator;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.resource.share.service.ResourceShareTokenService;
+import com.stowbase.retry.RetryUtil;
+import com.stowbase.util.Base62TokenGenerator;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.retry.annotation.Backoff;

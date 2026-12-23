@@ -1,7 +1,7 @@
-package com.thinkfree.drive.share.target.service;
+package com.stowbase.share.target.service;
 
-import com.thinkfree.drive.share.target.data.*;
-import com.thinkfree.drive.share.target.query.ShareTargetListQuery;
+import com.stowbase.share.target.data.*;
+import com.stowbase.share.target.query.ShareTargetListQuery;
 
 import java.util.Collection;
 import java.util.List;

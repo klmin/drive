@@ -1,16 +1,16 @@
-package com.thinkfree.drive.api.v1.share.converter;
+package com.stowbase.api.v1.share.converter;
 
-import com.thinkfree.drive.api.v1.share.request.SharePathRequest;
-import com.thinkfree.drive.api.v1.share.request.ShareSaveRequest;
-import com.thinkfree.drive.api.v1.share.request.ShareTypesRequest;
-import com.thinkfree.drive.api.v1.share.request.ShareUpdateRequest;
-import com.thinkfree.drive.api.v1.share.request.ShareUserSearchRequest;
-import com.thinkfree.drive.api.v1.share.target.converter.ShareTargetRequestConverter;
-import com.thinkfree.drive.application.share.command.ShareDetailCommand;
-import com.thinkfree.drive.application.share.command.ShareSaveCommand;
-import com.thinkfree.drive.application.share.command.ShareTypesCommand;
-import com.thinkfree.drive.application.share.command.ShareUpdateCommand;
-import com.thinkfree.drive.application.share.command.ShareUserSearchCommand;
+import com.stowbase.api.v1.share.request.SharePathRequest;
+import com.stowbase.api.v1.share.request.ShareSaveRequest;
+import com.stowbase.api.v1.share.request.ShareTypesRequest;
+import com.stowbase.api.v1.share.request.ShareUpdateRequest;
+import com.stowbase.api.v1.share.request.ShareUserSearchRequest;
+import com.stowbase.api.v1.share.target.converter.ShareTargetRequestConverter;
+import com.stowbase.application.share.command.ShareDetailCommand;
+import com.stowbase.application.share.command.ShareSaveCommand;
+import com.stowbase.application.share.command.ShareTypesCommand;
+import com.stowbase.application.share.command.ShareUpdateCommand;
+import com.stowbase.application.share.command.ShareUserSearchCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

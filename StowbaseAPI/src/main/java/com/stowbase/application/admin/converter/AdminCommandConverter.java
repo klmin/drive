@@ -1,13 +1,13 @@
-package com.thinkfree.drive.application.admin.converter;
+package com.stowbase.application.admin.converter;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
-import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
-import com.thinkfree.drive.application.admin.csv.AdminUserCsvImportRow;
-import com.thinkfree.drive.storage.enums.StorageUnit;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.admin.dto.AdminUserUpdateDto;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.application.admin.command.AdminRegisterUserCommand;
+import com.stowbase.application.admin.command.AdminUpdateUserCommand;
+import com.stowbase.application.admin.csv.AdminUserCsvImportRow;
+import com.stowbase.storage.enums.StorageUnit;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.admin.dto.AdminUserUpdateDto;
+import com.stowbase.user.enums.RoleType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -33,7 +33,7 @@ public interface AdminCommandConverter {
 
     AdminUserUpdateDto toUpdateDto(AdminUpdateUserCommand command);
 
-    @Mapping(target="roles", expression = "java(java.util.Set.of(com.thinkfree.drive.user.enums.RoleType.USER))") // CSV 가져오기는 USER 고정
+    @Mapping(target="roles", expression = "java(java.util.Set.of(com.stowbase.user.enums.RoleType.USER))") // CSV 가져오기는 USER 고정
     @Mapping(target="encPwd", source = "row.pw")
     @Mapping(target="registerUserSeq", source = "registerUserSeq")
     @Mapping(target="tenantSeq", source = "tenantSeq")

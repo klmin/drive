@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.enums;
+package com.stowbase.api.v1.admin.auditlog.enums;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
+import com.stowbase.auditlog.enums.EventName;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;

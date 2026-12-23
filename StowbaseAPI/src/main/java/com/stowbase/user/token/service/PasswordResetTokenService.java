@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.token.service;
+package com.stowbase.user.token.service;
 
-import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
+import com.stowbase.user.token.repository.PasswordResetTokenRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

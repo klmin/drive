@@ -1,7 +1,7 @@
-package com.thinkfree.drive.share.service;
+package com.stowbase.share.service;
 
-import com.thinkfree.drive.share.data.*;
-import com.thinkfree.drive.share.query.SharedResourceNearestFindQuery;
+import com.stowbase.share.data.*;
+import com.stowbase.share.query.SharedResourceNearestFindQuery;
 
 import java.util.List;
 

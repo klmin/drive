@@ -1,6 +1,6 @@
-package com.thinkfree.drive.basedomain.repository;
+package com.stowbase.basedomain.repository;
 
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.data.BaseDomainData;
 
 /**
  * tb_base_domain 읽기 — {@code DefaultBaseDomainFindService} 가 주입. 쓰기(upsert)는 {@link BaseDomainRepository}.

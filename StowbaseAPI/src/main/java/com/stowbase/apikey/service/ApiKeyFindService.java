@@ -1,8 +1,8 @@
-package com.thinkfree.drive.apikey.service;
+package com.stowbase.apikey.service;
 
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.data.ApiKeyRef;
-import com.thinkfree.drive.apikey.query.ApiKeyListQuery;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.apikey.query.ApiKeyListQuery;
 import java.util.List;
 
 public interface ApiKeyFindService {

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.resource.similar.response;
+package com.stowbase.api.v1.resource.similar.response;
 
-import com.thinkfree.drive.docai.index.SimilarFile;
-import com.thinkfree.drive.docai.similar.SimilarStatus;
-import com.thinkfree.drive.docai.similar.SimilarView;
+import com.stowbase.docai.index.SimilarFile;
+import com.stowbase.docai.similar.SimilarStatus;
+import com.stowbase.docai.similar.SimilarView;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.util.List;
@@ -17,7 +17,7 @@ public record ResourceSimilarResponse(
     public record Item(
             @Schema(title = "Resource ID")
             long resourceSeq,
-            @Schema(title = "Drive user ID", description = "User ID of the Drive that holds the file. Pass it as ss to open the file.")
+            @Schema(title = "Stowbase user ID", description = "User ID of the Drive that holds the file. Pass it as ss to open the file.")
             int userSeq,
             @Schema(title = "Name")
             String name,

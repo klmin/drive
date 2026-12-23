@@ -1,9 +1,9 @@
-package com.thinkfree.drive.share.dto;
+package com.stowbase.share.dto;
 
-import com.thinkfree.drive.permission.support.PermissionHolder;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.target.dto.ShareTargetSaveDto;
+import com.stowbase.permission.support.PermissionHolder;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.target.dto.ShareTargetSaveDto;
 import lombok.Builder;
 import lombok.Getter;
 

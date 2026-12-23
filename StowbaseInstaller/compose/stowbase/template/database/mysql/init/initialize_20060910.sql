@@ -1,13 +1,13 @@
 -- db create
-CREATE DATABASE IF NOT EXISTS t_drive CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+CREATE DATABASE IF NOT EXISTS t_stowbase CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 -- user create
-CREATE USER IF NOT EXISTS 't_drive_user'@'%' IDENTIFIED BY 'changeme';
+CREATE USER IF NOT EXISTS 't_stowbase_user'@'%' IDENTIFIED BY 'changeme';
 -- grant user permissions
-GRANT ALL PRIVILEGES ON t_drive.* TO 't_drive_user'@'%';
--- use tdrive
-USE t_drive;
+GRANT ALL PRIVILEGES ON t_stowbase.* TO 't_stowbase_user'@'%';
+-- use tstowbase
+USE t_stowbase;
 
--- t_drive.oauth2_authorization definition
+-- t_stowbase.oauth2_authorization definition
 
 CREATE TABLE `oauth2_authorization` (
   `id` varchar(100) NOT NULL,
@@ -46,7 +46,7 @@ CREATE TABLE `oauth2_authorization` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- t_drive.oauth2_authorization_consent definition
+-- t_stowbase.oauth2_authorization_consent definition
 
 CREATE TABLE `oauth2_authorization_consent` (
   `registered_client_id` varchar(100) NOT NULL,
@@ -55,7 +55,7 @@ CREATE TABLE `oauth2_authorization_consent` (
   PRIMARY KEY (`registered_client_id`,`principal_name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- t_drive.oauth2_registered_client definition
+-- t_stowbase.oauth2_registered_client definition
 
 CREATE TABLE `oauth2_registered_client` (
   `id` varchar(100) NOT NULL,
@@ -74,7 +74,7 @@ CREATE TABLE `oauth2_registered_client` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- t_drive.spring_session definition
+-- t_stowbase.spring_session definition
 
 CREATE TABLE `spring_session` (
   `PRIMARY_ID` char(36) NOT NULL,
@@ -90,7 +90,7 @@ CREATE TABLE `spring_session` (
   KEY `SPRING_SESSION_IX3` (`PRINCIPAL_NAME`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC;
 
--- t_drive.spring_session_attributes definition
+-- t_stowbase.spring_session_attributes definition
 
 CREATE TABLE `spring_session_attributes` (
   `SESSION_PRIMARY_ID` char(36) NOT NULL,
@@ -100,7 +100,7 @@ CREATE TABLE `spring_session_attributes` (
   CONSTRAINT `SPRING_SESSION_ATTRIBUTES_FK` FOREIGN KEY (`SESSION_PRIMARY_ID`) REFERENCES `spring_session` (`PRIMARY_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci ROW_FORMAT=DYNAMIC;
 
--- t_drive.shedlock definition
+-- t_stowbase.shedlock definition
 
 CREATE TABLE `shedlock` (
   `name` varchar(64) NOT NULL,
@@ -111,7 +111,7 @@ CREATE TABLE `shedlock` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_access_allowed_country definition
+-- t_stowbase.tb_access_allowed_country definition
 
 CREATE TABLE `tb_access_allowed_country` (
   `country_seq` int NOT NULL AUTO_INCREMENT,
@@ -124,7 +124,7 @@ CREATE TABLE `tb_access_allowed_country` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_access_allowed_ip definition
+-- t_stowbase.tb_access_allowed_ip definition
 
 CREATE TABLE `tb_access_allowed_ip` (
   `ip_seq` int NOT NULL AUTO_INCREMENT,
@@ -139,7 +139,7 @@ CREATE TABLE `tb_access_allowed_ip` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_api_key definition
+-- t_stowbase.tb_api_key definition
 
 CREATE TABLE `tb_api_key` (
   `api_key_seq` int NOT NULL AUTO_INCREMENT COMMENT 'API Key seq',
@@ -166,7 +166,7 @@ CREATE TABLE `tb_api_key` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='API Key 테이블';
 
 
--- t_drive.tb_base_domain definition
+-- t_stowbase.tb_base_domain definition
 
 CREATE TABLE `tb_base_domain` (
   `base_domain_seq` int NOT NULL,
@@ -182,7 +182,7 @@ CREATE TABLE `tb_base_domain` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
--- t_drive.tb_blacklist_token definition
+-- t_stowbase.tb_blacklist_token definition
 
 CREATE TABLE `tb_blacklist_token` (
   `blacklist_token_seq` bigint NOT NULL AUTO_INCREMENT,
@@ -198,7 +198,7 @@ CREATE TABLE `tb_blacklist_token` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_branding definition
+-- t_stowbase.tb_branding definition
 
 CREATE TABLE `tb_branding` (
   `branding_seq` int NOT NULL AUTO_INCREMENT,
@@ -224,7 +224,7 @@ CREATE TABLE `tb_branding` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_email_template definition
+-- t_stowbase.tb_email_template definition
 
 CREATE TABLE `tb_email_template` (
   `email_template_seq` int NOT NULL AUTO_INCREMENT COMMENT '이메일 템플릿 seq',
@@ -241,7 +241,7 @@ CREATE TABLE `tb_email_template` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_license definition
+-- t_stowbase.tb_license definition
 
 CREATE TABLE `tb_license` (
   `license_seq` int NOT NULL AUTO_INCREMENT,
@@ -254,7 +254,7 @@ CREATE TABLE `tb_license` (
   UNIQUE KEY `uniq_tenant` (`tenant_seq`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='라이선스 테이블';
 
--- t_drive.tb_mcp_oauth_jwk definition
+-- t_stowbase.tb_mcp_oauth_jwk definition
 
 CREATE TABLE `tb_mcp_oauth_jwk` (
   `kid` varchar(64) NOT NULL COMMENT 'JWK kid (UUID, jwk_json 내 kid와 동일)',
@@ -265,7 +265,7 @@ CREATE TABLE `tb_mcp_oauth_jwk` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='MCP OAuth RS256 서명 키 (McpOAuthKeyManager)';
 
 
--- t_drive.tb_notification definition
+-- t_stowbase.tb_notification definition
 
 CREATE TABLE `tb_notification` (
   `notification_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '알림 seq',
@@ -288,7 +288,7 @@ CREATE TABLE `tb_notification` (
 PARTITIONS 2 */;
 
 
--- t_drive.tb_notification_event definition
+-- t_stowbase.tb_notification_event definition
 
 CREATE TABLE `tb_notification_event` (
   `notification_event_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '알림 이벤트 seq',
@@ -306,7 +306,7 @@ CREATE TABLE `tb_notification_event` (
   KEY `idx_notification_event_sort` (`occurred_datetime` DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
--- t_drive.tb_oauth2_client_connection definition
+-- t_stowbase.tb_oauth2_client_connection definition
 
 CREATE TABLE `tb_oauth2_client_connection` (
   `connection_seq` bigint unsigned NOT NULL AUTO_INCREMENT,
@@ -320,7 +320,7 @@ CREATE TABLE `tb_oauth2_client_connection` (
   UNIQUE KEY `uk_oauth2_client_connection_user_client` (`user_seq`,`client_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=176 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='OAuth2 클라이언트별 사용자 연결 상태';
 
--- t_drive.tb_oauth2_jwk definition
+-- t_stowbase.tb_oauth2_jwk definition
 
 CREATE TABLE `tb_oauth2_jwk` (
   `kid` varchar(64) NOT NULL COMMENT 'JWK kid (UUID, jwk_json 내 kid와 동일)',
@@ -330,7 +330,7 @@ CREATE TABLE `tb_oauth2_jwk` (
   PRIMARY KEY (`kid`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='OAuth RS256 서명 키';
 
--- t_drive.tb_password_reset_token definition
+-- t_stowbase.tb_password_reset_token definition
 
 CREATE TABLE `tb_password_reset_token` (
   `password_reset_token_seq` int NOT NULL AUTO_INCREMENT,
@@ -344,7 +344,7 @@ CREATE TABLE `tb_password_reset_token` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_pinned_folder definition
+-- t_stowbase.tb_pinned_folder definition
 
 CREATE TABLE `tb_pinned_folder` (
   `pinned_folder_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '고정 폴더 seq',
@@ -359,7 +359,7 @@ CREATE TABLE `tb_pinned_folder` (
 /*!50100 PARTITION BY HASH ((`user_seq` % 2))
 PARTITIONS 2 */;
 
--- t_drive.tb_recent definition
+-- t_stowbase.tb_recent definition
 
 CREATE TABLE `tb_recent` (
   `recent_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '최근 문서함 seq',
@@ -379,7 +379,7 @@ CREATE TABLE `tb_recent` (
 /*!50100 PARTITION BY HASH ((`user_seq` % 2))
 PARTITIONS 2 */;
 
--- t_drive.tb_refresh_token definition
+-- t_stowbase.tb_refresh_token definition
 
 CREATE TABLE `tb_refresh_token` (
   `id` bigint NOT NULL AUTO_INCREMENT,
@@ -392,7 +392,7 @@ CREATE TABLE `tb_refresh_token` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_resource definition
+-- t_stowbase.tb_resource definition
 
 CREATE TABLE `tb_resource` (
   `resource_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '파일/폴더 seq',
@@ -445,7 +445,7 @@ CREATE TABLE `tb_resource` (
 PARTITIONS 2 */;
 
 
--- t_drive.tb_resource_tag definition
+-- t_stowbase.tb_resource_tag definition
 
 CREATE TABLE `tb_resource_tag` (
   `resource_tag_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '태그 seq',
@@ -462,7 +462,7 @@ CREATE TABLE `tb_resource_tag` (
 PARTITIONS 2 */;
 
 
--- t_drive.tb_resource_version definition
+-- t_stowbase.tb_resource_version definition
 
 CREATE TABLE `tb_resource_version` (
   `resource_version_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '리소스버전 seq',
@@ -491,7 +491,7 @@ CREATE TABLE `tb_resource_version` (
 PARTITIONS 2 */;
 
 
--- t_drive.tb_share definition
+-- t_stowbase.tb_share definition
 
 CREATE TABLE `tb_share` (
   `share_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '공유 seq',
@@ -520,7 +520,7 @@ CREATE TABLE `tb_share` (
 PARTITIONS 2 */;
 
 
--- t_drive.tb_share_setting definition
+-- t_stowbase.tb_share_setting definition
 
 CREATE TABLE `tb_share_setting` (
   `share_setting_seq` int NOT NULL AUTO_INCREMENT,
@@ -541,7 +541,7 @@ CREATE TABLE `tb_share_setting` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='공유 설정 (슈퍼어드민 글로벌 1행 + 테넌트별 1행)';
 
 
--- t_drive.tb_share_target definition
+-- t_stowbase.tb_share_target definition
 
 CREATE TABLE `tb_share_target` (
   `share_target_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '공유 대상 seq',
@@ -571,7 +571,7 @@ CREATE TABLE `tb_share_target` (
 PARTITIONS 2 */;
 
 
--- t_drive.tb_smtp_config definition
+-- t_stowbase.tb_smtp_config definition
 
 CREATE TABLE `tb_smtp_config` (
   `smtp_config_seq` int NOT NULL AUTO_INCREMENT COMMENT 'SMTP 설정 seq',
@@ -594,7 +594,7 @@ CREATE TABLE `tb_smtp_config` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
--- t_drive.tb_sso_jwt_config definition
+-- t_stowbase.tb_sso_jwt_config definition
 
 CREATE TABLE `tb_sso_jwt_config` (
   `sso_provider_seq` int NOT NULL COMMENT 'PK이자 tb_sso_provider FK (1:1)',
@@ -615,7 +615,7 @@ CREATE TABLE `tb_sso_jwt_config` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='jwt 설정 테이블';
 
 
--- t_drive.tb_sso_oidc_config definition
+-- t_stowbase.tb_sso_oidc_config definition
 
 CREATE TABLE `tb_sso_oidc_config` (
   `sso_provider_seq` int NOT NULL COMMENT 'PK이자 tb_sso_provider FK (1:1)',
@@ -632,7 +632,7 @@ CREATE TABLE `tb_sso_oidc_config` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='OIDC 전용 설정. tb_sso_provider.protocol_type=OIDC 일 때 JOIN';
 
 
--- t_drive.tb_sso_provider definition
+-- t_stowbase.tb_sso_provider definition
 
 CREATE TABLE `tb_sso_provider` (
   `sso_provider_seq` int NOT NULL AUTO_INCREMENT COMMENT 'PK',
@@ -653,7 +653,7 @@ CREATE TABLE `tb_sso_provider` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='SSO Provider 공통 메타. protocol_type으로 하위 config 테이블 분기';
 
 
--- t_drive.tb_starred definition
+-- t_stowbase.tb_starred definition
 
 CREATE TABLE `tb_starred` (
   `starred_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '중요 문서함 seq',
@@ -675,7 +675,7 @@ PARTITIONS 2 */;
 
 
 
--- t_drive.tb_super_admin_login_setting definition
+-- t_stowbase.tb_super_admin_login_setting definition
 
 CREATE TABLE `tb_super_admin_login_setting` (
   `super_admin_login_setting_seq` int NOT NULL DEFAULT '1' COMMENT 'PK이자 단일행 보장 (항상 1)',
@@ -690,7 +690,7 @@ CREATE TABLE `tb_super_admin_login_setting` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='슈퍼어드민 로그인 설정 (단일행, PK=1 고정)';
 
 
--- t_drive.tb_tenant definition
+-- t_stowbase.tb_tenant definition
 
 CREATE TABLE `tb_tenant` (
   `tenant_seq` int NOT NULL AUTO_INCREMENT COMMENT 'PK',
@@ -698,7 +698,7 @@ CREATE TABLE `tb_tenant` (
   `tenant_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'ORGANIZATION' COMMENT '테넌트 유형',
   `status` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'ACTIVE' COMMENT '테넌트 상태. ACTIVE | INACTIVE',
   `login_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'LOCAL' COMMENT '로그인 유형 (LOCAL, OIDC, JWT)',
-  `domain` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '풀 도메인 (예: drive.example.com)',
+  `domain` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL COMMENT '풀 도메인 (예: stowbase.example.com)',
   `subdomain` varchar(255) COLLATE utf8mb4_general_ci DEFAULT NULL,
   `base_domain_seq` int DEFAULT NULL,
   `register_user_seq` int NOT NULL COMMENT '등록자 user_seq',
@@ -713,7 +713,7 @@ CREATE TABLE `tb_tenant` (
 ) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='테넌트 기본 정보';
 
 
--- t_drive.tb_tenant_access_token definition
+-- t_stowbase.tb_tenant_access_token definition
 
 CREATE TABLE `tb_tenant_access_token` (
   `tenant_access_token_seq` int NOT NULL AUTO_INCREMENT,
@@ -728,7 +728,7 @@ CREATE TABLE `tb_tenant_access_token` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 
 
--- t_drive.tb_trash definition
+-- t_stowbase.tb_trash definition
 
 CREATE TABLE `tb_trash` (
   `trash_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '휴지통 seq',
@@ -746,7 +746,7 @@ CREATE TABLE `tb_trash` (
 PARTITIONS 2 */;
 
 
--- t_drive.tb_user definition
+-- t_stowbase.tb_user definition
 
 CREATE TABLE `tb_user` (
   `user_seq` int NOT NULL AUTO_INCREMENT COMMENT '유저 seq',
@@ -790,7 +790,7 @@ CREATE TABLE `tb_user` (
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
--- t_drive.tb_user_quota_alert_state definition
+-- t_stowbase.tb_user_quota_alert_state definition
 
 CREATE TABLE `tb_user_quota_alert_state` (
   `user_seq` bigint NOT NULL COMMENT '사용자 seq',
@@ -804,7 +804,7 @@ CREATE TABLE `tb_user_quota_alert_state` (
 PARTITIONS 2 */;
 
 
--- t_drive.tb_user_sso_identity definition
+-- t_stowbase.tb_user_sso_identity definition
 
 CREATE TABLE `tb_user_sso_identity` (
   `sso_identity_seq` bigint NOT NULL AUTO_INCREMENT COMMENT 'PK',
@@ -822,7 +822,7 @@ CREATE TABLE `tb_user_sso_identity` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='내부 User와 외부 IdP Identity 매핑. 프로토콜 무관 통합 관리';
 
 
--- t_drive.tb_system_config definition
+-- t_stowbase.tb_system_config definition
 
 CREATE TABLE `tb_system_config` (
   `config_seq` int NOT NULL AUTO_INCREMENT COMMENT '설정 seq',
@@ -842,7 +842,7 @@ CREATE TABLE `tb_system_config` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='시스템 전역 설정(서버 IP/주소, 오피스 연동)';
 
 
--- t_drive.tb_user_log definition
+-- t_stowbase.tb_user_log definition
 
 CREATE TABLE `tb_user_log` (
   `user_log_seq` bigint NOT NULL AUTO_INCREMENT COMMENT '유저 로그 seq',
@@ -859,23 +859,23 @@ CREATE TABLE `tb_user_log` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 
-INSERT INTO t_drive.tb_tenant
+INSERT INTO t_stowbase.tb_tenant
 (tenant_seq, tenant_name, tenant_type, status, login_type, `domain`, register_user_seq, register_date, update_user_seq, update_date)
 VALUES(1, '기본 테넌트', 'ORGANIZATION', 'ACTIVE', 'LOCAL', null, 1, now(), null, null);
 
-INSERT INTO t_drive.tb_user
+INSERT INTO t_stowbase.tb_user
 (user_seq, tenant_seq, user_id, enc_pwd, signup_type, is_active, user_name, status, total_quota_byte, use_quota_byte, role_type, mfa_status, mfa_method, mfa_secret_key, mfa_setup_date, mfa_confirm_date, register_user_seq, register_date, update_user_seq, update_date, login_failure_count, pending_delete_date, delete_schedule_time, delete_date, is_delete, country_code, phone_number, user_language, profile_image_key, pinned_folder_list, default_landing_page)
 VALUES(1, NULL, 'superadmin', '{bcrypt}$2a$10$kjByez33RcCAZqNjQrrVtOn.oroWcuh1AaQEr3F6KMKQNRc9oS8hS', 'LOCAL', 'Y', '슈퍼어드민', 'ACTIVE', 0, 0, 'SUPER_ADMIN', 'DISABLED', NULL, NULL, NULL, NULL, 1, now(), null, now(), 0, NULL, NULL, NULL, 'N', NULL, NULL, 'auto', null, NULL, 'home');
 
-INSERT INTO t_drive.tb_user
+INSERT INTO t_stowbase.tb_user
 (user_seq, tenant_seq, user_id, enc_pwd, signup_type, is_active, user_name, status, total_quota_byte, use_quota_byte, role_type, mfa_status, mfa_method, mfa_secret_key, mfa_setup_date, mfa_confirm_date, register_user_seq, register_date, update_user_seq, update_date, login_failure_count, pending_delete_date, delete_schedule_time, delete_date, is_delete, country_code, phone_number, user_language, profile_image_key, pinned_folder_list, default_landing_page)
 VALUES(2, 1, 'admin', '{bcrypt}$2a$10$P89fI46sL7nNBtbUk2.hn.2P.qgSlHcVYMVA4L7B.b5y2jhshj8w6', 'LOCAL', 'Y', '관리자', 'ACTIVE', 0, 0, 'ADMIN', 'DISABLED', NULL, NULL, NULL, NULL, 1, now(), NULL, now(), 0, NULL, NULL, NULL, 'N', NULL, NULL, 'auto', NULL, NULL, 'home');
 
-INSERT INTO t_drive.tb_user
+INSERT INTO t_stowbase.tb_user
 (user_seq, tenant_seq, user_id, enc_pwd, signup_type, is_active, user_name, status, total_quota_byte, use_quota_byte, role_type, mfa_status, mfa_method, mfa_secret_key, mfa_setup_date, mfa_confirm_date, register_user_seq, register_date, update_user_seq, update_date, login_failure_count, pending_delete_date, delete_schedule_time, delete_date, is_delete, country_code, phone_number, user_language, profile_image_key, pinned_folder_list, default_landing_page)
 VALUES(3, NULL, 'anonymous', NULL, 'LOCAL', 'N', '익명 사용자', 'ACTIVE', 0, 0, 'ANONYMOUS', 'DISABLED', NULL, NULL, NULL, NULL, 1, now(), NULL, now(), 0, NULL, NULL, NULL, 'N', NULL, NULL, 'auto', NULL, NULL, 'home');
 
-INSERT INTO t_drive.tb_system_config
+INSERT INTO t_stowbase.tb_system_config
     (setting_key, tenant_seq, value_text, register_date, register_user_seq, update_date, update_user_seq)
 VALUES
     ('office_domain', 1, '', NOW(), 1, NOW(), 1),
@@ -884,31 +884,31 @@ VALUES
     ('mfa_status', 1, 'false', NOW(), 1, NOW(), 1),
     ('share_status', 1, 'true', NOW(), 1, NOW(), 1);
 
-INSERT INTO t_drive.tb_share_setting
+INSERT INTO t_stowbase.tb_share_setting
 (tenant_seq, is_enforced, is_external_share_allowed, is_specific_users_allowed, is_org_link_allowed, is_public_allowed, register_user_seq, register_date, update_user_seq, update_date)
 VALUES(1, 'N', 'N', 'Y', 'Y', 'N', 1, now(), 1, now());
 
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('SHARE_FOLDER', 'ko-KR', '"${resourceName}" 폴더가 공유되었습니다', '${requestUserName}(${requestUserId})님이 아래 리소스를 공유했습니다.
 
 공유된 항목: ${resourceName}', 1, '2025-07-18 17:34:25', NULL, '2025-07-18 18:23:55');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('SHARE_FILE', 'ko-KR', '"${resourceName}" 파일이 공유되었습니다', '${requestUserName}(${requestUserId})님이 아래 리소스를 공유했습니다.
 
 공유된 항목: ${resourceName}', 1, '2025-07-18 17:35:11', NULL, '2025-07-21 13:46:25');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('SHARE_FOLDER', 'en-US', 'Folder shared with you: "${resourceName}"', '${requestUserName} (${requestUserId}) has shared the following item with you.
 
 Shared item: ${resourceName}', 1, '2025-07-18 17:36:25', NULL, '2025-07-18 18:23:55');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('SHARE_FILE', 'en-US', 'File shared with you: "${resourceName}"', '${requestUserName} (${requestUserId}) has shared the following item with you.
 
 Shared item: ${resourceName}', 1, '2025-07-18 17:36:46', NULL, '2025-07-21 14:01:31');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('ADMIN_USER_CSV_REGISTER', 'ko-KR', '[${serviceName}] 계정이 생성되었습니다.', '${baseUrl} 에서 계정을 생성했습니다.
 
@@ -917,7 +917,7 @@ VALUES('ADMIN_USER_CSV_REGISTER', 'ko-KR', '[${serviceName}] 계정이 생성되
 
 로그인 Url : ${loginUrl}
 보안을 위해 최초 로그인 후 반드시 비밀번호를 변경해 주세요.', 1, '2025-10-13 17:00:40', NULL, '2026-04-07 08:37:25');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('ADMIN_USER_CSV_REGISTER', 'en-US', '[${serviceName}] Your account has been created.', 'Your account has been created for ${baseUrl}
 
@@ -926,7 +926,7 @@ Temporary password : ${pw}
 
 Sign in Url : ${loginUrl}
 For security, please change your password after your first sign-in.', 1, '2025-10-13 17:16:13', NULL, '2026-04-07 08:37:53');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('PASSWORD_RESET', 'ko-KR', '[${serviceName}] 비밀번호 재설정 안내', '<!DOCTYPE html>
 <html lang="ko">
@@ -1002,7 +1002,7 @@ VALUES('PASSWORD_RESET', 'ko-KR', '[${serviceName}] 비밀번호 재설정 안�
 </body>
 </html>
 ', 1, '2026-02-23 14:33:27', NULL, '2026-04-13 10:10:10');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('PASSWORD_RESET', 'en-US', '[${serviceName}] Password Reset Instructions', '<!DOCTYPE html>
 <html lang="en">
@@ -1080,7 +1080,7 @@ VALUES('PASSWORD_RESET', 'en-US', '[${serviceName}] Password Reset Instructions'
 </body>
 </html>
 ', 1, '2026-02-23 14:33:32', NULL, '2026-04-13 10:11:04');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('PASSWORD_RESET', 'es-ES', '[${serviceName}] Instrucciones para restablecer la contraseña', '<!DOCTYPE html>
 <html lang="es">
@@ -1158,17 +1158,17 @@ VALUES('PASSWORD_RESET', 'es-ES', '[${serviceName}] Instrucciones para restablec
 </body>
 </html>
 ', 1, '2026-04-13 09:30:54', NULL, '2026-04-13 10:11:55');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('SHARE_FOLDER', 'es-ES', 'Carpeta compartida contigo: "${resourceName}"', '${requestUserName} (${requestUserId}) ha compartido el siguiente elemento contigo.
 
 Elemento compartido: ${resourceName}', 1, '2026-04-13 09:34:51', NULL, '2026-04-13 09:41:45');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('SHARE_FILE', 'es-ES', 'Archivo compartido contigo: "${resourceName}"', '${requestUserName} (${requestUserId}) ha compartido el siguiente elemento contigo.
 
 Elemento compartido: ${resourceName}', 1, '2026-04-13 09:35:27', NULL, '2026-04-13 09:42:08');
-INSERT INTO t_drive.tb_email_template
+INSERT INTO t_stowbase.tb_email_template
 (template_key, locale_tag, subject_template, body_template, register_user_seq, register_date, update_user_seq, update_date)
 VALUES('ADMIN_USER_CSV_REGISTER', 'es-ES', '[${serviceName}] Tu cuenta ha sido creada.', 'Tu cuenta ha sido creada en ${baseUrl}
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.resource.summary.request;
+package com.stowbase.api.v1.resource.summary.request;
 
-import com.thinkfree.drive.permission.aspect.PermissionAwareResource;
+import com.stowbase.permission.aspect.PermissionAwareResource;
 import io.swagger.v3.oas.annotations.media.Schema;
 import org.springframework.web.bind.annotation.PathVariable;
 

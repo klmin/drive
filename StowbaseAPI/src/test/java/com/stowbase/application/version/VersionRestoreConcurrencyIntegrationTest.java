@@ -1,19 +1,19 @@
-package com.thinkfree.drive.application.version;
+package com.stowbase.application.version;
 
-import com.thinkfree.drive.api.v1.resource.version.controller.ResourceVersionController;
-import com.thinkfree.drive.api.v1.resource.version.request.ResourceVersionPath;
-import com.thinkfree.drive.api.v1.resource.version.request.ResourceVersionRestoreRequest;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.mcp.tool.DriveVersionTools;
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.resource.aspect.exception.ResourceLockErrorCode;
-import com.thinkfree.drive.resource.service.ResourceService;
-import com.thinkfree.drive.storage.service.StorageService;
+import com.stowbase.api.v1.resource.version.controller.ResourceVersionController;
+import com.stowbase.api.v1.resource.version.request.ResourceVersionPath;
+import com.stowbase.api.v1.resource.version.request.ResourceVersionRestoreRequest;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.mcp.tool.StowbaseVersionTools;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
+import com.stowbase.resource.service.ResourceService;
+import com.stowbase.storage.service.StorageService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -51,11 +51,11 @@ class VersionRestoreConcurrencyIntegrationTest {
 
     @Autowired JdbcTemplate jdbc;
     @Autowired ResourceVersionController versions;
-    @Autowired DriveVersionTools mcp;
+    @Autowired StowbaseVersionTools mcp;
     @MockitoSpyBean ResourceService resourceService;
     @MockitoBean ResourceAuditService audit;
     @MockitoBean StorageService storage;
-    @MockitoBean com.thinkfree.drive.storage.config.S3BucketInitializer bucketInitializer;
+    @MockitoBean com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
     @MockitoBean PostProcessingOrchestratorRetry postprocessing;
 
     final ExecutorService pool = Executors.newFixedThreadPool(2);

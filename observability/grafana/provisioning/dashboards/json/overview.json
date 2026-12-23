@@ -1,9 +1,9 @@
 {
-  "title": "Drive APM 개요",
-  "uid": "drive-apm-overview",
+  "title": "Stowbase APM 개요",
+  "uid": "stowbase-apm-overview",
   "description": "Spring Actuator(Micrometer) 지표 + Loki 로그 + Tempo 트레이스. XLog·히트맵에서 요청 하나를 눌러 트레이스·로그로 이어 본다.",
   "tags": [
-    "drive",
+    "stowbase",
     "apm"
   ],
   "timezone": "browser",
@@ -28,10 +28,10 @@
         },
         "query": {
           "qryType": 1,
-          "query": "label_values(up{job=\"drive-api\"}, env)",
+          "query": "label_values(up{job=\"stowbase-api\"}, env)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
-        "definition": "label_values(up{job=\"drive-api\"}, env)",
+        "definition": "label_values(up{job=\"stowbase-api\"}, env)",
         "refresh": 2,
         "includeAll": true,
         "multi": true,
@@ -53,10 +53,10 @@
         },
         "query": {
           "qryType": 1,
-          "query": "label_values(up{job=\"drive-api\", env=~\"$env\"}, instance)",
+          "query": "label_values(up{job=\"stowbase-api\", env=~\"$env\"}, instance)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
-        "definition": "label_values(up{job=\"drive-api\", env=~\"$env\"}, instance)",
+        "definition": "label_values(up{job=\"stowbase-api\", env=~\"$env\"}, instance)",
         "refresh": 2,
         "includeAll": true,
         "multi": true,
@@ -78,10 +78,10 @@
         },
         "query": {
           "qryType": 1,
-          "query": "label_values(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", uri!~\"/actuator.*\"}, uri)",
+          "query": "label_values(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", uri!~\"/actuator.*\"}, uri)",
           "refId": "PrometheusVariableQueryEditor-VariableQuery"
         },
-        "definition": "label_values(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", uri!~\"/actuator.*\"}, uri)",
+        "definition": "label_values(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", uri!~\"/actuator.*\"}, uri)",
         "refresh": 2,
         "includeAll": true,
         "multi": false,
@@ -187,7 +187,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval]))",
+          "expr": "sum(rate(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval]))",
           "legendFormat": "",
           "range": true
         }
@@ -247,7 +247,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\", status=~\"5..\"}[$__rate_interval])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])), 1e-9)",
+          "expr": "(sum(rate(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\", status=~\"5..\"}[$__rate_interval])) or vector(0)) / clamp_min(sum(rate(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])), 1e-9)",
           "legendFormat": "",
           "range": true
         }
@@ -315,7 +315,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
           "legendFormat": "",
           "range": true
         }
@@ -383,7 +383,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
           "legendFormat": "",
           "range": true
         }
@@ -452,7 +452,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(http_server_requests_active_seconds_gcount{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum(http_server_requests_active_seconds_gcount{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "",
           "range": true
         }
@@ -521,7 +521,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(process_cpu_time_ns_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])) / 1e9 / sum(system_cpu_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum(rate(process_cpu_time_ns_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])) / 1e9 / sum(system_cpu_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "",
           "range": true
         }
@@ -590,7 +590,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(jvm_memory_usage_after_gc{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\", pool=\"long-lived\"})",
+          "expr": "max(jvm_memory_usage_after_gc{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\", pool=\"long-lived\"})",
           "legendFormat": "",
           "range": true
         }
@@ -659,7 +659,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(hikaricp_connections_pending{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum(hikaricp_connections_pending{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "",
           "range": true
         }
@@ -745,7 +745,7 @@
           "queryType": "traceql",
           "limit": 1000,
           "tableType": "traces",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\")}"
+          "query": "{resource.service.name=\"stowbase-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\")}"
         }
       ],
       "fieldConfig": {
@@ -786,7 +786,7 @@
           "links": [
             {
               "title": "트레이스 상세 보기 (아래 패널)",
-              "url": "/d/drive-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
+              "url": "/d/stowbase-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
             }
           ]
         },
@@ -887,7 +887,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (le) (increase(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval]))",
+          "expr": "sum by (le) (increase(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval]))",
           "format": "heatmap",
           "legendFormat": "{{le}}",
           "range": true,
@@ -959,7 +959,7 @@
           "queryType": "traceql",
           "limit": 1000,
           "tableType": "traces",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && (status=error || span.outcome=\"SERVER_ERROR\" || span.http.response.status_code>=500)}"
+          "query": "{resource.service.name=\"stowbase-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && (status=error || span.outcome=\"SERVER_ERROR\" || span.http.response.status_code>=500)}"
         }
       ],
       "fieldConfig": {
@@ -984,7 +984,7 @@
           "links": [
             {
               "title": "트레이스 상세 보기 (아래 패널)",
-              "url": "/d/drive-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
+              "url": "/d/stowbase-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
             }
           ]
         },
@@ -1133,7 +1133,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (method, uri) ((http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"} unless http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range])) > 0",
+          "expr": "sum by (method, uri) ((http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"} unless http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range])) > 0",
           "legendFormat": "",
           "range": false,
           "format": "table",
@@ -1145,7 +1145,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range])))",
+          "expr": "histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range])))",
           "legendFormat": "",
           "range": false,
           "format": "table",
@@ -1157,7 +1157,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range])))",
+          "expr": "histogram_quantile(0.99, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range])))",
           "legendFormat": "",
           "range": false,
           "format": "table",
@@ -1169,7 +1169,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (method, uri) ((http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"} unless http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"}[$__range]))",
+          "expr": "sum by (method, uri) ((http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"} unless http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"}[$__range]))",
           "legendFormat": "",
           "range": false,
           "format": "table",
@@ -1181,7 +1181,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (method, uri) ((http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"4..\"} unless http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"4..\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"4..\"}[$__range]))",
+          "expr": "sum by (method, uri) ((http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"4..\"} unless http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"4..\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"4..\"}[$__range]))",
           "legendFormat": "",
           "range": false,
           "format": "table",
@@ -1254,7 +1254,7 @@
                 "value": [
                   {
                     "title": "이 API 만 보기",
-                    "url": "/d/drive-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${pg:queryparam}&var-uri=${__data.fields.API:percentencode}"
+                    "url": "/d/stowbase-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${pg:queryparam}&var-uri=${__data.fields.API:percentencode}"
                   }
                 ]
               }
@@ -1469,7 +1469,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\")}",
+          "query": "{resource.service.name=\"stowbase-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\")}",
           "limit": 50,
           "tableType": "traces"
         }
@@ -1488,7 +1488,7 @@
                 "value": [
                   {
                     "title": "트레이스 상세 보기 (아래 패널)",
-                    "url": "/d/drive-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
+                    "url": "/d/stowbase-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
                   }
                 ]
               }
@@ -1534,7 +1534,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval]))",
+          "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval]))",
           "legendFormat": "{{status}}",
           "range": true
         }
@@ -1592,7 +1592,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
           "legendFormat": "p50",
           "range": true,
           "exemplar": true
@@ -1603,7 +1603,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
           "legendFormat": "p95",
           "range": true,
           "exemplar": true
@@ -1614,7 +1614,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri=~`${uri:regex}`, uri!~\"/actuator.*\"}[$__rate_interval])))",
           "legendFormat": "p99",
           "range": true,
           "exemplar": true
@@ -1673,7 +1673,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(10, sum by (method, uri) ((http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"} unless http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range])))",
+          "expr": "topk(10, sum by (method, uri) ((http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"} unless http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range])))",
           "legendFormat": "{{method}} {{uri}}",
           "range": false,
           "instant": true
@@ -1735,7 +1735,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(10, histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range]))))",
+          "expr": "topk(10, histogram_quantile(0.95, sum by (le, method, uri) (rate(http_server_requests_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\"}[$__range]))))",
           "legendFormat": "{{method}} {{uri}}",
           "range": false,
           "instant": true
@@ -1797,7 +1797,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "topk(10, sum by (method, uri, status) ((http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"} unless http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"}[$__range])) > 0)",
+          "expr": "topk(10, sum by (method, uri, status) ((http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"} unless http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"} offset $__range) or increase(http_server_requests_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", uri!~\"/actuator.*\", status=~\"5..\"}[$__range])) > 0)",
           "legendFormat": "{{status}} {{method}} {{uri}}",
           "range": false,
           "instant": true
@@ -1873,7 +1873,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (tomcat_threads_busy_threads{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (tomcat_threads_busy_threads{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "바쁜 스레드 {{instance}}",
           "range": true
         },
@@ -1883,7 +1883,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (tomcat_threads_current_threads{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (tomcat_threads_current_threads{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "만들어진 스레드 {{instance}}",
           "range": true
         },
@@ -1893,7 +1893,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (tomcat_threads_config_max_threads{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (tomcat_threads_config_max_threads{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "최대 {{instance}}",
           "range": true
         },
@@ -1903,7 +1903,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (http_server_requests_active_seconds_gcount{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (http_server_requests_active_seconds_gcount{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "처리 중 요청 {{instance}}",
           "range": true
         }
@@ -1962,7 +1962,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (hikaricp_connections_active{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (hikaricp_connections_active{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "사용 중 {{instance}}",
           "range": true
         },
@@ -1972,7 +1972,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (hikaricp_connections_idle{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (hikaricp_connections_idle{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "유휴 {{instance}}",
           "range": true
         },
@@ -1982,7 +1982,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (hikaricp_connections_pending{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (hikaricp_connections_pending{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "대기 {{instance}}",
           "range": true
         },
@@ -1992,7 +1992,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (hikaricp_connections_max{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (hikaricp_connections_max{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "최대 {{instance}}",
           "range": true
         }
@@ -2050,7 +2050,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(hikaricp_connections_acquire_seconds_sum{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])) / clamp_min(sum(rate(hikaricp_connections_acquire_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])), 1e-9)",
+          "expr": "sum(rate(hikaricp_connections_acquire_seconds_sum{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])) / clamp_min(sum(rate(hikaricp_connections_acquire_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])), 1e-9)",
           "legendFormat": "얻는 시간",
           "range": true
         },
@@ -2060,7 +2060,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(hikaricp_connections_usage_seconds_sum{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])) / clamp_min(sum(rate(hikaricp_connections_usage_seconds_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])), 1e-9)",
+          "expr": "sum(rate(hikaricp_connections_usage_seconds_sum{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])) / clamp_min(sum(rate(hikaricp_connections_usage_seconds_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])), 1e-9)",
           "legendFormat": "쓰는 시간(빌려서 반납까지)",
           "range": true
         },
@@ -2070,7 +2070,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(rate(hikaricp_connections_timeout_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum(rate(hikaricp_connections_timeout_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "타임아웃/초",
           "range": true
         }
@@ -2152,7 +2152,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "histogram_quantile(0.95, sum by (le, instance) (rate(drive_s3_http_acquire_seconds_bucket{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])))",
+          "expr": "histogram_quantile(0.95, sum by (le, instance) (rate(stowbase_s3_http_acquire_seconds_bucket{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])))",
           "legendFormat": "p95 {{instance}}",
           "range": true
         },
@@ -2162,7 +2162,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(drive_s3_http_acquire_timeout_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum by (instance) (rate(stowbase_s3_http_acquire_timeout_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "대기 초과/초 {{instance}}",
           "range": true
         }
@@ -2237,7 +2237,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (executor_active_threads{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", name=\"driveStreamExecutor\"})",
+          "expr": "sum by (instance) (executor_active_threads{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", name=\"stowbaseStreamExecutor\"})",
           "legendFormat": "동시 다운로드 {{instance}}",
           "range": true
         },
@@ -2247,7 +2247,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (executor_pool_max_threads{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", name=\"driveStreamExecutor\"})",
+          "expr": "sum by (instance) (executor_pool_max_threads{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", name=\"stowbaseStreamExecutor\"})",
           "legendFormat": "상한 {{instance}}",
           "range": true
         },
@@ -2257,7 +2257,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(drive_download_stream_rejected_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum by (instance) (rate(stowbase_download_stream_rejected_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "거절/초 {{instance}}",
           "range": true
         }
@@ -2315,7 +2315,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(tomcat_global_received_bytes_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum by (instance) (rate(tomcat_global_received_bytes_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "수신 {{instance}}",
           "range": true
         },
@@ -2325,7 +2325,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(tomcat_global_sent_bytes_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum by (instance) (rate(tomcat_global_sent_bytes_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "송신 {{instance}}",
           "range": true
         },
@@ -2335,7 +2335,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (tomcat_connections_current_connections{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (tomcat_connections_current_connections{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "연결 수 {{instance}}",
           "range": true
         }
@@ -2423,7 +2423,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(process_cpu_time_ns_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])) / 1e9 / sum by (instance) (system_cpu_count{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (instance) (rate(process_cpu_time_ns_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval])) / 1e9 / sum by (instance) (system_cpu_count{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "앱 {{instance}}",
           "range": true
         },
@@ -2433,7 +2433,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "avg by (instance) (system_cpu_usage{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "avg by (instance) (system_cpu_usage{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "시스템 전체 {{instance}}",
           "range": true
         }
@@ -2492,7 +2492,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (jvm_memory_used_bytes{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\"})",
+          "expr": "sum by (instance) (jvm_memory_used_bytes{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\"})",
           "legendFormat": "사용 {{instance}}",
           "range": true
         },
@@ -2502,7 +2502,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (jvm_memory_committed_bytes{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\"})",
+          "expr": "sum by (instance) (jvm_memory_committed_bytes{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\"})",
           "legendFormat": "커밋 {{instance}}",
           "range": true
         },
@@ -2512,7 +2512,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (jvm_memory_max_bytes{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\"})",
+          "expr": "sum by (instance) (jvm_memory_max_bytes{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\"})",
           "legendFormat": "최대 {{instance}}",
           "range": true
         }
@@ -2570,7 +2570,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (id) (jvm_memory_used_bytes{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", area=\"nonheap\"})",
+          "expr": "sum by (id) (jvm_memory_used_bytes{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", area=\"nonheap\"})",
           "legendFormat": "{{id}}",
           "range": true
         }
@@ -2629,7 +2629,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (gc, cause) (rate(jvm_gc_pause_seconds_sum{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum by (gc, cause) (rate(jvm_gc_pause_seconds_sum{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "{{gc}} · {{cause}}",
           "range": true
         }
@@ -2687,7 +2687,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max by (instance) (jvm_memory_usage_after_gc{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\", pool=\"long-lived\"})",
+          "expr": "max by (instance) (jvm_memory_usage_after_gc{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", area=\"heap\", pool=\"long-lived\"})",
           "legendFormat": "GC 후 Old 비율 {{instance}}",
           "range": true
         },
@@ -2697,7 +2697,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (instance) (rate(jvm_gc_memory_allocated_bytes_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
+          "expr": "sum by (instance) (rate(jvm_gc_memory_allocated_bytes_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"}[$__rate_interval]))",
           "legendFormat": "할당/초 {{instance}}",
           "range": true
         }
@@ -2772,7 +2772,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (state) (jvm_threads_states_threads{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\"})",
+          "expr": "sum by (state) (jvm_threads_states_threads{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\"})",
           "legendFormat": "{{state}}",
           "range": true
         }
@@ -3027,7 +3027,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(drive_pg_lock_wait_sessions{job=~\"postgres|postgres-loadtest\", server=~\"$pg\"})",
+          "expr": "sum(stowbase_pg_lock_wait_sessions{job=~\"postgres|postgres-loadtest\", server=~\"$pg\"})",
           "legendFormat": "대기 세션",
           "range": true
         },
@@ -3037,7 +3037,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "max(drive_pg_lock_wait_max_seconds{job=~\"postgres|postgres-loadtest\", server=~\"$pg\"})",
+          "expr": "max(stowbase_pg_lock_wait_max_seconds{job=~\"postgres|postgres-loadtest\", server=~\"$pg\"})",
           "legendFormat": "최장 대기",
           "range": true
         }
@@ -3125,7 +3125,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum by (level) (rate(log4j2_events_total{job=\"drive-api\", env=~\"$env\", instance=~\"$instance\", level=~\"warn|error|fatal|info\"}[$__rate_interval]))",
+          "expr": "sum by (level) (rate(log4j2_events_total{job=\"stowbase-api\", env=~\"$env\", instance=~\"$instance\", level=~\"warn|error|fatal|info\"}[$__rate_interval]))",
           "legendFormat": "{{level}}",
           "range": true
         }
@@ -3183,7 +3183,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service_name=\"drive-api\", env=~\"$env\", level=~\"WARN|ERROR\"} |= \"$search\"",
+          "expr": "{service_name=\"stowbase-api\", env=~\"$env\", level=~\"WARN|ERROR\"} |= \"$search\"",
           "queryType": "range"
         }
       ],
@@ -3217,7 +3217,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service_name=\"drive-api\", env=~\"$env\"} |= \"$search\"",
+          "expr": "{service_name=\"stowbase-api\", env=~\"$env\"} |= \"$search\"",
           "queryType": "range"
         }
       ],
@@ -3240,7 +3240,7 @@
     {
       "type": "logs",
       "title": "액세스 로그 — 요청마다 한 줄 (쿼리·상태·응답 크기·시간·UA·요청 크기·traceId, 토큰 값은 ***)",
-      "description": "Tomcat drive_access.log. 칸: 시각 | 스레드 | 클라이언트 IP | 요청줄 | 상태 | 응답 바이트 | ms | 초 | Referer | User-Agent | 요청 바이트 | traceId. 위쪽 \"로그 검색\" 칸으로 거른다. 로그 상세의 trace_id 를 누르면 트레이스로 간다",
+      "description": "Tomcat stowbase_access.log. 칸: 시각 | 스레드 | 클라이언트 IP | 요청줄 | 상태 | 응답 바이트 | ms | 초 | Referer | User-Agent | 요청 바이트 | traceId. 위쪽 \"로그 검색\" 칸으로 거른다. 로그 상세의 trace_id 를 누르면 트레이스로 간다",
       "datasource": {
         "type": "loki",
         "uid": "loki"
@@ -3252,7 +3252,7 @@
             "type": "loki",
             "uid": "loki"
           },
-          "expr": "{service_name=\"drive-api-access\", env=~\"$env\"} |= \"$search\"",
+          "expr": "{service_name=\"stowbase-api-access\", env=~\"$env\"} |= \"$search\"",
           "queryType": "range"
         }
       ],
@@ -3300,7 +3300,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && (status=error || span.outcome=\"SERVER_ERROR\" || span.http.response.status_code>=500)}",
+          "query": "{resource.service.name=\"stowbase-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && (status=error || span.outcome=\"SERVER_ERROR\" || span.http.response.status_code>=500)}",
           "limit": 20,
           "tableType": "traces"
         }
@@ -3319,7 +3319,7 @@
                 "value": [
                   {
                     "title": "트레이스 상세 보기 (아래 패널)",
-                    "url": "/d/drive-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
+                    "url": "/d/stowbase-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
                   }
                 ]
               }
@@ -3353,7 +3353,7 @@
             "uid": "tempo"
           },
           "queryType": "traceql",
-          "query": "{resource.service.name=\"drive-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && duration>1s}",
+          "query": "{resource.service.name=\"stowbase-api\" && resource.deployment.environment=~\"${env:regex}\" && kind=server && (span.uri=\"$uri\" || span.http.route=\"$uri\" || \"$uri\"=\".*\") && duration>1s}",
           "limit": 20,
           "tableType": "traces"
         }
@@ -3372,7 +3372,7 @@
                 "value": [
                   {
                     "title": "트레이스 상세 보기 (아래 패널)",
-                    "url": "/d/drive-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
+                    "url": "/d/stowbase-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}&var-traceId=${__data.fields.traceID}"
                   }
                 ]
               }

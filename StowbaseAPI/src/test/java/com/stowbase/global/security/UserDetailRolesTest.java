@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

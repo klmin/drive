@@ -1,6 +1,6 @@
-package com.thinkfree.drive.license.exception;
+package com.stowbase.license.exception;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ErrorCode;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

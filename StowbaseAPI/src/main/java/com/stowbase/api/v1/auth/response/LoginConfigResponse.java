@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.auth.response;
+package com.stowbase.api.v1.auth.response;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.auth.enums.LoginType;
 
 public record LoginConfigResponse
 (

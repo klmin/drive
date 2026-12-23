@@ -1,10 +1,10 @@
-package com.thinkfree.drive.pinnedfolder.service;
+package com.stowbase.pinnedfolder.service;
 
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.pinnedfolder.dto.PinnedFolderSaveDto;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteResourceQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.pinnedfolder.dto.PinnedFolderSaveDto;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourceQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
 
 import java.util.Collection;
 import java.util.List;

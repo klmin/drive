@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.admin.user.pendingdelete.response;
+package com.stowbase.api.v1.admin.user.pendingdelete.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 import java.util.List;
@@ -14,9 +14,9 @@ public record AdminPendingDeleteUserListResponse
     String userName,
     UserStatus status,
     List<RoleType> roles,
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     Instant pendingDeleteDate,
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     Instant deleteScheduleTime,
     Integer deleteUserSeq,
     String deleteUserId,

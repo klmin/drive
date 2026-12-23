@@ -1,13 +1,13 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

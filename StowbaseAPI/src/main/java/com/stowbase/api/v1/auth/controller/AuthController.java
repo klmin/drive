@@ -1,17 +1,17 @@
-package com.thinkfree.drive.api.v1.auth.controller;
+package com.stowbase.api.v1.auth.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.auth.request.AnonymousLoginRequest;
-import com.thinkfree.drive.api.v1.auth.request.EntryKeyVerifyRequest;
-import com.thinkfree.drive.api.v1.auth.request.LoginRequest;
-import com.thinkfree.drive.api.v1.auth.response.AnonymousLoginResponse;
-import com.thinkfree.drive.api.v1.auth.response.AuthLoginResponse;
-import com.thinkfree.drive.api.v1.auth.response.LoginConfigResponse;
-import com.thinkfree.drive.api.v1.auth.response.LoginResponse;
-import com.thinkfree.drive.api.v1.auth.usecase.AuthUseCase;
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.auth.request.AnonymousLoginRequest;
+import com.stowbase.api.v1.auth.request.EntryKeyVerifyRequest;
+import com.stowbase.api.v1.auth.request.LoginRequest;
+import com.stowbase.api.v1.auth.response.AnonymousLoginResponse;
+import com.stowbase.api.v1.auth.response.AuthLoginResponse;
+import com.stowbase.api.v1.auth.response.LoginConfigResponse;
+import com.stowbase.api.v1.auth.response.LoginResponse;
+import com.stowbase.api.v1.auth.usecase.AuthUseCase;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.global.ratelimit.LoginRateLimitGuard;
+import com.stowbase.user.enums.RoleType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -97,12 +97,12 @@ public class AuthController {
     }
 
     /**
-     * 인증 없이 받는다 — {@code X-Drive-Role} 로 고른 역할의 access·refresh 쿠키를 항상 지우고,
+     * 인증 없이 받는다 — {@code X-Stowbase-Role} 로 고른 역할의 access·refresh 쿠키를 항상 지우고,
      * access 토큰이 유효하면 블랙리스트 등록·refresh 삭제까지 한다. 다른 역할·테넌트의 쿠키는 남는다.
      */
     @Operation(
             summary = "Sign out",
-            description = "Clears the sign-in cookies for the role selected by the X-Drive-Role header.")
+            description = "Clears the sign-in cookies for the role selected by the X-Stowbase-Role header.")
     @PostMapping("/logout")
     public ResponseEntity<ApiResponse<Void>> logout(HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
         AuthCookieManager.resolveCookieRole(httpRequest).ifPresent(cookieRole -> {

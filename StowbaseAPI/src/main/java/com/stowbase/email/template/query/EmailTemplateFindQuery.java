@@ -1,6 +1,6 @@
-package com.thinkfree.drive.email.template.query;
+package com.stowbase.email.template.query;
 
-import com.thinkfree.drive.email.template.enums.EmailTemplateKey;
+import com.stowbase.email.template.enums.EmailTemplateKey;
 import lombok.Builder;
 import lombok.Getter;
 

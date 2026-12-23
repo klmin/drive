@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.protocol.jwt.data;
+package com.stowbase.sso.protocol.jwt.data;
 
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

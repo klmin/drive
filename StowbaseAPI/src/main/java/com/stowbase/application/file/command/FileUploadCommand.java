@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.file.command;
+package com.stowbase.application.file.command;
 
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
+import com.stowbase.resource.enums.ResourceSaveType;
 import org.springframework.web.multipart.MultipartFile;
 
 public record FileUploadCommand

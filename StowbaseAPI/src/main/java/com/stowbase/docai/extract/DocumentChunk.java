@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.extract;
+package com.stowbase.docai.extract;
 
 /**
  * 청크 한 개(tb_document_chunk 행).

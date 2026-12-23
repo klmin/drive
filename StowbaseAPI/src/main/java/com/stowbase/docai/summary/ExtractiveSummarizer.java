@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.summary;
+package com.stowbase.docai.summary;
 
 import java.util.ArrayList;
 import java.util.List;

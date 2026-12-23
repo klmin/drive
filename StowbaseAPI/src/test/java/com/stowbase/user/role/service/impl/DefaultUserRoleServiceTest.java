@@ -1,15 +1,15 @@
-package com.thinkfree.drive.user.role.service.impl;
+package com.stowbase.user.role.service.impl;
 
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.role.dto.UserRoleAssignmentDto;
-import com.thinkfree.drive.user.role.dto.UserRoleChangeDto;
-import com.thinkfree.drive.user.role.entity.UserRole;
-import com.thinkfree.drive.user.role.repository.UserRoleQueryRepository;
-import com.thinkfree.drive.user.role.repository.UserRoleRepository;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.role.dto.UserRoleAssignmentDto;
+import com.stowbase.user.role.dto.UserRoleChangeDto;
+import com.stowbase.user.role.entity.UserRole;
+import com.stowbase.user.role.repository.UserRoleQueryRepository;
+import com.stowbase.user.role.repository.UserRoleRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

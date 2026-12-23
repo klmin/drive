@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.admin;
+package com.stowbase.application.admin;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -10,39 +10,39 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
-import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
-import com.thinkfree.drive.application.admin.converter.AdminCommandConverter;
-import com.thinkfree.drive.application.admin.converter.AdminInfoConverter;
-import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
-import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.common.file.provider.FileProvider;
-import com.thinkfree.drive.csv.service.CsvParsingService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.license.service.SeatLicenseService;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.admin.service.AdminUserService;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserIdentity;
-import com.thinkfree.drive.user.dto.UserSaveResult;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.application.admin.command.AdminRegisterUserCommand;
+import com.stowbase.application.admin.command.AdminUpdateUserCommand;
+import com.stowbase.application.admin.converter.AdminCommandConverter;
+import com.stowbase.application.admin.converter.AdminInfoConverter;
+import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.application.quota.TenantUserQuotaGuard;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.branding.service.BrandingMetaService;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.common.file.provider.FileProvider;
+import com.stowbase.csv.service.CsvParsingService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.license.service.SeatLicenseService;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserIdentity;
+import com.stowbase.user.dto.UserSaveResult;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.role.service.UserRoleService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -132,7 +132,7 @@ class AdminUseCaseAuditTest extends AuditMockTest {
     private <T extends UserIdentity> T identityMock(Class<T> type, int seq, RoleType role) {
         T u = Mockito.mock(type);
         given(u.getUserSeq()).willReturn(seq);
-        given(u.getUserId()).willReturn("user" + seq + "@thinkfree.com");
+        given(u.getUserId()).willReturn("user" + seq + "@example.com");
         given(u.getUserName()).willReturn("사용자" + seq);
         // ADMIN_/USER_ 분기 = 대상의 ADMIN 역할 보유(tb_user_role)
         Mockito.lenient().when(userRoleFindService.holds(seq, RoleType.ADMIN)).thenReturn(role == RoleType.ADMIN);
@@ -148,16 +148,16 @@ class AdminUseCaseAuditTest extends AuditMockTest {
         given(userService.registerUser(any(), any())).willReturn(new UserSaveResult(100));
 
         var command = new AdminRegisterUserCommand(
-                "new@thinkfree.com", "encpw", "새사용자", 100L, Set.of(RoleType.USER), null, null, null);
+                "new@example.com", "encpw", "새사용자", 100L, Set.of(RoleType.USER), null, null, null);
         adminUserUseCase.registerUser(command, LOGIN_USER);
 
-        verify(userAuditService).record(EventName.USER_CREATE, 100L, "new@thinkfree.com", "새사용자");
+        verify(userAuditService).record(EventName.USER_CREATE, 100L, "new@example.com", "새사용자");
 
         var adminCommand = new AdminRegisterUserCommand(
-                "admin@thinkfree.com", "encpw", "새관리자", 0L, Set.of(RoleType.ADMIN), null, null, null);
+                "admin@example.com", "encpw", "새관리자", 0L, Set.of(RoleType.ADMIN), null, null, null);
         adminUserUseCase.registerUser(adminCommand, LOGIN_USER);
 
-        verify(userAuditService).record(EventName.ADMIN_CREATE, 100L, "admin@thinkfree.com", "새관리자");
+        verify(userAuditService).record(EventName.ADMIN_CREATE, 100L, "admin@example.com", "새관리자");
     }
 
     // EventName: USER_INFO_UPDATE, ADMIN_INFO_UPDATE

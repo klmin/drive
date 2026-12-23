@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.admin.user.pendingdelete.converter;
+package com.stowbase.api.v1.admin.user.pendingdelete.converter;
 
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.request.AdminPendingDeletePermanentRequest;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.request.AdminPendingDeleteUserListRequest;
-import com.thinkfree.drive.application.admin.user.pendingdelete.command.AdminPendingDeletePermanentCommand;
-import com.thinkfree.drive.application.admin.user.pendingdelete.command.AdminPendingDeleteUserListCommand;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeletePermanentRequest;
+import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeleteUserListRequest;
+import com.stowbase.application.admin.user.pendingdelete.command.AdminPendingDeletePermanentCommand;
+import com.stowbase.application.admin.user.pendingdelete.command.AdminPendingDeleteUserListCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

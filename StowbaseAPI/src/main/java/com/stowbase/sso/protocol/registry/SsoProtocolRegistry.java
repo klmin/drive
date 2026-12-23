@@ -1,10 +1,10 @@
-package com.thinkfree.drive.sso.protocol.registry;
+package com.stowbase.sso.protocol.registry;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.sso.protocol.exception.SsoProtocolErrorCode;
-import com.thinkfree.drive.sso.protocol.service.SsoProtocolFindService;
-import com.thinkfree.drive.sso.protocol.service.SsoProtocolService;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.sso.protocol.exception.SsoProtocolErrorCode;
+import com.stowbase.sso.protocol.service.SsoProtocolFindService;
+import com.stowbase.sso.protocol.service.SsoProtocolService;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import org.springframework.stereotype.Component;
 
 import java.util.EnumMap;

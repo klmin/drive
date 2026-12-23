@@ -1,6 +1,6 @@
-package com.thinkfree.drive.basedomain.repository;
+package com.stowbase.basedomain.repository;
 
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.data.BaseDomainData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.auditlog.config;
+package com.stowbase.auditlog.config;
 
-import com.thinkfree.drive.auditlog.sender.AuditLogSender;
-import com.thinkfree.drive.auditlog.sender.impl.AuditLogPayloadToEventInMapper;
-import com.thinkfree.drive.auditlog.sender.impl.GovernanceSdkAuditLogSender;
-import com.thinkfree.drive.auditlog.store.AuditLogStore;
+import com.stowbase.auditlog.sender.AuditLogSender;
+import com.stowbase.auditlog.sender.impl.AuditLogPayloadToEventInMapper;
+import com.stowbase.auditlog.sender.impl.GovernanceSdkAuditLogSender;
+import com.stowbase.auditlog.store.AuditLogStore;
 import com.thinkfree.governance.sdk.auth.GovernanceCredentials;
 import com.thinkfree.governance.sdk.client.GovernanceClient;
 import com.thinkfree.governance.sdk.client.GovernanceClientSettings;

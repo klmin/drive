@@ -1,7 +1,7 @@
-package com.thinkfree.drive.tenant.repository;
+package com.stowbase.tenant.repository;
 
-import com.thinkfree.drive.tenant.entity.Tenant;
-import com.thinkfree.drive.tenant.enums.TenantType;
+import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.TenantType;
 
 import java.util.List;
 

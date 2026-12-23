@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.enums;
+package com.stowbase.weboffice.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

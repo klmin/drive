@@ -48,7 +48,7 @@ export const getDomain = (): string => domain || '';
 
 /**
  * navigator.language에서 언어 코드 반환.
- * Drive API 요청의 Accept-Language 헤더에 사용.
+ * Stowbase API 요청의 Accept-Language 헤더에 사용.
  */
 export const getLanguageCode = (): string => {
     if (typeof navigator !== 'undefined' && typeof navigator.language === 'string') {
@@ -58,10 +58,10 @@ export const getLanguageCode = (): string => {
 };
 
 /** 서버가 어느 역할의 로그인 쿠키를 읽을지 정하는 헤더 */
-const ROLE_HEADER = 'X-Drive-Role';
+const ROLE_HEADER = 'X-Stowbase-Role';
 
 /**
- * 공통 config — 로그인 토큰은 브라우저가 HttpOnly 쿠키로 싣고, 쓸 역할은 `X-Drive-Role` 로 알린다.
+ * 공통 config — 로그인 토큰은 브라우저가 HttpOnly 쿠키로 싣고, 쓸 역할은 `X-Stowbase-Role` 로 알린다.
  * - config.__roleType 으로 역할 지정('USER'|'ADMIN'|'SUPER_ADMIN'|'ANONYMOUS'), 없으면 현재 경로 기준
  * - 첫 인자 자리는 이전 호출 형태(token, config) 호환용이며 토큰은 쓰지 않는다
  * - developers iframe 은 쿠키 대신 `Authorization: Bearer <API Key>` (developers BE 로 가므로 쿠키를 싣지 않음)

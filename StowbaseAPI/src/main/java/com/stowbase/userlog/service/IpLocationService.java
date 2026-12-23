@@ -1,4 +1,4 @@
-package com.thinkfree.drive.userlog.service;
+package com.stowbase.userlog.service;
 
 import com.maxmind.geoip2.DatabaseReader;
 import com.maxmind.geoip2.model.CountryResponse;

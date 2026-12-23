@@ -1,17 +1,17 @@
-package com.thinkfree.drive.api.v1.resource.controller;
+package com.stowbase.api.v1.resource.controller;
 
-import com.thinkfree.drive.api.v1.resource.converter.ResourceRequestConverter;
-import com.thinkfree.drive.api.v1.resource.converter.ResourceResponseConverter;
-import com.thinkfree.drive.application.resource.ResourceDownloadUseCase;
-import com.thinkfree.drive.application.resource.ResourceUseCase;
-import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.permission.aspect.ResourcePermissionAspect;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.support.RequestActor;
+import com.stowbase.api.v1.resource.converter.ResourceRequestConverter;
+import com.stowbase.api.v1.resource.converter.ResourceResponseConverter;
+import com.stowbase.application.resource.ResourceDownloadUseCase;
+import com.stowbase.application.resource.ResourceUseCase;
+import com.stowbase.global.ratelimit.HeavyApiRateLimitGuard;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.permission.aspect.ResourcePermissionAspect;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -66,7 +66,7 @@ class ResourceLockPermissionTargetTest {
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
 
-        var details = new CustomUserDetails(new UserDetailDto(REQUEST_USER, "user@thinkfree.com", "사용자", "ROLE_USER",
+        var details = new CustomUserDetails(new UserDetailDto(REQUEST_USER, "user@example.com", "사용자", "ROLE_USER",
                 AuthSource.INTERNAL, 1, Set.of()));
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));

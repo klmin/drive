@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.auth.sso.converter;
+package com.stowbase.api.v1.auth.sso.converter;
 
-import com.thinkfree.drive.api.v1.auth.sso.request.SsoSignupRequest;
-import com.thinkfree.drive.auth.model.SsoSignupClaims;
-import com.thinkfree.drive.sso.protocol.oidc.dto.OidcSignupDto;
+import com.stowbase.api.v1.auth.sso.request.SsoSignupRequest;
+import com.stowbase.auth.model.SsoSignupClaims;
+import com.stowbase.sso.protocol.oidc.dto.OidcSignupDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

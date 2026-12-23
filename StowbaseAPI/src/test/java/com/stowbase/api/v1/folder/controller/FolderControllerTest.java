@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.folder.controller;
+package com.stowbase.api.v1.folder.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.folder.request.FolderMoveRequest;
-import com.thinkfree.drive.api.v1.folder.request.FolderRenameRequest;
-import com.thinkfree.drive.api.v1.folder.request.FolderUploadRequest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.folder.request.FolderMoveRequest;
+import com.stowbase.api.v1.folder.request.FolderRenameRequest;
+import com.stowbase.api.v1.folder.request.FolderUploadRequest;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -45,9 +45,9 @@ class FolderControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq = 859, tenantSeq = 1)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void upload() {
-        //setTestHost("test6.drive.thinkfree.com");
+        //setTestHost("test6.stowbase.example.com");
         Integer ss = null;
         Long pfs = null;
         String fn = "test1";
@@ -66,7 +66,7 @@ class FolderControllerTest extends AbstractMvcTest {
 
     @WithMockUserCustom(userSeq = 669)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void download() throws Exception {
         
         Long resourceSeq = 25159L;
@@ -85,7 +85,7 @@ class FolderControllerTest extends AbstractMvcTest {
 
         assertNotNull(contentDisposition);
         assertNotNull(contentType);
-        assertEquals(contentType, DriveConstants.APPLICATION_ZIP.toString());
+        assertEquals(contentType, StowbaseConstants.APPLICATION_ZIP.toString());
 
         String extractedFileName = extractFileNameFromContentDisposition(contentDisposition);
         
@@ -151,7 +151,7 @@ class FolderControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq = 669)
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void delete() {
 
         Long resourceSeq = 25159L;
@@ -166,7 +166,7 @@ class FolderControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq = 669)
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void rename() {
 
         Long resourceSeq = 25159L;
@@ -187,7 +187,7 @@ class FolderControllerTest extends AbstractMvcTest {
     @Test
     @WithMockUserCustom(userSeq = 914)
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void move() {
         
         // 1 : 621(ORG_LINK) -> 623 -> 636 -> 638 -> 639(ORG_LINK) -> 647 -> 648

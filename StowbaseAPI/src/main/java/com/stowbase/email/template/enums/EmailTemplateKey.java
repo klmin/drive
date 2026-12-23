@@ -1,10 +1,10 @@
-package com.thinkfree.drive.email.template.enums;
+package com.stowbase.email.template.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.*;
+import static com.stowbase.messagesource.keys.MessageKeys.*;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 @Getter

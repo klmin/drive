@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.jpa;
+package com.stowbase.global.jpa;
 
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.DefaultLandingPage;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 

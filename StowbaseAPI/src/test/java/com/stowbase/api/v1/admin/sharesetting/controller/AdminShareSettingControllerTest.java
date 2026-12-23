@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.admin.sharesetting.controller;
+package com.stowbase.api.v1.admin.sharesetting.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
-import com.thinkfree.drive.api.v1.admin.sharesetting.response.AdminShareSettingResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
+import com.stowbase.api.v1.admin.sharesetting.response.AdminShareSettingResponse;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -35,9 +35,9 @@ class AdminShareSettingControllerTest extends AbstractMvcTest {
     /** 공유 on + 접근범위 일부 허용 — 정상. */
     @Test
     @WithMockUserCustom(userSeq = 876, tenantSeq = 5)
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void saveShareEnabled() {
-        setTestHost("test5.drive.thinkfree.com");
+        setTestHost("test5.stowbase.example.com");
         var request = new AdminShareSettingSaveRequest(true, true, true, true, true);
 
         ApiResponse<Void> response = patchForObject(null, request, new TypeReference<>() {}, status().isOk());
@@ -49,9 +49,9 @@ class AdminShareSettingControllerTest extends AbstractMvcTest {
     /** 공유 off — 나머지 필드는 모두 생략(null) 가능. */
     @Test
     @WithMockUserCustom(userSeq = 876, tenantSeq = 5)
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void saveShareDisabledWithMinimalPayload() {
-        setTestHost("test5.drive.thinkfree.com");
+        setTestHost("test5.stowbase.example.com");
         var request = new AdminShareSettingSaveRequest(false, null, null, null, null);
 
         ApiResponse<Void> response = patchForObject(null, request, new TypeReference<>() {}, status().isOk());

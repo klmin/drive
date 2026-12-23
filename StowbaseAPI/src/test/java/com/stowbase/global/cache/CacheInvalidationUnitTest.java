@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.cache;
+package com.stowbase.global.cache;
 
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -25,7 +25,7 @@ import static org.mockito.Mockito.when;
 class CacheInvalidationUnitTest {
 
     final StringRedisTemplate redis = mock(StringRedisTemplate.class);
-    final DriveRedisProperty property = new DriveRedisProperty("drive:");
+    final StowbaseRedisProperty property = new StowbaseRedisProperty("stowbase:");
     final RedisCacheInvalidationBroadcaster broadcaster = new RedisCacheInvalidationBroadcaster(redis, property, new SimpleMeterRegistry());
 
     @AfterEach
@@ -48,7 +48,7 @@ class CacheInvalidationUnitTest {
     @DisplayName("트랜잭션 밖 — 바로 보낸다(채널 = 접두어 + cache-invalidate)")
     void publishesImmediatelyWithoutTransaction() {
         broadcaster.broadcast("access-policy", "3");
-        verify(redis).convertAndSend("drive:cache-invalidate", broadcaster.payload("access-policy", "3"));
+        verify(redis).convertAndSend("stowbase:cache-invalidate", broadcaster.payload("access-policy", "3"));
     }
 
     @Test
@@ -90,8 +90,8 @@ class CacheInvalidationUnitTest {
         listener.handle("other-was:access-policy:3");
         verify(a).evictLocal("3");
 
-        listener.handle("other-was:host-tenant:drive.example.com:8443"); // 키에 ':' 가 있어도 끝까지 키
-        verify(h).evictLocal("drive.example.com:8443");
+        listener.handle("other-was:host-tenant:stowbase.example.com:8443"); // 키에 ':' 가 있어도 끝까지 키
+        verify(h).evictLocal("stowbase.example.com:8443");
 
         listener.handle("self:access-policy:4"); // 자기 메시지
         verify(a, never()).evictLocal("4");

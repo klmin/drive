@@ -1,4 +1,4 @@
-package com.thinkfree.drive.recent.dto;
+package com.stowbase.recent.dto;
 
 import lombok.Builder;
 import lombok.Getter;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.postprocess.upload.service;
+package com.stowbase.postprocess.upload.service;
 
-import com.thinkfree.drive.postprocess.upload.dto.SharingUploadNotifyDto;
+import com.stowbase.postprocess.upload.dto.SharingUploadNotifyDto;
 
 public interface UploadPostProcessingService {
     void processSharedUploadAndNotify(SharingUploadNotifyDto dto);

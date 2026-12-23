@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.share.converter;
+package com.stowbase.api.v1.share.converter;
 
-import com.thinkfree.drive.api.v1.share.response.*;
-import com.thinkfree.drive.application.share.info.ShareDetailInfo;
-import com.thinkfree.drive.application.share.info.ShareLinkAccessInfo;
-import com.thinkfree.drive.application.share.info.ShareSaveInfo;
-import com.thinkfree.drive.application.share.info.ShareTypesInfo;
-import com.thinkfree.drive.application.share.info.ShareUserInfo;
+import com.stowbase.api.v1.share.response.*;
+import com.stowbase.application.share.info.ShareDetailInfo;
+import com.stowbase.application.share.info.ShareLinkAccessInfo;
+import com.stowbase.application.share.info.ShareSaveInfo;
+import com.stowbase.application.share.info.ShareTypesInfo;
+import com.stowbase.application.share.info.ShareUserInfo;
 import org.mapstruct.Mapper;
 
 import java.util.List;

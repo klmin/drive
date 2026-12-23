@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.request;
+package com.stowbase.api.v1.admin.systemconfig.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
@@ -9,7 +9,7 @@ public record OfficeUpdateRequest(
         @Size(max = 2048) String officeDomain,
         @Schema(title = "Office URL authentication", description = "Use ticket to issue a one-time ticket, or legacy for the older URL format.")
         @Pattern(regexp = "ticket|legacy") String officeAuthMode,
-        @Schema(title = "Ticket service token", description = "Token that Drive sends to TFO when requesting a document-opening ticket.")
+        @Schema(title = "Ticket service token", description = "Token that Stowbase sends to TFO when requesting a document-opening ticket.")
         String officeTicketServiceToken,
         @Schema(title = "HTTP Storage signing key", description = "Key used to verify TFO's signed HTTP Storage callbacks. It must match the key configured in TFO.")
         String officeHttpStorageRequestJwtSecret,

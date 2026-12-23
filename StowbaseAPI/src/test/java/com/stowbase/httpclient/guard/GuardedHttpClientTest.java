@@ -1,8 +1,8 @@
-package com.thinkfree.drive.httpclient.guard;
+package com.stowbase.httpclient.guard;
 
 import com.sun.net.httpserver.HttpServer;
-import com.thinkfree.drive.httpclient.HttpClientProperties;
-import com.thinkfree.drive.httpclient.config.HttpClientConfig;
+import com.stowbase.httpclient.HttpClientProperties;
+import com.stowbase.httpclient.config.HttpClientConfig;
 import org.apache.hc.client5.http.classic.methods.HttpGet;
 import org.apache.hc.core5.http.HttpResponse;
 import org.apache.hc.core5.http.io.HttpClientResponseHandler;

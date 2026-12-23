@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.dto.file;
+package com.stowbase.resource.dto.file;
 
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
+import com.stowbase.resource.enums.ResourceSaveType;
 import lombok.Builder;
 import lombok.Getter;
 import org.springframework.web.multipart.MultipartFile;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -13,13 +13,13 @@ class IntellectRequestUtilTest {
     @ParameterizedTest(name = "[{index}] {0} -> {1}")
     @DisplayName("Referer 경로가 /intellect 인 경우만 인텔릭트 요청으로 판별")
     @CsvSource(nullValues = "NULL", value = {
-            "https://drive.example.com/intellect?rs=1&ss=2&mode=ro, true",
-            "https://drive.example.com/intellect/?rs=1&ss=2, true",
-            "https://drive.example.com/intellect, true",
-            "https://drive.example.com/drive/?pfs=10, false",
-            "https://drive.example.com/intellectual, false",
-            "https://drive.example.com/, false",
-            "https://drive.example.com, false",
+            "https://stowbase.example.com/intellect?rs=1&ss=2&mode=ro, true",
+            "https://stowbase.example.com/intellect/?rs=1&ss=2, true",
+            "https://stowbase.example.com/intellect, true",
+            "https://stowbase.example.com/drive/?pfs=10, false",
+            "https://stowbase.example.com/intellectual, false",
+            "https://stowbase.example.com/, false",
+            "https://stowbase.example.com, false",
             "not a uri with spaces, false",
             "'', false",
             "NULL, false"

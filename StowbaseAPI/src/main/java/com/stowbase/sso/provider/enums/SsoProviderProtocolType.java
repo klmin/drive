@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.provider.enums;
+package com.stowbase.sso.provider.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import lombok.AccessLevel;

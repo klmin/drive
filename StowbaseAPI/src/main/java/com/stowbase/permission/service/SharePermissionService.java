@@ -1,6 +1,6 @@
-package com.thinkfree.drive.permission.service;
+package com.stowbase.permission.service;
 
-import com.thinkfree.drive.permission.enums.SharePermissionType;
+import com.stowbase.permission.enums.SharePermissionType;
 
 public interface SharePermissionService {
     

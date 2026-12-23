@@ -1,48 +1,48 @@
-package com.thinkfree.drive.queryrepository;
+package com.stowbase.queryrepository;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.api.page.query.PaginationQuery;
-import com.thinkfree.drive.common.CursorWalk;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortField;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.recent.data.RecentData;
-import com.thinkfree.drive.recent.query.RecentListQuery;
-import com.thinkfree.drive.recent.repository.RecentQueryRepository;
-import com.thinkfree.drive.resource.data.ResourceUsageSummaryData;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.global.data.ResourceGlobalData;
-import com.thinkfree.drive.resource.global.repository.ResourceGlobalQueryRepository;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.resource.share.data.ResourceSharedData;
-import com.thinkfree.drive.resource.share.repository.ResourceShareQueryRepository;
-import com.thinkfree.drive.resource.version.data.ResourceVersionData;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
-import com.thinkfree.drive.resource.version.query.ResourceVersionListQuery;
-import com.thinkfree.drive.resource.version.repository.ResourceVersionQueryRepository;
-import com.thinkfree.drive.share.query.ShareTargetNearestFindQuery;
-import com.thinkfree.drive.share.target.data.ShareTargetData;
-import com.thinkfree.drive.share.target.enums.ShareTargetSortField;
-import com.thinkfree.drive.share.target.query.ShareTargetListQuery;
-import com.thinkfree.drive.share.target.query.ShareTargetResourceUsersQuery;
-import com.thinkfree.drive.share.target.query.UnsharedTargetsFindQuery;
-import com.thinkfree.drive.share.target.repository.ShareTargetQueryRepository;
-import com.thinkfree.drive.starred.data.StarredData;
-import com.thinkfree.drive.starred.query.StarredListQuery;
-import com.thinkfree.drive.starred.repository.StarredQueryRepository;
-import com.thinkfree.drive.trash.data.TrashData;
-import com.thinkfree.drive.trash.enums.TrashSortField;
-import com.thinkfree.drive.trash.query.TrashListQuery;
-import com.thinkfree.drive.trash.repository.TrashQueryRepository;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.api.page.query.PaginationQuery;
+import com.stowbase.common.CursorWalk;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.recent.data.RecentData;
+import com.stowbase.recent.query.RecentListQuery;
+import com.stowbase.recent.repository.RecentQueryRepository;
+import com.stowbase.resource.data.ResourceUsageSummaryData;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.global.data.ResourceGlobalData;
+import com.stowbase.resource.global.repository.ResourceGlobalQueryRepository;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.resource.share.data.ResourceSharedData;
+import com.stowbase.resource.share.repository.ResourceShareQueryRepository;
+import com.stowbase.resource.version.data.ResourceVersionData;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.resource.version.query.ResourceVersionListQuery;
+import com.stowbase.resource.version.repository.ResourceVersionQueryRepository;
+import com.stowbase.share.query.ShareTargetNearestFindQuery;
+import com.stowbase.share.target.data.ShareTargetData;
+import com.stowbase.share.target.enums.ShareTargetSortField;
+import com.stowbase.share.target.query.ShareTargetListQuery;
+import com.stowbase.share.target.query.ShareTargetResourceUsersQuery;
+import com.stowbase.share.target.query.UnsharedTargetsFindQuery;
+import com.stowbase.share.target.repository.ShareTargetQueryRepository;
+import com.stowbase.starred.data.StarredData;
+import com.stowbase.starred.query.StarredListQuery;
+import com.stowbase.starred.repository.StarredQueryRepository;
+import com.stowbase.trash.data.TrashData;
+import com.stowbase.trash.enums.TrashSortField;
+import com.stowbase.trash.query.TrashListQuery;
+import com.stowbase.trash.repository.TrashQueryRepository;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -674,9 +674,9 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
     }
 
     private static List<Filter> filters() {
-        LocalDate today = LocalDate.now(DriveTime.zone());
-        Instant dayFrom = DriveTime.startOfDay(today.minusDays(1));
-        Instant dayTo = DriveTime.endExclusive(today.plusDays(1));
+        LocalDate today = LocalDate.now(StowbaseTime.zone());
+        Instant dayFrom = StowbaseTime.startOfDay(today.minusDays(1));
+        Instant dayTo = StowbaseTime.endExclusive(today.plusDays(1));
         return List.of(
                 new Filter("기본", null, null, null, null, null, false),
                 new Filter("파일", ResourceType.FILE, null, null, null, null, false),
@@ -685,7 +685,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
                 new Filter("admin", null, null, "admin", null, null, false),
                 new Filter("cmp-other", null, null, "cmp-other", null, null, false),
                 new Filter("오늘", null, null, null, dayFrom, dayTo, false),
-                new Filter("2026~2030", null, null, null, DriveTime.startOfDay(LocalDate.of(2026, 1, 1)), DriveTime.endExclusive(LocalDate.of(2030, 12, 31)), false),
+                new Filter("2026~2030", null, null, null, StowbaseTime.startOfDay(LocalDate.of(2026, 1, 1)), StowbaseTime.endExclusive(LocalDate.of(2030, 12, 31)), false),
                 new Filter("삭제", null, null, null, null, null, true));
     }
 
@@ -718,7 +718,7 @@ class CursorListQueryRepositoryTest extends RepositoryTest {
         Resource r = Resource.builder().userSeq(userSeq).ownerSeq(userSeq).latestOwnerSeq(userSeq).resourceType(ResourceType.FILE)
                 .parentFolderSeq(parent == null ? null : parent.getResourceSeq()).resourceName(name).originalFileName(name)
                 .copyNumber(0).ext(ext).contentType("application/octet-stream").sizeByte(size)
-                .versionRegisterDate(DriveTime.toInstant(java.time.LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
+                .versionRegisterDate(StowbaseTime.toInstant(java.time.LocalDateTime.of(2026, 1, 1, 0, 0, 0))).registerUserSeq(userSeq).build();
         resourceRepository.save(r);
         r.initResourceSaveName();
         resourceRepository.flush();

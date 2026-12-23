@@ -1,7 +1,7 @@
-package com.thinkfree.drive.mcp.tool.converter;
+package com.stowbase.mcp.tool.converter;
 
-import com.thinkfree.drive.application.folder.info.FolderCreateInfo;
-import com.thinkfree.drive.mcp.tool.response.FolderCreateToolResponse;
+import com.stowbase.application.folder.info.FolderCreateInfo;
+import com.stowbase.mcp.tool.response.FolderCreateToolResponse;
 import org.mapstruct.Mapper;
 
 /**

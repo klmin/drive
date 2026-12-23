@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.enums;
+package com.stowbase.global.enums;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

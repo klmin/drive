@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.apikey.command;
+package com.stowbase.application.apikey.command;
 
 import lombok.Builder;
 

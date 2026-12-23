@@ -1,14 +1,14 @@
-package com.thinkfree.drive.sso.protocol.jwt.service;
+package com.stowbase.sso.protocol.jwt.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.sso.protocol.dto.SsoProtocolUpsertDto;
-import com.thinkfree.drive.sso.protocol.jwt.converter.JwtConfigConverter;
-import com.thinkfree.drive.sso.protocol.jwt.data.SsoJwtConfigData;
-import com.thinkfree.drive.sso.protocol.jwt.dto.SsoJwtConfigDto;
-import com.thinkfree.drive.sso.protocol.jwt.exception.SsoProtocolJwtErrorCode;
-import com.thinkfree.drive.sso.protocol.jwt.repository.SsoJwtConfigRepository;
-import com.thinkfree.drive.sso.protocol.service.SsoProtocolService;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.sso.protocol.dto.SsoProtocolUpsertDto;
+import com.stowbase.sso.protocol.jwt.converter.JwtConfigConverter;
+import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;
+import com.stowbase.sso.protocol.jwt.dto.SsoJwtConfigDto;
+import com.stowbase.sso.protocol.jwt.exception.SsoProtocolJwtErrorCode;
+import com.stowbase.sso.protocol.jwt.repository.SsoJwtConfigRepository;
+import com.stowbase.sso.protocol.service.SsoProtocolService;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

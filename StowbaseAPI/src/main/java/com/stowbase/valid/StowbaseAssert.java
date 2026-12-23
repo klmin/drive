@@ -1,7 +1,7 @@
-package com.thinkfree.drive.valid;
+package com.stowbase.valid;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
@@ -12,7 +12,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class DriveAssert {
+public class StowbaseAssert {
 
     public static void throwIfNotEqual(Object a, Object b, ErrorCode errorCode){
         if(!Objects.equals(a, b)){

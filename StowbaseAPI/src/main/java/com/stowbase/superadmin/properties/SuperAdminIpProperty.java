@@ -1,4 +1,4 @@
-package com.thinkfree.drive.superadmin.properties;
+package com.stowbase.superadmin.properties;
 
 import jakarta.validation.constraints.Pattern;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -9,12 +9,12 @@ import java.net.UnknownHostException;
 import java.util.List;
 
 @Validated
-@ConfigurationProperties("drive.super-admin")
+@ConfigurationProperties("stowbase.super-admin")
 public record SuperAdminIpProperty
 (
         List<@Pattern(
                 regexp = "^((25[0-5]|2[0-4]\\d|[01]?\\d?\\d)\\.){3}(25[0-5]|2[0-4]\\d|[01]?\\d?\\d)(/(3[0-2]|[12]?\\d))?$",
-                message = "drive.super-admin.allowed-ips 항목은 유효한 IPv4 또는 CIDR 형식이어야 합니다"
+                message = "stowbase.super-admin.allowed-ips 항목은 유효한 IPv4 또는 CIDR 형식이어야 합니다"
         ) String> allowedIps
 )
 {

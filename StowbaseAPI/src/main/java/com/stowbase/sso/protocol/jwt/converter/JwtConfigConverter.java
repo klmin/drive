@@ -1,8 +1,8 @@
-package com.thinkfree.drive.sso.protocol.jwt.converter;
+package com.stowbase.sso.protocol.jwt.converter;
 
-import com.thinkfree.drive.sso.protocol.data.SsoLoginConfigData;
-import com.thinkfree.drive.sso.protocol.jwt.dto.SsoJwtConfigDto;
-import com.thinkfree.drive.sso.protocol.jwt.entity.SsoJwtConfig;
+import com.stowbase.sso.protocol.data.SsoLoginConfigData;
+import com.stowbase.sso.protocol.jwt.dto.SsoJwtConfigDto;
+import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

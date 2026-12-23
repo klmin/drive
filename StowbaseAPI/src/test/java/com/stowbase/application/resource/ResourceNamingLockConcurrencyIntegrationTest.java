@@ -1,20 +1,20 @@
-package com.thinkfree.drive.application.resource;
+package com.stowbase.application.resource;
 
-import com.thinkfree.drive.api.v1.folder.controller.FolderController;
-import com.thinkfree.drive.api.v1.folder.request.FolderRenameRequest;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.resource.dto.ResourceMoveDto;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.service.ResourceRetryService;
-import com.thinkfree.drive.resource.service.ResourceService;
-import com.thinkfree.drive.storage.service.StorageService;
+import com.stowbase.api.v1.folder.controller.FolderController;
+import com.stowbase.api.v1.folder.request.FolderRenameRequest;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.dto.ResourceMoveDto;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.service.ResourceRetryService;
+import com.stowbase.resource.service.ResourceService;
+import com.stowbase.storage.service.StorageService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -62,7 +62,7 @@ class ResourceNamingLockConcurrencyIntegrationTest {
     @Autowired FolderController folders;
     @MockitoBean ResourceAuditService audit;
     @MockitoBean StorageService storage;
-    @MockitoBean com.thinkfree.drive.storage.config.S3BucketInitializer bucketInitializer;
+    @MockitoBean com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
     @MockitoBean PostProcessingOrchestratorRetry postprocessing;
 
     final List<Long> created = Collections.synchronizedList(new ArrayList<>());
@@ -270,7 +270,7 @@ class ResourceNamingLockConcurrencyIntegrationTest {
         }
     }
 
-    @Autowired com.thinkfree.drive.application.trash.TrashUseCase trash;
+    @Autowired com.stowbase.application.trash.TrashUseCase trash;
 
     @Test
     @DisplayName("같은 휴지통 파일의 복원과 영구 삭제 동시 — 둘 다 사용자 행을 먼저 잡아 교착 없이 한쪽만 반영(Codex 리뷰 P1 회귀)")

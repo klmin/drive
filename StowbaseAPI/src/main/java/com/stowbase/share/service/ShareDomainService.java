@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.service;
+package com.stowbase.share.service;
 
 public interface ShareDomainService {
 

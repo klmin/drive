@@ -1,10 +1,10 @@
-package com.thinkfree.drive.tenant.repository;
+package com.stowbase.tenant.repository;
 
 import org.springframework.data.jpa.repository.Modifying;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.entity.Tenant;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.enums.TenantType;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.enums.TenantType;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,12 +23,12 @@ import java.util.Optional;
 interface TenantJpaRepository extends JpaRepository<Tenant, Integer> {
 
     /** FULL — 등록자(INNER)·수정자(LEFT) 사용자 조인 17컬럼(구 JdbcClient FULL_SELECT, 5차 패스 C) */
-    String SELECT_FULL = "select new com.thinkfree.drive.tenant.data.TenantData(a.tenantSeq, a.tenantName, a.domain, a.subdomain, a.baseDomainSeq, "
+    String SELECT_FULL = "select new com.stowbase.tenant.data.TenantData(a.tenantSeq, a.tenantName, a.domain, a.subdomain, a.baseDomainSeq, "
             + "a.tenantType, a.userMode, a.status, a.loginType, a.registerUserSeq, b.userId, b.userName, a.registerDate, a.updateUserSeq, c.userId, c.userName, a.updateDate) "
             + "from Tenant a join User b on b.userSeq = a.registerUserSeq left join User c on c.userSeq = a.updateUserSeq ";
 
     /** BASIC — 조인 없는 9컬럼(감사 필드 null). 요청마다 타는 판별·캐시 경로 */
-    String SELECT_BASIC = "select new com.thinkfree.drive.tenant.data.TenantData(t.tenantSeq, t.tenantName, t.domain, t.subdomain, t.baseDomainSeq, "
+    String SELECT_BASIC = "select new com.stowbase.tenant.data.TenantData(t.tenantSeq, t.tenantName, t.domain, t.subdomain, t.baseDomainSeq, "
             + "t.tenantType, t.userMode, t.status, t.loginType) from Tenant t ";
 
     @Transactional(readOnly = true)

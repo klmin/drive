@@ -1,4 +1,4 @@
-package com.thinkfree.drive.queryrepository;
+package com.stowbase.queryrepository;
 
 import org.assertj.core.api.SoftAssertions;
 

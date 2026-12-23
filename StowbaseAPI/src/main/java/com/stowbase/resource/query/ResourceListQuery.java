@@ -1,13 +1,13 @@
-package com.thinkfree.drive.resource.query;
+package com.stowbase.resource.query;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.docai.label.DocumentLabelFilter;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.enums.ResourceSearchType;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.docai.label.DocumentLabelFilter;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.ResourceSearchType;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Set;
@@ -29,7 +29,7 @@ public class ResourceListQuery {
     private Boolean isDelete;
     private ResourceSearchType searchType;
     private String userId;
-    private Instant from; // 기간 시작(포함) — 요청 시작일의 00:00(drive.time-zone)
+    private Instant from; // 기간 시작(포함) — 요청 시작일의 00:00(stowbase.time-zone)
     private Instant to; // 기간 끝(제외) — 요청 종료일 다음날 00:00
     private FileType fileType;
     private ResourceSortField sortBy;

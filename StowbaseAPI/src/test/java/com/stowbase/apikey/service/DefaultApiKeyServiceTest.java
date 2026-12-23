@@ -1,14 +1,14 @@
-package com.thinkfree.drive.apikey.service;
+package com.stowbase.apikey.service;
 
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.config.security.WithMockUserCustom;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import org.springframework.transaction.annotation.Transactional;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @Slf4j
 @WithMockUserCustom
 @Transactional

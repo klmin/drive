@@ -1,15 +1,15 @@
-package com.thinkfree.drive.branding.service;
+package com.stowbase.branding.service;
 
-import com.thinkfree.drive.branding.enums.BrandingImageFormat;
-import com.thinkfree.drive.branding.enums.BrandingImageSource;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
-import com.thinkfree.drive.branding.exception.BrandingErrorCode;
-import com.thinkfree.drive.branding.properties.BrandingProperty;
-import com.thinkfree.drive.branding.result.BrandingImageResult;
-import com.thinkfree.drive.common.file.domain.FileKey;
-import com.thinkfree.drive.common.file.provider.FileProvider;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.license.service.LicenseService;
+import com.stowbase.branding.enums.BrandingImageFormat;
+import com.stowbase.branding.enums.BrandingImageSource;
+import com.stowbase.branding.enums.BrandingImageType;
+import com.stowbase.branding.exception.BrandingErrorCode;
+import com.stowbase.branding.properties.BrandingProperty;
+import com.stowbase.branding.result.BrandingImageResult;
+import com.stowbase.common.file.domain.FileKey;
+import com.stowbase.common.file.provider.FileProvider;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.license.service.LicenseService;
 import java.io.IOException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

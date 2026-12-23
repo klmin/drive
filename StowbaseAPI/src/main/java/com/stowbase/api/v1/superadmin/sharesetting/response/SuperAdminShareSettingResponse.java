@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.sharesetting.response;
+package com.stowbase.api.v1.superadmin.sharesetting.response;
 
 /**
  * 슈퍼어드민 공유 설정 조회 응답 (7개 필드).

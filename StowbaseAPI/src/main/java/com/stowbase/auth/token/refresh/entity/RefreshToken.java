@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auth.token.refresh.entity;
+package com.stowbase.auth.token.refresh.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

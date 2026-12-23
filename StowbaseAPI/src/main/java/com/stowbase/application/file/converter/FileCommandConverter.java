@@ -1,13 +1,13 @@
-package com.thinkfree.drive.application.file.converter;
+package com.stowbase.application.file.converter;
 
-import com.thinkfree.drive.application.file.command.FileUploadCommand;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.ResourceFindQuery;
-import com.thinkfree.drive.util.MapStructUtil;
-import com.thinkfree.drive.util.ResourceUtil;
-import com.thinkfree.drive.util.file.FileExtractResult;
+import com.stowbase.application.file.command.FileUploadCommand;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.enums.ResourceSaveType;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.util.MapStructUtil;
+import com.stowbase.util.ResourceUtil;
+import com.stowbase.util.file.FileExtractResult;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.web.multipart.MultipartFile;
@@ -44,7 +44,7 @@ public interface FileCommandConverter {
         return toCopyUploadDto(parentFolderSeq, userSeq, requestUserSeq, extracted, contentType, fileSize);
     }
 
-    // drive_upload_file용 — 복제와 같은 DUPLICATE 메타에 내용(file)을 함께 싣는다. 중복 넘버링은 업로드 세션 커밋(UploadCommitService → saveUploadedFile)이 처리
+    // stowbase_upload_file용 — 복제와 같은 DUPLICATE 메타에 내용(file)을 함께 싣는다. 중복 넘버링은 업로드 세션 커밋(UploadCommitService → saveUploadedFile)이 처리
     @Mapping(target = "contentType", source = "contentType")
     @Mapping(target = "fileSize", source = "fileSize")
     @Mapping(target = "ownerSeq", source = "requestUserSeq")

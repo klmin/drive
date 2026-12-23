@@ -1,17 +1,17 @@
-package com.thinkfree.drive.user.service;
+package com.stowbase.user.service;
 
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserBulkStatusData;
-import com.thinkfree.drive.user.data.UserData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.data.UserListData;
-import com.thinkfree.drive.user.data.UserQuotaData;
-import com.thinkfree.drive.user.data.UserSearchData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.query.UserBulkStatusQuery;
-import com.thinkfree.drive.user.query.UserListQuery;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserBulkStatusData;
+import com.stowbase.user.data.UserData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.data.UserListData;
+import com.stowbase.user.data.UserQuotaData;
+import com.stowbase.user.data.UserSearchData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.query.UserBulkStatusQuery;
+import com.stowbase.user.query.UserListQuery;
 
 import java.util.List;
 import java.util.Set;

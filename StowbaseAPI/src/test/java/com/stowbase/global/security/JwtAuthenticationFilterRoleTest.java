@@ -1,12 +1,12 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.auth.enums.JwtType;
-import com.thinkfree.drive.auth.model.LoginTokenClaims;
-import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenFindService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.auth.enums.JwtType;
+import com.stowbase.auth.model.LoginTokenClaims;
+import com.stowbase.auth.token.blacklist.service.BlacklistTokenFindService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.user.enums.RoleType;
 import io.jsonwebtoken.ExpiredJwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.Cookie;
@@ -38,7 +38,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
 /**
- * 웹 JWT 필터 — {@code X-Drive-Role} 로 고른 쿠키(재발급 경로는 refresh, 그 외 access)에서 토큰을 읽고, 쿠키 역할과 role 클레임 일치를 본다.
+ * 웹 JWT 필터 — {@code X-Stowbase-Role} 로 고른 쿠키(재발급 경로는 refresh, 그 외 access)에서 토큰을 읽고, 쿠키 역할과 role 클레임 일치를 본다.
  * 동작 역할은 토큰 role 클레임으로 {@code loadUserByUserSeq(seq, role)} 한 번(활성·역할 보유·로드).
  * 보유하면 인증(authority = 그 역할 1개), 못 찾으면(없음·비활성·회수) 인증 없음(401), 클레임 없음(다중 role 이전 토큰)은 DB 조회 없이 인증 없음.
  * 서명·만료·타입·블랙리스트는 기존 그대로라 통과로 고정한다(블랙리스트만 별도 케이스).
@@ -64,7 +64,7 @@ class JwtAuthenticationFilterRoleTest {
         given(blacklistTokenFindService.existsByTokenHash(any())).willReturn(false);
     }
 
-    /** {@code X-Drive-Role} 과 그 역할의 access·refresh 쿠키(값은 모두 TOKEN)를 실은 요청 */
+    /** {@code X-Stowbase-Role} 과 그 역할의 access·refresh 쿠키(값은 모두 TOKEN)를 실은 요청 */
     private static MockHttpServletRequest request(String method, String path, RoleType cookieRole) {
         MockHttpServletRequest request = new MockHttpServletRequest(method, path);
         request.addHeader(AuthCookieManager.ROLE_HEADER, cookieRole.name());
@@ -203,10 +203,10 @@ class JwtAuthenticationFilterRoleTest {
     void readsCookieByPath() throws Exception {
         MockHttpServletRequest reissue = new MockHttpServletRequest("POST", "/api/v1/token/reissue");
         reissue.addHeader(AuthCookieManager.ROLE_HEADER, "USER");
-        reissue.setCookies(new Cookie("DRIVE_AT_USER", "access-token"), new Cookie("DRIVE_RT_USER", "refresh-token"));
+        reissue.setCookies(new Cookie("STOWBASE_AT_USER", "access-token"), new Cookie("STOWBASE_RT_USER", "refresh-token"));
         MockHttpServletRequest api = new MockHttpServletRequest("GET", "/api/v1/users");
         api.addHeader(AuthCookieManager.ROLE_HEADER, "USER");
-        api.setCookies(new Cookie("DRIVE_AT_USER", "access-token"), new Cookie("DRIVE_RT_USER", "refresh-token"));
+        api.setCookies(new Cookie("STOWBASE_AT_USER", "access-token"), new Cookie("STOWBASE_RT_USER", "refresh-token"));
         given(jwtProvider.parseLoginTokenClaims(any())).willThrow(new IllegalArgumentException("x"));
 
         run(reissue);
@@ -240,10 +240,10 @@ class JwtAuthenticationFilterRoleTest {
     }
 
     @Test
-    @DisplayName("X-Drive-Role 헤더 없음 — 쿠키가 있어도 파싱 없이 인증 없음")
+    @DisplayName("X-Stowbase-Role 헤더 없음 — 쿠키가 있어도 파싱 없이 인증 없음")
     void missingRoleHeaderRejected() throws Exception {
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/users");
-        request.setCookies(new Cookie("DRIVE_AT_USER", TOKEN));
+        request.setCookies(new Cookie("STOWBASE_AT_USER", TOKEN));
 
         assertThat(run(request)).isNull();
         verify(jwtProvider, never()).parseLoginTokenClaims(any());

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.open.branding.usecase;
+package com.stowbase.api.open.branding.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
@@ -9,18 +9,18 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.api.open.branding.converter.BrandingImageResponseConverter;
-import com.thinkfree.drive.api.open.branding.response.BrandingImageResponse;
-import com.thinkfree.drive.branding.data.BrandingMetaData;
-import com.thinkfree.drive.branding.enums.BrandingImageSource;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
-import com.thinkfree.drive.branding.exception.BrandingErrorCode;
-import com.thinkfree.drive.branding.result.BrandingImageResult;
-import com.thinkfree.drive.branding.service.BrandingFindService;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.LicenseService;
+import com.stowbase.api.open.branding.converter.BrandingImageResponseConverter;
+import com.stowbase.api.open.branding.response.BrandingImageResponse;
+import com.stowbase.branding.data.BrandingMetaData;
+import com.stowbase.branding.enums.BrandingImageSource;
+import com.stowbase.branding.enums.BrandingImageType;
+import com.stowbase.branding.exception.BrandingErrorCode;
+import com.stowbase.branding.result.BrandingImageResult;
+import com.stowbase.branding.service.BrandingFindService;
+import com.stowbase.branding.service.BrandingMetaService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.service.LicenseService;
 import java.time.Instant;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -32,14 +32,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 /**
  * 테넌트가 특정되지 않은 요청(슈퍼어드민 포털, {@code SecurityPaths.TENANT_OPTIONAL})에서 TenantContext 가 비어 있을 때
- * 클래스패스 기본 이미지를 {@code "default"} ETag 로 돌려주는지. 테넌트가 있을 때의 동작은 종전과 같다.
+ * 클래스패스 기본 이미지를 기본 ETag 로 돌려주는지. 테넌트가 있을 때의 동작은 종전과 같다.
  */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("BrandingImageUseCase — 테넌트 없음/있음")
 class BrandingImageUseCaseTest {
 
     private static final int TENANT = 7;
-    private static final String DEFAULT_ETAG = "\"default\"";
+    private static final String DEFAULT_ETAG = "\"default_v3\"";
     private static final BrandingImageResult DEFAULT_IMAGE =
             new BrandingImageResult(new byte[] {1, 2, 3}, "image/svg+xml");
 
@@ -64,7 +64,7 @@ class BrandingImageUseCaseTest {
     }
 
     @Test
-    @DisplayName("TenantContext 가 비어 있으면 테넌트 조회 없이 기본 이미지를 \"default\" ETag 로 반환한다")
+    @DisplayName("TenantContext 가 비어 있으면 테넌트 조회 없이 기본 이미지를 기본 ETag 로 반환한다")
     void returnsDefaultImageWithoutTenant() {
         when(brandingMetaService.getDefaultImage(BrandingImageType.FAVICON)).thenReturn(DEFAULT_IMAGE);
         BrandingImageResponse converted = new BrandingImageResponse(
@@ -79,7 +79,7 @@ class BrandingImageUseCaseTest {
     }
 
     @Test
-    @DisplayName("TenantContext 가 비어 있고 If-None-Match 가 \"default\" 면 304")
+    @DisplayName("TenantContext 가 비어 있고 If-None-Match 가 기본 ETag 면 304")
     void notModifiedWithoutTenantWhenDefaultEtagMatches() {
         BrandingImageResponse response = useCase.getImage(BrandingImageType.FAVICON, DEFAULT_ETAG);
 
@@ -120,7 +120,7 @@ class BrandingImageUseCaseTest {
         useCase.getImage(BrandingImageType.LOGO_IMAGE, "\"1000_1\"");
 
         verify(brandingMetaService).getImage(TENANT, BrandingImageType.LOGO_IMAGE, BrandingImageSource.CUSTOM);
-        assertThat(useCase.getImage(BrandingImageType.LOGO_IMAGE, "\"1000_1_v2\"")
+        assertThat(useCase.getImage(BrandingImageType.LOGO_IMAGE, "\"1000_1_v3\"")
                         .notModified())
                 .isTrue();
     }

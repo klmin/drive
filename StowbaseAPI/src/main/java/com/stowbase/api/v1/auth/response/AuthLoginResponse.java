@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.auth.response;
+package com.stowbase.api.v1.auth.response;
 
-import com.thinkfree.drive.api.v1.auth.mfa.response.MfaChallengeResponse;
-import com.thinkfree.drive.api.v1.auth.mfa.response.MfaSetupChallengeResponse;
-import com.thinkfree.drive.auth.result.AuthLoginResult;
-import com.thinkfree.drive.auth.result.LoginResult;
+import com.stowbase.api.v1.auth.mfa.response.MfaChallengeResponse;
+import com.stowbase.api.v1.auth.mfa.response.MfaSetupChallengeResponse;
+import com.stowbase.auth.result.AuthLoginResult;
+import com.stowbase.auth.result.LoginResult;
 import org.springframework.http.HttpStatus;
 
 public interface AuthLoginResponse {

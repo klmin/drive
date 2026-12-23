@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
-import com.thinkfree.drive.global.observation.HttpRequestDetailObservationFilter;
-import com.thinkfree.drive.global.observation.OtelAgentSpanContext;
+import com.stowbase.global.observation.HttpRequestDetailObservationFilter;
+import com.stowbase.global.observation.OtelAgentSpanContext;
 import io.micrometer.observation.ObservationPredicate;
 import io.prometheus.metrics.tracer.common.SpanContext;
 import org.springframework.context.annotation.Bean;

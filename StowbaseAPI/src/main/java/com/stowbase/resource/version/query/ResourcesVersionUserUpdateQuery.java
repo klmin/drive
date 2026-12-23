@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.version.query;
+package com.stowbase.resource.version.query;
 
 import lombok.Builder;
 import lombok.Getter;

@@ -1,15 +1,15 @@
-package com.thinkfree.drive.user.role.service.impl;
+package com.stowbase.user.role.service.impl;
 
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.role.dto.UserRoleAssignmentDto;
-import com.thinkfree.drive.user.role.dto.UserRoleChangeDto;
-import com.thinkfree.drive.user.role.entity.UserRole;
-import com.thinkfree.drive.user.role.repository.UserRoleQueryRepository;
-import com.thinkfree.drive.user.role.repository.UserRoleRepository;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.role.dto.UserRoleAssignmentDto;
+import com.stowbase.user.role.dto.UserRoleChangeDto;
+import com.stowbase.user.role.entity.UserRole;
+import com.stowbase.user.role.repository.UserRoleQueryRepository;
+import com.stowbase.user.role.repository.UserRoleRepository;
+import com.stowbase.user.role.service.UserRoleService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -54,10 +54,10 @@ public class DefaultUserRoleService implements UserRoleService {
 
     @Override
     public void replaceRoles(UserRoleChangeDto change) {
-        DriveAssert.throwIfFalse(RoleType.isAssignable(change.roles()), UserErrorCode.INVALID_ROLE_PARAM);
+        StowbaseAssert.throwIfFalse(RoleType.isAssignable(change.roles()), UserErrorCode.INVALID_ROLE_PARAM);
 
         Set<RoleType> current = userRoleQueryRepository.findRoles(change.userSeq());
-        DriveAssert.throwIfFalse(RoleType.isAssignable(current), UserErrorCode.USER_NOT_FOUND);
+        StowbaseAssert.throwIfFalse(RoleType.isAssignable(current), UserErrorCode.USER_NOT_FOUND);
 
         Set<RoleType> revoking = EnumSet.copyOf(current);
         revoking.removeAll(change.roles());
@@ -70,10 +70,10 @@ public class DefaultUserRoleService implements UserRoleService {
         }
 
         // 관리 기능은 ADMIN 만 쓰므로 본인 ADMIN 회수 금지가 곧 마지막 관리자 보호다(카운트 불필요)
-        DriveAssert.throwIfTrue(revoking.contains(RoleType.ADMIN) && change.userSeq().equals(change.actorUserSeq()),
+        StowbaseAssert.throwIfTrue(revoking.contains(RoleType.ADMIN) && change.userSeq().equals(change.actorUserSeq()),
                 UserErrorCode.ROLE_REVOKE_SELF_ADMIN);
         // 사용 중인 파일의 처리 정책이 정해지기 전까지는 파일이 없는 계정만 USER 회수
-        DriveAssert.throwIfTrue(revoking.contains(RoleType.USER) && change.useQuotaByte() > 0,
+        StowbaseAssert.throwIfTrue(revoking.contains(RoleType.USER) && change.useQuotaByte() > 0,
                 UserErrorCode.ROLE_REVOKE_USER_IN_USE);
 
         revoking.forEach(role -> userRoleRepository.revoke(change.userSeq(), role));
@@ -92,7 +92,7 @@ public class DefaultUserRoleService implements UserRoleService {
         boolean invalid = assignment.userSeq() == null
                 || roles == null || roles.isEmpty()
                 || roles.stream().anyMatch(role -> role == null || !role.isRegistrable());
-        DriveAssert.throwIfTrue(invalid, UserErrorCode.INSERT_FAIL);
+        StowbaseAssert.throwIfTrue(invalid, UserErrorCode.INSERT_FAIL);
     }
 
     private static List<UserRole> toEntities(UserRoleAssignmentDto assignment) {

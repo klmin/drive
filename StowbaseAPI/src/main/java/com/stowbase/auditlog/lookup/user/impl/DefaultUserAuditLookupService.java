@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auditlog.lookup.user.impl;
+package com.stowbase.auditlog.lookup.user.impl;
 
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

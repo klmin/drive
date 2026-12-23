@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.query;
+package com.stowbase.user.query;
 
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
 import lombok.Builder;
 import lombok.Getter;
 

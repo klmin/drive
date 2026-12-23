@@ -1,16 +1,16 @@
-package com.thinkfree.drive.cleanup.resource.service.impl;
+package com.stowbase.cleanup.resource.service.impl;
 
-import com.thinkfree.drive.cleanup.resource.service.ResourceCleanUpService;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteResourceQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
-import com.thinkfree.drive.pinnedfolder.service.PinnedFolderService;
-import com.thinkfree.drive.recent.service.RecentService;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.exception.ShareErrorCode;
-import com.thinkfree.drive.share.service.ShareService;
-import com.thinkfree.drive.share.target.service.ShareTargetService;
-import com.thinkfree.drive.starred.service.StarredService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.cleanup.resource.service.ResourceCleanUpService;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourceQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteResourcesQuery;
+import com.stowbase.pinnedfolder.service.PinnedFolderService;
+import com.stowbase.recent.service.RecentService;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.exception.ShareErrorCode;
+import com.stowbase.share.service.ShareService;
+import com.stowbase.share.target.service.ShareTargetService;
+import com.stowbase.starred.service.StarredService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -40,7 +40,7 @@ public class DefaultResourceCleanUpService implements ResourceCleanUpService {
     private void deleteResourceCascade(long resourceSeq, int userSeq, boolean isThrow) {
         var shareDeleteCount = shareService.deleteByResource(resourceSeq, userSeq);
         if(isThrow) {
-            DriveAssert.throwIfZero(shareDeleteCount, ShareErrorCode.DELETE_FAILED);
+            StowbaseAssert.throwIfZero(shareDeleteCount, ShareErrorCode.DELETE_FAILED);
         }
         shareTargetService.deleteByResource(resourceSeq, userSeq);
         starredService.deleteByResource(resourceSeq, userSeq);

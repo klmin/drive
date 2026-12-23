@@ -1,4 +1,4 @@
-package com.thinkfree.drive.restclient.exception;
+package com.stowbase.restclient.exception;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

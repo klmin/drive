@@ -1,13 +1,13 @@
-package com.thinkfree.drive.external.ceph.dashboard.config;
+package com.stowbase.external.ceph.dashboard.config;
 
-import com.thinkfree.drive.external.ceph.dashboard.auth.CephTokenManager;
-import com.thinkfree.drive.external.ceph.dashboard.client.CephDashboardAuthClient;
-import com.thinkfree.drive.external.ceph.dashboard.client.CephDashboardClient;
-import com.thinkfree.drive.external.ceph.dashboard.interceptor.CephDashboardAuthInterceptor;
-import com.thinkfree.drive.restclient.config.RestClientFactory;
-import com.thinkfree.drive.storage.condition.ConditionalOnStorageType;
-import com.thinkfree.drive.storage.enums.StorageType;
-import com.thinkfree.drive.storage.properties.StorageAdminProperty;
+import com.stowbase.external.ceph.dashboard.auth.CephTokenManager;
+import com.stowbase.external.ceph.dashboard.client.CephDashboardAuthClient;
+import com.stowbase.external.ceph.dashboard.client.CephDashboardClient;
+import com.stowbase.external.ceph.dashboard.interceptor.CephDashboardAuthInterceptor;
+import com.stowbase.restclient.config.RestClientFactory;
+import com.stowbase.storage.condition.ConditionalOnStorageType;
+import com.stowbase.storage.enums.StorageType;
+import com.stowbase.storage.properties.StorageAdminProperty;
 import jakarta.annotation.PostConstruct;
 import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -37,7 +37,7 @@ public class CephDashboardConfig {
     void warnIfDashboardUrlMissing() {
         if (!StringUtils.hasText(storageAdminProperty.url())) {
             log.warn(
-                    "[Ceph dashboard] storage.admin.url 이 비어 있습니다. 용량 조회(StorageAdminService)가 실패합니다. DRIVE_STORAGE_ADMIN_URL 을 설정하세요.");
+                    "[Ceph dashboard] storage.admin.url 이 비어 있습니다. 용량 조회(StorageAdminService)가 실패합니다. STOWBASE_STORAGE_ADMIN_URL 을 설정하세요.");
         }
     }
 

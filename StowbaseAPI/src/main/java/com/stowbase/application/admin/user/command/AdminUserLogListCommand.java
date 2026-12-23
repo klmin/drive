@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.admin.user.command;
+package com.stowbase.application.admin.user.command;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 
 /**

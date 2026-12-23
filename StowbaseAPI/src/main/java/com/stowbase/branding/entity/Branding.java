@@ -1,6 +1,6 @@
-package com.thinkfree.drive.branding.entity;
+package com.stowbase.branding.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

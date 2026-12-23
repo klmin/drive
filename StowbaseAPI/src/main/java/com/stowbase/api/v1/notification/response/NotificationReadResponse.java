@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.notification.response;
+package com.stowbase.api.v1.notification.response;
 
 public record NotificationReadResponse
 (

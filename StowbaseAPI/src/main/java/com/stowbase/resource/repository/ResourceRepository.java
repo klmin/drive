@@ -1,10 +1,10 @@
-package com.thinkfree.drive.resource.repository;
+package com.stowbase.resource.repository;
 
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.resource.data.ResourceCopyNumbers;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.query.*;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.resource.data.ResourceCopyNumbers;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.query.*;
 import java.util.List;
 
 /**

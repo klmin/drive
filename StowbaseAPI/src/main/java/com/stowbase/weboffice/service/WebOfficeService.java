@@ -1,6 +1,6 @@
-package com.thinkfree.drive.weboffice.service;
+package com.stowbase.weboffice.service;
 
-import com.thinkfree.drive.weboffice.dto.*;
+import com.stowbase.weboffice.dto.*;
 
 public interface WebOfficeService {
     

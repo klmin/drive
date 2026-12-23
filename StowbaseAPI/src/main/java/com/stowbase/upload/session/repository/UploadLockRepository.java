@@ -1,11 +1,11 @@
-package com.thinkfree.drive.upload.session.repository;
+package com.stowbase.upload.session.repository;
 
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_USER;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.upload.session.enums.UploadSaveType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.upload.session.enums.UploadSaveType;
+import com.stowbase.user.enums.UserStatus;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;

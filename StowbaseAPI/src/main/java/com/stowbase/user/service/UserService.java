@@ -1,14 +1,14 @@
-package com.thinkfree.drive.user.service;
+package com.stowbase.user.service;
 
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.admin.dto.AdminUserUpdateDto;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.dto.ProfileImageResult;
-import com.thinkfree.drive.user.dto.UserSaveResult;
-import com.thinkfree.drive.user.dto.UserUpdateDto;
-import com.thinkfree.drive.user.entity.User;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.admin.dto.AdminUserUpdateDto;
+import com.stowbase.user.data.LoginAttempt;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.dto.ProfileImageResult;
+import com.stowbase.user.dto.UserSaveResult;
+import com.stowbase.user.dto.UserUpdateDto;
+import com.stowbase.user.entity.User;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import java.util.Collection;

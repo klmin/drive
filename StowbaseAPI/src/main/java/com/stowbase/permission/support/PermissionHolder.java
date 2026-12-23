@@ -1,4 +1,4 @@
-package com.thinkfree.drive.permission.support;
+package com.stowbase.permission.support;
 
 public interface PermissionHolder {
     Boolean getCanView();

@@ -1,17 +1,17 @@
-package com.thinkfree.drive.user.quota.alert.state.service.impl;
+package com.stowbase.user.quota.alert.state.service.impl;
 
 
-import com.thinkfree.drive.user.quota.alert.state.converter.UserQuotaAlertStateConverter;
-import com.thinkfree.drive.user.quota.alert.state.dto.UserQuotaAlertStateEvaluateDto;
-import com.thinkfree.drive.user.quota.alert.state.entity.UserQuotaAlertState;
-import com.thinkfree.drive.user.quota.alert.state.enums.QuotaThreshold;
-import com.thinkfree.drive.user.quota.alert.state.exception.UserQuotaAlertStateErrorCode;
-import com.thinkfree.drive.user.quota.alert.state.model.UserQuotaUsage;
-import com.thinkfree.drive.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
-import com.thinkfree.drive.user.quota.alert.state.result.UserQuotaAlertStateUpsertResult;
-import com.thinkfree.drive.user.quota.alert.state.service.UserQuotaAlertStateService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.user.quota.alert.state.converter.UserQuotaAlertStateConverter;
+import com.stowbase.user.quota.alert.state.dto.UserQuotaAlertStateEvaluateDto;
+import com.stowbase.user.quota.alert.state.entity.UserQuotaAlertState;
+import com.stowbase.user.quota.alert.state.enums.QuotaThreshold;
+import com.stowbase.user.quota.alert.state.exception.UserQuotaAlertStateErrorCode;
+import com.stowbase.user.quota.alert.state.model.UserQuotaUsage;
+import com.stowbase.user.quota.alert.state.repository.UserQuotaAlertStateRepository;
+import com.stowbase.user.quota.alert.state.result.UserQuotaAlertStateUpsertResult;
+import com.stowbase.user.quota.alert.state.service.UserQuotaAlertStateService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,7 +32,7 @@ public class DefaultUserQuotaAlertStateService implements UserQuotaAlertStateSer
     
     private void upsert(UserQuotaAlertState entity){
         var upsertResult = userQuotaAlertStateRepository.upsert(entity);
-        DriveAssert.throwIfZero(upsertResult, UserQuotaAlertStateErrorCode.UPSERT_FAIL);
+        StowbaseAssert.throwIfZero(upsertResult, UserQuotaAlertStateErrorCode.UPSERT_FAIL);
     }
     
     @Override

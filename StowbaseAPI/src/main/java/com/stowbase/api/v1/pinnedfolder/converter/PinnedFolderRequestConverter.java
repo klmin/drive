@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.pinnedfolder.converter;
+package com.stowbase.api.v1.pinnedfolder.converter;
 
-import com.thinkfree.drive.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
-import com.thinkfree.drive.pinnedfolder.dto.PinnedFolderSaveDto;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderDeleteQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderListQuery;
+import com.stowbase.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
+import com.stowbase.pinnedfolder.dto.PinnedFolderSaveDto;
+import com.stowbase.pinnedfolder.query.PinnedFolderDeleteQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderListQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

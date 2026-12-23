@@ -1,11 +1,11 @@
-package com.thinkfree.drive.oauth2.connection.controller;
+package com.stowbase.oauth2.connection.controller;
 
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.oauth2.connection.response.OAuth2ConnectionResponse;
-import com.thinkfree.drive.oauth2.connection.usecase.OAuth2ConnectionUseCase;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.oauth2.connection.response.OAuth2ConnectionResponse;
+import com.stowbase.oauth2.connection.usecase.OAuth2ConnectionUseCase;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import java.util.List;
 
 /**
  * 연동 앱 관리 API — 로그인 사용자가 자신의 OAuth 연결(MCP 클라이언트 등)을 조회·해제한다.
- * /api/v1 경로라 기존 /api 시큐리티 체인(Drive JWT 인증)을 그대로 탄다.
+ * /api/v1 경로라 기존 /api 시큐리티 체인(Stowbase JWT 인증)을 그대로 탄다.
  * 해제는 connection 행 + SAS 인가(refresh)·동의 행을 지우며, 기발급 access 토큰은
  * /mcp 필터의 연결 검증이 즉시 차단한다 (MCP_OAUTH_CONNECTIONS_HANDOFF.md).
  */

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.mfa.registry;
+package com.stowbase.mfa.registry;
 
-import com.thinkfree.drive.mfa.handler.MfaHandler;
-import com.thinkfree.drive.user.enums.MfaMethod;
+import com.stowbase.mfa.handler.MfaHandler;
+import com.stowbase.user.enums.MfaMethod;
 import org.springframework.stereotype.Component;
 
 import java.util.EnumMap;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.upload.session.enums;
+package com.stowbase.upload.session.enums;
 
 /**
  * 업로드 세션 상태(docs/design/upload-session-redesign.md §5.1).

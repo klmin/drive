@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.auth.mfa.controller;
+package com.stowbase.api.v1.auth.mfa.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.auth.mfa.request.MfaConfirmRequest;
-import com.thinkfree.drive.api.v1.auth.mfa.request.MfaSetupRequest;
-import com.thinkfree.drive.api.v1.auth.mfa.request.MfaVerifyRequest;
-import com.thinkfree.drive.user.enums.MfaMethod;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.auth.mfa.request.MfaConfirmRequest;
+import com.stowbase.api.v1.auth.mfa.request.MfaSetupRequest;
+import com.stowbase.api.v1.auth.mfa.request.MfaVerifyRequest;
+import com.stowbase.user.enums.MfaMethod;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -26,7 +26,7 @@ class AuthMfaControllerTest extends AbstractMvcTest {
     }
     
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_011) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_011) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void setup(){
         
         String t = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX3NlcSI6Njk2LCJ0eXBlIjoibWZhX3NldHVwX2NoYWxsZW5nZSIsImlhdCI6MTc3NDM0MDA1OCwiZXhwIjoxNzc0MzQwMzU4fQ.hYE3F1wMBry_tTQrh1Je_40k7TlWN_iNoUbhcT5TMZg";
@@ -43,7 +43,7 @@ class AuthMfaControllerTest extends AbstractMvcTest {
     }
     
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_011) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_011) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void confirm(){
         String t = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX3NlcSI6Njk2LCJ0eXBlIjoibWZhX2NvbmZpcm1fY2hhbGxlbmdlIiwiaWF0IjoxNzc0MzQwMTQ5LCJleHAiOjE3NzQzNDAzMjl9.fdYBUr2IerkzA6AepHMzTJifKA23ttpPeK9rPhBtcro";
         String c = "932422";
@@ -59,7 +59,7 @@ class AuthMfaControllerTest extends AbstractMvcTest {
     }
     
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_011) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_011) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void verifyMfa() {
         String t = "eyJhbGciOiJIUzI1NiJ9.eyJ1c2VyX3NlcSI6Njk2LCJ0eXBlIjoibWZhX2NoYWxsZW5nZSIsImlhdCI6MTc3NDM0MDM2NCwiZXhwIjoxNzc0MzQwNDg0fQ.Pb9toayllOLkWvYnBHCpzLGsDX5RBgpDJVa13-WrF7Y";
         String c = "271819";

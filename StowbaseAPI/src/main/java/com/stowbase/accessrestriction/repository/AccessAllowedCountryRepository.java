@@ -1,6 +1,6 @@
-package com.thinkfree.drive.accessrestriction.repository;
+package com.stowbase.accessrestriction.repository;
 
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedCountry;
+import com.stowbase.accessrestriction.entity.AccessAllowedCountry;
 
 import java.util.List;
 

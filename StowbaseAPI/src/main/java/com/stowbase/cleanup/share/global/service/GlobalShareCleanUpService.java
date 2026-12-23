@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.share.global.service;
+package com.stowbase.cleanup.share.global.service;
 
 public interface GlobalShareCleanUpService {
 
@@ -10,5 +10,5 @@ public interface GlobalShareCleanUpService {
      * stripOtherTenantTargets / deleteOtherTenantMeta)는 scope별·테넌트외부 선별 쿼리로 처리한다.
      * (PUBLIC scope 는 share_type 3값 마이그레이션 전까지 대상 행 0건)
      */
-    void apply(Integer tenantSeq, com.thinkfree.drive.cleanup.share.global.plan.ShareCleanupPlan plan);
+    void apply(Integer tenantSeq, com.stowbase.cleanup.share.global.plan.ShareCleanupPlan plan);
 }

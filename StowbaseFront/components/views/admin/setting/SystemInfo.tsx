@@ -83,7 +83,7 @@ export default function SystemInfo() {
 
     const clientDomainInputRef = useRef<HTMLInputElement>(null);
 
-    const PLACEHOLDER_CLIENT_DOMAIN = 'ex) drive.example.com / http://drive.example.com';
+    const PLACEHOLDER_CLIENT_DOMAIN = 'ex) stowbase.example.com / http://stowbase.example.com';
 
     const closeAllEditMode = useCallback(() => {
         setClientDomainChange(false);

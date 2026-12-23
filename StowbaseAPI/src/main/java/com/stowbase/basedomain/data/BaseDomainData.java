@@ -1,6 +1,6 @@
-package com.thinkfree.drive.basedomain.data;
+package com.stowbase.basedomain.data;
 
-import com.thinkfree.drive.basedomain.address.BaseDomainAddress;
+import com.stowbase.basedomain.address.BaseDomainAddress;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

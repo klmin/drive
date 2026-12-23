@@ -1,8 +1,8 @@
-package com.thinkfree.drive.superadmin.security;
+package com.stowbase.superadmin.security;
 
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.superadmin.properties.SuperAdminIpProperty;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.superadmin.properties.SuperAdminIpProperty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

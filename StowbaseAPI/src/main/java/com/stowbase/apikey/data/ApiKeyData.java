@@ -1,7 +1,7 @@
-package com.thinkfree.drive.apikey.data;
+package com.stowbase.apikey.data;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.user.enums.RoleType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

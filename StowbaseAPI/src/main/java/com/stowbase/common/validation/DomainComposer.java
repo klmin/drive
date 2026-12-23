@@ -1,7 +1,7 @@
-package com.thinkfree.drive.common.validation;
+package com.stowbase.common.validation;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.exception.TenantErrorCode;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;

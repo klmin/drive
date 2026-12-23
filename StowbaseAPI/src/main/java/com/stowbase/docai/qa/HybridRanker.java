@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
-import com.thinkfree.drive.docai.index.ChunkHit;
+import com.stowbase.docai.index.ChunkHit;
 
 import java.util.Comparator;
 import java.util.LinkedHashMap;

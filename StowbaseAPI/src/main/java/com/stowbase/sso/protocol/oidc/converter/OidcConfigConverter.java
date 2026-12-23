@@ -1,8 +1,8 @@
-package com.thinkfree.drive.sso.protocol.oidc.converter;
+package com.stowbase.sso.protocol.oidc.converter;
 
-import com.thinkfree.drive.sso.protocol.data.SsoLoginConfigData;
-import com.thinkfree.drive.sso.protocol.oidc.dto.SsoOidcConfigDto;
-import com.thinkfree.drive.sso.protocol.oidc.entity.SsoOidcConfig;
+import com.stowbase.sso.protocol.data.SsoLoginConfigData;
+import com.stowbase.sso.protocol.oidc.dto.SsoOidcConfigDto;
+import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

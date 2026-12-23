@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.auth.controller;
+package com.stowbase.api.v1.auth.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -11,26 +11,26 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.api.v1.auth.request.EntryKeyVerifyRequest;
-import com.thinkfree.drive.api.v1.auth.request.LoginRequest;
-import com.thinkfree.drive.api.v1.auth.response.AnonymousLoginResponse;
-import com.thinkfree.drive.api.v1.auth.response.AuthLoginResponse;
-import com.thinkfree.drive.api.v1.auth.response.LoginResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoJwtLoginResponse;
-import com.thinkfree.drive.api.v1.auth.sso.response.SsoSessionResponse;
-import com.thinkfree.drive.api.v1.auth.usecase.AuthUseCase;
-import com.thinkfree.drive.api.v1.token.controller.TokenReissueController;
-import com.thinkfree.drive.api.v1.token.response.TokenResponse;
-import com.thinkfree.drive.api.v1.token.usecase.TokenReissueUseCase;
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.auth.cookie.AuthCookieProperty;
-import com.thinkfree.drive.auth.properties.JwtProperty;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.filter.TenantPathRequestWrapper;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.v1.auth.request.EntryKeyVerifyRequest;
+import com.stowbase.api.v1.auth.request.LoginRequest;
+import com.stowbase.api.v1.auth.response.AnonymousLoginResponse;
+import com.stowbase.api.v1.auth.response.AuthLoginResponse;
+import com.stowbase.api.v1.auth.response.LoginResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoJwtLoginResponse;
+import com.stowbase.api.v1.auth.sso.response.SsoSessionResponse;
+import com.stowbase.api.v1.auth.usecase.AuthUseCase;
+import com.stowbase.api.v1.token.controller.TokenReissueController;
+import com.stowbase.api.v1.token.response.TokenResponse;
+import com.stowbase.api.v1.token.usecase.TokenReissueUseCase;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.auth.cookie.AuthCookieProperty;
+import com.stowbase.auth.properties.JwtProperty;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.filter.TenantPathRequestWrapper;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Duration;
@@ -64,7 +64,7 @@ class AuthCookieIssueTest {
     void setUp() {
         authUseCase = mock(AuthUseCase.class);
         authController = new AuthController(
-                authUseCase, authCookieManager, mock(com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard.class));
+                authUseCase, authCookieManager, mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class));
         request = new TenantPathRequestWrapper(
                 new MockHttpServletRequest("POST", "/t/acme/api/v1/auth/login"), "/t/acme");
         response = new MockHttpServletResponse();
@@ -101,16 +101,16 @@ class AuthCookieIssueTest {
     class Login {
 
         @Test
-        @DisplayName("사용자 로그인 — DRIVE_AT/RT_USER, 테넌트 Path")
+        @DisplayName("사용자 로그인 — STOWBASE_AT/RT_USER, 테넌트 Path")
         void userLogin() {
             when(authUseCase.login(any())).thenReturn(loginResponse());
 
-            authController.login(new LoginRequest("user@thinkfree.com", "pw"), request, response);
+            authController.login(new LoginRequest("user@example.com", "pw"), request, response);
 
             assertThat(setCookies()).hasSize(2);
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_USER=at;").contains("Path=/t/acme/;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_USER=at;").contains("Path=/t/acme/;");
             assertThat(setCookies().get(1))
-                    .startsWith("DRIVE_RT_USER=rt;")
+                    .startsWith("STOWBASE_RT_USER=rt;")
                     .contains("Path=/t/acme/api/v1/token/reissue;");
         }
 
@@ -121,46 +121,46 @@ class AuthCookieIssueTest {
             when(challenge.httpStatus()).thenReturn(HttpStatus.PRECONDITION_REQUIRED);
             when(authUseCase.login(any())).thenReturn(challenge);
 
-            authController.login(new LoginRequest("user@thinkfree.com", "pw"), request, response);
+            authController.login(new LoginRequest("user@example.com", "pw"), request, response);
 
             assertThat(setCookies()).isEmpty();
         }
 
         @Test
-        @DisplayName("관리자 로그인 — DRIVE_AT/RT_ADMIN")
+        @DisplayName("관리자 로그인 — STOWBASE_AT/RT_ADMIN")
         void adminLogin() {
             when(authUseCase.adminLogin(any())).thenReturn(loginResponse());
 
-            authController.adminLogin(new LoginRequest("admin@thinkfree.com", "pw"), request, response);
+            authController.adminLogin(new LoginRequest("admin@example.com", "pw"), request, response);
 
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ADMIN=at;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_ADMIN=rt;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_ADMIN=at;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_ADMIN=rt;");
         }
 
         @Test
-        @DisplayName("슈퍼관리자 로그인 — DRIVE_AT/RT_SUPER, Path 는 테넌트 접두 없음")
+        @DisplayName("슈퍼관리자 로그인 — STOWBASE_AT/RT_SUPER, Path 는 테넌트 접두 없음")
         void superAdminLogin() {
             when(authUseCase.superAdminLogin(any())).thenReturn(loginResponse());
 
-            authController.superAdminLogin(new LoginRequest("super@thinkfree.com", "pw"), request, response);
+            authController.superAdminLogin(new LoginRequest("super@example.com", "pw"), request, response);
 
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_SUPER=at;").contains("Path=/;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_SUPER=rt;").contains("Path=/api/v1/token/reissue;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_SUPER=at;").contains("Path=/;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_SUPER=rt;").contains("Path=/api/v1/token/reissue;");
         }
 
         @Test
-        @DisplayName("슈퍼관리자의 테넌트 관리자 진입 — 그 테넌트 경로의 DRIVE_AT/RT_ADMIN")
+        @DisplayName("슈퍼관리자의 테넌트 관리자 진입 — 그 테넌트 경로의 STOWBASE_AT/RT_ADMIN")
         void entryKey() {
             when(authUseCase.loginWithEntryKey(anyString())).thenReturn(loginResponse());
             authController.verifyAdminEntryKey(new EntryKeyVerifyRequest("entry-key"), request, response);
 
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ADMIN=at;").contains("Path=/t/acme/;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_ADMIN=rt;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_ADMIN=at;").contains("Path=/t/acme/;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_ADMIN=rt;");
         }
     }
 
     @Nested
-    @DisplayName("로그아웃 — X-Drive-Role 로 고른 역할의 쿠키만 삭제")
+    @DisplayName("로그아웃 — X-Stowbase-Role 로 고른 역할의 쿠키만 삭제")
     class Logout {
 
         @Test
@@ -168,15 +168,15 @@ class AuthCookieIssueTest {
         void expiresCookiesOfRole() {
             MockHttpServletRequest raw = new MockHttpServletRequest("POST", "/t/acme/api/v1/auth/logout");
             raw.addHeader(AuthCookieManager.ROLE_HEADER, "ADMIN");
-            raw.setCookies(new Cookie("DRIVE_AT_ADMIN", "admin-at"), new Cookie("DRIVE_AT_USER", "user-at"));
+            raw.setCookies(new Cookie("STOWBASE_AT_ADMIN", "admin-at"), new Cookie("STOWBASE_AT_USER", "user-at"));
             HttpServletRequest logoutRequest = new TenantPathRequestWrapper(raw, "/t/acme");
 
             authController.logout(logoutRequest, response);
 
             verify(authUseCase).logout("admin-at", logoutRequest);
             assertThat(setCookies()).hasSize(2);
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ADMIN=;").contains("Path=/t/acme/;", "Max-Age=0;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_ADMIN=;").contains("Max-Age=0;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_ADMIN=;").contains("Path=/t/acme/;", "Max-Age=0;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_ADMIN=;").contains("Max-Age=0;");
         }
 
         @Test
@@ -192,7 +192,7 @@ class AuthCookieIssueTest {
         }
 
         @Test
-        @DisplayName("X-Drive-Role 이 없으면 어느 쿠키인지 알 수 없어 아무것도 하지 않는다")
+        @DisplayName("X-Stowbase-Role 이 없으면 어느 쿠키인지 알 수 없어 아무것도 하지 않는다")
         void noRoleHeader() {
             authController.logout(new MockHttpServletRequest("POST", "/api/v1/auth/logout"), response);
 
@@ -219,26 +219,26 @@ class AuthCookieIssueTest {
 
         private CustomUserDetails user(RoleType role) {
             return new CustomUserDetails(
-                    new UserDetailDto(1, "u@thinkfree.com", "u", role.getAuthority(), AuthSource.INTERNAL, 1));
+                    new UserDetailDto(1, "u@example.com", "u", role.getAuthority(), AuthSource.INTERNAL, 1));
         }
 
         @Test
-        @DisplayName("X-Drive-Role 헤더 역할의 refresh 쿠키로 재발급하고 같은 역할 쿠키로 발급")
+        @DisplayName("X-Stowbase-Role 헤더 역할의 refresh 쿠키로 재발급하고 같은 역할 쿠키로 발급")
         void byHeader() {
             reissueRequest.addHeader(AuthCookieManager.ROLE_HEADER, "ADMIN");
-            reissueRequest.setCookies(new Cookie("DRIVE_RT_USER", "user-rt"), new Cookie("DRIVE_RT_ADMIN", "admin-rt"));
+            reissueRequest.setCookies(new Cookie("STOWBASE_RT_USER", "user-rt"), new Cookie("STOWBASE_RT_ADMIN", "admin-rt"));
 
             reissueController.reissueTokens(user(RoleType.SUPER_ADMIN), reissueRequest, response);
 
             verify(useCase).reissueTokens(1, "admin-rt", reissueRequest);
-            assertThat(setCookies().get(0)).startsWith("DRIVE_AT_ADMIN=new-at;");
-            assertThat(setCookies().get(1)).startsWith("DRIVE_RT_ADMIN=new-rt;");
+            assertThat(setCookies().get(0)).startsWith("STOWBASE_AT_ADMIN=new-at;");
+            assertThat(setCookies().get(1)).startsWith("STOWBASE_RT_ADMIN=new-rt;");
         }
 
         @Test
         @DisplayName("헤더나 그 역할의 refresh 쿠키가 없으면 AUTH_INVALID_TOKEN, 쿠키 발급 없음")
         void missingHeaderOrCookie() {
-            reissueRequest.setCookies(new Cookie("DRIVE_RT_USER", "user-rt"));
+            reissueRequest.setCookies(new Cookie("STOWBASE_RT_USER", "user-rt"));
             assertThatThrownBy(() -> reissueController.reissueTokens(user(RoleType.USER), reissueRequest, response))
                     .isInstanceOf(ApiRuntimeException.class);
 

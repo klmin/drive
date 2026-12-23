@@ -1,7 +1,7 @@
-package com.thinkfree.drive.common.validation;
+package com.stowbase.common.validation;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.exception.TenantErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,7 +17,7 @@ class DomainComposerTest {
     @ParameterizedTest
     @ValueSource(strings = {"acme", "default", "a-b", "a1.b2", "tenant-01",
             // 루트 라우트와 같은 이름도 허용 — /t/{slug} 마커 문법이라 예약어가 없다
-            "drive", "api", "mcp", "oauth2", "t"})
+            "stowbase", "api", "mcp", "oauth2", "t"})
     @DisplayName("정상 서브도메인은 그대로 반환 (예약어 없음)")
     void acceptsValid(String subdomain) {
         assertThat(DomainComposer.isValidSubdomain(subdomain)).isTrue();
@@ -45,15 +45,15 @@ class DomainComposerTest {
     @Test
     @DisplayName("compose — subdomain 이 비면 베이스 자체")
     void compose() {
-        assertThat(DomainComposer.compose("acme", "drive.thinkfree.com")).isEqualTo("acme.drive.thinkfree.com");
-        assertThat(DomainComposer.compose("", "drive.thinkfree.com")).isEqualTo("drive.thinkfree.com");
-        assertThat(DomainComposer.compose(null, "drive.thinkfree.com")).isEqualTo("drive.thinkfree.com");
+        assertThat(DomainComposer.compose("acme", "stowbase.example.com")).isEqualTo("acme.stowbase.example.com");
+        assertThat(DomainComposer.compose("", "stowbase.example.com")).isEqualTo("stowbase.example.com");
+        assertThat(DomainComposer.compose(null, "stowbase.example.com")).isEqualTo("stowbase.example.com");
     }
 
     @Test
     @DisplayName("extractLeadingSubdomain — 첫 라벨, 점 없는 호스트(localhost)·IPv4 는 null(루트 테넌트)")
     void extractLeadingSubdomain() {
-        assertThat(DomainComposer.extractLeadingSubdomain("drive.example.com")).isEqualTo("drive");
+        assertThat(DomainComposer.extractLeadingSubdomain("stowbase.example.com")).isEqualTo("stowbase");
         assertThat(DomainComposer.extractLeadingSubdomain("acme.localhost")).isEqualTo("acme");
         assertThat(DomainComposer.extractLeadingSubdomain("localhost")).isNull();
         assertThat(DomainComposer.extractLeadingSubdomain("192.168.0.10")).as("첫 옥텟 192 는 서브도메인이 아님").isNull();

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.starred.query;
+package com.stowbase.starred.query;
 
 import lombok.Builder;
 import lombok.Getter;

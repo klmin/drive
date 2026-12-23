@@ -1,5 +1,5 @@
 -- k6 데이터량 스크립트가 쓰는 사용자별 번호 — 결과를 volume/ids.json 으로 저장한다(생성 파일, 커밋하지 않는다)
---   docker compose exec -T loadtest-db psql -U drive_load -d drive_load -At < k6/volume/ids.sql > k6/volume/ids.json
+--   docker compose exec -T loadtest-db psql -U stowbase_load -d stowbase_load -At < k6/volume/ids.sql > k6/volume/ids.json
 -- seq: 사용자 번호, folder: seed 폴더, big: big-folder, deep: deep-30, file: 루트 파일, volFolders: 루트 폴더 500개
 select json_object_agg(u.user_id, json_build_object(
   'seq',    u.user_seq,

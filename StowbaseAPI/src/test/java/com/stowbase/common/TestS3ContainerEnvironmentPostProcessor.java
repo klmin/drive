@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.EnvironmentPostProcessor;
@@ -10,7 +10,7 @@ import org.testcontainers.containers.GenericContainer;
 import java.util.Map;
 
 /**
- * {@code drive.test.s3-container.enabled=true}(application-test.yml) 이면 공용 RustFS 컨테이너({@link TestS3Container#shared()})를 띄우고
+ * {@code stowbase.test.s3-container.enabled=true}(application-test.yml) 이면 공용 RustFS 컨테이너({@link TestS3Container#shared()})를 띄우고
  * {@code storage.connection.*} 를 그 컨테이너로 덮어쓴다.
  * <p>
  * 설정 파일(ConfigData) 을 읽은 뒤에 돌아야 프로필별 값을 볼 수 있어 가장 늦은 순서로 둔다.
@@ -19,7 +19,7 @@ import java.util.Map;
  */
 public class TestS3ContainerEnvironmentPostProcessor implements EnvironmentPostProcessor, Ordered {
 
-    static final String ENABLED = "drive.test.s3-container.enabled";
+    static final String ENABLED = "stowbase.test.s3-container.enabled";
     static final String SOURCE_NAME = "testS3Container";
 
     @Override

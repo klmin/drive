@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.response;
+package com.stowbase.api.response;
 
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.MediaType;

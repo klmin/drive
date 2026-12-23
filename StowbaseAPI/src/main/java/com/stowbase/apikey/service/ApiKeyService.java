@@ -1,7 +1,7 @@
-package com.thinkfree.drive.apikey.service;
+package com.stowbase.apikey.service;
 
-import com.thinkfree.drive.apikey.dto.ApiKeySaveDto;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
+import com.stowbase.apikey.dto.ApiKeySaveDto;
+import com.stowbase.apikey.enums.ApiKeyStatus;
 
 import java.time.Duration;
 import java.time.Instant;

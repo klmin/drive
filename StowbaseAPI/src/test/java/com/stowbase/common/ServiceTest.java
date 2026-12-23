@@ -1,20 +1,20 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auth.token.refresh.repository.RefreshTokenRepository;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.repository.UserQueryRepository;
-import com.thinkfree.drive.user.repository.UserRepository;
-import com.thinkfree.drive.user.role.entity.UserRole;
-import com.thinkfree.drive.user.role.repository.UserRoleRepository;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.auth.token.refresh.repository.RefreshTokenRepository;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.repository.UserQueryRepository;
+import com.stowbase.user.repository.UserRepository;
+import com.stowbase.user.role.entity.UserRole;
+import com.stowbase.user.role.repository.UserRoleRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @Transactional
 public class ServiceTest {
     @Autowired

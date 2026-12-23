@@ -1,26 +1,26 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.thinkfree.drive.global.ratelimit.ApiClientRateLimitGuard;
-import com.thinkfree.drive.global.ratelimit.RateLimitExceededException;
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.security.CustomUserDetailsService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.mcp.constants.McpConstants;
-import com.thinkfree.drive.mcp.util.McpUrls;
-import com.thinkfree.drive.oauth2.connection.service.OAuth2ClientConnectionService;
-import com.thinkfree.drive.oauth2.constants.OAuth2Constants;
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.oauth2.jwk.OAuth2KeyManager;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.global.ratelimit.RateLimitExceededException;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.security.CustomUserDetailsService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.mcp.util.McpUrls;
+import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
+import com.stowbase.oauth2.constants.OAuth2Constants;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.oauth2.jwk.OAuth2KeyManager;
+import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,7 +58,7 @@ import java.util.List;
  *       발급 시 모든 키가 mcp:* 를 함께 받으므로 role과 무관하게 체인 게이트를 통과한다.
  *       MCP 설정 JSON에 고정 헤더로 선언하는 용도.</li>
  * </ul>
- * 기존 Drive 로그인 JWT(HS256)는 받지 않는다 — JWT인데 RS256이 아니면 즉시 거부.
+ * 기존 Stowbase 로그인 JWT(HS256)는 받지 않는다 — JWT인데 RS256이 아니면 즉시 거부.
  * 1st-party 로그인 세션은 /api 체인 전용이고, /mcp는 OAuth 연동·API Key로만 접근한다.
  *
  * 검증 실패 시 여기서 응답을 쓰지 않고 SecurityContext를 비운 채 체인을 계속
@@ -85,8 +85,8 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authorizationHeader = request.getHeader(HttpHeaders.AUTHORIZATION);
-        String token = (authorizationHeader != null && authorizationHeader.startsWith(DriveConstants.BEARER))
-                ? authorizationHeader.substring(DriveConstants.BEARER.length())
+        String token = (authorizationHeader != null && authorizationHeader.startsWith(StowbaseConstants.BEARER))
+                ? authorizationHeader.substring(StowbaseConstants.BEARER.length())
                 : null;
 
         try {
@@ -151,7 +151,7 @@ public class McpBearerTokenAuthenticationFilter extends OncePerRequestFilter {
      * 불투명 문자열이면 API Key로 본다.
      * DB 조회보다 파싱이 싸므로 형태 판정을 먼저 한다 (결과는 "DB 우선 조회"와 동치 —
      * JWT가 tb_api_key에 있을 수 없고 API Key는 JWT로 파싱될 수 없다).
-     * RS256이 아닌 JWT(기존 Drive 로그인 HS256 포함)는 /mcp에서 받지 않는다.
+     * RS256이 아닌 JWT(기존 Stowbase 로그인 HS256 포함)는 /mcp에서 받지 않는다.
      */
     private VerifiedToken resolveToken(String token, HttpServletRequest request) {
         SignedJWT signedJwt = parseJwt(token);

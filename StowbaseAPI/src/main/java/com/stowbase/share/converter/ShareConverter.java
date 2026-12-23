@@ -1,13 +1,13 @@
-package com.thinkfree.drive.share.converter;
+package com.stowbase.share.converter;
 
-import com.thinkfree.drive.permission.model.Permissions;
-import com.thinkfree.drive.permission.support.PermissionHolder;
-import com.thinkfree.drive.share.data.ShareUserData;
-import com.thinkfree.drive.share.dto.ShareSaveDto;
-import com.thinkfree.drive.share.dto.ShareUpdateDto;
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.query.*;
-import com.thinkfree.drive.share.target.data.ShareTargetUserData;
+import com.stowbase.permission.model.Permissions;
+import com.stowbase.permission.support.PermissionHolder;
+import com.stowbase.share.data.ShareUserData;
+import com.stowbase.share.dto.ShareSaveDto;
+import com.stowbase.share.dto.ShareUpdateDto;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.query.*;
+import com.stowbase.share.target.data.ShareTargetUserData;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

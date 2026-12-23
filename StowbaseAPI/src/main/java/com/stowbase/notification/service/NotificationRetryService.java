@@ -1,10 +1,10 @@
-package com.thinkfree.drive.notification.service;
+package com.stowbase.notification.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.notification.converter.NotificationRetryConverter;
-import com.thinkfree.drive.notification.dto.NotificationQuotaExceededDto;
-import com.thinkfree.drive.notification.exception.NotificationErrorCode;
-import com.thinkfree.drive.retry.RetryUtil;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.notification.converter.NotificationRetryConverter;
+import com.stowbase.notification.dto.NotificationQuotaExceededDto;
+import com.stowbase.notification.exception.NotificationErrorCode;
+import com.stowbase.retry.RetryUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;

@@ -1,14 +1,14 @@
-package com.thinkfree.drive.auditlog.aspect;
-import com.thinkfree.drive.common.AuditMockTest;
+package com.stowbase.auditlog.aspect;
+import com.stowbase.common.AuditMockTest;
 
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.context.AuditLogContext;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auditlog.enums.EventCategory;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
-import com.thinkfree.drive.auditlog.sender.AuditLogSender;
-import com.thinkfree.drive.auditlog.validator.AuditLogPayloadValidator;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.context.AuditLogContext;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.auditlog.enums.EventCategory;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.sender.AuditLogSender;
+import com.stowbase.auditlog.validator.AuditLogPayloadValidator;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

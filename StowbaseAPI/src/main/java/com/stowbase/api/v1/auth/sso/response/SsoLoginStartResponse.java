@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.auth.sso.response;
+package com.stowbase.api.v1.auth.sso.response;
 
 /**
  * SSO 로그인 시작 응답 — 성공이면 IdP 로, 실패면 콜백과 같이 오류 세션 토큰을 들고 프론트로 보낸다.

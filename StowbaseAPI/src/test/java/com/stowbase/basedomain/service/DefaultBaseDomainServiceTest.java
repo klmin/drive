@@ -1,12 +1,12 @@
-package com.thinkfree.drive.basedomain.service;
+package com.stowbase.basedomain.service;
 
-import com.thinkfree.drive.basedomain.converter.BaseDomainConverter;
-import com.thinkfree.drive.basedomain.entity.BaseDomain;
-import com.thinkfree.drive.basedomain.exception.BaseDomainErrorCode;
-import com.thinkfree.drive.basedomain.repository.BaseDomainRepository;
-import com.thinkfree.drive.basedomain.result.BaseDomainUpsertResult;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.basedomain.converter.BaseDomainConverter;
+import com.stowbase.basedomain.entity.BaseDomain;
+import com.stowbase.basedomain.exception.BaseDomainErrorCode;
+import com.stowbase.basedomain.repository.BaseDomainRepository;
+import com.stowbase.basedomain.result.BaseDomainUpsertResult;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -74,11 +74,11 @@ class DefaultBaseDomainServiceTest {
     @Test
     @DisplayName("스킴 기본 포트(https:443)는 저장하지 않는다")
     void dropsDefaultPort() {
-        when(strategy.isAcceptableBaseDomain("drive.example.com")).thenReturn(true);
+        when(strategy.isAcceptableBaseDomain("stowbase.example.com")).thenReturn(true);
 
-        service.upsert("https://drive.example.com:443");
+        service.upsert("https://stowbase.example.com:443");
 
-        verify(converter).toUpsertBaseDomain(eq("drive.example.com"), eq("https"), isNull(), anyInt());
+        verify(converter).toUpsertBaseDomain(eq("stowbase.example.com"), eq("https"), isNull(), anyInt());
     }
 
     @Test
@@ -96,7 +96,7 @@ class DefaultBaseDomainServiceTest {
     @Test
     @DisplayName("모양이 틀리면(경로 포함) 전략을 부르지 않고 INVALID_BASE_DOMAIN")
     void rejectsMalformedBeforeStrategy() {
-        assertThatThrownBy(() -> service.upsert("https://drive.example.com/app"))
+        assertThatThrownBy(() -> service.upsert("https://stowbase.example.com/app"))
                 .isInstanceOf(ApiRuntimeException.class)
                 .satisfies(e -> assertThat(((ApiRuntimeException) e).getCode()).isEqualTo(BaseDomainErrorCode.INVALID_BASE_DOMAIN));
         verify(strategy, never()).isAcceptableBaseDomain(anyString());

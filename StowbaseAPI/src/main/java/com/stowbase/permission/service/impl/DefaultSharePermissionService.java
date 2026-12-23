@@ -1,10 +1,10 @@
-package com.thinkfree.drive.permission.service.impl;
+package com.stowbase.permission.service.impl;
 
-import com.thinkfree.drive.permission.enums.PermissionErrorCode;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.service.SharePermissionFindService;
-import com.thinkfree.drive.permission.service.SharePermissionService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.permission.enums.PermissionErrorCode;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.service.SharePermissionFindService;
+import com.stowbase.permission.service.SharePermissionService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +24,7 @@ public class DefaultSharePermissionService implements SharePermissionService {
         var resourcePermission = sharePermissionFindService.findResourcePermission(shareSeq, userSeq, requestUserSeq, false);
         
         var isShare = sharePermissionType.has(resourcePermission.getPermissions());
-        DriveAssert.throwIfFalse(isShare, PermissionErrorCode.ACCESS_DENIED);
+        StowbaseAssert.throwIfFalse(isShare, PermissionErrorCode.ACCESS_DENIED);
         
     }
 }

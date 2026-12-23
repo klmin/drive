@@ -1,6 +1,6 @@
-package com.thinkfree.drive.smtpconfig.repository;
+package com.stowbase.smtpconfig.repository;
 
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

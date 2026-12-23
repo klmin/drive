@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.connection.dto;
+package com.stowbase.oauth2.connection.dto;
 
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;

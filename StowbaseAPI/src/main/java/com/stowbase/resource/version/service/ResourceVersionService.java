@@ -1,11 +1,11 @@
-package com.thinkfree.drive.resource.version.service;
+package com.stowbase.resource.version.service;
 
-import com.thinkfree.drive.resource.version.dto.ResourceVersionSaveDto;
-import com.thinkfree.drive.resource.version.result.ResourceVersionDeleteAllResult;
-import com.thinkfree.drive.resource.version.result.ResourceVersionDeleteResult;
-import com.thinkfree.drive.resource.version.result.ResourceVersionPushResult;
-import com.thinkfree.drive.resource.version.result.ResourceVersionSaveResult;
-import com.thinkfree.drive.resource.version.result.ResourceVersionStatsResult;
+import com.stowbase.resource.version.dto.ResourceVersionSaveDto;
+import com.stowbase.resource.version.result.ResourceVersionDeleteAllResult;
+import com.stowbase.resource.version.result.ResourceVersionDeleteResult;
+import com.stowbase.resource.version.result.ResourceVersionPushResult;
+import com.stowbase.resource.version.result.ResourceVersionSaveResult;
+import com.stowbase.resource.version.result.ResourceVersionStatsResult;
 
 import java.util.Collection;
 import java.util.List;

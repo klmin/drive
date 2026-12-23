@@ -1,41 +1,41 @@
-package com.thinkfree.drive.sso.service;
+package com.stowbase.sso.service;
 
 import com.nimbusds.jwt.JWTParser;
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auth.result.LoginTokenResult;
-import com.thinkfree.drive.auth.service.AuthService;
-import com.thinkfree.drive.auth.service.LoginTokenIssuer;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantGuard;
-import com.thinkfree.drive.mfa.result.MfaSetupChallengeResult;
-import com.thinkfree.drive.mfa.service.MfaService;
-import com.thinkfree.drive.restclient.config.RestClientFactory;
-import com.thinkfree.drive.sso.converter.SsoConverter;
-import com.thinkfree.drive.sso.exception.SsoErrorCode;
-import com.thinkfree.drive.sso.identity.converter.UserSsoIdentityConverter;
-import com.thinkfree.drive.sso.identity.data.UserSsoIdentityData;
-import com.thinkfree.drive.sso.identity.service.UserSsoIdentityFindService;
-import com.thinkfree.drive.sso.identity.service.UserSsoIdentityService;
-import com.thinkfree.drive.sso.protocol.jwt.data.SsoJwtConfigData;
-import com.thinkfree.drive.sso.protocol.jwt.service.SsoJwtConfigFindService;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
-import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
-import com.thinkfree.drive.sso.result.SsoJwtLoginResult;
-import com.thinkfree.drive.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.MfaStatus;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.result.LoginTokenResult;
+import com.stowbase.auth.service.AuthService;
+import com.stowbase.auth.service.LoginTokenIssuer;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantGuard;
+import com.stowbase.mfa.result.MfaSetupChallengeResult;
+import com.stowbase.mfa.service.MfaService;
+import com.stowbase.restclient.config.RestClientFactory;
+import com.stowbase.sso.converter.SsoConverter;
+import com.stowbase.sso.exception.SsoErrorCode;
+import com.stowbase.sso.identity.converter.UserSsoIdentityConverter;
+import com.stowbase.sso.identity.data.UserSsoIdentityData;
+import com.stowbase.sso.identity.service.UserSsoIdentityFindService;
+import com.stowbase.sso.identity.service.UserSsoIdentityService;
+import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;
+import com.stowbase.sso.protocol.jwt.service.SsoJwtConfigFindService;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.provider.service.SsoProviderFindService;
+import com.stowbase.sso.result.SsoJwtLoginResult;
+import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.MfaStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.service.UserFindService;
 import java.security.KeyFactory;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.X509EncodedKeySpec;
@@ -75,7 +75,7 @@ public class SsoJwtLoginService {
     private final LoginAuditService loginAuditService;
     private final RestClientFactory restClientFactory;
 
-    public SsoJwtLoginResult login(String externalToken, String driveAccessToken, int tenantSeq) {
+    public SsoJwtLoginResult login(String externalToken, String stowbaseAccessToken, int tenantSeq) {
 
         String issuer = extractIssuerUnsafe(externalToken);
 
@@ -116,7 +116,7 @@ public class SsoJwtLoginService {
         String emailClaimName = config.getEmailClaimName();
         String email = StringUtils.hasText(emailClaimName)
                 ? jwt.getClaimAsString(emailClaimName)
-                : jwt.getClaimAsString(DriveConstants.EMAIL);
+                : jwt.getClaimAsString(StowbaseConstants.EMAIL);
 
         if (!StringUtils.hasText(email)) {
             log.error("[JWT SSO] email claim 없음. ssoProviderSeq: {}", config.getSsoProviderSeq());
@@ -132,13 +132,13 @@ public class SsoJwtLoginService {
 
         UserAuthData user = resolveUser(config, subject, email, tenantSeq, jwt);
 
-        var driveClaims = jwtProvider.parseIfAccessToken(driveAccessToken);
+        var stowbaseClaims = jwtProvider.parseIfAccessToken(stowbaseAccessToken);
 
-        if (driveClaims.isPresent()) {
-            if (driveClaims.get().userSeq() != user.getUserSeq()) {
+        if (stowbaseClaims.isPresent()) {
+            if (stowbaseClaims.get().userSeq() != user.getUserSeq()) {
                 log.error(
-                        "[JWT SSO] Drive 로그인 유저와 외부 JWT 유저 불일치. driveUserSeq: {}, externalEmail: {}",
-                        driveClaims.get().userSeq(),
+                        "[JWT SSO] Stowbase 로그인 유저와 외부 JWT 유저 불일치. driveUserSeq: {}, externalEmail: {}",
+                        stowbaseClaims.get().userSeq(),
                         email);
                 loginAuditService.recordLoginFailure(user);
                 throw ApiRuntimeException.type(SsoErrorCode.JWT_USER_CONFLICT);
@@ -186,7 +186,7 @@ public class SsoJwtLoginService {
             loginAuditService.recordLoginFailure(user);
             throw ApiRuntimeException.type(SsoErrorCode.IDENTITY_SUBJECT_CHANGED);
         }
-        String name = jwt.getClaimAsString(DriveConstants.NAME);
+        String name = jwt.getClaimAsString(StowbaseConstants.NAME);
         var dto = userSsoIdentityConverter.toIdentitySaveDto(
                 user.getUserSeq(), tenantSeq, config.getSsoProviderSeq(), subject, email, name);
         userSsoIdentityService.save(dto);

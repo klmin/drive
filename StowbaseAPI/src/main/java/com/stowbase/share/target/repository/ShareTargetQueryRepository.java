@@ -1,8 +1,8 @@
-package com.thinkfree.drive.share.target.repository;
+package com.stowbase.share.target.repository;
 
-import com.thinkfree.drive.share.query.ShareTargetNearestFindQuery;
-import com.thinkfree.drive.share.target.data.*;
-import com.thinkfree.drive.share.target.query.*;
+import com.stowbase.share.query.ShareTargetNearestFindQuery;
+import com.stowbase.share.target.data.*;
+import com.stowbase.share.target.query.*;
 
 import java.util.List;
 

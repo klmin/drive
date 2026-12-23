@@ -1,6 +1,6 @@
-package com.thinkfree.drive.branding.enums;
+package com.stowbase.branding.enums;
 
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.multipart.MultipartFile;
@@ -54,7 +54,7 @@ public enum BrandingImageType {
     }
     
     public String getClasspath() {
-        return BASE_PATH + DriveConstants.PATH_SEPARATOR + fileName;
+        return BASE_PATH + StowbaseConstants.PATH_SEPARATOR + fileName;
     }
     
     public static BrandingImageType fromPath(String name) {

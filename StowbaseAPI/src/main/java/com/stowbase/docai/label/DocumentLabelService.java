@@ -1,14 +1,14 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
-import com.thinkfree.drive.docai.extract.DocumentChunk;
-import com.thinkfree.drive.docai.extract.TokenEstimator;
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.summary.DocumentSummaryService;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
+import com.stowbase.docai.extract.DocumentChunk;
+import com.stowbase.docai.extract.TokenEstimator;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.summary.DocumentSummaryService;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.malware.guard.MalwareGuard;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;

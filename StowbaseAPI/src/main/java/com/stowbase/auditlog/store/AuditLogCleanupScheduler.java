@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auditlog.store;
+package com.stowbase.auditlog.store;
 
-import com.thinkfree.drive.auditlog.config.AuditLogProperty;
-import com.thinkfree.drive.scheduler.annotation.ConditionalOnBatchScheduler;
-import com.thinkfree.drive.scheduler.constants.SchedulerConstant;
+import com.stowbase.auditlog.config.AuditLogProperty;
+import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.scheduler.constants.SchedulerConstant;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.postprocess.share.service.dto;
+package com.stowbase.postprocess.share.service.dto;
 
 import lombok.Builder;
 import lombok.Getter;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.trash.repository;
+package com.stowbase.trash.repository;
 
-import com.thinkfree.drive.trash.entity.Trash;
+import com.stowbase.trash.entity.Trash;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

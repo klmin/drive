@@ -1,15 +1,15 @@
-package com.thinkfree.drive.cleanup.trash.repository;
+package com.stowbase.cleanup.trash.repository;
 
-import com.thinkfree.drive.cleanup.trash.data.TrashCleanUpTargetsData;
-import com.thinkfree.drive.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResourceItem;
-import com.thinkfree.drive.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResourceVersionItem;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByDateQuery;
-import com.thinkfree.drive.cleanup.trash.query.TrashCleanUpByUserQuery;
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbResourceVersion;
-import com.thinkfree.drive.jooq.tables.TbTrash;
-import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
+import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResourceItem;
+import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData.TrashCleanUpResourceVersionItem;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
+import com.stowbase.cleanup.trash.query.TrashCleanUpByUserQuery;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbResourceVersion;
+import com.stowbase.jooq.tables.TbTrash;
+import com.stowbase.jooq.tables.TbUser;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.RequiredArgsConstructor;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
@@ -27,11 +27,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE_VERSION;
-import static com.thinkfree.drive.jooq.Tables.TB_TRASH;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_RESOURCE_VERSION;
+import static com.stowbase.jooq.Tables.TB_TRASH;
+import static com.stowbase.jooq.Tables.TB_USER;
 import static org.jooq.impl.DSL.*;
 
 /**

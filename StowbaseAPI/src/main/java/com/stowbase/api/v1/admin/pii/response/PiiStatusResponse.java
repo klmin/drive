@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.admin.pii.response;
+package com.stowbase.api.v1.admin.pii.response;
 
-import com.thinkfree.drive.pii.policy.PiiSharePolicy;
+import com.stowbase.pii.policy.PiiSharePolicy;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Map;
 
 /**
- * @param lowThreshold 휴대전화·이메일이 이만큼 이상이면 LOW — 서버 설정(drive.pii.low-threshold)
+ * @param lowThreshold 휴대전화·이메일이 이만큼 이상이면 LOW — 서버 설정(stowbase.pii.low-threshold)
  * @param files        휴지통 밖 파일 수 — 지금 내용의 등급별(NONE·LOW·HIGH·UNSCANNED).
  */
 public record PiiStatusResponse(

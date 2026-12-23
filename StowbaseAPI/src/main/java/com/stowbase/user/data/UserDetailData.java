@@ -1,9 +1,9 @@
-package com.thinkfree.drive.user.data;
+package com.stowbase.user.data;
 
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.MfaStatus;
-import com.thinkfree.drive.user.enums.UserLanguage;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.MfaStatus;
+import com.stowbase.user.enums.UserLanguage;
+import com.stowbase.user.enums.UserStatus;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.folder.request;
+package com.stowbase.api.v1.folder.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

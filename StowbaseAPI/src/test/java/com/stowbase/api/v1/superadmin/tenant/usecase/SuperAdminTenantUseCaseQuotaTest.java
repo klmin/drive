@@ -1,15 +1,15 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.usecase;
+package com.stowbase.api.v1.superadmin.tenant.usecase;
 
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.tenant.service.TenantService;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.service.TenantService;
+import com.stowbase.user.service.UserFindService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -51,7 +51,7 @@ class SuperAdminTenantUseCaseQuotaTest {
     private UserFindService userFindService;
 
     @Mock
-    private com.thinkfree.drive.tenant.service.TenantFindService tenantFindService;
+    private com.stowbase.tenant.service.TenantFindService tenantFindService;
 
     @InjectMocks
     private SuperAdminTenantUseCase useCase;
@@ -72,7 +72,7 @@ class SuperAdminTenantUseCaseQuotaTest {
     @Test
     @DisplayName("수정 — 증가분 Ceph 호출 실패면 QUOTA_004·총 용량 저장 없음")
     void update_storageAdminFails_throwsCapacityInsufficient() {
-        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.thinkfree.drive.tenant.data.TenantData.builder().build());
+        when(tenantFindService.findByTenantSeq(TENANT)).thenReturn(com.stowbase.tenant.data.TenantData.builder().build());
         when(systemConfigFindService.findTenantTotalQuotaByte(TENANT)).thenReturn(100L);
         when(userFindService.sumTotalQuotaByteByTenantSeq(TENANT)).thenReturn(0L);
         when(quotaService.canIncrease(50L)).thenThrow(new ExternalApiException(HttpStatus.BAD_GATEWAY));

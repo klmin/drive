@@ -1,8 +1,8 @@
-package com.thinkfree.drive.sso.identity.converter;
+package com.stowbase.sso.identity.converter;
 
-import com.thinkfree.drive.sso.identity.dto.UserSsoIdentitySaveDto;
-import com.thinkfree.drive.sso.identity.entity.UserSsoIdentity;
-import com.thinkfree.drive.sso.identity.query.UserSsoIdentityFindQuery;
+import com.stowbase.sso.identity.dto.UserSsoIdentitySaveDto;
+import com.stowbase.sso.identity.entity.UserSsoIdentity;
+import com.stowbase.sso.identity.query.UserSsoIdentityFindQuery;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

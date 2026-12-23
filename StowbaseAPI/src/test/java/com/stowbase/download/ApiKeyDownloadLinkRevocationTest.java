@@ -1,20 +1,20 @@
-package com.thinkfree.drive.download;
+package com.stowbase.download;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.application.file.FileDownloadUseCase;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.permission.enums.PermissionErrorCode;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.application.file.FileDownloadUseCase;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.permission.enums.PermissionErrorCode;
+import com.stowbase.user.enums.RoleType;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.util.EnumSet;
@@ -50,11 +50,11 @@ class ApiKeyDownloadLinkRevocationTest extends AbstractMvcTest {
 
     @BeforeEach
     void issueLinkWithApiKey() throws Exception {
-        var fixtures = DriveFixtures.of(jdbc);
-        int user = fixtures.user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "키 사용자");
+        var fixtures = StowbaseFixtures.of(jdbc);
+        int user = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "키 사용자");
         long file = fixtures.file(user, null, "report.txt");
         String apiKey = fixtures.apiKey(
-                DriveFixtures.DEFAULT_TENANT, user, RoleType.USER, EnumSet.of(ApiKeyScope.READ, ApiKeyScope.WRITE));
+                StowbaseFixtures.DEFAULT_TENANT, user, RoleType.USER, EnumSet.of(ApiKeyScope.READ, ApiKeyScope.WRITE));
         apiKeySeq = jdbc.queryForObject("SELECT api_key_seq FROM tb_api_key WHERE api_key = ?", Integer.class, apiKey);
 
         String body = mockMvc.perform(
@@ -67,7 +67,7 @@ class ApiKeyDownloadLinkRevocationTest extends AbstractMvcTest {
         String linkUrl = objectMapper.readTree(body).at("/data/linkUrl").asString();
         token = linkUrl.substring(linkUrl.indexOf("dt=") + "dt=".length());
         assertThat(token).contains(".");
-        TenantContext.set(DriveFixtures.DEFAULT_TENANT);
+        TenantContext.set(StowbaseFixtures.DEFAULT_TENANT);
     }
 
     @AfterEach

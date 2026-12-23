@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.file.command;
+package com.stowbase.application.file.command;
 
 public record FileDownloadCommand
 (

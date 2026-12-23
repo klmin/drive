@@ -1,7 +1,7 @@
-package com.thinkfree.drive.accessrestriction.repository;
+package com.stowbase.accessrestriction.repository;
 
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedIp;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.accessrestriction.entity.AccessAllowedIp;
+import com.stowbase.user.enums.RoleType;
 
 import java.util.List;
 

@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.auth.usecase;
+package com.stowbase.api.v1.auth.usecase;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.api.v1.auth.response.LoginConfigResponse;
-import com.thinkfree.drive.auth.result.LoginConfigResult;
-import com.thinkfree.drive.auth.service.AuthService;
-import com.thinkfree.drive.auth.service.LoginConfigService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.auth.response.LoginConfigResponse;
+import com.stowbase.auth.result.LoginConfigResult;
+import com.stowbase.auth.service.AuthService;
+import com.stowbase.auth.service.LoginConfigService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

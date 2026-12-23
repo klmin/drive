@@ -1,6 +1,6 @@
-package com.thinkfree.drive.superadmin.loginsetting.data;
+package com.stowbase.superadmin.loginsetting.data;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.auth.enums.LoginType;
 
 import java.time.Instant;
 

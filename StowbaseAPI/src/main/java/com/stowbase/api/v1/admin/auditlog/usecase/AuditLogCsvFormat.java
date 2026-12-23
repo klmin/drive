@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.usecase;
+package com.stowbase.api.v1.admin.auditlog.usecase;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.jooq.tables.records.TbAuditLogRecord;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.jooq.tables.records.TbAuditLogRecord;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -55,7 +55,7 @@ final class AuditLogCsvFormat {
     }
 
     private static String format(Instant occurred) {
-        return DATE_TIME.withZone(DriveTime.zone()).format(occurred);
+        return DATE_TIME.withZone(StowbaseTime.zone()).format(occurred);
     }
 
     private static String dataOf(JSONB json) {

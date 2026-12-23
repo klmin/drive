@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.extract;
+package com.stowbase.docai.extract;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.stowbase.docai.config.DocumentAiProperty;
 
 import java.util.ArrayList;
 import java.util.List;

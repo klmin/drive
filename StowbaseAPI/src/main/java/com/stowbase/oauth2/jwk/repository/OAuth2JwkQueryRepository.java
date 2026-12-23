@@ -1,6 +1,6 @@
-package com.thinkfree.drive.oauth2.jwk.repository;
+package com.stowbase.oauth2.jwk.repository;
 
-import com.thinkfree.drive.oauth2.jwk.data.OAuth2JwkData;
+import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
 
 import java.util.List;
 

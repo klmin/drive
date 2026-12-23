@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.trash.converter;
+package com.stowbase.api.v1.trash.converter;
 
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.v1.trash.response.TrashListResponse;
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.application.trash.info.TrashListInfo;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.v1.trash.response.TrashListResponse;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.application.trash.info.TrashListInfo;
 import org.mapstruct.Mapper;
 
 import java.util.List;

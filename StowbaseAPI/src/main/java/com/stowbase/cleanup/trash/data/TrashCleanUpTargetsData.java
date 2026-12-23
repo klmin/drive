@@ -1,7 +1,7 @@
-package com.thinkfree.drive.cleanup.trash.data;
+package com.stowbase.cleanup.trash.data;
 
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

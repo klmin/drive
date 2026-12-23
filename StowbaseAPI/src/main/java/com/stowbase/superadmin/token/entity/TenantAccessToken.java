@@ -1,6 +1,6 @@
-package com.thinkfree.drive.superadmin.token.entity;
+package com.stowbase.superadmin.token.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseRegisterTimeEntity;
+import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

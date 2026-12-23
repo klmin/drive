@@ -1,8 +1,8 @@
-package com.thinkfree.drive.email.template.repository;
+package com.stowbase.email.template.repository;
 
-import com.thinkfree.drive.email.template.data.EmailTemplateData;
-import com.thinkfree.drive.email.template.entity.EmailTemplate;
-import com.thinkfree.drive.email.template.enums.EmailTemplateKey;
+import com.stowbase.email.template.data.EmailTemplateData;
+import com.stowbase.email.template.entity.EmailTemplate;
+import com.stowbase.email.template.enums.EmailTemplateKey;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;
@@ -15,7 +15,7 @@ import java.util.Optional;
  */
 interface EmailTemplateJpaRepository extends JpaRepository<EmailTemplate, Integer> {
 
-    @Query("select new com.thinkfree.drive.email.template.data.EmailTemplateData(t.subjectTemplate, t.bodyTemplate) from EmailTemplate t "
+    @Query("select new com.stowbase.email.template.data.EmailTemplateData(t.subjectTemplate, t.bodyTemplate) from EmailTemplate t "
             + "where t.templateKey = :templateKey and t.localeTag = :localeTag")
     Optional<EmailTemplateData> findByTemplateKeyAndLocaleTag(@Param("templateKey") EmailTemplateKey templateKey, @Param("localeTag") String localeTag);
 }

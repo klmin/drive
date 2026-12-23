@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.tool.response;
+package com.stowbase.mcp.tool.response;
 
 /**
  * 내부 관리자 사용자 스토리지 사용량 API 명세와 동형 계약 — 필드는 웹 응답(AdminUserStorageUsageResponse) 및

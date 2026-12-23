@@ -8,7 +8,7 @@ const { DocumentTags, DocumentTypes } = await import('@/constants/FILTER');
 const { buildClearQuery, buildFilterQuery } = await import('@/utils/queryString');
 
 const json = path => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
-const labels = json('../../../docs/openapi/drive-api.json').components.schemas.Labels.properties;
+const labels = json('../../../docs/openapi/stowbase-api.json').components.schemas.Labels.properties;
 const values = schema => schema.enum.filter(value => value !== null);
 
 test('분류 목록과 세 언어의 이름이 서버 목록과 같다', () => {

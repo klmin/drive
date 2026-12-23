@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.index;
+package com.stowbase.docai.index;
 
 /**
  * 본문 검색 결과 — 파일당 1건(가장 잘 맞는 청크).

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.mcp.util;
+package com.stowbase.mcp.util;
 
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.mcp.constants.McpConstants;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.resource.enums.ResourceType;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -39,7 +39,7 @@ public final class McpUrls {
         String scheme = request.getScheme();
         int port = request.getServerPort();
 
-        boolean defaultPort = (DriveConstants.HTTP_SCHEME.equals(scheme) && port == 80) || (DriveConstants.HTTPS_SCHEME.equals(scheme) && port == 443);
+        boolean defaultPort = (StowbaseConstants.HTTP_SCHEME.equals(scheme) && port == 80) || (StowbaseConstants.HTTPS_SCHEME.equals(scheme) && port == 443);
 
         StringBuilder url = new StringBuilder(scheme).append("://").append(request.getServerName());
         if (!defaultPort) {

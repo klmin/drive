@@ -1,8 +1,8 @@
-package com.thinkfree.drive.user.role.service.impl;
+package com.stowbase.user.role.service.impl;
 
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.repository.UserRoleQueryRepository;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.repository.UserRoleQueryRepository;
+import com.stowbase.user.role.service.UserRoleFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

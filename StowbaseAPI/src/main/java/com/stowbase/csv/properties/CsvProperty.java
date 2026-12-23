@@ -1,4 +1,4 @@
-package com.thinkfree.drive.csv.properties;
+package com.stowbase.csv.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;

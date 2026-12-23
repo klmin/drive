@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.admin.pii.controller;
+package com.stowbase.api.v1.admin.pii.controller;
 
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.pii.request.PiiSettingRequest;
-import com.thinkfree.drive.api.v1.admin.pii.response.PiiHighFileResponse;
-import com.thinkfree.drive.api.v1.admin.pii.response.PiiStatusResponse;
-import com.thinkfree.drive.api.v1.admin.pii.usecase.AdminPiiUseCase;
-import com.thinkfree.drive.global.security.CustomUserDetails;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.pii.request.PiiSettingRequest;
+import com.stowbase.api.v1.admin.pii.response.PiiHighFileResponse;
+import com.stowbase.api.v1.admin.pii.response.PiiStatusResponse;
+import com.stowbase.api.v1.admin.pii.usecase.AdminPiiUseCase;
+import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

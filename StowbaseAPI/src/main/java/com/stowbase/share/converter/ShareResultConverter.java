@@ -1,8 +1,8 @@
-package com.thinkfree.drive.share.converter;
+package com.stowbase.share.converter;
 
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.result.ShareSaveResult;
-import com.thinkfree.drive.share.target.result.ShareTargetSaveResult;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.result.ShareSaveResult;
+import com.stowbase.share.target.result.ShareTargetSaveResult;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

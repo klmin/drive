@@ -1,6 +1,6 @@
-package com.thinkfree.drive.upload.session.service;
+package com.stowbase.upload.session.service;
 
-import com.thinkfree.drive.upload.session.properties.UploadSessionProperty;
+import com.stowbase.upload.session.properties.UploadSessionProperty;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -38,7 +38,7 @@ public class UploadSessionCleanupProcessor {
         int staleCompleting = repeat(uploadSessionCleanupService::failStaleCompletingBatch);
         if (staleCompleting > 0) {
             // 정상이면 생기지 않는다 — complete 처리 중 서버 다운·커밋 결과 불명확·조립이 시간 제한보다 오래 걸림.
-            // 알림은 drive_upload_session_ended_total{reason="completing_timeout"} 로 건다(observability 알림 규칙 drive-upload-completing-timeout)
+            // 알림은 stowbase_upload_session_ended_total{reason="completing_timeout"} 로 건다(observability 알림 규칙 stowbase-upload-completing-timeout)
             log.warn("[UploadSessionCleanupProcessor] COMPLETING timed out sessions: {}", staleCompleting);
         }
         int purged = repeat(uploadSessionCleanupService::purgeFinishedBatch);

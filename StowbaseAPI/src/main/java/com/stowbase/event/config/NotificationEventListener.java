@@ -1,11 +1,11 @@
-package com.thinkfree.drive.event.config;
+package com.stowbase.event.config;
 
-import com.thinkfree.drive.email.queue.MailWorker;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.model.OutboxTopics;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestrator;
-import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessQuotaChangeDto;
+import com.stowbase.email.queue.MailWorker;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.model.OutboxTopics;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestrator;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessQuotaChangeDto;
 import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -24,7 +24,7 @@ public class NotificationEventListener {
     /** 깨우기만 한다 — 발송은 컨슈머 스레드 밖에서(MailWorker) */
     @KafkaListener(
             id = "mail",
-            groupId = "drive-mail",
+            groupId = "stowbase-mail",
             topics = OutboxTopics.MAIL,
             containerFactory = NotificationKafkaConfig.CONTAINER_FACTORY)
     public void onMail(String value) {
@@ -34,7 +34,7 @@ public class NotificationEventListener {
     /** 지금 사용량으로 경고 단계를 판정하므로 중복·역순으로 와도 알림은 단계가 오를 때 한 번이다 */
     @KafkaListener(
             id = "user-quota",
-            groupId = "drive-user-quota",
+            groupId = "stowbase-user-quota",
             topics = OutboxTopics.USER_QUOTA,
             containerFactory = NotificationKafkaConfig.CONTAINER_FACTORY)
     public void onQuotaUsed(String value) {

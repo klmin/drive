@@ -1,6 +1,6 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
+import com.stowbase.oauth2.enums.OAuth2Scope;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -34,7 +34,7 @@ public final class McpScopeGuard {
     /** 툴 error 필드에 실을 표준 거부 메시지 — 사용자가 재연동으로 해결할 수 있게 안내 */
     public static String deniedMessage(OAuth2Scope scope) {
         return "이 작업에는 " + scope.getValue() + " 권한이 필요하지만 현재 연결에는 승인되어 있지 않습니다. "
-                + "Drive 연동을 해제 후 다시 연결하면서 해당 권한을 승인해 주세요.";
+                + "Stowbase 연동을 해제 후 다시 연결하면서 해당 권한을 승인해 주세요.";
     }
 
     /** 현재 인증에 부여된 scope 목록 (SCOPE_ 프리픽스 제거) — 툴·리소스의 로깅용 */

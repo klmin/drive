@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.open.branding.controller;
+package com.stowbase.api.open.branding.controller;
 
-import com.thinkfree.drive.api.open.branding.usecase.BrandingImageUseCase;
-import com.thinkfree.drive.branding.enums.BrandingImageFormat;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
+import com.stowbase.api.open.branding.usecase.BrandingImageUseCase;
+import com.stowbase.branding.enums.BrandingImageFormat;
+import com.stowbase.branding.enums.BrandingImageType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

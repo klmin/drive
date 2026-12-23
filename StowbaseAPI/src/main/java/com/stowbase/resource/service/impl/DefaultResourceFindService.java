@@ -1,14 +1,14 @@
-package com.thinkfree.drive.resource.service.impl;
+package com.stowbase.resource.service.impl;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.data.*;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.query.*;
-import com.thinkfree.drive.resource.repository.ResourceQueryRepository;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.resource.version.service.ResourceVersionFindService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.data.*;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.query.*;
+import com.stowbase.resource.repository.ResourceQueryRepository;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.resource.version.service.ResourceVersionFindService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +33,7 @@ public class DefaultResourceFindService implements ResourceFindService {
     @Override
     public void existsResourceName(ResourceExistsQuery query){
         var result = resourceQueryRepository.existsResourceName(query);
-        DriveAssert.throwIfTrue(result, ResourceErrorCode.CONFLICT);
+        StowbaseAssert.throwIfTrue(result, ResourceErrorCode.CONFLICT);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class DefaultResourceFindService implements ResourceFindService {
     @Override
     public ResourceDetailData findDetail(ResourceFindQuery query){
         var resource = resourceQueryRepository.findDetail(query);
-        DriveAssert.throwIfNull(resource, ResourceErrorCode.NOT_FOUND, Map.of("resourceSeq", query.getResourceSeq()));
+        StowbaseAssert.throwIfNull(resource, ResourceErrorCode.NOT_FOUND, Map.of("resourceSeq", query.getResourceSeq()));
         return resource;
     }
 
@@ -71,7 +71,7 @@ public class DefaultResourceFindService implements ResourceFindService {
     @Override
     public ResourceData findByIdAndIsDelete(ResourceFindQuery query){
         var entity = resourceQueryRepository.findByIdAndIsDelete(query);
-        DriveAssert.throwIfNull(entity, ResourceErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfNull(entity, ResourceErrorCode.NOT_FOUND);
         return entity;
     }
     @Override
@@ -81,14 +81,14 @@ public class DefaultResourceFindService implements ResourceFindService {
     @Override
     public List<ResourceHierarchyData> findResourceHierarchy(ResourceHierarchyQuery query){
         var resources = resourceQueryRepository.findResourceHierarchy(query);
-        DriveAssert.throwIfEmpty(resources, ResourceErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfEmpty(resources, ResourceErrorCode.NOT_FOUND);
         return resources;
     }
     @Override
     public List<ResourceHierarchyData> findResourceHierarchyByPartitionKeys(List<PartitionKey> keys, Boolean isDelete) {
         var query = resourceConverter.toResourceHierarchyPartitionKeysQuery(keys, isDelete);
         var hierarchies = resourceQueryRepository.findResourceHierarchyByPartitionKeys(query);
-        DriveAssert.throwIfEmpty(hierarchies, ResourceErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfEmpty(hierarchies, ResourceErrorCode.NOT_FOUND);
         return hierarchies;
     }
     
@@ -106,7 +106,7 @@ public class DefaultResourceFindService implements ResourceFindService {
     @Override
     public List<ResourcePathData> findFolderAndDescendants(ResourcePathQuery query) {
         var list = resourceQueryRepository.findFolderAndDescendants(query);
-        DriveAssert.throwIfEmpty(list, ResourceErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfEmpty(list, ResourceErrorCode.NOT_FOUND);
         return list;
     }
     

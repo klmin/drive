@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common.file.model;
+package com.stowbase.common.file.model;
 
 import java.io.InputStream;
 

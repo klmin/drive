@@ -1,16 +1,16 @@
-# Drive 관측성 스택 — Alloy(수집) → Prometheus(메트릭)·Loki(로그)·Tempo(트레이스) → Grafana(화면)
+# Stowbase 관측성 스택 — Alloy(수집) → Prometheus(메트릭)·Loki(로그)·Tempo(트레이스) → Grafana(화면)
 #
 # 띄우기:  cd observability && docker compose up -d
 # 화면:    Grafana http://localhost:3300 (admin / admin — 첫 로그인 후 변경)
 #          Alloy 파이프라인 확인 http://localhost:12345
 #
 # 데이터 흐름 (자세한 설명은 README.md)
-#   Drive 앱 /actuator/prometheus  ◀─ Alloy 가 15초마다 가져감(scrape) ─▶ Prometheus (remote_write)
-#   Drive 앱 OTLP(트레이스)         ─▶ Alloy :4318 ─────────────────────▶ Tempo (OTLP)
-#   Drive 로그 파일                 ◀─ Alloy 가 따라 읽음(tail) ─────────▶ Loki (push API)
+#   Stowbase 앱 /actuator/prometheus  ◀─ Alloy 가 15초마다 가져감(scrape) ─▶ Prometheus (remote_write)
+#   Stowbase 앱 OTLP(트레이스)         ─▶ Alloy :4318 ─────────────────────▶ Tempo (OTLP)
+#   Stowbase 로그 파일                 ◀─ Alloy 가 따라 읽음(tail) ─────────▶ Loki (push API)
 #
 # 앱 주소·로그 폴더는 .env(observability/.env.example 복사)로 바꾼다.
-name: drive-observability
+name: stowbase-observability
 
 services:
   alloy:
@@ -21,18 +21,18 @@ services:
       - --storage.path=/var/lib/alloy/data
       - /etc/alloy/config.alloy
     environment:
-      # 메트릭을 가져올 Drive 관리 포트(host:port). 앱이 이 PC 에서 뜨면 host.docker.internal
-      DRIVE_METRICS_TARGETS: ${DRIVE_METRICS_TARGETS:-host.docker.internal:8091}
-      DRIVE_ENV: ${DRIVE_ENV:-local}
-      # Drive DB 지표용 접속 문자열 — 비밀번호의 특수문자는 URL 인코딩(@ → %40, $ → %24, # → %23). 읽기 권한이면 충분
-      DRIVE_PG_DSN: ${DRIVE_PG_DSN:-postgresql://drive:drive@host.docker.internal:5432/drive?sslmode=disable}
+      # 메트릭을 가져올 Stowbase 관리 포트(host:port). 앱이 이 PC 에서 뜨면 host.docker.internal
+      STOWBASE_METRICS_TARGETS: ${STOWBASE_METRICS_TARGETS:-host.docker.internal:8091}
+      STOWBASE_ENV: ${STOWBASE_ENV:-local}
+      # Stowbase DB 지표용 접속 문자열 — 비밀번호의 특수문자는 URL 인코딩(@ → %40, $ → %24, # → %23). 읽기 권한이면 충분
+      STOWBASE_PG_DSN: ${STOWBASE_PG_DSN:-postgresql://stowbase:stowbase@host.docker.internal:5432/stowbase?sslmode=disable}
     volumes:
       - ./alloy/config.alloy:/etc/alloy/config.alloy:ro
       - ./alloy/pg-queries.yaml:/etc/alloy/pg-queries.yaml:ro         # postgres exporter 커스텀 쿼리
       - ./alloy/pg-statements.yaml:/etc/alloy/pg-statements.yaml:ro   # 부하 테스트 DB 상위 쿼리(pg_stat_statements)
       - alloy-data:/var/lib/alloy/data
-      # Drive 로그 폴더(LOG_PATH·ERROR_LOG_PATH 의 상위) → 컨테이너 안 /var/log/drive
-      - ${DRIVE_LOG_DIR:-./logs}:/var/log/drive:ro
+      # Stowbase 로그 폴더(LOG_PATH·ERROR_LOG_PATH 의 상위) → 컨테이너 안 /var/log/stowbase
+      - ${STOWBASE_LOG_DIR:-./logs}:/var/log/stowbase:ro
     ports:
       - "12345:12345"   # Alloy UI
       - "4317:4317"     # OTLP gRPC
@@ -90,7 +90,7 @@ services:
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
       - grafana-data:/var/lib/grafana
     ports:
-      - "3300:3000"     # 3000 은 Drive 프론트 개발 서버가 쓴다
+      - "3300:3000"     # 3000 은 Stowbase 프론트 개발 서버가 쓴다
     depends_on: [prometheus, loki, tempo]
     restart: unless-stopped
 
@@ -102,9 +102,9 @@ services:
     # 쿼리별 누적 시간(pg_stat_statements) — Alloy 의 stat_statements 수집기가 읽는다. 확장은 k6/seed-admin.sql 이 만든다
     command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements", "-c", "pg_stat_statements.track=top", "-c", "pg_stat_statements.max=2000"]
     environment:
-      POSTGRES_DB: drive_load
-      POSTGRES_USER: drive_load
-      POSTGRES_PASSWORD: drive_load_pw
+      POSTGRES_DB: stowbase_load
+      POSTGRES_USER: stowbase_load
+      POSTGRES_PASSWORD: stowbase_load_pw
     ports:
       - "15440:5432"
     volumes:
@@ -114,8 +114,8 @@ services:
     profiles: [loadtest]
     image: rustfs/rustfs:1.0.0
     environment:
-      RUSTFS_ACCESS_KEY: drive_load
-      RUSTFS_SECRET_KEY: drive_load_secret
+      RUSTFS_ACCESS_KEY: stowbase_load
+      RUSTFS_SECRET_KEY: stowbase_load_secret
       RUSTFS_VOLUMES: /data
       RUSTFS_ADDRESS: ":9000"
     ports:

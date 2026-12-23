@@ -1,4 +1,4 @@
-package com.thinkfree.drive.fixture;
+package com.stowbase.fixture;
 
 /**
  * API Key 엔드포인트 경로.

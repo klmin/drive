@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -51,7 +51,7 @@ import org.springframework.stereotype.Component;
 public class RecordNullabilityCustomizer implements ModelConverter, GlobalOpenApiCustomizer {
 
     /** 변환기 → 커스터마이저로 넘기는 "항상 오는 컴포넌트" 이름 목록. 최종 문서에는 남지 않는다 */
-    static final String ALWAYS_PRESENT = "x-drive-record-components";
+    static final String ALWAYS_PRESENT = "x-stowbase-record-components";
 
     private static final String NULL = "null";
     private static final String SCHEMA_REF_PREFIX = "#/components/schemas/";

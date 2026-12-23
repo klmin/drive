@@ -1,13 +1,13 @@
-package com.thinkfree.drive.share.target.service;
+package com.stowbase.share.target.service;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.target.dto.ShareTargetsReplaceDto;
-import com.thinkfree.drive.share.target.dto.ShareTargetsSaveDto;
-import com.thinkfree.drive.share.target.key.ShareTargetDeleteKey;
-import com.thinkfree.drive.share.target.result.ShareTargetDeletionResult;
-import com.thinkfree.drive.share.target.result.ShareTargetReplaceResult;
-import com.thinkfree.drive.share.target.result.ShareTargetSaveResult;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.target.dto.ShareTargetsReplaceDto;
+import com.stowbase.share.target.dto.ShareTargetsSaveDto;
+import com.stowbase.share.target.key.ShareTargetDeleteKey;
+import com.stowbase.share.target.result.ShareTargetDeletionResult;
+import com.stowbase.share.target.result.ShareTargetReplaceResult;
+import com.stowbase.share.target.result.ShareTargetSaveResult;
 
 import java.util.Collection;
 import java.util.List;

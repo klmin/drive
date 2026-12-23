@@ -1,9 +1,9 @@
-package com.thinkfree.drive.permission.model;
+package com.stowbase.permission.model;
 
-import com.thinkfree.drive.partition.PartitionKeyProvider;
-import com.thinkfree.drive.permission.support.ResourcePermissionAccessor;
-import com.thinkfree.drive.resource.enums.ResourceLocation;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.partition.PartitionKeyProvider;
+import com.stowbase.permission.support.ResourcePermissionAccessor;
+import com.stowbase.resource.enums.ResourceLocation;
+import com.stowbase.share.enums.ShareType;
 import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.Getter;

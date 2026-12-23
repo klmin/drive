@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.converter;
+package com.stowbase.api.v1.superadmin.tenant.converter;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
-import com.thinkfree.drive.tenant.dto.TenantSaveDto;
-import com.thinkfree.drive.tenant.dto.TenantUpdateDto;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
-import com.thinkfree.drive.tenant.query.TenantListQuery;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.tenant.dto.TenantSaveDto;
+import com.stowbase.tenant.dto.TenantUpdateDto;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.query.TenantListQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.download.service;
+package com.stowbase.download.service;
 
-import com.thinkfree.drive.apikey.data.ApiKeyRef;
-import com.thinkfree.drive.download.token.DownloadPayload;
-import com.thinkfree.drive.download.token.MultiDownloadPayload;
-import com.thinkfree.drive.download.token.VersionDownloadPayload;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.util.SecurityUtil;
+import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.download.token.DownloadPayload;
+import com.stowbase.download.token.MultiDownloadPayload;
+import com.stowbase.download.token.VersionDownloadPayload;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.util.SecurityUtil;
 import jakarta.annotation.PostConstruct;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;

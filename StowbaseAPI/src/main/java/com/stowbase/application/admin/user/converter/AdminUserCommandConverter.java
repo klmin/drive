@@ -1,14 +1,14 @@
-package com.thinkfree.drive.application.admin.user.converter;
+package com.stowbase.application.admin.user.converter;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.application.admin.user.command.AdminUserBulkStatusCommand;
-import com.thinkfree.drive.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
-import com.thinkfree.drive.application.admin.user.command.AdminUserListCommand;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.admin.dto.AdminUserBulkUpdateDto;
-import com.thinkfree.drive.user.query.UserBulkStatusQuery;
-import com.thinkfree.drive.user.query.UserListQuery;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.application.admin.user.command.AdminUserBulkStatusCommand;
+import com.stowbase.application.admin.user.command.AdminUserBulkUpsertCommand.UserItemCommand;
+import com.stowbase.application.admin.user.command.AdminUserListCommand;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
+import com.stowbase.user.query.UserBulkStatusQuery;
+import com.stowbase.user.query.UserListQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

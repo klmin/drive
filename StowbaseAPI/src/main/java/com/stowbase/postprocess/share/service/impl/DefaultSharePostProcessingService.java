@@ -1,14 +1,14 @@
-package com.thinkfree.drive.postprocess.share.service.impl;
+package com.stowbase.postprocess.share.service.impl;
 
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.service.NotificationService;
-import com.thinkfree.drive.postprocess.share.converter.SharePostProcessingConverter;
-import com.thinkfree.drive.postprocess.share.service.SharePostProcessingService;
-import com.thinkfree.drive.postprocess.share.service.dto.*;
-import com.thinkfree.drive.resource.contract.ResourceBrief;
-import com.thinkfree.drive.share.target.data.ShareTargetResourceUsersData;
-import com.thinkfree.drive.share.target.data.ShareTargetUserData;
-import com.thinkfree.drive.share.target.service.ShareTargetFindService;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.service.NotificationService;
+import com.stowbase.postprocess.share.converter.SharePostProcessingConverter;
+import com.stowbase.postprocess.share.service.SharePostProcessingService;
+import com.stowbase.postprocess.share.service.dto.*;
+import com.stowbase.resource.contract.ResourceBrief;
+import com.stowbase.share.target.data.ShareTargetResourceUsersData;
+import com.stowbase.share.target.data.ShareTargetUserData;
+import com.stowbase.share.target.service.ShareTargetFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
@@ -23,12 +23,12 @@ public class JwtUtils {
     }
     
     private static String stripBearer(String token) {
-        return (token != null && token.startsWith(DriveConstants.BEARER)) ? token.substring(DriveConstants.BEARER.length()) : token;
+        return (token != null && token.startsWith(StowbaseConstants.BEARER)) ? token.substring(StowbaseConstants.BEARER.length()) : token;
     }
     
     public static String decodePayloadJson(String token) {
         String jwt = stripBearer(token);
-        String[] parts = jwt.split(DriveConstants.TOKEN_SPLIT_SEPARATOR);
+        String[] parts = jwt.split(StowbaseConstants.TOKEN_SPLIT_SEPARATOR);
         if (parts.length != 3) {
             throw new IllegalArgumentException("Invalid JWT format");
         }

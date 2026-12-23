@@ -1,24 +1,24 @@
-package com.thinkfree.drive.api.v1.superadmin.loginsetting.controller;
+package com.stowbase.api.v1.superadmin.loginsetting.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.JwtConfigRequest;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.OidcConfigRequest;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.ProviderItemRequest;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.SsoProtocolConfigRequest;
-import com.thinkfree.drive.api.v1.common.loginsetting.response.JwtConfigResponse;
-import com.thinkfree.drive.api.v1.common.loginsetting.response.OidcConfigResponse;
-import com.thinkfree.drive.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingRequest;
-import com.thinkfree.drive.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.common.loginsetting.request.JwtConfigRequest;
+import com.stowbase.api.v1.common.loginsetting.request.OidcConfigRequest;
+import com.stowbase.api.v1.common.loginsetting.request.ProviderItemRequest;
+import com.stowbase.api.v1.common.loginsetting.request.SsoProtocolConfigRequest;
+import com.stowbase.api.v1.common.loginsetting.response.JwtConfigResponse;
+import com.stowbase.api.v1.common.loginsetting.response.OidcConfigResponse;
+import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingRequest;
+import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -40,7 +40,7 @@ class SuperAdminLoginSettingControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(상태 코드 불일치) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void find() throws IOException {
         
         SsoProviderScope s = null;
@@ -102,7 +102,7 @@ class SuperAdminLoginSettingControllerTest extends AbstractMvcTest {
     }
     
     @Test
-    @Disabled("dev DB 고정 데이터 의존(SSO_PROVIDER_001) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(SSO_PROVIDER_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void saveJwt() {
         
         var providers = List.of(

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.properties;
+package com.stowbase.oauth2.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

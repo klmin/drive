@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.entity;
+package com.stowbase.user.entity;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.user.exception.UserErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.exception.UserErrorCode;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;

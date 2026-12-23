@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -15,7 +15,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
-/** TFO issues and consumes tickets. Drive never signs tickets or exposes the service credential. */
+/** TFO issues and consumes tickets. Stowbase never signs tickets or exposes the service credential. */
 @Component
 public class OfficeTicketClient {
     private static final ObjectMapper JSON = new ObjectMapper();

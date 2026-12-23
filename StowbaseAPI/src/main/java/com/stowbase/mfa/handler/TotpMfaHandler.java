@@ -1,15 +1,15 @@
-package com.thinkfree.drive.mfa.handler;
+package com.stowbase.mfa.handler;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.mfa.exception.MfaErrorCode;
-import com.thinkfree.drive.mfa.properties.MfaProperty;
-import com.thinkfree.drive.mfa.result.MfaSetupResult;
-import com.thinkfree.drive.mfa.totp.OtpAuthUri;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.enums.MfaMethod;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.mfa.exception.MfaErrorCode;
+import com.stowbase.mfa.properties.MfaProperty;
+import com.stowbase.mfa.result.MfaSetupResult;
+import com.stowbase.mfa.totp.OtpAuthUri;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.enums.MfaMethod;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.valid.StowbaseAssert;
 import dev.samstevens.totp.code.CodeVerifier;
 import dev.samstevens.totp.code.HashingAlgorithm;
 import dev.samstevens.totp.secret.SecretGenerator;
@@ -64,7 +64,7 @@ public class TotpMfaHandler implements MfaHandler {
         }
 
         var verify = verify(user.getMfaSecretKey(), code);
-        DriveAssert.throwIfFalse(verify, MfaErrorCode.MFA_INVALID_CODE);
+        StowbaseAssert.throwIfFalse(verify, MfaErrorCode.MFA_INVALID_CODE);
 
         var mfaConfirmDate = Instant.now();
         var cutoffAt = Instant.now().minus(mfaProperty.totp().setup().pendingTtl());
@@ -74,7 +74,7 @@ public class TotpMfaHandler implements MfaHandler {
 
     @Override
     public boolean verify(String secretKey, String code) {
-        DriveAssert.throwIfNoText(secretKey, MfaErrorCode.MFA_SECRET_KEY_NOT_FOUND);
+        StowbaseAssert.throwIfNoText(secretKey, MfaErrorCode.MFA_SECRET_KEY_NOT_FOUND);
         return codeVerifier.isValidCode(secretKey, code);
     }
 }

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.jdbc;
+package com.stowbase.global.jdbc;
 
 import jakarta.servlet.FilterChain;
-import com.thinkfree.drive.util.LogSafe;
+import com.stowbase.util.LogSafe;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -18,11 +18,11 @@ import java.io.IOException;
 import java.util.StringJoiner;
 import java.util.concurrent.TimeUnit;
 
-import static com.thinkfree.drive.global.jdbc.SqlLogListener.DIM;
-import static com.thinkfree.drive.global.jdbc.SqlLogListener.GREEN_BOLD;
-import static com.thinkfree.drive.global.jdbc.SqlLogListener.MAGENTA_BOLD;
-import static com.thinkfree.drive.global.jdbc.SqlLogListener.RESET;
-import static com.thinkfree.drive.global.jdbc.SqlLogListener.YELLOW;
+import static com.stowbase.global.jdbc.SqlLogListener.DIM;
+import static com.stowbase.global.jdbc.SqlLogListener.GREEN_BOLD;
+import static com.stowbase.global.jdbc.SqlLogListener.MAGENTA_BOLD;
+import static com.stowbase.global.jdbc.SqlLogListener.RESET;
+import static com.stowbase.global.jdbc.SqlLogListener.YELLOW;
 
 /**
  * 요청 끝 SQL 요약 한 줄(local 전용, {@link SqlLogListener} 와 같은 조건) — 메서드·URI·테넌트·사용자·쿼리 수(종류별)·SQL 합계 시간·요청 시간·커밋/롤백 수.

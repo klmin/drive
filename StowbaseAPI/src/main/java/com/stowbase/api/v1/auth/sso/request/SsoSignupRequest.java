@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.auth.sso.request;
+package com.stowbase.api.v1.auth.sso.request;
 
-import com.thinkfree.drive.user.entity.User;
+import com.stowbase.user.entity.User;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import org.hibernate.validator.constraints.CodePointLength;

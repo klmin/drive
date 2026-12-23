@@ -1,15 +1,15 @@
-package com.thinkfree.drive.api.v1.admin.user.pendingdelete.controller;
+package com.stowbase.api.v1.admin.user.pendingdelete.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.request.AdminPendingDeletePermanentRequest;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.request.AdminPendingDeleteUserListRequest;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeletePermanentRequest;
+import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeleteUserListRequest;
+import com.stowbase.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.util.StringUtil;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -62,7 +62,7 @@ class AdminPendingDeleteUserControllerTest extends AbstractMvcTest {
     @WithMockUserCustom
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void restore(){
         
         Integer userSeq = 675;
@@ -75,7 +75,7 @@ class AdminPendingDeleteUserControllerTest extends AbstractMvcTest {
     
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void permanentDelete() throws InterruptedException {
         List<Integer> ul = List.of(914, 675);
         var request = new AdminPendingDeletePermanentRequest(ul);

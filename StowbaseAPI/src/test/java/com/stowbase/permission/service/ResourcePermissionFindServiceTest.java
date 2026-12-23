@@ -1,15 +1,15 @@
-package com.thinkfree.drive.permission.service;
+package com.stowbase.permission.service;
 
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.user.enums.RoleType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.data.ResourceShareChainData;
-import com.thinkfree.drive.permission.data.ResourceShareChainItem;
-import com.thinkfree.drive.permission.model.ResourceShareFarthest;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.data.ResourceShareChainData;
+import com.stowbase.permission.data.ResourceShareChainItem;
+import com.stowbase.permission.model.ResourceShareFarthest;
+import com.stowbase.share.enums.ShareType;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Disabled;
@@ -20,7 +20,7 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @Slf4j
 class ResourcePermissionFindServiceTest {
 
@@ -60,13 +60,13 @@ class ResourcePermissionFindServiceTest {
     private record SharedTree(int owner, int viewer, long privateFolder, long sharedFolder, long doc) {}
 
     private SharedTree sharedTree() {
-        var fixtures = DriveFixtures.of(jdbc);
-        int owner = fixtures.user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "공유하는 사용자");
-        int viewer = fixtures.user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "공유받는 사용자");
+        var fixtures = StowbaseFixtures.of(jdbc);
+        int owner = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "공유하는 사용자");
+        int viewer = fixtures.user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "공유받는 사용자");
         long privateFolder = fixtures.folder(owner, null, "private");
         long sharedFolder = fixtures.folder(owner, privateFolder, "shared");
         long doc = fixtures.file(owner, sharedFolder, "doc.txt");
-        fixtures.shareWith(owner, sharedFolder, viewer, DriveFixtures.Perm.VIEW);
+        fixtures.shareWith(owner, sharedFolder, viewer, StowbaseFixtures.Perm.VIEW);
         return new SharedTree(owner, viewer, privateFolder, sharedFolder, doc);
     }
 

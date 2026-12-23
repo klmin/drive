@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.version.result;
+package com.stowbase.resource.version.result;
 
-import com.thinkfree.drive.resource.version.data.ResourceVersionRowData;
+import com.stowbase.resource.version.data.ResourceVersionRowData;
 
 public record ResourceVersionLimitResult
 (

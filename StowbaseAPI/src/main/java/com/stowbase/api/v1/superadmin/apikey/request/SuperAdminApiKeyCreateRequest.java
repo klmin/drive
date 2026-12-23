@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.superadmin.apikey.request;
+package com.stowbase.api.v1.superadmin.apikey.request;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;

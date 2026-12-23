@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.common.loginsetting.response;
+package com.stowbase.api.v1.common.loginsetting.response;
 
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
 
 public record JwtConfigResponse
 (

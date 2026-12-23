@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.identity.repository;
+package com.stowbase.sso.identity.repository;
 
-import com.thinkfree.drive.sso.identity.data.UserSsoIdentityData;
-import com.thinkfree.drive.sso.identity.entity.UserSsoIdentity;
+import com.stowbase.sso.identity.data.UserSsoIdentityData;
+import com.stowbase.sso.identity.entity.UserSsoIdentity;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -21,7 +21,7 @@ import java.util.Optional;
  */
 interface UserSsoIdentityJpaRepository extends JpaRepository<UserSsoIdentity, Long> {
 
-    @Query("select new com.thinkfree.drive.sso.identity.data.UserSsoIdentityData(i.ssoIdentitySeq, i.userSeq, u.tenantSeq, u.status, u.mfaStatus, u.signupType) "
+    @Query("select new com.stowbase.sso.identity.data.UserSsoIdentityData(i.ssoIdentitySeq, i.userSeq, u.tenantSeq, u.status, u.mfaStatus, u.signupType) "
             + "from UserSsoIdentity i join User u on u.userSeq = i.userSeq "
             + "where i.ssoProviderSeq = :ssoProviderSeq and i.tenantSeq = :tenantSeq and i.subject = :subject")
     Optional<UserSsoIdentityData> findWithUser(@Param("ssoProviderSeq") Integer ssoProviderSeq, @Param("tenantSeq") Integer tenantSeq, @Param("subject") String subject);

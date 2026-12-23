@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.open.branding.controller;
+package com.stowbase.api.open.branding.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -7,10 +7,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.api.open.branding.response.BrandingImageResponse;
-import com.thinkfree.drive.api.open.branding.usecase.BrandingImageUseCase;
-import com.thinkfree.drive.common.converter.BrandingImageTypeConverter;
-import com.thinkfree.drive.global.filter.FrameAncestorsFilter;
+import com.stowbase.api.open.branding.response.BrandingImageResponse;
+import com.stowbase.api.open.branding.usecase.BrandingImageUseCase;
+import com.stowbase.common.converter.BrandingImageTypeConverter;
+import com.stowbase.global.filter.FrameAncestorsFilter;
 import java.util.List;
 import org.hamcrest.Matchers;
 import org.junit.jupiter.api.Test;

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.oauth2.jwk.repository;
+package com.stowbase.oauth2.jwk.repository;
 
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.oauth2.jwk.data.OAuth2JwkData;
-import com.thinkfree.drive.oauth2.jwk.entity.OAuth2Jwk;
-import com.thinkfree.drive.oauth2.jwk.service.OAuth2JwkService;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
+import com.stowbase.oauth2.jwk.entity.OAuth2Jwk;
+import com.stowbase.oauth2.jwk.service.OAuth2JwkService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

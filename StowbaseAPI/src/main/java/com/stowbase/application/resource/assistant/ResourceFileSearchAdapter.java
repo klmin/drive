@@ -1,13 +1,13 @@
-package com.thinkfree.drive.application.resource.assistant;
+package com.stowbase.application.resource.assistant;
 
-import com.thinkfree.drive.application.resource.ResourceUseCase;
-import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
-import com.thinkfree.drive.application.resource.info.ResourceListInfo;
-import com.thinkfree.drive.docai.assistant.search.FileHit;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
-import com.thinkfree.drive.docai.assistant.search.FileSearchPort;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.enums.ResourceSearchType;
+import com.stowbase.application.resource.ResourceUseCase;
+import com.stowbase.application.resource.command.ResourceSearchCommand;
+import com.stowbase.application.resource.info.ResourceListInfo;
+import com.stowbase.docai.assistant.search.FileHit;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.docai.assistant.search.FileSearchPort;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.ResourceSearchType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -1,13 +1,13 @@
-package com.thinkfree.drive.weboffice.service;
+package com.stowbase.weboffice.service;
 
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.weboffice.dto.WebOfficeSaveDto;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.weboffice.dto.WebOfficeSaveDto;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

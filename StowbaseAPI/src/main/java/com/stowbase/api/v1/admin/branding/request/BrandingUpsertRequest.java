@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.admin.branding.request;
+package com.stowbase.api.v1.admin.branding.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
+import com.stowbase.branding.enums.BrandingImageType;
 import jakarta.validation.GroupSequence;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotBlank;
@@ -12,15 +12,15 @@ import org.springframework.web.multipart.MultipartFile;
 
 public record BrandingUpsertRequest(
         
-        @Schema(title = "Browser tab title", description = "Text displayed in the Drive browser tab.")
+        @Schema(title = "Browser tab title", description = "Text displayed in the Stowbase browser tab.")
         @NotBlank
         @Size(min=2, max = 30)
         String tabTitle,
-        @Schema(title = "Service name", description = "Service name displayed in Drive's branding.")
+        @Schema(title = "Service name", description = "Service name displayed in Stowbase's branding.")
         @NotBlank
         @Size(min=2, max = 30)
         String serviceName,
-        @Schema(title = "Use default branding", description = "Set true for Thinkfree's default branding. Custom branding (false) requires all four image files.")
+        @Schema(title = "Use default branding", description = "Set true for Stowbase's default branding. Custom branding (false) requires all four image files.")
         @NotNull
         Boolean useDefault,
         @Schema(title = "Favicon file", description = "Choose the browser-tab icon for custom branding.")
@@ -29,7 +29,7 @@ public record BrandingUpsertRequest(
         MultipartFile logoIcon,
         @Schema(title = "Logo image file", description = "Choose the full logo image for custom branding.")
         MultipartFile logoImage,
-        @Schema(title = "Email logo file", description = "Choose the logo used in Drive email messages.")
+        @Schema(title = "Email logo file", description = "Choose the logo used in Stowbase email messages.")
         MultipartFile emailLogo
 ) {
     

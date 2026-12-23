@@ -1,9 +1,9 @@
-package com.thinkfree.drive.storage.service;
+package com.stowbase.storage.service;
 
-import com.thinkfree.drive.storage.exception.StorageErrorCode;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
-import com.thinkfree.drive.storage.properties.StorageProperty;
+import com.stowbase.storage.exception.StorageErrorCode;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.properties.S3ConnectionProperty;
+import com.stowbase.storage.properties.StorageProperty;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.smtpconfig.auth;
+package com.stowbase.smtpconfig.auth;
 
 import jakarta.mail.Authenticator;
 import jakarta.mail.PasswordAuthentication;

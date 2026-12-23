@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
 import static org.assertj.core.api.Assertions.assertThat;
 

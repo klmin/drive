@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.assistant.search;
+package com.stowbase.docai.assistant.search;
 
 /**
  * 말로 한 기간 — LLM 은 이 값만 고르고, 날짜는 서버가 계산한다({@link CriteriaResolver}). 같은 말이면 같은 날짜.

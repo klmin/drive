@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.version.properties;
+package com.stowbase.resource.version.properties;
 
 import jakarta.validation.constraints.Min;
 import org.springframework.boot.context.properties.ConfigurationProperties;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.summary;
+package com.stowbase.docai.summary;
 
 /** 요약 화면 상태 */
 public enum SummaryStatus {

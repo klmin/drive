@@ -1,14 +1,14 @@
-package com.thinkfree.drive.storage.config;
+package com.stowbase.storage.config;
 
-import com.thinkfree.drive.storage.enums.StorageType;
-import com.thinkfree.drive.storage.exception.S3ConnectionPoolTimeout;
-import com.thinkfree.drive.storage.exception.StorageErrorCode;
-import com.thinkfree.drive.storage.exception.StorageException;
-import com.thinkfree.drive.storage.observation.S3HttpPoolMetrics;
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
-import com.thinkfree.drive.storage.properties.S3HttpClientProperty;
-import com.thinkfree.drive.storage.properties.StorageProperty;
-import com.thinkfree.drive.storage.service.S3StorageService;
+import com.stowbase.storage.enums.StorageType;
+import com.stowbase.storage.exception.S3ConnectionPoolTimeout;
+import com.stowbase.storage.exception.StorageErrorCode;
+import com.stowbase.storage.exception.StorageException;
+import com.stowbase.storage.observation.S3HttpPoolMetrics;
+import com.stowbase.storage.properties.S3ConnectionProperty;
+import com.stowbase.storage.properties.S3HttpClientProperty;
+import com.stowbase.storage.properties.StorageProperty;
+import com.stowbase.storage.service.S3StorageService;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

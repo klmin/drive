@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.service.impl;
+package com.stowbase.user.service.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,16 +8,16 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.dto.UserUpdateDto;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.repository.UserRepository;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.dto.UserUpdateDto;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.repository.UserRepository;
+import com.stowbase.user.service.UserFindService;
 import java.util.Locale;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -258,9 +258,9 @@ class DefaultUserServiceProfileImageTest {
     @DisplayName("익명 프로필 이미지 — animal·color 가 1~30 밖이면 배열 인덱스 예외(500) 대신 VALIDATION_ERROR(400)")
     void anonymousProfileImageRejectsOutOfRange(int animal, int color) {
         assertThatThrownBy(() -> userService.downloadAnonymousProfileImage(animal, color))
-                .isInstanceOf(com.thinkfree.drive.global.exception.ApiRuntimeException.class)
-                .satisfies(e -> assertThat(((com.thinkfree.drive.global.exception.ApiRuntimeException) e).getCode())
-                        .isEqualTo(com.thinkfree.drive.global.exception.GlobalErrorCode.VALIDATION_ERROR));
+                .isInstanceOf(com.stowbase.global.exception.ApiRuntimeException.class)
+                .satisfies(e -> assertThat(((com.stowbase.global.exception.ApiRuntimeException) e).getCode())
+                        .isEqualTo(com.stowbase.global.exception.GlobalErrorCode.VALIDATION_ERROR));
     }
 
     @org.junit.jupiter.params.ParameterizedTest

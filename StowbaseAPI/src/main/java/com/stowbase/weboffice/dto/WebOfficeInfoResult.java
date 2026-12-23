@@ -1,6 +1,6 @@
-package com.thinkfree.drive.weboffice.dto;
+package com.stowbase.weboffice.dto;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 import lombok.Getter;
 

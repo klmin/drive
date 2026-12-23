@@ -1,19 +1,19 @@
-package com.thinkfree.drive.api.v1.admin.user.pendingdelete.controller;
+package com.stowbase.api.v1.admin.user.pendingdelete.controller;
 
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.tenant.policy.TenantRestriction;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.converter.AdminPendingDeleteUserRequestConverter;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.converter.AdminPendingDeleteUserResponseConverter;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.request.AdminPendingDeletePermanentRequest;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.request.AdminPendingDeleteUserListRequest;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
-import com.thinkfree.drive.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.tenant.annotation.TenantUser;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.tenant.policy.TenantRestriction;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.user.pendingdelete.converter.AdminPendingDeleteUserRequestConverter;
+import com.stowbase.api.v1.admin.user.pendingdelete.converter.AdminPendingDeleteUserResponseConverter;
+import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeletePermanentRequest;
+import com.stowbase.api.v1.admin.user.pendingdelete.request.AdminPendingDeleteUserListRequest;
+import com.stowbase.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
+import com.stowbase.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.tenant.annotation.TenantUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -49,7 +49,7 @@ public class AdminPendingDeleteUserController {
             description = "Restores the selected account from the pending deletion state.")
     @PatchMapping("/{userSeq}/restore")
     @TenantRestriction(TenantFeature.SUB_ACCOUNT_MANAGE)
-    public ResponseEntity<ApiResponse<Void>> restore(@TenantUser @ParameterDoc(title = "User ID", description = "Numeric Drive userSeq returned by the user list. This is not the user's email address.") @PathVariable Integer userSeq){
+    public ResponseEntity<ApiResponse<Void>> restore(@TenantUser @ParameterDoc(title = "User ID", description = "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.") @PathVariable Integer userSeq){
         adminPendingDeleteUserUseCase.restore(userSeq);
         return ApiResponse.success();
     }

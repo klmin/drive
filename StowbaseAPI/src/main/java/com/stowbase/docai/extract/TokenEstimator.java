@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.extract;
+package com.stowbase.docai.extract;
 
 /**
  * 토큰 수 추정 — 토크나이저 의존 없이 청크 크기·요약 입력 상한을 정하는 용도(정확한 과금 계산이 아니다).

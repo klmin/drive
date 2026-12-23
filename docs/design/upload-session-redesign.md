@@ -358,7 +358,7 @@ CREATE INDEX idx_storage_deletion_due ON tb_storage_deletion (action, next_attem
 
 ## 10. 프론트
 
-- **직접 만든 청크 업로더**(`DriveFront/utils/chunkUpload.js`)를 기존 업로드 다이얼로그에 연결(2026-11-20 변경 — 처음엔 Uppy `@uppy/aws-s3`). Uppy 를 쓰지 않은 이유: ① 파트 PUT 응답의 ETag 헤더를 요구해 백엔드 헤더·CORS 노출 추가가 필요, ② 자체 XHR 이라 api 유틸의 401 → 토큰 재발급 → 재시도를 거치지 않아 긴 업로드 중 토큰 만료에 실패, ③ 기존 다이얼로그(폴더 업로드·중복 이름·취소·재시도)와 Uppy 상태가 이중. 필요한 것은 전송 로직(분할·동시·재시도·재개)뿐이라 약 300줄로 충분. presigned 로 바꾸면 파트 PUT 대상만 바꾼다.
+- **직접 만든 청크 업로더**(`StowbaseFront/utils/chunkUpload.js`)를 기존 업로드 다이얼로그에 연결(2026-11-20 변경 — 처음엔 Uppy `@uppy/aws-s3`). Uppy 를 쓰지 않은 이유: ① 파트 PUT 응답의 ETag 헤더를 요구해 백엔드 헤더·CORS 노출 추가가 필요, ② 자체 XHR 이라 api 유틸의 401 → 토큰 재발급 → 재시도를 거치지 않아 긴 업로드 중 토큰 만료에 실패, ③ 기존 다이얼로그(폴더 업로드·중복 이름·취소·재시도)와 Uppy 상태가 이중. 필요한 것은 전송 로직(분할·동시·재시도·재개)뿐이라 약 300줄로 충분. presigned 로 바꾸면 파트 PUT 대상만 바꾼다.
 - 파트 PUT 은 `application/octet-stream` 원본 바이트, 세션당 동시 4.
 - **409(`UPLOAD_SESSION_FAILED`)** 받으면 남은 파트 전송 중지, 재시도 안 함, 사유별 메시지. abort 요청은 보내지 않는다(서버가 이미 등록).
 - 취소 버튼 → `DELETE /uploads/{id}`. 새로고침·탭 닫기에는 abort 를 보내지 않는다(1시간 안에 이어 올리기 가능, 아니면 TTL 정리).
@@ -395,7 +395,7 @@ CREATE INDEX idx_storage_deletion_due ON tb_storage_deletion (action, next_attem
   - `V6__upload_session.sql` — `tb_upload_session`, `tb_storage_deletion.action/upload_id` + CHECK, `idx_storage_deletion_due`, `idx_resource_version_resource_save_name`(삭제 직전 참조 방어용). jOOQ 재생성(enum forcedType 4개).
   - `StorageService` 멀티파트 메서드(§6.5) — `S3StorageService` 구현. 파트 스트림은 길이 제한·close 차단 래퍼로 흘린다.
   - 삭제 워커: `StorageDeletionProcessor` 가 DELETE(앞 절반 예산)·ABORT(남은 예산)·DELETE(남으면) 순서. DELETE 직전 `tb_resource`·`tb_resource_version` 참조 key 는 `REFERENCED` 실패로 남김(시도 상한 → 수동 확인). `StorageDeletionService.registerDeferred/registerAbort` 추가.
-  - 세션 도메인(`com.thinkfree.drive.upload.session`): enum·`UploadSessionProperty`(`drive.upload.*`, §2 값이 기본값)·`UploadPartPlan`·`UploadSessionRepository`(조건부 전이·진행 중 합계·정리용 SKIP LOCKED 배치)·`UploadSessionStorageCleanup`(조립 전/후/불명확 정리 등록).
+  - 세션 도메인(`com.stowbase.upload.session`): enum·`UploadSessionProperty`(`stowbase.upload.*`, §2 값이 기본값)·`UploadPartPlan`·`UploadSessionRepository`(조건부 전이·진행 중 합계·정리용 SKIP LOCKED 배치)·`UploadSessionStorageCleanup`(조립 전/후/불명확 정리 등록).
   - 세션 정리 스케줄러: `SchedulerService.cleanupUploadSessions`(10분, ShedLock `upload_session_cleanup`) → `UploadSessionCleanupProcessor`.
   - 버킷 lifecycle: `S3BucketInitializer` 가 기존 규칙에 병합(위 §14 MinIO 메모).
   - `fail_reason` 에 `STORAGE_ERROR`(세션 생성 중 스토리지 준비 실패, §6.1 ②) 추가.
@@ -418,8 +418,8 @@ CREATE INDEX idx_storage_deletion_due ON tb_storage_deletion (action, next_attem
   - 정한 것: 32MB 미만은 받지 않는다(기존 단일 요청 API — 단일 객체는 complete 뒤 늦은 PUT 이 커밋된 객체를 덮어쓸 수 있다). 청크 API 세션 = `part_count` 가 있는 세션(내부 쓰기 세션은 이 API 로 조회·complete·취소 불가). complete 의 파트 검증 실패는 설계대로 세션 FAILED + ABORT. 권한은 세션 생성과 complete 선점 전에 확인(커밋 tx 안 재확인은 todo B). 익명 사용자 불가.
 - **단계 4-2 (`uploadingByte`)** — 브랜치 `feat/usage-uploading-byte`: `GET /api/v1/users/quota` 에 진행 중 세션 합계 `uploadingByte` 별도 필드(용량 주인 기준, 확정값 `useQuotaByte` 와 합치지 않음). 알림·지표·관리자 화면은 그대로 확정값.
 - **단계 4-3 (덮어쓰기 사전 필터)** — 브랜치 `fix/overwrite-quota-precheck`, V7 `reserve_byte`: 덮어쓰기 세션은 시작 검사·진행 중 합계에 증가분(새 − 시작 시 대상 크기, 0 이상)만. 전체 크기로 보던 탓에 용량이 거의 찬 사용자의 수정 저장이 커밋에선 통과할 텐데 시작에서 거절됐다. 그 사이 다른 저장이 끼어 버전 저장으로 바뀌면 커밋 tx 가 전체 크기로 다시 판정.
-- **단계 4-4 (프론트)** — 브랜치 `feat/front-chunk-upload`: `utils/chunkUpload.js`(분할·세션당 동시 4·5xx·네트워크 재시도·409 중단·`localStorage` 지문 이어 올리기·취소 DELETE·complete 409 이면 상태 조회) + `UploadDialog` 에서 32MB 이상만 청크로(설치처가 `drive.upload.single-request-threshold` 를 더 크게 잡아 세션 생성이 400 `UPLOAD_008` 이면 단일 요청으로 전환, complete 를 이미 보낸 세션을 다시 고르면 결과만 기다림), 진행률 표시, IS_FULL 때 내 진행 중 청크 업로드가 있으면 목록(`PendingUploadsDialog`, 취소 가능).
-- **단계 4-5 (앞단 프록시)** — 브랜치 `docs/proxy-chunk-upload`: 설치 문서(`DriveInstaller/thinkfree/TFD/template/httpd/README.md`), 번들 Apache `ProxyTimeout 300`.
+- **단계 4-4 (프론트)** — 브랜치 `feat/front-chunk-upload`: `utils/chunkUpload.js`(분할·세션당 동시 4·5xx·네트워크 재시도·409 중단·`localStorage` 지문 이어 올리기·취소 DELETE·complete 409 이면 상태 조회) + `UploadDialog` 에서 32MB 이상만 청크로(설치처가 `stowbase.upload.single-request-threshold` 를 더 크게 잡아 세션 생성이 400 `UPLOAD_008` 이면 단일 요청으로 전환, complete 를 이미 보낸 세션을 다시 고르면 결과만 기다림), 진행률 표시, IS_FULL 때 내 진행 중 청크 업로드가 있으면 목록(`PendingUploadsDialog`, 취소 가능).
+- **단계 4-5 (앞단 프록시)** — 브랜치 `docs/proxy-chunk-upload`: 설치 문서(`StowbaseInstaller/compose/stowbase/template/httpd/README.md`), 번들 Apache `ProxyTimeout 300`.
 - **커밋 tx 권한 재확인(B)** — 브랜치 `feat/commit-tx-permission-recheck`: 청크 업로드 complete 는 커밋 tx 에서 행 잠금 뒤 요청자 권한을 다시 확인(규칙 14), 실패 시 `PERMISSION_DENIED`. 서버 내부 쓰기는 호출부 검사만.
 - **매직바이트 검사(B)** — 브랜치 `feat/upload-magic-bytes`: `UploadContentInspector`, 조립 뒤 커밋 전 앞 64KB 를 Tika 로 판별(형식 계열 불일치·실행 파일 → `CONTENT_MISMATCH`). 계열은 넓게(미디어·PDF·컨테이너·실행 파일), 텍스트류는 통과. 파트 1 에서 미리 거르는 선택안(§6.2)은 하지 않음 — complete 에서 한 번만.
 - **Content-Type 서버 결정(B)** — 브랜치 `feat/server-content-type`: 클라이언트 값을 버리고 항상 확장자로(Tika 확장자 사전), 버전 저장·덮어쓰기·복원은 대상 확장자.
@@ -439,10 +439,10 @@ CREATE INDEX idx_storage_deletion_due ON tb_storage_deletion (action, next_attem
 ## 14. 미결 / 구현 시 결정
 - [ ] 대용량 복원·복사를 비동기로 돌리는 기준 크기
 - [ ] Ceph·RustFS 의 멀티파트·abort 직후 동작·체크섬·조건부 쓰기(`If-None-Match`) 지원(단계 1 결과로 확정) — MinIO 는 `S3StorageServiceMultipartContractTest` 통과. 같은 테스트를 Ceph demo·RustFS 이미지로 돌리는 건 남음
-- [x] 버킷 lifecycle `AbortIncompleteMultipartUpload`: **MinIO 는 미지원**(단독 규칙은 400 MalformedXML, 다른 동작과 섞으면 조용히 버림 — MinIO 는 `stale_uploads_expiry`(기본 24h)로 자체 정리). `S3BucketInitializer` 는 기존 규칙을 읽어 병합 후 PUT, 실패하면 경고만(`drive.upload.manage-bucket-lifecycle=false` 로 끔). RustFS 도 MinIO 계열이라 같을 가능성 — 단계 1 에서 확인
+- [x] 버킷 lifecycle `AbortIncompleteMultipartUpload`: **MinIO 는 미지원**(단독 규칙은 400 MalformedXML, 다른 동작과 섞으면 조용히 버림 — MinIO 는 `stale_uploads_expiry`(기본 24h)로 자체 정리). `S3BucketInitializer` 는 기존 규칙을 읽어 병합 후 PUT, 실패하면 경고만(`stowbase.upload.manage-bucket-lifecycle=false` 로 끔). RustFS 도 MinIO 계열이라 같을 가능성 — 단계 1 에서 확인
 - [ ] `tb_upload_session` 컬럼 COMMENT·오류 코드 이름(`UPLOAD_SESSION_FAILED`, `UPLOAD_SESSION_LIMIT`) 최종 확정
-- [x] 앞단 프록시 본문 상한·타임아웃 값 — 본문 1GiB·응답 대기 300초(설치 문서 `DriveInstaller/thinkfree/TFD/template/httpd/README.md`)
-- [ ] 이력서 반영 문구는 구현 후(`C:\intelljProject\drive\RESUME_DRIVE_REVIEW.md` §5 참고)
+- [x] 앞단 프록시 본문 상한·타임아웃 값 — 본문 1GiB·응답 대기 300초(설치 문서 `StowbaseInstaller/compose/stowbase/template/httpd/README.md`)
+- [ ] 이력서 반영 문구는 구현 후(`C:\intelljProject\stowbase\RESUME_STOWBASE_REVIEW.md` §5 참고)
 
 ---
 

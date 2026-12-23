@@ -1,10 +1,10 @@
-package com.thinkfree.drive.resource.version.repository;
+package com.stowbase.resource.version.repository;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.resource.version.data.ResourceVersionRowData;
-import com.thinkfree.drive.resource.version.entity.ResourceVersion;
-import com.thinkfree.drive.resource.version.query.*;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.resource.version.data.ResourceVersionRowData;
+import com.stowbase.resource.version.entity.ResourceVersion;
+import com.stowbase.resource.version.query.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

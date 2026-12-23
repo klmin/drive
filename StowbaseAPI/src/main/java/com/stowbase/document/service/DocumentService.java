@@ -1,7 +1,7 @@
-package com.thinkfree.drive.document.service;
+package com.stowbase.document.service;
 
-import com.thinkfree.drive.document.dto.DocumentCreateDto;
-import com.thinkfree.drive.document.dto.DocumentCreateResult;
+import com.stowbase.document.dto.DocumentCreateDto;
+import com.stowbase.document.dto.DocumentCreateResult;
 
 public interface DocumentService {
     

@@ -1,4 +1,4 @@
-// node --test 용 모듈 로더 — '@/x' 를 DriveFront 소스(x.ts → x.js → x/index.*)로 잇고, 테스트가 넘긴 mocks 로 바꿔 끼운다.
+// node --test 용 모듈 로더 — '@/x' 를 StowbaseFront 소스(x.ts → x.js → x/index.*)로 잇고, 테스트가 넘긴 mocks 로 바꿔 끼운다.
 // 쓰는 법: register('./support/hooks.mjs', import.meta.url, { data: { mocks: { '@/utils/api': <가짜 모듈 URL> } } })
 // .ts 는 Node 타입 제거(22.18+ 기본)로 읽는다 — .tsx·tsconfig paths 는 지원하지 않으므로 테스트가 닿는 모듈은 .ts, import 는 '@/' 로만
 import { existsSync } from 'node:fs';
@@ -13,7 +13,7 @@ export function initialize(data) {
     // Node 타입 제거가 없으면 .ts 에서 ERR_UNKNOWN_MODULE_FORMAT 로 알아보기 어렵게 실패한다 — 먼저 이유를 말한다
     if (!process.features.typescript) {
         throw new Error(
-            `테스트는 Node 22.18+ 가 필요하다(.ts 타입 제거). 지금 ${process.version} — DriveFront/.nvmrc 참고`
+            `테스트는 Node 22.18+ 가 필요하다(.ts 타입 제거). 지금 ${process.version} — StowbaseFront/.nvmrc 참고`
         );
     }
     mocks = data?.mocks ?? {};

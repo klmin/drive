@@ -1,13 +1,13 @@
-package com.thinkfree.drive.starred.converter;
+package com.stowbase.starred.converter;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.permission.model.ResourcePermissionWithFarthest;
-import com.thinkfree.drive.starred.data.StarredData;
-import com.thinkfree.drive.starred.data.StarredResourceShareData;
-import com.thinkfree.drive.starred.dto.StarredSaveDto;
-import com.thinkfree.drive.starred.entity.Starred;
-import com.thinkfree.drive.starred.query.*;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.permission.model.ResourcePermissionWithFarthest;
+import com.stowbase.starred.data.StarredData;
+import com.stowbase.starred.data.StarredResourceShareData;
+import com.stowbase.starred.dto.StarredSaveDto;
+import com.stowbase.starred.entity.Starred;
+import com.stowbase.starred.query.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

@@ -1,13 +1,13 @@
-package com.thinkfree.drive.superadmin.token.service;
+package com.stowbase.superadmin.token.service;
 
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.common.ServiceTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.superadmin.exception.SuperAdminErrorCode;
-import com.thinkfree.drive.superadmin.token.entity.TenantAccessToken;
-import com.thinkfree.drive.superadmin.token.repository.TenantAccessTokenRepository;
-import com.thinkfree.drive.superadmin.token.result.TenantAccessTokenConsumeResult;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.common.ServiceTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.superadmin.exception.SuperAdminErrorCode;
+import com.stowbase.superadmin.token.entity.TenantAccessToken;
+import com.stowbase.superadmin.token.repository.TenantAccessTokenRepository;
+import com.stowbase.superadmin.token.result.TenantAccessTokenConsumeResult;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Instant;
 
-import static com.thinkfree.drive.fixture.UserFixture.TEST_SUPER_ADMIN_01;
+import static com.stowbase.fixture.UserFixture.TEST_SUPER_ADMIN_01;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

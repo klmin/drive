@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.resource.summary.response;
+package com.stowbase.api.v1.resource.summary.response;
 
-import com.thinkfree.drive.docai.summary.SummaryStatus;
-import com.thinkfree.drive.docai.summary.SummaryView;
+import com.stowbase.docai.summary.SummaryStatus;
+import com.stowbase.docai.summary.SummaryView;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 

@@ -1,14 +1,14 @@
-package com.thinkfree.drive.upload.session.repository;
+package com.stowbase.upload.session.repository;
 
-import com.thinkfree.drive.cleanup.storage.repository.StorageDeletionRepository;
-import com.thinkfree.drive.cleanup.storage.service.StorageDeletionService;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.upload.session.data.UploadSessionData;
-import com.thinkfree.drive.upload.session.enums.UploadSaveType;
-import com.thinkfree.drive.upload.session.enums.UploadSessionFailReason;
-import com.thinkfree.drive.upload.session.enums.UploadSessionStatus;
-import com.thinkfree.drive.upload.session.query.UploadSessionCreateQuery;
-import com.thinkfree.drive.upload.session.service.UploadSessionCleanupService;
+import com.stowbase.cleanup.storage.repository.StorageDeletionRepository;
+import com.stowbase.cleanup.storage.service.StorageDeletionService;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.upload.session.data.UploadSessionData;
+import com.stowbase.upload.session.enums.UploadSaveType;
+import com.stowbase.upload.session.enums.UploadSessionFailReason;
+import com.stowbase.upload.session.enums.UploadSessionStatus;
+import com.stowbase.upload.session.query.UploadSessionCreateQuery;
+import com.stowbase.upload.session.service.UploadSessionCleanupService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

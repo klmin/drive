@@ -1,4 +1,4 @@
-package com.thinkfree.drive.upload.session.enums;
+package com.stowbase.upload.session.enums;
 
 /** 업로드 세션의 저장 유형 — 커밋 tx 의 반영 방식(docs/design/upload-session-redesign.md §4.2). */
 public enum UploadSaveType {

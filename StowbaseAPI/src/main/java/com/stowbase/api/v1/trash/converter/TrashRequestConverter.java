@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.trash.converter;
+package com.stowbase.api.v1.trash.converter;
 
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.v1.trash.request.TrashListRequest;
-import com.thinkfree.drive.application.trash.command.TrashListCommand;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.v1.trash.request.TrashListRequest;
+import com.stowbase.application.trash.command.TrashListCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

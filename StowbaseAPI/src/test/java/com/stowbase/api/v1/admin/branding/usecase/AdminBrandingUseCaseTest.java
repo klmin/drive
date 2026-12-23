@@ -1,19 +1,19 @@
-package com.thinkfree.drive.api.v1.admin.branding.usecase;
+package com.stowbase.api.v1.admin.branding.usecase;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.api.v1.admin.branding.converter.AdminBrandingConverter;
-import com.thinkfree.drive.api.v1.admin.branding.request.BrandingUpsertRequest;
-import com.thinkfree.drive.branding.dto.BrandingUpsertDto;
-import com.thinkfree.drive.branding.exception.BrandingErrorCode;
-import com.thinkfree.drive.branding.service.BrandingFindService;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.branding.service.BrandingService;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.LicenseService;
+import com.stowbase.api.v1.admin.branding.converter.AdminBrandingConverter;
+import com.stowbase.api.v1.admin.branding.request.BrandingUpsertRequest;
+import com.stowbase.branding.dto.BrandingUpsertDto;
+import com.stowbase.branding.exception.BrandingErrorCode;
+import com.stowbase.branding.service.BrandingFindService;
+import com.stowbase.branding.service.BrandingMetaService;
+import com.stowbase.branding.service.BrandingService;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.service.LicenseService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.postprocess.share.service.impl;
+package com.stowbase.postprocess.share.service.impl;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.postprocess.share.service.SharePostProcessingService;
-import com.thinkfree.drive.postprocess.share.service.dto.UnshareLookupNotifyDto;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.postprocess.share.service.dto.UnshareNotifyDto;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.postprocess.share.service.SharePostProcessingService;
+import com.stowbase.postprocess.share.service.dto.UnshareLookupNotifyDto;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.postprocess.share.service.dto.UnshareNotifyDto;
 import lombok.With;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @Slf4j
 class DefaultSharePostProcessingServiceTest {
     

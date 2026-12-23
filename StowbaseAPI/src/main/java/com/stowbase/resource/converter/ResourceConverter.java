@@ -1,19 +1,19 @@
-package com.thinkfree.drive.resource.converter;
+package com.stowbase.resource.converter;
 
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.dto.ResourceRenameDto;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.*;
-import com.thinkfree.drive.resource.result.ResourceDeleteVersionResult;
-import com.thinkfree.drive.resource.result.ResourceFolderCreateResult;
-import com.thinkfree.drive.resource.result.ResourceSaveResult;
-import com.thinkfree.drive.resource.version.data.ResourceVersionRowData;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.dto.ResourceRenameDto;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.*;
+import com.stowbase.resource.result.ResourceDeleteVersionResult;
+import com.stowbase.resource.result.ResourceFolderCreateResult;
+import com.stowbase.resource.result.ResourceSaveResult;
+import com.stowbase.resource.version.data.ResourceVersionRowData;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
@@ -21,7 +21,7 @@ import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 
-@Mapper(componentModel = "spring", imports = {ResourceType.class, Instant.class, DriveConstants.class})
+@Mapper(componentModel = "spring", imports = {ResourceType.class, Instant.class, StowbaseConstants.class})
 public interface ResourceConverter {
     
     @Mapping(target = "resourceType", expression = "java(ResourceType.FILE)")

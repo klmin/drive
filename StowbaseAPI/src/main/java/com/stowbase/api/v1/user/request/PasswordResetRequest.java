@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.user.request;
+package com.stowbase.api.v1.user.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
@@ -9,6 +9,6 @@ import lombok.Getter;
 public class PasswordResetRequest {
     @Email
     @NotBlank
-    @Schema(title = "Account email", description = "Sign-in account ID (email address) of the Drive user.")
+    @Schema(title = "Account email", description = "Sign-in account ID (email address) of the Stowbase user.")
     private String userId;
 }

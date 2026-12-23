@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.dto;
+package com.stowbase.resource.dto;
 
 public record NumberedNameRequestDto
 (

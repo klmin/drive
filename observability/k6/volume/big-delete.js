@@ -4,7 +4,7 @@
 // env: U(삭제할 사용자 번호, 기본 18), OTHERS(다른 사용자 VU 수, 기본 14)
 import { sleep } from 'k6';
 import { Trend } from 'k6/metrics';
-import { login, request, data, userId } from '../lib/drive.js';
+import { login, request, data, userId } from '../lib/stowbase.js';
 import { browse } from '../flows/browse.js';
 
 const U = parseInt(__ENV.U || '18');

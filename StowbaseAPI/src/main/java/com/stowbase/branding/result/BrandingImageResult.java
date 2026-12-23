@@ -1,4 +1,4 @@
-package com.thinkfree.drive.branding.result;
+package com.stowbase.branding.result;
 
 public record BrandingImageResult
 (

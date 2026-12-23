@@ -1,9 +1,9 @@
-package com.thinkfree.drive.pinnedfolder.converter;
+package com.stowbase.pinnedfolder.converter;
 
-import com.thinkfree.drive.pinnedfolder.dto.PinnedFolderSaveDto;
-import com.thinkfree.drive.pinnedfolder.entity.PinnedFolder;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderCountQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderExistsQuery;
+import com.stowbase.pinnedfolder.dto.PinnedFolderSaveDto;
+import com.stowbase.pinnedfolder.entity.PinnedFolder;
+import com.stowbase.pinnedfolder.query.PinnedFolderCountQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderExistsQuery;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

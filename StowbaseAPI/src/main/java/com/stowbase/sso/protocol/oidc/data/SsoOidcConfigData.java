@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.protocol.oidc.data;
+package com.stowbase.sso.protocol.oidc.data;
 
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;

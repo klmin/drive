@@ -1,28 +1,28 @@
-package com.thinkfree.drive.api.v1.admin.loginsetting.usecase;
+package com.stowbase.api.v1.admin.loginsetting.usecase;
 
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
-import com.thinkfree.drive.api.v1.admin.loginsetting.request.LoginSettingRequest;
-import com.thinkfree.drive.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
-import com.thinkfree.drive.api.v1.admin.loginsetting.response.LoginSettingResponse;
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.lookup.setting.SettingAuditLookupService;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.sso.constants.SsoConstants;
-import com.thinkfree.drive.sso.protocol.exception.SsoProtocolErrorCode;
-import com.thinkfree.drive.sso.provider.exception.SsoProviderErrorCode;
-import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
-import com.thinkfree.drive.sso.provider.service.SsoProviderService;
-import com.thinkfree.drive.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.tenant.service.TenantService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.api.v1.admin.loginsetting.converter.AdminLoginSettingConverter;
+import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
+import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
+import com.stowbase.api.v1.admin.loginsetting.response.LoginSettingResponse;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.sso.constants.SsoConstants;
+import com.stowbase.sso.protocol.exception.SsoProtocolErrorCode;
+import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
+import com.stowbase.sso.provider.service.SsoProviderFindService;
+import com.stowbase.sso.provider.service.SsoProviderService;
+import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.tenant.service.TenantService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -92,7 +92,7 @@ public class AdminLoginSettingUseCase {
     public void save(LoginSettingSaveRequest request) {
 
         var superSetting = superAdminLoginSettingFindService.find();
-        DriveAssert.throwIfTrue(superSetting != null && superSetting.isEnforced(), SsoProviderErrorCode.SUPER_ADMIN_LOGIN_ENFORCED);
+        StowbaseAssert.throwIfTrue(superSetting != null && superSetting.isEnforced(), SsoProviderErrorCode.SUPER_ADMIN_LOGIN_ENFORCED);
 
         int tenantSeq = TenantContext.getOrThrow();
         var loginType = request.loginType();

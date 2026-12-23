@@ -1,11 +1,11 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
 import tools.jackson.core.JacksonException;
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.api.v1.token.controller.TokenReissueController;
-import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.global.config.SecurityConfig;
+import com.stowbase.api.v1.token.controller.TokenReissueController;
+import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.global.config.SecurityConfig;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;

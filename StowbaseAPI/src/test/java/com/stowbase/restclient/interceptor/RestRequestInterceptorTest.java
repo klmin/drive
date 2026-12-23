@@ -1,4 +1,4 @@
-package com.thinkfree.drive.restclient.interceptor;
+package com.stowbase.restclient.interceptor;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;

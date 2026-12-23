@@ -10,7 +10,7 @@ import type { Plugin, Rolldown } from 'vite';
  */
 function routeHtml(): Plugin {
     return {
-        name: 'drive:route-html',
+        name: 'stowbase:route-html',
         apply: 'build',
         enforce: 'post',
         generateBundle: {

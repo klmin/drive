@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.template.data;
+package com.stowbase.email.template.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

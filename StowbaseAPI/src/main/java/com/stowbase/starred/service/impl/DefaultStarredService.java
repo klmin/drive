@@ -1,14 +1,14 @@
-package com.thinkfree.drive.starred.service.impl;
+package com.stowbase.starred.service.impl;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.starred.converter.StarredConverter;
-import com.thinkfree.drive.starred.dto.StarredSaveDto;
-import com.thinkfree.drive.starred.exception.StarredErrorCode;
-import com.thinkfree.drive.starred.repository.StarredRepository;
-import com.thinkfree.drive.starred.service.StarredService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.starred.converter.StarredConverter;
+import com.stowbase.starred.dto.StarredSaveDto;
+import com.stowbase.starred.exception.StarredErrorCode;
+import com.stowbase.starred.repository.StarredRepository;
+import com.stowbase.starred.service.StarredService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -43,7 +43,7 @@ public class DefaultStarredService implements StarredService {
     public void delete(long starredSeq, int userSeq){
         var deleteQuery = starredConverter.toDeleteQuery(starredSeq,userSeq);
         var result = starredRepository.delete(deleteQuery);
-        DriveAssert.throwIfZero(result, StarredErrorCode.DELETE_FAIL);
+        StowbaseAssert.throwIfZero(result, StarredErrorCode.DELETE_FAIL);
     }
     
     @Override

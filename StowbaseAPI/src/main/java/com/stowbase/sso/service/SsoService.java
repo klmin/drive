@@ -1,10 +1,10 @@
-package com.thinkfree.drive.sso.service;
+package com.stowbase.sso.service;
 
-import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
-import com.thinkfree.drive.sso.result.SsoCallbackResult;
-import com.thinkfree.drive.sso.result.SsoSessionTokenResult;
+import com.stowbase.sso.provider.data.SsoProviderDetailData;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.result.SsoAuthorizationStart;
+import com.stowbase.sso.result.SsoCallbackResult;
+import com.stowbase.sso.result.SsoSessionTokenResult;
 import io.jsonwebtoken.Claims;
 
 public interface SsoService {

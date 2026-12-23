@@ -1,9 +1,9 @@
-package com.thinkfree.drive.share.target.repository;
+package com.stowbase.share.target.repository;
 
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.target.data.ShareTargetPartitionKeyData;
-import com.thinkfree.drive.share.target.data.ShareTargetUserData;
-import com.thinkfree.drive.share.target.entity.ShareTarget;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.target.data.ShareTargetPartitionKeyData;
+import com.stowbase.share.target.data.ShareTargetUserData;
+import com.stowbase.share.target.entity.ShareTarget;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -21,13 +21,13 @@ interface ShareTargetJpaRepository extends JpaRepository<ShareTarget, Long> {
 
     /** 공유 하나의 대상 파티션 키(생성자 식, 영속 컨텍스트에 안 올림) */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.share.target.data.ShareTargetPartitionKeyData(t.userSeq, t.resourceSeq, t.sharedByUserSeq) from ShareTarget t "
+    @Query("select new com.stowbase.share.target.data.ShareTargetPartitionKeyData(t.userSeq, t.resourceSeq, t.sharedByUserSeq) from ShareTarget t "
             + "where t.shareSeq = :shareSeq and t.sharedByUserSeq = :sharedByUserSeq")
     List<ShareTargetPartitionKeyData> findPartitionKeys(@Param("shareSeq") Long shareSeq, @Param("sharedByUserSeq") Integer sharedByUserSeq);
 
     // ------------------------------------------------------------------ 공유 대상 사용자(구 JdbcClient 3문, 5차 패스 C) — 대상 ⋈ 공유(공유자 파티션·share_seq·resource_seq)
 
-    String TARGET_USER_JOIN_SHARE = "select new com.thinkfree.drive.share.target.data.ShareTargetUserData(t.userSeq) from ShareTarget t "
+    String TARGET_USER_JOIN_SHARE = "select new com.stowbase.share.target.data.ShareTargetUserData(t.userSeq) from ShareTarget t "
             + "join Share s on s.userSeq = t.sharedByUserSeq and s.shareSeq = t.shareSeq and s.resourceSeq = t.resourceSeq ";
 
     /** 공유 목록의 대상 — 리소스는 공유자 파티션, 삭제 여부 일치 */

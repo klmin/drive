@@ -1,4 +1,4 @@
-package com.thinkfree.drive.branding.properties;
+package com.stowbase.branding.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

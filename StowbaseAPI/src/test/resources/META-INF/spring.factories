@@ -1,2 +1,2 @@
 # 테스트 클래스패스에서만 쓰는 EnvironmentPostProcessor — test 프로필의 스토리지·Redis 를 테스트 컨테이너로 돌린다
-org.springframework.boot.EnvironmentPostProcessor=com.thinkfree.drive.common.TestS3ContainerEnvironmentPostProcessor,\n  com.thinkfree.drive.common.TestRedisContainer
+org.springframework.boot.EnvironmentPostProcessor=com.stowbase.common.TestS3ContainerEnvironmentPostProcessor,\n  com.stowbase.common.TestRedisContainer

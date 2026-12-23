@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.pinnedfolder.controller;
+package com.stowbase.api.v1.pinnedfolder.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
-import com.thinkfree.drive.api.v1.starred.response.StarredListResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
+import com.stowbase.api.v1.starred.response.StarredListResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -31,7 +31,7 @@ class PinnedFolderControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq = 21)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void listPinnedFolders(){
 
         ApiResponse<List<StarredListResponse>> response = getForObject(null, null, new TypeReference<>() {}, status().isOk());
@@ -44,7 +44,7 @@ class PinnedFolderControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq=44)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void pinFolder() {
         
         Long rs = 17466L;
@@ -60,7 +60,7 @@ class PinnedFolderControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq = 21)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void unpinFolder(){
         
         Long pinnedFolderSeq = 5L;

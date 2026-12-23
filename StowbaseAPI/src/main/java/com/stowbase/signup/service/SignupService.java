@@ -1,8 +1,8 @@
-package com.thinkfree.drive.signup.service;
+package com.stowbase.signup.service;
 
-import com.thinkfree.drive.signup.dto.SignupDto;
-import com.thinkfree.drive.signup.result.SignupResult;
-import com.thinkfree.drive.user.enums.SignupType;
+import com.stowbase.signup.dto.SignupDto;
+import com.stowbase.signup.result.SignupResult;
+import com.stowbase.user.enums.SignupType;
 
 public interface SignupService {
     SignupType supports();

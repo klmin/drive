@@ -1,7 +1,7 @@
-package com.thinkfree.drive.notification.event.entity;
+package com.stowbase.notification.event.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseRegisterEntity;
-import com.thinkfree.drive.notification.event.enums.ActionType;
+import com.stowbase.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.notification.event.enums.ActionType;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

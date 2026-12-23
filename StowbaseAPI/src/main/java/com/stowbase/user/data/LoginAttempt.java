@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.data;
+package com.stowbase.user.data;
 
 /**
  * 비밀번호 비교 전에 로그인 시도를 원자적으로 센 결과.

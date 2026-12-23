@@ -1,9 +1,9 @@
-package com.thinkfree.drive.csv.registry;
+package com.stowbase.csv.registry;
 
-import com.thinkfree.drive.csv.model.CsvClassMeta;
-import com.thinkfree.drive.csv.validation.CsvConstraint;
-import com.thinkfree.drive.csv.validation.CsvNormalizer;
-import com.thinkfree.drive.csv.validation.CsvTypeHandler;
+import com.stowbase.csv.model.CsvClassMeta;
+import com.stowbase.csv.validation.CsvConstraint;
+import com.stowbase.csv.validation.CsvNormalizer;
+import com.stowbase.csv.validation.CsvTypeHandler;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

@@ -1,52 +1,52 @@
-package com.thinkfree.drive.docai;
+package com.stowbase.docai;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
-import com.thinkfree.drive.application.resource.ResourceUseCase;
-import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.common.TestKafkaContainer;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.docai.assistant.AssistantService;
-import com.thinkfree.drive.docai.assistant.AssistantViews.SourceView;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
-import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
-import com.thinkfree.drive.docai.index.ChunkHit;
-import com.thinkfree.drive.docai.index.DocumentIndexingService;
-import com.thinkfree.drive.docai.index.IndexedFile;
-import com.thinkfree.drive.docai.index.NoEmbedder;
-import com.thinkfree.drive.docai.index.OpenSearchIndex;
-import com.thinkfree.drive.docai.index.SearchIndex;
-import com.thinkfree.drive.docai.index.SimilarFile;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
-import com.thinkfree.drive.docai.ocr.OcrFixtures;
-import com.thinkfree.drive.docai.qa.DocumentQaService;
-import com.thinkfree.drive.docai.qa.QaAnswer;
-import com.thinkfree.drive.docai.qa.QaSource;
-import com.thinkfree.drive.docai.qa.QaStatus;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.similar.DocumentSimilarityService;
-import com.thinkfree.drive.docai.similar.SimilarStatus;
-import com.thinkfree.drive.docai.similar.SimilarView;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.summary.DocumentSummaryService;
-import com.thinkfree.drive.docai.summary.SummaryStatus;
-import com.thinkfree.drive.docai.summary.SummaryView;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.pii.backfill.PiiBackfillService;
-import com.thinkfree.drive.resource.enums.ResourceSearchType;
-import com.thinkfree.drive.resource.service.ResourceService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.application.resource.ResourceUseCase;
+import com.stowbase.application.resource.command.ResourceSearchCommand;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.common.TestKafkaContainer;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.docai.assistant.AssistantService;
+import com.stowbase.docai.assistant.AssistantViews.SourceView;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.docai.exception.DocumentAiErrorCode;
+import com.stowbase.docai.index.ChunkHit;
+import com.stowbase.docai.index.DocumentIndexingService;
+import com.stowbase.docai.index.IndexedFile;
+import com.stowbase.docai.index.NoEmbedder;
+import com.stowbase.docai.index.OpenSearchIndex;
+import com.stowbase.docai.index.SearchIndex;
+import com.stowbase.docai.index.SimilarFile;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.ocr.OcrFixtures;
+import com.stowbase.docai.qa.DocumentQaService;
+import com.stowbase.docai.qa.QaAnswer;
+import com.stowbase.docai.qa.QaSource;
+import com.stowbase.docai.qa.QaStatus;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.similar.DocumentSimilarityService;
+import com.stowbase.docai.similar.SimilarStatus;
+import com.stowbase.docai.similar.SimilarView;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.summary.DocumentSummaryService;
+import com.stowbase.docai.summary.SummaryStatus;
+import com.stowbase.docai.summary.SummaryView;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.pii.backfill.PiiBackfillService;
+import com.stowbase.resource.enums.ResourceSearchType;
+import com.stowbase.resource.service.ResourceService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.user.enums.RoleType;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -75,9 +75,9 @@ import tools.jackson.databind.JsonNode;
  * 문서 AI 파이프라인 E2E — outbox → relay → Kafka → 추출 → 색인(OpenSearch) → 메타 반영.
  * <p>
  * 워커가 다른 스레드·트랜잭션에서 돌므로 데이터는 커밋하고 {@link #cleanUp()} 에서 직접 지운다(공용 테스트 DB 를 V1 시드 상태로 돌려 놓는다).
- * 임베딩은 외부 호출 없는 해시 임베더. OpenSearch 이미지는 {@code -Ddrive.test.opensearch.image} 로 바꿀 수 있다(nori 없으면 cjk 분석기).
+ * 임베딩은 외부 호출 없는 해시 임베더. OpenSearch 이미지는 {@code -Dstowbase.test.opensearch.image} 로 바꿀 수 있다(nori 없으면 cjk 분석기).
  */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class DocumentAiPipelineIntegrationTest {
 
@@ -87,7 +87,7 @@ class DocumentAiPipelineIntegrationTest {
 
     @SuppressWarnings("resource")
     static final GenericContainer<?> OPENSEARCH = new GenericContainer<>(
-                    System.getProperty("drive.test.opensearch.image", "opensearchproject/opensearch:3.3.2"))
+                    System.getProperty("stowbase.test.opensearch.image", "opensearchproject/opensearch:3.3.2"))
             .withEnv(Map.of(
                     "discovery.type", "single-node",
                     "DISABLE_SECURITY_PLUGIN", "true",
@@ -105,27 +105,27 @@ class DocumentAiPipelineIntegrationTest {
         OPENSEARCH.start();
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
         registry.add("spring.kafka.admin.auto-create", () -> "true");
-        registry.add("drive.document.worker.enabled", () -> "true");
-        registry.add("drive.document.embedding.provider", () -> "hash");
-        registry.add("drive.document.embedding.dimensions", () -> "64");
+        registry.add("stowbase.document.worker.enabled", () -> "true");
+        registry.add("stowbase.document.embedding.provider", () -> "hash");
+        registry.add("stowbase.document.embedding.dimensions", () -> "64");
         // 64차원 해시 벡터는 낱말이 달라도 슬롯이 겹쳐 유사도가 꽤 나온다 — 하한이 OpenSearch 에서 실제로 걸리는지만 보도록 높게
-        registry.add("drive.document.qa.min-similarity", () -> "0.9");
-        registry.add("drive.document.similar.min-similarity", () -> "0.95");
-        registry.add("drive.document.chunk.size-tokens", () -> "40");
-        registry.add("drive.document.chunk.overlap-tokens", () -> "5");
+        registry.add("stowbase.document.qa.min-similarity", () -> "0.9");
+        registry.add("stowbase.document.similar.min-similarity", () -> "0.95");
+        registry.add("stowbase.document.chunk.size-tokens", () -> "40");
+        registry.add("stowbase.document.chunk.overlap-tokens", () -> "5");
         registry.add(
-                "drive.document.index.url",
+                "stowbase.document.index.url",
                 () -> "http://" + OPENSEARCH.getHost() + ":" + OPENSEARCH.getMappedPort(9200));
-        registry.add("drive.document.index.name", () -> "drive-docs-it");
-        registry.add("drive.document.index.alias", () -> "drive-docs-it-alias");
-        registry.add("drive.document.index.refresh-on-write", () -> "true");
-        registry.add("drive.document.topic.partitions", () -> "1");
-        registry.add("drive.document.topic.retry-attempts", () -> "1");
-        registry.add("drive.document.topic.retry-initial-interval", () -> "100ms");
-        registry.add("drive.outbox.relay-interval", () -> "200ms");
-        registry.add("drive.document.ocr.enabled", () -> "true");
-        registry.add("drive.document.search.enabled", () -> "true");
-        registry.add("drive.document.assistant.search.enabled", () -> "true");
+        registry.add("stowbase.document.index.name", () -> "stowbase-docs-it");
+        registry.add("stowbase.document.index.alias", () -> "stowbase-docs-it-alias");
+        registry.add("stowbase.document.index.refresh-on-write", () -> "true");
+        registry.add("stowbase.document.topic.partitions", () -> "1");
+        registry.add("stowbase.document.topic.retry-attempts", () -> "1");
+        registry.add("stowbase.document.topic.retry-initial-interval", () -> "100ms");
+        registry.add("stowbase.outbox.relay-interval", () -> "200ms");
+        registry.add("stowbase.document.ocr.enabled", () -> "true");
+        registry.add("stowbase.document.search.enabled", () -> "true");
+        registry.add("stowbase.document.assistant.search.enabled", () -> "true");
     }
 
     @Autowired
@@ -190,20 +190,20 @@ class DocumentAiPipelineIntegrationTest {
 
     @BeforeAll
     void setUp() {
-        user = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai"));
+        user = tx.execute(s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "docai"));
         other = tx.execute(
-                s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "docai-other"));
+                s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "docai-other"));
         tx.executeWithoutResult(s ->
-                systemConfigService.upsertDocumentAiStatus(DriveFixtures.DEFAULT_TENANT, true, DriveFixtures.ADMIN));
+                systemConfigService.upsertDocumentAiStatus(StowbaseFixtures.DEFAULT_TENANT, true, StowbaseFixtures.ADMIN));
         piiTenant = tx.execute(s -> jdbc.queryForObject(
                 "INSERT INTO tb_tenant (tenant_name, tenant_type, user_mode, status, login_type, domain, subdomain, register_user_seq) "
                         + "VALUES ('민감정보 탐지 테넌트', 'SYSTEM_MANAGED', 'MULTI', 'ACTIVE', 'LOCAL', ?, ?, ?) RETURNING tenant_seq",
                 Integer.class,
-                "pii-" + UUID.randomUUID() + ".drive.test",
+                "pii-" + UUID.randomUUID() + ".stowbase.test",
                 "pii-" + UUID.randomUUID(),
-                DriveFixtures.SUPER_ADMIN));
-        piiUser = tx.execute(s -> DriveFixtures.of(jdbc).user(piiTenant, RoleType.USER, "pii"));
-        tx.executeWithoutResult(s -> systemConfigService.upsertPiiScanStatus(piiTenant, true, DriveFixtures.ADMIN));
+                StowbaseFixtures.SUPER_ADMIN));
+        piiUser = tx.execute(s -> StowbaseFixtures.of(jdbc).user(piiTenant, RoleType.USER, "pii"));
+        tx.executeWithoutResult(s -> systemConfigService.upsertPiiScanStatus(piiTenant, true, StowbaseFixtures.ADMIN));
     }
 
     @AfterAll
@@ -228,7 +228,7 @@ class DocumentAiPipelineIntegrationTest {
             jdbc.update("DELETE FROM tb_outbox_event");
             jdbc.update(
                     "DELETE FROM tb_system_config WHERE tenant_seq = ? AND setting_key = 'document_ai_status'",
-                    DriveFixtures.DEFAULT_TENANT);
+                    StowbaseFixtures.DEFAULT_TENANT);
             jdbc.update("DELETE FROM tb_system_config WHERE tenant_seq = ?", piiTenant);
             jdbc.update("DELETE FROM tb_tenant WHERE tenant_seq = ?", piiTenant);
         });
@@ -431,10 +431,10 @@ class DocumentAiPipelineIntegrationTest {
         long expired = commit(f -> f.file(other, null, "expired.txt"));
         long notShared = commit(f -> f.file(other, null, "private.txt"));
         long trashedLate = commit(f -> f.file(other, null, "trashed.txt"));
-        commit(f -> f.shareWith(other, sharedFolder, user, DriveFixtures.Perm.VIEW));
-        commit(f -> f.shareWith(other, direct, user, DriveFixtures.Perm.VIEW));
-        commit(f -> f.shareWith(other, trashedLate, user, DriveFixtures.Perm.VIEW));
-        long expiredShare = commit(f -> f.shareWith(other, expired, user, DriveFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(other, sharedFolder, user, StowbaseFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(other, direct, user, StowbaseFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(other, trashedLate, user, StowbaseFixtures.Perm.VIEW));
+        long expiredShare = commit(f -> f.shareWith(other, expired, user, StowbaseFixtures.Perm.VIEW));
         commitSql(
                 "UPDATE tb_share SET expire_date = CURRENT_TIMESTAMP - interval '1 day' WHERE user_seq = ? AND share_seq = ?",
                 other,
@@ -450,13 +450,13 @@ class DocumentAiPipelineIntegrationTest {
         // 색인은 아직 모르는 휴지통 이동(이벤트 전) — PG 권한 재확인이 거른다
         commitSql("UPDATE tb_resource SET is_delete = 'Y' WHERE user_seq = ? AND resource_seq = ?", other, trashedLate);
 
-        QaAnswer answer = qaService.ask(user, DriveFixtures.DEFAULT_TENANT, topic);
+        QaAnswer answer = qaService.ask(user, StowbaseFixtures.DEFAULT_TENANT, topic);
 
         assertThat(answer.status()).isEqualTo(QaStatus.ANSWERED);
         assertThat(answer.model()).isEqualTo("local-extractive");
         // 권한은 근거 목록으로 본다(출처는 답변이 인용한 것만 — 발췌 답변기는 상위 3개만 인용한다).
         // 같은 클래스의 다른 테스트가 남긴 내 문서도 후보가 될 수 있어(해시 임베딩은 의미가 없다) 포함·제외로 본다
-        List<ChunkHit> evidences = qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic);
+        List<ChunkHit> evidences = qaService.evidences(user, StowbaseFixtures.DEFAULT_TENANT, topic);
         assertThat(evidences)
                 .extracting(ChunkHit::resourceSeq)
                 .contains(mine, inSharedFolder, direct)
@@ -472,7 +472,7 @@ class DocumentAiPipelineIntegrationTest {
         assertThat(answer.answer()).contains(topic, "[1]");
 
         // 공유받은 사람이 아니면 남의 문서는 근거가 되지 않는다
-        assertThat(qaService.ask(other, DriveFixtures.DEFAULT_TENANT, topic).sources())
+        assertThat(qaService.ask(other, StowbaseFixtures.DEFAULT_TENANT, topic).sources())
                 .extracting(QaSource::resourceSeq)
                 .doesNotContain(mine);
     }
@@ -486,11 +486,11 @@ class DocumentAiPipelineIntegrationTest {
 
         // kNN 은 관련이 없어도 가장 가까운 청크를 돌려준다 — 유사도 하한(min_score)이 없으면 이 질문에도 근거가 붙는다
         assertThat(qaService
-                        .ask(user, DriveFixtures.DEFAULT_TENANT, "xqzv wplk")
+                        .ask(user, StowbaseFixtures.DEFAULT_TENANT, "xqzv wplk")
                         .status())
                 .isEqualTo(QaStatus.NO_SOURCES);
         // 흔한 낱말 하나(매출)만 겹치는 질문도 키워드 후보가 되지 않는다(낱말 비율)
-        QaAnswer answer = qaService.ask(user, DriveFixtures.DEFAULT_TENANT, "화성 탐사선 발사 매출 일정");
+        QaAnswer answer = qaService.ask(user, StowbaseFixtures.DEFAULT_TENANT, "화성 탐사선 발사 매출 일정");
 
         assertThat(answer.status()).isEqualTo(QaStatus.NO_SOURCES);
     }
@@ -512,26 +512,26 @@ class DocumentAiPipelineIntegrationTest {
         });
         owners.forEach((file, owner) -> awaitStatus(owner, file, "INDEXED"));
 
-        assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(folder, picked)))
+        assertThat(qaService.evidences(user, StowbaseFixtures.DEFAULT_TENANT, topic, Set.of(folder, picked)))
                 .extracting(ChunkHit::resourceSeq)
                 .containsOnly(inSub, picked);
         // 범위는 좁히기만 한다 — 공유받지 않은 남의 폴더를 범위로 넣어도 그 안을 볼 수 없다
-        assertThat(qaService.evidences(user, DriveFixtures.DEFAULT_TENANT, topic, Set.of(othersFolder)))
+        assertThat(qaService.evidences(user, StowbaseFixtures.DEFAULT_TENANT, topic, Set.of(othersFolder)))
                 .isEmpty();
 
         // 대화: 범위를 정해 만들고, 이어 묻고, 다시 연다
         var started = assistantService.start(
-                user, DriveFixtures.DEFAULT_TENANT, topic, null, List.of(new PartitionKey(user, folder)));
+                user, StowbaseFixtures.DEFAULT_TENANT, topic, null, List.of(new PartitionKey(user, folder)));
         assertThat(started.turn().turn().status()).isEqualTo(QaStatus.ANSWERED);
         assertThat(started.turn().sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
         long conversation = started.conversation().conversationSeq();
-        var reply = assistantService.reply(user, DriveFixtures.DEFAULT_TENANT, conversation, topic + " 다시", null);
+        var reply = assistantService.reply(user, StowbaseFixtures.DEFAULT_TENANT, conversation, topic + " 다시", null);
         assertThat(reply.sources()).extracting(SourceView::resourceSeq).containsOnly(inSub);
 
         // 찾기(칩 재검색 — 해시 제공자라 라우터는 늘 묻기를 고른다): 기존 전체 검색으로, 대화 범위 안에서 본문이 맞은 파일만
         var found = assistantService.reply(
                 user,
-                DriveFixtures.DEFAULT_TENANT,
+                StowbaseFixtures.DEFAULT_TENANT,
                 conversation,
                 null,
                 new FileSearchCriteria("펠리컨작전", null, null, null, List.of(), null, null, null, null, null));
@@ -552,7 +552,7 @@ class DocumentAiPipelineIntegrationTest {
         // 남의 폴더는 범위로 고를 수 없다
         assertThatThrownBy(() -> assistantService.start(
                         user,
-                        DriveFixtures.DEFAULT_TENANT,
+                        StowbaseFixtures.DEFAULT_TENANT,
                         topic,
                         null,
                         List.of(new PartitionKey(other, othersFolder))))
@@ -566,7 +566,7 @@ class DocumentAiPipelineIntegrationTest {
         long sharedCopy = commit(f -> f.file(other, null, "보급계획-사본.txt"));
         long privateCopy = commit(f -> f.file(other, null, "보급계획-비공개.txt"));
         long different = commit(f -> f.file(user, null, "menu.txt"));
-        commit(f -> f.shareWith(other, sharedCopy, user, DriveFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(other, sharedCopy, user, StowbaseFixtures.Perm.VIEW));
         Map<Long, String> bodies = Map.of(
                 base,
                 body,
@@ -630,12 +630,12 @@ class DocumentAiPipelineIntegrationTest {
         long folder = commit(f -> f.folder(other, null, "보기 공유"));
         long blocked = commit(f -> f.file(other, folder, "blocked.txt"));
         long open = commit(f -> f.file(other, folder, "open.txt"));
-        commit(f -> f.shareWith(other, folder, user, DriveFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(other, folder, user, StowbaseFixtures.Perm.VIEW));
         commit(f -> f.shareWith(
                 other,
                 blocked,
                 user,
-                new DriveFixtures.Perm(false, false, false, false, false, false))); // 더 가까운 공유가 보기를 막는다
+                new StowbaseFixtures.Perm(false, false, false, false, false, false))); // 더 가까운 공유가 보기를 막는다
         for (long file : new long[] {blocked, open}) {
             attachContent(other, file, "대외비 " + word + " 내용");
             emit(OutboxEvent.contentChanged(other, file));
@@ -686,7 +686,7 @@ class DocumentAiPipelineIntegrationTest {
         long byContent = commit(f -> f.file(user, null, "notes.txt"));
         long sharedByContent = commit(f -> f.file(other, null, "shared-notes.txt"));
         long notShared = commit(f -> f.file(other, null, "other-notes.txt"));
-        commit(f -> f.shareWith(other, sharedByContent, user, DriveFixtures.Perm.VIEW));
+        commit(f -> f.shareWith(other, sharedByContent, user, StowbaseFixtures.Perm.VIEW));
         attachContent(user, byContent, "남극 " + word + " 내용과 일정 <script>");
         attachContent(other, sharedByContent, "공유받은 " + word + " 자료");
         attachContent(other, notShared, "남의 " + word + " 자료");
@@ -719,7 +719,7 @@ class DocumentAiPipelineIntegrationTest {
     @Test
     @Transactional
     void 도메인_변경이_같은_트랜잭션에_outbox_이벤트를_남긴다() {
-        long file = DriveFixtures.of(jdbc).file(user, null, "hook.txt");
+        long file = StowbaseFixtures.of(jdbc).file(user, null, "hook.txt");
 
         resourceService.updateIsDeleteByFile(file, user);
         resourceService.deleteResourceAndVersions(file, user);
@@ -765,8 +765,8 @@ class DocumentAiPipelineIntegrationTest {
 
     // ---------------------------------------------------------------- helpers
 
-    private long commit(ToLongFunction<DriveFixtures> fixture) {
-        return tx.execute(s -> fixture.applyAsLong(DriveFixtures.of(jdbc)));
+    private long commit(ToLongFunction<StowbaseFixtures> fixture) {
+        return tx.execute(s -> fixture.applyAsLong(StowbaseFixtures.of(jdbc)));
     }
 
     private void commitSql(String sql, Object... args) {

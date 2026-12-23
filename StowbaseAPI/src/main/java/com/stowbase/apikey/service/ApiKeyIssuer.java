@@ -1,17 +1,17 @@
-package com.thinkfree.drive.apikey.service;
+package com.stowbase.apikey.service;
 
-import com.thinkfree.drive.apikey.converter.ApiKeyConverter;
-import com.thinkfree.drive.apikey.dto.ApiKeyIssueDto;
-import com.thinkfree.drive.apikey.dto.ApiKeySaveDto;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.apikey.converter.ApiKeyConverter;
+import com.stowbase.apikey.dto.ApiKeyIssueDto;
+import com.stowbase.apikey.dto.ApiKeySaveDto;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -74,7 +74,7 @@ public class ApiKeyIssuer {
         Set<RoleType> held = userRoleFindService.findRoles(target.getUserSeq());
         return switch (dto.getLoginRoleType()) {
             case ADMIN -> {
-                DriveAssert.throwIfFalse(held.contains(RoleType.USER), ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
+                StowbaseAssert.throwIfFalse(held.contains(RoleType.USER), ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
                 yield RoleType.USER;
             }
             case SUPER_ADMIN -> resolveSuperAdminIssuedRole(dto.getRequestedRoleType(), held);
@@ -84,16 +84,16 @@ public class ApiKeyIssuer {
 
     // 다른 슈퍼관리자(단독 역할) 대상은 같은 권한이라 거부, 그 외는 보유 역할 중에서
     private static RoleType resolveSuperAdminIssuedRole(RoleType requested, Set<RoleType> held) {
-        DriveAssert.throwIfTrue(held.contains(RoleType.SUPER_ADMIN), ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
+        StowbaseAssert.throwIfTrue(held.contains(RoleType.SUPER_ADMIN), ApiKeyErrorCode.API_KEY_TARGET_MUST_BE_SELF);
         Set<RoleType> assignable = EnumSet.noneOf(RoleType.class);
         held.stream().filter(RoleType::isRegistrable).forEach(assignable::add);
 
         if (requested == null) {
-            DriveAssert.throwIfTrue(assignable.size() > 1, ApiKeyErrorCode.API_KEY_ROLE_REQUIRED);
-            DriveAssert.throwIfTrue(assignable.isEmpty(), ApiKeyErrorCode.API_KEY_ROLE_NOT_HELD);
+            StowbaseAssert.throwIfTrue(assignable.size() > 1, ApiKeyErrorCode.API_KEY_ROLE_REQUIRED);
+            StowbaseAssert.throwIfTrue(assignable.isEmpty(), ApiKeyErrorCode.API_KEY_ROLE_NOT_HELD);
             return assignable.iterator().next();
         }
-        DriveAssert.throwIfFalse(assignable.contains(requested), ApiKeyErrorCode.API_KEY_ROLE_NOT_HELD);
+        StowbaseAssert.throwIfFalse(assignable.contains(requested), ApiKeyErrorCode.API_KEY_ROLE_NOT_HELD);
         return requested;
     }
 
@@ -123,14 +123,14 @@ public class ApiKeyIssuer {
         }
 
         if (RoleType.SUPER_ADMIN == keyRole) {
-            DriveAssert.throwIfFalse(dto.getTenantSeq() == null, ApiKeyErrorCode.API_KEY_TENANT_NOT_ALLOWED);
+            StowbaseAssert.throwIfFalse(dto.getTenantSeq() == null, ApiKeyErrorCode.API_KEY_TENANT_NOT_ALLOWED);
             return null;
         }
 
-        DriveAssert.throwIfNull(dto.getTenantSeq(), ApiKeyErrorCode.API_KEY_TENANT_REQUIRED);
+        StowbaseAssert.throwIfNull(dto.getTenantSeq(), ApiKeyErrorCode.API_KEY_TENANT_REQUIRED);
         // 미존재 시 예외 — 어느 호스트로도 인증되지 않는 키가 생긴다
         tenantFindService.findByTenantSeq(dto.getTenantSeq());
-        DriveAssert.throwIfFalse(Objects.equals(target.getTenantSeq(), dto.getTenantSeq()),
+        StowbaseAssert.throwIfFalse(Objects.equals(target.getTenantSeq(), dto.getTenantSeq()),
                 ApiKeyErrorCode.API_KEY_TENANT_MISMATCH);
 
         return dto.getTenantSeq();
@@ -146,17 +146,17 @@ public class ApiKeyIssuer {
      * @return 공백 구분 문자열
      */
     String resolveScope(List<String> requested) {
-        DriveAssert.throwIfTrue(isEmpty(requested), ApiKeyErrorCode.API_KEY_SCOPE_REQUIRED);
+        StowbaseAssert.throwIfTrue(isEmpty(requested), ApiKeyErrorCode.API_KEY_SCOPE_REQUIRED);
 
         Set<ApiKeyScope> scopes = EnumSet.noneOf(ApiKeyScope.class);
         for (String value : requested) {
             ApiKeyScope scope = ApiKeyScope.from(value);
-            DriveAssert.throwIfNull(scope, ApiKeyErrorCode.API_KEY_SCOPE_INVALID);
+            StowbaseAssert.throwIfNull(scope, ApiKeyErrorCode.API_KEY_SCOPE_INVALID);
             scopes.add(scope);
         }
 
         // 값이 하나하나 유효해도 허용 조합(읽기 전용 / 읽기+쓰기)이 아니면 거부
-        DriveAssert.throwIfFalse(ApiKeyScope.isAllowedCombination(scopes), ApiKeyErrorCode.API_KEY_SCOPE_INVALID);
+        StowbaseAssert.throwIfFalse(ApiKeyScope.isAllowedCombination(scopes), ApiKeyErrorCode.API_KEY_SCOPE_INVALID);
 
         return ApiKeyScope.join(scopes);
     }

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.common.loginsetting.request;
+package com.stowbase.api.v1.common.loginsetting.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 
 @JsonTypeInfo(
         use      = JsonTypeInfo.Id.NAME,

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.user.token.repository;
+package com.stowbase.user.token.repository;
 
 import java.util.List;
-import com.thinkfree.drive.user.token.entity.PasswordResetToken;
+import com.stowbase.user.token.entity.PasswordResetToken;
 
 import java.time.Instant;
 

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.admin.user.request;
+package com.stowbase.api.v1.admin.user.request;
 
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.util.List;
 

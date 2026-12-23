@@ -1,9 +1,9 @@
-package com.thinkfree.drive.sso.registry;
+package com.stowbase.sso.registry;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.sso.exception.SsoErrorCode;
-import com.thinkfree.drive.sso.handler.SsoAuthHandler;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.sso.exception.SsoErrorCode;
+import com.stowbase.sso.handler.SsoAuthHandler;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

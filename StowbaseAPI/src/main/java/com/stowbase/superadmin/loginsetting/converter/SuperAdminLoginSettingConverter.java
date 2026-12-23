@@ -1,7 +1,7 @@
-package com.thinkfree.drive.superadmin.loginsetting.converter;
+package com.stowbase.superadmin.loginsetting.converter;
 
-import com.thinkfree.drive.superadmin.loginsetting.dto.SuperAdminLoginSettingUpsertDto;
-import com.thinkfree.drive.superadmin.loginsetting.entity.SuperAdminLoginSetting;
+import com.stowbase.superadmin.loginsetting.dto.SuperAdminLoginSettingUpsertDto;
+import com.stowbase.superadmin.loginsetting.entity.SuperAdminLoginSetting;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.pii;
+package com.stowbase.api.v1.admin.pii;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,18 +8,18 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.api.v1.admin.pii.usecase.AdminPiiUseCase;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.pii.backfill.PiiBackfillService;
-import com.thinkfree.drive.pii.config.PiiProperty;
-import com.thinkfree.drive.pii.exception.PiiErrorCode;
-import com.thinkfree.drive.pii.policy.PiiSharePolicy;
-import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
-import com.thinkfree.drive.pii.query.PiiQueryRepository;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
+import com.stowbase.api.v1.admin.pii.usecase.AdminPiiUseCase;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.pii.backfill.PiiBackfillService;
+import com.stowbase.pii.config.PiiProperty;
+import com.stowbase.pii.exception.PiiErrorCode;
+import com.stowbase.pii.policy.PiiSharePolicy;
+import com.stowbase.pii.policy.PiiTenantPolicy;
+import com.stowbase.pii.query.PiiQueryRepository;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

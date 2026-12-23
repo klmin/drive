@@ -1,11 +1,11 @@
-package com.thinkfree.drive.oauth2.scheduler;
+package com.stowbase.oauth2.scheduler;
 
-import com.thinkfree.drive.scheduler.annotation.ConditionalOnBatchScheduler;
-import com.thinkfree.drive.scheduler.constants.SchedulerConstant;
+import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.scheduler.constants.SchedulerConstant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
-import com.thinkfree.drive.oauth2.properties.OAuth2RegistrationProperty;
+import com.stowbase.oauth2.properties.OAuth2RegistrationProperty;
 import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -13,10 +13,10 @@ import org.springframework.stereotype.Component;
 
 import java.time.Instant;
 
-import static com.thinkfree.drive.jooq.Tables.OAUTH2_AUTHORIZATION;
-import static com.thinkfree.drive.jooq.Tables.OAUTH2_AUTHORIZATION_CONSENT;
-import static com.thinkfree.drive.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
-import static com.thinkfree.drive.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
+import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION;
+import static com.stowbase.jooq.Tables.OAUTH2_AUTHORIZATION_CONSENT;
+import static com.stowbase.jooq.Tables.OAUTH2_REGISTERED_CLIENT;
+import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.selectOne;
 

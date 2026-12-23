@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.exception;
+package com.stowbase.oauth2.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
@@ -7,7 +7,7 @@ import org.springframework.http.HttpStatus;
  * JWT→세션 브리지 실패 — 에러 코드와 HTTP 상태를 담아 컨트롤러에서 JSON으로 변환된다.
  *
  * 에러 코드 계약 (프론트 oauth2-login 페이지가 분기):
- * - invalid_token(401): Drive JWT 누락/만료/블랙리스트/테넌트 불일치 → 프론트는 재로그인 유도
+ * - invalid_token(401): Stowbase JWT 누락/만료/블랙리스트/테넌트 불일치 → 프론트는 재로그인 유도
  * - no_pending_authorization(400): 세션에 대기 중인 authorize 요청 없음
  *   (authorize를 거치지 않고 직접 진입) → 프론트는 안내 후 홈으로
  */

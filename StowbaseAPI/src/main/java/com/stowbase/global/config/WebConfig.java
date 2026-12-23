@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.format.FormatterRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;

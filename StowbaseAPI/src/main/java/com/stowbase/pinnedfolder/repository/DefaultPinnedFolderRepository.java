@@ -1,11 +1,11 @@
-package com.thinkfree.drive.pinnedfolder.repository;
+package com.stowbase.pinnedfolder.repository;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.pinnedfolder.entity.PinnedFolder;
-import com.thinkfree.drive.pinnedfolder.exception.PinnedFolderErrorCode;
-import com.thinkfree.drive.pinnedfolder.query.*;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.pinnedfolder.entity.PinnedFolder;
+import com.stowbase.pinnedfolder.exception.PinnedFolderErrorCode;
+import com.stowbase.pinnedfolder.query.*;
+import com.stowbase.share.enums.ShareType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jooq.DSLContext;
@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_PINNED_FOLDER;
+import static com.stowbase.jooq.Tables.TB_PINNED_FOLDER;
 import static org.jooq.impl.DSL.row;
 
 /**

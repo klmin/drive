@@ -1,4 +1,4 @@
-package com.thinkfree.drive.upload.session.data;
+package com.stowbase.upload.session.data;
 
 import java.util.UUID;
 

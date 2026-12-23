@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auth.result;
+package com.stowbase.auth.result;
 
-import com.thinkfree.drive.mfa.enums.MfaChallengeType;
+import com.stowbase.mfa.enums.MfaChallengeType;
 
 import java.time.Instant;
 

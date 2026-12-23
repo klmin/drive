@@ -1,8 +1,8 @@
-package com.thinkfree.drive.trash.data;
+package com.stowbase.trash.data;
 
-import com.thinkfree.drive.common.search.support.SortFieldHolder;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.common.search.support.SortFieldHolder;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

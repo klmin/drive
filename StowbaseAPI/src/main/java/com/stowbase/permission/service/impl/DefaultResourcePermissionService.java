@@ -1,16 +1,16 @@
-package com.thinkfree.drive.permission.service.impl;
+package com.stowbase.permission.service.impl;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.enums.PermissionErrorCode;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.model.ResourcePermission;
-import com.thinkfree.drive.permission.service.AnonymousTenantGuard;
-import com.thinkfree.drive.permission.service.ResourcePermissionFindService;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.enums.PermissionErrorCode;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.model.ResourcePermission;
+import com.stowbase.permission.service.AnonymousTenantGuard;
+import com.stowbase.permission.service.ResourcePermissionFindService;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.valid.StowbaseAssert;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -49,7 +49,7 @@ public class DefaultResourcePermissionService implements ResourcePermissionServi
                 keys.stream().map(PartitionKey::sharedByUserSeq).distinct().toList());
         var dataList = resourcePermissionFindService.findResourcesPermissionData(actor.userSeq(), keys, isDelete);
 
-        DriveAssert.throwIfEmpty(dataList, PermissionErrorCode.RESOURCE_NOT_SHARED);
+        StowbaseAssert.throwIfEmpty(dataList, PermissionErrorCode.RESOURCE_NOT_SHARED);
 
         if (keys.size() != dataList.size()) {
             throw ApiRuntimeException.type(PermissionErrorCode.RESOURCE_NOT_SHARED);
@@ -68,7 +68,7 @@ public class DefaultResourcePermissionService implements ResourcePermissionServi
     }
 
     private ResourcePermission resolve(Long resourceSeq, int ownerUserSeq, int requestUserSeq, Boolean isDelete) {
-        DriveAssert.throwIfNull(resourceSeq, PermissionErrorCode.ACCESS_DENIED);
+        StowbaseAssert.throwIfNull(resourceSeq, PermissionErrorCode.ACCESS_DENIED);
         var partitionKey = new PartitionKey(ownerUserSeq, resourceSeq);
         return resourcePermissionFindService.findResourcePermission(requestUserSeq, partitionKey, isDelete);
     }
@@ -80,7 +80,7 @@ public class DefaultResourcePermissionService implements ResourcePermissionServi
      */
     private void verify(SharePermissionType type, ResourcePermission resourcePermission, RequestActor actor) {
         if (actor.anonymous()) {
-            DriveAssert.throwIfFalse(
+            StowbaseAssert.throwIfFalse(
                     ShareType.PUBLIC_LINK == resourcePermission.getShareType(), PermissionErrorCode.ACCESS_DENIED);
         }
         if (!type.has(resourcePermission.getPermissions())) {

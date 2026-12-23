@@ -1,13 +1,13 @@
-package com.thinkfree.drive.license.repository;
+package com.stowbase.license.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.license.data.LicenseAuthResultData;
-import com.thinkfree.drive.license.data.LicenseAuthStateData;
-import com.thinkfree.drive.license.data.LicenseVersion;
-import com.thinkfree.drive.systemconfig.entity.SystemConfig;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigQueryRepository;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigRepository;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.license.data.LicenseAuthResultData;
+import com.stowbase.license.data.LicenseAuthStateData;
+import com.stowbase.license.data.LicenseVersion;
+import com.stowbase.systemconfig.entity.SystemConfig;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
+import com.stowbase.systemconfig.repository.SystemConfigQueryRepository;
+import com.stowbase.systemconfig.repository.SystemConfigRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

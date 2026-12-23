@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.user.apikey.request;
+package com.stowbase.api.v1.user.apikey.request;
 
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,7 +16,7 @@ import java.util.List;
  * 대상 계정은 로그인 사용자 본인으로 고정 — 임의 계정 지정 허용 시 해당 계정 자격의 키 발급으로 계정 탈취 가능.
  */
 public record UserApiKeyCreateRequest(
-        @Schema(title = "API Key name", description = "Name used to identify this API Key in Drive.")
+        @Schema(title = "API Key name", description = "Name used to identify this API Key in Stowbase.")
         @NotBlank
         @Size(max = 100)
         String keyName,

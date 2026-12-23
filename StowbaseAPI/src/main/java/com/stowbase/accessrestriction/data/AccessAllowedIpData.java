@@ -1,4 +1,4 @@
-package com.thinkfree.drive.accessrestriction.data;
+package com.stowbase.accessrestriction.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

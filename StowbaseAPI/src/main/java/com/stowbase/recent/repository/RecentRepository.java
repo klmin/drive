@@ -1,7 +1,7 @@
-package com.thinkfree.drive.recent.repository;
+package com.stowbase.recent.repository;
 
-import com.thinkfree.drive.recent.entity.Recent;
-import com.thinkfree.drive.recent.query.*;
+import com.stowbase.recent.entity.Recent;
+import com.stowbase.recent.query.*;
 
 import java.util.List;
 

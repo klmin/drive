@@ -1,9 +1,9 @@
-package com.thinkfree.drive.retry;
+package com.stowbase.retry;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.resource.aspect.exception.ResourceLockErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.retry.RetryContext;
@@ -30,7 +30,7 @@ public class RetryUtil {
     private static final Set<ErrorCode> NON_RETRYABLE = Set.of(QuotaErrorCode.IS_FULL, ResourceLockErrorCode.RESOURCE_LOCKED);
 
     /**
-     * {@link com.thinkfree.drive.common.annotation.ApiRetryable} 의 exceptionExpression 이 부르는 판정 —
+     * {@link com.stowbase.common.annotation.ApiRetryable} 의 exceptionExpression 이 부르는 판정 —
      * 결정적 오류 코드(용량 부족 등)를 가진 {@link ApiRuntimeException} 이면 false.
      */
     public static boolean isRetryable(Throwable e) {
@@ -38,7 +38,7 @@ public class RetryUtil {
     }
 
     /** {@code @Retryable(exceptionExpression = ...)} 에 쓰는 {@link #isRetryableOutsideTransaction} 판정식 */
-    public static final String ONLY_OUTSIDE_TRANSACTION = "T(com.thinkfree.drive.retry.RetryUtil).isRetryableOutsideTransaction(#root)";
+    public static final String ONLY_OUTSIDE_TRANSACTION = "T(com.stowbase.retry.RetryUtil).isRetryableOutsideTransaction(#root)";
 
     /**
      * 바깥 트랜잭션에 합류한 시도는 재시도하지 않는다 — {@link #isRetryable} + 판정 시점에 실제 트랜잭션이 없을 것.

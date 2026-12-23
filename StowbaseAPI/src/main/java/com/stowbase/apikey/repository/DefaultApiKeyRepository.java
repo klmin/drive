@@ -1,7 +1,7 @@
-package com.thinkfree.drive.apikey.repository;
+package com.stowbase.apikey.repository;
 
-import com.thinkfree.drive.apikey.entity.ApiKey;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
+import com.stowbase.apikey.entity.ApiKey;
+import com.stowbase.global.jdbc.JdbcAudit;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

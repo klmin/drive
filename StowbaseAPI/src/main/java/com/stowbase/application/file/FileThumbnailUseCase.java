@@ -1,12 +1,12 @@
-package com.thinkfree.drive.application.file;
+package com.stowbase.application.file;
 
-import com.thinkfree.drive.application.file.command.FileDownloadCommand;
-import com.thinkfree.drive.application.file.converter.FileCommandConverter;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.thumbnail.model.Thumbnail;
-import com.thinkfree.drive.thumbnail.service.ThumbnailService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.file.command.FileDownloadCommand;
+import com.stowbase.application.file.converter.FileCommandConverter;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.thumbnail.model.Thumbnail;
+import com.stowbase.thumbnail.service.ThumbnailService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

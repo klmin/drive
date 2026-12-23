@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.version.query;
+package com.stowbase.resource.version.query;
 
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
 import lombok.Builder;
 import lombok.Getter;
 

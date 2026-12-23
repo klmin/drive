@@ -1,7 +1,7 @@
-package com.thinkfree.drive.resource.converter;
+package com.stowbase.resource.converter;
 
-import com.thinkfree.drive.resource.dto.ResourceRestoreDto;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.dto.ResourceRestoreDto;
+import com.stowbase.resource.enums.ResourceType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

@@ -1,26 +1,26 @@
-package com.thinkfree.drive.api.v1.user.controller;
+package com.stowbase.api.v1.user.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.response.StreamingDownloadResponse;
-import com.thinkfree.drive.api.response.StreamingDownloads;
-import com.thinkfree.drive.api.v1.user.request.*;
-import com.thinkfree.drive.api.v1.user.response.UserQuotaResponse;
-import com.thinkfree.drive.api.v1.user.response.UserResponse;
-import com.thinkfree.drive.api.v1.user.response.UserSearchResponse;
-import com.thinkfree.drive.api.v1.user.usecase.UserUseCase;
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.tenant.policy.ProtectedAccountRule;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
-import com.thinkfree.drive.tenant.policy.TenantRestriction;
-import com.thinkfree.drive.user.dto.ProfileImageResult;
-import com.thinkfree.drive.user.dto.UserUpdateDto;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.response.StreamingDownloadResponse;
+import com.stowbase.api.response.StreamingDownloads;
+import com.stowbase.api.v1.user.request.*;
+import com.stowbase.api.v1.user.response.UserQuotaResponse;
+import com.stowbase.api.v1.user.response.UserResponse;
+import com.stowbase.api.v1.user.response.UserSearchResponse;
+import com.stowbase.api.v1.user.usecase.UserUseCase;
+import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.ratelimit.LoginRateLimitGuard;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.tenant.policy.ProtectedAccountRule;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.tenant.policy.TenantRestriction;
+import com.stowbase.user.dto.ProfileImageResult;
+import com.stowbase.user.dto.UserUpdateDto;
+import com.stowbase.user.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -120,7 +120,7 @@ public class UserController {
             @ParameterDoc(
                             title = "User ID",
                             description =
-                                    "Numeric Drive userSeq returned by the user list. This is not the user's email address.")
+                                    "Numeric Stowbase userSeq returned by the user list. This is not the user's email address.")
                     @PathVariable("userSeq")
                     Integer userSeq,
             HttpServletResponse response) {

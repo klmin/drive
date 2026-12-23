@@ -1,4 +1,4 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
 import jakarta.servlet.http.HttpServletRequest;
 

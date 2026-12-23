@@ -1,8 +1,8 @@
-package com.thinkfree.drive.permission.service;
+package com.stowbase.permission.service;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.PartitionKeyProvider;
-import com.thinkfree.drive.permission.model.ResourcePermissionWithFarthest;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.PartitionKeyProvider;
+import com.stowbase.permission.model.ResourcePermissionWithFarthest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

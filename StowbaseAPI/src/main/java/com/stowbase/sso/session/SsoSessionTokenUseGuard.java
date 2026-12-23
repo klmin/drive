@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.session;
+package com.stowbase.sso.session;
 
 import java.time.Duration;
 

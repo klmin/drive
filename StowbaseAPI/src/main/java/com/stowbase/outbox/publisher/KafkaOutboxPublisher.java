@@ -1,7 +1,7 @@
-package com.thinkfree.drive.outbox.publisher;
+package com.stowbase.outbox.publisher;
 
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.properties.OutboxProperty;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.properties.OutboxProperty;
 import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;

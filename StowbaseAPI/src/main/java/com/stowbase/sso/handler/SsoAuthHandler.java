@@ -1,11 +1,11 @@
-package com.thinkfree.drive.sso.handler;
+package com.stowbase.sso.handler;
 
-import com.thinkfree.drive.sso.handler.oidc.OidcBrowserBinding;
-import com.thinkfree.drive.sso.model.SsoUserInfo;
-import com.thinkfree.drive.sso.handler.params.SsoCallbackParams;
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.handler.oidc.OidcBrowserBinding;
+import com.stowbase.sso.model.SsoUserInfo;
+import com.stowbase.sso.handler.params.SsoCallbackParams;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 
 public interface SsoAuthHandler {
 

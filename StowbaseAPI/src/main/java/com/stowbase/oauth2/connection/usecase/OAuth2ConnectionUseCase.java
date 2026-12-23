@@ -1,8 +1,8 @@
-package com.thinkfree.drive.oauth2.connection.usecase;
+package com.stowbase.oauth2.connection.usecase;
 
-import com.thinkfree.drive.oauth2.connection.dto.OAuth2ClientConnectionData;
-import com.thinkfree.drive.oauth2.connection.response.OAuth2ConnectionResponse;
-import com.thinkfree.drive.oauth2.connection.service.OAuth2ClientConnectionService;
+import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
+import com.stowbase.oauth2.connection.response.OAuth2ConnectionResponse;
+import com.stowbase.oauth2.connection.service.OAuth2ClientConnectionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;

@@ -1,33 +1,33 @@
-package com.thinkfree.drive.user.repository;
+package com.stowbase.user.repository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.BDDMockito.given;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.JdbcStatementCounter;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.data.UserBulkStatusData;
-import com.thinkfree.drive.user.data.UserData;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserDetailWithRolesData;
-import com.thinkfree.drive.user.data.UserListData;
-import com.thinkfree.drive.user.data.UserPendingDeleteData;
-import com.thinkfree.drive.user.data.UserSearchData;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.*;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.query.*;
-import com.thinkfree.drive.user.util.LoginLockPolicy;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.JdbcStatementCounter;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.user.data.LoginAttempt;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.data.UserBulkStatusData;
+import com.stowbase.user.data.UserData;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserDetailWithRolesData;
+import com.stowbase.user.data.UserListData;
+import com.stowbase.user.data.UserPendingDeleteData;
+import com.stowbase.user.data.UserSearchData;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.*;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.query.*;
+import com.stowbase.user.util.LoginLockPolicy;
 import jakarta.persistence.EntityManager;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -1210,7 +1210,7 @@ class DefaultUserRepositoryTest extends RepositoryTest {
             assertThat(col(u, "use_quota_byte", Long.class)).isEqualTo(70L);
             assertThat(repository.addUseQuotaByte(99999, 1L)).as("없는 사용자 0행").isZero();
 
-            Instant deleteDate = DriveTime.toInstant(LocalDateTime.of(2030, 1, 2, 3, 4, 5));
+            Instant deleteDate = StowbaseTime.toInstant(LocalDateTime.of(2030, 1, 2, 3, 4, 5));
             jdbc.update(
                     "UPDATE tb_user SET delete_date = ? WHERE user_seq = ?", java.sql.Timestamp.from(deleteDate), u);
             Instant storedDeleteDate = jdbc.queryForObject(

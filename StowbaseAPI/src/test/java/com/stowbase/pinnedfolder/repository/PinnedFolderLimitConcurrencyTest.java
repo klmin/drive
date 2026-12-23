@@ -1,7 +1,7 @@
-package com.thinkfree.drive.pinnedfolder.repository;
+package com.stowbase.pinnedfolder.repository;
 
-import com.thinkfree.drive.pinnedfolder.entity.PinnedFolder;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderCountQuery;
+import com.stowbase.pinnedfolder.entity.PinnedFolder;
+import com.stowbase.pinnedfolder.query.PinnedFolderCountQuery;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

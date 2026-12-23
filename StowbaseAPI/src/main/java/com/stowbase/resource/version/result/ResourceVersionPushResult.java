@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.version.result;
+package com.stowbase.resource.version.result;
 
 /**
  * 현재 내용을 버전 행으로 넘긴 결과(업로드 세션 커밋 — docs/design/upload-session-redesign.md §4.2 VERSION).

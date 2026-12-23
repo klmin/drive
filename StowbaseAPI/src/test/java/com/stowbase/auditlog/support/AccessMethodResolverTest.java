@@ -1,9 +1,9 @@
-package com.thinkfree.drive.auditlog.support;
+package com.stowbase.auditlog.support;
 
-import com.thinkfree.drive.auditlog.enums.AccessMethod;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.UserDetailDto;
+import com.stowbase.auditlog.enums.AccessMethod;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.UserDetailDto;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -33,7 +33,7 @@ class AccessMethodResolverTest {
 
     private void loginAs(AuthSource authSource) {
         CustomUserDetails details = new CustomUserDetails(
-                new UserDetailDto(1, "user@thinkfree.com", "사용자", "ROLE_USER", authSource, 1));
+                new UserDetailDto(1, "user@example.com", "사용자", "ROLE_USER", authSource, 1));
         SecurityContextHolder.getContext()
                              .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
     }

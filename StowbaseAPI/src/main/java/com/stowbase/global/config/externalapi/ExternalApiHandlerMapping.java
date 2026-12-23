@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.config.externalapi;
+package com.stowbase.global.config.externalapi;
 
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 import org.springframework.web.servlet.mvc.method.RequestMappingInfo;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 
@@ -27,13 +27,13 @@ public class ExternalApiHandlerMapping extends RequestMappingHandlerMapping {
         String[] externalPaths;
 
         if (!annotation.path().isEmpty()) {
-            externalPaths = new String[]{DriveConstants.API_PUBLIC_V1_PREFIX + annotation.path()};
+            externalPaths = new String[]{StowbaseConstants.API_PUBLIC_V1_PREFIX + annotation.path()};
         } else {
             externalPaths = pathPatternsCondition.getPatterns().stream()
-                    .filter(p -> p.getPatternString().startsWith(DriveConstants.API_V1_PREFIX))
+                    .filter(p -> p.getPatternString().startsWith(StowbaseConstants.API_V1_PREFIX))
                     .map(p -> p.getPatternString().replaceFirst(
-                            "^" + DriveConstants.API_V1_PREFIX,
-                            DriveConstants.API_PUBLIC_V1_PREFIX))
+                            "^" + StowbaseConstants.API_V1_PREFIX,
+                            StowbaseConstants.API_PUBLIC_V1_PREFIX))
                     .toArray(String[]::new);
         }
 

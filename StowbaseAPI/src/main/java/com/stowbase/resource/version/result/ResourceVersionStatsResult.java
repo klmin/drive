@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.version.result;
+package com.stowbase.resource.version.result;
 
 import java.util.List;
 

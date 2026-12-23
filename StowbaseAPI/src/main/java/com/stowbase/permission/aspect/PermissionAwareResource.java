@@ -1,4 +1,4 @@
-package com.thinkfree.drive.permission.aspect;
+package com.stowbase.permission.aspect;
 
 public interface PermissionAwareResource {
     Integer sharedByUserSeq();

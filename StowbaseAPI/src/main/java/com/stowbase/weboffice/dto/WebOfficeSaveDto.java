@@ -1,8 +1,8 @@
-package com.thinkfree.drive.weboffice.dto;
+package com.stowbase.weboffice.dto;
 
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.weboffice.enums.WebOfficeSaveType;
-import com.thinkfree.drive.weboffice.enums.WebOfficeType;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.weboffice.enums.WebOfficeSaveType;
+import com.stowbase.weboffice.enums.WebOfficeType;
 import lombok.Builder;
 import lombok.Getter;
 

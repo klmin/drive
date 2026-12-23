@@ -9,18 +9,18 @@ log() {
   echo "[$(date +'%Y-%m-%d %H:%M:%S')] - $1"
 }
 
-#if [ "$(whoami)" != "$DRIVE_USER" ]; then
-#  echo "This script must be run as [$DRIVE_USER] user!"
+#if [ "$(whoami)" != "$STOWBASE_USER" ]; then
+#  echo "This script must be run as [$STOWBASE_USER] user!"
 #  exit 1
 #fi
 
-stop_drive() {
+stop_stowbase() {
 
   if [ -n "$PID" ]; then
     kill -15 $PID
-    echo "Stopped DRIVE with PID : [$PID]"
+    echo "Stopped STOWBASE with PID : [$PID]"
   else
-    echo "Already Stopped DRIVE"
+    echo "Already Stopped STOWBASE"
   fi
 
 }
@@ -30,7 +30,7 @@ start(){
     java -jar "$DEPLOY_JAR" --spring.profiles.active=$PROFILE
   else
     nohup java -jar "$DEPLOY_JAR" --spring.profiles.active=$PROFILE > /dev/null 2>&1 &
-    echo "Started [$DEPLOY_JAR], profile : [$PROFILE], LOG_PATH : [$LOG_PATH], ERROR_LOG_PATH : [$ERROR_LOG_PATH], DB : [$DRIVE_DATABASE_HOST:$DRIVE_DATABASE_PORT/$DRIVE_DATABASE_NAME]"
+    echo "Started [$DEPLOY_JAR], profile : [$PROFILE], LOG_PATH : [$LOG_PATH], ERROR_LOG_PATH : [$ERROR_LOG_PATH], DB : [$STOWBASE_DATABASE_HOST:$STOWBASE_DATABASE_PORT/$STOWBASE_DATABASE_NAME]"
   fi
 }  
 
@@ -40,14 +40,14 @@ start(){
 
 #}
 
-deploy_drive() {
+deploy_stowbase() {
 
   if [ -z "$DOWNLOAD_JAR" ]; then
     echo "No JAR file found in $DOWNLOAD_DIR"
     exit 1
   fi
 
-  stop_drive
+  stop_stowbase
 
   sleep 5
 
@@ -61,13 +61,13 @@ deploy_drive() {
   echo "Deploying new jar from [$DOWNLOAD_JAR] to [$DEPLOY_DIR]"
   cp $DOWNLOAD_JAR $DEPLOY_DIR
 
-  DEPLOY_JAR=$(ls -t $DEPLOY_DIR/Thinkfree-Drive-*.jar | head -n 1)
+  DEPLOY_JAR=$(ls -t $DEPLOY_DIR/Stowbase-*.jar | head -n 1)
 
   start
 
 }
 
-start_drive() {
+start_stowbase() {
 
   if [ -n "$PID" ]; then
     echo "Application is already running with PID : [$PID]"
@@ -85,16 +85,16 @@ start_drive() {
 
 case "$1" in
   deploy)
-    log "Deploying Drive"
-    deploy_drive
+    log "Deploying Stowbase"
+    deploy_stowbase
     ;;
   start)
-    log "Starting Drive"
-    start_drive
+    log "Starting Stowbase"
+    start_stowbase
     ;;
   stop)
-    log "Stopping Drive"
-    stop_drive
+    log "Stopping Stowbase"
+    stop_stowbase
     ;;
   *)
     log "Usage: $0 {deploy|start|stop}"

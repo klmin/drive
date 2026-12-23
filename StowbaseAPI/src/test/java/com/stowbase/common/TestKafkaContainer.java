@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
 import org.testcontainers.kafka.KafkaContainer;
 
@@ -12,7 +12,7 @@ import org.testcontainers.kafka.KafkaContainer;
  */
 public final class TestKafkaContainer {
 
-    private static final String IMAGE = System.getProperty("drive.test.kafka.image", "apache/kafka:4.1.1");
+    private static final String IMAGE = System.getProperty("stowbase.test.kafka.image", "apache/kafka:4.1.1");
 
     /** 경로는 KafkaContainer 가 시작 스크립트를 복사하는 곳(비공개 상수라 따로 적는다) */
     private static final String COMMAND = """

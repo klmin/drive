@@ -1,6 +1,6 @@
-package com.thinkfree.drive.external.ceph.dashboard.interceptor;
+package com.stowbase.external.ceph.dashboard.interceptor;
 
-import com.thinkfree.drive.external.ceph.dashboard.auth.CephTokenManager;
+import com.stowbase.external.ceph.dashboard.auth.CephTokenManager;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpHeaders;

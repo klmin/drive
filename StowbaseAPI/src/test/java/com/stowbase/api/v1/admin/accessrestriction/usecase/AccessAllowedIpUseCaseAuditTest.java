@@ -1,15 +1,15 @@
-package com.thinkfree.drive.api.v1.admin.accessrestriction.usecase;
+package com.stowbase.api.v1.admin.accessrestriction.usecase;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedIpService;
-import com.thinkfree.drive.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.global.security.TenantContext;
+import com.stowbase.accessrestriction.service.AccessAllowedIpService;
+import com.stowbase.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.global.security.TenantContext;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.lookup.tenant.impl;
+package com.stowbase.auditlog.lookup.tenant.impl;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
@@ -7,8 +7,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.repository.TenantQueryRepository;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.repository.TenantQueryRepository;
 import java.time.Duration;
 import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.DisplayName;

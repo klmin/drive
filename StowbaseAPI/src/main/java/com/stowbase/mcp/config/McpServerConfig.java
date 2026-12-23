@@ -1,17 +1,17 @@
-package com.thinkfree.drive.mcp.config;
+package com.stowbase.mcp.config;
 
-import com.thinkfree.drive.mcp.tool.AdminApiKeyTools;
-import com.thinkfree.drive.mcp.tool.AdminPendingDeleteUserTools;
-import com.thinkfree.drive.mcp.tool.AdminTools;
-import com.thinkfree.drive.mcp.tool.AdminUserTools;
-import com.thinkfree.drive.mcp.tool.DriveFileTools;
-import com.thinkfree.drive.mcp.tool.DriveFolderTools;
-import com.thinkfree.drive.mcp.tool.DriveRecentTools;
-import com.thinkfree.drive.mcp.tool.DriveResourceTools;
-import com.thinkfree.drive.mcp.tool.DriveShareTools;
-import com.thinkfree.drive.mcp.tool.DriveStarredTools;
-import com.thinkfree.drive.mcp.tool.DriveTrashTools;
-import com.thinkfree.drive.mcp.tool.DriveVersionTools;
+import com.stowbase.mcp.tool.AdminApiKeyTools;
+import com.stowbase.mcp.tool.AdminPendingDeleteUserTools;
+import com.stowbase.mcp.tool.AdminTools;
+import com.stowbase.mcp.tool.AdminUserTools;
+import com.stowbase.mcp.tool.StowbaseFileTools;
+import com.stowbase.mcp.tool.StowbaseFolderTools;
+import com.stowbase.mcp.tool.StowbaseRecentTools;
+import com.stowbase.mcp.tool.StowbaseResourceTools;
+import com.stowbase.mcp.tool.StowbaseShareTools;
+import com.stowbase.mcp.tool.StowbaseStarredTools;
+import com.stowbase.mcp.tool.StowbaseTrashTools;
+import com.stowbase.mcp.tool.StowbaseVersionTools;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.tool.method.MethodToolCallbackProvider;
 import org.springframework.context.annotation.Bean;
@@ -26,20 +26,20 @@ import org.springframework.context.annotation.Configuration;
 public class McpServerConfig {
 
     @Bean
-    public ToolCallbackProvider driveToolCallbackProvider(DriveResourceTools driveResourceTools,
-                                                          DriveRecentTools driveRecentTools,
-                                                          DriveStarredTools driveStarredTools,
-                                                          DriveTrashTools driveTrashTools,
-                                                          DriveShareTools driveShareTools,
-                                                          DriveFolderTools driveFolderTools,
-                                                          DriveFileTools driveFileTools,
-                                                          DriveVersionTools driveVersionTools,
+    public ToolCallbackProvider stowbaseToolCallbackProvider(StowbaseResourceTools stowbaseResourceTools,
+                                                          StowbaseRecentTools stowbaseRecentTools,
+                                                          StowbaseStarredTools stowbaseStarredTools,
+                                                          StowbaseTrashTools stowbaseTrashTools,
+                                                          StowbaseShareTools stowbaseShareTools,
+                                                          StowbaseFolderTools stowbaseFolderTools,
+                                                          StowbaseFileTools stowbaseFileTools,
+                                                          StowbaseVersionTools stowbaseVersionTools,
                                                           AdminTools adminTools,
                                                           AdminUserTools adminUserTools,
                                                           AdminPendingDeleteUserTools adminPendingDeleteUserTools,
                                                           AdminApiKeyTools adminApiKeyTools) {
         return MethodToolCallbackProvider.builder()
-                .toolObjects(driveResourceTools, driveRecentTools, driveStarredTools, driveTrashTools, driveShareTools, driveFolderTools, driveFileTools, driveVersionTools,
+                .toolObjects(stowbaseResourceTools, stowbaseRecentTools, stowbaseStarredTools, stowbaseTrashTools, stowbaseShareTools, stowbaseFolderTools, stowbaseFileTools, stowbaseVersionTools,
                         adminTools, adminUserTools, adminPendingDeleteUserTools, adminApiKeyTools)
                 .build();
     }

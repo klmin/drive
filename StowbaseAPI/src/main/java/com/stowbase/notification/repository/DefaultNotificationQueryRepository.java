@@ -1,11 +1,11 @@
-package com.thinkfree.drive.notification.repository;
+package com.stowbase.notification.repository;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.notification.data.NotificationData;
-import com.thinkfree.drive.notification.data.NotificationReadStateData;
-import com.thinkfree.drive.notification.query.NotificationListQuery;
-import com.thinkfree.drive.notification.query.NotificationReadStateFindQuery;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.notification.data.NotificationData;
+import com.stowbase.notification.data.NotificationReadStateData;
+import com.stowbase.notification.query.NotificationListQuery;
+import com.stowbase.notification.query.NotificationReadStateFindQuery;
+import com.stowbase.user.enums.UserStatus;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;

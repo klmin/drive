@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.assistant.response;
+package com.stowbase.api.v1.assistant.response;
 
-import com.thinkfree.drive.docai.assistant.AssistantViews.ScopeView;
-import com.thinkfree.drive.docai.assistant.Conversation;
+import com.stowbase.docai.assistant.AssistantViews.ScopeView;
+import com.stowbase.docai.assistant.Conversation;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.util.List;

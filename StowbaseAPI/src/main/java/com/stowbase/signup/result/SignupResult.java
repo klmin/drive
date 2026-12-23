@@ -1,8 +1,8 @@
-package com.thinkfree.drive.signup.result;
+package com.stowbase.signup.result;
 
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserLanguage;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserLanguage;
 
 import java.util.List;
 

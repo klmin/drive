@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config.externalapi;
+package com.stowbase.global.config.externalapi;
 
 import org.springframework.boot.webmvc.autoconfigure.WebMvcRegistrations;
 import org.springframework.context.annotation.Bean;

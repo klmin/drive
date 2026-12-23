@@ -351,7 +351,7 @@
         "shareLink": {
             "title": "Este enlace no es accesible",
             "desc": "Es posible que no tenga permiso de acceso o que el enlace haya expirado.",
-            "goToDrive": "Ir al inicio de Drive",
+            "goToDrive": "Ir al inicio de Stowbase",
             "login": "Inicie sesión si tiene una cuenta"
         },
         "mcpOauth": {
@@ -692,7 +692,7 @@
         "version": "Versión del producto"
     },
     "adminOffice": {
-        "description": "Esta configuración es exclusiva de Thinkfree Office. Introduce el dominio y la información del adaptador para editar documentos desde Drive en Thinkfree Office. ※ Los valores introducidos deben coincidir con el dominio y la información del adaptador registrados en el administrador de Office.",
+        "description": "Esta configuración es exclusiva de Thinkfree Office. Introduce el dominio y la información del adaptador para editar documentos desde Stowbase en Thinkfree Office. ※ Los valores introducidos deben coincidir con el dominio y la información del adaptador registrados en el administrador de Office.",
         "officeDomain": "Dominio de Office",
         "officeAdapterName": "Nombre del adaptador de Office"
     },
@@ -1009,7 +1009,7 @@
         "field": "Usar Intellect Notes",
         "fieldDesc": "Al activar, todos los usuarios podrán acceder y usar Intellect Notes.",
         "version": "Versión de Intellect Notes",
-        "description": "Intellect Notes es un editor de documentos basado en bloques que permite crear y editar documentos directamente en Drive. Es una versión Beta con funciones de edición básicas; se mejorarán la estabilidad y las funciones en futuras versiones. Se incluye automáticamente con Drive y puede activarse o desactivarse en cualquier momento."
+        "description": "Intellect Notes es un editor de documentos basado en bloques que permite crear y editar documentos directamente en Stowbase. Es una versión Beta con funciones de edición básicas; se mejorarán la estabilidad y las funciones en futuras versiones. Se incluye automáticamente con Stowbase y puede activarse o desactivarse en cualquier momento."
     },
     "adminIntellectSettingSaveConfirmDialog": {
         "title": "Guardar configuración de notas",
@@ -1183,7 +1183,7 @@
             "keySourceType": "Tipo de clave",
             "publicKey": "Clave pública",
             "jwksUri": "JWKS URI",
-            "errorRedirectUrlDesc": "Redirige a los usuarios que fallen en la autenticación del token o accedan directamente al dominio de Drive a la URL especificada.",
+            "errorRedirectUrlDesc": "Redirige a los usuarios que fallen en la autenticación del token o accedan directamente al dominio de Stowbase a la URL especificada.",
             "errorRedirectUrlInvalid": "Introduce una dirección que empiece por http:// o https://."
         }
     },
@@ -1442,7 +1442,7 @@
                 "title": "Logotipo",
                 "default": "Usar valor predeterminado",
                 "custom": "Subir personalizado",
-                "defaultOptionDesc": "Utiliza los recursos predeterminados de Thinkfree proporcionados por el sistema."
+                "defaultOptionDesc": "Utiliza los recursos predeterminados de Stowbase proporcionados por el sistema."
             },
             "favicon": {
                 "title": "Favicon",
@@ -1961,7 +1961,7 @@
         "setting": {
             "baseDomain": {
                 "label": "Dominio base",
-                "placeholder": "p. ej. drive.example.com, https://drive.example.com:8443, 192.168.0.10:8080"
+                "placeholder": "p. ej. stowbase.example.com, https://stowbase.example.com:8443, 192.168.0.10:8080"
             }
         },
         "apiKey": {
@@ -2033,10 +2033,10 @@
         "mode": "Modo de apertura",
         "recommended": "Recomendado",
         "deprecated": "Obsoleto",
-        "ticketHelp": "Drive solicita un ticket de un solo uso a TFO y devuelve la URL del documento. Se requiere un token de servicio.",
-        "legacyHelp": "Drive crea la URL del documento con el método Legacy. TFO también debe permitir la autenticación Legacy. Al guardar este modo, Drive elimina el token de servicio Ticket. El acceso y guardado de archivos siguen utilizando la clave de firma HTTP Storage.",
+        "ticketHelp": "Stowbase solicita un ticket de un solo uso a TFO y devuelve la URL del documento. Se requiere un token de servicio.",
+        "legacyHelp": "Stowbase crea la URL del documento con el método Legacy. TFO también debe permitir la autenticación Legacy. Al guardar este modo, Stowbase elimina el token de servicio Ticket. El acceso y guardado de archivos siguen utilizando la clave de firma HTTP Storage.",
         "address": "Dirección de TFO",
-        "addressHelp": "Introduzca una dirección de TFO accesible desde el navegador del usuario y desde el servidor de Drive. Ejemplo: https://office.example.com",
+        "addressHelp": "Introduzca una dirección de TFO accesible desde el navegador del usuario y desde el servidor de Stowbase. Ejemplo: https://office.example.com",
         "token": "Token del servicio de tickets",
         "tokenHelp": "Solicite al operador del servidor TFO el valor TFO_DOCUMENT_OPEN_TICKET_ISSUE_SERVICE_TOKEN e introdúzcalo aquí. La autenticación Ticket también debe estar habilitada en TFO.",
         "adapter": "Nombre del adaptador HTTP Storage",
@@ -2050,23 +2050,23 @@
         "onPremise": "Conectar con TFO local",
         "comingSoon": "Próximamente",
         "none": "No conectar Office",
-        "noneHelp": "Al guardar, Drive oculta las acciones de abrir, editar y crear documentos de Office. Los usuarios pueden consultar la información y descargar estos documentos como los demás archivos. Drive conserva la configuración de conexión. Los documentos ya abiertos pueden guardarse mientras sus sesiones y permisos sigan vigentes.",
+        "noneHelp": "Al guardar, Stowbase oculta las acciones de abrir, editar y crear documentos de Office. Los usuarios pueden consultar la información y descargar estos documentos como los demás archivos. Stowbase conserva la configuración de conexión. Los documentos ya abiertos pueden guardarse mientras sus sesiones y permisos sigan vigentes.",
         "onPremiseChoice": "Abra y edite documentos en el servidor TFO de su organización.",
         "cloudChoice": "La conexión mediante API Key estará disponible próximamente.",
         "noneChoice": "Gestione los documentos de Office como los demás archivos.",
         "detailsTitle": "Configuración de la conexión con TFO local",
-        "detailsHelp": "Configure cómo el servidor TFO local abre documentos y se conecta con Drive.",
+        "detailsHelp": "Configure cómo el servidor TFO local abre documentos y se conecta con Stowbase.",
         "serverSection": "1. Conexión con el servidor TFO",
-        "storageSection": "2. Configuración de almacenamiento compartida por TFO y Drive",
+        "storageSection": "2. Configuración de almacenamiento compartida por TFO y Stowbase",
         "adapterInstructions": "Inicie sesión en la administración de TFO. Abra Integración externa → Añadir adaptador y seleccione HTTP Storage. Configure en TFO el mismo nombre de adaptador y la misma clave de firma que se indican a continuación.",
         "endpointTitle": "¿Qué dirección debe introducir en Provider Base URL de TFO?",
-        "endpointHelp": "Introduzca la dirección del backend del tenant de Drive seguida de /api/v1. Para un tenant en https://drive.example.com/t/acme, Provider Base URL es https://drive.example.com/t/acme/api/v1. Mantenga /t/acme: identifica al tenant que recibe la solicitud. TFO añade /tfo-http-storage/v1 y la ruta de la operación automáticamente; no los añada aquí. Si la instalación no utiliza rutas de tenant, introduzca https://drive.example.com/api/v1. El servidor TFO debe poder acceder a esta dirección.",
+        "endpointHelp": "Introduzca la dirección del backend del tenant de Stowbase seguida de /api/v1. Para un tenant en https://stowbase.example.com/t/acme, Provider Base URL es https://stowbase.example.com/t/acme/api/v1. Mantenga /t/acme: identifica al tenant que recibe la solicitud. TFO añade /tfo-http-storage/v1 y la ruta de la operación automáticamente; no los añada aquí. Si la instalación no utiliza rutas de tenant, introduzca https://stowbase.example.com/api/v1. El servidor TFO debe poder acceder a esta dirección.",
         "applyTitle": "3. Guardar la configuración y comprobar la conexión",
-        "applySave": "El administrador de Drive pulsa Guardar en esta página. Drive guarda los valores, pero no registra el adaptador en TFO automáticamente.",
-        "applyTest": "El administrador de TFO ejecuta la prueba de conexión en Añadir adaptador. Drive no devuelve archivos en esta prueba inicial sin una sesión de documento. Si TFO indica que no se admite listar archivos, revise y acepte el aviso para registrar el adaptador.",
-        "applyOpen": "El administrador de TFO comprueba que el adaptador esté en ejecución. Después, un usuario de Drive abre un documento para verificar la conexión. Drive proporciona los datos del usuario y de la sesión; no es necesario introducirlos en los parámetros adicionales de TFO.",
+        "applySave": "El administrador de Stowbase pulsa Guardar en esta página. Stowbase guarda los valores, pero no registra el adaptador en TFO automáticamente.",
+        "applyTest": "El administrador de TFO ejecuta la prueba de conexión en Añadir adaptador. Stowbase no devuelve archivos en esta prueba inicial sin una sesión de documento. Si TFO indica que no se admite listar archivos, revise y acepte el aviso para registrar el adaptador.",
+        "applyOpen": "El administrador de TFO comprueba que el adaptador esté en ejecución. Después, un usuario de Stowbase abre un documento para verificar la conexión. Stowbase proporciona los datos del usuario y de la sesión; no es necesario introducirlos en los parámetros adicionales de TFO.",
         "managedAdapterHelp": "Developers utiliza el Storage ID como nombre del adaptador y administra este valor. No puede cambiarlo aquí.",
-        "adapterChangeWarning": "El nombre cambia al guardar. Guarde y cierre los documentos antes de cambiar el nombre en Drive y TFO. Los documentos con el nombre anterior pueden fallar al guardar."
+        "adapterChangeWarning": "El nombre cambia al guardar. Guarde y cierre los documentos antes de cambiar el nombre en Stowbase y TFO. Los documentos con el nombre anterior pueden fallar al guardar."
     },
     "aiSummary": {
         "tab": "Resumen con IA",

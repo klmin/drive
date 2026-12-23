@@ -1,15 +1,15 @@
-package com.thinkfree.drive.basedomain;
+package com.stowbase.basedomain;
 
-import com.thinkfree.drive.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
-import com.thinkfree.drive.api.v1.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
-import com.thinkfree.drive.api.v1.superadmin.basedomain.usecase.SuperAdminBaseDomainUseCase;
-import com.thinkfree.drive.basedomain.exception.BaseDomainErrorCode;
-import com.thinkfree.drive.common.ServiceTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
-import com.thinkfree.drive.tenant.addressing.TenantMatch;
+import com.stowbase.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
+import com.stowbase.api.v1.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
+import com.stowbase.api.v1.superadmin.basedomain.usecase.SuperAdminBaseDomainUseCase;
+import com.stowbase.basedomain.exception.BaseDomainErrorCode;
+import com.stowbase.common.ServiceTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.tenant.addressing.TenantMatch;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -115,28 +115,28 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
         RequestContextHolder.resetRequestAttributes();
 
         // 도메인 베이스로 교체 — slug 유지, domain 재계산
-        saveBase("https://drive.example.com:8443");
+        saveBase("https://stowbase.example.com:8443");
         Map<String, Object> row = tenantRow(acme);
         assertThat(row.get("subdomain")).isEqualTo("acme");
-        assertThat(row.get("domain")).isEqualTo("acme.drive.example.com");
-        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://drive.example.com:8443/t/acme");
+        assertThat(row.get("domain")).isEqualTo("acme.stowbase.example.com");
+        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://stowbase.example.com:8443/t/acme");
     }
 
     @Test
     @DisplayName("스킴·포트를 지우고 다시 저장하면 NULL 로 덮이고, 아웃바운드는 요청 스킴(요청 없으면 https)·포트 생략")
     void clearSchemeAndPort() {
-        saveBase("http://drive.example.com:8080");
-        int acme = insertBoundTenant("acme", "drive.example.com");
+        saveBase("http://stowbase.example.com:8080");
+        int acme = insertBoundTenant("acme", "stowbase.example.com");
 
-        saveBase("drive.example.com");
+        saveBase("stowbase.example.com");
         SuperAdminBaseDomainResponse base = baseDomainUseCase.get();
         assertThat(base.scheme()).isNull();
         assertThat(base.port()).isNull();
-        assertThat(base.address()).isEqualTo("drive.example.com");
+        assertThat(base.address()).isEqualTo("stowbase.example.com");
 
-        assertThat(clientDomainService.getDomain(acme)).as("요청 없음 → https").isEqualTo("https://drive.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme)).as("요청 없음 → https").isEqualTo("https://stowbase.example.com/t/acme");
         currentRequest("http", 8080);
-        assertThat(clientDomainService.getDomain(acme)).as("요청 스킴, default 모드는 포트 생략").isEqualTo("http://drive.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme)).as("요청 스킴, default 모드는 포트 생략").isEqualTo("http://stowbase.example.com/t/acme");
     }
 
     @Test
@@ -150,59 +150,59 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
         assertThat(clientDomainService.getDomain(acme)).isEqualTo("http://localhost:3000/t/acme");
         RequestContextHolder.resetRequestAttributes();
 
-        saveBase("https://drive.example.com");
-        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://drive.example.com/t/acme");
+        saveBase("https://stowbase.example.com");
+        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://stowbase.example.com/t/acme");
     }
 
     @Test
     @DisplayName("기본 포트는 저장하지 않고(https:443), 짝이 다른 조합(http:443)은 그대로 둔다")
     void defaultPort() {
-        saveBase("HTTPS://Drive.Example.com:443/");
+        saveBase("HTTPS://Stowbase.Example.com:443/");
         SuperAdminBaseDomainResponse base = baseDomainUseCase.get();
-        assertThat(base.address()).isEqualTo("https://drive.example.com");
+        assertThat(base.address()).isEqualTo("https://stowbase.example.com");
         assertThat(base.port()).isNull();
 
-        saveBase("http://drive.example.com:443");
-        assertThat(baseDomainUseCase.get().address()).isEqualTo("http://drive.example.com:443");
+        saveBase("http://stowbase.example.com:443");
+        assertThat(baseDomainUseCase.get().address()).isEqualTo("http://stowbase.example.com:443");
     }
 
     @Test
     @DisplayName("스킴 없이 80·443 을 넣으면 스킴을 추론해 sync·async 모두 열리는 주소가 나간다")
     void wellKnownPortWithoutScheme() {
-        saveBase("drive.example.com:80");
+        saveBase("stowbase.example.com:80");
         SuperAdminBaseDomainResponse base = baseDomainUseCase.get();
         assertThat(base.scheme()).isEqualTo("http");
         assertThat(base.port()).isNull();
-        assertThat(base.address()).isEqualTo("http://drive.example.com");
-        int acme = insertBoundTenant("acme", "drive.example.com");
+        assertThat(base.address()).isEqualTo("http://stowbase.example.com");
+        int acme = insertBoundTenant("acme", "stowbase.example.com");
 
-        assertThat(clientDomainService.getDomain(acme)).as("요청 없음(async)도 http").isEqualTo("http://drive.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme)).as("요청 없음(async)도 http").isEqualTo("http://stowbase.example.com/t/acme");
         currentRequest("https", 443);
-        assertThat(clientDomainService.getDomain(acme)).as("https 요청이어도 http").isEqualTo("http://drive.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme)).as("https 요청이어도 http").isEqualTo("http://stowbase.example.com/t/acme");
         RequestContextHolder.resetRequestAttributes();
 
-        saveBase("drive.example.com:443");
-        assertThat(baseDomainUseCase.get().address()).isEqualTo("https://drive.example.com");
+        saveBase("stowbase.example.com:443");
+        assertThat(baseDomainUseCase.get().address()).isEqualTo("https://stowbase.example.com");
         currentRequest("http", 80);
-        assertThat(clientDomainService.getDomain(acme)).as("http 요청이어도 https").isEqualTo("https://drive.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme)).as("http 요청이어도 https").isEqualTo("https://stowbase.example.com/t/acme");
     }
 
     @Test
     @DisplayName("인바운드는 베이스 스킴·포트와 무관 — /t/slug 로 판별")
     void inbound() {
-        saveBase("https://drive.example.com:8443");
-        int acme = insertBoundTenant("acme", "drive.example.com");
+        saveBase("https://stowbase.example.com:8443");
+        int acme = insertBoundTenant("acme", "stowbase.example.com");
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/t/acme/api/v1/users/me");
-        request.addHeader("Host", "drive.example.com:8443");
+        request.addHeader("Host", "stowbase.example.com:8443");
         TenantMatch match = addressingStrategy.resolve(request);
         assertThat(match.isMatched()).isTrue();
         assertThat(match.tenantSeq()).isEqualTo(acme);
     }
 
     @ParameterizedTest(name = "거부: {0}")
-    @ValueSource(strings = {"ftp://drive.example.com", "drive.example.com:0", "drive.example.com:65536",
-            "https://drive.example.com/app", "[::1]:8080", "intranet", "user@drive.example.com", "256.1.1.1"})
+    @ValueSource(strings = {"ftp://stowbase.example.com", "stowbase.example.com:0", "stowbase.example.com:65536",
+            "https://stowbase.example.com/app", "[::1]:8080", "intranet", "user@stowbase.example.com", "256.1.1.1"})
     void rejects(String input) {
         assertThatThrownBy(() -> baseDomainUseCase.upsert(new SuperAdminBaseDomainUpsertRequest(input)))
                 .isInstanceOf(ApiRuntimeException.class)
@@ -213,12 +213,12 @@ class BaseDomainAddressPathFlowTest extends ServiceTest {
     @Test
     @DisplayName("SUBDOMAIN 모드에서 쓰던 데이터(slug + slug.도메인) — PATH 로 바꿔도 재저장 없이 /t/slug 판별")
     void fromSubdomainMode() {
-        saveBase("drive.example.com");
-        int acme = insertBoundTenant("acme", "drive.example.com");
+        saveBase("stowbase.example.com");
+        int acme = insertBoundTenant("acme", "stowbase.example.com");
 
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/t/acme/api/v1/users/me");
         TenantMatch match = addressingStrategy.resolve(request);
         assertThat(match.tenantSeq()).isEqualTo(acme);
-        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://drive.example.com/t/acme");
+        assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://stowbase.example.com/t/acme");
     }
 }

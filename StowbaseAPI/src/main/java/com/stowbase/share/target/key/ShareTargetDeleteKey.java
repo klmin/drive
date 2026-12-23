@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.target.key;
+package com.stowbase.share.target.key;
 
 public record ShareTargetDeleteKey
 (

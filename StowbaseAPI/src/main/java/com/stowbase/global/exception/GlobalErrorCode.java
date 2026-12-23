@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.exception;
+package com.stowbase.global.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

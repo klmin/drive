@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.partition.PartitionKey;
 
 import java.util.Collection;
 import java.util.Set;

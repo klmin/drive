@@ -1,11 +1,11 @@
-package com.thinkfree.drive.resource.share.service.impl;
+package com.stowbase.resource.share.service.impl;
 
-import com.thinkfree.drive.permission.service.PermissionAggregationService;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
-import com.thinkfree.drive.resource.share.converter.ResourceShareConverter;
-import com.thinkfree.drive.resource.share.repository.ResourceShareQueryRepository;
-import com.thinkfree.drive.resource.share.data.ResourceSharedListData;
-import com.thinkfree.drive.resource.share.service.ResourceShareFindService;
+import com.stowbase.permission.service.PermissionAggregationService;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.resource.share.converter.ResourceShareConverter;
+import com.stowbase.resource.share.repository.ResourceShareQueryRepository;
+import com.stowbase.resource.share.data.ResourceSharedListData;
+import com.stowbase.resource.share.service.ResourceShareFindService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

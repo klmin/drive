@@ -1,4 +1,4 @@
-package com.thinkfree.drive.event.resource;
+package com.stowbase.event.resource;
 
 import java.util.List;
 

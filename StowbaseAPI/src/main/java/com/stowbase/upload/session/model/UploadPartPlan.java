@@ -1,6 +1,6 @@
-package com.thinkfree.drive.upload.session.model;
+package com.stowbase.upload.session.model;
 
-import com.thinkfree.drive.storage.constants.StorageConstants;
+import com.stowbase.storage.constants.StorageConstants;
 
 /**
  * 파트 계획(서버가 결정 — docs/design/upload-session-redesign.md §5.4).

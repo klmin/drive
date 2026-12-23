@@ -1,6 +1,6 @@
-package com.thinkfree.drive.util;
+package com.stowbase.util;
 
-import com.thinkfree.drive.global.security.CustomUserDetails;
+import com.stowbase.global.security.CustomUserDetails;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

@@ -1,51 +1,51 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.usecase;
+package com.stowbase.api.v1.superadmin.tenant.usecase;
 
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedIpService;
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.page.response.CursorPaginationResponse;
-import com.thinkfree.drive.api.v1.admin.systemconfig.response.OfficeResponse;
-import com.thinkfree.drive.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverter;
-import com.thinkfree.drive.api.v1.superadmin.tenant.converter.SuperAdminTenantResponseConverter;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantAccessTokenResponse;
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantCreateResponse;
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
-import com.thinkfree.drive.api.v1.superadmin.tenant.response.SuperAdminTenantQuotaCapacityResponse;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.cleanup.tenant.service.TenantDeletionService;
-import com.thinkfree.drive.common.validation.DomainComposer;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.license.service.LicenseFindService;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.quota.policy.TenantQuotaPolicy;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
-import com.thinkfree.drive.share.setting.service.ShareSettingService;
-import com.thinkfree.drive.storage.enums.CapacityMode;
-import com.thinkfree.drive.storage.result.StorageCapacityResult;
-import com.thinkfree.drive.storage.service.StorageAdminService;
-import com.thinkfree.drive.superadmin.token.service.TenantAccessTokenService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.tenant.service.TenantService;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.accessrestriction.service.AccessAllowedIpService;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.page.response.CursorPaginationResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.OfficeResponse;
+import com.stowbase.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverter;
+import com.stowbase.api.v1.superadmin.tenant.converter.SuperAdminTenantResponseConverter;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantAccessTokenResponse;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantCreateResponse;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
+import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantQuotaCapacityResponse;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.cleanup.tenant.service.TenantDeletionService;
+import com.stowbase.common.validation.DomainComposer;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.license.service.LicenseFindService;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.quota.policy.TenantQuotaPolicy;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.share.setting.service.ShareSettingService;
+import com.stowbase.storage.enums.CapacityMode;
+import com.stowbase.storage.result.StorageCapacityResult;
+import com.stowbase.storage.service.StorageAdminService;
+import com.stowbase.superadmin.token.service.TenantAccessTokenService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.tenant.service.TenantService;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.valid.StowbaseAssert;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -167,7 +167,7 @@ public class SuperAdminTenantUseCase {
 
         TenantType tenantType = request.tenantTypeOrDefault();
         TenantUserMode userMode = request.userModeOrDefault();
-        DriveAssert.throwIfTrue(
+        StowbaseAssert.throwIfTrue(
                 tenantType == TenantType.SELF_MANAGED && userMode == TenantUserMode.SINGLE,
                 TenantErrorCode.TENANT_USER_MODE_NOT_ALLOWED);
         boolean systemManaged = tenantType == TenantType.SYSTEM_MANAGED;
@@ -264,7 +264,7 @@ public class SuperAdminTenantUseCase {
             // one quota. Hold tenant then user locks (the allocation lock order), and commit both
             // limits in update()'s transaction. Concurrent usage updates serialize on the user row.
             singleUser = userService.lockUserBySeq(singleAccount(tenantSeq).getUserSeq());
-            DriveAssert.throwIfTrue(
+            StowbaseAssert.throwIfTrue(
                     !Boolean.TRUE.equals(singleUser.getIsProtected())
                             || !Integer.valueOf(tenantSeq).equals(singleUser.getTenantSeq()),
                     TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
@@ -293,10 +293,10 @@ public class SuperAdminTenantUseCase {
         return tenant.getTenantType() == TenantType.SYSTEM_MANAGED && tenant.getUserMode() == TenantUserMode.SINGLE;
     }
 
-    private com.thinkfree.drive.user.data.UserDetailData singleAccount(int tenantSeq) {
+    private com.stowbase.user.data.UserDetailData singleAccount(int tenantSeq) {
         var users = userFindService.findUndeletedDetailsByTenantSeq(tenantSeq);
         // Fail closed on inconsistent SINGLE data; never choose an arbitrary account.
-        DriveAssert.throwIfTrue(users.size() != 1, TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
+        StowbaseAssert.throwIfTrue(users.size() != 1, TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
         return users.get(0);
     }
 
@@ -320,7 +320,7 @@ public class SuperAdminTenantUseCase {
     @Transactional
     public void delete(int tenantSeq, int loginUserSeq) {
         var tenant = tenantFindService.findByTenantSeq(tenantSeq);
-        DriveAssert.throwIfTrue(
+        StowbaseAssert.throwIfTrue(
                 tenant.getTenantType() != TenantType.SYSTEM_MANAGED, TenantErrorCode.TENANT_DELETE_NOT_ALLOWED);
         tenantDeletionService.deleteTenant(tenantSeq, loginUserSeq);
     }
@@ -334,7 +334,7 @@ public class SuperAdminTenantUseCase {
         licenseService.registerLicense(tenantSeq, licenseBlob);
     }
 
-    /** 프론트 관리자 진입 라우트 (DriveFront ROUTES.ADMIN_AUTH_ENTRY) */
+    /** 프론트 관리자 진입 라우트 (StowbaseFront ROUTES.ADMIN_AUTH_ENTRY) */
     private static final String ADMIN_AUTH_ENTRY_PATH = "/admin/auth/entry";
 
     @Transactional

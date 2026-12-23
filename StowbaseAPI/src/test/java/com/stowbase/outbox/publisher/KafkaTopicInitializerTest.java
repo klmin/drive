@@ -1,4 +1,4 @@
-package com.thinkfree.drive.outbox.publisher;
+package com.stowbase.outbox.publisher;
 
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;

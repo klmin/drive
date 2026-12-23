@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.user.service.dto;
+package com.stowbase.cleanup.user.service.dto;
 
 import java.time.Instant;
 import java.util.List;

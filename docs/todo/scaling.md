@@ -5,7 +5,7 @@
 ## A. Redis 없이 할 수 있는 것
 
 - [x] **업로드 동시 상한(세마포어)** — 설계 §3-3, PR #96
-  - `UploadConcurrencyLimitFilter`: 파트 PUT·단일 업로드 POST(외부 API `/api/public/v1/files` 포함), WAS 당 `drive.upload.max-concurrent-bodies`(기본 50), 넘치면 본문 읽기 전 503 + `Retry-After` + `Connection: close`
+  - `UploadConcurrencyLimitFilter`: 파트 PUT·단일 업로드 POST(외부 API `/api/public/v1/files` 포함), WAS 당 `stowbase.upload.max-concurrent-bodies`(기본 50), 넘치면 본문 읽기 전 503 + `Retry-After` + `Connection: close`
   - WebOffice 저장(`PUT /api/v1/tfo-http-storage/**`)은 뺐다 — WebOffice 가 503 에 다시 보내는지 확인되지 않음
   - 프론트: 청크 파트는 503·429 에 약 1분까지(지터, `Retry-After` 이상), 단일 업로드는 1·2·4초 재시도. 본문을 다 보낸 뒤 끊긴 단일 업로드는 다시 보내지 않음(파일 중복)
   - k6 `abuse-parts.js` 재측정: Tomcat 바쁜 스레드 200 → 104, S3 연결 128 → 52, 정상 업로드 실패 0. **피해 사용자 목록 지연은 그대로**(같은 PC 의 네트워크 경로로 추정, D 에서 다른 머신으로 확인)
@@ -21,14 +21,14 @@
 - [x] **IP 정책·접근 제한 설정 Caffeine 캐시** — 설계 §3-1, PR #100
   - `AccessPolicyCache` 키 `tenantSeq + role`, TTL 30s, 정책·사용 여부·테넌트 삭제 시 로컬 무효화 + 커밋 뒤 한 번 더. 다른 WAS 는 B 의 무효화 전까지 최대 30초 늦음
 - [x] **`CachedTenantNameResolver` 를 Caffeine TTL 로** — PR #101 (5분, 최대 1만 건)
-- [x] **Tomcat `connection-timeout`** — 20s(`DRIVE_TOMCAT_CONNECTION_TIMEOUT`). 요청 줄 대기이자 본문 읽기 한 번의 상한이라 바이트를 멈춘 연결은 끊기고 업로드 허가 반납(내장 Tomcat 테스트). 조금씩 흘려 보내는 연결은 읽기마다 시계가 다시 돌아 못 막는다 — Apache `mod_reqtimeout`(본문 최소 500B/s, 이미지 기본)이 막고, Apache 없이 노출하는 배포는 앞단에 같은 설정 필요
+- [x] **Tomcat `connection-timeout`** — 20s(`STOWBASE_TOMCAT_CONNECTION_TIMEOUT`). 요청 줄 대기이자 본문 읽기 한 번의 상한이라 바이트를 멈춘 연결은 끊기고 업로드 허가 반납(내장 Tomcat 테스트). 조금씩 흘려 보내는 연결은 읽기마다 시계가 다시 돌아 못 막는다 — Apache `mod_reqtimeout`(본문 최소 500B/s, 이미지 기본)이 막고, Apache 없이 노출하는 배포는 앞단에 같은 설정 필요
 - [x] **MCP 로깅 필터 본문 무제한 읽기** — 미리 읽지 않고 다운스트림(인증 뒤 MCP 전송)이 읽는 대로 앞 64KB 만 복사. 인증 거절이면 본문을 읽지 않음
 - [x] **OIDC 캐시 만료** — 디스커버리 1시간 TTL + 토큰 교환·ID Token 검증 실패 시 버리고 다시 받기, RestClient·디코더 6시간 미사용 만료, 모두 최대 1000. 디코더 키에 issuer 추가(검증기가 issuer 를 품는데 키에 없었다). JWK 키 회전은 Nimbus 가 모르는 kid 에서 다시 받음
 
 ## B. Redis 도입 (선택 구성요소, `redis | db | local` 스위치)
 
-- [x] **Redis 연결·스위치 골격** — 설계 §2-3, PR #102. `drive.redis.enabled`(기본 false)·`key-prefix`, `@ConditionalOnDriveRedis`, 기동 시 PING·`maxmemory-policy` 경고, 지표 `drive_redis_up`
-  - `management.health.redis` 는 Redis 를 켠 설치처도 **끈다** — 켜면 Redis 장애 때 health DOWN → LB·k8s 가 WAS 를 빼서 전체 장애가 된다. 경보는 `drive_redis_up` 으로
+- [x] **Redis 연결·스위치 골격** — 설계 §2-3, PR #102. `stowbase.redis.enabled`(기본 false)·`key-prefix`, `@ConditionalOnStowbaseRedis`, 기동 시 PING·`maxmemory-policy` 경고, 지표 `stowbase_redis_up`
+  - `management.health.redis` 는 Redis 를 켠 설치처도 **끈다** — 켜면 Redis 장애 때 health DOWN → LB·k8s 가 WAS 를 빼서 전체 장애가 된다. 경보는 `stowbase_redis_up` 으로
 - [x] **캐시 무효화 pub/sub** — 설계 §3-1, PR #103
   - `CacheInvalidationBroadcaster`(커밋 뒤 PUBLISH `<prefix>cache-invalidate`, payload `보낸WAS:캐시이름:키`), 캐시가 `LocallyInvalidatable` 구현 — 호출부는 그대로
   - 구독 컨테이너는 기동 때 바로 시작하지 않는다 — Redis 에 닿지 않으면 첫 구독 예외로 앱 기동이 실패했다. 뒤에서 5초마다 시도
@@ -42,7 +42,7 @@
   - [x] 로그인 전 화면(사용자·관리자·슈퍼관리자 로그인: IP 분당 100·아이디 분당 10, 익명 로그인: IP 분당 30) — PR #105. Redis 장애는 통과 대신 WAS 메모리 버킷으로 계속
   - [x] 익명 DCR(`/connect/register`) IP 별 등록 제한을 공용 RateLimiter 로(WAS 별 메모리 카운터 → Redis 켜면 합산). 메모리 버킷은 규칙 기간(DCR 1시간)보다 먼저 버리지 않게
   - [x] MFA 코드 확인(로그인 2단계·첫 설정, 사용자 분당 5 — 틀린 MFA 코드는 잠금에 세지 않아 OTP 추측이 무제한이었다), 재설정 링크 메일 요청(계정 15분당 3·IP 분당 20, 설정 화면 본인 요청은 사용자 기준)
-  - [x] API Key·MCP — 키 하나당 분당 600(`DRIVE_RATE_LIMIT_API_KEY_PER_KEY`), MCP OAuth 는 사용자·클라이언트 하나당. 키를 DB 에서 확인한 뒤·계정 조회 전에 세어 넘은 요청은 DB 를 더 쓰지 않는다. 외부·내부·`/mcp` 체인이 한 버킷. 없는 키는 세지 않음(버킷 생성 방지) — 틀린 키 대량 시도는 앞단 IP 상한 몫
+  - [x] API Key·MCP — 키 하나당 분당 600(`STOWBASE_RATE_LIMIT_API_KEY_PER_KEY`), MCP OAuth 는 사용자·클라이언트 하나당. 키를 DB 에서 확인한 뒤·계정 조회 전에 세어 넘은 요청은 DB 를 더 쓰지 않는다. 외부·내부·`/mcp` 체인이 한 버킷. 없는 키는 세지 않음(버킷 생성 방지) — 틀린 키 대량 시도는 앞단 IP 상한 몫
   - [x] 공유 링크 열기(`GET /shares/link/{token}`, 인증 없이 열려 있고 토큰 유효 여부가 응답으로 드러났다) — IP(테넌트별) 분당 60, 로그인 사용자는 사용자 기준, 익명 세션은 모두 같은 익명 계정이라 IP 기준. 익명 로그인 한도와 따로. 토큰은 16자 Base62(SecureRandom)라 추측보다는 대량 조회·DB 부하 방어. 프론트 링크 페이지는 429 면 "접근 실패" 대신 다시 시도 안내
   - [x] 무거운 API → 테넌트 — 전체 검색(목록 `st=ALL`) 사용자 분당 60, zip 다운로드 링크 발급(폴더·여러 항목) 사용자 분당 10, 익명 세션은 IP(테넌트별) 기준. 둘의 합계를 테넌트 분당 3000. 사용자 한도를 먼저 세어 넘긴 요청이 테넌트 몫을 쓰지 않게. zip 은 링크 발급에서 세고(화면에 안내가 뜨게), 토큰 하나는 분당 3번까지만 받게 해 링크 하나로 zip 을 반복 생성하지 못하게(토큰 해시 키, 서명 확인 뒤에만 셈). 프론트 검색·다운로드는 429 면 안내
     - 남은 것: MCP 검색 도구는 이 한도 밖(키 하나당 분당 600 만). 파일 하나 다운로드·폴더 목록은 세지 않음

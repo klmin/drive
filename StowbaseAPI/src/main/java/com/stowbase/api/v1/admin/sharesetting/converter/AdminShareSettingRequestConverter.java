@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.admin.sharesetting.converter;
+package com.stowbase.api.v1.admin.sharesetting.converter;
 
-import com.thinkfree.drive.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
-import com.thinkfree.drive.share.setting.dto.ShareSettingUpsertDto;
+import com.stowbase.api.v1.admin.sharesetting.request.AdminShareSettingSaveRequest;
+import com.stowbase.share.setting.dto.ShareSettingUpsertDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

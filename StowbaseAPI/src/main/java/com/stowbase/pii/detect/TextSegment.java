@@ -1,4 +1,4 @@
-package com.thinkfree.drive.pii.detect;
+package com.stowbase.pii.detect;
 
 /**
  * 검사할 텍스트 한 조각 — 문서 AI 청크 하나.

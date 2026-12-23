@@ -1,15 +1,15 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
-import com.thinkfree.drive.app.properties.AppFrontProperty;
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.global.filter.TenantPathRequestWrapper;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.properties.TenantProperty;
-import com.thinkfree.drive.tenant.resolver.TenantSeqResolver;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.app.properties.AppFrontProperty;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.global.filter.TenantPathRequestWrapper;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.properties.TenantProperty;
+import com.stowbase.tenant.resolver.TenantSeqResolver;
+import com.stowbase.tenant.service.TenantFindService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -31,7 +31,7 @@ import static org.mockito.Mockito.*;
 @DisplayName("PathTenantAddressing — /t/{slug} 마커 매치·origin")
 class PathTenantAddressingTest {
 
-    private static final String BASE_DOMAIN = "drive.thinkfree.com";
+    private static final String BASE_DOMAIN = "stowbase.example.com";
     private static final int ACME_SEQ = 7;
 
     private TenantFindService tenantFindService;
@@ -222,17 +222,17 @@ class PathTenantAddressingTest {
         }
 
         @Test
-        @DisplayName("루트 라우트와 같은 이름의 슬러그(drive·api·mcp)도 마커 뒤라면 그냥 슬러그 — 예약어 없음")
+        @DisplayName("루트 라우트와 같은 이름의 슬러그(stowbase·api·mcp)도 마커 뒤라면 그냥 슬러그 — 예약어 없음")
         void routeLikeSlugIsJustASlug() {
-            when(tenantFindService.findBySubdomain("drive")).thenReturn(tenant(11, TenantStatus.ACTIVE, "drive"));
+            when(tenantFindService.findBySubdomain("stowbase")).thenReturn(tenant(11, TenantStatus.ACTIVE, "stowbase"));
             when(tenantFindService.findBySubdomain("mcp")).thenReturn(tenant(12, TenantStatus.ACTIVE, "mcp"));
 
-            TenantMatch drive = addressing.resolve(request("/t/drive/drive/"));
+            TenantMatch stowbase = addressing.resolve(request("/t/stowbase/drive/"));
             TenantMatch mcp = addressing.resolve(request("/t/mcp/mcp"));
 
-            assertThat(drive.isMatched()).isTrue();
-            assertThat(drive.tenantSeq()).isEqualTo(11);
-            assertThat(drive.requestToForward().getServletPath()).isEqualTo("/drive/");
+            assertThat(stowbase.isMatched()).isTrue();
+            assertThat(stowbase.tenantSeq()).isEqualTo(11);
+            assertThat(stowbase.requestToForward().getServletPath()).isEqualTo("/drive/");
             assertThat(mcp.isMatched()).isTrue();
             assertThat(mcp.tenantSeq()).isEqualTo(12);
             assertThat(mcp.requestToForward().getServletPath()).isEqualTo("/mcp");
@@ -260,7 +260,7 @@ class PathTenantAddressingTest {
         @Test
         @DisplayName("도메인·IPv4·localhost 허용, 잘못된 IP·점 없는 다른 호스트명·빈 값은 거부")
         void domainOrIpv4() {
-            assertThat(addressing.isAcceptableBaseDomain("drive.thinkfree.com")).isTrue();
+            assertThat(addressing.isAcceptableBaseDomain("stowbase.example.com")).isTrue();
             assertThat(addressing.isAcceptableBaseDomain("192.168.0.10")).isTrue();
             assertThat(addressing.isAcceptableBaseDomain("localhost")).isTrue();
             assertThat(addressing.isAcceptableBaseDomain("256.1.1.1")).isFalse();
@@ -272,7 +272,7 @@ class PathTenantAddressingTest {
         @Test
         @DisplayName("isAcceptableTenantDomain: 도메인·IPv4 베이스 위 합성값(acme.192.168.0.10)·순수 IPv4(루트 테넌트) 허용, 그 외 거부")
         void tenantDomainAllowsIpv4Base() {
-            assertThat(addressing.isAcceptableTenantDomain("acme.drive.thinkfree.com")).isTrue();
+            assertThat(addressing.isAcceptableTenantDomain("acme.stowbase.example.com")).isTrue();
             assertThat(addressing.isAcceptableTenantDomain("acme.192.168.0.10")).isTrue();
             assertThat(addressing.isAcceptableTenantDomain("192.168.0.10")).isTrue();
             assertThat(addressing.isAcceptableTenantDomain("acme.256.1.1.1")).isFalse();
@@ -301,21 +301,21 @@ class PathTenantAddressingTest {
         @DisplayName("scheme://baseDomain[/t/slug]")
         void basePlusSlug() {
             assertThat(addressing.origin(tenant(ACME_SEQ, TenantStatus.ACTIVE, "acme"), "https", null))
-                    .isEqualTo("https://drive.thinkfree.com/t/acme");
+                    .isEqualTo("https://stowbase.example.com/t/acme");
         }
 
         @Test
         @DisplayName("포트는 host 뒤, 마커·슬러그는 그 뒤")
         void withPort() {
             assertThat(addressing.origin(tenant(ACME_SEQ, TenantStatus.ACTIVE, "acme"), "http", 8080))
-                    .isEqualTo("http://drive.thinkfree.com:8080/t/acme");
+                    .isEqualTo("http://stowbase.example.com:8080/t/acme");
         }
 
         @Test
         @DisplayName("슬러그 없는 루트 테넌트는 경로를 붙이지 않는다")
         void rootTenant() {
             assertThat(addressing.origin(tenant(1, TenantStatus.ACTIVE, null), "https", null))
-                    .isEqualTo("https://drive.thinkfree.com");
+                    .isEqualTo("https://stowbase.example.com");
         }
 
         @Test
@@ -348,9 +348,9 @@ class PathTenantAddressingTest {
             assertThat(addressing.origin(tenant(ACME_SEQ, TenantStatus.ACTIVE, "acme"), "https", null))
                     .isEqualTo("https://localhost:8443/t/acme");
 
-            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "drive.thinkfree.com", "https", null));
+            when(baseDomainFindService.findCurrent()).thenReturn(new BaseDomainData(1, "stowbase.example.com", "https", null));
             assertThat(addressing.origin(tenant(ACME_SEQ, TenantStatus.ACTIVE, "acme"), "http", 3000))
-                    .isEqualTo("https://drive.thinkfree.com/t/acme");
+                    .isEqualTo("https://stowbase.example.com/t/acme");
         }
 
         @Test

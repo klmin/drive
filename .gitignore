@@ -8,12 +8,12 @@
 !.claude/agents/
 _local-notes/
 pg-migration-check/
-DriveInstaller/thinkfree/TFD/template/ceph/data/admin.rgw.key
-DriveInstaller/thinkfree/TFD/template/database/mysql/.env
-DriveInstaller/thinkfree/TFD/template/database/postgres/.env
+StowbaseInstaller/compose/stowbase/template/ceph/data/admin.rgw.key
+StowbaseInstaller/compose/stowbase/template/database/mysql/.env
+StowbaseInstaller/compose/stowbase/template/database/postgres/.env
 *.bak
 .env.*
 !.env.example
 # 설치본 nginx 의 웹 번들 — stage-web.sh 가 채운다(빌드 산출물)
-DriveInstaller/thinkfree/TFD/template/nginx/html/*
-!DriveInstaller/thinkfree/TFD/template/nginx/html/.gitkeep
+StowbaseInstaller/compose/stowbase/template/nginx/html/*
+!StowbaseInstaller/compose/stowbase/template/nginx/html/.gitkeep

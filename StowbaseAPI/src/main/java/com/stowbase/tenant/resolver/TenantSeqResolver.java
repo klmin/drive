@@ -1,10 +1,10 @@
-package com.thinkfree.drive.tenant.resolver;
+package com.stowbase.tenant.resolver;
 
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.properties.TenantProperty;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.properties.TenantProperty;
+import com.stowbase.tenant.service.TenantFindService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

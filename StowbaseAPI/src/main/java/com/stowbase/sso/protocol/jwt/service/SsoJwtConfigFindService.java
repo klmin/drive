@@ -1,17 +1,17 @@
-package com.thinkfree.drive.sso.protocol.jwt.service;
+package com.stowbase.sso.protocol.jwt.service;
 
-import com.thinkfree.drive.sso.protocol.data.SsoLoginConfigData;
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
-import com.thinkfree.drive.sso.protocol.jwt.converter.JwtConfigConverter;
-import com.thinkfree.drive.sso.protocol.jwt.data.SsoJwtConfigData;
-import com.thinkfree.drive.sso.protocol.jwt.exception.SsoProtocolJwtErrorCode;
-import com.thinkfree.drive.sso.protocol.jwt.repository.SsoJwtConfigQueryRepository;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolBySeqListQuery;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolFindQuery;
-import com.thinkfree.drive.sso.protocol.service.SsoProtocolFindService;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.sso.protocol.data.SsoLoginConfigData;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.protocol.jwt.converter.JwtConfigConverter;
+import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;
+import com.stowbase.sso.protocol.jwt.exception.SsoProtocolJwtErrorCode;
+import com.stowbase.sso.protocol.jwt.repository.SsoJwtConfigQueryRepository;
+import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
+import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
+import com.stowbase.sso.protocol.service.SsoProtocolFindService;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,7 +34,7 @@ public class SsoJwtConfigFindService implements SsoProtocolFindService {
     @Override
     public SsoProtocolData findById(SsoProtocolFindQuery query) {
         var data = ssoJwtConfigQueryRepository.findById(query);
-        DriveAssert.throwIfNull(data, SsoProtocolJwtErrorCode.JWT_CONFIG_NOT_FOUND);
+        StowbaseAssert.throwIfNull(data, SsoProtocolJwtErrorCode.JWT_CONFIG_NOT_FOUND);
         return data;
     }
 

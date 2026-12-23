@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.page.response;
+package com.stowbase.api.page.response;
 
-import com.thinkfree.drive.api.page.ApiPage;
+import com.stowbase.api.page.ApiPage;
 import lombok.Builder;
 import lombok.Getter;
 

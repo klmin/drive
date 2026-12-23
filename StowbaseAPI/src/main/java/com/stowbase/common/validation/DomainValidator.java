@@ -1,8 +1,8 @@
-package com.thinkfree.drive.common.validation;
+package com.stowbase.common.validation;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.tenant.exception.TenantErrorCode;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;
@@ -16,7 +16,7 @@ public class DomainValidator {
      * 풀 도메인 검증.
      * - 라벨: [a-z0-9]로 시작/종료, 가운데 [a-z0-9-], 라벨당 최대 63자
      * - 라벨 2개 이상 (TLD 필수), TLD 는 영문 2~63자
-     * 예: drive.com, www.drive.com, add.thinkfree.com, tenanta.company.co.kr
+     * 예: stowbase.com, www.stowbase.com, add.example.com, tenanta.company.co.kr
      */
     private static final String DOMAIN_PATTERN =
             "^([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$";

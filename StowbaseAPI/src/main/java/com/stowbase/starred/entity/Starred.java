@@ -1,6 +1,6 @@
-package com.thinkfree.drive.starred.entity;
+package com.stowbase.starred.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.global.jpa.audit.BaseRegisterEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

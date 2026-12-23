@@ -1,53 +1,53 @@
-package com.thinkfree.drive.application.share;
+package com.stowbase.application.share;
 
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantFeatureRequired;
-import com.thinkfree.drive.application.share.command.*;
-import com.thinkfree.drive.application.share.converter.ShareCommandConverter;
-import com.thinkfree.drive.application.share.converter.ShareInfoConverter;
-import com.thinkfree.drive.application.share.converter.ShareTargetCommandConverter;
-import com.thinkfree.drive.application.share.info.*;
-import com.thinkfree.drive.application.share.validation.ShareTargetValidationItem;
-import com.thinkfree.drive.application.share.validation.ShareWriteValidator;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.lookup.share.ShareAuditLookupService;
-import com.thinkfree.drive.auditlog.service.ShareAuditService;
-import com.thinkfree.drive.cleanup.share.dto.ShareCleanUpDto;
-import com.thinkfree.drive.cleanup.share.dto.ShareExternalCleanUpDto;
-import com.thinkfree.drive.cleanup.share.service.ShareCleanUpService;
-import com.thinkfree.drive.event.share.target.ShareTargetReplacedEvent;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.security.TenantGuard;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.permission.enums.PermissionErrorCode;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.pii.share.PiiShareGuard;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessShareDto;
-import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessShareTargetChangeDto;
-import com.thinkfree.drive.postprocess.orchestrator.dto.PostProcessUnshareDto;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.share.dto.ShareSaveDto;
-import com.thinkfree.drive.share.dto.ShareUpdateDto;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.exception.ShareErrorCode;
-import com.thinkfree.drive.share.result.ShareDeleteResult;
-import com.thinkfree.drive.share.result.ShareUpdateResult;
-import com.thinkfree.drive.share.service.ShareFindService;
-import com.thinkfree.drive.share.service.ShareService;
-import com.thinkfree.drive.share.setting.facade.ShareSettingFacade;
-import com.thinkfree.drive.user.data.UserData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.util.UserUtil;
-import com.thinkfree.drive.util.MapStructUtil;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantFeatureRequired;
+import com.stowbase.application.share.command.*;
+import com.stowbase.application.share.converter.ShareCommandConverter;
+import com.stowbase.application.share.converter.ShareInfoConverter;
+import com.stowbase.application.share.converter.ShareTargetCommandConverter;
+import com.stowbase.application.share.info.*;
+import com.stowbase.application.share.validation.ShareTargetValidationItem;
+import com.stowbase.application.share.validation.ShareWriteValidator;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.lookup.share.ShareAuditLookupService;
+import com.stowbase.auditlog.service.ShareAuditService;
+import com.stowbase.cleanup.share.dto.ShareCleanUpDto;
+import com.stowbase.cleanup.share.dto.ShareExternalCleanUpDto;
+import com.stowbase.cleanup.share.service.ShareCleanUpService;
+import com.stowbase.event.share.target.ShareTargetReplacedEvent;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.security.TenantGuard;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.permission.enums.PermissionErrorCode;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.pii.share.PiiShareGuard;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessShareDto;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessShareTargetChangeDto;
+import com.stowbase.postprocess.orchestrator.dto.PostProcessUnshareDto;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.share.dto.ShareSaveDto;
+import com.stowbase.share.dto.ShareUpdateDto;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.exception.ShareErrorCode;
+import com.stowbase.share.result.ShareDeleteResult;
+import com.stowbase.share.result.ShareUpdateResult;
+import com.stowbase.share.service.ShareFindService;
+import com.stowbase.share.service.ShareService;
+import com.stowbase.share.setting.facade.ShareSettingFacade;
+import com.stowbase.user.data.UserData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.util.UserUtil;
+import com.stowbase.util.MapStructUtil;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -113,8 +113,8 @@ public class ShareUseCase {
         var resolved = shareSettingFacade.resolveByUserSeq(ownerUserSeq);
         var effective = resolved.effective();
 
-        DriveAssert.throwIfFalse(effective.shareEnabled(), ShareErrorCode.SHARE_DISABLED);
-        DriveAssert.throwIfFalse(effective.specificUsersAllowed(), ShareErrorCode.SPECIFIC_USERS_NOT_ALLOWED);
+        StowbaseAssert.throwIfFalse(effective.shareEnabled(), ShareErrorCode.SHARE_DISABLED);
+        StowbaseAssert.throwIfFalse(effective.specificUsersAllowed(), ShareErrorCode.SPECIFIC_USERS_NOT_ALLOWED);
 
         Integer scopeTenantSeq = effective.externalShareAllowed() ? null : resolved.tenantSeq();
 
@@ -137,7 +137,7 @@ public class ShareUseCase {
     public ShareLinkAccessInfo accessShareLinkByToken(String token, Integer requestUserSeq, Boolean anonymous, Integer requestTenantSeq) {
 
         var data = resourceFindService.findResourceByShareToken(token, false);
-        DriveAssert.throwIfNull(data, ShareErrorCode.INVALID_TOKEN);
+        StowbaseAssert.throwIfNull(data, ShareErrorCode.INVALID_TOKEN);
 
         TenantGuard.verifyOwnership(data.getTenantSeq(), ShareErrorCode.INVALID_TOKEN);
 
@@ -148,7 +148,7 @@ public class ShareUseCase {
             RequestActor actor = RequestActor.of(requestUserSeq, Boolean.TRUE.equals(anonymous));
             resourcePermissionService.checkPermission(SharePermissionType.VIEW, data.getResourceSeq(), data.getUserSeq(), actor, false);
         } else {
-            DriveAssert.throwIfFalse(isPublicLink, PermissionErrorCode.ACCESS_DENIED);
+            StowbaseAssert.throwIfFalse(isPublicLink, PermissionErrorCode.ACCESS_DENIED);
         }
 
         int targetTenantSeq = requestTenantSeq == null ? data.getTenantSeq() : requestTenantSeq;

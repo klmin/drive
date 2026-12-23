@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.enums;
+package com.stowbase.oauth2.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +21,7 @@ import java.util.List;
  *
  * value는 토큰 scope 클레임·동의 화면·consent 테이블·등록 클라이언트 행에
  * 그대로 저장되는 프로토콜 문자열 — 바꾸면 기존 등록·동의 기록과 어긋난다.
- * 프론트 동의 화면(DriveFront pages/oauth2-consent)의 표시명 매핑과도 계약.
+ * 프론트 동의 화면(StowbaseFront pages/oauth2-consent)의 표시명 매핑과도 계약.
  */
 @Getter
 @RequiredArgsConstructor

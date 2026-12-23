@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.admin.user.pendingdelete.converter;
+package com.stowbase.api.v1.admin.user.pendingdelete.converter;
 
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
-import com.thinkfree.drive.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
-import com.thinkfree.drive.application.page.CursorPageInfo;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.v1.admin.user.pendingdelete.response.AdminPendingDeleteUserListResponse;
+import com.stowbase.application.admin.user.pendingdelete.info.AdminPendingDeleteUserListInfo;
+import com.stowbase.application.page.CursorPageInfo;
 import org.mapstruct.Mapper;
 
 import java.util.List;

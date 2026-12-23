@@ -1,29 +1,29 @@
-package com.thinkfree.drive.userlog;
+package com.stowbase.userlog;
 
-import static com.thinkfree.drive.global.utils.PasswordEncoderUtils.ENCODER;
+import static com.stowbase.global.utils.PasswordEncoderUtils.ENCODER;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.tuple;
 import static org.mockito.BDDMockito.given;
 
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.page.response.CursorPaginationResponse;
-import com.thinkfree.drive.api.v1.auth.request.LoginRequest;
-import com.thinkfree.drive.api.v1.auth.response.LoginResponse;
-import com.thinkfree.drive.api.v1.auth.usecase.AuthUseCase;
-import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.superadmin.token.service.TenantAccessTokenService;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.userlog.data.UserLogData;
-import com.thinkfree.drive.userlog.service.UserLogFindService;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.page.response.CursorPaginationResponse;
+import com.stowbase.api.v1.auth.request.LoginRequest;
+import com.stowbase.api.v1.auth.response.LoginResponse;
+import com.stowbase.api.v1.auth.usecase.AuthUseCase;
+import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.superadmin.token.service.TenantAccessTokenService;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.userlog.data.UserLogData;
+import com.stowbase.userlog.service.UserLogFindService;
 import java.util.List;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -44,12 +44,12 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 class AccessLogIntegrationTest {
 
     @Nested
-    @DriveIntegrationTest
+    @StowbaseIntegrationTest
     @TestPropertySource(properties = "governance.audit.enabled=false")
     class 감사_로그를_DB_에_저장할_때 extends Cases {}
 
     @Nested
-    @DriveIntegrationTest
+    @StowbaseIntegrationTest
     class 감사_로그를_Governance_로_보낼_때 extends Cases {
 
         @Test
@@ -63,7 +63,7 @@ class AccessLogIntegrationTest {
 
     abstract static class Cases {
 
-        private static final int TENANT = DriveFixtures.DEFAULT_TENANT;
+        private static final int TENANT = StowbaseFixtures.DEFAULT_TENANT;
         private static final int ADMIN = 2;
         private static final String PW = "AccessLog!1";
 
@@ -137,9 +137,9 @@ class AccessLogIntegrationTest {
 
         @Test
         void 진입_키로_들어온_슈퍼관리자의_로그인도_바로_남는다() {
-            authUseCase.loginWithEntryKey(tenantAccessTokenService.issue(DriveFixtures.SUPER_ADMIN, TENANT));
+            authUseCase.loginWithEntryKey(tenantAccessTokenService.issue(StowbaseFixtures.SUPER_ADMIN, TENANT));
 
-            assertThat(logs(DriveFixtures.SUPER_ADMIN, null, 10).getList())
+            assertThat(logs(StowbaseFixtures.SUPER_ADMIN, null, 10).getList())
                     .extracting(UserLogData::getActivityType)
                     .containsExactly("LOGIN");
             assertThat(AuditLogContextHolder.getAll()).isEmpty();
@@ -219,7 +219,7 @@ class AccessLogIntegrationTest {
 
         private int newUser() {
             return tx.execute(s -> {
-                int seq = DriveFixtures.of(jdbc).user(TENANT, RoleType.USER, "접속 기록");
+                int seq = StowbaseFixtures.of(jdbc).user(TENANT, RoleType.USER, "접속 기록");
                 jdbc.update("UPDATE tb_user SET enc_pwd = ? WHERE user_seq = ?", ENCODER.encode(PW), seq);
                 return seq;
             });

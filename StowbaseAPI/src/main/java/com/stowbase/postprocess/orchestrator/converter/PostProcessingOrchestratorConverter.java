@@ -1,10 +1,10 @@
-package com.thinkfree.drive.postprocess.orchestrator.converter;
+package com.stowbase.postprocess.orchestrator.converter;
 
-import com.thinkfree.drive.postprocess.orchestrator.dto.*;
-import com.thinkfree.drive.postprocess.quota.dto.QuotaStateChangeNotifyDto;
-import com.thinkfree.drive.postprocess.quota.dto.QuotaStateTransferDto;
-import com.thinkfree.drive.postprocess.share.service.dto.*;
-import com.thinkfree.drive.postprocess.upload.dto.SharingUploadNotifyDto;
+import com.stowbase.postprocess.orchestrator.dto.*;
+import com.stowbase.postprocess.quota.dto.QuotaStateChangeNotifyDto;
+import com.stowbase.postprocess.quota.dto.QuotaStateTransferDto;
+import com.stowbase.postprocess.share.service.dto.*;
+import com.stowbase.postprocess.upload.dto.SharingUploadNotifyDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

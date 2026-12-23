@@ -1,11 +1,11 @@
-package com.thinkfree.drive.global.security.tenant;
+package com.stowbase.global.security.tenant;
 
-import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.global.security.tenant.annotation.TenantApiKey;
-import com.thinkfree.drive.global.security.tenant.annotation.TenantUser;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.global.security.tenant.annotation.TenantApiKey;
+import com.stowbase.global.security.tenant.annotation.TenantUser;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.service.UserFindService;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;
@@ -44,7 +44,7 @@ public class TenantBoundaryAspect {
         );
     }
 
-    @Before("execution(* com.thinkfree.drive.api.v1.admin..controller..*(..))")
+    @Before("execution(* com.stowbase.api.v1.admin..controller..*(..))")
     public void validate(JoinPoint joinPoint) {
         TenantBoundarySupport.validate(joinPoint, resolvers);
     }

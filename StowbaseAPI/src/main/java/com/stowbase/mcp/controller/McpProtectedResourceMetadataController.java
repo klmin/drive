@@ -1,10 +1,10 @@
-package com.thinkfree.drive.mcp.controller;
+package com.stowbase.mcp.controller;
 
-import com.thinkfree.drive.mcp.constants.McpConstants;
-import com.thinkfree.drive.util.LogSafe;
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.mcp.response.McpProtectedResourceMetadataResponse;
-import com.thinkfree.drive.mcp.util.McpUrls;
+import com.stowbase.mcp.constants.McpConstants;
+import com.stowbase.util.LogSafe;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.mcp.response.McpProtectedResourceMetadataResponse;
+import com.stowbase.mcp.util.McpUrls;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +19,7 @@ import java.util.List;
  * URL을 얻어 조회하고, authorization_servers에서 인가 서버를 발견해
  * OAuth 플로우를 이어간다. SAS/Spring Security가 만들어주지 않으므로 직접 노출.
  *
- * 인가 서버(AS)는 Drive 서버에 내장(oauth2 패키지, Spring Authorization Server)이라
+ * 인가 서버(AS)는 Stowbase 서버에 내장(oauth2 패키지, Spring Authorization Server)이라
  * authorization_servers는 이 서버 자신의 베이스 URL을 가리킨다.
  *
  * 어떤 시큐리티 체인의 matcher에도 걸리지 않는 경로라 인증 없이 접근 가능

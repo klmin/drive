@@ -1,4 +1,4 @@
-package com.thinkfree.drive.starred.dto;
+package com.stowbase.starred.dto;
 
 import lombok.Builder;
 import lombok.Getter;

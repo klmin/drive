@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auditlog.validator;
+package com.stowbase.auditlog.validator;
 
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.payload.AuditLogPayload;
 
 /**
  * 전송 전 {@link AuditLogPayload}가 자신의 eventName에 요구되는 필드(required key)와

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.common.file.provider;
+package com.stowbase.common.file.provider;
 
-import com.thinkfree.drive.common.file.domain.FileKey;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.common.file.model.FileMetadata;
+import com.stowbase.common.file.domain.FileKey;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.file.model.FileMetadata;
 
 public interface FileProvider {
     

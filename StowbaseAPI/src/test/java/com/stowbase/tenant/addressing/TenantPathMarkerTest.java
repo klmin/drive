@@ -1,4 +1,4 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -37,7 +37,7 @@ class TenantPathMarkerTest {
             "/t/INVALID_x/api,        INVALID_x",
             // 슬러그 이름이 마커·루트 라우트와 같아도 그냥 슬러그
             "/t/t/api,                t",
-            "/t/drive/drive/,         drive",
+            "/t/stowbase/drive/,         stowbase",
             // 선행 슬래시 없는 경로도 세그먼트 기준으로 같게 본다(서블릿 경로는 항상 / 로 시작하므로 실전에서는 안 나옴)
             "t/acme/api,              acme"})
     @DisplayName("slugOf: 첫 세그먼트가 마커면 둘째 세그먼트(슬러그)를 그대로")

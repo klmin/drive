@@ -1,8 +1,8 @@
-package com.thinkfree.drive.cleanup.user.converter;
+package com.stowbase.cleanup.user.converter;
 
-import com.thinkfree.drive.cleanup.user.service.dto.UserCleanUpDto;
-import com.thinkfree.drive.user.query.UserDeleteMarkQuery;
-import com.thinkfree.drive.user.query.UserPendingDeleteTargetQuery;
+import com.stowbase.cleanup.user.service.dto.UserCleanUpDto;
+import com.stowbase.user.query.UserDeleteMarkQuery;
+import com.stowbase.user.query.UserPendingDeleteTargetQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

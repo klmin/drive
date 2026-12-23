@@ -1,9 +1,9 @@
-package com.thinkfree.drive.signup.registry;
+package com.stowbase.signup.registry;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.signup.exception.SignupErrorCode;
-import com.thinkfree.drive.signup.service.SignupService;
-import com.thinkfree.drive.user.enums.SignupType;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.signup.exception.SignupErrorCode;
+import com.stowbase.signup.service.SignupService;
+import com.stowbase.user.enums.SignupType;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 

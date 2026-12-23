@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.observation;
+package com.stowbase.global.observation;
 
-import static com.thinkfree.drive.global.observation.HttpRequestDetailObservationFilter.*;
+import static com.stowbase.global.observation.HttpRequestDetailObservationFilter.*;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.micrometer.common.KeyValue;
@@ -26,7 +26,7 @@ class HttpRequestDetailObservationFilterTest {
         request.setContent(new byte[1234]);
         request.addHeader("User-Agent", "k6/1.3.0");
         request.setRemoteAddr("10.0.0.1");
-        request.addHeader("X-Drive-Role", "USER");
+        request.addHeader("X-Stowbase-Role", "USER");
         request.addHeader("Cookie", "SESSION=secret");
         request.addHeader("Authorization", "Bearer secret");
         MockHttpServletResponse response = new MockHttpServletResponse();
@@ -40,7 +40,7 @@ class HttpRequestDetailObservationFilterTest {
                 .containsEntry(RESPONSE_SIZE_KEY, "5678")
                 .containsEntry(USER_AGENT_KEY, "k6/1.3.0")
                 .containsEntry(CLIENT_ADDRESS_KEY, "10.0.0.1")
-                .containsEntry(DRIVE_ROLE_KEY, "USER");
+                .containsEntry(STOWBASE_ROLE_KEY, "USER");
         assertThat(values.values()).noneMatch(v -> v.contains("secret"));
     }
 

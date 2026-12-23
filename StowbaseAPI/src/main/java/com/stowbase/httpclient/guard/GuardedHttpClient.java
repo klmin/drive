@@ -1,4 +1,4 @@
-package com.thinkfree.drive.httpclient.guard;
+package com.stowbase.httpclient.guard;
 
 import org.apache.hc.client5.http.classic.HttpClient;
 

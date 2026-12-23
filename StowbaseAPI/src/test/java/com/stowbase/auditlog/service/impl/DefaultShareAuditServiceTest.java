@@ -1,16 +1,16 @@
-package com.thinkfree.drive.auditlog.service.impl;
+package com.stowbase.auditlog.service.impl;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.application.share.command.ShareTargetItemCommand;
-import com.thinkfree.drive.auditlog.context.AuditLogContext;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.support.ShareAuditSupport;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.objectmapper.util.ObjectMapperUtil;
-import com.thinkfree.drive.share.data.ShareWithTargetsData;
-import com.thinkfree.drive.share.target.dto.ShareTargetUpsertDto;
-import com.thinkfree.drive.user.data.UserData;
+import com.stowbase.application.share.command.ShareTargetItemCommand;
+import com.stowbase.auditlog.context.AuditLogContext;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.support.ShareAuditSupport;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.objectmapper.util.ObjectMapperUtil;
+import com.stowbase.share.data.ShareWithTargetsData;
+import com.stowbase.share.target.dto.ShareTargetUpsertDto;
+import com.stowbase.user.data.UserData;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -41,7 +41,7 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     private UserData userData(int userSeq, int tenantSeq, String tenantName) {
         UserData u = Mockito.mock(UserData.class);
         given(u.getUserSeq()).willReturn(userSeq);
-        given(u.getUserId()).willReturn("user" + userSeq + "@thinkfree.com");
+        given(u.getUserId()).willReturn("user" + userSeq + "@example.com");
         given(u.getUserName()).willReturn("사용자" + userSeq);
         given(u.getTenantSeq()).willReturn(tenantSeq);
         given(u.getTenantName()).willReturn(tenantName);
@@ -51,7 +51,7 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     private ShareWithTargetsData.ShareTargetItem targetItem(int userSeq) {
         var item = Mockito.mock(ShareWithTargetsData.ShareTargetItem.class);
         given(item.getUserSeq()).willReturn(userSeq);
-        given(item.getUserId()).willReturn("user" + userSeq + "@thinkfree.com");
+        given(item.getUserId()).willReturn("user" + userSeq + "@example.com");
         given(item.getUserName()).willReturn("사용자" + userSeq);
         given(item.getCanView()).willReturn(true);
         given(item.getCanEdit()).willReturn(false);
@@ -161,7 +161,7 @@ class DefaultShareAuditServiceTest extends AuditMockTest {
     @DisplayName("recordTargetPermissionChange - 외부 테넌트 대상자면 targetTenant를 채운다")
     void recordTargetPermissionChange_externalTenant_writesContext() {
         UserData external = userData(21, 2, "HANCOM");
-        var change = new ShareAuditSupport.TargetPermissionChange(21, "user21@thinkfree.com", "사용자21", "{\"canEdit\":false}", "{\"canEdit\":true}");
+        var change = new ShareAuditSupport.TargetPermissionChange(21, "user21@example.com", "사용자21", "{\"canEdit\":false}", "{\"canEdit\":true}");
 
         shareAuditService.recordTargetPermissionChange(100L, "문서.docx", "/개발팀", change, List.of(external), ACTOR_TENANT);
 

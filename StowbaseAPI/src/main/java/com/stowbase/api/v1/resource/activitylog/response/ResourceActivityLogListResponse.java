@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.resource.activitylog.response;
+package com.stowbase.api.v1.resource.activitylog.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
@@ -13,7 +13,7 @@ public class ResourceActivityLogListResponse {
     private Integer registerUserSeq;
     private Long registerResourceSeq;
 
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     private String registerDate;
     private Object description; // 임시로 Object 사용
 }

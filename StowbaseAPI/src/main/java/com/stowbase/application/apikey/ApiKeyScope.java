@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.apikey;
+package com.stowbase.application.apikey;
 
 /**
  * API Key 조작이 미치는 범위. 어떤 키를 건드릴 수 있는지를 값으로 표현한다.

@@ -1,15 +1,15 @@
-package com.thinkfree.drive.sso.protocol.oidc.service;
+package com.stowbase.sso.protocol.oidc.service;
 
-import com.thinkfree.drive.sso.protocol.data.SsoLoginConfigData;
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
-import com.thinkfree.drive.sso.protocol.oidc.converter.OidcConfigConverter;
-import com.thinkfree.drive.sso.protocol.oidc.exception.SsoProtocolOidcErrorCode;
-import com.thinkfree.drive.sso.protocol.oidc.repository.SsoOidcConfigQueryRepository;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolBySeqListQuery;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolFindQuery;
-import com.thinkfree.drive.sso.protocol.service.SsoProtocolFindService;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.sso.protocol.data.SsoLoginConfigData;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.protocol.oidc.converter.OidcConfigConverter;
+import com.stowbase.sso.protocol.oidc.exception.SsoProtocolOidcErrorCode;
+import com.stowbase.sso.protocol.oidc.repository.SsoOidcConfigQueryRepository;
+import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
+import com.stowbase.sso.protocol.query.SsoProtocolFindQuery;
+import com.stowbase.sso.protocol.service.SsoProtocolFindService;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +32,7 @@ public class SsoOidcConfigFindService implements SsoProtocolFindService {
     @Override
     public SsoProtocolData findById(SsoProtocolFindQuery query) {
         var data = ssoOidcConfigQueryRepository.findById(query);
-        DriveAssert.throwIfNull(data, SsoProtocolOidcErrorCode.OIDC_CONFIG_NOT_FOUND);
+        StowbaseAssert.throwIfNull(data, SsoProtocolOidcErrorCode.OIDC_CONFIG_NOT_FOUND);
         return data;
     }
 

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.notification.planner;
+package com.stowbase.notification.planner;
 
-import com.thinkfree.drive.notification.event.enums.ActionType;
-import com.thinkfree.drive.notification.planner.dto.NotificationPlannerDto;
-import com.thinkfree.drive.notification.planner.result.NotificationPlannerResult;
+import com.stowbase.notification.event.enums.ActionType;
+import com.stowbase.notification.planner.dto.NotificationPlannerDto;
+import com.stowbase.notification.planner.result.NotificationPlannerResult;
 
 public interface NotificationPlanner {
     ActionType supports();

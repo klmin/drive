@@ -1,6 +1,6 @@
-package com.thinkfree.drive.superadmin.token.repository;
+package com.stowbase.superadmin.token.repository;
 
-import com.thinkfree.drive.superadmin.token.entity.TenantAccessToken;
+import com.stowbase.superadmin.token.entity.TenantAccessToken;
 
 import java.time.Instant;
 

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.repository;
+package com.stowbase.license.repository;
 
 public interface SeatLicenseRepository {
 

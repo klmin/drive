@@ -1,9 +1,9 @@
-package com.thinkfree.drive.oauth2;
+package com.stowbase.oauth2;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.oauth2.config.OAuth2AuthorizationServerConfig;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.oauth2.config.OAuth2AuthorizationServerConfig;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -74,7 +74,7 @@ class OAuth2UserPrincipalSerializationTest {
     @Test
     @DisplayName("Jackson — 다중 role 이전 형식(roleType 단일) principal 도 역직렬화(roles 비어 있음)")
     void jacksonLegacyFormat() throws Exception {
-        String legacy = "{\"@class\":\"com.thinkfree.drive.oauth2.OAuth2UserPrincipal\",\"userSeq\":10,\"tenantSeq\":1,"
+        String legacy = "{\"@class\":\"com.stowbase.oauth2.OAuth2UserPrincipal\",\"userSeq\":10,\"tenantSeq\":1,"
                 + "\"userId\":\"u@test.com\",\"userName\":\"u\",\"roleType\":\"ROLE_USER\"}";
 
         OAuth2UserPrincipal restored = authorizationMapper().readValue(legacy, OAuth2UserPrincipal.class);

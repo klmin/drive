@@ -1,6 +1,6 @@
-package com.thinkfree.drive.upload.session.metrics;
+package com.stowbase.upload.session.metrics;
 
-import com.thinkfree.drive.upload.session.enums.UploadSessionFailReason;
+import com.stowbase.upload.session.enums.UploadSessionFailReason;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.DistributionSummary;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -13,9 +13,9 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 /**
  * 업로드 세션 지표(Prometheus) — 상태를 바꾸는 저장소({@code DefaultUploadSessionRepository})가 부른다.
  * <ul>
- *   <li>{@code drive_upload_session_size_bytes_{count,sum,max}}{kind} — 시작한 세션 수·신고 크기.
+ *   <li>{@code stowbase_upload_session_size_bytes_{count,sum,max}}{kind} — 시작한 세션 수·신고 크기.
  *       kind = chunk(청크 업로드 API) / server(기존 업로드 API·복사·템플릿 등 서버 내부 쓰기)</li>
- *   <li>{@code drive_upload_session_ended_total}{result, reason} — 끝난 세션. result = completed / failed,
+ *   <li>{@code stowbase_upload_session_ended_total}{result, reason} — 끝난 세션. result = completed / failed,
  *       reason = 실패 이유(소문자 {@link UploadSessionFailReason}) 또는 none</li>
  * </ul>
  * 진행 중 세션 수는 DB 상태라 여기서 세지 않는다 — Alloy 의 postgres exporter 커스텀 쿼리(observability/alloy/pg-queries.yaml).
@@ -26,8 +26,8 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 @Component
 public class UploadSessionMetrics {
 
-    static final String SIZE = "drive.upload.session.size";
-    static final String ENDED = "drive.upload.session.ended";
+    static final String SIZE = "stowbase.upload.session.size";
+    static final String ENDED = "stowbase.upload.session.ended";
 
     private final DistributionSummary chunkSize;
     private final DistributionSummary serverSize;

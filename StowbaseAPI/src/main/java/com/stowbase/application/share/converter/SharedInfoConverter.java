@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.share.converter;
+package com.stowbase.application.share.converter;
 
-import com.thinkfree.drive.application.share.info.SharedListInfo;
-import com.thinkfree.drive.share.target.data.ShareTargetResourceData;
+import com.stowbase.application.share.info.SharedListInfo;
+import com.stowbase.share.target.data.ShareTargetResourceData;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

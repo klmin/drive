@@ -1,11 +1,11 @@
-package com.thinkfree.drive.resource.global.service.impl;
+package com.stowbase.resource.global.service.impl;
 
-import com.thinkfree.drive.permission.service.PermissionAggregationService;
-import com.thinkfree.drive.resource.global.converter.ResourceGlobalConverter;
-import com.thinkfree.drive.resource.global.repository.ResourceGlobalQueryRepository;
-import com.thinkfree.drive.resource.global.data.ResourceGlobalListData;
-import com.thinkfree.drive.resource.global.service.ResourceGlobalFindService;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
+import com.stowbase.permission.service.PermissionAggregationService;
+import com.stowbase.resource.global.converter.ResourceGlobalConverter;
+import com.stowbase.resource.global.repository.ResourceGlobalQueryRepository;
+import com.stowbase.resource.global.data.ResourceGlobalListData;
+import com.stowbase.resource.global.service.ResourceGlobalFindService;
+import com.stowbase.resource.query.ResourceListQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

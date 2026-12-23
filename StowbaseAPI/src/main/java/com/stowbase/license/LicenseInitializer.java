@@ -1,8 +1,8 @@
-package com.thinkfree.drive.license;
+package com.stowbase.license;
 
-import com.thinkfree.drive.license.auth.service.LicenseAuthService;
-import com.thinkfree.drive.license.repository.LicenseQueryRepository;
-import com.thinkfree.drive.license.service.LicenseService;
+import com.stowbase.license.auth.service.LicenseAuthService;
+import com.stowbase.license.repository.LicenseQueryRepository;
+import com.stowbase.license.service.LicenseService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.ApplicationArguments;

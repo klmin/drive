@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.result;
+package com.stowbase.resource.result;
 
 /**
  * 버전 저장 커밋 결과 — 현재 내용을 버전으로 넘기고 새 key 로 바꾼 뒤, 호출자(같은 tx)가 사용량·삭제 등록에 쓸 값.

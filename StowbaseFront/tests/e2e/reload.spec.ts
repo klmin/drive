@@ -13,7 +13,7 @@ test('배포로 옛 화면 파일이 없어지면 새로 읽어 연다', async (
     await page.route(TRASH_FILE, route => route.fulfill({ status: 404 }), { times: 1 });
     await menu.click();
 
-    await expect(page).toHaveTitle('휴지통 - Drive');
+    await expect(page).toHaveTitle('휴지통 - Stowbase');
     problems.length = 0; // 일부러 낸 404
 });
 

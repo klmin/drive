@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.token.usecase;
+package com.stowbase.api.v1.token.usecase;
 
-import com.thinkfree.drive.api.v1.token.response.TokenResponse;
-import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
+import com.stowbase.api.v1.token.response.TokenResponse;
+import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

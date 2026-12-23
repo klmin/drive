@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.service;
+package com.stowbase.global.service;
 
 public interface ClientDomainService {
 

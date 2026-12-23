@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.upload.response;
+package com.stowbase.api.v1.upload.response;
 
 /**
  * complete 결과 — 같은 세션 재요청은 같은 값을 돌려준다.

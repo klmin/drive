@@ -1,23 +1,23 @@
-package com.thinkfree.drive.api.v1.admin.loginsetting.controller;
+package com.stowbase.api.v1.admin.loginsetting.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.loginsetting.request.LoginSettingRequest;
-import com.thinkfree.drive.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.JwtConfigRequest;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.OidcConfigRequest;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.ProviderItemRequest;
-import com.thinkfree.drive.api.v1.common.loginsetting.request.SsoProtocolConfigRequest;
-import com.thinkfree.drive.api.v1.common.loginsetting.response.JwtConfigResponse;
-import com.thinkfree.drive.api.v1.common.loginsetting.response.OidcConfigResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingRequest;
+import com.stowbase.api.v1.admin.loginsetting.request.LoginSettingSaveRequest;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.api.v1.common.loginsetting.request.JwtConfigRequest;
+import com.stowbase.api.v1.common.loginsetting.request.OidcConfigRequest;
+import com.stowbase.api.v1.common.loginsetting.request.ProviderItemRequest;
+import com.stowbase.api.v1.common.loginsetting.request.SsoProtocolConfigRequest;
+import com.stowbase.api.v1.common.loginsetting.response.JwtConfigResponse;
+import com.stowbase.api.v1.common.loginsetting.response.OidcConfigResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -36,11 +36,11 @@ class AdminLoginSettingControllerTest extends AbstractMvcTest {
     @BeforeAll
     static void setUp() {
         initBaseUrl("/api/v1/admins/login-settings");
-        setTestHost("test5.drive.thinkfree.com");
+        setTestHost("test5.stowbase.example.com");
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void find() throws IOException {
         
         var request = new LoginSettingRequest(LoginType.LOCAL);
@@ -81,7 +81,7 @@ class AdminLoginSettingControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void saveLocal() {
         
         var request = new LoginSettingSaveRequest(LoginType.LOCAL, null);
@@ -90,7 +90,7 @@ class AdminLoginSettingControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void saveJwt() {
         
         var provider = List.of(
@@ -106,7 +106,7 @@ class AdminLoginSettingControllerTest extends AbstractMvcTest {
     }
 
     @Test
-    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(REQUEST_006) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void saveOidc() {
         var providers = List.of(
                 oidcProviderItem(59, "Google", SsoProviderStatus.INACTIVE,

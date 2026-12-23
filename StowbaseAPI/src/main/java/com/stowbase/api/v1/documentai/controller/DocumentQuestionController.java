@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.documentai.controller;
+package com.stowbase.api.v1.documentai.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.documentai.request.DocumentQuestionRequest;
-import com.thinkfree.drive.api.v1.documentai.response.DocumentAnswerResponse;
-import com.thinkfree.drive.api.v1.documentai.usecase.DocumentQuestionUseCase;
-import com.thinkfree.drive.global.security.CustomUserDetails;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.documentai.request.DocumentQuestionRequest;
+import com.stowbase.api.v1.documentai.response.DocumentAnswerResponse;
+import com.stowbase.api.v1.documentai.usecase.DocumentQuestionUseCase;
+import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

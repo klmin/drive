@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.jooq;
+package com.stowbase.global.jooq;
 
-import com.thinkfree.drive.global.time.DriveTime;
+import com.stowbase.global.time.StowbaseTime;
 
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -25,7 +25,7 @@ public final class JooqCursors {
         String raw = String.valueOf(cursorValue);
         try {
             LocalDateTime local = LocalDateTime.parse(raw, LOCAL_CURSOR);
-            return OffsetDateTime.ofInstant(DriveTime.toInstant(local), ZoneOffset.UTC).toString();
+            return OffsetDateTime.ofInstant(StowbaseTime.toInstant(local), ZoneOffset.UTC).toString();
         } catch (DateTimeParseException e) {
             return raw;
         }

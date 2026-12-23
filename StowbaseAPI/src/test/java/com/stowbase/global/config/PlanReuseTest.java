@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global.config;
+package com.stowbase.global.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.thinkfree.drive.common.RepositoryTest;
+import com.stowbase.common.RepositoryTest;
 import java.util.Map;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

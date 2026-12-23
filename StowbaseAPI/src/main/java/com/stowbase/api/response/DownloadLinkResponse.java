@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.response;
+package com.stowbase.api.response;
 
 public record DownloadLinkResponse(
         String linkUrl

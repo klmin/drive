@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.open.branding.response;
+package com.stowbase.api.open.branding.response;
 
 public record BrandingImageResponse
 (

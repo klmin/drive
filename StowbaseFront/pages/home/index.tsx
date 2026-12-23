@@ -281,7 +281,7 @@ export default function Home() {
                 showSnackbar(t('recent.register.fail'), 'error');
             }
 
-            window.postMessage('drive_reload', '*');
+            window.postMessage('stowbase_reload', '*');
             showSnackbar(
                 t(isNote ? 'newIntellectCreate.success' : 'newOfficeCreate.success'),
                 'success'
@@ -499,7 +499,7 @@ export default function Home() {
         return () => clearTimeout(unblock);
     }, []);
 
-    useWindowMessage(() => getListItems(), 'drive_reload');
+    useWindowMessage(() => getListItems(), 'stowbase_reload');
 
     return (
         <>

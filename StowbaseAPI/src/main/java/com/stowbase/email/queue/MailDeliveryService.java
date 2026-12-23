@@ -1,9 +1,9 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
-import com.thinkfree.drive.email.queue.MailRepository.PendingMail;
-import com.thinkfree.drive.email.util.SendTimeLimit;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
+import com.stowbase.email.queue.MailRepository.PendingMail;
+import com.stowbase.email.util.SendTimeLimit;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.time.Instant;
@@ -135,7 +135,7 @@ public class MailDeliveryService {
 
     private void count(PendingMail mail, String result) {
         meterRegistry
-                .counter("drive.mail.delivery", "type", mail.lane().type().name(), "result", result)
+                .counter("stowbase.mail.delivery", "type", mail.lane().type().name(), "result", result)
                 .increment();
     }
 }

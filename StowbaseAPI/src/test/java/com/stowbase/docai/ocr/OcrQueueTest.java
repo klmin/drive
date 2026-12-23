@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.ocr;
+package com.stowbase.docai.ocr;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -7,22 +7,22 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.extract.Chunker;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService.Outcome;
-import com.thinkfree.drive.docai.extract.ExtractedText;
-import com.thinkfree.drive.docai.extract.TextExtractor;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.extract.Chunker;
+import com.stowbase.docai.extract.DocumentExtractionService;
+import com.stowbase.docai.extract.DocumentExtractionService.Outcome;
+import com.stowbase.docai.extract.ExtractedText;
+import com.stowbase.docai.extract.TextExtractor;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.user.enums.RoleType;
 import java.io.ByteArrayInputStream;
 import java.sql.Timestamp;
 import java.time.Duration;
@@ -42,7 +42,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /** 두 워커가 동시에 집는 것까지 보려고 커밋하고 직접 지운다 */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 class OcrQueueTest {
 
     private static final Instant NOW = Instant.parse("2026-12-23T00:00:00Z");
@@ -84,8 +84,8 @@ class OcrQueueTest {
                 INSERT INTO tb_tenant (tenant_name, tenant_type, user_mode, status, login_type, register_user_seq)
                 VALUES ('OCR 다른 테넌트', 'SYSTEM_MANAGED', 'MULTI', 'ACTIVE', 'LOCAL', 1) RETURNING tenant_seq
                 """, Integer.class);
-        heavy = user(DriveFixtures.DEFAULT_TENANT);
-        light = user(DriveFixtures.DEFAULT_TENANT);
+        heavy = user(StowbaseFixtures.DEFAULT_TENANT);
+        light = user(StowbaseFixtures.DEFAULT_TENANT);
     }
 
     @AfterEach
@@ -125,7 +125,7 @@ class OcrQueueTest {
     @Test
     void 계정이_많은_테넌트도_다른_테넌트의_다음_차례를_미루지_못한다() {
         for (int i = 0; i < 100; i++) {
-            pending(user(DriveFixtures.DEFAULT_TENANT), 1, NOW.plusSeconds(i));
+            pending(user(StowbaseFixtures.DEFAULT_TENANT), 1, NOW.plusSeconds(i));
         }
         assertThat(claim(NOW.plusSeconds(200))).isNotNull(); // 이 테넌트가 차례를 썼다
 
@@ -133,7 +133,7 @@ class OcrQueueTest {
         for (int round = 0; round < 3; round++) {
             Instant at = NOW.plusSeconds(300 + round * 10);
             pending(other, round, at);
-            pending(user(DriveFixtures.DEFAULT_TENANT), 1, NOW); // 차례를 쓴 적 없는 새 계정이고 더 먼저 요청했다
+            pending(user(StowbaseFixtures.DEFAULT_TENANT), 1, NOW); // 차례를 쓴 적 없는 새 계정이고 더 먼저 요청했다
 
             assertThat(claim(at.plusSeconds(1)).userSeq()).isEqualTo(other);
             assertThat(claim(at.plusSeconds(2)).userSeq()).isNotEqualTo(other);
@@ -170,7 +170,7 @@ class OcrQueueTest {
 
     @Test
     void 점유가_끝나_두_워커가_같은_파일을_읽으면_먼저_끝난_결과만_남는다() throws Exception {
-        long file = tx.execute(s -> DriveFixtures.of(jdbc).file(heavy, null, "scan.png"));
+        long file = tx.execute(s -> StowbaseFixtures.of(jdbc).file(heavy, null, "scan.png"));
         jdbc.update(
                 "UPDATE tb_resource SET resource_save_name = 'key' WHERE user_seq = ? AND resource_seq = ?",
                 heavy,
@@ -227,8 +227,8 @@ class OcrQueueTest {
 
     /** @param tenantSeq null 이면 테넌트가 없는 사용자 */
     private int user(Integer tenantSeq) {
-        int user = tx.execute(s -> DriveFixtures.of(jdbc)
-                .user(tenantSeq == null ? DriveFixtures.DEFAULT_TENANT : tenantSeq, RoleType.USER, "ocr-user"));
+        int user = tx.execute(s -> StowbaseFixtures.of(jdbc)
+                .user(tenantSeq == null ? StowbaseFixtures.DEFAULT_TENANT : tenantSeq, RoleType.USER, "ocr-user"));
         if (tenantSeq == null) {
             jdbc.update("UPDATE tb_user SET tenant_seq = NULL WHERE user_seq = ?", user);
         }

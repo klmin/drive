@@ -1,10 +1,10 @@
-package com.thinkfree.drive.pii.query;
+package com.stowbase.pii.query;
 
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
-import com.thinkfree.drive.pii.query.PiiQueryRepository.Finding;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.pii.policy.PiiTenantPolicy;
+import com.stowbase.pii.query.PiiQueryRepository.Finding;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;

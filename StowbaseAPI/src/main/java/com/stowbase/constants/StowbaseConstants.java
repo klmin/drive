@@ -1,4 +1,4 @@
-package com.thinkfree.drive.constants;
+package com.stowbase.constants;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -7,7 +7,7 @@ import org.springframework.http.MediaType;
 import java.time.Duration;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
-public class DriveConstants {
+public class StowbaseConstants {
     public static final String YYYY_M_D_H_MM = "yyyy. M. d. H:mm";
     public static final String YYYY_M_D = "yyyy. M. d";
     public static final String YYYY_MM_DD_HH_MM_SS_SSS = "yyyy-MM-dd HH:mm:ss.SSS";
@@ -18,7 +18,7 @@ public class DriveConstants {
     public static final String YYYYMMDD_HHMMSS = "yyyyMMdd-HHmmss";
     public static final String HYPHEN = "-";
     public static final MediaType APPLICATION_ZIP = MediaType.parseMediaType("application/zip");
-    public static final String DEFAULT_ZIP_NAME = "drive";
+    public static final String DEFAULT_ZIP_NAME = "stowbase";
     public static final int DEFAULT_VERSION_NUMBER = 1;
     public static final int DEFAULT_TRASH_CLEAN_UP_INTERVAL_DAY = 30;
     /** 휴지통 비우기를 나눠 처리할 때 한 트랜잭션에서 지울 휴지통 루트 수(하위는 루트를 따라 전부) — 같은 사용자의 다른 쓰기가 사용자 행 잠금을 오래 기다리지 않게 */

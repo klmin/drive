@@ -1,6 +1,6 @@
-package com.thinkfree.drive.license.auth.client;
+package com.stowbase.license.auth.client;
 
-import com.thinkfree.drive.restclient.config.RestClientFactory;
+import com.stowbase.restclient.config.RestClientFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

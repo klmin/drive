@@ -1,7 +1,7 @@
-package com.thinkfree.drive.email.template.entity;
+package com.stowbase.email.template.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.email.template.enums.EmailTemplateKey;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.email.template.enums.EmailTemplateKey;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

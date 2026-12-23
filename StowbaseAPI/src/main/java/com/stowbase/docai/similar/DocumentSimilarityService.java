@@ -1,15 +1,15 @@
-package com.thinkfree.drive.docai.similar;
+package com.stowbase.docai.similar;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.index.SearchIndex;
-import com.thinkfree.drive.docai.index.SearchScope;
-import com.thinkfree.drive.docai.index.SimilarFile;
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.source.LiveFileFinder;
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.index.SearchIndex;
+import com.stowbase.docai.index.SearchScope;
+import com.stowbase.docai.index.SimilarFile;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.qa.DocumentAccessGuard;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.LiveFileFinder;
+import com.stowbase.partition.PartitionKey;
 import lombok.RequiredArgsConstructor;
 
 import java.util.List;

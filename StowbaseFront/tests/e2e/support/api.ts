@@ -20,7 +20,7 @@ export async function apiLoginAs(
     const host = SUBDOMAIN && base ? { Host: new URL(base).host } : undefined;
     const api = await request.newContext({
         baseURL: `${BASE_URL}${SUBDOMAIN ? '' : base}/api/v1/`,
-        extraHTTPHeaders: { 'X-Drive-Role': role, ...host },
+        extraHTTPHeaders: { 'X-Stowbase-Role': role, ...host },
     });
     const res = await api.post(`auth/${LOGIN_API[role]}`, { data: { userId, encPwd: PASSWORD } });
     expect(res.status(), await res.text()).toBe(200);

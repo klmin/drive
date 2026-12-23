@@ -1,9 +1,9 @@
-package com.thinkfree.drive.email.util;
+package com.stowbase.email.util;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.email.exception.EmailSendException;
+import com.stowbase.email.exception.EmailSendException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.time.Duration;

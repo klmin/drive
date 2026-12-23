@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.folder.converter;
+package com.stowbase.api.v1.folder.converter;
 
-import com.thinkfree.drive.api.response.DownloadLinkResponse;
-import com.thinkfree.drive.api.response.StreamingDownloadResponse;
-import com.thinkfree.drive.api.v1.folder.response.FolderUploadResponse;
-import com.thinkfree.drive.application.folder.info.FolderCreateInfo;
-import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
-import com.thinkfree.drive.application.resource.info.ResourceZipStreamInfo;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.util.ResourceUtil;
+import com.stowbase.api.response.DownloadLinkResponse;
+import com.stowbase.api.response.StreamingDownloadResponse;
+import com.stowbase.api.v1.folder.response.FolderUploadResponse;
+import com.stowbase.application.folder.info.FolderCreateInfo;
+import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
+import com.stowbase.application.resource.info.ResourceZipStreamInfo;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.util.ResourceUtil;
 import org.mapstruct.Mapper;
 
 /**
@@ -26,7 +26,7 @@ public interface FolderResponseConverter {
         return new StreamingDownloadResponse(
                 ResourceUtil.createContentDisposition(info.zipFileName()),
                 null,
-                DriveConstants.APPLICATION_ZIP,
+                StowbaseConstants.APPLICATION_ZIP,
                 info.writer()::writeTo);
     }
 

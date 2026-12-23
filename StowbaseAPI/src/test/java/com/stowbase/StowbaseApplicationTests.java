@@ -1,10 +1,10 @@
-package com.thinkfree.drive;
+package com.stowbase;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import org.junit.jupiter.api.Test;
 
-@DriveIntegrationTest
-class ThinkfreeDriveApplicationTests {
+@StowbaseIntegrationTest
+class StowbaseApplicationTests {
 
     @Test
     void contextLoads() {

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.cleanup.storage.repository;
+package com.stowbase.cleanup.storage.repository;
 
-import com.thinkfree.drive.cleanup.storage.data.StorageDeletionData;
-import com.thinkfree.drive.cleanup.storage.query.StorageDeletionFailQuery;
+import com.stowbase.cleanup.storage.data.StorageDeletionData;
+import com.stowbase.cleanup.storage.query.StorageDeletionFailQuery;
 
 import java.time.Instant;
 import java.util.Collection;

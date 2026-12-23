@@ -5,7 +5,7 @@
 //   스토리지 서버측 복사(CopyObject), 삭제 대기열 등록. 같은 사용자의 VU 가 여럿이면 같은 사용자 행을 두고 경합한다(HOT_USER).
 import { group, sleep } from 'k6';
 import exec from 'k6/execution';
-import { loginAsVuUser, request, data, userId } from '../lib/drive.js';
+import { loginAsVuUser, request, data, userId } from '../lib/stowbase.js';
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' };
 

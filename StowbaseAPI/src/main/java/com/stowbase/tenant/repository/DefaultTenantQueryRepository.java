@@ -1,9 +1,9 @@
-package com.thinkfree.drive.tenant.repository;
+package com.stowbase.tenant.repository;
 
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.query.TenantListQuery;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.query.TenantListQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;

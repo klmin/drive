@@ -1,8 +1,8 @@
-package com.thinkfree.drive.application.document.converter;
+package com.stowbase.application.document.converter;
 
-import com.thinkfree.drive.application.document.command.DocumentCreateCommand;
-import com.thinkfree.drive.document.dto.DocumentCreateDto;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.document.command.DocumentCreateCommand;
+import com.stowbase.document.dto.DocumentCreateDto;
+import com.stowbase.util.MapStructUtil;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

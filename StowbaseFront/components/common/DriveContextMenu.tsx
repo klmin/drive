@@ -46,7 +46,7 @@ export type DriveContextMenuState = { visible: boolean; top: number; left: numbe
 type StyledDriveContextMenuProps = {
     menuState: DriveContextMenuState;
     onClose: () => void;
-    /** 페이지가 넘기지만 쓰지 않는다 — 새로고침은 drive_reload 메시지로 한다 */
+    /** 페이지가 넘기지만 쓰지 않는다 — 새로고침은 stowbase_reload 메시지로 한다 */
     reload?: (...args: never[]) => unknown;
 };
 
@@ -145,7 +145,7 @@ const StyledDriveContextMenu = ({ menuState, onClose }: StyledDriveContextMenuPr
             }
             const query = pfs ? `?pfs=${pfs}&ss=${ss}` : ``;
             router.push(`/${root}${query}`);
-            window.postMessage('drive_reload', '*');
+            window.postMessage('stowbase_reload', '*');
             window.postMessage('quota_reload', '*');
             showSnackbar(
                 t(isNote ? 'newIntellectCreate.success' : 'newOfficeCreate.success'),
@@ -328,7 +328,7 @@ const StyledDriveContextMenu = ({ menuState, onClose }: StyledDriveContextMenuPr
 
                         openDialog('uploadFiles', {
                             uploadItems: uploadItems,
-                            reload: () => window.postMessage('drive_reload', '*'),
+                            reload: () => window.postMessage('stowbase_reload', '*'),
                         });
 
                         e.target.value = '';
@@ -410,7 +410,7 @@ const StyledDriveContextMenu = ({ menuState, onClose }: StyledDriveContextMenuPr
 
                     openDialog('uploadFiles', {
                         uploadItems: rootNodes,
-                        reload: () => window.postMessage('drive_reload', '*'),
+                        reload: () => window.postMessage('stowbase_reload', '*'),
                     });
 
                     e.target.value = '';

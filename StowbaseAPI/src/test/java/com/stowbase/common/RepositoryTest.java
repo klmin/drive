@@ -1,11 +1,11 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
-import com.thinkfree.drive.user.repository.UserQueryRepository;
-import com.thinkfree.drive.user.repository.UserRepository;
+import com.stowbase.user.repository.UserQueryRepository;
+import com.stowbase.user.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @Transactional
 public class RepositoryTest {
 

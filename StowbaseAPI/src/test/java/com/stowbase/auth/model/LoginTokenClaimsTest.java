@@ -1,9 +1,9 @@
-package com.thinkfree.drive.auth.model;
+package com.stowbase.auth.model;
 
-import com.thinkfree.drive.auth.enums.JwtType;
-import com.thinkfree.drive.auth.properties.JwtProperty;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auth.enums.JwtType;
+import com.stowbase.auth.properties.JwtProperty;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.user.enums.RoleType;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;

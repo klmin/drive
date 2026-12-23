@@ -1,4 +1,4 @@
-package com.thinkfree.drive.accessrestriction.component;
+package com.stowbase.accessrestriction.component;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

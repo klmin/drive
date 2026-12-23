@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.user.converter;
+package com.stowbase.api.v1.user.converter;
 
-import com.thinkfree.drive.api.v1.user.response.UserSearchResponse;
-import com.thinkfree.drive.user.data.UserData;
+import com.stowbase.api.v1.user.response.UserSearchResponse;
+import com.stowbase.user.data.UserData;
 import org.mapstruct.Mapper;
 
 import java.util.List;

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.event.config;
+package com.stowbase.event.config;
 
-import com.thinkfree.drive.email.queue.MailWorker;
-import com.thinkfree.drive.outbox.model.OutboxTopics;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestrator;
+import com.stowbase.email.queue.MailWorker;
+import com.stowbase.outbox.model.OutboxTopics;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestrator;
 import java.util.stream.Stream;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.common.TopicPartition;
@@ -70,7 +70,7 @@ public class NotificationKafkaConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "drive.notification.worker.enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(name = "stowbase.notification.worker.enabled", havingValue = "true", matchIfMissing = true)
     NotificationEventListener notificationEventListener(
             JsonMapper jsonMapper, MailWorker mailWorker, PostProcessingOrchestrator postProcessingOrchestrator) {
         return new NotificationEventListener(jsonMapper, mailWorker, postProcessingOrchestrator);

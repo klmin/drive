@@ -1,4 +1,4 @@
-package com.thinkfree.drive.async.config;
+package com.stowbase.async.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -65,7 +65,7 @@ class AsyncConfigTest {
             assertThat(ran.await(10, TimeUnit.SECONDS)).isTrue();
             submitter.join(5000);
             assertThat(submitError.get()).isNull();
-            assertThat(ranOn.get().getName()).as("작업 스레드").startsWith("DriveAsyncExecutor-");
+            assertThat(ranOn.get().getName()).as("작업 스레드").startsWith("StowbaseAsyncExecutor-");
         } finally {
             release.countDown();
             executor.shutdown();

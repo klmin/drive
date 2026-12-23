@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.dto;
+package com.stowbase.user.dto;
 
 public record UserSaveResult
 (

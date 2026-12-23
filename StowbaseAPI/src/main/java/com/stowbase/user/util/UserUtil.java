@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.util;
+package com.stowbase.user.util;
 
-import com.thinkfree.drive.user.data.UserData;
+import com.stowbase.user.data.UserData;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

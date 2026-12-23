@@ -1,8 +1,8 @@
-package com.thinkfree.drive.share.target.data;
+package com.stowbase.share.target.data;
 
-import com.thinkfree.drive.common.search.support.SortFieldHolder;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.common.search.support.SortFieldHolder;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 import lombok.*;
 
 import java.time.Instant;

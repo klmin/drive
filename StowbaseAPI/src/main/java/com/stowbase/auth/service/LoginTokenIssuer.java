@@ -1,17 +1,17 @@
-package com.thinkfree.drive.auth.service;
+package com.stowbase.auth.service;
 
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.auth.exception.AuthErrorCode;
-import com.thinkfree.drive.auth.result.LoginTokenResult;
-import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.auth.utils.UuidV7Generator;
-import com.thinkfree.drive.user.data.UserIdentity;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.exception.AuthErrorCode;
+import com.stowbase.auth.result.LoginTokenResult;
+import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.auth.utils.UuidV7Generator;
+import com.stowbase.user.data.UserIdentity;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +35,7 @@ public class LoginTokenIssuer {
     @Transactional
     public LoginTokenResult issue(UserIdentity user, RoleType loginRole) {
         Integer userSeq = user.getUserSeq();
-        DriveAssert.throwIfFalse(userRoleFindService.holds(userSeq, loginRole), AuthErrorCode.LOGIN_FAILED);
+        StowbaseAssert.throwIfFalse(userRoleFindService.holds(userSeq, loginRole), AuthErrorCode.LOGIN_FAILED);
         LoginTokenResult tokens = issueTokens(userSeq, loginRole);
         userService.recordLogin(userSeq);
         // 아직 인증 정보가 없어 행위자를 직접 넘긴다

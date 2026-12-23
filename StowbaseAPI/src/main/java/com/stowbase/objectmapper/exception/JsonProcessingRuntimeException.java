@@ -1,4 +1,4 @@
-package com.thinkfree.drive.objectmapper.exception;
+package com.stowbase.objectmapper.exception;
 
 public class JsonProcessingRuntimeException extends RuntimeException {
     public JsonProcessingRuntimeException(String message, Throwable cause) {

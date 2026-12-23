@@ -1,9 +1,9 @@
-package com.thinkfree.drive.docai.qa;
+package com.stowbase.docai.qa;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.llm.ChatCallOptions;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.llm.ChatCallOptions;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
 import java.util.List;
 import java.util.stream.Collectors;
 import org.springframework.ai.chat.messages.SystemMessage;
@@ -19,7 +19,7 @@ import org.springframework.ai.chat.prompt.Prompt;
 public class ChatModelQuestionCondenser implements QuestionCondenser {
 
     private static final String SYSTEM = """
-            Rewrite the user's follow-up question as a standalone search question about files in their cloud drive.
+            Rewrite the user's follow-up question as a standalone search question about files in their cloud stowbase.
             Resolve pronouns and omitted subjects (it, that file, the second one, 그거, 그 파일) using the conversation.
             Keep the language of the follow-up question. Keep names, numbers and dates exactly. Do not answer the question.
             If the follow-up is already standalone or changes the topic, return it unchanged.

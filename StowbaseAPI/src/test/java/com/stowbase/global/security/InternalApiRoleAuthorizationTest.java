@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -93,7 +93,7 @@ class InternalApiRoleAuthorizationTest extends AbstractMvcTest {
 
         @Test
         @DisplayName("드라이브·공용·라이선스 상태 허용")
-        void driveAndCommon_allowed() throws Exception {
+        void stowbaseAndCommon_allowed() throws Exception {
             expectAllowed(QUOTA);
             expectAllowed(TREE);
             expectAllowed(ME);
@@ -129,7 +129,7 @@ class InternalApiRoleAuthorizationTest extends AbstractMvcTest {
 
         @Test
         @DisplayName("드라이브 API 403 AUTH_009 — 사용자 화면 로그인(USER 토큰) 필요")
-        void drive_denied() throws Exception {
+        void stowbase_denied() throws Exception {
             expectDenied(QUOTA);
             expectDenied(TREE);
             expectDenied("/api/v1/users/profile-image");
@@ -159,7 +159,7 @@ class InternalApiRoleAuthorizationTest extends AbstractMvcTest {
 
         @Test
         @DisplayName("드라이브 API 403")
-        void drive_denied() throws Exception {
+        void stowbase_denied() throws Exception {
             expectDenied(QUOTA);
             expectDenied(TREE);
         }

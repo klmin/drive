@@ -1,6 +1,6 @@
-package com.thinkfree.drive.trash.entity;
+package com.stowbase.trash.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseRegisterEntity;
+import com.stowbase.global.jpa.audit.BaseRegisterEntity;
 import jakarta.persistence.*;
 import lombok.*;
 import lombok.experimental.SuperBuilder;

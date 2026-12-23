@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.resource.info;
+package com.stowbase.application.resource.info;
 
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.pii.detect.PiiType;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.pii.detect.PiiType;
 
 import java.util.Map;
 

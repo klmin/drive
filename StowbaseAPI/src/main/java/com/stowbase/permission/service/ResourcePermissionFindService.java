@@ -1,16 +1,16 @@
-package com.thinkfree.drive.permission.service;
+package com.stowbase.permission.service;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.converter.PermissionConverter;
-import com.thinkfree.drive.permission.data.ResourcePermissionData;
-import com.thinkfree.drive.permission.data.ResourceShareChainData;
-import com.thinkfree.drive.permission.data.ResourceShareChainItem;
-import com.thinkfree.drive.permission.enums.PermissionErrorCode;
-import com.thinkfree.drive.permission.model.ResourcePermission;
-import com.thinkfree.drive.permission.model.ResourcePermissionWithFarthest;
-import com.thinkfree.drive.permission.model.ResourceShareFarthest;
-import com.thinkfree.drive.permission.repository.ResourcePermissionQueryRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.converter.PermissionConverter;
+import com.stowbase.permission.data.ResourcePermissionData;
+import com.stowbase.permission.data.ResourceShareChainData;
+import com.stowbase.permission.data.ResourceShareChainItem;
+import com.stowbase.permission.enums.PermissionErrorCode;
+import com.stowbase.permission.model.ResourcePermission;
+import com.stowbase.permission.model.ResourcePermissionWithFarthest;
+import com.stowbase.permission.model.ResourceShareFarthest;
+import com.stowbase.permission.repository.ResourcePermissionQueryRepository;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -32,7 +32,7 @@ public class ResourcePermissionFindService {
     public ResourcePermissionData findResourcePermissionData(int userSeq, PartitionKey key, Boolean isDelete){
         var query = permissionConverter.toResourcePermissionQuery(userSeq, key, isDelete);
         var data = resourcePermissionQueryRepository.findResourcePermission(query);
-        DriveAssert.throwIfNull(data, PermissionErrorCode.RESOURCE_NOT_SHARED);
+        StowbaseAssert.throwIfNull(data, PermissionErrorCode.RESOURCE_NOT_SHARED);
         return data;
     }
 
@@ -44,7 +44,7 @@ public class ResourcePermissionFindService {
     public ResourceShareChainData findResourceShareChainData(int userSeq, PartitionKey key, Boolean isDelete){
         var query = permissionConverter.toResourcePermissionQuery(userSeq, key, isDelete);
         var data = resourcePermissionQueryRepository.findResourceShareChain(query);
-        DriveAssert.throwIfNull(data, PermissionErrorCode.RESOURCE_NOT_SHARED);
+        StowbaseAssert.throwIfNull(data, PermissionErrorCode.RESOURCE_NOT_SHARED);
         return data;
     }
 

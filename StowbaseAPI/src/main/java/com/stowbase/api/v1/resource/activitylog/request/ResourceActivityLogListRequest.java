@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.resource.activitylog.request;
+package com.stowbase.api.v1.resource.activitylog.request;
 
-import com.thinkfree.drive.permission.aspect.PermissionAwareResource;
+import com.stowbase.permission.aspect.PermissionAwareResource;
 import org.springframework.web.bind.annotation.PathVariable;
 
 public record ResourceActivityLogListRequest

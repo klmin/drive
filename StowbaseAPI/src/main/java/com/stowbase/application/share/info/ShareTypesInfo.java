@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.share.info;
+package com.stowbase.application.share.info;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.enums.ShareType;
 
 import java.util.List;
 import java.util.Set;

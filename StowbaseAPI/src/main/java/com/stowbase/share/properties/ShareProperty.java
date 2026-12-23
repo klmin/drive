@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.properties;
+package com.stowbase.share.properties;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 

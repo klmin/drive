@@ -1,8 +1,8 @@
-package com.thinkfree.drive.pinnedfolder.repository;
+package com.stowbase.pinnedfolder.repository;
 
-import com.thinkfree.drive.pinnedfolder.data.PinnedFolderData;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderExistsQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderListQuery;
+import com.stowbase.pinnedfolder.data.PinnedFolderData;
+import com.stowbase.pinnedfolder.query.PinnedFolderExistsQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderListQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

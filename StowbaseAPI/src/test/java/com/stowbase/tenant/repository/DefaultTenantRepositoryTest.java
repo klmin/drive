@@ -1,15 +1,15 @@
-package com.thinkfree.drive.tenant.repository;
+package com.stowbase.tenant.repository;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.entity.Tenant;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
-import com.thinkfree.drive.tenant.query.TenantListQuery;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.query.TenantListQuery;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -127,7 +127,7 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
     @DisplayName("insert — identity PK 가 엔티티에 주입(시드보다 큼), register 는 컨텍스트 사용자·초 절삭, 이후 BASIC 조회 2종(도메인·서브도메인)에서 감사 필드는 null")
     void insert_assignsGeneratedKey_thenBasicLookups() {
         Instant before = Instant.now().truncatedTo(ChronoUnit.SECONDS);
-        Tenant t = newTenant("acme", "acme.drive.test", "acme", 1);
+        Tenant t = newTenant("acme", "acme.stowbase.test", "acme", 1);
         repository.insert(t);
 
         assertThat(t.getTenantSeq()).isNotNull().isGreaterThan(SEED_TENANT);
@@ -137,7 +137,7 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
         assertThat(full.getRegisterDate()).isAfterOrEqualTo(before);
         assertThat(full.getRegisterDate().getNano()).as("초 단위 절삭").isZero();
 
-        TenantData byDomain = queryRepository.findByDomain("acme.drive.test");
+        TenantData byDomain = queryRepository.findByDomain("acme.stowbase.test");
         assertThat(byDomain.getTenantSeq()).isEqualTo(t.getTenantSeq());
         assertThat(byDomain.getTenantName()).isEqualTo("acme");
         assertThat(byDomain.getSubdomain()).isEqualTo("acme");
@@ -150,7 +150,7 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
 
         assertThat(queryRepository.findBySubdomain("acme").getTenantSeq()).isEqualTo(t.getTenantSeq());
 
-        assertThat(queryRepository.findByDomain("nope.drive.test")).isNull();
+        assertThat(queryRepository.findByDomain("nope.stowbase.test")).isNull();
         assertThat(queryRepository.findByDomain(null)).as("domain NULL 시드는 = NULL 비교로 안 잡힘").isNull();
         assertThat(queryRepository.findBySubdomain("nope")).isNull();
     }
@@ -186,12 +186,12 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
     @Test
     @DisplayName("existsByDomain — 있으면 true, 자기 seq 제외면 false, 다른 seq 제외면 true, 없는 도메인 false")
     void existsByDomain_withOptionalExclusion() {
-        int seq = insert("ex", "ex.drive.test", "ex", null);
+        int seq = insert("ex", "ex.stowbase.test", "ex", null);
 
-        assertThat(queryRepository.existsByDomain("ex.drive.test", null)).isTrue();
-        assertThat(queryRepository.existsByDomain("ex.drive.test", seq)).as("수정 시 자기 자신 제외").isFalse();
-        assertThat(queryRepository.existsByDomain("ex.drive.test", SEED_TENANT)).isTrue();
-        assertThat(queryRepository.existsByDomain("none.drive.test", null)).isFalse();
+        assertThat(queryRepository.existsByDomain("ex.stowbase.test", null)).isTrue();
+        assertThat(queryRepository.existsByDomain("ex.stowbase.test", seq)).as("수정 시 자기 자신 제외").isFalse();
+        assertThat(queryRepository.existsByDomain("ex.stowbase.test", SEED_TENANT)).isTrue();
+        assertThat(queryRepository.existsByDomain("none.stowbase.test", null)).isFalse();
     }
 
     @Test
@@ -283,15 +283,15 @@ class DefaultTenantRepositoryTest extends RepositoryTest {
     @Test
     @DisplayName("제약 전파 — 도메인 유니크 위반·대문자 도메인 CHECK 위반은 DataIntegrityViolationException")
     void constraints_propagate() {
-        insert("c1", "same.drive.test", "c1", null);
-        assertThatThrownBy(() -> insert("c2", "same.drive.test", "c2", null))
+        insert("c1", "same.stowbase.test", "c1", null);
+        assertThatThrownBy(() -> insert("c2", "same.stowbase.test", "c2", null))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 
     @Test
     @DisplayName("제약 전파 — 대문자 도메인은 chk_tenant_domain_lowercase 위반")
     void constraints_uppercaseDomainRejected() {
-        assertThatThrownBy(() -> insert("c3", "Upper.Drive.test", "c3", null))
+        assertThatThrownBy(() -> insert("c3", "Upper.Stowbase.test", "c3", null))
                 .isInstanceOf(DataIntegrityViolationException.class);
     }
 }

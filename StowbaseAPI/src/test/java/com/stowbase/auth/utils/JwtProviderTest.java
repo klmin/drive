@@ -1,13 +1,13 @@
-package com.thinkfree.drive.auth.utils;
+package com.stowbase.auth.utils;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.user.enums.RoleType;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.TestPropertySource;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @TestPropertySource(properties = {
         "jwt.accessExp=315360000000"
 })

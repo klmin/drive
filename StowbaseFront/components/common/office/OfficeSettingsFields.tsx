@@ -281,7 +281,7 @@ export default function OfficeSettingsFields({
     const id = (name: string) => `${idPrefix}-${name}`;
 
     // TODO: Expose Cloud Office only after automatic connection and recovery are implemented.
-    // See the deferred Cloud Office integration task in DriveFront/README.md.
+    // See the deferred Cloud Office integration task in StowbaseFront/README.md.
     const choices: OfficeChoice[] = [
         { value: 'onPremise', label: t('onPremise'), description: t('onPremiseChoice') },
         { value: 'none', label: t('none'), description: t('noneChoice') },

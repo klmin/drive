@@ -1,15 +1,15 @@
-package com.thinkfree.drive.api.v1.pinnedfolder.usecase;
+package com.stowbase.api.v1.pinnedfolder.usecase;
 
-import com.thinkfree.drive.api.v1.pinnedfolder.converter.PinnedFolderRequestConverter;
-import com.thinkfree.drive.api.v1.pinnedfolder.converter.PinnedFolderResponseConverter;
-import com.thinkfree.drive.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
-import com.thinkfree.drive.api.v1.pinnedfolder.response.PinnedFolderListResponse;
-import com.thinkfree.drive.pinnedfolder.service.PinnedFolderFindService;
-import com.thinkfree.drive.pinnedfolder.service.PinnedFolderService;
-import com.thinkfree.drive.resource.converter.ResourceConverter;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.api.v1.pinnedfolder.converter.PinnedFolderRequestConverter;
+import com.stowbase.api.v1.pinnedfolder.converter.PinnedFolderResponseConverter;
+import com.stowbase.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
+import com.stowbase.api.v1.pinnedfolder.response.PinnedFolderListResponse;
+import com.stowbase.pinnedfolder.service.PinnedFolderFindService;
+import com.stowbase.pinnedfolder.service.PinnedFolderService;
+import com.stowbase.resource.converter.ResourceConverter;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

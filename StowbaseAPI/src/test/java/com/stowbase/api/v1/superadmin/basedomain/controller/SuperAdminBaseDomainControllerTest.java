@@ -1,12 +1,12 @@
-package com.thinkfree.drive.api.v1.superadmin.basedomain.controller;
+package com.stowbase.api.v1.superadmin.basedomain.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
-import com.thinkfree.drive.api.v1.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.superadmin.basedomain.request.SuperAdminBaseDomainUpsertRequest;
+import com.stowbase.api.v1.superadmin.basedomain.response.SuperAdminBaseDomainResponse;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -35,7 +35,7 @@ class SuperAdminBaseDomainControllerTest extends AbstractMvcTest {
     @Test
     void upsert() {
 
-        var request = new SuperAdminBaseDomainUpsertRequest("drive.thinkfree.com");
+        var request = new SuperAdminBaseDomainUpsertRequest("stowbase.example.com");
 
         ApiResponse<Void> response = putForObject(null, request, new TypeReference<>() {}, status().isOk());
 

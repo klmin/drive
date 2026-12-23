@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.admin.command;
+package com.stowbase.application.admin.command;
 
 import org.springframework.web.multipart.MultipartFile;
 

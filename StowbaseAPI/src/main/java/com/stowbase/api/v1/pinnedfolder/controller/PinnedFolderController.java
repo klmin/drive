@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.pinnedfolder.controller;
+package com.stowbase.api.v1.pinnedfolder.controller;
 
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
-import com.thinkfree.drive.api.v1.pinnedfolder.response.PinnedFolderListResponse;
-import com.thinkfree.drive.api.v1.pinnedfolder.usecase.PinnedFolderUseCase;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermission;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.pinnedfolder.request.PinnedFolderSaveRequest;
+import com.stowbase.api.v1.pinnedfolder.response.PinnedFolderListResponse;
+import com.stowbase.api.v1.pinnedfolder.usecase.PinnedFolderUseCase;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
+import com.stowbase.permission.enums.SharePermissionType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

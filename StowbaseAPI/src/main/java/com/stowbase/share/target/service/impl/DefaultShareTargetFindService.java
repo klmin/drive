@@ -1,11 +1,11 @@
-package com.thinkfree.drive.share.target.service.impl;
+package com.stowbase.share.target.service.impl;
 
-import com.thinkfree.drive.permission.service.PermissionAggregationService;
-import com.thinkfree.drive.share.target.converter.ShareTargetConverter;
-import com.thinkfree.drive.share.target.data.*;
-import com.thinkfree.drive.share.target.query.ShareTargetListQuery;
-import com.thinkfree.drive.share.target.repository.ShareTargetQueryRepository;
-import com.thinkfree.drive.share.target.service.ShareTargetFindService;
+import com.stowbase.permission.service.PermissionAggregationService;
+import com.stowbase.share.target.converter.ShareTargetConverter;
+import com.stowbase.share.target.data.*;
+import com.stowbase.share.target.query.ShareTargetListQuery;
+import com.stowbase.share.target.repository.ShareTargetQueryRepository;
+import com.stowbase.share.target.service.ShareTargetFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

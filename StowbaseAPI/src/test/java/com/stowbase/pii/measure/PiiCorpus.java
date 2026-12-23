@@ -1,6 +1,6 @@
-package com.thinkfree.drive.pii.measure;
+package com.stowbase.pii.measure;
 
-import com.thinkfree.drive.pii.detect.PiiType;
+import com.stowbase.pii.detect.PiiType;
 
 import java.time.LocalDate;
 import java.util.ArrayList;

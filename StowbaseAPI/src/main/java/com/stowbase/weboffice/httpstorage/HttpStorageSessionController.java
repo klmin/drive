@@ -1,16 +1,16 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.weboffice.enums.WebOfficeType;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.weboffice.enums.WebOfficeType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -26,7 +26,7 @@ import java.time.Instant;
 import java.util.Base64;
 import java.util.Map;
 
-/** This endpoint uses normal Drive authentication; it is deliberately outside web-office's callback whitelist. */
+/** This endpoint uses normal Stowbase authentication; it is deliberately outside web-office's callback whitelist. */
 @RestController
 @RequiredArgsConstructor
 public class HttpStorageSessionController {
@@ -57,8 +57,8 @@ public class HttpStorageSessionController {
         }
     }
     public record OpenResponse(String url, Long expiresAt) {}
-    @com.thinkfree.drive.global.config.externalapi.ExternalApi
-    @com.thinkfree.drive.global.security.RequiredApiScope(com.thinkfree.drive.apikey.enums.ApiKeyScope.WRITE)
+    @com.stowbase.global.config.externalapi.ExternalApi
+    @com.stowbase.global.security.RequiredApiScope(com.stowbase.apikey.enums.ApiKeyScope.WRITE)
     @PostMapping("/api/v1/office/client-sessions")
     @AnonymousAccessible
     public ResponseEntity<ApiResponse<OpenResponse>> open(@RequestBody @Valid OpenRequest request,
@@ -110,7 +110,7 @@ public class HttpStorageSessionController {
         String documentPath = path;
         params.put("__tfo_adapter_http_storage_client_metadata", mapper.writeValueAsString(grants.issue(session)));
         Map<String, Object> identity = new java.util.LinkedHashMap<>();
-        identity.put("tenantId", "drive:" + tenant);
+        identity.put("tenantId", "stowbase:" + tenant);
         identity.put("userId", String.valueOf(user.getUserSeq()));
         if (user.getUsername() != null && !user.getUsername().isBlank()) identity.put("displayName", user.getUsername());
         String publicBase = office.getOfficeDomain().replaceAll("/+$", "");

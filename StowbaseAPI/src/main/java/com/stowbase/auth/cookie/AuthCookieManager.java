@@ -1,9 +1,9 @@
-package com.thinkfree.drive.auth.cookie;
+package com.stowbase.auth.cookie;
 
-import com.thinkfree.drive.auth.properties.JwtProperty;
-import com.thinkfree.drive.global.filter.TenantPathRequestWrapper;
-import com.thinkfree.drive.global.security.SecurityPaths;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auth.properties.JwtProperty;
+import com.stowbase.global.filter.TenantPathRequestWrapper;
+import com.stowbase.global.security.SecurityPaths;
+import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -19,7 +19,7 @@ import java.util.Optional;
 /**
  * 로그인 access·refresh 토큰을 HttpOnly 쿠키로 발급·삭제·조회한다.
  * <ul>
- *     <li>이름 — 로그인 화면(역할)별 고정 {@code DRIVE_AT_{역할}}·{@code DRIVE_RT_{역할}}. 테넌트는 이름이 아니라 Path 로 나눈다</li>
+ *     <li>이름 — 로그인 화면(역할)별 고정 {@code STOWBASE_AT_{역할}}·{@code STOWBASE_RT_{역할}}. 테넌트는 이름이 아니라 Path 로 나눈다</li>
  *     <li>Path — access 는 {@code {contextPath}/}, refresh 는 {@code {contextPath}/api/v1/token/reissue}(재발급 요청에만 실림).
  *         PATH 모드는 {@link TenantPathRequestWrapper} 가 contextPath 에 {@code /t/{slug}} 를 붙여 테넌트 경로가 되고 SUBDOMAIN 모드는 {@code /}.
  *         슈퍼관리자는 테넌트에 속하지 않아 접두 없는 서블릿 contextPath 를 쓴다</li>
@@ -31,10 +31,10 @@ import java.util.Optional;
 @Component
 public class AuthCookieManager {
 
-    public static final String ROLE_HEADER = "X-Drive-Role";
+    public static final String ROLE_HEADER = "X-Stowbase-Role";
 
-    private static final String ACCESS_COOKIE_PREFIX = "DRIVE_AT_";
-    private static final String REFRESH_COOKIE_PREFIX = "DRIVE_RT_";
+    private static final String ACCESS_COOKIE_PREFIX = "STOWBASE_AT_";
+    private static final String REFRESH_COOKIE_PREFIX = "STOWBASE_RT_";
 
     private final AuthCookieProperty property;
     private final JwtProperty jwtProperty;

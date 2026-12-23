@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.user.controller;
+package com.stowbase.api.v1.user.controller;
 
-import com.thinkfree.drive.api.v1.user.usecase.UserUseCase;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.api.v1.user.usecase.UserUseCase;
+import com.stowbase.user.service.UserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -30,7 +30,7 @@ class UserControllerPasswordResetValidationTest {
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(mock(UserUseCase.class), userService, mock(com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard.class))).build();
+        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(mock(UserUseCase.class), userService, mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class))).build();
     }
 
     private org.springframework.test.web.servlet.ResultActions send(String json) throws Exception {
@@ -63,7 +63,7 @@ class UserControllerPasswordResetValidationTest {
     @Test
     @DisplayName("올바른 이메일 → 200, 서비스 호출")
     void validEmail() throws Exception {
-        send("{\"userId\":\"user@thinkfree.com\"}").andExpect(status().isOk());
-        verify(userService).sendPasswordResetLink(eq("user@thinkfree.com"), any());
+        send("{\"userId\":\"user@example.com\"}").andExpect(status().isOk());
+        verify(userService).sendPasswordResetLink(eq("user@example.com"), any());
     }
 }

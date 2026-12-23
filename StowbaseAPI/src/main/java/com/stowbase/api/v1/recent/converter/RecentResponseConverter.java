@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.recent.converter;
+package com.stowbase.api.v1.recent.converter;
 
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.v1.recent.response.RecentListResponse;
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.application.recent.info.RecentListInfo;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.v1.recent.response.RecentListResponse;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.application.recent.info.RecentListInfo;
 import org.mapstruct.Mapper;
 
 import java.util.List;

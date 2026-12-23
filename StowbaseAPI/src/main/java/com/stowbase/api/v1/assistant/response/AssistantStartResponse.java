@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.assistant.response;
+package com.stowbase.api.v1.assistant.response;
 
-import com.thinkfree.drive.docai.assistant.AssistantViews.Started;
+import com.stowbase.docai.assistant.AssistantViews.Started;
 
 public record AssistantStartResponse(AssistantConversationResponse conversation, AssistantTurnResponse turn) {
 

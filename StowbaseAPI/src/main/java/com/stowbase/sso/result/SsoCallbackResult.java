@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.result;
+package com.stowbase.sso.result;
 
 
 public record SsoCallbackResult

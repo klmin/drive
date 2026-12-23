@@ -1,4 +1,4 @@
-package com.thinkfree.drive.user.quota.alert.state.entity;
+package com.stowbase.user.quota.alert.state.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.EntityListeners;

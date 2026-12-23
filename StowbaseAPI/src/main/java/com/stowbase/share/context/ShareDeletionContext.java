@@ -1,9 +1,9 @@
-package com.thinkfree.drive.share.context;
+package com.stowbase.share.context;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.share.target.key.ShareTargetDeleteKey;
-import com.thinkfree.drive.share.target.result.ShareTargetDeletionResult;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.share.target.key.ShareTargetDeleteKey;
+import com.stowbase.share.target.result.ShareTargetDeletionResult;
 
 import java.util.List;
 import java.util.Set;

@@ -24,8 +24,8 @@ export function BrandingConfigProvider({ children }: { children: ReactNode }) {
         (async () => {
             const res = await api.Get<Schemas['BrandingMetaResponse']>('branding', {});
             if (!isApiError(res) && res?.status === 200) {
-                setTabTitle(res.data?.tabTitle || 'Thinkfree Drive');
-                setServiceName(res.data?.serviceName || 'Thinkfree Drive');
+                setTabTitle(res.data?.tabTitle || 'Stowbase');
+                setServiceName(res.data?.serviceName || 'Stowbase');
                 const plan = res.data?.plan || null;
                 // 새 플랜 추가 감지용 — 목록에 없는 값은 워터마크 미노출로 처리된다
                 if (plan && !KNOWN_PLANS.includes(plan)) {

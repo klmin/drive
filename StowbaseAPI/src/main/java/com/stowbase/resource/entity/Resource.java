@@ -1,9 +1,9 @@
-package com.thinkfree.drive.resource.entity;
+package com.stowbase.resource.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseAuditEntity;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.util.StringUtil;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.global.jpa.audit.BaseAuditEntity;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.util.StringUtil;
+import com.stowbase.valid.StowbaseAssert;
 import jakarta.persistence.Column;
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;
@@ -26,8 +26,8 @@ import org.hibernate.type.YesNoConverter;
 
 import java.time.Instant;
 
-import static com.thinkfree.drive.constants.DriveConstants.DEFAULT_VERSION_NUMBER;
-import static com.thinkfree.drive.constants.DriveConstants.PATH_SEPARATOR;
+import static com.stowbase.constants.StowbaseConstants.DEFAULT_VERSION_NUMBER;
+import static com.stowbase.constants.StowbaseConstants.PATH_SEPARATOR;
 
 /**
  * tb_resource — 파일·폴더(HASH(user_seq) 파티션, PK (user_seq, resource_seq)). resource_seq 는 identity 라 단독 {@code @Id}(tb_share 와 같은 매핑).
@@ -104,28 +104,28 @@ public class Resource extends BaseAuditEntity {
     }
 
     public void initResourceSaveName() {
-        DriveAssert.throwIfAnyNull("userSeq or resourceSeq is null", userSeq, resourceSeq);
+        StowbaseAssert.throwIfAnyNull("userSeq or resourceSeq is null", userSeq, resourceSeq);
         this.resourceSaveName = userSeq + PATH_SEPARATOR + resourceSeq;
     }
     /** 업로드 세션이 정한 불변 스토리지 key({tenantSeq}/{세션 uuid}) — 계산하지 않고 받은 값 그대로 저장한다. */
     public void applyResourceSaveName(String storageKey) {
-        DriveAssert.throwIfAnyNull("storageKey is null", storageKey);
+        StowbaseAssert.throwIfAnyNull("storageKey is null", storageKey);
         this.resourceSaveName = storageKey;
     }
     public void changeCopyResource(String baseFilename, String originalFileName, int copyNumber) {
-        DriveAssert.throwIfAnyNoText("baseFilename or originalFileName is empty", baseFilename, originalFileName);
+        StowbaseAssert.throwIfAnyNoText("baseFilename or originalFileName is empty", baseFilename, originalFileName);
         this.resourceName = baseFilename;
         this.originalFileName = originalFileName;
         this.copyNumber = copyNumber;
     }
     public void initFolderPath(){
-        DriveAssert.throwIfNoText(resourceName, "resourceName is empty");
-        DriveAssert.throwIfNull(resourceSeq, "resourceSeq is null");
+        StowbaseAssert.throwIfNoText(resourceName, "resourceName is empty");
+        StowbaseAssert.throwIfNull(resourceSeq, "resourceSeq is null");
         this.fullPathSeq = StringUtil.toEmptyIfBlank(fullPathSeq) + resourceSeq + PATH_SEPARATOR;
         this.fullPath = StringUtil.toEmptyIfBlank(fullPath) + resourceName + PATH_SEPARATOR;
     }
     public void replaceFullPath(String fullPath) {
-        DriveAssert.throwIfNoText(fullPath, "fullPath is empty");
+        StowbaseAssert.throwIfNoText(fullPath, "fullPath is empty");
         int lastSlashIndex = fullPath.lastIndexOf("/");
         int secondLastSlashIndex = fullPath.lastIndexOf("/", lastSlashIndex - 1);
         this.fullPath = fullPath.substring(0, secondLastSlashIndex + 1) + resourceName + "/";
@@ -134,12 +134,12 @@ public class Resource extends BaseAuditEntity {
         this.parentFolderSeq = parentFolderSeq;
     }
     public void changeFolderPath(String fullPath, String fullPathSeq) {
-        DriveAssert.throwIfAnyNoText("fullPath or fullPathSeq is empty", fullPath, fullPathSeq);
+        StowbaseAssert.throwIfAnyNoText("fullPath or fullPathSeq is empty", fullPath, fullPathSeq);
         this.fullPath = fullPath;
         this.fullPathSeq = fullPathSeq;
     }
     public void applyShareToken(String shareToken) {
-        DriveAssert.throwIfNoText(shareToken, "shareToken is empty");
+        StowbaseAssert.throwIfNoText(shareToken, "shareToken is empty");
         this.shareToken = shareToken;
     }
 

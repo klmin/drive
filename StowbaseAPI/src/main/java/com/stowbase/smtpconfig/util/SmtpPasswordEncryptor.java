@@ -1,4 +1,4 @@
-package com.thinkfree.drive.smtpconfig.util;
+package com.stowbase.smtpconfig.util;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
-import com.thinkfree.drive.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
-import com.thinkfree.drive.api.v1.user.controller.UserController;
-import com.thinkfree.drive.application.admin.user.AdminUserQueryUseCase;
-import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
-import com.thinkfree.drive.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
-import com.thinkfree.drive.application.share.ShareTargetUseCase;
-import com.thinkfree.drive.application.share.ShareUseCase;
+import com.stowbase.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
+import com.stowbase.api.v1.user.controller.UserController;
+import com.stowbase.application.admin.user.AdminUserQueryUseCase;
+import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.application.admin.user.pendingdelete.AdminPendingDeleteUserUseCase;
+import com.stowbase.application.share.ShareTargetUseCase;
+import com.stowbase.application.share.ShareUseCase;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;

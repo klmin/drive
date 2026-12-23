@@ -1,7 +1,7 @@
-package com.thinkfree.drive.mfa.handler;
+package com.stowbase.mfa.handler;
 
-import com.thinkfree.drive.mfa.result.MfaSetupResult;
-import com.thinkfree.drive.user.enums.MfaMethod;
+import com.stowbase.mfa.result.MfaSetupResult;
+import com.stowbase.user.enums.MfaMethod;
 import org.springframework.stereotype.Component;
 
 @Component

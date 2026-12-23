@@ -1,7 +1,7 @@
-package com.thinkfree.drive.oauth2.connection.service;
+package com.stowbase.oauth2.connection.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.oauth2.exception.OAuth2ErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.oauth2.exception.OAuth2ErrorCode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -44,7 +44,7 @@ class DefaultOAuth2ClientConnectionServiceTest {
     @BeforeEach
     void setUp() {
         clientId = "w2-client-" + UUID.randomUUID().toString().substring(0, 8);
-        service.recordIssuance(USER_SEQ, clientId, Set.of("drive"));
+        service.recordIssuance(USER_SEQ, clientId, Set.of("stowbase"));
     }
 
     @AfterEach

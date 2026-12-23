@@ -1,9 +1,9 @@
-package com.thinkfree.drive.license.auth.response;
+package com.stowbase.license.auth.response;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 /**
- * 인증 서버 응답 중 Drive 가 쓰는 값.
+ * 인증 서버 응답 중 Stowbase 가 쓰는 값.
  *
  * @param status       SUCCESS / FAIL
  * @param errorCode    실패 코드 (숫자 문자열)

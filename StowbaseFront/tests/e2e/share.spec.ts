@@ -54,7 +54,7 @@ test('조직 링크는 로그인한 구성원만 열고, 비로그인은 로그�
     await expect(guest.getByText('조직 문서')).toBeVisible();
 
     // 브라우저를 닫았다 열어 로그인 표시 쿠키만 사라진 상태(서버 쿠키는 남음)도 로그인 뒤 링크로 돌아온다
-    await guest.context().clearCookies({ name: 'driveRoleType_user' });
+    await guest.context().clearCookies({ name: 'stowbaseRoleType_user' });
     await guest.goto(link);
     await expect(guest).toHaveURL(/\/login\/?\?redirect=/);
     await fillLogin(guest, accounts.bob.id, PASSWORD);
@@ -62,7 +62,7 @@ test('조직 링크는 로그인한 구성원만 열고, 비로그인은 로그�
 });
 
 test('공유를 해제하면 받아 둔 다운로드 링크도 막힌다', async ({ page, openAs }) => {
-    const headers = { 'X-Drive-Role': 'USER' };
+    const headers = { 'X-Stowbase-Role': 'USER' };
     const name = `${unique('revoke')}.txt`;
     const workspace = await openWorkspace(page);
     await upload(page, textFile(name, '0123456789'));
@@ -118,7 +118,7 @@ test('전체 공개 링크는 로그인 없이 파일을 본다', async ({ page,
     await guest.goto(link);
     await expect(guest).toHaveURL(/\/s\/preview/);
     await expect(guest.getByText('누구나 보는 문서')).toBeVisible();
-    await expect(guest).toHaveTitle('미리보기 - Drive');
+    await expect(guest).toHaveTitle('미리보기 - Stowbase');
 });
 
 test('전체 공개 폴더를 로그인 없이 연다', async ({ page, openAs }) => {
@@ -135,13 +135,13 @@ test('전체 공개 폴더를 로그인 없이 연다', async ({ page, openAs })
     await guest.goto(link);
     await expect(guest).toHaveURL(/\/s\/folder/);
     await expect(guest.getByText('안쪽.txt')).toBeVisible();
-    await expect(guest).toHaveTitle('공유 폴더 - Drive');
+    await expect(guest).toHaveTitle('공유 폴더 - Stowbase');
 });
 
 test('없는 링크는 공유 오류 화면', async ({ openAs, problems }) => {
     const guest = await openAs(null);
     await guest.goto('/s/?t=no-such-token');
     await expect(guest.getByText('링크에 접근할 수 없습니다')).toBeVisible();
-    await expect(guest.getByTestId('route-announcer')).toHaveText('링크 접근 불가 - Drive');
+    await expect(guest.getByTestId('route-announcer')).toHaveText('링크 접근 불가 - Stowbase');
     problems.length = 0; // 없는 링크의 404
 });

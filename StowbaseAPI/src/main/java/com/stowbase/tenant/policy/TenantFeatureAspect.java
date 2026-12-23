@@ -1,6 +1,6 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
-import com.thinkfree.drive.global.security.TenantContext;
+import com.stowbase.global.security.TenantContext;
 import lombok.RequiredArgsConstructor;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Before;

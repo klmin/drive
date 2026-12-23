@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import org.springframework.http.HttpStatus;
 
@@ -9,7 +9,7 @@ import java.nio.file.attribute.PosixFileAttributeView;
 import java.security.MessageDigest;
 import java.util.HexFormat;
 
-/** Validates a one-shot upload before any Drive resource or quota is changed. */
+/** Validates a one-shot upload before any Stowbase resource or quota is changed. */
 public final class HttpStorageBody implements AutoCloseable {
     public static final long MAX_FILE_BYTES = 300L * 1024 * 1024;
     private final Path file;
@@ -31,9 +31,9 @@ public final class HttpStorageBody implements AutoCloseable {
                 // Windows does not support POSIX creation attributes. Check the actual temp
                 // filesystem; keep owner-only permissions on POSIX and native ACLs elsewhere.
                 staged = Files.getFileStore(tempDirectory).supportsFileAttributeView(PosixFileAttributeView.class)
-                        ? Files.createTempFile(tempDirectory, "drive-tfo-", ".upload",
+                        ? Files.createTempFile(tempDirectory, "stowbase-tfo-", ".upload",
                             PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")))
-                        : Files.createTempFile(tempDirectory, "drive-tfo-", ".upload");
+                        : Files.createTempFile(tempDirectory, "stowbase-tfo-", ".upload");
             }
             ByteArrayOutputStream small = upload ? null : new ByteArrayOutputStream();
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

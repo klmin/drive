@@ -1,9 +1,9 @@
-package com.thinkfree.drive.notification.repository;
+package com.stowbase.notification.repository;
 
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.notification.data.NotificationData;
-import com.thinkfree.drive.notification.entity.Notification;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.notification.data.NotificationData;
+import com.stowbase.notification.entity.Notification;
+import com.stowbase.user.enums.UserStatus;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -28,7 +28,7 @@ interface NotificationJpaRepository extends JpaRepository<Notification, Long> {
      * isRead·cursorId 는 선택(null 이면 조건 없음), notification_seq DESC.
      */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.notification.data.NotificationData(n.notificationSeq, e.sharedByUserSeq, r.resourceType, e.resourceSeq, r.resourceName, r.ext, "
+    @Query("select new com.stowbase.notification.data.NotificationData(n.notificationSeq, e.sharedByUserSeq, r.resourceType, e.resourceSeq, r.resourceName, r.ext, "
             + "e.actionType, e.description, n.isRead, n.registerUserSeq, n.registerDate) "
             + "from Notification n join NotificationEvent e on e.notificationEventSeq = n.notificationEventSeq "
             + "left join Resource r on r.resourceSeq = e.resourceSeq and r.userSeq = e.sharedByUserSeq "

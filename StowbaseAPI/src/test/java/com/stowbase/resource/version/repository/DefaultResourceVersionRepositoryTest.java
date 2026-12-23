@@ -1,22 +1,22 @@
-package com.thinkfree.drive.resource.version.repository;
+package com.stowbase.resource.version.repository;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.api.page.query.PaginationQuery;
-import com.thinkfree.drive.common.RepositoryTest;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.api.page.query.PaginationQuery;
+import com.stowbase.common.RepositoryTest;
 import jakarta.persistence.EntityManager;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.resource.version.data.ResourceVersionData;
-import com.thinkfree.drive.resource.version.data.ResourceVersionKeyData;
-import com.thinkfree.drive.resource.version.data.ResourceVersionRowData;
-import com.thinkfree.drive.resource.version.data.ResourceVersionWithResourceData;
-import com.thinkfree.drive.resource.version.entity.ResourceVersion;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionType;
-import com.thinkfree.drive.resource.version.query.*;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.resource.version.data.ResourceVersionData;
+import com.stowbase.resource.version.data.ResourceVersionKeyData;
+import com.stowbase.resource.version.data.ResourceVersionRowData;
+import com.stowbase.resource.version.data.ResourceVersionWithResourceData;
+import com.stowbase.resource.version.entity.ResourceVersion;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.resource.version.enums.ResourceVersionType;
+import com.stowbase.resource.version.query.*;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -47,7 +47,7 @@ class DefaultResourceVersionRepositoryTest extends RepositoryTest {
     private static final int SUPER_ADMIN = 1;
     private static final int ADMIN = 2;
     private static final int ANONYMOUS = 3;
-    private static final Instant V_DATE = DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0));
+    private static final Instant V_DATE = StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0));
 
     @Autowired
     private ResourceVersionRepository repository;

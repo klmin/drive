@@ -1,15 +1,15 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.malware.guard.MalwarePolicy;
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.malware.guard.MalwarePolicy;
+import com.stowbase.partition.PartitionKey;
 import java.util.Set;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

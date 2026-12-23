@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.auditlog.usecase;
+package com.stowbase.api.v1.admin.auditlog.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -8,11 +8,11 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.mock;
 
-import com.thinkfree.drive.api.v1.admin.auditlog.request.AuditLogSearchRequest;
-import com.thinkfree.drive.api.v1.admin.auditlog.response.AuditLogCsvExport;
-import com.thinkfree.drive.global.exception.ApiException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.time.DriveTime;
+import com.stowbase.api.v1.admin.auditlog.request.AuditLogSearchRequest;
+import com.stowbase.api.v1.admin.auditlog.response.AuditLogCsvExport;
+import com.stowbase.global.exception.ApiException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.time.StowbaseTime;
 import com.thinkfree.governance.sdk.client.EventCsvExport;
 import com.thinkfree.governance.sdk.client.EventListPage;
 import com.thinkfree.governance.sdk.client.GovernanceClient;
@@ -57,7 +57,7 @@ class AuditLogQueryUseCaseTest {
     @AfterEach
     void tearDown() {
         TenantContext.clear();
-        configureZone(ZoneId.of(DriveTime.DEFAULT_ZONE_ID));
+        configureZone(ZoneId.of(StowbaseTime.DEFAULT_ZONE_ID));
     }
 
     @Test
@@ -102,6 +102,6 @@ class AuditLogQueryUseCaseTest {
     }
 
     private static void configureZone(ZoneId zone) {
-        ReflectionTestUtils.invokeMethod(DriveTime.class, "configure", zone);
+        ReflectionTestUtils.invokeMethod(StowbaseTime.class, "configure", zone);
     }
 }

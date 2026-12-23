@@ -1,15 +1,15 @@
-package com.thinkfree.drive.sso.provider.service;
+package com.stowbase.sso.provider.service;
 
 import java.util.stream.Stream;
-import com.thinkfree.drive.sso.protocol.registry.SsoProtocolRegistry;
-import com.thinkfree.drive.sso.provider.converter.SsoProviderConverter;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.dto.SsoProviderUpsertDto;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.exception.SsoProviderErrorCode;
-import com.thinkfree.drive.sso.provider.repository.SsoProviderRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.sso.protocol.registry.SsoProtocolRegistry;
+import com.stowbase.sso.provider.converter.SsoProviderConverter;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.dto.SsoProviderUpsertDto;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
+import com.stowbase.sso.provider.repository.SsoProviderRepository;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,7 +87,7 @@ public class DefaultSsoProviderService implements SsoProviderService{
 
         if (SsoProviderProtocolType.JWT == dto.getProtocolType() && dto.getSsoProviderSeq() == null) {
             boolean isActiveProtocol = isActiveSingleType(dto.getScope(), dto.getTenantSeq(), dto.getProtocolType());
-            DriveAssert.throwIfTrue(isActiveProtocol, SsoProviderErrorCode.ACTIVE_SSO_PROVIDER_ALREADY_EXISTS);
+            StowbaseAssert.throwIfTrue(isActiveProtocol, SsoProviderErrorCode.ACTIVE_SSO_PROVIDER_ALREADY_EXISTS);
         }
         validateDisplayNameUniqueness(dto.getScope(), dto.getTenantSeq(), dto.getDisplayName(), dto.getSsoProviderSeq());
 
@@ -106,7 +106,7 @@ public class DefaultSsoProviderService implements SsoProviderService{
      */
     private void validateDisplayNameUniqueness(SsoProviderScope scope, Integer tenantSeq, String displayName, Integer excludeSsoProviderSeq) {
         boolean duplicated = ssoProviderFindService.existsDisplayName(scope, tenantSeq, displayName, excludeSsoProviderSeq);
-        DriveAssert.throwIfTrue(duplicated, SsoProviderErrorCode.DUPLICATE_SSO_PROVIDER_DISPLAY_NAME);
+        StowbaseAssert.throwIfTrue(duplicated, SsoProviderErrorCode.DUPLICATE_SSO_PROVIDER_DISPLAY_NAME);
     }
 
     private boolean isActiveSingleType(SsoProviderScope scope, Integer tenantSeq, SsoProviderProtocolType protocolType) {
@@ -125,7 +125,7 @@ public class DefaultSsoProviderService implements SsoProviderService{
         boolean owned = scope == SsoProviderScope.GLOBAL
                 ? provider.getScope() == SsoProviderScope.GLOBAL
                 : provider.getScope() == SsoProviderScope.TENANT && tenantSeq != null && tenantSeq.equals(provider.getTenantSeq());
-        DriveAssert.throwIfFalse(owned, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
+        StowbaseAssert.throwIfFalse(owned, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
     }
 
     private void deleteBySeqList(List<Integer> ssoProviderSeqList) {

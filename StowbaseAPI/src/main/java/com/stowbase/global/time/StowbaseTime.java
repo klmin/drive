@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.time;
+package com.stowbase.global.time;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -8,7 +8,7 @@ import java.time.ZoneId;
 import java.util.Objects;
 
 /**
- * 시간대가 결과를 바꾸는 변환의 단일 지점 — 설정값 {@code drive.time-zone}(기본 {@value #DEFAULT_ZONE_ID}).
+ * 시간대가 결과를 바꾸는 변환의 단일 지점 — 설정값 {@code stowbase.time-zone}(기본 {@value #DEFAULT_ZONE_ID}).
  * <p>
  * 도메인·DB 는 {@link Instant}(절대 시각)라 시간대와 무관하다. 시간대가 필요한 곳은 셋뿐이다.
  * <ul>
@@ -17,20 +17,20 @@ import java.util.Objects;
  *   <li>표시용 벽시계(파일명 등) — Instant → LocalDateTime</li>
  * </ul>
  * JVM 기본 시간대({@code ZoneId.systemDefault()})는 쓰지 않는다. 서버 OS 시간대에 따라 결과가 바뀌기 때문이다.
- * 값은 기동 시 {@link DriveTimeConfig} 가 주입한다. 스프링 밖(단위 테스트)에서는 yml 기본값과 같은 {@value #DEFAULT_ZONE_ID}.
+ * 값은 기동 시 {@link StowbaseTimeConfig} 가 주입한다. 스프링 밖(단위 테스트)에서는 yml 기본값과 같은 {@value #DEFAULT_ZONE_ID}.
  */
-public final class DriveTime {
+public final class StowbaseTime {
 
-    /** yml {@code drive.time-zone} 기본값과 같아야 한다. */
+    /** yml {@code stowbase.time-zone} 기본값과 같아야 한다. */
     public static final String DEFAULT_ZONE_ID = "Asia/Seoul";
 
     private static volatile ZoneId zone = ZoneId.of(DEFAULT_ZONE_ID);
 
-    private DriveTime() {
+    private StowbaseTime() {
     }
 
     static void configure(ZoneId configured) {
-        zone = Objects.requireNonNull(configured, "drive.time-zone");
+        zone = Objects.requireNonNull(configured, "stowbase.time-zone");
     }
 
     public static ZoneId zone() {

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.document.enums;
+package com.stowbase.document.enums;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.messagesource.keys.MessageKeys;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.messagesource.keys.MessageKeys;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -35,7 +35,7 @@ public enum DocumentTemplateType {
         if (locale == null) {
             return BASE_PATH + relativePath;
         }
-        return BASE_PATH + locale.getLanguage() + DriveConstants.PATH_SEPARATOR + relativePath;
+        return BASE_PATH + locale.getLanguage() + StowbaseConstants.PATH_SEPARATOR + relativePath;
     }
     @JsonCreator
     public static DocumentTemplateType from(String value) {

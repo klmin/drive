@@ -88,7 +88,7 @@ export async function rowMenu(page: Page, name: string, item: string | RegExp): 
  */
 export async function openMenu(page: Page, menu: string): Promise<void> {
     await page.getByRole('navigation').getByText(menu, { exact: true }).click();
-    await expect(page).toHaveTitle(`${menu} - Drive`);
+    await expect(page).toHaveTitle(`${menu} - Stowbase`);
 }
 
 /** 확인 창을 누르고 닫힐 때까지 기다린다 — 열려 있는 동안 뒤 화면은 접근성 트리에서 빠져 '없음'으로 보인다 */
@@ -133,7 +133,7 @@ export async function createFolder(page: Page, name: string): Promise<void> {
  */
 export async function openWorkspace(page: Page, prefix = ''): Promise<string> {
     const res = await page.request.post(`${prefix}/api/v1/folders`, {
-        headers: { 'X-Drive-Role': 'USER' },
+        headers: { 'X-Stowbase-Role': 'USER' },
         data: { fn: unique('work') },
     });
     expect(res.status(), await res.text()).toBe(201);

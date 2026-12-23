@@ -1,4 +1,4 @@
-package com.thinkfree.drive.tenant.policy;
+package com.stowbase.tenant.policy;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

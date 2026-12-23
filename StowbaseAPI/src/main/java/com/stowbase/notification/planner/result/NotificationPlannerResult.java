@@ -1,6 +1,6 @@
-package com.thinkfree.drive.notification.planner.result;
+package com.stowbase.notification.planner.result;
 
-import com.thinkfree.drive.notification.payload.NotificationPayload;
+import com.stowbase.notification.payload.NotificationPayload;
 
 import java.util.List;
 

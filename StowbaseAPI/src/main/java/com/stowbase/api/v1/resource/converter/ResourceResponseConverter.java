@@ -1,23 +1,23 @@
-package com.thinkfree.drive.api.v1.resource.converter;
+package com.stowbase.api.v1.resource.converter;
 
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.response.DownloadLinkResponse;
-import com.thinkfree.drive.api.response.StreamingDownloadResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceDetailResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceExistsResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceListResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceShareLinkResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceTreeResponse;
-import com.thinkfree.drive.application.page.CursorPageInfo;
-import com.thinkfree.drive.application.resource.info.ResourceDetailInfo;
-import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
-import com.thinkfree.drive.application.resource.info.ResourceExistsInfo;
-import com.thinkfree.drive.application.resource.info.ResourceListInfo;
-import com.thinkfree.drive.application.resource.info.ResourceShareLinkInfo;
-import com.thinkfree.drive.application.resource.info.ResourceTreeInfo;
-import com.thinkfree.drive.application.resource.info.ResourceZipStreamInfo;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.util.ResourceUtil;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.response.DownloadLinkResponse;
+import com.stowbase.api.response.StreamingDownloadResponse;
+import com.stowbase.api.v1.resource.response.ResourceDetailResponse;
+import com.stowbase.api.v1.resource.response.ResourceExistsResponse;
+import com.stowbase.api.v1.resource.response.ResourceListResponse;
+import com.stowbase.api.v1.resource.response.ResourceShareLinkResponse;
+import com.stowbase.api.v1.resource.response.ResourceTreeResponse;
+import com.stowbase.application.page.CursorPageInfo;
+import com.stowbase.application.resource.info.ResourceDetailInfo;
+import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
+import com.stowbase.application.resource.info.ResourceExistsInfo;
+import com.stowbase.application.resource.info.ResourceListInfo;
+import com.stowbase.application.resource.info.ResourceShareLinkInfo;
+import com.stowbase.application.resource.info.ResourceTreeInfo;
+import com.stowbase.application.resource.info.ResourceZipStreamInfo;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.util.ResourceUtil;
 import org.mapstruct.Mapper;
 
 import java.util.List;
@@ -48,7 +48,7 @@ public interface ResourceResponseConverter {
         return new StreamingDownloadResponse(
                 ResourceUtil.createContentDisposition(info.zipFileName()),
                 null,
-                DriveConstants.APPLICATION_ZIP,
+                StowbaseConstants.APPLICATION_ZIP,
                 info.writer()::writeTo);
     }
 

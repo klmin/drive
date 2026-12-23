@@ -1,9 +1,9 @@
-package com.thinkfree.drive.docai.assistant.search;
+package com.stowbase.docai.assistant.search;
 
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria.Owner;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.docai.assistant.search.FileSearchCriteria.Owner;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.resource.enums.ResourceSortField;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -17,7 +17,7 @@ import java.util.Set;
 /**
  * 검색 조건 해석(ai-assistant-nl-search.md §2) — LLM 이 만든 인자, 또는 화면이 칩을 지우고 보낸 조건을 검색할 수 있는 값으로 바꾼다.
  * <p>
- * 결정적이다: 기간은 오늘({@code drive.time-zone})에서 계산하고, 소유자는 같은 테넌트에서 찾는다. 틀린 값은 버리고 검색은 계속한다.
+ * 결정적이다: 기간은 오늘({@code stowbase.time-zone})에서 계산하고, 소유자는 같은 테넌트에서 찾는다. 틀린 값은 버리고 검색은 계속한다.
  */
 public class CriteriaResolver {
 
@@ -173,7 +173,7 @@ public class CriteriaResolver {
     }
 
     private LocalDate today() {
-        return LocalDate.now(clock.withZone(DriveTime.zone()));
+        return LocalDate.now(clock.withZone(StowbaseTime.zone()));
     }
 
     private static LocalDate parse(String date) {

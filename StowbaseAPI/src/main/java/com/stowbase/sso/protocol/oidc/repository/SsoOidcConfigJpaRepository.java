@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.protocol.oidc.repository;
+package com.stowbase.sso.protocol.oidc.repository;
 
-import com.thinkfree.drive.sso.protocol.oidc.data.SsoOidcConfigData;
-import com.thinkfree.drive.sso.protocol.oidc.entity.SsoOidcConfig;
+import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
+import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -18,7 +18,7 @@ import java.util.Optional;
  */
 interface SsoOidcConfigJpaRepository extends JpaRepository<SsoOidcConfig, Integer> {
 
-    String SELECT_DATA = "select new com.thinkfree.drive.sso.protocol.oidc.data.SsoOidcConfigData("
+    String SELECT_DATA = "select new com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData("
             + "o.ssoProviderSeq, o.issuerUrl, o.clientId, o.clientSecret, o.scopes, o.allowIdpInitiated) from SsoOidcConfig o ";
 
     @Transactional(readOnly = true)

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.sharesetting.request;
+package com.stowbase.api.v1.admin.sharesetting.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.AssertTrue;

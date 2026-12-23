@@ -1,17 +1,17 @@
-package com.thinkfree.drive.sso.protocol.jwt.repository;
+package com.stowbase.sso.protocol.jwt.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.sso.protocol.jwt.data.SsoJwtConfigData;
-import com.thinkfree.drive.sso.protocol.jwt.entity.SsoJwtConfig;
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
-import com.thinkfree.drive.sso.protocol.jwt.query.SsoJwtConfigQuery;
-import com.thinkfree.drive.sso.protocol.query.SsoProtocolBySeqListQuery;
-import com.thinkfree.drive.sso.provider.entity.SsoProvider;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
-import com.thinkfree.drive.sso.provider.repository.SsoProviderRepository;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.sso.protocol.jwt.data.SsoJwtConfigData;
+import com.stowbase.sso.protocol.jwt.entity.SsoJwtConfig;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.sso.protocol.jwt.query.SsoJwtConfigQuery;
+import com.stowbase.sso.protocol.query.SsoProtocolBySeqListQuery;
+import com.stowbase.sso.provider.entity.SsoProvider;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.provider.repository.SsoProviderRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -111,7 +111,7 @@ class DefaultSsoJwtConfigRepositoryTest extends RepositoryTest {
         String issuerT2 = "https://idp.example.test/t2";
         String issuerG1 = "https://idp.example.test/g1";
 
-        SsoJwtConfig c1 = jwks(t1, issuerT1).audience("drive").errorRedirectUrl("https://drive.example.test/sso-error").build();
+        SsoJwtConfig c1 = jwks(t1, issuerT1).audience("stowbase").errorRedirectUrl("https://stowbase.example.test/sso-error").build();
         assertThat(repository.upsert(c1)).isEqualTo(1);
         assertThat(c1.getRegisterUserSeq()).as("write-back 없음(W4)").isNull();
         SsoJwtConfig c2 = SsoJwtConfig.builder().ssoProviderSeq(t2).issuer(issuerT2).keySourceType(KeySourceType.PUBLIC_KEY).publicKey(PUBLIC_KEY).registerUserSeq(SUPER_ADMIN).build();
@@ -126,12 +126,12 @@ class DefaultSsoJwtConfigRepositoryTest extends RepositoryTest {
         SsoJwtConfigData d1 = findById(t1);
         assertThat(d1.getSsoProviderSeq()).isEqualTo(t1);
         assertThat(d1.getIssuer()).isEqualTo(issuerT1);
-        assertThat(d1.getAudience()).isEqualTo("drive");
+        assertThat(d1.getAudience()).isEqualTo("stowbase");
         assertThat(d1.getKeySourceType()).isEqualTo(KeySourceType.JWKS);
         assertThat(d1.getPublicKey()).isNull();
         assertThat(d1.getJwksUri()).isEqualTo(JWKS_URI);
         assertThat(d1.getEmailClaimName()).isEqualTo("email");
-        assertThat(d1.getErrorRedirectUrl()).isEqualTo("https://drive.example.test/sso-error");
+        assertThat(d1.getErrorRedirectUrl()).isEqualTo("https://stowbase.example.test/sso-error");
         SsoJwtConfigData d2 = findById(t2);
         assertThat(d2.getKeySourceType()).isEqualTo(KeySourceType.PUBLIC_KEY);
         assertThat(d2.getPublicKey()).isEqualTo(PUBLIC_KEY);
@@ -178,14 +178,14 @@ class DefaultSsoJwtConfigRepositoryTest extends RepositoryTest {
         assertThat(column("update_user_seq", t1)).as("신규는 update_* 없음").isNull();
         assertThat(column("update_date", t1)).isNull();
 
-        SsoJwtConfig again = jwks(t1, issuer + "-v2").audience("drive").emailClaimName("mail").errorRedirectUrl("https://drive.example.test/e").registerUserSeq(SUPER_ADMIN).build();
+        SsoJwtConfig again = jwks(t1, issuer + "-v2").audience("stowbase").emailClaimName("mail").errorRedirectUrl("https://stowbase.example.test/e").registerUserSeq(SUPER_ADMIN).build();
         assertThat(repository.upsert(again)).isEqualTo(1);
         assertThat(jdbc.queryForObject("SELECT COUNT(*) FROM tb_sso_jwt_config WHERE sso_provider_seq = ?", Integer.class, t1)).isEqualTo(1);
         SsoJwtConfigData row = findById(t1);
         assertThat(row.getIssuer()).isEqualTo(issuer + "-v2");
-        assertThat(row.getAudience()).isEqualTo("drive");
+        assertThat(row.getAudience()).isEqualTo("stowbase");
         assertThat(row.getEmailClaimName()).isEqualTo("mail");
-        assertThat(row.getErrorRedirectUrl()).isEqualTo("https://drive.example.test/e");
+        assertThat(row.getErrorRedirectUrl()).isEqualTo("https://stowbase.example.test/e");
         assertThat(row.getKeySourceType()).isEqualTo(KeySourceType.JWKS);
         assertThat(column("register_user_seq", t1)).as("충돌 시 register_* 는 유지").isEqualTo(String.valueOf(ADMIN));
         assertThat(dateColumn("register_date", t1)).isEqualTo(registerDate);

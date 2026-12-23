@@ -1,19 +1,19 @@
-package com.thinkfree.drive.share.target.service;
+package com.stowbase.share.target.service;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.target.enums.ShareTargetSortField;
-import com.thinkfree.drive.share.target.query.ShareTargetListQuery;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.target.enums.ShareTargetSortField;
+import com.stowbase.share.target.query.ShareTargetListQuery;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.LocalDate;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 class ShareTargetFindServiceTest {
     
     @Autowired
@@ -43,8 +43,8 @@ class ShareTargetFindServiceTest {
                                         .resourceType(resourceType)
                                         .fileType(fileType)
                                         .userId(userId)
-                                        .from(DriveTime.startOfDay(startDate))
-                                        .to(DriveTime.endExclusive(endDate))
+                                        .from(StowbaseTime.startOfDay(startDate))
+                                        .to(StowbaseTime.endExclusive(endDate))
                                         .sortBy(sortBy)
                                         .sortOrder(sortOrder)
                                         //.page(page)

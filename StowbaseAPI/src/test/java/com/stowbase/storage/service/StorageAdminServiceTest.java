@@ -1,10 +1,10 @@
-package com.thinkfree.drive.storage.service;
+package com.stowbase.storage.service;
 
 import tools.jackson.databind.json.JsonMapper;
-import com.thinkfree.drive.external.ceph.dashboard.client.CephDashboardClient;
-import com.thinkfree.drive.external.ceph.dashboard.response.CephCapacityResponse;
-import com.thinkfree.drive.external.ceph.dashboard.service.CephAdminService;
-import com.thinkfree.drive.storage.enums.CapacityMode;
+import com.stowbase.external.ceph.dashboard.client.CephDashboardClient;
+import com.stowbase.external.ceph.dashboard.response.CephCapacityResponse;
+import com.stowbase.external.ceph.dashboard.service.CephAdminService;
+import com.stowbase.storage.enums.CapacityMode;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;

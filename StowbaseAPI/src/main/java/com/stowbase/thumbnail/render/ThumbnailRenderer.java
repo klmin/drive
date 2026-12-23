@@ -1,12 +1,12 @@
-package com.thinkfree.drive.thumbnail.render;
+package com.stowbase.thumbnail.render;
 
-import com.thinkfree.drive.render.PageFormat;
-import com.thinkfree.drive.render.PageRenderer;
-import com.thinkfree.drive.render.RenderException;
-import com.thinkfree.drive.render.RenderLimits;
-import com.thinkfree.drive.render.RenderSpec;
-import com.thinkfree.drive.render.WorkDirectory;
-import com.thinkfree.drive.thumbnail.config.ThumbnailProperty;
+import com.stowbase.render.PageFormat;
+import com.stowbase.render.PageRenderer;
+import com.stowbase.render.RenderException;
+import com.stowbase.render.RenderLimits;
+import com.stowbase.render.RenderSpec;
+import com.stowbase.render.WorkDirectory;
+import com.stowbase.thumbnail.config.ThumbnailProperty;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;

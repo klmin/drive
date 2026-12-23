@@ -1,7 +1,7 @@
-package com.thinkfree.drive.tenant.dto;
+package com.stowbase.tenant.dto;
 
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
 import lombok.Builder;
 import lombok.Getter;
 

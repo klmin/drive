@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.version.info;
+package com.stowbase.application.version.info;
 
-import com.thinkfree.drive.resource.version.enums.ResourceVersionType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.resource.version.enums.ResourceVersionType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 

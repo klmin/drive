@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mfa.enums;
+package com.stowbase.mfa.enums;
 
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.AccessLevel;

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.starred.converter;
+package com.stowbase.application.starred.converter;
 
-import com.thinkfree.drive.application.starred.info.StarredListInfo;
-import com.thinkfree.drive.starred.data.StarredResourceShareData;
+import com.stowbase.application.starred.info.StarredListInfo;
+import com.stowbase.starred.data.StarredResourceShareData;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

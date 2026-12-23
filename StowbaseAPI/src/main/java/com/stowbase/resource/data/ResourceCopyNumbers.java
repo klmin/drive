@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.data;
+package com.stowbase.resource.data;
 
 public record ResourceCopyNumbers
 (

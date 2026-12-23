@@ -35,7 +35,7 @@ async function createRealm(
     realm: string,
     emails: string[]
 ): Promise<Realm> {
-    const client = { clientId: 'drive-e2e', clientSecret: 'e2e-secret' };
+    const client = { clientId: 'stowbase-e2e', clientSecret: 'e2e-secret' };
     const issuer = `${KEYCLOAK_URL}/realms/${realm}`;
     const res = await request.post(`${KEYCLOAK_URL}/admin/realms`, {
         headers: await adminHeaders(request),

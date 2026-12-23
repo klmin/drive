@@ -1,4 +1,4 @@
-package com.thinkfree.drive.pii.detect;
+package com.stowbase.pii.detect;
 
 /**
  * 탐지 유형 — 선언 순서가 우선순위다. 같은 자리를 두 유형이 잡으면 앞의 것만 남긴다

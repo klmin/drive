@@ -1,11 +1,11 @@
-package com.thinkfree.drive.permission.service;
+package com.stowbase.permission.service;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.converter.PermissionConverter;
-import com.thinkfree.drive.permission.data.ResourcePermissionData;
-import com.thinkfree.drive.permission.data.ResourceShareChainData;
-import com.thinkfree.drive.permission.data.ResourceShareChainItem;
-import com.thinkfree.drive.permission.repository.ResourcePermissionQueryRepository;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.converter.PermissionConverter;
+import com.stowbase.permission.data.ResourcePermissionData;
+import com.stowbase.permission.data.ResourceShareChainData;
+import com.stowbase.permission.data.ResourceShareChainItem;
+import com.stowbase.permission.repository.ResourcePermissionQueryRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

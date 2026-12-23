@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.version.converter;
+package com.stowbase.application.version.converter;
 
-import com.thinkfree.drive.application.version.info.VersionListInfo;
-import com.thinkfree.drive.resource.version.data.ResourceVersionData;
+import com.stowbase.application.version.info.VersionListInfo;
+import com.stowbase.resource.version.data.ResourceVersionData;
 import org.mapstruct.Mapper;
 
 import java.util.List;

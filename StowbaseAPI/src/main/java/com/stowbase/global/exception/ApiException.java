@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.exception;
+package com.stowbase.global.exception;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

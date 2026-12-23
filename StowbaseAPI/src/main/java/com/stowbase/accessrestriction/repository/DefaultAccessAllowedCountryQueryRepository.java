@@ -1,4 +1,4 @@
-package com.thinkfree.drive.accessrestriction.repository;
+package com.stowbase.accessrestriction.repository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;

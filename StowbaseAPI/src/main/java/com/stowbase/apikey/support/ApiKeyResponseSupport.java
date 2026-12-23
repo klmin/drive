@@ -1,7 +1,7 @@
-package com.thinkfree.drive.apikey.support;
+package com.stowbase.apikey.support;
 
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.util.MaskingUtils;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.util.MaskingUtils;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 import org.springframework.util.StringUtils;

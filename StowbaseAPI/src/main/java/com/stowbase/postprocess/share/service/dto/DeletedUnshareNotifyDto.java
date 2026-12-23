@@ -1,7 +1,7 @@
-package com.thinkfree.drive.postprocess.share.service.dto;
+package com.stowbase.postprocess.share.service.dto;
 
-import com.thinkfree.drive.resource.contract.ResourceBrief;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.contract.ResourceBrief;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 import lombok.Getter;
 

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.user.repository;
+package com.stowbase.user.repository;
 
-import com.thinkfree.drive.user.data.LoginAttempt;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.query.*;
+import com.stowbase.user.data.LoginAttempt;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.query.*;
 import java.time.Instant;
 import java.util.List;
 
@@ -34,7 +34,7 @@ public interface UserRepository {
     int addUseQuotaByte(int userSeq, Long delta);
     /**
      * 틀린 비밀번호 1회를 원자적으로 센다(ACTIVE 만) — 잠겨 있으면 세지 않고 LOCKED.
-     * 마지막 실패가 {@link com.thinkfree.drive.user.util.LoginLockPolicy#LOCK_DURATION} 보다 오래면 1부터 다시 센다.
+     * 마지막 실패가 {@link com.stowbase.user.util.LoginLockPolicy#LOCK_DURATION} 보다 오래면 1부터 다시 센다.
      */
     LoginAttempt countLoginFailure(Integer userSeq, Instant now);
     /** 실패 횟수 0 — 이미 0 이면 쓰지 않는다(같은 계정 동시 로그인이 같은 행 UPDATE 로 줄 서지 않게) */

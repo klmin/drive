@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.jpa;
+package com.stowbase.global.jpa;
 
 import jakarta.persistence.Convert;
 import jakarta.persistence.Entity;

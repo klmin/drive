@@ -1,10 +1,10 @@
-package com.thinkfree.drive.permission.repository;
+package com.stowbase.permission.repository;
 
-import com.thinkfree.drive.jooq.tables.TbResource;
-import com.thinkfree.drive.jooq.tables.TbShare;
-import com.thinkfree.drive.jooq.tables.TbShareTarget;
-import com.thinkfree.drive.jooq.tables.TbUser;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.jooq.tables.TbResource;
+import com.stowbase.jooq.tables.TbShare;
+import com.stowbase.jooq.tables.TbShareTarget;
+import com.stowbase.jooq.tables.TbUser;
+import com.stowbase.share.enums.ShareType;
 import org.jooq.CommonTableExpression;
 import org.jooq.Condition;
 import org.jooq.DataType;
@@ -19,12 +19,12 @@ import org.jooq.impl.SQLDataType;
 
 import java.util.List;
 
-import static com.thinkfree.drive.global.jooq.JooqConditions.eq;
-import static com.thinkfree.drive.global.jooq.JooqConditions.ne;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE;
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.global.jooq.JooqConditions.eq;
+import static com.stowbase.global.jooq.JooqConditions.ne;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_SHARE;
+import static com.stowbase.jooq.Tables.TB_SHARE_TARGET;
+import static com.stowbase.jooq.Tables.TB_USER;
 import static org.jooq.impl.DSL.*;
 
 /**

@@ -1,16 +1,16 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.global.security.ApiKeyAuthenticationFilter;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.superadmin.properties.SuperAdminExternalProperty;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.global.security.ApiKeyAuthenticationFilter;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.superadmin.properties.SuperAdminExternalProperty;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.service.UserFindService;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import jakarta.servlet.FilterChain;
 import org.junit.jupiter.api.AfterEach;
@@ -106,7 +106,7 @@ class ApiClientRateLimitTest {
         assertThat(SecurityContextHolder.getContext().getAuthentication()).isNull();
 
         verify(apiKeyService, times(2)).updateLastUsedDate(any(), any());
-        assertThat(meters.counter("drive.rate.limit.rejected", "rule", "api-key").count()).isEqualTo(1.0);
+        assertThat(meters.counter("stowbase.rate.limit.rejected", "rule", "api-key").count()).isEqualTo(1.0);
     }
 
     @Test

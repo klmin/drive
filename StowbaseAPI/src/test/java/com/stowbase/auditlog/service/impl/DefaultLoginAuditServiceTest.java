@@ -1,13 +1,13 @@
-package com.thinkfree.drive.auditlog.service.impl;
+package com.stowbase.auditlog.service.impl;
 
-import com.thinkfree.drive.auditlog.context.AuditLogContext;
-import com.thinkfree.drive.auditlog.context.AuditLogContextHolder;
-import com.thinkfree.drive.auditlog.enums.AccessMethod;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.LoginAuditService;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auditlog.context.AuditLogContext;
+import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.auditlog.enums.AccessMethod;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -27,7 +27,7 @@ class DefaultLoginAuditServiceTest extends AuditMockTest {
     private UserDetailData userMock(int seq, RoleType role) {
         UserDetailData u = Mockito.mock(UserDetailData.class);
         given(u.getUserSeq()).willReturn(seq);
-        given(u.getUserId()).willReturn("user" + seq + "@thinkfree.com");
+        given(u.getUserId()).willReturn("user" + seq + "@example.com");
         given(u.getUserName()).willReturn("사용자" + seq);
         return u;
     }
@@ -42,9 +42,9 @@ class DefaultLoginAuditServiceTest extends AuditMockTest {
         AuditLogContext ctx = c.get(0);
         assertThat(ctx.getEventName()).isEqualTo(EventName.LOGIN_SUCCESS);
         assertThat(ctx.getObjectSeq()).isEqualTo(20L);
-        assertThat(ctx.getObjectUserId()).isEqualTo("user20@thinkfree.com");
+        assertThat(ctx.getObjectUserId()).isEqualTo("user20@example.com");
         assertThat(ctx.getActorUserSeq()).isEqualTo(20);
-        assertThat(ctx.getActorUserId()).isEqualTo("user20@thinkfree.com");
+        assertThat(ctx.getActorUserId()).isEqualTo("user20@example.com");
         assertThat(ctx.getActorUserName()).isEqualTo("사용자20");
     }
 
@@ -58,7 +58,7 @@ class DefaultLoginAuditServiceTest extends AuditMockTest {
         AuditLogContext ctx = c.get(0);
         assertThat(ctx.getEventName()).isEqualTo(EventName.LOGIN_FAILED);
         assertThat(ctx.getObjectSeq()).isEqualTo(20L);
-        assertThat(ctx.getObjectUserId()).isEqualTo("user20@thinkfree.com");
+        assertThat(ctx.getObjectUserId()).isEqualTo("user20@example.com");
         assertThat(ctx.getActorUserSeq()).isEqualTo(20);
         // SSO 콜백처럼 실패를 잡아 정상 반환하는 메서드에서도 FAILURE 로 남아야 한다
         assertThat(ctx.getOutcomeStatus()).isEqualTo("FAILURE");
@@ -82,7 +82,7 @@ class DefaultLoginAuditServiceTest extends AuditMockTest {
         AuditLogContext ctx = c.get(0);
         assertThat(ctx.getEventName()).isEqualTo(EventName.ACCOUNT_LOCKED_STATUS_CHANGE);
         assertThat(ctx.getObjectSeq()).isEqualTo(20L);
-        assertThat(ctx.getObjectUserId()).isEqualTo("user20@thinkfree.com");
+        assertThat(ctx.getObjectUserId()).isEqualTo("user20@example.com");
         // 사용자 요청이 아니라 내부 정책 판단 → SYSTEM
         assertThat(ctx.getAccessMethod()).isEqualTo(AccessMethod.SYSTEM);
         assertThat(ctx.getBeforeValue()).isEqualTo("UNLOCKED");

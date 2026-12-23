@@ -1,5 +1,5 @@
-package com.thinkfree.drive.weboffice.httpstorage;
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
+package com.stowbase.weboffice.httpstorage;
+import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
 import jakarta.validation.Validation;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
@@ -29,9 +29,9 @@ class OfficeConnectionSettingsTest {
     }
 
     @Test void disablingPreservesExistingConnectionForOpenDocuments() {
-        var repository = org.mockito.Mockito.mock(com.thinkfree.drive.systemconfig.repository.SystemConfigRepository.class);
-        var converter = org.mockito.Mockito.mock(com.thinkfree.drive.systemconfig.converter.SystemConfigConverter.class);
-        var service = new com.thinkfree.drive.systemconfig.service.SystemConfigService(repository, converter, org.mockito.Mockito.mock(com.thinkfree.drive.systemconfig.service.SystemConfigFindService.class), new com.thinkfree.drive.accessrestriction.cache.AccessPolicyCache());
+        var repository = org.mockito.Mockito.mock(com.stowbase.systemconfig.repository.SystemConfigRepository.class);
+        var converter = org.mockito.Mockito.mock(com.stowbase.systemconfig.converter.SystemConfigConverter.class);
+        var service = new com.stowbase.systemconfig.service.SystemConfigService(repository, converter, org.mockito.Mockito.mock(com.stowbase.systemconfig.service.SystemConfigFindService.class), new com.stowbase.accessrestriction.cache.AccessPolicyCache());
         service.upsertOffice(42, 7, new OfficeUpdateRequest("https://old.test","ticket","old-token","old-key","none"));
         org.mockito.Mockito.verify(repository).upsertBatch(org.mockito.ArgumentMatchers.argThat(rows ->
             rows.size() == 1 && rows.get(0).getTenantSeq() == 42
@@ -40,8 +40,8 @@ class OfficeConnectionSettingsTest {
 
     }
     @Test void publicResponseNeverContainsSecrets() throws Exception {
-        var mapper = org.mapstruct.factory.Mappers.getMapper(com.thinkfree.drive.api.v1.config.converter.ConfigResponseConverter.class);
-        var data = com.thinkfree.drive.systemconfig.data.OfficeData.builder().officeConnectionType("none")
+        var mapper = org.mapstruct.factory.Mappers.getMapper(com.stowbase.api.v1.config.converter.ConfigResponseConverter.class);
+        var data = com.stowbase.systemconfig.data.OfficeData.builder().officeConnectionType("none")
             .officeTicketServiceToken("private-ticket-token").officeHttpStorageRequestJwtSecret("private-storage-key").build();
         var json = new tools.jackson.databind.ObjectMapper().writeValueAsString(mapper.toOfficeResponse(data));
         assertFalse(json.contains("private-"));
@@ -65,20 +65,20 @@ class OfficeConnectionSettingsTest {
             assertFalse(valid(new OfficeUpdateRequest("https://office.test","ticket","token","k".repeat(32),"onPremise",name)));
     }
     @Test void configuredNameReplacesTenantDefaultAndMissingNameUsesTenantNumber() {
-        var query=org.mockito.Mockito.mock(com.thinkfree.drive.systemconfig.repository.SystemConfigQueryRepository.class);
-        var find=new com.thinkfree.drive.systemconfig.service.SystemConfigFindService(query);
+        var query=org.mockito.Mockito.mock(com.stowbase.systemconfig.repository.SystemConfigQueryRepository.class);
+        var find=new com.stowbase.systemconfig.service.SystemConfigFindService(query);
         org.mockito.Mockito.when(query.findByTenantAndSettingConfigKeys(org.mockito.ArgumentMatchers.eq(42),org.mockito.ArgumentMatchers.anyList()))
             .thenReturn(java.util.List.of());
         assertEquals("42",find.findOfficeConfig(42).getOfficeHttpStorageAdapterName());
         org.mockito.Mockito.when(query.findByTenantAndSettingConfigKeys(org.mockito.ArgumentMatchers.eq(42),org.mockito.ArgumentMatchers.anyList()))
-            .thenReturn(java.util.List.of(new com.thinkfree.drive.systemconfig.data.SystemConfigValueData("office_http_storage_adapter_name","storage-uuid")));
+            .thenReturn(java.util.List.of(new com.stowbase.systemconfig.data.SystemConfigValueData("office_http_storage_adapter_name","storage-uuid")));
         assertEquals("storage-uuid",find.findOfficeConfig(42).getOfficeHttpStorageAdapterName());
     }
     @Test void storesAdapterNameAndOmittedNamePreservesCurrentSetting() {
-        var repository=org.mockito.Mockito.mock(com.thinkfree.drive.systemconfig.repository.SystemConfigRepository.class);
-        var find=org.mockito.Mockito.mock(com.thinkfree.drive.systemconfig.service.SystemConfigFindService.class);
-        org.mockito.Mockito.when(find.findOfficeConfig(42)).thenReturn(com.thinkfree.drive.systemconfig.data.OfficeData.builder().officeHttpStorageAdapterName("existing-id").build());
-        var service=new com.thinkfree.drive.systemconfig.service.SystemConfigService(repository,null,find,new com.thinkfree.drive.accessrestriction.cache.AccessPolicyCache());
+        var repository=org.mockito.Mockito.mock(com.stowbase.systemconfig.repository.SystemConfigRepository.class);
+        var find=org.mockito.Mockito.mock(com.stowbase.systemconfig.service.SystemConfigFindService.class);
+        org.mockito.Mockito.when(find.findOfficeConfig(42)).thenReturn(com.stowbase.systemconfig.data.OfficeData.builder().officeHttpStorageAdapterName("existing-id").build());
+        var service=new com.stowbase.systemconfig.service.SystemConfigService(repository,null,find,new com.stowbase.accessrestriction.cache.AccessPolicyCache());
         service.upsertOffice(42,7,new OfficeUpdateRequest("https://office.test","ticket","token","k".repeat(32),"onPremise","storage-id"));
         org.mockito.Mockito.verify(repository).upsertBatch(org.mockito.ArgumentMatchers.argThat(rows->rows.stream().anyMatch(r->r.getSettingKey().equals("office_http_storage_adapter_name")&&r.getValueText().equals("storage-id"))));
         service.upsertOffice(42,7,new OfficeUpdateRequest("https://office.test","ticket","token","k".repeat(32),"onPremise"));

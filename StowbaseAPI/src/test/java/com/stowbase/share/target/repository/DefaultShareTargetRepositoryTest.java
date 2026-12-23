@@ -1,26 +1,26 @@
-package com.thinkfree.drive.share.target.repository;
+package com.stowbase.share.target.repository;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.query.ShareTargetNearestFindQuery;
-import com.thinkfree.drive.share.repository.ShareRepository;
-import com.thinkfree.drive.share.target.data.*;
-import com.thinkfree.drive.share.target.entity.ShareTarget;
-import com.thinkfree.drive.share.target.enums.ShareTargetSortField;
-import com.thinkfree.drive.share.target.key.ShareTargetDeleteKey;
-import com.thinkfree.drive.share.target.query.*;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.query.ShareTargetNearestFindQuery;
+import com.stowbase.share.repository.ShareRepository;
+import com.stowbase.share.target.data.*;
+import com.stowbase.share.target.entity.ShareTarget;
+import com.stowbase.share.target.enums.ShareTargetSortField;
+import com.stowbase.share.target.key.ShareTargetDeleteKey;
+import com.stowbase.share.target.query.*;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -50,8 +50,8 @@ class DefaultShareTargetRepositoryTest extends RepositoryTest {
 
     private static final int SUPER_ADMIN = 1;
     private static final int ADMIN = 2;
-    private static final Instant D1 = DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0));
-    private static final Instant D2 = DriveTime.toInstant(LocalDateTime.of(2026, 1, 2, 0, 0, 0));
+    private static final Instant D1 = StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0));
+    private static final Instant D2 = StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 2, 0, 0, 0));
 
     @Autowired
     private ShareTargetRepository repository;
@@ -211,7 +211,7 @@ class DefaultShareTargetRepositoryTest extends RepositoryTest {
             Share sa = share(folderA, ShareType.SPECIFIC_USERS);
             Share sb = share(fileB, ShareType.SPECIFIC_USERS);
             Share sc = share(fileC, ShareType.SPECIFIC_USERS);
-            repository.insertAll(List.of(target(sa, t1.getUserSeq(), D1, false), target(sb, t1.getUserSeq(), D2, false), target(sc, t1.getUserSeq(), DriveTime.toInstant(LocalDateTime.of(2026, 1, 3, 0, 0, 0)), false),
+            repository.insertAll(List.of(target(sa, t1.getUserSeq(), D1, false), target(sb, t1.getUserSeq(), D2, false), target(sc, t1.getUserSeq(), StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 3, 0, 0, 0)), false),
                     target(sb, t2.getUserSeq(), D1, false)));
         }
 
@@ -242,11 +242,11 @@ class DefaultShareTargetRepositoryTest extends RepositoryTest {
 
             assertThat(queryRepository.findAll(list(t2.getUserSeq(), 10).build())).extracting(ShareTargetData::getResourceName).containsExactly("beta.txt");
             assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).resourceType(ResourceType.FOLDER).build())).extracting(ShareTargetData::getResourceName).containsExactly("alpha");
-            assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).fileType(com.thinkfree.drive.common.search.enums.FileType.PDF).build())).extracting(ShareTargetData::getResourceName).containsExactly("gamma.pdf");
+            assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).fileType(com.stowbase.common.search.enums.FileType.PDF).build())).extracting(ShareTargetData::getResourceName).containsExactly("gamma.pdf");
             assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).userId("admin").build())).hasSize(3);
             assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).userId("nobody").build())).isEmpty();
-            assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).from(DriveTime.startOfDay(java.time.LocalDate.now(DriveTime.zone()))).to(DriveTime.endExclusive(java.time.LocalDate.now(DriveTime.zone()))).build())).as("리소스 수정일 = 오늘").hasSize(3);
-            assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).from(DriveTime.startOfDay(java.time.LocalDate.of(2000, 1, 1))).to(DriveTime.endExclusive(java.time.LocalDate.of(2000, 1, 2))).build())).isEmpty();
+            assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).from(StowbaseTime.startOfDay(java.time.LocalDate.now(StowbaseTime.zone()))).to(StowbaseTime.endExclusive(java.time.LocalDate.now(StowbaseTime.zone()))).build())).as("리소스 수정일 = 오늘").hasSize(3);
+            assertThat(queryRepository.findAll(list(t1.getUserSeq(), 10).from(StowbaseTime.startOfDay(java.time.LocalDate.of(2000, 1, 1))).to(StowbaseTime.endExclusive(java.time.LocalDate.of(2000, 1, 2))).build())).isEmpty();
             assertThat(queryRepository.findAll(ShareTargetListQuery.builder().userSeq(t1.getUserSeq()).isDelete(true).page(CursorPaginationQuery.of(null, null, null, 10)).build())).as("휴지통 기준").isEmpty();
 
             jdbc.update("UPDATE tb_user SET status = 'DELETED' WHERE user_seq = ?", ADMIN);

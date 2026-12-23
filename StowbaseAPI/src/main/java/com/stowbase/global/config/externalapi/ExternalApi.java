@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.config.externalapi;
+package com.stowbase.global.config.externalapi;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

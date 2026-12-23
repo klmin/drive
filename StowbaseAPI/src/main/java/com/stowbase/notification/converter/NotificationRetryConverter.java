@@ -1,8 +1,8 @@
-package com.thinkfree.drive.notification.converter;
+package com.stowbase.notification.converter;
 
-import com.thinkfree.drive.notification.dto.NotificationQuotaExceededDto;
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.event.enums.ActionType;
+import com.stowbase.notification.dto.NotificationQuotaExceededDto;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.event.enums.ActionType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

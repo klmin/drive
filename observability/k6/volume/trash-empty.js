@@ -3,7 +3,7 @@
 // env: U(사용자 번호, 기본 18), OTHERS(다른 사용자 VU 수, 기본 14) — 기본값이면 VU 1~17 이라 U 와 겹치지 않는다
 import { sleep } from 'k6';
 import { Trend } from 'k6/metrics';
-import { login, request, data, userId } from '../lib/drive.js';
+import { login, request, data, userId } from '../lib/stowbase.js';
 import { browse } from '../flows/browse.js';
 
 const U = parseInt(__ENV.U || '18');

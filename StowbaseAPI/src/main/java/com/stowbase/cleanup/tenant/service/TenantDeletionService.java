@@ -1,7 +1,7 @@
-package com.thinkfree.drive.cleanup.tenant.service;
+package com.stowbase.cleanup.tenant.service;
 
-import com.thinkfree.drive.cleanup.user.service.UserPermanentDeletionService;
-import com.thinkfree.drive.tenant.service.TenantService;
+import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
+import com.stowbase.tenant.service.TenantService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.systemconfig.service;
+package com.stowbase.systemconfig.service;
 
-import com.thinkfree.drive.accessrestriction.cache.AccessPolicyCache;
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.*;
-import com.thinkfree.drive.pii.policy.PiiSharePolicy;
-import com.thinkfree.drive.systemconfig.converter.SystemConfigConverter;
-import com.thinkfree.drive.systemconfig.entity.SystemConfig;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigRepository;
+import com.stowbase.accessrestriction.cache.AccessPolicyCache;
+import com.stowbase.api.v1.admin.systemconfig.request.*;
+import com.stowbase.pii.policy.PiiSharePolicy;
+import com.stowbase.systemconfig.converter.SystemConfigConverter;
+import com.stowbase.systemconfig.entity.SystemConfig;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
+import com.stowbase.systemconfig.repository.SystemConfigRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

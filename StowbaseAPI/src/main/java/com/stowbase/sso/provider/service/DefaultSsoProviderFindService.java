@@ -1,19 +1,19 @@
-package com.thinkfree.drive.sso.provider.service;
+package com.stowbase.sso.provider.service;
 
-import com.thinkfree.drive.sso.protocol.data.SsoLoginConfigData;
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
-import com.thinkfree.drive.sso.protocol.factory.SsoProtocolQueryFactory;
-import com.thinkfree.drive.sso.protocol.registry.SsoProtocolRegistry;
-import com.thinkfree.drive.sso.provider.converter.SsoProviderConverter;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
-import com.thinkfree.drive.sso.provider.exception.SsoProviderErrorCode;
-import com.thinkfree.drive.sso.provider.query.SsoProviderListQuery;
-import com.thinkfree.drive.sso.provider.repository.SsoProviderQueryRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.sso.protocol.data.SsoLoginConfigData;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.protocol.factory.SsoProtocolQueryFactory;
+import com.stowbase.sso.protocol.registry.SsoProtocolRegistry;
+import com.stowbase.sso.provider.converter.SsoProviderConverter;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.data.SsoProviderDetailData;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
+import com.stowbase.sso.provider.query.SsoProviderListQuery;
+import com.stowbase.sso.provider.repository.SsoProviderQueryRepository;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,7 +41,7 @@ public class DefaultSsoProviderFindService implements SsoProviderFindService{
     public SsoProviderData findById(int ssoProviderSeq) {
         var ssoProviderFindQuery = ssoProviderConverter.toSsoProviderFindQuery(ssoProviderSeq);
         var data = ssoProviderQueryRepository.findById(ssoProviderFindQuery);
-        DriveAssert.throwIfNull(data, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
+        StowbaseAssert.throwIfNull(data, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
         return data;
     }
 
@@ -93,14 +93,14 @@ public class DefaultSsoProviderFindService implements SsoProviderFindService{
     @Override
     public SsoLoginConfigData findActiveByTenantAndProtocolOrThrow(int tenantSeq, SsoProviderProtocolType protocolType) {
         var provider = findActiveByTenantAndProtocolOrNull(tenantSeq, protocolType);
-        DriveAssert.throwIfNull(provider, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
+        StowbaseAssert.throwIfNull(provider, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
         return loadLoginConfig(provider.getSsoProviderSeq(), protocolType);
     }
 
     @Override
     public SsoLoginConfigData findActiveByGlobalAndProtocolOrThrow(SsoProviderProtocolType protocolType) {
         var provider = findActiveByGlobalAndProtocolOrNull(protocolType);
-        DriveAssert.throwIfNull(provider, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
+        StowbaseAssert.throwIfNull(provider, SsoProviderErrorCode.SSO_PROVIDER_NOT_FOUND);
         return loadLoginConfig(provider.getSsoProviderSeq(), protocolType);
     }
 

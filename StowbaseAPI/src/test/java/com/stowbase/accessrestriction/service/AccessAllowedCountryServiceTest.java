@@ -1,14 +1,14 @@
-package com.thinkfree.drive.accessrestriction.service;
+package com.stowbase.accessrestriction.service;
 
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.accessrestriction.repository.AccessAllowedCountryRepository;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.accessrestriction.repository.AccessAllowedCountryRepository;
+import com.stowbase.global.exception.ApiRuntimeException;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -16,7 +16,7 @@ import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @DisplayName("AccessAllowedCountryService 통합테스트")
 class AccessAllowedCountryServiceTest {
 

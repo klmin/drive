@@ -257,11 +257,8 @@ const SuperAdminAuthLayout = ({ children, loading }: SuperAdminAuthLayoutProps) 
                     }}
                 >
                     <Typography sx={{ fontSize: 18, fontWeight: 500, lineHeight: '24px' }}>
-                        <Box component="span" sx={{ color: palette.sidebar_text_primary }}>
-                            Thinkfree{' '}
-                        </Box>
                         <Box component="span" sx={{ color: palette.sidebar_primary }}>
-                            Drive
+                            Stowbase
                         </Box>
                     </Typography>
                     <Typography variant="caption" color={palette.sidebar_text_secondary}>

@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.common.loginsetting.request;
+package com.stowbase.api.v1.common.loginsetting.request;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.thinkfree.drive.sso.protocol.jwt.enums.KeySourceType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.protocol.jwt.enums.KeySourceType;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validation;
 import java.util.Set;

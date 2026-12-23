@@ -1,8 +1,8 @@
-# DriveFront TypeScript 전환
+# StowbaseFront TypeScript 전환
 
 ## 0. 왜, 무엇을
 
-DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router, `output: 'export'`) · MUI 7 · use-intl 4 다. 타입이 없어서 생기는 문제는 두 가지다.
+StowbaseFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router, `output: 'export'`) · MUI 7 · use-intl 4 다. 타입이 없어서 생기는 문제는 두 가지다.
 
 | 문제 | 예 | TS 로 |
 |---|---|---|
@@ -72,13 +72,13 @@ DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router
 
 ```json
 "typecheck": "next typegen && tsc --noEmit",
-"api:types": "openapi-typescript ../docs/openapi/drive-api.json -o types/api.gen.ts && openapi-typescript ../docs/openapi/drive-public-api.json -o types/public-api.gen.ts"
+"api:types": "openapi-typescript ../docs/openapi/stowbase-api.json -o types/api.gen.ts && openapi-typescript ../docs/openapi/stowbase-public-api.json -o types/public-api.gen.ts"
 ```
 
 - `next typegen`(15.5+)이 `next-env.d.ts`·`.next/types` 를 만든다. 이것 없이 `tsc` 만 돌리면 새 체크아웃(CI)에서 실패하고 로컬(`.next` 가 남아 있음)에서만 통과한다.
 - CI `frontend` 잡: API 타입 drift(1단계) → `npm run lint` → `npm run typecheck` → 테스트 → `npm run build`.
 - `next build` 는 타입 오류로도 실패한다(기본값). `ignoreBuildErrors` 는 쓰지 않는다.
-- `.githooks/pre-push`: DriveFront 가 바뀌면 lint 와 함께 typecheck. 1단계부터 `docs/openapi` 변경도 프론트 검사를 켜고, API 타입 drift(§3-1)를 먼저 본다.
+- `.githooks/pre-push`: StowbaseFront 가 바뀌면 lint 와 함께 typecheck. 1단계부터 `docs/openapi` 변경도 프론트 검사를 켜고, API 타입 drift(§3-1)를 먼저 본다.
 
 ### 2-3. ESLint
 
@@ -97,7 +97,7 @@ DriveFront 는 JS(소스 300여 파일)에 React 19 · Next.js 15.5(Pages Router
 0단계에서 할 것(2단계 첫 PR 의 선행 조건):
 1. vm 기반 두 테스트를 일반 `import` 로 바꾼다(로더 훅으로 `@/` 해석).
 2. 로더 훅(`tests/scripts/support/hooks.mjs`, 테스트 공용): `@/x` 를 `x.ts` → `x.js` → `x/index.*` 순으로 찾고, `.ts` 는 `format: 'module-typescript'`. `.tsx` 는 Node 가 타입을 지우지 못하므로 후보에 넣지 않는다. 가짜 모듈은 `register` 의 `data.mocks` 로 받는다.
-3. **Node 버전 정렬.** Node 타입 제거는 22.6+ 에서 `--experimental-strip-types` 플래그가 필요하고 22.18+ 부터 기본으로 켜진다. CI·Gradle 배포 빌드는 22.12.0, 로컬은 그보다 높아서 **로컬은 통과하고 CI 만 실패**한다. CI·`build.gradle.kts` 의 Node 를 22.18+ 로 올리거나, `node --test` 를 부르는 곳(ci.yml, pre-push)에 플래그를 넣는다. → **Node 를 올린다**(플래그는 잊기 쉽다). 0단계에서 22.23.5 로 올리고 `DriveFront/.nvmrc`(CI 가 읽는다)·`package.json` `engines` 에 적었다. 로더는 타입 제거가 없는 Node 에서 이유를 말하고 실패한다.
+3. **Node 버전 정렬.** Node 타입 제거는 22.6+ 에서 `--experimental-strip-types` 플래그가 필요하고 22.18+ 부터 기본으로 켜진다. CI·Gradle 배포 빌드는 22.12.0, 로컬은 그보다 높아서 **로컬은 통과하고 CI 만 실패**한다. CI·`build.gradle.kts` 의 Node 를 22.18+ 로 올리거나, `node --test` 를 부르는 곳(ci.yml, pre-push)에 플래그를 넣는다. → **Node 를 올린다**(플래그는 잊기 쉽다). 0단계에서 22.23.5 로 올리고 `StowbaseFront/.nvmrc`(CI 가 읽는다)·`package.json` `engines` 에 적었다. 로더는 타입 제거가 없는 Node 에서 이유를 말하고 실패한다.
 4. 규칙: Node 타입 제거는 `.tsx` 를 지원하지 않고 tsconfig `paths` 도 모른다. **테스트가 닿는 모듈은 `.ts`(JSX 없음)이고, import 는 `@/` 로만**(상대 import 는 확장자 문제로 해석 실패). 타입 import 는 `import type`(`verbatimModuleSyntax` 가 강제).
 
 테스트가 늘어 jsdom·컴포넌트 테스트가 필요해지면 Vitest 로 옮기는 것을 그때 판단한다.
@@ -177,7 +177,7 @@ export const startConversation = async (question: string, scope: Scope[] = []) =
 
 ### 3-3. nullability (1b)
 
-1b 전에는 `drive-api.json` 의 스키마 300여 개 중 일부에만 `required` 가 있었고, `null` 을 표기한 속성은 없었다. 그래서 생성 타입은 거의 모든 필드가 `?:`(undefined)였고, 서버가 실제로 보내는 `null` 은 타입에 나타나지 않았다. 이것은 `strictNullChecks` 로 얻으려던 이득과 맞지 않는다.
+1b 전에는 `stowbase-api.json` 의 스키마 300여 개 중 일부에만 `required` 가 있었고, `null` 을 표기한 속성은 없었다. 그래서 생성 타입은 거의 모든 필드가 `?:`(undefined)였고, 서버가 실제로 보내는 `null` 은 타입에 나타나지 않았다. 이것은 `strictNullChecks` 로 얻으려던 이득과 맞지 않는다.
 
 **결정: 전역 규칙 + 예외.** DTO 를 하나씩 표기하지 않고 `global/config/RecordNullabilityCustomizer` 한 곳에서 표기한다. 프론트에서 타입을 덮어쓰지 않는다.
 - 사실: Jackson 은 record 의 null 컴포넌트도 `"key": null` 로 쓴다(전역 inclusion 설정이 없다). 그래서 응답 record 의 필드는 "항상 오고, 값은 null 일 수 있다".
@@ -228,7 +228,7 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 - use-intl(v4): 메시지 키를 타입으로 — `declare module 'use-intl' { interface AppConfig { Messages: typeof import('./messages/ko.json') } }`. 기준은 `ko.json`, en·es 키가 ko 와 같은지는 기존 메시지 검사(`add-message` 스킬)로 맞춘다. 없는 키가 컴파일 오류가 된다.
 - 전환 PR 마다 확인: `npm run build`(정적 export), 해당 화면 스모크(또는 MSW 모드), 테스트.
 
-순서: **자주 바뀌는 화면부터**(git 변경 횟수 기준). 1순위인 `components/common/dialog`(34파일, 약 15,000줄)는 drive·admin 화면이 쓰는 아래쪽 코드이기도 해서 먼저 옮기고, 셋으로 나눈다.
+순서: **자주 바뀌는 화면부터**(git 변경 횟수 기준). 1순위인 `components/common/dialog`(34파일, 약 15,000줄)는 stowbase·admin 화면이 쓰는 아래쪽 코드이기도 해서 먼저 옮기고, 셋으로 나눈다.
 - (3-1) 파일 작업: 업로드·복사·이동·폴더 정리·버전·미리보기와 공용 Alert·GlobalDialog
 - (3-2) 공유: FileShareDialog
 - (3-3) 계정·관리: 사용자·비밀번호·API Key·IdP·테넌트·그룹
@@ -251,10 +251,10 @@ PR 은 셋으로 나눈다: (A) `constants`·`utils/api`·`apis/*` — 끝남(#1
 
 | 대상 | 바꿀 것 |
 |---|---|
-| `AGENTS.md` | 프로젝트 맥락에 "DriveFront: TypeScript(전환 중, allowJs)", 명령에 `typecheck`·`api:types`, 생성 타입 손대지 않기, 테스트가 닿는 모듈 규칙(§2-4) |
-| `.claude/hooks/guard-files.sh`·`guard-bash.sh` | `DriveFront/types/*.gen.ts` 보호(`guard-bash` 는 `PROTECTED_TREES`·판정 함수) + **`test-hooks.sh` 사례 추가** |
+| `AGENTS.md` | 프로젝트 맥락에 "StowbaseFront: TypeScript(전환 중, allowJs)", 명령에 `typecheck`·`api:types`, 생성 타입 손대지 않기, 테스트가 닿는 모듈 규칙(§2-4) |
+| `.claude/hooks/guard-files.sh`·`guard-bash.sh` | `StowbaseFront/types/*.gen.ts` 보호(`guard-bash` 는 `PROTECTED_TREES`·판정 함수) + **`test-hooks.sh` 사례 추가** |
 | ~~`.claude/hooks/remind-api-types.sh`(새로)~~ | 1단계에서 기존 `remind-openapi.sh` 문구에 합쳤다(§3 머리말) |
-| `.githooks/pre-push` | DriveFront 또는 `docs/openapi` 변경 시 typecheck·drift |
+| `.githooks/pre-push` | StowbaseFront 또는 `docs/openapi` 변경 시 typecheck·drift |
 | CI `frontend` | 경로 필터에 `docs/openapi/`, typecheck, drift, Node 22.18+ |
 | `.claude/skills/add-message` | use-intl 타입 기준(ko.json) |
 | 리뷰 가이드 | 프론트 항목에 "`any`·`as` 단언으로 생성 타입을 우회하는지", "`next/router`·`next/link` 직접 사용" 추가 |

@@ -1,10 +1,10 @@
-package com.thinkfree.drive.document.converter;
+package com.stowbase.document.converter;
 
-import com.thinkfree.drive.document.dto.DocumentCreateDto;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
-import com.thinkfree.drive.util.file.FileExtractResult;
-import com.thinkfree.drive.util.ResourceUtil;
+import com.stowbase.document.dto.DocumentCreateDto;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.enums.ResourceSaveType;
+import com.stowbase.util.file.FileExtractResult;
+import com.stowbase.util.ResourceUtil;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

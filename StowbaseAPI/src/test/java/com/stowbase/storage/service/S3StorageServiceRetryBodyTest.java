@@ -1,11 +1,11 @@
-package com.thinkfree.drive.storage.service;
+package com.stowbase.storage.service;
 
-import com.thinkfree.drive.storage.config.S3ClientConfig;
-import com.thinkfree.drive.storage.enums.StorageType;
-import com.thinkfree.drive.storage.properties.S3ConnectionProperty;
-import com.thinkfree.drive.storage.properties.S3HttpClientProperty;
-import com.thinkfree.drive.storage.properties.StorageProperty;
-import com.thinkfree.drive.storage.util.ReopenableInputStream;
+import com.stowbase.storage.config.S3ClientConfig;
+import com.stowbase.storage.enums.StorageType;
+import com.stowbase.storage.properties.S3ConnectionProperty;
+import com.stowbase.storage.properties.S3HttpClientProperty;
+import com.stowbase.storage.properties.StorageProperty;
+import com.stowbase.storage.util.ReopenableInputStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

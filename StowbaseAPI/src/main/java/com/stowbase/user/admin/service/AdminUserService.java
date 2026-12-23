@@ -1,10 +1,10 @@
-package com.thinkfree.drive.user.admin.service;
+package com.stowbase.user.admin.service;
 
-import com.thinkfree.drive.license.service.LicenseService.SeatPolicy;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.admin.result.AdminUserInsertResult;
-import com.thinkfree.drive.user.admin.dto.AdminUserBulkUpdateDto;
-import com.thinkfree.drive.user.query.UserDeleteMarkQuery;
+import com.stowbase.license.service.LicenseService.SeatPolicy;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.admin.result.AdminUserInsertResult;
+import com.stowbase.user.admin.dto.AdminUserBulkUpdateDto;
+import com.stowbase.user.query.UserDeleteMarkQuery;
 
 import java.util.List;
 

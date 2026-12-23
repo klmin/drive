@@ -1,18 +1,18 @@
-package com.thinkfree.drive.api.v1.share.controller;
+package com.stowbase.api.v1.share.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.share.request.*;
-import com.thinkfree.drive.api.v1.share.response.ShareDetailResponse;
-import com.thinkfree.drive.api.v1.share.response.ShareLinkAccessResponse;
-import com.thinkfree.drive.api.v1.share.response.ShareTypesResponse;
-import com.thinkfree.drive.api.v1.share.response.ShareUserListResponse;
-import com.thinkfree.drive.api.v1.share.response.ShareUserSearchResponse;
-import com.thinkfree.drive.api.v1.share.target.request.ShareTargetRequestItem;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.share.request.*;
+import com.stowbase.api.v1.share.response.ShareDetailResponse;
+import com.stowbase.api.v1.share.response.ShareLinkAccessResponse;
+import com.stowbase.api.v1.share.response.ShareTypesResponse;
+import com.stowbase.api.v1.share.response.ShareUserListResponse;
+import com.stowbase.api.v1.share.response.ShareUserSearchResponse;
+import com.stowbase.api.v1.share.target.request.ShareTargetRequestItem;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -43,9 +43,9 @@ public class ShareControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq = 859, tenantSeq = 1)
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void save() throws InterruptedException {
-        //setTestHost("test6.drive.thinkfree.com");
+        //setTestHost("test6.stowbase.example.com");
         Long rs = 40103L;
         ShareType st = ShareType.PUBLIC_LINK;
         Boolean cv = true;
@@ -75,9 +75,9 @@ public class ShareControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq = 859)
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void update() throws InterruptedException {
-        //setTestHost("test6.drive.thinkfree.com");
+        //setTestHost("test6.stowbase.example.com");
         Long shareSeq = 1116L;
         ShareType st = ShareType.SPECIFIC_USERS;
         Boolean cv = true;
@@ -105,7 +105,7 @@ public class ShareControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq = 21, tenantSeq = 1)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void detail(){
         
         Long shareSeq = 1116L;
@@ -124,9 +124,9 @@ public class ShareControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq = 859)
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void delete(){
-        //setTestHost("test5.drive.thinkfree.com");
+        //setTestHost("test5.stowbase.example.com");
         Long shareSeq = 1110L;
 
         ApiResponse<ShareDetailResponse> response = deleteForObject(shareSeq.toString(), null,  new TypeReference<>() {}, status().isOk());
@@ -138,10 +138,10 @@ public class ShareControllerTest extends AbstractMvcTest {
 
     @WithMockUserCustom(userSeq = 21, tenantSeq = 1)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void searchUsers() {
-        //setTestHost("test6.drive.thinkfree.com");
-        String searchKeyword = "thinkfree.com";
+        //setTestHost("test6.stowbase.example.com");
+        String searchKeyword = "example.com";
 //        Long shareSeq = 36L;
         Long shareSeq = 1116L;
         Integer ss = 859;
@@ -155,11 +155,11 @@ public class ShareControllerTest extends AbstractMvcTest {
 
     @WithMockUserCustom(userSeq = 21, tenantSeq = 1)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void findShareUsers(){
         
         
-        //setTestHost("test6.drive.thinkfree.com");
+        //setTestHost("test6.stowbase.example.com");
         Long shareSeq = 1116L;
         Integer ss = 859;
         String url = StringUtil.buildUrl(shareSeq, "users");
@@ -177,9 +177,9 @@ public class ShareControllerTest extends AbstractMvcTest {
     @WithMockUserCustom(userSeq = 21, tenantSeq = 1)
     //@WithAnonymousUser
     @Test
-    @Disabled("dev DB 고정 데이터 의존(SHARE_007) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(SHARE_007) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void accessLink_loggedIn(){
-        //setTestHost("test6.drive.thinkfree.com");
+        //setTestHost("test6.stowbase.example.com");
         String token = "XGBYGrv8OeTJeKM7";
         String url = StringUtil.buildUrl("link", token);
 
@@ -193,9 +193,9 @@ public class ShareControllerTest extends AbstractMvcTest {
 
     @org.springframework.security.test.context.support.WithAnonymousUser
     @Test
-    @Disabled("dev DB 고정 데이터 의존(SHARE_007) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(SHARE_007) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void accessLink_notLoggedIn(){
-        setTestHost("test6.drive.thinkfree.com");
+        setTestHost("test6.stowbase.example.com");
         String token = "Pax9kAckCDYdJxYv";
         String url = StringUtil.buildUrl("link", token);
 
@@ -209,9 +209,9 @@ public class ShareControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq = 902, tenantSeq = 1)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void availableShareTypes(){
-        //setTestHost("test6.drive.thinkfree.com");
+        //setTestHost("test6.stowbase.example.com");
         Long resourceSeq = 40060L;
         Integer ss = null;
         String url = StringUtil.buildUrl(resourceSeq, "share-types");

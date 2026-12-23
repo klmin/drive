@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.jpa.audit;
+package com.stowbase.global.jpa.audit;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
+import com.stowbase.global.jdbc.JdbcAudit;
 
 import java.time.Instant;
 

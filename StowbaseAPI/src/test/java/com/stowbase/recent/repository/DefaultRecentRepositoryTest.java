@@ -1,26 +1,26 @@
-package com.thinkfree.drive.recent.repository;
+package com.stowbase.recent.repository;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.recent.data.RecentData;
-import com.thinkfree.drive.recent.entity.Recent;
-import com.thinkfree.drive.recent.query.*;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.share.entity.Share;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.repository.ShareRepository;
-import com.thinkfree.drive.starred.entity.Starred;
-import com.thinkfree.drive.starred.repository.StarredRepository;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.recent.data.RecentData;
+import com.stowbase.recent.entity.Recent;
+import com.stowbase.recent.query.*;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.share.entity.Share;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.repository.ShareRepository;
+import com.stowbase.starred.entity.Starred;
+import com.stowbase.starred.repository.StarredRepository;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -50,9 +50,9 @@ class DefaultRecentRepositoryTest extends RepositoryTest {
 
     private static final int SUPER_ADMIN = 1;
     private static final int ADMIN = 2;
-    private static final Instant D1 = DriveTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0));
-    private static final Instant D2 = DriveTime.toInstant(LocalDateTime.of(2026, 1, 2, 0, 0, 0));
-    private static final Instant D3 = DriveTime.toInstant(LocalDateTime.of(2026, 1, 3, 0, 0, 0));
+    private static final Instant D1 = StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 1, 0, 0, 0));
+    private static final Instant D2 = StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 2, 0, 0, 0));
+    private static final Instant D3 = StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 3, 0, 0, 0));
 
     @Autowired
     private RecentRepository repository;
@@ -196,7 +196,7 @@ class DefaultRecentRepositoryTest extends RepositoryTest {
             assertThat(queryRepository.findAll(list(ADMIN, 10).fileType(FileType.PDF).build())).extracting(RecentData::getResourceName).containsExactly("gamma.pdf");
             assertThat(queryRepository.findAll(list(ADMIN, 10).userId("admin").build())).hasSize(3);
             assertThat(queryRepository.findAll(list(ADMIN, 10).userId("nobody").build())).isEmpty();
-            assertThat(queryRepository.findAll(list(ADMIN, 10).from(DriveTime.startOfDay(LocalDate.of(2026, 1, 2))).to(DriveTime.endExclusive(LocalDate.of(2026, 1, 3))).build())).as("열람일 범위").extracting(RecentData::getResourceName).containsExactly("beta.txt", "gamma.pdf");
+            assertThat(queryRepository.findAll(list(ADMIN, 10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 1, 2))).to(StowbaseTime.endExclusive(LocalDate.of(2026, 1, 3))).build())).as("열람일 범위").extracting(RecentData::getResourceName).containsExactly("beta.txt", "gamma.pdf");
             assertThat(queryRepository.findAll(RecentListQuery.builder().userSeq(ADMIN).isDelete(true).page(CursorPaginationQuery.of(null, null, null, 10)).build())).as("휴지통 기준").isEmpty();
 
             List<RecentData> p1 = queryRepository.findAll(list(ADMIN, 2).build());
@@ -230,9 +230,9 @@ class DefaultRecentRepositoryTest extends RepositoryTest {
             setRecentDate(midnight, "2026-01-04 00:00:00+09");
             setRecentDate(early, "2026-01-03 00:00:00+09");
 
-            assertThat(queryRepository.findAll(list(ADMIN, 10).from(DriveTime.startOfDay(LocalDate.of(2026, 1, 3))).to(DriveTime.endExclusive(LocalDate.of(2026, 1, 3))).build()))
+            assertThat(queryRepository.findAll(list(ADMIN, 10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 1, 3))).to(StowbaseTime.endExclusive(LocalDate.of(2026, 1, 3))).build()))
                     .extracting(RecentData::getResourceName).containsExactlyInAnyOrder("late.txt", "early.txt");
-            assertThat(queryRepository.findAll(list(ADMIN, 10).from(DriveTime.startOfDay(LocalDate.of(2026, 1, 4))).to(DriveTime.endExclusive(LocalDate.of(2026, 1, 4))).build()))
+            assertThat(queryRepository.findAll(list(ADMIN, 10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 1, 4))).to(StowbaseTime.endExclusive(LocalDate.of(2026, 1, 4))).build()))
                     .extracting(RecentData::getResourceName).containsExactly("midnight.txt");
         }
 

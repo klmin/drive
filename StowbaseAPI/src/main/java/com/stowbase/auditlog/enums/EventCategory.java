@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.enums;
+package com.stowbase.auditlog.enums;
 
 public enum EventCategory {
     LOGIN,

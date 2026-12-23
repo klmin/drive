@@ -1,6 +1,6 @@
-package com.thinkfree.drive.oauth2.connection.service;
+package com.stowbase.oauth2.connection.service;
 
-import com.thinkfree.drive.oauth2.connection.dto.OAuth2ClientConnectionData;
+import com.stowbase.oauth2.connection.dto.OAuth2ClientConnectionData;
 
 import java.util.List;
 import java.util.Set;

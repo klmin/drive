@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
@@ -13,15 +13,15 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.docai.llm.LlmOutputTruncatedException;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.docai.llm.LlmOutputTruncatedException;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.user.enums.RoleType;
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -45,7 +45,7 @@ import org.testcontainers.kafka.KafkaContainer;
  * 분류 E2E — outbox → Kafka → 추출 → 분류. LLM 자리에는 가짜 분류기를 둔다.
  * OpenSearch 는 일부러 띄우지 않는다 — 색인이 죽어도 분류는 따로 돈다. 워커가 다른 트랜잭션에서 돌므로 커밋하고 직접 지운다.
  */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class DocumentLabelPipelineIntegrationTest {
 
@@ -55,20 +55,20 @@ class DocumentLabelPipelineIntegrationTest {
     private static final DocumentLabels REPORT = new DocumentLabels(DocumentType.REPORT, List.of());
 
     static final KafkaContainer KAFKA =
-            new KafkaContainer(System.getProperty("drive.test.kafka.image", "apache/kafka:4.1.1"));
+            new KafkaContainer(System.getProperty("stowbase.test.kafka.image", "apache/kafka:4.1.1"));
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
         KAFKA.start();
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
         registry.add("spring.kafka.admin.auto-create", () -> "true");
-        registry.add("drive.document.worker.enabled", () -> "true");
-        registry.add("drive.document.embedding.provider", () -> "hash");
-        registry.add("drive.document.index.url", () -> "http://localhost:1");
-        registry.add("drive.document.topic.partitions", () -> "1");
-        registry.add("drive.document.topic.retry-attempts", () -> "2");
-        registry.add("drive.document.topic.retry-initial-interval", () -> "100ms");
-        registry.add("drive.outbox.relay-interval", () -> "200ms");
+        registry.add("stowbase.document.worker.enabled", () -> "true");
+        registry.add("stowbase.document.embedding.provider", () -> "hash");
+        registry.add("stowbase.document.index.url", () -> "http://localhost:1");
+        registry.add("stowbase.document.topic.partitions", () -> "1");
+        registry.add("stowbase.document.topic.retry-attempts", () -> "2");
+        registry.add("stowbase.document.topic.retry-initial-interval", () -> "100ms");
+        registry.add("stowbase.outbox.relay-interval", () -> "200ms");
     }
 
     @MockitoBean
@@ -95,11 +95,11 @@ class DocumentLabelPipelineIntegrationTest {
 
     @BeforeAll
     void setUp() {
-        user = tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "label"));
+        user = tx.execute(s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "label"));
         receiver =
-                tx.execute(s -> DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "label-to"));
+                tx.execute(s -> StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "label-to"));
         tx.executeWithoutResult(s ->
-                systemConfigService.upsertDocumentAiStatus(DriveFixtures.DEFAULT_TENANT, true, DriveFixtures.ADMIN));
+                systemConfigService.upsertDocumentAiStatus(StowbaseFixtures.DEFAULT_TENANT, true, StowbaseFixtures.ADMIN));
     }
 
     @BeforeEach
@@ -126,7 +126,7 @@ class DocumentLabelPipelineIntegrationTest {
             jdbc.update("DELETE FROM tb_outbox_event");
             jdbc.update(
                     "DELETE FROM tb_system_config WHERE tenant_seq = ? AND setting_key = 'document_ai_status'",
-                    DriveFixtures.DEFAULT_TENANT);
+                    StowbaseFixtures.DEFAULT_TENANT);
         });
         storageKeys.forEach(storageService::delete);
     }
@@ -265,7 +265,7 @@ class DocumentLabelPipelineIntegrationTest {
     // ---------------------------------------------------------------- helpers
 
     private long file(String name) {
-        return tx.execute(s -> DriveFixtures.of(jdbc).file(user, null, name));
+        return tx.execute(s -> StowbaseFixtures.of(jdbc).file(user, null, name));
     }
 
     /** 내용 객체를 올리고 resource_save_name 을 그 키로 — 업로드 완료와 같은 상태 */

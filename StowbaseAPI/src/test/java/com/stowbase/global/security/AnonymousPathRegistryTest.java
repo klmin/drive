@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
+import com.stowbase.global.annotation.AnonymousAccessible;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;

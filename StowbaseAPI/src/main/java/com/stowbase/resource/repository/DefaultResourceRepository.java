@@ -1,19 +1,19 @@
-package com.thinkfree.drive.resource.repository;
+package com.stowbase.resource.repository;
 
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
 import static org.jooq.impl.DSL.max;
 import static org.jooq.impl.DSL.noCondition;
 import static org.jooq.impl.DSL.select;
 import static org.jooq.impl.DSL.when;
 
-import com.thinkfree.drive.global.jooq.JooqConditions;
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.resource.data.ResourceCopyNumbers;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.*;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.jooq.JooqConditions;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.resource.data.ResourceCopyNumbers;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.*;
+import com.stowbase.user.enums.UserStatus;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;

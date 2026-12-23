@@ -1,4 +1,4 @@
-package com.thinkfree.drive.pinnedfolder.query;
+package com.stowbase.pinnedfolder.query;
 
 import lombok.Builder;
 import lombok.Getter;

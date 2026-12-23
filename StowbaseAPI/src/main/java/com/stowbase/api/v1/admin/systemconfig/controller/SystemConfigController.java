@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.controller;
+package com.stowbase.api.v1.admin.systemconfig.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.*;
-import com.thinkfree.drive.api.v1.admin.systemconfig.response.*;
-import com.thinkfree.drive.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantRestriction;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.systemconfig.request.*;
+import com.stowbase.api.v1.admin.systemconfig.response.*;
+import com.stowbase.api.v1.admin.systemconfig.usecase.AdminSystemConfigUseCase;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantRestriction;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -45,7 +45,7 @@ public class SystemConfigController {
 
     @ExternalApi
     @Operation(summary = "Get Office integration settings",
-            description = "Returns the tenant's Office integration configuration. Drive masks managed connection values for system-managed single-account tenants.")
+            description = "Returns the tenant's Office integration configuration. Stowbase masks managed connection values for system-managed single-account tenants.")
     @TenantRestriction(TenantFeature.OFFICE_INFO_VIEW)
     @GetMapping("/office")
     public ResponseEntity<ApiResponse<OfficeResponse>> getOfficeConfig() {
@@ -67,7 +67,7 @@ public class SystemConfigController {
 
     @ExternalApi
     @Operation(summary = "Get storage configuration",
-            description = "Returns information about the storage configured for this Drive installation.")
+            description = "Returns information about the storage configured for this Stowbase installation.")
     @TenantRestriction(TenantFeature.STORAGE_INFO_VIEW)
     @GetMapping("/storage")
     public ResponseEntity<ApiResponse<StorageResponse>> getStorageInfo() {

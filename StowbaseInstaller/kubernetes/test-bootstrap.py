@@ -12,10 +12,10 @@ import time
 import uuid
 
 root = Path(__file__).resolve().parent
-original = root.parent / "thinkfree/TFD/template/database/postgres/init/initialize.sql"
+original = root.parent / "compose/stowbase/template/database/postgres/init/initialize.sql"
 before = hashlib.sha256(original.read_bytes()).hexdigest()
-image = os.environ.get("DRIVE_INIT_TEST_IMAGE", "postgres:18.6-alpine")
-server = "drive-bootstrap-test-" + uuid.uuid4().hex[:10]
+image = os.environ.get("STOWBASE_INIT_TEST_IMAGE", "postgres:18.6-alpine")
+server = "stowbase-bootstrap-test-" + uuid.uuid4().hex[:10]
 results = []
 
 def run(args, **kwargs):
@@ -28,7 +28,7 @@ def sql(db, text):
         raise RuntimeError(proc.stderr)
     return proc.stdout.strip()
 
-with tempfile.TemporaryDirectory(prefix="drive-bootstrap-test-") as tmp:
+with tempfile.TemporaryDirectory(prefix="stowbase-bootstrap-test-") as tmp:
     tmp = Path(tmp)
     env = tmp / "db.env"
     password = secrets.token_urlsafe(32)
@@ -98,7 +98,7 @@ with tempfile.TemporaryDirectory(prefix="drive-bootstrap-test-") as tmp:
         sql("partial", "CREATE TABLE tb_tenant (id integer);")
         p = boot("partial")
         check("partial schema rejected without deleting existing table",
-              p.returncode != 0 and "DRIVE_DB_INIT_PARTIAL" in p.stderr
+              p.returncode != 0 and "STOWBASE_DB_INIT_PARTIAL" in p.stderr
               and sql("partial", "SELECT count(*) FROM pg_tables WHERE schemaname='public';") == "1")
 
         sql("empty", "UPDATE tb_user SET status='DELETED' WHERE user_seq=1;")
@@ -129,7 +129,7 @@ with tempfile.TemporaryDirectory(prefix="drive-bootstrap-test-") as tmp:
         check("interruption rolls back and releases session lock", boot("interrupted").returncode == 0)
         check("original initialize.sql unchanged", before == hashlib.sha256(original.read_bytes()).hexdigest())
         report = {"image": image, "originalSqlSha256": before, "results": results}
-        out = Path(os.environ.get("DRIVE_INIT_TEST_REPORT", "/tmp/drive-bootstrap-test-report.json"))
+        out = Path(os.environ.get("STOWBASE_INIT_TEST_REPORT", "/tmp/stowbase-bootstrap-test-report.json"))
         out.write_text(json.dumps(report, indent=2))
         print("Report:", out)
     finally:

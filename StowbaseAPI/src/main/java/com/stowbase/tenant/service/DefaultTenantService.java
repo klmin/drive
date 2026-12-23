@@ -1,18 +1,18 @@
-package com.thinkfree.drive.tenant.service;
+package com.stowbase.tenant.service;
 
-import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-import com.thinkfree.drive.common.validation.DomainComposer;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.addressing.TenantAddressingStrategy;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
-import com.thinkfree.drive.tenant.converter.TenantConverter;
-import com.thinkfree.drive.tenant.dto.TenantSaveDto;
-import com.thinkfree.drive.tenant.dto.TenantUpdateDto;
-import com.thinkfree.drive.tenant.entity.Tenant;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.repository.TenantRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.api.v1.auth.enums.LoginType;
+import com.stowbase.common.validation.DomainComposer;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
+import com.stowbase.tenant.cache.HostTenantCache;
+import com.stowbase.tenant.converter.TenantConverter;
+import com.stowbase.tenant.dto.TenantSaveDto;
+import com.stowbase.tenant.dto.TenantUpdateDto;
+import com.stowbase.tenant.entity.Tenant;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.repository.TenantRepository;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -59,7 +59,7 @@ public class DefaultTenantService implements TenantService {
 
     @Override
     public void lock(int tenantSeq) {
-        DriveAssert.throwIfNull(tenantRepository.lockById(tenantSeq), TenantErrorCode.TENANT_NOT_FOUND);
+        StowbaseAssert.throwIfNull(tenantRepository.lockById(tenantSeq), TenantErrorCode.TENANT_NOT_FOUND);
     }
 
     /**
@@ -97,13 +97,13 @@ public class DefaultTenantService implements TenantService {
     @Override
     public void updateLoginType(int tenantSeq, LoginType loginType) {
         Tenant tenant = tenantRepository.findById(tenantSeq);
-        DriveAssert.throwIfNull(tenant, TenantErrorCode.TENANT_LOGIN_TYPE_UPDATE_FAIL);
+        StowbaseAssert.throwIfNull(tenant, TenantErrorCode.TENANT_LOGIN_TYPE_UPDATE_FAIL);
         tenant.changeLoginType(loginType);
     }
 
     private Tenant requireTenant(int tenantSeq) {
         Tenant tenant = tenantRepository.findById(tenantSeq);
-        DriveAssert.throwIfNull(tenant, TenantErrorCode.TENANT_NOT_FOUND);
+        StowbaseAssert.throwIfNull(tenant, TenantErrorCode.TENANT_NOT_FOUND);
         return tenant;
     }
 
@@ -128,7 +128,7 @@ public class DefaultTenantService implements TenantService {
 
     @Override
     public void delete(int tenantSeq) {
-        DriveAssert.throwIfZero(tenantRepository.deleteById(tenantSeq), TenantErrorCode.TENANT_NOT_FOUND);
+        StowbaseAssert.throwIfZero(tenantRepository.deleteById(tenantSeq), TenantErrorCode.TENANT_NOT_FOUND);
         // 호스트 캐시는 커밋 후에 비운다 — 커밋 전에 비우면 그사이 같은 호스트 요청이 아직 보이는 행으로 다시 채워
         // 삭제된 테넌트가 TTL 동안 남는다. 롤백되면 테넌트가 그대로이므로 비울 필요가 없다(LicenseService.deleteByTenant 와 같은 방식)
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {

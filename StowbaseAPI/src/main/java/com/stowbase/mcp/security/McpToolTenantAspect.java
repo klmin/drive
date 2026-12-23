@@ -1,13 +1,13 @@
-package com.thinkfree.drive.mcp.security;
+package com.stowbase.mcp.security;
 
-import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.tenant.TenantBoundarySupport;
-import com.thinkfree.drive.global.security.tenant.TenantResolver;
-import com.thinkfree.drive.mcp.support.McpToolResult;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.tenant.TenantBoundarySupport;
+import com.stowbase.global.security.tenant.TenantResolver;
+import com.stowbase.mcp.support.McpToolResult;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.service.UserFindService;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -21,7 +21,7 @@ import java.lang.reflect.Parameter;
 import java.util.Map;
 
 /**
- * MCP 툴 tenant 경계 검증 어스펙트 — 웹의 {@link com.thinkfree.drive.global.security.tenant.TenantBoundaryAspect}와
+ * MCP 툴 tenant 경계 검증 어스펙트 — 웹의 {@link com.stowbase.global.security.tenant.TenantBoundaryAspect}와
  * 동형. 웹 어스펙트는 포인트컷이 api.v1.admin 컨트롤러에 묶여 있어 MCP 툴에서는 발화하지 않으므로,
  * 툴 파라미터에 붙은 {@link McpToolTenantUser}·{@link McpToolTenantApiKey}를 여기서 동일 규칙으로 검증한다
  * (검증 로직·에러 코드는 {@link TenantBoundarySupport} 공유 — 타테넌트·미존재 모두 NOT_FOUND로 숨김).
@@ -78,7 +78,7 @@ public class McpToolTenantAspect {
      * 올 수 없다는 전제인데 MCP에선 성립하지 않는다(@ToolParam의 required는 스키마 선언일 뿐 런타임 강제가
      * 아니라 누락 시 null로 바인딩된 채 실행됨). 건너뛰면 어노테이션이 null 가드처럼 보여도 무동작이라
      * 본문에서 언박싱 NPE(isError로 샘)나 NOT_FOUND 오도가 나므로, 여기서 인밴드 필수 에러로 거부한다.
-     * 메시지는 {@link com.thinkfree.drive.mcp.util.McpToolParams#require}와 동일 — 본문 require와
+     * 메시지는 {@link com.stowbase.mcp.util.McpToolParams#require}와 동일 — 본문 require와
      * 중복돼도 무해하며, "어노테이션 선언만으로 가드된다"가 계약이라 후속 툴의 누락을 구조적으로 막는다.
      * 웹 공용 코드는 건드리지 않아 웹 경로 영향은 없다.
      */

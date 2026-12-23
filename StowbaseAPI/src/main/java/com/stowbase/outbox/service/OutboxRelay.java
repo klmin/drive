@@ -1,10 +1,10 @@
-package com.thinkfree.drive.outbox.service;
+package com.stowbase.outbox.service;
 
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.properties.OutboxProperty;
-import com.thinkfree.drive.outbox.publisher.OutboxPublisher;
-import com.thinkfree.drive.outbox.repository.OutboxRepository;
-import com.thinkfree.drive.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.properties.OutboxProperty;
+import com.stowbase.outbox.publisher.OutboxPublisher;
+import com.stowbase.outbox.repository.OutboxRepository;
+import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
@@ -45,10 +45,10 @@ public class OutboxRelay {
         this.outboxPublisher = outboxPublisher;
         this.property = property;
         this.tx = tx;
-        this.publishedCounter = Counter.builder("drive.outbox.published")
+        this.publishedCounter = Counter.builder("stowbase.outbox.published")
                 .description("Kafka 로 발행한 outbox 이벤트 수")
                 .register(meterRegistry);
-        Gauge.builder("drive.outbox.unpublished", outboxRepository, OutboxRepository::countUnpublished)
+        Gauge.builder("stowbase.outbox.unpublished", outboxRepository, OutboxRepository::countUnpublished)
                 .description("미발행 outbox 이벤트 수")
                 .register(meterRegistry);
     }
@@ -57,7 +57,7 @@ public class OutboxRelay {
      * 공통 기본값(lockAtLeastFor 30s)을 쓰면 relay 가 30초에 한 번으로 묶여 파이프라인 지연이 단계마다 30초씩 늘어난다 — 0 으로 둔다.
      * 실행 중에는 락을 쥐고 있으므로 여러 WAS 가 동시에 돌지 않는 것(발행 순서)은 그대로다.
      */
-    @Scheduled(fixedDelayString = "${drive.outbox.relay-interval:1s}")
+    @Scheduled(fixedDelayString = "${stowbase.outbox.relay-interval:1s}")
     @SchedulerLock(name = "outboxRelay", lockAtMostFor = "PT2M", lockAtLeastFor = "PT0S")
     public void relay() {
         relayDue();

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.resource.version.repository;
+package com.stowbase.resource.version.repository;
 
-import com.thinkfree.drive.global.jpa.audit.UpdateStamp;
-import com.thinkfree.drive.resource.data.ResourceStorageKeyData;
-import com.thinkfree.drive.resource.version.data.ResourceVersionKeyData;
-import com.thinkfree.drive.resource.version.data.ResourceVersionRowData;
-import com.thinkfree.drive.resource.version.data.ResourceVersionWithResourceData;
-import com.thinkfree.drive.resource.version.entity.ResourceVersion;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.global.jpa.audit.UpdateStamp;
+import com.stowbase.resource.data.ResourceStorageKeyData;
+import com.stowbase.resource.version.data.ResourceVersionKeyData;
+import com.stowbase.resource.version.data.ResourceVersionRowData;
+import com.stowbase.resource.version.data.ResourceVersionWithResourceData;
+import com.stowbase.resource.version.entity.ResourceVersion;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -30,13 +30,13 @@ interface ResourceVersionJpaRepository extends JpaRepository<ResourceVersion, Lo
 
     /** 계정 완전 삭제 — 스토리지에서 지울 버전 키(생성자 식, 영속 컨텍스트에 안 올림) */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.resource.data.ResourceStorageKeyData(v.resourceSaveName) from ResourceVersion v where v.userSeq in :userSeqList")
+    @Query("select new com.stowbase.resource.data.ResourceStorageKeyData(v.resourceSaveName) from ResourceVersion v where v.userSeq in :userSeqList")
     List<ResourceStorageKeyData> findStorageKeysByUserSeqIn(@Param("userSeqList") Collection<Integer> userSeqList);
 
     // ------------------------------------------------------------------ 읽기
 
     /** 버전 키 DTO 선택 머리 — 영속 컨텍스트에 안 올림(Query 리포 읽기는 항상 DB 현재 값) */
-    String SELECT_KEY_DATA = "select new com.thinkfree.drive.resource.version.data.ResourceVersionKeyData("
+    String SELECT_KEY_DATA = "select new com.stowbase.resource.version.data.ResourceVersionKeyData("
             + "v.resourceVersionSeq, v.resourceSeq, v.userSeq, v.versionNumber, v.sizeByte, v.resourceSaveName) from ResourceVersion v ";
 
     @Transactional(readOnly = true)
@@ -55,7 +55,7 @@ interface ResourceVersionJpaRepository extends JpaRepository<ResourceVersion, Lo
 
     /** 버전 + 리소스(이름·저장 이름·크기) — 생성자 식, 엔티티 조인(파티션 키 user_seq 포함). 구 JdbcClient INNER JOIN(5차 패스) */
     @Transactional(readOnly = true)
-    @Query("select new com.thinkfree.drive.resource.version.data.ResourceVersionWithResourceData("
+    @Query("select new com.stowbase.resource.version.data.ResourceVersionWithResourceData("
             + "v.resourceVersionSeq, v.userSeq, v.resourceSeq, r.resourceName, v.resourceSaveName, r.resourceSaveName, v.versionNumber, v.sizeByte, r.sizeByte, "
             + "v.status, v.versionRegisterDate, v.registerUserSeq, v.registerDate) "
             + "from ResourceVersion v join Resource r on r.resourceSeq = v.resourceSeq and r.userSeq = v.userSeq "
@@ -64,7 +64,7 @@ interface ResourceVersionJpaRepository extends JpaRepository<ResourceVersion, Lo
                                                                @Param("userSeq") Integer userSeq, @Param("status") ResourceVersionStatus status);
 
     /** 버전 행 값 선택 머리 — 쓰기 흐름의 잠금 결과(엔티티를 영속성 컨텍스트에 올리지 않음 — detach 불필요, W8) */
-    String SELECT_ROW_DATA = "select new com.thinkfree.drive.resource.version.data.ResourceVersionRowData(v.resourceVersionSeq, v.userSeq, v.ownerSeq, v.resourceSeq, "
+    String SELECT_ROW_DATA = "select new com.stowbase.resource.version.data.ResourceVersionRowData(v.resourceVersionSeq, v.userSeq, v.ownerSeq, v.resourceSeq, "
             + "v.resourceSaveName, v.versionNumber, v.sizeByte, v.status, v.versionRegisterDate, v.updateUserSeq, v.updateDate) from ResourceVersion v ";
 
     /** 리소스의 모든 버전 행 잠금(FOR UPDATE — 생성자 식에도 붙는 것을 ResourceVersionRowLockTest 로 확인), version_number 순. 호출부 트랜잭션 안에서만 */

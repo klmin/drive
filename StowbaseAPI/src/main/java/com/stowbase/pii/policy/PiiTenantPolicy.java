@@ -1,9 +1,9 @@
-package com.thinkfree.drive.pii.policy;
+package com.stowbase.pii.policy;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.thinkfree.drive.docai.tenant.TextDemand;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
+import com.stowbase.docai.tenant.TextDemand;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 

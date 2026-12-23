@@ -1,4 +1,4 @@
-package com.thinkfree.drive.storage.result;
+package com.stowbase.storage.result;
 
 /**
  * 멀티파트 업로드의 파트 하나 — ListParts 결과·CompleteMultipartUpload 입력.

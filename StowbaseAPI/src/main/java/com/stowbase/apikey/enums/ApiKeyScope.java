@@ -1,4 +1,4 @@
-package com.thinkfree.drive.apikey.enums;
+package com.stowbase.apikey.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

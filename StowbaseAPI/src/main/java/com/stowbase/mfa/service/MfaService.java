@@ -1,19 +1,19 @@
-package com.thinkfree.drive.mfa.service;
+package com.stowbase.mfa.service;
 
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.mfa.exception.MfaErrorCode;
-import com.thinkfree.drive.mfa.handler.MfaHandler;
-import com.thinkfree.drive.mfa.properties.MfaProperty;
-import com.thinkfree.drive.mfa.registry.MfaHandlerRegistry;
-import com.thinkfree.drive.mfa.result.MfaChallengeResult;
-import com.thinkfree.drive.mfa.result.MfaLoginSetupResult;
-import com.thinkfree.drive.mfa.result.MfaSetupChallengeResult;
-import com.thinkfree.drive.mfa.result.MfaSetupResult;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.enums.MfaMethod;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.mfa.exception.MfaErrorCode;
+import com.stowbase.mfa.handler.MfaHandler;
+import com.stowbase.mfa.properties.MfaProperty;
+import com.stowbase.mfa.registry.MfaHandlerRegistry;
+import com.stowbase.mfa.result.MfaChallengeResult;
+import com.stowbase.mfa.result.MfaLoginSetupResult;
+import com.stowbase.mfa.result.MfaSetupChallengeResult;
+import com.stowbase.mfa.result.MfaSetupResult;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.enums.MfaMethod;
+import com.stowbase.user.service.UserService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -39,12 +39,12 @@ public class MfaService {
 
     public void verify(UserAuthData user, String code) {
 
-        DriveAssert.throwIfAnyNull(MfaErrorCode.MFA_NOT_ENABLED, user.getMfaMethod(), user.getMfaSecretKey());
-        DriveAssert.throwIfFalse(user.getMfaStatus().isEnabled(), MfaErrorCode.MFA_NOT_ENABLED);
+        StowbaseAssert.throwIfAnyNull(MfaErrorCode.MFA_NOT_ENABLED, user.getMfaMethod(), user.getMfaSecretKey());
+        StowbaseAssert.throwIfFalse(user.getMfaStatus().isEnabled(), MfaErrorCode.MFA_NOT_ENABLED);
 
         MfaHandler handler = mfaHandlerRegistry.get(user.getMfaMethod());
         var verify = handler.verify(user.getMfaSecretKey(), code);
-        DriveAssert.throwIfFalse(verify, MfaErrorCode.MFA_INVALID_CODE);
+        StowbaseAssert.throwIfFalse(verify, MfaErrorCode.MFA_INVALID_CODE);
     }
 
     public void cancel(int userSeq, int tenantSeq) {
@@ -53,7 +53,7 @@ public class MfaService {
 
     public int cleanupPendingSetup(Instant now) {
         Instant cutoffAt = now.minus(mfaProperty.totp().setup().clearTtl());
-        return userService.clearPendingMfaTotp(cutoffAt, DriveConstants.SUPER_ADMIN_USER_SEQ);
+        return userService.clearPendingMfaTotp(cutoffAt, StowbaseConstants.SUPER_ADMIN_USER_SEQ);
     }
     
     public MfaChallengeResult issueMfaChallenge(int userSeq, MfaMethod mfaMethod){

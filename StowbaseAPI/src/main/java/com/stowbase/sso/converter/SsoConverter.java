@@ -1,10 +1,10 @@
-package com.thinkfree.drive.sso.converter;
+package com.stowbase.sso.converter;
 
-import com.thinkfree.drive.mfa.enums.MfaChallengeType;
-import com.thinkfree.drive.sso.result.SsoJwtLoginResult;
-import com.thinkfree.drive.sso.result.SsoSessionTokenResult;
-import com.thinkfree.drive.user.data.UserAuthData;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.mfa.enums.MfaChallengeType;
+import com.stowbase.sso.result.SsoJwtLoginResult;
+import com.stowbase.sso.result.SsoSessionTokenResult;
+import com.stowbase.user.data.UserAuthData;
+import com.stowbase.user.enums.RoleType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

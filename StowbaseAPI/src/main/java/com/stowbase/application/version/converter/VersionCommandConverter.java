@@ -1,13 +1,13 @@
-package com.thinkfree.drive.application.version.converter;
+package com.stowbase.application.version.converter;
 
-import com.thinkfree.drive.api.page.query.PaginationQuery;
-import com.thinkfree.drive.application.version.command.VersionListCommand;
-import com.thinkfree.drive.resource.dto.file.FileUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceSaveType;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
-import com.thinkfree.drive.resource.version.query.ResourceVersionFindQuery;
-import com.thinkfree.drive.resource.version.query.ResourceVersionListQuery;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.api.page.query.PaginationQuery;
+import com.stowbase.application.version.command.VersionListCommand;
+import com.stowbase.resource.dto.file.FileUploadDto;
+import com.stowbase.resource.enums.ResourceSaveType;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.resource.version.query.ResourceVersionFindQuery;
+import com.stowbase.resource.version.query.ResourceVersionListQuery;
+import com.stowbase.util.MapStructUtil;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

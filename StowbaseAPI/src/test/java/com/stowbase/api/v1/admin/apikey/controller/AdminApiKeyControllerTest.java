@@ -1,17 +1,17 @@
-package com.thinkfree.drive.api.v1.admin.apikey.controller;
+package com.stowbase.api.v1.admin.apikey.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.apikey.request.AdminApiKeyCreateRequest;
-import com.thinkfree.drive.api.v1.admin.apikey.request.AdminApiKeyExpireDateUpdateRequest;
-import com.thinkfree.drive.api.v1.admin.apikey.response.ApiKeyCreateResponse;
-import com.thinkfree.drive.api.v1.admin.apikey.response.ApiKeyListResponse;
-import com.thinkfree.drive.api.v1.admin.apikey.response.ApiKeyReissueResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.util.StringUtil;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.apikey.request.AdminApiKeyCreateRequest;
+import com.stowbase.api.v1.admin.apikey.request.AdminApiKeyExpireDateUpdateRequest;
+import com.stowbase.api.v1.admin.apikey.response.ApiKeyCreateResponse;
+import com.stowbase.api.v1.admin.apikey.response.ApiKeyListResponse;
+import com.stowbase.api.v1.admin.apikey.response.ApiKeyReissueResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.util.StringUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -26,13 +26,13 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-import static com.thinkfree.drive.fixture.ApiKeyPathFixtures.ACTIVATE;
-import static com.thinkfree.drive.fixture.ApiKeyPathFixtures.ADMIN_BASE_URL;
-import static com.thinkfree.drive.fixture.ApiKeyPathFixtures.DEACTIVATE;
-import static com.thinkfree.drive.fixture.ApiKeyPathFixtures.EXPIRE_DATE;
-import static com.thinkfree.drive.fixture.ApiKeyPathFixtures.REISSUE;
-import static com.thinkfree.drive.fixture.ApiKeyScopeFixtures.READ_SCOPES;
-import static com.thinkfree.drive.fixture.ApiKeyScopeFixtures.WRITE_SCOPES;
+import static com.stowbase.fixture.ApiKeyPathFixtures.ACTIVATE;
+import static com.stowbase.fixture.ApiKeyPathFixtures.ADMIN_BASE_URL;
+import static com.stowbase.fixture.ApiKeyPathFixtures.DEACTIVATE;
+import static com.stowbase.fixture.ApiKeyPathFixtures.EXPIRE_DATE;
+import static com.stowbase.fixture.ApiKeyPathFixtures.REISSUE;
+import static com.stowbase.fixture.ApiKeyScopeFixtures.READ_SCOPES;
+import static com.stowbase.fixture.ApiKeyScopeFixtures.WRITE_SCOPES;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -150,9 +150,9 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
 
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(RESPONSE_001) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(RESPONSE_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create() {
-        //setTestHost("default-add.drive.thinkfree.com");
+        //setTestHost("default-add.stowbase.example.com");
         var request = new AdminApiKeyCreateRequest(null, TEST_KEY_NAME_PREFIX + " 1", "테스트1", LocalDate.now().plusYears(1), READ_SCOPES);
 
         ApiResponse<ApiKeyCreateResponse> response = postForObject(request, new TypeReference<>() {}, status().isCreated());
@@ -184,7 +184,7 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
 
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenTargetIsUser_returnsApiKey() {
         var request = new AdminApiKeyCreateRequest(TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 2", "사용자 자격", LocalDate.now(), READ_SCOPES);
 
@@ -197,7 +197,7 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     /** 관리자 대상 키도 scope 를 받는다 — 검사 대상이 아닐 뿐 값은 저장된다 */
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(RESPONSE_001) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(RESPONSE_001) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenScopeGivenForAdminTarget_returnsApiKey() {
         var request = new AdminApiKeyCreateRequest(null, TEST_KEY_NAME_PREFIX + " 3", "관리자에 scope", LocalDate.now(), WRITE_SCOPES);
 
@@ -220,7 +220,7 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     /** 값은 유효하지만 허용 조합이 아니다 — 백엔드가 빠진 값을 채워주지 않으므로 요청이 거부된다 */
     @Test
     @Transactional
-    @Disabled("dev DB 고정 데이터 의존(USER_005) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(USER_005) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create_whenScopeCombinationIsNotAllowed_returnsBadRequest() {
         var request = new AdminApiKeyCreateRequest(TARGET_USER_SEQ, TEST_KEY_NAME_PREFIX + " 8", "조합 위반", LocalDate.now(), List.of("api:write"));
 
@@ -243,7 +243,7 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     /** 슈퍼관리자는 진입 키로 관리자 화면에 들어와도 이 경로로는 발급할 수 없다 */
     @Test
     @Transactional
-    @WithMockUserCustom(userSeq = SUPER_ADMIN_USER_SEQ, userId = "superadmin@thinkfree.com", userName = "슈퍼 관리자", roles = "ROLE_SUPER_ADMIN")
+    @WithMockUserCustom(userSeq = SUPER_ADMIN_USER_SEQ, userId = "superadmin@example.com", userName = "슈퍼 관리자", roles = "ROLE_SUPER_ADMIN")
     void create_whenLoginIsSuperAdmin_returnsForbidden() {
         var request = new AdminApiKeyCreateRequest(null, TEST_KEY_NAME_PREFIX + " 7", "슈퍼관리자 경로 발급", LocalDate.now(), READ_SCOPES);
 
@@ -265,7 +265,7 @@ class AdminApiKeyControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void activate() {
-        //setTestHost("default-add.drive.thinkfree.com");
+        //setTestHost("default-add.stowbase.example.com");
         String url = StringUtil.buildUrl(listedKeySeq(RoleType.ADMIN), ACTIVATE);
 
         ApiResponse<Void> response = patchForObject(url, null, new TypeReference<>() {}, status().isOk());

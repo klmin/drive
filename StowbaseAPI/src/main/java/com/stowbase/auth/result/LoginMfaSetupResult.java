@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auth.result;
+package com.stowbase.auth.result;
 
 import java.time.Instant;
 

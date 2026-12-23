@@ -1,7 +1,7 @@
-package com.thinkfree.drive.config.security;
+package com.stowbase.config.security;
 
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.UserDetailDto;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.UserDetailDto;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;

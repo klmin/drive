@@ -1,12 +1,12 @@
 -- =====================================================================================
--- pgloader 설정: MySQL t_drive -> PostgreSQL t_drive (데이터만)
---   실행(Rocky 서버):  pgloader 02_drive.load
+-- pgloader 설정: MySQL t_stowbase -> PostgreSQL t_stowbase (데이터만)
+--   실행(Rocky 서버):  pgloader 02_stowbase.load
 --   비밀번호는 URI 에 넣지 않고 환경변수로 준다 (pgloader 의 URI 파서가 @ $ # 같은 특수문자를 제대로 못 읽음)
---     MYSQL_PWD='MySQL비밀번호' PGPASSWORD='PG비밀번호' pgloader 02_drive.load   (작은따옴표 필수)
+--     MYSQL_PWD='MySQL비밀번호' PGPASSWORD='PG비밀번호' pgloader 02_stowbase.load   (작은따옴표 필수)
 -- =====================================================================================
 LOAD DATABASE
-     FROM mysql://t_drive_user@172.17.163.141:3306/t_drive
-     INTO postgresql://t_drive_user@127.0.0.1:5432/t_drive
+     FROM mysql://t_stowbase_user@172.17.163.141:3306/t_stowbase
+     INTO postgresql://t_stowbase_user@127.0.0.1:5432/t_stowbase
 
 WITH data only,          -- 스키마는 initialize.sql 이 만든 것을 사용
      truncate,           -- 대상 테이블 비우고 적재
@@ -37,6 +37,6 @@ EXCLUDING TABLE NAMES MATCHING 'oauth2_authorization', 'oauth2_authorization_con
 --   (pgloader 는 첫 매치에서 멈추므로 tb_resource_tag/version 은 정확 문자열 매치에 안 걸림)
 ALTER TABLE NAMES MATCHING 'tb_resource' RENAME TO 'tb_resource_stage'
 
--- MySQL DB 명 t_drive 가 PG 스키마명으로 쓰이므로 public 으로 매핑
-ALTER SCHEMA 't_drive' RENAME TO 'public';
+-- MySQL DB 명 t_stowbase 가 PG 스키마명으로 쓰이므로 public 으로 매핑
+ALTER SCHEMA 't_stowbase' RENAME TO 'public';
 

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
@@ -19,7 +19,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param zipDownloadPerUser           zip 다운로드 링크 발급(폴더·여러 항목) — 같은 사용자 분당. 익명 세션은 IP 기준
  * @param heavyApiPerTenant            테넌트 하나의 전체 검색 + zip 다운로드 링크 발급 합계 분당 — 한 테넌트가 서버를 독점하지 못하게
  */
-@ConfigurationProperties("drive.rate-limit")
+@ConfigurationProperties("stowbase.rate-limit")
 public record RateLimitProperty(
         @DefaultValue("true") boolean enabled,
         @DefaultValue("10") long loginPerAccount,

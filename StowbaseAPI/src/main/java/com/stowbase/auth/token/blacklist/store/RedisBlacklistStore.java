@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auth.token.blacklist.store;
+package com.stowbase.auth.token.blacklist.store;
 
-import com.thinkfree.drive.auth.token.blacklist.query.BlacklistEntry;
-import com.thinkfree.drive.auth.token.blacklist.repository.BlacklistTokenQueryRepository;
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import com.stowbase.auth.token.blacklist.query.BlacklistEntry;
+import com.stowbase.auth.token.blacklist.repository.BlacklistTokenQueryRepository;
+import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.annotation.PreDestroy;
@@ -62,7 +62,7 @@ public class RedisBlacklistStore implements BlacklistStore {
 
     private final StringRedisTemplate redis;
     private final BlacklistTokenQueryRepository queryRepository;
-    private final DriveRedisProperty property;
+    private final StowbaseRedisProperty property;
     private final Clock clock;
     private final String loadedKey;
     private final String epochKey;
@@ -78,22 +78,22 @@ public class RedisBlacklistStore implements BlacklistStore {
 
     @Autowired
     public RedisBlacklistStore(StringRedisTemplate redis, BlacklistTokenQueryRepository queryRepository,
-                               DriveRedisProperty property, MeterRegistry meterRegistry) {
+                               StowbaseRedisProperty property, MeterRegistry meterRegistry) {
         this(redis, queryRepository, property, meterRegistry, Clock.systemUTC());
     }
 
     RedisBlacklistStore(StringRedisTemplate redis, BlacklistTokenQueryRepository queryRepository,
-                        DriveRedisProperty property, MeterRegistry meterRegistry, Clock clock) {
+                        StowbaseRedisProperty property, MeterRegistry meterRegistry, Clock clock) {
         this.redis = redis;
         this.queryRepository = queryRepository;
         this.property = property;
         this.clock = clock;
         this.loadedKey = property.key("bl-loaded");
         this.epochKey = property.key("bl-epoch");
-        this.fallbacks = Counter.builder("drive.blacklist.redis.fallback")
+        this.fallbacks = Counter.builder("stowbase.blacklist.redis.fallback")
                 .description("블랙리스트를 Redis 사본으로 답하지 못하고 DB 로 확인한 횟수(장애·미적재)")
                 .register(meterRegistry);
-        this.writeFailures = Counter.builder("drive.blacklist.redis.write.failures")
+        this.writeFailures = Counter.builder("stowbase.blacklist.redis.write.failures")
                 .description("로그아웃 토큰을 Redis 사본에 넣지 못한 횟수")
                 .register(meterRegistry);
     }

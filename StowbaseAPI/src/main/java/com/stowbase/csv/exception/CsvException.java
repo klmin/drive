@@ -1,4 +1,4 @@
-package com.thinkfree.drive.csv.exception;
+package com.stowbase.csv.exception;
 
 import lombok.Getter;
 import org.springframework.http.HttpStatus;

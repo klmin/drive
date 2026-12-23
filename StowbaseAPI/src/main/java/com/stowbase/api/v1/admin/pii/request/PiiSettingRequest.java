@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.admin.pii.request;
+package com.stowbase.api.v1.admin.pii.request;
 
-import com.thinkfree.drive.pii.policy.PiiSharePolicy;
+import com.stowbase.pii.policy.PiiSharePolicy;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 

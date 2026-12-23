@@ -1,10 +1,10 @@
-package com.thinkfree.drive.mcp.tool.request;
+package com.stowbase.mcp.tool.request;
 
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 /**
- * drive_share_resource 툴의 공유 대상 입력 항목 — 웹 ShareTargetRequestItem(us/cv/ce/cd/cu/cs/se)의 MCP 등가물.
+ * stowbase_share_resource 툴의 공유 대상 입력 항목 — 웹 ShareTargetRequestItem(us/cv/ce/cd/cu/cs/se)의 MCP 등가물.
  * 웹은 권한 5종이 @NotNull 필수지만 LLM 입력은 생략이 잦아 툴이 기본값을 채운다
  * (canView는 모든 권한의 선행 조건이라 기본 true, 나머지 권한은 기본 false, sendEmail은 기본 true).
  * 스키마 required는 userSeq만 — Spring AI 스키마 생성기는 중첩 record 컴포넌트를 기본 required로 찍으므로

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.trash.service;
+package com.stowbase.cleanup.trash.service;
 
 import java.util.List;
 

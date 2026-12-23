@@ -1,8 +1,8 @@
-package com.thinkfree.drive.permission.service;
+package com.stowbase.permission.service;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.support.RequestActor;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.support.RequestActor;
 
 import java.util.List;
 

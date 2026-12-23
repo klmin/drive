@@ -18,7 +18,7 @@ function browser(href) {
 }
 
 test('같은 주소는 한 번만 새로 읽고, 화면이 뜬 뒤에는 다시 허용한다', () => {
-    const { reloads } = browser('https://drive.example.com/drive/');
+    const { reloads } = browser('https://stowbase.example.com/drive/');
     assert.equal(reloadOnce(), true);
     assert.equal(reloadOnce(), false);
     clearReload();
@@ -27,7 +27,7 @@ test('같은 주소는 한 번만 새로 읽고, 화면이 뜬 뒤에는 다시 
 });
 
 test('저장소가 막혀 있으면 새로 읽지 않는다', () => {
-    const { reloads } = browser('https://drive.example.com/drive/');
+    const { reloads } = browser('https://stowbase.example.com/drive/');
     globalThis.sessionStorage.getItem = () => {
         throw new Error('blocked');
     };

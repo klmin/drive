@@ -1,19 +1,19 @@
-package com.thinkfree.drive.scheduler.service;
+package com.stowbase.scheduler.service;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.common.ServiceTest;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.user.entity.Password;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.common.ServiceTest;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.user.entity.Password;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import net.javacrumbs.shedlock.core.LockProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +50,7 @@ import static org.mockito.Mockito.verify;
 @DisplayName("스케줄러 감사 — 시큐리티 없이 선언 값(SUPER_ADMIN)이 들어가는지")
 class SchedulerAuditIntegrationTest extends ServiceTest {
 
-    private static final int SUPER_ADMIN = DriveConstants.SUPER_ADMIN_USER_SEQ;
+    private static final int SUPER_ADMIN = StowbaseConstants.SUPER_ADMIN_USER_SEQ;
     private static final int ADMIN = 2;
     private static final int TENANT = 1;
 
@@ -157,7 +157,7 @@ class SchedulerAuditIntegrationTest extends ServiceTest {
         Resource old = file(ADMIN, "sched-trash-old.txt", 7L);
         Resource recent = file(ADMIN, "sched-trash-recent.txt", 5L);
         jdbc.update("UPDATE tb_resource SET is_delete = 'Y' WHERE resource_seq IN (?, ?)", old.getResourceSeq(), recent.getResourceSeq());
-        Timestamp beyond = Timestamp.from(Instant.now().minus(DriveConstants.DEFAULT_TRASH_CLEAN_UP_INTERVAL_DAY + 1L, ChronoUnit.DAYS));
+        Timestamp beyond = Timestamp.from(Instant.now().minus(StowbaseConstants.DEFAULT_TRASH_CLEAN_UP_INTERVAL_DAY + 1L, ChronoUnit.DAYS));
         jdbc.update("INSERT INTO tb_trash (user_seq, resource_seq, register_user_seq, register_date) VALUES (?, ?, ?, ?)", ADMIN, old.getResourceSeq(), ADMIN, beyond);
         jdbc.update("INSERT INTO tb_trash (user_seq, resource_seq, register_user_seq, register_date) VALUES (?, ?, ?, ?)", ADMIN, recent.getResourceSeq(), ADMIN, Timestamp.from(Instant.now()));
         jdbc.update("UPDATE tb_user SET use_quota_byte = 1000 WHERE user_seq = ?", ADMIN);

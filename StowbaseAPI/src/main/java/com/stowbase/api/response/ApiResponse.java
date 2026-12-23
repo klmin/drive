@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.response;
+package com.stowbase.api.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.thinkfree.drive.api.page.ApiPage;
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.api.page.ApiPage;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

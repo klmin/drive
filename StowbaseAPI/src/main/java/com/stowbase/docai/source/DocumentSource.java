@@ -1,6 +1,6 @@
-package com.thinkfree.drive.docai.source;
+package com.stowbase.docai.source;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 import java.time.Instant;
 import java.util.ArrayList;

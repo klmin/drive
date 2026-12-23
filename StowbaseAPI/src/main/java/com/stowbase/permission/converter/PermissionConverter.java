@@ -1,8 +1,8 @@
-package com.thinkfree.drive.permission.converter;
+package com.stowbase.permission.converter;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.permission.query.ResourcePermissionQuery;
-import com.thinkfree.drive.permission.query.ResourcesPermissionQuery;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.permission.query.ResourcePermissionQuery;
+import com.stowbase.permission.query.ResourcesPermissionQuery;
 import org.mapstruct.Mapper;
 
 import java.util.List;

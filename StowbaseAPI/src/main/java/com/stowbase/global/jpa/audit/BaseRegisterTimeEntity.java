@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.jpa.audit;
+package com.stowbase.global.jpa.audit;
 
 import jakarta.persistence.EntityListeners;
 import jakarta.persistence.MappedSuperclass;

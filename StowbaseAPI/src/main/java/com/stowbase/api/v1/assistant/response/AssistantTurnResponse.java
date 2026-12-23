@@ -1,15 +1,15 @@
-package com.thinkfree.drive.api.v1.assistant.response;
+package com.stowbase.api.v1.assistant.response;
 
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.docai.assistant.AssistantViews.FileView;
-import com.thinkfree.drive.docai.assistant.AssistantViews.SourceView;
-import com.thinkfree.drive.docai.assistant.AssistantViews.TurnView;
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
-import com.thinkfree.drive.docai.assistant.search.Period;
-import com.thinkfree.drive.docai.qa.QaStatus;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.docai.assistant.AssistantViews.FileView;
+import com.stowbase.docai.assistant.AssistantViews.SourceView;
+import com.stowbase.docai.assistant.AssistantViews.TurnView;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.docai.assistant.search.Period;
+import com.stowbase.docai.qa.QaStatus;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 import java.time.LocalDate;

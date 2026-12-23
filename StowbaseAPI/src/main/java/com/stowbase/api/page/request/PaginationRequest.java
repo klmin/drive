@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.page.request;
+package com.stowbase.api.page.request;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;

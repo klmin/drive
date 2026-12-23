@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.target.query;
+package com.stowbase.share.target.query;
 
-import com.thinkfree.drive.share.target.key.ShareTargetDeleteKey;
+import com.stowbase.share.target.key.ShareTargetDeleteKey;
 import lombok.Builder;
 import lombok.Getter;
 

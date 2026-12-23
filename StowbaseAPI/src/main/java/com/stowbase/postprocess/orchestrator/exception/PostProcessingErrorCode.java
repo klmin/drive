@@ -1,6 +1,6 @@
-package com.thinkfree.drive.postprocess.orchestrator.exception;
+package com.stowbase.postprocess.orchestrator.exception;
 
-import com.thinkfree.drive.global.exception.ErrorCode;
+import com.stowbase.global.exception.ErrorCode;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

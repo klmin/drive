@@ -1,22 +1,22 @@
-package com.thinkfree.drive.sso.handler.oidc;
+package com.stowbase.sso.handler.oidc;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import com.github.benmanes.caffeine.cache.Ticker;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.restclient.config.RestClientFactory;
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
-import com.thinkfree.drive.sso.constants.SsoConstants;
-import com.thinkfree.drive.sso.model.SsoUserInfo;
-import com.thinkfree.drive.sso.exception.SsoErrorCode;
-import com.thinkfree.drive.sso.handler.SsoAuthHandler;
-import com.thinkfree.drive.sso.handler.params.OidcCallbackParams;
-import com.thinkfree.drive.sso.handler.params.SsoCallbackParams;
-import com.thinkfree.drive.sso.protocol.data.SsoProtocolData;
-import com.thinkfree.drive.sso.protocol.oidc.data.SsoOidcConfigData;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.restclient.config.RestClientFactory;
+import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.sso.constants.SsoConstants;
+import com.stowbase.sso.model.SsoUserInfo;
+import com.stowbase.sso.exception.SsoErrorCode;
+import com.stowbase.sso.handler.SsoAuthHandler;
+import com.stowbase.sso.handler.params.OidcCallbackParams;
+import com.stowbase.sso.handler.params.SsoCallbackParams;
+import com.stowbase.sso.protocol.data.SsoProtocolData;
+import com.stowbase.sso.protocol.oidc.data.SsoOidcConfigData;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import io.micrometer.common.util.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -188,8 +188,8 @@ public class OidcAuthHandler implements SsoAuthHandler {
         verifyNonce(idToken, oidcParams.binding().nonce());
 
         String subject = idToken.getSubject();
-        String email   = idToken.getClaimAsString(DriveConstants.EMAIL);
-        String name    = idToken.getClaimAsString(DriveConstants.NAME);
+        String email   = idToken.getClaimAsString(StowbaseConstants.EMAIL);
+        String name    = idToken.getClaimAsString(StowbaseConstants.NAME);
         Boolean emailVerified = readEmailVerified(idToken);
 
         log.info("[OIDC] claims 추출 완료. providerSeq : {}, email : {}, emailVerified : {}",
@@ -258,7 +258,7 @@ public class OidcAuthHandler implements SsoAuthHandler {
      */
     static String buildBasicAuthHeader(String clientId, String clientSecret) {
         String credentials = URLEncoder.encode(clientId, StandardCharsets.UTF_8) + ":" + URLEncoder.encode(clientSecret, StandardCharsets.UTF_8);
-        return DriveConstants.BASIC_AUTH_PREFIX + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
+        return StowbaseConstants.BASIC_AUTH_PREFIX + Base64.getEncoder().encodeToString(credentials.getBytes(StandardCharsets.UTF_8));
     }
 
     /** 검증기가 issuer·aud·허용 알고리즘을 품으므로 모두 키에 — 이전엔 issuer 가 빠져 issuer 만 바뀌면 옛 issuer 로 검증했다 */

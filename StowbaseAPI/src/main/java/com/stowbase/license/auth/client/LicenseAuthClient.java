@@ -1,7 +1,7 @@
-package com.thinkfree.drive.license.auth.client;
+package com.stowbase.license.auth.client;
 
-import com.thinkfree.drive.license.auth.request.LicenseAuthRequest;
-import com.thinkfree.drive.license.auth.response.LicenseAuthResponse;
+import com.stowbase.license.auth.request.LicenseAuthRequest;
+import com.stowbase.license.auth.response.LicenseAuthResponse;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.service.annotation.GetExchange;

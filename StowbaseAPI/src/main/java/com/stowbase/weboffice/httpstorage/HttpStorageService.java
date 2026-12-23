@@ -1,38 +1,38 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.ResourceFindQuery;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.tenant.enums.TenantStatus;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.weboffice.dto.WebOfficeSaveDto;
-import com.thinkfree.drive.weboffice.enums.WebOfficeMode;
-import com.thinkfree.drive.weboffice.enums.WebOfficeSaveType;
-import com.thinkfree.drive.weboffice.service.WebOfficeService;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceFindQuery;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.tenant.enums.TenantStatus;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.weboffice.dto.WebOfficeSaveDto;
+import com.stowbase.weboffice.enums.WebOfficeMode;
+import com.stowbase.weboffice.enums.WebOfficeSaveType;
+import com.stowbase.weboffice.service.WebOfficeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.query.ResourceExistsQuery;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.query.ResourceExistsQuery;
+import com.stowbase.resource.query.ResourceListQuery;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -61,7 +61,7 @@ public class HttpStorageService {
         var metadata = request.metadata();
         if (metadata == null) throw HttpStorageException.unauthorized();
         HttpStorageSession session = metadata.session();
-        // The verifier has checked Drive's access proof; TFO signing arbitrary browser metadata is insufficient.
+        // The verifier has checked Stowbase's access proof; TFO signing arbitrary browser metadata is insufficient.
         if (!session.adapter().equals(request.adapter())
                 || !session.path().equals(path)) throw HttpStorageException.forbidden();
         // The upstream tenant filter resolves the tenant from its configured host or path strategy.

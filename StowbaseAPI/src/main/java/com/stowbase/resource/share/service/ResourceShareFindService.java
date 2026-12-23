@@ -1,7 +1,7 @@
-package com.thinkfree.drive.resource.share.service;
+package com.stowbase.resource.share.service;
 
-import com.thinkfree.drive.resource.query.ResourceListQuery;
-import com.thinkfree.drive.resource.share.data.ResourceSharedListData;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.resource.share.data.ResourceSharedListData;
 
 import java.util.List;
 

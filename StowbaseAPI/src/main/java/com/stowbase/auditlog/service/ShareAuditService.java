@@ -1,11 +1,11 @@
-package com.thinkfree.drive.auditlog.service;
+package com.stowbase.auditlog.service;
 
-import com.thinkfree.drive.application.share.validation.ShareTargetValidationItem;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.support.ShareAuditSupport;
-import com.thinkfree.drive.share.data.ShareWithTargetsData;
-import com.thinkfree.drive.share.target.dto.ShareTargetUpsertDto;
-import com.thinkfree.drive.user.data.UserData;
+import com.stowbase.application.share.validation.ShareTargetValidationItem;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.support.ShareAuditSupport;
+import com.stowbase.share.data.ShareWithTargetsData;
+import com.stowbase.share.target.dto.ShareTargetUpsertDto;
+import com.stowbase.user.data.UserData;
 
 import java.util.List;
 import java.util.Map;
@@ -16,7 +16,7 @@ import java.util.Set;
  * 직접 부르지 않고 이 서비스만 의존한다(Support는 내부 구현).
  *
  * <p>SHARE_PERMISSION_CHANGE의 "변경 전" 값(공유 범위/대상자별 권한)은 뮤테이션 전에 조회해야 하므로 호출부가
- * {@link com.thinkfree.drive.auditlog.lookup.share.ShareAuditLookupService#findCurrentShareState}로 미리 캡처해서 넘긴다.
+ * {@link com.stowbase.auditlog.lookup.share.ShareAuditLookupService#findCurrentShareState}로 미리 캡처해서 넘긴다.
  */
 public interface ShareAuditService {
 

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.util.IpUtil;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.util.IpUtil;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
  * </ul>
  * 익명(공유 링크) 세션은 모든 방문자가 같은 익명 계정이라 사용자 대신 IP(테넌트별)로 센다.
  * 사용자 한도를 먼저 센다 — 한 사용자가 넘긴 요청이 테넌트 토큰을 쓰지 않게.
- * 지표 {@code drive_rate_limit_rejected_total{rule}}.
+ * 지표 {@code stowbase_rate_limit_rejected_total{rule}}.
  */
 @Component
 public class HeavyApiRateLimitGuard {
@@ -114,7 +114,7 @@ public class HeavyApiRateLimitGuard {
         Duration wait = rateLimiter.tryConsume(key, rule);
         if (!wait.isZero()) {
             meterRegistry
-                    .counter("drive.rate.limit.rejected", "rule", rule.name())
+                    .counter("stowbase.rate.limit.rejected", "rule", rule.name())
                     .increment();
             throw new RateLimitExceededException(rule.name(), wait);
         }

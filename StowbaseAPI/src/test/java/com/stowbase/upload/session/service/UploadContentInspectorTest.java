@@ -1,8 +1,8 @@
-package com.thinkfree.drive.upload.session.service;
+package com.stowbase.upload.session.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.upload.session.exception.UploadSessionErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.upload.session.exception.UploadSessionErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

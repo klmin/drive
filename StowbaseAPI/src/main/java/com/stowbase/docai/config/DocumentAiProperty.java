@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.config;
+package com.stowbase.docai.config;
 
 import java.time.Duration;
 import java.util.Locale;
@@ -9,9 +9,9 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 import org.springframework.util.unit.DataSize;
 
 /**
- * 문서 AI 설정(drive.document.*, docs/design/document-ai.md §5). 기본값이 설계 확정값이다.
+ * 문서 AI 설정(stowbase.document.*, docs/design/document-ai.md §5). 기본값이 설계 확정값이다.
  */
-@ConfigurationProperties("drive.document")
+@ConfigurationProperties("stowbase.document")
 public record DocumentAiProperty(
         @DefaultValue Worker worker,
         @DefaultValue Extract extract,
@@ -135,8 +135,8 @@ public record DocumentAiProperty(
             @DefaultValue("http://localhost:9200") String url,
             String username,
             String password,
-            @DefaultValue("drive-docs") String alias,
-            @DefaultValue("drive-docs-v1") String name,
+            @DefaultValue("stowbase-docs") String alias,
+            @DefaultValue("stowbase-docs-v1") String name,
             @DefaultValue("1") int shards,
             @DefaultValue("0") int replicas,
             @DefaultValue("auto") String analyzer,
@@ -161,7 +161,7 @@ public record DocumentAiProperty(
             @DefaultValue("256MB") DataSize dlqRetentionBytes) {}
 
     /**
-     * 요약(설계 §5 의 drive.ai.summary — 문서 AI 설정 한 곳에 모으려고 drive.document.summary 로 둔다).
+     * 요약(설계 §5 의 stowbase.ai.summary — 문서 AI 설정 한 곳에 모으려고 stowbase.document.summary 로 둔다).
      *
      * @param maxInputTokens  한 번에 LLM 에 넣는 본문 토큰 상한 — 넘으면 묶음별 요약 후 합친다(map-reduce)
      * @param maxOutputTokens 요약 응답 토큰 상한

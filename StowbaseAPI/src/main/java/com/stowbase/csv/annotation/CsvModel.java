@@ -1,4 +1,4 @@
-package com.thinkfree.drive.csv.annotation;
+package com.stowbase.csv.annotation;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

@@ -6,17 +6,17 @@ import { getTenantPrefix } from '@/utils/tenantPrefix';
  * 화면 전체 이동·새로고침에도 남도록 sessionStorage 에 둔다(탭을 닫으면 사라짐). 쿠키에는 저장하지 않는다.
  * 저장할 때의 테넌트 경로와 다른 테넌트에서는 쓰지 않는다.
  */
-const STORAGE_KEY = 'driveApiKeySession';
+const STORAGE_KEY = 'stowbaseApiKeySession';
 
-/** Drive → 부모 창: 메시지 받을 준비 완료 */
-const READY_MESSAGE = 'drive:ready';
-/** 부모 창 → Drive: `{ type, apiKey, prefix }` */
-const API_KEY_MESSAGE = 'drive:api-key';
+/** Stowbase → 부모 창: 메시지 받을 준비 완료 */
+const READY_MESSAGE = 'stowbase:ready';
+/** 부모 창 → Stowbase: `{ type, apiKey, prefix }` */
+const API_KEY_MESSAGE = 'stowbase:api-key';
 const WAIT_TIMEOUT_MS = 10000;
 
-/** 인텔릭트 팝업 → Drive: API Key 요청 */
+/** 인텔릭트 팝업 → Stowbase: API Key 요청 */
 const INTELLECT_READY_MESSAGE = 'intellect:ready';
-/** Drive → 인텔릭트 팝업: `{ type, apiKey, prefix }` */
+/** Stowbase → 인텔릭트 팝업: `{ type, apiKey, prefix }` */
 const INTELLECT_API_KEY_MESSAGE = 'intellect:api-key';
 
 /** API Key 세션 — 저장할 때의 테넌트 접두(tenantPrefix)와 같은 경로에서만 쓴다 */
@@ -74,7 +74,7 @@ export function hasApiKeySession(role?: Role | null): boolean {
     return !!session && (!role || session.role === role);
 }
 
-/** iframe 안에서 열렸는지 — Drive 를 띄울 수 있는 부모는 서버의 frame-ancestors 가 developers 로 제한한다 */
+/** iframe 안에서 열렸는지 — Stowbase 를 띄울 수 있는 부모는 서버의 frame-ancestors 가 developers 로 제한한다 */
 export function isEmbedded(): boolean {
     return typeof window !== 'undefined' && window.parent !== window;
 }
@@ -135,7 +135,7 @@ export function listenIntellectApiKeyRequest(): () => void {
         const session = getApiKeySession();
         if (!session || session.role !== 'USER') return;
 
-        // 키가 담기므로 targetOrigin 은 Drive origin 으로 지정
+        // 키가 담기므로 targetOrigin 은 Stowbase origin 으로 지정
         popup.postMessage(
             { type: INTELLECT_API_KEY_MESSAGE, apiKey: session.apiKey, prefix: session.prefix },
             window.location.origin

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.apikey.support;
+package com.stowbase.apikey.support;
 
-import com.thinkfree.drive.util.MaskingUtils;
+import com.stowbase.util.MaskingUtils;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 

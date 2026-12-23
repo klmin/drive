@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
@@ -36,9 +36,9 @@ class OfficeTicketClientTest {
     }
     @AfterEach void stop() { server.stop(0); }
     OfficeTicketClient.Issued issue() {
-        return new OfficeTicketClient(properties).issue(officeBase, "drive-local",
+        return new OfficeTicketClient(properties).issue(officeBase, "stowbase-local",
                 "documents/2-3/a.docx", Map.of("app", "WORD_EDITOR", "docId", "2-3"),
-                Map.of("tenantId", "drive:1", "userId", "2"), "browser-session", serviceToken);
+                Map.of("tenantId", "stowbase:1", "userId", "2"), "browser-session", serviceToken);
     }
     @Test void usesServerCredentialAndReturnsOnlyTfoUrlAndDeadline() {
         var issued = issue();
@@ -70,8 +70,8 @@ class OfficeTicketClientTest {
         });
         var request = io.micrometer.observation.Observation.start("request", registry);
         try (var ignored = request.openScope()) {
-            new OfficeTicketClient(properties, org.springframework.web.client.RestClient.builder().observationRegistry(registry)).issue(officeBase, "drive-local", "documents/2-3/a.docx",
-                    Map.of("app", "WORD_EDITOR", "docId", "2-3"), Map.of("tenantId", "drive:1", "userId", "2"),
+            new OfficeTicketClient(properties, org.springframework.web.client.RestClient.builder().observationRegistry(registry)).issue(officeBase, "stowbase-local", "documents/2-3/a.docx",
+                    Map.of("app", "WORD_EDITOR", "docId", "2-3"), Map.of("tenantId", "stowbase:1", "userId", "2"),
                     "browser-session", serviceToken);
         } finally { request.stop(); }
         var call = stopped.stream().filter(c -> "http.client.requests".equals(c.getName())).findFirst().orElseThrow();
@@ -89,8 +89,8 @@ class OfficeTicketClientTest {
         });
         var error = assertThrows(HttpStorageException.class, () -> new OfficeTicketClient(properties,
                 org.springframework.web.client.RestClient.builder().observationRegistry(registry)).issue(officeBase,
-                "drive-local", "documents/2-3/a.docx", Map.of("app", "WORD_EDITOR", "docId", "2-3"),
-                Map.of("tenantId", "drive:1", "userId", "2"), "browser-session", serviceToken));
+                "stowbase-local", "documents/2-3/a.docx", Map.of("app", "WORD_EDITOR", "docId", "2-3"),
+                Map.of("tenantId", "stowbase:1", "userId", "2"), "browser-session", serviceToken));
         assertFalse(String.valueOf(error.getMessage()).contains("secret"));
         var call = stopped.stream().filter(c -> "http.client.requests".equals(c.getName())).findFirst().orElseThrow();
         var text = new StringBuilder();

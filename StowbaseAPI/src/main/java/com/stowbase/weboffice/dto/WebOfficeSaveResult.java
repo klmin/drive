@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.dto;
+package com.stowbase.weboffice.dto;
 
 import lombok.Builder;
 import lombok.Getter;

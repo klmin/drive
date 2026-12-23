@@ -1,7 +1,7 @@
-package com.thinkfree.drive.tenant.service;
+package com.stowbase.tenant.service;
 
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.query.TenantListQuery;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.query.TenantListQuery;
 
 import java.util.List;
 

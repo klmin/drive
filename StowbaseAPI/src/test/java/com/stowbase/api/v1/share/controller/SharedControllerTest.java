@@ -1,17 +1,17 @@
-package com.thinkfree.drive.api.v1.share.controller;
+package com.stowbase.api.v1.share.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.page.request.PagingRequest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.resource.response.ResourceListResponse;
-import com.thinkfree.drive.api.v1.share.request.SharedListRequest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.share.target.enums.ShareTargetSortField;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.page.request.PagingRequest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.resource.response.ResourceListResponse;
+import com.stowbase.api.v1.share.request.SharedListRequest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.share.target.enums.ShareTargetSortField;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -38,14 +38,14 @@ class SharedControllerTest extends AbstractMvcTest {
     
     @WithMockUserCustom(userSeq = 859)
     @Test
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void list() {
         
         Integer pageIndex = 1;
         Integer pageSize = 10;
         /*ResourceType resourceType = ResourceType.FILE;
         FileType fileType = FileType.DOCUMENT;
-        String userId = "testuser1@thinkfree.com";
+        String userId = "testuser1@example.com";
         LocalDate startDate = null;
         LocalDate endDate = null;
         ShareTargetSortField sortBy = ShareTargetSortField.UPDATE;

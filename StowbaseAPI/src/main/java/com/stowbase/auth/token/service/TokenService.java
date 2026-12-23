@@ -1,9 +1,9 @@
-package com.thinkfree.drive.auth.token.service;
+package com.stowbase.auth.token.service;
 
-import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenService;
-import com.thinkfree.drive.auth.token.refresh.service.impl.DefaultRefreshTokenService;
-import com.thinkfree.drive.superadmin.token.repository.TenantAccessTokenRepository;
-import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
+import com.stowbase.auth.token.blacklist.service.BlacklistTokenService;
+import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;
+import com.stowbase.superadmin.token.repository.TenantAccessTokenRepository;
+import com.stowbase.user.token.repository.PasswordResetTokenRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

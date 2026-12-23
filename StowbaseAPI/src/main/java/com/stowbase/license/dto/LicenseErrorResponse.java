@@ -1,6 +1,6 @@
-package com.thinkfree.drive.license.dto;
+package com.stowbase.license.dto;
 
-import com.thinkfree.drive.license.exception.ResultCode;
+import com.stowbase.license.exception.ResultCode;
 import lombok.Getter;
 
 @Getter

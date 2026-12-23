@@ -1,21 +1,21 @@
-package com.thinkfree.drive.mcp.tool;
+package com.stowbase.mcp.tool;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockingDetails;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import com.thinkfree.drive.api.v1.admin.auditlog.usecase.AuditLogQueryUseCase;
-import com.thinkfree.drive.application.admin.user.AdminUserImportUseCase;
-import com.thinkfree.drive.application.admin.user.AdminUserQueryUseCase;
-import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.mcp.support.McpToolResult;
-import com.thinkfree.drive.mcp.tool.converter.AdminUserToolConverter;
-import com.thinkfree.drive.mcp.tool.request.UserUpsertToolItem;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.v1.admin.auditlog.usecase.AuditLogQueryUseCase;
+import com.stowbase.application.admin.user.AdminUserImportUseCase;
+import com.stowbase.application.admin.user.AdminUserQueryUseCase;
+import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.mcp.support.McpToolResult;
+import com.stowbase.mcp.tool.converter.AdminUserToolConverter;
+import com.stowbase.mcp.tool.request.UserUpsertToolItem;
+import com.stowbase.user.enums.RoleType;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Function;

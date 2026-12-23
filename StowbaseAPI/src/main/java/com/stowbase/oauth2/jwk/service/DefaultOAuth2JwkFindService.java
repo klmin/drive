@@ -1,7 +1,7 @@
-package com.thinkfree.drive.oauth2.jwk.service;
+package com.stowbase.oauth2.jwk.service;
 
-import com.thinkfree.drive.oauth2.jwk.data.OAuth2JwkData;
-import com.thinkfree.drive.oauth2.jwk.repository.OAuth2JwkQueryRepository;
+import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
+import com.stowbase.oauth2.jwk.repository.OAuth2JwkQueryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

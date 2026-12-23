@@ -1,7 +1,7 @@
-package com.thinkfree.drive.starred.repository;
+package com.stowbase.starred.repository;
 
-import com.thinkfree.drive.starred.entity.Starred;
-import com.thinkfree.drive.starred.query.*;
+import com.stowbase.starred.entity.Starred;
+import com.stowbase.starred.query.*;
 
 import java.util.List;
 

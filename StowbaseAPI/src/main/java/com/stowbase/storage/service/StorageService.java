@@ -1,11 +1,11 @@
-package com.thinkfree.drive.storage.service;
+package com.stowbase.storage.service;
 
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.common.file.model.FileMetadata;
-import com.thinkfree.drive.common.file.model.FileRange;
-import com.thinkfree.drive.storage.result.StorageDeleteObjectsResult;
-import com.thinkfree.drive.storage.result.StorageDetailResult;
-import com.thinkfree.drive.storage.result.StoragePart;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.file.model.FileMetadata;
+import com.stowbase.common.file.model.FileRange;
+import com.stowbase.storage.result.StorageDeleteObjectsResult;
+import com.stowbase.storage.result.StorageDetailResult;
+import com.stowbase.storage.result.StoragePart;
 import java.io.InputStream;
 import java.time.Instant;
 import java.util.List;
@@ -62,14 +62,14 @@ public interface StorageService {
      * 파트 하나를 올린다 — in 에서 정확히 length 바이트를 읽어 그대로 흘린다(메모리·임시 파일에 통째로 담지 않음). 같은 번호 재업로드는 덮어쓴다.
      *
      * @return 파트 ETag
-     * @throws com.thinkfree.drive.storage.exception.StorageException 업로드가 없으면 NO_SUCH_UPLOAD
+     * @throws com.stowbase.storage.exception.StorageException 업로드가 없으면 NO_SUCH_UPLOAD
      */
     String uploadPart(String key, String uploadId, int partNumber, InputStream in, long length);
 
     /**
      * 올라간 파트 전체(파트 번호 오름차순) — 페이지를 끝까지 넘긴다.
      *
-     * @throws com.thinkfree.drive.storage.exception.StorageException 업로드가 없으면 NO_SUCH_UPLOAD
+     * @throws com.stowbase.storage.exception.StorageException 업로드가 없으면 NO_SUCH_UPLOAD
      */
     List<StoragePart> listParts(String key, String uploadId);
 
@@ -92,7 +92,7 @@ public interface StorageService {
      * 멀티파트 파트 하나를 다른 객체의 [start, endInclusive] 범위에서 서버측 복사(UploadPartCopy) — 5GiB 초과 복사를 세션이 직접 나눠 할 때.
      *
      * @return 파트 ETag
-     * @throws com.thinkfree.drive.storage.exception.StorageException 업로드가 없으면 NO_SUCH_UPLOAD
+     * @throws com.stowbase.storage.exception.StorageException 업로드가 없으면 NO_SUCH_UPLOAD
      */
     String uploadPartCopy(
             String sourceKey, String targetKey, String uploadId, int partNumber, long start, long endInclusive);

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.global.jooq;
+package com.stowbase.global.jooq;
 
-import com.thinkfree.drive.user.enums.DefaultLandingPage;
-import com.thinkfree.drive.user.enums.MfaStatus;
-import com.thinkfree.drive.user.enums.UserLanguage;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.DefaultLandingPage;
+import com.stowbase.user.enums.MfaStatus;
+import com.stowbase.user.enums.UserLanguage;
+import com.stowbase.user.enums.UserStatus;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.junit.jupiter.api.DisplayName;
@@ -14,8 +14,8 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
-import static com.thinkfree.drive.jooq.Tables.TB_SHARE_SETTING;
-import static com.thinkfree.drive.jooq.Tables.TB_USER;
+import static com.stowbase.jooq.Tables.TB_SHARE_SETTING;
+import static com.stowbase.jooq.Tables.TB_USER;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**

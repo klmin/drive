@@ -1,16 +1,16 @@
-package com.thinkfree.drive.user.repository;
+package com.stowbase.user.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import static com.thinkfree.drive.fixture.UserFixture.TEST_USER_01;
-import static com.thinkfree.drive.fixture.UserFixture.TEST_USER_02;
+import static com.stowbase.fixture.UserFixture.TEST_USER_01;
+import static com.stowbase.fixture.UserFixture.TEST_USER_02;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DisplayName("SEAT 라이선스 - DB 레벨 시트 체크 통합 테스트")

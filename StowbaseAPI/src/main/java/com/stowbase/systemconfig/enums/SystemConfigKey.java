@@ -1,4 +1,4 @@
-package com.thinkfree.drive.systemconfig.enums;
+package com.stowbase.systemconfig.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.assistant.request;
+package com.stowbase.api.v1.assistant.request;
 
-import com.thinkfree.drive.docai.assistant.ConversationCursor;
+import com.stowbase.docai.assistant.ConversationCursor;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;

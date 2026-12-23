@@ -1,6 +1,6 @@
-package com.thinkfree.drive.storage.config;
+package com.stowbase.storage.config;
 
-import com.thinkfree.drive.storage.exception.S3ConnectionPoolTimeout;
+import com.stowbase.storage.exception.S3ConnectionPoolTimeout;
 import software.amazon.awssdk.retries.api.AcquireInitialTokenRequest;
 import software.amazon.awssdk.retries.api.AcquireInitialTokenResponse;
 import software.amazon.awssdk.retries.api.RecordSuccessRequest;

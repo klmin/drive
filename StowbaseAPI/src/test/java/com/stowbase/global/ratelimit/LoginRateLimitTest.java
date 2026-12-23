@@ -1,4 +1,4 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatNoException;
@@ -13,20 +13,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.thinkfree.drive.api.v1.auth.controller.AuthController;
-import com.thinkfree.drive.api.v1.auth.usecase.AuthUseCase;
-import com.thinkfree.drive.api.v1.share.controller.ShareController;
-import com.thinkfree.drive.api.v1.share.converter.ShareRequestConverter;
-import com.thinkfree.drive.api.v1.share.converter.ShareResponseConverter;
-import com.thinkfree.drive.api.v1.share.request.ShareLinkAccessRequest;
-import com.thinkfree.drive.application.share.ShareUseCase;
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.exception.ApiGlobalExceptionHandler;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.api.v1.auth.controller.AuthController;
+import com.stowbase.api.v1.auth.usecase.AuthUseCase;
+import com.stowbase.api.v1.share.controller.ShareController;
+import com.stowbase.api.v1.share.converter.ShareRequestConverter;
+import com.stowbase.api.v1.share.converter.ShareResponseConverter;
+import com.stowbase.api.v1.share.request.ShareLinkAccessRequest;
+import com.stowbase.application.share.ShareUseCase;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.exception.ApiGlobalExceptionHandler;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.user.enums.RoleType;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
 import org.junit.jupiter.api.AfterEach;
@@ -85,7 +85,7 @@ class LoginRateLimitTest {
         guard.checkMfa(7);
         assertThatThrownBy(() -> guard.checkMfa(7)).isInstanceOf(RateLimitExceededException.class);
         assertThatNoException().isThrownBy(() -> guard.checkMfa(8));
-        assertThat(meters.counter("drive.rate.limit.rejected", "rule", "mfa-user")
+        assertThat(meters.counter("stowbase.rate.limit.rejected", "rule", "mfa-user")
                         .count())
                 .isEqualTo(1);
     }
@@ -156,7 +156,7 @@ class LoginRateLimitTest {
                     assertThat(ex.getRule()).isEqualTo("login-account");
                     assertThat(ex.getRetryAfterSeconds()).isBetween(1L, 20L);
                 });
-        assertThat(meters.counter("drive.rate.limit.rejected", "rule", "login-account")
+        assertThat(meters.counter("stowbase.rate.limit.rejected", "rule", "login-account")
                         .count())
                 .isEqualTo(1.0);
     }

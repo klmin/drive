@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.cache;
+package com.stowbase.global.cache;
 
-import com.thinkfree.drive.global.redis.DriveRedisProperty;
+import com.stowbase.global.redis.StowbaseRedisProperty;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import lombok.extern.slf4j.Slf4j;
@@ -29,15 +29,15 @@ public class RedisCacheInvalidationBroadcaster implements CacheInvalidationBroad
     private final String channel;
     private final Counter failures;
 
-    public RedisCacheInvalidationBroadcaster(StringRedisTemplate redis, DriveRedisProperty property, MeterRegistry meterRegistry) {
+    public RedisCacheInvalidationBroadcaster(StringRedisTemplate redis, StowbaseRedisProperty property, MeterRegistry meterRegistry) {
         this.redis = redis;
         this.channel = channel(property);
-        this.failures = Counter.builder("drive.cache.invalidation.publish.failures")
+        this.failures = Counter.builder("stowbase.cache.invalidation.publish.failures")
                 .description("다른 WAS 에 캐시 무효화를 알리지 못한 횟수 — 그 WAS 들은 TTL 안에 반영된다")
                 .register(meterRegistry);
     }
 
-    static String channel(DriveRedisProperty property) {
+    static String channel(StowbaseRedisProperty property) {
         return property.key(CHANNEL);
     }
 

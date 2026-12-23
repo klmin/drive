@@ -1,4 +1,4 @@
-// Drive APM 대시보드 생성기 — node gen-overview.mjs <출력 경로>
+// Stowbase APM 대시보드 생성기 — node gen-overview.mjs <출력 경로>
 import { writeFileSync } from 'node:fs';
 
 const PROM = { type: 'prometheus', uid: 'prometheus' };
@@ -6,7 +6,7 @@ const LOKI = { type: 'loki', uid: 'loki' };
 const TEMPO = { type: 'tempo', uid: 'tempo' };
 
 // 공통 선택자
-const S = 'job="drive-api", env=~"$env", instance=~"$instance"';
+const S = 'job="stowbase-api", env=~"$env", instance=~"$instance"';
 // API 필터는 백틱(raw string)으로 감싼다 — :regex 가 '/' 를 '\/' 로 바꾸는데, 큰따옴표 문자열은 '\/' 를 parse error 로 거부한다
 const H = `${S}, uri=~\`\${uri:regex}\`, uri!~"/actuator.*"`;           // HTTP 요청(액추에이터 제외, API 필터 적용)
 const HA = `${S}, uri!~"/actuator.*"`;                                 // HTTP 요청(API 필터 무시 — 표·Top 10용)
@@ -18,7 +18,7 @@ const rangeInc = (sel, by) => {
   return `sum by (${by}) ((${m} unless ${m} offset $__range) or increase(${m}[$__range]))`;
 };
 // Tempo: 단일 API 는 정확히 일치, 전체(.*)면 조건 무시 — uri 에 {} ** 가 있어 정규식으로 넣을 수 없다
-const TQ = `resource.service.name="drive-api" && resource.deployment.environment=~"\${env:regex}" && kind=server && (span.uri="$uri" || span.http.route="$uri" || "$uri"=".*")`;
+const TQ = `resource.service.name="stowbase-api" && resource.deployment.environment=~"\${env:regex}" && kind=server && (span.uri="$uri" || span.http.route="$uri" || "$uri"=".*")`;
 // 에러 요청: span 상태 ERROR(처리 안 된 예외) 또는 outcome=SERVER_ERROR(@ExceptionHandler 가 5xx 로 바꾼 경우 — 이때 server span 상태는 비어 있다).
 //   Alloy tail 샘플링도 같은 두 조건(status_code ERROR, outcome SERVER_ERROR)으로 남긴다
 const TQ_ERR = `${TQ} && (status=error || span.outcome="SERVER_ERROR" || span.http.response.status_code>=500)`;
@@ -128,7 +128,7 @@ function logs(title, expr) {
 const DASH_VARS = '${__url_time_range}&${env:queryparam}&${instance:queryparam}&${uri:queryparam}&${pg:queryparam}&${search:queryparam}';
 const traceLink = {
   title: '트레이스 상세 보기 (아래 패널)',
-  url: `/d/drive-apm-overview/?${DASH_VARS}&var-traceId=\${__data.fields.traceID}`,
+  url: `/d/stowbase-apm-overview/?${DASH_VARS}&var-traceId=\${__data.fields.traceID}`,
 };
 // Tempo 표의 traceID 열은 기본 링크가 Explore 라서 같은 링크로 바꾼다
 const traceIdColumnLink = { matcher: { id: 'byName', options: 'traceID' }, properties: [{ id: 'links', value: [traceLink] }] };
@@ -236,7 +236,7 @@ line(11, [[{
   fieldConfig: {
     defaults: { custom: { align: 'auto' } },
     overrides: [
-      { matcher: { id: 'byName', options: 'API' }, properties: [{ id: 'links', value: [{ title: '이 API 만 보기', url: '/d/drive-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${pg:queryparam}&var-uri=${__data.fields.API:percentencode}' }] }] },
+      { matcher: { id: 'byName', options: 'API' }, properties: [{ id: 'links', value: [{ title: '이 API 만 보기', url: '/d/stowbase-apm-overview/?${__url_time_range}&${env:queryparam}&${instance:queryparam}&${pg:queryparam}&var-uri=${__data.fields.API:percentencode}' }] }] },
       { matcher: { id: 'byName', options: '요청수' }, properties: [{ id: 'decimals', value: 0 }] },
       ...['p95', 'p99'].map((n) => ({ matcher: { id: 'byName', options: n }, properties: [
         { id: 'unit', value: 's' }, { id: 'decimals', value: 3 }, { id: 'custom.cellOptions', value: { type: 'color-text' } },
@@ -290,13 +290,13 @@ line(8, [
 ]);
 line(8, [
   [ts('S3 커넥션 — 빌리는 시간 p95 · 대기 초과(503)/초', [
-    prom(`histogram_quantile(0.95, sum by (le, instance) (rate(drive_s3_http_acquire_seconds_bucket{${S}}[$__rate_interval])))`, 'p95 {{instance}}'),
-    prom(`sum by (instance) (rate(drive_s3_http_acquire_timeout_total{${S}}[$__rate_interval]))`, '대기 초과/초 {{instance}}'),
+    prom(`histogram_quantile(0.95, sum by (le, instance) (rate(stowbase_s3_http_acquire_seconds_bucket{${S}}[$__rate_interval])))`, 'p95 {{instance}}'),
+    prom(`sum by (instance) (rate(stowbase_s3_http_acquire_timeout_total{${S}}[$__rate_interval]))`, '대기 초과/초 {{instance}}'),
   ], 's', { overrides: [{ matcher: { id: 'byRegexp', options: '대기 초과.*' }, properties: [{ id: 'unit', value: 'ops' }, { id: 'custom.axisPlacement', value: 'right' }] }] }), 8],
   [ts('다운로드 스트림 — 동시 다운로드 · 상한 · 거절/초', [
-    prom(`sum by (instance) (executor_active_threads{${S}, name="driveStreamExecutor"})`, '동시 다운로드 {{instance}}'),
-    prom(`sum by (instance) (executor_pool_max_threads{${S}, name="driveStreamExecutor"})`, '상한 {{instance}}'),
-    prom(`sum by (instance) (rate(drive_download_stream_rejected_total{${S}}[$__rate_interval]))`, '거절/초 {{instance}}'),
+    prom(`sum by (instance) (executor_active_threads{${S}, name="stowbaseStreamExecutor"})`, '동시 다운로드 {{instance}}'),
+    prom(`sum by (instance) (executor_pool_max_threads{${S}, name="stowbaseStreamExecutor"})`, '상한 {{instance}}'),
+    prom(`sum by (instance) (rate(stowbase_download_stream_rejected_total{${S}}[$__rate_interval]))`, '거절/초 {{instance}}'),
   ], 'short'), 8],
   [ts('네트워크 처리량 (Tomcat 수신 · 송신) · 연결 수', [
     prom(`sum by (instance) (rate(tomcat_global_received_bytes_total{${S}}[$__rate_interval]))`, '수신 {{instance}}'),
@@ -340,8 +340,8 @@ line(8, [
   ], 'ops'), 6],
   [ts('캐시 적중률', [prom(`sum(rate(pg_stat_database_blks_hit{${PG}}[$__rate_interval])) / clamp_min(sum(rate(pg_stat_database_blks_hit{${PG}}[$__rate_interval])) + sum(rate(pg_stat_database_blks_read{${PG}}[$__rate_interval])), 1e-9)`, '적중률')], 'percentunit'), 6],
   [ts('잠금 대기 (세션 수 · 최장 대기)', [
-    prom(`sum(drive_pg_lock_wait_sessions{${PG}})`, '대기 세션'),
-    prom(`max(drive_pg_lock_wait_max_seconds{${PG}})`, '최장 대기'),
+    prom(`sum(stowbase_pg_lock_wait_sessions{${PG}})`, '대기 세션'),
+    prom(`max(stowbase_pg_lock_wait_max_seconds{${PG}})`, '최장 대기'),
   ], 'short', { overrides: [{ matcher: { id: 'byName', options: '최장 대기' }, properties: [{ id: 'unit', value: 's' }, { id: 'custom.axisPlacement', value: 'right' }] }] }), 6],
 ]);
 
@@ -349,8 +349,8 @@ line(8, [
 row('로그');
 line(7, [[ts('로그 레벨별 건수 (초당)', [prom(`sum by (level) (rate(log4j2_events_total{${S}, level=~"warn|error|fatal|info"}[$__rate_interval]))`, '{{level}}')], 'ops', { bars: true, stack: true, fill: 80 }), 24]]);
 line(12, [
-  [logs('WARN · ERROR 로그 (trace_id 를 누르면 트레이스)', '{service_name="drive-api", env=~"$env", level=~"WARN|ERROR"} |= "$search"'), 12],
-  [logs('전체 로그 (위쪽 "로그 검색" 칸으로 거르기)', '{service_name="drive-api", env=~"$env"} |= "$search"'), 12],
+  [logs('WARN · ERROR 로그 (trace_id 를 누르면 트레이스)', '{service_name="stowbase-api", env=~"$env", level=~"WARN|ERROR"} |= "$search"'), 12],
+  [logs('전체 로그 (위쪽 "로그 검색" 칸으로 거르기)', '{service_name="stowbase-api", env=~"$env"} |= "$search"'), 12],
 ]);
 
 // ───────────────────────── 트레이스 ─────────────────────────
@@ -361,10 +361,10 @@ line(10, [
 ]);
 
 const dashboard = {
-  title: 'Drive APM 개요',
-  uid: 'drive-apm-overview',
+  title: 'Stowbase APM 개요',
+  uid: 'stowbase-apm-overview',
   description: 'Spring Actuator(Micrometer) 지표 + Loki 로그 + Tempo 트레이스. XLog·히트맵에서 요청 하나를 눌러 트레이스·로그로 이어 본다.',
-  tags: ['drive', 'apm'],
+  tags: ['stowbase', 'apm'],
   timezone: 'browser',
   schemaVersion: 41,
   version: 1,
@@ -374,9 +374,9 @@ const dashboard = {
   refresh: '10s',
   templating: {
     list: [
-      { name: 'env', label: '환경', type: 'query', datasource: PROM, query: { qryType: 1, query: 'label_values(up{job="drive-api"}, env)', refId: 'PrometheusVariableQueryEditor-VariableQuery' }, definition: 'label_values(up{job="drive-api"}, env)', refresh: 2, includeAll: true, multi: true, allValue: '.*', current: { text: 'All', value: '$__all' }, sort: 1, options: [] },
-      { name: 'instance', label: '인스턴스', type: 'query', datasource: PROM, query: { qryType: 1, query: 'label_values(up{job="drive-api", env=~"$env"}, instance)', refId: 'PrometheusVariableQueryEditor-VariableQuery' }, definition: 'label_values(up{job="drive-api", env=~"$env"}, instance)', refresh: 2, includeAll: true, multi: true, allValue: '.*', current: { text: 'All', value: '$__all' }, sort: 1, options: [] },
-      { name: 'uri', label: 'API', type: 'query', datasource: PROM, query: { qryType: 1, query: 'label_values(http_server_requests_seconds_count{job="drive-api", env=~"$env", uri!~"/actuator.*"}, uri)', refId: 'PrometheusVariableQueryEditor-VariableQuery' }, definition: 'label_values(http_server_requests_seconds_count{job="drive-api", env=~"$env", uri!~"/actuator.*"}, uri)', refresh: 2, includeAll: true, multi: false, allValue: '.*', current: { text: 'All', value: '$__all' }, sort: 1, options: [] },
+      { name: 'env', label: '환경', type: 'query', datasource: PROM, query: { qryType: 1, query: 'label_values(up{job="stowbase-api"}, env)', refId: 'PrometheusVariableQueryEditor-VariableQuery' }, definition: 'label_values(up{job="stowbase-api"}, env)', refresh: 2, includeAll: true, multi: true, allValue: '.*', current: { text: 'All', value: '$__all' }, sort: 1, options: [] },
+      { name: 'instance', label: '인스턴스', type: 'query', datasource: PROM, query: { qryType: 1, query: 'label_values(up{job="stowbase-api", env=~"$env"}, instance)', refId: 'PrometheusVariableQueryEditor-VariableQuery' }, definition: 'label_values(up{job="stowbase-api", env=~"$env"}, instance)', refresh: 2, includeAll: true, multi: true, allValue: '.*', current: { text: 'All', value: '$__all' }, sort: 1, options: [] },
+      { name: 'uri', label: 'API', type: 'query', datasource: PROM, query: { qryType: 1, query: 'label_values(http_server_requests_seconds_count{job="stowbase-api", env=~"$env", uri!~"/actuator.*"}, uri)', refId: 'PrometheusVariableQueryEditor-VariableQuery' }, definition: 'label_values(http_server_requests_seconds_count{job="stowbase-api", env=~"$env", uri!~"/actuator.*"}, uri)', refresh: 2, includeAll: true, multi: false, allValue: '.*', current: { text: 'All', value: '$__all' }, sort: 1, options: [] },
       { name: 'pg', label: 'DB', type: 'query', datasource: PROM, query: { qryType: 1, query: 'label_values(pg_stat_database_xact_commit{job=~"postgres|postgres-loadtest"}, server)', refId: 'PrometheusVariableQueryEditor-VariableQuery' }, definition: 'label_values(pg_stat_database_xact_commit{job=~"postgres|postgres-loadtest"}, server)', refresh: 2, includeAll: true, multi: true, allValue: '.*', current: { text: 'All', value: '$__all' }, sort: 1, options: [] },
       { name: 'search', label: '로그 검색', type: 'textbox', query: '', current: { text: '', value: '' }, options: [] },
       { name: 'traceId', label: '트레이스 ID', type: 'textbox', query: '', current: { text: '', value: '' }, options: [] },

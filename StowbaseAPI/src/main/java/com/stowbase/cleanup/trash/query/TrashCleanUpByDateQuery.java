@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.trash.query;
+package com.stowbase.cleanup.trash.query;
 
 import java.time.Instant;
 import java.util.List;

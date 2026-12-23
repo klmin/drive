@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.document.controller;
+package com.stowbase.api.v1.document.controller;
 
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.document.enums.DocumentTemplateType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.document.enums.DocumentTemplateType;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
@@ -30,7 +30,7 @@ class DocumentControllerTest extends AbstractMvcTest{
     @Test
     @WithMockUserCustom(userSeq = 1)
     //@Transactional
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void create() throws InterruptedException {
         
         Integer ss = null;

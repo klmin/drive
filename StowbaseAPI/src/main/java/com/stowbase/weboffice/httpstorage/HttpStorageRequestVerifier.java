@@ -1,4 +1,4 @@
-package com.thinkfree.drive.weboffice.httpstorage;
+package com.stowbase.weboffice.httpstorage;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.crypto.MACVerifier;
@@ -17,7 +17,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class HttpStorageRequestVerifier {
     public static final String HEADER = "X-TFO-Storage-Request-JWT";
-    private final com.thinkfree.drive.systemconfig.service.SystemConfigFindService officeSettings;
+    private final com.stowbase.systemconfig.service.SystemConfigFindService officeSettings;
     private final HttpStorageAccessGrant grants;
 
     public VerifiedRequest verifyHeaders(HttpServletRequest request) {
@@ -30,7 +30,7 @@ public class HttpStorageRequestVerifier {
             Map<String, Object> candidate = jwt.getJWTClaimsSet().getJSONObjectClaim("request");
             require(candidate != null && candidate.get("adapter") instanceof String);
             String adapter = (String) candidate.get("adapter");
-            Integer tenant = com.thinkfree.drive.global.security.TenantContext.get();
+            Integer tenant = com.stowbase.global.security.TenantContext.get();
             require(tenant != null);
             var configuration = officeSettings.findOfficeConfig(tenant);
             require(configuration != null && adapter.equals(configuration.getOfficeHttpStorageAdapterName()));

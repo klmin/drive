@@ -1,13 +1,13 @@
-package com.thinkfree.drive.auditlog.payload;
+package com.stowbase.auditlog.payload;
 
-import com.thinkfree.drive.auditlog.context.AuditLogContext;
-import com.thinkfree.drive.auditlog.enums.AccessMethod;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.support.AccessMethodResolver;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.util.IpUtil;
-import com.thinkfree.drive.util.SecurityUtil;
+import com.stowbase.auditlog.context.AuditLogContext;
+import com.stowbase.auditlog.enums.AccessMethod;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.support.AccessMethodResolver;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.util.IpUtil;
+import com.stowbase.util.SecurityUtil;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
@@ -18,7 +18,7 @@ import java.time.Instant;
 
 /**
  * 공통 필드(테넌트·행위자·접근 경로·IP)를 지금 스레드의 요청/인증 컨텍스트에서 판정해 {@link AuditLogContext}와 합친다.
- * {@link com.thinkfree.drive.auditlog.aspect.AuditLogAspect}와 {@link com.thinkfree.drive.auditlog.recorder.ImmediateAuditLogRecorder}가 같은 규칙을 쓴다.
+ * {@link com.stowbase.auditlog.aspect.AuditLogAspect}와 {@link com.stowbase.auditlog.recorder.ImmediateAuditLogRecorder}가 같은 규칙을 쓴다.
  * 요청 컨텍스트가 살아 있는 동안 불러야 한다.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)

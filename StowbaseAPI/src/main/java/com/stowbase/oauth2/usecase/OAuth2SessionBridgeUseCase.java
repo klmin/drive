@@ -1,19 +1,19 @@
-package com.thinkfree.drive.oauth2.usecase;
+package com.stowbase.oauth2.usecase;
 
-import com.thinkfree.drive.auth.enums.JwtType;
-import com.thinkfree.drive.auth.token.blacklist.query.BlacklistFindQuery;
-import com.thinkfree.drive.auth.token.blacklist.service.BlacklistTokenFindService;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.oauth2.OAuth2UserPrincipal;
-import com.thinkfree.drive.oauth2.exception.OAuth2SessionBridgeException;
-import com.thinkfree.drive.oauth2.response.OAuth2SessionBridgeResponse;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.auth.enums.JwtType;
+import com.stowbase.auth.token.blacklist.query.BlacklistFindQuery;
+import com.stowbase.auth.token.blacklist.service.BlacklistTokenFindService;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.oauth2.OAuth2UserPrincipal;
+import com.stowbase.oauth2.exception.OAuth2SessionBridgeException;
+import com.stowbase.oauth2.response.OAuth2SessionBridgeResponse;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.service.UserFindService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -32,14 +32,14 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 /**
- * C안 브리지 — 기존 Drive 로그인 JWT(HS256 access)를 AS 세션 인증으로 교환한다
+ * C안 브리지 — 기존 Stowbase 로그인 JWT(HS256 access)를 AS 세션 인증으로 교환한다
  * (MCP_OAUTH_BRIDGE_FLOW.md, MCP_OAUTH_FLOW.md §3.3).
  *
  * 전제: 미인증 /oauth2/authorize 진입 시 Spring Security가 원 요청을 세션
  * RequestCache에 저장하고 프론트 로그인 라우트로 302한 상태. 프론트는 기존
- * 로그인(local/OIDC/JWT — 어떤 방식이든)으로 Drive JWT를 확보한 뒤 여기를 호출한다.
+ * 로그인(local/OIDC/JWT — 어떤 방식이든)으로 Stowbase JWT를 확보한 뒤 여기를 호출한다.
  *
- * 하는 일: ① Drive JWT 검증(기존 /mcp 필터의 HS256 경로와 동일 절차 — 서명·만료,
+ * 하는 일: ① Stowbase JWT 검증(기존 /mcp 필터의 HS256 경로와 동일 절차 — 서명·만료,
  * ACCESS 타입, 블랙리스트) ② 토큰 사용자가 현재 Host 테넌트의 활성 유저인지 확인
  * ③ 세션 고정 방지 후 OAuth2UserPrincipal로 세션 SecurityContext 확립
  * ④ RequestCache의 원본 authorize URL 반환 — 프론트가 그대로 이동하면 SAS가
@@ -79,7 +79,7 @@ public class OAuth2SessionBridgeUseCase {
         if (accessToken == null) {
             throw OAuth2SessionBridgeException.invalidToken("Missing token");
         }
-        int userSeq = verifyDriveAccessToken(accessToken);
+        int userSeq = verifyStowbaseAccessToken(accessToken);
         UserDetailData user = verifyTenantUser(userSeq);
         verifyOAuthRole(userSeq);
 
@@ -112,8 +112,8 @@ public class OAuth2SessionBridgeUseCase {
         }
     }
 
-    /** 기존 Drive JWT 검증 절차(McpBearerTokenAuthenticationFilter의 HS256 경로와 동일) */
-    private int verifyDriveAccessToken(String token) {
+    /** 기존 Stowbase JWT 검증 절차(McpBearerTokenAuthenticationFilter의 HS256 경로와 동일) */
+    private int verifyStowbaseAccessToken(String token) {
         if (!jwtProvider.validateToken(token)) {
             throw OAuth2SessionBridgeException.invalidToken("Invalid or expired token");
         }

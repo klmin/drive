@@ -1,11 +1,11 @@
-package com.thinkfree.drive.sso.protocol.oidc.service;
+package com.stowbase.sso.protocol.oidc.service;
 
-import com.thinkfree.drive.sso.protocol.dto.SsoProtocolUpsertDto;
-import com.thinkfree.drive.sso.protocol.oidc.converter.OidcConfigConverter;
-import com.thinkfree.drive.sso.protocol.oidc.dto.SsoOidcConfigDto;
-import com.thinkfree.drive.sso.protocol.oidc.repository.SsoOidcConfigRepository;
-import com.thinkfree.drive.sso.protocol.service.SsoProtocolService;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.protocol.dto.SsoProtocolUpsertDto;
+import com.stowbase.sso.protocol.oidc.converter.OidcConfigConverter;
+import com.stowbase.sso.protocol.oidc.dto.SsoOidcConfigDto;
+import com.stowbase.sso.protocol.oidc.repository.SsoOidcConfigRepository;
+import com.stowbase.sso.protocol.service.SsoProtocolService;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

@@ -1,12 +1,12 @@
-package com.thinkfree.drive.smtpconfig.repository;
+package com.stowbase.smtpconfig.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
-import com.thinkfree.drive.smtpconfig.entity.SmtpConfig;
-import com.thinkfree.drive.smtpconfig.enums.AuthType;
-import com.thinkfree.drive.smtpconfig.enums.EncryptionType;
-import com.thinkfree.drive.smtpconfig.enums.SmtpPassword;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.smtpconfig.data.SmtpConfigData;
+import com.stowbase.smtpconfig.entity.SmtpConfig;
+import com.stowbase.smtpconfig.enums.AuthType;
+import com.stowbase.smtpconfig.enums.EncryptionType;
+import com.stowbase.smtpconfig.enums.SmtpPassword;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;

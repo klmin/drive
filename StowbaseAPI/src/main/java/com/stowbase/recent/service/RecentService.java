@@ -1,8 +1,8 @@
-package com.thinkfree.drive.recent.service;
+package com.stowbase.recent.service;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.recent.dto.RecentSaveDto;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.recent.dto.RecentSaveDto;
 
 import java.util.Collection;
 import java.util.List;

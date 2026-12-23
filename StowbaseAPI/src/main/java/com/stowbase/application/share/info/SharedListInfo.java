@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.share.info;
+package com.stowbase.application.share.info;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auth.token.blacklist.entity;
+package com.stowbase.auth.token.blacklist.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseRegisterTimeEntity;
+import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;

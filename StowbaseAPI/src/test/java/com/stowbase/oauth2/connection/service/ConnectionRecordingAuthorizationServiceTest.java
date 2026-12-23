@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.connection.service;
+package com.stowbase.oauth2.connection.service;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,7 +57,7 @@ class ConnectionRecordingAuthorizationServiceTest {
         String suffix = UUID.randomUUID().toString().substring(0, 8);
         client = RegisteredClient.withId("e11-rc-" + suffix).clientId("e11-client-" + suffix)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
-                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE).redirectUri("https://example.com/cb").scope("drive").build();
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE).redirectUri("https://example.com/cb").scope("stowbase").build();
         registeredClientRepository.save(client);
     }
 
@@ -72,7 +72,7 @@ class ConnectionRecordingAuthorizationServiceTest {
         Instant now = Instant.now().truncatedTo(ChronoUnit.SECONDS);
         OAuth2AccessToken token = new OAuth2AccessToken(OAuth2AccessToken.TokenType.BEARER, "e11-" + UUID.randomUUID(), now, now.plusSeconds(300));
         return OAuth2Authorization.withRegisteredClient(client).id(UUID.randomUUID().toString()).principalName(String.valueOf(USER_SEQ))
-                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE).authorizedScopes(Set.of("drive")).accessToken(token).build();
+                .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE).authorizedScopes(Set.of("stowbase")).accessToken(token).build();
     }
 
     private int authorizationRows(OAuth2Authorization authorization) {

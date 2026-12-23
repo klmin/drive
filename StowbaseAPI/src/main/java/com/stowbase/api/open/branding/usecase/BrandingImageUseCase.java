@@ -1,16 +1,16 @@
-package com.thinkfree.drive.api.open.branding.usecase;
+package com.stowbase.api.open.branding.usecase;
 
-import com.thinkfree.drive.api.open.branding.converter.BrandingImageResponseConverter;
-import com.thinkfree.drive.api.open.branding.response.BrandingImageResponse;
-import com.thinkfree.drive.branding.data.BrandingMetaData;
-import com.thinkfree.drive.branding.enums.BrandingImageSource;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
-import com.thinkfree.drive.branding.exception.BrandingErrorCode;
-import com.thinkfree.drive.branding.service.BrandingFindService;
-import com.thinkfree.drive.branding.service.BrandingMetaService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.LicenseService;
+import com.stowbase.api.open.branding.converter.BrandingImageResponseConverter;
+import com.stowbase.api.open.branding.response.BrandingImageResponse;
+import com.stowbase.branding.data.BrandingMetaData;
+import com.stowbase.branding.enums.BrandingImageSource;
+import com.stowbase.branding.enums.BrandingImageType;
+import com.stowbase.branding.exception.BrandingErrorCode;
+import com.stowbase.branding.service.BrandingFindService;
+import com.stowbase.branding.service.BrandingMetaService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.service.LicenseService;
 import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,10 +19,10 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class BrandingImageUseCase {
 
-    private static final String DEFAULT_ETAG = "\"default\"";
+    /** 같은 이미지라도 내보내는 형식·헤더나 기본 이미지가 바뀌면 올린다 — 브라우저가 캐시한 예전 응답이 304 로 되살아나지 않게 */
+    private static final int RESPONSE_VERSION = 3;
 
-    /** 같은 이미지라도 내보내는 형식·헤더가 바뀌면 올린다 — 브라우저가 캐시한 예전 Content-Type 의 응답이 304 로 되살아나지 않게 */
-    private static final int RESPONSE_VERSION = 2;
+    private static final String DEFAULT_ETAG = "\"default_v" + RESPONSE_VERSION + "\"";
 
     private final BrandingImageResponseConverter brandingImageResponseConverter;
     private final BrandingFindService brandingFindService;
@@ -31,7 +31,7 @@ public class BrandingImageUseCase {
 
     /**
      * 테넌트가 특정되지 않은 요청(슈퍼어드민 포털 등, {@code SecurityPaths.TENANT_OPTIONAL})은 TenantContext 가 비어 있다 —
-     * 테넌트 브랜딩이 없으므로 클래스패스 기본 이미지를 {@code "default"} ETag 로 돌려준다.
+     * 테넌트 브랜딩이 없으므로 클래스패스 기본 이미지를 기본 ETag 로 돌려준다.
      */
     public BrandingImageResponse getImage(BrandingImageType type, String ifNoneMatch) {
 

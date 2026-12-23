@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.admin.user.controller;
+package com.stowbase.api.v1.admin.user.controller;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,7 +36,7 @@ class AdminUserListRoleFilterMvcTest extends AbstractMvcTest {
 
     @BeforeEach
     void pinTestHost() {
-        DriveFixtures.of(jdbc).user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "일반 사용자");
+        StowbaseFixtures.of(jdbc).user(StowbaseFixtures.DEFAULT_TENANT, RoleType.USER, "일반 사용자");
         setTestHost(DEFAULT_TEST_HOST);
     }
 

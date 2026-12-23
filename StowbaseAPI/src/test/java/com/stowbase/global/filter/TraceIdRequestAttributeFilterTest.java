@@ -1,6 +1,6 @@
-package com.thinkfree.drive.global.filter;
+package com.stowbase.global.filter;
 
-import com.thinkfree.drive.global.observation.HttpRequestDetailObservationFilter;
+import com.stowbase.global.observation.HttpRequestDetailObservationFilter;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.SpanContext;
@@ -12,7 +12,7 @@ import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import static com.thinkfree.drive.global.filter.TraceIdRequestAttributeFilter.TRACE_ID_ATTRIBUTE;
+import static com.stowbase.global.filter.TraceIdRequestAttributeFilter.TRACE_ID_ATTRIBUTE;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
@@ -57,12 +57,12 @@ class TraceIdRequestAttributeFilterTest {
                 "0af7651916cd43dd8448eb211c80319c", "b7ad6b7169203331", TraceFlags.getSampled(), TraceState.getDefault()));
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/files/1/download");
         request.setQueryString("dt=secret-token&inline=true");
-        request.addHeader("X-Drive-Role", "USER");
+        request.addHeader("X-Stowbase-Role", "USER");
 
         new TraceIdRequestAttributeFilter(() -> span).doFilter(request, new MockHttpServletResponse(), new MockFilterChain());
 
         verify(span).setAttribute(AttributeKey.stringKey("url.query"), "dt=***&inline=true");
-        verify(span).setAttribute(AttributeKey.stringKey("http.request.header.x-drive-role"), "USER");
+        verify(span).setAttribute(AttributeKey.stringKey("http.request.header.x-stowbase-role"), "USER");
         assertThat(request.getAttribute(HttpRequestDetailObservationFilter.REQUEST_SPAN_ATTRIBUTE)).isSameAs(span);
     }
 

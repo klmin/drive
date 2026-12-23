@@ -1,11 +1,11 @@
-package com.thinkfree.drive.apikey.converter;
+package com.stowbase.apikey.converter;
 
-import com.thinkfree.drive.apikey.dto.ApiKeyIssueDto;
-import com.thinkfree.drive.apikey.dto.ApiKeySaveDto;
-import com.thinkfree.drive.apikey.entity.ApiKey;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.dto.ApiKeyIssueDto;
+import com.stowbase.apikey.dto.ApiKeySaveDto;
+import com.stowbase.apikey.entity.ApiKey;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

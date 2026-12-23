@@ -1,4 +1,4 @@
-package com.thinkfree.drive.common.file.domain;
+package com.stowbase.common.file.domain;
 
 public record FileKey
 (

@@ -351,7 +351,7 @@
         "shareLink": {
             "title": "This link is not accessible",
             "desc": "You may not have access permission or the link may have expired.",
-            "goToDrive": "Go to Drive Home",
+            "goToDrive": "Go to Stowbase Home",
             "login": "Log in if you have an account"
         },
         "mcpOauth": {
@@ -692,7 +692,7 @@
         "version": "Product version"
     },
     "adminOffice": {
-        "description": "This setting is for Thinkfree Office. Enter the domain and adapter information to edit documents from Drive in Thinkfree Office. ※ The entered values must match the domain and adapter information registered in the Office administrator.",
+        "description": "This setting is for Thinkfree Office. Enter the domain and adapter information to edit documents from Stowbase in Thinkfree Office. ※ The entered values must match the domain and adapter information registered in the Office administrator.",
         "officeDomain": "Office Domain",
         "officeAdapterName": "Office Adapter Name"
     },
@@ -1009,7 +1009,7 @@
         "field": "Enable Intellect Notes",
         "fieldDesc": "When enabled, all users can access and use Intellect Notes.",
         "version": "Intellect Notes Version",
-        "description": "Intellect Notes is a block-based living document editor that allows you to create and edit documents directly within Drive. This is a Beta version and currently provides basic editing capabilities, with stability improvements and additional features planned for future releases. Intellect Notes is included automatically with Drive and can be enabled or disabled at any time."
+        "description": "Intellect Notes is a block-based living document editor that allows you to create and edit documents directly within Stowbase. This is a Beta version and currently provides basic editing capabilities, with stability improvements and additional features planned for future releases. Intellect Notes is included automatically with Stowbase and can be enabled or disabled at any time."
     },
     "adminIntellectSettingSaveConfirmDialog": {
         "title": "Save Note Settings",
@@ -1183,7 +1183,7 @@
             "keySourceType": "Key Type",
             "publicKey": "Public Key",
             "jwksUri": "JWKS URI",
-            "errorRedirectUrlDesc": "Redirects users who fail token authentication or access the Drive domain directly to the specified URL.",
+            "errorRedirectUrlDesc": "Redirects users who fail token authentication or access the Stowbase domain directly to the specified URL.",
             "errorRedirectUrlInvalid": "Enter an address that starts with http:// or https://."
         }
     },
@@ -1442,7 +1442,7 @@
                 "title": "Logo",
                 "default": "Use Default",
                 "custom": "Custom Upload",
-                "defaultOptionDesc": "Uses the default Thinkfree assets provided by the system."
+                "defaultOptionDesc": "Uses the default Stowbase assets provided by the system."
             },
             "favicon": {
                 "title": "Favicon",
@@ -1961,7 +1961,7 @@
         "setting": {
             "baseDomain": {
                 "label": "Base Domain",
-                "placeholder": "e.g. drive.example.com, https://drive.example.com:8443, 192.168.0.10:8080"
+                "placeholder": "e.g. stowbase.example.com, https://stowbase.example.com:8443, 192.168.0.10:8080"
             }
         },
         "apiKey": {
@@ -2033,10 +2033,10 @@
         "mode": "Document opening mode",
         "recommended": "Recommended",
         "deprecated": "Deprecated",
-        "ticketHelp": "Drive requests a one-use ticket from TFO and returns the document URL. A ticket service token is required.",
-        "legacyHelp": "Drive creates a document URL using the legacy method. Legacy authentication must also be enabled on TFO. Saving this mode clears the ticket service token from Drive. File access and saving still use the HTTP Storage signing key.",
+        "ticketHelp": "Stowbase requests a one-use ticket from TFO and returns the document URL. A ticket service token is required.",
+        "legacyHelp": "Stowbase creates a document URL using the legacy method. Legacy authentication must also be enabled on TFO. Saving this mode clears the ticket service token from Stowbase. File access and saving still use the HTTP Storage signing key.",
         "address": "TFO address",
-        "addressHelp": "Enter a TFO address reachable by both the user’s browser and the Drive server. Example: https://office.example.com",
+        "addressHelp": "Enter a TFO address reachable by both the user’s browser and the Stowbase server. Example: https://office.example.com",
         "token": "Ticket service token",
         "tokenHelp": "Ask the TFO server operator for TFO_DOCUMENT_OPEN_TICKET_ISSUE_SERVICE_TOKEN and enter its value here. Ticket authentication must also be enabled on TFO.",
         "adapter": "HTTP Storage adapter name",
@@ -2050,23 +2050,23 @@
         "onPremise": "Connect to on-premise TFO",
         "comingSoon": "Coming soon",
         "none": "Do not connect Office",
-        "noneHelp": "After saving, Drive hides Office open, edit and new-document actions. Users can view file information or download Office documents like other files. Drive keeps the existing connection settings. Documents already open can still be saved while their sessions and permissions remain valid.",
+        "noneHelp": "After saving, Stowbase hides Office open, edit and new-document actions. Users can view file information or download Office documents like other files. Stowbase keeps the existing connection settings. Documents already open can still be saved while their sessions and permissions remain valid.",
         "onPremiseChoice": "Open and edit documents on your organization’s TFO server.",
         "cloudChoice": "Connection using an API Key is coming soon.",
         "noneChoice": "Manage Office documents in the same way as other files.",
         "detailsTitle": "On-premise TFO connection settings",
-        "detailsHelp": "Configure how your on-premise TFO server opens documents and connects to Drive.",
+        "detailsHelp": "Configure how your on-premise TFO server opens documents and connects to Stowbase.",
         "serverSection": "1. TFO server connection",
-        "storageSection": "2. Storage settings shared by TFO and Drive",
+        "storageSection": "2. Storage settings shared by TFO and Stowbase",
         "adapterInstructions": "Sign in to TFO administration. Open External integration → Add adapter and choose HTTP Storage. Use the same adapter name and signing key shown below in TFO.",
         "endpointTitle": "What goes in TFO’s Provider Base URL?",
-        "endpointHelp": "Enter the Drive tenant’s backend address followed by /api/v1. For a tenant at https://drive.example.com/t/acme, the Provider Base URL is https://drive.example.com/t/acme/api/v1. Keep /t/acme: it identifies the tenant that receives the request. TFO appends /tfo-http-storage/v1 and the operation path automatically; do not add them here. For installations without a tenant path, enter https://drive.example.com/api/v1. The TFO server must be able to reach this address.",
+        "endpointHelp": "Enter the Stowbase tenant’s backend address followed by /api/v1. For a tenant at https://stowbase.example.com/t/acme, the Provider Base URL is https://stowbase.example.com/t/acme/api/v1. Keep /t/acme: it identifies the tenant that receives the request. TFO appends /tfo-http-storage/v1 and the operation path automatically; do not add them here. For installations without a tenant path, enter https://stowbase.example.com/api/v1. The TFO server must be able to reach this address.",
         "applyTitle": "3. Save the settings and verify the connection",
-        "applySave": "The Drive administrator clicks Save on this page. Drive saves the settings but does not register the TFO adapter automatically.",
-        "applyTest": "The TFO administrator runs Connection test in Add adapter. Drive does not return files to this initial test without a user document session. If TFO reports that listing is unsupported, review and acknowledge the notice to register the adapter.",
-        "applyOpen": "The TFO administrator checks that the adapter is running. A Drive user then opens a document to verify the connection. Drive supplies user and document-session metadata; you do not need to enter it in TFO’s additional parameters.",
+        "applySave": "The Stowbase administrator clicks Save on this page. Stowbase saves the settings but does not register the TFO adapter automatically.",
+        "applyTest": "The TFO administrator runs Connection test in Add adapter. Stowbase does not return files to this initial test without a user document session. If TFO reports that listing is unsupported, review and acknowledge the notice to register the adapter.",
+        "applyOpen": "The TFO administrator checks that the adapter is running. A Stowbase user then opens a document to verify the connection. Stowbase supplies user and document-session metadata; you do not need to enter it in TFO’s additional parameters.",
         "managedAdapterHelp": "Developers uses the Storage ID as the adapter name. Developers manages this value; you cannot change it here.",
-        "adapterChangeWarning": "Saving changes the adapter name immediately. Save and close open documents before changing the name in both Drive and TFO. Documents using the previous name may fail to save."
+        "adapterChangeWarning": "Saving changes the adapter name immediately. Save and close open documents before changing the name in both Stowbase and TFO. Documents using the previous name may fail to save."
     },
     "aiSummary": {
         "tab": "AI summary",

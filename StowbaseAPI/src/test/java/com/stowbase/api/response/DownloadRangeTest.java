@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.response;
+package com.stowbase.api.response;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.thinkfree.drive.common.file.model.FileRange;
-import com.thinkfree.drive.common.file.model.FileRange.OnMismatch;
+import com.stowbase.common.file.model.FileRange;
+import com.stowbase.common.file.model.FileRange.OnMismatch;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

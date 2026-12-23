@@ -1,8 +1,8 @@
-package com.thinkfree.drive.upload.session.service;
+package com.stowbase.upload.session.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.upload.session.exception.UploadSessionErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.upload.session.exception.UploadSessionErrorCode;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.Tika;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,7 +18,7 @@ import java.util.Locale;
  *       같은 계열 안의 차이(docx ↔ xlsx, mp4 ↔ mov, heic ↔ mp4)는 보지 않는다 — 판별이 흔들리고 보안상 의미가 없다</li>
  *   <li>확장자나 내용 어느 한쪽이라도 계열을 모르면(텍스트·HTML·SVG·알 수 없는 바이너리) 통과 — 텍스트류는 내용으로 판별할 수 없다(한계로 수용)</li>
  *   <li>실행 파일(PE·ELF·Mach-O)은 확장자와 상관없이 막는다 — 설치처가 설치 파일을 공유해야 하면
- *       {@code drive.upload.block-executable-content=false}. 그래도 다른 확장자로 위장한 실행 파일은 계열 불일치로 막힌다</li>
+ *       {@code stowbase.upload.block-executable-content=false}. 그래도 다른 확장자로 위장한 실행 파일은 계열 불일치로 막힌다</li>
  * </ul>
  * 정밀 검사(바이러스)는 범위 밖 — 커밋 뒤 비동기로 따로 한다(설계 §11).
  */
@@ -38,7 +38,7 @@ public class UploadContentInspector {
     private final boolean blockExecutables;
 
     public UploadContentInspector(StorageService storageService,
-                                  @Value("${drive.upload.block-executable-content:true}") boolean blockExecutables) {
+                                  @Value("${stowbase.upload.block-executable-content:true}") boolean blockExecutables) {
         this.storageService = storageService;
         this.blockExecutables = blockExecutables;
     }

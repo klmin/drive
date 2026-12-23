@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.admin.user.controller;
+package com.stowbase.api.v1.admin.user.controller;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.user.exception.UserErrorCode;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.config.security.WithMockUserCustom;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.user.exception.UserErrorCode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

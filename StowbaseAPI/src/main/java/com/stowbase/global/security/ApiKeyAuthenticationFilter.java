@@ -1,20 +1,20 @@
-package com.thinkfree.drive.global.security;
+package com.stowbase.global.security;
 
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.data.ApiKeyRef;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.apikey.service.ApiKeyFindService;
-import com.thinkfree.drive.apikey.service.ApiKeyService;
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.auth.utils.AuthorizationExtractor;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.ratelimit.ApiClientRateLimitGuard;
-import com.thinkfree.drive.global.ratelimit.RateLimitExceededException;
-import com.thinkfree.drive.superadmin.properties.SuperAdminExternalProperty;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.apikey.service.ApiKeyFindService;
+import com.stowbase.apikey.service.ApiKeyService;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.auth.utils.AuthorizationExtractor;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.ratelimit.ApiClientRateLimitGuard;
+import com.stowbase.global.ratelimit.RateLimitExceededException;
+import com.stowbase.superadmin.properties.SuperAdminExternalProperty;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.service.UserFindService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -161,7 +161,7 @@ public class ApiKeyAuthenticationFilter extends OncePerRequestFilter {
         RoleType headerRole = AuthCookieManager.resolveCookieRole(request).orElse(null);
         if (headerRole != keyRole) {
             throw new AuthenticationException(
-                    "X-Drive-Role mismatch - header : " + headerRole + ", key : " + keyRole) {};
+                    "X-Stowbase-Role mismatch - header : " + headerRole + ", key : " + keyRole) {};
         }
     }
 

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.mfa.config;
+package com.stowbase.mfa.config;
 
-import com.thinkfree.drive.mfa.properties.MfaProperty;
+import com.stowbase.mfa.properties.MfaProperty;
 import dev.samstevens.totp.code.*;
 import dev.samstevens.totp.secret.DefaultSecretGenerator;
 import dev.samstevens.totp.secret.SecretGenerator;

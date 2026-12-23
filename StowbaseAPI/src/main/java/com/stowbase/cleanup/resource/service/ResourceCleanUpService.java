@@ -1,6 +1,6 @@
-package com.thinkfree.drive.cleanup.resource.service;
+package com.stowbase.cleanup.resource.service;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 import java.util.Collection;
 import java.util.List;

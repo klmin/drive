@@ -37,7 +37,7 @@ const THINK = parseFloat(__ENV.THINK || '1'); // 동작 사이 쉬는 시간(초
 
 export const options = {
   tags: { testid: __ENV.TESTID || `read-${__ENV.PROFILE || 'default'}` },
-  // k6 는 반복마다 쿠키를 비운다 — 로그인 쿠키(DRIVE_AT_USER)를 VU 가 계속 쓰도록 유지
+  // k6 는 반복마다 쿠키를 비운다 — 로그인 쿠키(STOWBASE_AT_USER)를 VU 가 계속 쓰도록 유지
   noCookiesReset: true,
   scenarios: { read: Object.assign({ executor: 'ramping-vus', startVUs: 0, gracefulRampDown: '10s' }, profile) },
   thresholds: {

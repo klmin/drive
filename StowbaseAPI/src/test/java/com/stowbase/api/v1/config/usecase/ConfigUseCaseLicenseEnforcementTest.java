@@ -1,18 +1,18 @@
-package com.thinkfree.drive.api.v1.config.usecase;
+package com.stowbase.api.v1.config.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import com.thinkfree.drive.api.v1.config.converter.ConfigResponseConverter;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.license.service.SeatLicenseService;
-import com.thinkfree.drive.share.setting.facade.ShareSettingFacade;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.api.v1.config.converter.ConfigResponseConverter;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.properties.LicenseEnforcementProperty;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.license.service.SeatLicenseService;
+import com.stowbase.share.setting.facade.ShareSettingFacade;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.tenant.service.TenantFindService;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-/** 라이선스 검사 스위치(drive.license.enforcement-enabled) — 끄면 등록 여부와 상관없이 사용 가능 상태 */
+/** 라이선스 검사 스위치(stowbase.license.enforcement-enabled) — 끄면 등록 여부와 상관없이 사용 가능 상태 */
 @ExtendWith(MockitoExtension.class)
 class ConfigUseCaseLicenseEnforcementTest {
 

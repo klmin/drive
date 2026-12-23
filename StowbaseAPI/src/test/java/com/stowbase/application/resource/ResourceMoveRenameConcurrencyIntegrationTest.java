@@ -1,25 +1,25 @@
-package com.thinkfree.drive.application.resource;
+package com.stowbase.application.resource;
 
-import com.thinkfree.drive.api.v1.file.controller.FileController;
-import com.thinkfree.drive.api.v1.file.request.FileMoveRequest;
-import com.thinkfree.drive.api.v1.file.request.FileRenameRequest;
-import com.thinkfree.drive.api.v1.folder.controller.FolderController;
-import com.thinkfree.drive.api.v1.folder.request.FolderMoveRequest;
-import com.thinkfree.drive.api.v1.folder.request.FolderRenameRequest;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.mcp.tool.DriveResourceTools;
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.resource.aspect.exception.ResourceLockErrorCode;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.enums.NameConflictPolicy;
-import com.thinkfree.drive.resource.service.ResourceRetryService;
-import com.thinkfree.drive.resource.service.ResourceService;
-import com.thinkfree.drive.storage.service.StorageService;
+import com.stowbase.api.v1.file.controller.FileController;
+import com.stowbase.api.v1.file.request.FileMoveRequest;
+import com.stowbase.api.v1.file.request.FileRenameRequest;
+import com.stowbase.api.v1.folder.controller.FolderController;
+import com.stowbase.api.v1.folder.request.FolderMoveRequest;
+import com.stowbase.api.v1.folder.request.FolderRenameRequest;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.mcp.tool.StowbaseResourceTools;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.enums.NameConflictPolicy;
+import com.stowbase.resource.service.ResourceRetryService;
+import com.stowbase.resource.service.ResourceService;
+import com.stowbase.storage.service.StorageService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -59,11 +59,11 @@ class ResourceMoveRenameConcurrencyIntegrationTest {
     @Autowired ResourceRetryService resources;
     @Autowired FileController files;
     @Autowired FolderController folders;
-    @Autowired DriveResourceTools mcp;
+    @Autowired StowbaseResourceTools mcp;
     @MockitoSpyBean ResourceService resourceService;
     @MockitoBean ResourceAuditService audit;
     @MockitoBean StorageService storage;
-    @MockitoBean com.thinkfree.drive.storage.config.S3BucketInitializer bucketInitializer;
+    @MockitoBean com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
     @MockitoBean PostProcessingOrchestratorRetry postprocessing;
 
     final ExecutorService pool = Executors.newFixedThreadPool(2);
@@ -186,7 +186,7 @@ class ResourceMoveRenameConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("MCP 이동(drive_move_resource) — 웹과 같은 도메인 경로: 확인 뒤 잠기면 옮겨지지 않는다")
+    @DisplayName("MCP 이동(stowbase_move_resource) — 웹과 같은 도메인 경로: 확인 뒤 잠기면 옮겨지지 않는다")
     void mcpMove_lockedInGap_mustNotMove() {
         long dest = folder(null);
         long id = file(null);

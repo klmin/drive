@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.response;
+package com.stowbase.api.v1.admin.systemconfig.response;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 

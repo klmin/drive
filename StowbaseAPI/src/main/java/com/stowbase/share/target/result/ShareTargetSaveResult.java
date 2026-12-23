@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.target.result;
+package com.stowbase.share.target.result;
 
 import java.util.Set;
 

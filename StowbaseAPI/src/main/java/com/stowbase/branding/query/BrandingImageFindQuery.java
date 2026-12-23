@@ -1,6 +1,6 @@
-package com.thinkfree.drive.branding.query;
+package com.stowbase.branding.query;
 
-import com.thinkfree.drive.branding.enums.BrandingImageType;
+import com.stowbase.branding.enums.BrandingImageType;
 import lombok.Builder;
 import lombok.Getter;
 

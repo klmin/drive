@@ -1,6 +1,6 @@
 -- =====================================================================================
--- MySQL -> PostgreSQL 데이터 이전: 적재 전 준비 (t_drive DB 에 t_drive_user 로 실행)
---   psql -h 127.0.0.1 -U t_drive_user -d t_drive -v ON_ERROR_STOP=1 -f 01_before_load.sql
+-- MySQL -> PostgreSQL 데이터 이전: 적재 전 준비 (t_stowbase DB 에 t_stowbase_user 로 실행)
+--   psql -h 127.0.0.1 -U t_stowbase_user -d t_stowbase -v ON_ERROR_STOP=1 -f 01_before_load.sql
 -- 전제: initialize.sql 로 스키마가 이미 생성되어 있음
 -- =====================================================================================
 BEGIN;
@@ -21,7 +21,7 @@ ALTER TABLE tb_user_log
 -- 3) tb_resource 는 스테이징 테이블로 받는다 (tb_resource 본 테이블은 손대지 않음 → 컬럼 순서·생성 컬럼·인덱스 그대로)
 --    이유: pgloader data only 는 MySQL VIRTUAL 컬럼(resource_name_numeric_part/text_part) 값도 넘기는데
 --         PG 생성 컬럼에는 값을 넣을 수 없고, 컬럼을 떼었다 붙이면 테이블 끝으로 밀려 MySQL 과 순서가 달라진다.
---    02_drive.load 의 ALTER TABLE NAMES MATCHING 'tb_resource' RENAME TO 'tb_resource_stage' 가 여기로 적재하고,
+--    02_stowbase.load 의 ALTER TABLE NAMES MATCHING 'tb_resource' RENAME TO 'tb_resource_stage' 가 여기로 적재하고,
 --    03_after_load.sql 이 생성 컬럼 2개를 뺀 나머지 컬럼만 tb_resource 로 옮긴 뒤 스테이징을 버린다.
 --    LIKE 는 INCLUDING GENERATED 를 안 주면 생성 컬럼을 일반 컬럼으로 복사하므로 MySQL 값이 그대로 들어간다.
 --    (DEFAULT 만 복사, PK·인덱스·파티션 없음 = 적재 빠름)

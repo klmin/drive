@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.response;
+package com.stowbase.api.v1.admin.systemconfig.response;
 
 /**
  * 테넌트 총 용량과 사용자 할당량 합계(byte).

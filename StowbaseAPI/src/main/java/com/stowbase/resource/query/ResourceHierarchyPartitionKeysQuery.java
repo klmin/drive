@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.query;
+package com.stowbase.resource.query;
 
-import com.thinkfree.drive.partition.PartitionKey;
+import com.stowbase.partition.PartitionKey;
 import lombok.Builder;
 import lombok.Getter;
 

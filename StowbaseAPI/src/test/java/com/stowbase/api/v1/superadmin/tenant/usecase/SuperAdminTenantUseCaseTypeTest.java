@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.usecase;
+package com.stowbase.api.v1.superadmin.tenant.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowableOfType;
@@ -10,32 +10,32 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.accessrestriction.service.AccessAllowedIpService;
-import com.thinkfree.drive.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverter;
-import com.thinkfree.drive.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverterImpl;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
-import com.thinkfree.drive.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
-import com.thinkfree.drive.auditlog.service.SettingAuditService;
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
-import com.thinkfree.drive.basedomain.service.BaseDomainFindService;
-import com.thinkfree.drive.cleanup.tenant.service.TenantDeletionService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.share.setting.service.ShareSettingService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.tenant.data.TenantData;
-import com.thinkfree.drive.tenant.dto.TenantSaveDto;
-import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.tenant.enums.TenantUserMode;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.tenant.service.TenantService;
-import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
-import com.thinkfree.drive.user.dto.UserSaveResult;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.accessrestriction.service.AccessAllowedIpService;
+import com.stowbase.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverter;
+import com.stowbase.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverterImpl;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantCreateRequest;
+import com.stowbase.api.v1.superadmin.tenant.request.SuperAdminTenantUpdateRequest;
+import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.service.BaseDomainFindService;
+import com.stowbase.cleanup.tenant.service.TenantDeletionService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.share.setting.service.ShareSettingService;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.data.TenantData;
+import com.stowbase.tenant.dto.TenantSaveDto;
+import com.stowbase.tenant.enums.TenantType;
+import com.stowbase.tenant.enums.TenantUserMode;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.tenant.service.TenantService;
+import com.stowbase.user.admin.dto.AdminUserSaveDto;
+import com.stowbase.user.dto.UserSaveResult;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
@@ -108,7 +108,7 @@ class SuperAdminTenantUseCaseTypeTest {
         lenient().when(quotaService.canIncrease(anyLong())).thenReturn(true);
         lenient()
                 .when(baseDomainFindService.findByBaseDomainSeqOrThrow(1))
-                .thenReturn(new BaseDomainData(1, "drive.example.com"));
+                .thenReturn(new BaseDomainData(1, "stowbase.example.com"));
         lenient().when(tenantService.save(any())).thenReturn(NEW_TENANT);
         lenient().when(userService.registerTenantAdmin(any())).thenReturn(new UserSaveResult(NEW_USER));
     }

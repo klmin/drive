@@ -1,6 +1,6 @@
-package com.thinkfree.drive.resource.result;
+package com.stowbase.resource.result;
 
-import com.thinkfree.drive.resource.version.data.ResourceVersionRowData;
+import com.stowbase.resource.version.data.ResourceVersionRowData;
 
 import java.time.Instant;
 

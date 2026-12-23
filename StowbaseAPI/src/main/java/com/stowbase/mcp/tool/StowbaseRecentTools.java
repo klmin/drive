@@ -1,16 +1,16 @@
-package com.thinkfree.drive.mcp.tool;
+package com.stowbase.mcp.tool;
 
-import com.thinkfree.drive.application.recent.RecentUseCase;
-import com.thinkfree.drive.application.recent.command.RecentListCommand;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.mcp.support.McpToolResult;
-import com.thinkfree.drive.mcp.tool.converter.RecentToolConverter;
-import com.thinkfree.drive.mcp.tool.response.RecentListToolResponse;
-import com.thinkfree.drive.mcp.util.McpToolParams;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.mcp.security.McpToolRole;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.application.recent.RecentUseCase;
+import com.stowbase.application.recent.command.RecentListCommand;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.mcp.support.McpToolResult;
+import com.stowbase.mcp.tool.converter.RecentToolConverter;
+import com.stowbase.mcp.tool.response.RecentListToolResponse;
+import com.stowbase.mcp.util.McpToolParams;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.mcp.security.McpToolRole;
+import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
@@ -28,16 +28,16 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @McpToolRole(RoleType.USER)
-public class DriveRecentTools {
+public class StowbaseRecentTools {
 
     private final RecentUseCase recentUseCase;
     private final RecentToolConverter recentToolConverter;
     private final ClientDomainService clientDomainService;
 
-    @Tool(name = "drive_list_recent_resources",
+    @Tool(name = "stowbase_list_recent_resources",
             description = "사용자가 최근에 열거나 수정한 파일/폴더 목록을 최근 사용순으로 조회한다 (공유받아 연 리소스 포함). "
                     + "'최근 문서', '아까 본 파일', '어제 작업하던 문서'처럼 최근 사용 이력이 필요할 때 사용한다. "
-                    + "이름이나 조건으로 특정 파일을 찾는 것이 목적이라면 이 툴 대신 drive_search_resources를 사용한다. "
+                    + "이름이나 조건으로 특정 파일을 찾는 것이 목적이라면 이 툴 대신 stowbase_search_resources를 사용한다. "
                     + "리소스 종류·파일 형식·수정일 범위·소유자로 필터링할 수 있다. "
                     + "항목의 ext는 파일 형식(점 제외, 업로드 때 정해지고 이름 변경으로 바뀌지 않음, 폴더·확장자 없는 파일은 빈 값)이다 — 형식은 이름 끝이 아니라 ext로 판단한다. "
                     + "결과는 커서 기반 페이지네이션이며, 응답 hasNext가 true면 nextCursor/nextCursorValue를 "
@@ -51,12 +51,12 @@ public class DriveRecentTools {
             @ToolParam(description = "수정일 검색 종료일 (yyyy-MM-dd, 해당 일 포함). startDate와 함께 지정해야 필터가 적용된다", required = false) String endDate,
             @ToolParam(description = "파일 형식 필터: DOCUMENT(doc, docx, hwp, hwpx, txt, rtf, odt, md, pages), "
                     + "SPREADSHEET(xls, xlsx, csv, tsv, ods, numbers), PRESENTATION(ppt, pptx, odp, key), PDF(pdf), "
-                    + "IMAGE(jpg, jpeg, png, gif, bmp, webp, svg, tiff, tif, heic), NOTE(tfi — Thinkfree 노트). 이름 끝이 아니라 ext 기준. 미지정 시 전체", required = false) FileType fileType,
+                    + "IMAGE(jpg, jpeg, png, gif, bmp, webp, svg, tiff, tif, heic), NOTE(tfi — Stowbase 노트). 이름 끝이 아니라 ext 기준. 미지정 시 전체", required = false) FileType fileType,
             @ToolParam(description = "페이지 크기 (1~100). 기본값 20", required = false) Integer pageSize,
             @ToolParam(description = "다음 페이지 커서 ID — 직전 응답의 nextCursor (마지막 resourceSeq). 첫 페이지면 생략", required = false) Long cursorId,
             @ToolParam(description = "다음 페이지 커서 값 — 직전 응답의 nextCursorValue (마지막 항목의 최근 사용일). 첫 페이지면 생략", required = false) String cursorValue) {
 
-        log.info("[MCP] drive_list_recent_resources called. resourceType : {}, ownerId : {}, startDate : {}, endDate : {}, "
+        log.info("[MCP] stowbase_list_recent_resources called. resourceType : {}, ownerId : {}, startDate : {}, endDate : {}, "
                         + "fileType : {}, pageSize : {}, cursorId : {}, cursorValue : {}",
                 resourceType, ownerId, startDate, endDate, fileType, pageSize, cursorId, cursorValue);
 

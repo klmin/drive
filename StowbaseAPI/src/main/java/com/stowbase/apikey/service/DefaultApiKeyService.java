@@ -1,17 +1,17 @@
-package com.thinkfree.drive.apikey.service;
+package com.stowbase.apikey.service;
 
-import com.thinkfree.drive.apikey.converter.ApiKeyConverter;
-import com.thinkfree.drive.apikey.dto.ApiKeySaveDto;
-import com.thinkfree.drive.apikey.entity.ApiKey;
-import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
-import com.thinkfree.drive.apikey.exception.ApiKeyErrorCode;
-import com.thinkfree.drive.apikey.repository.ApiKeyRepository;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.policy.TenantFeature;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.util.Base62TokenGenerator;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.apikey.converter.ApiKeyConverter;
+import com.stowbase.apikey.dto.ApiKeySaveDto;
+import com.stowbase.apikey.entity.ApiKey;
+import com.stowbase.apikey.enums.ApiKeyStatus;
+import com.stowbase.apikey.exception.ApiKeyErrorCode;
+import com.stowbase.apikey.repository.ApiKeyRepository;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.policy.TenantFeature;
+import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.util.Base62TokenGenerator;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -145,7 +145,7 @@ public class DefaultApiKeyService implements ApiKeyService {
      */
     private ApiKey requireChangeable(ApiKey apiKey) {
         tenantPolicy.require(apiKey.getTenantSeq(), TenantFeature.API_KEY_MANAGE);
-        DriveAssert.throwIfTrue(Boolean.TRUE.equals(apiKey.getIsProtected()), ApiKeyErrorCode.API_KEY_PROTECTED);
+        StowbaseAssert.throwIfTrue(Boolean.TRUE.equals(apiKey.getIsProtected()), ApiKeyErrorCode.API_KEY_PROTECTED);
         return apiKey;
     }
 

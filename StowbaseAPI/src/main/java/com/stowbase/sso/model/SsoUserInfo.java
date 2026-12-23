@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.model;
+package com.stowbase.sso.model;
 
 /**
  * @param emailVerified IdP 가 준 {@code email_verified} — 클레임이 없으면 null

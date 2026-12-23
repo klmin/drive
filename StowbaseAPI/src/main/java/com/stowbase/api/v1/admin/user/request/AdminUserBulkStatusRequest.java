@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.user.request;
+package com.stowbase.api.v1.admin.user.request;
 
 import io.swagger.v3.oas.annotations.media.ArraySchema;
 import io.swagger.v3.oas.annotations.media.Schema;

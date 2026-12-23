@@ -1,7 +1,7 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
-import com.thinkfree.drive.scheduler.annotation.ConditionalOnBatchScheduler;
-import com.thinkfree.drive.scheduler.constants.SchedulerConstant;
+import com.stowbase.scheduler.annotation.ConditionalOnBatchScheduler;
+import com.stowbase.scheduler.constants.SchedulerConstant;
 import lombok.RequiredArgsConstructor;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -14,7 +14,7 @@ public class MailQueueScheduler {
 
     private final MailDeliveryService deliveryService;
 
-    @Scheduled(fixedDelayString = "${drive.mail.wake-interval:10s}")
+    @Scheduled(fixedDelayString = "${stowbase.mail.wake-interval:10s}")
     @SchedulerLock(name = SchedulerConstant.LOCK_MAIL_WAKE, lockAtLeastFor = "PT0S")
     public void wakeWaiting() {
         deliveryService.wakeWaiting();

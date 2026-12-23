@@ -7,7 +7,7 @@ import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Trend } from 'k6/metrics';
 import exec from 'k6/execution';
-import { BASE_URL, login, userId, roleHeaders, request, data } from './lib/drive.js';
+import { BASE_URL, login, userId, roleHeaders, request, data } from './lib/stowbase.js';
 
 const PARTS = parseInt(__ENV.PARTS || '24');
 const ABUSERS = parseInt(__ENV.ABUSERS || '12');

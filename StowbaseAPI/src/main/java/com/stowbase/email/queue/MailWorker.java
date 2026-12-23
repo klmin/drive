@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
 import jakarta.annotation.PreDestroy;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.application.file;
+package com.stowbase.application.file;
 
 import com.ibm.icu.text.CharsetDetector;
 import com.ibm.icu.text.CharsetMatch;

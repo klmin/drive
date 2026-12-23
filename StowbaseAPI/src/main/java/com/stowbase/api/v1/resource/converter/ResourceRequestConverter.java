@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.resource.converter;
+package com.stowbase.api.v1.resource.converter;
 
-import com.thinkfree.drive.api.page.request.CursorPagingRequest;
-import com.thinkfree.drive.api.v1.resource.request.ResourceDownloadRequest;
-import com.thinkfree.drive.api.v1.resource.request.ResourceExistsRequest;
-import com.thinkfree.drive.api.v1.resource.request.ResourceFindRequest;
-import com.thinkfree.drive.api.v1.resource.request.ResourceListRequest;
-import com.thinkfree.drive.application.resource.command.ResourceDownloadCommand;
-import com.thinkfree.drive.application.resource.command.ResourceExistsCommand;
-import com.thinkfree.drive.application.resource.command.ResourceFindCommand;
-import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
+import com.stowbase.api.page.request.CursorPagingRequest;
+import com.stowbase.api.v1.resource.request.ResourceDownloadRequest;
+import com.stowbase.api.v1.resource.request.ResourceExistsRequest;
+import com.stowbase.api.v1.resource.request.ResourceFindRequest;
+import com.stowbase.api.v1.resource.request.ResourceListRequest;
+import com.stowbase.application.resource.command.ResourceDownloadCommand;
+import com.stowbase.application.resource.command.ResourceExistsCommand;
+import com.stowbase.application.resource.command.ResourceFindCommand;
+import com.stowbase.application.resource.command.ResourceSearchCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

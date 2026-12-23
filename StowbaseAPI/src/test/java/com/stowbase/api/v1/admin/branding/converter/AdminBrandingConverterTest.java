@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.admin.branding.converter;
+package com.stowbase.api.v1.admin.branding.converter;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 
-import com.thinkfree.drive.api.v1.admin.branding.request.BrandingUpsertRequest;
+import com.stowbase.api.v1.admin.branding.request.BrandingUpsertRequest;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 import org.springframework.web.multipart.MultipartFile;

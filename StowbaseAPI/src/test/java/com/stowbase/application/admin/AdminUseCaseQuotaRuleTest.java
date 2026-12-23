@@ -1,29 +1,29 @@
-package com.thinkfree.drive.application.admin;
+package com.stowbase.application.admin;
 
-import com.thinkfree.drive.application.admin.command.AdminRegisterUserCommand;
-import com.thinkfree.drive.application.admin.command.AdminUpdateUserCommand;
-import com.thinkfree.drive.application.admin.converter.AdminCommandConverter;
-import com.thinkfree.drive.application.admin.user.AdminUserUseCase;
-import com.thinkfree.drive.application.quota.TenantUserQuotaGuard;
-import com.thinkfree.drive.auditlog.lookup.user.UserAuditLookupService;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.license.service.SeatLicenseService;
-import com.thinkfree.drive.quota.exception.QuotaErrorCode;
-import com.thinkfree.drive.quota.service.QuotaService;
-import com.thinkfree.drive.user.dto.UserSaveResult;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.role.dto.UserRoleChangeDto;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.role.service.UserRoleService;
-import com.thinkfree.drive.user.service.UserFindService;
-import com.thinkfree.drive.user.service.UserService;
-import com.thinkfree.drive.tenant.exception.TenantErrorCode;
-import com.thinkfree.drive.tenant.policy.TenantPolicy;
+import com.stowbase.application.admin.command.AdminRegisterUserCommand;
+import com.stowbase.application.admin.command.AdminUpdateUserCommand;
+import com.stowbase.application.admin.converter.AdminCommandConverter;
+import com.stowbase.application.admin.user.AdminUserUseCase;
+import com.stowbase.application.quota.TenantUserQuotaGuard;
+import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.license.service.SeatLicenseService;
+import com.stowbase.quota.exception.QuotaErrorCode;
+import com.stowbase.quota.service.QuotaService;
+import com.stowbase.user.dto.UserSaveResult;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.role.dto.UserRoleChangeDto;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.role.service.UserRoleService;
+import com.stowbase.user.service.UserFindService;
+import com.stowbase.user.service.UserService;
+import com.stowbase.tenant.exception.TenantErrorCode;
+import com.stowbase.tenant.policy.TenantPolicy;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -93,7 +93,7 @@ class AdminUseCaseQuotaRuleTest {
     }
 
     private static AdminRegisterUserCommand register(Set<RoleType> roles, Long tq) {
-        return new AdminRegisterUserCommand("new@thinkfree.com", "Passw0rd!x", "name", tq, roles, null, null, null);
+        return new AdminRegisterUserCommand("new@example.com", "Passw0rd!x", "name", tq, roles, null, null, null);
     }
 
     private static AdminUpdateUserCommand update(Long tq) {

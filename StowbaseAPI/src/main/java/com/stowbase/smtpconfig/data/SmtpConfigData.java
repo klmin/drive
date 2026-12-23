@@ -1,8 +1,8 @@
-package com.thinkfree.drive.smtpconfig.data;
+package com.stowbase.smtpconfig.data;
 
-import com.thinkfree.drive.smtpconfig.enums.AuthType;
-import com.thinkfree.drive.smtpconfig.enums.EncryptionType;
-import com.thinkfree.drive.smtpconfig.enums.SmtpPassword;
+import com.stowbase.smtpconfig.enums.AuthType;
+import com.stowbase.smtpconfig.enums.EncryptionType;
+import com.stowbase.smtpconfig.enums.SmtpPassword;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 

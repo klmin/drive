@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auth.utils;
+package com.stowbase.auth.utils;
 
 import java.security.SecureRandom;
 import java.util.UUID;

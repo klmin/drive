@@ -1,10 +1,10 @@
-package com.thinkfree.drive.accessrestriction.repository;
+package com.stowbase.accessrestriction.repository;
 
-import com.thinkfree.drive.accessrestriction.entity.AccessAllowedIp;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.global.jooq.JooqBatches;
-import com.thinkfree.drive.jooq.tables.records.TbAccessAllowedIpRecord;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.accessrestriction.entity.AccessAllowedIp;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.global.jooq.JooqBatches;
+import com.stowbase.jooq.tables.records.TbAccessAllowedIpRecord;
+import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -12,7 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.time.Instant;
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_ACCESS_ALLOWED_IP;
+import static com.stowbase.jooq.Tables.TB_ACCESS_ALLOWED_IP;
 
 /**
  * tb_access_allowed_ip 쓰기 — 구 AccessAllowedIpMapper.xml 의 deleteByTenantAndRole(JPQL)·insertAll(**JDBC 배치**) (§1 v2, AccessAllowedCountry §1-25 와 같은 결정). 읽기는 {@link DefaultAccessAllowedIpQueryRepository}.

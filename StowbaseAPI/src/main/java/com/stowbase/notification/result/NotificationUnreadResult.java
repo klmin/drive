@@ -1,4 +1,4 @@
-package com.thinkfree.drive.notification.result;
+package com.stowbase.notification.result;
 
 public record NotificationUnreadResult
 (

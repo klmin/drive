@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.role.dto;
+package com.stowbase.user.role.dto;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 
 import java.util.Set;
 

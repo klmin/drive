@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.service;
+package com.stowbase.license.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -21,18 +21,18 @@ import com.nimbusds.jose.JWSHeader;
 import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.license.Constants;
-import com.thinkfree.drive.license.auth.enums.LicenseAuthStatus;
-import com.thinkfree.drive.license.auth.result.LicenseAuthResult;
-import com.thinkfree.drive.license.auth.service.LicenseAuthService;
-import com.thinkfree.drive.license.data.LicenseAuthStateData;
-import com.thinkfree.drive.license.data.LicenseVersion;
-import com.thinkfree.drive.license.exception.ResultCode;
-import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
-import com.thinkfree.drive.license.repository.LicenseQueryRepository;
-import com.thinkfree.drive.license.repository.LicenseRepository;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.license.Constants;
+import com.stowbase.license.auth.enums.LicenseAuthStatus;
+import com.stowbase.license.auth.result.LicenseAuthResult;
+import com.stowbase.license.auth.service.LicenseAuthService;
+import com.stowbase.license.data.LicenseAuthStateData;
+import com.stowbase.license.data.LicenseVersion;
+import com.stowbase.license.exception.ResultCode;
+import com.stowbase.license.properties.LicenseEnforcementProperty;
+import com.stowbase.license.repository.LicenseQueryRepository;
+import com.stowbase.license.repository.LicenseRepository;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -143,7 +143,7 @@ class LicenseServiceRsaTest {
                 .category("PRODUCTION")
                 .licenseType("SEAT")
                 .productName(productName)
-                .clientName("Thinkfree")
+                .clientName("Stowbase")
                 .userId("tester")
                 .issuedAt(Date.from(now.toInstant().minus(10, ChronoUnit.DAYS)))
                 .expiresAt(Date.from(now.toInstant().plus(365, ChronoUnit.DAYS)))
@@ -173,7 +173,7 @@ class LicenseServiceRsaTest {
                 0,
                 Instant.now(),
                 null,
-                DriveTime.toInstant(LocalDateTime.of(2026, 10, 13, 3, 10, 0)),
+                StowbaseTime.toInstant(LocalDateTime.of(2026, 10, 13, 3, 10, 0)),
                 signedData,
                 Instant.now());
     }
@@ -241,9 +241,9 @@ class LicenseServiceRsaTest {
         }
 
         @Test
-        @DisplayName("Drive 라이선스 → 저장")
-        void driveLicense_saved() throws Exception {
-            byte[] blob = sign(Constants.LICENSE.PRODUCT_VALIDATOR_KEY, trustedKey);
+        @DisplayName("Stowbase 라이선스 → 저장")
+        void stowbaseLicense_saved() throws Exception {
+            byte[] blob = sign("tDrive", trustedKey); // 이미 발급된 라이선스의 제품 코드
             given(licenseRepository.replaceLicense(TENANT, blob, null, false)).willReturn(1);
 
             licenseService.registerLicense(TENANT, blob);
@@ -253,7 +253,7 @@ class LicenseServiceRsaTest {
 
         @Test
         @DisplayName("저장 직후 캐시를 DB 값으로 채운다 → 캐시만 읽는 plan 조회도 바로 반영")
-        void driveLicense_populatesCache() throws Exception {
+        void stowbaseLicense_populatesCache() throws Exception {
             Instant updatedAt = Instant.now();
             byte[] blob = sign(Constants.LICENSE.PRODUCT_VALIDATOR_KEY, trustedKey);
             given(licenseRepository.replaceLicense(TENANT, blob, null, false)).willReturn(1);
@@ -321,8 +321,8 @@ class LicenseServiceRsaTest {
     class Load {
 
         @Test
-        @DisplayName("Drive 라이선스 → 타입·좌석 수를 읽는다")
-        void driveLicense_loaded() throws Exception {
+        @DisplayName("Stowbase 라이선스 → 타입·좌석 수를 읽는다")
+        void stowbaseLicense_loaded() throws Exception {
             Instant updatedAt = Instant.now();
             byte[] blob = sign(Constants.LICENSE.PRODUCT_VALIDATOR_KEY, trustedKey);
             given(licenseQueryRepository.findLicenseVersion(TENANT)).willReturn(new LicenseVersion(updatedAt, null));

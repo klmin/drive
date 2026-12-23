@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.model;
+package com.stowbase.email.model;
 
 public record EmailContent
 (

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.role.repository;
+package com.stowbase.user.role.repository;
 
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.enums.RoleType;
 
 import java.util.Collection;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.auth.support;
+package com.stowbase.license.auth.support;
 
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.crypto.RSASSAVerifier;
@@ -6,8 +6,8 @@ import com.nimbusds.jose.jwk.JWK;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jwt.SignedJWT;
-import com.thinkfree.drive.license.auth.client.LicenseAuthClientProvider;
-import com.thinkfree.drive.license.auth.result.SignedLicenseInfo;
+import com.stowbase.license.auth.client.LicenseAuthClientProvider;
+import com.stowbase.license.auth.result.SignedLicenseInfo;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.pii.share;
+package com.stowbase.pii.share;
 
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.user.data.UserData;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.user.data.UserData;
 
 import java.util.Collection;
 import java.util.Objects;

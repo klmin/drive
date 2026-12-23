@@ -1,13 +1,13 @@
-package com.thinkfree.drive.auditlog.sender.impl;
+package com.stowbase.auditlog.sender.impl;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.auditlog.enums.AccessMethod;
-import com.thinkfree.drive.auditlog.enums.EventCategory;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
-import com.thinkfree.drive.fixture.IpFixtures;
-import com.thinkfree.drive.userlog.service.IpLocationService;
+import com.stowbase.auditlog.enums.AccessMethod;
+import com.stowbase.auditlog.enums.EventCategory;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.payload.AuditLogPayload;
+import com.stowbase.fixture.IpFixtures;
+import com.stowbase.userlog.service.IpLocationService;
 import com.thinkfree.governance.sdk.json.jackson.JacksonJsonCodec;
 import com.thinkfree.governance.sdk.model.EventIn;
 import org.junit.jupiter.api.Test;
@@ -17,7 +17,7 @@ import java.time.Instant;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * AuditLogPayload → EventIn 변환이 TFD 연동 최종본 규칙과 맞는지 검증한다(SDK codec으로 직렬화한 JSON 확인).
+ * AuditLogPayload → EventIn 변환이 Stowbase 연동 최종본 규칙과 맞는지 검증한다(SDK codec으로 직렬화한 JSON 확인).
  * 검증 대상은 우리 매퍼가 채우는 값(eventType/object/change/sourceMetadata/targets 등)이다
  * — schemaVersion·eventId는 SDK 클라이언트가 채우므로 여기서 단언하지 않는다.
  */
@@ -67,7 +67,7 @@ class AuditLogPayloadToEventInMapperTest {
         assertThat(json.path("actor").path("id").asString()).isEqualTo("4821");
         assertThat(json.path("actor").path("email").asString()).isEqualTo("seojun.park@acme.example");
         assertThat(json.path("scope").path("id").asString()).isEqualTo("27");
-        // resource → object, storage=TFD
+        // resource → object, storage=Stowbase
         assertThat(json.path("object").path("type").asString()).isEqualTo("FILE");
         assertThat(json.path("object").path("id").asString()).isEqualTo("942");
         assertThat(json.path("object").path("storage").asString()).isEqualTo("TFD");

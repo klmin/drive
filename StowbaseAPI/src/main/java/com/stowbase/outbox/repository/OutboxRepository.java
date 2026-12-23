@@ -1,7 +1,7 @@
-package com.thinkfree.drive.outbox.repository;
+package com.stowbase.outbox.repository;
 
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.model.OutboxMessage;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.model.OutboxMessage;
 
 import java.time.Instant;
 import java.util.Collection;

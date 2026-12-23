@@ -1,13 +1,13 @@
-package com.thinkfree.drive.mcp.tool.request;
+package com.stowbase.mcp.tool.request;
 
 import com.fasterxml.jackson.annotation.JsonPropertyDescription;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
 import java.util.List;
 import org.springframework.ai.tool.annotation.ToolParam;
 
 /**
- * drive_admin_bulk_upsert_users 툴의 항목 입력 — 웹 AdminUserBulkUpsertRequest.UserItem(us/ui/encPwd/un/tq/roles/ct/pn)의 MCP 등가물.
+ * stowbase_admin_bulk_upsert_users 툴의 항목 입력 — 웹 AdminUserBulkUpsertRequest.UserItem(us/ui/encPwd/un/tq/roles/ct/pn)의 MCP 등가물.
  * 축약 필드명만 전체 표기로 바꿨고(password → 웹 encPwd, 원문 비밀번호) 의미·필수 규칙은 웹과 동일하다(사용자 결정 09-10: 웹 완전 동형).
  * userSeq가 null이면 신규 등록(userId·password·roles 필수), 있으면 수정 — 수정은 선조회·병합 없이 userName·totalQuotaByte·countryCode·phoneNumber를
  * 전부 덮어쓰므로(하부 UPDATE SQL이 4컬럼 전체 교체) 생략한 국가코드·전화번호는 NULL로 지워진다. 단 roles 는 생략하면 역할 유지(웹과 동일).

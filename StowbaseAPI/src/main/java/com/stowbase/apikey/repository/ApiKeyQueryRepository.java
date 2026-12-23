@@ -1,7 +1,7 @@
-package com.thinkfree.drive.apikey.repository;
+package com.stowbase.apikey.repository;
 
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.query.ApiKeyListQuery;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.query.ApiKeyListQuery;
 import java.util.List;
 
 /** 읽기 전용(FindService 가 주입). {@link ApiKeyData} 조회 — 전부 JPQL 생성자 식. 쓰기는 {@link ApiKeyRepository}. */

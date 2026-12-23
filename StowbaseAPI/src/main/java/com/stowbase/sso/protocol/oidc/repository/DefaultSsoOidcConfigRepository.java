@@ -1,14 +1,14 @@
-package com.thinkfree.drive.sso.protocol.oidc.repository;
+package com.stowbase.sso.protocol.oidc.repository;
 
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.sso.protocol.oidc.entity.SsoOidcConfig;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.sso.protocol.oidc.entity.SsoOidcConfig;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-import static com.thinkfree.drive.jooq.Tables.TB_SSO_OIDC_CONFIG;
+import static com.stowbase.jooq.Tables.TB_SSO_OIDC_CONFIG;
 import static org.jooq.impl.DSL.excluded;
 
 /**

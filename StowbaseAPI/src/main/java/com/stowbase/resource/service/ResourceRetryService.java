@@ -1,12 +1,12 @@
-package com.thinkfree.drive.resource.service;
+package com.stowbase.resource.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.result.ResourceDeleteVersionResult;
-import com.thinkfree.drive.resource.result.ResourceFolderCreateResult;
-import com.thinkfree.drive.resource.version.exception.ResourceVersionErrorCode;
-import com.thinkfree.drive.retry.RetryUtil;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.result.ResourceDeleteVersionResult;
+import com.stowbase.resource.result.ResourceFolderCreateResult;
+import com.stowbase.resource.version.exception.ResourceVersionErrorCode;
+import com.stowbase.retry.RetryUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataAccessException;

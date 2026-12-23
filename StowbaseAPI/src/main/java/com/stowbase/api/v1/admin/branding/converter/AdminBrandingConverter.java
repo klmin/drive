@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.admin.branding.converter;
+package com.stowbase.api.v1.admin.branding.converter;
 
-import com.thinkfree.drive.api.v1.admin.branding.request.BrandingUpsertRequest;
-import com.thinkfree.drive.api.v1.admin.branding.response.BrandingSettingResponse;
-import com.thinkfree.drive.branding.data.BrandingMetaData;
-import com.thinkfree.drive.branding.dto.BrandingUpsertDto;
-import com.thinkfree.drive.branding.exception.BrandingErrorCode;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.stowbase.api.v1.admin.branding.request.BrandingUpsertRequest;
+import com.stowbase.api.v1.admin.branding.response.BrandingSettingResponse;
+import com.stowbase.branding.data.BrandingMetaData;
+import com.stowbase.branding.dto.BrandingUpsertDto;
+import com.stowbase.branding.exception.BrandingErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
 import java.io.IOException;
 import org.mapstruct.Mapper;
 import org.springframework.web.multipart.MultipartFile;

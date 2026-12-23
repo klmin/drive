@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.exception;
+package com.stowbase.oauth2.exception;
 
 import lombok.Getter;
 

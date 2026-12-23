@@ -1,14 +1,14 @@
-package com.thinkfree.drive.global.bootstrap;
+package com.stowbase.global.bootstrap;
 
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.license.repository.LicenseQueryRepository;
-import com.thinkfree.drive.license.service.LicenseService;
-import com.thinkfree.drive.systemconfig.data.OfficeData;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigRepository;
-import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.license.repository.LicenseQueryRepository;
+import com.stowbase.license.service.LicenseService;
+import com.stowbase.systemconfig.data.OfficeData;
+import com.stowbase.systemconfig.repository.SystemConfigRepository;
+import com.stowbase.systemconfig.service.SystemConfigFindService;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.service.TenantFindService;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
 import org.junit.jupiter.api.BeforeAll;
@@ -70,7 +70,7 @@ class InitialSetupRunnerTest {
     }
 
     private static InitialSetupProperty.Office fullOffice() {
-        return new InitialSetupProperty.Office("https://tfo.example.com", "nnew-drive", "ticket", "token", SECRET, "onPremise");
+        return new InitialSetupProperty.Office("https://tfo.example.com", "nnew-stowbase", "ticket", "token", SECRET, "onPremise");
     }
 
     @Test
@@ -125,19 +125,19 @@ class InitialSetupRunnerTest {
 
         runner(file.toString(), fullOffice()).run(null);
 
-        verify(systemConfigService).upsertOffice(eq(TENANT), eq(DriveConstants.SUPER_ADMIN_USER_SEQ), any(OfficeUpdateRequest.class));
+        verify(systemConfigService).upsertOffice(eq(TENANT), eq(StowbaseConstants.SUPER_ADMIN_USER_SEQ), any(OfficeUpdateRequest.class));
     }
 
     @Test
     @DisplayName("office 미설정이고 값이 화면 검증을 통과하면 6개 항목을 통째로 저장")
     void savesValidOffice() {
-        runner(null, new InitialSetupProperty.Office(" https://tfo.example.com ", " nnew-drive ", "ticket", "token", SECRET, "onPremise")).run(null);
+        runner(null, new InitialSetupProperty.Office(" https://tfo.example.com ", " nnew-stowbase ", "ticket", "token", SECRET, "onPremise")).run(null);
 
         ArgumentCaptor<OfficeUpdateRequest> captor = ArgumentCaptor.forClass(OfficeUpdateRequest.class);
-        verify(systemConfigService).upsertOffice(eq(TENANT), eq(DriveConstants.SUPER_ADMIN_USER_SEQ), captor.capture());
+        verify(systemConfigService).upsertOffice(eq(TENANT), eq(StowbaseConstants.SUPER_ADMIN_USER_SEQ), captor.capture());
         OfficeUpdateRequest request = captor.getValue();
         assertThat(request.officeDomain()).isEqualTo("https://tfo.example.com");
-        assertThat(request.officeHttpStorageAdapterName()).isEqualTo("nnew-drive");
+        assertThat(request.officeHttpStorageAdapterName()).isEqualTo("nnew-stowbase");
         assertThat(request.officeConnectionType()).isEqualTo("onPremise");
         assertThat(request.officeAuthMode()).isEqualTo("ticket");
         assertThat(request.officeTicketServiceToken()).isEqualTo("token");
@@ -147,9 +147,9 @@ class InitialSetupRunnerTest {
     @Test
     @DisplayName("화면 검증을 통과하지 못하면(토큰·서명키 없음, 짧은 서명키, 잘못된 주소) 아무것도 저장하지 않는다")
     void rejectsInvalidOffice() {
-        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-drive", "ticket", null, null, "onPremise")).run(null);
-        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-drive", "ticket", "token", "short", "onPremise")).run(null);
-        runner(null, new InitialSetupProperty.Office("ftp://tfo.example.com", "nnew-drive", "ticket", "token", SECRET, "onPremise")).run(null);
+        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-stowbase", "ticket", null, null, "onPremise")).run(null);
+        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-stowbase", "ticket", "token", "short", "onPremise")).run(null);
+        runner(null, new InitialSetupProperty.Office("ftp://tfo.example.com", "nnew-stowbase", "ticket", "token", SECRET, "onPremise")).run(null);
         runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "bad name!", "ticket", "token", SECRET, "onPremise")).run(null);
 
         verify(systemConfigService, never()).upsertOffice(anyInt(), anyInt(), any());
@@ -158,15 +158,15 @@ class InitialSetupRunnerTest {
     @Test
     @DisplayName("연결 방식은 주입값 그대로 넘기고(none 포함), 허용값 밖이면 화면 검증에 걸려 저장하지 않는다")
     void passesConnectionTypeThrough() {
-        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-drive", "ticket", "token", SECRET, " none ")).run(null);
+        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-stowbase", "ticket", "token", SECRET, " none ")).run(null);
 
         ArgumentCaptor<OfficeUpdateRequest> captor = ArgumentCaptor.forClass(OfficeUpdateRequest.class);
-        verify(systemConfigService).upsertOffice(eq(TENANT), eq(DriveConstants.SUPER_ADMIN_USER_SEQ), captor.capture());
+        verify(systemConfigService).upsertOffice(eq(TENANT), eq(StowbaseConstants.SUPER_ADMIN_USER_SEQ), captor.capture());
         assertThat(captor.getValue().officeConnectionType()).isEqualTo("none");
 
         clearInvocations(systemConfigService);
-        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-drive", "ticket", "token", SECRET, "cloud")).run(null);
-        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-drive", "ticket", "token", SECRET, null)).run(null);
+        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-stowbase", "ticket", "token", SECRET, "cloud")).run(null);
+        runner(null, new InitialSetupProperty.Office("https://tfo.example.com", "nnew-stowbase", "ticket", "token", SECRET, null)).run(null);
 
         verify(systemConfigService, never()).upsertOffice(anyInt(), anyInt(), any());
     }

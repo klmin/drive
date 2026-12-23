@@ -1,10 +1,10 @@
-package com.thinkfree.drive.resource.version.converter;
+package com.stowbase.resource.version.converter;
 
-import com.thinkfree.drive.resource.entity.Resource;
-import com.thinkfree.drive.resource.version.dto.ResourceVersionSaveDto;
-import com.thinkfree.drive.resource.version.entity.ResourceVersion;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionStatus;
-import com.thinkfree.drive.resource.version.query.*;
+import com.stowbase.resource.entity.Resource;
+import com.stowbase.resource.version.dto.ResourceVersionSaveDto;
+import com.stowbase.resource.version.entity.ResourceVersion;
+import com.stowbase.resource.version.enums.ResourceVersionStatus;
+import com.stowbase.resource.version.query.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

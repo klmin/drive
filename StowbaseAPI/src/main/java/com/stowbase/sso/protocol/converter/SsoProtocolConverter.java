@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.protocol.converter;
+package com.stowbase.sso.protocol.converter;
 
-import com.thinkfree.drive.sso.protocol.jwt.query.SsoJwtConfigQuery;
-import com.thinkfree.drive.sso.protocol.oidc.query.SsoOidcConfigQuery;
+import com.stowbase.sso.protocol.jwt.query.SsoJwtConfigQuery;
+import com.stowbase.sso.protocol.oidc.query.SsoOidcConfigQuery;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

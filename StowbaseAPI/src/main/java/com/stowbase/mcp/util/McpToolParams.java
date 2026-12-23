@@ -1,6 +1,6 @@
-package com.thinkfree.drive.mcp.util;
+package com.stowbase.mcp.util;
 
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -111,7 +111,7 @@ public final class McpToolParams {
     // 툴이 nextCursorValue로 내보내는 포맷(ToolDateTimeSupport와 동일). ISO_LOCAL_DATE_TIME은 'T' 구분자를 요구해 이 값을 못 파싱하므로 별도 포맷터가
     // 필요하다.
     private static final DateTimeFormatter CURSOR_DATE_TIME_FORMATTER =
-            DateTimeFormatter.ofPattern(DriveConstants.YYYY_MM_DD_HH_MM_SS_SSS);
+            DateTimeFormatter.ofPattern(StowbaseConstants.YYYY_MM_DD_HH_MM_SS_SSS);
 
     // 날짜형 커서 값(cursorValue) 정규화 — 커서는 서버가 직전 응답에 내보낸 값을 그대로 되돌리는 용도라 사람 친화적 해석(날짜만 → 자정/일말)을 하면 안 된다.
     // 허용 = 툴 자기 출력 포맷(yyyy-MM-dd HH:mm:ss.SSS) + 웹 ISO(yyyy-MM-ddTHH:mm:ss — 웹 응답을 본 LLM이 되돌릴 수 있음). 날짜만·그 외 문자열은 인밴드

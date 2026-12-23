@@ -1,18 +1,18 @@
-package com.thinkfree.drive.application.file;
+package com.stowbase.application.file;
 
-import com.thinkfree.drive.application.file.command.FileReadCommand;
-import com.thinkfree.drive.application.file.converter.FileCommandConverter;
-import com.thinkfree.drive.application.file.info.FileReadInfo;
-import com.thinkfree.drive.application.file.properties.FileContentProperty;
-import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.malware.guard.MalwareGuard;
-import com.thinkfree.drive.messagesource.service.MessageSourceService;
-import com.thinkfree.drive.resource.data.ResourceDetailData;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.storage.service.StorageService;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.application.file.command.FileReadCommand;
+import com.stowbase.application.file.converter.FileCommandConverter;
+import com.stowbase.application.file.info.FileReadInfo;
+import com.stowbase.application.file.properties.FileContentProperty;
+import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.messagesource.service.MessageSourceService;
+import com.stowbase.resource.data.ResourceDetailData;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.storage.service.StorageService;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.tika.Tika;
@@ -23,11 +23,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Set;
 
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_READ_EXTRACT_EMPTY;
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_READ_EXTRACT_FAILED;
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_READ_OFFSET_OUT_OF_RANGE;
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_READ_SIZE_EXCEEDED;
-import static com.thinkfree.drive.messagesource.keys.MessageKeys.FILE_READ_UNSUPPORTED_FORMAT;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_READ_EXTRACT_EMPTY;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_READ_EXTRACT_FAILED;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_READ_OFFSET_OUT_OF_RANGE;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_READ_SIZE_EXCEEDED;
+import static com.stowbase.messagesource.keys.MessageKeys.FILE_READ_UNSUPPORTED_FORMAT;
 
 /**
  * 진입점 공용 파일 읽기 usecase — 파일 본문을 평문 텍스트로 반환한다(LLM 소비용).

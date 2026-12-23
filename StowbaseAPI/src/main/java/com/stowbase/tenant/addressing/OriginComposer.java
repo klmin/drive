@@ -1,6 +1,6 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
-import com.thinkfree.drive.basedomain.data.BaseDomainData;
+import com.stowbase.basedomain.data.BaseDomainData;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 

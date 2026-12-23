@@ -1,6 +1,6 @@
-package com.thinkfree.drive.sso.handler.params;
+package com.stowbase.sso.handler.params;
 
-import com.thinkfree.drive.sso.handler.oidc.OidcBrowserBinding;
+import com.stowbase.sso.handler.oidc.OidcBrowserBinding;
 
 public record OidcCallbackParams(
         String code,

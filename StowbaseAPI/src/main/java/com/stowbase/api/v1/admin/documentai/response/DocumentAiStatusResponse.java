@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.admin.documentai.response;
+package com.stowbase.api.v1.admin.documentai.response;
 
-import com.thinkfree.drive.docai.model.DocumentIndexStatus;
+import com.stowbase.docai.model.DocumentIndexStatus;
 import java.util.Map;
 
 /**

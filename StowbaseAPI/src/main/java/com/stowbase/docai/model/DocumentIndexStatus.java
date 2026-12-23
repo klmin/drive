@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.model;
+package com.stowbase.docai.model;
 
 import java.util.EnumSet;
 import java.util.Set;

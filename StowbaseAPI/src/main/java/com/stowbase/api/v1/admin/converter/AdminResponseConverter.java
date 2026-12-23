@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.admin.converter;
+package com.stowbase.api.v1.admin.converter;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.api.v1.admin.response.AdminResponse;
-import com.thinkfree.drive.application.admin.info.AdminUserDetailInfo;
-import com.thinkfree.drive.application.page.CursorPageInfo;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.api.v1.admin.response.AdminResponse;
+import com.stowbase.application.admin.info.AdminUserDetailInfo;
+import com.stowbase.application.page.CursorPageInfo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
@@ -27,7 +27,7 @@ public interface AdminResponseConverter {
     @Named("formatAdminDate")
     default String formatAdminDate(Instant date) {
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy. M. d. HH:mm");
-        return date != null ? DriveTime.toLocal(date).format(formatter) : null;
+        return date != null ? StowbaseTime.toLocal(date).format(formatter) : null;
     }
 
     default CursorApiPage<?> toCursorApiPage(CursorPageInfo<?> info) {

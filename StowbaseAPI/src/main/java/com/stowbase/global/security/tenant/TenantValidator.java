@@ -1,9 +1,9 @@
-package com.thinkfree.drive.global.security.tenant;
+package com.stowbase.global.security.tenant;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.repository.UserQueryRepository;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.repository.UserQueryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -12,7 +12,7 @@ import java.util.List;
 /**
  * 다건 userSeq의 테넌트 경계를 검증하는 유틸리티. usecase/service에서 명시적으로 호출한다.
  *
- * <p>단건은 {@link com.thinkfree.drive.global.security.tenant.annotation.TenantUser} 어노테이션 + aspect 사용.
+ * <p>단건은 {@link com.stowbase.global.security.tenant.annotation.TenantUser} 어노테이션 + aspect 사용.
  */
 @Component
 @RequiredArgsConstructor

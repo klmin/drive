@@ -1,12 +1,12 @@
-package com.thinkfree.drive.cleanup.trash.service;
+package com.stowbase.cleanup.trash.service;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.config.security.WithMockUserCustom;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.transaction.annotation.Transactional;
 
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @Transactional
 public class TrashCleanUpServiceTest {
     @Autowired

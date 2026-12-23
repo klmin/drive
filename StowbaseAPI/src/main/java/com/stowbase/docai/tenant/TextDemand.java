@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.tenant;
+package com.stowbase.docai.tenant;
 
 /**
  * 문서 AI 말고도 추출 본문이 필요한 기능 — 민감정보 탐지 등. 한 곳이라도 원하면 그 테넌트 파일을 추출한다.

@@ -1,5 +1,5 @@
 /**
- * Drive resources mock data generator
+ * Stowbase resources mock data generator
  *
  * Usage:
  *  node tests/scripts/generate-mock-resources.js --count 500
@@ -106,7 +106,7 @@ function makeOwner() {
     return {
         userSeq: 41,
         ownerSeq: 41,
-        ownerId: 'sunkyoung.yoon@thinkfree.com',
+        ownerId: 'sunkyoung.yoon@example.com',
         ownerName: '윤선경',
         ownerStatus: 'ACTIVE',
     };

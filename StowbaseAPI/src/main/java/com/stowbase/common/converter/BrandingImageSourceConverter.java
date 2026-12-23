@@ -1,6 +1,6 @@
-package com.thinkfree.drive.common.converter;
+package com.stowbase.common.converter;
 
-import com.thinkfree.drive.branding.enums.BrandingImageSource;
+import com.stowbase.branding.enums.BrandingImageSource;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.stereotype.Component;
 

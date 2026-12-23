@@ -1,26 +1,26 @@
-package com.thinkfree.drive.api.v1.folder.controller;
+package com.stowbase.api.v1.folder.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.response.DownloadLinkResponse;
-import com.thinkfree.drive.api.v1.folder.converter.FolderRequestConverter;
-import com.thinkfree.drive.api.v1.folder.converter.FolderResponseConverter;
-import com.thinkfree.drive.api.v1.folder.request.*;
-import com.thinkfree.drive.api.v1.folder.response.FolderUploadResponse;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.application.folder.FolderDownloadUseCase;
-import com.thinkfree.drive.application.folder.FolderUseCase;
-import com.thinkfree.drive.application.resource.ResourceUseCase;
-import com.thinkfree.drive.application.trash.TrashUseCase;
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
-import com.thinkfree.drive.global.annotation.ParameterDoc;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.ratelimit.HeavyApiRateLimitGuard;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.RequiredApiScope;
-import com.thinkfree.drive.permission.aspect.annotation.CheckResourcePermission;
-import com.thinkfree.drive.permission.aspect.enums.DeletePermissionMode;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.util.IpUtil;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.response.DownloadLinkResponse;
+import com.stowbase.api.v1.folder.converter.FolderRequestConverter;
+import com.stowbase.api.v1.folder.converter.FolderResponseConverter;
+import com.stowbase.api.v1.folder.request.*;
+import com.stowbase.api.v1.folder.response.FolderUploadResponse;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.application.folder.FolderDownloadUseCase;
+import com.stowbase.application.folder.FolderUseCase;
+import com.stowbase.application.resource.ResourceUseCase;
+import com.stowbase.application.trash.TrashUseCase;
+import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.global.annotation.ParameterDoc;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.ratelimit.HeavyApiRateLimitGuard;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.RequiredApiScope;
+import com.stowbase.permission.aspect.annotation.CheckResourcePermission;
+import com.stowbase.permission.aspect.enums.DeletePermissionMode;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.util.IpUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
@@ -69,7 +69,7 @@ public class FolderController {
                 resourceSeq,
                 details.getUserSeq(),
                 details.getUsername(),
-                com.thinkfree.drive.resource.enums.ResourceType.FOLDER);
+                com.stowbase.resource.enums.ResourceType.FOLDER);
         return ApiResponse.success();
     }
 

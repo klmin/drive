@@ -1,4 +1,4 @@
-package com.thinkfree.drive.messagesource.service;
+package com.stowbase.messagesource.service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.MessageSource;

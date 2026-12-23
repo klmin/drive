@@ -1,12 +1,12 @@
-package com.thinkfree.drive.application.folder.converter;
+package com.stowbase.application.folder.converter;
 
-import com.thinkfree.drive.application.folder.command.FolderCreateCommand;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.query.ResourceHierarchyQuery;
-import com.thinkfree.drive.util.MapStructUtil;
-import com.thinkfree.drive.util.ResourceUtil;
-import com.thinkfree.drive.util.file.FileExtractResult;
+import com.stowbase.application.folder.command.FolderCreateCommand;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.query.ResourceHierarchyQuery;
+import com.stowbase.util.MapStructUtil;
+import com.stowbase.util.ResourceUtil;
+import com.stowbase.util.file.FileExtractResult;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

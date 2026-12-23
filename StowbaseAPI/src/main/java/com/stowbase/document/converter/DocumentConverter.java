@@ -1,6 +1,6 @@
-package com.thinkfree.drive.document.converter;
+package com.stowbase.document.converter;
 
-import com.thinkfree.drive.document.dto.DocumentCreateResult;
+import com.stowbase.document.dto.DocumentCreateResult;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.trash.converter;
+package com.stowbase.application.trash.converter;
 
-import com.thinkfree.drive.application.trash.info.TrashListInfo;
-import com.thinkfree.drive.trash.data.TrashData;
+import com.stowbase.application.trash.info.TrashListInfo;
+import com.stowbase.trash.data.TrashData;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

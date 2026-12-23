@@ -1,14 +1,14 @@
-package com.thinkfree.drive.cleanup.share.global.service.impl;
+package com.stowbase.cleanup.share.global.service.impl;
 
-import com.thinkfree.drive.cleanup.share.global.plan.ShareAccessScope;
-import com.thinkfree.drive.cleanup.share.global.plan.ShareCleanupPlan;
-import com.thinkfree.drive.cleanup.share.global.service.GlobalShareCleanUpService;
-import com.thinkfree.drive.pinnedfolder.service.PinnedFolderService;
-import com.thinkfree.drive.recent.service.RecentService;
-import com.thinkfree.drive.share.enums.ShareType;
-import com.thinkfree.drive.share.service.ShareService;
-import com.thinkfree.drive.share.target.service.ShareTargetService;
-import com.thinkfree.drive.starred.service.StarredService;
+import com.stowbase.cleanup.share.global.plan.ShareAccessScope;
+import com.stowbase.cleanup.share.global.plan.ShareCleanupPlan;
+import com.stowbase.cleanup.share.global.service.GlobalShareCleanUpService;
+import com.stowbase.pinnedfolder.service.PinnedFolderService;
+import com.stowbase.recent.service.RecentService;
+import com.stowbase.share.enums.ShareType;
+import com.stowbase.share.service.ShareService;
+import com.stowbase.share.target.service.ShareTargetService;
+import com.stowbase.starred.service.StarredService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;

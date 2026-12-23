@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.resource.info;
+package com.stowbase.application.resource.info;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 public record ResourceTreeInfo
 (

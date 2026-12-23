@@ -1,4 +1,4 @@
-# DriveFront
+# StowbaseFront
 
 <br>
 
@@ -46,7 +46,7 @@
     ```
 
 
-## TODO: On-premise Drive의 Cloud Office 자동 연결 (보류)
+## TODO: On-premise Stowbase의 Cloud Office 자동 연결 (보류)
 
 2026-11-10 결정: Cloud Office 자동 연결은 아직 구현하지 않습니다. 관리자 Office 설정의
 공용 입력 컴포넌트에서는 Cloud Office 선택 항목을 렌더링하지 않습니다. On-premise TFO
@@ -54,10 +54,10 @@
 
 추후 작업 범위:
 - Developers 로그인·연결 승인·API Key 선택과 서버 간 전달.
-- 외부에서 접근 가능한 Drive만 지원하고, 실제 Cloud Office 실행 경로에서 HTTP Storage 접근 검증.
+- 외부에서 접근 가능한 Stowbase만 지원하고, 실제 Cloud Office 실행 경로에서 HTTP Storage 접근 검증.
 - 테넌트별 연결 기록과 고정 Storage ID를 사용한 단계별 재시도. installationId는 필수로 도입하지 않음.
 - 기존 활성 설정과 준비 중 설정 분리, 연결 실패 시 기존 문서 저장 보호.
-- Developers의 외부 HTTP Storage 지원과 Drive 문서 접근 정보 전달 계약 보완.
+- Developers의 외부 HTTP Storage 지원과 Stowbase 문서 접근 정보 전달 계약 보완.
 - API Key 권한·폐기, 주소 접근 보안, 중복 처리, 파일 권한, 문서 열기·편집·자동 저장·과금 검증.
 
 위 항목의 구현 및 검증이 완료된 뒤 Cloud Office 선택 항목을 다시 노출합니다.

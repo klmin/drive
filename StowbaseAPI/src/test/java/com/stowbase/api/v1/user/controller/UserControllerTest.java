@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.user.controller;
+package com.stowbase.api.v1.user.controller;
 
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.type.TypeReference;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.systemconfig.response.OfficeResponse;
-import com.thinkfree.drive.api.v1.share.response.ShareDetailResponse;
-import com.thinkfree.drive.api.v1.user.request.UserSearchRequest;
-import com.thinkfree.drive.api.v1.user.response.UserSearchResponse;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.systemconfig.response.OfficeResponse;
+import com.stowbase.api.v1.share.response.ShareDetailResponse;
+import com.stowbase.api.v1.user.request.UserSearchRequest;
+import com.stowbase.api.v1.user.response.UserSearchResponse;
+import com.stowbase.config.security.WithMockUserCustom;
 import lombok.With;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
@@ -45,7 +45,7 @@ class UserControllerTest extends AbstractMvcTest {
     
     @Test
     @WithMockUserCustom(userSeq=859)
-    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — DriveFixtures 로 옮길 때 다시 켠다")
+    @Disabled("dev DB 고정 데이터 의존(AUTH_009) — StowbaseFixtures 로 옮길 때 다시 켠다")
     void search(){
         
         String sk = "k";

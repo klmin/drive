@@ -13,21 +13,21 @@ echo ""
 echo -e " ${YELLOW}▶ Starting Installation${RESET}"
 echo ""
 echo -e " ${TITLE}[[ Available Installation Options ]]${RESET}"
-echo -e "  1: All-in-one(Thinkfree Drive + Thinkfree Office)"
-echo -e "  2: Thinkfree Drive"
+echo -e "  1: All-in-one(Stowbase + Thinkfree Office)"
+echo -e "  2: Stowbase"
 echo -e "  3: Thinkfree Office"
 echo ""
 read -p "Please choose installation type: " choice
 
 case "$choice" in
     1)
-	echo "[INFO] Installing All-in-one(Thinkfree Drive + Thinkfree Office)..."
+	echo "[INFO] Installing All-in-one(Stowbase + Thinkfree Office)..."
         if ! command -v docker &>/dev/null; then
             echo -e "${RED}[ERROR]${RESET} Docker is not installed. Please install Docker first."
             exit 1
         fi
-	bash "${BASE_DIR}/TFD/setup.sh"
-	cd "${BASE_DIR}/TFD" || { echo -e "${RED}[ERROR]${RESET} No such TFD directory."; exit 1; }
+	bash "${BASE_DIR}/stowbase/setup.sh"
+	cd "${BASE_DIR}/stowbase" || { echo -e "${RED}[ERROR]${RESET} No such Stowbase directory."; exit 1; }
 	sudo docker compose up -d --build
 	cd "${BASE_DIR}/TFO" || { echo -e "${RED}[ERROR]${RESET} No such TFO directory."; exit 1; }
 	echo ""
@@ -36,13 +36,13 @@ case "$choice" in
 	sudo docker compose up -d --build
         ;;
     2)
-        echo "[INFO] Installing TFD..."
+        echo "[INFO] Installing Stowbase..."
 	if ! command -v docker &>/dev/null; then
             echo -e "${RED}[ERROR]${RESET} Docker is not installed. Please install Docker first."
             exit 1
         fi
-	bash "${BASE_DIR}/TFD/setup.sh"
-	cd "${BASE_DIR}/TFD" || { echo -e "${RED}[ERROR]${RESET} No such TFD directory."; exit 1; }
+	bash "${BASE_DIR}/stowbase/setup.sh"
+	cd "${BASE_DIR}/stowbase" || { echo -e "${RED}[ERROR]${RESET} No such Stowbase directory."; exit 1; }
 	sudo docker compose up -d --build
 	;;
     3)

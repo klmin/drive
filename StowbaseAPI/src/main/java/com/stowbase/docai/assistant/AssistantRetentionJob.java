@@ -1,7 +1,7 @@
-package com.thinkfree.drive.docai.assistant;
+package com.stowbase.docai.assistant;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.scheduler.constants.SchedulerConstant;
+import com.stowbase.docai.config.DocumentAiProperty;
+import com.stowbase.scheduler.constants.SchedulerConstant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;

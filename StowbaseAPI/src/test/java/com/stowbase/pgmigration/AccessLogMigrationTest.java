@@ -1,8 +1,8 @@
-package com.thinkfree.drive.pgmigration;
+package com.stowbase.pgmigration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import java.sql.SQLException;
 import java.util.Map;
 import javax.sql.DataSource;
@@ -15,7 +15,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 
 /** V21 — 쌓여 있던 접속 기록(tb_user_log)을 감사 로그와 사용자 컬럼으로 옮긴다. 따로 만든 빈 DB 에서 V20 까지 올린 뒤 확인한다 */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 class AccessLogMigrationTest {
 
     private static final String DATABASE = "access_log_migration";

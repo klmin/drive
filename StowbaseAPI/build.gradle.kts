@@ -18,7 +18,7 @@ java {
     }
 }
 
-// 배포 jar 이름 Thinkfree-Drive-2.0.0_yyyyMMddHHmm.jar — 설치 스크립트(DriveInstaller …/bin/env.sh)가 Thinkfree-Drive-*.jar 로 찾는다.
+// 배포 jar 이름 Stowbase-2.0.0_yyyyMMddHHmm.jar — 설치 스크립트(StowbaseInstaller …/bin/env.sh)가 Stowbase-*.jar 로 찾는다.
 // 빌드 시각은 /api/v1/build 가 BuildProperties(currentTime·finalName)로 내려준다
 val buildTime: String = ZonedDateTime.now(ZoneId.of("Asia/Seoul")).format(DateTimeFormatter.ofPattern("yyyyMMddHHmm"))
 val finalName = "${project.name}-${project.version}_$buildTime"
@@ -117,7 +117,7 @@ dependencies {
     implementation(libs.spring.boot.starter.kafka)
     implementation(libs.spring.ai.starter.model.openai)
 
-    // MCP drive_read_file·문서 AI 추출기 — 오피스/PDF 본문 추출, 평문 인코딩 감지(ICU: 신뢰도 문턱 검사)
+    // MCP stowbase_read_file·문서 AI 추출기 — 오피스/PDF 본문 추출, 평문 인코딩 감지(ICU: 신뢰도 문턱 검사)
     implementation(libs.tika.core)
     implementation(libs.tika.parsers.standard)
     implementation(libs.icu4j)
@@ -177,7 +177,7 @@ val copyOtelAgent = tasks.register<Copy>("copyOtelAgent") {
 
 tasks.classes { dependsOn(copyOtelAgent) }
 
-// ── 배포 jar — API 만 담는다. 화면(DriveFront)은 nginx 이미지(drive-web)가 서빙한다(docs/design/front-separation.md) ──
+// ── 배포 jar — API 만 담는다. 화면(StowbaseFront)은 nginx 이미지(stowbase-web)가 서빙한다(docs/design/front-separation.md) ──
 tasks.bootJar { archiveFileName = "$finalName.jar" }
 
 // plain jar(-plain.jar) 은 쓰지 않는다
@@ -192,7 +192,7 @@ tasks.withType<Test>().configureEach {
     // Gradle 테스트 JVM 의 기본 힙(-Xmx512m)으로는 캐시된 Spring 컨텍스트가 쌓여 OOM 이 난다(surefire 는 JVM 기본값 = 물리 메모리의 1/4)
     maxHeapSize = "2g"
     // 테스트 데이터가 timestamptz 컬럼에 '2026-01-10 00:00:00' 같은 문자열을 넣는다. PG 는 이를 세션 시간대(= JVM 기본 시간대)로
-    // 해석하므로 OS 시간대에 따라 결과가 달라진다(CI 러너는 UTC). 테스트 JVM 을 DriveTime 기본 시간대(Asia/Seoul)로 고정한다
+    // 해석하므로 OS 시간대에 따라 결과가 달라진다(CI 러너는 UTC). 테스트 JVM 을 StowbaseTime 기본 시간대(Asia/Seoul)로 고정한다
     jvmArgs("-Duser.timezone=Asia/Seoul")
     forwardedTestProperties.forEach { key ->
         providers.systemProperty(key).orNull?.let { systemProperty(key, it) }
@@ -204,7 +204,7 @@ tasks.named<Test>("test") {
     inputs.dir("../docs/openapi").withPathSensitivity(PathSensitivity.RELATIVE).withPropertyName("openapiDocs")
 }
 
-// OpenAPI 문서 내보내기 — 리포 루트 docs/openapi/ 에 drive-api.json(전체)·drive-public-api.json(외부 공개)을 쓴다.
+// OpenAPI 문서 내보내기 — 리포 루트 docs/openapi/ 에 stowbase-api.json(전체)·stowbase-public-api.json(외부 공개)을 쓴다.
 //   ./gradlew openapiExport
 // OpenApiExportTest 하나만 openapi.export=true 로 돌린다. 웹 계층(@WebMvcTest)만 띄우므로 DB·Redis 가 필요 없다
 val openapiExport = tasks.register<Test>("openapiExport") {
@@ -279,16 +279,16 @@ dependencies {
 /** 임시 PG 에 마이그레이션을 적용해 [targetDir] 에 jOOQ 코드를 생성하도록 [JavaExec] 를 설정한다 — 재생성·검증이 같은 설정을 쓴다 */
 fun JavaExec.generateJooqInto(targetDir: File) {
     classpath = jooqCodegenSourceSet.runtimeClasspath
-    mainClass = "com.thinkfree.drive.codegen.JooqCodegen"
+    mainClass = "com.stowbase.codegen.JooqCodegen"
     javaLauncher = javaToolchains.launcherFor(java.toolchain)
     systemProperties(
         // PG 이미지·DB 이름은 application-test.yml 의 jdbc:tc URL 과 맞춘다
         "codegen.pg-image" to "postgres:18",
-        "codegen.db-name" to "t_drive",
+        "codegen.db-name" to "t_stowbase",
         "codegen.migration-dir" to file("src/main/resources/db/migration").absolutePath,
         "codegen.config-file" to file("jooq-codegen.xml").absolutePath,
         "codegen.target-dir" to targetDir.absolutePath,
-        "codegen.package" to "com.thinkfree.drive.jooq",
+        "codegen.package" to "com.stowbase.jooq",
     )
 }
 

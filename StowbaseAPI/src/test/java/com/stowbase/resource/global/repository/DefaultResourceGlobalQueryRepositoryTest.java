@@ -1,20 +1,20 @@
-package com.thinkfree.drive.resource.global.repository;
+package com.stowbase.resource.global.repository;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.resource.enums.ResourceSortField;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.global.data.ResourceGlobalData;
-import com.thinkfree.drive.resource.query.ResourceListQuery;
-import com.thinkfree.drive.user.entity.User;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.SignupType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.resource.enums.ResourceSortField;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.global.data.ResourceGlobalData;
+import com.stowbase.resource.query.ResourceListQuery;
+import com.stowbase.user.entity.User;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.SignupType;
+import com.stowbase.user.enums.UserStatus;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -183,7 +183,7 @@ class DefaultResourceGlobalQueryRepositoryTest extends RepositoryTest {
         assertThat(mine.getOwnerId()).isEqualTo("global-viewer");
         assertThat(mine.getResourceType()).isEqualTo(ResourceType.FOLDER);
         assertThat(mine.getIsStarred()).isFalse();
-        assertThat(mine.getUpdateDate()).isEqualTo(DriveTime.toInstant(LocalDateTime.of(2026, 1, 10, 0, 0)));
+        assertThat(mine.getUpdateDate()).isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 1, 10, 0, 0)));
 
         ResourceGlobalData shared = rows.get(1);
         assertThat(shared.getUserSeq()).isEqualTo(owner);
@@ -200,7 +200,7 @@ class DefaultResourceGlobalQueryRepositoryTest extends RepositoryTest {
         ResourceGlobalData myFile = rows.get(3);
         assertThat(myFile.getResourceName()).isEqualTo("m.txt");
         assertThat(myFile.getSizeByte()).isEqualTo(5L);
-        assertThat(myFile.getRecentUpdateDate()).as("내 리소스의 열람(shared_by = 나)").isEqualTo(DriveTime.toInstant(LocalDateTime.of(2026, 6, 1, 0, 0)));
+        assertThat(myFile.getRecentUpdateDate()).as("내 리소스의 열람(shared_by = 나)").isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 6, 1, 0, 0)));
 
         ResourceGlobalData child = rows.get(4);
         assertThat(child.getIsStarred()).as("공유받은 파일의 뷰어 별표").isTrue();
@@ -208,7 +208,7 @@ class DefaultResourceGlobalQueryRepositoryTest extends RepositoryTest {
         assertThat(child.getRecentUpdateDate()).isNull();
 
         ResourceGlobalData deep = rows.get(5);
-        assertThat(deep.getRecentUpdateDate()).as("공유받은 하위 파일의 열람(shared_by = 소유자)").isEqualTo(DriveTime.toInstant(LocalDateTime.of(2026, 5, 1, 0, 0)));
+        assertThat(deep.getRecentUpdateDate()).as("공유받은 하위 파일의 열람(shared_by = 소유자)").isEqualTo(StowbaseTime.toInstant(LocalDateTime.of(2026, 5, 1, 0, 0)));
 
         assertThat(seqs(repository.findAll(list(10).build()))).as("정렬 미지정 = 이름 순").containsExactly(mFolder, oShared, oSub, mTxt, oChild, oDeep);
         assertThat(seqs(repository.findAll(list(2).build()))).as("LIMIT").containsExactly(mFolder, oShared);
@@ -246,7 +246,7 @@ class DefaultResourceGlobalQueryRepositoryTest extends RepositoryTest {
         assertThat(seqs(repository.findAll(list(10).resourceType(ResourceType.FOLDER).build()))).containsExactly(mFolder, oShared, oSub);
         assertThat(seqs(repository.findAll(list(10).userId("global-owner").build()))).containsExactly(oShared, oSub, oChild, oDeep);
         assertThat(seqs(repository.findAll(list(10).userId("global-viewer").build()))).containsExactly(mFolder, mTxt);
-        assertThat(seqs(repository.findAll(list(10).from(DriveTime.startOfDay(LocalDate.of(2026, 2, 12))).to(DriveTime.endExclusive(LocalDate.of(2026, 2, 13))).build()))).containsExactly(oChild, oDeep);
+        assertThat(seqs(repository.findAll(list(10).from(StowbaseTime.startOfDay(LocalDate.of(2026, 2, 12))).to(StowbaseTime.endExclusive(LocalDate.of(2026, 2, 13))).build()))).containsExactly(oChild, oDeep);
         assertThat(repository.findAll(list(10).isDelete(true).build())).as("공유 루트가 삭제가 아니면 공유 구간은 비고 내 삭제 파일만(구 XML 동형)").extracting(ResourceGlobalData::getResourceName).containsExactly("m-del.txt");
 
         jdbc.update("UPDATE tb_user SET status = 'DELETED' WHERE user_seq = ?", owner);

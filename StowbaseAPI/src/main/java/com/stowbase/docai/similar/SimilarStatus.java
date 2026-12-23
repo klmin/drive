@@ -1,4 +1,4 @@
-package com.thinkfree.drive.docai.similar;
+package com.stowbase.docai.similar;
 
 /** 유사 문서 화면 상태 */
 public enum SimilarStatus {

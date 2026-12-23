@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.resource.activitylog.controller;
+package com.stowbase.api.v1.resource.activitylog.controller;
 
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.resource.activitylog.request.ResourceActivityLogListRequest;
-import com.thinkfree.drive.api.v1.resource.activitylog.response.ResourceActivityLogListResponse;
-import com.thinkfree.drive.global.security.CustomUserDetails;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.resource.activitylog.request.ResourceActivityLogListRequest;
+import com.stowbase.api.v1.resource.activitylog.response.ResourceActivityLogListResponse;
+import com.stowbase.global.security.CustomUserDetails;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.fixture;
+package com.stowbase.fixture;
 
 import java.util.List;
 

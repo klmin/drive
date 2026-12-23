@@ -1,6 +1,6 @@
-package com.thinkfree.drive.auth.token.refresh.repository;
+package com.stowbase.auth.token.refresh.repository;
 
-import com.thinkfree.drive.auth.token.refresh.entity.RefreshToken;
+import com.stowbase.auth.token.refresh.entity.RefreshToken;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

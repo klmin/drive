@@ -1,6 +1,6 @@
-package com.thinkfree.drive.oauth2.config;
+package com.stowbase.oauth2.config;
 
-import com.thinkfree.drive.oauth2.constants.OAuth2Constants;
+import com.stowbase.oauth2.constants.OAuth2Constants;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.authentication.TestingAuthenticationToken;
@@ -72,10 +72,10 @@ class OAuth2TokenCustomizerTest {
     void accessTokenAudience() {
         JwtClaimsSet.Builder claims = baseClaims();
 
-        customizer.customize(context(OAuth2TokenType.ACCESS_TOKEN, "https://a.drive.example.com", claims));
+        customizer.customize(context(OAuth2TokenType.ACCESS_TOKEN, "https://a.stowbase.example.com", claims));
 
         JwtClaimsSet built = claims.build();
-        assertThat(built.getAudience()).containsExactly(CLIENT_ID, "https://a.drive.example.com/mcp");
+        assertThat(built.getAudience()).containsExactly(CLIENT_ID, "https://a.stowbase.example.com/mcp");
         assertThat(built.getClaimAsString(OAuth2Constants.CLAIMS_CLIENT_ID)).isEqualTo(CLIENT_ID);
     }
 
@@ -83,7 +83,7 @@ class OAuth2TokenCustomizerTest {
     @DisplayName("클레임이 인가 저장소 매퍼(allowlist)로 저장·복원된다 — refresh 시 역직렬화 실패 회귀 방지")
     void claimsSurviveAuthorizationMapperRoundTrip() throws Exception {
         JwtClaimsSet.Builder claims = baseClaims();
-        customizer.customize(context(OAuth2TokenType.ACCESS_TOKEN, "https://a.drive.example.com", claims));
+        customizer.customize(context(OAuth2TokenType.ACCESS_TOKEN, "https://a.stowbase.example.com", claims));
 
         ObjectMapper mapper = OAuth2AuthorizationServerConfig.authorizationJsonMapper();
         // JdbcOAuth2AuthorizationService 가 토큰 메타데이터(클레임 포함)를 Map 으로 쓰고 읽는 방식과 같다
@@ -95,7 +95,7 @@ class OAuth2TokenCustomizerTest {
 
         @SuppressWarnings("unchecked")
         Map<String, Object> restoredClaims = (Map<String, Object>) restored.get("metadata.token.claims");
-        assertThat(restoredClaims.get("aud")).isEqualTo(List.of(CLIENT_ID, "https://a.drive.example.com/mcp"));
+        assertThat(restoredClaims.get("aud")).isEqualTo(List.of(CLIENT_ID, "https://a.stowbase.example.com/mcp"));
     }
 
     @Test
@@ -103,9 +103,9 @@ class OAuth2TokenCustomizerTest {
     void pathTenantIssuer() {
         JwtClaimsSet.Builder claims = baseClaims();
 
-        customizer.customize(context(OAuth2TokenType.ACCESS_TOKEN, "https://drive.example.com/t/acme", claims));
+        customizer.customize(context(OAuth2TokenType.ACCESS_TOKEN, "https://stowbase.example.com/t/acme", claims));
 
-        assertThat(claims.build().getAudience()).contains("https://drive.example.com/t/acme/mcp");
+        assertThat(claims.build().getAudience()).contains("https://stowbase.example.com/t/acme/mcp");
     }
 
     @Test
@@ -113,7 +113,7 @@ class OAuth2TokenCustomizerTest {
     void nonAccessTokenUntouched() {
         JwtClaimsSet.Builder claims = baseClaims();
 
-        customizer.customize(context(new OAuth2TokenType("id_token"), "https://a.drive.example.com", claims));
+        customizer.customize(context(new OAuth2TokenType("id_token"), "https://a.stowbase.example.com", claims));
 
         JwtClaimsSet built = claims.build();
         assertThat(built.getAudience()).containsExactly(CLIENT_ID);

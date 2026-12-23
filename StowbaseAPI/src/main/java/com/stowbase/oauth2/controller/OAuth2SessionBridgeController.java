@@ -1,12 +1,12 @@
-package com.thinkfree.drive.oauth2.controller;
+package com.stowbase.oauth2.controller;
 
-import com.thinkfree.drive.auth.cookie.AuthCookieManager;
-import com.thinkfree.drive.oauth2.constants.OAuth2Constants;
-import com.thinkfree.drive.oauth2.exception.OAuth2SessionBridgeException;
-import com.thinkfree.drive.oauth2.response.OAuth2SessionBridgeErrorResponse;
-import com.thinkfree.drive.oauth2.response.OAuth2SessionBridgeResponse;
-import com.thinkfree.drive.oauth2.usecase.OAuth2SessionBridgeUseCase;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.auth.cookie.AuthCookieManager;
+import com.stowbase.oauth2.constants.OAuth2Constants;
+import com.stowbase.oauth2.exception.OAuth2SessionBridgeException;
+import com.stowbase.oauth2.response.OAuth2SessionBridgeErrorResponse;
+import com.stowbase.oauth2.response.OAuth2SessionBridgeResponse;
+import com.stowbase.oauth2.usecase.OAuth2SessionBridgeUseCase;
+import com.stowbase.user.enums.RoleType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -20,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
  * 검증·세션 확립은 OAuth2SessionBridgeUseCase 담당 (MCP_OAUTH_BRIDGE_FLOW.md).
  *
  * DCR 컨트롤러처럼 어떤 시큐리티 체인 matcher에도 안 걸리는 경로 — 인증은
- * 체인이 아니라 유스케이스의 Drive JWT 검증으로 수행한다. 토큰은 사용자 로그인 쿠키에서 읽되
- * {@code X-Drive-Role: USER} 헤더가 있을 때만 — 커스텀 헤더라 다른 사이트 요청은 CORS 사전 요청에서 막혀 CSRF 를 겸한다.
+ * 체인이 아니라 유스케이스의 Stowbase JWT 검증으로 수행한다. 토큰은 사용자 로그인 쿠키에서 읽되
+ * {@code X-Stowbase-Role: USER} 헤더가 있을 때만 — 커스텀 헤더라 다른 사이트 요청은 CORS 사전 요청에서 막혀 CSRF 를 겸한다.
  */
 @RestController
 @RequiredArgsConstructor

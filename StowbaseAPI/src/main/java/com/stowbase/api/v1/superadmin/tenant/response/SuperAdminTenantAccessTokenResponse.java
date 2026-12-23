@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.response;
+package com.stowbase.api.v1.superadmin.tenant.response;
 
 /**
  * 슈퍼어드민 테넌트 진입 키 응답.

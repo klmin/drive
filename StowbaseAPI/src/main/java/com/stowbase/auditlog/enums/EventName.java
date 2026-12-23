@@ -1,4 +1,4 @@
-package com.thinkfree.drive.auditlog.enums;
+package com.stowbase.auditlog.enums;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;

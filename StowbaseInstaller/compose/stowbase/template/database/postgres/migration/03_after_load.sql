@@ -1,6 +1,6 @@
 -- =====================================================================================
--- MySQL -> PostgreSQL 데이터 이전: 적재 후 복원·보정 (t_drive DB 에 t_drive_user 로 실행)
---   psql -h 127.0.0.1 -U t_drive_user -d t_drive -v ON_ERROR_STOP=1 -f 03_after_load.sql
+-- MySQL -> PostgreSQL 데이터 이전: 적재 후 복원·보정 (t_stowbase DB 에 t_stowbase_user 로 실행)
+--   psql -h 127.0.0.1 -U t_stowbase_user -d t_stowbase -v ON_ERROR_STOP=1 -f 03_after_load.sql
 -- =====================================================================================
 BEGIN;
 

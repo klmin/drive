@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.entity;
+package com.stowbase.license.entity;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

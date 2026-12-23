@@ -1,11 +1,11 @@
-package com.thinkfree.drive.pinnedfolder.service;
+package com.stowbase.pinnedfolder.service;
 
-import com.thinkfree.drive.pinnedfolder.data.PinnedFolderData;
-import com.thinkfree.drive.pinnedfolder.exception.PinnedFolderErrorCode;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderExistsQuery;
-import com.thinkfree.drive.pinnedfolder.query.PinnedFolderListQuery;
-import com.thinkfree.drive.pinnedfolder.repository.PinnedFolderQueryRepository;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.pinnedfolder.data.PinnedFolderData;
+import com.stowbase.pinnedfolder.exception.PinnedFolderErrorCode;
+import com.stowbase.pinnedfolder.query.PinnedFolderExistsQuery;
+import com.stowbase.pinnedfolder.query.PinnedFolderListQuery;
+import com.stowbase.pinnedfolder.repository.PinnedFolderQueryRepository;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +21,7 @@ public class PinnedFolderFindService {
     
     public void existsPinnedFolder(PinnedFolderExistsQuery query){
         var result = pinnedFolderQueryRepository.existsPinnedFolder(query);
-        DriveAssert.throwIfTrue(result, PinnedFolderErrorCode.CONFLICT);
+        StowbaseAssert.throwIfTrue(result, PinnedFolderErrorCode.CONFLICT);
     }
     
     public List<PinnedFolderData> findPinnedFolders(PinnedFolderListQuery query){

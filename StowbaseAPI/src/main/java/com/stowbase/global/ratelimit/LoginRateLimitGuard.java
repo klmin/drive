@@ -1,8 +1,8 @@
-package com.thinkfree.drive.global.ratelimit;
+package com.stowbase.global.ratelimit;
 
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.util.IpUtil;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.util.IpUtil;
 import io.micrometer.core.instrument.MeterRegistry;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Component;
@@ -21,7 +21,7 @@ import java.util.Locale;
  *   <li>아이디는 소문자·공백 제거 뒤 SHA-256 앞 16바이트로 — Redis 에 아이디 원문을 남기지 않는다</li>
  *   <li>IP 는 {@link IpUtil}(신뢰 프록시 기준 클라이언트 IP)</li>
  * </ul>
- * 지표 {@code drive_rate_limit_rejected_total{rule}}.
+ * 지표 {@code stowbase_rate_limit_rejected_total{rule}}.
  */
 @Component
 public class LoginRateLimitGuard {
@@ -122,7 +122,7 @@ public class LoginRateLimitGuard {
     private void consume(RateLimitRule rule, String key) {
         Duration wait = rateLimiter.tryConsume(key, rule);
         if (!wait.isZero()) {
-            meterRegistry.counter("drive.rate.limit.rejected", "rule", rule.name()).increment();
+            meterRegistry.counter("stowbase.rate.limit.rejected", "rule", rule.name()).increment();
             throw new RateLimitExceededException(rule.name(), wait);
         }
     }

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.v1.resource.version.response;
+package com.stowbase.api.v1.resource.version.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.resource.version.enums.ResourceVersionType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.resource.version.enums.ResourceVersionType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 
@@ -22,7 +22,7 @@ public record ResourceVersionListResponse
         UserStatus ownerStatus,
         Integer ownerTenantSeq,
         String ownerTenantName,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant versionRegisterDate
 )
 {

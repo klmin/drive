@@ -1,11 +1,11 @@
-package com.thinkfree.drive.pii.share;
+package com.stowbase.pii.share;
 
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.notification.dto.NotificationWithEventSaveDto;
-import com.thinkfree.drive.notification.event.enums.ActionType;
-import com.thinkfree.drive.notification.service.NotificationService;
-import com.thinkfree.drive.pii.policy.PiiSharePolicy;
-import com.thinkfree.drive.pii.policy.PiiTenantPolicy;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.notification.dto.NotificationWithEventSaveDto;
+import com.stowbase.notification.event.enums.ActionType;
+import com.stowbase.notification.service.NotificationService;
+import com.stowbase.pii.policy.PiiSharePolicy;
+import com.stowbase.pii.policy.PiiTenantPolicy;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -38,7 +38,7 @@ public class PiiExposureAlerts {
                     .resourceSeq(resourceSeq)
                     .fileName(fileName)
                     .targetUserSeqList(List.of(ownerUserSeq))
-                    .actorUserSeq(DriveConstants.SUPER_ADMIN_USER_SEQ)
+                    .actorUserSeq(StowbaseConstants.SUPER_ADMIN_USER_SEQ)
                     .occurredDatetime(Instant.now())
                     .tenantSeq(tenantSeq)
                     .build());

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.share.setting.result;
+package com.stowbase.share.setting.result;
 
-import com.thinkfree.drive.share.setting.data.ShareSettingData;
+import com.stowbase.share.setting.data.ShareSettingData;
 
 /**
  * 특정 테넌트에 "실제로 적용되는" 공유 설정 (글로벌 enforce / 테넌트 개별 해소 결과).

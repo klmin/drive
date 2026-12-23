@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.resource.version.converter;
+package com.stowbase.api.v1.resource.version.converter;
 
-import com.thinkfree.drive.api.response.DownloadLinkResponse;
-import com.thinkfree.drive.api.response.StreamingDownloads;
-import com.thinkfree.drive.api.v1.resource.version.response.ResourceVersionListResponse;
-import com.thinkfree.drive.application.file.info.FileStreamInfo;
-import com.thinkfree.drive.application.resource.info.ResourceDownloadLinkInfo;
-import com.thinkfree.drive.application.version.info.VersionListInfo;
+import com.stowbase.api.response.DownloadLinkResponse;
+import com.stowbase.api.response.StreamingDownloads;
+import com.stowbase.api.v1.resource.version.response.ResourceVersionListResponse;
+import com.stowbase.application.file.info.FileStreamInfo;
+import com.stowbase.application.resource.info.ResourceDownloadLinkInfo;
+import com.stowbase.application.version.info.VersionListInfo;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.List;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.upload.response;
+package com.stowbase.api.v1.upload.response;
 
 /**
  * 세션 생성 응답 — 파트 계획은 서버가 정한다. uploadId 는 내보내지 않는다.

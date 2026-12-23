@@ -1,13 +1,13 @@
-package com.thinkfree.drive.external.ceph.dashboard.auth;
+package com.stowbase.external.ceph.dashboard.auth;
 
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.external.ceph.dashboard.claims.CephJwtClaims;
-import com.thinkfree.drive.external.ceph.dashboard.client.CephDashboardAuthClient;
-import com.thinkfree.drive.external.ceph.dashboard.request.CephAuthRequest;
-import com.thinkfree.drive.external.ceph.dashboard.response.CephAuthResponse;
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
-import com.thinkfree.drive.storage.properties.StorageAdminProperty;
-import com.thinkfree.drive.util.JwtUtils;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.external.ceph.dashboard.claims.CephJwtClaims;
+import com.stowbase.external.ceph.dashboard.client.CephDashboardAuthClient;
+import com.stowbase.external.ceph.dashboard.request.CephAuthRequest;
+import com.stowbase.external.ceph.dashboard.response.CephAuthResponse;
+import com.stowbase.restclient.exception.ExternalApiException;
+import com.stowbase.storage.properties.StorageAdminProperty;
+import com.stowbase.util.JwtUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -32,11 +32,11 @@ public class CephTokenManager {
     private record Cached(String token, Long exp) {}
 
     public String getBearerToken() {
-        return DriveConstants.BEARER + getValidToken(false);
+        return StowbaseConstants.BEARER + getValidToken(false);
     }
     
     public String forceRefreshBearerToken() {
-        return DriveConstants.BEARER + getValidToken(true);
+        return StowbaseConstants.BEARER + getValidToken(true);
     }
     
     public String getValidToken(boolean forceRefresh) {

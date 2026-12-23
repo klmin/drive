@@ -1,7 +1,7 @@
-package com.thinkfree.drive.permission.data;
+package com.stowbase.permission.data;
 
-import com.thinkfree.drive.permission.support.ResourcePermissionAccessor;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.permission.support.ResourcePermissionAccessor;
+import com.stowbase.share.enums.ShareType;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

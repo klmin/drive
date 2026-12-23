@@ -1,11 +1,11 @@
-package com.thinkfree.drive.notification.service.impl;
+package com.stowbase.notification.service.impl;
 
-import com.thinkfree.drive.notification.data.NotificationData;
-import com.thinkfree.drive.notification.data.NotificationReadStateData;
-import com.thinkfree.drive.notification.query.NotificationListQuery;
-import com.thinkfree.drive.notification.query.NotificationReadStateFindQuery;
-import com.thinkfree.drive.notification.repository.NotificationQueryRepository;
-import com.thinkfree.drive.notification.service.NotificationFindService;
+import com.stowbase.notification.data.NotificationData;
+import com.stowbase.notification.data.NotificationReadStateData;
+import com.stowbase.notification.query.NotificationListQuery;
+import com.stowbase.notification.query.NotificationReadStateFindQuery;
+import com.stowbase.notification.repository.NotificationQueryRepository;
+import com.stowbase.notification.service.NotificationFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

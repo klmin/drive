@@ -1,7 +1,7 @@
-package com.thinkfree.drive.email.template.converter;
+package com.stowbase.email.template.converter;
 
-import com.thinkfree.drive.email.template.enums.EmailTemplateKey;
-import com.thinkfree.drive.email.template.query.EmailTemplateFindQuery;
+import com.stowbase.email.template.enums.EmailTemplateKey;
+import com.stowbase.email.template.query.EmailTemplateFindQuery;
 import org.mapstruct.Mapper;
 
 import java.util.Locale;

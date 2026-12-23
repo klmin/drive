@@ -1,13 +1,13 @@
-package com.thinkfree.drive.external.ceph.dashboard.service;
+package com.stowbase.external.ceph.dashboard.service;
 
-import com.thinkfree.drive.external.ceph.dashboard.client.CephDashboardClient;
-import com.thinkfree.drive.storage.enums.CapacityMode;
-import com.thinkfree.drive.storage.result.StorageCapacityResult;
-import com.thinkfree.drive.storage.service.StorageAdminService;
+import com.stowbase.external.ceph.dashboard.client.CephDashboardClient;
+import com.stowbase.storage.enums.CapacityMode;
+import com.stowbase.storage.result.StorageCapacityResult;
+import com.stowbase.storage.service.StorageAdminService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import com.thinkfree.drive.storage.condition.ConditionalOnStorageType;
-import com.thinkfree.drive.storage.enums.StorageType;
+import com.stowbase.storage.condition.ConditionalOnStorageType;
+import com.stowbase.storage.enums.StorageType;
 import org.springframework.stereotype.Service;
 
 @ConditionalOnStorageType(StorageType.CEPH)

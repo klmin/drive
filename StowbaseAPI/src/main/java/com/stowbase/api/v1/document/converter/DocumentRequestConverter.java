@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.document.converter;
+package com.stowbase.api.v1.document.converter;
 
-import com.thinkfree.drive.api.v1.document.request.DocumentCreateRequest;
-import com.thinkfree.drive.application.document.command.DocumentCreateCommand;
+import com.stowbase.api.v1.document.request.DocumentCreateRequest;
+import com.stowbase.application.document.command.DocumentCreateCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

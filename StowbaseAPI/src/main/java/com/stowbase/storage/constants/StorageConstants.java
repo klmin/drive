@@ -1,4 +1,4 @@
-package com.thinkfree.drive.storage.constants;
+package com.stowbase.storage.constants;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;

@@ -1,13 +1,13 @@
-package com.thinkfree.drive.api.v1.user.controller;
+package com.stowbase.api.v1.user.controller;
 
-import com.thinkfree.drive.api.v1.user.converter.DefaultLandingPageConverter;
-import com.thinkfree.drive.api.v1.user.converter.UserLanguageConverter;
-import com.thinkfree.drive.api.v1.user.usecase.UserUseCase;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.user.dto.UserUpdateDto;
-import com.thinkfree.drive.user.service.UserService;
+import com.stowbase.api.v1.user.converter.DefaultLandingPageConverter;
+import com.stowbase.api.v1.user.converter.UserLanguageConverter;
+import com.stowbase.api.v1.user.usecase.UserUseCase;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.user.dto.UserUpdateDto;
+import com.stowbase.user.service.UserService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -49,12 +49,12 @@ class UserControllerUpdateDpiTest {
         FormattingConversionService conversion = new WebMvcConfigurationSupport().mvcConversionService();
         conversion.addConverter(new UserLanguageConverter());
         conversion.addConverter(new DefaultLandingPageConverter());
-        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(mock(UserUseCase.class), userService, mock(com.thinkfree.drive.global.ratelimit.LoginRateLimitGuard.class)))
+        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(mock(UserUseCase.class), userService, mock(com.stowbase.global.ratelimit.LoginRateLimitGuard.class)))
                 .setConversionService(conversion)
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();
 
-        var details = new CustomUserDetails(new UserDetailDto(USER_SEQ, "user@thinkfree.com", "사용자", "ROLE_USER",
+        var details = new CustomUserDetails(new UserDetailDto(USER_SEQ, "user@example.com", "사용자", "ROLE_USER",
                 AuthSource.INTERNAL, 1, Set.of()));
         SecurityContextHolder.getContext().setAuthentication(
                 new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));

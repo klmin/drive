@@ -1,4 +1,4 @@
-package com.thinkfree.drive.license.auth.service;
+package com.stowbase.license.auth.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -13,26 +13,26 @@ import static org.mockito.Mockito.never;
 
 import com.hancom.weboffice.common.license.model.LicenseInfos;
 import com.hancom.weboffice.common.license.model.LicenseWrapper;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.license.Constants;
-import com.thinkfree.drive.license.auth.client.LicenseAuthClient;
-import com.thinkfree.drive.license.auth.client.LicenseAuthClientProvider;
-import com.thinkfree.drive.license.auth.enums.LicenseAuthStatus;
-import com.thinkfree.drive.license.auth.enums.LicenseAuthType;
-import com.thinkfree.drive.license.auth.request.LicenseAuthRequest;
-import com.thinkfree.drive.license.auth.response.LicenseAuthResponse;
-import com.thinkfree.drive.license.auth.result.LicenseAuthResult;
-import com.thinkfree.drive.license.auth.result.SignedLicenseInfo;
-import com.thinkfree.drive.license.auth.support.AuthResponseVerifier;
-import com.thinkfree.drive.license.auth.support.DeviceInfoProvider;
-import com.thinkfree.drive.license.data.LicenseAuthStateData;
-import com.thinkfree.drive.license.exception.ResultCode;
-import com.thinkfree.drive.license.properties.LicenseEnforcementProperty;
-import com.thinkfree.drive.license.repository.LicenseQueryRepository;
-import com.thinkfree.drive.license.repository.LicenseRepository;
-import com.thinkfree.drive.license.repository.SeatLicenseRepository;
-import com.thinkfree.drive.restclient.exception.ExternalApiException;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.license.Constants;
+import com.stowbase.license.auth.client.LicenseAuthClient;
+import com.stowbase.license.auth.client.LicenseAuthClientProvider;
+import com.stowbase.license.auth.enums.LicenseAuthStatus;
+import com.stowbase.license.auth.enums.LicenseAuthType;
+import com.stowbase.license.auth.request.LicenseAuthRequest;
+import com.stowbase.license.auth.response.LicenseAuthResponse;
+import com.stowbase.license.auth.result.LicenseAuthResult;
+import com.stowbase.license.auth.result.SignedLicenseInfo;
+import com.stowbase.license.auth.support.AuthResponseVerifier;
+import com.stowbase.license.auth.support.DeviceInfoProvider;
+import com.stowbase.license.data.LicenseAuthStateData;
+import com.stowbase.license.exception.ResultCode;
+import com.stowbase.license.properties.LicenseEnforcementProperty;
+import com.stowbase.license.repository.LicenseQueryRepository;
+import com.stowbase.license.repository.LicenseRepository;
+import com.stowbase.license.repository.SeatLicenseRepository;
+import com.stowbase.restclient.exception.ExternalApiException;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -60,8 +60,8 @@ class LicenseAuthServiceTest {
     private static final String BASE_URL = "https://auth.example/api/public/v1";
     private static final String JWS = "header.payload.signature";
     private static final byte[] BLOB = ("TR" + JWS).getBytes(StandardCharsets.US_ASCII);
-    /** 03:10 (drive.time-zone 기준) — "같은 날" 판정이 설정 시간대를 따르는지 보려고 자정 가까이 둔다 */
-    private static final Instant NOW = DriveTime.toInstant(LocalDateTime.of(2026, 10, 13, 3, 10));
+    /** 03:10 (stowbase.time-zone 기준) — "같은 날" 판정이 설정 시간대를 따르는지 보려고 자정 가까이 둔다 */
+    private static final Instant NOW = StowbaseTime.toInstant(LocalDateTime.of(2026, 10, 13, 3, 10));
     /** 인증을 시작할 때 읽은 파일 저장 시각 */
     private static final Instant UPDATED_AT = NOW.minus(10, ChronoUnit.DAYS);
 
@@ -107,7 +107,7 @@ class LicenseAuthServiceTest {
         map.put(LicenseInfos.LICENSE_TYPE, Constants.LICENSE.LICENSE_TYPE_SEAT);
         map.put(LicenseInfos.PRODUCT_NAME, Constants.LICENSE.PRODUCT_VALIDATOR_KEY);
         map.put(LicenseInfos.CLIENT_ID, "7");
-        map.put(LicenseInfos.CLIENT_NAME, "Thinkfree");
+        map.put(LicenseInfos.CLIENT_NAME, "Stowbase");
         map.put(LicenseInfos.DATE_ISSUED, "20261001");
         map.put(LicenseInfos.DATE_EXPIRED, "20271001");
         map.put(LicenseInfos.ADD_FLAG, addFlag);

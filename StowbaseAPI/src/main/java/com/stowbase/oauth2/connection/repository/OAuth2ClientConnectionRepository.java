@@ -1,7 +1,7 @@
-package com.thinkfree.drive.oauth2.connection.repository;
+package com.stowbase.oauth2.connection.repository;
 
 import java.util.List;
-import com.thinkfree.drive.oauth2.connection.entity.OAuth2ClientConnection;
+import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
 
 /**
  * tb_oauth2_client_connection 쓰기 + 쓰기에 묶인 조회 — {@code DefaultOAuth2ClientConnectionService} 가 주입. 목록 조회는 {@link OAuth2ClientConnectionQueryRepository}.

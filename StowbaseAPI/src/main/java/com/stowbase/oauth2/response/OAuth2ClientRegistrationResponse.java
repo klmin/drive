@@ -1,9 +1,9 @@
-package com.thinkfree.drive.oauth2.response;
+package com.stowbase.oauth2.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.annotation.JsonNaming;
-import com.thinkfree.drive.oauth2.service.OAuth2ClientRegistrationResult;
+import com.stowbase.oauth2.service.OAuth2ClientRegistrationResult;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.endpoint.OAuth2AuthorizationResponseType;

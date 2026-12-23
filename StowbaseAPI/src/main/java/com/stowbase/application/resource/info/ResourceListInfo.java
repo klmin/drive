@@ -1,10 +1,10 @@
-package com.thinkfree.drive.application.resource.info;
+package com.stowbase.application.resource.info;
 
-import com.thinkfree.drive.malware.model.MalwareScanStatus;
-import com.thinkfree.drive.pii.detect.PiiLevel;
-import com.thinkfree.drive.resource.enums.ResourceLocation;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.malware.model.MalwareScanStatus;
+import com.stowbase.pii.detect.PiiLevel;
+import com.stowbase.resource.enums.ResourceLocation;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.Instant;
 

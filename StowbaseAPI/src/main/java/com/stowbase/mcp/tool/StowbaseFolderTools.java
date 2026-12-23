@@ -1,19 +1,19 @@
-package com.thinkfree.drive.mcp.tool;
+package com.stowbase.mcp.tool;
 
-import com.thinkfree.drive.application.folder.FolderUseCase;
-import com.thinkfree.drive.application.folder.command.FolderCreateCommand;
-import com.thinkfree.drive.mcp.support.McpToolResult;
-import com.thinkfree.drive.mcp.tool.converter.FolderToolConverter;
-import com.thinkfree.drive.mcp.tool.response.FolderCreateToolResponse;
-import com.thinkfree.drive.mcp.util.McpToolParams;
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.permission.enums.SharePermissionType;
-import com.thinkfree.drive.permission.service.ResourcePermissionService;
-import com.thinkfree.drive.permission.support.RequestActor;
-import com.thinkfree.drive.util.MapStructUtil;
-import com.thinkfree.drive.mcp.security.McpToolRole;
-import com.thinkfree.drive.mcp.security.McpToolScope;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.application.folder.FolderUseCase;
+import com.stowbase.application.folder.command.FolderCreateCommand;
+import com.stowbase.mcp.support.McpToolResult;
+import com.stowbase.mcp.tool.converter.FolderToolConverter;
+import com.stowbase.mcp.tool.response.FolderCreateToolResponse;
+import com.stowbase.mcp.util.McpToolParams;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.permission.enums.SharePermissionType;
+import com.stowbase.permission.service.ResourcePermissionService;
+import com.stowbase.permission.support.RequestActor;
+import com.stowbase.util.MapStructUtil;
+import com.stowbase.mcp.security.McpToolRole;
+import com.stowbase.mcp.security.McpToolScope;
+import com.stowbase.user.enums.RoleType;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.tool.annotation.Tool;
@@ -22,7 +22,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * 폴더 MCP 툴 — application.folder.FolderUseCase를 내부 API와 동일하게 호출한다.
- * 이름변경·이동은 DriveResourceTools, 삭제는 DriveTrashTools의 몫이다.
+ * 이름변경·이동은 StowbaseResourceTools, 삭제는 StowbaseTrashTools의 몫이다.
  *
  * 웹 controller의 @CheckResourcePermission aspect는 MCP 경로에 적용되지 않으므로 동일한 검사를
  * 툴 본문에서 명시 호출한다. 감사 로그(@AuditLog·FOLDER_CREATE)는 usecase에 있어 MCP 경로에도 동일하게 남는다.
@@ -34,17 +34,17 @@ import org.springframework.stereotype.Component;
 @Component
 @RequiredArgsConstructor
 @McpToolRole(RoleType.USER)
-public class DriveFolderTools {
+public class StowbaseFolderTools {
 
     private final FolderUseCase folderUseCase;
     private final ResourcePermissionService resourcePermissionService;
     private final FolderToolConverter folderToolConverter;
 
     @McpToolScope(OAuth2Scope.MCP_WRITE)
-    @Tool(name = "drive_create_folder",
+    @Tool(name = "stowbase_create_folder",
             description = "드라이브에 새 폴더를 하나 생성한다. 위치 지정 레시피: ① 내 드라이브 최상위에 만들 때는 "
                     + "folderName만 지정 ② 특정 폴더 안에 만들 때는 부모 폴더의 resourceSeq를 parentFolderSeq로 지정 — "
-                    + "부모 폴더를 이름으로만 알면 먼저 drive_search_resources(searchType=ALL, keyword=폴더명, resourceType=FOLDER)로 찾고, 동명 폴더가 "
+                    + "부모 폴더를 이름으로만 알면 먼저 stowbase_search_resources(searchType=ALL, keyword=폴더명, resourceType=FOLDER)로 찾고, 동명 폴더가 "
                     + "여러 개면 fullPath로 구분한다 ③ 공유받은 폴더 안에 만들 때는 parentFolderSeq와 함께 그 폴더 소유자의 "
                     + "userSeq(항목의 sharedByUserSeq가 있으면 그 값, 없으면 userSeq — ownerSeq 아님)를 sharedByUserSeq로 지정 — 업로드 권한(canUpload)이 있어야 한다. "
                     + "같은 위치에 같은 이름의 폴더가 이미 있으면 실패하지 않고 서버가 번호를 붙인 이름으로 생성하며, "
@@ -56,7 +56,7 @@ public class DriveFolderTools {
             @ToolParam(description = "공유받은 폴더 안에 만들 때 그 폴더 소유자의 userSeq (항목의 sharedByUserSeq가 있으면 그 값, 없으면 userSeq — ownerSeq 아님). "
                     + "내 드라이브면 생략", required = false) Integer sharedByUserSeq) {
 
-        log.info("[MCP] drive_create_folder called. folderName : {}, parentFolderSeq : {}, sharedByUserSeq : {}",
+        log.info("[MCP] stowbase_create_folder called. folderName : {}, parentFolderSeq : {}, sharedByUserSeq : {}",
                 folderName, parentFolderSeq, sharedByUserSeq);
 
         return McpToolResult.executeAuthed(details -> {

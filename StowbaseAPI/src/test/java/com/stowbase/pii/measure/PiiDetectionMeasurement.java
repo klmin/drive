@@ -1,13 +1,13 @@
-package com.thinkfree.drive.pii.measure;
+package com.stowbase.pii.measure;
 
-import com.thinkfree.drive.docai.extract.Chunker;
-import com.thinkfree.drive.docai.extract.ExtractedText;
-import com.thinkfree.drive.pii.detect.PiiDetector;
-import com.thinkfree.drive.pii.detect.PiiReport;
-import com.thinkfree.drive.pii.detect.PiiType;
-import com.thinkfree.drive.pii.detect.TextSegment;
-import com.thinkfree.drive.pii.measure.PiiCorpus.Expect;
-import com.thinkfree.drive.pii.measure.PiiCorpus.Scenario;
+import com.stowbase.docai.extract.Chunker;
+import com.stowbase.docai.extract.ExtractedText;
+import com.stowbase.pii.detect.PiiDetector;
+import com.stowbase.pii.detect.PiiReport;
+import com.stowbase.pii.detect.PiiType;
+import com.stowbase.pii.detect.TextSegment;
+import com.stowbase.pii.measure.PiiCorpus.Expect;
+import com.stowbase.pii.measure.PiiCorpus.Scenario;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.render;
+package com.stowbase.render;
 
 import com.drew.imaging.ImageMetadataReader;
 import com.drew.metadata.exif.ExifIFD0Directory;

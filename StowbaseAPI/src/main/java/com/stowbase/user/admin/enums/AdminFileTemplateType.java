@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.admin.enums;
+package com.stowbase.user.admin.enums;
 
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -17,7 +17,7 @@ public enum AdminFileTemplateType {
     private final String fileName;
     
     public String getClasspath() {
-        return BASE_PATH + DriveConstants.PATH_SEPARATOR + fileName;
+        return BASE_PATH + StowbaseConstants.PATH_SEPARATOR + fileName;
     }
    
 }

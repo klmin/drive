@@ -1,14 +1,14 @@
-package com.thinkfree.drive.api.v1.superadmin.user.usecase;
+package com.stowbase.api.v1.superadmin.user.usecase;
 
-import com.thinkfree.drive.api.v1.superadmin.user.converter.SuperAdminUserResponseConverter;
-import com.thinkfree.drive.api.v1.superadmin.user.request.SuperAdminUserSearchRequest;
-import com.thinkfree.drive.api.v1.superadmin.user.response.SuperAdminUserSearchResponse;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.tenant.service.TenantFindService;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.enums.UserStatus;
-import com.thinkfree.drive.user.exception.UserErrorCode;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.api.v1.superadmin.user.converter.SuperAdminUserResponseConverter;
+import com.stowbase.api.v1.superadmin.user.request.SuperAdminUserSearchRequest;
+import com.stowbase.api.v1.superadmin.user.response.SuperAdminUserSearchResponse;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.tenant.service.TenantFindService;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.enums.UserStatus;
+import com.stowbase.user.exception.UserErrorCode;
+import com.stowbase.user.service.UserFindService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 

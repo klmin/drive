@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.systemconfig.response;
+package com.stowbase.api.v1.admin.systemconfig.response;
 
 import java.util.List;
 

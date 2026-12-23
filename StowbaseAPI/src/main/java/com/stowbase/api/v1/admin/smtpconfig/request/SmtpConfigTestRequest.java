@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.admin.smtpconfig.request;
+package com.stowbase.api.v1.admin.smtpconfig.request;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;

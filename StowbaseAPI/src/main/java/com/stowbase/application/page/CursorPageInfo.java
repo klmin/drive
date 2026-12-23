@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.page;
+package com.stowbase.application.page;
 
-import com.thinkfree.drive.global.time.DriveTime;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.global.time.StowbaseTime;
+import com.stowbase.resource.enums.ResourceType;
 
 import java.time.Instant;
 import java.util.List;
@@ -33,9 +33,9 @@ public record CursorPageInfo<T>
 
     /**
      * 날짜 커서는 설정 시간대 벽시계(LocalDateTime)로 내보낸다 — 응답 JSON 이 Instant 전환 전과 같은 {@code yyyy-MM-ddTHH:mm:ss} 형식이고,
-     * 클라이언트가 되돌려 보낸 값은 리포가 {@link com.thinkfree.drive.global.jooq.JooqCursors#timestamp} 로 같은 시간대로 해석한다.
+     * 클라이언트가 되돌려 보낸 값은 리포가 {@link com.stowbase.global.jooq.JooqCursors#timestamp} 로 같은 시간대로 해석한다.
      */
     private static Object toCursorValue(Object value) {
-        return value instanceof Instant instant ? DriveTime.toLocal(instant) : value;
+        return value instanceof Instant instant ? StowbaseTime.toLocal(instant) : value;
     }
 }

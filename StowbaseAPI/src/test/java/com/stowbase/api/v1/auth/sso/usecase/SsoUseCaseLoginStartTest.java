@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.auth.sso.usecase;
+package com.stowbase.api.v1.auth.sso.usecase;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -11,22 +11,22 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.api.v1.auth.sso.converter.SsoResponseConverter;
-import com.thinkfree.drive.auth.utils.JwtProvider;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.sso.exception.SsoErrorCode;
-import com.thinkfree.drive.sso.provider.data.SsoProviderData;
-import com.thinkfree.drive.sso.provider.data.SsoProviderDetailData;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.exception.SsoProviderErrorCode;
-import com.thinkfree.drive.sso.provider.service.SsoProviderFindService;
-import com.thinkfree.drive.sso.registry.SsoServiceRegistry;
-import com.thinkfree.drive.sso.result.SsoAuthorizationStart;
-import com.thinkfree.drive.sso.result.SsoSessionTokenResult;
-import com.thinkfree.drive.sso.service.SsoOidcLoginGuard;
-import com.thinkfree.drive.sso.service.SsoService;
-import com.thinkfree.drive.sso.session.SsoSessionTokenUseGuard;
+import com.stowbase.api.v1.auth.sso.converter.SsoResponseConverter;
+import com.stowbase.auth.utils.JwtProvider;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.sso.exception.SsoErrorCode;
+import com.stowbase.sso.provider.data.SsoProviderData;
+import com.stowbase.sso.provider.data.SsoProviderDetailData;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.exception.SsoProviderErrorCode;
+import com.stowbase.sso.provider.service.SsoProviderFindService;
+import com.stowbase.sso.registry.SsoServiceRegistry;
+import com.stowbase.sso.result.SsoAuthorizationStart;
+import com.stowbase.sso.result.SsoSessionTokenResult;
+import com.stowbase.sso.service.SsoOidcLoginGuard;
+import com.stowbase.sso.service.SsoService;
+import com.stowbase.sso.session.SsoSessionTokenUseGuard;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import org.junit.jupiter.api.AfterEach;
@@ -47,7 +47,7 @@ import org.mockito.quality.Strictness;
 class SsoUseCaseLoginStartTest {
 
     private static final int TENANT = 10;
-    private static final String FRONT = "https://drive.test/sso/callback";
+    private static final String FRONT = "https://stowbase.test/sso/callback";
 
     @Mock
     SsoServiceRegistry ssoServiceRegistry;

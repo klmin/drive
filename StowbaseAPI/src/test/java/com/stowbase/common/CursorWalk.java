@@ -1,7 +1,7 @@
-package com.thinkfree.drive.common;
+package com.stowbase.common;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.resource.enums.ResourceType;
 
 import java.time.Instant;
 import java.util.ArrayList;

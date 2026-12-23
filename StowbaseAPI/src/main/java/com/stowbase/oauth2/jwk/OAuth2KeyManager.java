@@ -1,13 +1,13 @@
-package com.thinkfree.drive.oauth2.jwk;
+package com.stowbase.oauth2.jwk;
 
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator;
-import com.thinkfree.drive.oauth2.jwk.data.OAuth2JwkData;
-import com.thinkfree.drive.oauth2.jwk.entity.OAuth2Jwk;
-import com.thinkfree.drive.oauth2.jwk.service.OAuth2JwkFindService;
-import com.thinkfree.drive.oauth2.jwk.service.OAuth2JwkService;
+import com.stowbase.oauth2.jwk.data.OAuth2JwkData;
+import com.stowbase.oauth2.jwk.entity.OAuth2Jwk;
+import com.stowbase.oauth2.jwk.service.OAuth2JwkFindService;
+import com.stowbase.oauth2.jwk.service.OAuth2JwkService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,7 +27,7 @@ import java.util.UUID;
 /**
  * OAuth2 토큰 서명용 RS256 키쌍(JWK) 관리 — DB(tb_oauth2_jwk) 영속화 (MCP_OAUTH_FLOW.md §5.3-5).
  *
- * 기존 Drive JWT(HS256, jwt.secret.key)와 신뢰 도메인을 분리하기 위해 OAuth2 전용
+ * 기존 Stowbase JWT(HS256, jwt.secret.key)와 신뢰 도메인을 분리하기 위해 OAuth2 전용
  * 비대칭 키쌍을 별도로 둔다. 멀티 WAS에서 같은 키를 공유해야 하므로(A가 발급한 토큰을
  * B가 검증) 파일이 아니라 DB에 저장하고, 각 인스턴스는 파싱된 키를 메모리에 캐싱한다.
  *

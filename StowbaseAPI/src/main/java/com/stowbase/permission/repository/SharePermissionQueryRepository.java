@@ -1,7 +1,7 @@
-package com.thinkfree.drive.permission.repository;
+package com.stowbase.permission.repository;
 
-import com.thinkfree.drive.permission.data.SharePermissionData;
-import com.thinkfree.drive.permission.query.SharePermissionQuery;
+import com.stowbase.permission.data.SharePermissionData;
+import com.stowbase.permission.query.SharePermissionQuery;
 
 /**
  * 공유(share_seq) 기준 권한 읽기 — {@code SharePermissionFindService} 가 주입. 쓰기 없음. 조상 재귀 CTE DTO 조회라 JdbcClient.

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.cleanup.storage.data;
+package com.stowbase.cleanup.storage.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

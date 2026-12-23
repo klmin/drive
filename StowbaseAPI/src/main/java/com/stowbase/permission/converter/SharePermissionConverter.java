@@ -1,6 +1,6 @@
-package com.thinkfree.drive.permission.converter;
+package com.stowbase.permission.converter;
 
-import com.thinkfree.drive.permission.query.SharePermissionQuery;
+import com.stowbase.permission.query.SharePermissionQuery;
 import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")

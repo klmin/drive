@@ -1,7 +1,7 @@
-package com.thinkfree.drive.api.v1.common.loginsetting.response;
+package com.stowbase.api.v1.common.loginsetting.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
 
 import java.time.Instant;
 
@@ -15,7 +15,7 @@ public record OidcConfigResponse
     String clientSecret,
     String scopes,
     Boolean allowIdpInitiated,
-    @DriveDateTimeFormat
+    @StowbaseDateTimeFormat
     Instant registerDate
 )
     implements SsoProtocolConfigResponse

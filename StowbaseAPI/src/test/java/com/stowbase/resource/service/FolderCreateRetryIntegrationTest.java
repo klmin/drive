@@ -1,10 +1,10 @@
-package com.thinkfree.drive.resource.service;
+package com.stowbase.resource.service;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.result.ResourceFolderCreateResult;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.result.ResourceFolderCreateResult;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

@@ -1,8 +1,8 @@
-package com.thinkfree.drive.trash.repository;
+package com.stowbase.trash.repository;
 
-import com.thinkfree.drive.trash.entity.Trash;
-import com.thinkfree.drive.trash.query.TrashDeleteQuery;
-import com.thinkfree.drive.trash.query.TrashDeleteResourcesQuery;
+import com.stowbase.trash.entity.Trash;
+import com.stowbase.trash.query.TrashDeleteQuery;
+import com.stowbase.trash.query.TrashDeleteResourcesQuery;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

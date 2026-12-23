@@ -1,14 +1,14 @@
-package com.thinkfree.drive.docai.summary;
+package com.stowbase.docai.summary;
 
-import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
-import com.thinkfree.drive.docai.extract.DocumentChunk;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.source.LiveFileFinder;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.stowbase.docai.exception.DocumentAiErrorCode;
+import com.stowbase.docai.extract.DocumentChunk;
+import com.stowbase.docai.extract.DocumentExtractionService;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.source.LiveFileFinder;
+import com.stowbase.global.exception.ApiRuntimeException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;

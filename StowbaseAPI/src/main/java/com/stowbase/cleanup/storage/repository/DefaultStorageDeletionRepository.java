@@ -1,10 +1,10 @@
-package com.thinkfree.drive.cleanup.storage.repository;
+package com.stowbase.cleanup.storage.repository;
 
-import com.thinkfree.drive.cleanup.storage.data.StorageDeletionData;
-import com.thinkfree.drive.cleanup.storage.enums.StorageDeletionAction;
-import com.thinkfree.drive.cleanup.storage.query.StorageDeletionFailQuery;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.global.jooq.JooqBatches;
+import com.stowbase.cleanup.storage.data.StorageDeletionData;
+import com.stowbase.cleanup.storage.enums.StorageDeletionAction;
+import com.stowbase.cleanup.storage.query.StorageDeletionFailQuery;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.global.jooq.JooqBatches;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
@@ -16,9 +16,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.IntStream;
 
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE;
-import static com.thinkfree.drive.jooq.Tables.TB_RESOURCE_VERSION;
-import static com.thinkfree.drive.jooq.Tables.TB_STORAGE_DELETION;
+import static com.stowbase.jooq.Tables.TB_RESOURCE;
+import static com.stowbase.jooq.Tables.TB_RESOURCE_VERSION;
+import static com.stowbase.jooq.Tables.TB_STORAGE_DELETION;
 
 /**
  * tb_storage_deletion 읽기·쓰기(jOOQ) — 엔티티 없이 다건 INSERT·조건 조회·IN 삭제·행별 UPDATE 배치만 한다.

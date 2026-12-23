@@ -1,7 +1,7 @@
-package com.thinkfree.drive.abstracts;
+package com.stowbase.abstracts;
 
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.tenant.cache.HostTenantCache;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.tenant.cache.HostTenantCache;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,8 +21,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * 전환 실행: {@code TENANT_RESOLUTION_MODE=SUBDOMAIN ./gradlew test --tests '*TenantModeSwitchMvcTest'}
  *
  * <p>테넌트 선언 4경로({@code setTestTenant}·{@code setTestSlug}·{@code setTestHost}·{@code setTenantLess})가 모두 같은 규칙으로 요청에 반영되는지 본다.
- * 테넌트 {@code default}(DOMAIN default.drive.thinkfree.com)·{@code default-add}(DOMAIN default-add.drive.thinkfree.com)는
- * 테스트마다 {@link DriveFixtures#tenantAddresses()} 로 만들고 테스트 트랜잭션으로 되돌린다.
+ * 테넌트 {@code default}(DOMAIN default.stowbase.example.com)·{@code default-add}(DOMAIN default-add.stowbase.example.com)는
+ * 테스트마다 {@link StowbaseFixtures#tenantAddresses()} 로 만들고 테스트 트랜잭션으로 되돌린다.
  */
 @DisplayName("AbstractMvcTest — tenant.resolution-mode 스위치")
 @Transactional
@@ -38,7 +38,7 @@ class TenantModeSwitchMvcTest extends AbstractMvcTest {
 
     @BeforeEach
     void pinHost() {
-        DriveFixtures.of(jdbc, hostTenantCache).tenantAddresses();
+        StowbaseFixtures.of(jdbc, hostTenantCache).tenantAddresses();
         setTestHost(DEFAULT_TEST_HOST);
     }
 

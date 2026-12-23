@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.folder.response;
+package com.stowbase.api.v1.folder.response;
 
 public record FolderUploadResponse
 (

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.sso.provider.dto;
+package com.stowbase.sso.provider.dto;
 
-import com.thinkfree.drive.sso.protocol.dto.SsoProtocolUpsertDto;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderScope;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderStatus;
+import com.stowbase.sso.protocol.dto.SsoProtocolUpsertDto;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.sso.provider.enums.SsoProviderScope;
+import com.stowbase.sso.provider.enums.SsoProviderStatus;
 import lombok.Builder;
 import lombok.Getter;
 

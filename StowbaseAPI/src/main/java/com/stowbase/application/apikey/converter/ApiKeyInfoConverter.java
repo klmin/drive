@@ -1,8 +1,8 @@
-package com.thinkfree.drive.application.apikey.converter;
+package com.stowbase.application.apikey.converter;
 
-import com.thinkfree.drive.application.apikey.info.ApiKeyListInfo;
-import com.thinkfree.drive.apikey.data.ApiKeyData;
-import com.thinkfree.drive.apikey.support.ApiKeyResponseSupport;
+import com.stowbase.application.apikey.info.ApiKeyListInfo;
+import com.stowbase.apikey.data.ApiKeyData;
+import com.stowbase.apikey.support.ApiKeyResponseSupport;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;

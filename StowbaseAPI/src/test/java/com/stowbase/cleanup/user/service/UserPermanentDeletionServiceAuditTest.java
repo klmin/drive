@@ -1,23 +1,23 @@
-package com.thinkfree.drive.cleanup.user.service;
+package com.stowbase.cleanup.user.service;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.UserAuditService;
-import com.thinkfree.drive.cleanup.user.converter.UserCleanUpConverter;
-import com.thinkfree.drive.cleanup.user.service.dto.UserCleanUpDto;
-import com.thinkfree.drive.common.AuditMockTest;
-import com.thinkfree.drive.resource.service.ResourceFindService;
-import com.thinkfree.drive.user.admin.service.AdminUserFindService;
-import com.thinkfree.drive.user.admin.service.AdminUserService;
-import com.thinkfree.drive.user.data.UserDetailData;
-import com.thinkfree.drive.user.data.UserPendingDeleteData;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.role.service.UserRoleFindService;
-import com.thinkfree.drive.user.service.UserFindService;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.cleanup.user.converter.UserCleanUpConverter;
+import com.stowbase.cleanup.user.service.dto.UserCleanUpDto;
+import com.stowbase.common.AuditMockTest;
+import com.stowbase.resource.service.ResourceFindService;
+import com.stowbase.user.admin.service.AdminUserFindService;
+import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.data.UserDetailData;
+import com.stowbase.user.data.UserPendingDeleteData;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.role.service.UserRoleFindService;
+import com.stowbase.user.service.UserFindService;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,7 +52,7 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
     private UserCleanUpService userCleanUpService;
 
     @Mock
-    private com.thinkfree.drive.user.service.UserService userService;
+    private com.stowbase.user.service.UserService userService;
 
     @Mock
     private UserFindService userFindService;
@@ -72,7 +72,7 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
     private UserPendingDeleteData pendingTarget(int seq, int tenantSeq, RoleType role) {
         var t = Mockito.mock(UserPendingDeleteData.class);
         given(t.getUserSeq()).willReturn(seq);
-        given(t.getUserId()).willReturn("user" + seq + "@thinkfree.com");
+        given(t.getUserId()).willReturn("user" + seq + "@example.com");
         given(t.getUserName()).willReturn("사용자" + seq);
         given(t.getTenantSeq()).willReturn(tenantSeq);
         given(t.getRoleType()).willReturn(role);
@@ -93,7 +93,7 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
         // 행위자(슈퍼어드민) 조회
         UserDetailData actor = Mockito.mock(UserDetailData.class);
         given(actor.getUserSeq()).willReturn(SUPER_ADMIN_SEQ);
-        given(actor.getUserId()).willReturn("superadmin@thinkfree.com");
+        given(actor.getUserId()).willReturn("superadmin@example.com");
         given(actor.getUserName()).willReturn("슈퍼관리자");
         given(userFindService.findDetailByUserSeq(anyInt())).willReturn(actor);
 
@@ -111,7 +111,7 @@ class UserPermanentDeletionServiceAuditTest extends AuditMockTest {
     void deleteUserDirectly_recordsPermanentDeleteByRole() {
         UserDetailData user = Mockito.mock(UserDetailData.class);
         given(user.getUserSeq()).willReturn(20);
-        given(user.getUserId()).willReturn("user20@thinkfree.com");
+        given(user.getUserId()).willReturn("user20@example.com");
         given(user.getUserName()).willReturn("사용자20");
         Mockito.lenient().when(userRoleFindService.holds(20, RoleType.ADMIN)).thenReturn(false);
         given(user.getProfileImageKey()).willReturn(null);

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.email.queue;
+package com.stowbase.email.queue;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -13,25 +13,25 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.thinkfree.drive.auth.utils.TokenHasher;
-import com.thinkfree.drive.common.DriveFixtures;
-import com.thinkfree.drive.common.DriveIntegrationTest;
-import com.thinkfree.drive.common.TestKafkaContainer;
-import com.thinkfree.drive.email.exception.EmailSendException;
-import com.thinkfree.drive.email.queue.MailRepository.PendingMail;
-import com.thinkfree.drive.email.service.EmailService;
-import com.thinkfree.drive.event.share.target.ShareTargetReplacedEvent;
-import com.thinkfree.drive.event.user.UserCsvRegisteredEvent;
-import com.thinkfree.drive.event.user.UserPasswordResetRequestedEvent;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.service.ClientDomainService;
-import com.thinkfree.drive.outbox.model.OutboxEvent;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.smtpconfig.exception.SmtpConfigErrorCode;
-import com.thinkfree.drive.user.enums.RoleType;
-import com.thinkfree.drive.user.token.entity.PasswordResetToken;
-import com.thinkfree.drive.user.token.repository.PasswordResetTokenRepository;
+import com.stowbase.auth.utils.TokenHasher;
+import com.stowbase.common.StowbaseFixtures;
+import com.stowbase.common.StowbaseIntegrationTest;
+import com.stowbase.common.TestKafkaContainer;
+import com.stowbase.email.exception.EmailSendException;
+import com.stowbase.email.queue.MailRepository.PendingMail;
+import com.stowbase.email.service.EmailService;
+import com.stowbase.event.share.target.ShareTargetReplacedEvent;
+import com.stowbase.event.user.UserCsvRegisteredEvent;
+import com.stowbase.event.user.UserPasswordResetRequestedEvent;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.service.ClientDomainService;
+import com.stowbase.outbox.model.OutboxEvent;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.smtpconfig.exception.SmtpConfigErrorCode;
+import com.stowbase.user.enums.RoleType;
+import com.stowbase.user.token.entity.PasswordResetToken;
+import com.stowbase.user.token.repository.PasswordResetTokenRepository;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -53,11 +53,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.kafka.KafkaContainer;
 
 /** 메일·용량 경고 E2E — 도메인 이벤트 → tb_mail·outbox → relay → Kafka → 워커. SMTP 직전(EmailService)만 대역이다 */
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 class MailQueueIntegrationTest {
 
     private static final Duration WAIT = Duration.ofSeconds(30);
-    private static final int TENANT = DriveFixtures.DEFAULT_TENANT;
+    private static final int TENANT = StowbaseFixtures.DEFAULT_TENANT;
     private static final Duration LEASE = Duration.ofMinutes(3);
     private static final String TOKEN = "secret-token";
 
@@ -68,12 +68,12 @@ class MailQueueIntegrationTest {
         KAFKA.start();
         registry.add("spring.kafka.bootstrap-servers", KAFKA::getBootstrapServers);
         registry.add("spring.kafka.admin.auto-create", () -> "true");
-        registry.add("drive.notification.worker.enabled", () -> "true");
-        registry.add("drive.notification.topic.partitions", () -> "1");
-        registry.add("drive.mail.max-attempts", () -> "3");
-        registry.add("drive.mail.retry-interval", () -> "50ms");
-        registry.add("drive.mail.wake-interval", () -> "200ms");
-        registry.add("drive.outbox.relay-interval", () -> "200ms");
+        registry.add("stowbase.notification.worker.enabled", () -> "true");
+        registry.add("stowbase.notification.topic.partitions", () -> "1");
+        registry.add("stowbase.mail.max-attempts", () -> "3");
+        registry.add("stowbase.mail.retry-interval", () -> "50ms");
+        registry.add("stowbase.mail.wake-interval", () -> "200ms");
+        registry.add("stowbase.outbox.relay-interval", () -> "200ms");
     }
 
     @Autowired
@@ -111,7 +111,7 @@ class MailQueueIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        when(clientDomainService.getDomain(TENANT)).thenReturn("https://drive.example.com");
+        when(clientDomainService.getDomain(TENANT)).thenReturn("https://stowbase.example.com");
         issueResetToken();
     }
 
@@ -134,7 +134,7 @@ class MailQueueIntegrationTest {
         awaitStatus(MailStatus.SENT);
         verify(emailService, times(2))
                 .sendPasswordResetEmail(argThat(dto -> dto.getToEmail().equals("to@example.com")
-                        && dto.getResetLink().equals("https://drive.example.com/reset-password?t=secret-token")));
+                        && dto.getResetLink().equals("https://stowbase.example.com/reset-password?t=secret-token")));
         assertThat(mail()).containsEntry("payload", null).containsEntry("attempt", 2);
         assertThat(jdbc.queryForList("SELECT payload::text FROM tb_outbox_event", String.class))
                 .isNotEmpty()
@@ -193,7 +193,7 @@ class MailQueueIntegrationTest {
         publishInTransaction(new UserCsvRegisteredEvent(
                 Locale.KOREAN,
                 List.of(new UserCsvRegisteredEvent.RegisteredUser("new@example.com", "initial-pw")),
-                "Drive",
+                "Stowbase",
                 TENANT));
 
         awaitStatus(MailStatus.FAILED);
@@ -225,7 +225,7 @@ class MailQueueIntegrationTest {
                     Instant now = Instant.now();
                     var reset = resetMessage();
                     var otherTenant = new MailMessage.PasswordReset(
-                            TENANT + 1, Locale.KOREAN, "other@example.com", "사용자", "Drive", TOKEN);
+                            TENANT + 1, Locale.KOREAN, "other@example.com", "사용자", "Stowbase", TOKEN);
                     List<Long> seqs = mailRepository.insertAll(
                             List.of(newMail(reset, now.plusSeconds(3600)), newMail(otherTenant, now.plusSeconds(3600))),
                             now);
@@ -303,7 +303,7 @@ class MailQueueIntegrationTest {
                 .mapToObj(i -> new UserCsvRegisteredEvent.RegisteredUser("u" + i + "@example.com", "pw"))
                 .toList();
 
-        publishInTransaction(new UserCsvRegisteredEvent(Locale.KOREAN, users, "Drive", TENANT));
+        publishInTransaction(new UserCsvRegisteredEvent(Locale.KOREAN, users, "Stowbase", TENANT));
 
         await().atMost(WAIT)
                 .untilAsserted(
@@ -319,7 +319,7 @@ class MailQueueIntegrationTest {
 
     @Test
     void 용량_이벤트는_지금_사용량으로_경고_단계를_남기고_중복이_와도_알림은_한_번이다() {
-        int user = tx.execute(s -> DriveFixtures.of(jdbc).user(TENANT, RoleType.USER, "quota-queue"));
+        int user = tx.execute(s -> StowbaseFixtures.of(jdbc).user(TENANT, RoleType.USER, "quota-queue"));
         try {
             jdbc.update("UPDATE tb_user SET use_quota_byte = 1000, total_quota_byte = 1000 WHERE user_seq = ?", user);
 
@@ -352,17 +352,17 @@ class MailQueueIntegrationTest {
     }
 
     private static UserPasswordResetRequestedEvent resetEvent() {
-        return new UserPasswordResetRequestedEvent("to@example.com", "사용자", "Drive", TOKEN, Locale.KOREAN, TENANT);
+        return new UserPasswordResetRequestedEvent("to@example.com", "사용자", "Stowbase", TOKEN, Locale.KOREAN, TENANT);
     }
 
     private static MailMessage resetMessage() {
-        return new MailMessage.PasswordReset(TENANT, Locale.KOREAN, "to@example.com", "사용자", "Drive", TOKEN);
+        return new MailMessage.PasswordReset(TENANT, Locale.KOREAN, "to@example.com", "사용자", "Stowbase", TOKEN);
     }
 
     private void issueResetToken() {
         Instant now = Instant.now();
         resetTokens.save(
-                PasswordResetToken.of(DriveFixtures.ADMIN, TokenHasher.hash(TOKEN), now, now.plusSeconds(3600)));
+                PasswordResetToken.of(StowbaseFixtures.ADMIN, TokenHasher.hash(TOKEN), now, now.plusSeconds(3600)));
     }
 
     /** 깨우는 이벤트 없이 행만 */

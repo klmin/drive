@@ -5,7 +5,7 @@ export const APP_EVENT = {
 
 /** `window.postMessage` 로 같은 창에 보내는 새로고침 신호(`useWindowMessage` 가 받는다) */
 export const WINDOW_MESSAGE = {
-    DRIVE_RELOAD: 'drive_reload',
+    STOWBASE_RELOAD: 'stowbase_reload',
     QUOTA_RELOAD: 'quota_reload',
 } as const;
 

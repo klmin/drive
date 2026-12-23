@@ -1,6 +1,6 @@
-package com.thinkfree.drive.storage.result;
+package com.stowbase.storage.result;
 
-import com.thinkfree.drive.storage.enums.StorageType;
+import com.stowbase.storage.enums.StorageType;
 
 public record StorageDetailResult
 (

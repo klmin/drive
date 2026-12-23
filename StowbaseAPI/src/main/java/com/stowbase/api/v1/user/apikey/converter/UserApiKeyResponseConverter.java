@@ -1,9 +1,9 @@
-package com.thinkfree.drive.api.v1.user.apikey.converter;
+package com.stowbase.api.v1.user.apikey.converter;
 
-import com.thinkfree.drive.api.v1.user.apikey.response.ApiKeyListResponse;
-import com.thinkfree.drive.api.page.CursorApiPage;
-import com.thinkfree.drive.application.apikey.info.ApiKeyListInfo;
-import com.thinkfree.drive.application.page.CursorPageInfo;
+import com.stowbase.api.v1.user.apikey.response.ApiKeyListResponse;
+import com.stowbase.api.page.CursorApiPage;
+import com.stowbase.application.apikey.info.ApiKeyListInfo;
+import com.stowbase.application.page.CursorPageInfo;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

@@ -1,7 +1,7 @@
-package com.thinkfree.drive.recent.service;
+package com.stowbase.recent.service;
 
-import com.thinkfree.drive.recent.data.RecentResourceShareData;
-import com.thinkfree.drive.recent.query.RecentListQuery;
+import com.stowbase.recent.data.RecentResourceShareData;
+import com.stowbase.recent.query.RecentListQuery;
 
 import java.util.List;
 

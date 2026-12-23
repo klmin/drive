@@ -1,11 +1,11 @@
-package com.thinkfree.drive.accessrestriction.cache;
+package com.stowbase.accessrestriction.cache;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
-import com.thinkfree.drive.global.cache.CacheInvalidationBroadcaster;
-import com.thinkfree.drive.global.cache.LocallyInvalidatable;
-import com.thinkfree.drive.global.cache.NoopCacheInvalidationBroadcaster;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.global.cache.CacheInvalidationBroadcaster;
+import com.stowbase.global.cache.LocallyInvalidatable;
+import com.stowbase.global.cache.NoopCacheInvalidationBroadcaster;
+import com.stowbase.user.enums.RoleType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.oauth2.connection.service;
+package com.stowbase.oauth2.connection.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;

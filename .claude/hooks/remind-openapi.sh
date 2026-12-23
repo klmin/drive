@@ -13,13 +13,13 @@ set -u
 file=$(tool_input file_path) || exit 0
 
 case "$file" in
-  */DriveAPI/src/main/java/com/thinkfree/drive/*Controller.java) ;;
-  */DriveAPI/src/main/java/com/thinkfree/drive/*/controller/*.java) ;;
-  */DriveAPI/src/main/java/com/thinkfree/drive/*/request/*.java) ;;
-  */DriveAPI/src/main/java/com/thinkfree/drive/*/response/*.java) ;;
-  */DriveAPI/src/main/java/com/thinkfree/drive/*/dto/*.java) ;;
+  */StowbaseAPI/src/main/java/com/stowbase/*Controller.java) ;;
+  */StowbaseAPI/src/main/java/com/stowbase/*/controller/*.java) ;;
+  */StowbaseAPI/src/main/java/com/stowbase/*/request/*.java) ;;
+  */StowbaseAPI/src/main/java/com/stowbase/*/response/*.java) ;;
+  */StowbaseAPI/src/main/java/com/stowbase/*/dto/*.java) ;;
   *) exit 0 ;;
 esac
 
-echo "API 파일(${file##*/})을 고쳤습니다. 요청·응답 형태가 바뀌었다면 'cd DriveAPI && ./gradlew openapiExport' 로 docs/openapi 를 다시 내보내고, 이어서 'cd DriveFront && npm run api:types' 로 프론트 생성 타입도 다시 만들어 같은 커밋에 넣으세요(안 하면 OpenApiExportTest·프론트 drift 검사 실패)." >&2
+echo "API 파일(${file##*/})을 고쳤습니다. 요청·응답 형태가 바뀌었다면 'cd StowbaseAPI && ./gradlew openapiExport' 로 docs/openapi 를 다시 내보내고, 이어서 'cd StowbaseFront && npm run api:types' 로 프론트 생성 타입도 다시 만들어 같은 커밋에 넣으세요(안 하면 OpenApiExportTest·프론트 drift 검사 실패)." >&2
 exit 2

@@ -1,20 +1,20 @@
-package com.thinkfree.drive.application.resource;
+package com.stowbase.application.resource;
 
-import com.thinkfree.drive.api.v1.file.controller.FileController;
-import com.thinkfree.drive.api.v1.file.request.FileRenameRequest;
-import com.thinkfree.drive.api.v1.folder.controller.FolderController;
-import com.thinkfree.drive.api.v1.folder.request.FolderRenameRequest;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.enums.NameConflictPolicy;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.service.ResourceRetryService;
-import com.thinkfree.drive.storage.service.StorageService;
+import com.stowbase.api.v1.file.controller.FileController;
+import com.stowbase.api.v1.file.request.FileRenameRequest;
+import com.stowbase.api.v1.folder.controller.FolderController;
+import com.stowbase.api.v1.folder.request.FolderRenameRequest;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.enums.NameConflictPolicy;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.service.ResourceRetryService;
+import com.stowbase.storage.service.StorageService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -52,7 +52,7 @@ class ResourceRenameNameConflictIntegrationTest {
     @Autowired FolderController folders;
     @MockitoBean ResourceAuditService audit;
     @MockitoBean StorageService storage;
-    @MockitoBean com.thinkfree.drive.storage.config.S3BucketInitializer bucketInitializer;
+    @MockitoBean com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
     @MockitoBean PostProcessingOrchestratorRetry postprocessing;
 
     final List<Long> created = new ArrayList<>();

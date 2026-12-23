@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.result;
+package com.stowbase.share.result;
 
 import java.time.Instant;
 import java.util.Set;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.resource.contract;
+package com.stowbase.resource.contract;
 
 public record ResourceBrief
 (

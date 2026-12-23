@@ -1,11 +1,11 @@
-package com.thinkfree.drive.license.auth.support;
+package com.stowbase.license.auth.support;
 
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.systemconfig.data.SystemConfigValueData;
-import com.thinkfree.drive.systemconfig.entity.SystemConfig;
-import com.thinkfree.drive.systemconfig.enums.SystemConfigKey;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigQueryRepository;
-import com.thinkfree.drive.systemconfig.repository.SystemConfigRepository;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.systemconfig.data.SystemConfigValueData;
+import com.stowbase.systemconfig.entity.SystemConfig;
+import com.stowbase.systemconfig.enums.SystemConfigKey;
+import com.stowbase.systemconfig.repository.SystemConfigQueryRepository;
+import com.stowbase.systemconfig.repository.SystemConfigRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -44,7 +44,7 @@ public class DeviceInfoProvider {
         if (config == null) {
             // 여러 WAS 가 동시에 처음 넣어도 먼저 들어간 값이 남고, 모두 그 값을 다시 읽는다
             systemConfigRepository.insertGlobalIfAbsent(SystemConfig.createSystemConfig(
-                    null, key, UUID.randomUUID().toString(), DriveConstants.SUPER_ADMIN_USER_SEQ));
+                    null, key, UUID.randomUUID().toString(), StowbaseConstants.SUPER_ADMIN_USER_SEQ));
             config = systemConfigQueryRepository.findGlobalBySettingKey(key);
         }
 

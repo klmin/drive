@@ -1,6 +1,6 @@
-package com.thinkfree.drive.user.enums;
+package com.stowbase.user.enums;
 
-import com.thinkfree.drive.constants.DriveConstants;
+import com.stowbase.constants.StowbaseConstants;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -18,6 +18,6 @@ public enum ProfileType {
         if (locale == null) {
             return basePath + relativePath;
         }
-        return basePath + locale.getLanguage() + DriveConstants.PATH_SEPARATOR + relativePath;
+        return basePath + locale.getLanguage() + StowbaseConstants.PATH_SEPARATOR + relativePath;
     }
 }

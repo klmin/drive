@@ -1,6 +1,6 @@
-package com.thinkfree.drive.oauth2.jwk.entity;
+package com.stowbase.oauth2.jwk.entity;
 
-import com.thinkfree.drive.global.jpa.audit.BaseRegisterTimeEntity;
+import com.stowbase.global.jpa.audit.BaseRegisterTimeEntity;
 import com.nimbusds.jose.jwk.RSAKey;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;

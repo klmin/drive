@@ -1,5 +1,5 @@
 spring:
-  # JPA(Hibernate). DDL 은 DriveInstaller 정본(자동 생성 금지), OSIV 끔, SQL 로그는 log4j2 로.
+  # JPA(Hibernate). DDL 은 StowbaseInstaller 정본(자동 생성 금지), OSIV 끔, SQL 로그는 log4j2 로.
   jpa:
     open-in-view: false
     hibernate:
@@ -15,7 +15,7 @@ spring:
   datasource:
     # Testcontainers JDBC URL: 첫 접속 때 postgres:18 컨테이너를 띄우고(Docker 필요) 같은 URL 은 JVM 안에서 컨테이너를 공유한다.
     # 빈 컨테이너에 앱과 같은 Flyway 마이그레이션(classpath:db/migration, application.yml spring.flyway)이 스키마·시드를 만든다.
-    url: jdbc:tc:postgresql:18:///t_drive?TC_DAEMON=true
+    url: jdbc:tc:postgresql:18:///t_stowbase?TC_DAEMON=true
     driver-class-name: org.testcontainers.jdbc.ContainerDatabaseDriver
     username: test
     password: test
@@ -35,20 +35,20 @@ spring:
       mode: never
 
 # 스토리지 — 사내망 Ceph 대신 테스트용 RustFS 컨테이너(Docker 필요)를 쓴다.
-# drive.test.s3-container.enabled 가 켜져 있으면 TestS3ContainerEnvironmentPostProcessor 가 JVM 당 컨테이너 하나를 띄우고
+# stowbase.test.s3-container.enabled 가 켜져 있으면 TestS3ContainerEnvironmentPostProcessor 가 JVM 당 컨테이너 하나를 띄우고
 # 아래 endpoint·access-key·secret-key 를 그 컨테이너 값으로 덮어쓴다(여기 값은 자리표시). 버킷은 기동 때 S3BucketInitializer 가 만든다.
-drive.test.s3-container.enabled: true
+stowbase.test.s3-container.enabled: true
 # Redis(필수) — TestRedisContainer 가 JVM 당 컨테이너 하나를 띄우고 spring.data.redis.host·port 를 덮어쓴다(개발자 PC 의 Redis 는 건드리지 않는다)
-drive.test.redis-container.enabled: true
+stowbase.test.redis-container.enabled: true
 storage:
   type: ceph
   connection:
     endpoint: http://localhost:9000
-    access-key: drive-test-access
-    secret-key: drive-test-secret-key
-    bucket-name: t-drive-test
+    access-key: stowbase-test-access
+    secret-key: stowbase-test-secret-key
+    bucket-name: t-stowbase-test
 
-S3_BUCKET_NAME : t-drive-demo
+S3_BUCKET_NAME : t-stowbase-demo
 S3_REGION_STATIC : ap-northeast-2
 # 아래 S3_* 는 코드에서 읽지 않는 옛 설정이다(테스트 스토리지는 위 storage.connection.* 를 RustFS 컨테이너가 덮어쓴다).
 # 실제 키를 넣지 않는다 — 예전에 들어 있던 AWS 키는 git 이력에 남아 있어 교체 대상이다(docs/todo/next-session.md §3-5).
@@ -71,7 +71,7 @@ smtp:
 
 # 공통(application.yml)은 서버 기준값이라 테스트에 맞게 되돌린다 — 통합 전(common + test)과 같은 동작 유지
 logging:
-  config: classpath:log/log4j2-local.yml   # 서버용은 /log/drive 에 파일을 쓴다
+  config: classpath:log/log4j2-local.yml   # 서버용은 /log/stowbase 에 파일을 쓴다
 
 app:
   front:
@@ -90,7 +90,7 @@ tenant:
   cache-max-size: 0
 
 # 외부 호출 본문 로그·버퍼링 켬(프로필 제거 전 테스트 동작 유지 — 서버 기본은 false)
-drive:
+stowbase:
   # Kafka 워커 끔·relay 는 사실상 멈춤 — 컨텍스트마다 컨슈머가 뜨지 않게. 파이프라인은 DocumentAiPipelineIntegrationTest·MalwareScanIntegrationTest 가 컨테이너를 띄워 켠다
   license: # 공통은 꺼져 있다 — 검사하는 서버의 동작을 본다(끈 동작은 단위 테스트)
     enforcement-enabled: true

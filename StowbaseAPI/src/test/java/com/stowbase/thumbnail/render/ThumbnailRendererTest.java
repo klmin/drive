@@ -1,10 +1,10 @@
-package com.thinkfree.drive.thumbnail.render;
+package com.stowbase.thumbnail.render;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.render.RenderException;
-import com.thinkfree.drive.thumbnail.config.ThumbnailProperty;
+import com.stowbase.render.RenderException;
+import com.stowbase.thumbnail.config.ThumbnailProperty;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;

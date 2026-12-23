@@ -1,7 +1,7 @@
-package com.thinkfree.drive.recent.repository;
+package com.stowbase.recent.repository;
 
-import com.thinkfree.drive.recent.entity.Recent;
-import com.thinkfree.drive.share.enums.ShareType;
+import com.stowbase.recent.entity.Recent;
+import com.stowbase.share.enums.ShareType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

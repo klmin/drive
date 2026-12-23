@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.assistant.request;
+package com.stowbase.api.v1.assistant.request;
 
-import com.thinkfree.drive.docai.assistant.search.FileSearchCriteria;
+import com.stowbase.docai.assistant.search.FileSearchCriteria;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 public record ConversationReplyRequest(

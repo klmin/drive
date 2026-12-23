@@ -1,4 +1,4 @@
-package com.thinkfree.drive.httpclient;
+package com.stowbase.httpclient;
 
 public record HttpClientProperties
 (

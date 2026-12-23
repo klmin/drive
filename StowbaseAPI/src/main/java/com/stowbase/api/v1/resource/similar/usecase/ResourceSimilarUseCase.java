@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.resource.similar.usecase;
+package com.stowbase.api.v1.resource.similar.usecase;
 
-import com.thinkfree.drive.docai.exception.DocumentAiErrorCode;
-import com.thinkfree.drive.docai.similar.DocumentSimilarityService;
-import com.thinkfree.drive.docai.similar.SimilarView;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.util.MapStructUtil;
+import com.stowbase.docai.exception.DocumentAiErrorCode;
+import com.stowbase.docai.similar.DocumentSimilarityService;
+import com.stowbase.docai.similar.SimilarView;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.util.MapStructUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;

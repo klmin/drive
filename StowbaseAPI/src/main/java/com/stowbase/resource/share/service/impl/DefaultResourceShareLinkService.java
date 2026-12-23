@@ -1,12 +1,12 @@
-package com.thinkfree.drive.resource.share.service.impl;
+package com.stowbase.resource.share.service.impl;
 
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.repository.ResourceQueryRepository;
-import com.thinkfree.drive.resource.repository.ResourceRepository;
-import com.thinkfree.drive.resource.share.service.ResourceShareLinkService;
-import com.thinkfree.drive.resource.share.service.ResourceShareTokenService;
-import com.thinkfree.drive.share.service.ShareDomainService;
-import com.thinkfree.drive.valid.DriveAssert;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.repository.ResourceQueryRepository;
+import com.stowbase.resource.repository.ResourceRepository;
+import com.stowbase.resource.share.service.ResourceShareLinkService;
+import com.stowbase.resource.share.service.ResourceShareTokenService;
+import com.stowbase.share.service.ShareDomainService;
+import com.stowbase.valid.StowbaseAssert;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +26,7 @@ public class DefaultResourceShareLinkService implements ResourceShareLinkService
     public String getOrCreateLinkUrl(int ownerUserSeq, long resourceSeq) {
 
         var data = resourceQueryRepository.findShareTokenForLink(ownerUserSeq, resourceSeq);
-        DriveAssert.throwIfNull(data, ResourceErrorCode.NOT_FOUND);
+        StowbaseAssert.throwIfNull(data, ResourceErrorCode.NOT_FOUND);
 
         var token = data.getShareToken();
         
@@ -38,7 +38,7 @@ public class DefaultResourceShareLinkService implements ResourceShareLinkService
                 token = newToken;
             } else {
                 var current = resourceQueryRepository.findShareTokenForLink(ownerUserSeq, resourceSeq);
-                DriveAssert.throwIfFalse(current != null && StringUtils.hasText(current.getShareToken()), ResourceErrorCode.NOT_FOUND);
+                StowbaseAssert.throwIfFalse(current != null && StringUtils.hasText(current.getShareToken()), ResourceErrorCode.NOT_FOUND);
                 token = current.getShareToken();
             }
         }

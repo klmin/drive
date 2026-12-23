@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.resource.command;
+package com.stowbase.application.resource.command;
 
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.resource.enums.ResourceType;
 
 public record ResourceExistsCommand
 (

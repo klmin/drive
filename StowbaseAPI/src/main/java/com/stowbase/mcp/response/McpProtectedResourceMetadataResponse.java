@@ -1,4 +1,4 @@
-package com.thinkfree.drive.mcp.response;
+package com.stowbase.mcp.response;
 
 import tools.jackson.databind.PropertyNamingStrategies;
 import tools.jackson.databind.annotation.JsonNaming;

@@ -1,11 +1,11 @@
-package com.thinkfree.drive.docai.assistant.route;
+package com.stowbase.docai.assistant.route;
 
-import com.thinkfree.drive.docai.assistant.search.SearchFilesArgs;
-import com.thinkfree.drive.docai.llm.ChatCallOptions;
-import com.thinkfree.drive.docai.llm.LlmUsage;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
-import com.thinkfree.drive.docai.qa.QaTurn;
-import com.thinkfree.drive.global.time.DriveTime;
+import com.stowbase.docai.assistant.search.SearchFilesArgs;
+import com.stowbase.docai.llm.ChatCallOptions;
+import com.stowbase.docai.llm.LlmUsage;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.qa.QaTurn;
+import com.stowbase.global.time.StowbaseTime;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -40,7 +40,7 @@ public class ChatModelAssistantRouter implements AssistantRouter {
     private static final String METRIC = "assistant-route";
 
     private static final String SYSTEM = """
-            You route requests in the assistant of a cloud drive (files and folders shared within a company). Call exactly one tool.
+            You route requests in the assistant of a cloud stowbase (files and folders shared within a company). Call exactly one tool.
             - searchFiles: the user wants a list of files or folders, or where one is: find, show, list, "where is", or only conditions
               such as a type, owner, modified date or size.
               Examples: "지난달 김철수가 올린 견적서 찾아줘", "최근 수정한 엑셀 보여줘", "가장 큰 PDF", "show my presentations from last week".
@@ -163,7 +163,7 @@ public class ChatModelAssistantRouter implements AssistantRouter {
                 .collect(Collectors.joining("\n"));
         String afterSearch = afterFileSearch(history) ? AFTER_FILE_SEARCH + "\n\n" : "";
         return "Today: " + today + " (" + today.getDayOfWeek().name().toLowerCase(Locale.ROOT) + "), time zone "
-                + DriveTime.zone().getId() + "\n\n<conversation>\n" + turns + "\n</conversation>\n\n" + afterSearch
+                + StowbaseTime.zone().getId() + "\n\n<conversation>\n" + turns + "\n</conversation>\n\n" + afterSearch
                 + "User: " + question;
     }
 
@@ -183,7 +183,7 @@ public class ChatModelAssistantRouter implements AssistantRouter {
     }
 
     private LocalDate today() {
-        return LocalDate.now(clock.withZone(DriveTime.zone()));
+        return LocalDate.now(clock.withZone(StowbaseTime.zone()));
     }
 
     private static String escape(String text) {

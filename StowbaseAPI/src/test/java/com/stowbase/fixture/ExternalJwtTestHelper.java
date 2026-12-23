@@ -1,4 +1,4 @@
-package com.thinkfree.drive.fixture;
+package com.stowbase.fixture;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;

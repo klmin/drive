@@ -1,9 +1,9 @@
-package com.thinkfree.drive.email.template.repository;
+package com.stowbase.email.template.repository;
 
-import com.thinkfree.drive.common.RepositoryTest;
-import com.thinkfree.drive.email.template.data.EmailTemplateData;
-import com.thinkfree.drive.email.template.enums.EmailTemplateKey;
-import com.thinkfree.drive.email.template.query.EmailTemplateFindQuery;
+import com.stowbase.common.RepositoryTest;
+import com.stowbase.email.template.data.EmailTemplateData;
+import com.stowbase.email.template.enums.EmailTemplateKey;
+import com.stowbase.email.template.query.EmailTemplateFindQuery;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +16,7 @@ import java.util.Locale;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * EmailTemplate 이관 회귀 — {@link DefaultEmailTemplateQueryRepository}(구 EmailTemplateMapper.xml findByTemplateKeyAndLocale), JPQL 생성자 식({@link com.thinkfree.drive.email.template.data.EmailTemplateData} — 구 XML 과 같은 제목·본문 두 컬럼).
+ * EmailTemplate 이관 회귀 — {@link DefaultEmailTemplateQueryRepository}(구 EmailTemplateMapper.xml findByTemplateKeyAndLocale), JPQL 생성자 식({@link com.stowbase.email.template.data.EmailTemplateData} — 구 XML 과 같은 제목·본문 두 컬럼).
  * 시드와 겹치지 않는 locale_tag(xx-AA / xx-BB) 로 행 3개를 직접 INSERT. 트랜잭션 롤백.
  * 검증 포인트 = 키(enum) × Locale.toLanguageTag 단건의 제목·본문, 같은 키 다른 locale 격리, 없는 조합·null 입력은 null.
  */

@@ -1,6 +1,6 @@
-package com.thinkfree.drive.application.share.info;
+package com.stowbase.application.share.info;
 
-import com.thinkfree.drive.user.enums.UserStatus;
+import com.stowbase.user.enums.UserStatus;
 
 import java.time.LocalDate;
 import java.util.List;

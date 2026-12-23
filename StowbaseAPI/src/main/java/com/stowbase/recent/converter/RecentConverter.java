@@ -1,16 +1,16 @@
-package com.thinkfree.drive.recent.converter;
+package com.stowbase.recent.converter;
 
-import com.thinkfree.drive.partition.PartitionKey;
-import com.thinkfree.drive.partition.UserResourceGroup;
-import com.thinkfree.drive.permission.model.ResourcePermissionWithFarthest;
-import com.thinkfree.drive.recent.data.RecentData;
-import com.thinkfree.drive.recent.data.RecentResourceShareData;
-import com.thinkfree.drive.recent.dto.RecentSaveDto;
-import com.thinkfree.drive.recent.entity.Recent;
-import com.thinkfree.drive.recent.query.RecentDeleteResourceQuery;
-import com.thinkfree.drive.recent.query.RecentDeleteResourcesQuery;
-import com.thinkfree.drive.recent.query.RecentDeleteShareTargetsQuery;
-import com.thinkfree.drive.recent.query.RecentDeleteUserResourcesQuery;
+import com.stowbase.partition.PartitionKey;
+import com.stowbase.partition.UserResourceGroup;
+import com.stowbase.permission.model.ResourcePermissionWithFarthest;
+import com.stowbase.recent.data.RecentData;
+import com.stowbase.recent.data.RecentResourceShareData;
+import com.stowbase.recent.dto.RecentSaveDto;
+import com.stowbase.recent.entity.Recent;
+import com.stowbase.recent.query.RecentDeleteResourceQuery;
+import com.stowbase.recent.query.RecentDeleteResourcesQuery;
+import com.stowbase.recent.query.RecentDeleteShareTargetsQuery;
+import com.stowbase.recent.query.RecentDeleteUserResourcesQuery;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

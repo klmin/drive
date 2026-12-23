@@ -1,8 +1,8 @@
-package com.thinkfree.drive.api.open.branding.controller;
+package com.stowbase.api.open.branding.controller;
 
 import org.springframework.transaction.annotation.Transactional;
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.branding.enums.BrandingImageType;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.branding.enums.BrandingImageType;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;

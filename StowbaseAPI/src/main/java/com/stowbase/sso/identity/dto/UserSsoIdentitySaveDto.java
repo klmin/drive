@@ -1,4 +1,4 @@
-package com.thinkfree.drive.sso.identity.dto;
+package com.stowbase.sso.identity.dto;
 
 import lombok.Builder;
 import lombok.Getter;

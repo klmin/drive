@@ -1,7 +1,7 @@
-package com.thinkfree.drive.sso.provider.query;
+package com.stowbase.sso.provider.query;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.sso.provider.enums.SsoProviderProtocolType;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.sso.provider.enums.SsoProviderProtocolType;
 import lombok.Builder;
 import lombok.Getter;
 

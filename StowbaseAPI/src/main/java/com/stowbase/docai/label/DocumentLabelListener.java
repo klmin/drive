@@ -1,8 +1,8 @@
-package com.thinkfree.drive.docai.label;
+package com.stowbase.docai.label;
 
-import com.thinkfree.drive.docai.config.DocumentAiKafkaConfig;
-import com.thinkfree.drive.outbox.model.OutboxMessage;
-import com.thinkfree.drive.outbox.model.OutboxTopics;
+import com.stowbase.docai.config.DocumentAiKafkaConfig;
+import com.stowbase.outbox.model.OutboxMessage;
+import com.stowbase.outbox.model.OutboxTopics;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -18,7 +18,7 @@ public class DocumentLabelListener {
 
     @KafkaListener(
             id = "docai-label",
-            groupId = "drive-docai-label",
+            groupId = "stowbase-docai-label",
             topics = OutboxTopics.DOCUMENT_EXTRACTED,
             containerFactory = DocumentAiKafkaConfig.LABEL_FACTORY)
     public void onExtracted(String value) {

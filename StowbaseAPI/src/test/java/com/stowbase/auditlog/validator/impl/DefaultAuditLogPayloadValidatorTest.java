@@ -1,8 +1,8 @@
-package com.thinkfree.drive.auditlog.validator.impl;
+package com.stowbase.auditlog.validator.impl;
 
-import com.thinkfree.drive.auditlog.enums.AccessMethod;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.payload.AuditLogPayload;
+import com.stowbase.auditlog.enums.AccessMethod;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.payload.AuditLogPayload;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -31,7 +31,7 @@ class DefaultAuditLogPayloadValidatorTest {
                 .eventRegisterDate(Instant.now())
                 .tenantSeq(1)
                 .userSeq(10)
-                .userId("actor@thinkfree.com")
+                .userId("actor@example.com")
                 .userName("행위자")
                 .accessMethod(AccessMethod.WEB);
         // eventCategory/eventName은 각 테스트가 eventName을 넣으면 payload 빌드시 함께 지정
@@ -198,7 +198,7 @@ class DefaultAuditLogPayloadValidatorTest {
                     .eventCategory(EventName.USER_INFO_UPDATE.getEventCategory())
                     .eventName(EventName.USER_INFO_UPDATE)
                     .objectSeq(100L)
-                    .objectUserId("target@thinkfree.com")
+                    .objectUserId("target@example.com")
                     .objectName("대상자")
                     .beforeValue("{\"name\":\"a\"}")
                     .afterValue("{\"name\":\"b\"}")
@@ -252,7 +252,7 @@ class DefaultAuditLogPayloadValidatorTest {
                     .objectName("공유문서.docx")
                     .afterValue("{\"permissions\":[\"VIEW\"]}")
                     .targetUserSeq(20)
-                    .targetUserId("target@thinkfree.com")
+                    .targetUserId("target@example.com")
                     .targetUserName("대상자")
                     .build();
 

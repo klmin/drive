@@ -1,24 +1,24 @@
-package com.thinkfree.drive.application.trash;
+package com.stowbase.application.trash;
 
-import com.thinkfree.drive.api.v1.file.controller.FileController;
-import com.thinkfree.drive.api.v1.folder.controller.FolderController;
-import com.thinkfree.drive.auditlog.enums.EventName;
-import com.thinkfree.drive.auditlog.service.ResourceAuditService;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.exception.ErrorCode;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.TenantContext;
-import com.thinkfree.drive.mcp.tool.DriveTrashTools;
-import com.thinkfree.drive.oauth2.enums.OAuth2Scope;
-import com.thinkfree.drive.postprocess.orchestrator.PostProcessingOrchestratorRetry;
-import com.thinkfree.drive.resource.aspect.exception.ResourceLockErrorCode;
-import com.thinkfree.drive.resource.data.ResourceIdentity;
-import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
-import com.thinkfree.drive.resource.enums.ResourceType;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.resource.service.ResourceRetryService;
-import com.thinkfree.drive.storage.result.StorageDeleteObjectsResult;
-import com.thinkfree.drive.storage.service.StorageService;
+import com.stowbase.api.v1.file.controller.FileController;
+import com.stowbase.api.v1.folder.controller.FolderController;
+import com.stowbase.auditlog.enums.EventName;
+import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.exception.ErrorCode;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.TenantContext;
+import com.stowbase.mcp.tool.StowbaseTrashTools;
+import com.stowbase.oauth2.enums.OAuth2Scope;
+import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
+import com.stowbase.resource.data.ResourceIdentity;
+import com.stowbase.resource.dto.folder.FolderUploadDto;
+import com.stowbase.resource.enums.ResourceType;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.resource.service.ResourceRetryService;
+import com.stowbase.storage.result.StorageDeleteObjectsResult;
+import com.stowbase.storage.service.StorageService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -60,12 +60,12 @@ class TrashConcurrencyIntegrationTest {
     @Autowired ResourceRetryService resources;
     @Autowired FileController files;
     @Autowired FolderController folders;
-    @Autowired DriveTrashTools mcp;
+    @Autowired StowbaseTrashTools mcp;
     @Autowired TrashUseCase trash;
-    @Autowired com.thinkfree.drive.cleanup.trash.service.TrashCleanUpService cleanUp;
+    @Autowired com.stowbase.cleanup.trash.service.TrashCleanUpService cleanUp;
     @MockitoBean ResourceAuditService audit;
     @MockitoBean StorageService storage;
-    @MockitoBean com.thinkfree.drive.storage.config.S3BucketInitializer bucketInitializer;
+    @MockitoBean com.stowbase.storage.config.S3BucketInitializer bucketInitializer;
     @MockitoBean PostProcessingOrchestratorRetry postprocessing;
 
     final ExecutorService pool = Executors.newFixedThreadPool(4);
@@ -218,7 +218,7 @@ class TrashConcurrencyIntegrationTest {
     }
 
     @Test
-    @DisplayName("MCP 휴지통(drive_delete_resource) — 웹과 같은 흐름: 확인 뒤 다른 요청이 파일을 잠그지 못한다")
+    @DisplayName("MCP 휴지통(stowbase_delete_resource) — 웹과 같은 흐름: 확인 뒤 다른 요청이 파일을 잠그지 못한다")
     void mcpTrash_otherConnectionCannotLockMidway() {
         long id = file(null);
         boolean[] lockedMidway = new boolean[1];

@@ -1,16 +1,16 @@
-package com.thinkfree.drive.download.service;
+package com.stowbase.download.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.thinkfree.drive.apikey.data.ApiKeyRef;
-import com.thinkfree.drive.download.token.MultiDownloadPayload;
-import com.thinkfree.drive.global.enums.AuthSource;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.global.security.UserDetailDto;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
-import com.thinkfree.drive.user.enums.RoleType;
+import com.stowbase.apikey.data.ApiKeyRef;
+import com.stowbase.download.token.MultiDownloadPayload;
+import com.stowbase.global.enums.AuthSource;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.global.security.UserDetailDto;
+import com.stowbase.resource.exception.ResourceErrorCode;
+import com.stowbase.user.enums.RoleType;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.LinkedHashSet;

@@ -1,4 +1,4 @@
-package com.thinkfree.drive.share.result;
+package com.stowbase.share.result;
 
 /**
  * 공유 해제(delete) 정리분 운반체 — update 의 {@link ShareUpdateResult} 와 동형(단, 전환이 없어 channel 2개).

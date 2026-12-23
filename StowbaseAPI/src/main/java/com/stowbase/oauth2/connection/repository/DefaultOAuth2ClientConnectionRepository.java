@@ -1,15 +1,15 @@
-package com.thinkfree.drive.oauth2.connection.repository;
+package com.stowbase.oauth2.connection.repository;
 
 import java.util.List;
-import com.thinkfree.drive.global.jdbc.JdbcAudit;
-import com.thinkfree.drive.oauth2.connection.entity.OAuth2ClientConnection;
+import com.stowbase.global.jdbc.JdbcAudit;
+import com.stowbase.oauth2.connection.entity.OAuth2ClientConnection;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Repository;
 
 import java.time.Instant;
 
-import static com.thinkfree.drive.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
+import static com.stowbase.jooq.Tables.TB_OAUTH2_CLIENT_CONNECTION;
 import static org.jooq.impl.DSL.excluded;
 
 /**

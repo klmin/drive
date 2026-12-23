@@ -1,11 +1,11 @@
-package com.thinkfree.drive.docai.repository;
+package com.stowbase.docai.repository;
 
-import com.thinkfree.drive.docai.extract.DocumentChunk;
-import com.thinkfree.drive.docai.extract.ExtractedText;
-import com.thinkfree.drive.docai.model.DocumentIndexState;
-import com.thinkfree.drive.docai.model.DocumentIndexStatus;
-import com.thinkfree.drive.docai.source.DocumentSource;
-import com.thinkfree.drive.docai.summary.DocumentSummary;
+import com.stowbase.docai.extract.DocumentChunk;
+import com.stowbase.docai.extract.ExtractedText;
+import com.stowbase.docai.model.DocumentIndexState;
+import com.stowbase.docai.model.DocumentIndexStatus;
+import com.stowbase.docai.source.DocumentSource;
+import com.stowbase.docai.summary.DocumentSummary;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

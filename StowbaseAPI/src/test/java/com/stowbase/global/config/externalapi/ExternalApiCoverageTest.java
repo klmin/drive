@@ -1,12 +1,12 @@
-package com.thinkfree.drive.global.config.externalapi;
+package com.stowbase.global.config.externalapi;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.thinkfree.drive.abstracts.AbstractMvcTest;
-import com.thinkfree.drive.apikey.enums.ApiKeyScope;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.security.ApiScopeRegistry;
+import com.stowbase.abstracts.AbstractMvcTest;
+import com.stowbase.apikey.enums.ApiKeyScope;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.security.ApiScopeRegistry;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -40,8 +40,8 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 class ExternalApiCoverageTest extends AbstractMvcTest {
 
     private static final String LIST_FILE = "external-api-endpoints.txt";
-    private static final String INTERNAL = DriveConstants.API_V1_PREFIX;
-    private static final String EXTERNAL = DriveConstants.API_PUBLIC_V1_PREFIX;
+    private static final String INTERNAL = StowbaseConstants.API_V1_PREFIX;
+    private static final String EXTERNAL = StowbaseConstants.API_PUBLIC_V1_PREFIX;
 
     /** method 조건이 없는 매핑 — 전 HTTP 메서드가 열린다 */
     private static final String ANY_METHOD = "ANY";

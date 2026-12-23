@@ -1,11 +1,11 @@
-package com.thinkfree.drive.event.config;
+package com.stowbase.event.config;
 
 import java.time.Duration;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.bind.DefaultValue;
 
-/** 메일·용량 경고 워커 설정(drive.notification.*, docs/design/mail-queue.md) */
-@ConfigurationProperties("drive.notification")
+/** 메일·용량 경고 워커 설정(stowbase.notification.*, docs/design/mail-queue.md) */
+@ConfigurationProperties("stowbase.notification")
 public record NotificationWorkerProperty(
         @DefaultValue Worker worker,
         @DefaultValue Topic topic,

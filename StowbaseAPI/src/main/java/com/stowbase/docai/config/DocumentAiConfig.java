@@ -1,32 +1,32 @@
-package com.thinkfree.drive.docai.config;
+package com.stowbase.docai.config;
 
-import com.thinkfree.drive.application.file.properties.FileContentProperty;
-import com.thinkfree.drive.docai.extract.Chunker;
-import com.thinkfree.drive.docai.extract.DocumentExtractionService;
-import com.thinkfree.drive.docai.extract.TikaTextExtractor;
-import com.thinkfree.drive.docai.index.DocumentIndexingService;
-import com.thinkfree.drive.docai.index.Embedder;
-import com.thinkfree.drive.docai.index.HashingEmbedder;
-import com.thinkfree.drive.docai.index.NoEmbedder;
-import com.thinkfree.drive.docai.index.OpenSearchIndex;
-import com.thinkfree.drive.docai.index.SearchIndex;
-import com.thinkfree.drive.docai.index.SpringAiEmbedder;
-import com.thinkfree.drive.docai.label.DocumentLabelLookup;
-import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
-import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
-import com.thinkfree.drive.docai.ocr.OcrQueue;
-import com.thinkfree.drive.docai.ocr.OcrTextExtractor;
-import com.thinkfree.drive.docai.ocr.OcrWorker;
-import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
-import com.thinkfree.drive.docai.qa.ResourcePermissionAccessGuard;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.search.DocumentContentSearchService;
-import com.thinkfree.drive.docai.source.DocumentSourceReader;
-import com.thinkfree.drive.docai.source.LiveFileFinder;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import com.thinkfree.drive.outbox.service.OutboxAppender;
-import com.thinkfree.drive.permission.service.ResourcePermissionFindService;
-import com.thinkfree.drive.storage.service.StorageService;
+import com.stowbase.application.file.properties.FileContentProperty;
+import com.stowbase.docai.extract.Chunker;
+import com.stowbase.docai.extract.DocumentExtractionService;
+import com.stowbase.docai.extract.TikaTextExtractor;
+import com.stowbase.docai.index.DocumentIndexingService;
+import com.stowbase.docai.index.Embedder;
+import com.stowbase.docai.index.HashingEmbedder;
+import com.stowbase.docai.index.NoEmbedder;
+import com.stowbase.docai.index.OpenSearchIndex;
+import com.stowbase.docai.index.SearchIndex;
+import com.stowbase.docai.index.SpringAiEmbedder;
+import com.stowbase.docai.label.DocumentLabelLookup;
+import com.stowbase.docai.metadata.DocumentMetadataService;
+import com.stowbase.docai.metrics.DocumentAiMetrics;
+import com.stowbase.docai.ocr.OcrQueue;
+import com.stowbase.docai.ocr.OcrTextExtractor;
+import com.stowbase.docai.ocr.OcrWorker;
+import com.stowbase.docai.qa.DocumentAccessGuard;
+import com.stowbase.docai.qa.ResourcePermissionAccessGuard;
+import com.stowbase.docai.repository.DocumentRepository;
+import com.stowbase.docai.search.DocumentContentSearchService;
+import com.stowbase.docai.source.DocumentSourceReader;
+import com.stowbase.docai.source.LiveFileFinder;
+import com.stowbase.docai.tenant.DocumentAiTenantPolicy;
+import com.stowbase.outbox.service.OutboxAppender;
+import com.stowbase.permission.service.ResourcePermissionFindService;
+import com.stowbase.storage.service.StorageService;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.net.http.HttpClient;
 import lombok.extern.slf4j.Slf4j;
@@ -74,14 +74,14 @@ public class DocumentAiConfig {
             return new HashingEmbedder(embedding, metrics);
         }
         if (!embedding.isConfigured()) {
-            log.info("[DocumentAi] no AI provider (DRIVE_DOCUMENT_AI_PROVIDER) — keyword search only. "
+            log.info("[DocumentAi] no AI provider (STOWBASE_DOCUMENT_AI_PROVIDER) — keyword search only. "
                     + "After setting one, run the backfill to index vectors");
             return new NoEmbedder();
         }
         var model = embedding.isOpenAi() ? embeddingModel.getIfAvailable() : null;
         if (model == null) {
             throw new IllegalStateException(
-                    "unusable embedding provider: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY) "
+                    "unusable embedding provider: set STOWBASE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY) "
                             + "or hash (local, no external calls), or none. current: " + embedding.provider());
         }
         return new SpringAiEmbedder(model, embedding, metrics);
@@ -186,7 +186,7 @@ public class DocumentAiConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "drive.document.worker.enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(name = "stowbase.document.worker.enabled", havingValue = "true", matchIfMissing = true)
     DocumentEventListener documentEventListener(
             JsonMapper jsonMapper,
             DocumentExtractionService extractionService,
@@ -196,7 +196,7 @@ public class DocumentAiConfig {
     }
 
     @Bean
-    @ConditionalOnProperty(name = "drive.document.worker.enabled", havingValue = "true", matchIfMissing = true)
+    @ConditionalOnProperty(name = "stowbase.document.worker.enabled", havingValue = "true", matchIfMissing = true)
     OcrWorker ocrWorker(
             OcrQueue queue,
             DocumentExtractionService extractionService,

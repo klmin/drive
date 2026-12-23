@@ -1,14 +1,14 @@
-package com.thinkfree.drive.common.file.provider.impl;
+package com.stowbase.common.file.provider.impl;
 
-import com.thinkfree.drive.common.file.cache.CachedFile;
-import com.thinkfree.drive.common.file.domain.FileKey;
-import com.thinkfree.drive.common.file.exception.FileErrorCode;
-import com.thinkfree.drive.common.file.model.FileData;
-import com.thinkfree.drive.common.file.model.FileMetadata;
-import com.thinkfree.drive.common.file.provider.FileProvider;
-import com.thinkfree.drive.constants.DriveConstants;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.util.ResourceUtil;
+import com.stowbase.common.file.cache.CachedFile;
+import com.stowbase.common.file.domain.FileKey;
+import com.stowbase.common.file.exception.FileErrorCode;
+import com.stowbase.common.file.model.FileData;
+import com.stowbase.common.file.model.FileMetadata;
+import com.stowbase.common.file.provider.FileProvider;
+import com.stowbase.constants.StowbaseConstants;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.util.ResourceUtil;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
@@ -44,7 +44,7 @@ public class ClassPathFileProvider implements FileProvider {
         var path = key.path();
         byte[] bytes = loadBytes(path);
         
-        if(DriveConstants.NOTE_EXTENSION.equals(ResourceUtil.getFileExtension(path))){
+        if(StowbaseConstants.NOTE_EXTENSION.equals(ResourceUtil.getFileExtension(path))){
             return new CachedFile(bytes, MediaType.APPLICATION_OCTET_STREAM_VALUE, bytes.length);
         }
         

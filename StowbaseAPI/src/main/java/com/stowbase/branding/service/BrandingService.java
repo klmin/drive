@@ -1,6 +1,6 @@
-package com.thinkfree.drive.branding.service;
+package com.stowbase.branding.service;
 
-import com.thinkfree.drive.branding.dto.BrandingUpsertDto;
+import com.stowbase.branding.dto.BrandingUpsertDto;
 
 
 public interface BrandingService {

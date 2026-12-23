@@ -1,4 +1,4 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.request;
+package com.stowbase.api.v1.superadmin.tenant.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

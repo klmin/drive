@@ -1,6 +1,6 @@
-package com.thinkfree.drive.api.v1.admin.user.response;
+package com.stowbase.api.v1.admin.user.response;
 
-import com.thinkfree.drive.global.annotation.DriveDateTimeFormat;
+import com.stowbase.global.annotation.StowbaseDateTimeFormat;
 
 import java.time.Instant;
 
@@ -11,7 +11,7 @@ public record AdminUserLogResponse(
         String ipAddress,
         String activityType,
         String actorType,
-        @DriveDateTimeFormat
+        @StowbaseDateTimeFormat
         Instant registerDate
 ) {
 }

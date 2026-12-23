@@ -1,11 +1,11 @@
-package com.thinkfree.drive.api.v1.superadmin.tenant.controller;
+package com.stowbase.api.v1.superadmin.tenant.controller;
 
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.global.security.CustomUserDetails;
-import com.thinkfree.drive.systemconfig.service.SystemConfigService;
-import com.thinkfree.drive.tenant.service.TenantFindService;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.admin.systemconfig.request.OfficeUpdateRequest;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.global.security.CustomUserDetails;
+import com.stowbase.systemconfig.service.SystemConfigService;
+import com.stowbase.tenant.service.TenantFindService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;

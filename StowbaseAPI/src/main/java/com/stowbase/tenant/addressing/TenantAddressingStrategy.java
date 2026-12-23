@@ -1,18 +1,18 @@
-package com.thinkfree.drive.tenant.addressing;
+package com.stowbase.tenant.addressing;
 
-import com.thinkfree.drive.common.validation.DomainValidator;
-import com.thinkfree.drive.tenant.data.TenantData;
+import com.stowbase.common.validation.DomainValidator;
+import com.stowbase.tenant.data.TenantData;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
  * 테넌트 주소 체계 전략 — 요청에서 테넌트를 찍어내는 인바운드와, 테넌트별 URL origin 을 만드는 아웃바운드를 한 쌍으로 묶는다.
  * {@code tenant.resolution-mode} 에 따라 구현 빈 하나만 로딩된다 ({@code @ConditionalOnProperty}).
  * <ul>
- *     <li>{@link SubdomainTenantAddressing} — {@code acme.drive.example.com}</li>
- *     <li>{@link PathTenantAddressing} — {@code drive.example.com/t/acme/...}</li>
+ *     <li>{@link SubdomainTenantAddressing} — {@code acme.stowbase.example.com}</li>
+ *     <li>{@link PathTenantAddressing} — {@code stowbase.example.com/t/acme/...}</li>
  * </ul>
  * 공통 규칙(시스템 공개 경로 스킵, INACTIVE·NOT_FOUND 404, 단일 테넌트/dev fallback, 404)은
- * {@link com.thinkfree.drive.global.filter.TenantFilter} 가 담당하고, 전략은 "주소 → 테넌트 특정" 과 "origin 조립" 만 맡는다.
+ * {@link com.stowbase.global.filter.TenantFilter} 가 담당하고, 전략은 "주소 → 테넌트 특정" 과 "origin 조립" 만 맡는다.
  */
 public interface TenantAddressingStrategy {
 
@@ -24,7 +24,7 @@ public interface TenantAddressingStrategy {
     TenantMatch resolve(HttpServletRequest request);
 
     /**
-     * 테넌트의 아웃바운드 origin. 예) {@code https://acme.drive.example.com} / {@code https://drive.example.com/t/acme}
+     * 테넌트의 아웃바운드 origin. 예) {@code https://acme.stowbase.example.com} / {@code https://stowbase.example.com/t/acme}
      *
      * 호스트가 베이스 도메인에서 오면 베이스에 입력한 스킴·포트가 아래 두 인자보다 우선한다({@link OriginComposer}).
      *
@@ -35,7 +35,7 @@ public interface TenantAddressingStrategy {
 
     /**
      * 슈퍼어드민이 등록하는 베이스 도메인의 <b>호스트</b>로 받을 수 있는 값인지(스킴·포트는
-     * {@link com.thinkfree.drive.basedomain.address.BaseDomainAddress} 가 모양만 검사하고 모드와 무관하게 허용).
+     * {@link com.stowbase.basedomain.address.BaseDomainAddress} 가 모양만 검사하고 모드와 무관하게 허용).
      * 기본(SUBDOMAIN)은 도메인 또는 {@code localhost} — 앞에 서브도메인 라벨을 붙여 테넌트 호스트를 만들어야 하므로 IP 는 불가
      * ({@code acme.192.168.0.10} 은 DNS 로 풀리지 않는다). PATH 모드는 베이스 도메인이 곧 공개 호스트라
      * IPv4 도 허용한다({@link PathTenantAddressing}).

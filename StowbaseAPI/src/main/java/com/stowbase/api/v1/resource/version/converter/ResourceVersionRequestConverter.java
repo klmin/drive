@@ -1,10 +1,10 @@
-package com.thinkfree.drive.api.v1.resource.version.converter;
+package com.stowbase.api.v1.resource.version.converter;
 
-import com.thinkfree.drive.api.page.request.PagingRequest;
-import com.thinkfree.drive.api.v1.resource.version.request.ResourceVersionDownloadRequest;
-import com.thinkfree.drive.api.v1.resource.version.request.ResourceVersionListRequest;
-import com.thinkfree.drive.application.version.command.VersionDownloadCommand;
-import com.thinkfree.drive.application.version.command.VersionListCommand;
+import com.stowbase.api.page.request.PagingRequest;
+import com.stowbase.api.v1.resource.version.request.ResourceVersionDownloadRequest;
+import com.stowbase.api.v1.resource.version.request.ResourceVersionListRequest;
+import com.stowbase.application.version.command.VersionDownloadCommand;
+import com.stowbase.application.version.command.VersionListCommand;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 

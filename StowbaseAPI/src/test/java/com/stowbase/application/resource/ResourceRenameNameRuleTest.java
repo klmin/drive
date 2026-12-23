@@ -1,7 +1,7 @@
-package com.thinkfree.drive.application.resource;
+package com.stowbase.application.resource;
 
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.resource.exception.ResourceErrorCode;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.resource.exception.ResourceErrorCode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;

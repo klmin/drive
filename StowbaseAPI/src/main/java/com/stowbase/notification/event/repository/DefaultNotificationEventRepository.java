@@ -1,6 +1,6 @@
-package com.thinkfree.drive.notification.event.repository;
+package com.stowbase.notification.event.repository;
 
-import com.thinkfree.drive.notification.event.entity.NotificationEvent;
+import com.stowbase.notification.event.entity.NotificationEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Repository;
 

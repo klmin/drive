@@ -1,17 +1,17 @@
-package com.thinkfree.drive.api.v1.config.controller;
+package com.stowbase.api.v1.config.controller;
 
 import com.hancom.weboffice.common.license.exception.LicenseException;
 import com.hancom.weboffice.common.license.exception.LicenseValidatorException;
-import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.config.response.ClientConfigResponse;
-import com.thinkfree.drive.api.v1.config.response.FileSizeLimitResponse;
-import com.thinkfree.drive.api.v1.config.response.OfficeResponse;
-import com.thinkfree.drive.api.v1.config.response.TenantConfigResponse;
-import com.thinkfree.drive.api.v1.config.usecase.ConfigUseCase;
-import com.thinkfree.drive.global.annotation.AnonymousAccessible;
-import com.thinkfree.drive.global.config.externalapi.ExternalApi;
-import com.thinkfree.drive.license.dto.LicenseErrorResponse;
-import com.thinkfree.drive.license.exception.ResultCode;
+import com.stowbase.api.response.ApiResponse;
+import com.stowbase.api.v1.config.response.ClientConfigResponse;
+import com.stowbase.api.v1.config.response.FileSizeLimitResponse;
+import com.stowbase.api.v1.config.response.OfficeResponse;
+import com.stowbase.api.v1.config.response.TenantConfigResponse;
+import com.stowbase.api.v1.config.usecase.ConfigUseCase;
+import com.stowbase.global.annotation.AnonymousAccessible;
+import com.stowbase.global.config.externalapi.ExternalApi;
+import com.stowbase.license.dto.LicenseErrorResponse;
+import com.stowbase.license.exception.ResultCode;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -35,7 +35,7 @@ public class ConfigController {
 
     @ExternalApi
     @Operation(summary = "Get the file upload limit",
-            description = "Returns the maximum individual file size reported to Drive clients for this tenant.")
+            description = "Returns the maximum individual file size reported to Stowbase clients for this tenant.")
     @GetMapping("/file-size-limit")
     public ResponseEntity<ApiResponse<FileSizeLimitResponse>> getFileSizeLimit() {
         return ApiResponse.success(configUseCase.getFileSizeLimit());
@@ -43,7 +43,7 @@ public class ConfigController {
     
     @ExternalApi
     @Operation(summary = "Get Office client settings",
-            description = "Returns the Office connection type and authentication mode used by Drive clients.")
+            description = "Returns the Office connection type and authentication mode used by Stowbase clients.")
     @AnonymousAccessible
     @GetMapping("/office")
     public ResponseEntity<ApiResponse<OfficeResponse>> getOfficeConfig() {
@@ -52,8 +52,8 @@ public class ConfigController {
     }
 
     @ExternalApi
-    @Operation(summary = "Get Drive client settings",
-            description = "Returns the current tenant settings used to initialize the Drive client.")
+    @Operation(summary = "Get Stowbase client settings",
+            description = "Returns the current tenant settings used to initialize the Stowbase client.")
     @AnonymousAccessible
     @GetMapping
     public ResponseEntity<ApiResponse<ClientConfigResponse>> getClientConfig() {

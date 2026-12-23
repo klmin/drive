@@ -1,9 +1,9 @@
 
-package com.thinkfree.drive.accessrestriction.service;
-import com.thinkfree.drive.access.exception.AccessErrorCode;
-import com.thinkfree.drive.accessrestriction.repository.AccessAllowedIpRepository;
-import com.thinkfree.drive.global.exception.ApiRuntimeException;
-import com.thinkfree.drive.user.enums.RoleType;
+package com.stowbase.accessrestriction.service;
+import com.stowbase.access.exception.AccessErrorCode;
+import com.stowbase.accessrestriction.repository.AccessAllowedIpRepository;
+import com.stowbase.global.exception.ApiRuntimeException;
+import com.stowbase.user.enums.RoleType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -13,12 +13,12 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.stowbase.common.StowbaseIntegrationTest;
 import java.util.List;
 import java.util.stream.Stream;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-@DriveIntegrationTest
+@StowbaseIntegrationTest
 @DisplayName("AccessAllowedIpService 통합테스트")
 class AccessAllowedIpServiceTest {
     private static final int TENANT = 1;

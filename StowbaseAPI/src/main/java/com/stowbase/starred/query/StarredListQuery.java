@@ -1,10 +1,10 @@
-package com.thinkfree.drive.starred.query;
+package com.stowbase.starred.query;
 
-import com.thinkfree.drive.api.page.query.CursorPaginationQuery;
-import com.thinkfree.drive.common.search.enums.FileType;
-import com.thinkfree.drive.common.search.enums.SortField;
-import com.thinkfree.drive.common.search.enums.SortOrder;
-import com.thinkfree.drive.resource.enums.ResourceType;
+import com.stowbase.api.page.query.CursorPaginationQuery;
+import com.stowbase.common.search.enums.FileType;
+import com.stowbase.common.search.enums.SortField;
+import com.stowbase.common.search.enums.SortOrder;
+import com.stowbase.resource.enums.ResourceType;
 import lombok.Builder;
 import lombok.Getter;
 
@@ -17,7 +17,7 @@ public class StarredListQuery {
     private Integer userSeq;
     private ResourceType resourceType;
     private String userId;
-    private Instant from; // 기간 시작(포함) — 요청 시작일의 00:00(drive.time-zone)
+    private Instant from; // 기간 시작(포함) — 요청 시작일의 00:00(stowbase.time-zone)
     private Instant to;   // 기간 끝(제외) — 요청 종료일 다음날 00:00
     private FileType fileType;
     private Boolean isDelete;

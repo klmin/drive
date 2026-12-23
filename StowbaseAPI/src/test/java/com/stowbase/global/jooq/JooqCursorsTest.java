@@ -1,7 +1,7 @@
-package com.thinkfree.drive.global.jooq;
+package com.stowbase.global.jooq;
 
 import tools.jackson.databind.ObjectMapper;
-import com.thinkfree.drive.global.time.DriveIsoLocalDateTimeFormat;
+import com.stowbase.global.time.StowbaseIsoLocalDateTimeFormat;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
@@ -30,7 +30,7 @@ class JooqCursorsTest {
         assertThat(JooqCursors.timestamp("garbage")).isEqualTo("garbage");
     }
 
-    record IsoProbe(@DriveIsoLocalDateTimeFormat Instant at) {
+    record IsoProbe(@StowbaseIsoLocalDateTimeFormat Instant at) {
     }
 
     @Test

@@ -1,9 +1,9 @@
-package com.thinkfree.drive.global.exception;
+package com.stowbase.global.exception;
 
-import com.thinkfree.drive.pii.detect.PiiType;
-import com.thinkfree.drive.pii.exception.PiiErrorCode;
-import com.thinkfree.drive.pii.share.PiiShareFinding;
-import com.thinkfree.drive.pii.share.PiiShareScope;
+import com.stowbase.pii.detect.PiiType;
+import com.stowbase.pii.exception.PiiErrorCode;
+import com.stowbase.pii.share.PiiShareFinding;
+import com.stowbase.pii.share.PiiShareScope;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.MockMvc;
