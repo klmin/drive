@@ -6,7 +6,7 @@
 #   backend  : DriveAPI 변경 시 적용된 마이그레이션 수정 여부 → spotlessCheck(바뀐 파일 포맷) → gradle test bootJar(전체 테스트 + jar 생성).
 #              통합 테스트는 Testcontainers 로 러너 Docker 를 쓴다. 스키마·jOOQ 관련 파일이 바뀌면 jooqVerify(생성 코드 = 재생성 결과)도 돈다.
 #   frontend : DriveFront·docs/openapi 변경 시 API 생성 타입 drift → lint → typecheck → 단위 테스트(node --test) → 정적 빌드
-#   hooks    : .claude/hooks 변경 시 훅 판정 테스트(test-hooks.sh) — 보안 훅이 조용히 통과시키지 않는지
+#   hooks    : .claude/hooks·.githooks 변경 시 훅 판정 테스트(test-hooks.sh) — 보안 훅이 조용히 통과시키지 않는지
 #   nginx    : 설치본 nginx(DriveInstaller …/template/nginx) 변경 시 설정 검사(test/run.sh, 가짜 백엔드). 경로 정규식이 바뀌면 backend 도 돈다(NginxBackendPathsTest)
 #   e2e      : 위 backend·frontend·nginx 중 하나라도 바뀌면 실제 백엔드·nginx 로 화면 E2E(DriveFront/tests/e2e). 웹오피스(이미지 6.5GB)만 빼고 돈다
 #   ci-passed: 위 job 중 실패·취소가 없으면 성공 — main Ruleset 의 필수 체크는 이 job 하나다.
@@ -77,7 +77,7 @@ jobs:
           else
             echo "frontend=false" >> "$GITHUB_OUTPUT"
           fi
-          if echo "$CHANGED" | grep -qE '^(\.claude/hooks/|\.claude/settings\.json$|\.github/workflows/ci\.yml$)'; then
+          if echo "$CHANGED" | grep -qE '^(\.claude/hooks/|\.githooks/|\.claude/settings\.json$|\.github/workflows/ci\.yml$)'; then
             echo "hooks=true" >> "$GITHUB_OUTPUT"
           else
             echo "hooks=false" >> "$GITHUB_OUTPUT"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 훅 판정 테스트 — 막아야 할 입력은 막고(exit 2), 통과해야 할 입력은 통과(exit 0)하는지 본다.
-# 보안 장치라 파싱이 깨지거나 훅 입력 형식이 바뀌면 조용히 통과시킬 수 있어서 둔다. CI 가 .claude/hooks 변경 시 돌린다.
+# 보안 장치라 파싱이 깨지거나 훅 입력 형식이 바뀌면 조용히 통과시킬 수 있어서 둔다. CI 가 .claude/hooks·.githooks 변경 시 돌린다.
 #   bash .claude/hooks/test-hooks.sh
 set -u
 dir=$(cd "$(dirname "$0")" && pwd)
@@ -189,6 +189,52 @@ if [ -x "$root/DriveFront/node_modules/.bin/prettier" ]; then
   done
 else
   echo "참고: DriveFront/node_modules 가 없어 format-changed 사례를 건너뜀"
+fi
+
+# ── .githooks/pre-push: 임시 저장소에서 실제 git push 로 부른다(git 이 넘기는 GIT_DIR 까지 그대로) ──
+# npm·node·gradlew 는 가짜다 — api:types 는 docs/openapi 를 복사하고, gradlew 는 GIT_DIR 이 새어 들어오면 실패한다
+sandbox=$(mktemp -d); trap 'rm -rf "$sandbox"' EXIT
+main=$sandbox/main; linked=$sandbox/linked
+push_case() {  # push_case <기대: 0|1> <작업 폴더> <설명> [출력에 있어야 할 문구]
+  count=$((count + 1))
+  local out code
+  out=$(cd "$2" && PATH="$sandbox/bin:$PATH" git push origin "HEAD:refs/heads/case-$count" 2>&1); code=$?
+  if [ $code -ne "$1" ] || ! grep -qF -- "${4:-[pre-push] 통과}" <<< "$out"; then
+    echo "FAIL [pre-push] $3: 기대 $1, 실제 $code"; sed 's/^/    /' <<< "$out"; fail=$((fail + 1))
+  fi
+}
+(
+  set -e
+  mkdir -p "$sandbox/bin" "$main"/{.githooks,DriveAPI,DriveFront/types,docs/openapi}
+  printf '#!/bin/sh\n[ "$3" != api:types ] || cp ../docs/openapi/api.json types/api.gen.ts\n' > "$sandbox/bin/npm"
+  printf '#!/bin/sh\n' > "$sandbox/bin/node"
+  printf '#!/bin/sh\n[ -z "${GIT_DIR+x}" ] || { echo "GIT_DIR 누출" >&2; exit 1; }\n' > "$main/DriveAPI/gradlew"
+  chmod +x "$sandbox/bin/"* "$main/DriveAPI/gradlew"
+  cp "$root/.githooks/pre-push" "$main/.githooks/"
+  echo v1 | tee "$main/docs/openapi/api.json" > "$main/DriveFront/types/api.gen.ts"
+  echo node_modules > "$main/.gitignore"
+  git init -q --bare "$sandbox/remote.git"
+  git init -q -b main "$main"; cd "$main"
+  git config user.name test; git config user.email test@example.com; git config commit.gpgsign false
+  git config core.hooksPath .githooks
+  git remote add origin "$sandbox/remote.git"
+  git add -A; git commit -qm base; git update-ref refs/remotes/origin/main HEAD
+  touch DriveFront/a; git add -A; git commit -qm change
+  git worktree add -q -b linked "$linked"
+  for d in "$main" "$linked"; do
+    mkdir -p "$d/DriveFront/node_modules/.bin"
+    cp "$sandbox/bin/node" "$d/DriveFront/node_modules/.bin/openapi-typescript"
+  done
+) > "$sandbox/setup.log" 2>&1
+if [ $? -eq 0 ]; then   # if ( … ) 로 묶으면 안쪽 set -e 가 무시된다
+  push_case 0 "$main" "본 체크아웃"
+  push_case 0 "$linked" "linked worktree"
+  touch "$linked/DriveAPI/a"; git -C "$linked" add -A; git -C "$linked" commit -qm backend
+  push_case 0 "$linked" "linked worktree 의 백엔드 변경(gradle 에 GIT_DIR 을 넘기지 않는다)"
+  echo v2 > "$linked/docs/openapi/api.json"; git -C "$linked" commit -qam drift
+  push_case 1 "$linked" "linked worktree 의 실제 타입 drift" "생성 타입이 docs/openapi 와 다르다"
+else
+  count=$((count + 1)); fail=$((fail + 1)); echo "FAIL [pre-push] 임시 저장소 준비 실패"; cat "$sandbox/setup.log"
 fi
 
 [ -z "$migration" ] && echo "경고: origin/main 의 마이그레이션을 찾지 못해 기존 마이그레이션 사례를 건너뜀('git fetch origin main')"
