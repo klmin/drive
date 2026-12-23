@@ -18,13 +18,13 @@ AI 코딩 도구(Codex 등)가 이 저장소에서 작업·리뷰할 때 참고�
 - 프론트 검사: `cd DriveFront && npm run lint && npm run typecheck && node --test "tests/scripts/*.test.*"` (Node 22.18+, 버전은 `DriveFront/.nvmrc`)
 - 프론트 API 타입: `docs/openapi` 를 다시 내보냈으면 `cd DriveFront && npm run api:types` 로 `DriveFront/types/*.gen.ts` 를 다시 만들어 같은 커밋에 넣는다. 생성 파일은 손으로 고치지 않는다. CI·pre-push 가 drift 를 검사한다
 - 포맷: `cd DriveAPI && ./gradlew spotlessApply` — main 대비 바뀐 Java 파일만 palantir-java-format 으로 맞춘다. CI 가 `spotlessCheck` 로 검사한다
-- jOOQ 재생성(스키마 변경 시만, Docker 필요): `cd DriveAPI && ./gradlew jooqCodegen` — 생성 코드(`src/main/jooq`)는 손으로 고치지 않는다. `jooqVerify`(`check`·pre-push·CI 포함)가 커밋된 생성 코드와 재생성 결과가 다르면 실패한다
+- jOOQ 재생성(스키마 변경 시만, Docker 필요): `cd DriveAPI && ./gradlew jooqCodegen` — 생성 코드(`src/main/jooq`)는 손으로 고치지 않는다. `jooqVerify`(`check`·CI 포함)가 커밋된 생성 코드와 재생성 결과가 다르면 실패한다
 - main 에 있는 마이그레이션을 고치거나 지우면 CI 가 실패한다(정말 필요하면 PR 에 `allow-migration-edit` 라벨, 적용된 DB 마다 `flyway repair`)
 - 설치본 nginx(`DriveInstaller/thinkfree/TFD/template/nginx`): 설정 검사는 `bash DriveInstaller/thinkfree/TFD/template/nginx/test/run.sh`(Docker 필요). `/api` 밖에 컨트롤러 경로를 만들면 `conf.d/drive.conf` 의 백엔드 경로 정규식에도 넣는다(빠뜨리면 `NginxBackendPathsTest` 실패)
 - OpenAPI 문서: `cd DriveAPI && ./gradlew openapiExport` — `docs/openapi/*.json` 은 손으로 고치지 않는다. 컨트롤러·DTO 를 바꾸고 다시 내보내지 않으면 `test`(`OpenApiExportTest`)가 실패한다
 - main 에 있는 Flyway 마이그레이션은 고치지 않고 새 V 파일을 만든다
 - `.env`(와 `.env.local` 등 변형)는 읽지 않는다. 셸(`cat` 등)로도 열지 않는다. 필요한 키는 `.env.example` 로 확인하고, 없으면 `.env.example` 을 복사해 로컬 개발 값만 채운다. 운영·외부 서비스 비밀값은 사람에게 요청한다
-- push 전 검사: `git config core.hooksPath .githooks` 로 켜는 `.githooks/pre-push` 가 바뀐 쪽(DriveAPI·DriveFront)만 검사한다. Claude Code 는 세션 시작 훅이 자동으로 켠다. `--no-verify` 등으로 우회하지 않는다. 실패하면 원인을 고친다
+- push 전 검사: `git config core.hooksPath .githooks` 로 켜는 `.githooks/pre-push` 가 바뀐 쪽(DriveAPI·DriveFront)만 검사한다. 백엔드는 포맷·컴파일만 보고 전체 테스트는 CI 가 돌리므로, 바꾼 코드와 관련된 테스트는 push 전에 골라 돌린다. Claude Code 는 세션 시작 훅이 자동으로 켠다. `--no-verify` 등으로 우회하지 않는다. 실패하면 원인을 고친다
 - Claude Code 훅(`.claude/hooks/`)을 바꾸면 `bash .claude/hooks/test-hooks.sh` 로 판정 사례를 확인하고, 규칙을 바꿨으면 사례도 고친다(CI 가 돌린다)
 - 커밋·push 전 리뷰: Claude Code 는 `reviewer` 서브에이전트(`.claude/agents/reviewer.md`)로 변경분을 리뷰받는다. 컨트롤러·권한 검사·쿼리·캐시·스토리지·인증/토큰·MCP 도구 등 아래 "보안 체크리스트" 항목에 닿는 변경이면 `security-reviewer`(`.claude/agents/security-reviewer.md`)도 함께(병렬로) 부른다
 - 반복 작업 절차는 `.claude/skills/` 에 있다(마이그레이션, API·MCP 도구 추가, 동시성 재현, 부하 테스트, 다국어 메시지, PR 올리기·지켜보기·머지(`steward`))
