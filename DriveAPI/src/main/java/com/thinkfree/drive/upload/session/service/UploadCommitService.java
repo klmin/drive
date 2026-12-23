@@ -1,7 +1,6 @@
 package com.thinkfree.drive.upload.session.service;
 
 import com.thinkfree.drive.cleanup.storage.service.StorageDeletionService;
-import com.thinkfree.drive.event.file.FileUploadedEvent;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
@@ -20,16 +19,13 @@ import com.thinkfree.drive.upload.session.repository.UploadLockRepository.UserQu
 import com.thinkfree.drive.upload.session.repository.UploadSessionRepository;
 import com.thinkfree.drive.user.exception.UserErrorCode;
 import com.thinkfree.drive.user.service.UserService;
+import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.UUID;
 
 /**
  * 커밋 tx(docs/design/upload-session-redesign.md §6.3 ⑥, §4.2) — 객체는 이미 스토리지에 있고, 여기서 DB 에 반영한다.
@@ -55,7 +51,6 @@ public class UploadCommitService {
     private final ResourceService resourceService;
     private final UserService userService;
     private final StorageDeletionService storageDeletionService;
-    private final ApplicationEventPublisher applicationEventPublisher;
     private final UploadSessionProperty property;
     private final ResourcePermissionService resourcePermissionService;
     private final OutboxAppender outboxAppender;
@@ -67,7 +62,8 @@ public class UploadCommitService {
      * @throws ApiRuntimeException 부모 폴더 없음·휴지통 NOT_FOUND, 용량 초과 IS_FULL, 권한 없음 ACCESS_DENIED·RESOURCE_NOT_SHARED
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public ResourceSaveResult commitDuplicate(UUID uploadSessionId, String storageKey, FileUploadDto dto, int requestUserSeq, RequestActor recheckActor) {
+    public ResourceSaveResult commitDuplicate(
+            UUID uploadSessionId, String storageKey, FileUploadDto dto, int requestUserSeq, RequestActor recheckActor) {
         int userSeq = dto.getUserSeq();
         long size = dto.getFileSize();
 
@@ -75,9 +71,10 @@ public class UploadCommitService {
         String parentFolderName = null;
         if (dto.getParentFolderSeq() != null) {
             // 루트면 위 사용자 행 잠금이 같은 역할(규칙 9)
-            parentFolderName = uploadLockRepository.lockLiveFolder(userSeq, dto.getParentFolderSeq())
-                                                   .orElseThrow(() -> ApiRuntimeException.type(ResourceErrorCode.NOT_FOUND))
-                                                   .resourceName();
+            parentFolderName = uploadLockRepository
+                    .lockLiveFolder(userSeq, dto.getParentFolderSeq())
+                    .orElseThrow(() -> ApiRuntimeException.type(ResourceErrorCode.NOT_FOUND))
+                    .resourceName();
         }
         // 부모 폴더 행(루트면 사용자 행)을 잠근 뒤 — 이 폴더에 대한 업로드 권한(세션 생성 때와 같은 기준)
         recheck(recheckActor, SharePermissionType.UPLOAD, dto.getParentFolderSeq(), userSeq);
@@ -99,7 +96,8 @@ public class UploadCommitService {
      * @throws ApiRuntimeException 대상 없음 NOT_FOUND, 잠김(복원) RESOURCE_LOCKED, 용량 초과 IS_FULL, 권한 없음 ACCESS_DENIED·RESOURCE_NOT_SHARED
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public ResourceSaveResult commitVersion(UUID uploadSessionId, String storageKey, FileUploadDto dto, int requestUserSeq, RequestActor recheckActor) {
+    public ResourceSaveResult commitVersion(
+            UUID uploadSessionId, String storageKey, FileUploadDto dto, int requestUserSeq, RequestActor recheckActor) {
         UserQuota quota = lockUser(dto.getUserSeq());
         recheck(recheckActor, SharePermissionType.EDIT, dto.getResourceSeq(), dto.getUserSeq());
         return applyVersion(uploadSessionId, storageKey, dto, requestUserSeq, quota);
@@ -113,20 +111,28 @@ public class UploadCommitService {
      * @throws ApiRuntimeException 대상 없음 NOT_FOUND, 용량 초과 IS_FULL, 권한 없음 ACCESS_DENIED·RESOURCE_NOT_SHARED
      */
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public ResourceSaveResult commitOverwrite(UUID uploadSessionId, String storageKey, String baseStorageKey, FileUploadDto dto, int requestUserSeq,
-                                              RequestActor recheckActor) {
+    public ResourceSaveResult commitOverwrite(
+            UUID uploadSessionId,
+            String storageKey,
+            String baseStorageKey,
+            FileUploadDto dto,
+            int requestUserSeq,
+            RequestActor recheckActor) {
         int userSeq = dto.getUserSeq();
         UserQuota quota = lockUser(userSeq);
         recheck(recheckActor, SharePermissionType.EDIT, dto.getResourceSeq(), userSeq);
 
         var result = resourceService.overwriteContent(dto, storageKey, baseStorageKey);
         if (result == null) {
-            log.warn("[UploadCommit] overwrite conflict — saving as a new version instead. id: {}, resourceSeq: {}, baseKey: {}",
-                     uploadSessionId, dto.getResourceSeq(), baseStorageKey);
+            log.warn(
+                    "[UploadCommit] overwrite conflict — saving as a new version instead. id: {}, resourceSeq: {}, baseKey: {}",
+                    uploadSessionId,
+                    dto.getResourceSeq(),
+                    baseStorageKey);
             return applyVersion(uploadSessionId, storageKey, dto, requestUserSeq, quota);
         }
 
-        long delta = result.rollbackSizeByte();   // 새 크기 − 이전 크기
+        long delta = result.rollbackSizeByte(); // 새 크기 − 이전 크기
         if (delta > 0 && quota.wouldExceed(delta)) {
             throw ApiRuntimeException.type(QuotaErrorCode.IS_FULL);
         }
@@ -135,7 +141,8 @@ public class UploadCommitService {
         return complete(uploadSessionId, result, userSeq, requestUserSeq);
     }
 
-    private ResourceSaveResult applyVersion(UUID uploadSessionId, String storageKey, FileUploadDto dto, int requestUserSeq, UserQuota quota) {
+    private ResourceSaveResult applyVersion(
+            UUID uploadSessionId, String storageKey, FileUploadDto dto, int requestUserSeq, UserQuota quota) {
         int userSeq = dto.getUserSeq();
         var replaced = resourceService.replaceWithVersioning(dto, storageKey);
         long delta = dto.getFileSize() - replaced.prunedSizeByte();
@@ -144,7 +151,8 @@ public class UploadCommitService {
         }
         adjustQuota(delta, userSeq);
         if (replaced.prunedResourceSaveName() != null) {
-            storageDeletionService.registerDeferred(List.of(replaced.prunedResourceSaveName()), property.replacedKeyDeleteDelay());
+            storageDeletionService.registerDeferred(
+                    List.of(replaced.prunedResourceSaveName()), property.replacedKeyDeleteDelay());
         }
         return complete(uploadSessionId, replaced.saveResult(), userSeq, requestUserSeq);
     }
@@ -157,7 +165,9 @@ public class UploadCommitService {
     }
 
     private UserQuota lockUser(int userSeq) {
-        return uploadLockRepository.lockUser(userSeq).orElseThrow(() -> ApiRuntimeException.type(UserErrorCode.USER_NOT_FOUND));
+        return uploadLockRepository
+                .lockUser(userSeq)
+                .orElseThrow(() -> ApiRuntimeException.type(UserErrorCode.USER_NOT_FOUND));
     }
 
     private void adjustQuota(long delta, int userSeq) {
@@ -169,20 +179,21 @@ public class UploadCommitService {
     }
 
     /**
-     * COMPLETED + 사용량 후처리 이벤트 — 0행이면 전체 롤백.
+     * COMPLETED + 내용 변경·용량 경고 이벤트 — 0행이면 전체 롤백.
      * 사용자가 complete 중 취소했으면 UPLOAD_SESSION_CANCELED(호출부가 FAILED(CANCELED) + 정리 등록),
      * 아니면 그 사이 스케줄러가 COMPLETING 시간 초과로 FAILED 처리한 것(정리는 그쪽이 이미 등록).
      */
-    private ResourceSaveResult complete(UUID uploadSessionId, ResourceSaveResult result, int userSeq, int requestUserSeq) {
+    private ResourceSaveResult complete(
+            UUID uploadSessionId, ResourceSaveResult result, int userSeq, int requestUserSeq) {
         if (uploadSessionRepository.markCompleted(uploadSessionId, result.resourceSeq(), result.resourceName()) != 1) {
             if (uploadSessionRepository.isCancelRequested(uploadSessionId)) {
                 throw ApiRuntimeException.type(UploadSessionErrorCode.UPLOAD_SESSION_CANCELED);
             }
             throw new IllegalStateException("upload session is no longer COMPLETING: " + uploadSessionId);
         }
-        Instant occurred = result.occurredDatetime() != null ? result.occurredDatetime() : Instant.now();
-        applicationEventPublisher.publishEvent(new FileUploadedEvent(userSeq, requestUserSeq, occurred));
-        outboxAppender.append(OutboxEvent.contentChanged(userSeq, result.resourceSeq()));
+        outboxAppender.appendAll(List.of(
+                OutboxEvent.contentChanged(userSeq, result.resourceSeq()),
+                OutboxEvent.quotaUsed(userSeq, requestUserSeq)));
         return result;
     }
 }

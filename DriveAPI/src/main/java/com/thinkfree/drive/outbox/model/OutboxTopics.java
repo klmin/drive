@@ -11,11 +11,13 @@ public final class OutboxTopics {
     public static final String RESOURCE_METADATA = "drive.resource.metadata";
     public static final String DOCUMENT_EXTRACTED = "drive.document.extracted";
 
+    public static final String USER_QUOTA = "drive.user.quota";
+    public static final String MAIL = "drive.mail";
+
     /** 재시도를 넘긴 메시지가 가는 토픽 — 원 토픽 + 이 접미사 */
     public static final String DLQ_SUFFIX = ".dlq";
 
-    private OutboxTopics() {
-    }
+    private OutboxTopics() {}
 
     public static String dlqOf(String topic) {
         return topic + DLQ_SUFFIX;

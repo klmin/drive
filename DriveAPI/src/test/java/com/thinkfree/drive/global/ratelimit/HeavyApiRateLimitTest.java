@@ -70,6 +70,20 @@ class HeavyApiRateLimitTest {
     }
 
     @Test
+    @DisplayName("SMTP 테스트 발송 — 테넌트 기준, 다른 테넌트는 영향 없음")
+    void smtpTestPerTenant() {
+        HeavyApiRateLimitGuard guard = guard(60, 10, 3000);
+        TenantContext.set(1);
+        for (int i = 0; i < HeavyApiRateLimitGuard.SMTP_TESTS; i++) {
+            guard.checkSmtpTest();
+        }
+        assertThatThrownBy(guard::checkSmtpTest).isInstanceOf(RateLimitExceededException.class);
+
+        TenantContext.set(2);
+        assertThatNoException().isThrownBy(guard::checkSmtpTest);
+    }
+
+    @Test
     @DisplayName("전체 검색 — 사용자 기준, 다른 IP 로 바꿔도 같은 한도, 다른 사용자는 영향 없음")
     void searchPerUser() {
         TenantContext.set(1);

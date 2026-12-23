@@ -1,10 +1,21 @@
 package com.thinkfree.drive.smtpconfig.service;
 
-import com.thinkfree.drive.smtpconfig.dto.SmtpConfigSaveDto;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+
 import com.thinkfree.drive.email.service.EmailService;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.smtpconfig.data.SmtpConfigData;
+import com.thinkfree.drive.smtpconfig.dto.SmtpConfigSaveDto;
 import com.thinkfree.drive.smtpconfig.entity.SmtpConfig;
 import com.thinkfree.drive.smtpconfig.enums.AuthType;
 import com.thinkfree.drive.smtpconfig.enums.EncryptionType;
@@ -25,17 +36,8 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
+import org.springframework.core.annotation.AnnotatedElementUtils;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * {@link SmtpConfigService#saveOrUpdateSmtpConfig} — 수정은 쓰기 리포의 관리 엔티티를 한 번 로드해 변경 메서드로 고치고(save 없음 — 커밋 때 변경 감지),
@@ -50,14 +52,19 @@ class SmtpConfigServiceTest {
 
     @Mock
     private SmtpConfigRepository smtpConfigRepository;
+
     @Mock
     private SmtpPasswordEncryptor smtpPasswordEncryptor;
+
     @Mock
     private SmtpConfigFindService smtpConfigFindService;
+
     @Mock
     private EmailService emailService;
+
     @Mock
     private TenantPolicy tenantPolicy;
+
     @InjectMocks
     private SmtpConfigService service;
 
@@ -86,15 +93,34 @@ class SmtpConfigServiceTest {
     }
 
     private static SmtpConfigSaveDto request(Integer smtpConfigSeq, String encPwd, String oauthInfo) {
-        return new SmtpConfigSaveDto(smtpConfigSeq, "client", "smtp.example.com", 587, EncryptionType.TLS, AuthType.IDPW,
-                "mailer", encPwd, oauthInfo, "from@example.com", "qa@example.com");
+        return new SmtpConfigSaveDto(
+                smtpConfigSeq,
+                "client",
+                "smtp.example.com",
+                587,
+                EncryptionType.TLS,
+                AuthType.IDPW,
+                "mailer",
+                encPwd,
+                oauthInfo,
+                "from@example.com",
+                "qa@example.com");
     }
 
     /** 비밀번호 "secret1"·OAuth 토큰 "token12" 가 저장된 같은 테넌트 행 */
     private static SmtpConfig managedWithPassword() {
         SmtpConfig managed = SmtpConfig.create(TENANT, 1);
-        managed.changeSettings("old", "old.example.com", 25, EncryptionType.NONE, AuthType.IDPW,
-                "old", SmtpPassword.of("enc(secret1)"), "token12", "old@example.com", "old@example.com");
+        managed.changeSettings(
+                "old",
+                "old.example.com",
+                25,
+                EncryptionType.NONE,
+                AuthType.IDPW,
+                "old",
+                SmtpPassword.of("enc(secret1)"),
+                "token12",
+                "old@example.com",
+                "old@example.com");
         return managed;
     }
 
@@ -103,8 +129,23 @@ class SmtpConfigServiceTest {
     }
 
     private static SmtpConfigData dataWith(String encryptedPwd, String oauthInfo) {
-        return new SmtpConfigData(5, TENANT, "client", "smtp.example.com", 587, EncryptionType.TLS, AuthType.IDPW,
-                "mailer", SmtpPassword.of(encryptedPwd), oauthInfo, "from@example.com", "qa@example.com", 1, null, null, null);
+        return new SmtpConfigData(
+                5,
+                TENANT,
+                "client",
+                "smtp.example.com",
+                587,
+                EncryptionType.TLS,
+                AuthType.IDPW,
+                "mailer",
+                SmtpPassword.of(encryptedPwd),
+                oauthInfo,
+                "from@example.com",
+                "qa@example.com",
+                1,
+                null,
+                null,
+                null);
     }
 
     @Test
@@ -146,7 +187,8 @@ class SmtpConfigServiceTest {
 
         assertThatThrownBy(() -> service.saveOrUpdateSmtpConfig(LOGIN_USER, request(5)))
                 .isInstanceOf(ApiRuntimeException.class)
-                .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND));
+                .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
+                        .isEqualTo(SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND));
         verify(smtpConfigRepository, never()).save(any());
     }
 
@@ -158,10 +200,12 @@ class SmtpConfigServiceTest {
 
         assertThatThrownBy(() -> service.saveOrUpdateSmtpConfig(LOGIN_USER, request(5)))
                 .isInstanceOf(ApiRuntimeException.class)
-                .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode()).isEqualTo(SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND));
+                .satisfies(ex -> assertThat(((ApiRuntimeException) ex).getCode())
+                        .isEqualTo(SmtpConfigErrorCode.SMTP_CONFIG_NOT_FOUND));
         assertThat(otherTenant.getClientName()).as("변경 메서드 미호출").isNull();
         verify(smtpConfigRepository, never()).save(any());
     }
+
     @Test
     @DisplayName("수정 + 비밀번호 비어 있음 → 기존 비밀번호 유지(암호화 안 함)")
     void update_blankPassword_keepsExisting() {
@@ -238,6 +282,7 @@ class SmtpConfigServiceTest {
 
         assertThat(service.getSmtpConfig().hasPassword()).isFalse();
     }
+
     @Test
     @DisplayName("수정 + OAuth 토큰 비어 있음 → 기존 토큰 유지")
     void update_blankOauthInfo_keepsExisting() {
@@ -281,6 +326,7 @@ class SmtpConfigServiceTest {
         given(smtpConfigFindService.findCurrentSmtpConfig(TENANT)).willReturn(dataWith("enc(secret1)", null));
         assertThat(service.getSmtpConfig().hasOauthInfo()).isFalse();
     }
+
     @Test
     @DisplayName("조회 + 접속 정보 보기 허용(SELF_MANAGED) → 설정 행 그대로")
     void getSmtpConfig_allowed_asIs() {
@@ -311,5 +357,21 @@ class SmtpConfigServiceTest {
         assertThat(masked.getSmtpConfigSeq()).isEqualTo(5);
         assertThat(result.hasPassword()).isTrue();
         assertThat(result.hasOauthInfo()).isTrue();
+    }
+
+    @Test
+    @DisplayName("테스트 발송 — SMTP 를 기다리는 동안 트랜잭션(DB 커넥션)을 쥐지 않는다")
+    void testSmtpConfig_withoutTransaction() throws NoSuchMethodException {
+        SmtpConfigData data = dataWithPassword("enc(secret1)");
+        given(smtpConfigFindService.findBySmtpConfigSeqDetail(5, TENANT)).willReturn(data);
+
+        service.testSmtpConfig(5);
+
+        verify(emailService).sendTestEmail(data);
+        var method = SmtpConfigService.class.getMethod("testSmtpConfig", Integer.class);
+        assertThat(AnnotatedElementUtils.findMergedAnnotation(method, Transactional.class))
+                .isNull();
+        assertThat(AnnotatedElementUtils.findMergedAnnotation(SmtpConfigService.class, Transactional.class))
+                .isNull();
     }
 }

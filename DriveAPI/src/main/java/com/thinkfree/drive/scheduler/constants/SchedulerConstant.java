@@ -5,20 +5,20 @@ import lombok.AllArgsConstructor;
 
 @AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class SchedulerConstant {
-    
+
     public static final String CRON_CLEANUP_TRASH = "0 0 5 * * ?";
     public static final String LOCK_CLEANUP_TRASH = "cleanup_trash";
-    
+
     public static final String CRON_CLEANUP_PENDING_DELETE_USERS = "0 1 0 * * ?";
     public static final String LOCK_CLEANUP_PENDING_DELETE_USERS = "cleanup_pending_delete_users";
-    
+
     public static final String CRON_CLEANUP_RESOURCE_LOCKS = "0 * * * * *";
     public static final String LOCK_CLEANUP_RESOURCE_LOCKS = "cleanup_resource_locks";
     public static final int RESOURCE_LOCK_TIMEOUT_SECONDS = 241;
-    
+
     public static final String CRON_CLEANUP_EXPIRED_TOKENS = "0 30 0 * * *";
     public static final String LOCK_CLEANUP_EXPIRED_TOKENS = "cleanup_expired_tokens";
-    
+
     public static final String CRON_CLEANUP_PENDING_MFA = "0 */10 * * * *";
     public static final String LOCK_CLEANUP_PENDING_MFA = "cleanup_pending_mfa";
 
@@ -39,11 +39,16 @@ public class SchedulerConstant {
     public static final String LOCK_AT_LEAST_STORAGE_DELETION = "PT10S";
 
     // 업로드 세션 정리 — 10분마다. 상태 변경 + 정리 등록만(S3 호출 없음). 프로퍼티는 테스트 전용 스위치("-" 이면 등록하지 않음)
-    public static final String CRON_UPLOAD_SESSION_CLEANUP = "${drive.scheduler.upload-session-cleanup.cron:0 */10 * * * *}";
+    public static final String CRON_UPLOAD_SESSION_CLEANUP =
+            "${drive.scheduler.upload-session-cleanup.cron:0 */10 * * * *}";
     public static final String LOCK_UPLOAD_SESSION_CLEANUP = "upload_session_cleanup";
 
     // AI 어시스턴트 대화 보존 기간 정리 — 하루 한 번(drive.document.assistant.retention). 문서 AI 가 꺼져 있어도 남은 대화를 지운다
     public static final String CRON_AI_CONVERSATION_RETENTION = "0 20 4 * * ?";
     public static final String LOCK_AI_CONVERSATION_RETENTION = "ai_conversation_retention";
 
+    // 메일 대기열 — 시각이 됐는데 남아 있는 메일이 있으면 일꾼을 깨우고(drive.mail.wake-interval), 만료·보관 기간이 지난 행을 10분마다 정리한다. 프로퍼티는 테스트 전용 스위치
+    public static final String LOCK_MAIL_WAKE = "mail_wake";
+    public static final String CRON_MAIL_CLEANUP = "${drive.scheduler.mail-cleanup.cron:0 5/10 * * * *}";
+    public static final String LOCK_MAIL_CLEANUP = "mail_cleanup";
 }

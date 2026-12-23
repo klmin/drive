@@ -67,9 +67,9 @@ public class TbOutboxEvent extends TableImpl<TbOutboxEventRecord> {
 
     /**
      * The column <code>tb_outbox_event.aggregate_type</code>. 대상 종류(RESOURCE,
-     * USER)
+     * USER, MAIL)
      */
-    public final TableField<TbOutboxEventRecord, AggregateType> AGGREGATE_TYPE = createField(DSL.name("aggregate_type"), SQLDataType.VARCHAR(30).nullable(false), this, "대상 종류(RESOURCE, USER)", new EnumConverter<String, AggregateType>(String.class, AggregateType.class));
+    public final TableField<TbOutboxEventRecord, AggregateType> AGGREGATE_TYPE = createField(DSL.name("aggregate_type"), SQLDataType.VARCHAR(30).nullable(false), this, "대상 종류(RESOURCE, USER, MAIL)", new EnumConverter<String, AggregateType>(String.class, AggregateType.class));
 
     /**
      * The column <code>tb_outbox_event.aggregate_seq</code>. 대상 seq — Kafka
@@ -78,15 +78,16 @@ public class TbOutboxEvent extends TableImpl<TbOutboxEventRecord> {
     public final TableField<TbOutboxEventRecord, Long> AGGREGATE_SEQ = createField(DSL.name("aggregate_seq"), SQLDataType.BIGINT.nullable(false), this, "대상 seq — Kafka key(같은 대상 이벤트는 같은 파티션에서 순서대로)");
 
     /**
-     * The column <code>tb_outbox_event.user_seq</code>. 드라이브 소유자 seq
+     * The column <code>tb_outbox_event.user_seq</code>. 드라이브 소유자 seq(MAIL 은 0)
      */
-    public final TableField<TbOutboxEventRecord, Integer> USER_SEQ = createField(DSL.name("user_seq"), SQLDataType.INTEGER.nullable(false), this, "드라이브 소유자 seq");
+    public final TableField<TbOutboxEventRecord, Integer> USER_SEQ = createField(DSL.name("user_seq"), SQLDataType.INTEGER.nullable(false), this, "드라이브 소유자 seq(MAIL 은 0)");
 
     /**
      * The column <code>tb_outbox_event.event_type</code>. 이벤트(CONTENT_CHANGED,
-     * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED)
+     * RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED,
+     * MAIL_REQUESTED)
      */
-    public final TableField<TbOutboxEventRecord, OutboxEventType> EVENT_TYPE = createField(DSL.name("event_type"), SQLDataType.VARCHAR(30).nullable(false), this, "이벤트(CONTENT_CHANGED, RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED)", new EnumConverter<String, OutboxEventType>(String.class, OutboxEventType.class));
+    public final TableField<TbOutboxEventRecord, OutboxEventType> EVENT_TYPE = createField(DSL.name("event_type"), SQLDataType.VARCHAR(30).nullable(false), this, "이벤트(CONTENT_CHANGED, RENAMED, MOVED, TRASHED, RESTORED, PURGED, EXTRACTED, QUOTA_USED, MAIL_REQUESTED)", new EnumConverter<String, OutboxEventType>(String.class, OutboxEventType.class));
 
     /**
      * The column <code>tb_outbox_event.payload</code>. 부가 값(JSON) — ID 등 최소한만

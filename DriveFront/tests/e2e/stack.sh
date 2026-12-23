@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# E2E 스택 — 실제 백엔드(jar)·PostgreSQL·RustFS ·Redis 앞에 설치본 nginx 설정으로 화면 빌드 결과를 띄운다.
-# 로컬 개발 DB(drive)·버킷은 건드리지 않고 drive_e2e DB·drive-e2e 버킷·전용 Redis 를 따로 쓴다. Docker·Java 25 필요
+# E2E 스택 — 실제 백엔드(jar)·PostgreSQL·RustFS·Redis·Kafka 앞에 설치본 nginx 설정으로 화면 빌드 결과를 띄운다.
+# 로컬 개발 DB(drive)·버킷은 건드리지 않고 drive_e2e DB·drive-e2e 버킷·전용 Redis·Kafka 를 따로 쓴다. Docker·Java 25 필요
 # (PATH 의 java 가 25 가 아니면 E2E_JAVA=<java 실행 파일>).
 #   bash tests/e2e/stack.sh up [화면 폴더]   DB 를 새로 만들고 모두 띄운다(기본 화면 폴더: DriveFront/out)
 #                                            E2E_TENANT_MODE=SUBDOMAIN 이면 테넌트를 호스트로 가린다(subdomain.spec.ts 용)
@@ -8,7 +8,7 @@
 #   bash tests/e2e/stack.sh sso              키클록을 띄운다(keycloak.spec.ts 용, 없으면 그 테스트만 건너뛴다)
 #   bash tests/e2e/stack.sh mail             메일 서버(Mailpit)를 띄운다(mail.spec.ts 용)
 #   bash tests/e2e/stack.sh office           웹오피스(씽크프리 오피스 시험판)를 띄운다(office.spec.ts 용, up 다음에. 이미지 6.5GB·메모리 4GB)
-#   bash tests/e2e/stack.sh down             백엔드·nginx·Redis·메일·웹오피스를 내린다(DB·스토리지·키클록 컨테이너는 둔다)
+#   bash tests/e2e/stack.sh down             백엔드·nginx·Redis·Kafka·메일·웹오피스를 내린다(DB·스토리지·키클록 컨테이너는 둔다)
 # 먼저: (DriveAPI) ./gradlew bootJar, (DriveFront) npm run build
 set -euo pipefail
 
@@ -20,6 +20,7 @@ work=${E2E_WORK_DIR:-${TMPDIR:-/tmp}/drive-e2e}
 api_port=${E2E_API_PORT:-18081}
 web_port=${E2E_WEB_PORT:-18080}
 redis_port=${E2E_REDIS_PORT:-16379}
+kafka_port=${E2E_KAFKA_PORT:-19092}
 office_port=${E2E_OFFICE_PORT:-18085}
 mail_port=${E2E_MAIL_PORT:-18025}
 smtp_port=${E2E_SMTP_PORT:-11025}
@@ -51,6 +52,23 @@ stop_api() {
     exit 1
 }
 
+# DB 처럼 `up` 마다 비운다 — 앞서 띄운 스택의 이벤트가 새 DB 의 같은 번호로 처리되지 않게
+start_kafka() {
+    docker rm -f drive-e2e-kafka >/dev/null 2>&1 || true
+    docker run -d --name drive-e2e-kafka -p "127.0.0.1:$kafka_port:$kafka_port" \
+        -e KAFKA_NODE_ID=1 \
+        -e KAFKA_PROCESS_ROLES=broker,controller \
+        -e KAFKA_LISTENERS="PLAINTEXT://:$kafka_port,CONTROLLER://:9093" \
+        -e KAFKA_ADVERTISED_LISTENERS="PLAINTEXT://localhost:$kafka_port" \
+        -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER \
+        -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT \
+        -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@localhost:9093 \
+        -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 \
+        -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 \
+        "${E2E_KAFKA_IMAGE:-apache/kafka:4.1.1}" >/dev/null
+    wait_for Kafka 60 docker exec drive-e2e-kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server "localhost:$kafka_port" --list
+}
+
 start_api() {
     local jar
     jar=$(ls -t "$api"/build/libs/*.jar 2>/dev/null | grep -v -- '-plain' | head -1)
@@ -61,7 +79,8 @@ start_api() {
     docker rm -f drive-e2e-redis >/dev/null 2>&1 || true
     docker run -d --name drive-e2e-redis -p "127.0.0.1:$redis_port:6379" redis:7.4-alpine >/dev/null
     wait_for Redis 20 docker exec drive-e2e-redis redis-cli ping
-    # 로컬 기본값(.env.example)에 E2E 용 값만 덮어쓴다
+    start_kafka
+    # 로컬 기본값(.env.example)에 E2E 용 값만 덮어쓴다. OpenSearch 는 열리지 않는 주소로 — 번호가 겹치는 개발 색인을 고치거나 지우지 않게
     { cat "$api/.env.example"; cat <<ENV
 
 DRIVE_DATABASE_NAME=drive_e2e
@@ -71,10 +90,13 @@ app.front.port=$web_port
 DRIVE_CORS_ALLOWED_ORIGINS=http://localhost:$web_port
 DRIVE_LICENSE_ENFORCEMENT_ENABLED=false
 DRIVE_REST_CLIENT_TRACE_ENABLED=false
+DRIVE_SCHEDULER_BATCH_ENABLED=true
 DRIVE_MANAGEMENT_PORT=$((api_port + 10))
 GOVERNANCE_AUDIT_ENABLED=false
 DRIVE_REDIS_HOST=localhost
 DRIVE_REDIS_PORT=$redis_port
+DRIVE_KAFKA_BOOTSTRAP_SERVERS=localhost:$kafka_port
+DRIVE_OPENSEARCH_URL=http://localhost:1
 DRIVE_RATE_LIMIT_ENABLED=false
 DRIVE_OAUTH2_REGISTRATION_PER_IP_LIMIT=1000
 decorator.datasource.enabled=false
@@ -160,6 +182,6 @@ case "${1:-}" in
         ;;
     mail) start_mail ;;
     office) start_office ;;
-    down) stop_api; docker rm -f drive-e2e-web drive-e2e-api drive-e2e-redis drive-e2e-mail drive-e2e-office >/dev/null 2>&1 || true; docker network rm drive-e2e >/dev/null 2>&1 || true ;;
+    down) stop_api; docker rm -f drive-e2e-web drive-e2e-api drive-e2e-redis drive-e2e-kafka drive-e2e-mail drive-e2e-office >/dev/null 2>&1 || true; docker network rm drive-e2e >/dev/null 2>&1 || true ;;
     *) sed -n '2,13p' "$0"; exit 1 ;;
 esac

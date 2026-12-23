@@ -189,7 +189,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 |---|---|---|---|
 | `DRIVE_JWT_SECRET_KEY` | 로그인 토큰 HS256 서명 | 32글자 이상 | 로그인 세션이 모두 끊김(다시 로그인) |
 | `DRIVE_SMTP_AES_SECRET_KEY` | 관리자가 입력한 SMTP 비밀번호(구글 앱 비밀번호 등)를 DB 에 AES 로 암호화해 저장 — 구글 값이 아니라 우리가 정하는 값 | 정확히 16·24·32글자 | **DB 에 저장된 SMTP 비밀번호를 못 풀어 메일 발송 실패**(관리자가 SMTP 비밀번호를 다시 입력해야 복구) |
-| `DRIVE_DOWNLOAD_SECRET_KEY` | 다운로드 링크 토큰 HMAC-SHA256 서명 | 32글자 이상 권장 | 이미 발급된 다운로드 링크가 무효 |
+| `DRIVE_DOWNLOAD_SECRET_KEY` | 다운로드 링크 토큰 HMAC-SHA256 서명, 발송 대기 메일 암호화 | 32글자 이상 권장 | 이미 발급된 다운로드 링크가 무효, 대기 중이던 메일은 실패 |
 
 - 새 값은 세 키 모두 `openssl rand -base64 24`(무작위 24바이트 → 32글자) 하나로 만든다 — 세 조건을 다 만족한다. 키마다 다른 값으로.
 - 서버가 스스로 서명·검증(대칭)하므로 외부와 맞출 필요 없다. 같은 DB 를 쓰는 WAS 끼리만 같은 값이면 된다.
@@ -214,7 +214,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_AUTH_COOKIE_SECURE` | `false` | 로그인 쿠키 Secure. HTTPS 로 서비스하면 `true` |
 | `DRIVE_AUTH_COOKIE_SAME_SITE` | `Lax` | FE·BE 가 다른 사이트면 `None`(+Secure) |
 | `DRIVE_TENANT_DEV_FALLBACK_ENABLED` | `false` | 테넌트 판별 실패 시 기본 테넌트로 대체. 운영은 반드시 `false` |
-| `DRIVE_SCHEDULER_BATCH_ENABLED` | `true` | 공유 DB 배치 스케줄러. k8s 에서 배치 담당이 아닌 파드는 `false` |
+| `DRIVE_SCHEDULER_BATCH_ENABLED` | `true` | 공유 DB 배치 스케줄러(이벤트 발행 포함 — 켠 WAS 가 하나도 없으면 메일·용량 경고·본문 색인(삭제 반영 포함)·민감정보 탐지·악성코드 검사가 멈춘다). k8s 에서 배치 담당이 아닌 파드는 `false` |
 | `DRIVE_REDIS_HOST` | `localhost` | Redis 주소. Redis 는 필수 구성요소다(끄는 스위치 없음) — 캐시 무효화·로그아웃 토큰·요청 수 제한·SSO 세션 토큰 1회 사용에 쓴다. Redis 장애가 서비스 중단이 되지는 않는다(기능마다 DB 조회·메모리 대체·TTL 반영). 상태는 지표 `drive_redis_up`, health 에는 넣지 않는다 |
 | `DRIVE_REDIS_PORT` | `6379` | Redis 포트 |
 | `DRIVE_REDIS_PASSWORD` | (빈 값 → 인증 없음) | Redis 비밀번호(`requirepass`). ACL 사용자가 필요하면 `SPRING_DATA_REDIS_USERNAME` |
@@ -352,3 +352,20 @@ clamd 는 필수 구성요소다(끄는 스위치 없음, 메모리 최대 약 2
 | `DRIVE_MALWARE_WORKER_ENABLED` | `true` | 이 WAS 에서 검사 워커를 돌릴지. API 전용 WAS 는 `false` |
 | `DRIVE_MALWARE_CONCURRENCY` | `2` | 검사 컨슈머 수(WAS 당) — clamd 스레드 수(`MaxThreads`, 기본 10)를 넘지 않게 |
 | `DRIVE_MALWARE_RETRY_ATTEMPTS` | `5` | clamd 장애 시 재시도 횟수 — 다 실패하면 `drive.malware.scan.dlq` 로 보내고 상태는 `FAILED` |
+
+### 5-3. 메일·용량 경고 (`docs/design/mail-queue.md`)
+
+메일과 업로드 뒤 용량 경고는 Kafka 를 거친다. 메일 내용(초기 비밀번호·재설정 토큰 포함)은 `DRIVE_DOWNLOAD_SECRET_KEY` 에서 뽑은 키로 암호화해 `tb_mail` 에만 두고, 보내거나 포기하면 지운다. 이 키를 바꾸면 대기 중이던 메일은 실패로 끝난다.
+
+| 키 | 기본값 | 설명 |
+|---|---|---|
+| `DRIVE_NOTIFICATION_WORKER_ENABLED` | `true` | 이 WAS 에서 메일·용량 경고 워커를 돌릴지. **모든 WAS 가 `false` 면 메일이 나가지 않는다** |
+| `DRIVE_NOTIFICATION_CONCURRENCY` | `3` | 토픽마다 이벤트 동시 처리 수(WAS 당). 메일 동시 발송 수는 `DRIVE_MAIL_LANE_CONCURRENCY` |
+| `DRIVE_NOTIFICATION_TOPIC_PARTITIONS` | `6` | 토픽 파티션 수(없을 때 만들면서) |
+| `DRIVE_NOTIFICATION_TOPIC_REPLICAS` | `DRIVE_DOCUMENT_TOPIC_REPLICAS` 와 같음 | 토픽 복제 수 |
+| `DRIVE_MAIL_EXPIRY` | `24h` | 이 시간 안에 못 보내면 포기한다. 재설정 메일은 링크 유효 시간(1시간)까지 |
+| `DRIVE_MAIL_MAX_ATTEMPTS` | `10` | 발송 시도 상한 — 기본값이면 첫 실패부터 약 9~13시간에 걸쳐 시도 |
+| `DRIVE_MAIL_RETRY_INTERVAL` | `1m` | 첫 재시도 간격. 실패할 때마다 두 배(+최대 50% 흩뜨림) |
+| `DRIVE_MAIL_SEND_TIMEOUT` | `3m` | 한 건을 보내는 데 쓰는 전체 시간 상한. 응답 한 번은 2분까지 기다린다(고정) |
+| `DRIVE_MAIL_LANE_CONCURRENCY` | `2` | 테넌트·메일 종류마다 동시에 보내는 수(WAS 당). 한 통마다 SMTP 에 새로 접속하므로, 접속 횟수를 제한하는 메일 서버면 `1` |
+| `DRIVE_MAIL_RETENTION` | `30d` | 끝난 발송 기록 보관 기간 |

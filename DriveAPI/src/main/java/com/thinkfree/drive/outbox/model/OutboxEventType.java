@@ -17,7 +17,11 @@ public enum OutboxEventType {
     /** 영구 삭제. payload.resourceSeqs = 함께 지워진 리소스(폴더면 하위 포함) */
     PURGED(OutboxTopics.RESOURCE_METADATA),
     /** 본문 추출 완료 — 색인 대상. payload.reindex = 같은 내용이라도 다시 색인(복원) */
-    EXTRACTED(OutboxTopics.DOCUMENT_EXTRACTED);
+    EXTRACTED(OutboxTopics.DOCUMENT_EXTRACTED),
+    /** 업로드로 사용량이 바뀜 — 용량 경고 대상. payload.actorUserSeq = 올린 사람 */
+    QUOTA_USED(OutboxTopics.USER_QUOTA),
+    /** 보낼 메일이 있음 — 내용은 싣지 않는다(tb_mail 에 암호문으로) */
+    MAIL_REQUESTED(OutboxTopics.MAIL);
 
     private final String topic;
 }

@@ -5,5 +5,7 @@ public enum AggregateType {
     /** 파일·폴더(resource_seq) */
     RESOURCE,
     /** 사용자(user_seq) — 계정 영구 삭제처럼 사용자 단위로 한 번에 끝나는 이벤트 */
-    USER
+    USER,
+    /** 보낼 메일(mail_seq) */
+    MAIL
 }
