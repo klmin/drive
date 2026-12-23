@@ -1,21 +1,20 @@
 package com.thinkfree.drive.api.v1.admin.accessrestriction.usecase;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.verify;
+
 import com.thinkfree.drive.accessrestriction.service.AccessAllowedIpService;
 import com.thinkfree.drive.api.v1.admin.accessrestriction.request.AllowedIpsUpdateRequest;
 import com.thinkfree.drive.auditlog.service.SettingAuditService;
 import com.thinkfree.drive.common.AuditMockTest;
 import com.thinkfree.drive.global.security.TenantContext;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-
-import java.util.List;
-
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.BDDMockito.given;
-import static org.mockito.Mockito.verify;
 
 /**
  * AccessAllowedIpUseCase가 <b>SettingAuditService를 어떤 인자로 호출하는지</b>를 검증한다.
@@ -27,8 +26,11 @@ class AccessAllowedIpUseCaseAuditTest extends AuditMockTest {
     private static final int TENANT = 1;
     private static final int LOGIN_USER = 9;
 
-    @Mock private AccessAllowedIpService accessAllowedIpService;
-    @Mock private SettingAuditService settingAuditService;
+    @Mock
+    private AccessAllowedIpService accessAllowedIpService;
+
+    @Mock
+    private SettingAuditService settingAuditService;
 
     @InjectMocks
     private AccessAllowedIpUseCase accessAllowedIpUseCase;
@@ -42,6 +44,6 @@ class AccessAllowedIpUseCaseAuditTest extends AuditMockTest {
         var request = new AllowedIpsUpdateRequest(List.of("2.2.2.2/32"));
         accessAllowedIpUseCase.putAllowedIps(request, LOGIN_USER);
 
-        verify(settingAuditService).recordAllowedIpChangeIfNeeded(List.of("1.1.1.1/32"), List.of("2.2.2.2/32"));
+        verify(settingAuditService).recordAllowedIpChangeIfNeeded(TENANT, List.of("1.1.1.1/32"), List.of("2.2.2.2/32"));
     }
 }

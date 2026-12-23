@@ -26,6 +26,6 @@ public class AccessAllowedIpUseCase {
 
         accessAllowedIpService.replaceAllowedIps(tenantSeq, RoleType.USER, requestUserSeq, request.ips());
 
-        settingAuditService.recordAllowedIpChangeIfNeeded(beforeIps, request.ips());
+        settingAuditService.recordAllowedIpChangeIfNeeded(tenantSeq, beforeIps, request.ips());
     }
 }

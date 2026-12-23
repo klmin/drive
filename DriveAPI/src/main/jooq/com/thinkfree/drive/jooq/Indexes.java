@@ -7,6 +7,7 @@ package com.thinkfree.drive.jooq;
 import com.thinkfree.drive.jooq.tables.TbAiConversation;
 import com.thinkfree.drive.jooq.tables.TbAiTurn;
 import com.thinkfree.drive.jooq.tables.TbApiKey;
+import com.thinkfree.drive.jooq.tables.TbAuditLog;
 import com.thinkfree.drive.jooq.tables.TbBlacklistToken;
 import com.thinkfree.drive.jooq.tables.TbDocumentIndex;
 import com.thinkfree.drive.jooq.tables.TbMail;
@@ -56,6 +57,8 @@ public class Indexes {
     public static final Index IDX_API_KEY_STATUS = Internal.createIndex(DSL.name("idx_api_key_status"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.STATUS }, false);
     public static final Index IDX_API_KEY_TENANT = Internal.createIndex(DSL.name("idx_api_key_tenant"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.TENANT_SEQ, TbApiKey.TB_API_KEY.API_KEY_SEQ }, false);
     public static final Index IDX_API_KEY_USER_SEQ = Internal.createIndex(DSL.name("idx_api_key_user_seq"), TbApiKey.TB_API_KEY, new OrderField[] { TbApiKey.TB_API_KEY.USER_SEQ }, false);
+    public static final Index IDX_AUDIT_LOG_OCCURRED = Internal.createIndex(DSL.name("idx_audit_log_occurred"), TbAuditLog.TB_AUDIT_LOG, new OrderField[] { TbAuditLog.TB_AUDIT_LOG.OCCURRED_DATE }, false);
+    public static final Index IDX_AUDIT_LOG_TENANT_OCCURRED = Internal.createIndex(DSL.name("idx_audit_log_tenant_occurred"), TbAuditLog.TB_AUDIT_LOG, new OrderField[] { TbAuditLog.TB_AUDIT_LOG.TENANT_SEQ, TbAuditLog.TB_AUDIT_LOG.OCCURRED_DATE.desc(), TbAuditLog.TB_AUDIT_LOG.AUDIT_LOG_SEQ.desc() }, false);
     public static final Index IDX_BLACKLIST_TOKEN_EXPIRATION_DATE = Internal.createIndex(DSL.name("idx_blacklist_token_expiration_date"), TbBlacklistToken.TB_BLACKLIST_TOKEN, new OrderField[] { TbBlacklistToken.TB_BLACKLIST_TOKEN.EXPIRATION_DATE }, false);
     public static final Index IDX_BLACKLIST_TOKEN_USER_SEQ = Internal.createIndex(DSL.name("idx_blacklist_token_user_seq"), TbBlacklistToken.TB_BLACKLIST_TOKEN, new OrderField[] { TbBlacklistToken.TB_BLACKLIST_TOKEN.USER_SEQ }, false);
     public static final Index IDX_DOCUMENT_INDEX_STATUS = Internal.createIndex(DSL.name("idx_document_index_status"), TbDocumentIndex.TB_DOCUMENT_INDEX, new OrderField[] { TbDocumentIndex.TB_DOCUMENT_INDEX.STATUS }, false);

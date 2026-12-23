@@ -1,7 +1,6 @@
 package com.thinkfree.drive.auditlog.service;
 
 import com.thinkfree.drive.api.v1.auth.enums.LoginType;
-
 import java.util.List;
 
 /**
@@ -38,5 +37,5 @@ public interface SettingAuditService {
     void recordGlobalSharePolicyChangeIfNeeded(boolean oldEnforced, boolean newEnforced);
 
     /** 허용 IP 목록 변경(SETTING_ALLOWED_IP_CHANGE). added/removed 델타를 계산해 변경분이 있을 때만 기록한다. */
-    void recordAllowedIpChangeIfNeeded(List<String> beforeIps, List<String> afterIps);
+    void recordAllowedIpChangeIfNeeded(int tenantSeq, List<String> beforeIps, List<String> afterIps);
 }

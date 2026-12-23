@@ -30,10 +30,11 @@ public final class SettingAuditSupport {
                 .build());
     }
 
-    // VALUE_CHANGE shape(afterValue만) - 허용 IP 목록 델타(added/removed)
-    public static void recordAllowedIpChange(String afterValue) {
+    // VALUE_CHANGE shape(afterValue만) - 허용 IP 목록 델타(added/removed). 슈퍼관리자가 바꾸면 요청에 테넌트가 없어 대상 테넌트를 받는다
+    public static void recordAllowedIpChange(int tenantSeq, String afterValue) {
         AuditLogContextHolder.add(AuditLogContext.builder()
                 .eventName(EventName.SETTING_ALLOWED_IP_CHANGE)
+                .tenantSeq(tenantSeq)
                 .afterValue(afterValue)
                 .build());
     }

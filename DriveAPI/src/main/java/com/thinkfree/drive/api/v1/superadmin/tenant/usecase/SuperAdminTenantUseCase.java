@@ -36,24 +36,23 @@ import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import com.thinkfree.drive.systemconfig.service.SystemConfigService;
 import com.thinkfree.drive.tenant.data.TenantData;
 import com.thinkfree.drive.tenant.enums.TenantType;
-import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.tenant.enums.TenantUserMode;
 import com.thinkfree.drive.tenant.exception.TenantErrorCode;
 import com.thinkfree.drive.tenant.service.TenantFindService;
 import com.thinkfree.drive.tenant.service.TenantService;
 import com.thinkfree.drive.user.admin.dto.AdminUserSaveDto;
+import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.service.UserService;
 import com.thinkfree.drive.valid.DriveAssert;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Set;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -110,14 +109,20 @@ public class SuperAdminTenantUseCase {
         Long storageTotalByte = limited ? capacity.totalBytes() : null;
         Long storageAvailByte = limited ? capacity.totalAvailBytes() : null;
 
-        return new SuperAdminTenantQuotaCapacityResponse(storageTotalByte, storageAvailByte, tenantTotalQuotaByte, tenantAllocatedQuotaByte, tenantMinimumQuotaByte);
+        return new SuperAdminTenantQuotaCapacityResponse(
+                storageTotalByte,
+                storageAvailByte,
+                tenantTotalQuotaByte,
+                tenantAllocatedQuotaByte,
+                tenantMinimumQuotaByte);
     }
 
-    public CursorPaginationResponse<SuperAdminTenantListResponse> findAllPaginated(CursorPagingRequest pagingRequest, TenantType tenantType) {
+    public CursorPaginationResponse<SuperAdminTenantListResponse> findAllPaginated(
+            CursorPagingRequest pagingRequest, TenantType tenantType) {
         var query = requestConverter.toTenantListQuery(pagingRequest, tenantType);
         var tenants = tenantFindService.findAll(query);
         var page = CursorApiPage.of(tenants, pagingRequest.ps(), null, TenantData::getTenantSeq, null);
-        
+
         var response = tenants.stream()
                 .map(tenant -> responseConverter.toListResponse(
                         tenant,
@@ -142,9 +147,14 @@ public class SuperAdminTenantUseCase {
     public OfficeResponse getOffice(int tenantSeq) {
         tenantFindService.findByTenantSeq(tenantSeq);
         var office = systemConfigFindService.findOfficeConfig(tenantSeq);
-        return new OfficeResponse(office.getOfficeConnectionType(), office.getOfficeDomain(), office.getOfficeAuthMode(),
-                office.getOfficeTicketServiceToken(), office.getOfficeHttpStorageAdapterName(),
-                office.getOfficeHttpStorageRequestJwtSecret(), systemConfigFindService.isOfficeServiceManaged(tenantSeq));
+        return new OfficeResponse(
+                office.getOfficeConnectionType(),
+                office.getOfficeDomain(),
+                office.getOfficeAuthMode(),
+                office.getOfficeTicketServiceToken(),
+                office.getOfficeHttpStorageAdapterName(),
+                office.getOfficeHttpStorageRequestJwtSecret(),
+                systemConfigFindService.isOfficeServiceManaged(tenantSeq));
     }
 
     /**
@@ -157,7 +167,8 @@ public class SuperAdminTenantUseCase {
 
         TenantType tenantType = request.tenantTypeOrDefault();
         TenantUserMode userMode = request.userModeOrDefault();
-        DriveAssert.throwIfTrue(tenantType == TenantType.SELF_MANAGED && userMode == TenantUserMode.SINGLE,
+        DriveAssert.throwIfTrue(
+                tenantType == TenantType.SELF_MANAGED && userMode == TenantUserMode.SINGLE,
                 TenantErrorCode.TENANT_USER_MODE_NOT_ALLOWED);
         boolean systemManaged = tenantType == TenantType.SYSTEM_MANAGED;
 
@@ -169,8 +180,9 @@ public class SuperAdminTenantUseCase {
         var baseDomain = baseDomainFindService.findByBaseDomainSeqOrThrow(request.bs());
         String subdomain = DomainComposer.normalizeSubdomain(request.sd());
         String fullDomain = DomainComposer.compose(subdomain, baseDomain.getBaseDomain());
-        
-        var saveDto = requestConverter.toSaveDto(request, subdomain, baseDomain.getBaseDomainSeq(), fullDomain, tenantType, userMode);
+
+        var saveDto = requestConverter.toSaveDto(
+                request, subdomain, baseDomain.getBaseDomainSeq(), fullDomain, tenantType, userMode);
         int newTenantSeq = tenantService.save(saveDto);
 
         // 비밀번호 원문 그대로 — 인코딩(Password.encrypt)은 UserService 내부에서 수행
@@ -183,12 +195,12 @@ public class SuperAdminTenantUseCase {
                 loginUserSeq,
                 systemManaged ? Set.of(RoleType.USER, RoleType.ADMIN) : Set.of(RoleType.ADMIN),
                 null,
-                null
-        );
+                null);
         var admin = userService.registerTenantAdmin(adminSaveDto);
 
         if (!systemManaged) {
-            accessAllowedIpService.replaceAllowedIps(newTenantSeq, RoleType.ADMIN, loginUserSeq, ipsOrEmpty(request.ips()));
+            accessAllowedIpService.replaceAllowedIps(
+                    newTenantSeq, RoleType.ADMIN, loginUserSeq, ipsOrEmpty(request.ips()));
         }
 
         systemConfigService.initializeDefaultsForTenant(newTenantSeq, request.tq(), loginUserSeq);
@@ -214,7 +226,8 @@ public class SuperAdminTenantUseCase {
         String subdomain = DomainComposer.normalizeSubdomain(request.sd());
         String fullDomain = DomainComposer.compose(subdomain, baseDomain.getBaseDomain());
 
-        var updateDto = requestConverter.toUpdateDto(tenantSeq, request, subdomain, baseDomain.getBaseDomainSeq(), fullDomain);
+        var updateDto =
+                requestConverter.toUpdateDto(tenantSeq, request, subdomain, baseDomain.getBaseDomainSeq(), fullDomain);
         tenantService.update(updateDto);
 
         // SYSTEM_MANAGED 는 ADMIN 허용 IP 를 두지 않는다 — ips 무시
@@ -227,7 +240,7 @@ public class SuperAdminTenantUseCase {
         List<String> afterIps = ipsOrEmpty(request.ips());
         accessAllowedIpService.replaceAllowedIps(tenantSeq, RoleType.ADMIN, loginUserSeq, afterIps);
 
-        settingAuditService.recordAllowedIpChangeIfNeeded(beforeIps, afterIps);
+        settingAuditService.recordAllowedIpChangeIfNeeded(tenantSeq, beforeIps, afterIps);
     }
 
     /** ips 는 선택 값 — 생략(null)은 허용 IP 없음(빈 목록)으로 본다. */
@@ -251,8 +264,9 @@ public class SuperAdminTenantUseCase {
             // one quota. Hold tenant then user locks (the allocation lock order), and commit both
             // limits in update()'s transaction. Concurrent usage updates serialize on the user row.
             singleUser = userService.lockUserBySeq(singleAccount(tenantSeq).getUserSeq());
-            DriveAssert.throwIfTrue(!Boolean.TRUE.equals(singleUser.getIsProtected())
-                    || !Integer.valueOf(tenantSeq).equals(singleUser.getTenantSeq()),
+            DriveAssert.throwIfTrue(
+                    !Boolean.TRUE.equals(singleUser.getIsProtected())
+                            || !Integer.valueOf(tenantSeq).equals(singleUser.getTenantSeq()),
                     TenantErrorCode.SYSTEM_MANAGED_RESTRICTED);
             TenantQuotaPolicy.validateUserQuota(totalQuotaByte);
             TenantQuotaPolicy.requireNotBelowAllocated(totalQuotaByte, singleUser.getUseQuotaByte());
@@ -276,8 +290,7 @@ public class SuperAdminTenantUseCase {
     }
 
     private boolean isManagedSingle(TenantData tenant) {
-        return tenant.getTenantType() == TenantType.SYSTEM_MANAGED
-                && tenant.getUserMode() == TenantUserMode.SINGLE;
+        return tenant.getTenantType() == TenantType.SYSTEM_MANAGED && tenant.getUserMode() == TenantUserMode.SINGLE;
     }
 
     private com.thinkfree.drive.user.data.UserDetailData singleAccount(int tenantSeq) {
@@ -307,7 +320,8 @@ public class SuperAdminTenantUseCase {
     @Transactional
     public void delete(int tenantSeq, int loginUserSeq) {
         var tenant = tenantFindService.findByTenantSeq(tenantSeq);
-        DriveAssert.throwIfTrue(tenant.getTenantType() != TenantType.SYSTEM_MANAGED, TenantErrorCode.TENANT_DELETE_NOT_ALLOWED);
+        DriveAssert.throwIfTrue(
+                tenant.getTenantType() != TenantType.SYSTEM_MANAGED, TenantErrorCode.TENANT_DELETE_NOT_ALLOWED);
         tenantDeletionService.deleteTenant(tenantSeq, loginUserSeq);
     }
 
@@ -327,8 +341,8 @@ public class SuperAdminTenantUseCase {
     public SuperAdminTenantAccessTokenResponse issue(Integer tenantSeq, Integer loginUserSeq) {
         String entryKey = tenantAccessTokenService.issue(loginUserSeq, tenantSeq);
         // 테넌트 주소 체계(서브도메인/경로)는 서버만 알므로 진입 URL 은 여기서 완성해 준다
-        String entryUrl = clientDomainService.getDomain(tenantSeq) + ADMIN_AUTH_ENTRY_PATH
-                + "?key=" + URLEncoder.encode(entryKey, StandardCharsets.UTF_8);
+        String entryUrl = clientDomainService.getDomain(tenantSeq) + ADMIN_AUTH_ENTRY_PATH + "?key="
+                + URLEncoder.encode(entryKey, StandardCharsets.UTF_8);
         return SuperAdminTenantAccessTokenResponse.of(entryKey, entryUrl);
     }
 }

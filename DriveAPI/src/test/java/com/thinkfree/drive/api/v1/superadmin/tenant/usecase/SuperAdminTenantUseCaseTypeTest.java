@@ -1,5 +1,15 @@
 package com.thinkfree.drive.api.v1.superadmin.tenant.usecase;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
 import com.thinkfree.drive.accessrestriction.service.AccessAllowedIpService;
 import com.thinkfree.drive.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverter;
 import com.thinkfree.drive.api.v1.superadmin.tenant.converter.SuperAdminTenantRequestConverterImpl;
@@ -26,6 +36,8 @@ import com.thinkfree.drive.user.dto.UserSaveResult;
 import com.thinkfree.drive.user.enums.RoleType;
 import com.thinkfree.drive.user.service.UserFindService;
 import com.thinkfree.drive.user.service.UserService;
+import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,19 +47,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
-
-import java.util.List;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.catchThrowableOfType;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.Mockito.lenient;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 
 /**
  * 슈퍼어드민 테넌트 등록·수정의 유형(tt)·사용자 모드(um) 분기 — SYSTEM_MANAGED 는 관리자 계정 USER+ADMIN·총 용량, ips 무시, 공유 off.
@@ -64,28 +63,40 @@ class SuperAdminTenantUseCaseTypeTest {
 
     @Mock
     private QuotaService quotaService;
+
     @Mock
     private TenantService tenantService;
+
     @Mock
     private TenantFindService tenantFindService;
+
     @Mock
     private BaseDomainFindService baseDomainFindService;
+
     @Mock
     private UserService userService;
+
     @Mock
     private AccessAllowedIpService accessAllowedIpService;
+
     @Mock
     private SystemConfigService systemConfigService;
+
     @Mock
     private SystemConfigFindService systemConfigFindService;
+
     @Mock
     private ShareSettingService shareSettingService;
+
     @Mock
     private UserFindService userFindService;
+
     @Mock
     private SettingAuditService settingAuditService;
+
     @Mock
     private TenantDeletionService tenantDeletionService;
+
     @Spy
     private SuperAdminTenantRequestConverter requestConverter = new SuperAdminTenantRequestConverterImpl();
 
@@ -95,7 +106,9 @@ class SuperAdminTenantUseCaseTypeTest {
     @BeforeEach
     void setUp() {
         lenient().when(quotaService.canIncrease(anyLong())).thenReturn(true);
-        lenient().when(baseDomainFindService.findByBaseDomainSeqOrThrow(1)).thenReturn(new BaseDomainData(1, "drive.example.com"));
+        lenient()
+                .when(baseDomainFindService.findByBaseDomainSeqOrThrow(1))
+                .thenReturn(new BaseDomainData(1, "drive.example.com"));
         lenient().when(tenantService.save(any())).thenReturn(NEW_TENANT);
         lenient().when(userService.registerTenantAdmin(any())).thenReturn(new UserSaveResult(NEW_USER));
     }
@@ -150,7 +163,8 @@ class SuperAdminTenantUseCaseTypeTest {
     @Test
     @DisplayName("SELF_MANAGED + SINGLE — TENANT_009, 아무것도 만들지 않음")
     void create_selfManagedSingle_rejected() {
-        var e = catchThrowableOfType(ApiRuntimeException.class,
+        var e = catchThrowableOfType(
+                ApiRuntimeException.class,
                 () -> useCase.create(createRequest(TenantType.SELF_MANAGED, TenantUserMode.SINGLE), LOGIN_USER));
 
         assertThat(e.getCode()).isEqualTo(TenantErrorCode.TENANT_USER_MODE_NOT_ALLOWED);
@@ -163,13 +177,16 @@ class SuperAdminTenantUseCaseTypeTest {
     void update_systemManaged_ignoresIps() {
         when(systemConfigFindService.findTenantTotalQuotaByte(NEW_TENANT)).thenReturn(TQ);
         when(tenantFindService.findByTenantSeq(NEW_TENANT))
-                .thenReturn(TenantData.builder().tenantSeq(NEW_TENANT).tenantType(TenantType.SYSTEM_MANAGED).build());
+                .thenReturn(TenantData.builder()
+                        .tenantSeq(NEW_TENANT)
+                        .tenantType(TenantType.SYSTEM_MANAGED)
+                        .build());
 
         useCase.update(NEW_TENANT, new SuperAdminTenantUpdateRequest("t", "sd", 1, TQ, IPS), LOGIN_USER);
 
         verify(tenantService).update(any());
         verify(accessAllowedIpService, never()).replaceAllowedIps(any(), any(), any(), any());
-        verify(settingAuditService, never()).recordAllowedIpChangeIfNeeded(any(), any());
+        verify(settingAuditService, never()).recordAllowedIpChangeIfNeeded(anyInt(), any(), any());
     }
 
     @Test
@@ -177,7 +194,10 @@ class SuperAdminTenantUseCaseTypeTest {
     void update_selfManaged_replacesIps() {
         when(systemConfigFindService.findTenantTotalQuotaByte(NEW_TENANT)).thenReturn(TQ);
         when(tenantFindService.findByTenantSeq(NEW_TENANT))
-                .thenReturn(TenantData.builder().tenantSeq(NEW_TENANT).tenantType(TenantType.SELF_MANAGED).build());
+                .thenReturn(TenantData.builder()
+                        .tenantSeq(NEW_TENANT)
+                        .tenantType(TenantType.SELF_MANAGED)
+                        .build());
 
         useCase.update(NEW_TENANT, new SuperAdminTenantUpdateRequest("t", "sd", 1, TQ, IPS), LOGIN_USER);
 
@@ -188,7 +208,10 @@ class SuperAdminTenantUseCaseTypeTest {
     @DisplayName("삭제 — SYSTEM_MANAGED 는 삭제 서비스 호출")
     void delete_systemManaged() {
         when(tenantFindService.findByTenantSeq(NEW_TENANT))
-                .thenReturn(TenantData.builder().tenantSeq(NEW_TENANT).tenantType(TenantType.SYSTEM_MANAGED).build());
+                .thenReturn(TenantData.builder()
+                        .tenantSeq(NEW_TENANT)
+                        .tenantType(TenantType.SYSTEM_MANAGED)
+                        .build());
 
         useCase.delete(NEW_TENANT, LOGIN_USER);
 
@@ -199,7 +222,10 @@ class SuperAdminTenantUseCaseTypeTest {
     @DisplayName("삭제 — SELF_MANAGED 는 TENANT_010, 아무것도 지우지 않음")
     void delete_selfManaged_rejected() {
         when(tenantFindService.findByTenantSeq(NEW_TENANT))
-                .thenReturn(TenantData.builder().tenantSeq(NEW_TENANT).tenantType(TenantType.SELF_MANAGED).build());
+                .thenReturn(TenantData.builder()
+                        .tenantSeq(NEW_TENANT)
+                        .tenantType(TenantType.SELF_MANAGED)
+                        .build());
 
         var e = catchThrowableOfType(ApiRuntimeException.class, () -> useCase.delete(NEW_TENANT, LOGIN_USER));
 

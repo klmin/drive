@@ -6,11 +6,10 @@ import com.thinkfree.drive.auditlog.support.ListDeltaAuditSupport;
 import com.thinkfree.drive.auditlog.support.SettingAuditSupport;
 import com.thinkfree.drive.objectmapper.util.ObjectMapperUtil;
 import com.thinkfree.drive.tenant.service.TenantFindService;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Map;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
@@ -70,12 +69,12 @@ public class DefaultSettingAuditService implements SettingAuditService {
     }
 
     @Override
-    public void recordAllowedIpChangeIfNeeded(List<String> beforeIps, List<String> afterIps) {
+    public void recordAllowedIpChangeIfNeeded(int tenantSeq, List<String> beforeIps, List<String> afterIps) {
         Map<String, List<String>> delta = ListDeltaAuditSupport.computeDelta(beforeIps, afterIps);
         if (delta.isEmpty()) {
             return;
         }
-        SettingAuditSupport.recordAllowedIpChange(objectMapperUtil.writeValueAsString(delta));
+        SettingAuditSupport.recordAllowedIpChange(tenantSeq, objectMapperUtil.writeValueAsString(delta));
     }
 
     private static String toOnOff(boolean value) {
