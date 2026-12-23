@@ -219,6 +219,24 @@ class MailQueueIntegrationTest {
     }
 
     @Test
+    void 나가지_못한_이벤트는_자기_갈래만_건너뛰게_하고_다른_갈래의_재시도는_막지_않는다() {
+        tx.executeWithoutResult(
+                s -> { // 커밋하지 않아 릴레이와 워커는 보지 못한다
+                    Instant now = Instant.now();
+                    var reset = resetMessage();
+                    var otherTenant = new MailMessage.PasswordReset(
+                            TENANT + 1, Locale.KOREAN, "other@example.com", "사용자", "Drive", TOKEN);
+                    List<Long> seqs = mailRepository.insertAll(
+                            List.of(newMail(reset, now.plusSeconds(3600)), newMail(otherTenant, now.plusSeconds(3600))),
+                            now);
+                    outboxAppender.append(OutboxEvent.mailRequested(seqs.getFirst()));
+
+                    assertThat(mailRepository.findWaiting(now)).containsExactly(seqs.getLast());
+                    s.setRollbackOnly();
+                });
+    }
+
+    @Test
     void 꺼낸_메일은_임대가_끝날_때까지_다시_꺼내지_않는다() {
         MailLane lane = MailLane.of(resetMessage());
         Instant later = Instant.now().plus(Duration.ofHours(2)); // 도는 중인 워커가 집지 않게 미래 시각으로
@@ -349,8 +367,11 @@ class MailQueueIntegrationTest {
 
     /** 깨우는 이벤트 없이 행만 */
     private void insert(MailMessage message, Instant availableAt, Instant expireAt) {
-        var mail = new MailRepository.NewMail(MailLane.of(message), cipher.encrypt(message), expireAt);
-        tx.executeWithoutResult(s -> mailRepository.insertAll(List.of(mail), availableAt));
+        tx.executeWithoutResult(s -> mailRepository.insertAll(List.of(newMail(message, expireAt)), availableAt));
+    }
+
+    private MailRepository.NewMail newMail(MailMessage message, Instant expireAt) {
+        return new MailRepository.NewMail(MailLane.of(message), cipher.encrypt(message), expireAt);
     }
 
     private Optional<PendingMail> claim(MailLane lane, Instant now) {

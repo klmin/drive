@@ -114,17 +114,22 @@ public class MailRepository {
 
     /**
      * 시각이 된 메일이 있는 갈래마다 하나씩 — 그 메일이 갈래를 깨우는 이벤트가 된다.
-     * 아직 나가지 못한 메일 이벤트가 있으면 비운다(Kafka 장애 동안 outbox 에 끝없이 쌓이지 않게).
+     * 아직 나가지 못한 이벤트가 있는 갈래는 뺀다 — 그 이벤트가 깨운다(Kafka 장애 동안 outbox 에 끝없이 쌓이지 않게).
      */
     public List<Long> findWaiting(Instant now) {
+        var signaled = TB_MAIL.as("signaled");
         return dsl.select(min(TB_MAIL.MAIL_SEQ))
                 .from(TB_MAIL)
                 .where(IS_PENDING)
                 .and(TB_MAIL.NEXT_ATTEMPT_DATE.le(now))
                 .and(notExists(selectOne()
                         .from(TB_OUTBOX_EVENT)
+                        .join(signaled)
+                        .on(signaled.MAIL_SEQ.eq(TB_OUTBOX_EVENT.AGGREGATE_SEQ))
                         .where(TB_OUTBOX_EVENT.PUBLISHED_DATE.isNull())
-                        .and(TB_OUTBOX_EVENT.AGGREGATE_TYPE.eq(AggregateType.MAIL))))
+                        .and(TB_OUTBOX_EVENT.AGGREGATE_TYPE.eq(AggregateType.MAIL))
+                        .and(signaled.TENANT_SEQ.eq(TB_MAIL.TENANT_SEQ))
+                        .and(signaled.MAIL_TYPE.eq(TB_MAIL.MAIL_TYPE))))
                 .groupBy(TB_MAIL.TENANT_SEQ, TB_MAIL.MAIL_TYPE)
                 .fetch(Record1::value1);
     }

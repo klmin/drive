@@ -43,7 +43,7 @@ public class MailPayloadCipher {
         byte[] encrypted =
                 run(Cipher.ENCRYPT_MODE, nonce, aad(MailLane.of(message)), jsonMapper.writeValueAsBytes(message));
         return Base64.getEncoder()
-                .encodeToString(ByteBuffer.allocate(nonce.length + encrypted.length)
+                .encodeToString(ByteBuffer.allocate(NONCE_BYTES + encrypted.length)
                         .put(nonce)
                         .put(encrypted)
                         .array());
