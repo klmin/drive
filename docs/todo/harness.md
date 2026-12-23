@@ -10,7 +10,7 @@
 | 차단 훅 | `guard-bash.sh`(강제 push·`.env` 읽기·보호 파일 쓰기·디렉터리째 삭제, `rm -rf` 확인), `guard-files.sh`(Edit·Write 보호 경로), `guard-secrets.sh`(Read·Grep `.env`) |
 | 보조 훅 | `format-changed.sh`(palantir 포맷), `remind-jooq.sh`(마이그레이션 → 재생성 알림), `remind-openapi.sh`(API 컨트롤러·DTO → 재내보내기 알림), `session-start.sh`(git 훅 켜기), `notify-discord.sh`(승인 대기·완료) |
 | 훅 테스트 | `test-hooks.sh` 208건, CI `hooks` 잡 |
-| 서브에이전트 | `reviewer`(커밋 전 리뷰, 수정 금지) |
+| 서브에이전트 | `reviewer`(커밋 전 리뷰, 수정 금지), `security-reviewer`(테넌트 격리·권한 등 보안만, 해당 변경에서 `reviewer` 와 병렬) |
 | 스킬 | add-api-endpoint, add-mcp-tool, add-message, add-migration, concurrency-repro, run-load-test, steward(PR 진행) |
 | git 훅 | `.githooks/pre-push`(바뀐 쪽만) — 백엔드: spotlessCheck·test·jooqVerify(Docker 가 없으면 spotlessCheck·컴파일만), 프론트: lint·`node --test`(build 없음) |
 | CI | changes 필터 → backend(마이그레이션 수정 검사·spotless·test·bootJar·jooqVerify) / frontend / hooks → `ci-passed`, CodeQL, 의존성 잠금 |
@@ -84,7 +84,7 @@
 
 ### B
 
-- [ ] **B1. 보안 리뷰 서브에이전트(`security-reviewer`)**
+- [x] (#239) **B1. 보안 리뷰 서브에이전트(`security-reviewer`)**
   - 왜: `reviewer` 는 전체를 본다. 테넌트 격리(IDOR, 쿼리·캐시 키·스토리지 경로의 테넌트 식별자)는 이 프로젝트 P0 이라 체크리스트만 보는 전용 리뷰가 놓침을 줄인다.
   - 어디: `.claude/agents/security-reviewer.md`. AGENTS.md 보안 체크리스트를 그대로 기준으로. 컨트롤러·리포지토리·캐시·스토리지가 바뀐 변경에서만 `reviewer` 와 병렬로.
   - 끝: 과거 보안 수정 PR 의 수정 전 커밋을 주면 그 결함을 지적한다(PR 설명에 결과 첨부). AGENTS.md 에 언제 부르는지 명시.
