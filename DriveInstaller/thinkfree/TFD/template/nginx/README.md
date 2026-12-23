@@ -53,6 +53,7 @@ docker compose build nginx && docker compose up -d nginx
 | `proxy_buffering off` | | 다운로드를 그대로 흘려보낸다(디스크 임시 파일·지연 없음) |
 | `proxy_read_timeout`·`proxy_send_timeout` | `300s` | 큰 파일 complete(스토리지에서 파트 조립)는 응답이 늦다 |
 | `client_body_timeout` | `60s` | 본문 수신이 멈춘 연결을 정리한다. 읽기 사이 간격만 본다(Apache `mod_reqtimeout` 같은 최소 속도는 없다) |
+| `access_log … drive` | | 접근 로그에서 쿼리 전체와 공유 링크 경로의 토큰을 `***` 로 가린다(주소·Referer). 오류 로그(`error_log`)는 형식을 바꿀 수 없어, 백엔드가 응답하지 못한 요청은 주소가 그대로 남는다 |
 | upstream `resolve`·`keepalive_timeout 15s` | | `drive` 컨테이너를 다시 만들어 IP 가 바뀌어도 nginx 재시작 없이 따라간다(Docker 내장 DNS 127.0.0.11, 10초). 유휴 연결은 Tomcat(20초)보다 먼저 닫아 닫히는 연결에 요청을 보내지 않는다 |
 
 업로드 크기 계산은 [업로드 세션 현재 구현](../../../../../docs/design/upload-session-as-built.md) §3.5.

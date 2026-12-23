@@ -92,6 +92,17 @@ check "앞단 없음 → http, 80"      'proto=http port=80 ' -H 'Host: drive.ex
 check "XFF 위조 무시"             'xff=[0-9.]+ range' -H 'X-Forwarded-For: 1.2.3.4' "$base/api/v1/x"
 nocheck "XFF 위조 값 전달 안 함"  'xff=.*1\.2\.3\.4' -H 'X-Forwarded-For: 1.2.3.4' "$base/api/v1/x"
 check "Range 전달"                'range=bytes=100-199' -H 'Range: bytes=100-199' "$base/api/v1/files/1/download"
+# ── 접근 로그 — 토큰이 남지 않는다 ──
+curl -s -o /dev/null -H "Referer: $base/s/?t=SECRET1" "$base/api/v1/files/download?dt=SECRET2&ss=1"
+curl -s -o /dev/null "$base/t/acme/login/?redirect=%2Fs%2F%3Ft%3DSECRET3"
+curl -s -o /dev/null "$base/api/v1/shares/link/SECRET4?x=1"
+curl -s -o /dev/null "$base/drive/"
+log=$(docker logs "$tag-web" 2>/dev/null)
+for want in '"GET /api/v1/files/download\?\*\*\* HTTP/1.1" 200 [0-9]+ "http://[^"?]*/s/\?\*\*\*"' '"GET /t/acme/login/\?\*\*\* ' \
+            '"GET /api/v1/shares/link/\*\*\* ' '"GET /drive/ HTTP/1.1" 200 '; do
+  count=$((count + 1)); grep -Eq -- "$want" <<< "$log" || { echo "FAIL 접근 로그: /$want/"; fail=$((fail + 1)); }
+done
+count=$((count + 1)); if grep -q SECRET <<< "$log"; then echo 'FAIL 접근 로그에 토큰이 남음'; grep SECRET <<< "$log"; fail=$((fail + 1)); fi
 # ── 큰 본문(청크 파트 20MB) 통과 ──
 count=$((count + 1)); code=$(head -c 20971520 /dev/zero | curl -s -o /dev/null -w '%{http_code}' -X PUT --data-binary @- "$base/api/v1/uploads/1/parts/1")
 [ "$code" = 200 ] || { echo "FAIL 20MB PUT: $code"; fail=$((fail + 1)); }
