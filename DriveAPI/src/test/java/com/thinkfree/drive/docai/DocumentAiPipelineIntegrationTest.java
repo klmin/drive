@@ -8,6 +8,7 @@ import com.thinkfree.drive.application.resource.ResourceUseCase;
 import com.thinkfree.drive.application.resource.command.ResourceSearchCommand;
 import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.thinkfree.drive.common.TestKafkaContainer;
 import com.thinkfree.drive.common.file.model.FileData;
 import com.thinkfree.drive.docai.assistant.AssistantService;
 import com.thinkfree.drive.docai.assistant.AssistantViews.SourceView;
@@ -76,8 +77,7 @@ class DocumentAiPipelineIntegrationTest {
 
     private static final Duration WAIT = Duration.ofSeconds(60);
 
-    static final KafkaContainer KAFKA =
-            new KafkaContainer(System.getProperty("drive.test.kafka.image", "apache/kafka:4.1.1"));
+    static final KafkaContainer KAFKA = TestKafkaContainer.create();
 
     @SuppressWarnings("resource")
     static final GenericContainer<?> OPENSEARCH = new GenericContainer<>(
