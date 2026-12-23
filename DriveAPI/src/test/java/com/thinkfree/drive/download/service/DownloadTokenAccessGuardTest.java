@@ -18,6 +18,7 @@ import com.thinkfree.drive.global.exception.GlobalErrorCode;
 import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.permission.enums.PermissionErrorCode;
 import com.thinkfree.drive.permission.enums.SharePermissionType;
+import com.thinkfree.drive.permission.service.AnonymousTenantGuard;
 import com.thinkfree.drive.permission.service.ResourcePermissionService;
 import com.thinkfree.drive.permission.support.RequestActor;
 import com.thinkfree.drive.user.data.UserDetailData;
@@ -47,8 +48,12 @@ class DownloadTokenAccessGuardTest {
     private final ResourcePermissionService permissionService = mock(ResourcePermissionService.class);
     private final IpAccessControlService ipAccessControlService = mock(IpAccessControlService.class);
     private final ApiKeyFindService apiKeyFindService = mock(ApiKeyFindService.class);
-    private final DownloadTokenAccessGuard guard =
-            new DownloadTokenAccessGuard(userFindService, permissionService, ipAccessControlService, apiKeyFindService);
+    private final DownloadTokenAccessGuard guard = new DownloadTokenAccessGuard(
+            userFindService,
+            permissionService,
+            ipAccessControlService,
+            apiKeyFindService,
+            new AnonymousTenantGuard(userFindService));
 
     @BeforeEach
     void setTenant() {
