@@ -11,10 +11,9 @@ import com.thinkfree.drive.branding.service.BrandingMetaService;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.license.service.LicenseService;
+import java.time.Instant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.time.Instant;
 
 @Service
 @RequiredArgsConstructor
@@ -22,8 +21,11 @@ public class BrandingImageUseCase {
 
     private static final String DEFAULT_ETAG = "\"default\"";
 
+    /** 같은 이미지라도 내보내는 형식·헤더가 바뀌면 올린다 — 브라우저가 캐시한 예전 Content-Type 의 응답이 304 로 되살아나지 않게 */
+    private static final int RESPONSE_VERSION = 2;
+
     private final BrandingImageResponseConverter brandingImageResponseConverter;
-    private final BrandingFindService  brandingFindService;
+    private final BrandingFindService brandingFindService;
     private final BrandingMetaService brandingMetaService;
     private final LicenseService licenseService;
 
@@ -38,20 +40,19 @@ public class BrandingImageUseCase {
             if (DEFAULT_ETAG.equals(ifNoneMatch)) {
                 return BrandingImageResponse.notModified(DEFAULT_ETAG);
             }
-            return brandingImageResponseConverter.toBrandingImageResponse(brandingMetaService.getDefaultImage(type), DEFAULT_ETAG);
+            return brandingImageResponseConverter.toBrandingImageResponse(
+                    brandingMetaService.getDefaultImage(type), DEFAULT_ETAG);
         }
 
         try {
-            
+
             var meta = brandingFindService.findMetaOrThrow(tenantSeq);
             var eTag = toETag(meta, licenseService.isPaidWhiteLabel(tenantSeq));
 
             if (eTag.equals(ifNoneMatch)) {
                 return BrandingImageResponse.notModified(eTag);
             }
-            var source = meta.isUseDefault()
-                    ? BrandingImageSource.DEFAULT
-                    : BrandingImageSource.CUSTOM;
+            var source = meta.isUseDefault() ? BrandingImageSource.DEFAULT : BrandingImageSource.CUSTOM;
             var result = brandingMetaService.getImage(tenantSeq, type, source);
 
             return brandingImageResponseConverter.toBrandingImageResponse(result, eTag);
@@ -72,7 +73,6 @@ public class BrandingImageUseCase {
     private String toETag(BrandingMetaData data, boolean isWhiteLabel) {
         Instant base = data.getUpdateDate() != null ? data.getUpdateDate() : data.getRegisterDate();
         long millis = base != null ? base.toEpochMilli() : 0L;
-        return "\"" + millis + "_" + (isWhiteLabel ? 1 : 0) + "\"";
+        return "\"" + millis + "_" + (isWhiteLabel ? 1 : 0) + "_v" + RESPONSE_VERSION + "\"";
     }
-
 }
