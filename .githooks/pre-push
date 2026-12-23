@@ -9,6 +9,11 @@
 set -euo pipefail
 
 root=$(git rev-parse --show-toplevel)
+# linked worktree 에서 push 하면 git 이 GIT_DIR 만 넘긴다(GIT_WORK_TREE 없음). 그대로 하위 폴더로 cd 하면 그 폴더를
+# 작업 트리 루트로 봐서 추적 중인 파일이 '??' 로 나온다. 물려받은 저장소 변수를 지우고 위치로 저장소를 찾게 한다(gradle·npm 에도 적용)
+unset $(git rev-parse --local-env-vars)
+cd "$root"
+
 zero=0000000000000000000000000000000000000000
 changed=""
 pushed_shas=""
