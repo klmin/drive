@@ -4779,6 +4779,11 @@ export interface components {
             nextCursorType?: "FILE" | "FOLDER";
             hasNext?: boolean;
         };
+        Labels: {
+            /** @enum {string|null} */
+            type: "CONTRACT" | "QUOTATION" | "INVOICE" | "PROPOSAL" | "REPORT" | "PLAN" | "MEETING_NOTES" | "MANUAL" | "SPECIFICATION" | "POLICY" | "FORM" | "LETTER" | "RESUME" | "OTHER" | null;
+            tags: ("FINANCE" | "SALES" | "MARKETING" | "HR" | "RECRUITING" | "LEGAL" | "PROCUREMENT" | "PRODUCT" | "DEVELOPMENT" | "IT_OPERATIONS" | "SECURITY" | "DESIGN" | "RESEARCH" | "STRATEGY" | "CUSTOMER_SUPPORT" | "EDUCATION" | "MANUFACTURING" | "GENERAL_AFFAIRS")[] | null;
+        };
         Pii: {
             /** @enum {string|null} */
             level: "NONE" | "LOW" | "HIGH" | null;
@@ -4844,6 +4849,11 @@ export interface components {
              * @description Personal data detection result of the file's current content: level (NONE, LOW, HIGH), counts by type, the first page where it was found and whether only the beginning was scanned. Values themselves are never stored. Null for folders, files not scanned, or when detection is off for your organization.
              */
             pii: components["schemas"]["Pii"] | null;
+            /**
+             * AI labels
+             * @description Document type and topic tags that AI chose from fixed lists for the file's current content. Null for folders, files not labelled yet, files blocked by malware scanning, or when document AI is off for your organization.
+             */
+            labels: components["schemas"]["Labels"] | null;
         };
         ApiResponseListResourceVersionListResponse: {
             result?: boolean;
@@ -8481,6 +8491,10 @@ export interface operations {
                 ed?: string | null;
                 /** @description Filter by document, spreadsheet, presentation, PDF, image or note. */
                 ft?: "DOCUMENT" | "SPREADSHEET" | "PRESENTATION" | "PDF" | "IMAGE" | "NOTE" | null;
+                /** @description Document type assigned by AI. Used only when st is ALL. Returns no items when document AI is off for your organization. */
+                dt?: "CONTRACT" | "QUOTATION" | "INVOICE" | "PROPOSAL" | "REPORT" | "PLAN" | "MEETING_NOTES" | "MANUAL" | "SPECIFICATION" | "POLICY" | "FORM" | "LETTER" | "RESUME" | "OTHER" | null;
+                /** @description Topic tags assigned by AI; repeat to require every tag. Used only when st is ALL. Returns no items when document AI is off for your organization. */
+                tg?: ("FINANCE" | "SALES" | "MARKETING" | "HR" | "RECRUITING" | "LEGAL" | "PROCUREMENT" | "PRODUCT" | "DEVELOPMENT" | "IT_OPERATIONS" | "SECURITY" | "DESIGN" | "RESEARCH" | "STRATEGY" | "CUSTOMER_SUPPORT" | "EDUCATION" | "MANUFACTURING" | "GENERAL_AFFAIRS")[] | null;
                 /** @description Field used to sort the result. Send so to choose ascending or descending order. */
                 sb?: "NAME" | "SIZE" | "UPDATE" | "OPEN" | null;
                 /** @description ASC sorts in ascending order; DESC sorts in descending order. Send sb to choose the field. */

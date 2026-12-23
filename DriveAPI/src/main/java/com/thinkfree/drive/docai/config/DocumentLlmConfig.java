@@ -10,6 +10,11 @@ import com.thinkfree.drive.docai.assistant.search.FileSearchPort;
 import com.thinkfree.drive.docai.extract.DocumentExtractionService;
 import com.thinkfree.drive.docai.index.Embedder;
 import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.label.ChatModelClassifier;
+import com.thinkfree.drive.docai.label.DocumentClassifier;
+import com.thinkfree.drive.docai.label.DocumentLabelListener;
+import com.thinkfree.drive.docai.label.DocumentLabelRepository;
+import com.thinkfree.drive.docai.label.DocumentLabelService;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.qa.ChatModelAnswerer;
 import com.thinkfree.drive.docai.qa.ChatModelQuestionCondenser;
@@ -27,9 +32,11 @@ import com.thinkfree.drive.docai.summary.DocumentSummarizer;
 import com.thinkfree.drive.docai.summary.DocumentSummaryService;
 import com.thinkfree.drive.docai.summary.ExtractiveSummarizer;
 import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
+import com.thinkfree.drive.malware.guard.MalwareGuard;
 import java.time.Clock;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -65,6 +72,39 @@ public class DocumentLlmConfig {
             TransactionTemplate tx) {
         return new DocumentSummaryService(
                 sourceReader, liveFileFinder, documentRepository, extractionService, summarizer, tx);
+    }
+
+    /** 요약기와 같은 규칙 — hash 면 분류하지 않는다(외부 호출 없음), openai 면 ChatModel */
+    @Bean
+    DocumentClassifier documentClassifier(
+            DocumentAiProperty property, ObjectProvider<ChatModel> chatModel, DocumentAiMetrics metrics) {
+        if (property.embedding().isHash()) {
+            return DocumentClassifier.NONE;
+        }
+        var model = chatModel.getIfAvailable();
+        if (model == null) {
+            throw new IllegalStateException(
+                    "document AI labels need a chat model: set DRIVE_DOCUMENT_AI_PROVIDER=openai (with OPENAI_API_KEY)");
+        }
+        return new ChatModelClassifier(model, property.label(), metrics);
+    }
+
+    @Bean
+    DocumentLabelService documentLabelService(
+            DocumentSourceReader sourceReader,
+            DocumentAiTenantPolicy tenantPolicy,
+            DocumentRepository documentRepository,
+            DocumentLabelRepository labelRepository,
+            MalwareGuard malwareGuard,
+            DocumentClassifier classifier) {
+        return new DocumentLabelService(
+                sourceReader, tenantPolicy, documentRepository, labelRepository, malwareGuard, classifier);
+    }
+
+    @Bean
+    @ConditionalOnProperty(name = "drive.document.worker.enabled", havingValue = "true", matchIfMissing = true)
+    DocumentLabelListener documentLabelListener(JsonMapper jsonMapper, DocumentLabelService labelService) {
+        return new DocumentLabelListener(jsonMapper, labelService);
     }
 
     @Bean

@@ -215,6 +215,68 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
         return (Instant) get(12);
     }
 
+    /**
+     * Setter for <code>tb_document_index.document_type</code>. 문서 종류(AI 분류).
+     * 고르지 못했으면 NULL
+     */
+    public void setDocumentType(String value) {
+        set(13, value);
+    }
+
+    /**
+     * Getter for <code>tb_document_index.document_type</code>. 문서 종류(AI 분류).
+     * 고르지 못했으면 NULL
+     */
+    public String getDocumentType() {
+        return (String) get(13);
+    }
+
+    /**
+     * Setter for <code>tb_document_index.tags</code>. 주제 태그(AI 분류)
+     */
+    public void setTags(String[] value) {
+        set(14, value);
+    }
+
+    /**
+     * Getter for <code>tb_document_index.tags</code>. 주제 태그(AI 분류)
+     */
+    public String[] getTags() {
+        return (String[]) get(14);
+    }
+
+    /**
+     * Setter for <code>tb_document_index.label_content_key</code>. 분류한 내용의 스토리지
+     * key — NULL 이면 분류 전, 지금 내용의 key 와 다르면 옛 분류(보이지 않고 다시 분류한다)
+     */
+    public void setLabelContentKey(String value) {
+        set(15, value);
+    }
+
+    /**
+     * Getter for <code>tb_document_index.label_content_key</code>. 분류한 내용의 스토리지
+     * key — NULL 이면 분류 전, 지금 내용의 key 와 다르면 옛 분류(보이지 않고 다시 분류한다)
+     */
+    public String getLabelContentKey() {
+        return (String) get(15);
+    }
+
+    /**
+     * Setter for <code>tb_document_index.label_version</code>. 분류한 분류기의 판 — 지금
+     * 판과 다르면 백필로 다시 분류
+     */
+    public void setLabelVersion(String value) {
+        set(16, value);
+    }
+
+    /**
+     * Getter for <code>tb_document_index.label_version</code>. 분류한 분류기의 판 — 지금
+     * 판과 다르면 백필로 다시 분류
+     */
+    public String getLabelVersion() {
+        return (String) get(16);
+    }
+
     // -------------------------------------------------------------------------
     // Primary key information
     // -------------------------------------------------------------------------
@@ -238,7 +300,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
     /**
      * Create a detached, initialised TbDocumentIndexRecord
      */
-    public TbDocumentIndexRecord(Integer userSeq, Long resourceSeq, Integer versionNumber, String contentKey, DocumentIndexStatus status, Integer textLength, Integer chunkCount, Boolean truncated, String embeddingModel, String failReason, Integer attempt, Instant updateDate, Instant claimedUntil) {
+    public TbDocumentIndexRecord(Integer userSeq, Long resourceSeq, Integer versionNumber, String contentKey, DocumentIndexStatus status, Integer textLength, Integer chunkCount, Boolean truncated, String embeddingModel, String failReason, Integer attempt, Instant updateDate, Instant claimedUntil, String documentType, String[] tags, String labelContentKey, String labelVersion) {
         super(TbDocumentIndex.TB_DOCUMENT_INDEX);
 
         setUserSeq(userSeq);
@@ -254,6 +316,10 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
         setAttempt(attempt);
         setUpdateDate(updateDate);
         setClaimedUntil(claimedUntil);
+        setDocumentType(documentType);
+        setTags(tags);
+        setLabelContentKey(labelContentKey);
+        setLabelVersion(labelVersion);
         resetTouchedOnNotNull();
     }
 }

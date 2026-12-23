@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.doAnswer;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -12,6 +13,7 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.label.DocumentLabelLookup;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.model.DocumentIndexState;
 import com.thinkfree.drive.docai.model.DocumentIndexStatus;
@@ -19,12 +21,14 @@ import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
+import com.thinkfree.drive.outbox.model.OutboxEventType;
 import com.thinkfree.drive.outbox.model.OutboxMessage;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,8 +45,9 @@ class DocumentMetadataServiceTest {
     private final SearchIndex index = mock(SearchIndex.class);
     private final OutboxAppender outbox = mock(OutboxAppender.class);
     private final TransactionTemplate tx = mock(TransactionTemplate.class);
-    private final DocumentMetadataService service =
-            new DocumentMetadataService(sourceReader, repository, index, outbox, tx, mock(DocumentAiMetrics.class));
+    private final DocumentLabelLookup labelLookup = mock(DocumentLabelLookup.class);
+    private final DocumentMetadataService service = new DocumentMetadataService(
+            sourceReader, repository, index, outbox, tx, mock(DocumentAiMetrics.class), labelLookup);
 
     @BeforeEach
     void setUp() {
@@ -102,6 +107,25 @@ class DocumentMetadataServiceTest {
         service.apply(message(OutboxEvent.restored(USER, 1)));
 
         verify(outbox).appendAll(List.of());
+    }
+
+    @Test
+    void 소유자가_바뀌면_색인은_끝났어도_분류가_없는_파일만_다시_요청한다() {
+        int from = 9;
+        when(sourceReader.find(USER, 1)).thenReturn(Optional.of(file(false)));
+        when(repository.lockIndex(USER, 1))
+                .thenReturn(Optional.of(new DocumentIndexState(
+                        USER, 1, 1, "key", DocumentIndexStatus.INDEXED, 1, 1, false, "model#2", null, 1)));
+
+        when(labelLookup.unlabelled(USER, List.of(1L))).thenReturn(Set.of());
+        service.apply(message(OutboxEvent.moved(USER, 1, from)));
+        verify(outbox).appendAll(List.of());
+
+        when(labelLookup.unlabelled(USER, List.of(1L))).thenReturn(Set.of(1L));
+        service.apply(message(OutboxEvent.moved(USER, 1, from)));
+        verify(outbox)
+                .appendAll(argThat(events ->
+                        events.size() == 1 && events.iterator().next().eventType() == OutboxEventType.EXTRACTED));
     }
 
     private static DocumentSource file(boolean deleted) {

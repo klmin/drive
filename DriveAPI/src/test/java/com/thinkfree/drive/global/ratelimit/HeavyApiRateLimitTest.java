@@ -257,6 +257,6 @@ class HeavyApiRateLimitTest {
     }
 
     private static ResourceListRequest list(ResourceSearchType st) {
-        return new ResourceListRequest(null, "kw", null, null, st, null, null, null, null, null, null);
+        return new ResourceListRequest(null, "kw", null, null, st, null, null, null, null, null, null, null, null);
     }
 }

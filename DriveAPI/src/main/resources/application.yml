@@ -480,6 +480,10 @@ drive:
       size: ${DRIVE_DOCUMENT_SIMILAR_SIZE:5}
       candidates: ${DRIVE_DOCUMENT_SIMILAR_CANDIDATES:20}
       min-similarity: ${DRIVE_DOCUMENT_SIMILAR_MIN_SIMILARITY:0.45}
+    label:
+      # 자동 분류·태그 — 출력 상한(추론 토큰 포함) · 컨슈머 수(백필이 요약·Q&A 와 LLM 요청 한도를 다투지 않게 작게)
+      max-output-tokens: ${DRIVE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS:1000}
+      concurrency: ${DRIVE_DOCUMENT_LABEL_CONCURRENCY:1}
     assistant:
       search:
         # AI 어시스턴트 자연어 검색 — 켜면 질문마다 라우터(LLM 1회)가 찾기/묻기를 고른다. 끄면 모든 질문이 묻기

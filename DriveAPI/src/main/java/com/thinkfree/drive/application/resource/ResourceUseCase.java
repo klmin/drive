@@ -16,6 +16,7 @@ import com.thinkfree.drive.application.resource.info.ResourceRenameInfo;
 import com.thinkfree.drive.application.resource.info.ResourceShareLinkInfo;
 import com.thinkfree.drive.application.resource.info.ResourceTreeInfo;
 import com.thinkfree.drive.auditlog.aspect.annotation.AuditLog;
+import com.thinkfree.drive.docai.label.DocumentLabelLookup;
 import com.thinkfree.drive.docai.search.DocumentContentSearchService;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
 import com.thinkfree.drive.global.security.TenantContext;
@@ -84,6 +85,7 @@ public class ResourceUseCase {
     private final DocumentContentSearchService contentSearchService;
     private final MalwareStatusLookup malwareStatusLookup;
     private final PiiStatusLookup piiStatusLookup;
+    private final DocumentLabelLookup documentLabelLookup;
 
     /** 트랜잭션을 열지 않는다 — 전체 검색이 OpenSearch 응답을 기다리는 동안 DB 연결을 쥐고 있지 않게 */
     public CursorPageInfo<ResourceListInfo> search(ResourceSearchCommand command, int requestUserSeq) {
@@ -119,6 +121,13 @@ public class ResourceUseCase {
         }
 
         var query = resourceCommandConverter.toListQuery(command, requestUserSeq);
+        if (command.filtersLabels()) {
+            var filter = documentLabelLookup.filter(command.documentType(), command.tags());
+            if (filter.isEmpty()) {
+                return new CursorPageInfo<>(List.of(), command.pageSize(), null, null, null, false);
+            }
+            query.setLabelFilter(filter.get());
+        }
         // 문서 AI 전체 검색이 켜져 있으면 본문이 맞은 파일을 이름 검색에 더한다(꺼져 있으면 빈 맵 — 기존 DB 검색 그대로)
         Map<Long, String> contentMatches = contentSearch(requestUserSeq, command.searchKeyword());
         query.setContentMatchSeqs(contentMatches.keySet());
@@ -185,11 +194,15 @@ public class ResourceUseCase {
         var file = new PartitionKey(info.userSeq(), info.resourceSeq());
         var status = malwareStatusLookup.currentStatuses(List.of(file)).get(file);
         var withStatus = status == null ? info : resourceInfoConverter.withMalwareStatus(info, status);
-        return piiStatusLookup
+        var withPii = piiStatusLookup
                 .current(file)
                 .map(f -> resourceInfoConverter.withPii(
                         withStatus, new ResourcePiiInfo(f.level(), f.counts(), f.firstPage(), f.truncated())))
                 .orElse(withStatus);
+        return documentLabelLookup
+                .current(file)
+                .map(labels -> resourceInfoConverter.withLabels(withPii, labels))
+                .orElse(withPii);
     }
 
     public List<ResourceTreeInfo> findResourceTree(int userSeq) {

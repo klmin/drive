@@ -5534,6 +5534,75 @@
             }
           },
           {
+            "name": "dt",
+            "in": "query",
+            "description": "Document type assigned by AI. Used only when st is ALL. Returns no items when document AI is off for your organization.",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Document type assigned by AI. Used only when st is ALL. Returns no items when document AI is off for your organization.",
+              "enum": [
+                "CONTRACT",
+                "QUOTATION",
+                "INVOICE",
+                "PROPOSAL",
+                "REPORT",
+                "PLAN",
+                "MEETING_NOTES",
+                "MANUAL",
+                "SPECIFICATION",
+                "POLICY",
+                "FORM",
+                "LETTER",
+                "RESUME",
+                "OTHER",
+                null
+              ],
+              "title": "Document type"
+            }
+          },
+          {
+            "name": "tg",
+            "in": "query",
+            "description": "Topic tags assigned by AI; repeat to require every tag. Used only when st is ALL. Returns no items when document AI is off for your organization.",
+            "required": false,
+            "schema": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "description": "Topic tags assigned by AI; repeat to require every tag. Used only when st is ALL. Returns no items when document AI is off for your organization.",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "FINANCE",
+                  "SALES",
+                  "MARKETING",
+                  "HR",
+                  "RECRUITING",
+                  "LEGAL",
+                  "PROCUREMENT",
+                  "PRODUCT",
+                  "DEVELOPMENT",
+                  "IT_OPERATIONS",
+                  "SECURITY",
+                  "DESIGN",
+                  "RESEARCH",
+                  "STRATEGY",
+                  "CUSTOMER_SUPPORT",
+                  "EDUCATION",
+                  "MANUFACTURING",
+                  "GENERAL_AFFAIRS"
+                ]
+              },
+              "title": "Topic tags",
+              "uniqueItems": true
+            }
+          },
+          {
             "name": "sb",
             "in": "query",
             "description": "Field used to sort the result. Send so to choose ascending or descending order.",
@@ -13952,6 +14021,67 @@
           }
         }
       },
+      "Labels": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "CONTRACT",
+              "QUOTATION",
+              "INVOICE",
+              "PROPOSAL",
+              "REPORT",
+              "PLAN",
+              "MEETING_NOTES",
+              "MANUAL",
+              "SPECIFICATION",
+              "POLICY",
+              "FORM",
+              "LETTER",
+              "RESUME",
+              "OTHER",
+              null
+            ]
+          },
+          "tags": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "FINANCE",
+                "SALES",
+                "MARKETING",
+                "HR",
+                "RECRUITING",
+                "LEGAL",
+                "PROCUREMENT",
+                "PRODUCT",
+                "DEVELOPMENT",
+                "IT_OPERATIONS",
+                "SECURITY",
+                "DESIGN",
+                "RESEARCH",
+                "STRATEGY",
+                "CUSTOMER_SUPPORT",
+                "EDUCATION",
+                "MANUFACTURING",
+                "GENERAL_AFFAIRS"
+              ]
+            }
+          }
+        },
+        "required": [
+          "tags",
+          "type"
+        ]
+      },
       "Pii": {
         "type": "object",
         "properties": {
@@ -14244,6 +14374,18 @@
             ],
             "description": "Personal data detection result of the file's current content: level (NONE, LOW, HIGH), counts by type, the first page where it was found and whether only the beginning was scanned. Values themselves are never stored. Null for folders, files not scanned, or when detection is off for your organization.",
             "title": "Personal data"
+          },
+          "labels": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Labels"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Document type and topic tags that AI chose from fixed lists for the file's current content. Null for folders, files not labelled yet, files blocked by malware scanning, or when document AI is off for your organization.",
+            "title": "AI labels"
           }
         },
         "required": [
@@ -14257,6 +14399,7 @@
           "fullPath",
           "fullPathSeq",
           "isLocked",
+          "labels",
           "malwareStatus",
           "ownerId",
           "ownerName",

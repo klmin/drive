@@ -2,6 +2,7 @@ package com.thinkfree.drive.docai.metadata;
 
 import com.thinkfree.drive.docai.index.IndexedFile;
 import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.label.DocumentLabelLookup;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.model.DocumentIndexState;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
@@ -14,6 +15,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -24,8 +26,8 @@ import org.springframework.transaction.support.TransactionTemplate;
  *   <li>휴지통: 색인에서만 지운다(PG 청크는 남겨 복원 때 Tika 없이 재색인)</li>
  *   <li>복원: 청크가 있으면 extracted(reindex) 를, 없으면 내용 변경을 다시 쌓는다</li>
  *   <li>영구 삭제: 색인 + PG 원본(상태·청크·요약)</li>
- *   <li>소유자가 바뀐 이동: PG 행을 새 소유자로 옮기고, 아직 색인 전이던 파일은 새 소유자로 다시 쌓는다
- *       (진행 중이던 추출·색인은 옛 소유자 기준으로 읽다가 건너뛰므로)</li>
+ *   <li>소유자가 바뀐 이동: PG 행을 새 소유자로 옮기고, 아직 색인·분류 전이던 파일은 새 소유자로 다시 쌓는다
+ *       (진행 중이던 추출·색인·분류는 옛 소유자 기준으로 읽다가 건너뛰므로)</li>
  * </ul>
  * 이벤트에 상태를 싣지 않으므로 처리 시점의 PG 상태가 기준이다 — 중복·역순 도착에도 결과가 같다.
  */
@@ -39,6 +41,7 @@ public class DocumentMetadataService {
     private final OutboxAppender outboxAppender;
     private final TransactionTemplate tx;
     private final DocumentAiMetrics metrics;
+    private final DocumentLabelLookup labelLookup;
 
     public void apply(OutboxMessage message) {
         long started = System.nanoTime();
@@ -92,7 +95,7 @@ public class DocumentMetadataService {
         searchIndex.moveSubtree(seq, source.ancestorSeqs(), userSeq);
     }
 
-    /** 소유자 이전 — PG 행 이동 + 색인 전이던 파일은 새 소유자로 다시 쌓기(한 트랜잭션) */
+    /** 소유자 이전 — PG 행 이동 + 색인·분류 전이던 파일은 새 소유자로 다시 쌓기(한 트랜잭션) */
     private void transferOwner(int fromUserSeq, int toUserSeq, List<Long> fileSeqs) {
         if (fileSeqs.isEmpty()) {
             return;
@@ -139,13 +142,16 @@ public class DocumentMetadataService {
      */
     private List<OutboxEvent> requeue(int userSeq, List<Long> fileSeqs, boolean includeIndexed) {
         Instant now = Instant.now();
+        Set<Long> unlabelled = labelLookup.unlabelled(userSeq, fileSeqs);
         List<OutboxEvent> events = new ArrayList<>();
         for (long fileSeq : fileSeqs) {
             DocumentIndexState state =
                     documentRepository.lockIndex(userSeq, fileSeq).orElse(null);
             if (state == null) {
                 events.add(OutboxEvent.contentChanged(userSeq, fileSeq));
-            } else if (state.status().hasChunks() && (includeIndexed || state.embeddingModel() == null)) {
+            } else if (state.status().hasChunks()
+                    && (includeIndexed || state.embeddingModel() == null || unlabelled.contains(fileSeq))) {
+                // 분류만 밀린 파일이면 색인기는 건너뛴다(이미 INDEXED)
                 events.add(OutboxEvent.extracted(userSeq, fileSeq, now, includeIndexed));
             }
         }

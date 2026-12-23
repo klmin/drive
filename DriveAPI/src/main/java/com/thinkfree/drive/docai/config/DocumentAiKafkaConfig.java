@@ -1,5 +1,6 @@
 package com.thinkfree.drive.docai.config;
 
+import com.thinkfree.drive.docai.llm.LlmOutputTruncatedException;
 import com.thinkfree.drive.outbox.model.OutboxTopics;
 import java.util.List;
 import java.util.stream.Stream;
@@ -20,7 +21,7 @@ import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 
 /**
  * 문서 AI 토픽·컨슈머 컨테이너. 토픽은 기동 시 KafkaAdmin 이 없으면 만든다(브로커가 없으면 경고만, 기동은 계속).
- * 컨테이너 팩토리는 단계마다 따로 — 동시성이 다르고(추출 2·색인 4·메타 2), 랙 지표가 컨슈머 그룹별로 나온다.
+ * 컨테이너 팩토리는 단계마다 따로 — 동시성이 다르고(추출 2·색인 4·분류 1·메타 2), 랙 지표가 컨슈머 그룹별로 나온다.
  * 재시도: 지수 백오프 n 회 → {토픽}.dlq. 파일 자체 문제는 서비스가 상태로 남기고 정상 소비하므로 여기 오는 것은 인프라 장애다.
  * DLQ 는 보관 기간·용량 상한을 둔다(설계 §9). 이미 있는 토픽에도 반영하려면 spring.kafka.admin.modify-topic-configs=true.
  */
@@ -29,6 +30,7 @@ public class DocumentAiKafkaConfig {
 
     public static final String CONTENT_FACTORY = "docaiContentContainerFactory";
     public static final String EXTRACTED_FACTORY = "docaiExtractedContainerFactory";
+    public static final String LABEL_FACTORY = "docaiLabelContainerFactory";
     public static final String METADATA_FACTORY = "docaiMetadataContainerFactory";
 
     @Bean
@@ -67,7 +69,9 @@ public class DocumentAiKafkaConfig {
         backOff.setInitialInterval(topic.retryInitialInterval().toMillis());
         backOff.setMultiplier(2.0);
         backOff.setMaxInterval(topic.retryMaxInterval().toMillis());
-        return new DefaultErrorHandler(recoverer, backOff);
+        var handler = new DefaultErrorHandler(recoverer, backOff);
+        handler.addNotRetryableExceptions(LlmOutputTruncatedException.class);
+        return handler;
     }
 
     @Bean(CONTENT_FACTORY)
@@ -94,6 +98,16 @@ public class DocumentAiKafkaConfig {
                 consumerFactory,
                 docaiErrorHandler,
                 property.worker().indexConcurrency());
+    }
+
+    @Bean(LABEL_FACTORY)
+    ConcurrentKafkaListenerContainerFactory<Object, Object> docaiLabelContainerFactory(
+            ConcurrentKafkaListenerContainerFactoryConfigurer configurer,
+            ConsumerFactory<Object, Object> consumerFactory,
+            DefaultErrorHandler docaiErrorHandler,
+            DocumentAiProperty property) {
+        return factory(
+                configurer, consumerFactory, docaiErrorHandler, property.label().concurrency());
     }
 
     @Bean(METADATA_FACTORY)

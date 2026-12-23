@@ -20,39 +20,40 @@ import org.mapstruct.Mapping;
 public interface ResourceRequestConverter {
 
     @Mapping(target = "sharedByUserSeq", source = "request.ss")
-    @Mapping(target = "searchKeyword",   source = "request.sk")
+    @Mapping(target = "searchKeyword", source = "request.sk")
     @Mapping(target = "parentFolderSeq", source = "request.pfs")
-    @Mapping(target = "resourceType",    source = "request.rt")
-    @Mapping(target = "searchType",      source = "request.st")
-    @Mapping(target = "ownerId",         source = "request.oi")
-    @Mapping(target = "startDate",       source = "request.sd")
-    @Mapping(target = "endDate",         source = "request.ed")
-    @Mapping(target = "fileType",        source = "request.ft")
-    @Mapping(target = "sortBy",          source = "request.sb")
-    @Mapping(target = "sortOrder",       source = "request.so")
-    @Mapping(target = "cursorValue",     source = "pagingRequest.cv")
-    @Mapping(target = "cursorId",        source = "pagingRequest.ci")
-    @Mapping(target = "cursorType",      source = "pagingRequest.ct")
-    @Mapping(target = "pageSize",        source = "pagingRequest.ps")
-    @Mapping(target = "ownerIds",        ignore = true)   // AI 어시스턴트 검색 전용
-    @Mapping(target = "within",          ignore = true)
+    @Mapping(target = "resourceType", source = "request.rt")
+    @Mapping(target = "searchType", source = "request.st")
+    @Mapping(target = "ownerId", source = "request.oi")
+    @Mapping(target = "startDate", source = "request.sd")
+    @Mapping(target = "endDate", source = "request.ed")
+    @Mapping(target = "fileType", source = "request.ft")
+    @Mapping(target = "documentType", source = "request.dt")
+    @Mapping(target = "tags", source = "request.tg")
+    @Mapping(target = "sortBy", source = "request.sb")
+    @Mapping(target = "sortOrder", source = "request.so")
+    @Mapping(target = "cursorValue", source = "pagingRequest.cv")
+    @Mapping(target = "cursorId", source = "pagingRequest.ci")
+    @Mapping(target = "cursorType", source = "pagingRequest.ct")
+    @Mapping(target = "pageSize", source = "pagingRequest.ps")
+    @Mapping(target = "ownerIds", ignore = true) // AI 어시스턴트 검색 전용
+    @Mapping(target = "within", ignore = true)
     ResourceSearchCommand toSearchCommand(ResourceListRequest request, CursorPagingRequest pagingRequest);
 
     @Mapping(target = "sharedByUserSeq", source = "ss")
     @Mapping(target = "parentFolderSeq", source = "pfs")
-    @Mapping(target = "resourceName",    source = "rn")
-    @Mapping(target = "resourceType",    source = "rt")
+    @Mapping(target = "resourceName", source = "rn")
+    @Mapping(target = "resourceType", source = "rt")
     ResourceExistsCommand toExistsCommand(ResourceExistsRequest request);
 
     @Mapping(target = "sharedByUserSeq", source = "ss")
-    @Mapping(target = "isDelete",        source = "d")
+    @Mapping(target = "isDelete", source = "d")
     ResourceFindCommand toFindCommand(ResourceFindRequest request);
 
     @Mapping(target = "items", source = "rl")
     ResourceDownloadCommand toDownloadCommand(ResourceDownloadRequest request);
 
     @Mapping(target = "sharedByUserSeq", source = "ss")
-    @Mapping(target = "resourceSeq",     source = "rs")
+    @Mapping(target = "resourceSeq", source = "rs")
     ResourceDownloadCommand.DownloadItem toDownloadItem(ResourceDownloadRequest.FileDownloadItem item);
-
 }

@@ -327,6 +327,8 @@ tesseract --list-langs                                                   # eng, 
 | `DRIVE_DOCUMENT_SIMILAR_SIZE` | `5` | 유사 문서: 보여 주는 파일 수 |
 | `DRIVE_DOCUMENT_SIMILAR_CANDIDATES` | `20` | 유사 문서: 권한 재확인 전에 가져오는 후보 수 |
 | `DRIVE_DOCUMENT_SIMILAR_MIN_SIMILARITY` | `0.45` | 유사 문서: 이보다 덜 비슷한(코사인) 파일은 보이지 않는다. 0.45 는 text-embedding-3-small 실측값 — 임베딩 모델을 바꾸면 다시 잰다 |
+| `DRIVE_DOCUMENT_LABEL_MAX_OUTPUT_TOKENS` | `1000` | 자동 분류·태그: 출력 토큰 상한. 추론 토큰도 여기 든다 — 추론을 켠 뒤 로그에 `label response hit the output limit` 이 보이면 올린다 |
+| `DRIVE_DOCUMENT_LABEL_CONCURRENCY` | `1` | 자동 분류·태그: 컨슈머 수(WAS 당). 올리면 백필이 빨라지지만 요약·Q&A 와 LLM 요청 한도를 나눠 쓴다 |
 | `DRIVE_DOCUMENT_SEARCH_ENABLED` | `true` | 전체 검색에 본문 매치·하이라이트를 더한다(테넌트 opt-in 도 켜져 있어야). 끄면 기존 이름 검색 |
 | `DRIVE_DOCUMENT_SEARCH_MAX_FILES` | `200` | 본문 매치로 더하는 파일 수 상한(점수 순) |
 | `DRIVE_DOCUMENT_WORKER_ENABLED` | `true` | 이 WAS 에서 Kafka 워커(추출·색인·메타)를 돌릴지. API 전용 WAS 는 `false` |

@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import type { Schemas } from '@/types/api';
 
 export const DateFilter = [
     {
@@ -108,3 +109,52 @@ export const StatusFilter = [
         value: 'inactive',
     },
 ];
+
+/** AI 가 붙이는 문서 종류·태그 — 서버 enum 과 같은 목록(tests/scripts/document-label.test.mjs 가 맞춰 본다) */
+export const DocumentTypes: NonNullable<Schemas['Labels']['type']>[] = [
+    'CONTRACT',
+    'QUOTATION',
+    'INVOICE',
+    'PROPOSAL',
+    'REPORT',
+    'PLAN',
+    'MEETING_NOTES',
+    'MANUAL',
+    'SPECIFICATION',
+    'POLICY',
+    'FORM',
+    'LETTER',
+    'RESUME',
+    'OTHER',
+];
+
+export const DocumentTags: NonNullable<Schemas['Labels']['tags']> = [
+    'FINANCE',
+    'SALES',
+    'MARKETING',
+    'HR',
+    'RECRUITING',
+    'LEGAL',
+    'PROCUREMENT',
+    'PRODUCT',
+    'DEVELOPMENT',
+    'IT_OPERATIONS',
+    'SECURITY',
+    'DESIGN',
+    'RESEARCH',
+    'STRATEGY',
+    'CUSTOMER_SUPPORT',
+    'EDUCATION',
+    'MANUFACTURING',
+    'GENERAL_AFFAIRS',
+];
+
+export const DocumentTypeFilter = DocumentTypes.map(value => ({
+    name: `documentLabel.type.${value}`,
+    value,
+}));
+
+export const DocumentTagFilter = DocumentTags.map(value => ({
+    name: `documentLabel.tag.${value}`,
+    value,
+}));

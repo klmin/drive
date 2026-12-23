@@ -2306,5 +2306,45 @@
             "scannedAt": "Scanned"
         },
         "more": "More"
+    },
+    "documentLabel": {
+        "typeTitle": "Document type",
+        "tagTitle": "Tag",
+        "type": {
+            "CONTRACT": "Contract",
+            "QUOTATION": "Quotation",
+            "INVOICE": "Invoice or receipt",
+            "PROPOSAL": "Proposal",
+            "REPORT": "Report",
+            "PLAN": "Plan",
+            "MEETING_NOTES": "Meeting notes",
+            "MANUAL": "Manual",
+            "SPECIFICATION": "Specification",
+            "POLICY": "Policy",
+            "FORM": "Form or certificate",
+            "LETTER": "Official letter",
+            "RESUME": "Resume",
+            "OTHER": "Other"
+        },
+        "tag": {
+            "FINANCE": "Finance",
+            "SALES": "Sales",
+            "MARKETING": "Marketing",
+            "HR": "HR",
+            "RECRUITING": "Recruiting",
+            "LEGAL": "Legal",
+            "PROCUREMENT": "Procurement",
+            "PRODUCT": "Product",
+            "DEVELOPMENT": "Development",
+            "IT_OPERATIONS": "IT operations",
+            "SECURITY": "Security",
+            "DESIGN": "Design",
+            "RESEARCH": "Research",
+            "STRATEGY": "Strategy",
+            "CUSTOMER_SUPPORT": "Customer support",
+            "EDUCATION": "Education",
+            "MANUFACTURING": "Manufacturing",
+            "GENERAL_AFFAIRS": "General affairs"
+        }
     }
 }

@@ -74,7 +74,7 @@ create index idx_outbox_unpublished on tb_outbox_event (outbox_seq) where publis
 |---|---|---|---|
 | `drive.resource.content` | CONTENT_CHANGED | 추출기 | 무거움 |
 | `drive.resource.metadata` | RENAMED, MOVED, TRASHED, RESTORED, PURGED | 메타 갱신기 | 가벼움. 큰 파일 추출에 막히지 않게 분리(삭제 지연 = 보안 문제) |
-| `drive.document.extracted` | EXTRACTED | 색인기 | 임베딩 재시도·모델 교체 시 Tika 재실행 없이 여기만 재투입 |
+| `drive.document.extracted` | EXTRACTED | 색인기, 민감정보 검사, 분류(docs/design/auto-tag.md) | 임베딩 재시도·모델 교체 시 Tika 재실행 없이 여기만 재투입 |
 | `*.dlq` | 위 각각 | - | 재시도 초과분 |
 
 - key = `resource_seq` → 같은 파일 이벤트는 같은 파티션에서 순서대로.
