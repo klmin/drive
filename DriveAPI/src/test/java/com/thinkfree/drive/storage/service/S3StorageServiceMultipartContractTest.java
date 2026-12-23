@@ -142,14 +142,20 @@ class S3StorageServiceMultipartContractTest {
 
     @Test
     @DisplayName("uploadPart 는 length 만큼만 읽고 원본 스트림을 닫지 않는다 — 한 스트림을 파트별로 잘라 쓸 수 있다")
-    void uploadPartsFromStream() throws Exception {
+    void uploadPartReadsOnlyItsLength() throws Exception {
         String key = newKey();
         byte[] data = randomBytes(PART * 2 + 7, 2);
         String uploadId = storage.createMultipartUpload(key, "application/octet-stream");
 
-        List<StoragePart> parts =
-                storage.uploadPartsFromStream(key, uploadId, new ByteArrayInputStream(data), data.length, PART);
-        assertThat(parts).extracting(StoragePart::size).containsExactly((long) PART, (long) PART, 7L);
+        InputStream in = new ByteArrayInputStream(data);
+        // 운영 경로(UploadSessionWriter)처럼 uploadPart 가 돌려준 ETag 로 조립한다
+        List<StoragePart> parts = List.of(
+                new StoragePart(1, storage.uploadPart(key, uploadId, 1, in, PART), PART),
+                new StoragePart(2, storage.uploadPart(key, uploadId, 2, in, PART), PART),
+                new StoragePart(3, storage.uploadPart(key, uploadId, 3, in, 7), 7));
+        assertThat(storage.listParts(key, uploadId))
+                .extracting(StoragePart::size)
+                .containsExactly((long) PART, (long) PART, 7L);
 
         storage.completeMultipartUpload(key, uploadId, parts);
         assertThat(readAll(key)).isEqualTo(data);
@@ -258,19 +264,23 @@ class S3StorageServiceMultipartContractTest {
     }
 
     @Test
-    @DisplayName("copyObjectAnySize — 한도 이하는 CopyObject, 넘으면 UploadPartCopy 로 같은 내용·Content-Type")
-    void copyAnySize() throws Exception {
+    @DisplayName("서버측 복사 — copy(CopyObject)와 uploadPartCopy(범위별 조립) 모두 같은 내용·Content-Type")
+    void serverSideCopy() throws Exception {
         String source = newKey();
-        byte[] data = randomBytes(PART * 2 + 11, 4);
+        byte[] data = randomBytes(PART + 11, 4);
         storage.putObject(source, "image/png", new ByteArrayInputStream(data), data.length);
 
         String single = newKey();
-        storage.copyObjectAnySize(source, single);
+        storage.copy(source, single);
         assertThat(readAll(single)).isEqualTo(data);
+        assertThat(storage.getFileMetadata(single).contentType()).isEqualTo("image/png");
 
-        // 한도를 낮춰 멀티파트 경로(UploadPartCopy, 파트 5MiB → 3파트)를 탄다
         String multipart = newKey();
-        storage.copyObjectAnySize(source, multipart, PART, PART);
+        String uploadId = storage.createMultipartUpload(multipart, "image/png");
+        String first = storage.uploadPartCopy(source, multipart, uploadId, 1, 0, PART - 1);
+        String second = storage.uploadPartCopy(source, multipart, uploadId, 2, PART, data.length - 1);
+        storage.completeMultipartUpload(
+                multipart, uploadId, List.of(new StoragePart(1, first, PART), new StoragePart(2, second, 11)));
         assertThat(readAll(multipart)).isEqualTo(data);
         assertThat(storage.getFileMetadata(multipart).contentType()).isEqualTo("image/png");
     }

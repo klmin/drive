@@ -51,8 +51,8 @@
   `DefaultResourceService.cleanVersionIfExists`, `DefaultResourceVersionService.cleanVersionIfExists/finalizeAfterStorageUpload/rollbackResourceVersionMetadata`, `StorageService.findSaveMarker`, `StorageConstants.SAVE_MARKER_METADATA_KEY`, `S3StorageServiceSaveMarkerTest`, `ResourceVersionStatus.PENDING·DELETE` 사용처, PENDING 만료 판정(`ResourceVersionRepository.existsAliveVersion/findExpiredVersion` 의 threshold)
   - 호출부: `DefaultResourceService` 의 `replaceWithVersioning`·`overwriteContent`·`deleteVersion`(커밋 tx 안). `existsAliveVersion` 이 3분 안 PENDING 이면 `VERSION_PROCESSING` 으로 거절하는 분기도 함께 정리
   - 완료 기준: 위 코드·테스트를 제거한 뒤 업로드·버전 관련 통합 테스트 통과, as-built 의 호환 코드 언급 정리
-- [ ] **호출부 없는 코드 제거** — `ResourceRepository.revertOverwrite`(+JPQL·`ResourceRevertOverWriteQuery`·`OVERWRITE_REVERT_FAIL`·`DefaultResourceService.revertOverwrite`), `StorageService.uploadPartsFromStream`·`copyObjectAnySize`(계약 테스트만 사용 — 청크 API 에서 쓸지 보고 결정), `QuotaService.reserveQuota/reserveQuotaInTx`(다른 호출부 확인 후)
-- [ ] **`FileWriteOrchestrator` 이름** — 지금은 크기 정책 확인 후 `UploadSessionWriter` 로 넘기기만 한다. 호출부 6곳을 `UploadSessionWriter`(또는 파사드)로 바꾸고 클래스 제거 검토
+- [x] **호출부 없는 코드 제거** — `ResourceRepository.revertOverwrite`(+JPQL·`ResourceRevertOverWriteQuery`·`OVERWRITE_REVERT_FAIL`·`DefaultResourceService.revertOverwrite`), `StorageService.uploadPartsFromStream`·`copyObjectAnySize`(계약 테스트만 사용 — 청크 API 에서 쓸지 보고 결정), `QuotaService.reserveQuota/reserveQuotaInTx`(다른 호출부 확인 후)
+- [x] **`FileWriteOrchestrator` 이름** — 지금은 크기 정책 확인 후 `UploadSessionWriter` 로 넘기기만 한다. 호출부 6곳을 `UploadSessionWriter`(또는 파사드)로 바꾸고 클래스 제거 검토 → 유지: 악성코드 검사·파일 크기 정책을 거치는 유일한 진입점이라 없애면 호출부마다 검사가 흩어진다
 - [x] **설계 문서 규칙 8 갱신**(PR #31) — "사용자 행(루트면)" → "사용자 행 항상 먼저"(PR #27). [as-built §4](../design/upload-session-as-built.md) 에는 반영됨
 - [ ] **교착 남은 조합 점검** — 사용자 행을 먼저 잡지 않으면서 리소스 행 뒤에 사용자 행을 잡는 경로가 새로 생기면 교착이 된다(PR #27 리뷰에서 3건). 새 쓰기 경로를 만들 때 as-built §4 순서를 지키고, 관리자 사용자 삭제(`UserPermanentDeletionService`)·테넌트 정리처럼 아직 검증 안 한 경로는 동시성 테스트로 확인
 - [ ] **관리자 용량 축소 시 진행 중 세션 중단**(단계 5 선택) — 축소 tx 에서 `확정 + 진행 중 > 새 한도` 면 PENDING 세션을 최근 순으로 `FAILED(QUOTA_EXCEEDED)` + ABORT

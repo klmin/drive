@@ -9,9 +9,7 @@ import com.thinkfree.drive.resource.dto.folder.FolderUploadDto;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import com.thinkfree.drive.resource.query.ResourceDeleteSeqListQuery;
 import com.thinkfree.drive.resource.query.ResourceDeleteStateQuery;
-import com.thinkfree.drive.resource.query.ResourceRevertOverWriteQuery;
 import com.thinkfree.drive.resource.result.*;
-
 import java.util.List;
 
 public interface ResourceService {
@@ -42,21 +40,34 @@ public interface ResourceService {
      * 업로드 세션 커밋(OVERWRITE) — 현재 key 가 baseKey 일 때만 newKey·새 크기로 바꾼다. 그 사이 내용이 바뀌었으면 null(호출자가 버전 저장으로).
      */
     ResourceSaveResult overwriteContent(FileUploadDto dto, String newKey, String baseKey);
+
     void delete(long resourceSeq, int userSeq);
+
     ResourceDeleteResult deleteAllVersions(long resourceSeq, int userSeq);
+
     ResourceDeleteResult deleteResourceAndVersions(long resourceSeq, int userSeq);
+
     ResourceDeleteResult deleteResourcesAndVersions(long resourceSeq, int userSeq);
     /** 파일 휴지통 이동(삭제 여부 Y) — 관리 엔티티 변경 감지. 없으면 DELETE_FAIL */
     void updateIsDeleteByFile(long resourceSeq, int userSeq);
+
     void updateIsDeleteByFullPathSeq(ResourceDeleteStateQuery query);
+
     void folderRenameWithChildFolders(ResourceRenameDto dto);
+
     ResourceMoveResult fileMove(ResourceMoveDto dto);
+
     ResourceMoveResult folderMove(ResourceMoveDto dto);
+
     void restoreFile(ResourceRestoreDto dto);
+
     void restoreFolder(ResourceRestoreDto dto);
-    void revertOverwrite(ResourceRevertOverWriteQuery query);
+
     void deleteByResourceSeqList(ResourceDeleteSeqListQuery query);
+
     ResourceDeleteVersionResult deleteVersion(long resourceSeq, long resourceVersionSeq, int userSeq);
+
     void deleteByUsers(List<Integer> userSeqList);
+
     ResourceRenameResult resolveName(ResourceRenameDto dto);
 }

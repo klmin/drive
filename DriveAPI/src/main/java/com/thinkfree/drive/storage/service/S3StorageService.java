@@ -569,28 +569,6 @@ public class S3StorageService implements StorageService {
     }
 
     @Override
-    public List<StoragePart> uploadPartsFromStream(
-            String key, String uploadId, InputStream in, long length, long partSize) {
-        if (length <= 0 || partSize <= 0) {
-            throw new IllegalArgumentException(
-                    "length and partSize must be positive: length=" + length + ", partSize=" + partSize);
-        }
-        long partCount = (length + partSize - 1) / partSize;
-        if (partCount > StorageConstants.MAX_PART_COUNT) {
-            throw new IllegalArgumentException("too many parts: " + partCount);
-        }
-        List<StoragePart> parts = new ArrayList<>((int) partCount);
-        long remaining = length;
-        for (int partNumber = 1; remaining > 0; partNumber++) {
-            long partLength = Math.min(partSize, remaining);
-            String eTag = uploadPart(key, uploadId, partNumber, in, partLength);
-            parts.add(new StoragePart(partNumber, eTag, partLength));
-            remaining -= partLength;
-        }
-        return parts;
-    }
-
-    @Override
     public void putObject(String key, String contentType, InputStream in, long length) {
         try {
             s3Client.putObject(
@@ -632,58 +610,6 @@ public class S3StorageService implements StorageService {
             throw mapAndLog("readRange", key, e, StorageErrorCode.GET_FAILED);
         } catch (Exception e) {
             throw mapAndLog("readRange", key, e, StorageErrorCode.GET_FAILED);
-        }
-    }
-
-    @Override
-    public void copyObjectAnySize(String sourceKey, String targetKey) {
-        copyObjectAnySize(
-                sourceKey, targetKey, StorageConstants.MAX_SINGLE_COPY_SIZE, StorageConstants.DEFAULT_COPY_PART_SIZE);
-    }
-
-    /** singleCopyLimit 이하면 CopyObject, 넘으면 minCopyPartSize 이상 파트로 UploadPartCopy — 테스트가 작은 값으로 멀티파트 경로를 확인한다. */
-    void copyObjectAnySize(String sourceKey, String targetKey, long singleCopyLimit, long minCopyPartSize) {
-        HeadObjectResponse head;
-        try {
-            head = s3Client.headObject(
-                    req -> req.bucket(connection.bucketName()).key(sourceKey));
-        } catch (Exception e) {
-            throw mapAndLog("copyObjectAnySize head", sourceKey, e, StorageErrorCode.COPY_FAILED);
-        }
-        long size = head.contentLength();
-        if (size <= singleCopyLimit) {
-            copy(sourceKey, targetKey);
-            return;
-        }
-        long partSize = Math.max(
-                minCopyPartSize, (size + StorageConstants.MAX_PART_COUNT - 1) / StorageConstants.MAX_PART_COUNT);
-        String uploadId = createMultipartUpload(targetKey, head.contentType());
-        try {
-            List<StoragePart> parts = new ArrayList<>();
-            long offset = 0;
-            for (int partNumber = 1; offset < size; partNumber++) {
-                long end = Math.min(offset + partSize, size) - 1;
-                String eTag = uploadPartCopy(sourceKey, targetKey, uploadId, partNumber, offset, end);
-                parts.add(new StoragePart(partNumber, eTag, end - offset + 1));
-                offset = end + 1;
-            }
-            completeMultipartUpload(targetKey, uploadId, parts);
-            log.info(
-                    "[Storage copyObjectAnySize multipart] from: {}, to: {}, size: {}, parts: {}",
-                    sourceKey,
-                    targetKey,
-                    size,
-                    parts.size());
-        } catch (Exception e) {
-            try {
-                abortMultipartUpload(targetKey, uploadId);
-            } catch (RuntimeException abortException) {
-                e.addSuppressed(abortException);
-            }
-            if (e instanceof StorageException se) {
-                throw se;
-            }
-            throw mapAndLog("copyObjectAnySize", targetKey, e, StorageErrorCode.COPY_FAILED);
         }
     }
 

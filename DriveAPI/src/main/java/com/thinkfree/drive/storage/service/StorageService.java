@@ -79,12 +79,6 @@ public interface StorageService {
     /** 멀티파트 업로드를 중단한다 — 업로드가 이미 없으면(NoSuchUpload) 성공으로 본다(멱등). */
     void abortMultipartUpload(String key, String uploadId);
 
-    /**
-     * 기존 uploadId 에 스트림을 partSize 씩 잘라 순서대로 올리고 파트 목록을 돌려준다(complete 는 호출자가) — 서버 내부 쓰기(웹오피스·MCP 등)용.
-     * 실패해도 abort 하지 않는다(세션 상태를 끝내는 쪽이 정리 등록).
-     */
-    List<StoragePart> uploadPartsFromStream(String key, String uploadId, InputStream in, long length, long partSize);
-
     /** 단일 PUT(작은 파일·0바이트) — Content-Type 은 호출자가 정한 값. */
     void putObject(String key, String contentType, InputStream in, long length);
 
@@ -102,10 +96,4 @@ public interface StorageService {
      */
     String uploadPartCopy(
             String sourceKey, String targetKey, String uploadId, int partNumber, long start, long endInclusive);
-
-    /**
-     * 서버측 복사 — 5GiB 이하는 CopyObject, 넘으면 멀티파트 UploadPartCopy. Content-Type 은 원본 것을 그대로.
-     * 대용량 복사 중 실패하면 만든 멀티파트를 바로 abort 한다(세션과 무관한 내부 임시 업로드라 등록할 곳이 없다).
-     */
-    void copyObjectAnySize(String sourceKey, String targetKey);
 }
