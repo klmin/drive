@@ -27,11 +27,10 @@ import org.springframework.kafka.support.ExponentialBackOffWithMaxRetries;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * 민감정보 탐지 — 문서 AI 파이프라인(drive.document.enabled)에 컨슈머 그룹 하나를 더 붙인다.
+ * 민감정보 탐지 — 문서 추출 파이프라인에 컨슈머 그룹 하나를 더 붙인다.
  * 재시도 설정은 문서 AI 토픽과 같게, DLQ 는 따로 둔다(문서 AI DLQ 를 다시 넣을 때 탐지가 섞이지 않게).
  */
 @Configuration(proxyBeanMethods = false)
-@ConditionalOnProperty(name = "drive.document.enabled", havingValue = "true")
 public class PiiConfig {
 
     public static final String CONTAINER_FACTORY = "piiContainerFactory";
@@ -48,31 +47,52 @@ public class PiiConfig {
     }
 
     @Bean
-    PiiScanService piiScanService(DocumentSourceReader sourceReader, DocumentRepository documentRepository, PiiScanRepository scanRepository,
-                                  PiiTenantPolicy tenantPolicy, PiiDetector detector, PiiProperty property, PiiMetrics metrics,
-                                  PiiExposureAlerts exposureAlerts) {
-        return new PiiScanService(sourceReader, documentRepository, scanRepository, tenantPolicy, detector, property.lowThreshold(), metrics,
-                                  exposureAlerts);
+    PiiScanService piiScanService(
+            DocumentSourceReader sourceReader,
+            DocumentRepository documentRepository,
+            PiiScanRepository scanRepository,
+            PiiTenantPolicy tenantPolicy,
+            PiiDetector detector,
+            PiiProperty property,
+            PiiMetrics metrics,
+            PiiExposureAlerts exposureAlerts) {
+        return new PiiScanService(
+                sourceReader,
+                documentRepository,
+                scanRepository,
+                tenantPolicy,
+                detector,
+                property.lowThreshold(),
+                metrics,
+                exposureAlerts);
     }
 
     @Bean
     KafkaAdmin.NewTopics piiTopics(DocumentAiProperty documentAiProperty) {
         var topic = documentAiProperty.topic();
-        return new KafkaAdmin.NewTopics(TopicBuilder.name(DLQ_TOPIC).partitions(topic.partitions()).replicas(topic.replicas())
-                                                    .config(TopicConfig.RETENTION_MS_CONFIG, String.valueOf(topic.dlqRetention().toMillis()))
-                                                    .build());
+        return new KafkaAdmin.NewTopics(TopicBuilder.name(DLQ_TOPIC)
+                .partitions(topic.partitions())
+                .replicas(topic.replicas())
+                .config(
+                        TopicConfig.RETENTION_MS_CONFIG,
+                        String.valueOf(topic.dlqRetention().toMillis()))
+                .build());
     }
 
     @Bean(CONTAINER_FACTORY)
     ConcurrentKafkaListenerContainerFactory<Object, Object> piiContainerFactory(
-            ConcurrentKafkaListenerContainerFactoryConfigurer configurer, ConsumerFactory<Object, Object> consumerFactory,
-            KafkaTemplate<Object, Object> kafkaTemplate, DocumentAiProperty documentAiProperty, PiiProperty property) {
+            ConcurrentKafkaListenerContainerFactoryConfigurer configurer,
+            ConsumerFactory<Object, Object> consumerFactory,
+            KafkaTemplate<Object, Object> kafkaTemplate,
+            DocumentAiProperty documentAiProperty,
+            PiiProperty property) {
         var topic = documentAiProperty.topic();
         var backOff = new ExponentialBackOffWithMaxRetries(topic.retryAttempts());
         backOff.setInitialInterval(topic.retryInitialInterval().toMillis());
         backOff.setMultiplier(2.0);
         backOff.setMaxInterval(topic.retryMaxInterval().toMillis());
-        var recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate, (record, e) -> new TopicPartition(DLQ_TOPIC, -1));
+        var recoverer =
+                new DeadLetterPublishingRecoverer(kafkaTemplate, (record, e) -> new TopicPartition(DLQ_TOPIC, -1));
 
         var factory = new ConcurrentKafkaListenerContainerFactory<Object, Object>();
         configurer.configure(factory, consumerFactory);

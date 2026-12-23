@@ -3,7 +3,6 @@ package com.thinkfree.drive.docai.metrics;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -11,7 +10,6 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @Component
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "drive.document.enabled", havingValue = "true")
 public class DocumentStatusReporter {
 
     private final DocumentRepository documentRepository;

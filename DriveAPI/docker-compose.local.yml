@@ -1,4 +1,4 @@
-# 로컬 개발 인프라 — PostgreSQL + Redis + RustFS(S3 호환 스토리지), 선택: 문서 AI(Kafka·OpenSearch), SSO(Keycloak). 공용 dev 서버 대신 이 PC 에 띄운다.
+# 로컬 개발 인프라 — PostgreSQL + Redis + RustFS(S3 호환 스토리지) + Kafka + OpenSearch + ClamAV, 선택: OpenSearch Dashboards, SSO(Keycloak). 공용 dev 서버 대신 이 PC 에 띄운다.
 #
 # 띄우기:  cd DriveAPI && docker compose -f docker-compose.local.yml up -d
 # 끄기:    docker compose -f docker-compose.local.yml down        (데이터 유지, 지우려면 -v)
@@ -54,11 +54,9 @@ services:
       - rustfs-data:/data
     restart: unless-stopped
 
-  # 문서 AI(docs/design/document-ai.md) — 필요할 때만: docker compose -f docker-compose.local.yml --profile docai up -d
-  # 앱은 DRIVE_DOCUMENT_ENABLED=true, DRIVE_DOCUMENT_AI_PROVIDER=openai(OPENAI_API_KEY 환경변수) 또는 hash(외부 호출 없음)로 띄운다
+  # 이벤트 버스(outbox → Kafka) — 본문 추출·색인·민감정보 탐지·악성코드 검사가 쓴다
   kafka:
     image: apache/kafka:4.1.1
-    profiles: ["docai", "malware"]
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -72,52 +70,51 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
     ports:
-      - "9092:9092"
+      - "127.0.0.1:9092:9092"   # 인증이 없어 이 PC 에서만(아래 세 서비스도 같다)
     volumes:
       - kafka-data:/var/lib/kafka/data
     restart: unless-stopped
 
+  # 본문 검색(docs/design/document-ai.md). 요약·Q&A 까지 쓰려면 앱에 DRIVE_DOCUMENT_AI_PROVIDER=openai(OPENAI_API_KEY 환경변수) 또는 hash(외부 호출 없음)
   opensearch:
     build: ./docker/opensearch          # nori 플러그인 포함 이미지
     image: drive-opensearch-nori:3.3.2
-    profiles: ["docai"]
     environment:
       discovery.type: single-node
       DISABLE_SECURITY_PLUGIN: "true"   # 로컬 전용 — 운영은 보안 플러그인 + DRIVE_OPENSEARCH_USERNAME/PASSWORD
       DISABLE_INSTALL_DEMO_CONFIG: "true"
       OPENSEARCH_JAVA_OPTS: -Xms1g -Xmx1g
     ports:
-      - "9200:9200"
+      - "127.0.0.1:9200:9200"
     volumes:
       - opensearch-data:/usr/share/opensearch/data
     restart: unless-stopped
 
   opensearch-dashboards:
     image: opensearchproject/opensearch-dashboards:3.3.0
-    profiles: ["docai"]
+    profiles: ["dashboards"]
     environment:
       OPENSEARCH_HOSTS: '["http://opensearch:9200"]'
       DISABLE_SECURITY_DASHBOARDS_PLUGIN: "true"
     ports:
-      - "5601:5601"
+      - "127.0.0.1:5601:5601"
     depends_on:
       - opensearch
 
-  # SSO(OIDC) 테스트용 IdP — 필요할 때만: docker compose -f docker-compose.local.yml --profile sso up -d keycloak
-  # 관리 콘솔 http://localhost:8180 (admin / admin), 개발 모드(H2 내장 DB, 컨테이너 재생성 시 설정 초기화)
-  # 악성코드 검사(docs/design/malware-scan.md) — docker compose -f docker-compose.local.yml --profile malware up -d
-  # 서명 DB 를 이미지에 담고 있어 15초 안에 뜬다. 앱은 DRIVE_MALWARE_ENABLED=true 로 띄운다
+  # 악성코드 검사(docs/design/malware-scan.md)
+  # 서명 DB 를 이미지에 담고 있어 15초 안에 뜬다.
   # 메모리: 대기 1.03GiB, 시그니처 재적재 중 1.95GiB — 한도는 재적재 기준(docs/design/malware-scan-measurement.md)
   clamav:
     image: clamav/clamav:1.4
-    profiles: ["malware"]
     mem_limit: 2560m
     ports:
-      - "3310:3310"
+      - "127.0.0.1:3310:3310"
     volumes:
       - clamav-data:/var/lib/clamav
     restart: unless-stopped
 
+  # SSO(OIDC) 테스트용 IdP — 필요할 때만: docker compose -f docker-compose.local.yml --profile sso up -d keycloak
+  # 관리 콘솔 http://localhost:8180 (admin / admin), 개발 모드(H2 내장 DB, 컨테이너 재생성 시 설정 초기화)
   keycloak:
     image: quay.io/keycloak/keycloak:26.0.7
     profiles: ["sso"]

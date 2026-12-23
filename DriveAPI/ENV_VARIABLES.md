@@ -271,13 +271,29 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 
 ### 5-1. 문서 AI (요약·Q&A·본문 검색 — `docs/design/document-ai.md`)
 
-기본은 꺼져 있다(`DRIVE_DOCUMENT_ENABLED=false`). 켜면 Kafka·OpenSearch 가 필요하고, 테넌트별 사용 여부는 관리자 API(`PUT /api/v1/admins/document-ai`)로 켠다(기본 off).
-로컬은 `docker compose -f docker-compose.local.yml --profile docai up -d` 로 Kafka·OpenSearch(nori)·Dashboards 를 띄운다.
+Kafka·OpenSearch 는 필수 구성요소다(끄는 스위치 없음). 본문 추출·키워드 검색·민감정보 탐지는 항상 준비돼 있고, 요약·의미 검색·Q&A 는 `DRIVE_DOCUMENT_AI_PROVIDER` 를 넣은 서버에만 있다. 둘이 죽어도 업로드·내려받기는 계속된다 — Kafka 가 없으면 이벤트가 DB(`tb_outbox_event`)에 쌓였다가 이어서 처리되고, OpenSearch 가 없으면 이름 검색만 된다.
+
+- 토픽은 앱이 만든다. Kafka 를 앱보다 늦게 띄워도 1분마다 다시 시도한다. Kafka 가 없는 동안에는 기동이 몇 초 늦어지고 미발행 행이 계속 쌓이므로 지표 `drive.outbox.unpublished` 로 적체를 본다.
+- 운영 브로커는 `auto.create.topics.enable=false` 로 둔다. 켜져 있으면 앱이 만들기 전에 브로커 기본값으로 토픽이 생겨 복제 수가 `DRIVE_DOCUMENT_TOPIC_REPLICAS` 와 달라질 수 있고, 복제 수는 나중에 앱이 고치지 못한다.
+- OpenSearch 가 약 30초 넘게 죽어 있으면 그동안의 색인 이벤트는 `.dlq` 토픽으로 빠진다. 복구한 뒤 DLQ 보관 기간(기본 3일) 안에 원래 토픽으로 다시 넣는다. 워커가 DB 의 현재 상태로 처리하므로 여러 번 넣어도 된다. 그동안에도 검색 결과는 DB 권한과 상태로 다시 거르므로 막힌 파일이나 지운 파일은 나오지 않는다.
+
+  ```bash
+  for t in drive.document.extracted drive.resource.metadata; do
+    kafka-console-consumer.sh --bootstrap-server "$BROKER" --topic "$t.dlq" --from-beginning --timeout-ms 10000 \
+        --property print.key=true --property key.separator='|' \
+      | kafka-console-producer.sh --bootstrap-server "$BROKER" --topic "$t" \
+        --property parse.key=true --property key.separator='|'
+  done
+  ```
+
+  보관 기간이 지났으면 관리자 화면의 '기존 파일 색인'을 돌린다. 아직 색인되지 않은 파일만 처리하므로, 장애 중에 복원·이동·영구 삭제한 파일은 고쳐지지 않는다.
+
+제공자를 나중에 넣으면 관리자 화면의 '기존 파일 색인'을 한 번 돌린다 — 이미 색인된 파일도 벡터까지 다시 색인된다(본문이 그 서비스로 전송된다). 테넌트별 사용 여부는 관리자 API(`PUT /api/v1/admins/document-ai`)로 켠다(기본 off).
+로컬은 `docker compose -f docker-compose.local.yml up -d` 가 함께 띄운다(Dashboards 는 `--profile dashboards`).
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
-| `DRIVE_DOCUMENT_ENABLED` | `false` | 문서 AI 전체(outbox 쌓기·relay·워커·API) |
-| `DRIVE_DOCUMENT_AI_PROVIDER` | `none` | `openai`(LLM·임베딩 — `OPENAI_API_KEY` 필요) \| `hash`(외부 호출 없는 로컬 해시 임베딩 — 개발·부하 측정용, 의미 검색 품질 없음) \| `none`. 문서 AI 를 켜고 `none` 이면 기동 실패 |
+| `DRIVE_DOCUMENT_AI_PROVIDER` | `none` | `openai`(LLM·임베딩 — `OPENAI_API_KEY` 필요) \| `hash`(외부 호출 없는 로컬 해시 임베딩 — 개발·부하 측정용, 의미 검색 품질 없음) \| `none`. `none` 이면 요약·의미 검색·Q&A 가 없다(API 는 503) |
 | `OPENAI_API_KEY` | (빈 값) | OpenAI 키. **환경변수로만 넣고 파일·저장소에 커밋하지 않는다** |
 | `DRIVE_DOCUMENT_CHAT_MODEL` | `gpt-4.1-mini` | 요약·Q&A 모델 |
 | `DRIVE_DOCUMENT_CHAT_REASONING_EFFORT` | (비움) | 추론 강도. gpt-4.x 는 비워 둔다(받지 않음). gpt-5.x 는 `none` 권장 — 추론 모델(gpt-5.5 등)은 비워 두면 temperature 를 거부해 호출이 실패하고, 추론을 켜면 추론 토큰이 출력 상한을 먹어 응답이 잘릴 수 있다 |
@@ -298,7 +314,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 | `DRIVE_DOCUMENT_SIMILAR_SIZE` | `5` | 유사 문서: 보여 주는 파일 수 |
 | `DRIVE_DOCUMENT_SIMILAR_CANDIDATES` | `20` | 유사 문서: 권한 재확인 전에 가져오는 후보 수 |
 | `DRIVE_DOCUMENT_SIMILAR_MIN_SIMILARITY` | `0.45` | 유사 문서: 이보다 덜 비슷한(코사인) 파일은 보이지 않는다. 0.45 는 text-embedding-3-small 실측값 — 임베딩 모델을 바꾸면 다시 잰다 |
-| `DRIVE_DOCUMENT_SEARCH_ENABLED` | `false` | 전체 검색에 본문 매치·하이라이트를 더한다(테넌트 opt-in 도 켜져 있어야). 끄면 기존 이름 검색 |
+| `DRIVE_DOCUMENT_SEARCH_ENABLED` | `true` | 전체 검색에 본문 매치·하이라이트를 더한다(테넌트 opt-in 도 켜져 있어야). 끄면 기존 이름 검색 |
 | `DRIVE_DOCUMENT_SEARCH_MAX_FILES` | `200` | 본문 매치로 더하는 파일 수 상한(점수 순) |
 | `DRIVE_DOCUMENT_WORKER_ENABLED` | `true` | 이 WAS 에서 Kafka 워커(추출·색인·메타)를 돌릴지. API 전용 WAS 는 `false` |
 | `DRIVE_DOCUMENT_EXTRACT_CONCURRENCY` | `2` | 추출 컨슈머 수(WAS 당) |
@@ -321,12 +337,13 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 
 ### 5-2. 악성코드 검사 (ClamAV — `docs/design/malware-scan.md`)
 
-기본은 꺼져 있다(`DRIVE_MALWARE_ENABLED=false`). 켜면 Kafka(위 `DRIVE_KAFKA_*`)와 clamd 가 필요하다. 내용 변경 토픽과 파티션 설정(`DRIVE_DOCUMENT_TOPIC_*`)을 문서 AI 와 함께 쓴다.
-로컬은 `docker compose -f docker-compose.local.yml --profile malware up -d` 로 Kafka·clamd 를 띄운다.
+clamd 는 필수 구성요소다(끄는 스위치 없음, 메모리 최대 약 2GB). 테넌트는 기본 켜짐이고 관리자 화면에서 끌 수 있다. clamd 가 죽으면 검사만 실패(`FAILED`)로 남고 업로드·내려받기는 계속된다('검사 전 차단'을 켠 테넌트는 막힌다). 내용 변경 토픽과 파티션 설정(`DRIVE_DOCUMENT_TOPIC_*`)을 문서 AI 와 함께 쓴다.
+로컬은 `docker compose -f docker-compose.local.yml up -d` 가 함께 띄운다.
+
+> **`DRIVE_MALWARE_ENABLED=false`(기본값)로 쓰던 서버를 올릴 때**: 그동안 올린 파일에는 검사 결과가 없다. '검사 전 차단'을 켠 테넌트가 있으면 이 파일들이 바로 막히므로, clamd 를 먼저 준비하고 그 테넌트의 '검사 전 차단'을 끈 상태로 올린 뒤 '기존 파일 검사'가 끝나면 다시 켠다. 옛 버전 화면은 이 설정이 잠겨 있으므로 서버를 내린 상태에서 SQL 로 끈다(`UPDATE tb_system_config SET value_text = 'false' WHERE setting_key = 'malware_block_unscanned'`, 대상 테넌트를 먼저 적어 둔다). 확인: `SELECT tenant_seq FROM tb_system_config WHERE setting_key = 'malware_block_unscanned' AND value_text = 'true'`
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
-| `DRIVE_MALWARE_ENABLED` | `false` | 악성코드 검사 전체(outbox 쌓기·relay·워커). 문서 AI 와 둘 중 하나만 켜도 outbox 가 돈다 |
 | `DRIVE_CLAMD_HOST` | `localhost` | clamd 주소 |
 | `DRIVE_CLAMD_PORT` | `3310` | clamd 포트 |
 | `DRIVE_CLAMD_CONNECT_TIMEOUT` | `3s` | clamd 연결 시간 상한 |

@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
-/** 파일 요약 — 문서 AI 가 서버에서 꺼져 있으면(빈 없음) 503 */
+/** 파일 요약 — 서버에 LLM 이 설정되지 않았으면(빈 없음) 503 */
 @Service
 @RequiredArgsConstructor
 public class ResourceSummaryUseCase {
@@ -21,7 +21,8 @@ public class ResourceSummaryUseCase {
     }
 
     public SummaryView generate(long resourceSeq, Integer sharedByUserSeq, int requestUserSeq) {
-        return service().generate(MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq), resourceSeq, requestUserSeq);
+        return service()
+                .generate(MapStructUtil.resolveUserSeq(sharedByUserSeq, requestUserSeq), resourceSeq, requestUserSeq);
     }
 
     private DocumentSummaryService service() {

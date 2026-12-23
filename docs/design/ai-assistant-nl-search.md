@@ -186,7 +186,7 @@ ALTER TABLE tb_ai_turn
 }
 ```
 
-- 토글: 문서 AI 토글(서버·테넌트) + **`drive.document.assistant.search.enabled`(기본 false, `DRIVE_ASSISTANT_SEARCH_ENABLED`)**. 꺼져 있으면 라우터를 쓰지 않고 A 동작 그대로(모든 질문 = 묻기), 칩 재검색은 503. 단계적으로 켠다.
+- 토글: LLM 제공자(서버) + 문서 AI 설정(테넌트) + **`drive.document.assistant.search.enabled`(기본 false, `DRIVE_ASSISTANT_SEARCH_ENABLED`)**. 꺼져 있으면 라우터를 쓰지 않고 A 동작 그대로(모든 질문 = 묻기), 칩 재검색은 503. 단계적으로 켠다.
 - `drive.document.assistant.search.*`: `router-model`(비우면 Q&A 모델, `DRIVE_ASSISTANT_ROUTER_MODEL`), `router-max-output-tokens`(300), `results`(20), `max-owners`(5). 조건 추출은 작은 모델로 충분한지 §8 에서 잰다.
 - 임베딩 제공자가 `hash`(외부 호출 없음)면 라우터는 늘 묻기를 고른다(`AssistantRouter.NONE`). 칩 재검색은 LLM 이 없어 그대로 동작한다.
 

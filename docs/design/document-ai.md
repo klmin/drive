@@ -141,7 +141,6 @@ filter: tenant_seq = T AND (drive_user_seq = me OR resource_seq ∈ S OR ancesto
 ```yaml
 drive:
   document:
-    enabled: false                 # 테넌트 opt-in 과 별개의 전역 스위치
     worker:
       enabled: true
       extract-concurrency: 2
@@ -177,7 +176,7 @@ com.thinkfree.drive.docai.search    FullTextSearch, SearchController (기존 검
 ## 7. 구현 단계
 
 ### Phase 1 — 파이프라인
-- [x] 인프라: `docker-compose.local.yml`에 Kafka(KRaft 단일 노드), OpenSearch(+ nori 플러그인), Dashboards(선택) — `--profile docai`
+- [x] 인프라: `docker-compose.local.yml`에 Kafka(KRaft 단일 노드), OpenSearch(+ nori 플러그인), Dashboards(선택, `--profile dashboards`)
 - [x] 의존성: spring-kafka, spring-ai openai starter — opensearch-java 대신 RestClient + Jackson 3 로 REST 직접 호출(opensearch-java 기본 매퍼가 Jackson 2 라 이 프로젝트 클래스패스와 맞지 않음, `SearchIndex` 포트 뒤에 숨김)
 - [x] V12 마이그레이션: outbox / document_index / document_chunk / document_summary
 - [x] outbox append: 업로드 커밋(신규·새 버전·덮어쓰기·복원 모두 `UploadCommitService.complete`), 파일 이름변경, 이동, 휴지통, 복원, 영구삭제(사용자·휴지통 정리 포함) — 폴더 이름변경은 색인 필드에 영향 없음(경로는 seq 기반)

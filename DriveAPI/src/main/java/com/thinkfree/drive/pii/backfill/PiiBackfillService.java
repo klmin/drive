@@ -4,14 +4,12 @@ import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
 import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.pii.query.PiiQueryRepository;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.util.List;
 
 /**
  * 기존 파일 검사(백필) — 지금 내용에 결과가 없는 파일을 outbox 에 CONTENT_CHANGED 로 쌓는다. 이후는 평소 흐름과 같다.
@@ -23,7 +21,6 @@ import java.util.List;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-@ConditionalOnProperty(name = "drive.document.enabled", havingValue = "true")
 public class PiiBackfillService {
 
     static final int PAGE_SIZE = 1_000;
@@ -47,8 +44,9 @@ public class PiiBackfillService {
             if (page.isEmpty()) {
                 break;
             }
-            tx.executeWithoutResult(s -> outboxAppender.appendAll(
-                    page.stream().map(f -> OutboxEvent.contentChanged(f.sharedByUserSeq(), f.resourceSeq())).toList()));
+            tx.executeWithoutResult(s -> outboxAppender.appendAll(page.stream()
+                    .map(f -> OutboxEvent.contentChanged(f.sharedByUserSeq(), f.resourceSeq()))
+                    .toList()));
             total += page.size();
             after = page.getLast();
             if (page.size() < PAGE_SIZE) {

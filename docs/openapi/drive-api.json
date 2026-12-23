@@ -25008,9 +25008,6 @@
       "PiiStatusResponse": {
         "type": "object",
         "properties": {
-          "available": {
-            "type": "boolean"
-          },
           "scanEnabled": {
             "type": "boolean"
           },
@@ -25044,7 +25041,6 @@
           }
         },
         "required": [
-          "available",
           "files",
           "lowThreshold",
           "scanEnabled",
@@ -25255,9 +25251,6 @@
       "MalwareStatusResponse": {
         "type": "object",
         "properties": {
-          "available": {
-            "type": "boolean"
-          },
           "scanEnabled": {
             "type": "boolean"
           },
@@ -25288,7 +25281,6 @@
           }
         },
         "required": [
-          "available",
           "blockUnscanned",
           "engine",
           "files",
@@ -25555,7 +25547,7 @@
       "DocumentAiStatusResponse": {
         "type": "object",
         "properties": {
-          "available": {
+          "llmAvailable": {
             "type": "boolean"
           },
           "enabled": {
@@ -25573,9 +25565,9 @@
           }
         },
         "required": [
-          "available",
           "documents",
-          "enabled"
+          "enabled",
+          "llmAvailable"
         ]
       },
       "ApiResponseBrandingSettingResponse": {

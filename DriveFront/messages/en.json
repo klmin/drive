@@ -2180,7 +2180,8 @@
     },
     "adminDocumentAi": {
         "description": "Provides AI summaries, Ask your drive (Q&A) and full-text search based on file contents.\nWhen enabled, relevant file text is sent to the AI service configured on the server when users request a summary or ask a question.",
-        "unavailable": "Document AI is turned off on this server. Contact the server administrator (DRIVE_DOCUMENT_ENABLED).",
+        "searchOnly": "No AI service is set up on this server, so only full-text search is available. Summaries and questions become available once the server administrator sets one up and you run 'Index existing files'.",
+        "enableSearchOnlyConfirm": "When enabled, file text is indexed for search. If an AI service is set up on the server later, file text is sent to it for indexing, summaries and questions.",
         "field": "Use Document AI",
         "fieldDesc": "Off by default. Files uploaded or changed after you turn it on are indexed; use 'Index existing files' below for the rest.",
         "saveConfirmTitle": "Save Document AI settings?",
@@ -2235,7 +2236,6 @@
     },
     "adminMalware": {
         "description": "Uploaded and changed files are scanned for malware on the server.\nFiles with malware cannot be opened, downloaded or copied, and their owner, uploader and administrators are notified.",
-        "unavailable": "Malware scanning is turned off on this server. Contact your server administrator (DRIVE_MALWARE_ENABLED).",
         "scan": "Malware scan",
         "scanDesc": "Enabled by default. When turned off, new files are not scanned, but files already found with malware stay blocked.",
         "blockUnscanned": "Block files before scanning",
@@ -2271,7 +2271,6 @@
     },
     "adminPii": {
         "description": "Looks for resident registration, foreigner registration, driver's license, passport, card and bank account numbers and contact details in the text of uploaded or changed files.\nThe numbers themselves are never stored, only counts by type. The text does not leave the server.",
-        "unavailable": "Personal data detection is not available on this server. Contact your server administrator (DRIVE_DOCUMENT_ENABLED).",
         "scan": "Personal data detection",
         "scanDesc": "Disabled by default. When enabled, the text of every file is extracted, which adds server load.",
         "sharePolicy": "Sharing outside the organization",

@@ -44,6 +44,19 @@ export DRIVE_REDIS_PORT="6379"
 #export DRIVE_REDIS_PASSWORD=''
 #export DRIVE_REDIS_KEY_PREFIX="drive:"
 
+# Kafka·OpenSearch·ClamAV(필수) — 설치기는 띄우지 않으므로 따로 준비하고 주소를 넣는다.
+#   본문 검색·민감정보 탐지·악성코드 검사에 쓴다. 죽어도 업로드·내려받기는 계속된다. 자세한 항목은 DriveAPI/ENV_VARIABLES.md §5-1·5-2
+#   ClamAV 는 시그니처를 다시 읽을 때 메모리를 약 2GB 까지 쓴다
+export DRIVE_KAFKA_BOOTSTRAP_SERVERS="localhost:9092"
+export DRIVE_OPENSEARCH_URL="http://localhost:9200"
+#export DRIVE_OPENSEARCH_USERNAME=''
+#export DRIVE_OPENSEARCH_PASSWORD=''
+export DRIVE_CLAMD_HOST="localhost"
+export DRIVE_CLAMD_PORT="3310"
+# 요약·의미 검색·질문답변을 쓸 때만(본문이 OpenAI 로 전송된다)
+#export DRIVE_DOCUMENT_AI_PROVIDER="openai"
+#export OPENAI_API_KEY=''
+
 # 서명·암호화 키 (application.yml jwt·smtp.aes·download — 기본값 없음, 빠지면 기동 실패).
 # 비워 두면 setup.sh 가 generate_secret_keys.sh 로 설치처마다 새로 만든다(openssl rand -base64 24 → 32글자). 값이 있으면 그대로 둔다.
 # SMTP AES 키는 DB 에 저장된 SMTP 비밀번호를 푸는 키라, 기존 DB 가 있으면 새로 만들지 않고 예전 jar 내장값을 넣는다.

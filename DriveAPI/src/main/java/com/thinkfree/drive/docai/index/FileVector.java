@@ -11,12 +11,11 @@ import java.util.List;
  */
 public final class FileVector {
 
-    private FileVector() {
-    }
+    private FileVector() {}
 
-    /** @return 청크가 없거나 평균이 0 벡터면 null(코사인 공간은 0 벡터를 받지 않는다) */
+    /** @return 청크·벡터가 없거나 평균이 0 벡터면 null(코사인 공간은 0 벡터를 받지 않는다) */
     public static float[] centroid(List<float[]> vectors) {
-        if (vectors.isEmpty()) {
+        if (vectors.isEmpty() || vectors.getFirst() == null) {
             return null;
         }
         double[] sum = new double[vectors.getFirst().length];
