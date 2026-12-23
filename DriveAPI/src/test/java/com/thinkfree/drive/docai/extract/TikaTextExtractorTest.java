@@ -1,7 +1,18 @@
 package com.thinkfree.drive.docai.extract;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import com.thinkfree.drive.application.file.properties.FileContentProperty;
 import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.util.Set;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.apache.pdfbox.pdmodel.PDPageContentStream;
@@ -12,18 +23,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.util.unit.DataSize;
-
-import java.io.IOException;
-import java.io.OutputStream;
-import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.time.Duration;
-import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TikaTextExtractorTest {
 
@@ -63,7 +62,8 @@ class TikaTextExtractorTest {
     @Test
     void docx_문단은_줄바꿈으로_나뉜다() throws Exception {
         Path file = dir.resolve("a.docx");
-        try (var doc = new XWPFDocument(); OutputStream out = Files.newOutputStream(file)) {
+        try (var doc = new XWPFDocument();
+                OutputStream out = Files.newOutputStream(file)) {
             doc.createParagraph().createRun().setText("첫 문단입니다.");
             doc.createParagraph().createRun().setText("Second paragraph.");
             doc.write(out);
@@ -104,8 +104,9 @@ class TikaTextExtractorTest {
         Path file = Files.write(dir.resolve("broken.pdf"), java.util.Arrays.copyOf(bytes, bytes.length / 3));
 
         assertThatThrownBy(() -> extractor.extract(file, "pdf"))
-                .isInstanceOfSatisfying(ExtractionException.class,
-                                        e -> assertThat(e.failReason()).startsWith(ExtractionException.Reason.PARSE_ERROR.name()));
+                .isInstanceOfSatisfying(
+                        ExtractionException.class,
+                        e -> assertThat(e.failReason()).startsWith(ExtractionException.Reason.PARSE_ERROR.name()));
     }
 
     @Test
@@ -114,13 +115,16 @@ class TikaTextExtractorTest {
         Path file = pdf("slow");
 
         assertThatThrownBy(() -> extractor.extract(file, "pdf"))
-                .isInstanceOfSatisfying(ExtractionException.class,
-                                        e -> assertThat(e.failReason()).startsWith(ExtractionException.Reason.TIMEOUT.name()));
+                .isInstanceOfSatisfying(
+                        ExtractionException.class,
+                        e -> assertThat(e.failReason()).startsWith(ExtractionException.Reason.TIMEOUT.name()));
     }
 
     private static TikaTextExtractor extractor(int writeLimit, Duration timeout) {
-        return new TikaTextExtractor(new DocumentAiProperty.Extract(DataSize.ofMegabytes(50), writeLimit, timeout, Set.of("pdf", "docx", "txt")),
-                                     FILE_CONTENT);
+        return new TikaTextExtractor(
+                new DocumentAiProperty.Extract(
+                        DataSize.ofMegabytes(50), writeLimit, timeout, Set.of("pdf", "docx", "txt")),
+                FILE_CONTENT);
     }
 
     private Path write(String name, String text, Charset charset) throws IOException {

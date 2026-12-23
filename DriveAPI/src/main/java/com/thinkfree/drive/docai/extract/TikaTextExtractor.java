@@ -3,17 +3,6 @@ package com.thinkfree.drive.docai.extract;
 import com.thinkfree.drive.application.file.PlainTextDecoder;
 import com.thinkfree.drive.application.file.properties.FileContentProperty;
 import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.tika.exception.EncryptedDocumentException;
-import org.apache.tika.io.TikaInputStream;
-import org.apache.tika.metadata.Metadata;
-import org.apache.tika.parser.AutoDetectParser;
-import org.apache.tika.parser.ParseContext;
-import org.apache.tika.parser.Parser;
-import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
-import org.xml.sax.helpers.DefaultHandler;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -27,6 +16,16 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.tika.exception.EncryptedDocumentException;
+import org.apache.tika.io.TikaInputStream;
+import org.apache.tika.metadata.Metadata;
+import org.apache.tika.parser.AutoDetectParser;
+import org.apache.tika.parser.ParseContext;
+import org.apache.tika.parser.Parser;
+import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
+import org.xml.sax.helpers.DefaultHandler;
 
 /**
  * in-process Tika 추출 — 제한값(설계 §5): 글자 수 상한(writeLimit, 넘으면 거기까지 + truncated), 파일당 시간 상한(timeout).
@@ -42,12 +41,14 @@ import java.util.concurrent.TimeoutException;
 public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
     private static final Set<String> PLAIN_TEXT = Set.of("txt", "md", "csv", "tsv", "log");
-    private static final Set<String> BLOCKS = Set.of("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "br", "pre", "blockquote", "title");
+    private static final Set<String> BLOCKS =
+            Set.of("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "br", "pre", "blockquote", "title");
     private static final Set<String> CELLS = Set.of("td", "th");
     private static final Set<String> PAGE_CLASSES = Set.of("page", "slide-content");
 
     private final Parser parser = new AutoDetectParser();
-    private final ExecutorService executor = Executors.newThreadPerTaskExecutor(Thread.ofPlatform().name("docai-tika-", 0).daemon(true).factory());
+    private final ExecutorService executor = Executors.newThreadPerTaskExecutor(
+            Thread.ofPlatform().name("docai-tika-", 0).daemon(true).factory());
     private final DocumentAiProperty.Extract limits;
     private final int charsetConfidenceThreshold;
 
@@ -109,8 +110,10 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         }
         // TikaException·SAXException·IOException·파서 내부 RuntimeException(손상 파일에서 흔하다)·Error(StackOverflow 등)
         String message = cause.getMessage();
-        return new ExtractionException(ExtractionException.Reason.PARSE_ERROR,
-                                       message == null ? cause.getClass().getSimpleName() : abbreviate(message), cause);
+        return new ExtractionException(
+                ExtractionException.Reason.PARSE_ERROR,
+                message == null ? cause.getClass().getSimpleName() : abbreviate(message),
+                cause);
     }
 
     private static String abbreviate(String message) {
@@ -158,8 +161,7 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
         /** Tika 가 블록 뒤에 넣는 서식용 줄바꿈 — 줄바꿈은 endElement 에서 직접 넣으므로 버린다 */
         @Override
-        public void ignorableWhitespace(char[] ch, int start, int length) {
-        }
+        public void ignorableWhitespace(char[] ch, int start, int length) {}
 
         private void newline() throws SAXException {
             if (!text.isEmpty() && text.charAt(text.length() - 1) != '\n') {
