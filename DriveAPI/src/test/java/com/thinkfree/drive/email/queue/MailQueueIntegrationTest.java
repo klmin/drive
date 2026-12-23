@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 import com.thinkfree.drive.auth.utils.TokenHasher;
 import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.common.DriveIntegrationTest;
+import com.thinkfree.drive.common.TestKafkaContainer;
 import com.thinkfree.drive.email.exception.EmailSendException;
 import com.thinkfree.drive.email.queue.MailRepository.PendingMail;
 import com.thinkfree.drive.email.service.EmailService;
@@ -60,8 +61,7 @@ class MailQueueIntegrationTest {
     private static final Duration LEASE = Duration.ofMinutes(3);
     private static final String TOKEN = "secret-token";
 
-    static final KafkaContainer KAFKA =
-            new KafkaContainer(System.getProperty("drive.test.kafka.image", "apache/kafka:4.1.1"));
+    static final KafkaContainer KAFKA = TestKafkaContainer.create();
 
     @DynamicPropertySource
     static void properties(DynamicPropertyRegistry registry) {
