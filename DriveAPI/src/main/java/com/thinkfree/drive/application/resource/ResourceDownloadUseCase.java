@@ -64,13 +64,20 @@ public class ResourceDownloadUseCase {
         return new ResourceZipStreamInfo(zipName, zipStream::writeTo);
     }
 
-    public ResourceZipStreamInfo downloadMultiByToken(String token) {
+    public ResourceZipStreamInfo downloadMultiByToken(String token, String clientIp) {
 
         var payload = downloadTokenService.validateAndParseMulti(token);
         heavyApiRateLimitGuard.checkZipDownloadToken(token);
-        downloadTokenAccessGuard.checkTenantOf(payload.requestUserSeq());
 
         int requestUserSeq = payload.requestUserSeq();
+        downloadTokenAccessGuard.checkRequester(
+                payload.rl().stream()
+                        .map(MultiDownloadPayload.DownloadItem::ss)
+                        .distinct()
+                        .toList(),
+                requestUserSeq,
+                payload.apiKey(),
+                clientIp);
         List<ResourceDownloadCommand.DownloadItem> items = payload.rl().stream()
                 .map(it -> new ResourceDownloadCommand.DownloadItem(it.ss(), it.rs()))
                 .toList();
