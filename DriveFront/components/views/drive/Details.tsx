@@ -1,4 +1,4 @@
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Chip, Stack, Typography } from '@mui/material';
 import { getItemExt } from '@/constants/FILES';
 import { useEffect, useState } from 'react';
 import convertBytesToReadableSize from '@/utils/math';
@@ -25,7 +25,7 @@ type DetailsProps = {
 export default function Details({ selectedDrive }: DetailsProps) {
     const t = useTranslations();
     const router = useRouter();
-    const { shareEnabled } = useClientConfig();
+    const { shareEnabled, documentAiEnabled } = useClientConfig();
     const user = useUser();
     const isExternalTenant = Number(selectedDrive?.ownerTenantSeq) !== Number(user?.tenantSeq);
 
@@ -40,21 +40,33 @@ export default function Details({ selectedDrive }: DetailsProps) {
         selectedDrive?.resourceUpdateDate
     );
     const [sharedUsers, setShareUsers] = useState<Schemas['ShareUserListResponse'][]>([]);
-    // 민감정보 상세(유형별 건수) — 목록에는 등급만 있어 등급이 있는 파일만 상세를 묻는다
+    // 목록에 없는 값 — 민감정보 유형별 건수(등급이 있는 파일만)와 AI 분류(문서 AI 를 쓰는 테넌트의 휴지통 밖 파일만)
     const [pii, setPii] = useState<Schemas['Pii'] | null>(null);
+    const [labels, setLabels] = useState<Schemas['Labels'] | null>(null);
+    const needsDetail =
+        isFile &&
+        (!!selectedDrive?.piiLevel || (!!documentAiEnabled && !router.pathname.includes('/trash')));
 
     useEffect(() => {
         setPii(null);
-        if (!isFile || !selectedDrive?.piiLevel) return;
+        setLabels(null);
+        if (!needsDetail) return;
         let active = true;
         getResourceDetail(selectedDrive.resourceSeq, { ss }).then(detail => {
-            if (active) setPii(detail?.pii ?? null);
+            if (!active) return;
+            setPii(detail?.pii ?? null);
+            setLabels(detail?.labels ?? null);
         });
         return () => {
             active = false;
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [selectedDrive?.resourceSeq, selectedDrive?.piiLevel]);
+    }, [
+        selectedDrive?.resourceSeq,
+        selectedDrive?.piiLevel,
+        selectedDrive?.resourceUpdateDate,
+        needsDetail,
+    ]);
 
     // 공유 받은 사용자 리스트
     const getShareUsers = async () => {
@@ -127,6 +139,33 @@ export default function Details({ selectedDrive }: DetailsProps) {
                     <Typography variant="body7" color={'text_80'}>
                         {convertBytesToReadableSize(selectedDrive?.sizeByte || 0)}
                     </Typography>
+                </Stack>
+            )}
+            {labels?.type && (
+                <Stack direction="row" gap={1}>
+                    <Typography variant="subtitle3" color={'text_80'}>
+                        {t('documentLabel.typeTitle')} :
+                    </Typography>
+                    <Typography variant="body7" color={'text_80'}>
+                        {t(`documentLabel.type.${labels.type}`)}
+                    </Typography>
+                </Stack>
+            )}
+            {!!labels?.tags?.length && (
+                <Stack direction="column" gap={1}>
+                    <Typography variant="subtitle3" color={'text_80'}>
+                        {t('documentLabel.tagTitle')} :
+                    </Typography>
+                    <Stack direction="row" gap={0.75} flexWrap="wrap">
+                        {labels.tags.map(tag => (
+                            <Chip
+                                key={tag}
+                                size="small"
+                                variant="outlined"
+                                label={t(`documentLabel.tag.${tag}`)}
+                            />
+                        ))}
+                    </Stack>
                 </Stack>
             )}
             {pii && pii.level !== 'NONE' && (
@@ -208,36 +247,6 @@ export default function Details({ selectedDrive }: DetailsProps) {
                     </Stack>
                 </Stack>
             )}
-            {/* <Stack direction="column" gap={1}>
-                <Typography variant="subtitle3" color={'text_80'}>
-                    {t('dataDetail.tag')} :
-                </Typography>
-                <Stack direction={'row'} alignItems={'center'} gap={0.5}>
-                    <StyledTag label="# tagtag" variant="outlined" index={1}/>
-                    <IconButton
-                        sx={{
-                            width: {xs: 32, md: 24},
-                            height: {xs: 32, md: 24},
-                            p: 0,
-                            border: `1px solid ${palette.btn_border}`
-                        }}>
-                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
-                             xmlns="http://www.w3.org/2000/svg">
-                            <path
-                                d="M7.167 8.333H3.833a.483.483 0 0 1-.356-.143.484.484 0 0 1-.144-.357c0-.142.048-.26.144-.356a.484.484 0 0 1 .356-.144h3.334V4c0-.142.048-.26.143-.356a.484.484 0 0 1 .357-.144c.142 0 .26.048.356.144A.484.484 0 0 1 8.167 4v3.333H11.5c.142 0 .26.048.356.144a.484.484 0 0 1 .144.356c0 .142-.048.261-.144.357a.484.484 0 0 1-.356.143H8.167v3.334c0 .141-.048.26-.144.356a.484.484 0 0 1-.357.144.483.483 0 0 1-.356-.144.483.483 0 0 1-.143-.356V8.333z"
-                                fill="#3A3D49" opacity=".8"/>
-                        </svg>
-                    </IconButton>
-                </Stack>
-            </Stack>
-            <Stack direction="row" gap={1}>
-                <Typography variant="subtitle3" color={'text_80'}>
-                    타이틀 :
-                </Typography>
-                <Typography variant="body7" color={'text_80'}>
-                    비공개
-                </Typography>
-            </Stack> */}
         </Box>
     );
 }

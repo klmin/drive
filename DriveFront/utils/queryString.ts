@@ -132,6 +132,8 @@ export const parseSearchFiltersFromParams = (query: Query) => {
         sd: '',
         ed: '',
         ft: '',
+        dt: '',
+        tg: '',
         sb: 'name', // 기본 정렬 기준
         so: 'asc', // 기본 정렬 순서
         ps: '20', // 기본 페이지 크기
@@ -183,6 +185,8 @@ export const buildClearQuery = (query: Record<string, unknown>) => {
     delete params.pdEd;
     delete params.dsSd;
     delete params.dsEd;
+    delete params.dt;
+    delete params.tg;
 
     return removeEmptyKeys(params);
 };
@@ -220,6 +224,14 @@ export const buildFilterQuery = (
     switch (filterType) {
         case 'fileType':
             params.ft = value;
+            break;
+
+        case 'documentType':
+            params.dt = value;
+            break;
+
+        case 'documentTag':
+            params.tg = value;
             break;
 
         case 'owner':

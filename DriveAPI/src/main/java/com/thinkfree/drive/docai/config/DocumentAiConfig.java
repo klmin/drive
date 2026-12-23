@@ -11,6 +11,7 @@ import com.thinkfree.drive.docai.index.NoEmbedder;
 import com.thinkfree.drive.docai.index.OpenSearchIndex;
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.index.SpringAiEmbedder;
+import com.thinkfree.drive.docai.label.DocumentLabelLookup;
 import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
 import com.thinkfree.drive.docai.ocr.OcrQueue;
@@ -157,8 +158,10 @@ public class DocumentAiConfig {
             SearchIndex searchIndex,
             OutboxAppender outboxAppender,
             TransactionTemplate tx,
-            DocumentAiMetrics metrics) {
-        return new DocumentMetadataService(sourceReader, documentRepository, searchIndex, outboxAppender, tx, metrics);
+            DocumentAiMetrics metrics,
+            DocumentLabelLookup labelLookup) {
+        return new DocumentMetadataService(
+                sourceReader, documentRepository, searchIndex, outboxAppender, tx, metrics, labelLookup);
     }
 
     @Bean

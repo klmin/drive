@@ -2,12 +2,15 @@ package com.thinkfree.drive.api.v1.resource.request;
 
 import com.thinkfree.drive.common.search.enums.FileType;
 import com.thinkfree.drive.common.search.enums.SortOrder;
+import com.thinkfree.drive.docai.label.DocumentTag;
+import com.thinkfree.drive.docai.label.DocumentType;
 import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.resource.enums.ResourceSortField;
 import com.thinkfree.drive.resource.enums.ResourceType;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
+import java.util.Set;
 import org.hibernate.validator.constraints.Length;
 
 public record ResourceListRequest(
@@ -60,6 +63,18 @@ public record ResourceListRequest(
                 title = "File category",
                 description = "Filter by document, spreadsheet, presentation, PDF, image or note.")
         FileType ft,
+
+        @Schema(
+                title = "Document type",
+                description =
+                        "Document type assigned by AI. Used only when st is ALL. Returns no items when document AI is off for your organization.")
+        DocumentType dt,
+
+        @Schema(
+                title = "Topic tags",
+                description =
+                        "Topic tags assigned by AI; repeat to require every tag. Used only when st is ALL. Returns no items when document AI is off for your organization.")
+        Set<DocumentTag> tg,
 
         @Schema(
                 title = "Sort field",

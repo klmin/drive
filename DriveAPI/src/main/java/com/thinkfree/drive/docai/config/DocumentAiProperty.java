@@ -24,6 +24,7 @@ public record DocumentAiProperty(
         @DefaultValue Qa qa,
         @DefaultValue Assistant assistant,
         @DefaultValue Similar similar,
+        @DefaultValue Label label,
         @DefaultValue Search search) {
 
     /**
@@ -243,6 +244,16 @@ public record DocumentAiProperty(
             @DefaultValue("5") int size,
             @DefaultValue("20") int candidates,
             @DefaultValue("0.45") double minSimilarity) {}
+
+    /**
+     * 자동 분류·태그(docs/design/auto-tag.md).
+     *
+     * @param maxOutputTokens 분류 응답 토큰 상한 — 답은 수십 토큰이지만 추론 토큰도 여기 든다
+     * @param concurrency     분류 컨슈머 수 — 백필이 사용자의 요약·Q&A 와 LLM 요청 한도를 다투지 않게 작게 둔다
+     */
+    public record Label(
+            @DefaultValue("1000") int maxOutputTokens,
+            @DefaultValue("1") int concurrency) {}
 
     /**
      * 전체 검색 전환 — 켜면 기존 검색(이름)에 본문이 맞은 파일을 더하고 하이라이트를 준다. 끄면 기존 DB 검색 그대로.

@@ -5,6 +5,7 @@ import com.thinkfree.drive.application.resource.info.ResourceExistsInfo;
 import com.thinkfree.drive.application.resource.info.ResourceListInfo;
 import com.thinkfree.drive.application.resource.info.ResourcePiiInfo;
 import com.thinkfree.drive.application.resource.info.ResourceTreeInfo;
+import com.thinkfree.drive.docai.label.DocumentLabels;
 import com.thinkfree.drive.malware.model.MalwareScanStatus;
 import com.thinkfree.drive.permission.model.ResourcePermissionWithFarthest;
 import com.thinkfree.drive.pii.detect.PiiLevel;
@@ -82,6 +83,10 @@ public interface ResourceInfoConverter {
     @Mapping(target = "pii", source = "pii")
     ResourceDetailInfo withPii(ResourceDetailInfo info, ResourcePiiInfo pii);
 
+    /** AI 분류를 붙인다(나머지 필드는 그대로) */
+    @Mapping(target = "labels", source = "labels")
+    ResourceDetailInfo withLabels(ResourceDetailInfo info, DocumentLabels labels);
+
     /** 악성코드 검사 결과를 붙인다(나머지 필드는 그대로) */
     @Mapping(target = "malwareStatus", source = "status")
     @Mapping(target = "piiLevel", source = "info.piiLevel")
@@ -113,6 +118,7 @@ public interface ResourceInfoConverter {
     @Mapping(target = "canShare", source = "resourcePermissionWithFarthest.resourcePermission.permissions.canShare")
     @Mapping(target = "malwareStatus", ignore = true)
     @Mapping(target = "pii", ignore = true)
+    @Mapping(target = "labels", ignore = true)
     ResourceDetailInfo toDetailInfo(
             ResourceData resource, ResourcePermissionWithFarthest resourcePermissionWithFarthest);
 

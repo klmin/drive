@@ -128,6 +128,29 @@ public class TbDocumentIndex extends TableImpl<TbDocumentIndexRecord> {
      */
     public final TableField<TbDocumentIndexRecord, Instant> CLAIMED_UNTIL = createField(DSL.name("claimed_until"), SQLDataType.INSTANT, this, "PENDING 일 때 이 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중");
 
+    /**
+     * The column <code>tb_document_index.document_type</code>. 문서 종류(AI 분류).
+     * 고르지 못했으면 NULL
+     */
+    public final TableField<TbDocumentIndexRecord, String> DOCUMENT_TYPE = createField(DSL.name("document_type"), SQLDataType.VARCHAR(30).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "문서 종류(AI 분류). 고르지 못했으면 NULL");
+
+    /**
+     * The column <code>tb_document_index.tags</code>. 주제 태그(AI 분류)
+     */
+    public final TableField<TbDocumentIndexRecord, String[]> TAGS = createField(DSL.name("tags"), SQLDataType.VARCHAR(30).array().defaultValue(DSL.field(DSL.raw("NULL::character varying[]"), SQLDataType.VARCHAR.array())), this, "주제 태그(AI 분류)");
+
+    /**
+     * The column <code>tb_document_index.label_content_key</code>. 분류한 내용의 스토리지
+     * key — NULL 이면 분류 전, 지금 내용의 key 와 다르면 옛 분류(보이지 않고 다시 분류한다)
+     */
+    public final TableField<TbDocumentIndexRecord, String> LABEL_CONTENT_KEY = createField(DSL.name("label_content_key"), SQLDataType.VARCHAR(255).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "분류한 내용의 스토리지 key — NULL 이면 분류 전, 지금 내용의 key 와 다르면 옛 분류(보이지 않고 다시 분류한다)");
+
+    /**
+     * The column <code>tb_document_index.label_version</code>. 분류한 분류기의 판 — 지금
+     * 판과 다르면 백필로 다시 분류
+     */
+    public final TableField<TbDocumentIndexRecord, String> LABEL_VERSION = createField(DSL.name("label_version"), SQLDataType.VARCHAR(20).defaultValue(DSL.field(DSL.raw("NULL::character varying"), SQLDataType.VARCHAR)), this, "분류한 분류기의 판 — 지금 판과 다르면 백필로 다시 분류");
+
     private TbDocumentIndex(Name alias, Table<TbDocumentIndexRecord> aliased) {
         this(alias, aliased, (Field<?>[]) null, null);
     }

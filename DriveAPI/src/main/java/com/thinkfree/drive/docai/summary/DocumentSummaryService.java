@@ -133,7 +133,7 @@ public class DocumentSummaryService {
     }
 
     /** 청크 겹침(overlap)을 걷어 낸 본문 조각 — LLM 에 같은 문장을 두 번 넣지 않는다 */
-    static List<String> withoutOverlap(List<DocumentChunk> chunks) {
+    public static List<String> withoutOverlap(List<DocumentChunk> chunks) {
         List<String> parts = new ArrayList<>(chunks.size());
         int coveredUntil = 0;
         for (DocumentChunk chunk : chunks) {

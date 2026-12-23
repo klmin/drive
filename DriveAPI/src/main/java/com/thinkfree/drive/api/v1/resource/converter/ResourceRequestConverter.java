@@ -28,6 +28,8 @@ public interface ResourceRequestConverter {
     @Mapping(target = "startDate", source = "request.sd")
     @Mapping(target = "endDate", source = "request.ed")
     @Mapping(target = "fileType", source = "request.ft")
+    @Mapping(target = "documentType", source = "request.dt")
+    @Mapping(target = "tags", source = "request.tg")
     @Mapping(target = "sortBy", source = "request.sb")
     @Mapping(target = "sortOrder", source = "request.so")
     @Mapping(target = "cursorValue", source = "pagingRequest.cv")

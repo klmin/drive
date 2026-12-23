@@ -2,6 +2,8 @@ package com.thinkfree.drive.application.resource.command;
 
 import com.thinkfree.drive.common.search.enums.FileType;
 import com.thinkfree.drive.common.search.enums.SortOrder;
+import com.thinkfree.drive.docai.label.DocumentTag;
+import com.thinkfree.drive.docai.label.DocumentType;
 import com.thinkfree.drive.partition.PartitionKey;
 import com.thinkfree.drive.resource.enums.ResourceSearchType;
 import com.thinkfree.drive.resource.enums.ResourceSortField;
@@ -35,8 +37,17 @@ public record ResourceSearchCommand(
         /** 소유자 사용자 ID 여럿(동명이인) — ownerId 와 같은 조건을 IN 으로. 둘 다 있으면 둘 다 만족해야 한다. AI 어시스턴트 검색 전용 */
         List<String> ownerIds,
         /** 전체 검색(ALL)만: 이 폴더·파일 아래로 제한(폴더는 하위 전체). 비면 제한 없음. AI 어시스턴트 대화 범위 */
-        Set<PartitionKey> within) {
+        Set<PartitionKey> within,
+        /** 전체 검색(ALL)만: AI 가 붙인 문서 종류 */
+        DocumentType documentType,
+        /** 전체 검색(ALL)만: AI 가 붙인 태그 — 모두 붙은 문서만 */
+        Set<DocumentTag> tags) {
     public ResourceSearchCommand {
         sortOrder = SortOrder.withSortBy(sortBy, sortOrder);
+        tags = tags == null ? Set.of() : Set.copyOf(tags);
+    }
+
+    public boolean filtersLabels() {
+        return documentType != null || !tags.isEmpty();
     }
 }

@@ -2306,5 +2306,45 @@
             "scannedAt": "Analizado"
         },
         "more": "Más"
+    },
+    "documentLabel": {
+        "typeTitle": "Tipo de documento",
+        "tagTitle": "Etiqueta",
+        "type": {
+            "CONTRACT": "Contrato",
+            "QUOTATION": "Presupuesto",
+            "INVOICE": "Factura o recibo",
+            "PROPOSAL": "Propuesta",
+            "REPORT": "Informe",
+            "PLAN": "Plan",
+            "MEETING_NOTES": "Acta de reunión",
+            "MANUAL": "Manual",
+            "SPECIFICATION": "Especificación",
+            "POLICY": "Política",
+            "FORM": "Formulario o certificado",
+            "LETTER": "Carta oficial",
+            "RESUME": "Currículum",
+            "OTHER": "Otro"
+        },
+        "tag": {
+            "FINANCE": "Finanzas",
+            "SALES": "Ventas",
+            "MARKETING": "Marketing",
+            "HR": "Recursos humanos",
+            "RECRUITING": "Contratación",
+            "LEGAL": "Legal",
+            "PROCUREMENT": "Compras",
+            "PRODUCT": "Producto",
+            "DEVELOPMENT": "Desarrollo",
+            "IT_OPERATIONS": "Operaciones de TI",
+            "SECURITY": "Seguridad",
+            "DESIGN": "Diseño",
+            "RESEARCH": "Investigación",
+            "STRATEGY": "Estrategia",
+            "CUSTOMER_SUPPORT": "Atención al cliente",
+            "EDUCATION": "Formación",
+            "MANUFACTURING": "Producción",
+            "GENERAL_AFFAIRS": "Servicios generales"
+        }
     }
 }

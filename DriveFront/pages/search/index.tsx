@@ -16,7 +16,12 @@ import { useSnackbarContext } from '@/provider/SnackbarProvider';
 import { useDialog } from '@/provider/DialogProvider';
 import api from '@/utils/api';
 import { getResourceDetail } from '@/apis/resourceApi';
-import { RangeDateFilter, TypeFilter } from '@/constants/FILTER';
+import {
+    DocumentTagFilter,
+    DocumentTypeFilter,
+    RangeDateFilter,
+    TypeFilter,
+} from '@/constants/FILTER';
 import useWindowMessage from '@/hooks/useWindowMessage';
 import PageHead from '@/components/common/PageHead';
 import useDevice from '@/hooks/useDevice';
@@ -92,6 +97,11 @@ export default function Search() {
     const [modifyDateFilterOpen, setModifyDateFilterOpen] = useState(false);
     const [typeFilterOpen, setTypeFilterOpen] = useState(false);
     const [userFilterOpen, setUserFilterOpen] = useState(false);
+    const [documentTypeFilterOpen, setDocumentTypeFilterOpen] = useState(false);
+    const [documentTagFilterOpen, setDocumentTagFilterOpen] = useState(false);
+    // AI 분류 필터 — 고른 값은 URL 에만 둔다. 목록에 없는 값은 고르지 않은 것으로 본다
+    const documentType = DocumentTypeFilter.find(f => f.value === router.query.dt);
+    const documentTag = DocumentTagFilter.find(f => f.value === router.query.tg);
 
     const [fileType, setFileType] = useState<FilterSelection>(router.query.ft || undefined);
     const [userId, setUserId] = useState<FilterSelection>(router.query.oi || undefined);
@@ -444,7 +454,33 @@ export default function Search() {
                                 setValue={setModifyDate}
                                 filterList={RangeDateFilter}
                             />
-                            {(userId || fileType || modifyDate) && (
+                            {documentAiEnabled && (
+                                <>
+                                    <FilterDropdown
+                                        open={documentTypeFilterOpen}
+                                        setOpen={setDocumentTypeFilterOpen}
+                                        placeholder={t('documentLabel.typeTitle')}
+                                        filterList={DocumentTypeFilter}
+                                        value={documentType}
+                                        type={'documentType'}
+                                        setValue={() => {}}
+                                    />
+                                    <FilterDropdown
+                                        open={documentTagFilterOpen}
+                                        setOpen={setDocumentTagFilterOpen}
+                                        placeholder={t('documentLabel.tagTitle')}
+                                        filterList={DocumentTagFilter}
+                                        value={documentTag}
+                                        type={'documentTag'}
+                                        setValue={() => {}}
+                                    />
+                                </>
+                            )}
+                            {(userId ||
+                                fileType ||
+                                modifyDate ||
+                                router.query.dt ||
+                                router.query.tg) && (
                                 <IconButton
                                     sx={{
                                         border: `1px solid ${palette.btn_border}`,

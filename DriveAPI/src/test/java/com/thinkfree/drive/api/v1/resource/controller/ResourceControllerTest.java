@@ -93,7 +93,7 @@ class ResourceControllerTest extends AbstractMvcTest {
         ResourceType ct = null;
         // var request = new ResourceListRequest(ss, sk, pfs, rt, st, oi, sd, ed, ft, sb, so);
         // var request = new ResourceListRequest(ss, null, pfs, rt, st, null, sd, ed, null, sb, so);
-        var request = new ResourceListRequest(ss, sk, pfs, rt, st, oi, null, null, ft, sb, so);
+        var request = new ResourceListRequest(ss, sk, pfs, rt, st, oi, null, null, ft, null, null, sb, so);
 
         var cursorPagingRequest = new CursorPagingRequest(cv, ci, ct, ps);
 

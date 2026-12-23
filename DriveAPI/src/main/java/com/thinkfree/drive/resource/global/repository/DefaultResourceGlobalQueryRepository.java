@@ -8,6 +8,7 @@ import static com.thinkfree.drive.jooq.Tables.TB_SHARE_TARGET;
 import static com.thinkfree.drive.resource.repository.ResourceJooq.*;
 import static org.jooq.impl.DSL.*;
 
+import com.thinkfree.drive.docai.label.DocumentLabelJooq;
 import com.thinkfree.drive.jooq.tables.TbResource;
 import com.thinkfree.drive.jooq.tables.TbShare;
 import com.thinkfree.drive.jooq.tables.TbShareTarget;
@@ -79,6 +80,9 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
 
     private static final String WITHIN_TREE = "within_tree";
 
+    /** 가장 가까운 공유가 보기를 허용하고 만료되지 않았는지 — shared_resource 는 depth 가 가장 작은 행만 남기므로 그 행의 값이 유효 권한이다 */
+    private static final String VIEWABLE = "viewable";
+
     private final DSLContext dsl;
 
     @Override
@@ -101,6 +105,12 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                                     field(name("w", "resource_seq"), SQLDataType.BIGINT))
                             .from(table(name(WITHIN_TREE)).as("w"))));
         }
+        Condition sharedFilter = filter;
+        if (q.getLabelFilter() != null) {
+            filter = filter.and(DocumentLabelJooq.matches(q.getLabelFilter(), A.USER_SEQ, A.RESOURCE_SEQ));
+            // 이름과 달리 분류는 내용에서 나온 값이다 — 보기가 막혔거나 만료된 공유의 파일이 필터에 걸리는 것으로 내용이 드러나지 않게 뺀다
+            sharedFilter = filter.and(field(name(A.getName(), VIEWABLE), SQLDataType.BOOLEAN));
+        }
         List<SortField<?>> order = orderBy(q.getSortBy(), q.getSortOrder(), A_RECENT_UPDATE_DATE);
 
         // resource_data: 내 리소스
@@ -117,7 +127,13 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
         TbShareTarget st = TB_SHARE_TARGET.as("st");
         TbShare s = TB_SHARE.as("s");
         CommonTableExpression<?> sharedData = name("shared_data")
-                .as(select(s.RESOURCE_SEQ, s.USER_SEQ)
+                .as(select(
+                                s.RESOURCE_SEQ,
+                                s.USER_SEQ,
+                                field(st.CAN_VIEW
+                                                .eq(true)
+                                                .and(s.EXPIRE_DATE.isNull().or(s.EXPIRE_DATE.gt(currentInstant()))))
+                                        .as(VIEWABLE))
                         .from(st)
                         .join(s)
                         .on(s.USER_SEQ.eq(st.SHARED_BY_USER_SEQ).and(st.SHARE_SEQ.eq(s.SHARE_SEQ)))
@@ -145,7 +161,8 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                                 r.UPDATE_DATE,
                                 r.RESOURCE_NAME_NUMERIC_PART,
                                 r.RESOURCE_NAME_TEXT_PART,
-                                inline(0).as("depth"))
+                                inline(0).as("depth"),
+                                field(name("s", VIEWABLE), SQLDataType.BOOLEAN))
                         .from(r)
                         .join(sd)
                         .on(r.USER_SEQ
@@ -169,7 +186,8 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                                         A.RESOURCE_NAME_NUMERIC_PART,
                                         A.RESOURCE_NAME_TEXT_PART,
                                         field(name("b", "depth"), SQLDataType.INTEGER)
-                                                .plus(inline(1)))
+                                                .plus(inline(1)),
+                                        field(name("b", VIEWABLE), SQLDataType.BOOLEAN))
                                 .from(A)
                                 .join(rb)
                                 .on(A.USER_SEQ
@@ -201,7 +219,7 @@ public class DefaultResourceGlobalQueryRepository implements ResourceGlobalQuery
                                                 .from(table(name("shared_resource"))
                                                         .as(A.getName())),
                                         userSeq)
-                                .where(filter),
+                                .where(sharedFilter),
                         order,
                         pageSize));
 
