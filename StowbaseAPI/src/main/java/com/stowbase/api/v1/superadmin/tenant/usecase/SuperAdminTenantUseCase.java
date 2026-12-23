@@ -11,8 +11,7 @@ import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantCreateResp
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantDetailResponse;
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantListResponse;
 import com.stowbase.api.v1.superadmin.tenant.response.SuperAdminTenantQuotaCapacityResponse;
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
-import com.stowbase.auditlog.service.SettingAuditService;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.basedomain.service.BaseDomainFindService;
 import com.stowbase.cleanup.tenant.service.TenantDeletionService;
 import com.stowbase.common.exception.ApiRuntimeException;
@@ -32,6 +31,7 @@ import com.stowbase.storage.enums.CapacityMode;
 import com.stowbase.storage.result.StorageCapacityResult;
 import com.stowbase.storage.service.StorageAdminService;
 import com.stowbase.superadmin.token.service.TenantAccessTokenService;
+import com.stowbase.systemconfig.audit.SettingAuditService;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.data.TenantData;

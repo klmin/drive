@@ -4,7 +4,7 @@ import com.stowbase.api.v1.auth.mfa.request.MfaConfirmRequest;
 import com.stowbase.api.v1.auth.mfa.request.MfaSetupRequest;
 import com.stowbase.api.v1.auth.mfa.response.MfaSetupResponse;
 import com.stowbase.api.v1.auth.response.LoginResponse;
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.auth.service.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

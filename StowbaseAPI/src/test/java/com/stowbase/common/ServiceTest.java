@@ -1,6 +1,6 @@
 package com.stowbase.common;
 
-import com.stowbase.auditlog.context.AuditLogContextHolder;
+import com.stowbase.audit.context.AuditLogContextHolder;
 import com.stowbase.auth.token.refresh.repository.RefreshTokenRepository;
 import com.stowbase.user.entity.User;
 import com.stowbase.user.enums.RoleType;

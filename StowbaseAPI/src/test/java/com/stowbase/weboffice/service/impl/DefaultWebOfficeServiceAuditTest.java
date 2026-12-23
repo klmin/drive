@@ -5,12 +5,12 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.common.file.model.FileData;
 import com.stowbase.file.write.orchestrator.FileWriteOrchestrator;
 import com.stowbase.malware.guard.MalwareGuard;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.converter.ResourceConverter;
 import com.stowbase.resource.converter.WebOfficeToResourceConverter;
 import com.stowbase.resource.data.ResourceDetailData;

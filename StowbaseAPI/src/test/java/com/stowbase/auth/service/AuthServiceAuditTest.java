@@ -7,7 +7,7 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.audit.LoginAuditService;
 import com.stowbase.auth.dto.LoginDto;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.token.blacklist.service.BlacklistTokenService;

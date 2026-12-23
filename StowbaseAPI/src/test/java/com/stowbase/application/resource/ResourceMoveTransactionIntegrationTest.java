@@ -12,7 +12,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.resource.command.ResourceMoveCommand;
-import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.CustomUserDetails;
@@ -21,6 +20,7 @@ import com.stowbase.postprocess.orchestrator.PostProcessingOrchestrator;
 import com.stowbase.postprocess.orchestrator.exception.PostProcessingErrorCode;
 import com.stowbase.quota.exception.QuotaErrorCode;
 import com.stowbase.quota.exception.QuotaException;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.dto.ResourceMoveDto;
 import com.stowbase.resource.dto.ResourceRenameDto;
 import com.stowbase.resource.dto.folder.FolderUploadDto;

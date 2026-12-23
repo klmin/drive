@@ -9,7 +9,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.stowbase.api.v1.admin.pii.usecase.AdminPiiUseCase;
-import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.pii.backfill.PiiBackfillService;
@@ -18,6 +17,7 @@ import com.stowbase.pii.exception.PiiErrorCode;
 import com.stowbase.pii.policy.PiiSharePolicy;
 import com.stowbase.pii.policy.PiiTenantPolicy;
 import com.stowbase.pii.query.PiiQueryRepository;
+import com.stowbase.systemconfig.audit.SettingAuditService;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import java.util.Map;

@@ -1,8 +1,7 @@
 package com.stowbase.sso.service;
 
 import com.nimbusds.jwt.JWTParser;
-import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
-import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.auth.audit.LoginAuditService;
 import com.stowbase.auth.result.LoginTokenResult;
 import com.stowbase.auth.service.AuthService;
 import com.stowbase.auth.service.LoginTokenIssuer;
@@ -30,6 +29,7 @@ import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindSe
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.tenant.policy.TenantFeature;
 import com.stowbase.tenant.policy.TenantPolicy;
+import com.stowbase.user.audit.UserAuditLookupService;
 import com.stowbase.user.data.UserAuthData;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.MfaStatus;

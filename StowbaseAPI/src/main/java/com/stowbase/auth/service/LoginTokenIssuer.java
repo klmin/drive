@@ -1,7 +1,7 @@
 package com.stowbase.auth.service;
 
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
-import com.stowbase.auditlog.service.LoginAuditService;
+import com.stowbase.audit.aspect.annotation.AuditLog;
+import com.stowbase.auth.audit.LoginAuditService;
 import com.stowbase.auth.exception.AuthErrorCode;
 import com.stowbase.auth.result.LoginTokenResult;
 import com.stowbase.auth.token.refresh.service.impl.DefaultRefreshTokenService;

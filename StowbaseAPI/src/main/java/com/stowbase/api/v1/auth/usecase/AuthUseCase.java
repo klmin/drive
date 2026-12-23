@@ -5,7 +5,7 @@ import com.stowbase.api.v1.auth.response.AnonymousLoginResponse;
 import com.stowbase.api.v1.auth.response.AuthLoginResponse;
 import com.stowbase.api.v1.auth.response.LoginConfigResponse;
 import com.stowbase.api.v1.auth.response.LoginResponse;
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.auth.dto.LoginDto;
 import com.stowbase.auth.service.AuthService;
 import com.stowbase.auth.service.LoginConfigService;

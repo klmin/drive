@@ -15,13 +15,13 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.upload.UploadSessionUseCase;
 import com.stowbase.application.upload.command.UploadSessionStartCommand;
-import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.notification.service.NotificationRetryService;
 import com.stowbase.permission.enums.PermissionErrorCode;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.enums.ResourceSaveType;
 import com.stowbase.resource.exception.ResourceErrorCode;
 import com.stowbase.storage.exception.StorageErrorCode;

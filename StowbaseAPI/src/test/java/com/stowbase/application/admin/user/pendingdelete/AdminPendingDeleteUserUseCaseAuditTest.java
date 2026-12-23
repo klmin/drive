@@ -6,14 +6,14 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserCommandConverter;
 import com.stowbase.application.admin.user.pendingdelete.converter.AdminPendingDeleteUserInfoConverter;
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
-import com.stowbase.auditlog.service.UserAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.cleanup.user.service.UserPermanentDeletionService;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.global.security.tenant.TenantValidator;
 import com.stowbase.user.admin.service.AdminUserFindService;
 import com.stowbase.user.admin.service.AdminUserService;
+import com.stowbase.user.audit.UserAuditLookupService;
+import com.stowbase.user.audit.UserAuditService;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.enums.RoleType;
 import com.stowbase.user.role.service.UserRoleFindService;

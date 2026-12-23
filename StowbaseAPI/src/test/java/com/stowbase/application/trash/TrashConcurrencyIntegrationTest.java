@@ -6,8 +6,7 @@ import static org.mockito.Mockito.*;
 
 import com.stowbase.api.v1.file.controller.FileController;
 import com.stowbase.api.v1.folder.controller.FolderController;
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.exception.ErrorCode;
 import com.stowbase.common.security.TenantContext;
@@ -16,6 +15,7 @@ import com.stowbase.mcp.tool.StowbaseTrashTools;
 import com.stowbase.oauth2.enums.OAuth2Scope;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.resource.aspect.exception.ResourceLockErrorCode;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.data.ResourceIdentity;
 import com.stowbase.resource.dto.folder.FolderUploadDto;
 import com.stowbase.resource.exception.ResourceErrorCode;

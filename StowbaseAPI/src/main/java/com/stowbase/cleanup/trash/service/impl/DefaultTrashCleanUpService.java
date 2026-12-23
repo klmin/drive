@@ -1,8 +1,6 @@
 package com.stowbase.cleanup.trash.service.impl;
 
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.lookup.user.UserAuditLookupService;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.cleanup.trash.data.TrashCleanUpTargetsData;
 import com.stowbase.cleanup.trash.entity.TrashCleanUpEntity;
 import com.stowbase.cleanup.trash.query.TrashCleanUpByDateQuery;
@@ -18,6 +16,7 @@ import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
 import com.stowbase.postprocess.orchestrator.dto.PostProcessTrashDto;
 import com.stowbase.recent.query.RecentDeleteResourcesQuery;
 import com.stowbase.recent.repository.RecentRepository;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.contract.ResourceBrief;
 import com.stowbase.resource.enums.ResourceType;
 import com.stowbase.resource.query.ResourceDeleteSeqListQuery;
@@ -33,6 +32,7 @@ import com.stowbase.starred.query.StarredDeleteResourcesQuery;
 import com.stowbase.starred.repository.StarredRepository;
 import com.stowbase.trash.query.TrashDeleteResourcesQuery;
 import com.stowbase.trash.repository.TrashRepository;
+import com.stowbase.user.audit.UserAuditLookupService;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.service.UserService;
 import java.time.Instant;

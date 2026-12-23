@@ -6,12 +6,12 @@ import static org.mockito.Mockito.when;
 
 import com.stowbase.api.v1.folder.controller.FolderController;
 import com.stowbase.api.v1.folder.request.FolderRenameRequest;
-import com.stowbase.auditlog.service.ResourceAuditService;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.common.exception.ErrorCode;
 import com.stowbase.common.security.TenantContext;
 import com.stowbase.global.security.CustomUserDetails;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.dto.ResourceMoveDto;
 import com.stowbase.resource.dto.folder.FolderUploadDto;
 import com.stowbase.resource.enums.ResourceType;

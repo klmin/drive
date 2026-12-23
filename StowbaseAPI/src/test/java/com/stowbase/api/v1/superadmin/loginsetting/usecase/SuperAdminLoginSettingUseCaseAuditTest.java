@@ -5,13 +5,13 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.api.v1.superadmin.loginsetting.converter.SuperAdminLoginSettingRequestConverter;
 import com.stowbase.api.v1.superadmin.loginsetting.request.SuperAdminLoginSettingSaveRequest;
-import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
-import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.sso.provider.service.SsoProviderFindService;
 import com.stowbase.sso.provider.service.SsoProviderService;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingFindService;
 import com.stowbase.superadmin.loginsetting.service.SuperAdminLoginSettingService;
+import com.stowbase.systemconfig.audit.SettingAuditLookupService;
+import com.stowbase.systemconfig.audit.SettingAuditService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;

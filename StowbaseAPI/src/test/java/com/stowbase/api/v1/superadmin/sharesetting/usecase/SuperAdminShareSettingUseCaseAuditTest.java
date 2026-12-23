@@ -5,13 +5,13 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.api.v1.superadmin.sharesetting.converter.SuperAdminShareSettingRequestConverter;
 import com.stowbase.api.v1.superadmin.sharesetting.request.SuperAdminShareSettingSaveRequest;
-import com.stowbase.auditlog.lookup.setting.SettingAuditLookupService;
-import com.stowbase.auditlog.service.SettingAuditService;
 import com.stowbase.cleanup.share.global.service.GlobalShareReconcileService;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.share.setting.facade.ShareSettingFacade;
 import com.stowbase.share.setting.service.ShareSettingFindService;
 import com.stowbase.share.setting.service.ShareSettingService;
+import com.stowbase.systemconfig.audit.SettingAuditLookupService;
+import com.stowbase.systemconfig.audit.SettingAuditService;
 import com.stowbase.systemconfig.service.SystemConfigFindService;
 import com.stowbase.systemconfig.service.SystemConfigService;
 import com.stowbase.tenant.service.TenantFindService;

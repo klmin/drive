@@ -7,10 +7,10 @@ import static org.mockito.Mockito.verify;
 
 import com.stowbase.application.folder.command.FolderCreateCommand;
 import com.stowbase.application.folder.converter.FolderCommandConverter;
-import com.stowbase.auditlog.enums.EventName;
-import com.stowbase.auditlog.service.ResourceAuditService;
+import com.stowbase.audit.enums.EventName;
 import com.stowbase.common.AuditMockTest;
 import com.stowbase.postprocess.orchestrator.PostProcessingOrchestratorRetry;
+import com.stowbase.resource.audit.ResourceAuditService;
 import com.stowbase.resource.dto.folder.FolderUploadDto;
 import com.stowbase.resource.result.ResourceFolderCreateResult;
 import com.stowbase.resource.service.ResourceFindService;

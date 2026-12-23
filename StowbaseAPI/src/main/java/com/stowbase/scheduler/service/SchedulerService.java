@@ -1,6 +1,6 @@
 package com.stowbase.scheduler.service;
 
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.auth.token.service.TokenService;
 import com.stowbase.cleanup.storage.service.StorageDeletionProcessor;
 import com.stowbase.cleanup.trash.service.TrashCleanUpService;

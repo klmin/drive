@@ -8,9 +8,9 @@ import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 
-import com.stowbase.auditlog.service.UserAuditService;
 import com.stowbase.common.exception.ApiRuntimeException;
 import com.stowbase.storage.service.StorageService;
+import com.stowbase.user.audit.UserAuditService;
 import com.stowbase.user.data.UserDetailData;
 import com.stowbase.user.dto.UserUpdateDto;
 import com.stowbase.user.entity.User;

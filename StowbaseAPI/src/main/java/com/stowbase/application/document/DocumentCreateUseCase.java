@@ -3,7 +3,7 @@ package com.stowbase.application.document;
 import com.stowbase.application.document.command.DocumentCreateCommand;
 import com.stowbase.application.document.converter.DocumentCommandConverter;
 import com.stowbase.application.document.info.DocumentCreateInfo;
-import com.stowbase.auditlog.aspect.annotation.AuditLog;
+import com.stowbase.audit.aspect.annotation.AuditLog;
 import com.stowbase.document.service.DocumentService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
