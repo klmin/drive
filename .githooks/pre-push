@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # git pre-push: push 직전에 바뀐 쪽만 검사한다. 실패하면 push 가 취소된다.
-#   DriveAPI 변경  → spotlessCheck + test + jooqVerify (Testcontainers 라 Docker 필요. jooqVerify 는 스키마가 그대로면 Gradle 이 건너뛴다)
-#                    Docker 가 없으면 spotlessCheck + 컴파일만 하고 경고한다
+#   DriveAPI 변경  → spotlessCheck + 컴파일(테스트 코드 포함). 전체 테스트·jooqVerify 는 CI 가 돌린다(약 25분이라 두 번 돌리지 않는다)
 #   DriveFront·docs/openapi 변경 → API 생성 타입 drift + lint + typecheck + 단위 테스트 (node_modules 가 없으면 경고 후 건너뜀)
 #   그 밖(docs 등)만 바뀌면 아무것도 안 한다
 # 검사는 작업 트리에서 돌므로, 커밋하지 않은 변경이 있으면 막고, HEAD 가 아닌 커밋을 push 하면 건너뛴다
@@ -31,7 +30,7 @@ while read -r _ local_sha _ remote_sha; do
 done
 
 backend=false; frontend=false
-grep -qE '^(DriveAPI/|docs/openapi/|DriveInstaller/thinkfree/TFD/template/nginx/conf\.d/)' <<< "$changed" && backend=true   # docs/openapi 는 OpenApiExportTest, nginx 경로 정규식은 NginxBackendPathsTest 가 검사한다
+grep -qE '^DriveAPI/' <<< "$changed" && backend=true
 grep -qE '^(DriveFront/|docs/openapi/)' <<< "$changed" && frontend=true   # docs/openapi 는 프론트 생성 타입의 원천이다(drift 검사)
 if ! $backend && ! $frontend; then
   echo "[pre-push] DriveAPI·DriveFront 변경 없음 — 검사 생략"
@@ -56,13 +55,8 @@ if $backend; then
     echo "[pre-push] origin/main 이 없어 포맷 검사를 건너뛴다('git fetch origin main' 하면 검사된다)" >&2
     spotless=""
   fi
-  if docker info >/dev/null 2>&1; then
-    echo "[pre-push] DriveAPI: ${spotless:+spotlessCheck + }test + jooqVerify"
-    ./gradlew -q $spotless test jooqVerify
-  else
-    echo "[pre-push] DriveAPI: Docker 가 없어 테스트는 건너뛰고 ${spotless:+spotlessCheck + }컴파일만 한다(테스트는 CI 에서)" >&2
-    ./gradlew -q $spotless compileJava compileTestJava
-  fi
+  echo "[pre-push] DriveAPI: ${spotless:+spotlessCheck + }컴파일(테스트는 CI 에서)"
+  ./gradlew -q $spotless compileJava compileTestJava
 fi
 
 if $frontend; then

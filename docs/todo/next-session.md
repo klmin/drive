@@ -194,7 +194,7 @@
   - 문서에 "PR #N 완료"라고 쓰면, #N 이 아직 main 에 없을 때 Codex 가 지적한다(#66). 코드 PR 을 먼저 머지하고 문서 브랜치를 그 위로 올린다.
 - **머지**: 사용자가 그 PR 에 대해 머지를 승인했을 때만 한다(PR 마다 따로 승인). "리뷰 통과하면 머지"로 승인받았으면 Codex 지적 0건 + CI 전부 성공일 때만 머지한다.
 - **CI 체크**: `ci.yml` 의 `backend`(DriveAPI 변경 시 `./gradlew test bootJar`)·`frontend`(DriveFront 변경 시 lint·`node --test`·build)·`ci-passed`(둘을 묶은 결과 — main Ruleset 필수 체크, PR 필수·직접 push 불가), `Analyze (java-kotlin)`·`Analyze (javascript-typescript)`(CodeQL), `request-review`(Codex 요청).
-  - 저장소가 private 이고 Actions 예산이 $0 이라 월 무료 시간(2,000분)을 다 쓰면 CI 가 "recent account payments have failed or your spending limit needs to be increased" 로 1초 만에 실패한다(과금 없음, 코드 문제 아님). 2026-11 에는 CodeQL(PR마다 Java·JS 2개 잡)이 대부분을 썼다. 그때는 로컬 전체 테스트로 확인한다.
+  - 저장소가 public 이라 표준 러너(`ubuntu-latest`)의 Actions 시간은 무료다. private 으로 바꾸면 월 무료 시간(2,000분) 한도가 생기고, 다 쓰면 CI 가 "recent account payments have failed or your spending limit needs to be increased" 로 1초 만에 실패한다(코드 문제 아님). 그때는 로컬에서 `./gradlew test jooqVerify` 를 직접 돌려 확인한다(pre-push 는 포맷·컴파일만 본다).
 - **CodeQL**: 미검토 발견이 1건이라도 있으면 체크가 실패한다. 검토를 마친 발견은 `.github/codeql-accepted.json` 에 규칙·파일·이유로 적으면 실패에서 빠진다(#90, 2026-11-23 검토한 7건 등록). PR 실행은 바뀐 줄의 발견만 보고, 전체는 main push·주간 실행에서 본다. 결과는 Actions 실행의 SARIF 아티팩트(`codeql-sarif-java-kotlin`)로 본다(`gh run download <run> -D <dir>`). 사용자 입력(헤더·URI·요청 값·예외 문자열)을 로그에 넣을 때는 `com.thinkfree.drive.util.LogSafe.of(...)` 로 감싼다. CSRF 규칙은 오탐이라 제외했다.
 - **프론트 오류 응답 모양**: `api.js` 는 오류 때 서버 본문(`ApiExceptionResponse`: `result, code, errorCode, message`)을 돌려준다. HTTP 상태는 `res.code` 로 보고, **`res.status` 는 없다**.
 - **잠금 순서 규칙**(쓰기 경로를 새로 만들면 반드시): 소유자 사용자 행 → 이름 정할 자리(부모 폴더) → 대상 → 하위. 리소스 행 뒤에 사용자 행을 잡으면 교착이 생긴다(PR #27). as-built §4.

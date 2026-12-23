@@ -20,4 +20,4 @@ description: Drive MCP 서버에 새 도구(@Tool)를 추가하거나 기존 MCP
 6. 응답은 MapStruct 변환기(`mcp/tool/converter/`)로 전용 응답 record 를 만든다. 엔티티나 내부 Info 를 그대로 내보내지 않는다.
 7. 권한이 없으면 실행하지 않고 거절 사유를 돌려준다(에이전트가 사용자에게 설명할 수 있게).
 8. 테스트: 역할별 통과·거부, `mcp:write` scope 없는 토큰 거부, 다른 테넌트·권한 없는 리소스 거부. 참고: `mcp/security/McpToolRoleAspectTest`.
-9. `cd DriveAPI && ./gradlew test`
+9. `cd DriveAPI && ./gradlew test --tests '<관련 테스트>'` — 전체 테스트는 CI 가 돌린다

@@ -12,7 +12,7 @@
 | 훅 테스트 | `test-hooks.sh` 208건, CI `hooks` 잡 |
 | 서브에이전트 | `reviewer`(커밋 전 리뷰, 수정 금지), `security-reviewer`(테넌트 격리·권한 등 보안만, 해당 변경에서 `reviewer` 와 병렬) |
 | 스킬 | add-api-endpoint, add-mcp-tool, add-message, add-migration, concurrency-repro, run-load-test, steward(PR 진행) |
-| git 훅 | `.githooks/pre-push`(바뀐 쪽만) — 백엔드: spotlessCheck·test·jooqVerify(Docker 가 없으면 spotlessCheck·컴파일만), 프론트: lint·`node --test`(build 없음) |
+| git 훅 | `.githooks/pre-push`(바뀐 쪽만) — 백엔드: spotlessCheck·컴파일(전체 테스트·jooqVerify 는 CI), 프론트: lint·`node --test`(build 없음) |
 | CI | changes 필터 → backend(마이그레이션 수정 검사·spotless·test·bootJar·jooqVerify) / frontend / hooks → `ci-passed`, CodeQL, 의존성 잠금 |
 | Codex | PR 열기·Ready 때 자동 리뷰 + `codex-review-on-push.yml`(push 마다 `@codex review`) |
 
