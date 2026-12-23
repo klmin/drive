@@ -148,12 +148,14 @@ class S3StorageServiceMultipartContractTest {
         String uploadId = storage.createMultipartUpload(key, "application/octet-stream");
 
         InputStream in = new ByteArrayInputStream(data);
-        storage.uploadPart(key, uploadId, 1, in, PART);
-        storage.uploadPart(key, uploadId, 2, in, PART);
-        storage.uploadPart(key, uploadId, 3, in, 7);
-
-        List<StoragePart> parts = storage.listParts(key, uploadId);
-        assertThat(parts).extracting(StoragePart::size).containsExactly((long) PART, (long) PART, 7L);
+        // 운영 경로(UploadSessionWriter)처럼 uploadPart 가 돌려준 ETag 로 조립한다
+        List<StoragePart> parts = List.of(
+                new StoragePart(1, storage.uploadPart(key, uploadId, 1, in, PART), PART),
+                new StoragePart(2, storage.uploadPart(key, uploadId, 2, in, PART), PART),
+                new StoragePart(3, storage.uploadPart(key, uploadId, 3, in, 7), 7));
+        assertThat(storage.listParts(key, uploadId))
+                .extracting(StoragePart::size)
+                .containsExactly((long) PART, (long) PART, 7L);
 
         storage.completeMultipartUpload(key, uploadId, parts);
         assertThat(readAll(key)).isEqualTo(data);
