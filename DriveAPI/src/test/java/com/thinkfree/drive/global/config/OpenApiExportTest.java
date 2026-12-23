@@ -66,7 +66,7 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>
  * 두 가지로 돈다.
  * <ul>
- *   <li>평소 테스트({@code ./gradlew test}, CI·pre-push): 커밋된 파일이 지금 코드로 만든 문서와 같은지 검사한다 — 컨트롤러·DTO 를 바꾸고
+ *   <li>평소 테스트({@code ./gradlew test}, CI): 커밋된 파일이 지금 코드로 만든 문서와 같은지 검사한다 — 컨트롤러·DTO 를 바꾸고
  *       문서를 다시 내보내지 않으면 실패한다</li>
  *   <li>{@code ./gradlew openapiExport}({@code openapi.export=true}): 파일을 쓴다</li>
  * </ul>
