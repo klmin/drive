@@ -2180,7 +2180,8 @@
     },
     "adminDocumentAi": {
         "description": "Ofrece resúmenes con IA, Pregunta a tu unidad (preguntas y respuestas) y búsqueda en el contenido de los archivos.\nSi se activa, el texto relevante se envía al servicio de IA configurado en el servidor cuando los usuarios piden un resumen o hacen una pregunta.",
-        "unavailable": "La IA de documentos está desactivada en este servidor. Contacta con el administrador del servidor (DRIVE_DOCUMENT_ENABLED).",
+        "searchOnly": "Este servidor no tiene configurado un servicio de IA, así que solo está disponible la búsqueda en el contenido. Los resúmenes y las preguntas estarán disponibles cuando el administrador del servidor lo configure y ejecutes 'Indexar archivos existentes'.",
+        "enableSearchOnlyConfirm": "Si se activa, el texto de los archivos se indexa para la búsqueda. Si más adelante se configura un servicio de IA en el servidor, el texto se enviará a ese servicio para la indexación, los resúmenes y las preguntas.",
         "field": "Usar IA de documentos",
         "fieldDesc": "Desactivada por defecto. Se indexan los archivos subidos o modificados después de activarla; usa 'Indexar archivos existentes' para el resto.",
         "saveConfirmTitle": "¿Guardar la configuración de IA de documentos?",
@@ -2235,7 +2236,6 @@
     },
     "adminMalware": {
         "description": "Los archivos subidos o modificados se analizan en el servidor en busca de malware.\nLos archivos con malware no se pueden abrir, descargar ni copiar, y se avisa al propietario, a quien lo subió y a los administradores.",
-        "unavailable": "El análisis de malware está desactivado en este servidor. Contacta con el administrador del servidor (DRIVE_MALWARE_ENABLED).",
         "scan": "Análisis de malware",
         "scanDesc": "Activado de forma predeterminada. Si se desactiva, los archivos nuevos no se analizan, pero los archivos con malware ya detectado siguen bloqueados.",
         "blockUnscanned": "Bloquear archivos antes del análisis",
@@ -2271,7 +2271,6 @@
     },
     "adminPii": {
         "description": "Busca números de registro de residente y de extranjero, licencia de conducir, pasaporte, tarjeta y cuenta bancaria, y datos de contacto en el texto de los archivos subidos o modificados.\nLos números nunca se guardan, solo el recuento por tipo. El texto no sale del servidor.",
-        "unavailable": "La detección de datos personales no está disponible en este servidor. Póngase en contacto con el administrador del servidor (DRIVE_DOCUMENT_ENABLED).",
         "scan": "Detección de datos personales",
         "scanDesc": "Desactivada de forma predeterminada. Al activarla se extrae el texto de todos los archivos, lo que aumenta la carga del servidor.",
         "sharePolicy": "Compartir fuera de la organización",

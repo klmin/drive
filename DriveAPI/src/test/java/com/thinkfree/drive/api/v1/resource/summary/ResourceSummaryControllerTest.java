@@ -1,5 +1,8 @@
 package com.thinkfree.drive.api.v1.resource.summary;
 
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.common.DriveFixtures;
 import com.thinkfree.drive.config.security.WithMockUserCustom;
@@ -8,13 +11,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Map;
-
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * 요약 API 권한 — 보기 권한이 있어야 서비스까지 간다. 기본 테스트 컨텍스트는 문서 AI 가 꺼져 있어(빈 없음)
@@ -38,7 +36,7 @@ class ResourceSummaryControllerTest extends AbstractMvcTest {
 
         mockMvcPerform(withHost(MockMvcRequestBuilders.get("/api/v1/resources/{seq}/summary", file)))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.message").value("문서 AI 기능이 서버에서 꺼져 있습니다."));
+                .andExpect(jsonPath("$.message").value("서버에 AI 서비스가 설정되어 있지 않습니다."));
     }
 
     @Test
@@ -48,7 +46,8 @@ class ResourceSummaryControllerTest extends AbstractMvcTest {
         long file = fixtures.file(owner, null, "shared.txt");
         fixtures.shareWith(owner, file, DriveFixtures.ADMIN, DriveFixtures.Perm.VIEW);
 
-        mockMvcPerform(withHost(MockMvcRequestBuilders.post("/api/v1/resources/{seq}/summary", file).param("ss", String.valueOf(owner))))
+        mockMvcPerform(withHost(MockMvcRequestBuilders.post("/api/v1/resources/{seq}/summary", file)
+                        .param("ss", String.valueOf(owner))))
                 .andExpect(status().isServiceUnavailable());
     }
 
@@ -58,7 +57,8 @@ class ResourceSummaryControllerTest extends AbstractMvcTest {
         int owner = fixtures.user(DriveFixtures.DEFAULT_TENANT, RoleType.USER, "owner");
         long file = fixtures.file(owner, null, "private.txt");
 
-        mockMvcPerform(withHost(MockMvcRequestBuilders.post("/api/v1/resources/{seq}/summary", file).param("ss", String.valueOf(owner))))
+        mockMvcPerform(withHost(MockMvcRequestBuilders.post("/api/v1/resources/{seq}/summary", file)
+                        .param("ss", String.valueOf(owner))))
                 .andExpect(status().isForbidden());
     }
 }

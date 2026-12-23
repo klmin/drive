@@ -11,10 +11,7 @@ import com.thinkfree.drive.global.security.TenantContext;
 import com.thinkfree.drive.systemconfig.service.SystemConfigFindService;
 import com.thinkfree.drive.systemconfig.service.SystemConfigService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
-
-import java.util.Map;
 
 /** 테넌트 관리자 — 문서 AI opt-in·상태·백필. 모두 요청자 테넌트(TenantContext) 범위 */
 @Service
@@ -26,13 +23,13 @@ public class AdminDocumentAiUseCase {
     private final SystemConfigService systemConfigService;
     private final DocumentAiTenantPolicy tenantPolicy;
     private final DocumentRepository documentRepository;
-    private final ObjectProvider<DocumentBackfillService> backfillService;
+    private final DocumentBackfillService backfillService;
 
     public DocumentAiStatusResponse status() {
         Integer tenantSeq = TenantContext.getOrThrow();
         boolean enabled = systemConfigFindService.isDocumentAiEnabled(tenantSeq);
-        return new DocumentAiStatusResponse(property.enabled(), enabled,
-                                            property.enabled() ? documentRepository.countByStatusOfTenant(tenantSeq) : Map.of());
+        return new DocumentAiStatusResponse(
+                property.embedding().isConfigured(), enabled, documentRepository.countByStatusOfTenant(tenantSeq));
     }
 
     public void update(boolean enabled, int requestUserSeq) {
@@ -44,13 +41,9 @@ public class AdminDocumentAiUseCase {
     /** 기존 파일 일괄 투입(비동기) — 켜져 있어야 한다 */
     public void backfill() {
         Integer tenantSeq = TenantContext.getOrThrow();
-        var service = backfillService.getIfAvailable();
-        if (service == null) {
-            throw ApiRuntimeException.type(DocumentAiErrorCode.DISABLED);
-        }
         if (!systemConfigFindService.isDocumentAiEnabled(tenantSeq)) {
             throw ApiRuntimeException.type(DocumentAiErrorCode.TENANT_DISABLED);
         }
-        service.enqueueTenantAsync(tenantSeq);
+        backfillService.enqueueTenantAsync(tenantSeq);
     }
 }

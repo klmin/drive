@@ -1,6 +1,5 @@
 package com.thinkfree.drive.outbox.service;
 
-import com.thinkfree.drive.outbox.OutboxActivation;
 import com.thinkfree.drive.outbox.model.OutboxMessage;
 import com.thinkfree.drive.outbox.properties.OutboxProperty;
 import com.thinkfree.drive.outbox.publisher.OutboxPublisher;
@@ -9,15 +8,13 @@ import com.thinkfree.drive.scheduler.annotation.ConditionalOnBatchScheduler;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.time.Instant;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
-
-import java.time.Instant;
-import java.util.List;
 
 /**
  * outbox → 브로커 relay. ShedLock 으로 한 WAS 만 돈다 — 발행 순서가 outbox_seq 순서로 유지된다.
@@ -28,7 +25,6 @@ import java.util.List;
 @Slf4j
 @Component
 @ConditionalOnBatchScheduler
-@ConditionalOnExpression(OutboxActivation.EXPRESSION)
 public class OutboxRelay {
 
     private static final int PURGE_BATCH_SIZE = 5_000;
@@ -39,16 +35,22 @@ public class OutboxRelay {
     private final TransactionTemplate tx;
     private final Counter publishedCounter;
 
-    public OutboxRelay(OutboxRepository outboxRepository, OutboxPublisher outboxPublisher, OutboxProperty property,
-                       TransactionTemplate tx, MeterRegistry meterRegistry) {
+    public OutboxRelay(
+            OutboxRepository outboxRepository,
+            OutboxPublisher outboxPublisher,
+            OutboxProperty property,
+            TransactionTemplate tx,
+            MeterRegistry meterRegistry) {
         this.outboxRepository = outboxRepository;
         this.outboxPublisher = outboxPublisher;
         this.property = property;
         this.tx = tx;
-        this.publishedCounter = Counter.builder("drive.outbox.published").description("Kafka 로 발행한 outbox 이벤트 수").register(meterRegistry);
+        this.publishedCounter = Counter.builder("drive.outbox.published")
+                .description("Kafka 로 발행한 outbox 이벤트 수")
+                .register(meterRegistry);
         Gauge.builder("drive.outbox.unpublished", outboxRepository, OutboxRepository::countUnpublished)
-             .description("미발행 outbox 이벤트 수")
-             .register(meterRegistry);
+                .description("미발행 outbox 이벤트 수")
+                .register(meterRegistry);
     }
 
     /**

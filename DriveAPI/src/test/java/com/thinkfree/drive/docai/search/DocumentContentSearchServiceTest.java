@@ -1,24 +1,27 @@
 package com.thinkfree.drive.docai.search;
 
-import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import com.thinkfree.drive.docai.index.FileMatch;
-import com.thinkfree.drive.docai.index.SearchIndex;
-import com.thinkfree.drive.docai.repository.DocumentRepository;
-import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.web.client.ResourceAccessException;
-
-import java.util.List;
-import java.util.Set;
-
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+
+import com.thinkfree.drive.docai.config.DocumentAiProperty;
+import com.thinkfree.drive.docai.index.FileMatch;
+import com.thinkfree.drive.docai.index.SearchIndex;
+import com.thinkfree.drive.docai.qa.DocumentAccessGuard;
+import com.thinkfree.drive.docai.repository.DocumentRepository;
+import com.thinkfree.drive.docai.tenant.DocumentAiTenantPolicy;
+import com.thinkfree.drive.partition.PartitionKey;
+import java.util.Collection;
+import java.util.List;
+import java.util.Set;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.web.client.ResourceAccessException;
 
 class DocumentContentSearchServiceTest {
 
@@ -26,8 +29,12 @@ class DocumentContentSearchServiceTest {
     private final SearchIndex index = mock(SearchIndex.class);
     private final DocumentAiTenantPolicy tenantPolicy = mock(DocumentAiTenantPolicy.class);
 
+    private final DocumentAccessGuard accessGuard = mock(DocumentAccessGuard.class);
+
     @BeforeEach
     void setUp() {
+        when(accessGuard.viewable(anyInt(), any()))
+                .thenAnswer(i -> Set.copyOf(i.<Collection<PartitionKey>>getArgument(1)));
         when(repository.findTenantSeq(10)).thenReturn(1);
         when(repository.findSharedRoots(10)).thenReturn(Set.of());
         when(tenantPolicy.isEnabled(1)).thenReturn(true);
@@ -35,13 +42,23 @@ class DocumentContentSearchServiceTest {
 
     @Test
     void 점수_순서대로_파일과_하이라이트를_준다() {
-        when(index.matchFiles(eq("보고서"), any(), eq(50))).thenReturn(List.of(new FileMatch(10, 2, "<em>보고서</em>"), new FileMatch(10, 1, null)));
+        when(index.matchFiles(eq("보고서"), any(), eq(50)))
+                .thenReturn(List.of(new FileMatch(10, 2, "<em>보고서</em>"), new FileMatch(10, 1, null)));
 
         var result = service(true).search(10, " 보고서 ");
 
         assertThat(result.keySet()).containsExactly(2L, 1L);
         assertThat(result.get(2L)).isEqualTo("<em>보고서</em>");
         assertThat(result.get(1L)).isNull();
+    }
+
+    @Test
+    void 볼_수_없는_파일은_본문이_맞아도_뺀다() {
+        when(index.matchFiles(any(), any(), anyInt()))
+                .thenReturn(List.of(new FileMatch(20, 1, "막힌 본문"), new FileMatch(20, 2, "열린 본문")));
+        doReturn(Set.of(new PartitionKey(20, 2))).when(accessGuard).viewable(eq(10), any());
+
+        assertThat(service(true).search(10, "본문")).containsOnlyKeys(2L);
     }
 
     @Test
@@ -61,6 +78,7 @@ class DocumentContentSearchServiceTest {
     }
 
     private DocumentContentSearchService service(boolean enabled) {
-        return new DocumentContentSearchService(repository, index, tenantPolicy, new DocumentAiProperty.Search(enabled, 50));
+        return new DocumentContentSearchService(
+                repository, index, accessGuard, tenantPolicy, new DocumentAiProperty.Search(enabled, 50));
     }
 }

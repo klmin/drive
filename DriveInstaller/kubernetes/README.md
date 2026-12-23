@@ -69,6 +69,7 @@ Super Admin 누락/비활성, 연결 종료를 확인합니다.
 
 초기화 성공은 DB 준비만 의미합니다. Drive WAS에는 스토리지·라이선스 설정도 필요합니다.
 Redis는 필수입니다(`DRIVE_REDIS_HOST` 등). 캐시 무효화·로그아웃 토큰·요청 수 제한·SSO 세션 토큰을 WAS끼리 맞추는 데 쓰며, `maxmemory-policy noeviction`으로 둡니다. 설치기는 Redis를 띄우지 않으므로 따로 준비합니다. Redis 상태는 health에 넣지 않으므로 프로브에 영향이 없습니다(DriveAPI/ENV_VARIABLES.md §5).
+Kafka·OpenSearch·ClamAV(clamd)도 필수입니다(`DRIVE_KAFKA_BOOTSTRAP_SERVERS`, `DRIVE_OPENSEARCH_URL`, `DRIVE_CLAMD_HOST`). 본문 검색·민감정보 탐지·악성코드 검사에 쓰며, 설치기는 띄우지 않으므로 따로 준비합니다. ClamAV는 시그니처를 다시 읽을 때 메모리를 약 2GB까지 쓰므로 한도를 2.5GB로 둡니다. 브로커가 3대 이상이면 `DRIVE_DOCUMENT_TOPIC_REPLICAS=3`으로 둡니다. 셋 모두 health에 넣지 않으며, 장애 중에도 업로드·내려받기는 계속됩니다(DriveAPI/ENV_VARIABLES.md §5-1·5-2).
 Drive의 DRIVE_SUPER_ADMIN_EXTERNAL_API_KEY와 Developers의 비밀 설정에 같은 키를 제공합니다.
 initContainer에는 이 키가 필요 없습니다. API Key 호출 경로는 /api/public/v1/super-admin/...입니다.
 

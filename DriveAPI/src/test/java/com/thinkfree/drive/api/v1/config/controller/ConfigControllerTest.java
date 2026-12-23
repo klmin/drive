@@ -1,17 +1,20 @@
 package com.thinkfree.drive.api.v1.config.controller;
 
-import tools.jackson.core.type.TypeReference;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.thinkfree.drive.abstracts.AbstractMvcTest;
 import com.thinkfree.drive.api.response.ApiResponse;
-import com.thinkfree.drive.api.v1.config.response.OfficeResponse;
 import com.thinkfree.drive.api.v1.config.response.ClientConfigResponse;
 import com.thinkfree.drive.api.v1.config.response.FileSizeLimitResponse;
+import com.thinkfree.drive.api.v1.config.response.OfficeResponse;
 import com.thinkfree.drive.api.v1.config.response.TenantConfigResponse;
 import com.thinkfree.drive.common.DriveFixtures;
+import com.thinkfree.drive.config.security.WithMockUserCustom;
 import com.thinkfree.drive.license.exception.ResultCode;
 import com.thinkfree.drive.tenant.enums.TenantType;
 import com.thinkfree.drive.tenant.enums.TenantUserMode;
-import com.thinkfree.drive.config.security.WithMockUserCustom;
+import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -19,11 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import tools.jackson.core.type.TypeReference;
 
 @Slf4j
 @WithMockUserCustom(roles = "ROLE_USER")
@@ -39,24 +38,26 @@ class ConfigControllerTest extends AbstractMvcTest {
 
     @Test
     void getFileSizeLimit() {
-        ApiResponse<FileSizeLimitResponse> response = getForObject("file-size-limit", null, new TypeReference<>() {}, status().isOk());
+        ApiResponse<FileSizeLimitResponse> response =
+                getForObject("file-size-limit", null, new TypeReference<>() {}, status().isOk());
         Assertions.assertNotNull(response);
         Assertions.assertEquals(OK.value(), response.getCode());
     }
 
     @Test
-    void getOfficeConfig(){
-        ApiResponse<OfficeResponse> response = getForObject("office", null, new TypeReference<>(){}, status().isOk());
+    void getOfficeConfig() {
+        ApiResponse<OfficeResponse> response = getForObject("office", null, new TypeReference<>() {}, status().isOk());
         Assertions.assertNotNull(response.getData());
         assertEquals(OK.value(), response.getCode());
     }
-    
+
     @Test
-    void getClientConfig(){
-        ApiResponse<ClientConfigResponse> response = getForObject(null, null, new TypeReference<>(){}, status().isOk());
+    void getClientConfig() {
+        ApiResponse<ClientConfigResponse> response =
+                getForObject(null, null, new TypeReference<>() {}, status().isOk());
         Assertions.assertNotNull(response.getData());
         Assertions.assertNotNull(response.getData().officeStatus());
-        Assertions.assertFalse(response.getData().documentAiStatus());   // 서버(drive.document.enabled)·테넌트 모두 기본 꺼짐
+        Assertions.assertFalse(response.getData().documentAiStatus()); // 테스트 서버에는 LLM 이 없고 테넌트도 기본 꺼짐
         Assertions.assertFalse(response.getData().assistantSearchStatus());
         assertEquals(OK.value(), response.getCode());
     }
@@ -64,7 +65,8 @@ class ConfigControllerTest extends AbstractMvcTest {
     /** 기본 테넌트(설치 시드)는 SELF_MANAGED + MULTI */
     @Test
     void getTenantConfig() {
-        ApiResponse<TenantConfigResponse> response = getForObject("tenant", null, new TypeReference<>(){}, status().isOk());
+        ApiResponse<TenantConfigResponse> response =
+                getForObject("tenant", null, new TypeReference<>() {}, status().isOk());
         assertEquals(OK.value(), response.getCode());
         assertEquals(TenantType.SELF_MANAGED, response.getData().tenantType());
         assertEquals(TenantUserMode.MULTI, response.getData().userMode());
@@ -80,9 +82,13 @@ class ConfigControllerTest extends AbstractMvcTest {
     @Test
     @Transactional
     void getLicenseStatus() {
-        DriveFixtures.of(jdbc).license(DriveFixtures.DEFAULT_TENANT, "files/TFD_Thinkfree_Production_SEAT1000-PWL-AUTH-STATS_20261017-20261029.tfl");
+        DriveFixtures.of(jdbc)
+                .license(
+                        DriveFixtures.DEFAULT_TENANT,
+                        "files/TFD_Thinkfree_Production_SEAT1000-PWL-AUTH-STATS_20261017-20261029.tfl");
 
-        Map<String, Object> response = getForObject("license-status", null, new TypeReference<>(){}, status().isBadRequest());
+        Map<String, Object> response =
+                getForObject("license-status", null, new TypeReference<>() {}, status().isBadRequest());
 
         Assertions.assertNotNull(response);
         assertEquals(ResultCode.LICENSE_FILE_NOT_VALID_FORMAT.getCode(), response.get("code"));
@@ -92,7 +98,8 @@ class ConfigControllerTest extends AbstractMvcTest {
     /** 라이선스가 없으면 404 + LICENSE_FILE_NOT_EXIST */
     @Test
     void getLicenseStatus_notRegistered() {
-        Map<String, Object> response = getForObject("license-status", null, new TypeReference<>(){}, status().isNotFound());
+        Map<String, Object> response =
+                getForObject("license-status", null, new TypeReference<>() {}, status().isNotFound());
 
         assertEquals(ResultCode.LICENSE_FILE_NOT_EXIST.name(), response.get("error"));
     }
