@@ -23,10 +23,10 @@ import com.thinkfree.drive.malware.model.MalwareScanStatus;
 import com.thinkfree.drive.malware.repository.MalwareScanRepository;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.service.OutboxAppender;
+import com.thinkfree.drive.render.RenderProcessException;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.thumbnail.model.Thumbnail;
 import com.thinkfree.drive.thumbnail.model.ThumbnailStatus;
-import com.thinkfree.drive.thumbnail.render.ThumbnailProcessException;
 import com.thinkfree.drive.thumbnail.render.ThumbnailRenderer;
 import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository;
 import com.thinkfree.drive.thumbnail.service.ThumbnailGenerator;
@@ -240,11 +240,11 @@ class ThumbnailIntegrationTest {
     @Test
     void 프로세스를_매번_죽이는_파일은_세_번에서_포기한다() throws Exception {
         File file = file("killer.png", png());
-        doThrow(new ThumbnailProcessException(134)).when(renderer).render(any(), eq("png"));
+        doThrow(new RenderProcessException(134)).when(renderer).render(any(), eq("png"));
         try {
             for (int i = 0; i < 3; i++) {
                 assertThatThrownBy(() -> generator.generate(user, file.seq()))
-                        .isInstanceOf(ThumbnailProcessException.class);
+                        .isInstanceOf(RenderProcessException.class);
             }
             generator.generate(user, file.seq());
         } finally {

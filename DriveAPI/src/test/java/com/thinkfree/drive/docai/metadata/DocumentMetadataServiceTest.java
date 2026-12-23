@@ -13,6 +13,8 @@ import static org.mockito.Mockito.when;
 
 import com.thinkfree.drive.docai.index.SearchIndex;
 import com.thinkfree.drive.docai.metrics.DocumentAiMetrics;
+import com.thinkfree.drive.docai.model.DocumentIndexState;
+import com.thinkfree.drive.docai.model.DocumentIndexStatus;
 import com.thinkfree.drive.docai.repository.DocumentRepository;
 import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.source.DocumentSourceReader;
@@ -37,9 +39,10 @@ class DocumentMetadataServiceTest {
     private final DocumentSourceReader sourceReader = mock(DocumentSourceReader.class);
     private final DocumentRepository repository = mock(DocumentRepository.class);
     private final SearchIndex index = mock(SearchIndex.class);
+    private final OutboxAppender outbox = mock(OutboxAppender.class);
     private final TransactionTemplate tx = mock(TransactionTemplate.class);
-    private final DocumentMetadataService service = new DocumentMetadataService(
-            sourceReader, repository, index, mock(OutboxAppender.class), tx, mock(DocumentAiMetrics.class));
+    private final DocumentMetadataService service =
+            new DocumentMetadataService(sourceReader, repository, index, outbox, tx, mock(DocumentAiMetrics.class));
 
     @BeforeEach
     void setUp() {
@@ -87,6 +90,18 @@ class DocumentMetadataServiceTest {
         service.apply(message(OutboxEvent.trashed(USER, 1)));
 
         verify(index).deleteResources(List.of(1L));
+    }
+
+    @Test
+    void OCR_을_기다리던_파일은_복원해도_대기열에_그대로_있다() {
+        when(sourceReader.find(anyInt(), anyLong())).thenReturn(Optional.of(file(false)));
+        when(repository.lockIndex(USER, 1))
+                .thenReturn(Optional.of(new DocumentIndexState(
+                        USER, 1, 1, "key", DocumentIndexStatus.PENDING, 0, 0, false, null, null, 1)));
+
+        service.apply(message(OutboxEvent.restored(USER, 1)));
+
+        verify(outbox).appendAll(List.of());
     }
 
     private static DocumentSource file(boolean deleted) {

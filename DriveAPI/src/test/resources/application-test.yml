@@ -97,6 +97,8 @@ drive:
   document:
     worker:
       enabled: false
+    ocr: # tesseract 유무에 따라 결과가 갈리지 않게 — OCR 테스트가 따로 켠다
+      enabled: false
   malware:
     worker:
       enabled: false

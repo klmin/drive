@@ -3,6 +3,7 @@ package com.thinkfree.drive.thumbnail.render;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.thinkfree.drive.render.RenderException;
 import com.thinkfree.drive.thumbnail.config.ThumbnailProperty;
 import java.awt.Color;
 import java.awt.image.BufferedImage;
@@ -138,9 +139,8 @@ class ThumbnailRendererTest {
         assertUnavailable(image(1_001, 1_000, Color.RED, "png"), "png", "TOO_MANY_PIXELS");
         assertUnavailable("not an image".getBytes(), "jpg", "UNKNOWN_FORMAT");
         byte[] cut = image(500, 500, Color.RED, "png");
-        assertThatThrownBy(() -> render(Arrays.copyOf(cut, 60), "png")).isInstanceOf(ThumbnailRenderException.class);
-        assertThatThrownBy(() -> render("%PDF-1.7 broken".getBytes(), "pdf"))
-                .isInstanceOf(ThumbnailRenderException.class);
+        assertThatThrownBy(() -> render(Arrays.copyOf(cut, 60), "png")).isInstanceOf(RenderException.class);
+        assertThatThrownBy(() -> render("%PDF-1.7 broken".getBytes(), "pdf")).isInstanceOf(RenderException.class);
     }
 
     @Test
@@ -149,10 +149,10 @@ class ThumbnailRendererTest {
         Path image = Files.write(dir.resolve("image"), image(10, 10, Color.RED, "png"));
 
         assertThatThrownBy(() -> renderer(Duration.ofSeconds(30), 64).render(bomb, "png"))
-                .isInstanceOf(ThumbnailRenderException.class)
+                .isInstanceOf(RenderException.class)
                 .hasMessage("OUT_OF_MEMORY");
         assertThatThrownBy(() -> renderer(Duration.ofMillis(1), 64).render(image, "png"))
-                .isInstanceOf(ThumbnailRenderException.class)
+                .isInstanceOf(RenderException.class)
                 .hasMessage("TIMEOUT");
     }
 
@@ -238,7 +238,7 @@ class ThumbnailRendererTest {
 
     private void assertUnavailable(byte[] source, String ext, String reason) {
         assertThatThrownBy(() -> render(source, ext))
-                .isInstanceOf(ThumbnailRenderException.class)
+                .isInstanceOf(RenderException.class)
                 .hasMessage(reason);
     }
 

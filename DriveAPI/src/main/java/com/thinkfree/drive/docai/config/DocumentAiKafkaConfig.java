@@ -36,7 +36,7 @@ public class DocumentAiKafkaConfig {
         return new KafkaAdmin.NewTopics(topics(property.topic()).toArray(NewTopic[]::new));
     }
 
-    /** 단계 토픽 3개와 각각의 DLQ */
+    /** 단계 토픽와 각각의 DLQ */
     static List<NewTopic> topics(DocumentAiProperty.Topic topic) {
         return Stream.of(OutboxTopics.RESOURCE_CONTENT, OutboxTopics.RESOURCE_METADATA, OutboxTopics.DOCUMENT_EXTRACTED)
                 .flatMap(name -> Stream.of(builder(name, topic).build(), dlq(name, topic)))

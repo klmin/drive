@@ -444,6 +444,13 @@ drive:
       max-file-size: ${DRIVE_DOCUMENT_EXTRACT_MAX_FILE_SIZE:50MB}
       write-limit: ${DRIVE_DOCUMENT_EXTRACT_WRITE_LIMIT:2000000}
       timeout: ${DRIVE_DOCUMENT_EXTRACT_TIMEOUT:60s}
+    # 이미지·스캔 PDF 의 글자 읽기(tesseract). 명령이나 언어 팩이 없는 서버면 경고만 남기고 쓰지 않는다
+    ocr:
+      enabled: ${DRIVE_DOCUMENT_OCR_ENABLED:true}
+      languages: ${DRIVE_DOCUMENT_OCR_LANGUAGES:kor+eng}
+      max-pages: ${DRIVE_DOCUMENT_OCR_MAX_PAGES:30}
+      timeout: ${DRIVE_DOCUMENT_OCR_TIMEOUT:5m}
+      concurrency: ${DRIVE_DOCUMENT_OCR_CONCURRENCY:1}
     chunk:
       size-tokens: 800
       overlap-tokens: 100

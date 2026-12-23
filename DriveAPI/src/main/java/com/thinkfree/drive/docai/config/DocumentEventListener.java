@@ -6,15 +6,14 @@ import com.thinkfree.drive.docai.metadata.DocumentMetadataService;
 import com.thinkfree.drive.outbox.model.OutboxEvent;
 import com.thinkfree.drive.outbox.model.OutboxMessage;
 import com.thinkfree.drive.outbox.model.OutboxTopics;
+import java.util.function.Consumer;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import tools.jackson.databind.json.JsonMapper;
 
-import java.util.function.Consumer;
-
 /**
- * 세 토픽의 컨슈머 — 메시지(outbox 행 JSON)를 풀어 단계별 서비스에 넘기기만 한다.
+ * 문서 토픽들의 컨슈머 — 메시지(outbox 행 JSON)를 풀어 단계별 서비스에 넘기기만 한다.
  * 컨슈머 그룹을 단계마다 나눠 랙을 따로 본다. 워커 토글(drive.document.worker.enabled)이 꺼진 WAS 에는 이 빈이 없다.
  */
 @Slf4j
@@ -26,21 +25,36 @@ public class DocumentEventListener {
     private final DocumentIndexingService indexingService;
     private final DocumentMetadataService metadataService;
 
-    @KafkaListener(id = "docai-extract", groupId = "drive-docai-extract", topics = OutboxTopics.RESOURCE_CONTENT,
-                   containerFactory = DocumentAiKafkaConfig.CONTENT_FACTORY)
+    @KafkaListener(
+            id = "docai-extract",
+            groupId = "drive-docai-extract",
+            topics = OutboxTopics.RESOURCE_CONTENT,
+            containerFactory = DocumentAiKafkaConfig.CONTENT_FACTORY)
     public void onContent(String value) {
         handle("extract", value, m -> extractionService.extract(m.userSeq(), m.aggregateSeq(), m.occurredAt()));
     }
 
-    @KafkaListener(id = "docai-index", groupId = "drive-docai-index", topics = OutboxTopics.DOCUMENT_EXTRACTED,
-                   containerFactory = DocumentAiKafkaConfig.EXTRACTED_FACTORY)
+    @KafkaListener(
+            id = "docai-index",
+            groupId = "drive-docai-index",
+            topics = OutboxTopics.DOCUMENT_EXTRACTED,
+            containerFactory = DocumentAiKafkaConfig.EXTRACTED_FACTORY)
     public void onExtracted(String value) {
-        handle("index", value, m -> indexingService.index(m.userSeq(), m.aggregateSeq(), m.instantPayload(OutboxEvent.SOURCE_AT, m.occurredAt()),
-                                                          m.booleanPayload(OutboxEvent.REINDEX)));
+        handle(
+                "index",
+                value,
+                m -> indexingService.index(
+                        m.userSeq(),
+                        m.aggregateSeq(),
+                        m.instantPayload(OutboxEvent.SOURCE_AT, m.occurredAt()),
+                        m.booleanPayload(OutboxEvent.REINDEX)));
     }
 
-    @KafkaListener(id = "docai-metadata", groupId = "drive-docai-metadata", topics = OutboxTopics.RESOURCE_METADATA,
-                   containerFactory = DocumentAiKafkaConfig.METADATA_FACTORY)
+    @KafkaListener(
+            id = "docai-metadata",
+            groupId = "drive-docai-metadata",
+            topics = OutboxTopics.RESOURCE_METADATA,
+            containerFactory = DocumentAiKafkaConfig.METADATA_FACTORY)
     public void onMetadata(String value) {
         handle("metadata", value, metadataService::apply);
     }
@@ -51,8 +65,14 @@ public class DocumentEventListener {
         try {
             work.accept(message);
         } catch (RuntimeException e) {
-            log.warn("[DocumentAI] {} failed, will retry: outboxSeq={}, {}={}, user={}", stage, message.outboxSeq(),
-                     message.eventType(), message.aggregateSeq(), message.userSeq(), e);
+            log.warn(
+                    "[DocumentAI] {} failed, will retry: outboxSeq={}, {}={}, user={}",
+                    stage,
+                    message.outboxSeq(),
+                    message.eventType(),
+                    message.aggregateSeq(),
+                    message.userSeq(),
+                    e);
             throw e;
         }
     }

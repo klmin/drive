@@ -1,11 +1,11 @@
 package com.thinkfree.drive.docai.repository;
 
 import com.thinkfree.drive.docai.extract.DocumentChunk;
+import com.thinkfree.drive.docai.extract.ExtractedText;
 import com.thinkfree.drive.docai.model.DocumentIndexState;
 import com.thinkfree.drive.docai.model.DocumentIndexStatus;
 import com.thinkfree.drive.docai.source.DocumentSource;
 import com.thinkfree.drive.docai.summary.DocumentSummary;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -17,10 +17,13 @@ public interface DocumentRepository {
 
     Optional<DocumentIndexState> findIndex(int userSeq, long resourceSeq);
 
-    /** 추출 결과 반영 — 이전 청크를 지우고 새 청크를 넣고 상태를 EXTRACTED 로 */
-    void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, int textLength, boolean truncated, int attempt);
+    /** {@link #findIndex} 와 같고, 트랜잭션이 끝날 때까지 행을 잠근다 */
+    Optional<DocumentIndexState> lockIndex(int userSeq, long resourceSeq);
 
-    /** 추출하지 못한 상태(FAILED·UNSUPPORTED·TOO_LARGE) 반영 — 이전 청크는 지운다(옛 내용으로 답하지 않게) */
+    /** 추출 결과 반영 — 이전 청크를 지우고 새 청크를 넣고 상태를 EXTRACTED 로 */
+    void saveExtracted(DocumentSource source, List<DocumentChunk> chunks, ExtractedText text, int attempt);
+
+    /** 본문이 없는 상태(FAILED·UNSUPPORTED·TOO_LARGE, OCR 대기 PENDING) 반영 — 이전 청크는 지운다(옛 내용으로 답하지 않게) */
     void saveUnavailable(DocumentSource source, DocumentIndexStatus status, String failReason, int attempt);
 
     List<DocumentChunk> findChunks(int userSeq, long resourceSeq, int versionNumber);

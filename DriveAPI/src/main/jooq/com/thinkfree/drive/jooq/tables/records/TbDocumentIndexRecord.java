@@ -170,14 +170,16 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
     }
 
     /**
-     * Setter for <code>tb_document_index.attempt</code>. 추출 시도 횟수
+     * Setter for <code>tb_document_index.attempt</code>. 추출 시도 횟수. PENDING 이면
+     * 시작했지만 끝을 보지 못한 OCR 시도 수 — 읽다 WAS 가 죽기를 되풀이하는 파일을 멈춘다
      */
     public void setAttempt(Integer value) {
         set(10, value);
     }
 
     /**
-     * Getter for <code>tb_document_index.attempt</code>. 추출 시도 횟수
+     * Getter for <code>tb_document_index.attempt</code>. 추출 시도 횟수. PENDING 이면
+     * 시작했지만 끝을 보지 못한 OCR 시도 수 — 읽다 WAS 가 죽기를 되풀이하는 파일을 멈춘다
      */
     public Integer getAttempt() {
         return (Integer) get(10);
@@ -195,6 +197,22 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
      */
     public Instant getUpdateDate() {
         return (Instant) get(11);
+    }
+
+    /**
+     * Setter for <code>tb_document_index.claimed_until</code>. PENDING 일 때 이
+     * 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중
+     */
+    public void setClaimedUntil(Instant value) {
+        set(12, value);
+    }
+
+    /**
+     * Getter for <code>tb_document_index.claimed_until</code>. PENDING 일 때 이
+     * 시각까지 다른 워커가 집지 않는다 — 읽는 중이거나, 스토리지 장애로 쉬는 중
+     */
+    public Instant getClaimedUntil() {
+        return (Instant) get(12);
     }
 
     // -------------------------------------------------------------------------
@@ -220,7 +238,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
     /**
      * Create a detached, initialised TbDocumentIndexRecord
      */
-    public TbDocumentIndexRecord(Integer userSeq, Long resourceSeq, Integer versionNumber, String contentKey, DocumentIndexStatus status, Integer textLength, Integer chunkCount, Boolean truncated, String embeddingModel, String failReason, Integer attempt, Instant updateDate) {
+    public TbDocumentIndexRecord(Integer userSeq, Long resourceSeq, Integer versionNumber, String contentKey, DocumentIndexStatus status, Integer textLength, Integer chunkCount, Boolean truncated, String embeddingModel, String failReason, Integer attempt, Instant updateDate, Instant claimedUntil) {
         super(TbDocumentIndex.TB_DOCUMENT_INDEX);
 
         setUserSeq(userSeq);
@@ -235,6 +253,7 @@ public class TbDocumentIndexRecord extends UpdatableRecordImpl<TbDocumentIndexRe
         setFailReason(failReason);
         setAttempt(attempt);
         setUpdateDate(updateDate);
+        setClaimedUntil(claimedUntil);
         resetTouchedOnNotNull();
     }
 }

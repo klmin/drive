@@ -27,6 +27,7 @@ import com.thinkfree.drive.jooq.tables.TbNotification;
 import com.thinkfree.drive.jooq.tables.TbNotificationEvent;
 import com.thinkfree.drive.jooq.tables.TbOauth2ClientConnection;
 import com.thinkfree.drive.jooq.tables.TbOauth2Jwk;
+import com.thinkfree.drive.jooq.tables.TbOcrTurn;
 import com.thinkfree.drive.jooq.tables.TbOutboxEvent;
 import com.thinkfree.drive.jooq.tables.TbPasswordResetToken;
 import com.thinkfree.drive.jooq.tables.TbPiiScan;
@@ -178,6 +179,11 @@ public class Tables {
      * OAuth RS256 서명 키
      */
     public static final TbOauth2Jwk TB_OAUTH2_JWK = TbOauth2Jwk.TB_OAUTH2_JWK;
+
+    /**
+     * OCR 차례 — 테넌트·사용자별 공정 분배
+     */
+    public static final TbOcrTurn TB_OCR_TURN = TbOcrTurn.TB_OCR_TURN;
 
     /**
      * 도메인 이벤트 발행 대기열(outbox)

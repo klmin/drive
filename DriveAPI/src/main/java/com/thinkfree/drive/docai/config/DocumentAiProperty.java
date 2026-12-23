@@ -15,6 +15,7 @@ import org.springframework.util.unit.DataSize;
 public record DocumentAiProperty(
         @DefaultValue Worker worker,
         @DefaultValue Extract extract,
+        @DefaultValue Ocr ocr,
         @DefaultValue Chunk chunk,
         @DefaultValue Embedding embedding,
         @DefaultValue Index index,
@@ -59,6 +60,36 @@ public record DocumentAiProperty(
             return ext != null && supportedExt.contains(ext.toLowerCase(Locale.ROOT));
         }
     }
+
+    /**
+     * 그림 속 글자 읽기(tesseract, docs/design/ocr.md) — 이미지와 글자가 없는 PDF. 명령이나 언어 팩이 없는 서버면 쓰지 않는다.
+     *
+     * @param languages     tesseract 언어(+ 로 여럿) — 언어 팩이 모두 있어야 한다
+     * @param maxPages      앞에서부터 읽는 쪽 수 상한 — 넘으면 잘림(truncated)
+     * @param maxEdge       쪽 그림의 긴 변 픽셀 — A4 를 약 200dpi 로 그린 크기
+     * @param timeout       파일당 읽기 시간 상한(그림으로 푸는 시간 포함)
+     * @param renderTimeout 쪽 그림으로 푸는 시간 상한
+     * @param renderMaxHeap 쪽 그림으로 푸는 프로세스의 힙
+     * @param maxPixels     풀어서 볼 이미지의 픽셀 수 상한
+     * @param minConfidence 이보다 확신이 낮은 낱말은 버린다(0~100). 올리면 바르게 읽은 번호부터 빠진다(측정: docs/design/ocr.md)
+     * @param maxMemory     tesseract 프로세스 하나의 주소 공간 상한
+     * @param concurrency   한 서버에서 동시에 읽는 파일 수 — 파일 하나가 CPU 하나를 계속 쓴다
+     * @param pollInterval  대기열이 비었을 때 다시 볼 때까지
+     */
+    public record Ocr(
+            @DefaultValue("true") boolean enabled,
+            @DefaultValue("tesseract") String command,
+            @DefaultValue("kor+eng") String languages,
+            @DefaultValue("30") int maxPages,
+            @DefaultValue("2400") int maxEdge,
+            @DefaultValue("5m") Duration timeout,
+            @DefaultValue("2m") Duration renderTimeout,
+            @DefaultValue("512MB") DataSize renderMaxHeap,
+            @DefaultValue("50000000") long maxPixels,
+            @DefaultValue("30") int minConfidence,
+            @DefaultValue("1GB") DataSize maxMemory,
+            @DefaultValue("1") int concurrency,
+            @DefaultValue("2s") Duration pollInterval) {}
 
     public record Chunk(
             @DefaultValue("800") int sizeTokens,

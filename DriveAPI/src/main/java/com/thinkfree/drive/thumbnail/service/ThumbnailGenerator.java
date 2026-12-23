@@ -2,11 +2,11 @@ package com.thinkfree.drive.thumbnail.service;
 
 import com.thinkfree.drive.cleanup.storage.service.StorageDeletionService;
 import com.thinkfree.drive.malware.exception.MalwareBlockedException;
+import com.thinkfree.drive.render.RenderException;
+import com.thinkfree.drive.render.RenderProcessException;
 import com.thinkfree.drive.storage.service.StorageService;
 import com.thinkfree.drive.thumbnail.config.ThumbnailProperty;
 import com.thinkfree.drive.thumbnail.model.ThumbnailStatus;
-import com.thinkfree.drive.thumbnail.render.ThumbnailProcessException;
-import com.thinkfree.drive.thumbnail.render.ThumbnailRenderException;
 import com.thinkfree.drive.thumbnail.render.ThumbnailRenderer;
 import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository;
 import com.thinkfree.drive.thumbnail.repository.ThumbnailRepository.Source;
@@ -83,16 +83,16 @@ public class ThumbnailGenerator {
         try {
             byte[] image = render(source);
             finish(key, ThumbnailStatus.READY, null, () -> thumbnails.put(key, image));
-        } catch (ThumbnailRenderException e) {
+        } catch (RenderException e) {
             unavailable(key, e.getMessage());
         } catch (MalwareBlockedException e) { // 감염 파일은 해석기에 넣지 않는다 — 재시도 대상도 아니다
             unavailable(key, "MALWARE");
         }
     }
 
-    private byte[] render(Source source) throws ThumbnailRenderException {
+    private byte[] render(Source source) throws RenderException {
         if (source.sizeByte() > property.maxFileSize().toBytes()) {
-            throw new ThumbnailRenderException("TOO_LARGE");
+            throw new RenderException("TOO_LARGE");
         }
         Path file = null;
         try {
@@ -135,7 +135,7 @@ public class ThumbnailGenerator {
         try {
             tx.executeWithoutResult(s -> {
                 if (isReferenced(key)) {
-                    repository.release(key, cause instanceof ThumbnailProcessException);
+                    repository.release(key, cause instanceof RenderProcessException);
                 } else {
                     storageDeletionService.registerThumbnails(List.of(key));
                 }

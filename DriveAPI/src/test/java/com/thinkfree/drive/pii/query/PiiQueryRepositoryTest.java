@@ -1,5 +1,8 @@
 package com.thinkfree.drive.pii.query;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+
 import com.thinkfree.drive.common.RepositoryTest;
 import com.thinkfree.drive.global.security.CustomUserDetails;
 import com.thinkfree.drive.partition.PartitionKey;
@@ -11,6 +14,10 @@ import com.thinkfree.drive.pii.query.PiiQueryRepository.HighFile;
 import com.thinkfree.drive.user.entity.User;
 import com.thinkfree.drive.user.enums.SignupType;
 import com.thinkfree.drive.user.enums.UserStatus;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,14 +27,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-
-import java.sql.Timestamp;
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.BDDMockito.given;
 
 /**
  * 읽기 화면 조회 — 결과는 파일의 '지금 내용'(resource_save_name)에 붙은 것만 본다. 테넌트 1 에 직접 INSERT, 트랜잭션 롤백.
@@ -41,6 +40,7 @@ class PiiQueryRepositoryTest extends RepositoryTest {
 
     @Autowired
     private PiiQueryRepository repository;
+
     @Autowired
     private JdbcTemplate jdbc;
 
@@ -51,8 +51,10 @@ class PiiQueryRepositoryTest extends RepositoryTest {
     void setUp() {
         CustomUserDetails details = Mockito.mock(CustomUserDetails.class);
         given(details.getUserSeq()).willReturn(ADMIN);
-        SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
-        User u = User.createUser("pii-query", TENANT, null, SignupType.LOCAL, "탐지", UserStatus.ACTIVE, 0L, 1, null, null, null);
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, null, List.of()));
+        User u = User.createUser(
+                "pii-query", TENANT, null, SignupType.LOCAL, "탐지", UserStatus.ACTIVE, 0L, 1, null, null, null);
         userRepository.insertUserWithSeatCheck(u, false, 0);
         owner = u.getUserSeq();
         folder = jdbc.queryForObject("""
@@ -69,7 +71,7 @@ class PiiQueryRepositoryTest extends RepositoryTest {
     @Test
     void 목록과_상세는_지금_내용의_결과만_본다() {
         long high = file("명단.xlsx", "k-high", false);
-        long replaced = file("보고서.pdf", "k-new", false);   // 옛 내용 k-old 는 HIGH 였지만 지금 내용은 검사 전
+        long replaced = file("보고서.pdf", "k-new", false); // 옛 내용 k-old 는 HIGH 였지만 지금 내용은 검사 전
         long none = file("메모.txt", "k-none", false);
         scan("k-high", high, "HIGH", "{\"RRN\": 2}", 3, true, "2026-12-01 00:00:00");
         scan("k-old", replaced, "HIGH", "{\"RRN\": 1}", null, false, "2026-12-01 00:00:00");
@@ -92,7 +94,14 @@ class PiiQueryRepositoryTest extends RepositoryTest {
         scan("k-a", file("a.xlsx", "k-a", false), "HIGH", "{\"RRN\": 1}", null, false, "2026-12-01 00:00:00");
         scan("k-b", file("b.txt", "k-b", false), "LOW", "{\"PHONE\": 30}", null, false, "2026-12-01 00:00:00");
         file("c.txt", "k-c", false);
-        scan("k-d", file("d.xlsx", "k-d", true), "HIGH", "{\"RRN\": 1}", null, false, "2026-12-01 00:00:00");   // 휴지통 — 세지 않는다
+        scan(
+                "k-d",
+                file("d.xlsx", "k-d", true),
+                "HIGH",
+                "{\"RRN\": 1}",
+                null,
+                false,
+                "2026-12-01 00:00:00"); // 휴지통 — 세지 않는다
 
         Map<String, Long> after = repository.countByLevelOfTenant(TENANT);
 
@@ -118,18 +127,19 @@ class PiiQueryRepositoryTest extends RepositoryTest {
         assertThat(first.getFirst().counts()).containsEntry(PiiType.RRN, 4).containsEntry(PiiType.PHONE, 2);
 
         HighFile head = first.getFirst();
-        List<HighFile> next = mine(repository.findHighOfTenant(TENANT, new Cursor(head.scannedAt().toString(), head.resourceSeq()), 100));
+        List<HighFile> next = mine(
+                repository.findHighOfTenant(TENANT, new Cursor(head.scannedAt().toString(), head.resourceSeq()), 100));
         assertThat(next).extracting(HighFile::resourceSeq).containsExactly(older);
     }
 
     @Test
     void 백필_대상은_결과가_없고_본문을_얻을_수_있는_휴지통_밖_파일() {
         long unscanned = file("new.txt", "k-u", false);
-        long extracted = file("text.pdf", "k-e", false);     // 본문은 있는데 검사 전(탐지를 나중에 켬)
-        long unsupported = file("movie.mp4", "k-x", false);  // 문서 AI 가 처리했지만 본문이 없다 — 보내도 결과가 생기지 않는다
-        long changed = file("image.png", "k-y2", false);     // 옛 내용이 지원하지 않는 형식이었고 지금 내용은 새것
+        long extracted = file("text.pdf", "k-e", false); // 본문은 있는데 검사 전(탐지를 나중에 켬)
+        long unsupported = file("movie.mp4", "k-x", false); // 문서 AI 가 처리했지만 본문이 없다 — 보내도 결과가 생기지 않는다
+        long changed = file("image.png", "k-y2", false); // 옛 내용이 지원하지 않는 형식이었고 지금 내용은 새것
         long scanned = file("ok.txt", "k-s", false);
-        long oldVersion = file("old.txt", "k-v", false);     // 이전 판 탐지기의 결과
+        long oldVersion = file("old.txt", "k-v", false); // 이전 판 탐지기의 결과
         file("trash.txt", "k-t", true);
         index(extracted, "k-e", "EXTRACTED");
         index(unsupported, "k-x", "UNSUPPORTED");
@@ -140,31 +150,87 @@ class PiiQueryRepositoryTest extends RepositoryTest {
                 VALUES ('k-v', ?, ?, 'NONE', '{}', false, 0, now())
                 """, owner, oldVersion);
 
-        var targets = repository.findUnscannedFilesOfTenant(TENANT, null, 10_000).stream().filter(k -> k.sharedByUserSeq() == owner).toList();
+        var targets = repository.findUnscannedFilesOfTenant(TENANT, null, 10_000).stream()
+                .filter(k -> k.sharedByUserSeq() == owner)
+                .toList();
 
         assertThat(targets).containsExactly(key(unscanned), key(extracted), key(changed), key(oldVersion));
-        assertThat(repository.findUnscannedFilesOfTenant(TENANT, key(extracted), 10_000)).doesNotContain(key(unscanned), key(extracted));
+        assertThat(repository.findUnscannedFilesOfTenant(TENANT, key(extracted), 10_000))
+                .doesNotContain(key(unscanned), key(extracted));
+    }
+
+    @Test
+    void 백필은_OCR_이면_읽을_수도_있는_그림을_다시_보낸다() {
+        long image = file("scan.PNG", "o-1", false); // OCR 이 없던 때 올린 이미지
+        long scannedPdf = file("scan.pdf", "o-2", false);
+        long crashed = file("fax.tif", "o-3", false);
+        long blank = file("photo.jpg", "o-4", false); // OCR 까지 했는데 글자가 없다
+        long waiting = file("wait.png", "o-5", false); // 대기열에 있다 — 읽히면 검사된다
+        long broken = file("broken.pdf", "o-6", false);
+        long video = file("movie.mp4", "o-7", false);
+        index(image, "o-1", "UNSUPPORTED");
+        index(scannedPdf, "o-2", "FAILED", "EMPTY_TEXT");
+        index(crashed, "o-3", "FAILED", "OCR_CRASHED");
+        index(blank, "o-4", "FAILED", "OCR_EMPTY");
+        index(waiting, "o-5", "PENDING");
+        index(broken, "o-6", "FAILED", "PARSE_ERROR: x");
+        index(video, "o-7", "UNSUPPORTED");
+
+        assertThat(repository.findUnscannedFilesOfTenant(TENANT, null, 10_000).stream()
+                        .filter(k -> k.sharedByUserSeq() == owner))
+                .containsExactly(key(image), key(scannedPdf), key(crashed));
     }
 
     private long file(String name, String storageKey, boolean trashed) {
-        return jdbc.queryForObject("""
-                INSERT INTO tb_resource (user_seq, owner_seq, resource_type, parent_folder_seq, resource_name, resource_save_name, size_byte, is_delete, register_user_seq)
-                VALUES (?, ?, 'FILE', ?, ?, ?, 1, ?, ?) RETURNING resource_seq
-                """, Long.class, owner, owner, folder, name, storageKey, trashed ? "Y" : "N", owner);
+        return jdbc.queryForObject(
+                """
+                INSERT INTO tb_resource (user_seq, owner_seq, resource_type, parent_folder_seq, resource_name, ext, resource_save_name, size_byte, is_delete, register_user_seq)
+                VALUES (?, ?, 'FILE', ?, ?, ?, ?, 1, ?, ?) RETURNING resource_seq
+                """,
+                Long.class,
+                owner,
+                owner,
+                folder,
+                name,
+                name.substring(name.lastIndexOf('.') + 1),
+                storageKey,
+                trashed ? "Y" : "N",
+                owner);
     }
 
-    private void scan(String contentKey, long resourceSeq, String level, String counts, Integer firstPage, boolean truncated, String scannedAt) {
-        jdbc.update("""
+    private void scan(
+            String contentKey,
+            long resourceSeq,
+            String level,
+            String counts,
+            Integer firstPage,
+            boolean truncated,
+            String scannedAt) {
+        jdbc.update(
+                """
                 INSERT INTO tb_pii_scan (content_key, user_seq, resource_seq, level, counts, first_page, truncated, detector_version, scanned_date)
                 VALUES (?, ?, ?, ?, ?::jsonb, ?, ?, ?, ?)
-                """, contentKey, owner, resourceSeq, level, counts, firstPage, truncated, PiiDetector.VERSION, Timestamp.from(Instant.parse(scannedAt.replace(' ', 'T') + "Z")));
+                """,
+                contentKey,
+                owner,
+                resourceSeq,
+                level,
+                counts,
+                firstPage,
+                truncated,
+                PiiDetector.VERSION,
+                Timestamp.from(Instant.parse(scannedAt.replace(' ', 'T') + "Z")));
     }
 
     private void index(long resourceSeq, String contentKey, String status) {
+        index(resourceSeq, contentKey, status, null);
+    }
+
+    private void index(long resourceSeq, String contentKey, String status, String failReason) {
         jdbc.update("""
-                INSERT INTO tb_document_index (user_seq, resource_seq, version_number, content_key, status, attempt, update_date)
-                VALUES (?, ?, 1, ?, ?, 1, now())
-                """, owner, resourceSeq, contentKey, status);
+                INSERT INTO tb_document_index (user_seq, resource_seq, version_number, content_key, status, fail_reason, attempt, update_date)
+                VALUES (?, ?, 1, ?, ?, ?, 1, now())
+                """, owner, resourceSeq, contentKey, status, failReason);
     }
 
     private List<HighFile> mine(List<HighFile> files) {

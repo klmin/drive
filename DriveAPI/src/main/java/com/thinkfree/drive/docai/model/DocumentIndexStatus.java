@@ -5,6 +5,7 @@ import java.util.Set;
 
 /** 파일별 추출·색인 상태(tb_document_index.status) */
 public enum DocumentIndexStatus {
+    /** 이미지·스캔 PDF — OCR 차례를 기다린다 */
     PENDING,
     /** 본문 추출·청크 저장 완료 — 색인 대기 */
     EXTRACTED,

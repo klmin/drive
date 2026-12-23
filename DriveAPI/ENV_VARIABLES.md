@@ -196,7 +196,7 @@ docker·k8s 는 같은 내용을 `KEY=value` 형식(따옴표·`export` 없음)�
 - 서버가 스스로 서명·검증(대칭)하므로 외부와 맞출 필요 없다. 같은 DB 를 쓰는 WAS 끼리만 같은 값이면 된다.
 - 기존 서버(운영·dev)는 지금까지 jar 내장값으로 돌았다 — SMTP AES 는 그 값을 계속 쓴다(`generate_secret_keys.sh --existing-db` 가 넣는 값, `LEGACY` 상수, 로컬 `.env.example` 과 같은 값).
 
-## 5. 선택 — 안 넣으면 기본값 (74개)
+## 5. 선택 — 안 넣으면 기본값 (79개)
 
 | 키 | 기본값 | 설명 |
 |---|---|---|
@@ -290,6 +290,17 @@ Kafka·OpenSearch 는 필수 구성요소다(끄는 스위치 없음). 본문 �
 
   보관 기간이 지났으면 관리자 화면의 '기존 파일 색인'을 돌린다. 아직 색인되지 않은 파일만 처리하므로, 장애 중에 복원·이동·영구 삭제한 파일은 고쳐지지 않는다.
 
+이미지·스캔 PDF 의 글자는 tesseract 로 읽는다(`docs/design/ocr.md`). 설치본 이미지(`template/drive/Dockerfile`)에는 들어 있다. jar 를 직접 띄우는 서버에는 아래를 깔고 다시 띄운다. 없으면 기동 로그에 `[Ocr] … not found` 경고가 남고 이미지·스캔본은 본문 검색이 되지 않는다. 워커(`DRIVE_DOCUMENT_WORKER_ENABLED`)가 켜진 WAS 는 모두 같게 깔아야 한다 — 엔진이 없는 WAS 가 추출을 맡은 이미지·스캔본은 읽지 못한 것으로 끝나 백필을 돌려야 읽힌다.
+
+```bash
+dnf -y install tesseract tesseract-langpack-kor tesseract-langpack-eng   # Rocky·RHEL 9 (기본 저장소, EPEL 불필요)
+apt-get install -y tesseract-ocr tesseract-ocr-kor                       # Ubuntu·Debian (영어 포함)
+brew install tesseract tesseract-lang                                    # macOS(개발용)
+tesseract --list-langs                                                   # eng, kor 가 보여야 한다
+```
+
+켜기 전에 올린 파일은 관리자 화면의 '기존 파일 색인'으로 읽는다.
+
 제공자를 나중에 넣으면 관리자 화면의 '기존 파일 색인'을 한 번 돌린다 — 이미 색인된 파일도 벡터까지 다시 색인된다(본문이 그 서비스로 전송된다). 테넌트별 사용 여부는 관리자 API(`PUT /api/v1/admins/document-ai`)로 켠다(기본 off).
 로컬은 `docker compose -f docker-compose.local.yml up -d` 가 함께 띄운다(Dashboards 는 `--profile dashboards`).
 
@@ -325,6 +336,11 @@ Kafka·OpenSearch 는 필수 구성요소다(끄는 스위치 없음). 본문 �
 | `DRIVE_DOCUMENT_EXTRACT_MAX_FILE_SIZE` | `50MB` | 넘으면 추출하지 않고 `TOO_LARGE` |
 | `DRIVE_DOCUMENT_EXTRACT_WRITE_LIMIT` | `2000000` | 추출 글자 수 상한 — 넘으면 잘라서 저장(`truncated`) |
 | `DRIVE_DOCUMENT_EXTRACT_TIMEOUT` | `60s` | 파일당 추출 시간 상한 |
+| `DRIVE_DOCUMENT_OCR_ENABLED` | `true` | 이미지·스캔 PDF 의 글자를 tesseract 로 읽어 검색·요약·민감정보 검사에 쓴다. 서버에 명령이나 언어 팩이 없으면 경고만 남기고 쓰지 않는다(설치본 이미지에는 들어 있다). 켜기 전에 올린 파일은 백필로 읽는다: 문서 AI 를 켠 테넌트는 "기존 파일 색인", 민감정보 탐지만 켠 테넌트는 "기존 파일 검사". 끄면 기다리던 파일도 읽지 않고 끝낸다 |
+| `DRIVE_DOCUMENT_OCR_LANGUAGES` | `kor+eng` | 읽을 언어. 늘리면 언어 팩(`tesseract-langpack-*`)도 깔아야 하고 그만큼 느려진다 |
+| `DRIVE_DOCUMENT_OCR_MAX_PAGES` | `30` | 파일당 읽는 쪽 수 — 넘으면 앞부분만(`truncated`) |
+| `DRIVE_DOCUMENT_OCR_TIMEOUT` | `5m` | 파일당 시간 상한 — 넘으면 그때까지 읽은 것만 |
+| `DRIVE_DOCUMENT_OCR_CONCURRENCY` | `1` | 동시에 읽는 파일 수(WAS 당) — 파일 하나가 CPU 하나를 계속 쓴다. 테넌트·사용자마다 돌아가며 읽는다. 늘리면 WAS 메모리도 그만큼 더 둔다(`DriveInstaller/kubernetes/README.md`) |
 | `DRIVE_DOCUMENT_TOPIC_PARTITIONS` | `6` | 토픽 파티션 수(없을 때 만들면서) — 워커 동시성 합보다 크게 |
 | `DRIVE_DOCUMENT_TOPIC_REPLICAS` | `1` | 토픽 복제 수 |
 | `DRIVE_DOCUMENT_DLQ_RETENTION` | `3d` | DLQ 보관 기간 — 복구는 백필로 하므로 원인 확인용 |

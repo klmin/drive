@@ -3,17 +3,6 @@ package com.thinkfree.drive.docai.extract;
 import com.thinkfree.drive.application.file.PlainTextDecoder;
 import com.thinkfree.drive.application.file.properties.FileContentProperty;
 import com.thinkfree.drive.docai.config.DocumentAiProperty;
-import lombok.extern.slf4j.Slf4j;
-import org.apache.tika.exception.EncryptedDocumentException;
-import org.apache.tika.io.TikaInputStream;
-import org.apache.tika.metadata.Metadata;
-import org.apache.tika.parser.AutoDetectParser;
-import org.apache.tika.parser.ParseContext;
-import org.apache.tika.parser.Parser;
-import org.xml.sax.Attributes;
-import org.xml.sax.SAXException;
-import org.xml.sax.helpers.DefaultHandler;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -27,6 +16,18 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.tika.exception.EncryptedDocumentException;
+import org.apache.tika.io.TikaInputStream;
+import org.apache.tika.metadata.Metadata;
+import org.apache.tika.parser.AutoDetectParser;
+import org.apache.tika.parser.ParseContext;
+import org.apache.tika.parser.Parser;
+import org.apache.tika.parser.ocr.TesseractOCRConfig;
+import org.apache.tika.parser.pdf.PDFParserConfig;
+import org.xml.sax.Attributes;
+import org.xml.sax.SAXException;
+import org.xml.sax.helpers.DefaultHandler;
 
 /**
  * in-process Tika 추출 — 제한값(설계 §5): 글자 수 상한(writeLimit, 넘으면 거기까지 + truncated), 파일당 시간 상한(timeout).
@@ -42,12 +43,14 @@ import java.util.concurrent.TimeoutException;
 public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
     private static final Set<String> PLAIN_TEXT = Set.of("txt", "md", "csv", "tsv", "log");
-    private static final Set<String> BLOCKS = Set.of("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "br", "pre", "blockquote", "title");
+    private static final Set<String> BLOCKS =
+            Set.of("p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "li", "tr", "br", "pre", "blockquote", "title");
     private static final Set<String> CELLS = Set.of("td", "th");
     private static final Set<String> PAGE_CLASSES = Set.of("page", "slide-content");
 
     private final Parser parser = new AutoDetectParser();
-    private final ExecutorService executor = Executors.newThreadPerTaskExecutor(Thread.ofPlatform().name("docai-tika-", 0).daemon(true).factory());
+    private final ExecutorService executor = Executors.newThreadPerTaskExecutor(
+            Thread.ofPlatform().name("docai-tika-", 0).daemon(true).factory());
     private final DocumentAiProperty.Extract limits;
     private final int charsetConfidenceThreshold;
 
@@ -92,7 +95,7 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
     private ExtractedText parse(Path file) throws Exception {
         var handler = new PageTrackingHandler(limits.writeLimit());
         try (InputStream content = TikaInputStream.get(file)) {
-            parser.parse(content, handler, new Metadata(), new ParseContext());
+            parser.parse(content, handler, new Metadata(), withoutOcr());
         } catch (Exception e) {
             // 상한 도달 신호는 파서에 따라 TikaException·IOException 으로 감싸여 나온다 — 상한에 걸린 뒤의 예외는 정상 종료로 본다
             if (!handler.truncated()) {
@@ -102,6 +105,18 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         return handler.result();
     }
 
+    /** Tika 는 서버에 tesseract 가 있으면 스스로 OCR 한다 — 그림은 대기열을 거쳐 격리 프로세스에서만 읽는다(OcrTextExtractor) */
+    private static ParseContext withoutOcr() {
+        var ocr = new TesseractOCRConfig();
+        ocr.setSkipOcr(true);
+        var pdf = new PDFParserConfig();
+        pdf.setOcrStrategy(PDFParserConfig.OCR_STRATEGY.NO_OCR);
+        var context = new ParseContext();
+        context.set(TesseractOCRConfig.class, ocr);
+        context.set(PDFParserConfig.class, pdf);
+        return context;
+    }
+
     /** 입력이 로컬 파일이라 여기서 나는 예외는 모두 파일 자체 문제다(손상 zip 의 ZipException 같은 IOException 포함) */
     private static ExtractionException translate(Throwable cause) {
         if (cause instanceof EncryptedDocumentException) {
@@ -109,8 +124,10 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
         }
         // TikaException·SAXException·IOException·파서 내부 RuntimeException(손상 파일에서 흔하다)·Error(StackOverflow 등)
         String message = cause.getMessage();
-        return new ExtractionException(ExtractionException.Reason.PARSE_ERROR,
-                                       message == null ? cause.getClass().getSimpleName() : abbreviate(message), cause);
+        return new ExtractionException(
+                ExtractionException.Reason.PARSE_ERROR,
+                message == null ? cause.getClass().getSimpleName() : abbreviate(message),
+                cause);
     }
 
     private static String abbreviate(String message) {
@@ -158,8 +175,7 @@ public class TikaTextExtractor implements TextExtractor, AutoCloseable {
 
         /** Tika 가 블록 뒤에 넣는 서식용 줄바꿈 — 줄바꿈은 endElement 에서 직접 넣으므로 버린다 */
         @Override
-        public void ignorableWhitespace(char[] ch, int start, int length) {
-        }
+        public void ignorableWhitespace(char[] ch, int start, int length) {}
 
         private void newline() throws SAXException {
             if (!text.isEmpty() && text.charAt(text.length() - 1) != '\n') {

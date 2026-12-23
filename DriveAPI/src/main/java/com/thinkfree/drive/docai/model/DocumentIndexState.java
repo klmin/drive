@@ -1,5 +1,7 @@
 package com.thinkfree.drive.docai.model;
 
+import java.util.Set;
+
 /** tb_document_index 한 행 */
 public record DocumentIndexState(
         int userSeq,
@@ -12,12 +14,40 @@ public record DocumentIndexState(
         boolean truncated,
         String embeddingModel,
         String failReason,
-        int attempt
-) {
+        int attempt) {
+
+    /** 글자가 그림으로만 있는데 OCR 을 쓸 수 없었다 */
+    public static final String EMPTY_TEXT = "EMPTY_TEXT";
+
+    /** OCR 까지 했는데 글자가 없다 */
+    public static final String OCR_EMPTY = "OCR_EMPTY";
+
+    /** OCR 프로세스가 죽었다 — 파일 탓인지 서버 탓인지 모른다 */
+    public static final String OCR_CRASHED = "OCR_CRASHED";
+
+    /** 장애로 OCR 을 하루 넘게 하지 못했다 */
+    public static final String OCR_GAVE_UP = "OCR_GAVE_UP";
+
+    /** OCR 하려는데 스토리지에 원본이 없다 — 버킷 설정이 틀렸을 때도 이렇게 보여 백필로 되돌릴 수 있게 둔다 */
+    public static final String OBJECT_MISSING = "OBJECT_MISSING";
+
+    /** 이 사유로 실패했으면 (다시) OCR 해 볼 만하다. 형식을 지원하지 않던(UNSUPPORTED) 이미지도 그렇다 */
+    public static final Set<String> WORTH_OCR = Set.of(EMPTY_TEXT, OCR_CRASHED, OCR_GAVE_UP, OBJECT_MISSING);
 
     /** 지금 내용(key)을 이미 처리했는지 — 결과가 성공이든 실패든 같은 내용이면 다시 하지 않는다 */
     public boolean processed(String currentKey) {
         return contentKey.equals(currentKey) && status != DocumentIndexStatus.PENDING;
+    }
+
+    /** 지금 내용(key)의 그림 속 글자를 읽을 차례를 기다리는지 */
+    public boolean awaitingOcr(String currentKey) {
+        return contentKey.equals(currentKey) && status == DocumentIndexStatus.PENDING;
+    }
+
+    /** 글자를 얻지 못했지만 OCR 이면 얻을 수도 있다 — OCR 이 없던 때 처리한 파일을 백필로 다시 읽는 경로다. 본문(청크)이 있는 상태는 넣지 않는다: 다시 읽으려면 본문부터 지워야 한다. 같은 조건의 SQL: PiiQueryRepository */
+    public boolean worthOcr() {
+        return status == DocumentIndexStatus.UNSUPPORTED
+                || status == DocumentIndexStatus.FAILED && failReason != null && WORTH_OCR.contains(failReason);
     }
 
     /**

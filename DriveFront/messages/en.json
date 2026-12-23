@@ -2077,6 +2077,7 @@
         "generating": "Summarizing. Long documents can take about a minute.",
         "notice": "Creating a summary sends the file's text to the AI service your organization set up.",
         "failed": "Couldn't create the summary.",
+        "recognizing": "Reading text from the image. This updates automatically when it is done.",
         "unsupported": "AI summary isn't available for this file type.",
         "tooLarge": "This file is too large to summarize.",
         "extractionFailed": "Couldn't read text from this file. It may be password-protected, damaged, or a scanned image.",

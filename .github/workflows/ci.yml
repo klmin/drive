@@ -129,6 +129,10 @@ jobs:
             exit 1
           fi
 
+      # OCR 테스트용. 없으면 OcrFixtures.assumeEngine 이 CI 에서는 건너뛰지 않고 실패한다
+      - name: Install tesseract
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-kor
+
       # 포맷 검사(main 대비 바뀐 Java 파일만). 실패하면 ./gradlew spotlessApply 로 고친다
       - name: Format check
         run: ./gradlew spotlessCheck
