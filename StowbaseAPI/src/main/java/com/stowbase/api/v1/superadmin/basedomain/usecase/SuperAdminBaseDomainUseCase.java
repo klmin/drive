@@ -6,6 +6,7 @@ import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.basedomain.result.BaseDomainUpsertResult;
 import com.stowbase.basedomain.service.BaseDomainFindService;
 import com.stowbase.basedomain.service.BaseDomainService;
+import com.stowbase.tenant.addressing.TenantAddressingStrategy;
 import com.stowbase.tenant.cache.HostTenantCache;
 import com.stowbase.tenant.service.TenantService;
 import lombok.RequiredArgsConstructor;
@@ -20,18 +21,20 @@ public class SuperAdminBaseDomainUseCase {
     private final BaseDomainService baseDomainService;
     private final TenantService tenantService;
     private final HostTenantCache hostTenantCache;
+    private final TenantAddressingStrategy tenantAddressing;
 
     public SuperAdminBaseDomainResponse get() {
         BaseDomainData current = baseDomainFindService.findCurrent();
         if (current == null) {
-            return new SuperAdminBaseDomainResponse(null, null, null, null, null);
+            return new SuperAdminBaseDomainResponse(null, null, null, null, null, null);
         }
         return new SuperAdminBaseDomainResponse(
                 current.getBaseDomainSeq(),
                 current.getBaseDomain(),
                 current.getScheme(),
                 current.getPort(),
-                current.getAddress());
+                current.getAddress(),
+                tenantAddressing.displayAddress(current, SuperAdminBaseDomainResponse.SLUG));
     }
 
     @Transactional

@@ -37,7 +37,7 @@ async function createKey(page: Page, api: string, scope?: string): Promise<strin
     return (await (await created).json()).data.apiKey;
 }
 
-test('developers — 사용자 API Key 로 iframe 에서 드라이브를 연다', async ({ page, baseURL }) => {
+test('developers — 사용자 API Key 로 iframe 에서 드라이브를 연다', async ({ page }) => {
     const { prefix, user } = await tenantWithUser('dev-user');
     await page.goto(`${prefix}/login/`);
     await fillLogin(page, user, PASSWORD);
@@ -46,7 +46,7 @@ test('developers — 사용자 API Key 로 iframe 에서 드라이브를 연다'
     const key = await createKey(page, 'users/api-keys', '전체 권한');
     const { drive, close } = await openEmbedded(
         page,
-        `${baseURL}${prefix}/login/api-key/?redirect=/drive`,
+        `${prefix}/login/api-key/?redirect=/drive`,
         key
     );
     await expect(drive.getByRole('button', { name: 'New' })).toBeVisible();
@@ -54,13 +54,13 @@ test('developers — 사용자 API Key 로 iframe 에서 드라이브를 연다'
     close();
 });
 
-test('developers — 관리자 API Key 로 관리자 화면을 연다', async ({ page, baseURL }) => {
+test('developers — 관리자 API Key 로 관리자 화면을 연다', async ({ page }) => {
     const { prefix, user } = await tenantWithUser('dev-admin');
     await adminLogin(page, prefix, 'security/api-keys');
     const key = await createKey(page, 'admins/api-keys');
     const { drive, close } = await openEmbedded(
         page,
-        `${baseURL}${prefix}/admin/login/api-key/?redirect=/admin/accounts/users`,
+        `${prefix}/admin/login/api-key/?redirect=/admin/accounts/users`,
         key
     );
     await expect(drive.getByText(user)).toBeVisible();

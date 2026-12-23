@@ -1,5 +1,6 @@
 package com.stowbase.tenant.addressing;
 
+import com.stowbase.basedomain.data.BaseDomainData;
 import com.stowbase.common.validation.DomainValidator;
 import com.stowbase.tenant.data.TenantData;
 import jakarta.servlet.http.HttpServletRequest;
@@ -32,6 +33,9 @@ public interface TenantAddressingStrategy {
      * @param port   null 이면 생략(표준 포트)
      */
     String origin(TenantData tenant, String scheme, Integer port);
+
+    /** 이 베이스 도메인에 만드는 테넌트의 주소(화면 표시용, 베이스에 스킴을 입력하지 않았으면 스킴 없이). 예) {@code acme.example.com} / {@code example.com/t/acme} */
+    String displayAddress(BaseDomainData base, String slug);
 
     /**
      * 슈퍼어드민이 등록하는 베이스 도메인의 <b>호스트</b>로 받을 수 있는 값인지(스킴·포트는

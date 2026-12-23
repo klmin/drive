@@ -9,7 +9,6 @@ import {
     tenantWithUser,
     useSso,
 } from './support/signIn';
-import { BASE_URL } from '../../playwright.config';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -83,7 +82,7 @@ test('키클록 JWT — JWKS 로 검증하고, 포털이 새 탭으로 열어도
     await context.route(portal, async route =>
         route.fulfill({
             contentType: 'text/html; charset=utf-8',
-            body: `<a target="_blank" href="${BASE_URL}${prefix}/sso/jwt/?t=${await idToken(user)}">드라이브 열기</a>`,
+            body: `<a target="_blank" href="${prefix}/sso/jwt/?t=${await idToken(user)}">드라이브 열기</a>`,
         })
     );
     await useSso(admin, {

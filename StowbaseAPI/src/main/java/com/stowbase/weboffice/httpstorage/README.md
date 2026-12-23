@@ -20,7 +20,7 @@ none 저장 시 기존 주소와 인증 정보를 보존하고 새 문서 URL �
 
 1. TFO 관리자 사이트에 로그인하고 **외부연동 → 어댑터 추가 → HTTP Storage**를 선택합니다.
 2. 이름에는 Stowbase 화면의 HTTP Storage 어댑터 이름을 그대로 입력합니다.
-3. Provider Base URL에는 해당 Stowbase 테넌트의 BE 주소에 `/api/v1`을 붙여 입력합니다. 예: `https://stowbase.example.com/t/acme/api/v1`. TFO는 `/tfo-http-storage/v1`과 작업 경로를 자동으로 붙입니다. 따라서 이 접미사는 Provider Base URL에 입력하지 않습니다. 테넌트 경로(`/t/acme`)는 생략하지 않습니다.
+3. Provider Base URL에는 해당 Stowbase 테넌트의 BE 주소에 `/api/v1`을 붙여 입력합니다. 예: `https://acme.stowbase.example.com/api/v1`(PATH 모드는 `https://stowbase.example.com/t/acme/api/v1`). TFO는 `/tfo-http-storage/v1`과 작업 경로를 자동으로 붙입니다. 따라서 이 접미사는 Provider Base URL에 입력하지 않습니다. 테넌트를 가리는 부분(서브도메인 `acme.` 또는 경로 `/t/acme`)은 생략하지 않습니다.
    테넌트 주소/경로 규칙을 유지하고, TFO 서버에서 접근할 수 있는 주소를 사용합니다.
 4. TFO의 **안전한 시크릿 생성**으로 생성한 **요청 서명 시크릿**을 Stowbase의 HTTP Storage 요청 서명키에 동일하게 입력합니다.
    기존 어댑터는 기존 값을 사용합니다. TFO는 등록한 어댑터의 서명키 변경을 허용하지 않습니다.

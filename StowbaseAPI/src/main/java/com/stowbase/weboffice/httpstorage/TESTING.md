@@ -45,7 +45,7 @@
 
 ## 확인 중 수정한 안내
 
-TFO의 Provider Base URL에는 `https://stowbase.example.com/t/acme/api/v1`을 입력한다.
+TFO의 Provider Base URL에는 `https://acme.stowbase.example.com/api/v1`(PATH 모드는 `https://stowbase.example.com/t/acme/api/v1`)을 입력한다.
 TFO가 `/tfo-http-storage/v1`과 작업 경로를 붙이므로 이 접미사를 설정값에 중복 입력하지 않는다.
 Stowbase FE의 한국어·영어·스페인어 안내와 README를 이 규칙으로 수정했다.
 

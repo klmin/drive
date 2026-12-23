@@ -109,9 +109,10 @@ export function stripTenantPrefix(pathname: unknown): unknown {
     return pathname;
 }
 
-/** 테넌트 주소 입력란 앞 고정 표기 — `{baseDomain}/t/` (PATH 모드) */
-export function tenantAddressPrefix(baseDomain: string): string {
-    return `${baseDomain}/${TENANT_PATH_MARKER}/`;
+/** 서버가 준 테넌트 주소 모양(`https://{slug}.example.com`)을 슬러그 앞뒤로 나눈다. 모양이 없으면 빈 문자열 */
+export function splitTenantAddress(pattern: string): [before: string, after: string] {
+    const [before = '', after = ''] = pattern.split('{slug}');
+    return [before, after];
 }
 
 /** 토큰 쿠키 path — 같은 origin 의 다른 테넌트(`/t/a/`, `/t/b/`)가 토큰을 덮어쓰지 않도록 접두로 스코프한다. SUBDOMAIN 모드는 '/'. */

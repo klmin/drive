@@ -29,14 +29,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 
 /**
- * SUBDOMAIN 모드 통합 흐름 — 베이스 저장 → 테넌트 domain 재계산 → 인바운드 Host(포트 제거) 판별 → 아웃바운드 origin.
+ * SUBDOMAIN 모드(기본) 통합 흐름 — 베이스 저장 → 테넌트 domain 재계산 → 인바운드 Host(포트 제거) 판별 → 아웃바운드 origin.
  * PATH 모드에서 쓰던 데이터(IP 베이스)를 도메인 베이스로 다시 저장해 재분배되는지도 본다. PostgreSQL Testcontainers, 트랜잭션 롤백.
  */
-@TestPropertySource(properties = "tenant.resolution-mode=SUBDOMAIN")
 @DisplayName("베이스 도메인 주소 흐름 — SUBDOMAIN 모드")
 class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
 
@@ -95,7 +94,16 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
     }
 
     @Test
-    @DisplayName("SUBDOMAIN 전략이 로딩됨")
+    @DisplayName("테넌트 주소 모양은 베이스에 적은 스킴·포트를 그대로 따른다")
+    void tenantAddress() {
+        saveBase("https://drive.example.com:8443");
+        assertThat(baseDomainUseCase.get().tenantAddress()).isEqualTo("https://{slug}.drive.example.com:8443");
+        saveBase("drive.example.com");
+        assertThat(baseDomainUseCase.get().tenantAddress()).isEqualTo("{slug}.drive.example.com");
+    }
+
+    @Test
+    @DisplayName("설정이 없으면 SUBDOMAIN 전략이 로딩됨")
     void strategyLoaded() {
         assertThat(addressingStrategy).isInstanceOf(SubdomainTenantAddressing.class);
     }
@@ -155,6 +163,19 @@ class BaseDomainAddressSubdomainFlowTest extends ServiceTest {
                 .as("옛 domain 은 더 이상 매칭 안 됨")
                 .isFalse();
         assertThat(clientDomainService.getDomain(acme)).isEqualTo("https://acme.stowbase.example.com");
+    }
+
+    @Test
+    @DisplayName("domain 이 없는 기본 테넌트 — 요청이 없으면(메일 워커) 베이스 도메인으로, 요청이 있으면 접속한 host 로")
+    void tenantWithoutDomain() {
+        saveBase("http://stowbase.example.com:8080");
+        assertThat(tenantRow(1).get("domain")).isNull();
+        assertThat(clientDomainService.getDomain(1)).isEqualTo("http://stowbase.example.com:8080");
+
+        MockHttpServletRequest request = new MockHttpServletRequest("GET", "/api/v1/users/me");
+        request.addHeader("Host", "10.0.0.5");
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
+        assertThat(clientDomainService.getDomain(1)).startsWith("http://10.0.0.5");
     }
 
     @Test

@@ -70,6 +70,18 @@ docker compose build nginx && docker compose up -d nginx
 
 업로드 크기 계산은 [업로드 세션 현재 구현](../../../../../docs/design/upload-session-as-built.md) §3.5.
 
+## 테넌트 주소 — DNS·인증서
+
+테넌트는 기본으로 호스트로 가린다(`STOWBASE_TENANT_RESOLUTION_MODE=SUBDOMAIN`). 베이스 도메인이 `drive.example.com` 이면 슈퍼관리자 화면은 그 주소로, 테넌트 `acme` 는 `acme.drive.example.com` 으로 연다. 설치 전에 준비할 것:
+
+- **DNS** — `drive.example.com` 과 `*.drive.example.com` 이 모두 이 서버(앞단 LB 가 있으면 LB)를 가리킨다
+- **인증서** — 두 이름을 모두 담은 와일드카드 인증서. TLS 는 앞단에서 끝내고 `X-Forwarded-Proto` 를 넘긴다. `*.example.com` 인증서는 `acme.drive.example.com` 에 맞지 않는다(와일드카드는 한 단계만)
+- **앞단 LB** — `Host` 를 바꾸지 않고 넘긴다. 바꾸면 테넌트를 찾지 못한다
+- 이 nginx 는 `server_name` 을 가리지 않으므로 테넌트를 늘려도 설정을 고치지 않는다
+- 로그인 쿠키는 테넌트 호스트에만 저장된다. 앞단에서 쿠키의 `Domain` 을 상위 도메인으로 바꾸지 않는다 — 다른 테넌트로 로그인 정보가 전송된다
+
+와일드카드 DNS·인증서를 준비하기 어려운 내부망(IP 로 접속하는 곳 포함)은 `STOWBASE_TENANT_RESOLUTION_MODE=PATH` 로 설치한다. 모든 테넌트가 한 호스트를 쓰고 `drive.example.com/t/acme/` 로 연다.
+
 ## 전달 헤더와 클라이언트 IP
 
 - `Host`·`X-Forwarded-Host` 는 브라우저가 보낸 Host(포트 포함) 그대로, `X-Forwarded-Proto`·`X-Forwarded-Port` 는 앞단이 보낸 값이 있으면 그 값, 없으면 nginx 가 받은 값이다. 백엔드는 이 값으로 OAuth issuer·MCP 메타데이터·공유 링크 주소를 만든다.

@@ -1,8 +1,8 @@
 import { createHmac } from 'node:crypto';
 import type { APIRequestContext, Page } from '@playwright/test';
 import { copyLink, expect, fillLogin, openWorkspace, textFile, unique, upload } from './app';
-import { apiLogin, apiLoginAs, createTenant, tenantBase } from './api';
-import { PASSWORD } from './accounts';
+import { apiLogin, apiLoginAs, createTenant } from './api';
+import { PASSWORD, PATH_MODE, tenantBase } from './accounts';
 
 /** RFC 6238(SHA-1·6자리·30초) */
 function totp(secret: string, now = Date.now()): string {
@@ -33,12 +33,16 @@ export async function tenantWithUser(
     return { prefix: tenantBase(slug), admin, user };
 }
 
+/** `tenantBase` 로 만든 주소의 테넌트 슬러그 */
+const tenantOf = (base: string): string =>
+    PATH_MODE ? base.split('/').pop()! : new URL(base).hostname.split('.')[0]!;
+
 /** 새 테넌트의 관리자로 화면에서 로그인해 관리자 화면을 연다 */
 export async function adminLogin(
     page: Page,
     prefix: string,
     path: string,
-    id = `admin@${prefix.split('/').pop()}.test`
+    id = `admin@${tenantOf(prefix)}.test`
 ): Promise<void> {
     await page.goto(`${prefix}/admin/login/`);
     await fillLogin(page, id, PASSWORD);

@@ -3,7 +3,7 @@
 # 로컬 개발 DB(stowbase)·버킷은 건드리지 않고 stowbase_e2e DB·stowbase-e2e 버킷·전용 Redis·Kafka 를 따로 쓴다. Docker·Java 25 필요
 # (PATH 의 java 가 25 가 아니면 E2E_JAVA=<java 실행 파일>).
 #   bash tests/e2e/stack.sh up [화면 폴더]   DB 를 새로 만들고 모두 띄운다(기본 화면 폴더: StowbaseFront/out)
-#                                            E2E_TENANT_MODE=SUBDOMAIN 이면 테넌트를 호스트로 가린다(subdomain.spec.ts 용)
+#                                            테넌트는 호스트(acme.localhost)로 가린다. E2E_TENANT_MODE=PATH 이면 경로(/t/acme)로 가린다
 #   bash tests/e2e/stack.sh web [화면 폴더]  nginx 만 다시 띄운다(화면만 바꿔 볼 때)
 #   bash tests/e2e/stack.sh sso              키클록을 띄운다(keycloak.spec.ts 용, 없으면 그 테스트만 건너뛴다)
 #   bash tests/e2e/stack.sh mail             메일 서버(Mailpit)를 띄운다(mail.spec.ts 용)
@@ -100,7 +100,7 @@ STOWBASE_OPENSEARCH_URL=http://localhost:1
 STOWBASE_RATE_LIMIT_ENABLED=false
 STOWBASE_OAUTH2_REGISTRATION_PER_IP_LIMIT=1000
 decorator.datasource.enabled=false
-tenant.resolution-mode=${E2E_TENANT_MODE:-PATH}
+tenant.resolution-mode=${E2E_TENANT_MODE:-SUBDOMAIN}
 server.port=$api_port
 ENV
     } > "$work/e2e.properties"
@@ -133,7 +133,7 @@ start_web() {
     docker run -d --name stowbase-e2e-api --network stowbase-e2e --network-alias stowbase \
         --add-host host.docker.internal:host-gateway \
         -v "$work/relay.conf:/etc/nginx/nginx.conf:ro" nginx:1.28-alpine >/dev/null
-    docker run -d --name stowbase-e2e-web --network stowbase-e2e -p "$web_port:80" \
+    docker run -d --name stowbase-e2e-web --network stowbase-e2e --network-alias acme.localhost -p "$web_port:80" \
         -v "$nginx/conf.d:/etc/nginx/conf.d:ro" -v "$nginx/stowbase:/etc/nginx/stowbase-src:ro" \
         -v "$nginx/15-stowbase-frame-ancestors.sh:/frame-ancestors.sh:ro" \
         -v "$html:/usr/share/nginx/html:ro" --entrypoint sh nginx:1.28-alpine \
@@ -155,6 +155,8 @@ start_mail() {
 start_office() {
     docker network inspect stowbase-e2e >/dev/null 2>&1 || { echo '[ERROR] 먼저 stack.sh up' >&2; exit 1; }
     docker rm -f stowbase-e2e-office >/dev/null 2>&1 || true
+    local tenant=acme.localhost
+    [ "${E2E_TENANT_MODE:-SUBDOMAIN}" = PATH ] && tenant=stowbase-e2e-web/t/acme
     docker run -d --name stowbase-e2e-office --network stowbase-e2e -p "127.0.0.1:$office_port:8070" \
         -e TFO_DOCUMENT_OPEN_AUTH_MODE=ticket \
         -e TFO_DOCUMENT_OPEN_TICKET_ISSUE_SERVICE_TOKEN=e2e-office-ticket-service-token-0001 \
@@ -166,7 +168,7 @@ start_office() {
         -e TFO_ADAPTERS_1_NAME=stowbase-e2e \
         -e TFO_ADAPTERS_1_TYPE=httpStorage \
         -e TFO_ADAPTERS_1_HTTP_STORAGE_NAME=stowbase-e2e \
-        -e TFO_ADAPTERS_1_HTTP_STORAGE_ENDPOINT_URL=http://stowbase-e2e-web/t/acme/api/v1 \
+        -e TFO_ADAPTERS_1_HTTP_STORAGE_ENDPOINT_URL="http://$tenant/api/v1" \
         -e TFO_ADAPTERS_1_HTTP_STORAGE_REQUEST_JWT_SECRET=e2e-http-storage-request-secret-0123456789 \
         "${E2E_OFFICE_IMAGE:-thinkfree/office-single-node-trial:latest}" >/dev/null
     wait_for 웹오피스 180 curl -fs "http://localhost:$office_port/cloud-office/"

@@ -1839,7 +1839,7 @@
             "addTenant": "Add Tenant",
             "table": {
                 "name": "Tenant Name",
-                "domain": "Path",
+                "domain": "Address",
                 "licenseStatus": "License Status",
                 "createdAt": "Created Date",
                 "detail": "Detail",
@@ -1899,8 +1899,8 @@
                 "placeholder": "Enter tenant name"
             },
             "tenantDomain": {
-                "label": "Tenant Path",
-                "placeholder": "Enter path"
+                "label": "Tenant Address",
+                "placeholder": "Enter address"
             },
             "adminAccount": {
                 "title": "Admin Account",
@@ -2060,7 +2060,7 @@
         "storageSection": "2. Storage settings shared by TFO and Stowbase",
         "adapterInstructions": "Sign in to TFO administration. Open External integration → Add adapter and choose HTTP Storage. Use the same adapter name and signing key shown below in TFO.",
         "endpointTitle": "What goes in TFO’s Provider Base URL?",
-        "endpointHelp": "Enter the Stowbase tenant’s backend address followed by /api/v1. For a tenant at https://stowbase.example.com/t/acme, the Provider Base URL is https://stowbase.example.com/t/acme/api/v1. Keep /t/acme: it identifies the tenant that receives the request. TFO appends /tfo-http-storage/v1 and the operation path automatically; do not add them here. For installations without a tenant path, enter https://stowbase.example.com/api/v1. The TFO server must be able to reach this address.",
+        "endpointHelp": "The TFO administrator must enter the address of the Stowbase tenant followed by /api/v1. If the tenant address is https://acme.stowbase.example.com, the Provider Base URL is https://acme.stowbase.example.com/api/v1. If your installation identifies tenants by path, such as https://stowbase.example.com/t/acme, it is https://stowbase.example.com/t/acme/api/v1. Do not omit acme, because it identifies the tenant that receives the request. TFO adds /tfo-http-storage/v1 and the operation path automatically, so do not enter them. The TFO server must be able to reach this address.",
         "applyTitle": "3. Save the settings and verify the connection",
         "applySave": "The Stowbase administrator clicks Save on this page. Stowbase saves the settings but does not register the TFO adapter automatically.",
         "applyTest": "The TFO administrator runs Connection test in Add adapter. Stowbase does not return files to this initial test without a user document session. If TFO reports that listing is unsupported, review and acknowledge the notice to register the adapter.",

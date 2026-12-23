@@ -9,7 +9,6 @@ import {
     tenantWithUser,
     useSso,
 } from './support/signIn';
-import { BASE_URL } from '../../playwright.config';
 
 test.use({ permissions: ['clipboard-read', 'clipboard-write'] });
 
@@ -65,7 +64,7 @@ test('JWT — 외부 포털(새 탭 포함)에서 로그인하고 돌아오면 �
     test.slow(); // 안내 화면이 5초씩 세 번 뜬다
     const { prefix, admin, user } = await tenantWithUser('jwt');
     const idp = await startIdp(user);
-    idp.state.jwtLoginUrl = `${BASE_URL}${prefix}/sso/jwt/`;
+    idp.state.jwtLoginUrl = `${prefix}/sso/jwt/`;
     await useSso(admin, {
         type: 'jwt',
         issuer: idp.issuer,
@@ -109,13 +108,13 @@ test('JWT — 외부 포털(새 탭 포함)에서 로그인하고 돌아오면 �
     await context.clearCookies();
     idp.state.newTab = false;
     const visited: string[] = [];
-    page.on('framenavigated', frame => visited.push(new URL(frame.url()).pathname));
+    page.on('framenavigated', frame => visited.push(frame.url()));
     const secret = await setupMfa(page, prefix, async () => {
         await page.goto(`${idp.issuer}/portal`);
     });
     // 파일 링크도 끝에는 /home 이 되므로 링크 화면을 거쳤는지 본다
     await expect(page).toHaveURL(new RegExp(`${prefix}/home`));
-    expect(visited.filter(path => path.startsWith(`${prefix}/s/`))).toEqual([]);
+    expect(visited.filter(url => url.startsWith(`${prefix}/s/`))).toEqual([]);
 
     idp.state.newTab = true;
     await openPortal();

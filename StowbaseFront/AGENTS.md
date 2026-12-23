@@ -10,7 +10,7 @@
 - 다국어: `use-intl`, 메시지는 `messages/{ko,en,es}.json`
 
 ## 테넌트 경로
-같은 빌드가 SUBDOMAIN·PATH 두 모드에서 돈다. PATH 모드에서는 모든 화면 URL 과 API 가 `/t/{slug}` 접두를 단다. 접두는 현재 URL 에서 역산한다(`utils/tenantPrefix.ts` 머리 주석).
+같은 빌드가 SUBDOMAIN(기본)·PATH 두 모드에서 돈다. PATH 모드에서는 모든 화면 URL 과 API 가 `/t/{slug}` 접두를 단다. 접두는 현재 URL 에서 역산한다(`utils/tenantPrefix.ts` 머리 주석).
 - 화면 이동은 `@/hooks/useRouter`(React Router 래퍼)만 쓴다. `react-router` 의 `useNavigate`·`useLocation`·`Link` 직접 import 는 ESLint 가 막는다
 - 이미지는 `@/components/common/Image`, 탭 제목은 `@/components/common/PageHead` 를 쓴다
 - 링크·`window.location` 이동은 `tenantHref(path)` 로 감싼다(직접 대입은 ESLint 오류). 현재 경로 비교는 래퍼의 `asPath`(접두를 뗀 값)나 `stripTenantPrefix` 로 한다

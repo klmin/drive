@@ -1,6 +1,5 @@
 import type { APIRequestContext, Page } from '@playwright/test';
 import { expect, test as base, unique } from './app';
-import { BASE_URL } from '../../../playwright.config';
 
 /** docker-compose.local.yml 의 keycloak(sso 프로필) */
 const KEYCLOAK_URL = process.env.E2E_KEYCLOAK_URL ?? 'http://localhost:8180';
@@ -47,7 +46,7 @@ async function createRealm(
                     clientId: client.clientId,
                     secret: client.clientSecret,
                     directAccessGrantsEnabled: true,
-                    redirectUris: [`${BASE_URL}/*`],
+                    redirectUris: ['*'], // 테넌트마다 호스트가 다르다,
                 },
             ],
             users: emails.map(email => ({
