@@ -202,9 +202,10 @@ class DocumentLabelPipelineIntegrationTest {
         attach(next, "뒤 계약");
 
         emit(file);
+        await().atMost(WAIT).untilAsserted(() -> verify(classifier).classify(anyString(), contains("추론")));
         emit(next);
 
-        awaitLabels(next, "CONTRACT|{LEGAL}|v1"); // 파티션 하나, 컨슈머 하나 — 앞 파일이 끝난 뒤다
+        awaitLabels(next, "CONTRACT|{LEGAL}|v1"); // 분류 토픽은 파티션 하나 — 다시 불렀다면 그 뒤에야 온다
         verify(classifier, times(1)).classify(anyString(), contains("추론"));
     }
 
@@ -248,6 +249,13 @@ class DocumentLabelPipelineIntegrationTest {
         attach(next, "깨끗한 계약");
 
         emit(infected);
+        await().atMost(WAIT)
+                .untilAsserted(() -> assertThat(jdbc.queryForList(
+                                "SELECT status FROM tb_document_index WHERE user_seq = ? AND resource_seq = ?",
+                                String.class,
+                                user,
+                                infected))
+                        .containsExactly("FAILED")); // 내용 토픽은 파티션이 여럿이라 뒤 파일이 앞지를 수 있다
         emit(next);
 
         awaitLabels(next, "CONTRACT|{LEGAL}|v1");
