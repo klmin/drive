@@ -43,10 +43,7 @@ public class FileDownloadUseCase {
     public FileStreamInfo downloadByToken(String token, String clientIp) {
         var payload = downloadTokenService.validateAndParse(token);
         downloadTokenAccessGuard.check(
-                payload.resourceSeq(),
-                payload.sharedByUserSeq(),
-                payload.requestUserSeq(),
-                Boolean.TRUE.equals(payload.ipExempt()) ? null : clientIp);
+                payload.resourceSeq(), payload.sharedByUserSeq(), payload.requestUserSeq(), payload.apiKey(), clientIp);
 
         var command = new FileDownloadCommand(payload.resourceSeq(), payload.sharedByUserSeq());
         return download(command, payload.requestUserSeq());

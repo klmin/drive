@@ -4,11 +4,10 @@ import com.thinkfree.drive.apikey.data.ApiKeyData;
 import com.thinkfree.drive.apikey.enums.ApiKeyStatus;
 import com.thinkfree.drive.apikey.query.ApiKeyListQuery;
 import com.thinkfree.drive.user.enums.RoleType;
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
 
 /**
  * tb_api_key 읽기 — 전부 JPQL 생성자 식(엔티티 로드·detach 없음, W5): PK 단건(findById — 판정은 호출부 Java)·인증은 JPQL 생성자 식({@link ApiKeyJpaRepository}), 조인·커서 목록 3종도 JPQL 생성자 식(5차 패스 C — 구 ApiKeyMapper.xml 의 조회 6 statement, JdbcClient 0). 쓰기는 {@link DefaultApiKeyRepository}.
@@ -28,22 +27,30 @@ public class DefaultApiKeyQueryRepository implements ApiKeyQueryRepository {
     @Override
     public List<ApiKeyData> findAll(ApiKeyListQuery query) {
         var page = query.getPage();
-        return jpaRepository.findListByTenant(query.getTenantSeq(), ADMIN_LIST_ROLES, query.getRegisterUserSeq(),
-                cursor(page.getCursorId()), limit(page.getPageSize()));
+        return jpaRepository.findListByTenant(
+                query.getTenantSeq(),
+                ADMIN_LIST_ROLES,
+                query.getRegisterUserSeq(),
+                cursor(page.getCursorId()),
+                limit(page.getPageSize()));
     }
 
     @Override
     public List<ApiKeyData> findAllByRegisterUser(ApiKeyListQuery query) {
         var page = query.getPage();
-        return jpaRepository.findListByRegisterUser(query.getRegisterUserSeq(), cursor(page.getCursorId()), limit(page.getPageSize()));
+        return jpaRepository.findListByRegisterUser(
+                query.getRegisterUserSeq(), cursor(page.getCursorId()), limit(page.getPageSize()));
     }
 
     /** tenantSeq·registerUserSeq 를 주면 그 조건으로 좁힌다(없으면 전체). */
     @Override
     public List<ApiKeyData> findAllForSuperAdmin(ApiKeyListQuery query) {
         var page = query.getPage();
-        return jpaRepository.findListForSuperAdmin(query.getTenantSeq(), query.getRegisterUserSeq(),
-                cursor(page.getCursorId()), limit(page.getPageSize()));
+        return jpaRepository.findListForSuperAdmin(
+                query.getTenantSeq(),
+                query.getRegisterUserSeq(),
+                cursor(page.getCursorId()),
+                limit(page.getPageSize()));
     }
 
     /** pageSize null 은 제한 없음(구 FETCH FIRST NULL 과 같음) */
@@ -66,7 +73,13 @@ public class DefaultApiKeyQueryRepository implements ApiKeyQueryRepository {
      */
     @Override
     public ApiKeyData findActiveByApiKey(String apiKey, Integer tenantSeq) {
-        return jpaRepository.findActiveData(apiKey, tenantSeq, RoleType.SUPER_ADMIN, ApiKeyStatus.ACTIVE).orElse(null);
+        return jpaRepository
+                .findActiveData(apiKey, tenantSeq, RoleType.SUPER_ADMIN, ApiKeyStatus.ACTIVE)
+                .orElse(null);
     }
 
+    @Override
+    public ApiKeyData findActiveById(int apiKeySeq) {
+        return jpaRepository.findActiveDataById(apiKeySeq, ApiKeyStatus.ACTIVE).orElse(null);
+    }
 }

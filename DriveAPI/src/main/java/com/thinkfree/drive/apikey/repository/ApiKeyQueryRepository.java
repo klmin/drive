@@ -2,7 +2,6 @@ package com.thinkfree.drive.apikey.repository;
 
 import com.thinkfree.drive.apikey.data.ApiKeyData;
 import com.thinkfree.drive.apikey.query.ApiKeyListQuery;
-
 import java.util.List;
 
 /** 읽기 전용(FindService 가 주입). {@link ApiKeyData} 조회 — 전부 JPQL 생성자 식. 쓰기는 {@link ApiKeyRepository}. */
@@ -18,4 +17,6 @@ public interface ApiKeyQueryRepository {
     ApiKeyData findById(int apiKeySeq);
     /** 인증용 — 같은 테넌트(또는 SUPER_ADMIN role) · ACTIVE · 미만료(DB NOW()) */
     ApiKeyData findActiveByApiKey(String apiKey, Integer tenantSeq);
+    /** PK 단건 중 ACTIVE · 미만료(DB NOW()). 없으면 null */
+    ApiKeyData findActiveById(int apiKeySeq);
 }

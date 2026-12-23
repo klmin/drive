@@ -3,11 +3,19 @@ package com.thinkfree.drive.download.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.thinkfree.drive.apikey.data.ApiKeyRef;
 import com.thinkfree.drive.download.token.MultiDownloadPayload;
+import com.thinkfree.drive.global.enums.AuthSource;
 import com.thinkfree.drive.global.exception.ApiRuntimeException;
+import com.thinkfree.drive.global.security.CustomUserDetails;
+import com.thinkfree.drive.global.security.UserDetailDto;
 import com.thinkfree.drive.resource.exception.ResourceErrorCode;
+import com.thinkfree.drive.user.enums.RoleType;
 import java.time.Duration;
+import java.util.Arrays;
 import java.util.LinkedHashSet;
+import java.util.List;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -15,6 +23,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.test.util.ReflectionTestUtils;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.ObjectMapper;
@@ -27,6 +37,11 @@ class DownloadTokenServiceTest {
     @BeforeEach
     void setUp() {
         service = newService("test-secret", Duration.ofMinutes(5));
+    }
+
+    @AfterEach
+    void logout() {
+        SecurityContextHolder.clearContext();
     }
 
     private static DownloadTokenService newService(String secret, Duration expire) {
@@ -108,6 +123,34 @@ class DownloadTokenServiceTest {
         String multi = service.createSignedUrlForMulti(items, 3);
         assertInvalid(() -> service.validateAndParse(folder), "expired");
         assertInvalid(() -> service.validateAndParseMulti(multi), "expired");
+    }
+
+    @Test
+    @DisplayName("API Key 로 발급한 파일·버전·폴더 링크에는 그 키를 싣고, 로그인 사용자가 발급한 링크에는 싣지 않는다")
+    void carriesIssuerApiKey() {
+        var key = new ApiKeyRef(5, "hash");
+        loginAs(AuthSource.EXTERNAL, key);
+        assertThat(issuerKeys()).containsExactly(key, key, key);
+
+        loginAs(AuthSource.INTERNAL, null);
+        assertThat(issuerKeys()).containsExactly(null, null, null);
+    }
+
+    private List<ApiKeyRef> issuerKeys() {
+        return Arrays.asList(
+                service.validateAndParse(service.createSignedUrl(10L, 3, null, 3))
+                        .apiKey(),
+                service.validateAndParseVersion(service.createSignedUrlForVersion(10L, 1L, null, 3))
+                        .apiKey(),
+                service.validateAndParse(service.createSignedUrlForFolder(10L, 3, null, 3))
+                        .apiKey());
+    }
+
+    private static void loginAs(AuthSource source, ApiKeyRef key) {
+        var details = new CustomUserDetails(
+                new UserDetailDto(3, "u", "u", RoleType.USER.getAuthority(), source, 1, null, null, key));
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(details, "", details.getAuthorities()));
     }
 
     private static void assertInvalid(org.assertj.core.api.ThrowableAssert.ThrowingCallable call, String... reasons) {

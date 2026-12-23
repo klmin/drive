@@ -8,6 +8,7 @@ import static org.mockito.BDDMockito.willThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 
+import com.thinkfree.drive.apikey.data.ApiKeyRef;
 import com.thinkfree.drive.application.file.FileDownloadUseCase;
 import com.thinkfree.drive.application.folder.FolderDownloadUseCase;
 import com.thinkfree.drive.application.version.VersionDownloadUseCase;
@@ -34,6 +35,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 class DownloadByTokenAccessTest {
 
     private static final String IP = "203.0.113.7";
+    private static final ApiKeyRef KEY = new ApiKeyRef(5, "hash");
 
     @Mock
     private DownloadTokenService tokenService;
@@ -66,37 +68,37 @@ class DownloadByTokenAccessTest {
     void deny() {
         willThrow(ApiRuntimeException.type(PermissionErrorCode.ACCESS_DENIED))
                 .given(accessGuard)
-                .check(any(), any(), anyInt(), any());
+                .check(any(), any(), anyInt(), any(), any());
     }
 
     @Test
     @DisplayName("파일 링크")
     void file() {
-        given(tokenService.validateAndParse("dt")).willReturn(new DownloadPayload(10L, 3, 3, 7, Long.MAX_VALUE, false));
+        given(tokenService.validateAndParse("dt")).willReturn(new DownloadPayload(10L, 3, 3, 7, Long.MAX_VALUE, null));
 
-        assertDenied(() -> files.downloadByToken("dt", IP), IP);
+        assertDenied(() -> files.downloadByToken("dt", IP), null);
     }
 
     @Test
     @DisplayName("버전 링크")
     void version() {
         given(tokenService.validateAndParseVersion("dt"))
-                .willReturn(new VersionDownloadPayload(10L, 1L, 3, 7, Long.MAX_VALUE, null));
+                .willReturn(new VersionDownloadPayload(10L, 1L, 3, 7, Long.MAX_VALUE, KEY));
 
-        assertDenied(() -> versions.downloadByToken("dt", IP), IP);
+        assertDenied(() -> versions.downloadByToken("dt", IP), KEY);
     }
 
     @Test
-    @DisplayName("폴더 링크 — API Key 가 발급했으면 IP 를 넘기지 않는다")
+    @DisplayName("폴더 링크 — 발급한 API Key 를 넘긴다")
     void folder() {
-        given(tokenService.validateAndParse("dt")).willReturn(new DownloadPayload(10L, 3, 3, 7, Long.MAX_VALUE, true));
+        given(tokenService.validateAndParse("dt")).willReturn(new DownloadPayload(10L, 3, 3, 7, Long.MAX_VALUE, KEY));
 
-        assertDenied(() -> folders.downloadByToken("dt", IP), null);
+        assertDenied(() -> folders.downloadByToken("dt", IP), KEY);
     }
 
-    private void assertDenied(org.assertj.core.api.ThrowableAssert.ThrowingCallable download, String checkedIp) {
+    private void assertDenied(org.assertj.core.api.ThrowableAssert.ThrowingCallable download, ApiKeyRef checkedKey) {
         assertThatThrownBy(download).isInstanceOf(ApiRuntimeException.class);
-        verify(accessGuard).check(10L, 3, 7, checkedIp);
+        verify(accessGuard).check(10L, 3, 7, checkedKey, IP);
         verifyNoInteractions(resourceFindService, versionFindService, storageService);
     }
 }

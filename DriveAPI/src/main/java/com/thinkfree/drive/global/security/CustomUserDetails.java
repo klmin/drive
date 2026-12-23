@@ -1,14 +1,14 @@
 package com.thinkfree.drive.global.security;
 
+import com.thinkfree.drive.apikey.data.ApiKeyRef;
 import com.thinkfree.drive.apikey.enums.ApiKeyScope;
 import com.thinkfree.drive.global.enums.AuthSource;
 import com.thinkfree.drive.user.enums.RoleType;
-import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.userdetails.UserDetails;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Set;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 public class CustomUserDetails implements UserDetails {
     private final UserDetailDto user;
@@ -93,7 +93,7 @@ public class CustomUserDetails implements UserDetails {
     public boolean isEnabled() {
         return true;
     }
-    
+
     public AuthSource getAuthSource() {
         return user.authSource();
     }
@@ -101,7 +101,7 @@ public class CustomUserDetails implements UserDetails {
     public Integer getTenantSeq() {
         return user.tenantSeq();
     }
-    
+
     public boolean isSuperAdmin() {
         return RoleType.SUPER_ADMIN.getAuthority().equals(user.roleType());
     }
@@ -113,6 +113,11 @@ public class CustomUserDetails implements UserDetails {
      */
     public boolean isExternalApi() {
         return AuthSource.EXTERNAL == user.authSource();
+    }
+
+    /** 이 요청을 인증한 API Key. API Key 인증이 아니면 null */
+    public ApiKeyRef getApiKey() {
+        return user.apiKey();
     }
 
     public boolean isAnonymous() {

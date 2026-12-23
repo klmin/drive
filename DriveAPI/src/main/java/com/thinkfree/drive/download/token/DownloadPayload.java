@@ -1,10 +1,12 @@
 package com.thinkfree.drive.download.token;
 
-/** @param ipExempt 접속 IP 제한을 받지 않는 요청(API Key — 서버 간 호출)이 발급한 링크. 이 값이 없던 토큰은 null */
+import com.thinkfree.drive.apikey.data.ApiKeyRef;
+
+/** @param apiKey 링크를 발급한 API Key. 로그인 사용자가 발급했으면 null */
 public record DownloadPayload(
         Long resourceSeq,
         Integer userSeq,
         Integer sharedByUserSeq,
         Integer requestUserSeq,
         long expiresAt,
-        Boolean ipExempt) {}
+        ApiKeyRef apiKey) {}

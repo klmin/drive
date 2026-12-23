@@ -68,10 +68,7 @@ public class FolderDownloadUseCase {
         var payload = downloadTokenService.validateAndParse(token);
         heavyApiRateLimitGuard.checkZipDownloadToken(token);
         downloadTokenAccessGuard.check(
-                payload.resourceSeq(),
-                payload.sharedByUserSeq(),
-                payload.requestUserSeq(),
-                Boolean.TRUE.equals(payload.ipExempt()) ? null : clientIp);
+                payload.resourceSeq(), payload.sharedByUserSeq(), payload.requestUserSeq(), payload.apiKey(), clientIp);
 
         var command = new FolderDownloadCommand(payload.resourceSeq(), payload.sharedByUserSeq());
         return download(command, payload.requestUserSeq());
