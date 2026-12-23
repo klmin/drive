@@ -38,7 +38,7 @@ class ResourceSummaryControllerTest extends AbstractMvcTest {
 
         mockMvcPerform(withHost(MockMvcRequestBuilders.get("/api/v1/resources/{seq}/summary", file)))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.message").value("문서 AI 기능이 서버에서 꺼져 있습니다."));
+                .andExpect(jsonPath("$.message").value("서버에 AI 서비스가 설정되어 있지 않습니다."));
     }
 
     @Test

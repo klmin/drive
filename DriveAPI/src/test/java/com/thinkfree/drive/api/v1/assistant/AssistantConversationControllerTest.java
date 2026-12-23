@@ -28,7 +28,7 @@ class AssistantConversationControllerTest extends AbstractMvcTest {
                                                       .contentType(MediaType.APPLICATION_JSON)
                                                       .content("{\"question\":\"영업 목표?\",\"scope\":[{\"ss\":1,\"resourceSeq\":10}]}")))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.message").value("문서 AI 기능이 서버에서 꺼져 있습니다."));
+                .andExpect(jsonPath("$.message").value("서버에 AI 서비스가 설정되어 있지 않습니다."));
         mockMvcPerform(withHost(MockMvcRequestBuilders.get("/api/v1/assistant/conversations")))
                 .andExpect(status().isServiceUnavailable());
     }

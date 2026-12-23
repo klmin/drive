@@ -28,6 +28,6 @@ class DocumentQuestionControllerTest extends AbstractMvcTest {
                                                       .contentType(MediaType.APPLICATION_JSON)
                                                       .content("{\"question\":\"3분기 매출은?\"}")))
                 .andExpect(status().isServiceUnavailable())
-                .andExpect(jsonPath("$.message").value("문서 AI 기능이 서버에서 꺼져 있습니다."));
+                .andExpect(jsonPath("$.message").value("서버에 AI 서비스가 설정되어 있지 않습니다."));
     }
 }

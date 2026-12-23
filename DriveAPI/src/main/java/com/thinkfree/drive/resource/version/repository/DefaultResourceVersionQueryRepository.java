@@ -74,7 +74,8 @@ public class DefaultResourceVersionQueryRepository implements ResourceVersionQue
                                 A_VERSION_REGISTER_DATE)
                         .from(versionUnion(q)))
                 .where(ResourceJooq.visibleByActiveUser(A_USER_SEQ))
-                .orderBy(A_VERSION_NUMBER.desc())
+                // 번호가 같으면 이력 → 현재(seq 없음) — 순서가 정해져 있어야 쪽 사이에 겹치거나 빠지지 않는다
+                .orderBy(A_VERSION_NUMBER.desc(), A_RESOURCE_VERSION_SEQ.asc().nullsLast())
                 .offset(val(page.getOffset(), SQLDataType.INTEGER))
                 .limit(val(page.getPageSize(), SQLDataType.INTEGER))
                 .fetch(r -> ResourceVersionData.builder()
